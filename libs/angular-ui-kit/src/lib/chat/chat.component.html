@@ -13,8 +13,12 @@
     </div>
   }
 
+  <!-- A named tab stop, so the keyboard can scroll the history (3.53, S-1). -->
   <div
     class="lc-chat__messages"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="regionName()"
     [class.lc-chat__messages--anchor-bottom]="messageAnchor() === 'bottom'"
     #scrollContainer
   >

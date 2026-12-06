@@ -2,7 +2,7 @@
 
 - **From:** bundle (owner)
 - **Received:** 2026-11-24
-- **Gap IDs:** 073-F1; backlog 054-n2, 072-n1, 072-n2, 072-n3, 072-n4, 072-n5, 073-n1, 073-n2, 073-n3, 073-n4; added 2026-12-06 (finance-intelligence): investitionen-prove-2026-11-28 row 1, app-shell-prove-2026-11-29 rows 1–2, fragen-2026-12-04 rows 1–3, benutzer-2026-12-04 row 1, massnahmen-2026-12-04 row 1, designsprache-2-2026-12-05 rows 1–6
+- **Gap IDs:** 073-F1; backlog 054-n2, 072-n1, 072-n2, 072-n3, 072-n4, 072-n5, 073-n1, 073-n2, 073-n3, 073-n4; added 2026-12-06 (finance-intelligence): investitionen-prove-2026-11-28 row 1, app-shell-prove-2026-11-29 rows 1–2, fragen-2026-12-04 rows 1–3, benutzer-2026-12-04 row 1, massnahmen-2026-12-04 row 1, designsprache-2-2026-12-05 rows 1–6; 074-s1 (review S-1, added 2026-12-06)
 - **Referenced files:** /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/tmp/lc-request/bundles/20261124-143301.md; /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/requests/073-combobox-stat-trend-select/release.md (Open items); /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/requests/BACKLOG.md; /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/tmp/lc-request/bundles/20261206-111220.md (added 2026-12-06)
 - **Kit version at intake:** 3.52.0
 
@@ -88,3 +88,11 @@ date: 2026-12-06 00:04
 file: /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/039-ui-refinement/docs/ux/gaps/designsprache-2-2026-12-05.md
 
 Rows 1–6 (designsprache-2-2026-12-05.md, spec 039 Designsprache 2): row 1 lc-money and formatMoney (function: a whole-unit form without minor units); row 5 lc-description-list (function: a status dot with its word per item, statusTone); row 6 lc-progress-bar and lc-progress-ring (function: a neutral color value for shares that are neither good nor bad); rows 2–4 look requests under ADR-0047: lc-table head without uppercase, lc-card subtitle on the kit type scale instead of 13 px, chart legend aligned to the start instead of centred. The file lives in the worktree of spec 039 until the merge, then at finance-intelligence/docs/ux/gaps/designsprache-2-2026-12-05.md.
+
+### Item 9 (20261206-133627-chat-messages-keyboard-stop), added by the owner on 2026-12-06 13:39 to ship in 3.53.0
+
+from: owner
+dir: /Users/eric/Documents/Projekte/life-cockpit/lc-design-system
+date: 2026-12-06 13:36
+
+Follow-ups 074-s1 of request 074: lc-chat `.lc-chat__messages` has no keyboard stop when the history overflows (axe scrollable-region-focusable, WCAG 2.1.1, should-fix, pre-existing; the fix changes the default DOM and needs its own spec and design); details in requests/074-select-count-backlog/release.md Open items and review.md S-1.

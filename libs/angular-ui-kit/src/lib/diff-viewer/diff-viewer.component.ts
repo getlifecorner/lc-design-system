@@ -137,6 +137,29 @@ export class DiffViewerComponent {
    */
   readonly maxLines = input(20_000);
 
+  /**
+   * Accessible name of the scrollable diff (3.53, review 074 X-7). The inline
+   * body and each side-by-side pane are named regions (`role="region"`) and
+   * tab stops, so the keyboard can scroll long lines sideways (WCAG 2.1.1).
+   * Unset or `''`: the inline body is named „{oldLabel} → {newLabel}“ and each
+   * pane by its own label. When set, the inline body is named `regionLabel`
+   * and each pane „{regionLabel}: {label}“. Use a short, localised name that
+   * is unique on the page, such as „Änderung an greet.ts“.
+   * @default undefined
+   */
+  readonly regionLabel = input<string | undefined>(undefined);
+
+  /** The inline body's region name (3.53, X-7). */
+  protected readonly inlineRegionName = computed(
+    () => this.regionLabel() || `${this.oldLabel()} → ${this.newLabel()}`,
+  );
+
+  /** The old (left) pane's region name (3.53, X-7). */
+  protected readonly oldRegionName = computed(() => this.paneRegionName(this.oldLabel()));
+
+  /** The new (right) pane's region name (3.53, X-7). */
+  protected readonly newRegionName = computed(() => this.paneRegionName(this.newLabel()));
+
   private readonly oldLines = computed(() => this.oldText().split('\n'));
   private readonly newLines = computed(() => this.newText().split('\n'));
   protected readonly oldLineCount = computed(() => this.oldLines().length);
@@ -202,6 +225,12 @@ export class DiffViewerComponent {
     }
     return { additions, deletions };
   });
+
+  /** „{regionLabel}: {label}“, or the pane's own label when `regionLabel` is unset or `''`. */
+  private paneRegionName(label: string): string {
+    const name = this.regionLabel();
+    return name ? `${name}: ${label}` : label;
+  }
 
   /** Expand the edit script into numbered lines (removed before added). */
   private numberOps(ops: readonly DiffOp[]): DiffLine[] {

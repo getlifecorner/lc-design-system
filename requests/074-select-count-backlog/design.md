@@ -1,6 +1,6 @@
 # Design 074: lc-select count label and all backlog rows
 
-- **Status:** ready
+- **Status:** revised (review r1 change note; addendum 074-s1 for request.md item 9 at the end, 2026-12-06; part 2 for X-7, lc-diff-viewer, after review s1, 14:24)
 - **Spec:** [spec.md](spec.md), AC-1 to AC-28. Version 3.53.0 (minor). Prototypes and measurements are in `tmp/story-shots/074/design/` (`m1`, `p9`, `menu-anywhere`, `m2`, `c1`, `tip`, `g1`). The baseline is `tmp/story-shots/074/baseline` (3.52.0, 360/1280, light/dark, `--full`, 1464 shots).
 
 ## 1. Approach
@@ -236,3 +236,159 @@ Every new input gets argTypes (`description` and `table.defaultValue`). German s
 **Change note (review r1, 2026-12-06):** (1) My stat-trend choice was wrong. `unicode-bidi` is not inherited, so per CSS 2.1 it never reaches the anonymous flex item that holds the text; only Chromium carries it over. With an explicit block wrapper the sign moves behind the digits again. Use `direction: ltr` + icon `order: 1` instead (§3). `order` beats `row-reverse` because the container baseline then comes from the text in every engine. Cost: the RTL row is 29 (was 31.4). (2) My §3 sketch assumed 2-line table heads. As built, 5 heads left the unit („€“, „%“) alone on a line, so the rule gains `text-wrap: balance`, and the two longest heads take 3 lines. (3) The chat streaming badge failed AA (pre-existing, but shown in *Send Disabled (DE)*), so its ink and pulse change (§5). Deviations X-1, X-2, X-4, X-5 and X-6 are agreed.
 
 **Risks and pitfalls for the build:** ~~`unicode-bidi: plaintext` … V1~~ superseded by the change note above. Keep the rail `::after` rules first and unchanged (two spec pins). Add the rail-tip listeners natively in `afterNextRender` on the aside (`pointerover`/`pointerout`/`focusin`/`focusout`), not as template or host listeners, so the SSR markup and `jsaction` stay unchanged (pitfall 051). Put new dl SCSS before `.lc-dl__sep`. Append the table CSS after `.lc-table__sr-only`. Compat: the combobox label pin (`probe-330`) forbids anchors inside `<label>` (see §2). The dl regexes allow comments, and the header, select and table pins see no change. The modal must not combine `initialFocus` with `cdkTrapFocusAutoCapture` timing assumptions: test both callback orders.
+
+## Addendum 074-s1: keyboard stop for the chat history (request.md item 9, review S-1, 2026-12-06)
+
+Contract: the task in log.md (2026-12-06 13:40). spec.md has no AC for item 9, so S1-1…S1-5 are its testable form. AC-14's ban on default-DOM changes does not apply here (owner, 13:39). Prototypes are in `tmp/story-shots/074/s1/` (`proto` … `proto5`, `proto5-fc`, `proto-rest`; the measure is `proto.js`). The baseline is `tmp/story-shots/074/s1/baseline`: 21 chat stories, 360/1280 L/D, no `--full`, 84 shots, tree = 6925edc.
+
+| AC | Requirement |
+|---|---|
+| S1-1 | `.lc-chat__messages` is a tab stop (`tabindex="0"`) and a named region (`role="region"`) in every state, so the keyboard can scroll an overflowing history (WCAG 2.1.1). axe `scrollable-region-focusable` = 0 in every chat story |
+| S1-2 | The name comes from `regionLabel`: English default `Message history`, German „Nachrichtenverlauf“, checked in a story |
+| S1-3 | `:focus-visible` shows a 2 px ring with ≥ 3:1 in light and dark and `Highlight` in forced colours, and scrolled content never covers it. Mouse focus shows no ring |
+| S1-4 | At rest every chat story renders exactly as before. Focusing moves no content |
+| S1-5 | A German story shows the focused region; *Streaming* and *Typing Indicator* pass axe |
+
+**S1.1 Approach.** Extend `lc-chat` and follow the kit's two scroll regions: the `lc-code-block` body (3.7: static `tabindex="0"`, `role="region"`, name from `regionLabel`) and the `lc-dependency-viewer` canvas (`regionLabel`, inset ring −2 px, the D-7 row of `focus-indicators.spec`). All three use the same input name (pitfall 073).
+- **Always a stop.** A stop only while the history overflows was rejected. It needs a ResizeObserver, the attribute flips while the reader is inside (focus falls to `body` when a cleared history stops overflowing), and it can't be prerendered. An empty or short history costs one Tab, and the named region lets screen-reader users jump to the history.
+- **`region`, not `log`.** `log` is implicitly `aria-live="polite"`, so streamed tokens would be read one by one. The existing announcer, which reads completed turns only, stays the only live source.
+- **Ring.** The ring is the kit outline, inset −2 px. Measured in Chromium (`proto`): a plain inset outline is painted *under* the positioned message parts (timeline dot, bubble, monogram) mid-scroll, because the browser paints an element's own outline before its positioned descendants. The fix makes the scroller a stacking context (`isolation: isolate`) and moves the thread to `z-index: -1` inside it. The thread then paints above the scroller's transparent background and below its outline in any paint model (CSS 2.1 App. E: step 3, before the outline). Hit targets, scroll metrics and the 28 stable at-rest shots stay unchanged (`proto4`, `proto-rest`). A focus-only 2 px border was rejected: it shrinks the scrollport, so scroll anchoring moves the content 2–3 px on focus or blur (`proto2`, `proto3`).
+
+**S1.2 Public API.**
+
+| Kind | Name | Type | Default | Description (JSDoc) |
+|---|---|---|---|---|
+| input | chat `regionLabel` | `string` | `'Message history'` | Accessible name of the scrollable message history (3.53, review 074 S-1). The history is a named region (`role="region"`) and a tab stop, so the keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is unique on the page if it holds several chats. `''` falls back to the default. German: „Nachrichtenverlauf“. |
+
+There is no new output, slot, CSS hook or type. At rest the default renders pixel-identical (28/28 stable shots by hash). The DOM gains `tabindex="0" role="region" aria-label="Message history"` on `.lc-chat__messages` and one Tab stop before the composer (the owner approved this default-DOM change).
+
+**S1.3 Anatomy (360; from 1024 the same ring spans the full width, box 1246 × 344 at 1280).**
+
+```
+┌ lc-chat  border 1 --color-border, radius 18 ───────┐
+│ AI Chat                          [Streaming…]      │ header, divider 1
+├────────────────────────────────────────────────────┤
+│▓ ring 2 px --color-primary-500, offset −2 (inside)▓│ y 56–58 (box 326 × 344 at x 17)
+│▓  padding 16 / 12 (unchanged) → thread, z −1,     ▓│
+│▓  scrolls under the ring                          ▓│
+│▓   ● Assistant …                         13:46    ▓│
+│▓                  ┌ bubble ─────────┐  AE         ▓│
+│▓                  └─────────────────┘             ▓│ y 398–400
+├────────────────────────────────────────────────────┤ input divider 1
+│ ( Nachricht eingeben…                       (→) )  │
+└────────────────────────────────────────────────────┘
+```
+
+| Element | Rule |
+|---|---|
+| `.lc-chat__messages` | `isolation: isolate` plus `@include mix.focus-ring($offset: -2px)` (2 px `--color-primary-500`) |
+| `.lc-chat__thread` | `z-index: -1` (it is already `position: relative`). Add a comment: it depends on the scroller's `isolation`, and without it the thread falls behind the chat background |
+| `.lc-chat:not(.lc-chat--borderless) > .lc-chat__messages:first-child:focus-visible` (`showHeader=false`) | `border-radius: calc(var(--border-radius-lg) - 1px) calc(var(--border-radius-lg) - 1px) 0 0`, measured 17 17 0 0 against the root's 18. Borderless keeps radius 0 |
+| forced colours | add `.lc-chat__messages:focus-visible` to the existing `outline-color: Highlight` list |
+
+**S1.4 States.** At rest: no ring and no change. Focus-visible (Tab, Shift+Tab from the composer, or a script focus with no pointer before it): the ring shows, and arrow keys, Page Up/Down, Home/End and Space scroll natively, with no key handler. Mouse or touch into the history: focus moves to the region (before, it went to `body`) and no ring shows. Hover and active: none (it is not a control). `disabled`: it stays a stop, because reading isn't disabled. Empty or short history: it stays a stop and a region. Streaming and the typing indicator: unchanged, and auto-follow is unaffected (focus moves nothing: scrollTop 316 → 316). Long content: the ring stays unbroken over the dots, bubbles and monograms that pass the edges (`proto5`). Focusable content inside (attachments, links): the region comes first, then those links, then the composer. The name is not visible, so a long German name has no width effect.
+
+**S1.5 Theming (computed, `proto5`).**
+
+| Ring against | Light | Dark |
+|---|---|---|
+| history ground `--color-surface` (ring rgb(32,132,151) L, rgb(132,199,212) D) | 4.37 | 9.13 |
+| outside: root border / header and input divider | 3.54 / 3.53 | 7.66 / 7.76 |
+| page (`bordered=false`) | 4.37 | 9.95 |
+| forced colours | `Highlight` (rgba(5,0,73,.8) emulated) | rgba(0,230,255,.8) |
+
+No new token.
+
+**S1.6 Accessibility.** The div gets `tabindex="0"`, `role="region"` and `aria-label` = `regionLabel` (`''` → the default). It is a landmark, so with several chats on a page the names should differ (axe `landmark-unique`; the JSDoc says so). Tab order: the header has no stops, then the region, the links and buttons inside the messages, the composer, attach and send. Measured on *Streaming*: `div.lc-chat__messages > textarea.lc-chat__input`. The 44 px rule doesn't apply (the region is ≥ 326 × 344). Forced colours use the `Highlight` ring, and nothing animates under reduced motion. There is no new announcement: the name is read on focus.
+
+**S1.7 Texts.**
+
+| Input | EN default | DE |
+|---|---|---|
+| chat `regionLabel` | `Message history` | `Nachrichtenverlauf` |
+
+The name is not visible, so there is no width check. `chatDe` in `chat.stories.ts` gains `regionLabel="Nachrichtenverlauf"`, which changes only the DOM of *Character Limit (DE)* and *Send Disabled (DE)*.
+
+**S1.8 Stories.**
+
+| Story | Expected ID | Args | Shows |
+|---|---|---|---|
+| chat *History Region (DE)* `HistoryRegionDe` (new) | `components-chat--history-region-de` | `lang="de"`, `${chatDe}`, height 520. Eight turns with fixed `Date`s (q1–q2 plus six more German finance turns) so the history overflows at 360 and 1280. In the story view the play focuses `.lc-chat__messages` with `preventScroll`, as *Keyboard Focus* does | S1-2, S1-3, S1-5 |
+| *Streaming*, *Typing Indicator* (source unchanged) | `components-chat--streaming`, `components-chat--typing-indicator` | — | S1-1, S1-5 (axe) |
+
+argTypes: `regionLabel` with a description and `table.defaultValue` `'Message history'`. The meta description gets a 3.53 keyboard line.
+
+**S1.9 Verification.**
+
+| AC | How | Expected |
+|---|---|---|
+| S1-1 | unit: default attributes. `--axe` on all 22 chat stories at 360/1280 L/D | `tabindex="0"`, `role="region"`; 0 violations in 88 shots (prototype: 0 in 16) |
+| S1-2 | unit: default, custom and `''`; the chat case in `i18n-labels.spec`; `aria-label` measured in the new story | `Message history`; `Nachrichtenverlauf`; the default |
+| S1-3 | `focus-indicators.spec` row `['chat/chat.component.scss', '.lc-chat__messages', '-2px']` and the forced `Highlight`. A spec pin that `isolation: isolate` (messages) and `z-index: -1` (thread) exist together. The new story at 360/1280 L/D, focused and scrolled to the middle; `--forced-colors` 360 L/D | outline 2px solid, offset −2px; 4.37 L / 9.13 D; an unbroken ring in the shot; Highlight |
+| S1-4 | `--compare=tmp/story-shots/074/s1/baseline` on empty, touch-targets, pending-attachments(-english), character-limit-de, send-disabled-de and focus-from-outside. The 14 clock-dependent stories by measure; scrollTop before and after `focus()` | 28/28 identical (prototype 28/28); scrollTop equal |
+| S1-5 | the new story plus *Streaming* and *Typing Indicator* with `--axe` | 0 violations |
+
+**Build notes.** Bind the name with `[attr.aria-label]` from a `computed` (`regionLabel() || 'Message history'`), and keep `tabindex` and `role` static. Add the input to the chat case in `i18n-labels.spec`. The changelog draft goes under Fixed (keyboard scrolling of the history, WCAG 2.1.1, S-1) and Added (`regionLabel`). Its Compatibility entry: no API break and no visual change at rest, but one more Tab stop before the composer, the new attributes, and `.lc-chat__thread` now at `z-index: -1` inside an isolated scroller.
+
+### Change note and part 2 (review 074-s1, X-7, 2026-12-06 14:24): keyboard stops in `lc-diff-viewer`
+
+**What was wrong.** S1-1 („0 in every chat story“) is the right contract, but its prototype covered 11 of the 22 chat stories and missed *With Diff Viewer*. At 360 px its two inline `lc-diff-viewer` bodies scroll sideways with nothing focusable (axe `scrollable-region-focusable`, WCAG 2.1.1). This is pre-existing (the template is unchanged since 2026-08-19, and the viewer's own *Side By Side* and *Inline* fail the same way at 360). The design was incomplete; the build is not at fault. **Decision (owner 2026-12-06 14:22):** fix it in 3.53.0 with the chat history's pattern. S1-1 stays as written, and S1-6…S1-8 are added. Prototypes: `tmp/story-shots/074/s2/` (`proto-rest`, `proto-rest-grid`, `proto-focus`, `proto-focus2`, `proto-focus-grid`, `proto-fc`; measure `proto.js`). Baseline: `tmp/story-shots/074/s2/baseline` (5 diff-viewer stories, 360/1280 L/D, 20 shots, tree = c2986ec).
+
+| AC | Requirement |
+|---|---|
+| S1-6 | Every horizontal scroller of `lc-diff-viewer` (the inline `.lc-diff__body` and both side-by-side `.lc-diff__pane`s) is a tab stop (`tabindex="0"`) and a named region (`role="region"`) whenever a diff renders. The too-large notice has no scroller and gets no stop. axe `scrollable-region-focusable` = 0 in every diff-viewer story and in chat *With Diff Viewer* at 360/1280 L/D |
+| S1-7 | The names come from the new input `regionLabel` (see S1.11). A German story shows them |
+| S1-8 | `:focus-visible` shows a 2 px `--color-primary-500` ring inset by 2 px, with ≥ 3:1 against every ground it touches, `Highlight` in forced colours and rounded corners where it meets the root's edge. Line tints span the full scroll width. At rest the 20 baseline shots stay identical |
+
+**S1.10 Approach.** Same as S1.1. The scroller is always a stop: it is prerendered and needs no ResizeObserver, and a diff that doesn't overflow costs one Tab per scroller (as in `lc-code-block`). Side by side has two independent scrollers, so it gets two stops (old, then new). Merging them into one scroller would change the layout. No `isolation` is needed: the diff lines are not positioned, so the scroller's outline paints above them (measured: the ring stays unbroken at scrollLeft 40). **While there (in scope):** the line tints and the pane header stopped at the visible width (`.lc-diff__line` was as wide as the scrollport), so a keyboard scroll showed cut-off tints. `display: grid` on the scroller makes every row as wide as the widest line. Measured: rows 458 = scrollWidth 458 (inline 360), their right edge = the scroller's right edge at the scroll end, and 20/20 shots identical at rest.
+
+**S1.11 Public API.**
+
+| Kind | Name | Type | Default | Description (JSDoc) |
+|---|---|---|---|---|
+| input | diff-viewer `regionLabel` | `string \| undefined` | `undefined` | Accessible name of the scrollable diff (3.53, review 074 X-7). The inline body and each side-by-side pane are named regions (`role="region"`) and tab stops, so the keyboard can scroll long lines sideways (WCAG 2.1.1). Unset or `''`: the inline body is named „{oldLabel} → {newLabel}“ and each pane by its own label. When set, the inline body is named `regionLabel` and each pane „{regionLabel}: {label}“. Use a short, localised name that is unique on the page, such as „Änderung an greet.ts“. |
+
+There is no new output, slot, hook or type, and no new built-in text: the fallback is made from the consumer's labels. Same name and pattern as code-block, dependency-viewer and chat (`regionLabel`, pitfall 073). Build note: add three `computed`s (`inlineRegionName`, `oldRegionName`, `newRegionName`), bind them with `[attr.aria-label]`, and keep `tabindex` and `role` static.
+
+**S1.12 Anatomy and rules** (360, *Inline*: the ring box is 326 × 270 at x 17 below the file-label header. *Side By Side*: the panes are 162/163 × 296, the ring includes the pane header. From 1024 the same, full width).
+
+| Element | Rule |
+|---|---|
+| `.lc-diff__body`, `.lc-diff__pane` | `display: grid` (full-width rows) and `@include mix.focus-ring($offset: -2px)` (needs `@use '../../styles/mixins' as mix;`) |
+| `.lc-diff__body:focus-visible` | `border-end-start-radius: 7px; border-end-end-radius: 7px`, the root's raw 8 px minus its 1 px border. Without it the root's `overflow: hidden` cuts the ring's bottom corners |
+| `.lc-diff__pane--left:focus-visible` / `--right` | `border-end-start-radius: 7px` / `border-end-end-radius: 7px` (logical, so RTL's flipped columns stay right) |
+| forced colours | `.lc-diff__body:focus-visible, .lc-diff__pane:focus-visible { outline-color: Highlight }` |
+
+**S1.13 States.** At rest nothing changes (20/20 shots). Focus-visible (Tab, or a script focus): the ring shows, and Left/Right, Home/End and Space scroll natively, with no key handler. A mouse click focuses the scroller with no ring (UA heuristic). There are no hover, active or disabled states. A diff with no overflow stays a stop. The too-large notice has no stop. Known limit (pre-existing, no finding): the pane header scrolls with its pane, so at scrollLeft 40 the label „After“ is out of view. A sticky header would be a positioned child above the ring, which is out of scope. Long German labels have no width effect, because the name is not visible.
+
+**S1.14 Theming and accessibility (computed in `proto-focus`, ring rgb(32,132,151) L / rgb(132,199,212) D).**
+
+| Ring against | Light | Dark |
+|---|---|---|
+| ground `--color-surface` / page | 4.37 | 9.13 (page 9.95) |
+| pane header `--color-surface-2` | 4.18 | 7.58 |
+| added line `--color-success-subtle` | 4.00 | 6.79 |
+| removed line `--color-error-subtle` | 3.81 | 8.80 |
+| root border `--color-border` | 3.54 | 6.84 |
+| forced colours | Highlight rgba(5,0,73,.8) | rgba(0,230,255,.8) |
+
+There is no new token. Tab order: the stats bar and headers have no stops, then the inline body, or the old pane and then the new pane. Inside `lc-chat` the order is history region > diff bodies > composer (measured: `lc-diff__body 0` is the only stop in *Inline*). The 44 px rule doesn't apply, because the regions are ≥ 162 × 62. Nothing animates. There is no announcement: the name is read on focus. Several diffs on one page should get distinct `regionLabel`s (axe `landmark-unique`, best practice; the JSDoc says so).
+
+**S1.15 Texts and stories.**
+
+| Story | Expected ID | Args | Shows |
+|---|---|---|---|
+| diff-viewer *Keyboard Region (DE)* `KeyboardRegionDe` (new) | `data-display-diff-viewer--keyboard-region-de` | `lang="de"` wrapper, `oldCode`/`newCode`, `mode: 'side-by-side'`, `oldLabel: 'Vorher'`, `newLabel: 'Nachher'`, `regionLabel: 'Änderung an greet.ts'`. In the story view the play focuses `.lc-diff__pane--right` with `preventScroll`, as chat *History Region (DE)* does | S1-6…S1-8: the names „Änderung an greet.ts: Vorher“ / „…: Nachher“, ring and radius at 360 (overflows) and 1280 |
+| chat *With Diff Viewer* (changed, DOM only) | `components-chat--with-diff-viewer` | `data.diffLabel` on the two messages, „Änderung: Ziel und Zielgruppe“ / „Änderung: Checkliste“, bound as `[regionLabel]="msg.data.diffLabel"` | S1-1, S1-6 (axe), distinct landmark names |
+
+argTypes: `regionLabel` with a description and `table.defaultValue` `undefined`. Also give `oldLabel`/`newLabel` their missing `table.defaultValue` (`'Original'`/`'Modified'`). The meta description gets a 3.53 keyboard line.
+
+**S1.16 Verification.**
+
+| AC | How | Expected |
+|---|---|---|
+| S1-6 | unit: attributes in inline and side by side, none in the too-large notice, tab order. `--axe` on the 6 diff-viewer stories and chat *With Diff Viewer* at 360/1280 L/D | `tabindex="0"`, `role="region"`; 0 violations (prototype: 0 in 20 + 8 + 4) |
+| S1-7 | unit: default names („v1.0 → v2.0“, „Before“/„After“), set names, `''` → the fallback. `aria-label` measured in the new story | as S1.11 |
+| S1-8 | `focus-indicators.spec` rows `.lc-diff__body` and `.lc-diff__pane` at `-2px`, plus the forced `Highlight`. The new story at 360/1280 L/D focused at scrollLeft 40; `--forced-colors` 360 L/D; row width = scrollWidth; `--compare=tmp/story-shots/074/s2/baseline` on the 5 existing stories | 2px solid, −2px, radius 0 0 7 7 / 0 0 0 7 / 0 0 7 0 (LTR); Highlight; 20/20 identical |
+
+Changelog: under Fixed, keyboard scrolling of `lc-diff-viewer` (WCAG 2.1.1, X-7) and full-width line tints. Under Added, diff-viewer `regionLabel`. Under Compatibility, no API break and no change at rest, but one Tab stop per inline diff and two per side-by-side diff, the new attributes, and `display: grid` on the scrollers.

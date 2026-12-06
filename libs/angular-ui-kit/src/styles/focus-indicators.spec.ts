@@ -66,6 +66,11 @@ const rings: [string, string, string][] = [
   // Review 042 r1: inset, an outside ring measured 2.19:1 on an over-limit column (light).
   ['kanban-board/kanban-board.component.scss', '.lc-kanban__card', '-2px'],
   ['dependency-viewer/dependency-viewer.component.scss', '.dep-viewer__canvas--scroll', '-2px'],
+  // 3.53 (review 074 S-1): the chat history region, inset like the dep canvas.
+  ['chat/chat.component.scss', '.lc-chat__messages', '-2px'],
+  // 3.53 (review 074 X-7): the diff viewer's scrollers, inset like the chat history.
+  ['diff-viewer/diff-viewer.component.scss', '.lc-diff__body', '-2px'],
+  ['diff-viewer/diff-viewer.component.scss', '.lc-diff__pane', '-2px'],
 ];
 
 describe('Focus indicators (request 042)', () => {

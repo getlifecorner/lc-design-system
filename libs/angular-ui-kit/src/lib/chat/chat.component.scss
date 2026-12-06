@@ -93,9 +93,23 @@
   flex-direction: column;
   padding-block: var(--lc-chat-messages-pad-block);
   padding-inline: var(--lc-chat-messages-pad-inline);
+  // 3.53 (review 074 S-1): the history is a named tab stop. Its ring sits 2 px
+  // inside; the stacking context lets the thread (z-index -1) scroll under it.
+  isolation: isolate;
+  @include mix.focus-ring($offset: -2px);
+}
+
+// Without a header the history is the root's first child: its ring follows
+// the root's rounded top corners (radius 18 → 17, inside the 1 px border).
+.lc-chat:not(.lc-chat--borderless) > .lc-chat__messages:first-child:focus-visible {
+  border-radius: calc(var(--border-radius-lg) - 1px) calc(var(--border-radius-lg) - 1px) 0 0;
 }
 
 .lc-chat__thread {
+  // 3.53 (S-1): painted below the history's focus ring. This depends on the
+  // `isolation` of `.lc-chat__messages`: without it the thread falls behind
+  // the chat background.
+  z-index: -1;
   position: relative;
   width: 100%;
   max-width: var(--lc-chat-content-width, 46rem);
@@ -692,7 +706,8 @@
   .lc-chat__send-btn:focus-visible,
   .lc-chat__attach-btn:focus-visible,
   .lc-chat__pending-remove:focus-visible,
-  .lc-chat__attachment:focus-visible {
+  .lc-chat__attachment:focus-visible,
+  .lc-chat__messages:focus-visible {
     outline-color: Highlight;
   }
 }

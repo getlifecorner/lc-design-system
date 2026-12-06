@@ -91,6 +91,11 @@ See the *With File Upload* story for a full example.
 (\`characterCountLabel\`); \`sendDisabled\` blocks sending while the field stays editable
 (\`sendDisabledLabel\` says why); the public method \`focusInput()\` puts the cursor into the
 field from outside, e.g. after opening an \`lc-modal\` with the chat.
+
+**3.53 keyboard:** the message history is a named region (\`role="region"\`, \`regionLabel\`,
+default „Message history“) and a tab stop before the composer, so arrow keys, Page Up/Down,
+Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring inside its edge
+(\`Highlight\` in forced colours); a mouse click shows none.
 `,
       },
     },
@@ -117,6 +122,12 @@ field from outside, e.g. after opening an \`lc-modal\` with the chat.
       control: 'text',
       description: '3.53: why sending is blocked (`sendDisabled`); read with the field and the send button, not shown. German: „Senden ist gerade nicht möglich“.',
       table: { defaultValue: { summary: "'Sending is not possible right now'" } },
+    },
+    regionLabel: {
+      control: 'text',
+      description:
+        '3.53 (review 074 S-1): accessible name of the scrollable message history. The history is a named region (`role="region"`) and a tab stop, so the keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is unique on the page if it holds several chats. `\'\'` falls back to the default. German: „Nachrichtenverlauf“.',
+      table: { defaultValue: { summary: "'Message history'" } },
     },
   },
 };
@@ -371,6 +382,7 @@ const diffMessages: ChatMessage[] = [
     timestamp: t(3),
     data: {
       diff: true,
+      diffLabel: 'Änderung: Ziel und Zielgruppe',
       oldText: docOld,
       newText: docNew,
     },
@@ -383,6 +395,7 @@ const diffMessages: ChatMessage[] = [
     timestamp: t(1),
     data: {
       diff: true,
+      diffLabel: 'Änderung: Checkliste',
       oldText: docNew,
       newText: docNew + `\n\n## Checkliste\n\n- [ ] Erster Punkt\n- [ ] Zweiter Punkt\n- [ ] Dritter Punkt`,
     },
@@ -420,6 +433,7 @@ export const WithDiffViewer: Story = {
                   mode="inline"
                   [showLineNumbers]="false"
                   [contextLines]="3"
+                  [regionLabel]="msg.data.diffLabel"
                 />
               </div>
             }
@@ -433,7 +447,7 @@ export const WithDiffViewer: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Agent-Nachrichten können einen eingebetteten Diff-Viewer enthalten, um Änderungen am Dokument direkt im Chat sichtbar zu machen. Nutze `data.diff`, `data.oldText` und `data.newText` auf der ChatMessage zusammen mit einem custom `#messageTemplate`.',
+        story: 'Agent-Nachrichten können einen eingebetteten Diff-Viewer enthalten, um Änderungen am Dokument direkt im Chat sichtbar zu machen. Nutze `data.diff`, `data.oldText` und `data.newText` auf der ChatMessage zusammen mit einem custom `#messageTemplate`. 3.53: `data.diffLabel` gibt jedem Diff über `regionLabel` einen eigenen Namen für seinen scrollbaren Bereich (Tab-Stopp).',
       },
     },
   },
@@ -630,7 +644,7 @@ const questionMessages: ChatMessage[] = [
 
 /** German composer texts (request 074). */
 const chatDe =
-  'title="Fragen" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich"';
+  'title="Fragen" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
 
 /** Types `text` into the story's composer the way the browser reports it (one input event). */
 const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
@@ -755,5 +769,42 @@ export const FocusFromOutside: Story = {
     await new Promise((resolve) => setTimeout(resolve, 100));
     canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
     await new Promise((resolve) => setTimeout(resolve, 400));
+  },
+};
+
+/** The „Fragen“ dialog with eight turns, so the history overflows at 360 and 1280 px (review 074 S-1). */
+const historyMessages: ChatMessage[] = [
+  ...questionMessages,
+  { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+  { id: 'q4', role: 'agent', content: 'Vor allem die Cloud-Lizenzen (+86.000 €) und externe Beratung im Projekt „Rechenzentrum 2027“ (+61.000 €). Der Arbeitsplatzservice lag 12.000 € unter dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) },
+  { id: 'q5', role: 'user', content: 'Wie sieht der Vergleich zum Vorjahresmonat aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 20) },
+  { id: 'q6', role: 'agent', content: 'Im Oktober 2025 lagen die IT-Kosten bei 4,51 Mio. €. Das entspricht einem Anstieg um 6,9 %, getrieben vor allem durch die Lizenzpreise.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 21) },
+  { id: 'q7', role: 'user', content: 'Und die Prognose für Dezember?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 23) },
+  { id: 'q8', role: 'agent', content: 'Für Dezember erwarten wir 5,04 Mio. €. Damit läge das Gesamtjahr bei 57,3 Mio. € und 1,8 % über dem Budget.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 24) },
+];
+
+/** 3.53 (review 074 S-1): the message history as a named tab stop, focused. */
+export const HistoryRegionDe: Story = {
+  name: 'History Region (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (review 074 S-1, WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px;">
+        <lc-chat ${chatDe} [messages]="messages"></lc-chat>
+      </div>
+    `,
+    props: { messages: historyMessages },
+    moduleMetadata: { imports: [ChatComponent] },
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLElement>('.lc-chat__messages')?.focus({ preventScroll: true });
   },
 };

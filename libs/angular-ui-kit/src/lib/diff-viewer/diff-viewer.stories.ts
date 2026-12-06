@@ -15,8 +15,14 @@ const meta: Meta<DiffViewerComponent> = {
     showLineNumbers: { control: 'boolean', description: 'Show line numbers alongside the diff', table: { defaultValue: { summary: 'true' } } },
     contextLines: { control: 'number', description: 'Number of surrounding unchanged lines to show (Infinity = all)', table: { defaultValue: { summary: 'Infinity' } } },
     maxLines: { control: 'number', description: 'Per-side line cap; above it a "diff too large" notice is shown instead of a diff', table: { defaultValue: { summary: '20000' } } },
-    oldLabel: { control: 'text', description: 'Label for the old/before panel' },
-    newLabel: { control: 'text', description: 'Label for the new/after panel' },
+    oldLabel: { control: 'text', description: 'Label for the old/before panel', table: { defaultValue: { summary: "'Original'" } } },
+    newLabel: { control: 'text', description: 'Label for the new/after panel', table: { defaultValue: { summary: "'Modified'" } } },
+    regionLabel: {
+      control: 'text',
+      description:
+        '3.53 (review 074 X-7): accessible name of the scrollable diff. The inline body and each side-by-side pane are named regions (`role="region"`) and tab stops, so the keyboard can scroll long lines sideways (WCAG 2.1.1). Unset or `\'\'`: the inline body is named „{oldLabel} → {newLabel}“ and each pane by its own label. When set, the inline body is named `regionLabel` and each pane „{regionLabel}: {label}“. Use a short, localised name that is unique on the page, such as „Änderung an greet.ts“.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
   },
   parameters: {
     docs: {
@@ -33,6 +39,12 @@ Diff viewer for comparing two texts, highlighting additions and removals.
 - Custom panel labels (old / new)
 - Color-coded lines (green = added, red = removed)
 - Dark mode compatible
+
+**3.53 keyboard:** the inline body and each side-by-side pane are named regions
+(\`role="region"\`, \`regionLabel\`) and tab stops, so Left/Right, Home/End and Space scroll
+long lines sideways (WCAG 2.1.1). Keyboard focus shows a 2 px ring inside the edge
+(\`Highlight\` in forced colours); a mouse click shows none. The line tints span the whole
+scroll width.
         `,
       },
     },
@@ -124,5 +136,45 @@ export const Identical: Story = {
     newText: 'Same content\non both sides',
     oldLabel: 'File A',
     newLabel: 'File B',
+  },
+};
+
+/** 3.53 (review 074 X-7): both side-by-side panes as named tab stops, the new one focused. */
+export const KeyboardRegionDe: Story = {
+  name: 'Keyboard Region (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (review 074 X-7, WCAG 2.1.1): each pane is a tab stop and a region, named „Änderung an greet.ts: Vorher“ and „Änderung an greet.ts: Nachher“ (`regionLabel="Änderung an greet.ts"`; unset, each pane is named by its own label), so a keyboard user can scroll long lines sideways with Left/Right, Home/End and Space: first the old pane, then the new one. An inline diff has one stop. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground it touches), with rounded corners where it meets the frame; `Highlight` in forced colours. A mouse click focuses a pane without a ring. The line tints and the pane header span the whole scroll width. The new pane is focused as Tab would focus it (in the story view).',
+      },
+    },
+  },
+  args: {
+    oldText: oldCode,
+    newText: newCode,
+    mode: 'side-by-side',
+    oldLabel: 'Vorher',
+    newLabel: 'Nachher',
+    regionLabel: 'Änderung an greet.ts',
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de">
+        <lc-diff-viewer
+          [oldText]="oldText"
+          [newText]="newText"
+          [mode]="mode"
+          [oldLabel]="oldLabel"
+          [newLabel]="newLabel"
+          [regionLabel]="regionLabel"
+        />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLElement>('.lc-diff__pane--right')?.focus({ preventScroll: true });
   },
 };

@@ -383,11 +383,13 @@ describe('Translatable labels (i18n)', () => {
     expect(cmp.formatTime(when)).toBe(when.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
     expect(attr(f.nativeElement, '.lc-chat__attach-btn')).toBe('Datei anhängen');
     expect(attr(f.nativeElement, '.lc-chat__send-btn')).toBe('Send');
+    expect(attr(f.nativeElement, '.lc-chat__messages')).toBe('Message history');
     expect(cmp.statusLabel('warning')).toBe('Warnung:');
     set(f, {
       locale: 'en-US',
       attachAriaLabel: 'Attach file',
       sendAriaLabel: 'Senden',
+      regionLabel: 'Nachrichtenverlauf',
       statusInfoLabel: 'Info',
       statusSuccessLabel: 'Done:',
       statusWarningLabel: 'Warning:',
@@ -396,6 +398,7 @@ describe('Translatable labels (i18n)', () => {
     expect(cmp.formatTime(when)).toBe(when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
     expect(attr(f.nativeElement, '.lc-chat__attach-btn')).toBe('Attach file');
     expect(attr(f.nativeElement, '.lc-chat__send-btn')).toBe('Senden');
+    expect(attr(f.nativeElement, '.lc-chat__messages')).toBe('Nachrichtenverlauf');
     expect(cmp.statusLabel('warning')).toBe('Warning:');
     expect(cmp.statusLabel('success')).toBe('Done:');
     expect((f.componentInstance as unknown as { removeAttachmentAriaLabel: () => string }).removeAttachmentAriaLabel()).toBe('Entfernen:');

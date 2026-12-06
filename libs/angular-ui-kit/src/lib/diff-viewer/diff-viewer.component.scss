@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .lc-diff {
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -34,8 +36,20 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+// 3.53 (review 074 X-7): the scrollers are named tab stops. `display: grid`
+// makes every row (and the pane header) as wide as the widest line, so the
+// tints span the whole scroll width; the ring sits 2 px inside.
 .lc-diff__body {
+  display: grid;
   overflow-x: auto;
+  @include mix.focus-ring($offset: -2px);
+}
+
+// The ring's bottom corners follow the root's (8 px, 7 inside its 1 px
+// border); without this the root's `overflow: hidden` cuts them.
+.lc-diff__body:focus-visible {
+  border-end-start-radius: 7px;
+  border-end-end-radius: 7px;
 }
 
 .lc-diff__side-by-side {
@@ -44,11 +58,30 @@
 }
 
 .lc-diff__pane {
+  display: grid;
   overflow-x: auto;
   min-width: 0;
+  @include mix.focus-ring($offset: -2px);
 
   &--left {
     border-right: 1px solid var(--color-border);
+  }
+}
+
+// Logical, so RTL's flipped columns keep the outer corner.
+.lc-diff__pane--left:focus-visible {
+  border-end-start-radius: 7px;
+}
+
+.lc-diff__pane--right:focus-visible {
+  border-end-end-radius: 7px;
+}
+
+// Forced colours: the rings are Highlight (request 042).
+@media (forced-colors: active) {
+  .lc-diff__body:focus-visible,
+  .lc-diff__pane:focus-visible {
+    outline-color: Highlight;
   }
 }
 

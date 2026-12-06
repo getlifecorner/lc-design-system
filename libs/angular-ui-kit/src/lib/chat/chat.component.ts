@@ -296,6 +296,16 @@ export class ChatComponent {
    */
   readonly sendDisabledLabel = input('Sending is not possible right now');
 
+  /**
+   * Accessible name of the scrollable message history (3.53, review 074 S-1).
+   * The history is a named region (`role="region"`) and a tab stop, so the
+   * keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is
+   * unique on the page if it holds several chats. `''` falls back to the
+   * default. German: „Nachrichtenverlauf“.
+   * @default 'Message history'
+   */
+  readonly regionLabel = input('Message history');
+
   /** Emits when user sends a message. */
   messageSend = output<ChatSendEvent>();
 
@@ -312,6 +322,9 @@ export class ChatComponent {
   /** Ids of the counter and of the hidden reason (`aria-describedby`, 3.53). */
   protected readonly counterId = `${this.inputId}-counter`;
   protected readonly reasonId = `${this.inputId}-reason`;
+
+  /** The history region's name: `regionLabel`, `''` falls back to the default (3.53, S-1). */
+  protected readonly regionName = computed(() => this.regionLabel() || 'Message history');
 
   /** 0 below 80 % of `maxLength`, 1 from 80 %, 2 at the limit (3.53). */
   private readonly countStage = computed(() => {
