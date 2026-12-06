@@ -49,6 +49,12 @@ const meta: Meta<SelectComponent> = {
         '3.52 (request 073): whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-input. No effect without `label`.',
       table: { defaultValue: { summary: 'true' } },
     },
+    selectedCountLabel: {
+      control: 'text',
+      description:
+        '3.53 (073-F1): text of a `multiple` trigger with 2 or more values, with `{n}` replaced by their number. German: „{n} ausgewählt“. One value shows its label and none the placeholder, as before.',
+      table: { defaultValue: { summary: "'{n} selected'" } },
+    },
   },
   parameters: {
     docs: {
@@ -70,6 +76,7 @@ Select component for dropdown option selection.
   reserve the button's room only while it is shown (see *Without Clear Button*)
 - 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
   \`required\` adds a \`*\` (\`requiredIndicator\`). \`ariaLabel\` wins over \`label\` when both are set (see *With Label*)
+- 3.53: \`selectedCountLabel\` translates the "2 selected" text of a \`multiple\` trigger (\`{n}\` = the count, see *Multiple (DE)*)
 `,
       },
     },
@@ -642,7 +649,7 @@ export const LabelsInAFormDe: Story = {
     docs: {
       description: {
         story:
-          '3.52 (request 073, finance-intelligence simulation row 1): a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select is 40 px high, the combobox frame 42 px, as before).',
+          '3.52 (request 073, finance-intelligence simulation row 1): a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select is 40 px high, the combobox frame 42 px, as before). 3.53 (073-n2, 073-n3): the number-input label takes the same ink and top as the others, and the combobox is `required` with the same `*` as the select.',
       },
     },
   },
@@ -660,9 +667,56 @@ export const LabelsInAFormDe: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); max-width: 45rem; gap: 1rem;">
         <lc-select label="Art der Änderung" [required]="true" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="changeKindOptions"></lc-select>
-        <lc-combobox label="Vertrag oder Leistung" placeholder="Suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" [options]="contracts" />
+        <lc-combobox label="Vertrag oder Leistung" [required]="true" placeholder="Suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" [options]="contracts" />
         <lc-select label="Ab (Monat)" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="monthOptions"></lc-select>
         <lc-number-input label="Änderung in Prozent" suffix="%"></lc-number-input>
+      </div>
+    `,
+  }),
+};
+
+/** Contract kinds (request 074, 073-F1): 12 options for the count text. */
+const contractKindOptions = [
+  'Rechenzentrum',
+  'Arbeitsplatzservice',
+  'Lizenzen',
+  'Wartung',
+  'Beratung',
+  'Telekommunikation',
+  'Druckdienste',
+  'Cloud-Dienste',
+  'Sicherheit',
+  'Schulungen',
+  'Hardwareleasing',
+  'Sonstiges',
+].map((label, i) => ({ value: `k-${i + 1}`, label }));
+
+/** 3.53 (request 074, 073-F1): the count text of a multiple select, in German. */
+export const MultipleDe: Story = {
+  name: 'Multiple (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, 073-F1): `selectedCountLabel="{n} ausgewählt"` translates the count text of a `multiple` trigger with 2 or more values (`{n}` = the count). Full width with 2 of 12 selected, and a 160 px select with all 12: the text stays on one line and ends in an ellipsis where it does not fit. The last select keeps the English default „2 selected“. One value still shows its label and none the placeholder.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [SelectComponent, FormsModule] },
+    props: {
+      contractKindOptions,
+      two: ['k-1', 'k-2'],
+      all: contractKindOptions.map((option) => option.value),
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+          <lc-select label="Vertragsarten" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" selectedCountLabel="{n} ausgewählt" [multiple]="true" [options]="contractKindOptions" [ngModel]="two"></lc-select>
+          <lc-select style="width: 160px;" label="Alle Arten" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" selectedCountLabel="{n} ausgewählt" [multiple]="true" [options]="contractKindOptions" [ngModel]="all"></lc-select>
+        </div>
+        <lc-select label="Contract kinds" placeholder="Choose" [multiple]="true" [options]="contractKindOptions" [ngModel]="two"></lc-select>
       </div>
     `,
   }),

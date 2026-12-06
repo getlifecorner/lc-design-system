@@ -38,6 +38,9 @@ export type StackedBarOrientation = 'vertical' | 'horizontal';
  */
 export type StackedBarVariant = 'chart' | 'band';
 
+/** Where the legend sits (3.53): `center` (default) or `start`. */
+export type StackedBarChartLegendAlign = 'center' | 'start';
+
 /** Percentages are rounded so the prerendered markup is the same everywhere. */
 const roundPercent = (value: number): number => Math.round(value * 10000) / 10000;
 
@@ -119,6 +122,13 @@ export class StackedBarChartComponent {
   /** Show the value inside each segment (when it fits) and the total at the end of each stack. */
   showValues = input<boolean>(false);
   showLegend = input<boolean>(true);
+  /**
+   * Where the legend sits (3.53, finance-intelligence designsprache-2 row
+   * 4): `center` (as before) or `start`, at the chart's start edge (the left,
+   * the right in RTL), wrapping from there. Order, colours and dots stay.
+   * @default 'center'
+   */
+  readonly legendAlign = input<StackedBarChartLegendAlign>('center');
   showGrid = input<boolean>(true);
   barGap = input<number>(0.3);
 

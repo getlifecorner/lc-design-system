@@ -38,6 +38,13 @@
   justify-content: center;
 }
 
+// 3.53 (request 074, designsprache-2 row 4): `legendAlign="start"`; the
+// column centres its items, so the legend stretches to the chart's width.
+.lc-donut-chart__legend--start {
+  justify-content: flex-start;
+  align-self: stretch;
+}
+
 .lc-donut-chart__legend-item {
   display: flex;
   align-items: center;

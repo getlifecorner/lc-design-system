@@ -36,6 +36,8 @@ formatMoney(-4217, 'EUR', { locale: 'de-DE', showCurrency: false });
 // { text: '−42,17', spoken: 'minus 42,17 Euro' }
 formatMoneyRange(999, 1299, 'EUR', { locale: 'de-DE' }); // 3.29
 // { text: '9,99 € bis 12,99 €', spoken: '9,99 Euro bis 12,99 Euro' }
+formatMoney(52253040, 'EUR', { locale: 'de-DE', precision: 'whole' }); // 3.53
+// { text: '522.530 €', spoken: '522.530 Euro' }
 \`\`\`
         `,
       },
@@ -88,6 +90,13 @@ formatMoneyRange(999, 1299, 'EUR', { locale: 'de-DE' }); // 3.29
       control: 'text',
       description: "3.29: word between the amounts of a range, shown and spoken; empty: „bis“ for German (de), 'to' for every other locale",
       table: { defaultValue: { summary: "''" } },
+    },
+    precision: {
+      control: 'inline-radio',
+      options: ['minor', 'whole'],
+      description:
+        '3.53 (request 074, designsprache-2 row 1): `whole` shows whole units („522.530 €“), rounded half away from zero on the exact minor-unit integer; a rounded zero shows „0 €“ without a sign (`auto`); the spoken text matches. Currencies with 0 minor units are unchanged; a range uses it for both amounts. `formatMoney` and `formatMoneyRange` take the same option',
+      table: { defaultValue: { summary: "'minor'" } },
     },
   },
 };
@@ -312,5 +321,52 @@ export const NumberColumn: Story = {
           </div>
         }
       </div>`,
+  }),
+};
+
+/** The amounts of AC-23 (request 074, designsprache-2 row 1), each with its minor-unit form beside it. */
+const WHOLE_ROWS: { label: string; amount: number; currency: string; sign?: 'auto' | 'always'; to?: number }[] = [
+  { label: 'Ist', amount: 52253040, currency: 'EUR' },
+  { label: 'Abweichung', amount: 123747050, currency: 'EUR', sign: 'always' },
+  { label: 'Rundung', amount: -50, currency: 'EUR' },
+  { label: 'Null', amount: -40, currency: 'EUR' },
+  { label: 'Spanne', amount: 999, currency: 'EUR', to: 1250 },
+  { label: 'Yen', amount: 4217, currency: 'JPY' },
+  { label: 'Dinar', amount: 1234567, currency: 'KWD' },
+];
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 1): whole units. */
+export const WholeUnitsDe: Story = {
+  name: 'Whole Units (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 1): `precision="whole"` (right column) next to the default `minor` (left), `de-DE`. 52253040 cents read „522.530 €“ instead of „522.530,00 €“, „+1.237.471 €“ (half away from zero, `signDisplay="always"`) no longer breaks at 360 px, −50 cents give „−1 €“ („minus 1 Euro“) and −40 cents „0 €“ without a sign. The range uses it for both amounts; JPY (0 minor units) is unchanged and KWD rounds to whole dinars. The rounding works on the exact integer, never through a float; the spoken text matches.',
+      },
+    },
+  },
+  render: () => ({
+    props: { rows: WHOLE_ROWS },
+    template: `
+      <table lang="de" style="border-collapse: collapse; font-size: 14px; color: var(--color-text-primary);">
+        <thead>
+          <tr>
+            <th scope="col" style="text-align: start; padding: 4px 12px 4px 0; color: var(--color-text-secondary); font-weight: 500;">Betrag</th>
+            <th scope="col" style="text-align: end; padding: 4px 12px; color: var(--color-text-secondary); font-weight: 500;">minor</th>
+            <th scope="col" style="text-align: end; padding: 4px 0 4px 12px; color: var(--color-text-secondary); font-weight: 500;">whole</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.label) {
+            <tr>
+              <th scope="row" style="text-align: start; padding: 4px 12px 4px 0; font-weight: 400;">{{ row.label }}</th>
+              <td style="text-align: end; padding: 4px 12px;"><lc-money [amountMinor]="row.amount" [currency]="row.currency" locale="de-DE" [signDisplay]="row.sign ?? 'auto'" [rangeToMinor]="row.to" /></td>
+              <td style="text-align: end; padding: 4px 0 4px 12px;"><lc-money [amountMinor]="row.amount" [currency]="row.currency" locale="de-DE" [signDisplay]="row.sign ?? 'auto'" [rangeToMinor]="row.to" precision="whole" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
   }),
 };

@@ -401,6 +401,9 @@ export class MenuComponent implements OnDestroy {
    * the projected trigger it does not flip, as the other values). With
    * `maxHeight="room"` a side panel is the viewport less 32 px high and never
    * flips the side. At a point `anchor`, the point's positions apply.
+   * At 360 px a side position needs 16 px of room beside the anchor (the two
+   * 8 px viewport margins); with less, the panel is pushed to a gap of about 0
+   * and may cover a centred anchor.
    * @default 'bottom-right'
    */
   readonly position = input<MenuPosition>('bottom-right');

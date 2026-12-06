@@ -56,6 +56,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   weight in the `[card-footer]` slot the same width
  * - Collapsible (3.36): `collapsible` with `[(expanded)]` turns the head into
  *   one toggle that opens and closes the body and footer
+ * - Subtitle size hook (3.53): `--lc-card-subtitle-size` (default `.8125rem`,
+ *   13 px); `var(--typography-font-size-xs)` sets the 12 px step of the type
+ *   scale
  *
  * @example
  * ```html
@@ -105,7 +108,9 @@ export class CardComponent {
   title = input<string | undefined>(undefined);
 
   /**
-   * Optional subtitle rendered below the title.
+   * Optional subtitle rendered below the title. Its size is the public hook
+   * `--lc-card-subtitle-size` (3.53, default `.8125rem`).
+   * @default undefined
    */
   subtitle = input<string | undefined>(undefined);
 

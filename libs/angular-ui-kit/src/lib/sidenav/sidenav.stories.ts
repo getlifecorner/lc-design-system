@@ -2090,7 +2090,8 @@ const GROUP_RAIL_EN: NavigationItem[] = [
   template: `
     @if (rtl()) {
       <div lang="en" dir="rtl">
-        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Last choice: {{ last() }}</p>
+        <!-- 3.53 (072-n4): itemClicked fires for groups too, so the line names the last event, not a choice. -->
+        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Last event: {{ last() }}</p>
         <div style="display: flex; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
           <lc-sidenav [isOpen]="true" mode="docked" position="right" width="280px" [(collapsed)]="collapsed" [items]="itemsEn" [railItems]="railEn" [railGroupMenu]="true"
                       activeRoute="/stamm/objekttypen" ariaLabel="Areas" brandName="USM X" brandSubtitle="Customizing" brandLetter="X" [showCollapseToggle]="true"
@@ -2100,7 +2101,7 @@ const GROUP_RAIL_EN: NavigationItem[] = [
       </div>
     } @else {
       <div lang="de">
-        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Letzte Auswahl: {{ last() }}</p>
+        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Letztes Ereignis: {{ last() }}</p>
         <div style="display: flex; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
           <lc-sidenav [isOpen]="true" mode="docked" width="280px" [(collapsed)]="collapsed" [items]="items" [railItems]="rail" [railGroupMenu]="true"
                       activeRoute="/stamm/objekttypen" ariaLabel="Bereiche" brandName="USM X" brandSubtitle="Customizing" brandLetter="X" [showCollapseToggle]="true"
@@ -2137,7 +2138,7 @@ export const RailGroupMenu: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n1): `railGroupMenu` on the docked, collapsed rail: „Stammdaten“ and „Prüfungen“ are `railItems` entries with `children`, so they are menu buttons (`aria-haspopup="menu"`, `aria-expanded`). A press, Enter, Space or ArrowRight opens the children in an `lc-menu` beside the rail, 8 px outside its edge and level with the item (anchored to a hidden box over the rail\'s border box), named „Stammdaten“, at most `--lc-sidenav-rail-menu-max-width` (20rem) wide. The map keeps the nested group („Objekte“ as a section), the current link („Objekttypen“ by `activeRoute`; the rail item gets `aria-current="true"` and the current look), busy („Zähler“), the warning badge („Prüfungen“ 12) and the disabled entry with its reason („Archiv“). A link entry navigates with the router and emits `itemClicked` (the line above shows it); Escape closes and returns the focus to the rail item. The story opens „Stammdaten“. At 360 px the open drawer shows `items`.',
+          '3.51 (request 072, backlog 071-n1): `railGroupMenu` on the docked, collapsed rail: „Stammdaten“ and „Prüfungen“ are `railItems` entries with `children`, so they are menu buttons (`aria-haspopup="menu"`, `aria-expanded`). A press, Enter, Space or ArrowRight opens the children in an `lc-menu` beside the rail, 8 px outside its edge and level with the item (anchored to a hidden box over the rail\'s border box), named „Stammdaten“, at most `--lc-sidenav-rail-menu-max-width` (20rem) wide. The map keeps the nested group („Objekte“ as a section), the current link („Objekttypen“ by `activeRoute`; the rail item gets `aria-current="true"` and the current look), busy („Zähler“), the warning badge („Prüfungen“ 12) and the disabled entry with its reason („Archiv“). A link entry navigates with the router and emits `itemClicked` (the line above shows it); Escape closes and returns the focus to the rail item. The story opens „Stammdaten“. At 360 px the open drawer shows `items`. 3.53 (request 074, backlog 072-n4): `itemClicked` fires for a group press too (contract of 3.50), so the line is „Letztes Ereignis“ (every event), not „Letzte Auswahl“.',
       },
     },
   },

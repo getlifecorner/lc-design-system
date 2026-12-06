@@ -42,7 +42,8 @@ Use it for content sections, dashboard widgets, and list items.
 - \`title\` — Main heading
 - \`badge\` + \`badgeVariant\` — Count/label pill next to title  
 - \`[card-header-action]\` — Projected content on the right (buttons, links)
-- \`subtitle\` — Description text below title
+- \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-size\`
+  (3.53, default \`.8125rem\`; \`var(--typography-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
         `,
       },
     },
@@ -983,6 +984,33 @@ export const HeaderActionWrap: Story = {
           <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Objekttypen durchsuchen (ohne Umbruch)" style="display: block; width: 220px; max-width: 100%;" />
           <p style="margin: 0;">Ohne headerActionWrap (wie bisher).</p>
         </lc-card>
+      </div>`,
+  }),
+};
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 3): the subtitle size hook. */
+export const SubtitleSizeHook: Story = {
+  name: 'Subtitle Size Hook',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 3): `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--typography-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 640px; align-items: start;">
+        <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 13 px">
+          <p style="margin: 0;">12 Vorhaben</p>
+        </lc-card>
+        <div style="--lc-card-subtitle-size: var(--typography-font-size-xs);">
+          <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 12 px">
+            <p style="margin: 0;">12 Vorhaben</p>
+          </lc-card>
+        </div>
       </div>`,
   }),
 };

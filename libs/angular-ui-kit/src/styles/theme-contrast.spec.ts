@@ -2468,3 +2468,97 @@ describe('Component pairings of 3.50 (request 071)', () => {
     }
   });
 });
+
+/**
+ * 3.53 (request 074, AC-10, AC-19, AC-24, AC-25): the lc-description-list
+ * status-tone inks (text, 4.5:1), the lc-chat counter (secondary, warning at
+ * the limit), the lc-number-input label (now primary) and the new
+ * `--color-neutral-graphic` (a data mark, 3:1 against the
+ * `--color-surface-hover` track and the ground). Minimum over the grounds a
+ * card can be (surface, surface-2, surface-raised over the page), floored,
+ * [light, dark]. Design 074 §5 quotes rounded values per ground.
+ */
+describe('Component pairings of 3.53 (request 074)', () => {
+  const floor = (n: number) => Math.floor(n * 100) / 100;
+  const dlCss = compile(resolve(__dirname, '../lib/description-list/description-list.component.scss')).css;
+  const chatCss = compile(resolve(__dirname, '../lib/chat/chat.component.scss')).css;
+  const numberCss = compile(resolve(__dirname, '../lib/number-input/number-input.component.scss')).css;
+  const barCss = compile(resolve(__dirname, '../lib/progress-bar/progress-bar.component.scss')).css;
+  const TONES = { done: '--color-text-success', wait: '--color-text-warning', blocked: '--color-text-error', open: '--color-text-tertiary', run: '--color-link' };
+
+  it('reads the tokens from the stylesheets', () => {
+    for (const [tone, token] of Object.entries(TONES)) {
+      expect(dlCss).toMatch(new RegExp(`\\.lc-dl__icon-row--${tone} \\{\\s*color: var\\(${token}\\);`));
+    }
+    expect(chatCss).toMatch(/\.lc-chat__counter \{[^}]*color: var\(--color-text-secondary\);/);
+    expect(chatCss).toMatch(/\.lc-chat__counter--limit \{[^}]*color: var\(--color-text-warning\);/);
+    expect(numberCss).toMatch(/\.number-input__label \{[^}]*color: var\(--color-text-primary\);/);
+    expect(barCss).toMatch(/\.progress-bar--neutral \.progress-bar__fill \{\s*background-color: var\(--color-neutral-graphic\);/);
+    expect(barCss).toMatch(/\.progress-bar__track \{[^}]*background-color: var\(--color-surface-hover\);/);
+  });
+
+  // Floored minima (design §5 rounds, e.g. done 5.07 → 5.06, the label 17.74 is on the surface alone).
+  const EXPECTED = {
+    toneDone: [5.06, 6.97],
+    toneWait: [5.76, 6.34],
+    toneBlocked: [12.04, 7.21],
+    toneOpen: [5.58, 5.56],
+    toneRun: [5.94, 8.96],
+    counter: [7.23, 9.25],
+    counterLimit: [5.76, 6.34],
+    numberLabel: [16.97, 13.15],
+    neutralOnTrack: [4.39, 4.91],
+    neutralOnGround: [4.62, 5.56],
+  };
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette', (_palette, tokens, i) => {
+    const c = (name: string) => color(tokens, name);
+    const page = c('--color-background');
+    const grounds = ['--color-surface', '--color-surface-2', '--color-surface-raised'].map((g) => over(c(g), page));
+    const min = (fn: (ground: Rgba) => number) => floor(Math.min(...grounds.map(fn)));
+    const text = (token: string) => min((ground) => ratio(over(c(token), ground), ground));
+    const got = {
+      toneDone: text(TONES.done),
+      toneWait: text(TONES.wait),
+      toneBlocked: text(TONES.blocked),
+      toneOpen: text(TONES.open),
+      toneRun: text(TONES.run),
+      counter: text('--color-text-secondary'),
+      counterLimit: text('--color-text-warning'),
+      numberLabel: text('--color-text-primary'),
+      neutralOnTrack: min((ground) => ratio(over(c('--color-neutral-graphic'), ground), over(c('--color-surface-hover'), ground))),
+      neutralOnGround: text('--color-neutral-graphic'),
+    };
+    expect(got).toEqual(Object.fromEntries(Object.entries(EXPECTED).map(([key, pair]) => [key, pair[i]])));
+    for (const [key, value] of Object.entries(got)) {
+      expect([key, value >= (key.startsWith('neutral') ? 3 : 4.5)]).toEqual([key, true]);
+    }
+  });
+
+  // Review r1 F-3 (AC-21): the streaming badge sits on the chat header (surface over the page). Its ink
+  // on the 15 % primary-500 tint at rest and on the 6 % tint at the pulse's trough, [light, dark],
+  // floored (review r1 rounds: 7.57 / 7.91, 8.48 / 9.66); the pulse no longer fades the text (primary-500
+  // measured 3.62:1 light, 2.04 at the trough).
+  it('chat streaming badge: on-surface-selected on the pulsing tint, no opacity pulse', () => {
+    const badge = chatCss.match(/\n\.lc-chat__streaming-badge \{([^}]*)\}/)?.[1] ?? '';
+    expect(badge).toMatch(/\bbackground: color-mix\(in srgb, var\(--color-primary-500\) 15%, transparent\);/);
+    expect(badge).toMatch(/\scolor: var\(--color-on-surface-selected\);/);
+    expect(chatCss).toMatch(/\n\.lc-chat__header \{[^}]*background: var\(--color-surface\);/);
+    const frames = chatCss.match(/@keyframes pulse-badge \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(frames).not.toMatch(/opacity/);
+    expect([...frames.matchAll(/background-color: color-mix\(in srgb, var\(--color-primary-500\) (\d+)%, transparent\);/g)].map((m) => m[1])).toEqual(['15', '6']);
+    const got = palettes.map(([, tokens]) => {
+      const c = (name: string) => color(tokens, name);
+      const ground = over(c('--color-surface'), c('--color-background'));
+      const primary = c('--color-primary-500');
+      return [15, 6].map((pct) => {
+        const tint = over([primary[0], primary[1], primary[2], pct / 100], ground);
+        return floor(ratio(over(c('--color-on-surface-selected'), tint), tint));
+      });
+    });
+    expect(got).toEqual([
+      [7.56, 8.48],
+      [7.9, 9.65],
+    ]);
+  });
+});

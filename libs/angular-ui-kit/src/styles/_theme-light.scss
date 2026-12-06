@@ -53,6 +53,10 @@
   // least 3:1 against the --color-surface-hover track and the page in both
   // themes (request 036, F-11: the bar fill was secondary-500, 2.83:1).
   --color-secondary-graphic: #{$color-secondary-600};
+  // 3.53 (request 074, designsprache-2 row 6): a neutral data mark (progress
+  // `color="neutral"`, a share that is neither good nor bad), not a text
+  // colour: 4.39:1 on the --color-surface-hover track, 4.83:1 on the surface.
+  --color-neutral-graphic: #{$color-neutral-500};
 
   // ============================================================================
   // Colors - Neutral (Grays)

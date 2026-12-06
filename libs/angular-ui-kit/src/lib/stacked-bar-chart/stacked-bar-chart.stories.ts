@@ -32,6 +32,13 @@ Stacked bar chart component for comparing category compositions.
         '3.36: `chart` (axes, grid, labels, paddings, as before) or `band`: one horizontal bar edge to edge, `height` px thick, scaled 0 … sum, parts split by a 2 px surface gap. One category only (else `chart`); `orientation` is ignored',
       table: { defaultValue: { summary: 'chart' } },
     },
+    legendAlign: {
+      control: 'inline-radio',
+      options: ['center', 'start'],
+      description:
+        '3.53 (request 074, designsprache-2 row 4): `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
+      table: { defaultValue: { summary: "'center'" } },
+    },
   },
 };
 export default meta;
@@ -149,6 +156,45 @@ export const Band: Story = {
           <lc-stacked-bar-chart [variant]="variant" [height]="height" [showLegend]="showLegend"
                                 [categories]="categories" [legends]="legends" [ariaLabel]="ariaLabel" />
         </div>
+      </div>`,
+  }),
+};
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): the legend at the start. */
+export const LegendAtTheStartDe: Story = {
+  name: 'Legend at the Start (DE)',
+  parameters: {
+    controls: { include: ['legendAlign', 'showLegend'] },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, dots and gaps stay; the default `center` is unchanged.',
+      },
+    },
+  },
+  args: { legendAlign: 'start', showLegend: true },
+  render: (args) => ({
+    // The data as story constants: args left out of `controls.include` reach the template undefined.
+    props: {
+      ...args,
+      categories: [
+        { label: 'Jul', values: [40, 30, 22, 12, 6] },
+        { label: 'Aug', values: [42, 31, 22, 13, 7] },
+        { label: 'Sep', values: [41, 33, 23, 12, 6] },
+        { label: 'Okt', values: [44, 32, 25, 14, 8] },
+      ],
+      legends: [
+        { label: 'Rechenzentrum' },
+        { label: 'Arbeitsplatzservice' },
+        { label: 'Lizenzen Bürosoftware' },
+        { label: 'Telekommunikation' },
+        { label: 'Sonstiges' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showLegend]="showLegend" [legendAlign]="legendAlign"
+                              ariaLabel="Gestapeltes Säulendiagramm, Kosten in Tausend Euro nach Bereich, Juli bis Oktober" />
       </div>`,
   }),
 };

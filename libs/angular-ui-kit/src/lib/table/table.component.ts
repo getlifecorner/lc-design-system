@@ -172,6 +172,8 @@ export interface TableTreeConfig {
 
 export type TableVariant = 'default' | 'striped' | 'bordered';
 export type TableSize = 'sm' | 'md' | 'lg';
+/** Look of the table head (3.53): `caps` (uppercase, as before) or `sentence`. */
+export type TableHeadStyle = 'caps' | 'sentence';
 
 /**
  * Internal, render-ready view-model for a single visible table row. In flat
@@ -297,6 +299,15 @@ export class TableComponent {
 
   /** Size of the table */
   size = input<TableSize>('md');
+
+  /**
+   * Look of the head (3.53, finance-intelligence designsprache-2 row 2):
+   * `caps` (uppercase, letter-spaced, one line) or `sentence`, the head in
+   * sentence case with normal letter spacing, where a label wraps instead of
+   * widening its column. Sort arrow, `align: 'end'` and the inks stay.
+   * @default 'caps'
+   */
+  readonly headStyle = input<TableHeadStyle>('caps');
 
   /** Whether rows should highlight on hover */
   hoverable = input<boolean>(false);
@@ -842,6 +853,7 @@ export class TableComponent {
     classes.push(`lc-table--${this.size()}`);
     if (this.hoverable()) classes.push('lc-table--hoverable');
     if (this.clickable()) classes.push('lc-table--clickable');
+    if (this.headStyle() === 'sentence') classes.push('lc-table--head-sentence');
     return classes.join(' ');
   });
 

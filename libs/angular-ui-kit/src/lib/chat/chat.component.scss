@@ -66,19 +66,23 @@
   color: var(--color-text-primary);
 }
 
+// 3.53 (request 074, AC-21): the ink is the selected-surface text token
+// (7.57:1 light, 7.91:1 dark on the tint; primary-500 measured 3.62:1 light),
+// and the pulse fades the tint (15 % ↔ 6 %) instead of the whole badge, so
+// the text keeps AA through the animation (trough 8.48 / 9.66).
 .lc-chat__streaming-badge {
   font-size: var(--font-size-xs, 0.6875rem);
   padding: 0.125rem 0.5rem;
   background: color-mix(in srgb, var(--color-primary-500) 15%, transparent);
-  color: var(--color-primary-500);
+  color: var(--color-on-surface-selected);
   border-radius: var(--border-radius-full, 1rem);
   font-weight: var(--font-weight-medium, 500);
   animation: pulse-badge 1.5s infinite;
 }
 
 @keyframes pulse-badge {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  0%, 100% { background-color: color-mix(in srgb, var(--color-primary-500) 15%, transparent); }
+  50% { background-color: color-mix(in srgb, var(--color-primary-500) 6%, transparent); }
 }
 
 // ── Messages (scroll container + centered thread) ───────────
@@ -497,6 +501,27 @@
 
   // Request 042 (F-18): it had no focus style.
   @include mix.focus-ring;
+}
+
+// 3.53 (request 074, fragen row 1): the character counter from 80 % of
+// `maxLength`, at the end of the action row before the send button (which
+// then drops its auto margin); at the limit in the warning ink, 600.
+.lc-chat__counter {
+  margin-inline-start: auto;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.lc-chat__counter--limit {
+  color: var(--color-text-warning);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lc-chat__counter + .lc-chat__send-btn {
+  margin-left: 0;
 }
 
 // ── File upload ─────────────────────────────────────────────

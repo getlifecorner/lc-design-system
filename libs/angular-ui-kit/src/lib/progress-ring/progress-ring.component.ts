@@ -6,6 +6,12 @@ import {
 } from '@angular/core';
 
 export type ProgressRingColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+/**
+ * The values of `color` (3.53): `ProgressRingColor` plus `neutral`, a share
+ * that is neither good nor bad. A separate type, so `Record<ProgressRingColor, …>`
+ * maps in apps keep compiling.
+ */
+export type ProgressRingFillColor = ProgressRingColor | 'neutral';
 export type ProgressRingSize = 'xs' | 'sm' | 'md' | 'lg';
 
 @Component({
@@ -35,8 +41,13 @@ export class ProgressRingComponent {
   /** Value between 0 and 100. */
   value = input<number>(0);
 
-  /** Color theme. */
-  color = input<ProgressRingColor>('primary');
+  /**
+   * Color theme. 3.53 (finance-intelligence designsprache-2 row 6): `neutral`
+   * draws a share that is neither good nor bad (`--color-neutral-graphic`,
+   * 3:1 or more against the track and the surface in both themes).
+   * @default 'primary'
+   */
+  color = input<ProgressRingFillColor>('primary');
 
   /** Size preset. */
   size = input<ProgressRingSize>('md');

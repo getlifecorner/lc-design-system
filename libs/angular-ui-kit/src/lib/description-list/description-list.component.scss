@@ -351,6 +351,59 @@ lc-badge.lc-dl__badge {
   border: 0;
 }
 
+// ── value lines of a total (3.53, request 074, investitionen-prove row 1) ───
+// One block per line („Plan 395.000,00 €“), aligned as the value; it breaks
+// only between its small muted term and its amount (which keeps the total's
+// 600 and tabular figures). Before the icon rules, which carry no colour.
+.lc-dl__row--total .lc-dl__line {
+  display: block;
+  white-space: normal;
+}
+
+.lc-dl__row--total .lc-dl__line-term {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.lc-dl__row--total .lc-dl__line-value {
+  white-space: nowrap;
+}
+
+// ── status tone (3.53, request 074, designsprache-2 row 5) ──────────────────
+// The value in the tone's text ink at 600 (4.5:1 or more on the surfaces in
+// both themes, design 074 §5; `run` takes the link ink, primary-500 measured
+// 4.37 in light). A link keeps its ink and a suffix its muted look (their own
+// rules); the dot takes the status-dot's tone ink.
+.lc-dl__icon-row--done,
+.lc-dl__icon-row--wait,
+.lc-dl__icon-row--blocked,
+.lc-dl__icon-row--open,
+.lc-dl__icon-row--run {
+  font-weight: var(--font-weight-semibold);
+}
+
+.lc-dl__icon-row--done {
+  color: var(--color-text-success);
+}
+
+.lc-dl__icon-row--wait {
+  color: var(--color-text-warning);
+}
+
+.lc-dl__icon-row--blocked {
+  color: var(--color-text-error);
+}
+
+.lc-dl__icon-row--open {
+  color: var(--color-text-tertiary);
+}
+
+.lc-dl__icon-row--run {
+  color: var(--color-link);
+}
+
 // ── item icon (3.46, request 066, kosten row 3) ─────────────────────────────
 // The icon is 1em square (md 14, sm 12 px) in the value's ink, centred on the
 // first line box, 4 px before the value, and never alone on a line. `stacked`
@@ -401,6 +454,30 @@ lc-icon.lc-dl__icon {
 // basis below without moving after it.
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--icon {
   flex-basis: min(100%, calc(7em + var(--spacing-1)));
+}
+
+// 3.53 (request 074): the 8 px status dot of `statusTone`, centred on the
+// value's first line box, 8 px before its first glyph (`rows`: the inline
+// row has no gap; `stacked`: 4 px margin + the row's 4 px gap).
+lc-status-dot.lc-dl__icon-dot {
+  flex-shrink: 0;
+  height: 1lh;
+  margin-inline-end: var(--spacing-2);
+  vertical-align: top;
+}
+
+.lc-dl--stacked lc-status-dot.lc-dl__icon-dot {
+  align-self: flex-start;
+  margin-inline-end: var(--spacing-1);
+}
+
+// 3.53 (request 074): `rows`: a total's value lines keep their widest line
+// as the value's basis, so a row that can't hold the term and the lines side
+// by side lets the term wrap or moves the lines onto their own line,
+// end-aligned (3.39 D-8), instead of breaking „Plan“ from its amount.
+// (0,4,0) beats the narrow-row basis below without moving after it.
+.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--lines {
+  flex-basis: max-content;
 }
 
 // ── external link (3.49, request 069, vertraege row 1, D-2/D-3) ─────────────

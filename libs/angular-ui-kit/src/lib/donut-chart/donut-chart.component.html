@@ -42,7 +42,7 @@
   </svg>
 
   @if (showLegend()) {
-    <div class="lc-donut-chart__legend">
+    <div class="lc-donut-chart__legend" [class.lc-donut-chart__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-donut-chart__legend-item">
           <span class="lc-donut-chart__legend-dot" [style.background-color]="item.color"></span>

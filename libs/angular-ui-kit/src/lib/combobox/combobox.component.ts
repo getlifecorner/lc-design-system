@@ -116,6 +116,22 @@ export class ComboboxComponent implements ControlValueAccessor {
   /** Label */
   readonly label = input<string>();
 
+  /**
+   * Whether a value is required (3.53): sets `aria-required="true"` on the
+   * input and, with `label` and `requiredIndicator`, a `*` after the label. No
+   * native `required`, because the field holds the query, not the value.
+   * @default false
+   */
+  readonly required = input<boolean>(false);
+
+  /**
+   * Whether `required` adds a `*` after the `label` (hidden from screen
+   * readers; `aria-required` already says it), as in lc-select and lc-input.
+   * No effect without `label`.
+   * @default true
+   */
+  readonly requiredIndicator = input<boolean>(true);
+
   /** Helper text */
   readonly helperText = input<string>();
 

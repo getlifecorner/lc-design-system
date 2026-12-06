@@ -47,6 +47,18 @@
   padding: 0.0625rem 0.5rem;
 }
 
+// 3.53 (073-n1): in RTL the pill lays out left to right, so "+12.5%" keeps
+// the sign in front (as in LTR); `direction` inherits into the anonymous flex
+// item that holds the text, in every engine. `order` puts the icon back at
+// the RTL start (right) and keeps the pill's baseline on its text.
+.lc-stat-trend__change:dir(rtl) {
+  direction: ltr;
+}
+
+.lc-stat-trend__change:dir(rtl) > .lc-stat-trend__icon {
+  order: 1;
+}
+
 // Tinted change pills. `--up`/`--down` come from the direction, `--positive`/
 // `--negative`/`--neutral` from `sentiment` (which wins). The text tokens are
 // the AA pairs of the subtle fills (light 4.85 / 10.98:1; dark 5.17 / 7.21:1

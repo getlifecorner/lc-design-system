@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { ChatComponent, ChatMessage } from './chat.component';
+import { ModalComponent } from '../modal/modal.component';
+import { ButtonComponent } from '../button/button.component';
 import { DiffViewerComponent } from '../diff-viewer/diff-viewer.component';
 import { MarkdownComponent } from '../markdown/markdown.component';
 
@@ -83,8 +86,37 @@ Selected files appear as chips above the textarea and are emitted on
 \`messageSend\` as \`event.attachments\` (\`ChatAttachment[]\`).
 Historical messages can also carry \`attachments\` for replay.
 See the *With File Upload* story for a full example.
+
+**3.53:** \`maxLength\` limits a message (a paste is cut) and shows a counter from 80 %
+(\`characterCountLabel\`); \`sendDisabled\` blocks sending while the field stays editable
+(\`sendDisabledLabel\` says why); the public method \`focusInput()\` puts the cursor into the
+field from outside, e.g. after opening an \`lc-modal\` with the chat.
 `,
       },
+    },
+  },
+  argTypes: {
+    maxLength: {
+      control: 'number',
+      description:
+        '3.53 (request 074, fragen row 1): maximum characters of a message. The field takes no more (a paste is cut at the limit), and a counter shows from 80 % (`characterCountLabel`). `null`: no limit and no counter.',
+      table: { defaultValue: { summary: 'null' } },
+    },
+    characterCountLabel: {
+      control: 'text',
+      description: '3.53: counter text, `{n}` = the typed characters, `{max}` = `maxLength`. German: „{n} von {max} Zeichen“.',
+      table: { defaultValue: { summary: "'{n} of {max} characters'" } },
+    },
+    sendDisabled: {
+      control: 'boolean',
+      description:
+        '3.53 (request 074, fragen row 3): blocks sending while the field stays editable (e.g. while an answer is written): the send button is disabled, Enter sends nothing, and `sendDisabledLabel` tells assistive tech why. Turning it off sends nothing. `disabled` still locks everything.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    sendDisabledLabel: {
+      control: 'text',
+      description: '3.53: why sending is blocked (`sendDisabled`); read with the field and the send button, not shown. German: „Senden ist gerade nicht möglich“.',
+      table: { defaultValue: { summary: "'Sending is not possible right now'" } },
     },
   },
 };
@@ -587,5 +619,141 @@ export const PendingAttachmentsEnglish: Story = {
           '3.27.2 (request 044, F-28): *Pending Attachments (DE)* with English texts. Each remove button is named "Remove: <file name>" and has a 44 × 44 px hit area round its 20 px button; wrapped chip rows are 14 px apart, so the areas never overlap.',
       },
     },
+  },
+};
+
+/** The question dialog of finance-intelligence „Fragen“ (request 074), with fixed times. */
+const questionMessages: ChatMessage[] = [
+  { id: 'q1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'q2', role: 'agent', content: 'Im Oktober 2026 lagen die IT-Kosten bei 4,82 Mio. € und damit 3,1 % über dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
+];
+
+/** German composer texts (request 074). */
+const chatDe =
+  'title="Fragen" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich"';
+
+/** Types `text` into the story's composer the way the browser reports it (one input event). */
+const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const field = canvasElement.querySelector<HTMLTextAreaElement>('.lc-chat__input');
+  if (!field) return;
+  field.focus();
+  field.value = text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+};
+
+/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 1): a 500-character limit with its counter. */
+export const CharacterLimitDe: Story = {
+  name: 'Character Limit (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 1): `[maxLength]="500"` sets `maxlength` on the field, so typing stops and a paste is cut at the limit, visibly, before sending (WCAG 3.3.1, 3.3.2). From 80 % (400 characters) a counter „420 von 500 Zeichen“ (`characterCountLabel="{n} von {max} Zeichen"`) shows before the send button, 12 px, tabular figures; at 500 it turns to the warning ink, 600. The field\'s `aria-describedby` points at it while it shows, and a separate polite live region speaks it only when it appears and when the limit is reached, never per keystroke. Sending works up to the limit. The story types 420 characters (in the story view).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px;">
+        <lc-chat ${chatDe} [messages]="messages" [maxLength]="500"></lc-chat>
+      </div>
+    `,
+    props: { messages: questionMessages },
+    moduleMetadata: { imports: [ChatComponent] },
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    await typeIntoComposer(canvasElement, sentence.repeat(5).slice(0, 420));
+  },
+};
+
+/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 3): typing on while an answer is written. */
+export const SendDisabledDe: Story = {
+  name: 'Send Disabled (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 3): while the answer is written (`isStreaming`), `[sendDisabled]="true"` blocks sending but leaves the field editable, so the next question can be typed („Und im Vorjahr?“). The send button is `disabled`; it and the field are described by the hidden reason „Senden ist gerade nicht möglich“ (`sendDisabledLabel`). Enter sends nothing (and adds no line break), Shift+Enter adds one. Turning `sendDisabled` off sends nothing by itself. `disabled` still locks the whole composer. The story types the question (in the story view).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px;">
+        <lc-chat ${chatDe} [messages]="messages" [isStreaming]="true" [sendDisabled]="true"></lc-chat>
+      </div>
+    `,
+    props: {
+      messages: [
+        ...questionMessages,
+        { id: 'q3', role: 'agent', content: 'Die größten Treiber waren', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 17), streaming: true },
+      ] as ChatMessage[],
+    },
+    moduleMetadata: { imports: [ChatComponent] },
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await typeIntoComposer(canvasElement, 'Und im Vorjahr?');
+  },
+};
+
+/** 3.53 (request 074, fragen row 2): a button opens the chat in an lc-modal and calls `focusInput()`. */
+@Component({
+  selector: 'lc-chat-focus-from-outside-demo',
+  standalone: true,
+  imports: [ChatComponent, ModalComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de">
+      <lc-button variant="primary" (click)="openChat($any($event.currentTarget))">Frage stellen</lc-button>
+      <lc-modal lang="de" [open]="open()" (openChange)="open.set($event)" size="lg" ariaLabelledBy="fragen-title" closeAriaLabel="Schließen" [returnFocusTo]="trigger()">
+        <div slot="header"><h2 id="fragen-title">Fragen</h2></div>
+        <div slot="body" style="height: 360px;">
+          <lc-chat ${chatDe} [showHeader]="false" [bordered]="false" [messages]="messages"></lc-chat>
+        </div>
+      </lc-modal>
+    </div>
+  `,
+})
+class ChatFocusFromOutsideDemoComponent {
+  protected readonly messages = questionMessages;
+  protected readonly open = signal(false);
+  protected readonly trigger = signal<HTMLElement | null>(null);
+  private readonly chat = viewChild(ChatComponent);
+  private readonly injector = inject(Injector);
+
+  protected openChat(trigger: HTMLElement): void {
+    this.trigger.set(trigger);
+    this.open.set(true);
+    // Once the dialog has rendered: the cursor goes into the message field.
+    afterNextRender(() => this.chat()?.focusInput(), { injector: this.injector });
+  }
+}
+
+/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 2): `focusInput()` from outside. */
+export const FocusFromOutside: Story = {
+  name: 'Focus From Outside',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 2): „Frage stellen“ opens the chat in an `lc-modal` and then calls the public method `focusInput()` (`viewChild(ChatComponent)`, in an `afterNextRender` after setting `open`), so the cursor is in the message field, not on the dialog\'s ×. The method repeats once after the next render when a focus trap took the focus meanwhile, works the same in `lc-drawer`, and does nothing while `disabled`; without the call nothing is focused by the chat. The story presses the button (in the story view).',
+      },
+      story: { inline: false, height: '520px' },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ChatFocusFromOutsideDemoComponent] },
+    template: `<lc-chat-focus-from-outside-demo />`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 400));
   },
 };

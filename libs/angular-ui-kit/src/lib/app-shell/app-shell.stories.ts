@@ -1127,3 +1127,44 @@ export const WidePageWithRightColumn: PageWidthStory = {
     template: accountsTemplate(' asideLabelledby="story-members"', membersAside),
   }),
 };
+
+/** Ten German areas for the collapsed rail (request 074, app-shell-prove row 1). */
+const railNavDe = [
+  ...fiNav.slice(0, 5),
+  { id: 'measures', icon: 'clipboard-document-list', label: 'Maßnahmen', route: '/massnahmen', displayOrder: 6 },
+  { id: 'investments', icon: 'chart-bar', label: 'Investitionen', route: '/investitionen', displayOrder: 7 },
+  { id: 'questions', icon: 'chat-bubble-left-right', label: 'Fragen', route: '/fragen', displayOrder: 8 },
+  { id: 'users', icon: 'users', label: 'Benutzerverwaltung', route: '/benutzer', displayOrder: 9 },
+  { ...fiNav[5], displayOrder: 10 },
+];
+
+/** 3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 1): the collapsed rail in the shell. */
+export const CollapsedRailDe: Story = {
+  name: 'Collapsed Rail (DE)',
+  args: { horizon: false, navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 1): `lc-sidenav [collapsed]="true"` in a 56 px nav column (`--lc-app-shell-nav-width: 56px`) with ten German areas and the brand as the rail toggle (`brandToggle`). The column scrolls (`overflow-y: auto`), which clipped the `::after` labels at the rail\'s edge, so hover and keyboard focus showed no name. The label is now a `popover` in the top layer, 8 px beside the item and centred on it, inside the viewport and above the page; the column still scrolls when the items exceed its height. The items keep their names (`aria-label`/`title`); the label is decorative (`aria-hidden`), and Escape dismisses it.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, railNavDe },
+    template: `
+      <div lang="de">
+        <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement" style="--lc-app-shell-nav-width: 56px;">
+          <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span" />
+          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" [collapsed]="true"
+                      brandName="Finance Intelligence" brandIcon="presentation-chart-line" [brandToggle]="true"
+                      collapseAriaLabel="Navigation einklappen" expandAriaLabel="Navigation ausklappen"
+                      ariaLabel="Hauptnavigation" [items]="railNavDe" activeRoute="/" />
+          <lc-app-page>
+            <h1 style="margin: 0; font-size: 32px; line-height: 1.1; color: var(--color-text-primary);">Übersicht</h1>
+            ${placeholder('‹Seiteninhalt›', 480)}
+          </lc-app-page>
+        </lc-app-shell>
+      </div>`,
+  }),
+};

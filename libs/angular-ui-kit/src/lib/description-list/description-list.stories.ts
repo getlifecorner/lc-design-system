@@ -42,6 +42,8 @@ Description list for key/value metadata (a styled \`<dl>\`).
   share, \`stacked\` hangs them after it (see *Item Icons*)
 - 3.49 (069): \`external\` links open in a new tab, with an \`external-link\` icon glued to the last word and the hidden
   \`externalLinkHint\` (see *External Links*)
+- 3.53 (074): a total's \`values\` put Plan and Ist under each other, each with its small term (see *Total With Value
+  Lines (DE)*); \`statusTone\` shows a status dot with the value in the tone's ink (see *Status Tones (DE)*)
 `,
       },
     },
@@ -49,7 +51,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). 3.36: `badge` and `badgeVariant` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`.',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). 3.36: `badge` and `badgeVariant` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it).',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -658,6 +660,95 @@ export const ExternalLinks: Story = {
         </lc-card>
         <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
           <lc-description-list [items]="items" [externalLinkHint]="externalLinkHint" layout="rows" size="sm" />
+        </lc-card>
+      </div>
+    `,
+  }),
+};
+
+/** The months of an investment with Plan and Ist on the total (request 074, investitionen-prove row 1). */
+const valueLineItems: DescriptionListItem[] = [
+  { term: 'Investition A (Rechenzentrum)', value: '275.000,00 €' },
+  { term: 'Investition B', value: '120.000,00 €' },
+  {
+    term: 'Werte je Monat',
+    value: '395.000,00 € Plan, 302.500,00 € Ist',
+    total: true,
+    values: [
+      { term: 'Plan', value: '395.000,00 €' },
+      { term: 'Ist', value: '302.500,00 €' },
+    ],
+  },
+];
+
+/** 3.53 (request 074, finance-intelligence investitionen-prove-2026-11-28 row 1): Plan and Ist under each other. */
+export const TotalWithValueLinesDe: Story = {
+  name: 'Total With Value Lines (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { items: valueLineItems, totalAriaLabel: 'Summe' },
+  parameters: {
+    controls: { include: ['items', 'totalAriaLabel'] },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence investitionen-prove-2026-11-28 row 1, „Werte je Monat“): `values` on a `total` item shows one line per sum, „Plan 395.000,00 €“ and „Ist 302.500,00 €“, each with its small muted term (12 px, `--color-text-secondary`) and the total\'s 600 tabular amount, end-aligned under the one rule above and the double rule below. At 360 px they are two lines that never break inside a phrase (a line breaks only between its term and its amount); as one string the value broke mid-phrase. A screen reader reads „Summe, Werte je Monat, Plan 395.000,00 € Ist 302.500,00 €“ (`totalAriaLabel` once, then the lines). A total with only `value` renders as before. `rows` md, `stacked` md, `rows` sm.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="stacked" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="sm" />
+        </lc-card>
+      </div>
+    `,
+  }),
+};
+
+/** The states of the measures page (request 074, designsprache-2 row 5). */
+const statusToneItems: DescriptionListItem[] = [
+  { term: 'Freigabe', value: 'Freigegeben', statusTone: 'done' },
+  { term: 'Prüfung', value: 'In Prüfung durch die Revision und den Datenschutz', statusTone: 'wait' },
+  { term: 'Umsetzung', value: 'Blockiert', statusTone: 'blocked', valueSuffix: 'seit 12.11.' },
+  { term: 'Abnahme', value: 'Offen', statusTone: 'open' },
+  { term: 'Datenimport', value: 'Läuft', statusTone: 'run', href: '#import' },
+  { term: 'Fassung', value: 'Freigegeben', statusTone: 'done', badge: 'Freigegeben', badgeVariant: 'success' },
+];
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 5): a status dot with its word. */
+export const StatusTonesDe: Story = {
+  name: 'Status Tones (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { items: statusToneItems },
+  parameters: {
+    controls: { include: ['items'] },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 5): `statusTone` puts an 8 px decorative `lc-status-dot` before the value\'s first line, 8 px before its first glyph and never alone on a line, and sets the value in the tone\'s ink at 600: `done` success, `wait` warning, `blocked` error, `open` tertiary, `run` the link ink (4.5:1 or more on the surfaces in both themes). The value is the read text, so it names the state. „Prüfung“ wraps (the dot stays on line 1), „Umsetzung“ keeps its muted suffix, „Datenimport“ is a link (link ink, dot shown), and „Fassung“ has a `badge`, which wins (no dot). `rows` md, `stacked` md, `rows` sm.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md">
+          <lc-description-list [items]="items" layout="rows" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+          <lc-description-list [items]="items" layout="stacked" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
+          <lc-description-list [items]="items" layout="rows" size="sm" />
         </lc-card>
       </div>
     `,

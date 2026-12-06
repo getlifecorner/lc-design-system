@@ -8,6 +8,7 @@ import {
 import {
   ConfirmDialogButtonSize,
   ConfirmDialogComponent,
+  ConfirmDialogInitialFocus,
   ConfirmDialogVariant,
   RequireTextConfig,
 } from './confirm-dialog.component';
@@ -32,6 +33,11 @@ export interface ConfirmOptions {
    * `lc-modal` `returnFocusTo`.
    */
   returnFocusTo?: HTMLElement | null;
+  /**
+   * Where the focus starts at open (3.53): `first` (the ×, as before),
+   * `cancel` or `confirm`; see `lc-confirm-dialog` `initialFocus`.
+   */
+  initialFocus?: ConfirmDialogInitialFocus;
 }
 
 /**
@@ -79,6 +85,7 @@ export class ConfirmService {
       if (opts.buttonSize) componentRef.setInput('buttonSize', opts.buttonSize);
       if (opts.placement) componentRef.setInput('placement', opts.placement);
       if (opts.returnFocusTo) componentRef.setInput('returnFocusTo', opts.returnFocusTo);
+      if (opts.initialFocus) componentRef.setInput('initialFocus', opts.initialFocus);
 
       const cleanup = () => {
         this.appRef.detachView(componentRef.hostView);

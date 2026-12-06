@@ -1148,6 +1148,54 @@
   pointer-events: none;
 }
 
+// 3.53 (request 074, app-shell-prove row 1): the rail label in the top layer.
+// A scroller such as the app shell's nav column (`overflow-y: auto`) clipped
+// the `::after` labels above. The component creates this `popover="manual"`
+// span on the first hover or keyboard focus and places it beside the item
+// (fixed, x = item edge ± 8 px, centred), so nothing can clip it. The
+// `::after` rules stay as the label without JavaScript or without the popover
+// API; while the tip shows, the item carries `data-lc-tip` and its `::after`
+// is hidden. Same look as the `::after`.
+.lc-sidenav--collapsed .lc-sidenav__nav-item[data-lc-tip]:hover::after,
+.lc-sidenav--collapsed .lc-sidenav__nav-item[data-lc-tip]:focus-visible::after,
+.lc-sidenav--collapsed .lc-sidenav__brand[data-lc-tip]:hover::after,
+.lc-sidenav--collapsed .lc-sidenav__brand[data-lc-tip]:focus-visible::after,
+::ng-deep .lc-sidenav__rail-item[data-tooltip][data-lc-tip]:hover::after,
+::ng-deep .lc-sidenav__rail-item[data-tooltip][data-lc-tip]:focus-visible::after {
+  display: none;
+}
+
+::ng-deep .lc-sidenav__rail-tip {
+  display: none;
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+  font-size: 0.75rem;
+  white-space: nowrap;
+  max-inline-size: calc(100vw - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+::ng-deep .lc-sidenav__rail-tip:popover-open {
+  display: block;
+}
+
+// 3.53 (072-n2): in RTL the CDK focus-trap anchors' `margin: -1px`
+// (`.cdk-visually-hidden`) put them 1 px past the page edge (+1 scroll width).
+:host > ::ng-deep .cdk-focus-trap-anchor:dir(rtl) {
+  margin: 0;
+}
+
 @media (forced-colors: active) {
   ::ng-deep .lc-sidenav__rail-item[aria-current='page']:not(:focus-visible),
   ::ng-deep .lc-sidenav__rail-item[aria-current='true']:not(:focus-visible) {

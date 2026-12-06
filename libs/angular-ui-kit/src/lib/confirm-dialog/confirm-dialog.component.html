@@ -6,6 +6,7 @@
   [closeAriaLabel]="closeAriaLabel()"
   [ariaLabelledBy]="titleId"
   [returnFocusTo]="returnFocusTo()"
+  [initialFocus]="modalInitialFocus()"
   (openChange)="$event ? null : onModalClose()"
 >
   <div slot="header">
@@ -42,6 +43,7 @@
 
   <div slot="footer" class="lc-confirm__footer">
     <lc-button
+      #cancelButton
       variant="ghost"
       [size]="buttonSize()"
       (clicked)="onCancel()"
@@ -49,6 +51,7 @@
       {{ cancelLabel() }}
     </lc-button>
     <lc-button
+      #confirmButton
       [variant]="confirmButtonVariant()"
       [size]="buttonSize()"
       [disabled]="!confirmAllowed()"

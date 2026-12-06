@@ -132,6 +132,12 @@ export interface ChatFileAttachEvent {
  * - Send on Enter with Shift+Enter for newline
  * - Optional file upload (`allowFileUpload`) with `accept`/`maxFileSize`
  *   constraints, preview chips, and image/file thumbnails inside messages.
+ * - 3.53: `maxLength` with a counter from 80 % (`characterCountLabel`),
+ *   `sendDisabled` (the field stays editable, `sendDisabledLabel` says why),
+ *   and the public method `focusInput()`, which puts the cursor into the
+ *   message field, e.g. after opening an `lc-modal` or `lc-drawer` with the
+ *   chat (`viewChild(ChatComponent)` then `chat.focusInput()`; no effect while
+ *   `disabled`).
  *
  * @example Basic
  * ```html
@@ -259,6 +265,37 @@ export class ChatComponent {
   /** Accessible name prefix of a pending attachment's remove button, followed by the file name. */
   removeAttachmentAriaLabel = input('Entfernen:');
 
+  /**
+   * Maximum characters of a message (3.53, finance-intelligence fragen row 1).
+   * The field takes no more (a paste is cut at the limit), and a counter shows
+   * from 80 % (`characterCountLabel`). `null`: no limit and no counter.
+   * @default null
+   */
+  readonly maxLength = input<number | null>(null);
+
+  /**
+   * Counter text (`maxLength`): `{n}` = the typed characters, `{max}` =
+   * `maxLength`. German: „{n} von {max} Zeichen“.
+   * @default '{n} of {max} characters'
+   */
+  readonly characterCountLabel = input('{n} of {max} characters');
+
+  /**
+   * Blocks sending while the field stays editable (3.53, fragen row 3), e.g.
+   * while an answer is written: the send button is disabled, Enter sends
+   * nothing, and `sendDisabledLabel` tells assistive tech why. Turning it off
+   * sends nothing. `disabled` still locks everything.
+   * @default false
+   */
+  readonly sendDisabled = input<boolean>(false);
+
+  /**
+   * Why sending is blocked (`sendDisabled`); read with the field and the send
+   * button, not shown. German: „Senden ist gerade nicht möglich“.
+   * @default 'Sending is not possible right now'
+   */
+  readonly sendDisabledLabel = input('Sending is not possible right now');
+
   /** Emits when user sends a message. */
   messageSend = output<ChatSendEvent>();
 
@@ -271,6 +308,43 @@ export class ChatComponent {
   protected readonly inputValue = signal('');
   protected readonly pendingAttachments = signal<ChatAttachment[]>([]);
   private attachmentCounter = 0;
+
+  /** Ids of the counter and of the hidden reason (`aria-describedby`, 3.53). */
+  protected readonly counterId = `${this.inputId}-counter`;
+  protected readonly reasonId = `${this.inputId}-reason`;
+
+  /** 0 below 80 % of `maxLength`, 1 from 80 %, 2 at the limit (3.53). */
+  private readonly countStage = computed(() => {
+    const max = this.maxLength();
+    if (max === null) return 0;
+    const count = this.inputValue().length;
+    return count >= max ? 2 : count >= max * 0.8 ? 1 : 0;
+  });
+
+  /** The visible counter shows from 80 % of `maxLength` (3.53). */
+  protected readonly counterVisible = computed(() => this.countStage() > 0);
+
+  /** At the limit: the counter in the warning ink (3.53). */
+  protected readonly atLimit = computed(() => this.countStage() === 2);
+
+  /** `characterCountLabel` with the count and the limit (3.53). */
+  protected readonly counterText = computed(() =>
+    this.characterCountLabel()
+      .replace(/\{n\}/g, String(this.inputValue().length))
+      .replace(/\{max\}/g, String(this.maxLength() ?? '')),
+  );
+
+  /**
+   * Text of the counter's live region (3.53): set only when the count crosses
+   * 80 % upwards and when it reaches the limit, never per keystroke.
+   */
+  protected readonly counterAnnouncement = signal('');
+  private lastCountStage = 0;
+
+  /** The field's description: the visible counter, and the reason while `sendDisabled` (3.53). */
+  protected readonly composerDescribedBy = computed(
+    () => [this.counterVisible() ? this.counterId : '', this.sendDisabled() ? this.reasonId : ''].filter(Boolean).join(' ') || null,
+  );
 
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -343,8 +417,36 @@ export class ChatComponent {
 
   protected onInput(event: Event): void {
     const el = event.target as HTMLTextAreaElement;
+    // 3.53: `maxlength` cuts typing and pasting natively; this also cuts a
+    // value set some other way, so the field never holds more than the limit.
+    const max = this.maxLength();
+    if (max !== null && el.value.length > max) el.value = el.value.slice(0, max);
     this.inputValue.set(el.value);
+    this.announceCount();
     this.autoGrow(el);
+  }
+
+  /** Updates the counter's live region when the count reaches 80 % or the limit (3.53). */
+  private announceCount(): void {
+    const stage = this.countStage();
+    if (stage > this.lastCountStage) this.counterAnnouncement.set(this.counterText());
+    this.lastCountStage = stage;
+  }
+
+  /**
+   * Puts the cursor into the message field (3.53, finance-intelligence fragen
+   * row 2), e.g. after opening an `lc-modal` or `lc-drawer` with the chat. It
+   * repeats once after the next render, in case a focus trap took the focus.
+   * No effect while `disabled`.
+   */
+  focusInput(): void {
+    if (this.disabled()) return;
+    const focus = () => {
+      const el = this.composerInput?.nativeElement;
+      if (el && !el.disabled && el.ownerDocument.activeElement !== el) el.focus();
+    };
+    focus();
+    afterNextRender(focus, { injector: this.injector });
   }
 
   /** Resize the textarea to fit its content so the composer hugs the text. */
@@ -364,12 +466,13 @@ export class ChatComponent {
   protected send(): void {
     const content = this.inputValue().trim();
     const attachments = this.pendingAttachments();
-    if ((!content && attachments.length === 0) || this.disabled()) return;
+    if ((!content && attachments.length === 0) || this.disabled() || this.sendDisabled()) return;
     this.messageSend.emit({
       content,
       attachments: attachments.length ? attachments : undefined,
     });
     this.inputValue.set('');
+    this.lastCountStage = 0;
     this.pendingAttachments.set([]);
     // Sending re-engages follow mode: the reader wants to see their own turn
     // and the reply, even if they had scrolled up before.

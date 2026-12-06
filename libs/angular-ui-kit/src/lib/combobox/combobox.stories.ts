@@ -123,6 +123,18 @@ selection, create-new entries, grouped options, and keyboard navigation.
         '3.52 (request 073): whether a selected single value shows the clear (×) button. `false` for required single choices such as a status: no button is rendered, the input reaches the frame\'s end padding, and the tab order loses that stop. Typing still filters, choosing another option replaces the value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still clear it. No effect with `multiple` (chips keep their ×).',
       table: { defaultValue: { summary: 'true' } },
     },
+    required: {
+      control: 'boolean',
+      description:
+        '3.53 (request 074, 073-n3, massnahmen row 1): whether a value is required. Sets `aria-required="true"` on the input and, with `label` and `requiredIndicator`, a `*` after the label (same token and spacing as lc-select). No native `required`, because the field holds the query, not the value.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    requiredIndicator: {
+      control: 'boolean',
+      description:
+        '3.53 (request 074): whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-select and lc-input. No effect without `label`.',
+      table: { defaultValue: { summary: 'true' } },
+    },
   },
 };
 
@@ -634,4 +646,28 @@ export const ErrorAfterSubmit: Story = {
     await new Promise((resolve) => setTimeout(resolve, 50));
     canvasElement.querySelector<HTMLInputElement>('lc-combobox input')?.focus();
   },
+};
+
+/** 3.53 (request 074, 073-n3, massnahmen row 1): a required combobox with and without the mark. */
+export const RequiredDe: Story = {
+  name: 'Required (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, 073-n3 and finance-intelligence massnahmen-2026-12-04 row 1, field „Kostenstelle“): `[required]="true"` shows the kit\'s `*` after the label (hidden from screen readers, the same token and 4 px as lc-select) and sets `aria-required="true"` on the input. With `[requiredIndicator]="false"` only `aria-required` is set, and without a `label` (the last field, named by its placeholder here) there is no `*` either. A long label wraps with the `*` glued to its last word.',
+      },
+    },
+  },
+  render: () => ({
+    props: { kostenstellenOptions },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
+        <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle" [required]="true" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+        <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle (ohne Stern)" [required]="true" [requiredIndicator]="false" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+        <lc-combobox [options]="kostenstellenOptions" label="Verantwortliche Kostenstelle der Leistungsverrechnung" [required]="true" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+        <lc-combobox [options]="kostenstellenOptions" [required]="true" placeholder="Kostenstelle suchen (ohne Label)" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+      </div>`,
+  }),
 };

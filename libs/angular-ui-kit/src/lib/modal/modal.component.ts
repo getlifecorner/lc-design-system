@@ -13,6 +13,9 @@ import {
   afterNextRender,
   untracked,
   EnvironmentInjector,
+  ElementRef,
+  Injector,
+  viewChild,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
@@ -150,6 +153,17 @@ export class ModalComponent implements OnDestroy {
   returnFocusTo = input<HTMLElement | null>(null);
 
   /**
+   * Element that gets the focus when the dialog opens (3.53, finance-
+   * intelligence benutzer row 1), instead of the first focusable one: an
+   * element inside the dialog, or a CSS selector matched inside it. A
+   * custom-element host (`lc-button`) hands it to its first focusable
+   * descendant. Ignored when nothing matches or it can't take focus. Read at
+   * every opening. `null`: as before.
+   * @default null
+   */
+  readonly initialFocus = input<HTMLElement | string | null>(null);
+
+  /**
    * Emitted when modal opens
    */
   readonly modalOpened = output<void>();
@@ -193,6 +207,12 @@ export class ModalComponent implements OnDestroy {
   private readonly environmentInjector = inject(EnvironmentInjector);
   /** Whether `showModal()` ran without a `hideModal()` after it. */
   private shown = false;
+  /** The dialog box (`role="dialog"`), while open. */
+  private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
+  /** Node injector: the initial focus is dropped when the modal goes before it renders. */
+  private readonly injector = inject(Injector);
+  /** The element that carries `cdkFocusInitial` for this opening (3.53). */
+  private initialFocusTarget: HTMLElement | null = null;
 
   constructor() {
     // Watch for open state changes
@@ -284,6 +304,7 @@ export class ModalComponent implements OnDestroy {
    * `returnFocusTo` when set (3.34).
    */
   private showModal(): void {
+    if (!this.shown && untracked(this.initialFocus) !== null) this.scheduleInitialFocus();
     this.shown = true;
     this.overlayStack.push(this.modalId);
 
@@ -305,6 +326,9 @@ export class ModalComponent implements OnDestroy {
       document.body.style.overflow = this.originalOverflow;
       this.originalOverflow = undefined;
     }
+
+    this.initialFocusTarget?.removeAttribute('cdkFocusInitial');
+    this.initialFocusTarget = null;
 
     if (!this.shown) return;
     this.shown = false;
@@ -328,6 +352,43 @@ export class ModalComponent implements OnDestroy {
         focusReturnTarget(target);
       },
       { injector: this.environmentInjector },
+    );
+  }
+
+  /**
+   * Moves the focus to `initialFocus` once the dialog has rendered (3.53).
+   * The target also gets `cdkFocusInitial` for this opening, so the focus
+   * trap's own initial focus (`cdkTrapFocusAutoCapture`, an after-render step
+   * as well) lands on it whichever runs first. A target that can't take the
+   * focus loses the attribute, and the trap focuses the first focusable
+   * element as before.
+   */
+  private scheduleInitialFocus(): void {
+    afterNextRender(
+      () => {
+        const dialog = this.dialog()?.nativeElement;
+        const wanted = this.initialFocus();
+        if (!this.shown || !dialog || wanted === null) return;
+        let target: HTMLElement | null = null;
+        if (typeof wanted === 'string') {
+          try {
+            target = dialog.querySelector<HTMLElement>(wanted);
+          } catch {
+            target = null; // an invalid selector matches nothing
+          }
+        } else if (dialog.contains(wanted)) {
+          target = wanted;
+        }
+        if (!target) return;
+        target.setAttribute('cdkFocusInitial', '');
+        this.initialFocusTarget = target;
+        focusReturnTarget(target);
+        if (!target.contains(target.ownerDocument.activeElement)) {
+          target.removeAttribute('cdkFocusInitial');
+          this.initialFocusTarget = null;
+        }
+      },
+      { injector: this.injector },
     );
   }
 }

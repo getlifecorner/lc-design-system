@@ -173,6 +173,8 @@
         [placeholder]="placeholder()"
         [value]="inputValue()"
         [disabled]="disabled()"
+        [attr.maxlength]="maxLength()"
+        [attr.aria-describedby]="composerDescribedBy()"
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
         rows="1"
@@ -200,11 +202,24 @@
             </svg>
           </button>
         }
+        <!-- 3.53: one outer block, so a chat without maxLength and sendDisabled gains only this anchor. The counter comes last (it pushes the send button). -->
+        @if (maxLength() !== null || sendDisabled()) {
+          @if (maxLength() !== null) {
+            <span class="lc-chat__sr-only" aria-live="polite">{{ counterAnnouncement() }}</span>
+          }
+          @if (sendDisabled()) {
+            <span class="lc-chat__sr-only" [id]="reasonId">{{ sendDisabledLabel() }}</span>
+          }
+          @if (counterVisible()) {
+            <span class="lc-chat__counter" [class.lc-chat__counter--limit]="atLimit()" [id]="counterId">{{ counterText() }}</span>
+          }
+        }
         <button
           class="lc-chat__send-btn"
-          [disabled]="(!inputValue().trim() && !pendingAttachments().length) || disabled()"
+          [disabled]="(!inputValue().trim() && !pendingAttachments().length) || disabled() || sendDisabled()"
           (click)="send()"
           [attr.aria-label]="sendAriaLabel()"
+          [attr.aria-describedby]="sendDisabled() ? reasonId : null"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M3 10l7-7m0 0l7 7m-7-7v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 10 10)"/>

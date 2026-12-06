@@ -191,13 +191,13 @@ export const Description: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n8): the icon button is named „Fett“ (`ariaLabel`); its tooltip shows „Fett (Strg+B)“, which repeats the name. `tooltipDescription="Strg+B"` makes the description „Strg+B“: while the tooltip shows, the button\'s `aria-describedby` points at a hidden element inside the tooltip that holds this text, so a screen reader says „Fett, Schalter, Strg+B“ instead of „Fett, Schalter, Fett (Strg+B)“. The visible tooltip is unchanged. `lc-sidenav` uses it for a cut label (the tooltip shows „{label} · {tooltip}“, the description is the tooltip text). The story focuses the button (in the story view).',
+          '3.51 (request 072, backlog 071-n8): the icon button is named „Fett“ (`ariaLabel`); its tooltip shows „Fett (Strg+B)“, which repeats the name. `tooltipDescription="Strg+B"` makes the description „Strg+B“: while the tooltip shows, the button\'s `aria-describedby` points at a hidden element inside the tooltip that holds this text, so a screen reader says „Fett, Schalter, Strg+B“ instead of „Fett, Schalter, Fett (Strg+B)“. The visible tooltip is unchanged. `lc-sidenav` uses it for a cut label (the tooltip shows „{label} · {tooltip}“, the description is the tooltip text). The story focuses the button (in the story view). 3.53 (request 074, backlog 072-n5): 64 px of inline padding give the bottom tooltip its room, so it opens below the button at 360 and 1280 px instead of flipping.',
       },
     },
   },
   render: () => ({
     template: `
-      <div lang="de" style="padding: 72px 16px;">
+      <div lang="de" style="padding: 72px 64px;">
         <lc-button lcTooltip="Fett (Strg+B)" tooltipDescription="Strg+B" tooltipPosition="bottom" variant="outlined" size="sm" [iconOnly]="true" ariaLabel="Fett"><lc-icon slot="icon-before" name="bold" size="sm" [decorative]="true"></lc-icon></lc-button>
       </div>`,
   }),

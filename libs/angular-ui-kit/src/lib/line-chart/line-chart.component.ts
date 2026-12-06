@@ -51,6 +51,9 @@ export interface LineChartSeries {
   dotted?: boolean;
 }
 
+/** Where the legend sits (3.53): `center` (default) or `start`. */
+export type LineChartLegendAlign = 'center' | 'start';
+
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
 
@@ -134,6 +137,14 @@ export class LineChartComponent {
 
   /** Show legend. */
   showLegend = input<boolean>(false);
+
+  /**
+   * Where the legend sits (3.53, finance-intelligence designsprache-2 row
+   * 4): `center` (as before) or `start`, at the chart's start edge (the left,
+   * the right in RTL), wrapping from there. Order, colours and markers stay.
+   * @default 'center'
+   */
+  readonly legendAlign = input<LineChartLegendAlign>('center');
 
   /** Use smooth curves. */
   smooth = input<boolean>(true);

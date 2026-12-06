@@ -37,6 +37,13 @@ Line chart component for visualizing data trends.
         "Accessible name; empty generates an English summary per series (3.43: '8 points, 4 with no value, 38 to 52'). Pass a German text here",
       table: { defaultValue: { summary: "''" } },
     },
+    legendAlign: {
+      control: 'inline-radio',
+      options: ['center', 'start'],
+      description:
+        '3.53 (request 074, designsprache-2 row 4): `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there, so it lines up with card content that starts at the left; `center` as before',
+      table: { defaultValue: { summary: "'center'" } },
+    },
   },
 };
 
@@ -191,6 +198,44 @@ export const GapsAndForecastDe: Story = {
           [ariaLabel]="ariaLabel"
         />
       </figure>
+    `,
+  }),
+};
+
+/** Five cost series of a German report (request 074, designsprache-2 row 4). */
+const LEGEND_SERIES_DE = [
+  { label: 'Rechenzentrum', data: [40, 42, 41, 44, 46, 45] },
+  { label: 'Arbeitsplatzservice', data: [30, 31, 33, 32, 34, 35] },
+  { label: 'Lizenzen Bürosoftware', data: [22, 22, 23, 25, 24, 26] },
+  { label: 'Telekommunikation', data: [12, 13, 12, 14, 13, 15] },
+  { label: 'Sonstiges', data: [6, 7, 6, 8, 7, 9] },
+];
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): the legend at the start. */
+export const LegendAtTheStartDe: Story = {
+  name: 'Legend at the Start (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, line styles and the legend gaps (8 px rows, 16 px columns) stay; the default `center` is unchanged.',
+      },
+    },
+  },
+  args: {
+    series: LEGEND_SERIES_DE,
+    labels: ['Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+    showLegend: true,
+    legendAlign: 'start',
+    height: 220,
+    ariaLabel: 'Liniendiagramm, Kosten in Tausend Euro nach Bereich, Juli bis Dezember',
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de">
+        <lc-line-chart [series]="series" [labels]="labels" [showLegend]="showLegend" [legendAlign]="legendAlign" [height]="height" [ariaLabel]="ariaLabel" />
+      </div>
     `,
   }),
 };

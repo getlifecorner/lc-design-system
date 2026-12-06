@@ -8,6 +8,7 @@ import {
 import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_EXTERNAL_LINK } from '@lifecorner/angular-ui-kit/icons';
+import { StatusDotComponent, type StatusDotTone } from '@lifecorner/angular-ui-kit/status-dot';
 
 /**
  * Emphasis treatment applied to a row's value.
@@ -81,8 +82,38 @@ export interface DescriptionListItem {
    * @default false
    */
   total?: boolean;
+  /**
+   * Lines of a `total` item, one per sum (Plan, Ist), each its own small term
+   * and value, end-aligned under the item's rules (3.53, finance-intelligence
+   * investitionen-prove row 1). They replace `value` on screen (with its
+   * `valueSuffix`, `badge`, `icon`, `href`); a line breaks only between its
+   * term and its value. Read as „Plan 395.000,00 € Ist 302.500,00 €“, after
+   * `totalAriaLabel` and the term. Ignored without `total`; empty: as a plain
+   * total.
+   * @default undefined
+   */
+  values?: readonly DescriptionListValueLine[];
+  /**
+   * An 8 px decorative status dot before the value's first line, with the
+   * value in the tone's text ink at 600 (3.53, finance-intelligence
+   * designsprache-2 row 5): `done` success, `wait` warning, `blocked` error,
+   * `open` tertiary, `run` the link ink, each 4.5:1 or more in both themes.
+   * The value stays the read text, so it must name the state („In Prüfung“).
+   * `badge` wins over it, and so does `total`. It replaces `icon` when both
+   * are set. A link keeps its ink, a `valueSuffix` its muted look.
+   * @default undefined
+   */
+  statusTone?: StatusDotTone;
   /** Optional opaque payload echoed back in `itemClick`. */
   id?: string;
+}
+
+/** One line of a `total` item's `values` (3.53): a small term and its amount. */
+export interface DescriptionListValueLine {
+  /** The line's term („Plan“), small and muted before the value. */
+  term: string;
+  /** The line's value („395.000,00 €“), as the total's value. */
+  value: string;
 }
 
 export type DescriptionListLayout = 'rows' | 'stacked';
@@ -126,6 +157,8 @@ let nextUniqueId = 0;
  *   value's colour and size.
  * - 3.49: links that open in a new tab (`external`), with an icon and the
  *   hidden `externalLinkHint`.
+ * - 3.53: value lines on a sum item (`values`: Plan and Ist under each other)
+ *   and a status dot with the value in the tone's ink (`statusTone`).
  *
  * @example
  * ```html
@@ -141,7 +174,7 @@ let nextUniqueId = 0;
 @Component({
   selector: 'lc-description-list',
   standalone: true,
-  imports: [BadgeComponent, IconComponent],
+  imports: [BadgeComponent, IconComponent, StatusDotComponent],
   // 3.49: the external link's glyph renders without the app registering it.
   viewProviders: [ɵprovideKitIcons([ICON_EXTERNAL_LINK])],
   templateUrl: './description-list.component.html',
@@ -232,6 +265,16 @@ export class DescriptionListComponent {
     return value !== '' && value.toLowerCase() !== (item.badge ?? '').trim().toLowerCase();
   }
 
+  /** 3.53: a `total` item with at least one value line (`values`). */
+  protected hasLines(item: DescriptionListItem): boolean {
+    return !!item.total && !!item.values?.length;
+  }
+
+  /** 3.53: the item's `statusTone`, unless a `badge` or `total` wins over it. */
+  protected toneOf(item: DescriptionListItem): StatusDotTone | null {
+    return item.statusTone && !item.badge && !item.total ? item.statusTone : null;
+  }
+
   /** Generated id prefix, taken once per instance, so later ids don't shift. */
   private readonly uid = `lc-dl-${nextUniqueId++}`;
 
@@ -261,8 +304,10 @@ export class DescriptionListComponent {
     // A total is always strong (3.36): its `emphasis` is ignored. 3.46 (D-7):
     // an icon widens the value's `rows` basis; without one the string is as
     // before. 3.49 (D-3): so does an external link's icon.
-    const base = `lc-dl__value lc-dl__value--${item.total ? 'strong' : (item.emphasis ?? 'default')}`;
-    const icon = item.icon ? `${base} lc-dl__value--icon` : base;
+    // 3.53: a status dot widens it like an icon; value lines take their
+    // widest line as the basis (`lc-dl__value--lines`).
+    const base = `lc-dl__value lc-dl__value--${item.total ? 'strong' : (item.emphasis ?? 'default')}${this.hasLines(item) ? ' lc-dl__value--lines' : ''}`;
+    const icon = item.icon || this.toneOf(item) ? `${base} lc-dl__value--icon` : base;
     return this.isExternal(item) ? `${icon} lc-dl__value--external` : icon;
   }
 

@@ -32,8 +32,8 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
     },
     color: {
       control: 'select',
-      options: ['primary', 'secondary', 'success', 'warning', 'error', 'info'],
-      description: 'Colour of the fill',
+      options: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'],
+      description: 'Colour of the fill. 3.53 (request 074, designsprache-2 row 6): `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: {
@@ -86,7 +86,7 @@ export const Colors: Story = {
     docs: {
       description: {
         story:
-          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--color-primary-500` (as `lc-progress-ring` does): 3.96:1 light, 6.69:1 dark on a surface-2 track (was 2.89:1 dark before 3.25, F-14). `secondary` reads `--color-secondary-graphic`; the status colours read their `--color-on-<status>-subtle` inks.',
+          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--color-primary-500` (as `lc-progress-ring` does): 3.96:1 light, 6.69:1 dark on a surface-2 track (was 2.89:1 dark before 3.25, F-14). `secondary` reads `--color-secondary-graphic`; the status colours read their `--color-on-<status>-subtle` inks. 3.53 (request 074, finance-intelligence designsprache-2 row 6): `neutral` reads the new `--color-neutral-graphic` (#6b7280 light: 4.39:1 on the track, 4.83:1 on the surface; #93a4ad dark: 4.92:1 on the track over a raised card), for a share that is neither good nor bad, where `secondary` reads as a second brand colour.',
       },
     },
   },
@@ -99,6 +99,7 @@ export const Colors: Story = {
         <lc-progress-bar [value]="70" color="warning" [showLabel]="true"></lc-progress-bar>
         <lc-progress-bar [value]="70" color="error" [showLabel]="true"></lc-progress-bar>
         <lc-progress-bar [value]="70" color="info" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" color="neutral" [showLabel]="true"></lc-progress-bar>
       </div>`,
   }),
 };

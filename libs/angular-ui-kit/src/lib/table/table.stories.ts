@@ -11,6 +11,7 @@ import { ChipComponent } from '../chip/chip.component';
 import { ButtonComponent } from '../button/button.component';
 import { MoneyComponent } from '../money/money.component';
 import { SwitchComponent } from '../switch/switch.component';
+import { CardComponent } from '../card/card.component';
 
 /** Texts of the lazy-tree page (request 063), English and German. */
 const LAZY_TEXTS = {
@@ -179,6 +180,13 @@ The Table component displays structured data in rows and columns with advanced d
       options: ['sm', 'md', 'lg'],
       description: 'Row density',
       table: { defaultValue: { summary: 'md' } },
+    },
+    headStyle: {
+      control: 'inline-radio',
+      options: ['caps', 'sentence'],
+      description:
+        '3.53 (request 074, designsprache-2 row 2): `sentence` sets the head in sentence case with normal letter spacing, and a label wraps instead of widening its column; padding, sort arrow, `align: \'end\'` and inks stay those of `caps`',
+      table: { defaultValue: { summary: "'caps'" } },
     },
     hoverable: { control: 'boolean', description: 'Highlight rows on hover' },
     paginate: { control: 'boolean', description: 'Enable pagination' },
@@ -1772,4 +1780,48 @@ export const RtlHead: Story = {
     // the shot: „المبلغ“ sorted ascending
     canvasElement.querySelectorAll<HTMLElement>('lc-table thead th.sortable')[1]?.click();
   },
+};
+
+/** Ten columns of a cost-centre report (request 074, designsprache-2 row 2), whole euros. */
+const sentenceColumns: TableColumn[] = [
+  { key: 'centre', label: 'Kostenstelle', sortable: true },
+  { key: 'plan', label: 'Plan in €', sortable: true, align: 'end' },
+  { key: 'actual', label: 'Ist in €', sortable: true, align: 'end' },
+  { key: 'variance', label: 'Abweichung vom Budget in €', sortable: true, align: 'end' },
+  { key: 'forecast', label: 'Prognose Dez. in €', align: 'end' },
+  { key: 'lastYear', label: 'Vorjahr in €', align: 'end' },
+  { key: 'change', label: 'Veränderung zum Vorjahr in %', align: 'end' },
+  { key: 'owner', label: 'Verantwortlich' },
+  { key: 'state', label: 'Status' },
+  { key: 'booked', label: 'Letzte Buchung' },
+];
+
+const sentenceData = [
+  { centre: '4711 Verwaltung', plan: '395.000', actual: '302.500', variance: '−92.500', forecast: '388.200', lastYear: '371.900', change: '+4,4', owner: 'J. Berger', state: 'Offen', booked: '03.12.2026' },
+  { centre: '4712 Vertrieb', plan: '1.240.000', actual: '1.237.471', variance: '−2.529', forecast: '1.251.000', lastYear: '1.180.300', change: '+6,0', owner: 'T. Ek', state: 'Geprüft', booked: '04.12.2026' },
+  { centre: '4713 Produktion', plan: '522.530', actual: '548.100', variance: '+25.570', forecast: '561.000', lastYear: '530.000', change: '+5,8', owner: 'M. Kaya', state: 'Offen', booked: '02.12.2026' },
+];
+
+/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 2): the head in sentence case. */
+export const SentenceHeadDe: Story = {
+  name: 'Sentence Head (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 2): `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks (7.23:1 light, 9.26:1 dark) stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
+      },
+    },
+  },
+  render: () => ({
+    props: { columns: sentenceColumns, data: sentenceData },
+    template: `
+      <div lang="de">
+        <lc-card variant="outlined" padding="md" style="display: block; max-width: 1008px;">
+          <lc-table [columns]="columns" [data]="data" size="sm" headStyle="sentence" caption="Kostenstellen Dezember 2026" />
+        </lc-card>
+      </div>`,
+  }),
 };

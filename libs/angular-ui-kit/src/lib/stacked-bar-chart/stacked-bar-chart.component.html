@@ -60,7 +60,7 @@
   }
 
   @if (showLegend() && legendItems().length) {
-    <div class="lc-stacked-bar-chart__legend">
+    <div class="lc-stacked-bar-chart__legend" [class.lc-stacked-bar-chart__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-stacked-bar-chart__legend-item">
           <span class="lc-stacked-bar-chart__legend-dot" [style.background-color]="item.color"></span>

@@ -46,6 +46,12 @@
   justify-content: center;
 }
 
+// 3.53 (request 074, designsprache-2 row 4): `legendAlign="start"`.
+.lc-line-chart__legend--start {
+  justify-content: flex-start;
+  align-self: stretch;
+}
+
 .lc-line-chart__legend-item {
   display: flex;
   align-items: center;

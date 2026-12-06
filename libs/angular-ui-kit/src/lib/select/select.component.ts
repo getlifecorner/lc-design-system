@@ -192,6 +192,14 @@ export class SelectComponent implements ControlValueAccessor {
   readonly noOptionsLabel = input('No options found');
 
   /**
+   * Text of a `multiple` trigger with 2 or more values, with `{n}` replaced by
+   * their number (3.53, 073-F1). German: „{n} ausgewählt“. One value shows its
+   * label and none the placeholder, as before.
+   * @default '{n} selected'
+   */
+  readonly selectedCountLabel = input('{n} selected');
+
+  /**
    * Emitted when selection changes
    */
   readonly selectionChange = output<SelectValue>();
@@ -308,7 +316,7 @@ export class SelectComponent implements ControlValueAccessor {
       const currentValue = this.value();
       if (this.multiple() && Array.isArray(currentValue)) {
         const count = currentValue.length;
-        return count > 1 ? `${count} selected` : label;
+        return count > 1 ? this.selectedCountLabel().replace(/\{n\}/g, String(count)) : label;
       }
       return label;
     }

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { userEvent } from 'storybook/test';
 import { ModalComponent } from './modal.component';
 
 const meta: Meta<ModalComponent> = {
@@ -25,6 +26,8 @@ Use it for confirmations, forms, and important user interactions that require at
 - 3.44: \`placement="top"\` anchors the dialog at \`--lc-modal-top-offset\` (default \`10dvh\`), so a palette
   whose results grow keeps its top edge. Escape and Enter/Space on the × are marked handled
   (\`preventDefault\`): page listeners can tell, and the keys never reach a form behind the dialog.
+- 3.53: \`initialFocus\` (an element or a selector inside the dialog) gets the focus at open instead of the ×,
+  e.g. „Abbrechen“ in a confirmation (see *Initial Focus*).
 
 Click the **Open Modal** button in each story to see the modal in action.
         `,
@@ -51,6 +54,12 @@ Click the **Open Modal** button in each story to see the modal in action.
       control: false,
       description:
         '3.34: the element that gets the focus back after the dialog closed, instead of the one that had it at open. Set it to the trigger: WebKit (Safari, every iOS browser) does not focus a tapped button, so the captured element is `body`. Applied after the render that removes the dialog, on every close (×, Escape, backdrop, `open` false). An `<lc-button>` host hands the focus to its `<button>`. Ignored when the element is gone; `null` keeps the 3.33 behaviour.',
+      table: { defaultValue: { summary: 'null' } },
+    },
+    initialFocus: {
+      control: false,
+      description:
+        '3.53 (request 074, benutzer row 1): the element that gets the focus when the dialog opens, instead of the first focusable one (the ×): an element inside the dialog, or a CSS selector matched inside it (`[data-autofocus]`). An `<lc-button>` host hands it to its `<button>`. Read at every opening; ignored when nothing matches or it can\'t take focus. `null`: as before.',
       table: { defaultValue: { summary: 'null' } },
     },
   },
@@ -282,5 +291,44 @@ export const ReturnFocusTo: Story = {
         </div>
       </lc-modal>`,
   }),
+};
+
+/** 3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): the focus starts on „Abbrechen“. */
+export const InitialFocus: Story = {
+  name: 'Initial Focus',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): `initialFocus="[data-autofocus]"` names the element that gets the focus when the dialog opens, instead of the first focusable one (the ×). Here it is the „Abbrechen“ `<lc-button>` (marked `data-autofocus`); the host hands the focus to its `<button>`. A selector is matched inside the dialog at every opening; an element works too. If nothing matches, or the element can\'t take focus, the × gets it as before. `returnFocusTo` still returns the focus to the trigger on close. The story opens the dialog with the keyboard (in the story view).',
+      },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { open: false, trigger: null },
+    template: `
+      <div lang="de">
+        <lc-button variant="outline" (click)="trigger = $any($event.currentTarget); open = true">Zugriff entziehen</lc-button>
+      </div>
+      <lc-modal lang="de" [open]="open" (openChange)="open = $event" size="sm" initialFocus="[data-autofocus]" [returnFocusTo]="trigger"
+        ariaLabelledBy="revoke-title" closeAriaLabel="Schließen">
+        <div slot="header"><h2 id="revoke-title">Zugriff entziehen?</h2></div>
+        <div slot="body">
+          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">Jana Berger verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
+        </div>
+        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+          <lc-button data-autofocus variant="ghost" (click)="open = false">Abbrechen</lc-button>
+          <lc-button variant="danger" (click)="open = false">Entziehen</lc-button>
+        </div>
+      </lc-modal>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.focus();
+    await userEvent.keyboard('{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  },
 };
 

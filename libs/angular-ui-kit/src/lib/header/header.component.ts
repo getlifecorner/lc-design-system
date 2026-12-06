@@ -221,6 +221,18 @@ export class HeaderComponent {
   readonly logoDarkEmblemSrc = input('');
   /** Alt text for the brand logo (forwarded to inner `<lc-logo>`). */
   readonly logoAlt = input('');
+  /**
+   * While `title` is shown, the logo's `alt` is empty, so the brand is read
+   * once (3.53, finance-intelligence app-shell-prove row 2). Ignored without a
+   * title (then `logoAlt`, else `'Logo'`, so the header keeps a name). In a
+   * home link the link keeps `homeAriaLabel`.
+   * @default false
+   */
+  readonly logoDecorative = input(false);
+  /** The logo's `alt`: empty while decorative beside a title, else as before (`logoAlt || title || 'Logo'`). */
+  protected readonly logoAltText = computed(() =>
+    this.logoDecorative() && this.title() ? '' : this.logoAlt() || this.title() || 'Logo',
+  );
   /** Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md`. */
   readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
   /**

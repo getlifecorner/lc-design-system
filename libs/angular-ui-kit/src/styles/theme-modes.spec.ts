@@ -15,9 +15,11 @@ const light = compile(resolve(__dirname, '_theme-light.scss')).css;
  * 17 and 26): `--color-brand-tile-subtle` and `--color-primary-wash` joined
  * both palettes (173 → 175, 253 → 255). 3.48 (request 068, usm-x row 61):
  * `--line-height-base` (not a colour) joined both roots (255 → 256).
+ * 3.53 (request 074, designsprache-2 row 6): `--color-neutral-graphic`
+ * joined both palettes (175 → 176, 256 → 257).
  */
-const COLOUR_TOKENS = 175;
-const ALL_TOKENS = 256;
+const COLOUR_TOKENS = 176;
+const ALL_TOKENS = 257;
 
 /** Custom properties of the first rule whose selector list starts with `selector`. */
 function tokensOf(css: string, selector: string): Record<string, string> {

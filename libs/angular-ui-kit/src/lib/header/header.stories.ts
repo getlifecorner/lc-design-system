@@ -138,6 +138,12 @@ const meta: Meta<HeaderComponent> = {
         '3.45 (backlog 064-n1): `false` renders the logo as a plain `<span>` (named by its `alt`), not a link and not a tab stop; `homeHref` and `homeAriaLabel` are then unused',
       table: { defaultValue: { summary: 'true' } },
     },
+    logoDecorative: {
+      control: 'boolean',
+      description:
+        "3.53 (request 074, app-shell-prove row 2): while `title` is shown, the logo's `alt` is empty, so the brand is read once. Ignored without a title (then `logoAlt`, else 'Logo', so the header keeps a name). In a home link the link keeps `homeAriaLabel`",
+      table: { defaultValue: { summary: 'false' } },
+    },
     userMenuItems: {
       control: 'object',
       description:
@@ -1096,5 +1102,26 @@ export const MiddleSlotAndMenuEntries: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Menü für Johanna Apfelbaum/ }));
     await expect(canvas.getByRole('menuitem', { name: 'Einstellungen' })).toBeTruthy();
   },
+};
+
+/** 3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 2): a decorative logo beside the title. */
+export const DecorativeLogoDe: Story = {
+  name: 'Decorative Logo (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 2): the brand is not a link (`homeLink=false`) and the title „Finance Intelligence“ is shown. Without `logoDecorative` the logo\'s `alt` falls back to the title, so a screen reader reads „Finance Intelligence“ twice (first header). With `[logoDecorative]="true"` the logo gets `alt=""` and the name is read once, from the title (second header). Without a title the input is ignored and the logo keeps its name (`logoAlt`, else „Logo“). No pixel change.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; gap: 24px;">
+        <lc-header title="Finance Intelligence" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" />
+        <lc-header title="Finance Intelligence" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" [logoDecorative]="true" />
+      </div>`,
+  }),
 };
 

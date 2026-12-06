@@ -307,9 +307,12 @@
     }
   }
 
+  // 3.53 (request 074, designsprache-2 row 3): public hook
+  // `--lc-card-subtitle-size`, default 13 px as before;
+  // `var(--typography-font-size-xs)` sets the 12 px step of the type scale.
   &__subtitle {
     margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
+    font-size: var(--lc-card-subtitle-size, 0.8125rem);
     color: var(--color-text-secondary);
     line-height: 1.4;
   }

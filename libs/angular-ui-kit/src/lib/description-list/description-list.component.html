@@ -13,8 +13,27 @@
       <!-- 3.49 (request 069, D-2): in each of the 4 links an external item adds a nowrap glue after the value (a 0 px space, the hidden hint, the icon), so the icon stays with the last word; without `external` the link keeps its attributes and text (one comment anchor more). -->
       <dt class="lc-dl__term" [attr.id]="clickable() ? termId(i) : null">@if (item.total && totalPrefix()) {<span class="lc-dl__sr-only">{{ totalPrefix() }}</span>&ngsp;}{{ item.term }}</dt>&ngsp;<span class="lc-dl__leader" aria-hidden="true"></span><dd [class]="valueClass(item)" [attr.id]="clickable() ? valueId(i) : null">
         <!-- 3.46 (request 066, kosten row 3, D-2): the icon branch sits inside the first one, so an item with neither icon nor badge keeps its DOM, comment anchors included. -->
-        @if (item.badge || item.icon) {
-          @if (item.icon) {
+        <!-- 3.53 (request 074): so do the value lines of a total and the status tone (badge and icon items get two anchors more). -->
+        @if (item.badge || item.icon || hasLines(item) || toneOf(item)) {
+          @if (hasLines(item)) {
+            <!-- One block per line („Plan 395.000,00 €“), a space between them for the text; a line breaks only between its term and its value. -->
+            @for (line of item.values; track $index) {{{ $first ? '' : ' ' }}<span class="lc-dl__line"><span class="lc-dl__line-term">{{ line.term }}</span>&ngsp;<span class="lc-dl__line-value">{{ line.value }}</span></span>}
+          } @else if (toneOf(item); as tone) {
+            <!-- The 3.46 icon row with a decorative status dot; the value in the tone's ink at 600. -->
+            <span [class]="'lc-dl__icon-row lc-dl__icon-row--' + tone"><lc-status-dot class="lc-dl__icon-dot" [tone]="tone" size="md" /><span class="lc-dl__icon-text">
+              @if (item.href) {
+                <a class="lc-dl__link" [href]="item.href" [attr.target]="item.external ? '_blank' : null" [attr.rel]="item.external ? 'noopener noreferrer' : null">{{ item.value }}@if (item.external) {<span class="lc-dl__external"><span class="lc-dl__sep">&ngsp;</span>@if (externalLinkHint()) {<span class="lc-dl__sr-only">{{ externalLinkHint() }}</span>}<lc-icon class="lc-dl__external-icon" name="external-link" size="xs" [decorative]="true" aria-hidden="true" /></span>}</a>
+              } @else if (item.datetime) {
+                <time [attr.datetime]="item.datetime">{{ item.value }}</time>
+              } @else {{{ plainValue(item) }}}
+              @if (item.valueSuffix) {
+                @if (item.href || item.datetime) {
+                  <span class="lc-dl__sep">&ngsp;</span>
+                }
+                <span class="lc-dl__value-suffix">{{ item.valueSuffix }}</span>
+              }
+            </span></span>
+          } @else if (item.icon) {
             <!-- D-1/D-6: icon and value in one row (inline-flex in stacked, inline nowrap in rows), so the icon never ends a line alone; the value inside is the whole 3.45 chain. -->
             <span class="lc-dl__icon-row"><lc-icon class="lc-dl__icon" [name]="item.icon" size="xs" [decorative]="true" aria-hidden="true" /><span class="lc-dl__icon-text">
               @if (item.badge) {
@@ -72,8 +91,8 @@
         } @else if (item.datetime) {
           <time [attr.datetime]="item.datetime">{{ item.value }}</time>
         } @else {{{ plainValue(item) }}}
-        <!-- With an icon the suffix is inside the icon row (above); the same anchor count. -->
-        @if (item.valueSuffix && !item.icon) {
+        <!-- With an icon or a tone the suffix is inside the icon row (above), with value lines it is not shown; the same anchor count. -->
+        @if (item.valueSuffix && !item.icon && !toneOf(item) && !hasLines(item)) {
           @if (item.badge || item.href || item.datetime) {
             <!-- After a link, a time or a badge the suffix had no space before it; this one renders 0 px wide. -->
             <span class="lc-dl__sep">&ngsp;</span>

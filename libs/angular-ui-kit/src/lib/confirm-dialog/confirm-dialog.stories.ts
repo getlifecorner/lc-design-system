@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { userEvent } from 'storybook/test';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 const meta: Meta<ConfirmDialogComponent> = {
@@ -21,6 +22,9 @@ bottom sheet below 640 px.
 
 **3.34:** \`returnFocusTo\` (and \`ConfirmOptions.returnFocusTo\`) gives the focus back to the trigger after
 confirm, cancel, Escape and ×, also in WebKit, where a tap does not focus a button.
+
+**3.53:** \`initialFocus\` (and \`ConfirmOptions.initialFocus\`) starts the focus on \`cancel\` or \`confirm\`
+instead of the × (see *Initial Focus on Cancel (DE)*).
         `,
       },
       story: { inline: false, height: '120px' },
@@ -58,6 +62,13 @@ confirm, cancel, Escape and ×, also in WebKit, where a tap does not focus a but
       description:
         '3.34: passed to `lc-modal` — the element that gets the focus back after confirm, cancel, Escape and ×. Set it to the trigger (WebKit does not focus a tapped button). `ConfirmService.confirm()` takes the same option. `null` keeps the 3.33 behaviour.',
       table: { defaultValue: { summary: 'null' } },
+    },
+    initialFocus: {
+      control: 'inline-radio',
+      options: ['first', 'cancel', 'confirm'],
+      description:
+        '3.53 (request 074, benutzer row 1): where the focus starts at open. `first` = the first focusable element (the ×, as before), `cancel` = the cancel button, `confirm` = the confirm button (`first` while it is disabled, as with `requireText`). `ConfirmService.confirm()` takes the same option.',
+      table: { defaultValue: { summary: "'first'" } },
     },
   },
 };
@@ -217,5 +228,47 @@ export const ReturnFocusTo: Story = {
         (cancelled)="deleteOpen = false"
       />`,
   }),
+};
+
+/** 3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): a confirmation that starts on „Abbrechen“. */
+export const InitialFocusCancelDe: Story = {
+  name: 'Initial Focus on Cancel (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): `initialFocus="cancel"` (also `ConfirmOptions.initialFocus`) puts the focus on „Abbrechen“ when the dialog opens, instead of the × (`first`, the default). `confirm` starts on the confirm button, or on the first focusable element while it is disabled (`requireText`). Centred from 640 px and a bottom sheet below (`placement="auto"`); `returnFocusTo` gives the focus back to „Zugriff entziehen“ on close. The story opens the dialog with the keyboard (in the story view).',
+      },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { open: false, trigger: null },
+    template: `
+      <lc-button lang="de" variant="danger" (click)="trigger = $any($event.currentTarget); open = true">Zugriff entziehen</lc-button>
+      <lc-confirm-dialog
+        lang="de"
+        [open]="open"
+        variant="destructive"
+        title="Zugriff entziehen?"
+        message="Jana Berger verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“."
+        confirmLabel="Entziehen"
+        cancelLabel="Abbrechen"
+        closeAriaLabel="Schließen"
+        buttonSize="lg"
+        placement="auto"
+        initialFocus="cancel"
+        [returnFocusTo]="trigger"
+        (confirmed)="open = false"
+        (cancelled)="open = false"
+      />`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.focus();
+    await userEvent.keyboard('{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  },
 };
 

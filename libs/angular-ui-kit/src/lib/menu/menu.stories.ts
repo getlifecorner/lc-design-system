@@ -1238,3 +1238,33 @@ export const PartNames: Story = {
       </div>`,
   }),
 };
+
+/** 3.53 (request 074, backlog 072-n3): one over-long word in a 320 px panel. */
+export const LongWordLabel: Story = {
+  name: 'Long Word Label',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.53 (request 074, backlog 072-n3): a single 44-letter word („Grundstücksverkehrsgenehmigungszuständigkeit“) in a 320 px panel wraps inside its label (`overflow-wrap: anywhere` on `.lc-menu__item-label`) instead of running past the panel edge, where it was clipped without an ellipsis. Short, multi-word and German labels render as before.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      items: [
+        { id: 'profile', label: 'Profil', icon: 'user' },
+        { id: 'authority', label: 'Grundstücksverkehrsgenehmigungszuständigkeit', icon: 'document-text' },
+        { id: 'settings', label: 'Einstellungen und Benachrichtigungen', icon: 'cog-6-tooth', dividerAfter: true },
+        { id: 'logout', label: 'Abmelden', icon: 'arrow-right-on-rectangle', variant: 'danger' },
+      ],
+    },
+    template: `
+      <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 320px;">
+        <lc-menu [items]="items" [isOpen]="true" position="bottom-left" ariaLabel="Konto" minWidth="320px" maxWidth="320px">
+          <button trigger type="button" style="${TOKEN_TRIGGER}">Konto ▾</button>
+        </lc-menu>
+      </div>`,
+  }),
+};

@@ -107,6 +107,8 @@
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
+  // 3.53 (072-n3): a single over-long word wraps instead of being clipped.
+  overflow-wrap: anywhere;
 }
 
 .lc-menu__item-subtitle {

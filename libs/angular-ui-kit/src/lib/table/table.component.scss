@@ -749,3 +749,17 @@
     text-align: left;
   }
 }
+
+// 3.53 (request 074, designsprache-2 row 2): `headStyle="sentence"`. The head
+// in sentence case with normal letter spacing; a label wraps (a long compound
+// breaks only where it must) instead of widening its column; `balance` keeps
+// a unit ("in €") with its word. Padding, arrow reserve, alignment and inks
+// stay those of `caps`. Appended after the pinned rules; the base head rule's
+// weight, so it wins by order.
+.lc-table--head-sentence thead tr th {
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}

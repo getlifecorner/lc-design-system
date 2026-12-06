@@ -111,7 +111,7 @@
   </svg>
 
   @if (legendItems().length > 0) {
-    <div class="lc-line-chart__legend">
+    <div class="lc-line-chart__legend" [class.lc-line-chart__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-line-chart__legend-item">
           <span

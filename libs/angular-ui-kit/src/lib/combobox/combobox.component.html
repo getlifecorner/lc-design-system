@@ -1,6 +1,11 @@
 <div [class]="containerClasses()">
   @if (label()) {
-    <label class="lc-combobox__label" [for]="inputId">{{ label() }}</label>
+    <!-- 3.53: two branches, so the anchors stay outside the label and its content is byte-equal without `required` (compat probe-330). No whitespace before the * (its margin is the gap). -->
+    @if (required() && requiredIndicator()) {
+      <label class="lc-combobox__label" [for]="inputId">{{ label() }}<span class="lc-combobox__required" aria-hidden="true">*</span></label>
+    } @else {
+      <label class="lc-combobox__label" [for]="inputId">{{ label() }}</label>
+    }
   }
 
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pointer shortcut; the input is the keyboard target -->
@@ -34,6 +39,7 @@
       [attr.aria-controls]="isOpen() ? listboxId : null"
       [attr.aria-activedescendant]="activeDescendantId()"
       [attr.aria-invalid]="isInvalid() ? true : null"
+      [attr.aria-required]="required() ? 'true' : null"
       [attr.aria-describedby]="describedBy()"
       aria-autocomplete="list"
       aria-haspopup="listbox"

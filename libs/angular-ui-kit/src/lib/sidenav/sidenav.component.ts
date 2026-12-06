@@ -52,6 +52,7 @@ import { TooltipDirective, type TooltipPosition } from '@lifecorner/angular-ui-k
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { SidenavLabelDirective } from './sidenav-label.directive';
 import { SidenavRailDirective, type SidenavRailContext } from './sidenav-rail.directive';
+import { SidenavRailTip } from './sidenav-rail-tip';
 
 export type SidenavPosition = 'left' | 'right';
 export type SidenavMode = 'drawer' | 'docked';
@@ -952,10 +953,17 @@ export class SidenavComponent implements OnDestroy {
       // 3.50 (usm-x row 76): and when an item takes the focus (capture: before
       // the item's kit tooltip shows).
       host.addEventListener('focus', this.onItemPointerOver, true);
+      // 3.53 (request 074, app-shell-prove row 1): the collapsed rail's label
+      // in the top layer, so a scrolling column can't clip it. Native
+      // listeners: the prerendered HTML stays as before.
+      this.railTip.attach();
     });
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** 3.53: the rail label beside a hovered or keyboard-focused collapsed item (`SidenavRailTip`). */
+  private readonly railTip = new SidenavRailTip(this.host.nativeElement);
   private readonly overlayStack = inject(OverlayStackService);
 
   /** Prefix of the ids the template links (`aria-controls` of a foldable section). */
@@ -1094,6 +1102,7 @@ export class SidenavComponent implements OnDestroy {
     host.removeEventListener?.('contextmenu', this.onNativeContextMenu, true);
     host.removeEventListener?.('pointerover', this.onItemPointerOver);
     host.removeEventListener?.('focus', this.onItemPointerOver, true);
+    this.railTip.detach();
     this.overlayStack.remove(this.drawerStackId);
   }
 

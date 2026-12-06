@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, input, isDevMode } from '@angular/core';
-import { MONEY_RANGE_GLUE, formatMoney, moneyDirection, moneyRangeParts, type MoneySignDisplay } from './money-format';
+import { MONEY_RANGE_GLUE, formatMoney, moneyDirection, moneyRangeParts, type MoneyPrecision, type MoneySignDisplay } from './money-format';
 
 /**
  * Displays an amount of money (3.16, BA-4): locale, currency, sign, tabular
@@ -23,6 +23,8 @@ import { MONEY_RANGE_GLUE, formatMoney, moneyDirection, moneyRangeParts, type Mo
  * - A range (3.29, CC-1): `rangeToMinor` adds an upper amount, „9,99 € bis
  *   12,99 €“, read once („9,99 Euro bis 12,99 Euro“). It may wrap before the
  *   joining word, never inside an amount.
+ * - `precision="whole"` (3.53): whole units („522.530 €“), rounded half
+ *   away from zero, also in the spoken text.
  * - For table `formatter`s and texts use {@link formatMoney} and
  *   {@link formatMoneyRange}.
  *
@@ -120,6 +122,17 @@ export class MoneyComponent {
    */
   readonly rangeSeparatorLabel = input<string>('');
 
+  /**
+   * `whole` shows whole units (3.53, finance-intelligence designsprache-2
+   * row 1): „522.530 €“ instead of „522.530,00 €“, rounded half away from
+   * zero on the exact minor-unit integer; an amount that rounds to zero shows
+   * „0 €“ without a sign (`auto`). The spoken text matches („522.530 Euro“).
+   * Currencies with 0 minor units are unchanged; a range uses it for both
+   * amounts.
+   * @default 'minor'
+   */
+  readonly precision = input<MoneyPrecision>('minor');
+
   /** The locale in use: the `locale` input or the app's `LOCALE_ID`. */
   protected readonly effectiveLocale = computed(() => this.locale() || this.appLocale || 'en-US');
 
@@ -130,6 +143,7 @@ export class MoneyComponent {
       minusLabel: this.minusLabel(),
       plusLabel: this.plusLabel(),
       showCurrency: this.showCurrency(),
+      precision: this.precision(),
     }),
   );
 
@@ -147,6 +161,7 @@ export class MoneyComponent {
       minusLabel: this.minusLabel(),
       plusLabel: this.plusLabel(),
       showCurrency: this.showCurrency(),
+      precision: this.precision(),
       separatorLabel: this.rangeSeparatorLabel(),
     });
     if (!parts) return null;

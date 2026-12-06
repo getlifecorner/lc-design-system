@@ -13,6 +13,8 @@
   &--warning { stroke: var(--color-on-warning-subtle); }
   &--error { stroke: var(--color-on-error-subtle); }
   &--info { stroke: var(--color-on-info-subtle); }
+  // 3.53 (request 074, designsprache-2 row 6): neither good nor bad.
+  &--neutral { stroke: var(--color-neutral-graphic); }
 }
 .lc-progress-ring__text {
   font-weight: 700;

@@ -15,6 +15,12 @@
   margin-bottom: 0.125rem;
 }
 
+// 3.53 (073-n3): the required mark, as `.lc-select__required`.
+.lc-combobox__required {
+  color: var(--color-error-600);
+  margin-inline-start: var(--spacing-1);
+}
+
 .lc-combobox__input-wrapper {
   display: flex;
   flex-wrap: wrap;

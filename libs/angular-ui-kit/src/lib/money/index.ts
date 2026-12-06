@@ -3,4 +3,4 @@
  */
 export * from './money.component';
 export { formatMoney, formatMoneyRange } from './money-format';
-export type { MoneyFormatOptions, MoneyRangeFormatOptions, MoneySignDisplay, MoneyText } from './money-format';
+export type { MoneyFormatOptions, MoneyPrecision, MoneyRangeFormatOptions, MoneySignDisplay, MoneyText } from './money-format';

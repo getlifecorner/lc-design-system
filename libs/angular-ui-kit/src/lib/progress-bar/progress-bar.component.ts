@@ -6,6 +6,12 @@ import {
 } from '@angular/core';
 
 export type ProgressBarColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+/**
+ * The values of `color` (3.53): `ProgressBarColor` plus `neutral`, a share
+ * that is neither good nor bad. A separate type, so `Record<ProgressBarColor, …>`
+ * maps in apps keep compiling.
+ */
+export type ProgressBarFillColor = ProgressBarColor | 'neutral';
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ProgressBarVariant = 'linear' | 'circular';
 
@@ -54,10 +60,12 @@ export class ProgressBarComponent {
   value = input<number>(0);
 
   /**
-   * Color theme.
+   * Color theme. 3.53 (finance-intelligence designsprache-2 row 6): `neutral`
+   * fills a share that is neither good nor bad (`--color-neutral-graphic`,
+   * 3:1 or more against the track and the surface in both themes).
    * @default 'primary'
    */
-  color = input<ProgressBarColor>('primary');
+  color = input<ProgressBarFillColor>('primary');
 
   /**
    * Height/thickness of the bar.

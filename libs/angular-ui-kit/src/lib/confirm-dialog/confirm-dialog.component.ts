@@ -6,6 +6,8 @@ import {
   signal,
   computed,
   effect,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
@@ -18,6 +20,9 @@ export type ConfirmDialogVariant = 'default' | 'destructive' | 'warning';
 
 /** Size of the confirm and cancel buttons (`lg` = 48.5 px, a 44 px target). */
 export type ConfirmDialogButtonSize = 'sm' | 'md' | 'lg';
+
+/** Where the focus starts when the dialog opens (3.53). */
+export type ConfirmDialogInitialFocus = 'first' | 'cancel' | 'confirm';
 
 export interface RequireTextConfig {
   prompt: string;
@@ -112,6 +117,31 @@ export class ConfirmDialogComponent {
    * @default null
    */
   readonly returnFocusTo = input<HTMLElement | null>(null);
+
+  /**
+   * Where the focus starts at open (3.53, finance-intelligence benutzer row
+   * 1): `first` = the first focusable element (the ×, as before), `cancel` =
+   * the cancel button, `confirm` = the confirm button (`first` while it is
+   * disabled, as with `requireText`). Passed to `lc-modal` `initialFocus`.
+   * @default 'first'
+   */
+  readonly initialFocus = input<ConfirmDialogInitialFocus>('first');
+
+  /** The two footer buttons (`initialFocus`). */
+  private readonly cancelButton = viewChild('cancelButton', { read: ElementRef });
+  private readonly confirmButton = viewChild('confirmButton', { read: ElementRef });
+
+  /** The modal's `initialFocus`: the chosen button's host, or `null` for the first focusable element. */
+  protected readonly modalInitialFocus = computed<HTMLElement | null>(() => {
+    switch (this.initialFocus()) {
+      case 'cancel':
+        return this.cancelButton()?.nativeElement ?? null;
+      case 'confirm':
+        return this.confirmAllowed() ? (this.confirmButton()?.nativeElement ?? null) : null;
+      default:
+        return null;
+    }
+  });
 
   /** Id of the title, which names the dialog. */
   protected readonly titleId = `lc-confirm-title-${++ConfirmDialogComponent.nextId}`;
