@@ -1,2 +1,2 @@
-- [Gates and measuring](reference_gates-and-measuring.md) — baselines after 073, gate order, compare/measure/jq, play-story diffs, Bash forms, session limits
-- [Build pitfalls](feedback_build-pitfalls.md) — default-DOM proof, axe label-in-name, Jest/jsdom (no encapsulation), Storybook args, SCSS pins, entries, lint
+- [Gates and measuring](reference_gates-and-measuring.md) — baselines after 074, gate order, Node 23 vs 24, whole-baseline compare, measure/jq, Bash forms, no WebKit
+- [Build pitfalls](feedback_build-pitfalls.md) — default-DOM proof, axe label-in-name, Jest/jsdom (no PointerEvent/popover), SCSS slot pins (dl, stat-trend), entries, lint

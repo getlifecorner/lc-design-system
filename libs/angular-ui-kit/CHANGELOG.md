@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.53.0] - 2026-12-06
+
+The `lc-select` count text, the ten open backlog rows and six finance-intelligence gap files closed in one version. Gap IDs: 073-F1; backlog 072-n1 … 072-n5, 073-n1 … 073-n4; finance-intelligence investitionen-prove-2026-11-28 row 1, app-shell-prove-2026-11-29 rows 1–2, fragen-2026-12-04 rows 1–3, benutzer-2026-12-04 row 1, massnahmen-2026-12-04 row 1, designsprache-2-2026-12-05 rows 1–6; review follow-ups 074-s1 and X-7. No API breaks.
+
+### Added
+
+- **`lc-select selectedCountLabel`** (073-F1): the text of a `multiple` trigger with 2 or more values, `{n}` = the count (default „{n} selected“, German „{n} ausgewählt“). One line with an ellipsis in a 160 px select.
+- **`lc-combobox required` and `requiredIndicator`** (073-n3, massnahmen-2026-12-04 row 1, „Kostenstelle“): `aria-required="true"` and the kit's `*` after the label, as `lc-select`.
+- **`lc-chat maxLength`, `characterCountLabel`, `sendDisabled`, `sendDisabledLabel` and `focusInput()`** (fragen-2026-12-04 rows 1–3): the field takes at most `maxLength` characters (a paste is cut), a counter „420 von 500 Zeichen“ shows from 80 % (12 px, 8 px before send, warning ink at the limit) and a polite live region speaks it only at 80 % and at the limit; `sendDisabled` blocks sending while the field stays editable, with a hidden reason; `focusInput()` puts the cursor into the field from outside, also in `lc-modal`/`lc-drawer`. **`regionLabel`** (074-s1): the accessible name of the message history (default „Message history“, German „Nachrichtenverlauf“); give each chat on a page its own.
+- **`lc-modal initialFocus`, `lc-confirm-dialog initialFocus` and `ConfirmOptions.initialFocus`** (benutzer-2026-12-04 row 1): start on an element or selector inside the dialog, or on `'cancel'` / `'confirm'` instead of the ×; centred and as the sheet.
+- **`lc-header logoDecorative`** (app-shell-prove-2026-11-29 row 2): the logo's `alt` is empty while the title is shown, so the brand is read once.
+- **`DescriptionListItem.values`** (investitionen-prove-2026-11-28 row 1): Plan and Ist as lines of a `total` item, each one line box at 360 px, read once after `totalAriaLabel`. **`DescriptionListItem.statusTone`** (designsprache-2 row 5): an 8 px status dot before the value, the value in the tone's ink at 600 (5.30–12.59:1 light, 6.71–10.81:1 dark).
+- **`lc-money precision` and `formatMoney`/`formatMoneyRange` `precision: 'whole'`** (designsprache-2 row 1): „522.530 €“, half away from zero on the exact integer, a rounded zero unsigned, spoken text alike.
+- **`color="neutral"` on `lc-progress-bar` and `lc-progress-ring`** (designsprache-2 row 6), token `--color-neutral-graphic` (4.39:1 on the track light, 4.91:1 dark). Types `ProgressBarFillColor`, `ProgressRingFillColor`.
+- Opt-in looks (designsprache-2 rows 2–4): **`lc-table headStyle="sentence"`** (ten columns fit a 976 px card; long heads wrap to two or three balanced lines and keep the unit with its word, „Plan / in €“, „Abweichung / vom / Budget in €“), **`--lc-card-subtitle-size`** (default 13 px), **`legendAlign="start"`** on the line, donut and stacked-bar charts.
+- **`lc-diff-viewer regionLabel`** (X-7): the accessible name of the scrollable diff. Unset, the inline body is named „{oldLabel} → {newLabel}“ and each side-by-side pane by its own label; set, the inline body takes `regionLabel` and each pane „{regionLabel}: {label}“ (e.g. „Änderung an greet.ts: Vorher“). Give each diff on a page its own.
+
+### Fixed
+
+- `lc-sidenav`: collapsed-rail labels are in the top layer, so `lc-app-shell`'s scrolling nav column no longer clips them (app-shell-prove-2026-11-29 row 1; 8 px beside the item at 1024–1440 px, also at a 400 px high viewport); Escape dismisses them. In RTL the focus-trap anchors no longer widen the page by 1 px (072-n2).
+- `lc-menu`: a single over-long word in an item label wraps instead of being clipped (072-n3); the `position` docs name the 360 px side-position limit (072-n1).
+- `lc-stat-trend`: in RTL the change pill keeps its sign first („+12.5%“) with the arrow at the start, by `direction` and `order`, which hold in every engine (073-n1). The RTL value row is 29 px high (LTR stays 31.4 px): the pill text now sits on the value's baseline. `lc-number-input`: the label takes the select/combobox ink and top (073-n2, 17.74:1).
+- `lc-chat`: the streaming badge („Streaming…“) meets AA: its text uses `--color-on-surface-selected` (7.57:1 light, 7.91:1 dark, was 3.62:1 light) and the pulse fades the tint instead of the whole badge (8.48:1 / 9.66:1 at the trough, was 2.04:1 light). The message history can be scrolled with the keyboard (074-s1, WCAG 2.1.1): it is a named region and a tab stop before the composer, so arrow keys, Page Up/Down, Home/End and Space scroll it; keyboard focus shows a 2 px ring inside its edge (4.37:1 light, 9.13:1 dark; `Highlight` in forced colours) that scrolled messages pass under, a mouse click shows none.
+- `lc-diff-viewer`: long lines can be scrolled sideways with the keyboard (X-7, WCAG 2.1.1; also inside `lc-chat`): the inline body and each side-by-side pane are named regions and tab stops (old, then new), so Left/Right, Home/End and Space scroll them; keyboard focus shows a 2 px ring inside the edge with the frame's rounded corners (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground; `Highlight` in forced colours), a mouse click shows none. The line tints and the pane header now span the whole scroll width (they stopped at the visible width: 326 of 458 px in an inline diff at 360 px).
+- Stories: rail group menu status „Letztes Ereignis“ (072-n4); *Tooltip Description* opens below (072-n5). 073-n4 closed without a kit change (the slot JSDoc already asks for `&ngsp;`).
+
+### Compatibility
+
+- No API breaks; every new input defaults to the 3.52 rendering (DOM identical apart from comment anchors); the look rows are opt-ins. The streaming badge's colours change for everyone (an AA fix). `lc-chat` (074-s1): no visual change at rest, but one more Tab stop before the composer, `tabindex="0" role="region" aria-label` on `.lc-chat__messages`, and `.lc-chat__thread` now at `z-index: -1` inside the isolated history, so a `z-index` inside a custom `messageTemplate` now stacks within the history. `lc-diff-viewer` (X-7): no visual change at rest, but one Tab stop per inline diff and two per side-by-side diff, `tabindex="0" role="region" aria-label` on `.lc-diff__body` and `.lc-diff__pane`, and `display: grid` on both. Known limits: the `lc-diff-viewer` pane header scrolls with its pane (at `scrollLeft` 40 the label „After“ is partly out of view; it was like this before); the Safari/iOS focus checks (054-n2) are not verified. Tested: 7786 unit tests, 1464 + 88 + 20 story shots compared, Angular 22 consumer check (Node 24).
+
 ## [3.52.0] - 2026-11-24
 
 Three consumer gaps closed in one version: a required combobox that can't be cleared with a click, KPI tile headers that fill their card and carry a state badge, and a visible label on `lc-select`. Gap IDs: finance-intelligence massnahmen-prove-2026-11-22 row 5, cockpit-prove-2026-11-22, simulation-2026-11-24 row 1. No API breaks.
