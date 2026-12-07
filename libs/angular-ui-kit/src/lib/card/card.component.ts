@@ -102,6 +102,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
   host: {
     '[class.lc-card--footer-equal]': "footerLayout() === 'equal'",
     '[class.lc-card--collapsed]': 'isCollapsible() && !expanded()',
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
   },
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_DOWN])],
 })
@@ -109,6 +112,9 @@ export class CardComponent {
   /**
    * Optional title rendered as a styled header.
    * For complex headers (e.g. title + action button), use content projection instead.
+   * 3.55: the host keeps no `title` attribute, so a static `title="…"` shows
+   * no browser tooltip over the whole component.
+   * @default undefined
    */
   title = input<string | undefined>(undefined);
 

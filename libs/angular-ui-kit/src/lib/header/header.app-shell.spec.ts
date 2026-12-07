@@ -4,6 +4,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { HeaderComponent } from './header.component';
+import { renderDeferBlocks } from '../../testing/defer';
 
 /**
  * lc-header as the frame of the app shell ("Weite", kit 3.3): the account
@@ -72,8 +73,9 @@ describe('HeaderComponent — app shell (AS-2, AS-3, LK-8)', () => {
       expect(el.querySelector('.lc-header__profile-trigger--avatar img')?.getAttribute('src')).toBe('/photos/tom.jpg');
     });
 
-    it('opens the menu from the avatar trigger', () => {
+    it('opens the menu from the avatar trigger', async () => {
       set({ userName: 'Tom Ek', userMenuTrigger: 'avatar' });
+      await renderDeferBlocks(fixture); // 3.55 (request 076): the lazy user menu loaded (setup only)
       el.querySelector<HTMLButtonElement>('.lc-header__profile-trigger--avatar')?.click();
       fixture.detectChanges();
       expect(el.querySelector('[role="menu"]')).toBeTruthy();
@@ -88,8 +90,9 @@ describe('HeaderComponent — app shell (AS-2, AS-3, LK-8)', () => {
   });
 
   describe('member menu (AS-2)', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       set({ userName: longName, userEmail: longEmail, userAvatarColor: 'member-1' });
+      await renderDeferBlocks(fixture); // 3.55 (request 076): the lazy user menu loaded (setup only)
       fixture.componentInstance.toggleDropdown();
       fixture.detectChanges();
     });

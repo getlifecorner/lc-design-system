@@ -119,6 +119,9 @@ let nextAlertId = 0;
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.tabindex]': 'isDialog() ? -1 : null',
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
   },
 })
 export class AlertComponent {
@@ -156,7 +159,9 @@ export class AlertComponent {
   variant = input<AlertVariant>('info');
 
   /**
-   * Alert title (optional)
+   * Alert title (optional). 3.55: the host keeps no `title` attribute, so a
+   * static `title="…"` shows no browser tooltip over the whole component.
+   * @default undefined
    */
   title = input<string>();
 

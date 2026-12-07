@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HeaderComponent } from './header.component';
+import { renderDeferBlocks } from '../../testing/defer';
 import { ThemeService } from '../theme/theme.service';
 
 describe('HeaderComponent', () => {
@@ -17,6 +18,8 @@ describe('HeaderComponent', () => {
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    // 3.55 (request 076): the lazy user menu in its loaded state (setup only)
+    await renderDeferBlocks(fixture);
   });
 
   it('should create', () => {

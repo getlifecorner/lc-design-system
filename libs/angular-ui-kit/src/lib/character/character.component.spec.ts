@@ -104,6 +104,20 @@ describe('CharacterComponent', () => {
       expect(images()[0].className).toBe('lc-character__img');
       expect(host.getAttribute('aria-hidden')).toBe('true');
     });
+
+    // 3.55 (request 076, G-OP12, AC-18): the two website poses, through the same inputs.
+    it.each(['looks-ahead', 'peeks-around-corner'])('076 AC-18: %s renders both drawings in auto, only the dark one in dark, decorative or named', (pose) => {
+      set({ pose, colorMode: 'auto' });
+      expect(images().map((i) => i.getAttribute('src'))).toEqual([`/assets/character/${pose}-light.svg`, `/assets/character/${pose}-dark.svg`]);
+      expect(images().every((i) => i.getAttribute('alt') === '')).toBe(true);
+      expect(host.getAttribute('aria-hidden')).toBe('true');
+      set({ colorMode: 'dark' });
+      expect(images().map((i) => i.getAttribute('src'))).toEqual([`/assets/character/${pose}-dark.svg`]);
+      set({ ariaLabel: 'Edu' });
+      expect(host.getAttribute('role')).toBe('img');
+      expect(host.getAttribute('aria-label')).toBe('Edu');
+      expect(images()[0].getAttribute('alt')).toBe('');
+    });
   });
 
   describe('in a consumer template', () => {

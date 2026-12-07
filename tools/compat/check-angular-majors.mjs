@@ -272,6 +272,15 @@ const EXPECT_IN_HTML = [
   // 3.11.4 (request 014): the avatar trigger's name holds the initials it shows
   // (WCAG 2.5.3), already in the prerendered page (tt-shell.ts)
   ['tt: avatar trigger named with its initials (AS-33)', /<button(?=[^>]*lc-header__profile-trigger--avatar)(?=[^>]*aria-label="Menü für Johanna Apfelbaum, JA")[^>]*>/, 'tt/index.html'],
+  // 3.55 (request 076, item 6, AC-26, AC-29): the user menu is a lazy chunk; the server renders the
+  // look-alike trigger in lc-menu's three boxes (named, aria-haspopup, closed, the avatar) and no lc-menu,
+  // no placeholder text.
+  ['tt: the header\'s user menu is the look-alike trigger before JS, no lc-menu (076 AC-26)', (html) => {
+    const header = html.match(/<lc-header\b[^>]*>[^]*?<\/lc-header>/)?.[0] ?? '';
+    return /<div[^>]*\sclass="lc-header__user-menu"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-box"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-trigger"[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="lc-header__profile-trigger lc-header__profile-trigger--avatar")(?=[^>]*\stype="button")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Menü für Johanna Apfelbaum, JA")(?![^>]*\saria-disabled)[^>]*>(?:<!--[^]*?-->|\s)*<lc-avatar[^>]*>(?:(?!<\/button>)[^])*?>JA</.test(header)
+      && !/<lc-menu\b|lc-menu__|lc-header__menu-header/.test(header)
+      && /\.lc-header__user-menu-box\s*\{\s*position:\s*relative;\s*display:\s*inline-block;?\s*\}/.test(html);
+  }, 'tt/index.html'],
   // 3.12 (request 016): the contact form after a 422, before JS (probe-312.ts)
   ['controlId: input, label and quiet error (G-CF4, G-CF7)', (html) => /<label(?=[^>]*\sid="contact-email-label")(?=[^>]*\sfor="contact-email")[^>]*>/.test(html)
     && /<input(?=[^>]*\sid="contact-email")(?=[^>]*\saria-describedby="contact-email-error")(?=[^>]*\saria-invalid="true")[^>]*>/.test(html)
@@ -527,6 +536,49 @@ const EXPECT_IN_HTML = [
     const dl = html.match(/<div(?=[^>]*\sid="compat-dl-354")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
     return /<lc-badge(?=[^>]*\sclass="[^"]*\blc-dl__badge--icon\b)[^>]*>(?:(?!<\/lc-badge>)[^])*?<lc-icon(?=[^>]*\sclass="lc-badge__icon")[^>]*>(?:(?!<\/lc-badge>)[^])*?<span[^>]*\sclass="lc-badge__label"[^>]*>(?:<!--[^]*?-->|\s)*Entwurf/.test(dl)
       && /\.lc-dl__badge--icon(?:\[_ngcontent-[^\]]*\])?\s*\{\s*vertical-align:\s*top;?\s*\}/.test(html);
+  }],
+  // 3.55 (request 076, probe-355.ts): the one-pager parts, laid out by CSS before JS (AC-22), and no host title (D-13).
+  ['hero: a static title leaves no title attribute on any lc-hero host; the h1 holds it (D-13, P-1)', (html) =>
+    (html.match(/<lc-hero\b/g) ?? []).length >= 2
+      && !/<lc-hero\b[^>]*\stitle=/.test(html)
+      && /<lc-hero\b(?![^>]*\stitle=)[^>]*>(?:(?!<\/lc-hero>)[^])*?<h1(?=[^>]*\sclass="hero__title")[^>]*>Weniger Papierkram\.<\/h1>/.test(html)],
+  // 3.55 (request 076, D-14, review F-1): neither do the 11 other components with a `title` input, on every page;
+  // home.html sets a static title on lc-header, lc-page-header, lc-card, lc-alert and lc-accordion hosts.
+  ...['index.html', 'tt/index.html', 'tt/household/index.html', 'tt/icons/index.html', 'tt/fetched/index.html', 'tt/code/index.html'].map((name) => [
+    `title inputs: no title attribute on an lc-accordion/-alert/-button/-callout/-card/-chat/-confirm-dialog/-error-display/-header/-notification-center/-page-header host (D-14), ${name}`,
+    (html) => {
+      const host = /<lc-(?:accordion|alert|button|callout|card|chat|confirm-dialog|error-display|header|notification-center|page-header)(?=[\s/>])[^>]*>/g;
+      const hosts = html.match(host) ?? [];
+      return hosts.length > 0 && hosts.every((tag) => !/\stitle=/.test(tag))
+        && (name !== 'index.html' || (hosts.length >= 10
+          && /<lc-header(?=[\s>])[^>]*>(?:(?!<\/lc-header>)[^])*?<h1[^>]*\sclass="lc-header__title"[^>]*>Shell<\/h1>/.test(html)
+          && /<lc-card(?=[\s>])[^>]*>(?:(?!<\/lc-card>)[^])*?>Karte<\//.test(html)));
+    },
+    name,
+  ]),
+  ['hero: aurora with grid and curved edge, classes and CSS before JS (G-OP1, G-OP4)', (html) => {
+    const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-355")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*>/)?.[0] ?? '';
+    return ['hero--aurora', 'hero--grid', 'hero--edge-curve', 'hero--lg', 'hero--radius-none'].every((c) => new RegExp(`<div[^>]*\\sclass="[^"]*\\b${c}\\b`).test(hero))
+      && /\.hero--aurora(?:\[_ngcontent-[^\]]*\])?\s*\{\s*background:\s*radial-gradient\(/.test(html)
+      // (the production CSS writes `:before`/`:after` with one colon)
+      && /\.hero--aurora(?:\[_ngcontent-[^\]]*\])?\.hero--grid(?:\[_ngcontent-[^\]]*\])?:not\(\.hero--light\)::?before\s*\{[^}]*background-size:\s*56px\s+56px/.test(html)
+      && /\.hero--edge-curve(?:\[_ngcontent-[^\]]*\])?::?after\s*\{[^}]*border-radius:\s*50%/.test(html);
+  }],
+  ['device frame notes: frame then notes as host children, lc-note with its chip and no host title (G-OP11)', (html) => {
+    const notes = html.match(/<lc-device-frame-notes(?=[^>]*\sid="compat-frame-notes-355")[^>]*>([^]*?)<\/lc-device-frame-notes>/)?.[0] ?? '';
+    return /^<lc-device-frame-notes(?=[^>]*\sclass="lc-device-frame-notes")[^>]*>(?:<!--[^]*?-->|\s)*<lc-device-frame(?=[^>]*\sclass="lc-device-frame lc-device-frame--phone lc-device-frame--sm lc-device-frame--notch")/.test(notes)
+      && /<\/lc-device-frame>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sframe-notes)(?=[^>]*\srole="list")/.test(notes)
+      && (notes.match(/<lc-note\b/g) ?? []).length === 2
+      && !/<lc-note\b[^>]*\stitle=/.test(notes)
+      && /<div[^>]*\sclass="lc-note"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
+      && /:has\(\s*>\s*lc-device-frame\.lc-device-frame--sm\s*\)/.test(html);
+  }],
+  ['steps: an ol role="list" with numbered li, the switch in the CSS before JS (G-OP8)', (html) => {
+    const steps = html.match(/<div(?=[^>]*\sid="compat-steps-355")[^>]*>([^]*?)<\/lc-steps>/)?.[1] ?? '';
+    return /<ol(?=[^>]*\sclass="lc-steps")(?=[^>]*\srole="list")[^>]*>/.test(steps)
+      && (steps.match(/<li[^>]*\sclass="lc-steps__step"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-steps__node"[^>]*>\d<\/span>/g) ?? []).length === 3
+      && !/<button|tabindex=/.test(steps)
+      && /--_lc-steps-h:\s*clamp\(\s*0px\s*,\s*\(\s*100cqi\s*-\s*var\(--_lc-steps-breakpoint\)\s*\)\s*\*\s*10000\s*\+\s*10000px\s*,\s*10000px\s*\)/.test(html);
   }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
@@ -894,7 +946,8 @@ for (const entry of MATRIX.filter((m) => !only || only.includes(m.name))) {
     const { CHARACTER_SVG_HELLO, CHARACTER_POSES } = await import('@lifecorner/angular-ui-kit/character-svg');
     console.log(JSON.stringify({ head: CHARACTER_SVG_HELLO.light.slice(0, 4), poses: CHARACTER_POSES.length, same: readFileSync(file, 'utf8') === CHARACTER_SVG_HELLO.light }));`], dir);
   const svg = (() => { try { return JSON.parse(node.out.trim().split('\n').pop()); } catch { return {}; } })();
-  result.checks.push(['character: the file resolves through exports and equals the string, imported in plain Node (G-4)', node.code === 0 && svg.head === '<svg' && svg.poses === 14 && svg.same === true]);
+  // 3.55 (request 076, G-OP12): 16 poses (+ looks-ahead, peeks-around-corner).
+  result.checks.push(['character: the file resolves through exports and equals the string, imported in plain Node (G-4)', node.code === 0 && svg.head === '<svg' && svg.poses === 16 && svg.same === true]);
   if (entry.name === CSP_ENTRY) {
     const csp = run('npx', ['ng', 'build', '--configuration=production,csp'], dir);
     writeFileSync(join(dir, 'build-csp.log'), csp.out);

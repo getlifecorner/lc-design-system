@@ -1,0 +1,65 @@
+// lc-note (3.55, request 076, G-OP11, design D-8): an example note on a card
+// with a large shadow. Theme tokens only; in `lc-hero` the light palette
+// (`lc-hero lc-note` in `_theme-light.scss`) keeps it a white card on every
+// band in both themes. Forced colours: the border and the chip's transparent
+// border become CanvasText and the UA drops the shadow.
+
+:host {
+  display: block;
+}
+
+.lc-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--lc-note-radius, var(--border-radius-md));
+  background: var(--lc-note-bg, var(--color-surface-raised));
+  box-shadow: var(--lc-note-shadow, var(--elevation-4));
+  color: var(--color-text-primary);
+}
+
+// Half a one-line chip's height as its radius, so a wrapped label stays
+// inside its corners.
+.lc-note__example {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  margin-block-end: var(--spacing-1);
+  padding: 0.125rem var(--spacing-2);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-md);
+  background: var(--color-primary-subtle);
+  color: var(--color-on-primary-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  overflow-wrap: break-word;
+}
+
+// The same look as a paragraph or as `h2`–`h6` (`headingLevel`).
+.lc-note__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-note__detail,
+.lc-note__body {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-note__body:empty {
+  display: none;
+}

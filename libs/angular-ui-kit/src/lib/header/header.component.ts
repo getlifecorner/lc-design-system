@@ -1,27 +1,36 @@
 import {
   AfterRenderRef,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
+  effect,
   input,
   output,
   signal,
   computed,
   inject,
+  untracked,
   viewChild,
   afterRenderEffect,
   ChangeDetectionStrategy,
   ViewEncapsulation,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { LogoComponent } from '@lifecorner/angular-ui-kit/logo';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_BARS_3, ICON_CHEVRON_DOWN, ICON_LOGOUT, ICON_MOON, ICON_SUN, ICON_USER } from '@lifecorner/angular-ui-kit/icons';
 import { AvatarColor, AvatarComponent, AvatarFallback, avatarInitials } from '@lifecorner/angular-ui-kit/avatar';
-import { MenuComponent, MenuItem } from '@lifecorner/angular-ui-kit/menu';
+// 3.55 (request 076, D-20): MenuComponent is used only in `imports` and inside
+// the user menu's `@defer` block, so the compiler loads it with a dynamic
+// import (with the CDK overlay and lc-tooltip). Keep the type import separate
+// and add no other value use of MenuComponent, or it becomes static again
+// (header.lazy-menu.spec.ts and check-entries.mjs fail).
+import { MenuComponent } from '@lifecorner/angular-ui-kit/menu';
+import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { ThemeService } from '@lifecorner/angular-ui-kit/theme';
 import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
 import { containsWords, labelWords, nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -134,6 +143,17 @@ export interface HeaderContextBadge {
  * - Print (3.50): the header is not printed (`display: none` in
  *   `@media print`), like `lc-sidenav` and `lc-bottom-nav`; on screen nothing
  *   changes.
+ * - Lazy user menu (3.55, life-os kit-gap-header-menu): the user menu
+ *   (`lc-menu` with the CDK overlay and `lc-tooltip`, about 28 kB gzip, see
+ *   the changelog) is a separate chunk. It loads when the browser is first
+ *   idle after the header renders (not while offline: then on the next
+ *   `online` event), or at once when the trigger is used first. Until then a
+ *   look-alike trigger with the same box, name and state is shown, also in
+ *   prerendered HTML; its first activation opens the menu as soon as it is
+ *   there and moves the focus to the first item. Tab, Shift+Tab, Escape or a
+ *   press outside before then cancels it; a switch to another window doesn't.
+ *   If the chunk can't load, the trigger stays with `aria-disabled` until the
+ *   page is reloaded.
  *
  * @example
  * ```html
@@ -199,6 +219,9 @@ export interface HeaderContextBadge {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-header-host',
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
   },
 })
 export class HeaderComponent {
@@ -241,6 +264,12 @@ export class HeaderComponent {
    * `sm` 56px · `md` 64px (default) · `lg` 80px · `xl` 112px.
    */
   readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
+  /**
+   * Title beside the logo (`titleTag` element). 3.55: the host keeps no
+   * `title` attribute, so a static `title="…"` shows no browser tooltip over
+   * the whole component.
+   * @default ''
+   */
   readonly title = input('');
   /**
    * Surface: `default` (the bar on `--color-surface` with a bottom border) or
@@ -322,7 +351,13 @@ export class HeaderComponent {
   readonly contextBadge = input<HeaderContextBadge | undefined>(undefined);
   readonly menuSize = input<'sm' | 'md' | 'lg'>('sm');
   readonly showProfileMenuItem = input(true);
-  /** Render the account menu (avatar trigger with Profile/Logout). */
+  /**
+   * Render the account menu (avatar trigger with Profile/Logout). 3.55: the
+   * menu itself (`lc-menu`, the CDK overlay, `lc-tooltip`) is a lazy chunk
+   * that loads when the browser is first idle or at the first use of the
+   * trigger; until then a look-alike trigger stands in (see the class notes).
+   * @default true
+   */
   readonly showUserMenu = input(true);
   /**
    * Plain URL for the brand link. When set, the brand is a native
@@ -342,6 +377,8 @@ export class HeaderComponent {
    * and Logout. Plain items (`lc-menu` `MenuItem`: label, icon, `href`,
    * `dividerAfter`, …); a click emits `userMenuItemClick` and closes the menu.
    * The ids `profile` and `logout` are reserved for the header's own entries.
+   * 3.55: the menu renders from a lazy chunk (see `showUserMenu`); the items
+   * are read when it opens.
    * @default []
    */
   readonly userMenuItems = input<readonly MenuItem[]>([]);
@@ -422,7 +459,83 @@ export class HeaderComponent {
   /** The `focusContext()` hook waiting for the next render. */
   private pendingContextFocus?: AfterRenderRef;
 
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * 3.55 (D-16): the user menu's `@defer` condition. Set in the browser's
+   * first idle callback after the header rendered (not while offline: then on
+   * the next `online` event, since a load that fails marks the block failed
+   * for the session), or by the first `toggleDropdown()`.
+   */
+  protected readonly userMenuWanted = signal(false);
+
+  /**
+   * 3.55 (D-18): true from the first render pass in which the real trigger
+   * (inside `lc-menu`) exists; gates `lc-menu`'s `isOpen` by one pass, so the
+   * first open takes the same path as a click on the loaded menu.
+   */
+  protected readonly menuReady = signal(false);
+
+  /** The trigger inside `lc-menu`, once the deferred block rendered. */
+  private readonly userMenuButton = viewChild<ElementRef<HTMLButtonElement>>('userMenuButton');
+
+  /** The look-alike trigger (`@placeholder` or `@error`), while it is rendered. */
+  private readonly userMenuLookAlike = viewChild<ElementRef<HTMLButtonElement>>('userMenuLookAlike');
+
+  /** The look-alike that has the focus (cleared when the focus moves on). */
+  private focusedLookAlike: HTMLElement | null = null;
+
   constructor() {
+    // 3.55 (D-16): load the user menu when the browser is first idle.
+    afterNextRender(() => this.wantUserMenuWhenIdle());
+
+    // 3.55 (D-18, D-19): after each render, hand the focus from a look-alike
+    // that was removed to its successor (the real trigger, or the `@error`
+    // look-alike), then mark the menu ready; `@error` cancels a pending open.
+    afterRenderEffect(() => {
+      const trigger = this.userMenuButton()?.nativeElement ?? null;
+      const lookAlike = this.userMenuLookAlike()?.nativeElement ?? null;
+      untracked(() => {
+        const successor = trigger ?? lookAlike;
+        const lost = this.focusedLookAlike;
+        if (lost && lost !== successor && !lost.isConnected) {
+          this.focusedLookAlike = null;
+          const active = this.document.activeElement;
+          if (successor && (!active || active === this.document.body)) successor.focus({ preventScroll: true });
+        }
+        if (lookAlike?.getAttribute('aria-disabled') === 'true' && this.dropdownOpen()) this.closeDropdown();
+        this.menuReady.set(!!trigger);
+      });
+    });
+
+    // 3.55 (D-19, D-21): while an open waits for the chunk, a press outside
+    // the look-alike, Tab, Shift+Tab or Escape anywhere in the document
+    // cancels it (the listeners exist only while pending). Tab is not
+    // prevented and moves on as usual. Tab counts with Shift and Alt
+    // (macOS Option+Tab moves the focus in Safari and Chrome); Ctrl/Cmd+Tab
+    // move no focus and keep the open, and a window switch (Alt+Tab on
+    // Windows/Linux, Cmd+Tab) never reaches the page.
+    effect((onCleanup) => {
+      if (!this.dropdownOpen() || this.menuReady()) return;
+      const doc = this.document;
+      const cancelOnPress = (event: Event): void => {
+        const lookAlike = this.userMenuLookAlike()?.nativeElement;
+        if (lookAlike && event.target instanceof Node && lookAlike.contains(event.target)) return;
+        this.closeDropdown();
+      };
+      const cancelOnKey = (event: KeyboardEvent): void => {
+        const tab = event.key === 'Tab' && !event.ctrlKey && !event.metaKey;
+        if (tab || event.key === 'Escape') this.closeDropdown();
+      };
+      doc.addEventListener('pointerdown', cancelOnPress, true);
+      doc.addEventListener('keydown', cancelOnKey, true);
+      onCleanup(() => {
+        doc.removeEventListener('pointerdown', cancelOnPress, true);
+        doc.removeEventListener('keydown', cancelOnKey, true);
+      });
+    });
+
     // The hamburger is an <lc-button>; the ARIA state belongs on its native
     // <button> (the element that has the button role), not on the custom
     // element host — so it is reflected after render rather than bound in the
@@ -527,10 +640,68 @@ export class HeaderComponent {
   }
 
   /**
-   * Toggle profile dropdown visibility
+   * Toggle profile dropdown visibility. 3.55: also loads the lazy user menu
+   * at once if it isn't there yet; the menu opens as soon as it is.
    */
   toggleDropdown(): void {
     this.dropdownOpen.set(!this.dropdownOpen());
+    this.userMenuWanted.set(true);
+  }
+
+  /** 3.55 (D-16): sets `userMenuWanted` in the first idle callback (`setTimeout(0)` without one). */
+  private wantUserMenuWhenIdle(): void {
+    const win = this.document.defaultView;
+    if (!win) return;
+    let idle: number | undefined;
+    const online = (): void => this.userMenuWanted.set(true);
+    const want = (): void => {
+      idle = undefined;
+      // A load that fails marks the block failed until a reload: wait for the network.
+      if (win.navigator.onLine === false) win.addEventListener('online', online, { once: true });
+      else this.userMenuWanted.set(true);
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (typeof win.requestIdleCallback === 'function') {
+      idle = win.requestIdleCallback(want);
+    } else {
+      timer = setTimeout(want, 0);
+    }
+    this.destroyRef.onDestroy(() => {
+      if (idle !== undefined) win.cancelIdleCallback(idle);
+      clearTimeout(timer);
+      win.removeEventListener('online', online);
+    });
+  }
+
+  /** 3.55 (D-18): the look-alike trigger was activated (click, Enter, Space, tap). */
+  protected onLookAlikeClick(unavailable: boolean): void {
+    if (unavailable) return;
+    this.toggleDropdown();
+  }
+
+  /** 3.55 (D-18): remembers the focused look-alike, so the focus can follow the swap. */
+  protected onLookAlikeFocus(event: FocusEvent): void {
+    this.focusedLookAlike = event.target as HTMLElement;
+  }
+
+  /**
+   * 3.55 (D-19): the focus left the look-alike. To another element: forget it
+   * and cancel a pending open. To nowhere: forget it only if the look-alike is
+   * still in the page and not focused (a click on the page, not its removal
+   * by the swap or a switch to another window).
+   */
+  protected onLookAlikeFocusOut(event: FocusEvent): void {
+    const target = event.target as HTMLElement;
+    if (event.relatedTarget instanceof Element) {
+      if (this.focusedLookAlike === target) this.focusedLookAlike = null;
+      if (!this.menuReady()) this.closeDropdown();
+      return;
+    }
+    queueMicrotask(() => {
+      if (this.focusedLookAlike === target && target.isConnected && this.document.activeElement !== target) {
+        this.focusedLookAlike = null;
+      }
+    });
   }
 
   /**

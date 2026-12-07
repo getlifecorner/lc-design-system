@@ -25,6 +25,12 @@
             "development": { "optimization": false, "extractLicenses": false, "sourceMap": true },
             "no-mermaid": {
               "fileReplacements": [{ "replace": "src/app/reports.ts", "with": "src/app/reports.no-mermaid.ts" }]
+            },
+            "header": {
+              "fileReplacements": [
+                { "replace": "src/app/shell.ts", "with": "src/app/shell.header.ts" },
+                { "replace": "src/app/app.routes.ts", "with": "src/app/app.routes.header.ts" }
+              ]
             }
           },
           "defaultConfiguration": "production"

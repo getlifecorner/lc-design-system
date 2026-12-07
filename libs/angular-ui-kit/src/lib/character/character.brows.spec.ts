@@ -83,14 +83,17 @@ const passes = (brow: Brow) => brow.rise >= 0 || (brow.arch !== undefined && bro
 const inHead = ({ x, y }: Point) => ((x - 50) / 22) ** 2 + ((y - 38) / 20) ** 2 <= 1;
 
 describe('Edu: brows (013)', () => {
-  it('only comforts, connection-paused and discovered draw brows, two each, in absolute commands (AC-4)', () => {
+  // 3.55 (request 076, G-OP12, AC-17): peeks-around-corner is copied unchanged from the brand set and
+  // draws one brow, a raised `Q` arch (arch 2, so it passes the rule below). The three 013 poses keep two.
+  it('only comforts, connection-paused and discovered draw brows, two each, in absolute commands (AC-4); peeks-around-corner one arch', () => {
     const withBrows = CHARACTER_POSES.filter((pose) => brows(file(`${pose}-light.svg`)).length > 0);
-    expect([...withBrows].sort()).toEqual(['comforts', 'connection-paused', 'discovered']);
+    expect([...withBrows].sort()).toEqual(['comforts', 'connection-paused', 'discovered', 'peeks-around-corner']);
     for (const pose of withBrows) {
       const found = brows(file(`${pose}-light.svg`));
-      expect(found).toHaveLength(2);
+      expect(found).toHaveLength(pose === 'peeks-around-corner' ? 1 : 2);
       for (const { d } of found) expect(d).toMatch(/^M[^a-z]*$/);
     }
+    expect(brows(file('peeks-around-corner-light.svg')).map(({ arch }) => arch)).toEqual([2]);
   });
 
   it.each(CHARACTER_POSES)('%s: no brow slopes down toward the centre unless it arches (AC-4)', (pose) => {

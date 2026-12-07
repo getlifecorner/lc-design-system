@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HeaderComponent } from './header.component';
+import { renderDeferBlocks } from '../../testing/defer';
 
 /**
  * Request 020, row 5: `userAvatarFallback` passes `fallback` to the trigger
@@ -25,6 +26,8 @@ describe('HeaderComponent — userAvatarFallback (020)', () => {
       providers: [provideRouter([]), provideHttpClient(withXhr())],
     }).compileComponents();
     fixture = TestBed.createComponent(HeaderComponent);
+    // 3.55 (request 076): the lazy user menu in its loaded state (setup only)
+    await renderDeferBlocks(fixture);
     el = fixture.nativeElement;
   });
 

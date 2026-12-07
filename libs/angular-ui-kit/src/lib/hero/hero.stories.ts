@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { expect, userEvent, waitFor } from 'storybook/test';
-import { HeroComponent, type HeroColor } from './hero.component';
+import { HeroComponent, type HeroColor, type HeroEdge } from './hero.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
 import { ButtonComponent } from '../button/button.component';
 import { IconComponent } from '../icon/icon.component';
@@ -9,6 +9,9 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
 import { BadgeComponent, type BadgeVariant } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
+import { ChipComponent } from '../chip/chip.component';
+import { CharacterComponent } from '../character/character.component';
+import { SectionComponent } from '../section/section.component';
 
 const meta: Meta<HeroComponent> = {
   title: 'Layout/Hero',
@@ -31,6 +34,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
 - 3.36: \`headingLevel\` (\`h1\`–\`h6\`, the same look) and \`focusTitle()\`, which moves focus to the title after an action replaced the stage (see *Heading Level*, *Focus Title*); \`inverse-outline\` buttons beside \`inverse\` ones (see *Stage Actions*)
 - 3.37: components in the default slot keep full opacity, and badges in a hero take the light palette in both themes (see *Badges in the Body*); \`fill\` takes the height of a stretching grid or flex row (see *Fill*)
 - 3.38: label, title and body are white at full strength on every default band, at least 4.58:1 at both ends (WCAG 1.4.3; before 1.93:1 for the label on warning). Five bands are darker at their light end: primary (#1f8092), secondary (secondary-600) and accent-orange (#b06024) by about one shade step; success (#46543b → #697957) and warning (#68481d → warning-dark) at both ends, so they look visibly darker (see *All Colors*). The light variant is unchanged
+- 3.55 (website one-pager, G-OP1, G-OP4): \`color="aurora"\`, two brand-teal glows over a #0f3e47 → #082328 band, dark in both themes (white text 6.21:1 or more everywhere; a pastel aurora in the light variant); \`grid\` draws a decorative 56 px line grid on it; \`edge="curve"\` lets the next surface rise into the band as a wide arc in \`--lc-hero-edge-color\` (default \`var(--color-background)\`), inside the bottom padding, so the height stays. All CSS, right in prerendered HTML. The host keeps no \`title\` attribute, so a static \`title="…"\` shows no browser tooltip over the band (see *Aurora*, *Curved Edge*)
         `,
       },
     },
@@ -56,8 +60,9 @@ Use it at the top of pages to introduce content, highlight key information, or s
         'accent-orange',
         'accent-purple',
         'accent-violet',
+        'aurora',
       ],
-      description: 'Gradient color theme',
+      description: 'Gradient color theme. 3.55: `aurora`, radial teal glows over a #0f3e47 → #082328 band, dark in both themes',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: {
@@ -97,6 +102,19 @@ Use it at the top of pages to introduce content, highlight key information, or s
       description:
         '3.37: fill the height the container gives the hero. In a grid or flex row that stretches its items the band ends at the row\'s bottom edge; the content stays at the top and `[hero-footer]` sits at the bottom. Without it the hero is as tall as its content',
       table: { defaultValue: { summary: 'false' } },
+    },
+    grid: {
+      control: 'boolean',
+      description:
+        '3.55 (G-OP1): a decorative 56 px line grid over the aurora band (`color="aurora"`, variant default or slim), behind the content and faded away from the top-end glow. Ignored on other colours and on `variant="light"`',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    edge: {
+      control: 'inline-radio',
+      options: ['straight', 'curve'],
+      description:
+        '3.55 (G-OP4): shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--color-background)`). The hero keeps its height and its content its padding (the arc is the bottom padding less 8 px). Best with `borderRadius="none"`; flat in forced colours',
+      table: { defaultValue: { summary: 'straight' } },
     },
   },
 };
@@ -767,6 +785,235 @@ export const Fill: Story = {
         <lc-card title="Verteilung" variant="outlined" [headingLevel]="2">
           <lc-description-list [items]="items" />
         </lc-card>
+      </div>`,
+  }),
+};
+
+// ---------------------------------------------------------------------------
+// 3.55 (request 076, website one-pager): aurora, grid and the curved edge
+// ---------------------------------------------------------------------------
+
+/** Every input the aurora stories bind (all bound, so a missing arg never reaches an input as `undefined`). */
+const auroraArgs = {
+  label: 'LIFECORNER',
+  title: 'Everything that keeps your family running.',
+  color: 'aurora' as HeroColor,
+  size: 'lg' as const,
+  borderRadius: 'none' as const,
+  variant: 'default' as const,
+  contentWidth: 'lg' as const,
+  headingLevel: 1 as const,
+  grid: false,
+  edge: 'straight' as HeroEdge,
+};
+
+const auroraBinding =
+  '[label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [variant]="variant" [contentWidth]="contentWidth" [headingLevel]="headingLevel" [grid]="grid" [edge]="edge"';
+
+const auroraBody = `
+  <p style="margin: 0;">Shows you every day what matters, and why. <a href="#how-it-works" style="text-decoration: underline;">How it works</a></p>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+    <lc-chip variant="quiet" size="sm">Private by design</lc-chip>
+    <lc-chip variant="emphasis" size="sm">Made in Germany</lc-chip>
+  </div>`;
+
+/** 3.55 (G-OP1): the aurora band of the website hero. */
+export const Aurora: Story = {
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.55 (request 076, G-OP1): `color="aurora"`, two brand-teal glows (primary-600 at the top end, primary-700 at the bottom start) over a #0f3e47 → #082328 band. The band does not follow the theme, so light and dark look the same. Every glow fades into `transparent`, so no point is lighter than #1a6a79: label, title, body, the body link and a quiet chip keep 6.21:1 or more (computed), the emphasis chip fills with the band\'s dark stop #0f3e47 (11.66:1). Pure CSS, no image file. Here `size="lg"`, `borderRadius="none"`, `contentWidth="lg"` and an `h1`, as on the one-pager.',
+      },
+    },
+  },
+  args: { ...auroraArgs },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ChipComponent] },
+    template: `<lc-hero ${auroraBinding}>${auroraBody}</lc-hero>`,
+  }),
+};
+
+/** 3.55 (G-OP1): the 56 px line grid on the aurora band. */
+export const AuroraGrid: Story = {
+  name: 'Aurora Grid',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.55 (G-OP1, AC-2): `grid` draws 1 px lines (white at 8 %) every 56 px, centred, on the band\'s `::before`: behind the content, no node in the accessibility tree, never a pointer target. A mask shows it at the top-end glow and fades it out towards the text; on a line at the lightest point white text keeps 5.20:1. It stays 56 px at any text size (decoration). Forced colours: no grid, a flat band.',
+      },
+    },
+  },
+  args: { ...auroraArgs, grid: true },
+  render: Aurora.render,
+};
+
+/** 3.55 (AC-6): the vision band and waitlist band of the one-pager, with Edu. */
+export const AuroraBand: Story = {
+  name: 'Aurora Band',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.55 (AC-6): a band further down the page: `size="md"`, `borderRadius="lg"`, `contentWidth="lg"` and an `h2`, with chips and Edu `looks-ahead` (`colorMode="dark"`) at 168 px through `--lc-character-size` in the media slot.',
+      },
+    },
+  },
+  args: {
+    ...auroraArgs,
+    label: 'OUR VISION',
+    title: 'A calm place for everything your family carries.',
+    size: 'md',
+    borderRadius: 'lg',
+    headingLevel: 2,
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ChipComponent, CharacterComponent] },
+    template: `
+      <div style="padding: 16px;">
+        <lc-hero ${auroraBinding}>
+          ${auroraBody}
+          <div hero-media style="display: flex; justify-content: center;">
+            <lc-character pose="looks-ahead" colorMode="dark" style="--lc-character-size: 168px" />
+          </div>
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** 3.55 (AC-6): the slim banner on the aurora band, with the grid. */
+export const AuroraSlim: Story = {
+  name: 'Aurora Slim',
+  parameters: {
+    docs: {
+      description: {
+        story: '3.55 (AC-6): `variant="slim"` with `borderRadius="lg"` and the grid: the compact banner keeps the aurora and its 56 px grid.',
+      },
+    },
+  },
+  args: {
+    ...auroraArgs,
+    label: 'WAITLIST',
+    title: 'The waitlist is open.',
+    size: 'md',
+    borderRadius: 'lg',
+    variant: 'slim',
+    contentWidth: 'full',
+    headingLevel: 2,
+    grid: true,
+  },
+  render: Aurora.render,
+};
+
+/** 3.55 (D-2): the pastel aurora of the light variant. */
+export const AuroraLight: Story = {
+  name: 'Aurora Light',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.55 (D-2): `variant="light"` turns the aurora pastel (primary-200 and primary-100 glows over primary-50 → primary-100), so the variant\'s dark ink stays readable: title 10.78:1, body 5.40:1, label 4.72:1 at the darkest point. `grid` is set here and ignored: the light variant draws no grid.',
+      },
+    },
+  },
+  args: {
+    ...auroraArgs,
+    label: 'LIFECORNER',
+    size: 'md',
+    borderRadius: 'lg',
+    variant: 'light',
+    contentWidth: 'full',
+    headingLevel: 2,
+    grid: true,
+  },
+  render: Aurora.render,
+};
+
+/** 3.55 (G-OP4): the curved bottom edge of the website hero (DE). */
+export const CurvedEdge: Story = {
+  name: 'Curved Edge',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.55 (request 076, G-OP4): `edge="curve"`. The page below rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--color-background)`, so it follows the theme). The arc is the bottom padding less 8 px deep (here `lg`: 32 / 40 / 56 px at 360 / 640 / 1024 px) and meets both bottom corners, so the hero keeps its height and the footer its padding; switch `edge` to compare. CSS only (a pseudo-element), right in prerendered HTML. Forced colours: a flat edge.',
+      },
+    },
+  },
+  args: {
+    ...auroraArgs,
+    label: 'LIFECORNER',
+    title: 'Alles, was deine Familie am Laufen hält.',
+    grid: true,
+    edge: 'curve',
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ButtonComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero ${auroraBinding}>
+          <p style="margin: 0;">Du siehst, was wichtig ist. Verträge, Fristen und Kosten an einem Ort, mit Quelle.</p>
+          <div hero-footer>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <lc-button variant="inverse" size="lg">Auf die Warteliste</lc-button>
+              <lc-button variant="inverse" size="lg">So funktioniert’s</lc-button>
+            </div>
+          </div>
+        </lc-hero>
+        <div style="max-width: 1024px; margin: 0 auto; padding: 32px 48px; box-sizing: border-box;">
+          <p style="margin: 0;">Der nächste Abschnitt der Seite: seine Fläche steigt als Bogen in den Hero.</p>
+        </div>
+      </div>`,
+  }),
+};
+
+const EDGE_COLORS: HeroColor[] = [
+  'primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet', 'aurora',
+];
+
+/** 3.55 (AC-7, AC-9): the curve on every colour, slim and light, and the hook before a grey section. */
+export const CurvedEdgeColors: Story = {
+  name: 'Curved Edge Colors',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.55 (AC-7, AC-9): `edge="curve"` on all ten colours (`size="sm"`: 16 / 24 / 32 px deep), on a slim and on a light band. The arc is the page colour in both themes. The last hero sits on an `lc-section background="gray"` and sets `--lc-hero-edge-color: var(--color-neutral-50)`, the section\'s fill, so the arc matches the surface it rises from.',
+      },
+    },
+  },
+  render: () => ({
+    props: { colors: EDGE_COLORS },
+    moduleMetadata: { imports: [SectionComponent] },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        @for (color of colors; track color) {
+          <lc-hero [title]="color" [color]="color" size="sm" borderRadius="none" edge="curve" [headingLevel]="2">
+            <p style="margin: 0;">Curved edge</p>
+          </lc-hero>
+        }
+        <lc-hero title="Slim" color="aurora" variant="slim" borderRadius="none" edge="curve" grid [headingLevel]="2">
+          <p style="margin: 0;">Curved edge, slim</p>
+        </lc-hero>
+        <div>
+          <lc-hero title="Light" color="aurora" variant="light" size="sm" borderRadius="none" edge="curve" [headingLevel]="2"
+            style="--lc-hero-edge-color: var(--color-neutral-50)">
+            <p style="margin: 0;">Curved edge into a grey section</p>
+          </lc-hero>
+          <lc-section background="gray" spacing="md">
+            <p style="margin: 0; padding: 0 20px;">lc-section background="gray"</p>
+          </lc-section>
+        </div>
       </div>`,
   }),
 };

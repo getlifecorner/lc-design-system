@@ -67,12 +67,19 @@ export type AccordionVariant = 'outlined' | 'flat' | 'plain';
   templateUrl: './accordion.component.html',
   styleUrl: './accordion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
+  },
 })
 export class AccordionComponent {
   /**
    * Title displayed in the accordion header. Optional: when a
    * `lcAccordionHeader` template is projected it takes precedence, and `title`
    * (if set) starts the header's accessible name when `ariaLabel` is empty.
+   * 3.55: the host keeps no `title` attribute, so a static `title="…"` shows
+   * no browser tooltip over the whole component.
    * @default ''
    */
   readonly title = input<string>('');

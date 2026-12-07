@@ -8,6 +8,12 @@ import {
   viewChild,
 } from '@angular/core';
 
+/**
+ * Band colour of `lc-hero`. `aurora` (3.55, G-OP1): radial teal glows over a
+ * #0f3e47 → #082328 band, dark in both themes; with `variant="light"` a
+ * pastel aurora. Every other colour is a 135° gradient from a dark to a
+ * lighter shade.
+ */
 export type HeroColor =
   | 'primary'
   | 'secondary'
@@ -17,10 +23,14 @@ export type HeroColor =
   | 'warning'
   | 'accent-orange'
   | 'accent-purple'
-  | 'accent-violet';
+  | 'accent-violet'
+  | 'aurora';
 
 export type HeroSize = 'sm' | 'md' | 'lg';
 export type HeroVariant = 'default' | 'slim' | 'light';
+
+/** Bottom edge of `lc-hero` (3.55, G-OP4): `straight`, or a `curve` into the next section. */
+export type HeroEdge = 'straight' | 'curve';
 
 /**
  * Width of the hero's content box.
@@ -41,7 +51,7 @@ let nextHeroId = 0;
  * Hero component for prominent page headers with gradient backgrounds.
  *
  * Features:
- * - Color gradient variants (primary, secondary, success, warning, info, neutral, accent-orange, accent-purple, accent-violet)
+ * - Color gradient variants (primary, secondary, success, warning, info, neutral, accent-orange, accent-purple, accent-violet, aurora)
  * - 3 visual variants: default (dark gradient), slim (compact banner), light (pastel gradient with dark text)
  * - Size options (sm, md, lg)
  * - Optional label text above the title
@@ -59,6 +69,14 @@ let nextHeroId = 0;
  * - `headingLevel` (3.36): the title as `h1`–`h6`, the same look at every level
  * - `focusTitle()` (3.36): moves focus to the title (`tabindex="-1"`, out of the
  *   Tab order) after an action replaced the stage (WCAG 2.4.3)
+ * - 3.55 (website one-pager, G-OP1, G-OP4): `color="aurora"` with an optional
+ *   56 px line `grid`, and `edge="curve"`: the next surface rises into the
+ *   band as a wide arc (`--lc-hero-edge-color`, default
+ *   `var(--color-background)`). CSS only, so prerendered HTML is right before
+ *   JavaScript runs. The host keeps no `title` attribute (no browser tooltip).
+ * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color`
+ *   (`var(--color-background)`: the surface below the hero; set it to the next
+ *   section's background when that isn't the page's).
  *
  * @example
  * ```html
@@ -81,6 +99,9 @@ let nextHeroId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.lc-hero--fill]': 'fill()',
+    // 3.55 (request 076, D-13, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole band.
+    '[attr.title]': 'null',
   },
 })
 export class HeroComponent {
@@ -90,7 +111,9 @@ export class HeroComponent {
   label = input<string | undefined>(undefined);
 
   /**
-   * Main headline text.
+   * Main headline text. 3.55: the host keeps no `title` attribute, so a
+   * static `title="…"` shows no browser tooltip over the band; the heading
+   * holds the text.
    */
   title = input.required<string>();
 
@@ -149,6 +172,27 @@ export class HeroComponent {
    */
   fill = input(false, { transform: booleanAttribute });
 
+  /**
+   * Draws a decorative 56 px line grid over the aurora band (3.55, G-OP1:
+   * `color="aurora"`, variant `default` or `slim`), behind the content and
+   * faded away from the top-end glow. Ignored on other colours and on
+   * `variant="light"`. Not in the accessibility tree, never a pointer target.
+   * @default false
+   */
+  grid = input(false, { transform: booleanAttribute });
+
+  /**
+   * Shape of the bottom edge (3.55, G-OP4). `curve`: the next surface rises
+   * into the band as a wide arc, drawn in `--lc-hero-edge-color` (default
+   * `var(--color-background)`; set it to the next section's background when
+   * that isn't the page's). The hero keeps its height and its content keeps
+   * its padding: the arc is the bottom padding less 8 px (8–56 px by size and
+   * width). Best with `borderRadius="none"`. Flat in forced colours. CSS only,
+   * so prerendered HTML has it.
+   * @default 'straight'
+   */
+  edge = input<HeroEdge>('straight');
+
   private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
   private readonly labelEl = viewChild<ElementRef<HTMLElement>>('labelEl');
 
@@ -179,13 +223,17 @@ export class HeroComponent {
   }
 
   protected heroClasses = computed(() => {
-    return [
+    const classes = [
       'hero',
       `hero--${this.color()}`,
       `hero--${this.size()}`,
       `hero--radius-${this.borderRadius()}`,
       `hero--${this.variant()}`,
       `hero--content-${this.contentWidth()}`,
-    ].join(' ');
+    ];
+    // 3.55 (D-5): only when set, so the default class string stays as before.
+    if (this.grid()) classes.push('hero--grid');
+    if (this.edge() === 'curve') classes.push('hero--edge-curve');
+    return classes.join(' ');
   });
 }

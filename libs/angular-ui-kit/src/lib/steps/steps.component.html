@@ -1,0 +1,38 @@
+<ol
+  class="lc-steps"
+  role="list"
+  [class.lc-steps--vertical]="orientation() === 'vertical'"
+  [class.lc-steps--horizontal]="orientation() === 'horizontal'"
+>
+  @for (step of steps(); track $index) {
+    <li class="lc-steps__step">
+      <!-- The number is text, read once with its step (no list marker: `list-style: none`). -->
+      <span class="lc-steps__node">{{ $index + 1 }}</span>
+      <div class="lc-steps__text">
+        @switch (headingLevel()) {
+          @case (2) {
+            <h2 class="lc-steps__label">{{ step.label }}</h2>
+          }
+          @case (3) {
+            <h3 class="lc-steps__label">{{ step.label }}</h3>
+          }
+          @case (4) {
+            <h4 class="lc-steps__label">{{ step.label }}</h4>
+          }
+          @case (5) {
+            <h5 class="lc-steps__label">{{ step.label }}</h5>
+          }
+          @case (6) {
+            <h6 class="lc-steps__label">{{ step.label }}</h6>
+          }
+          @default {
+            <p class="lc-steps__label">{{ step.label }}</p>
+          }
+        }
+        @if (step.description) {
+          <p class="lc-steps__description">{{ step.description }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>

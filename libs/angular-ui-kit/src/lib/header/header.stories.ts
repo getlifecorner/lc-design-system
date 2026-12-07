@@ -211,6 +211,7 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 - Logo auto-adapts color to the header's theme
 - OnPush change detection for performance
 - Print (3.50): the header is not printed (\`display: none\` in \`@media print\`), like \`lc-sidenav\` and \`lc-bottom-nav\`; nothing changes on screen (see *App Shell › Print*)
+- Lazy user menu (3.55): the user menu (\`lc-menu\` with the CDK overlay and \`lc-tooltip\`, about 28 kB gzip, see the changelog) is a separate chunk. It loads when the browser is first idle after the header renders (not while offline: then on the next \`online\` event), or at once when the trigger is used first. Until then a look-alike trigger with the same box, name and state is shown, also in prerendered HTML; its first activation opens the menu as soon as it is there and moves the focus to the first item. Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window doesn't. If the chunk can't load, the trigger stays with \`aria-disabled\` until the page is reloaded. See *Bundle Size › Header*.
 
 **Public, prerendered sites** (see the *Public Site* stories):
 - \`homeHref\` — the brand becomes a plain \`<a href>\`; no router and no JavaScript needed.
@@ -634,7 +635,8 @@ export const AppShellPhone: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /^Menü für/ });
     await userEvent.click(trigger);
-    await expect(canvas.getByRole('menu')).toBeTruthy();
+    // 3.55 (request 076): the menu is a lazy chunk; a click before it loaded opens it when it is there
+    await expect(await canvas.findByRole('menu')).toBeTruthy();
     const name = canvasElement.querySelector('.lc-header__menu-user-name') as HTMLElement;
     await expect(name.textContent?.trim()).toBe('Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau');
   },
@@ -1048,7 +1050,8 @@ export const AvatarPersonFallback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Benutzermenü' }));
-    await expect(canvas.getByRole('menu')).toBeTruthy();
+    // 3.55 (request 076): the menu is a lazy chunk; a click before it loaded opens it when it is there
+    await expect(await canvas.findByRole('menu')).toBeTruthy();
     await expect(canvasElement.querySelectorAll('.lc-avatar--person').length).toBe(2);
   },
 };

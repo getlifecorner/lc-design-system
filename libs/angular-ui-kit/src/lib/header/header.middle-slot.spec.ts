@@ -7,6 +7,7 @@ import { compile } from 'sass';
 import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { HeaderComponent } from './header.component';
 import { ThemeService } from '../theme/theme.service';
+import { renderDeferBlocks } from '../../testing/defer';
 
 @Component({
   imports: [HeaderComponent],
@@ -98,8 +99,9 @@ describe('lc-header middle slot, menu entries and homeLink (3.45)', () => {
       expect((header as unknown as { menuItems(): MenuItem[] }).menuItems().map((i) => i.id)).toEqual(['settings', 'help', 'logout']);
     });
 
-    it('renders them as menuitems and emits userMenuItemClick (not profile/logout) and closes the menu', () => {
+    it('renders them as menuitems and emits userMenuItemClick (not profile/logout) and closes the menu', async () => {
       const { fixture, host, header, el } = render((h) => h.userMenuItems.set(entries));
+      await renderDeferBlocks(fixture); // 3.55 (request 076): the lazy user menu loaded (setup only)
       header.toggleDropdown();
       fixture.detectChanges();
       const names = Array.from(el.querySelectorAll('[role="menuitem"]')).map((m) => m.textContent?.trim());

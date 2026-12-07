@@ -3,9 +3,10 @@
  * Generates Edu's rule-made dark drawings and the SVG string entry (3.8, gap G-4).
  *
  * Sources (copied once, unchanged, from life-os `docs/brand/character/`):
- *   - src/assets/character/<pose>-light.svg for the 14 poses below;
- *   - src/assets/character/<pose>-dark.svg for the 4 poses whose dark pair is drawn
- *     (hello, shows-the-way, happy, calm).
+ *   - src/assets/character/<pose>-light.svg for the 16 poses below;
+ *   - src/assets/character/<pose>-dark.svg for the 6 poses whose dark pair is drawn
+ *     (hello, shows-the-way, happy, calm, and since 3.55 looks-ahead and
+ *     peeks-around-corner).
  *   Exception: comforts-light.svg's brows and mouth were redrawn in the kit in 3.11.3
  *   (gap G-42), so the kit file is now the source for that pose.
  *
@@ -47,6 +48,9 @@ const POSES = [
   ['thinking', 'Denkt nach', false],
   ['connection-paused', 'Verbindung pausiert', false],
   ['see-you', 'Bis bald', false],
+  // 3.55 (request 076, G-OP12): the website poses, both with a drawn dark pair.
+  ['looks-ahead', 'Blickt nach vorn', true],
+  ['peeks-around-corner', 'Schaut um die Ecke', true],
 ];
 
 /** Attributes that never carry a colour; every other attribute is checked. */
@@ -70,6 +74,8 @@ function darkAttributes(attrs, where) {
     if (stroke === '#1a6a79') out.stroke = '#84c7d4';
     else if (stroke === '#84c7d4') out.stroke = '#4f9aaa';
     else if (stroke === '#cfe0e4' || stroke === '#d3e2e6') out.stroke = '#2a4250';
+    // 3.55 (request 076, D-11): the horizon dome of looks-ahead.
+    else if (stroke === '#bfe0e7') out.stroke = '#24505e';
     else if (!KEPT.has(stroke)) throw new Error(`${where}: stroke ${stroke} is not in the rule`);
   }
   if (fill !== undefined) {
@@ -81,6 +87,8 @@ function darkAttributes(attrs, where) {
       if (opacity === '0.55') out.fill = '#1a6a79';
       else if (stroke !== '#1a6a79') out.fill = '#4f9aaa';
     } else if (fill === '#e9f1f3') out.fill = '#13222e';
+    // 3.55 (request 076, D-11): the horizon dome of looks-ahead.
+    else if (fill === '#d5ecf0') out.fill = '#173845';
     else if (!KEPT.has(fill)) throw new Error(`${where}: fill ${fill} is not in the rule`);
   }
   if (opacity !== undefined) {
@@ -131,7 +139,7 @@ const lines = [
   '',
   '/**',
   " * Edu's poses (3.8, gap G-4), in the order of the docs. `calm` is the neutral",
-  ' * Edu; the post-only poses (peeks-around-corner, amazed, looks-ahead) are not shipped.',
+  ' * Edu; the post-only pose amazed is not shipped.',
   ' */',
   `export type CharacterPose =\n${POSES.map(([p]) => `  | '${p}'`).join('\n')};`,
   '',

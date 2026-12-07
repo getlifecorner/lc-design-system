@@ -1,0 +1,105 @@
+// lc-device-frame-notes (3.55, request 076, G-OP11, design D-10): one
+// lc-device-frame with a notes column on its edge. The host is a wrapping flex
+// row and an inline-size container. A length switch (not a query) compares
+// the host width with frame + notes − overlap: wide, the notes column sits
+// beside the frame and overlaps its side bezel (never the screen); narrow, it
+// takes the full width below the frame. CSS only, right in prerendered HTML;
+// lc-device-frame is untouched.
+
+// Registered, so a frame hook written as a bare `0` still computes to a length
+// (the frame's own 038 pattern). `inherits: false`: the host declares them.
+@property --_lc-device-frame-notes-bezel {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_lc-device-frame-notes-overhang {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:host {
+  // Per device and size (phone md by default, the frame's defaults); the
+  // public frame hooks win when set on this element or an ancestor.
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 248px);
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-2));
+  --_lc-device-frame-notes-overhang: 0px;
+  // Overhang + bezel − 2 px: 2 px of bezel stay between the notes and the screen.
+  --_lc-device-frame-notes-overlap: var(
+    --lc-device-frame-notes-overlap,
+    calc(var(--_lc-device-frame-notes-overhang) + var(--_lc-device-frame-notes-bezel) - 2px)
+  );
+  --_lc-device-frame-notes-width: var(--lc-device-frame-notes-width, 16rem);
+  // The width side by side needs: frame + notes − overlap.
+  --_lc-device-frame-notes-room: calc(
+    var(--_lc-device-frame-notes-frame-width) + var(--_lc-device-frame-notes-width) - var(--_lc-device-frame-notes-overlap)
+  );
+  // The switch: 0 px below that room, 10000 px from it. Unregistered, so
+  // `100cqi` resolves where it is used (the notes column), against this host.
+  --_lc-device-frame-notes-wide: clamp(0px, (100cqi - var(--_lc-device-frame-notes-room)) * 10000 + 10000px, 10000px);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  row-gap: var(--lc-device-frame-notes-gap, var(--spacing-3));
+  container-type: inline-size;
+}
+
+// The projected frame's own classes (host bindings, so also in SSR HTML).
+// The Angular shim leaves the `:has()` argument unscoped.
+:host:has(> lc-device-frame.lc-device-frame--sm) {
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 200px);
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-1-5));
+}
+
+:host:has(> lc-device-frame.lc-device-frame--lg) {
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 320px);
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-2-5));
+}
+
+:host:has(> lc-device-frame.lc-device-frame--laptop) {
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 480px);
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-4));
+}
+
+:host:has(> lc-device-frame.lc-device-frame--laptop.lc-device-frame--sm) {
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 320px);
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-3));
+}
+
+:host:has(> lc-device-frame.lc-device-frame--laptop.lc-device-frame--lg) {
+  --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 640px);
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-6));
+}
+
+:host > ::ng-deep lc-device-frame {
+  flex: none;
+}
+
+// Wide: a 16rem column pulled over the bezel by the overlap, painted above
+// the frame (positioned, later in the DOM). Narrow: the full width, no pull.
+:host > ::ng-deep [frame-notes] {
+  flex: 0 1 max(var(--_lc-device-frame-notes-width), 100% - var(--_lc-device-frame-notes-wide));
+  min-inline-size: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-device-frame-notes-gap, var(--spacing-3));
+  margin: 0;
+  margin-inline-start: calc(-1 * min(var(--_lc-device-frame-notes-overlap), var(--_lc-device-frame-notes-wide)));
+  padding: 0;
+  list-style: none;
+}
+
+// `side="start"`: the notes before the frame (left in LTR); stacked, still below.
+:host(.lc-device-frame-notes--start) {
+  flex-direction: row-reverse;
+}
+
+:host(.lc-device-frame-notes--start) > ::ng-deep [frame-notes] {
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * min(var(--_lc-device-frame-notes-overlap), var(--_lc-device-frame-notes-wide)));
+}

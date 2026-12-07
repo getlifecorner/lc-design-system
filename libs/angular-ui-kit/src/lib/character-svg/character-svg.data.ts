@@ -5,7 +5,7 @@ import type { CharacterSvgPair } from './character-svg.types';
 
 /**
  * Edu's poses (3.8, gap G-4), in the order of the docs. `calm` is the neutral
- * Edu; the post-only poses (peeks-around-corner, amazed, looks-ahead) are not shipped.
+ * Edu; the post-only pose amazed is not shipped.
  */
 export type CharacterPose =
   | 'hello'
@@ -21,7 +21,9 @@ export type CharacterPose =
   | 'discovered'
   | 'thinking'
   | 'connection-paused'
-  | 'see-you';
+  | 'see-you'
+  | 'looks-ahead'
+  | 'peeks-around-corner';
 
 /** Every shipped pose, in the order of the docs. */
 export const CHARACTER_POSES: readonly CharacterPose[] = [
@@ -39,6 +41,8 @@ export const CHARACTER_POSES: readonly CharacterPose[] = [
   'thinking',
   'connection-paused',
   'see-you',
+  'looks-ahead',
+  'peeks-around-corner',
 ];
 
 /** hello (Hallo); dark drawn. */
@@ -125,6 +129,18 @@ export const CHARACTER_SVG_SEE_YOU: CharacterSvgPair = {
   dark: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g fill="none" stroke="#4f9aaa" stroke-width="1.8" stroke-linecap="round"><path d="M7 13 Q4.5 19 7 25"></path><path d="M30 12 Q32.5 18 30 24"></path></g><g fill="none" stroke="#84c7d4" stroke-width="5.5" stroke-linecap="round"><path d="M34 46 C26 40 21 31 19 22"></path><path d="M44 56 C42 65 39 73 36 79"></path><path d="M56 56 C58 65 61 73 64 79"></path><path d="M66 50 C73 57 78 64 83 68"></path></g><ellipse cx="50" cy="38" rx="22" ry="20" fill="#84c7d4"></ellipse><ellipse cx="43" cy="29" rx="8" ry="4.5" fill="#ffffff" opacity="0.22"></ellipse><circle cx="37" cy="46" r="3.2" fill="#1a6a79" opacity="0.55"></circle><circle cx="63" cy="46" r="3.2" fill="#1a6a79" opacity="0.55"></circle><path d="M37.5 38 Q42 33.5 46.5 38" fill="none" stroke="#0c1722" stroke-width="2.4" stroke-linecap="round"></path><path d="M53.5 38 Q58 33.5 62.5 38" fill="none" stroke="#0c1722" stroke-width="2.4" stroke-linecap="round"></path><path d="M45 45.5 Q50 50 55 45.5" fill="none" stroke="#0c1722" stroke-width="2.2" stroke-linecap="round"></path><g fill="#0a121b" stroke="#84c7d4" stroke-width="4"><circle cx="18" cy="19" r="5.5"></circle><circle cx="35" cy="82" r="5.5"></circle><circle cx="65" cy="82" r="5.5"></circle><circle cx="85" cy="70" r="5.5"></circle></g></svg>\n',
 };
 
+/** looks-ahead (Blickt nach vorn); dark drawn. */
+export const CHARACTER_SVG_LOOKS_AHEAD: CharacterSvgPair = {
+  light: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M12 80 A38 38 0 0 1 88 80 Z" fill="#d5ecf0"></path><path d="M12 80 A38 38 0 0 1 88 80" fill="none" stroke="#bfe0e7" stroke-width="1.6"></path><line x1="2" y1="80" x2="98" y2="80" stroke="#84c7d4" stroke-width="1.8" stroke-linecap="round"></line><g transform="translate(50 53.4) scale(0.72) translate(-50 -45)"><g fill="none" stroke="#1a6a79" stroke-width="5.5" stroke-linecap="round"><path d="M34 50 C27 57 22 64 17 68"></path><path d="M44 56 C42 65 39 73 36 79"></path><path d="M56 56 C58 65 61 73 64 79"></path><path d="M66 50 C73 57 78 64 83 68"></path></g><ellipse cx="50" cy="38" rx="22" ry="20" fill="#1a6a79"></ellipse><ellipse cx="50" cy="26" rx="11" ry="4.8" fill="#ffffff" opacity="0.14"></ellipse><g fill="#ffffff" stroke="#1a6a79" stroke-width="4"><circle cx="15" cy="70" r="5.5"></circle><circle cx="35" cy="82" r="5.5"></circle><circle cx="65" cy="82" r="5.5"></circle><circle cx="85" cy="70" r="5.5"></circle></g></g></svg>\n',
+  dark: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M12 80 A38 38 0 0 1 88 80 Z" fill="#173845"></path><path d="M12 80 A38 38 0 0 1 88 80" fill="none" stroke="#24505e" stroke-width="1.6"></path><line x1="2" y1="80" x2="98" y2="80" stroke="#4f9aaa" stroke-width="1.8" stroke-linecap="round"></line><g transform="translate(50 53.4) scale(0.72) translate(-50 -45)"><g fill="none" stroke="#84c7d4" stroke-width="5.5" stroke-linecap="round"><path d="M34 50 C27 57 22 64 17 68"></path><path d="M44 56 C42 65 39 73 36 79"></path><path d="M56 56 C58 65 61 73 64 79"></path><path d="M66 50 C73 57 78 64 83 68"></path></g><ellipse cx="50" cy="38" rx="22" ry="20" fill="#84c7d4"></ellipse><ellipse cx="50" cy="26" rx="11" ry="4.8" fill="#ffffff" opacity="0.22"></ellipse><g fill="#0a121b" stroke="#84c7d4" stroke-width="4"><circle cx="15" cy="70" r="5.5"></circle><circle cx="35" cy="82" r="5.5"></circle><circle cx="65" cy="82" r="5.5"></circle><circle cx="85" cy="70" r="5.5"></circle></g></g></svg>\n',
+};
+
+/** peeks-around-corner (Schaut um die Ecke); dark drawn. */
+export const CHARACTER_SVG_PEEKS_AROUND_CORNER: CharacterSvgPair = {
+  light: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g transform="translate(4 6)"><g fill="none" stroke="#1a6a79" stroke-width="5.5" stroke-linecap="round"><path d="M56 56 C58 65 61 73 64 79"></path><path d="M66 50 C73 57 78 64 83 68"></path></g><ellipse cx="50" cy="38" rx="22" ry="20" fill="#1a6a79"></ellipse><ellipse cx="43" cy="29" rx="8" ry="4.5" fill="#ffffff" opacity="0.14"></ellipse><circle cx="63" cy="46" r="3.2" fill="#84c7d4" opacity="0.55"></circle><circle cx="42" cy="38" r="4.6" fill="#ffffff"></circle><circle cx="58" cy="38" r="4.6" fill="#ffffff"></circle><circle cx="43.8" cy="37.6" r="2.3" fill="#0c1722"></circle><circle cx="59.8" cy="37.6" r="2.3" fill="#0c1722"></circle><path d="M53 30 Q57 27 61.5 29" fill="none" stroke="#0c1722" stroke-width="1.8" stroke-linecap="round"></path><path d="M47 46 Q52 49.5 57 45.5" fill="none" stroke="#0c1722" stroke-width="2.1" stroke-linecap="round"></path><g fill="#ffffff" stroke="#1a6a79" stroke-width="4"><circle cx="65" cy="82" r="5.5"></circle><circle cx="85" cy="70" r="5.5"></circle></g></g><rect x="0" y="0" width="38" height="100" fill="#e9f1f3"></rect><line x1="38" y1="0" x2="38" y2="100" stroke="#d3e2e6" stroke-width="2"></line><g fill="none" stroke="#1a6a79" stroke-width="5.5" stroke-linecap="round"><path d="M30 60 C35 56 40 56 42 60"></path></g><g fill="#ffffff" stroke="#1a6a79" stroke-width="4"><circle cx="42" cy="62" r="5.5"></circle></g></svg>\n',
+  dark: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g transform="translate(4 6)"><g fill="none" stroke="#84c7d4" stroke-width="5.5" stroke-linecap="round"><path d="M56 56 C58 65 61 73 64 79"></path><path d="M66 50 C73 57 78 64 83 68"></path></g><ellipse cx="50" cy="38" rx="22" ry="20" fill="#84c7d4"></ellipse><ellipse cx="43" cy="29" rx="8" ry="4.5" fill="#ffffff" opacity="0.22"></ellipse><circle cx="63" cy="46" r="3.2" fill="#1a6a79" opacity="0.55"></circle><circle cx="42" cy="38" r="4.6" fill="#ffffff"></circle><circle cx="58" cy="38" r="4.6" fill="#ffffff"></circle><circle cx="43.8" cy="37.6" r="2.3" fill="#0c1722"></circle><circle cx="59.8" cy="37.6" r="2.3" fill="#0c1722"></circle><path d="M53 30 Q57 27 61.5 29" fill="none" stroke="#0c1722" stroke-width="1.8" stroke-linecap="round"></path><path d="M47 46 Q52 49.5 57 45.5" fill="none" stroke="#0c1722" stroke-width="2.1" stroke-linecap="round"></path><g fill="#0a121b" stroke="#84c7d4" stroke-width="4"><circle cx="65" cy="82" r="5.5"></circle><circle cx="85" cy="70" r="5.5"></circle></g></g><rect x="0" y="0" width="38" height="100" fill="#13222e"></rect><line x1="38" y1="0" x2="38" y2="100" stroke="#2a4250" stroke-width="2"></line><g fill="none" stroke="#84c7d4" stroke-width="5.5" stroke-linecap="round"><path d="M30 60 C35 56 40 56 42 60"></path></g><g fill="#0a121b" stroke="#84c7d4" stroke-width="4"><circle cx="42" cy="62" r="5.5"></circle></g></svg>\n',
+};
+
 /** Every pose's light and dark drawing, keyed by pose. */
 export const CHARACTER_SVG: Readonly<Record<CharacterPose, CharacterSvgPair>> = {
   hello: CHARACTER_SVG_HELLO,
@@ -141,4 +157,6 @@ export const CHARACTER_SVG: Readonly<Record<CharacterPose, CharacterSvgPair>> = 
   thinking: CHARACTER_SVG_THINKING,
   'connection-paused': CHARACTER_SVG_CONNECTION_PAUSED,
   'see-you': CHARACTER_SVG_SEE_YOU,
+  'looks-ahead': CHARACTER_SVG_LOOKS_AHEAD,
+  'peeks-around-corner': CHARACTER_SVG_PEEKS_AROUND_CORNER,
 };

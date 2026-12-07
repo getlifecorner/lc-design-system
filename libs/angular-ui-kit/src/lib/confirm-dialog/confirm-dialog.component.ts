@@ -59,6 +59,11 @@ export interface RequireTextConfig {
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
+  },
 })
 export class ConfirmDialogComponent {
   private static nextId = 0;
@@ -69,7 +74,10 @@ export class ConfirmDialogComponent {
   /** Dialog variant */
   readonly variant = input<ConfirmDialogVariant>('default');
 
-  /** Dialog title */
+  /**
+   * Dialog title (required). 3.55: the host keeps no `title` attribute, so a
+   * static `title="…"` shows no browser tooltip over the whole component.
+   */
   readonly title = input.required<string>();
 
   /** Dialog message */

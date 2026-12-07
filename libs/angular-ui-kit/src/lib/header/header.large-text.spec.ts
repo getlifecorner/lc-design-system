@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HeaderComponent, type HeaderNavItem } from './header.component';
 import { ThemeService } from '../theme/theme.service';
+import { renderDeferBlocks } from '../../testing/defer';
 
 /**
  * lc-header at a large text size (3.10.1, AS-31): the end content is one
@@ -65,19 +66,26 @@ function render<T>(host: new () => T) {
   return { fixture, el, header };
 }
 
+/** 3.55 (request 076): `render` with the lazy user menu in its loaded state (setup only). */
+async function renderLoaded<T>(host: new () => T) {
+  const rendered = render(host);
+  await renderDeferBlocks(rendered.fixture);
+  return rendered;
+}
+
 const childClasses = (parent: Element) => [...parent.children].map((c) => c.classList[0] ?? c.tagName.toLowerCase());
 
 describe('HeaderComponent — large text (AS-31)', () => {
-  it('keeps the default header as before: brand, spacer, end group with the account menu; md size', () => {
-    const { header } = render(DefaultHostComponent);
+  it('keeps the default header as before: brand, spacer, end group with the account menu; md size', async () => {
+    const { header } = await renderLoaded(DefaultHostComponent);
     expect(header.className).toBe('lc-header lc-header--size-md');
     expect(childClasses(header)).toEqual(['lc-header__brand', 'lc-header__spacer', 'lc-header__end']);
     const end = header.querySelector('.lc-header__end');
     expect(end && childClasses(end)).toEqual(['lc-menu']);
   });
 
-  it('puts every end item into one group, in the 3.10 order: slot, theme button, context, account menu', () => {
-    const { header } = render(LargeTextHostComponent);
+  it('puts every end item into one group, in the 3.10 order: slot, theme button, context, account menu', async () => {
+    const { header } = await renderLoaded(LargeTextHostComponent);
     const end = header.querySelector('.lc-header__end');
     if (!end) throw new Error('end group not rendered');
     expect(childClasses(end)).toEqual([

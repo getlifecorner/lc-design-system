@@ -1,9 +1,11 @@
-# Spec 076: lc-hero aurora and curved edge, lc-steps, lc-note, lc-character poses
+# Spec 076: lc-hero aurora and curved edge, lc-steps, lc-note, lc-character poses, lc-header lazy menu
+
+> Change note 2026-12-07 (owner): item 6 (life-os, blocking, `kit-gap-header-menu.md`) folded in as AC-23…AC-30. AC-1…22 unchanged.
 
 - **Status:** ready
-- **Type:** bundle: 2 extensions of `lc-hero` (G-OP1, G-OP4), 2 new components (`lc-steps` G-OP8, `lc-note` G-OP11), 1 extension of `lc-character` (G-OP12)
-- **Affected:** `lib/hero/`, new `lib/steps/`, new `lib/note/`, `lib/character/`, `lib/character-svg/` (pose union, data) and the pose assets, `lib/device-frame/` (placement, see AC-11), stories, `src/index.ts`, entry stubs `libs/angular-ui-kit/{steps,note}/ng-package.json`, both READMEs, CHANGELOG, `EXPECT_IN_HTML` (compat)
-- **Semver impact:** minor: all inputs and components are additive, defaults unchanged. Highest of the five items.
+- **Type:** bundle of 6: item 6 is a bundle-size fix of `lc-header`; items 1-5: 2 extensions of `lc-hero` (G-OP1, G-OP4), 2 new components (`lc-steps` G-OP8, `lc-note` G-OP11), 1 extension of `lc-character` (G-OP12)
+- **Affected:** `lib/hero/`, new `lib/steps/`, new `lib/note/`, `lib/character/`, `lib/character-svg/` (pose union, data) and the pose assets, `lib/device-frame/` (placement, see AC-11), item 6: `lib/header/` (and `lib/menu/` if the design lazy-loads inside it), a size test, stories, `src/index.ts`, entry stubs `libs/angular-ui-kit/{steps,note}/ng-package.json`, both READMEs, CHANGELOG, `EXPECT_IN_HTML` (compat)
+- **Semver impact:** minor: all inputs and components are additive, defaults unchanged. Highest of the six items (item 6 is also minor/patch: the header API and closed rendering stay).
 
 ## Need
 
@@ -78,6 +80,29 @@ The life-os website one-pager (concept `website-one-pager.md` §7, approved by t
 | AC-21 | Every new input has JSDoc with `@default`, every new input, variant and slot a story with `title: '<Category>/<Name>'` and argType descriptions. Texts through inputs, EN default, DE verified (long German words at 360, e.g. "Datenschutzerklärung"). Touch targets and keyboard: nothing new is interactive. | lint, stories, review |
 | AC-22 | The `tools/compat` consumer on Angular 21 and 22 renders `lc-steps`, `lc-note` and `lc-hero color="aurora" edge="curve"` in prerendered HTML (add to `EXPECT_IN_HTML`). Changelog entry names G-OP1, G-OP4, G-OP8, G-OP11, G-OP12 and the life-os page. | compat run, CHANGELOG |
 
+### Item 6: lc-header lazy menu (life-os kit-gap-header-menu, blocking)
+
+**Need.** The cockpit (life-os) initial JS is 195.3 kB gzip on 3.54, budget 180 kB (raw 763 kB, Angular error at 750 kB); the website relaunch cannot go live. Cause: `header.component.ts` imports `MenuComponent` statically, and since 3.48.0 `menu` imports `@angular/cdk/{overlay,scrolling,bidi}` and `tooltip` (`@angular/cdk/portal`). Measured raw, 3.40 to 3.54: menu 13.1 to 53.9 KiB, CDK 0 to 66.0 KiB, tooltip 0 to 8.2 KiB. The shell uses `userMenuTrigger="avatar"`, `userMenuItems`, `userMenuAriaLabel` and imports no menu itself.
+
+**What the kit has.** Nothing lazy today: `header.component.html` renders `<lc-menu>` with the trigger button projected (`trigger` slot) and the avatar block as `header` slot; no `@defer` anywhere in kit templates. `MenuItem` is only a type (no runtime cost). Verified by grep.
+
+**Scope.** In: `lc-header` no longer pulls `menu`, CDK overlay/scrolling/bidi/portal or `tooltip` into a consumer's initial chunk; mechanism is the designer's (`@defer` on interaction/hover/idle, or lazy overlay inside `lc-menu`). Not in: changing the header API, the menu's behaviour or visuals, other components' bundle weight (list as follow-up if the design finds more), changing `lc-menu` for standalone users.
+
+| ID | Criterion (observable) | Verified by |
+|---|---|---|
+| AC-23 | A consumer that imports only `HeaderComponent` and uses it with `userMenuTrigger="avatar"`, `userMenuItems`, `userMenuAriaLabel` has no `menu`, `tooltip` or `@angular/cdk/{overlay,scrolling,bidi,portal}` in its initial chunks (separate lazy chunk for them). Measured with an esbuild/Angular production build of a minimal app (metafile), numbers in build.md vs 3.54 baseline. | size test (script or Jest on the built fesm, or the compat template) |
+| AC-24 | A kit test fails if a static import chain from `header` to `menu`, `tooltip` or `@angular/cdk/overlay` returns (e.g. scans `fesm2022/*-header.mjs` and the entry's static imports for those specifiers). Wired into a gate that CI runs. | the test itself, shown failing on 3.54 sources |
+| AC-25 | API unchanged: all `lc-header` inputs and outputs, `userMenuItemClick`, and `MenuItem` re-use keep names, types and defaults; no existing header spec assertion changes (if `@defer` forces test setup changes, e.g. `DeferBlockBehavior`, only the setup changes, reported in build.md). | existing header specs, API diff |
+| AC-26 | The closed header renders as before, also in prerendered HTML before JavaScript: the avatar or icon trigger button (class, `aria-label`, `aria-expanded="false"`, avatar, 44 px target) is in the HTML and pixel-identical at 360, 1024, 1280, light and dark; no layout shift when the lazy part loads (header box height and trigger box measured before and after). | story hash compare of existing header stories, prerender check in compat, measure |
+| AC-27 | Keyboard on first use: Enter or Space on the focused trigger (before the lazy part has loaded) opens the menu and focuses its first item; the same for a click, and `Escape` returns focus to the trigger. The first open is not lost when the chunk is still loading. Tab order and `aria-expanded` correct throughout. A touch tap works the same. | unit/e2e-style test with the chunk loaded late (fake delay), story play or Playwright check |
+| AC-28 | The lazy part is also fetched ahead of the first interaction without JavaScript cost at load: on idle, hover or focus of the trigger (design picks, documented), so the first open is not visibly slower on a normal connection. Offline or chunk failure: the trigger stays usable (no uncaught error), documented. | test, docs |
+| AC-29 | Header docs (JSDoc and the Storybook page) state what loads lazily and when; the menu's own keyboard and focus behaviour once open is unchanged (existing menu specs green). SSR/prerender of the header without a defer trigger firing causes no error and no placeholder text. | docs review, prerender check |
+| AC-30 | Changelog (Changed/Fixed, Compatibility) names life-os kit-gap-header-menu, the measured sizes before and after, and states no API break; `EXPECT_IN_HTML` keeps the header trigger. | CHANGELOG, compat run |
+
+Assumption: AC-1…22 stay as they are; item 6 needs no `BACKLOG.md` fold-in (grep for header and menu rows below).
+Assumption: the consumer budget (180 kB gzip) is life-os's; the kit's own gate is AC-23/24 (what the header drags in), not a global number.
+Assumption: the choice between `@defer` in the header and a lazy overlay inside `lc-menu` is left to the designer; the lc-menu route also helps other consumers, the `@defer` route is smaller. Constraint: a header-only consumer must meet AC-23 either way.
+
 ## Constraints
 
 - Peer range `^21.0.0 || ^22.0.0` unchanged, no new runtime dependency, no API break.
@@ -90,7 +115,7 @@ The life-os website one-pager (concept `website-one-pager.md` §7, approved by t
 - Assumption: the poses are copied as the brand files are, with the kit's own pose set mirrored in `character-svg` data (the designer/developer check whether that file is generated or hand-kept).
 - Assumption: `amazed` (brand set, not requested) stays out; the requester can ask later.
 - Assumption: the grid and the curve are new inputs on `lc-hero`, not new colours; the concept's names `color="aurora"` and `edge="curve"` are kept unless the design finds a conflict.
-- Assumption: one 3.55.0 for all five, as the owner decided on 2026-12-07.
+- Assumption: one 3.55.0 for all six, as the owner decided on 2026-12-07.
 
 ## Open questions
 

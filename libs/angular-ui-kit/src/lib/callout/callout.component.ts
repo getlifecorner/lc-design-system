@@ -27,6 +27,11 @@ export type CalloutVariant = 'info' | 'success' | 'warning' | 'error' | 'neutral
   templateUrl: './callout.component.html',
   styleUrls: ['./callout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
+  },
 })
 /**
  * Callout component for contextual information banners.
@@ -50,7 +55,11 @@ export class CalloutComponent {
   /** Visual variant */
   variant = input<CalloutVariant>('info');
 
-  /** Title text (optional) */
+  /**
+   * Title text (optional). 3.55: the host keeps no `title` attribute, so a
+   * static `title="…"` shows no browser tooltip over the whole component.
+   * @default undefined
+   */
   title = input<string>();
 
   /** Icon name instead of the variant's default icon. */

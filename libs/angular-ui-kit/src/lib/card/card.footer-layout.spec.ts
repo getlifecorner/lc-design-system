@@ -55,7 +55,9 @@ describe('lc-card footerLayout (3.29, CC-2)', () => {
     fixture.detectChanges();
     const host = (fixture.nativeElement as HTMLElement).querySelector('lc-card') as HTMLElement;
     expect(fixture.debugElement.children[0].componentInstance.footerLayout()).toBe('default');
-    expect(host.getAttributeNames().filter((n) => !n.startsWith('_ng'))).toEqual(['title']);
+    // 3.55 (request 076, D-14, owner decision P-2): the static `title` no longer stays on the host
+    // (it was a browser tooltip over the whole card); before 3.55 this list was ['title'].
+    expect(host.getAttributeNames().filter((n) => !n.startsWith('_ng'))).toEqual([]);
     expect(host.hasAttribute('class')).toBe(false);
   });
 

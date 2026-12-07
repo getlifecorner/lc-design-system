@@ -21,7 +21,10 @@ const SVG_ENTRY = resolve(__dirname, '../character-svg');
 
 const REQUIRED: CharacterPose[] = ['hello', 'shows-the-way', 'happy', 'welcomes-member', 'resting', 'in-his-corner', 'comforts', 'all-done', 'calm'];
 const LATER: CharacterPose[] = ['connects', 'discovered', 'thinking', 'connection-paused', 'see-you'];
-const DRAWN_DARK: CharacterPose[] = ['hello', 'shows-the-way', 'happy', 'calm'];
+// 3.55 (request 076, G-OP12): the two website poses, both with a drawn dark pair.
+const WEBSITE: CharacterPose[] = ['looks-ahead', 'peeks-around-corner'];
+// 3.55: +2 drawn dark files, so the two new rule rows below are proven by them.
+const DRAWN_DARK: CharacterPose[] = ['hello', 'shows-the-way', 'happy', 'calm', ...WEBSITE];
 
 const file = (name: string) => readFileSync(join(ASSETS, name), 'utf-8');
 
@@ -30,7 +33,14 @@ function darkTag(tag: string): string {
   const attrs = Object.fromEntries([...tag.matchAll(/\s([a-zA-Z][\w-]*)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
   const { fill, stroke, opacity } = attrs;
   const out: Record<string, string> = {};
-  const strokes: Record<string, string> = { '#1a6a79': '#84c7d4', '#84c7d4': '#4f9aaa', '#cfe0e4': '#2a4250', '#d3e2e6': '#2a4250' };
+  // 3.55 (request 076, D-11): + the horizon dome's rim of looks-ahead.
+  const strokes: Record<string, string> = {
+    '#1a6a79': '#84c7d4',
+    '#84c7d4': '#4f9aaa',
+    '#cfe0e4': '#2a4250',
+    '#d3e2e6': '#2a4250',
+    '#bfe0e7': '#24505e',
+  };
   if (stroke !== undefined && strokes[stroke]) out['stroke'] = strokes[stroke];
   if (fill === '#1a6a79') out['fill'] = '#84c7d4';
   if (fill === '#ffffff' && opacity === '0.14') out['opacity'] = '0.22';
@@ -38,6 +48,8 @@ function darkTag(tag: string): string {
   if (fill === '#84c7d4' && opacity === '0.55') out['fill'] = '#1a6a79';
   if (fill === '#84c7d4' && opacity === undefined && stroke !== '#1a6a79') out['fill'] = '#4f9aaa';
   if (fill === '#e9f1f3') out['fill'] = '#13222e';
+  // 3.55 (request 076, D-11): the horizon dome of looks-ahead.
+  if (fill === '#d5ecf0') out['fill'] = '#173845';
   let result = tag;
   for (const [name, value] of Object.entries(out)) result = result.replace(new RegExp(`(\\s${name}=")[^"]*"`), `$1${value}"`);
   return result;
@@ -48,10 +60,11 @@ const applyRule = (light: string) => light.replace(/<[a-z][^>]*>/g, darkTag);
 describe('Edu: files (AC-1)', () => {
   const files = readdirSync(ASSETS).sort();
 
-  it('ships the 9 required and the 5 later poses, light and dark: 28 files, nothing else', () => {
-    expect(CHARACTER_POSES).toEqual([...REQUIRED, ...LATER]);
+  it('ships the 9 required, the 5 later and the 2 website poses, light and dark: 32 files, nothing else', () => {
+    expect(CHARACTER_POSES).toEqual([...REQUIRED, ...LATER, ...WEBSITE]);
     expect(files).toEqual(CHARACTER_POSES.flatMap((p) => [`${p}-dark.svg`, `${p}-light.svg`]).sort());
-    for (const out of ['peeks-around-corner', 'amazed', 'looks-ahead']) expect(files.join()).not.toContain(out);
+    // 3.55: looks-ahead and peeks-around-corner ship (G-OP12); amazed stays post-only.
+    for (const out of ['amazed']) expect(files.join()).not.toContain(out);
   });
 
   it.each(CHARACTER_POSES.flatMap((p) => [`${p}-light.svg`, `${p}-dark.svg`]))('%s is a safe, still 100 × 100 drawing of at most 30 KB', (name) => {
@@ -81,8 +94,12 @@ describe('Edu: dark drawings (AC-2)', () => {
   it('uses only the colours of the rule', () => {
     const light = new Set(CHARACTER_POSES.flatMap((p) => file(`${p}-light.svg`).match(/#[0-9a-f]{6}/g) ?? []));
     const dark = new Set(CHARACTER_POSES.flatMap((p) => file(`${p}-dark.svg`).match(/#[0-9a-f]{6}/g) ?? []));
-    expect([...light].sort()).toEqual(['#0c1722', '#1a6a79', '#84c7d4', '#cfe0e4', '#e8b04a', '#ffffff']);
-    expect([...dark].sort()).toEqual(['#0a121b', '#0c1722', '#1a6a79', '#2a4250', '#4f9aaa', '#84c7d4', '#e8b04a', '#ffffff']);
+    // 3.55 (request 076): + the website poses' horizon (#bfe0e7, #d5ecf0) and wall (#d3e2e6, #e9f1f3) light,
+    // and their dark values (#13222e, #173845, #24505e).
+    expect([...light].sort()).toEqual(['#0c1722', '#1a6a79', '#84c7d4', '#bfe0e7', '#cfe0e4', '#d3e2e6', '#d5ecf0', '#e8b04a', '#e9f1f3', '#ffffff']);
+    expect([...dark].sort()).toEqual(
+      ['#0a121b', '#0c1722', '#13222e', '#173845', '#1a6a79', '#24505e', '#2a4250', '#4f9aaa', '#84c7d4', '#e8b04a', '#ffffff'],
+    );
   });
 });
 

@@ -50,6 +50,12 @@ export type ButtonShape = 'pill' | 'row';
   styleUrl: './button.component.scss',
   encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a second tooltip over the whole component;
+    // the inner `<button>` keeps it (`effectiveTitle()`).
+    '[attr.title]': 'null',
+  },
 })
 /**
  * Button component for user actions and form submissions.
@@ -180,7 +186,10 @@ export class ButtonComponent {
   readonly type = input<ButtonType>('button');
 
   /**
-   * Native tooltip (title attribute) on the button.
+   * Native tooltip (title attribute) on the button. 3.55: the host keeps no
+   * `title` attribute, so a static `title="…"` shows no browser tooltip over
+   * the whole component; the inner button keeps it as its native tooltip.
+   * @default ''
    */
   readonly title = input('');
 

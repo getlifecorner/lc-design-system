@@ -558,6 +558,27 @@ html.dark .lc-header:not(.lc-header--light),
   }
 }
 
+// 3.55 (request 076, D-17): the look-alike user-menu trigger before lc-menu
+// has loaded (or when it can't): lc-menu's host, `.lc-menu` and
+// `.lc-menu__trigger` boxes rebuilt, so the button sits in the same place.
+.lc-header__user-menu-box {
+  position: relative;
+  display: inline-block;
+}
+
+.lc-header__user-menu-trigger {
+  display: inline-block;
+}
+
+// Activated while the menu loads, or unavailable after a failed load.
+.lc-header__profile-trigger--pending {
+  cursor: progress;
+}
+
+.lc-header__profile-trigger--unavailable {
+  cursor: not-allowed;
+}
+
 // ── Transparent variant (LK-8): no surface, no border ─────────────────────
 // After the theme variants so it wins over their literal backgrounds. It
 // declares the public hooks on the element itself, so an ancestor's

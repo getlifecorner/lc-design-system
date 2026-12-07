@@ -400,6 +400,12 @@ export * from '@lifecorner/angular-ui-kit/description-list';
 // Pipeline Component
 export * from '@lifecorner/angular-ui-kit/pipeline';
 
+// Steps Component (a static numbered list of steps, 3.55)
+export * from '@lifecorner/angular-ui-kit/steps';
+
+// Note Component (an example note on a card, 3.55)
+export * from '@lifecorner/angular-ui-kit/note';
+
 // ============================================================================
 // Styles
 // ============================================================================

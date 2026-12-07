@@ -40,7 +40,11 @@ const over = (top: Rgb, base: Rgb, alpha: number): Rgb => [0, 1, 2].map((i) => M
 const lerp = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
 const floor2 = (n: number) => Math.floor(n * 100) / 100;
 
-const COLORS: HeroColor[] = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet'];
+// 3.55 (request 076): the nine 135° bands. `aurora` (radial layers) has its own
+// contrast spec (hero.aurora-edge.spec.ts); a type change only, no value changes.
+type BandColor = Exclude<HeroColor, 'aurora'>;
+
+const COLORS: BandColor[] = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet'];
 
 /** Both stops of a band, as written in the compiled CSS. */
 function stops(color: HeroColor, light: boolean): [string, string] {
@@ -87,7 +91,7 @@ describe('lc-hero — text contrast on the bands (3.38, request 058, 057-s2)', (
   describe('the bands (AC-9, design §5.1)', () => {
     // 5 light ends darker (primary, secondary, accent-orange; success and warning
     // both ends); neutral, info, accent-purple and accent-violet as in 3.37.
-    const BANDS: Record<HeroColor, [string, string]> = {
+    const BANDS: Record<BandColor,[string, string]> = {
       primary: ['#0d353d', '#1f8092'],
       secondary: ['#2d3c46', '#5a798c'],
       neutral: ['#111827', '#4b5563'],
@@ -99,7 +103,7 @@ describe('lc-hero — text contrast on the bands (3.38, request 058, 057-s2)', (
       'accent-violet': ['#221a42', '#4e3f84'],
     };
     // The 3.37 stops of the five changed bands.
-    const BEFORE: Partial<Record<HeroColor, [string, string]>> = {
+    const BEFORE: Partial<Record<BandColor,[string, string]>> = {
       primary: ['#0d353d', '#208497'],
       secondary: ['#2d3c46', '#7097af'],
       success: ['#5f7150', '#8ea475'],
@@ -111,7 +115,7 @@ describe('lc-hero — text contrast on the bands (3.38, request 058, 057-s2)', (
       expect(stops(color, false)).toEqual(BANDS[color]);
     });
 
-    it.each(Object.keys(BEFORE) as HeroColor[])('%s keeps its hue (≤ 2°), saturation (≤ .01) and dark-to-light run', (color) => {
+    it.each(Object.keys(BEFORE) as BandColor[])('%s keeps its hue (≤ 2°), saturation (≤ .01) and dark-to-light run', (color) => {
       const [from, to] = stops(color, false).map(hex);
       const [oldHue, oldSat] = hsv(hex((BEFORE[color] as [string, string])[1]));
       const [hue, sat] = hsv(to);
@@ -123,7 +127,7 @@ describe('lc-hero — text contrast on the bands (3.38, request 058, 057-s2)', (
 
   describe('AC-6, AC-7: label, title and body reach 4.5:1 on all 9 bands, both variants', () => {
     // Floored; design §5.1 quotes the same values.
-    const DEFAULT: Record<HeroColor, number> = {
+    const DEFAULT: Record<BandColor,number> = {
       primary: 4.6,
       secondary: 4.61,
       neutral: 7.55,
@@ -135,7 +139,7 @@ describe('lc-hero — text contrast on the bands (3.38, request 058, 057-s2)', (
       'accent-violet': 8.86,
     };
     // [body 75 %, label 70 %, title] (design §5.2), unchanged since 3.37.
-    const LIGHT: Record<HeroColor, [number, number, number]> = {
+    const LIGHT: Record<BandColor,[number, number, number]> = {
       primary: [5.79, 5.0, 12.03],
       secondary: [5.74, 4.98, 11.91],
       neutral: [5.72, 4.98, 11.85],

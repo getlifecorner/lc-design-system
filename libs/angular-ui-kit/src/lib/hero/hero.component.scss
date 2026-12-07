@@ -108,6 +108,19 @@ $hero-colors: (
     }
   }
 
+  // 3.55 (request 076, G-OP1, design D-1): the aurora band, written after the
+  // loop so the nine loop rules stay as they are. Two brand-teal glows over a
+  // #0f3e47 → #082328 base; every glow fades into `transparent`, so no point
+  // of the band is lighter than primary-600 channel by channel and white text
+  // keeps 6.21:1 or more everywhere. A dark band in both themes.
+  &--aurora {
+    background:
+      radial-gradient(60% 80% at 85% 0%, colors.$color-primary-600 0%, transparent 100%),
+      radial-gradient(55% 70% at 0% 110%, colors.$color-primary-700 0%, transparent 100%),
+      linear-gradient(160deg, #0f3e47 0%, #082328 100%);
+    --_lc-hero-band-from: #0f3e47;
+  }
+
   // -------------------------------------------------------------------------
   // Size variants
   // -------------------------------------------------------------------------
@@ -289,6 +302,16 @@ $hero-colors: (
   &--light.hero--accent-violet {
     background: linear-gradient(135deg, #ddd6fe 0%, #ede9fe 100%);
   }
+
+  // 3.55 (design D-2): the pastel aurora, so the light variant's dark ink
+  // never sits on the dark band (ink on primary-200, its darkest point: 4.72
+  // for the 70 % label).
+  &--light.hero--aurora {
+    background:
+      radial-gradient(60% 80% at 85% 0%, colors.$color-primary-200 0%, transparent 100%),
+      radial-gradient(55% 70% at 0% 110%, colors.$color-primary-100 0%, transparent 100%),
+      linear-gradient(160deg, colors.$color-primary-50 0%, colors.$color-primary-100 100%);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -315,6 +338,112 @@ $hero-colors: (
     &.hero--slim {
       padding-inline: max(3rem, calc((100% - 1024px) / 2 + 3rem)) !important;
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Grid – 3.55 (request 076, G-OP1, design D-3): a decorative 56 px line grid
+// on the aurora band (default and slim; the pastel aurora ignores it)
+// ---------------------------------------------------------------------------
+// A pseudo-element: no node in the accessibility tree, no pointer target,
+// behind the content (`z-index: -1` in the band's own stacking context). The
+// mask shows it at the top-end glow and fades it out towards the text. It
+// stays 56 px at any text size: it is decoration.
+.hero--aurora.hero--grid:not(.hero--light) {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: 50% 0;
+    mask-image: radial-gradient(90% 100% at 85% 0%, #000 0%, transparent 100%);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Curved edge – 3.55 (request 076, G-OP4, design D-4)
+// ---------------------------------------------------------------------------
+// The next surface rises into the band as a wide arc: an ellipse in
+// `--lc-hero-edge-color`, 150 % of the band wide (rx 75 %) and 7.856 × the
+// depth high, whose top sits `depth` above the bottom edge, so the arc meets
+// both bottom corners. The depth is the bottom padding less 8 px, so the arc
+// stays in the padding: the hero keeps its height, the content box is never
+// cut, and a 2 + 2 px focus ring above it stays clear.
+.hero--edge-curve {
+  &.hero--sm {
+    --_lc-hero-edge-depth: 1rem;
+
+    @media (min-width: 640px) {
+      --_lc-hero-edge-depth: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      --_lc-hero-edge-depth: 2rem;
+    }
+  }
+
+  &.hero--md {
+    --_lc-hero-edge-depth: 1.5rem;
+
+    @media (min-width: 640px) {
+      --_lc-hero-edge-depth: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      --_lc-hero-edge-depth: 2.5rem;
+    }
+  }
+
+  &.hero--lg {
+    --_lc-hero-edge-depth: 2rem;
+
+    @media (min-width: 640px) {
+      --_lc-hero-edge-depth: 2.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      --_lc-hero-edge-depth: 3.5rem;
+    }
+  }
+
+  // After the sizes: slim's padding wins over theirs, so does its depth.
+  &.hero--slim {
+    --_lc-hero-edge-depth: 0.5rem;
+
+    @media (min-width: 640px) {
+      --_lc-hero-edge-depth: 0.75rem;
+    }
+
+    @media (min-width: 1024px) {
+      --_lc-hero-edge-depth: 1rem;
+    }
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: -25%;
+    top: calc(100% - var(--_lc-hero-edge-depth));
+    block-size: calc(7.856 * var(--_lc-hero-edge-depth));
+    border-radius: 50%;
+    background: var(--lc-hero-edge-color, var(--color-background));
+    pointer-events: none;
+  }
+}
+
+// Forced colours: the UA drops the gradients (a flat Canvas band); the grid
+// and the arc go too, so the edge is flat, never an invisible cut (AC-4, AC-9).
+@media (forced-colors: active) {
+  .hero--grid::before,
+  .hero--edge-curve::after {
+    display: none;
   }
 }
 

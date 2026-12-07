@@ -4,6 +4,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { HeaderComponent, type HeaderContextPlacement } from './header.component';
+import { renderDeferBlocks } from '../../testing/defer';
 
 /**
  * 3.33 (request 052, app-shell row 1, AC-5 to AC-8): `contextPlacement`.
@@ -28,6 +29,8 @@ describe('HeaderComponent — contextPlacement (3.33, request 052)', () => {
       providers: [provideRouter([]), provideHttpClient(withXhr())],
     }).compileComponents();
     fixture = TestBed.createComponent(HeaderComponent);
+    // 3.55 (request 076): the lazy user menu in its loaded state (setup only)
+    await renderDeferBlocks(fixture);
     el = fixture.nativeElement;
   });
 

@@ -148,47 +148,108 @@
       </button>
     }
 
-    <!-- User profile menu -->
+    <!-- User profile menu. 3.55 (request 076, D-15 … D-19): lc-menu (with the
+         CDK overlay and lc-tooltip) is a lazy chunk, loaded when the browser is
+         first idle or at the first use of the trigger. Until then, on the
+         server and when the chunk fails, a look-alike trigger stands in. -->
     @if (showUserMenu()) {
-      <lc-menu
-        [items]="menuItems()"
-        [isOpen]="isDropdownOpen()"
-        position="bottom-right"
-        minWidth="min(220px, calc(100vw - 2rem))"
-        maxWidth="min(18rem, calc(100vw - 2rem))"
-        [size]="menuSize()"
-        (itemClick)="onMenuItemClick($event)"
-        (closed)="closeDropdown()"
-      >
-        <!-- Menu header with avatar, name and email -->
-        @if (userName() || userEmail()) {
-          <div header class="lc-header__menu-header">
-            <lc-avatar
-              [name]="userName()"
-              [src]="userAvatarSrc() || undefined"
-              [color]="userAvatarColor()"
-              [fallback]="userAvatarFallback()"
-              size="md"
-            />
-            <div class="lc-header__menu-user-info">
-              @if (userName()) {
-                <div class="lc-header__menu-user-name">{{ userName() }}</div>
-              }
-              @if (userEmail()) {
-                <div class="lc-header__menu-user-email">{{ userEmail() }}</div>
-              }
+      @defer (when userMenuWanted()) {
+        <lc-menu
+          [items]="menuItems()"
+          [isOpen]="isDropdownOpen() && menuReady()"
+          position="bottom-right"
+          minWidth="min(220px, calc(100vw - 2rem))"
+          maxWidth="min(18rem, calc(100vw - 2rem))"
+          [size]="menuSize()"
+          (itemClick)="onMenuItemClick($event)"
+          (closed)="closeDropdown()"
+        >
+          <!-- Menu header with avatar, name and email -->
+          @if (userName() || userEmail()) {
+            <div header class="lc-header__menu-header">
+              <lc-avatar
+                [name]="userName()"
+                [src]="userAvatarSrc() || undefined"
+                [color]="userAvatarColor()"
+                [fallback]="userAvatarFallback()"
+                size="md"
+              />
+              <div class="lc-header__menu-user-info">
+                @if (userName()) {
+                  <div class="lc-header__menu-user-name">{{ userName() }}</div>
+                }
+                @if (userEmail()) {
+                  <div class="lc-header__menu-user-email">{{ userEmail() }}</div>
+                }
+              </div>
             </div>
-          </div>
-        }
+          }
 
+          @if (userMenuTrigger() === 'avatar') {
+            <button
+              #userMenuButton
+              trigger
+              class="lc-header__profile-trigger lc-header__profile-trigger--avatar"
+              type="button"
+              [attr.aria-label]="avatarTriggerAriaLabel()"
+              [attr.aria-expanded]="isDropdownOpen() && menuReady()"
+              (click)="toggleDropdown()"
+            >
+              <lc-avatar
+                [name]="userName()"
+                [src]="userAvatarSrc() || undefined"
+                [color]="userAvatarColor()"
+                [fallback]="userAvatarFallback()"
+                [decorative]="true"
+                size="md"
+              />
+            </button>
+          } @else {
+            <button
+              #userMenuButton
+              trigger
+              class="lc-header__profile-trigger"
+              type="button"
+              [attr.aria-label]="userMenuAriaLabel()"
+              [attr.aria-expanded]="isDropdownOpen() && menuReady()"
+              (click)="toggleDropdown()"
+            >
+              <lc-icon name="user" size="sm" [decorative]="true" />
+              <lc-icon name="chevron-down" size="xs" [decorative]="true" />
+            </button>
+          }
+        </lc-menu>
+      } @placeholder {
+        <ng-container [ngTemplateOutlet]="userMenuLookAlikeTpl" [ngTemplateOutletContext]="{ $implicit: false }" />
+      } @error {
+        <ng-container [ngTemplateOutlet]="userMenuLookAlikeTpl" [ngTemplateOutletContext]="{ $implicit: true }" />
+      }
+    }
+  </div>
+</header>
+
+<!-- 3.55 (request 076, D-17): the user-menu trigger before lc-menu has loaded
+     (@placeholder, also in prerendered HTML) or when it can't load (@error,
+     `unavailable`): lc-menu's three boxes rebuilt with header classes around
+     the same button, so box, name and state match the loaded menu. -->
+<ng-template #userMenuLookAlikeTpl let-unavailable>
+  <div class="lc-header__user-menu">
+    <span class="lc-header__user-menu-box">
+      <span class="lc-header__user-menu-trigger">
         @if (userMenuTrigger() === 'avatar') {
           <button
-            trigger
+            #userMenuLookAlike
             class="lc-header__profile-trigger lc-header__profile-trigger--avatar"
+            [class.lc-header__profile-trigger--pending]="!unavailable && isDropdownOpen()"
+            [class.lc-header__profile-trigger--unavailable]="unavailable"
             type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
             [attr.aria-label]="avatarTriggerAriaLabel()"
-            [attr.aria-expanded]="isDropdownOpen()"
-            (click)="toggleDropdown()"
+            [attr.aria-disabled]="unavailable ? 'true' : null"
+            (click)="onLookAlikeClick(unavailable)"
+            (focus)="onLookAlikeFocus($event)"
+            (focusout)="onLookAlikeFocusOut($event)"
           >
             <lc-avatar
               [name]="userName()"
@@ -201,21 +262,27 @@
           </button>
         } @else {
           <button
-            trigger
+            #userMenuLookAlike
             class="lc-header__profile-trigger"
+            [class.lc-header__profile-trigger--pending]="!unavailable && isDropdownOpen()"
+            [class.lc-header__profile-trigger--unavailable]="unavailable"
             type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
             [attr.aria-label]="userMenuAriaLabel()"
-            [attr.aria-expanded]="isDropdownOpen()"
-            (click)="toggleDropdown()"
+            [attr.aria-disabled]="unavailable ? 'true' : null"
+            (click)="onLookAlikeClick(unavailable)"
+            (focus)="onLookAlikeFocus($event)"
+            (focusout)="onLookAlikeFocusOut($event)"
           >
             <lc-icon name="user" size="sm" [decorative]="true" />
             <lc-icon name="chevron-down" size="xs" [decorative]="true" />
           </button>
         }
-      </lc-menu>
-    }
+      </span>
+    </span>
   </div>
-</header>
+</ng-template>
 
 <ng-template #brandLogo>
   <lc-logo

@@ -108,6 +108,11 @@ export interface ChatFileAttachEvent {
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
+    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
+  },
 })
 /**
  * Chat component for conversational user interfaces.
@@ -169,7 +174,11 @@ export class ChatComponent {
   /** Accessible name of the composer textarea (visually hidden label). */
   inputLabel = input<string>('Nachricht');
 
-  /** Title displayed in the header. */
+  /**
+   * Title displayed in the header. 3.55: the host keeps no `title` attribute,
+   * so a static `title="…"` shows no browser tooltip over the whole component.
+   * @default 'Chat'
+   */
   title = input<string>('Chat');
 
   /** Whether the agent is currently streaming / typing. */

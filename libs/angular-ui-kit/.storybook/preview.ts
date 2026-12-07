@@ -1,7 +1,7 @@
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import { create } from 'storybook/theming/create';
 import type { Preview } from '@storybook/angular';
@@ -123,7 +123,17 @@ const preview: Preview = {
       ],
     }),
     applicationConfig({
-      providers: [provideHttpClient(withXhr()), provideAnimations(), provideRouter([])],
+      providers: [
+        provideHttpClient(withXhr()),
+        provideAnimations(),
+        // 3.55 (request 076, D-22): the initial navigation to `/iframe.html` (and a
+        // `routerLink` to a path no story routes) finds no route. Without this
+        // option its rejected promise reaches the application error handler,
+        // which logs `NG04002` on every story; with it the navigation resolves
+        // `false` and `router.url` stays `/`, as before (lc-sidenav's current
+        // item is unchanged). Stories with their own `provideRouter` keep theirs.
+        provideRouter([], withRouterConfig({ resolveNavigationPromiseOnError: true })),
+      ],
     }),
     withThemeByClassName({
       themes: {

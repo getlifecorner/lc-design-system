@@ -83,7 +83,8 @@ export class CharacterComponent {
   /**
    * Which pose to draw: hello, shows-the-way, happy, welcomes-member, resting,
    * in-his-corner, comforts, all-done, calm, connects, discovered, thinking,
-   * connection-paused, see-you. `calm` is the neutral Edu.
+   * connection-paused, see-you, and since 3.55 looks-ahead and
+   * peeks-around-corner (website bands). `calm` is the neutral Edu.
    * @default 'calm'
    */
   readonly pose = input<CharacterPose>('calm');

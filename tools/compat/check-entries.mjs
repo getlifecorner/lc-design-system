@@ -24,7 +24,17 @@
  *   and development).
  *
  * Prerequisite: `npx nx run angular-ui-kit:build`. Needs the network (npm).
- * Usage: node tools/compat/check-entries.mjs [--work=<dir>] [--keep] [--json=<file>]
+ * 3.55 (request 076, item 6, life-os kit-gap-header-menu): lc-header loads its
+ * user menu (lc-menu, the CDK overlay, lc-tooltip) with `@defer`.
+ * - 076 AC-24: the static import closure of the header's FESM file holds no
+ *   menu, tooltip, internal/overlay or @angular/cdk; it has `import("…/menu")`.
+ * - 076 AC-23, AC-26: the fixture's `header` configuration (only lc-header)
+ *   has none of them in an initial chunk and the menu in a lazy one; its
+ *   prerendered header has the look-alike trigger and no lc-menu. Prints the
+ *   initial and lazy sizes; `--header-before=3.54.0` adds that version's
+ *   numbers and runs the AC-24 check on it (reported, not counted).
+ *
+ * Usage: node tools/compat/check-entries.mjs [--work=<dir>] [--keep] [--json=<file>] [--header-before=<version>]
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -158,8 +168,9 @@ numbers.entries = { total: entries.length, public: publicEntries.length, interna
 // 123 since 3.39 (request 059): + device-frame, picture;
 // 124 since 3.40 (request 060): + area-map;
 // 125 since 3.44 (request 064): + split-button;
-// 126 since 3.45 (request 065): + command-palette.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 126 &&subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 126 since 3.45 (request 065): + command-palette;
+// 128 since 3.55 (request 076): + steps, note.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 128 &&subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);
@@ -220,6 +231,45 @@ const closure = (roots) => {
   roots.forEach(add);
   return seen;
 };
+
+// 3.55 (request 076, item 6, AC-24 b): lc-header loads lc-menu (with the CDK
+// overlay and lc-tooltip) lazily. The static imports of the header's FESM file,
+// followed through the kit's FESM files, reach none of them, and the file has
+// the dynamic import. `--header-before=3.54.0` shows the same check on that
+// version (it fails there; reported, not counted).
+const HEADER_FORBIDDEN = /^(?:@lifecorner\/angular-ui-kit\/(?:menu|tooltip|internal\/overlay)|@angular\/cdk(?:\/.*)?)$/;
+function headerStaticChain(pkgRoot) {
+  const specifiers = new Set();
+  const files = new Set();
+  const visit = (file) => {
+    if (files.has(file)) return;
+    files.add(file);
+    const code = readFileSync(join(pkgRoot, 'fesm2022', file), 'utf8');
+    for (const [, spec] of code.matchAll(/(?:\bfrom\s*|^import\s*)["']([^"']+)["']/gm)) {
+      specifiers.add(spec);
+      const kit = spec.match(/^@lifecorner\/angular-ui-kit\/(.+)$/);
+      if (kit && existsSync(join(pkgRoot, 'fesm2022', fileOf(kit[1])))) visit(fileOf(kit[1]));
+    }
+  };
+  const header = fileOf('header');
+  visit(header);
+  const code = readFileSync(join(pkgRoot, 'fesm2022', header), 'utf8');
+  return {
+    forbidden: [...specifiers].filter((s) => HEADER_FORBIDDEN.test(s)).sort(),
+    dynamicMenu: /\bimport\(\s*["']@lifecorner\/angular-ui-kit\/menu["']\s*\)/.test(code),
+    files: files.size,
+  };
+}
+const headerChain = headerStaticChain(next.root);
+numbers.headerChain = headerChain;
+check('076 AC-24', `the static import closure of fesm2022/${fileOf('header')} (${headerChain.files} kit files) holds no menu, tooltip, internal/overlay or @angular/cdk`, headerChain.forbidden.length === 0, headerChain.forbidden);
+check('076 AC-24', 'the header FESM loads @lifecorner/angular-ui-kit/menu with a dynamic import()', headerChain.dynamicMenu);
+const headerBefore = typeof args['header-before'] === 'string' ? args['header-before'] : null;
+const oldHeader = headerBefore ? unpack(`${PKG}@${headerBefore}`, join(work, `pkg-${headerBefore}`)) : null;
+if (oldHeader) {
+  numbers.headerChainBefore = { version: headerBefore, ...headerStaticChain(oldHeader.root) };
+  console.log(`[info] 076 AC-24 on ${headerBefore}: forbidden ${JSON.stringify(numbers.headerChainBefore.forbidden)}, dynamic import ${numbers.headerChainBefore.dynamicMenu} (expected to fail there)`);
+}
 
 // --- Bundles ----------------------------------------------------------------
 
@@ -307,6 +357,33 @@ function analyze(out, cli = null) {
     kitInitialRaw: [...initialKit.values()].reduce((a, b) => a + b, 0),
     initialKit,
     lazyKit: kitIn(lazy),
+    // 3.55 (request 076): every module in the initial chunks, and each lazy chunk with its kit entries and size.
+    initialInputs: [...initial].flatMap((o) => Object.entries(outputs[o].inputs ?? {}).filter(([, v]) => v.bytesInOutput > 0).map(([input]) => input)),
+    lazyChunks: lazy.map((o) => ({ file: o, kit: [...kitIn([o]).keys()].sort(), ...size([o]) })),
+  };
+}
+
+/**
+ * 3.55 (request 076, item 6, AC-23): the fixture in its `header` configuration,
+ * an app with only lc-header (avatar trigger, caller entries), production.
+ * Returns the checks' inputs and the initial and lazy menu sizes.
+ */
+function headerOnly(dir, label) {
+  const res = build(dir, label, 'production,header', `dist/${label}`);
+  if (res.code !== 0) return { ok: false, log: readFileSync(join(dir, `build-${label}.log`), 'utf8').slice(-1500) };
+  const h = analyze(res.out, res.cli);
+  const menuChunks = h.lazyChunks.filter((c) => c.kit.includes('menu'));
+  const html = existsSync(join(res.out, 'browser/index.html')) ? readFileSync(join(res.out, 'browser/index.html'), 'utf8') : '';
+  return {
+    ok: true,
+    initial: h.initial,
+    cli: h.cli,
+    initialEntries: [...h.initialKit.keys()].sort(),
+    initialCdk: [...new Set(h.initialInputs.filter((i) => /node_modules\/@angular\/cdk\//.test(i)).map((i) => i.replace(/^.*node_modules\//, '').split('/').slice(0, 3).join('/')))].sort(),
+    menuInLazy: menuChunks.length > 0,
+    // the app has no lazy route: every lazy chunk belongs to the user menu's @defer block
+    lazy: h.lazyChunks.reduce((a, c) => ({ raw: a.raw + c.raw, gzip: a.gzip + c.gzip, files: a.files + 1 }), { raw: 0, gzip: 0, files: 0 }),
+    html,
   };
 }
 
@@ -360,6 +437,34 @@ try {
   check('AC-18', 'an app that imports isValidIconName itself still gets the list', withNames.code === 0 && grepOutput(withNames.out, 'abacus-off').length > 0);
   if (n) numbers.nameListSaving = { raw: n.initial.raw - a.initial.raw, gzip: n.initial.gzip - a.initial.gzip };
 
+  // 3.55 (request 076, item 6, AC-23, AC-26, AC-29): a header-only app.
+  console.log('\nBuilding the header-only app (configuration header) …');
+  const hdr = headerOnly(after, 'header');
+  check('076 AC-23', 'production build and prerender of an app with only lc-header (avatar trigger, userMenuItems)', hdr.ok, hdr.log);
+  if (hdr.ok) {
+    const { html, ...rest } = hdr;
+    numbers.header = rest;
+    const kitLeaks = hdr.initialEntries.filter((e) => ['menu', 'tooltip', 'internal/overlay'].includes(e));
+    check('076 AC-23', 'no kit menu, tooltip or internal/overlay module in an initial chunk', kitLeaks.length === 0, kitLeaks);
+    check('076 AC-23', 'no @angular/cdk module in an initial chunk', hdr.initialCdk.length === 0, hdr.initialCdk);
+    check('076 AC-23', 'the kit menu is in a lazy chunk', hdr.menuInLazy);
+    const header = html.match(/<lc-header\b[^>]*>[^]*?<\/lc-header>/)?.[0] ?? '';
+    check('076 AC-26', 'the prerendered header has the look-alike avatar trigger (named, aria-haspopup, aria-expanded="false") and no lc-menu',
+      /<div[^>]*\sclass="lc-header__user-menu"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-box"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-trigger"[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="lc-header__profile-trigger lc-header__profile-trigger--avatar")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Menü für Johanna Apfelbaum, JA")[^>]*>(?:<!--[^]*?-->|\s)*<lc-avatar/.test(header)
+        && !/<lc-menu\b/.test(header));
+  }
+  if (headerBefore) {
+    console.log(`\nBuilding the header-only app on ${headerBefore} …`);
+    const before = app(`header-${headerBefore}`, { tarball: oldHeader.tarball });
+    const h0 = headerOnly(before, 'header');
+    if (h0.ok) {
+      const { html, ...rest } = h0;
+      numbers.headerBefore = { version: headerBefore, ...rest };
+    } else {
+      console.log(`[info] header-only build on ${headerBefore} failed:\n${h0.log}`);
+    }
+  }
+
   usePrimaryEntry(after);
   const primary = build(after, 'primary', 'production', 'dist/primary');
   check('AC-14', '3.5\'s primary entry still builds the same app (imports rewritten to the primary entry)', primary.code === 0);
@@ -398,6 +503,10 @@ row('3.5.0, primary entry', numbers.primary35);
 row('3.5.0, secondary entries', numbers.after);
 if (numbers.nameListSaving) console.log(`  name list (app importing isValidIconName): +${kb(numbers.nameListSaving.raw)} raw, +${kb(numbers.nameListSaving.gzip)} gzip`);
 if (numbers.before341?.nameListInInitial !== undefined) console.log(`  3.4.1 initial chunks contain the name list: ${numbers.before341.nameListInInitial}`);
+// 3.55 (request 076, AC-23): the header-only app.
+const headerRow = (label, x) => x && console.log(`  ${label.padEnd(30)} ${kb(x.initial.raw).padStart(9)} raw  ${kb(x.initial.gzip).padStart(8)} gzip  ${(x.cli?.transfer ?? '?').padStart(9)} CLI   lazy ${kb(x.lazy.raw)} raw, ${kb(x.lazy.gzip)} gzip in ${x.lazy.files} files; initial kit: ${x.initialEntries.join(' ')}; initial cdk: ${x.initialCdk.join(' ') || '–'}`);
+headerRow(`header only, ${numbers.headerBefore?.version ?? 'before'}`, numbers.headerBefore);
+headerRow('header only, this build', numbers.header);
 if (typeof args.json === 'string') writeFileSync(resolve(args.json), JSON.stringify({ results, numbers }, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2));
 console.log(`\n${failed ? 'FAIL' : 'PASS'}: ${results.filter((r) => r.ok).length} of ${results.length} checks. Work dir: ${work}`);
 if (!args.keep && !args.work && !failed) rmSync(work, { recursive: true, force: true });

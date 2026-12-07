@@ -2,7 +2,7 @@
 
 - **From:** bundle (life-os)
 - **Received:** 2026-12-07
-- **Gap IDs:** G-OP1, G-OP4, G-OP8, G-OP11, G-OP12
+- **Gap IDs:** G-OP1, G-OP4, G-OP8, G-OP11, G-OP12; life-os kit-gap-header-menu (added 2026-12-07)
 - **Referenced files:** /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/tmp/lc-request/bundles/20261207-153648.md; /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/website-relaunch/docs/ux/concepts/website-one-pager.md; brand poses in /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/website-relaunch/docs/brand/character (or the same path in the main checkout of life-os)
 - **Kit version at intake:** 3.54.0
 
@@ -56,3 +56,16 @@ date: 2026-12-07 14:46
 file: /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/website-relaunch/docs/ux/concepts/website-one-pager.md
 
 G-OP12: lc-character needs two more brand poses from docs/brand/character of life-os: looks-ahead (website vision band, up to 168 px, dark colour mode) and peeks-around-corner (waitlist band, up to 120 px). Brand rules: Edu never holds or reaches for objects, never speaks, calm not loud (concept §7.1 Edu placements).
+
+## Added on 2026-12-07 (owner decision 2026-12-07 20:04): 1 more requirement, verbatim
+
+### Item 6 (20261207-192628-header-defer-menu)
+
+from: life-os
+dir: /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/website-relaunch
+date: 2026-12-07 19:26
+file: /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/website-relaunch/specs/website-relaunch/kit-gap-header-menu.md
+
+Blocking: lc-header pulls lc-menu, the CDK overlay and lc-tooltip into the consumer's initial bundle (cockpit 195 kB gzip > 180 kB budget on 3.54). Defer them; details in the file.
+
+(Collected by the owner's dispatcher on 2026-12-07 19:26: life-os started this with --now at 2026-12-07 18:33; that run ended without a request folder or inbox item, most likely blocked by the uncommitted 076 work in libs/.)

@@ -6,7 +6,7 @@
  *
  * Each string equals its file in the package's `assets/character/` folder.
  * Every pose is a plain object literal, so a bundler keeps only the ones an
- * app imports (`CHARACTER_SVG_COMFORTS`); `CHARACTER_SVG` holds all 14.
+ * app imports (`CHARACTER_SVG_COMFORTS`); `CHARACTER_SVG` holds all 16.
  */
 export * from './character-svg.types';
 export * from './character-svg.data';

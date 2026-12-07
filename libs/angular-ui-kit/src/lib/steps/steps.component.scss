@@ -1,0 +1,127 @@
+// lc-steps (3.55, request 076, G-OP8, design D-6/D-7): a static numbered list.
+// The host is an inline-size container; the orientation comes from a length
+// switch, not a query, so `--lc-steps-breakpoint` is a real hook (a page may
+// also set it in its own media query) and prerendered HTML is laid out
+// before JavaScript runs.
+
+// Registered, so the hook written as a bare `0` (always horizontal) still
+// computes to a length. `inherits: false`: the list declares it itself.
+@property --_lc-steps-breakpoint {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.lc-steps {
+  --_lc-steps-breakpoint: var(--lc-steps-breakpoint, 48rem);
+  // The switch: 0 px while the host is narrower than the breakpoint, 10000 px
+  // from it. Unregistered, so `100cqi` resolves where it is used (the steps),
+  // against the host. It drives the flex bases, the connector widths and the
+  // label's top padding below.
+  --_lc-steps-h: clamp(0px, (100cqi - var(--_lc-steps-breakpoint)) * 10000 + 10000px, 10000px);
+
+  display: flex;
+  flex-wrap: wrap;
+  // The row gap when vertical, the column gap when horizontal.
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-steps--vertical {
+  --_lc-steps-h: 0px;
+}
+
+.lc-steps--horizontal {
+  --_lc-steps-h: 10000px;
+}
+
+// Vertical: each step takes the full row (basis 100 %). Horizontal: equal
+// shares of the row (basis 0). `align-content: flex-start` keeps a short text
+// at the top when a taller neighbour stretches the row.
+.lc-steps__step {
+  position: relative;
+  display: flex;
+  flex: 1 1 max(0px, 100% - var(--_lc-steps-h));
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 0.75rem 1rem;
+  min-inline-size: 0;
+}
+
+.lc-steps__node {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 2px solid var(--color-primary-500);
+  border-radius: var(--border-radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-on-primary-subtle);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+// Vertical: beside the node, the label's first line centred on it.
+// Horizontal: the full step width, below the node.
+.lc-steps__text {
+  flex: 1 1 min(100%, var(--_lc-steps-h));
+  min-inline-size: 0;
+  padding-block-start: max(0px, calc((3rem - 1.4 * var(--font-size-base)) / 2) - var(--_lc-steps-h));
+}
+
+// The same look as a paragraph or as `h2`–`h6` (`headingLevel`).
+.lc-steps__label {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-steps__description {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+// Dashed connectors between the nodes, 8 px clear of each: `::before` runs
+// down (vertical), `::after` across (horizontal). The switch sets the other
+// one's border to 0. Decorative: the order is carried by the `ol` and the
+// numbers. Borders, so forced colours draw them (and the circles) in
+// CanvasText.
+.lc-steps__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(1.5rem - 1px);
+  inset-block: calc(3rem + 0.5rem) calc(-1.5rem + 0.5rem);
+  border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--color-border-strong);
+}
+
+.lc-steps__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(1.5rem - 1px);
+  inset-inline: calc(3rem + 0.5rem) calc(-1.5rem + 0.5rem);
+  border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--color-border-strong);
+}

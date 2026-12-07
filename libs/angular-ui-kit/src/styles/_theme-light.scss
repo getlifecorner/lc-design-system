@@ -547,3 +547,11 @@ lc-hero lc-badge,
 lc-hero lc-chip {
   @include -light-theme-colors;
 }
+
+// `lc-note` in `lc-hero` (3.55, request 076, G-OP11, design D-8): a white card
+// on every band, in both themes (title 17.73:1, detail 7.55:1, chip 8.48:1 on
+// it). Its own block, not part of the list above, whose selectors are pinned
+// (theme-modes.spec). A no-op in light.
+lc-hero lc-note {
+  @include -light-theme-colors;
+}

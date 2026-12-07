@@ -4,6 +4,9 @@
 - **Spec:** [spec.md](spec.md) — AC-1 … AC-22 · target 3.55.0 (minor) · measured on main `5e9fac4` (3.54.0)
 - **Baselines:** `tmp/story-shots/076/baseline/` (372 shots, 360/1024/1280 × L/D: 18 hero + 4 hero-hosting area-map/chip + 4 inverse button stories, 11 device-frame, 23 character, horizon *With Figure*, app-shell *Figure On The Horizon*; hero and frame rects in `baseline-{a,b}.log`).
 - **Change note (owner decision 2026-12-07 16:14, log.md):** P-1 (a static `title` on `<lc-hero>` stays on the host as a native tooltip) ships in 3.55.0: **D-13** below, with its API row (§2), §6 and a §9 row. Nothing else changes.
+- **Change note 2 (2026-12-07, review round 1 + item 6):** owner decisions of 16:27 (P-2) and 20:04 (item 6). **Part B** at the end adds D-14 (P-2: no host `title` on 11 more components) and D-15 … D-20 (item 6: `lc-header` loads its user menu lazily, AC-23 … 30). Part A (D-1 … D-13) is unchanged; the review of its build is `review.md` round 1. Extra baselines: `baseline/` + 342 header and app-shell shots (`baseline-hdr.log`, trigger and header rects), `baseline-p2/` (P-2 stories at 1280 light, host-title counts in `baseline-p2*.log`).
+- **Change note 3 (2026-12-08, owner decision 01:11, review round 2):** F-2 and F-3 ship in 3.55.0. **Part C** at the end adds D-21 (F-2: Tab or Shift+Tab while an open is pending cancels it, also past the last tab stop; one cancel wording in all docs) and D-22 (F-3: the Storybook preview's router no longer reports `NG04002`). D-19 is amended by D-21; nothing else in Parts A and B changes. No new baselines: the round-2 references (`baseline/` 342 header/app-shell shots, `baseline-p2/`) stay the references.
+- **Change note 4 (2026-12-08, review round 3, F-4):** D-21 was wrong to exclude **Alt**. Its premise ("the OS takes Alt+Tab") holds on Windows and Linux, where that Tab never reaches the page, but not on macOS: Option+Tab is how Safari (default settings) and Chrome reach every button and link, and Chromium moves the focus on Alt+Tab (review X6: focus past the last stop, menu opened 3 s later on item 1). D-21 now cancels on `Tab` **without `ctrlKey` or `metaKey`** (Shift and Alt allowed), the same rule by which Blink and WebKit move the focus (X5: Ctrl+Tab moves nothing). §C1 D-21 row, the code comment and §C3 are corrected; texts (§C2) unchanged.
 - **Prototypes:** `tmp/story-shots/076/proto/` (`steps.js`, `notes.js`, `notes-hero.js`, `hero-base.js`, `poses.js`; every §3 value below comes from these runs).
 
 ## 1. Approach
@@ -209,3 +212,99 @@ No new token. Forced colours: grid and curve `display: none` (explicit rule). Th
 | 21 | lint, story argTypes with descriptions/defaults, DE stories at 360 | — |
 | D-13 | unit (`hero.component.spec`, new `describe`): static `title="Willkommen"` → `host.hasAttribute('title')` false, `.hero__title` text `Willkommen`. Bound `[title]` → false, also after a change. Compat: new `EXPECT_IN_HTML` row on `home.html`'s `<lc-hero title="Weniger Papierkram." />`: the `<lc-hero` start tag has no `title=` and the `h1` holds the text. Review: measure `document.querySelectorAll('lc-hero[title]').length` over the 26 hero(-hosting) stories, then `--compare` with the baseline | 65 → **0** hosts; 156/156 shots identical. No existing assertion changes (the `hero.slot-fill` outerHTML pins compare two renders after the fix). |
 | 22 | compat `EXPECT_IN_HTML`: `<ol class="lc-steps…" role="list">`, `class="lc-note"`, `hero--aurora`, `hero--edge-curve`, `lc-device-frame-notes`. Changelog names G-OP1/4/8/11/12 and the one-pager | — |
+
+# Part B (round 2): P-2 and item 6
+
+## B1. Approach
+
+| # | Decision | Reason |
+|---|---|---|
+| D-14 (owner, P-2) | The 11 components with a `title` input get the host binding `'[attr.title]': 'null'` (as D-13): `lc-accordion`, `lc-alert`, `lc-button`, `lc-callout`, `lc-card`, `lc-chat`, `lc-confirm-dialog`, `lc-error-display`, `lc-header`, `lc-notification-center`, `lc-page-header`. `lc-button`'s inner `<button title>` (`effectiveTitle()`, its documented native tooltip) stays; only the host copy goes. | All 11 are element selectors without a host `title` binding, so Angular keeps a static `title="…"` on the host: a browser tooltip over the whole component that repeats its heading (measured: 50 `lc-header` hosts in 39 header/app-shell stories, more in the sweep, review.md F-1; compat `home.html` has 9 such hosts). No kit CSS reads `[title]` (grep), no consumer selects `lc-…[title]` (kit, compat, life-os grep), `a[lcButton]` has no `title` input and is untouched. |
+| D-15 | **Item 6 mechanism: `@defer` in `lc-header`** around today's `<lc-menu>` block, unchanged inside (trigger, `[header]` slot, bindings). `lc-menu` is not touched. | Rejected: a lazy overlay inside `lc-menu` (menu's own 54 KiB stay eager, AC-23 fails, and it changes the menu for every user); a header-owned trigger with a deferred `lc-menu [anchor]` (moves the panel into a body-level CDK overlay: other Tab and flip behaviour, the header specs pin `.lc-menu__dropdown` in the header, AC-25/29). |
+| D-16 | **Render condition `@defer (when userMenuWanted())`**, no `prefetch`, no `@loading`, no `minimum`. The header sets the private signal `userMenuWanted` (a) in an idle callback scheduled from `afterNextRender` (`requestIdleCallback`, `setTimeout(0)` where missing, as Angular's own `on idle`), skipped while `navigator.onLine === false` and then set on the next window `online` event; (b) on the first activation of the look-alike trigger (D-18) or a `toggleDropdown()` call. | Angular marks failed defer dependencies FAILED for the whole session (per template, `_debug_node-chunk.mjs` l. 13668), so a load started offline (plain `on idle`, or a hover prefetch) would kill the menu until a reload; the guard avoids that for the common case. Idle loading means the swap is over before a user reaches the trigger in nearly every session; an activation before that loads at once. On the server nothing fires: the HTML holds the look-alike. |
+| D-17 | **`@placeholder` and `@error` = the look-alike trigger** (§B3) inside header-owned wrappers that rebuild `lc-menu`'s three boxes. | Prototype (`proto-hdr.log`, 9 stories × 360/1024/1280 × L/D): trigger and header rects equal to 0.01 px with the look-alike, 45/54 shots hash-identical; the 9 others are explained (6 *App Shell Phone*: its play opens the menu, which the prototype removed; 3 *Context Below* dark: Δ ≤ 2 on ≤ 103 px of the moved trigger, raster). |
+| D-18 | **First use before the menu is there:** the look-alike's click (Enter, Space, pointer and tap all click a button) calls `toggleDropdown()` as today and sets `userMenuWanted`. `lc-menu` gets `[isOpen]="isDropdownOpen() && menuReady()"`; `menuReady` turns true in the first after-render pass in which the real trigger exists (string query `viewChild('userMenuTrigger')`), and false again when it is gone. In that pass, first: if the look-alike had focus when it was removed and `document.activeElement` is `body` or null, focus the real trigger (`preventScroll: true`); then `menuReady.set(true)`. | `lc-menu` takes no focus when it is open at its first evaluation (its `initialized` rule, menu l. 760–781). Gating `isOpen` one pass makes the first open the same code path as a click today: `openedFrom` = trigger, first item focused, `aria-expanded="true"`, Escape → trigger. `isDropdownOpen()` stays true right after `toggleDropdown()` (existing spec). |
+| D-19 | **Cancel and failure.** While `isDropdownOpen() && !menuReady()`: Escape on the look-alike, a `focusout` to another element, or a `pointerdown` outside it (listener only while pending) call `closeDropdown()`, so a late chunk never opens a menu the user has left. Amended by D-21 (review r2 F-2): Tab and Shift+Tab also cancel, so leaving past the last tab stop does too; a window switch still keeps the open. `@error`: the look-alike with `aria-disabled="true"`; activation does nothing, a pending open is cancelled, focus is kept by the D-18 rule. | With an `@error` block Angular reports nothing (`handleUncaughtError` −750 only without one, l. 13669–13684): no uncaught error (AC-28). The menu returns after a reload (documented). |
+| D-20 | **Imports and size gate.** `import { MenuComponent } from '@lifecorner/angular-ui-kit/menu'` alone, used only in `imports` and the `@defer` main block; `import type { MenuItem } from '…/menu'`. No value use of `MenuComponent` elsewhere (no `viewChild(MenuComponent)`). Gate in §B9. | ngtsc defers an import only when its whole declaration is deferrable; today's `import { MenuComponent, MenuItem }` would keep the static import. The built fesm (l. 11: `import { MenuComponent } from "@lifecorner/angular-ui-kit/menu"`) is what consumers bundle, so the gate reads the build. |
+
+## B2. Public API
+
+No change. Every `lc-header` input, output, `toggleDropdown()`, `closeDropdown()`, `isDropdownOpen()` and the `MenuItem` type keep names, types and defaults (AC-25). JSDoc additions: class comment, `showUserMenu`, `userMenuItems` (text §B7); each of the 11 `title` inputs of D-14: "3.55: the host keeps no `title` attribute, so a static `title="…"` shows no browser tooltip over the whole component." (button: "…; the inner button keeps it as its native tooltip."). New internal classes (not hooks): `lc-header__user-menu`, `-box`, `-trigger`, `lc-header__profile-trigger--pending`, `--unavailable`.
+
+## B3. Anatomy (look-alike, `@placeholder` and `@error`)
+
+```
+div.lc-header__user-menu                      ← = lc-menu host (block flex item; root of the block)
+  span.lc-header__user-menu-box               ← = .lc-menu: position: relative; display: inline-block
+    span.lc-header__user-menu-trigger         ← = .lc-menu__trigger: display: inline-block
+      button.lc-header__profile-trigger[ --avatar] type="button" aria-haspopup="menu"
+             aria-expanded="false" [attr.aria-label] = today's expression (avatar / icon)
+             [--pending while isDropdownOpen()] [@error: aria-disabled="true", --unavailable]
+        lc-avatar (decorative, md) | lc-icon user sm + chevron-down xs   ← as today
+```
+
+Rules in `header.component.scss` (encapsulation None): `-box { position: relative; display: inline-block }`, `-trigger { display: inline-block }`, `--pending { cursor: progress }`, `--unavailable { cursor: not-allowed }`. Measured today (baseline, light): icon trigger 70 × 44, avatar trigger 48 × 48; `lc-menu`, `.lc-menu`, `.lc-menu__trigger` and the button share one rect in all 57 stories (no strut). The main block's trigger stays as today (a direct `[trigger]` child of `lc-menu`) and gets `#userMenuTrigger`; its `aria-expanded` binds `isDropdownOpen() && menuReady()`.
+
+## B4. States
+
+| State | Look-alike (before load) | Loaded (as 3.54) |
+|---|---|---|
+| default · hover · focus-visible · active | same classes → same pixels and rules (FC, density, dark, transparent) | unchanged |
+| pending (activated, loading) | `cursor: progress`, `aria-expanded="false"` | — |
+| swap | invisible (same boxes); focus moved to the real trigger if the look-alike had it | — |
+| error | focusable, `aria-disabled="true"`, `cursor: not-allowed`, no other visual change | — |
+| SSR / no JS | look-alike in the HTML, no text, no `lc-menu` | — |
+
+## B5. Theming
+
+No new colour or token: the look-alike uses `.lc-header__profile-trigger` (all header variants, density and forced-colours rules apply unchanged).
+
+## B6. Accessibility
+
+Same Tab stop, name, 48/44 px target and position before and after the swap. The look-alike adds `aria-haspopup="menu"` to the prerendered HTML (today only after `lc-menu`'s first render). A user on the trigger at swap time keeps focus (the reader may announce the button again). Error: "unavailable" is announced and the stop stays. Once open, keyboard and focus are `lc-menu`'s, untouched (existing menu specs).
+
+## B7. Texts
+
+No new strings. JSDoc and Storybook header docs (EN): "3.55: the user menu (`lc-menu` with the CDK overlay and `lc-tooltip`, about N kB gzip, see the changelog) is a separate chunk. It loads when the browser is first idle after the header renders (not while offline: then on the next `online` event), or at once when the trigger is used first. Until then a look-alike trigger with the same box, name and state is shown, also in prerendered HTML; its first activation opens the menu as soon as it is there and moves the focus to the first item. If the chunk can't load, the trigger stays with `aria-disabled` until the page is reloaded." `docs/bundle-size.mdx`: section *Header: the user menu loads on its own* with the same facts, plus: `lc-sidenav` still imports `lc-menu`, `lc-tooltip` and the CDK (rail menus), so defer it as shown in *Side navigation*.
+
+## B8. Stories
+
+None new (no input, slot or variant). Review surfaces: the 32 `navigation-header--*` and 25 `layout-app-shell--*` stories must stay hash-identical with `baseline/` (342 shots); the header docs page text (§B7). P-2: the stories in `baseline-p2/` stay hash-identical at 1280 light, and the D-13 hero shots stay as they are.
+
+## B9. Verification
+
+| AC | How | Expected |
+|---|---|---|
+| D-14 | One spec renders each of the 11 with static `title="Probe"` (and the button also bound): host `hasAttribute('title')` false, visible title text unchanged, `lc-button`'s inner `button[title="Probe"]`. Compat: no `<lc-(accordion\|alert\|button\|callout\|card\|chat\|confirm-dialog\|error-display\|header\|notification-center\|page-header)\b[^>]*\stitle=` in any prerendered page. Review: host-title sweep 0, `--compare` `baseline-p2/` and `baseline/` | counts of review F-1 → 0; shots identical |
+| 23 | `tools/compat/check-entries.mjs` (CI step after the build) builds a header-only app (only `HeaderComponent`, `userMenuTrigger="avatar"`, `userMenuItems`, `userMenuAriaLabel`), production, `--stats-json`: no kit `menu`, `tooltip`, `internal/overlay` module and no `@angular/cdk` module in an initial chunk; kit `menu` in a lazy one; prints initial raw/gzip. A one-off `--header-before=3.54.0` run gives the before numbers for build.md | after ≈ before − 128 KiB raw (menu 53.9 + CDK 66.0 + tooltip 8.2) |
+| 24 | (a) Jest `header.lazy-menu.spec.ts` on the sources: non-type imports from `/menu` = exactly `MenuComponent`; `MenuComponent` only there and in `imports`; no `/tooltip`, `/internal/overlay`, `@angular/cdk` import; every `<lc-menu` between `@defer` and its `@placeholder`. (b) `check-entries.mjs`: the static import closure of the packed `fesm2022/…-header.mjs` over kit fesm files holds none of those specifiers, and the file has `import("@lifecorner/angular-ui-kit/menu")`. Both shown failing on 3.54 (sources, 3.54.0 tarball) in build.md | fail on 3.54, pass now |
+| 25 | existing header specs; only setup lines change (`deferBlockBehavior` or rendering the block `Complete` via `fixture.getDeferBlocks()`), listed per file in build.md; `header.component.d.ts` API diff vs 3.54 empty | 0 changed assertions |
+| 26 | `--compare` of the 342 baseline shots (loaded state); review rebuilds the look-alike from the shipped classes in `--measure` (as `proto-hdr`) and reads trigger/header rects; compat row: the header's server HTML has `div.lc-header__user-menu` > `button.lc-header__profile-trigger…` with `aria-label`, `aria-haspopup="menu"`, `aria-expanded="false"`, the avatar, and no `<lc-menu`; the existing AS-33 row passes | identical; rects equal |
+| 27 | Jest with the block held in placeholder (`DeferBlockBehavior.Manual`): focus + click the look-alike → no menu, `aria-expanded="false"`; render `Complete` → real trigger focused, then the first `menuitem`, `aria-expanded="true"`; Escape → trigger. Same for a click without focus (Safari): first item focused. Cancel: focus moves away before `Complete` → stays closed. Review: CDP Tab + Enter + Escape on *Default* (loaded path) | as listed |
+| 28 | Jest: render `Error` → look-alike with `aria-disabled="true"`, `ErrorHandler` spy not called, pending open cancelled; `navigator.onLine = false` → `userMenuWanted` false after idle, true after an `online` event | as listed |
+| 29, 30 | JSDoc, header docs, `bundle-size.mdx` (§B7); compat prerender without error or placeholder text; changelog (Changed/Fixed, Compatibility) with kit-gap-header-menu and the measured sizes; existing menu specs green | — |
+
+# Part C (round 3): F-2 and F-3 (owner decision 2026-12-08 01:11)
+
+## C1. Approach
+
+| # | Decision | Why |
+|---|---|---|
+| D-21 (F-2) | **Tab cancels a pending open.** The D-19 effect that exists only while `isDropdownOpen() && !menuReady()` adds a second capture listener next to `pointerdown`: `document` `keydown`; `key === 'Tab'` without `ctrlKey` or `metaKey` (Shift and Alt allowed; rev. change note 4), or `key === 'Escape'` → `closeDropdown()`. No `preventDefault`: Tab moves on as usual. The look-alike's `(keydown.escape)` binding and `onLookAlikeEscape()` go (the listener covers it); `onLookAlikeFocusOut` stays (focus moved by script or assistive technology). | Review r2 X3: Tab past the **last** stop leaves with `relatedTarget` null, which D-19 treats like a window switch, so the late chunk opened the menu and focused item 1. The Tab keydown reaches the page before the focus leaves it, so it tells "the user moved on" apart from a window switch (Ctrl/Cmd+Tab move no focus in Blink or WebKit and are excluded; Alt/Option+Tab moves it on macOS and counts as Tab; Alt+Tab on Windows/Linux and Cmd+Tab never reach the page). A document listener also covers a click without focus (Safari: the look-alike never had focus, Tab starts after it) and Shift+Tab before the first stop. A window switch keeps the open as before (D-19, deviation 2): the menu is open with item 1 focused when the user comes back. |
+| D-22 (F-3) | **Preview router:** `.storybook/preview.ts` `provideRouter([], withRouterConfig({ resolveNavigationPromiseOnError: true }))`, with a comment. No route, location strategy or initial navigation change. | The initial navigation to `/iframe.html` finds no route; its rejected promise goes to `_INTERNAL_APPLICATION_ERROR_HANDLER` (`@angular/router` 22.2.2, `_router-chunk.mjs` l. 4658–4662), which logs `ERROR RuntimeError: NG04002`. With the option the same failed navigation resolves `false` (l. 4084): `router.url` stays `/`, as today, so `lc-sidenav`'s router-path matching and every story render stay as they are. A `routerLink` click to an unknown path in a story also stops logging an uncaught error. Rejected: `withDisabledInitialNavigation()` (the token is single, so it would also stop the initial navigation of the tabs, sidenav and card stories that bring their own `provideRouter([...'**'...], withHashLocation())`); a global `'**'` or `iframe.html` route (the first wildcard would win over those stories' own, and a successful navigation changes `router.url`, which moves `lc-sidenav`'s current item). |
+
+## C2. API, states, texts
+
+- **API:** none. `onLookAlikeEscape()` (protected) is removed; the `d.ts` diff against 3.54.0 still shows private and protected members only (AC-25).
+- **States (B4 row "pending"):** while pending, Tab, Shift+Tab, Escape, a press outside the trigger, or focus moved to another element closes it; the chunk then loads, swaps the trigger silently and opens nothing. Focus is wherever the user moved it.
+- **Texts (one wording, EN):** "Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window doesn't." It goes after "…moves the focus to the first item" in the `HeaderComponent` class JSDoc (l. 146–154), the header docs bullet (`header.stories.ts` l. 214), `bundle-size.mdx` l. 162–163 (replaces "moving away before that cancels it") and the changelog draft in build.md (replaces "leaving first cancels"). D-22 needs no changelog line (docs site only); build.md names it.
+
+## C3. Verification
+
+| # | How | Expected |
+|---|---|---|
+| D-21 | `header.lazy-menu.spec.ts`, block held (`DeferBlockBehavior.Manual`): focus + click the look-alike → pending; `keydown` `Tab` dispatched on it (bubbles) → `isDropdownOpen()` false; render `Complete` → no `[role="menu"]`, real trigger `aria-expanded="false"`, no `menuitem` focused. Same for `Shift+Tab`; and for a `Tab` keydown on `document.body` after a click without focus. `Tab` with `altKey` (and Alt+Shift) cancels like Tab. Negative controls: `Tab` with `ctrlKey` or `metaKey` → still pending, `Complete` → menu open, item 1 focused; `Escape` on the look-alike still cancels (existing test, now via the listener). | as listed; old D-19 tests unchanged |
+| D-21 | Review: `tmp/story-shots/076/r2-app.mjs <dir>` on the header-only app from `check-entries.mjs --keep --work=<dir>` (path in build.md) and `r2-keys.mjs` on *Default* | X3 `after`: `menu` false, `exp` "false", focus not in a menuitem; K, X1, X2, E1, E2 and A–E as in round 2; r3 (`r3-app.mjs`): X6 Alt+Tab `after` as X3, X5 Ctrl+Tab still opens on item 1, X4 and X7 as in round 3 |
+| D-21 | Texts: grep the 4 places for the C2 sentence; "moving away" and "leaving first" gone | 4 hits, 0 old |
+| D-22 | Review: `r2-keys.mjs` (7 sessions on *Default*, its docs page, *Bundle Size*) plus one `routerLink` click in a story without its own router (the developer names one in build.md) | `errors: []` in every session; `location.href` unchanged after the click |
+| D-21, D-22 | Review: `--compare` of the 342 header/app-shell shots against `baseline/` and the P-2 stories against `baseline-p2/` | as round 2 (known flakes and chat clocks only) |

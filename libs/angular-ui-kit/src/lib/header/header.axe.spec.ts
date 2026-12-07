@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HeaderComponent } from './header.component';
+import { renderDeferBlocks } from '../../testing/defer';
 import { type AxeOutcome as Outcome, LABEL_IN_NAME as RULE, audit, axe, computedName, installFakeCanvas, outcome, violations } from '../../testing/axe-jsdom';
 
 /**
@@ -38,6 +39,8 @@ describe('HeaderComponent — axe-core 4.14 (AS-33)', () => {
     for (const [name, value] of Object.entries(all)) fixture.componentRef.setInput(name, value);
     fixture.detectChanges();
     await fixture.whenStable();
+    // 3.55 (request 076): the lazy user menu in its loaded state (setup only)
+    await renderDeferBlocks(fixture);
     return fixture.nativeElement as HTMLElement;
   }
 

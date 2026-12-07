@@ -19,13 +19,15 @@ const DE: Record<CharacterPose, string> = {
   thinking: 'Denkt nach',
   'connection-paused': 'Verbindung pausiert',
   'see-you': 'Bis bald',
+  'looks-ahead': 'Blickt nach vorn',
+  'peeks-around-corner': 'Schaut um die Ecke',
 };
 
 const caption = 'font-family: var(--font-family-base); font-size: var(--font-size-xs); color: var(--color-text-secondary)';
 
 /**
- * Edu, the LifeCorner character (3.8, gap G-4): 14 poses as files, as SVG
- * strings, and as `lc-character` in its own entry.
+ * Edu, the LifeCorner character (3.8, gap G-4): 16 poses (3.55: +2, G-OP12)
+ * as files, as SVG strings, and as `lc-character` in its own entry.
  */
 const meta: Meta<CharacterComponent> = {
   title: 'Components/Character',
@@ -68,9 +70,9 @@ const meta: Meta<CharacterComponent> = {
     docs: {
       description: {
         component: `
-**Edu**, the LifeCorner character: one figure in 14 still poses, drawn from the logo's parts (a head, two eyes, four arms ending in connection points). Each pose has a light drawing and a dark one. Edu never moves, never speaks and never holds anything, and he is **decorative by default**: a page reads the same without him.
+**Edu**, the LifeCorner character: one figure in 16 still poses, drawn from the logo's parts (a head, two eyes, four arms ending in connection points). Each pose has a light drawing and a dark one. Edu never moves, never speaks and never holds anything, and he is **decorative by default**: a page reads the same without him.
 
-**Five ways to use him** (the files are in the package's \`src/assets/character/\`, 28 files of 1.0 to 1.7 KB, 100 × 100):
+**Five ways to use him** (the files are in the package's \`src/assets/character/\`, 32 files of 1.0 to 1.7 KB, 100 × 100):
 
 | Form | How |
 |---|---|
@@ -79,7 +81,7 @@ const meta: Meta<CharacterComponent> = {
 | \`<img>\` | \`<img src="/assets/character/comforts-light.svg" alt="" width="96" height="96">\` |
 | \`<picture>\` | \`<picture><source srcset="/assets/character/comforts-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/character/comforts-light.svg" alt="" width="96" height="96"></picture>\`. This follows the OS setting only, not the app's theme class. |
 | Bundler import | \`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\\|dark>.svg\` resolves through the package's \`exports\`: with Angular's \`"loader": { ".svg": "file" }\` an \`import\` gives the URL (\`"text"\` gives the markup); in Node, \`createRequire(import.meta.url).resolve('@lifecorner/angular-ui-kit/assets/character/hello-light.svg')\`. |
-| SVG string | \`import { CHARACTER_SVG_COMFORTS } from '@lifecorner/angular-ui-kit/character-svg'\` → \`.light\` / \`.dark\`, each equal to its file. Plain TypeScript without Angular (Node imports it); a bundler keeps only the poses you import. \`CHARACTER_SVG\` holds all 14, \`CHARACTER_POSES\` lists them. |
+| SVG string | \`import { CHARACTER_SVG_COMFORTS } from '@lifecorner/angular-ui-kit/character-svg'\` → \`.light\` / \`.dark\`, each equal to its file. Plain TypeScript without Angular (Node imports it); a bundler keeps only the poses you import. \`CHARACTER_SVG\` holds all 16, \`CHARACTER_POSES\` lists them. |
 
 **Poses** (\`CharacterPose\`; the German names are the brand names):
 
@@ -99,8 +101,10 @@ const meta: Meta<CharacterComponent> = {
 | \`thinking\` | Denkt nach | by the rule |
 | \`connection-paused\` | Verbindung pausiert | by the rule |
 | \`see-you\` | Bis bald | by the rule |
+| \`looks-ahead\` | Blickt nach vorn (3.55, website vision band, up to 168 px) | drawn |
+| \`peeks-around-corner\` | Schaut um die Ecke (3.55, website waitlist band, up to 120 px) | drawn |
 
-The dark rule: body, arms and rings \`#1a6a79\` → \`#84c7d4\`; head highlight 0.14 → 0.22; cheeks \`#84c7d4\` → \`#1a6a79\`; open points \`#ffffff\` → \`#0a121b\`; accent lines, dots and arrow heads \`#84c7d4\` → \`#4f9aaa\`; walls \`#cfe0e4\`/\`#d3e2e6\` → \`#2a4250\`, \`#e9f1f3\` → \`#13222e\`; eyes, mouth and gold unchanged.
+The dark rule: body, arms and rings \`#1a6a79\` → \`#84c7d4\`; head highlight 0.14 → 0.22; cheeks \`#84c7d4\` → \`#1a6a79\`; open points \`#ffffff\` → \`#0a121b\`; accent lines, dots and arrow heads \`#84c7d4\` → \`#4f9aaa\`; walls \`#cfe0e4\`/\`#d3e2e6\` → \`#2a4250\`, \`#e9f1f3\` → \`#13222e\`; the horizon dome (3.55) \`#d5ecf0\` → \`#173845\`, its rim \`#bfe0e7\` → \`#24505e\`; eyes, mouth and gold unchanged.
 
 **Sizes:** \`size\` 48, 64 (default), 80, 96 or 128 px. Set \`--lc-character-size\` (a length; it inherits) on the element or a wrapper to change it per breakpoint in CSS, for example 64 px on the phone, 96 px from 1024 px and 128 px from 1920 px. The box is square and sized before JavaScript runs, so nothing shifts when the file arrives.
 
@@ -129,7 +133,7 @@ export const Playground: Story = {
 };
 
 export const AllPoses: Story = {
-  parameters: { docs: { description: { story: 'All 14 poses at 64 px. Switch the theme in the toolbar for the dark drawings.' } } },
+  parameters: { docs: { description: { story: 'All 16 poses at 64 px. Switch the theme in the toolbar for the dark drawings.' } } },
   render: () => ({
     props: { poses: CHARACTER_POSES, de: DE, caption },
     template: `
@@ -171,6 +175,47 @@ export const Discovered = poseStory('discovered');
 export const Thinking = poseStory('thinking');
 export const ConnectionPaused = poseStory('connection-paused');
 export const SeeYou = poseStory('see-you');
+export const LooksAhead = poseStory('looks-ahead');
+export const PeeksAroundCorner = poseStory('peeks-around-corner');
+
+/** The two website poses (3.55, G-OP12) at their one-pager sizes, through the existing hook. */
+export const WebsitePoses: Story = {
+  decorators: [moduleMetadata({ imports: [HeroComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The website poses of 3.55 (G-OP12): Blickt nach vorn (`looks-ahead`) at 168 px for the vision band and Schaut um die Ecke (`peeks-around-corner`) at 120 px for the waitlist band, both `colorMode="dark"` on an aurora band. The sizes come from `--lc-character-size`, no input. Below the band, the light pair at 120 px follows the theme.',
+      },
+    },
+  },
+  render: () => ({
+    props: { caption },
+    template: `
+      <lc-hero title="Where we are heading" color="aurora" size="md" [headingLevel]="2">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--spacing-6)">
+          <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
+            <lc-character pose="looks-ahead" colorMode="dark" style="--lc-character-size: 168px" />
+            <figcaption style="font-size: var(--font-size-xs)">looks-ahead · 168 px</figcaption>
+          </figure>
+          <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
+            <lc-character pose="peeks-around-corner" colorMode="dark" style="--lc-character-size: 120px" />
+            <figcaption style="font-size: var(--font-size-xs)">peeks-around-corner · 120 px</figcaption>
+          </figure>
+        </div>
+      </lc-hero>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--spacing-6); margin-top: var(--spacing-6)">
+        <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
+          <lc-character pose="looks-ahead" style="--lc-character-size: 120px" />
+          <figcaption [style]="caption">looks-ahead · 120 px</figcaption>
+        </figure>
+        <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
+          <lc-character pose="peeks-around-corner" style="--lc-character-size: 120px" />
+          <figcaption [style]="caption">peeks-around-corner · 120 px</figcaption>
+        </figure>
+      </div>`,
+  }),
+};
 
 export const Brows: Story = {
   parameters: {

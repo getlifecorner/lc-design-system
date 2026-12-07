@@ -147,3 +147,23 @@ fetched as before.
 - `@defer (hydrate …)` is not needed and needs incremental hydration, which a strict CSP may forbid.
 - Outside the app shell, hide the placeholder's container below your breakpoint yourself; otherwise the trigger
   fires on phones too (correct, but it saves nothing).
+
+## Header: the user menu loads on its own
+
+Since 3.55 (life-os kit-gap-header-menu) `lc-header` keeps its user menu out of the first load: `lc-menu`, the
+CDK overlay and `lc-tooltip` (about 28 kB gzip) are a separate chunk of their own. An app that only imports
+`HeaderComponent` changes nothing and saves it: the kit's header-only fixture (`tools/compat/check-entries.mjs`,
+production) went from 148.1 kB to 125.0 kB gzip of initial JavaScript (510.2 kB to 407.5 kB raw).
+
+- The chunk loads when the browser is first idle after the header renders, or at once when the trigger is used
+  first. While the browser is offline it waits for the next `online` event, because a load that fails would
+  keep the menu away until a reload.
+- Until then a look-alike trigger with the same box, name and state stands in, also in prerendered HTML. Its
+  first activation (click, tap, Enter or Space) opens the menu as soon as it is there and moves the focus to the
+  first item. Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window
+  doesn't.
+- If the chunk can't load, the trigger stays in place with `aria-disabled="true"` until the page is reloaded;
+  no error is reported.
+- `lc-sidenav` still imports `lc-menu`, `lc-tooltip` and the CDK (rail menus): an app that renders it eagerly
+  bundles them anyway. Defer it as shown in *Side navigation* above.
+- Use `toggleDropdown()` and `isDropdownOpen()` as before; nothing else to change.

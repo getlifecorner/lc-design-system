@@ -1,0 +1,29 @@
+<div class="lc-note">
+  @if (example()) {
+    <span class="lc-note__example">{{ exampleLabel() }}</span>
+  }
+  @switch (headingLevel()) {
+    @case (2) {
+      <h2 class="lc-note__title">{{ title() }}</h2>
+    }
+    @case (3) {
+      <h3 class="lc-note__title">{{ title() }}</h3>
+    }
+    @case (4) {
+      <h4 class="lc-note__title">{{ title() }}</h4>
+    }
+    @case (5) {
+      <h5 class="lc-note__title">{{ title() }}</h5>
+    }
+    @case (6) {
+      <h6 class="lc-note__title">{{ title() }}</h6>
+    }
+    @default {
+      <p class="lc-note__title">{{ title() }}</p>
+    }
+  }
+  @if (detail()) {
+    <p class="lc-note__detail">{{ detail() }}</p>
+  }
+  <div class="lc-note__body"><ng-content></ng-content></div>
+</div>

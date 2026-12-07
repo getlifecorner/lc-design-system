@@ -77,11 +77,12 @@ and the CSP notes.
 | Button | `lc-button` | Primary, secondary, and text buttons |
 | Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript |
 | Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`) |
-| Character | `lc-character` | Edu, the LifeCorner character, in 14 still poses with light and dark drawings; decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
+| Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
 | Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
 | Icon | `lc-icon` | Tabler SVG icons; fail-loud on unknown names (dev warning + visible placeholder, optional `[strict]` throw); exports `ICON_NAMES` / `isValidIconName` / `ICON_ALIASES` (+ `icon-names.json`) for static checking; tree-shakable glyphs: `provideLcIcons([ICON_HOME, …])` with the constants of `@lifecorner/angular-ui-kit/icons` |
 | Logo | `lc-logo` | LifeCorner logo: Edu, the emblem, and the LifeCorner lockup, with dark and small drawings |
 | Markdown | `lc-markdown` | GFM renderer (tables with alignment, task lists, autolinks, code/mermaid) with in-place change highlighting |
+| Note | `lc-note` | An example note: title, detail and an optional example chip on a card with a large shadow; a plain block for a `ul`, a white card in `lc-hero` in both themes (3.55) |
 | Menu | `lc-menu` | Dropdown menu |
 | Split button | `lc-split-button` | A face that runs the default action and a menu caret (`lc-menu`) in one outline; two real buttons, `aria-haspopup="menu"`, primary/secondary/outline, sm/md/lg (3.44) |
 | Typography | `lc-typography` | Text with preset styles |
@@ -143,6 +144,7 @@ and the CSP notes.
 | Badge | `lc-badge` | Status badge |
 | Chip | `lc-chip` | Tag/label chip; `wrap` for long labels, `emphasis` / `quiet` variants and an on-band palette in `lc-hero` (3.40) |
 | Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links |
+| Device Frame Notes | `lc-device-frame-notes` | Notes on the edge of an `lc-device-frame`: beside it over the bezel (never the screen) where there is room, stacked below on a phone; CSS only (3.55, entry `device-frame`) |
 | Device Frame | `lc-device-frame` | A phone bezel (3.39) or a laptop (3.40) around projected media (app screenshots): sizes, optional notch, a 3:1 rim in both themes, CSS hooks |
 | Empty State | `lc-empty-state` | Placeholder for empty content |
 | Field Group | `lc-field-group` | Grouped form fields |
@@ -155,6 +157,7 @@ and the CSP notes.
 | Pipeline | `lc-pipeline` | Status timeline of connected process nodes; per-node status (complete/current/pending/warning/error) with captions, horizontal/vertical |
 | Skeleton | `lc-skeleton` | Loading placeholder |
 | Spinner | `lc-spinner` | Loading indicator |
+| Steps | `lc-steps` | A static numbered list (`ol`) with 48 px circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it without JavaScript; nothing interactive (3.55) |
 | State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (3.36) |
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates |
