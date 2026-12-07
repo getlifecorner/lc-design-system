@@ -78,7 +78,8 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
       expect(dds.map((dd) => dd.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Entwurf', 'Freigegeben', '1 Freigegeben']);
       expect(dds[2].querySelector('.lc-dl__badge-value')?.textContent).toBe('1');
       expect(dds[2].querySelector('lc-badge')?.classList).toContain('lc-dl__badge--after-value');
-      // No text node between value and badge (only comment anchors): the 6 px margin is the gap.
+      // No text node between value and badge (only comment anchors): the 6 px are the
+      // generated space of the empty lc-dl__badge-space (3.54, request 075, F-1; was the badge's margin).
       expect([...dds[2].childNodes].filter((n) => n.nodeType === Node.TEXT_NODE)).toHaveLength(0);
       expect(dds[2].querySelector('.lc-dl__badge-value')?.compareDocumentPosition(dds[2].querySelector('lc-badge') as Node)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,

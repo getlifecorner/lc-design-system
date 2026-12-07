@@ -59,6 +59,7 @@ import { Probe347 } from './probe-347';
 import { Probe348 } from './probe-348';
 import { Probe350 } from './probe-350';
 import { Probe351 } from './probe-351';
+import { Probe354 } from './probe-354';
 
 /**
  * The broad page (route `''`): every component, imported from the PRIMARY
@@ -154,6 +155,8 @@ import { Probe351 } from './probe-351';
     Probe350,
     // 3.51 (request 072)
     Probe351,
+    // 3.54 (request 075)
+    Probe354,
   ],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

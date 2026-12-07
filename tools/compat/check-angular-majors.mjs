@@ -508,6 +508,26 @@ const EXPECT_IN_HTML = [
       && /<span[^>]*\sid="compat-rail-width-351"[^>]*>56<\/span>/.test(nav)
       && (sn.match(/<nav\b/g) ?? []).length === 1;
   }],
+  // 3.54 (request 075, probe-354.ts): focusTitle() client-only, the template-row chevron and the badge icon, before JS.
+  ['card: focusTitle() runs in the browser only; the prerendered title heading has no tabindex (designsprache-2 row 1)', (html) => {
+    const card = html.match(/<div(?=[^>]*\sid="compat-card-354")[^>]*>([^]*?)<\/lc-card>/)?.[1] ?? '';
+    return /<h2(?=[^>]*\sclass="card__title")(?![^>]*\stabindex=)[^>]*>Monatsstand Oktober 2026 freigegeben<\/h2>/.test(card);
+  }],
+  ['list: clickable and href lcListItem template rows end with the chevron, a plain row has none (designsprache-2 row 2)', (html) => {
+    const list = html.match(/<div(?=[^>]*\sid="compat-list-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
+    const links = html.match(/<div(?=[^>]*\sid="compat-links-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
+    const chevronAfterTemplate = /<span(?=[^>]*\sclass="compat-own-354")[^>]*>[^<]*<\/span>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/g;
+    return (list.match(chevronAfterTemplate) ?? []).length === 2
+      && (links.match(chevronAfterTemplate) ?? []).length === 1
+      && (links.match(/lc-list__chevron/g) ?? []).length === 1
+      && /<a(?=[^>]*\sclass="[^"]*\blc-list__item--link\b)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="compat-own-354")/.test(links)
+      && /\.lc-list__chevron(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-shrink:\s*0;\s*margin-inline-start:\s*auto;/.test(html);
+  }],
+  ['description list: badgeIcon draws the icon before the badge word, the badge aligned to the line top (designsprache-2 row 3)', (html) => {
+    const dl = html.match(/<div(?=[^>]*\sid="compat-dl-354")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
+    return /<lc-badge(?=[^>]*\sclass="[^"]*\blc-dl__badge--icon\b)[^>]*>(?:(?!<\/lc-badge>)[^])*?<lc-icon(?=[^>]*\sclass="lc-badge__icon")[^>]*>(?:(?!<\/lc-badge>)[^])*?<span[^>]*\sclass="lc-badge__label"[^>]*>(?:<!--[^]*?-->|\s)*Entwurf/.test(dl)
+      && /\.lc-dl__badge--icon(?:\[_ngcontent-[^\]]*\])?\s*\{\s*vertical-align:\s*top;?\s*\}/.test(html);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

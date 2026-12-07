@@ -209,8 +209,12 @@ $lc-list-member-colors: (
 // Chevron (3.36, `showChevron`): the row's last item, after the trailing
 // group, spaced by the row gap (12 px; sm 8, lg 16). Decorative; mirrored in
 // right-to-left text. In forced colours it takes the text colour.
+// 3.54 (request 075, D-4): the auto margin keeps it at the row's end after an
+// `lcListItem` template that doesn't fill the row; in a plain row the content
+// grows (`flex: 1`), so it computes to 0.
 .lc-list__chevron {
   flex-shrink: 0;
+  margin-inline-start: auto;
   color: var(--color-text-tertiary);
 
   &:dir(rtl) {

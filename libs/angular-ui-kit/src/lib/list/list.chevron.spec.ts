@@ -107,7 +107,10 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
     expect(clicks).toEqual(['usm', 'usm']);
   });
 
-  it('an lcListItem template draws its own row: no chevron added', () => {
+  // 3.54 (request 075, AC-4, design §1): reversed on purpose. A clickable or
+  // href template row now ends with the same chevron after the template
+  // (list.template-chevron.spec.ts); before, it got none.
+  it('an lcListItem template row gets the chevron after the template (3.54)', () => {
     @Component({
       standalone: true,
       imports: [ListComponent, ListItemTemplateDirective],
@@ -125,13 +128,15 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
     host.detectChanges();
     const el = host.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.own')).toHaveLength(3);
-    expect(el.querySelectorAll('.lc-list__chevron')).toHaveLength(0);
+    expect(el.querySelectorAll('.lc-list__chevron')).toHaveLength(3);
+    for (const own of el.querySelectorAll('.own')) expect(own.nextElementSibling?.classList).toContain('lc-list__chevron');
     host.destroy();
   });
 
   it('styles: no shrink, tertiary ink, mirrored in right-to-left text; no other rule changes', () => {
     const css = compile(resolve(__dirname, 'list.component.scss')).css;
-    expect(css).toMatch(/\n\.lc-list__chevron \{\s*flex-shrink: 0;\s*color: var\(--color-text-tertiary\);\s*\}/);
+    // 3.54 (request 075, D-4): + `margin-inline-start: auto` (0 px in plain rows, design §1).
+    expect(css).toMatch(/\n\.lc-list__chevron \{\s*flex-shrink: 0;\s*margin-inline-start: auto;\s*color: var\(--color-text-tertiary\);\s*\}/);
     expect(css).toMatch(/\n\.lc-list__chevron:dir\(rtl\) \{\s*transform: scaleX\(-1\);\s*\}/);
     expect(css.match(/lc-list__chevron/g)).toHaveLength(2);
   });

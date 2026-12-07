@@ -22,6 +22,7 @@ import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import type { ItemRowState } from '@lifecorner/angular-ui-kit/models';
 import { ListItemTemplateDirective } from './list-item-template.directive';
+import { ListRowTemplateDirective } from './list-row-template.directive';
 import type { AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
 
 /** Counter for generated row ids: they follow creation order, so prerendered HTML is the same in every build. */
@@ -174,7 +175,8 @@ export type ListItemPart = 'row' | 'action';
  *   or to its action, e.g. when the sheet that action opened closes
  *   (WCAG 2.4.3)
  * - `showChevron` (3.36): a decorative chevron at the end of every
- *   `clickable` or `href` row
+ *   `clickable` or `href` row; 3.54 (request 075): also after the content of
+ *   an `lcListItem` template
  * - 3.37: a `clickable` row with an `action` holds a native button stretched
  *   over the row (named by the row) beside its action, so no control sits
  *   inside another (WCAG 4.1.2); one Tab stop for the row, then the action
@@ -200,7 +202,7 @@ export type ListItemPart = 'row' | 'action';
 @Component({
   selector: 'lc-list',
   standalone: true,
-  imports: [NgTemplateOutlet, IconComponent, ButtonComponent, SpinnerComponent, TooltipDirective],
+  imports: [NgTemplateOutlet, IconComponent, ButtonComponent, SpinnerComponent, TooltipDirective, ListRowTemplateDirective],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -254,11 +256,14 @@ export class ListComponent {
 
   /**
    * Ends every row that opens something, a `clickable` row or an `href` row,
-   * with the kit's `chevron-right` (20 px, `--color-text-tertiary`) after its
-   * badge, metadata and action (3.36, quellen row 3). Decorative: hidden from
-   * screen readers. Plain rows get none, and neither do rows drawn by an
-   * `lcListItem` template (add the icon to the template there). Row height,
-   * target size, focus ring, badge and `actionClick` don't change.
+   * with the kit's `chevron-right` (20 px, `--color-text-tertiary`) (3.36,
+   * quellen row 3). The chevron sits at the row's end, after its badge,
+   * metadata and action, or after the content of an `lcListItem` template
+   * (3.54). It is centred on the row, at the row's end padding (`sm` 12,
+   * `md` 16, `lg` 20 px). Decorative: hidden from screen readers. Plain rows
+   * get none. A template that draws its own chevron must drop it when it sets
+   * `showChevron`, or the row shows two. Row height, target size, focus
+   * ring, badge and `actionClick` don't change.
    * @default false
    */
   showChevron = input<boolean>(false);
@@ -426,6 +431,14 @@ export class ListComponent {
   /** Whether a row renders as a link: `href` set and not disabled. */
   protected isLinkRow(item: ListItem): boolean {
     return !!item.href && !item.disabled;
+  }
+
+  /**
+   * Whether a row ends with the chevron (3.36): `showChevron` on a
+   * `clickable` or `href` row; 3.54 (request 075): also a template row.
+   */
+  protected hasChevron(item: ListItem): boolean {
+    return this.showChevron() && (this.clickable() || !!item.href);
   }
 
   /**

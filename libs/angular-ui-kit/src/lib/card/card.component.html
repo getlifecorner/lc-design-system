@@ -1,5 +1,6 @@
 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- Enter/Space are handled by the host keydown listener (role=button, tabindex=0 when clickable) -->
 <div
+  #cardEl
   [class]="cardClasses()"
   [attr.role]="role()"
   [attr.aria-label]="cardAriaLabel()"
@@ -29,24 +30,26 @@
                whitespace-only run renders nothing; none is inside .card__title,
                the toggle, the link or the :empty badge slot. The one after the
                title ends each branch: right after an @if chain Angular drops a
-               whitespace-only text while it looks for @else. -->
+               whitespace-only text while it looks for @else.
+               3.54 (request 075, D-1): focusTitle() reads `#titleEl` on every
+               heading; a template ref renders nothing. -->
           @if (isCollapsible()) {
             <!-- Collapsible card (3.36): the heading stays a heading and holds the toggle. -->
             @switch (headingLevel()) {
               @case (2) {
-                <h2 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h2>
+                <h2 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h2>
               }
               @case (4) {
-                <h4 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h4>
+                <h4 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h4>
               }
               @case (5) {
-                <h5 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h5>
+                <h5 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h5>
               }
               @case (6) {
-                <h6 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h6>
+                <h6 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h6>
               }
               @default {
-                <h3 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h3>
+                <h3 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h3>
               }
             }&ngsp;
           } @else if (linkMode() || headingTarget()) {
@@ -54,37 +57,37 @@
                  3.44 (clickTarget="heading"): or the clickable card's button. -->
             @switch (headingLevel()) {
               @case (2) {
-                <h2 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h2>
+                <h2 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h2>
               }
               @case (4) {
-                <h4 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h4>
+                <h4 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h4>
               }
               @case (5) {
-                <h5 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h5>
+                <h5 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h5>
               }
               @case (6) {
-                <h6 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h6>
+                <h6 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h6>
               }
               @default {
-                <h3 class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h3>
+                <h3 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h3>
               }
             }&ngsp;
           } @else {
             @switch (headingLevel()) {
               @case (2) {
-                <h2 class="card__title" [attr.title]="headingTitle()">{{ title() }}</h2>
+                <h2 #titleEl class="card__title" [attr.title]="headingTitle()">{{ title() }}</h2>
               }
               @case (4) {
-                <h4 class="card__title" [attr.title]="headingTitle()">{{ title() }}</h4>
+                <h4 #titleEl class="card__title" [attr.title]="headingTitle()">{{ title() }}</h4>
               }
               @case (5) {
-                <h5 class="card__title" [attr.title]="headingTitle()">{{ title() }}</h5>
+                <h5 #titleEl class="card__title" [attr.title]="headingTitle()">{{ title() }}</h5>
               }
               @case (6) {
-                <h6 class="card__title" [attr.title]="headingTitle()">{{ title() }}</h6>
+                <h6 #titleEl class="card__title" [attr.title]="headingTitle()">{{ title() }}</h6>
               }
               @default {
-                <h3 class="card__title" [attr.title]="headingTitle()">{{ title() }}</h3>
+                <h3 #titleEl class="card__title" [attr.title]="headingTitle()">{{ title() }}</h3>
               }
             }&ngsp;
           }

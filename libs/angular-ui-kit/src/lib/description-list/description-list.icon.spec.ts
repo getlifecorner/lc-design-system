@@ -80,8 +80,10 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     it('a badge item: the 3.45 dd apart from comment anchors', () => {
       render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' }]);
       // 3.49 (request 069, badge D-7): the badge's text sits in its label element.
+      // 3.54 (request 075, review F-1, design D-7): an empty lc-dl__badge-space
+      // after the value replaces the badge's 6 px margin, so a wrapped badge starts flush.
       expect(ddHtml(dds()[0], false)).toBe(
-        '<dd class="lc-dl__value lc-dl__value--default"><span class="lc-dl__badge-value">1</span><lc-badge class="lc-dl__badge lc-dl__badge--after-value"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><span class="lc-badge__label"> Freigegeben</span></span></lc-badge></dd>',
+        '<dd class="lc-dl__value lc-dl__value--default"><span class="lc-dl__badge-value">1</span><span class="lc-dl__badge-space"></span><lc-badge class="lc-dl__badge lc-dl__badge--after-value"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><span class="lc-badge__label"> Freigegeben</span></span></lc-badge></dd>',
       );
     });
 
@@ -202,7 +204,8 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     it('badge: icon, value, badge in that order, all in the icon row', () => {
       render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success', icon: 'check' }]);
       const text = root.querySelector('.lc-dl__icon-text') as HTMLElement;
-      expect([...text.children].map((c) => c.className.split(' ')[0])).toEqual(['lc-dl__badge-value', 'lc-dl__badge']);
+      // 3.54 (request 075, review F-1, design D-7): the empty badge space between value and badge (the text below is unchanged).
+      expect([...text.children].map((c) => c.className.split(' ')[0])).toEqual(['lc-dl__badge-value', 'lc-dl__badge-space', 'lc-dl__badge']);
       expect(dds()[0].textContent).toBe('1 Freigegeben');
     });
 

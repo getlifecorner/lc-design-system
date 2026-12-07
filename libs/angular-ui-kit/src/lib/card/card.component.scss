@@ -261,6 +261,20 @@
     color: var(--color-text-primary);
     hyphens: auto;
     hyphenate-limit-chars: 12 4 3;
+
+    // 3.54 (request 075, D-3): focused by `focusTitle()` after a keyboard
+    // action; the next-step card's title ring (an outline: no layout shift).
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-500);
+      outline-offset: 2px;
+      border-radius: var(--border-radius-sm);
+
+      // An outline on a non-focused element turns CanvasText in forced
+      // colours; the focused heading gets the system focus colour.
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
+    }
   }
 
   &__badge {

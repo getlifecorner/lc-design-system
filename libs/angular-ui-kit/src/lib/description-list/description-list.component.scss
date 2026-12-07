@@ -246,8 +246,24 @@ lc-badge.lc-dl__badge {
   margin-block: calc((1lh - 1.25rem) / 2);
 }
 
-.lc-dl__badge--after-value {
-  margin-inline-start: var(--spacing-1-5);
+// 3.54 (request 075, F-1, D-7): the 6 px between a value and its badge are a
+// collapsible space (0 px glyph + 6 px word spacing) in an empty span before
+// the badge, no longer the badge's margin (3.36). A space hangs at the end of
+// the value's line, so a badge that wraps starts flush with the value's lines
+// (stacked LTR, rows RTL); on the value's line the gap stays 6 px in every
+// font and size.
+.lc-dl__badge-space::before {
+  content: ' ';
+  font-size: 0;
+  word-spacing: var(--spacing-1-5);
+}
+
+// 3.54 (request 075, D-6): with an icon first, the badge's baseline is the
+// icon box's bottom, 2 px below the word's, so the badge would rise in the
+// line and grow the row. Its margin box is 1lh: aligned to the line's top it
+// fills the line, and the word sits on the value's baseline.
+.lc-dl__badge--icon {
+  vertical-align: top;
 }
 
 // ── total item (3.36, request 056, app-shell row 2) ─────────────────────────

@@ -4,7 +4,16 @@
 -->
 <ng-template #rowContent let-item>
   @if (itemTemplate(); as tpl) {
-    <ng-container *ngTemplateOutlet="tpl.template; context: { $implicit: item }"></ng-container>
+    <!-- 3.54 (request 075, D-4): the lcListItem template; a clickable or href row ends with the plain rows'
+         chevron after it (the lc-icon is the directive's own template). One anchor, as the ngTemplateOutlet
+         before, so a template row without the chevron keeps the nodes of 3.53. -->
+    <lc-icon
+      *lcListRowTemplate="tpl.template; item: item; chevron: hasChevron(item)"
+      name="chevron-right"
+      class="lc-list__chevron"
+      size="sm"
+      [decorative]="true"
+    />
   } @else {
     <!-- Leading: Avatar or Icon (3.44: the spinner of a busy row in their box) -->
     @if (item.busy) {
@@ -66,7 +75,7 @@
     </div>
 
     <!-- 3.36: a decorative chevron ends a clickable or linked row. -->
-    @if (showChevron() && (clickable() || !!item.href)) {
+    @if (hasChevron(item)) {
       <lc-icon name="chevron-right" class="lc-list__chevron" size="sm" [decorative]="true" />
     }
   }

@@ -45,13 +45,16 @@
                   } @else {
                     <span class="lc-dl__badge-value">{{ item.value }}</span>
                   }
+                  <span class="lc-dl__badge-space"></span>
                 }
                 <lc-badge
                   class="lc-dl__badge"
                   [class.lc-dl__badge--after-value]="badgeShowsValue(item)"
+                  [class.lc-dl__badge--icon]="!!item.badgeIcon"
                   [size]="size() === 'sm' ? 'xs' : 'sm'"
                   [rounded]="true"
                   [variant]="item.badgeVariant ?? 'default'"
+                  [icon]="item.badgeIcon"
                   >{{ badgeShowsValue(item) ? ' ' + item.badge : item.badge }}</lc-badge
                 >
               } @else if (item.href) {
@@ -68,6 +71,7 @@
             </span></span>
           } @else {
             <!-- 3.36: the value as a badge; another value stays as text before it (D-2). -->
+            <!-- 3.54 (request 075, F-1, D-7): in both badge sites the empty lc-dl__badge-space ends the value: its 6 px are a space that hangs at the end of the value's line, so a badge that wraps starts flush. -->
             @if (badgeShowsValue(item)) {
               @if (item.href) {
                 <a class="lc-dl__link" [href]="item.href" [attr.target]="item.external ? '_blank' : null" [attr.rel]="item.external ? 'noopener noreferrer' : null">{{ item.value }}@if (item.external) {<span class="lc-dl__external"><span class="lc-dl__sep">&ngsp;</span>@if (externalLinkHint()) {<span class="lc-dl__sr-only">{{ externalLinkHint() }}</span>}<lc-icon class="lc-dl__external-icon" name="external-link" size="xs" [decorative]="true" aria-hidden="true" /></span>}</a>
@@ -76,13 +80,16 @@
               } @else {
                 <span class="lc-dl__badge-value">{{ item.value }}</span>
               }
+              <span class="lc-dl__badge-space"></span>
             }
             <lc-badge
               class="lc-dl__badge"
               [class.lc-dl__badge--after-value]="badgeShowsValue(item)"
+              [class.lc-dl__badge--icon]="!!item.badgeIcon"
               [size]="size() === 'sm' ? 'xs' : 'sm'"
               [rounded]="true"
               [variant]="item.badgeVariant ?? 'default'"
+              [icon]="item.badgeIcon"
               >{{ badgeShowsValue(item) ? ' ' + item.badge : item.badge }}</lc-badge
             >
           }

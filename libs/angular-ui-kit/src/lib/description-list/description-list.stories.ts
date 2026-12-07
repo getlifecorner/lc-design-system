@@ -51,7 +51,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). 3.36: `badge` and `badgeVariant` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it).',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). 3.36: `badge` and `badgeVariant` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`).',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -750,6 +750,67 @@ export const StatusTonesDe: Story = {
         <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
           <lc-description-list [items]="items" layout="rows" size="sm" />
         </lc-card>
+      </div>
+    `,
+  }),
+};
+
+/** The receipt's origin rows and every badge branch (request 075, design §7). */
+const badgeIconItems: DescriptionListItem[] = [
+  { term: 'Herkunft', value: 'Monatsstand: Oktober 2026 · Fassung 1', badge: 'Freigegeben', badgeVariant: 'success', badgeIcon: 'rosette-discount-check' },
+  { term: 'Vorheriger Stand', value: 'Monatsstand: September 2026 · Fassung 2', badge: 'Ersetzt', badgeIcon: 'history' },
+  { term: 'Nächster Stand', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
+  { term: 'Prüfung', value: 'Freigegeben', badge: 'Freigegeben', badgeVariant: 'success', badgeIcon: 'rosette-discount-check' },
+  { term: 'Letzte Änderung', value: 'heute 06:00', datetime: '2026-10-31T06:00:00+01:00', icon: 'clock', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
+  { term: 'Ohne Symbol', value: 'Monatsstand: Oktober 2026', badge: 'Freigegeben', badgeVariant: 'success' },
+  { term: 'Ohne Badge', value: 'Monatsstand: Oktober 2026', badgeIcon: 'pencil' },
+];
+
+/** 3.54 (request 075, finance-intelligence designsprache-2 row 3): an icon in an item's badge. */
+export const BadgeIconsDe: Story = {
+  name: 'Badge Icons (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { items: badgeIconItems },
+  parameters: {
+    controls: { include: ['items'] },
+    docs: {
+      description: {
+        story:
+          '3.54 (request 075, finance-intelligence designsprache-2 row 3): `badgeIcon` hands a kit icon name to the item badge\'s `icon`: 1em in the badge\'s ink, `--lc-badge-gap` (0.4em) before the word, as a standalone `lc-badge` with `icon` (`sm` in an `md` list, 14 px icon; `xs` in an `sm` list, 12 px). Decorative: the row is read „Herkunft, Freigegeben“. The badge aligns to the line\'s top (`lc-dl__badge--icon`), so a row is as high as without the icon (38 px `md`, 27 px `sm`) and the word sits on the value\'s baseline. First the receipt card („Beleg · Telefon“, 312 px): the snapshot seal with „Freigegeben“. Then every branch in `rows` md, `stacked` md, `rows` sm and clickable `rows` md: value and badge („Herkunft“, „Vorheriger Stand“, „Nächster Stand“), the badge alone („Prüfung“), with an item `icon` and a `datetime` („Letzte Änderung“), a badge without `badgeIcon` („Ohne Symbol“, as before) and `badgeIcon` without `badge` („Ohne Badge“: ignored).',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      receipt: [
+        { term: 'Betrag', value: '49,90 €' },
+        { term: 'Buchungstag', value: '31.10.2026', datetime: '2026-10-31' },
+        badgeIconItems[0],
+      ],
+      clickableItems: [0, 2, 4].map((i) => args.items?.[i]).filter((item): item is DescriptionListItem => !!item),
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
+        <div style="width: 312px; max-width: 100%;">
+          <lc-card variant="outlined" padding="lg" title="Beleg · Telefon">
+            <lc-description-list [items]="receipt" layout="rows" size="md" />
+          </lc-card>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+          <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md">
+            <lc-description-list [items]="items" layout="rows" size="md" />
+          </lc-card>
+          <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+            <lc-description-list [items]="items" layout="stacked" size="md" />
+          </lc-card>
+          <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
+            <lc-description-list [items]="items" layout="rows" size="sm" />
+          </lc-card>
+          <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md · clickable">
+            <lc-description-list [items]="clickableItems" layout="rows" size="md" [clickable]="true" />
+          </lc-card>
+        </div>
       </div>
     `,
   }),

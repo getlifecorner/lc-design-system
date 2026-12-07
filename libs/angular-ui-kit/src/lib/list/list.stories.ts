@@ -4,6 +4,7 @@ import { ListComponent, type ListLinkClickEvent } from './list.component';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { MoneyComponent } from '../money/money.component';
+import { StatusDotComponent } from '../status-dot/status-dot.component';
 
 /**
  * Lists display structured item collections with rich content support.
@@ -56,7 +57,7 @@ const meta: Meta<ListComponent> = {
     showChevron: {
       control: 'boolean',
       description:
-        '3.36: ends every `clickable` or `href` row with a decorative `chevron-right` after badge, metadata and action. Plain rows and `lcListItem` templates get none; row height, focus ring and `actionClick` are unchanged',
+        '3.36: ends every `clickable` or `href` row with a decorative `chevron-right` after badge, metadata and action; 3.54: also after the content of an `lcListItem` template (a template that draws its own chevron must drop it). Plain rows get none; row height, focus ring and `actionClick` are unchanged',
       table: { defaultValue: { summary: 'false' } },
     },
     linkClick: {
@@ -109,7 +110,8 @@ List component for displaying structured item collections.
 - 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
   (\`'action'\`) after the next render, e.g. when the sheet that action opened closes; it does nothing for an
   unknown id or a row without that part (see *Focus Item*)
-- 3.36: \`showChevron\` ends every \`clickable\` or \`href\` row with a decorative chevron (see *Chevron Rows*)
+- 3.36: \`showChevron\` ends every \`clickable\` or \`href\` row with a decorative chevron (see *Chevron Rows*);
+  3.54: also rows drawn by an \`lcListItem\` template, after the template (see *Template Chevron Rows*)
 - 3.37: a \`clickable\` row with an \`action\` holds a native button beside the action, so no control is nested in
   another (axe \`nested-interactive\`); the look, the names and the keys are unchanged. Labels hyphenate long
   (German) compounds in the page's \`lang\` (see *German Labels*)
@@ -693,7 +695,7 @@ export const ChevronRows: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence quellen row 3): `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--color-text-tertiary`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set; neither has an `lcListItem` template. Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
+          '3.36 (request 056, finance-intelligence quellen row 3): `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--color-text-tertiary`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
       },
     },
   },
@@ -709,6 +711,65 @@ export const ChevronRows: Story = {
         <lc-list [items]="sources" [clickable]="true" [showDividers]="true" [showChevron]="showChevron" />
         <lc-list [items]="links" size="sm" [showDividers]="true" [showChevron]="showChevron" />
         <lc-list [items]="plain" [showDividers]="true" [showChevron]="showChevron" />
+      </div>`,
+  }),
+};
+
+/** The posts of the *Template Chevron Rows* story (request 075, design §7). */
+const templatePosts = [
+  { id: 'rz', label: 'Rechenzentrumsbetrieb', status: 'offen', tone: 'open', amount: '12.400,00 €' },
+  { id: 'liz', label: 'Lizenzen Arbeitsplatz', status: 'in Prüfung', tone: 'wait', amount: '8.150,00 €' },
+  { id: 'rue', label: 'Instandhaltungsrücklagenverwaltung Rechenzentrumsinfrastruktur', status: 'offen', tone: 'open', amount: '1.250.000,00 €' },
+];
+
+/** 3.54 (request 075, finance-intelligence designsprache-2 row 2): template rows end with the chevron too. */
+export const TemplateChevronRows: Story = {
+  name: 'Template Chevron Rows',
+  decorators: [moduleMetadata({ imports: [ListItemTemplateDirective, StatusDotComponent] })],
+  args: { showChevron: true },
+  parameters: {
+    controls: { include: ['showChevron'] },
+    docs: {
+      description: {
+        story:
+          '3.54 (request 075, finance-intelligence designsprache-2 row 2): `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--color-text-tertiary`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      showChevron: args.showChevron,
+      posts: templatePosts,
+      stands: [
+        { id: 'sep', label: 'Monatsstand September 2026', subtitle: 'Fassung 2 · freigegeben', href: '#stand-2026-09' },
+        { id: 'aug', label: 'Monatsstand August 2026', subtitle: 'gesperrt', href: '#stand-2026-08', disabled: true },
+      ],
+      kitPosts: templatePosts.map(({ id, label, status, amount }) => ({ id, label, subtitle: status, metadata: amount })),
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
+        <lc-list [items]="posts" [clickable]="true" [showDividers]="true" [showChevron]="showChevron">
+          <ng-template lcListItem let-item>
+            <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; hyphens: auto; overflow-wrap: anywhere;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--color-text-secondary);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
+            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+          </ng-template>
+        </lc-list>
+        <lc-list [items]="stands" size="sm" [showDividers]="true" [showChevron]="showChevron">
+          <ng-template lcListItem let-item>
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+              <span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>&ngsp;<span style="font-size: var(--font-size-sm); color: var(--color-text-tertiary);">{{ item.subtitle }}</span>
+            </span>
+          </ng-template>
+        </lc-list>
+        <lc-list [items]="posts" [showDividers]="true" [showChevron]="showChevron">
+          <ng-template lcListItem let-item>
+            <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; hyphens: auto; overflow-wrap: anywhere;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--color-text-secondary);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
+            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+          </ng-template>
+        </lc-list>
+        <lc-list [items]="kitPosts" [clickable]="true" [showDividers]="true" [showChevron]="showChevron" />
       </div>`,
   }),
 };

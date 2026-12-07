@@ -65,6 +65,16 @@ export interface DescriptionListItem {
   /** Variant of the `badge`, as `lc-badge`. @default 'default' */
   badgeVariant?: BadgeVariant;
   /**
+   * Kit icon name (`lc-icon`'s `name`), drawn before the `badge`'s word as
+   * `lc-badge`'s `icon` (3.54, finance-intelligence designsprache-2 row 3):
+   * 1em square in the badge's ink, with `--lc-badge-gap` (0.4em) before the
+   * word, in every layout and size. Decorative, so the word must name the
+   * state (read „Herkunft, Freigegeben“). Ignored without `badge`. Register
+   * it as for any `lc-icon`.
+   * @default undefined
+   */
+  badgeIcon?: string;
+  /**
    * Kit icon name (`lc-icon`'s `name`), drawn before the value on its first
    * line, in the value's colour and at the size of its text (1em) (3.46,
    * finance-intelligence kosten row 3). Always decorative (`aria-hidden`), so
@@ -159,6 +169,7 @@ let nextUniqueId = 0;
  *   hidden `externalLinkHint`.
  * - 3.53: value lines on a sum item (`values`: Plan and Ist under each other)
  *   and a status dot with the value in the tone's ink (`statusTone`).
+ * - 3.54: a decorative icon in an item's badge (`badgeIcon`).
  *
  * @example
  * ```html

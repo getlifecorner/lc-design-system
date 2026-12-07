@@ -1,12 +1,104 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { CardComponent } from './card.component';
 import { IconComponent } from '../icon/icon.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
+
+/** The two states of the monthly snapshot card (request 075, design §7). */
+const SNAPSHOT_STATES = [
+  {
+    title: 'Monatsstand Oktober 2026',
+    subtitle: 'Fassung 1 · alle Prüfungen bestanden',
+    body: 'Nach der Freigabe ist die Fassung schreibgeschützt.',
+    action: 'Freigeben',
+  },
+  {
+    title: 'Monatsstand Oktober 2026 freigegeben',
+    subtitle: 'Fassung 1 · schreibgeschützt',
+    body: 'Änderungen brauchen eine neue Fassung.',
+    action: 'Neue Fassung anlegen',
+  },
+];
+
+/**
+ * 3.54 (request 075): the action replaces the card's content, so the button
+ * that had focus is gone; the page moves focus to the new title.
+ */
+@Component({
+  selector: 'lc-card-focus-demo',
+  standalone: true,
+  imports: [CardComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="max-width: 480px;">
+      <lc-card variant="outlined" [headingLevel]="2" [title]="current().title" [subtitle]="current().subtitle">
+        <p style="margin: 0;">{{ current().body }}</p>
+        <div card-footer>
+          @if (step() === 0) {
+            <lc-button variant="outline" (clicked)="next()">{{ current().action }}</lc-button>
+          } @else {
+            <lc-button variant="outline" (clicked)="next()">{{ current().action }}</lc-button>
+          }
+        </div>
+      </lc-card>
+    </div>
+  `,
+})
+class CardFocusDemoComponent {
+  private readonly card = viewChild.required(CardComponent);
+  private readonly injector = inject(Injector);
+  protected readonly step = signal(0);
+  protected readonly current = computed(() => SNAPSHOT_STATES[this.step()]);
+
+  protected next(): void {
+    this.step.update((s) => (s + 1) % SNAPSHOT_STATES.length);
+    // The used button is gone after this render: focus the new title.
+    afterNextRender(() => this.card().focusTitle(), { injector: this.injector });
+  }
+}
+
+const FOCUS_TITLE_SNIPPET = `import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+
+@Component({
+  selector: 'app-monatsstand-card',
+  imports: [CardComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: \`
+    <lc-card variant="outlined" [headingLevel]="2"
+             [title]="released() ? 'Monatsstand Oktober 2026 freigegeben' : 'Monatsstand Oktober 2026'">
+      ...
+      <div card-footer>
+        @if (released()) {
+          <lc-button variant="outline" (clicked)="newVersion()">Neue Fassung anlegen</lc-button>
+        } @else {
+          <lc-button variant="outline" (clicked)="release()">Freigeben</lc-button>
+        }
+      </div>
+    </lc-card>
+  \`,
+})
+export class MonatsstandCard {
+  private readonly card = viewChild.required(CardComponent);
+  private readonly injector = inject(Injector);
+  protected readonly released = signal(false);
+
+  protected release(): void {
+    this.released.set(true); // the new content replaces the card's button
+    afterNextRender(() => this.card().focusTitle(), { injector: this.injector });
+  }
+
+  protected newVersion(): void {
+    // the next state, then focusTitle() the same way
+  }
+}`;
 
 // `lc-button` and `a[lcButton]` come from the preview's global imports.
 const meta: Meta<CardComponent> = {
@@ -37,6 +129,8 @@ Use it for content sections, dashboard widgets, and list items.
   Look, hover, press, focus ring and \`selected\` are those of \`clickable\`;
   \`cardClick\` is not emitted (the link navigates once, by itself). Controls
   projected into a link card stay clickable above the link. \`dashed\` never links.
+- 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
+  after an action replaced the card's content (WCAG 2.4.3); see *Focus Title After Action*
 
 **Header Structure:**
 - \`title\` — Main heading
@@ -1015,3 +1109,41 @@ export const SubtitleSizeHook: Story = {
   }),
 };
 
+
+/**
+ * 3.54 (request 075, finance-intelligence designsprache-2 row 1): after
+ * „Freigeben“ the card shows its next content and the used button is gone;
+ * `focusTitle()` moves focus to the new title.
+ */
+export const FocusTitleAfterAction: Story = {
+  name: 'Focus Title After Action',
+  decorators: [moduleMetadata({ imports: [CardFocusDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.54 (request 075, finance-intelligence designsprache-2 row 1): „Freigeben“ replaces the card\'s content („Monatsstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px, radius `--border-radius-sm`; 4.37:1 light, 9.13:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
+      },
+      source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
+    },
+  },
+  render: () => ({
+    template: `<lc-card-focus-demo />`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const button = await waitFor(() => {
+      const b = canvasElement.querySelector<HTMLButtonElement>('lc-card [card-footer] lc-button button');
+      expect(b).not.toBeNull();
+      return b as HTMLButtonElement;
+    });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      const active = canvasElement.ownerDocument.activeElement;
+      expect(active?.tagName).toBe('H2');
+      expect(active?.textContent?.trim()).toBe('Monatsstand Oktober 2026 freigegeben');
+    });
+  },
+};

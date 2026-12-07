@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   input,
   model,
   output,
@@ -8,6 +9,7 @@ import {
   computed,
   effect,
   isDevMode,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink, type Params } from '@angular/router';
@@ -59,6 +61,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * - Subtitle size hook (3.53): `--lc-card-subtitle-size` (default `.8125rem`,
  *   13 px); `var(--typography-font-size-xs)` sets the 12 px step of the type
  *   scale
+ * - `focusTitle()` (3.54): moves focus to the title's heading
+ *   (`tabindex="-1"`, out of the Tab order) after an action replaced the
+ *   card's content, so focus doesn't fall back to the page (WCAG 2.4.3)
  *
  * @example
  * ```html
@@ -376,6 +381,38 @@ export class CardComponent {
   /** Opens or closes a collapsible card; `expandedChange` emits the new state. */
   protected toggle(): void {
     this.expanded.set(!this.expanded());
+  }
+
+  /** The card element (3.54): focused by `focusTitle()` when the card is the button. */
+  private readonly cardEl = viewChild.required<ElementRef<HTMLElement>>('cardEl');
+
+  /** The rendered title heading, any level and branch (3.54); none without a `title`. */
+  private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
+
+  /**
+   * Moves focus to the card's title (3.54, finance-intelligence designsprache-2
+   * row 1), e.g. after an action replaced the card's content, so focus doesn't
+   * fall back to the page (WCAG 2.4.3). It gives the title's heading
+   * `tabindex="-1"` first, so the heading stays out of the Tab order and a
+   * screen reader reads it with its level. A link, heading-button or toggle
+   * title keeps its control: the heading gets focus, nothing is activated, and
+   * Tab reaches the control next. A `clickable` card that is itself the button
+   * (`clickTarget="card"`) is focused itself. Call it after the new content
+   * has rendered, e.g. `afterNextRender(() => this.card().focusTitle(), { injector })`
+   * with `card = viewChild.required(CardComponent)`. Does nothing without a
+   * `title`.
+   */
+  focusTitle(): void {
+    if (!this.title()) return;
+    if (this.isClickable() && !this.headingTarget()) {
+      // D-2: a focusable heading inside role="button" would be a nested control.
+      this.cardEl().nativeElement.focus();
+      return;
+    }
+    const heading = this.titleEl()?.nativeElement;
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus();
   }
 
   /**
