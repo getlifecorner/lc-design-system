@@ -1,0 +1,211 @@
+# Design 076: lc-hero aurora and curved edge, lc-steps, lc-note, lc-device-frame-notes, two Edu poses
+
+- **Status:** ready
+- **Spec:** [spec.md](spec.md) — AC-1 … AC-22 · target 3.55.0 (minor) · measured on main `5e9fac4` (3.54.0)
+- **Baselines:** `tmp/story-shots/076/baseline/` (372 shots, 360/1024/1280 × L/D: 18 hero + 4 hero-hosting area-map/chip + 4 inverse button stories, 11 device-frame, 23 character, horizon *With Figure*, app-shell *Figure On The Horizon*; hero and frame rects in `baseline-{a,b}.log`).
+- **Change note (owner decision 2026-12-07 16:14, log.md):** P-1 (a static `title` on `<lc-hero>` stays on the host as a native tooltip) ships in 3.55.0: **D-13** below, with its API row (§2), §6 and a §9 row. Nothing else changes.
+- **Prototypes:** `tmp/story-shots/076/proto/` (`steps.js`, `notes.js`, `notes-hero.js`, `hero-base.js`, `poses.js`; every §3 value below comes from these runs).
+
+## 1. Approach
+
+| # | Decision | Reason |
+|---|---|---|
+| D-1 | **Aurora** is a 10th `HeroColor`, written as its own `.hero--aurora` rule **after** the `$hero-colors` loop (not in the map). Three layers: `radial-gradient(60% 80% at 85% 0%, primary-600 #1a6a79 0%, transparent 100%)`, `radial-gradient(55% 70% at 0% 110%, primary-700 #144f5b 0%, transparent 100%)`, `linear-gradient(160deg, #0f3e47 0%, #082328 100%)`; `--_lc-hero-band-from: #0f3e47`. | The 9 loop rules stay byte-identical (AC-1, AC-20), and `hero.contrast.spec`'s `rule('.hero--<color>')` keeps finding them. Brand teal only, so it stays calm. Every stop is a 6-digit hex and every layer fades into `transparent`, which interpolates premultiplied. So any composite is, channel by channel, at most the channel-wise maximum of the stops (#1a6a79), and white text gets **≥ 6.21:1** everywhere on the band (§5). A violet tail (accent-violet, as in the dark app sky) was computed and dropped: it gives 5.64, and only 4.73 under the grid. |
+| D-2 | `variant="light"` + aurora = a **pastel aurora**: primary-200 #c1e3e9 / primary-100 #e0f1f4 glows over `linear-gradient(160deg, #f0f8fa, #e0f1f4)`. | Every colour has a pastel. Without one, the light variant's dark ink would sit on the dark aurora. On the darkest stop the light variant's own inks measure ≥ 4.72. |
+| D-3 | **Grid:** new boolean input `grid`. It draws only on `.hero--aurora.hero--grid:not(.hero--light)`: a `::before` (`inset: 0`, `z-index: -1`, `pointer-events: none`) with two 1 px `rgba(255,255,255,.08)` line gradients, `background-size: 56px 56px`, `background-position: 50% 0`, faded by `mask-image: radial-gradient(90% 100% at 85% 0%, #000, transparent)`. That hero gets `isolation: isolate`. | A pseudo-element has no node in the accessibility tree and sits behind the content (AC-2). The prototype shows the grid at the glow and gone at the text. White on a grid line at the lightest point is 5.20. It stays 56 px at 200 % text because it is decoration. Other colours ignore it, so no other band's contrast changes. |
+| D-4 | **Curve:** new input `edge: 'straight' \| 'curve'`. `curve` adds an `::after` ellipse in `var(--lc-hero-edge-color, var(--color-background))`: `inset-inline: -25%`, top `calc(100% - d)`, height `7.856·d`, `border-radius: 50%`. That is a circle-like arc (rx 75 % of the width, ry 3.928·d, centre 2.928·d below the edge) that rises d px into the band and meets both bottom corners. d = the band's **bottom padding − 8 px** (table §3). | The spec asks for an arc painted "in the colour of the page surface", and a painted ellipse has a crisp anti-aliased edge. A radial **mask** was rejected: its 1 px stop band is horizontal, so across the shallow arc the edge is 0.2 to 1.6 px soft or stepped. The hook lets a page whose next section isn't the page colour (`lc-section background="gray"`) match it. The arc stays in the padding, so the height is unchanged (prototype: 417.08 → 417.08 at 360, 381.36 → 381.36 at 1280) and it starts 8 px below the content box, which leaves room for a 2 + 2 px focus ring (AC-8). |
+| D-5 | Classes `hero--grid` and `hero--edge-curve` are added **only** when set. Defaults add no class, no DOM and no rule. | The default class string and DOM stay byte-identical (AC-9, AC-20). |
+| D-6 | **`lc-steps`** (new entry `steps`) renders `<ol role="list">` with one `li` per `StepsItem {label, description?}`, from a data input only. Orientation comes from a **length switch, not a query**: `--_lc-steps-h: clamp(0px, (100cqi - var(--lc-steps-breakpoint, 48rem)) * 10000 + 10000px, 10000px)` is 0 px below the breakpoint and 10000 px from it (host = `container-type: inline-size`). It drives `flex-basis` (li `max(0px, 100% - h)`, text `min(100%, h)`), connector border widths (`max(0px, 2px - h)` vertical, `min(2px, h)` horizontal) and the label's top padding. | A CSS hook can't feed `@container`/`@media`, but AC-11 asks for "a hook for the breakpoint". The switch gives a real length hook that a page may also set in its own media query. No JS, correct in prerendered HTML. The prototype is vertical at 360 and horizontal at 1024/1280 with 4 DE steps, `scrollWidth` = `clientWidth`. Gaps need no switch: the list's `gap: 1.5rem` is the row gap when vertical and the column gap when horizontal. `orientation` `vertical`/`horizontal` pins the switch to 0 / 10000 px. |
+| D-7 | The step number is **visible text, exposed once** (no `aria-hidden`). `list-style: none`, so there is no `::marker`. | The page copy can say "Schritt 3", and a screen reader then hears the same number. Read once, never twice (AC-10). `role="list"` keeps the list in Safari/VoiceOver with `list-style: none`. |
+| D-8 | **`lc-note`** (new entry `note`): host `display: block` → `div.lc-note` (column flex: optional chip, `p` title, `p` detail, default slot). It follows the theme. **In `lc-hero` it takes the light palette in both themes** through a separate rule `lc-hero lc-note { @include -light-theme-colors; }` in `_theme-light.scss`, placed after the chip list. | It is the `lc-hero lc-badge / lc-chip` pattern, so the note stays white on every band in both themes (AC-13), and white outside a band only in the light theme, like `lc-card`. It is its own block and is **not** appended to the badge/chip list: `theme-modes.spec` l.131/164 pin that list exactly. The extra full colour block costs about +115 B gzip (051: two blocks +231 B). The chip is an internal span, not `lc-chip`: in a hero, `lc-chip` reads the band's ink (white), which on a white card is invisible. |
+| D-9 | `lc-note`'s `title` input; the host binding `'[attr.title]': 'null'` removes the static attribute. | Measured: `<lc-hero title="Primary">` keeps `title="Primary"` on the host (native tooltip over the band, P-1 below). The note shouldn't inherit that quirk. |
+| D-10 | **Placement = new layout component `lc-device-frame-notes`** in the `device-frame` entry: default slot = one `lc-device-frame`, `[frame-notes]` = the notes list. The host is a flex-wrap row and an inline-size container. A second length switch `--_wide` compares `100cqi` with *frame width + notes width − overlap*. Wide: notes column `flex-basis: 16rem`, `margin-inline-start: -overlap`, `position: relative` (above the frame), centred on the frame. Narrow: basis 100 %, margin 0, below the frame, full width. Frame width, bezel and laptop overhang per size come from `:host:has(> lc-device-frame.lc-device-frame--<…>)` and follow `--lc-device-frame-width/-bezel/-overhang` when those are set on the wrapper or an ancestor. Overlap = overhang + bezel − 2 px (phone 4/6/8, laptop 16/22/32). | Placement needs a box wider than the frame (the notes are full width at 360), so neither a slot on the frame nor a host class on it can work. `lc-device-frame` is untouched (AC-16). Prototype: note ∩ screen = **0** in all 12 wide cases, **2 px** of bezel left between note and screen (end and start, phone sm/md, laptop sm/md). Stacked at 451 px, side by side at 452 px (phone sm). The Angular shim leaves `:has()` arguments unscoped, so the projected frame's classes match. They are host bindings, so they are in SSR HTML. |
+| D-11 | **Poses** appended after `see-you`: `looks-ahead` ('Blickt nach vorn') and `peeks-around-corner` ('Schaut um die Ecke'), both *dark drawn*. Copy unchanged from life-os (main checkout = worktree, `cmp` equal). `scripts/generate-character-assets.mjs` gains the 2 POSES rows and **2 rule rows**: fill `#d5ecf0 → #173845`, stroke `#bfe0e7 → #24505e`. | The generator requires that the rule reproduce every drawn dark file byte for byte. Measured: peeks is reproduced as it is. looks-ahead throws (`fill #d5ecf0 is not in the rule`) and is reproduced exactly with these two rows (scratch run of the script's own rule). |
+| D-12 | `HeroColor` and `CharacterPose` are **widened** (as the spec says). No new union. | Widening breaks only consumers that build an exhaustive `Record<…>` or `switch`. life-os uses both types only as values (grep: 6 files, return and field types). Recorded under *Compatibility*. |
+| D-13 (owner, P-1) | `HeroComponent` gets the host binding `'[attr.title]': 'null'`. Expected DOM: `<lc-hero title="Willkommen" color="primary">` renders as `<lc-hero color="primary">` with `<h1 class="hero__title">Willkommen</h1>` unchanged. That holds for static `title="…"`, for `[title]` (which never wrote the attribute) and after the input changes, in the browser and in prerendered HTML. A consumer's own `[attr.title]` on the host is no longer supported (none in the kit, compat or life-os stories). | Measured on main: 65 hero hosts in 16 of the 26 baseline stories carry `title` = the heading text, a browser tooltip over the whole band that repeats the visible heading. Angular removes an attribute whose binding is `null` on the first change detection, so the static attribute is gone before SSR serialises. The `title` input, the class string, the inner DOM and every pixel stay as they are, so all 156 hero(-hosting) baseline shots must stay hash-identical. The same binding as `lc-note` (D-9). Out of scope (P-2, backlog check, not measured): 11 other components with a `title` input (accordion, alert, button, callout, card, chat, confirm-dialog, error-display, header, notification-center, page-header). |
+
+**Brand check (AC-19): no violation.** Both files: 100 × 100, 1035 / 1463 B (≤ 30 KB), no script, style, text, href or animation. *looks-ahead*: Edu from behind, facing a rising horizon dome, arms open downward. No face, no mouth, nothing held. His ink spans y 34–86, so at 168 px the figure is about 87 px tall. *peeks-around-corner*: Edu's head and right side beside a wall, smiling mouth stroke, no speech. One arm rests on the wall's edge. That is contact with the scene, as in `in-his-corner`, not an object that he holds or reaches for. Two notes back to life-os (not blocking): the brand README's dark-rule table lacks the two horizon colours of D-11, and the drawing is mostly empty above Edu.
+
+**Pins that change on purpose (AC-20 exception, reason AC-17):** `character.assets.spec.ts`. The pose list gets a third group `['looks-ahead','peeks-around-corner']`. The "post-only not shipped" line keeps only `amazed`. `DRAWN_DARK` +2. `darkTag` +2 rows (D-11). The colour sets gain `#bfe0e7 #d3e2e6 #d5ecf0 #e9f1f3` (light) and `#13222e #173845 #24505e` (dark). The generated header comment drops the two poses from "not shipped". If ts-jest flags `Record<HeroColor, …>` in `hero.contrast.spec.ts` (BANDS, DEFAULT, LIGHT), narrow the key type to the 9 listed colours: that is a type change, not a value change. Every other assertion stays as it is.
+
+## 2. Public API
+
+| Kind | Name | Type | Default | Description (JSDoc) |
+|---|---|---|---|---|
+| type | `HeroColor` | + `'aurora'` | — | `aurora` (3.55, G-OP1): radial teal glows over a #0f3e47 → #082328 band, dark in both themes. |
+| input | `lc-hero` `grid` | `boolean` (booleanAttribute) | `false` | Draws a decorative 56 px line grid over the aurora band (`color="aurora"`, variant default or slim), behind the content and faded away from the top-end glow. Ignored on other colours and on `variant="light"`. |
+| input | `lc-hero` `edge` | `HeroEdge` | `'straight'` | Shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc, drawn in `--lc-hero-edge-color`. The hero keeps its height and its content keeps its padding (the arc is the bottom padding less 8 px: 8–56 px by size and width). Best with `borderRadius="none"`. Flat in forced colours. |
+| host | `lc-hero` `title` attribute | — | removed | 3.55 (D-13): add to the `title` input's JSDoc: The host keeps no `title` attribute, so a static `title="…"` shows no browser tooltip over the band. |
+| type | `HeroEdge` | `'straight' \| 'curve'` | — | Bottom edge of `lc-hero` (3.55, G-OP4). |
+| CSS hook | `--lc-hero-edge-color` | colour | `var(--color-background)` | Colour of the curve: the surface below the hero. Set it to the next section's background when that isn't the page's. |
+| component | `lc-steps` `StepsComponent` | — | — | A static numbered list of steps (3.55, G-OP8): an `ol` with 48 px numbered circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it, without JavaScript. No state, no buttons, nothing focusable (use `lc-stepper` for navigation, `lc-pipeline` for statuses). Takes its container's width (in a flex row give it `flex: 1`). |
+| input | `steps` | `readonly StepsItem[]` (required) | — | The steps in order. Each is numbered from 1. |
+| input | `orientation` | `StepsOrientation` | `'auto'` | `auto`: vertical while the host is narrower than `--lc-steps-breakpoint`, horizontal from it. `vertical` / `horizontal` fix the layout. |
+| input | `headingLevel` | `StepsHeadingLevel \| undefined` | `undefined` | Renders each label as `h2`–`h6` with the same look. Without it, the labels are paragraphs and the component adds no headings. |
+| type | `StepsItem` | `{ label: string; description?: string }` | — | One step: a short label and an optional sentence below it. |
+| type | `StepsOrientation` · `StepsHeadingLevel` | `'auto' \| 'vertical' \| 'horizontal'` · `2 \| 3 \| 4 \| 5 \| 6` | — | — |
+| CSS hook | `--lc-steps-breakpoint` | length | `48rem` | Host width from which `auto` steps lie horizontally. Set it on the host or an ancestor, also inside your own media query. `0` = always horizontal. |
+| component | `lc-note` `NoteComponent` | — | — | An example note (3.55, G-OP11): title, detail and an optional example chip on a card with a large shadow. White on `lc-hero` bands in both themes, themed elsewhere. A plain block: put several in a `ul` (`role="list"`). |
+| input | `title` | `string` (required) | — | The note's first line. A paragraph unless `headingLevel` is set. The host keeps no `title` attribute (no tooltip). |
+| input | `detail` | `string` | `''` | The second line. Content projected into the note follows it. |
+| input | `example` | `boolean` (booleanAttribute) | `false` | Shows the example chip (`exampleLabel`) above the title, read first. |
+| input | `exampleLabel` | `string` | `'Example'` | Text of the example chip. German: `'Beispiel'`. |
+| input | `headingLevel` | `NoteHeadingLevel \| undefined` | `undefined` | Renders the title as `h2`–`h6` with the same look. |
+| slot | default | — | — | Rich detail (an amount, a link) below `detail`. Hidden when empty. |
+| CSS hook | `--lc-note-bg` · `--lc-note-shadow` · `--lc-note-radius` | colour · shadow · length | `var(--color-surface-raised)` · `var(--elevation-4)` · `var(--border-radius-md)` | Card fill, shadow (`none` turns it off), corner radius. |
+| type | `NoteHeadingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | — | — |
+| component | `lc-device-frame-notes` `DeviceFrameNotesComponent` (entry `device-frame`) | — | — | One `lc-device-frame` with notes on its edge (3.55, G-OP11). Where there is room, the notes column overlaps the frame's side bezel and never its screen (2 px of bezel stay free). Narrower, the notes stack below the frame at full width. CSS only. |
+| input | `side` | `DeviceFrameNotesSide` | `'end'` | Side of the frame the notes sit on when there is room (`start` = left in LTR). Stacked, they are always below. |
+| slot | default · `[frame-notes]` | — | — | The frame · the notes container (a `ul role="list"` with `li` > `lc-note`). The kit resets its list style and stacks the items. |
+| CSS hook | `--lc-device-frame-notes-width` · `--lc-device-frame-notes-overlap` · `--lc-device-frame-notes-gap` | length | `16rem` · overhang + bezel − 2 px · `var(--spacing-3)` | Notes column width beside the frame · overlap of the notes over the frame (keep it below the bezel, + overhang on a laptop) · gap between notes and between frame and notes. |
+| type | `DeviceFrameNotesSide` | `'start' \| 'end'` | — | — |
+| type | `CharacterPose` | + `'looks-ahead' \| 'peeks-around-corner'` | — | `CHARACTER_POSES` and `CHARACTER_SVG` hold 16. The `pose` JSDoc lists both. |
+
+Default rendering unchanged: no existing rule, selector or class string changes (D-1, D-5). `lc-device-frame` is untouched (D-10). Character changes are additions to data and assets.
+
+## 3. Anatomy and layout
+
+### 360 px (hero `size="lg"`, `contentWidth="lg"`, `[hero-media]` = frame notes; steps in a 328 px section)
+
+```
+┌──────────── 360 ─────────────┐ lc-hero aurora · grid · edge=curve (pad 40/20)
+│ LABEL               ░grid░░░ │ grid only near the top-end glow
+│ Alles, was deine Familie     │ title 32/800/1.1, white ≥ 6.21:1
+│ am Laufen hält.              │
+│ Du siehst, was wichtig ist.  │ body 14/1.6
+│ ──────────────────────────── │ media rule (existing)
+│       ┌────────┐             │ lc-device-frame sm 200 × 431 (notch), centred
+│       │ screen │             │ ← narrow: notes do not touch it
+│       └────────┘             │ 12 gap
+│ ┌──────────────────────────┐ │ lc-note 320 × 99.6, full width
+│ │ (Beispiel)               │ │ chip 12/600, 24 high, radius 12
+│ │ Kündigen bis 31. Januar  │ │ title 14/600/1.4
+│ │ Fitnessstudio-Vertrag    │ │ detail 12/1.5
+│ └──────────────────────────┘ │ 12 gap ×2 more notes
+│ ╲___________________________╱│ arc: 32 deep (pad 40 − 8), meets both corners
+└──────────────────────────────┘
+ ① Warteliste                    lc-steps vertical: node 48, label x+64,
+ ┆ Trag deine E-Mail ein …       label top +12.8 (centred on the node), li 81.2,
+ ② Einladung                     row gap 24, dashed 2 px connector x+23,
+ ┆ …                             from node+8 to next node−8
+```
+
+### From 1024 px (1280 shown; content column 928, hero media `--lc-hero-media-width: 34rem` = 544)
+
+```
+┌─────────────────────────────────── 1280 ──────────────────────────────────────┐
+│ LABEL                                    ░░░░░░░░ 56 px grid ░░░░░░░░░░░░░░░░ │
+│ Alles, was deine Familie                ┌──────┐┌──────────────┐  frame-notes │
+│ am Laufen hält.          (text 1fr)     │phone ├┤ (Beispiel)   │  544 wide:   │
+│ Du siehst, was wichtig ist.             │ sm   ││ Kündigen …   │  frame 200,  │
+│                                         │      ├┤ …            │  notes 256 at│
+│ [hero-footer]                           │      ││              │  −4 px, gap 2│
+│                                         └──────┘└──────────────┘  to screen   │
+│ ╲________________________________________________________________________╱    │ arc 56 deep
+└───────────────────────────────────────────────────────────────────────────────┘
+ ①- - - - - - - - - - - ②- - - - - - - - - - - ③- - - - - - - - - - - ④           lc-steps horizontal: 4 li
+ Warteliste              Einladung              Bank verbinden         Erster …    of (W − 72)/4 (214 at 928),
+ Trag deine E-Mail …     Wir laden dich …       Du meldest dich …      Deine …     text 12 below the node
+```
+
+| Element | Value | Token / source |
+|---|---|---|
+| Hero curve depth d (bottom padding − 8) | sm 16 / 24 / 32 · md 24 / 32 / 40 · lg 32 / 40 / 56 · slim 8 / 12 / 16 px at < 640 / 640–1023 / ≥ 1024 | private `--_lc-hero-edge-depth` per size block, slim after the sizes |
+| Grid | 1 px lines every 56 px, symmetric around the centre | `rgba(255,255,255,.08)` |
+| Steps node | 3rem circle, border 2 px, number 18/700 tabular | `--font-size-lg`, `--font-weight-bold` |
+| Steps text | label 16/600/1.4, description 14/400/1.5, mt 4. Vertical: label padding-top `max(0px, (3rem − 1.4rem)/2 − h)` = 12.8 | `--font-size-base/-sm`, `--spacing-1` |
+| Steps li | `display: flex; flex-wrap: wrap; align-content: flex-start` (**needed**: without it, stretched rows push short texts 10.5 px down in the horizontal state, measured), `gap: .75rem 1rem`, `min-inline-size: 0` | — |
+| Steps connectors | `::before` vertical (start `1.5rem − 1px`, block `3rem + .5rem` … `−1.5rem + .5rem`), `::after` horizontal (top `1.5rem − 1px`, inline `3rem + .5rem` … `−1.5rem + .5rem`), `:not(:last-child)` | dashed `--color-border-strong` |
+| Note | padding 12 / 16, border 1, radius 12, gap 4. Chip `align-self: flex-start`, mb 4, padding 2 / 8, border 1 transparent, radius `--border-radius-md` (half a one-line chip, so a wrapped label stays inside its corners). Title and detail stretch (break-word + `hyphens: auto` + `hyphenate-limit-chars: 12 4 3`) | `--spacing-3/-4/-1`, `--border-radius-md` |
+| Frame notes | thresholds (side by side from): phone sm 452 / md 498 / lg 568, laptop sm 560 / md 714 / lg 864 px of host width | §1 D-10 |
+
+## 4. States
+
+| State | Hero | Steps | Note / frame notes |
+|---|---|---|---|
+| default | §3 | §3 | §3 |
+| hover · focus-visible · active · disabled · loading | none new. The title ring and slot controls are unchanged. The arc stays 8 px below the content, so a footer button's ring (2 + 2 px) is never covered. | none: nothing interactive | none. A link projected into the note keeps its own ring. |
+| empty | — | `steps = []` renders an empty `ol` (0 px). No placeholder text. | no `detail` and empty slot: title only (slot `:empty` hidden). No notes: the frame stays centred alone. |
+| error | — | — | — |
+| overflow | DE title hyphenates (existing). The curve never shortens the content box. | 8 steps horizontal at 1024 → li ≈ 95 px. Words hyphenate (`lang`) and never overflow (`min-inline-size: 0`). Set the breakpoint higher for many steps. 200 % text: node 96, breakpoint 1536 → vertical at 1280. | long DE compounds break with hyphens. The chip wraps inside its radius. Narrower host than notes width: basis shrinks (`flex-shrink: 1`). |
+
+## 5. Theming (contrast: WCAG formula, 8-bit composites, floored)
+
+| Element | Light | Dark | Contrast |
+|---|---|---|---|
+| Hero aurora text (label, title, body, body link, quiet chip ink) | white on ≤ #1a6a79 | same (band does not follow theme) | **≥ 6.21** (channel-max bound of all stops); on a grid line 5.20. Emphasis chip on band-from #0f3e47: 11.66 |
+| Hero pastel aurora | ink #1f2937 on ≥ #c1e3e9 | same | title 10.78, body 75 % 5.40, label 70 % 4.72 |
+| Curve | `--color-background` #ffffff | #0a121b | decorative band edge (vs #082328: 16.38 L / 1.14 D, not a UI boundary) |
+| Steps number on node | `--color-on-primary-subtle` #144f5b on `--color-primary-subtle` #f0f8fa | #84c7d4 on rgba(32,132,151,.16) | 8.48 · D 8.46 (page) / 7.60 (surface) / 7.90 (#111827 gray section) |
+| Steps circle border vs page | `--color-primary-500` #208497 | #84c7d4 | 4.36 (white) / 4.17 (neutral-50) · D 7.57–9.95 |
+| Steps label / description | text-primary / text-secondary | same tokens | ≥ 16.97 / 7.23 · D ≥ 15.85 / 11.15 |
+| Steps connector | `--color-border-strong` #a3d5df | rgba(132,199,212,.28) | decorative 1.59 / 1.85. Order is carried by the `ol` and the numbers |
+| Note card | `--color-surface-raised` white, border #d7ebef, `--elevation-4` | #1a2c3a outside a hero. **White in a hero** (D-8) | title 17.73 / D 13.15, detail 7.55 / D 9.25, chip 8.48 / D 6.35. White card on the band 6.21–16.38 |
+
+No new token. Forced colours: grid and curve `display: none` (explicit rule). The UA drops the aurora gradients (058: `background-image` none, text CanvasText). Steps circles and connectors are borders, so they become CanvasText. Note border and chip border (transparent → visible) become CanvasText, and the shadow is dropped.
+
+## 6. Accessibility
+
+- **Hero:** the grid and the curve are pseudo-elements, with no node and no pointer events. Heading and `focusTitle()` are unchanged. P-1 (pre-existing; fixed by D-13, owner 2026-12-07): a static `title="…"` on `<lc-hero>` stayed on the host as a native tooltip over the whole band. Now the host has no `title`. The heading's text, level and `focusTitle()` naming are unchanged.
+- **Steps:** `ol role="list"` > `li` (node text, `p` or `hN` label, `p` description). No `button`, no `tabindex`, no `aria-*` on the items. Reading order: "1, Warteliste, Trag deine …". Nothing animates.
+- **Note:** a generic block. The chip (when shown), title, detail and slot are read in that order. `headingLevel` gives a heading. Several notes: the consumer's `ul role="list" aria-label` (life-os R-077).
+- **Frame notes:** DOM order frame (image `alt`) → notes in both layouts. With `side="start"` the visual order is reversed beside the frame. The notes are supplementary, so the reading sequence keeps its meaning (1.3.2). No focusable kit element. 44 px targets: nothing new is interactive (AC-21).
+
+## 7. Texts
+
+| Key / input | EN default | DE (checked at 360) |
+|---|---|---|
+| `lc-note` `exampleLabel` | `Example` | `Beispiel` |
+| Story copy (all visible strings) | Waitlist · Invitation · Connect your bank · First overview, + life-os sentences. Notes: Cancel by 31 January / Gym contract · Electricity debit is higher / €89 instead of €74 a month · Fixed costs: €1,312 a month / 18 contracts, each with a source | Warteliste · Einladung · Bank verbinden · Erster Überblick (+ sentences, life-os draft §7). Stress label „Datenschutzerklärung“ (fits 232 px at 360). Notes as life-os §G-OP11 table. Hero: „Alles, was deine Familie am Laufen hält.“ / „Du siehst, was wichtig ist.“ |
+
+## 8. Stories (DE stories set `lang="de"` on their wrapper; bind all args)
+
+| Story | Expected ID | Args / content | Shows (AC) |
+|---|---|---|---|
+| Hero *Aurora* | `layout-hero--aurora` | aurora, lg, radius none, contentWidth lg, h1, a `lc-chip`, a body link | AC-1, AC-3, AC-6 |
+| Hero *Aurora Grid* | `layout-hero--aurora-grid` | as *Aurora* + `grid` | AC-2 |
+| Hero *Aurora Band* | `layout-hero--aurora-band` | md, radius lg, contentWidth lg, headingLevel 2, chips + `lc-character looks-ahead` dark at 168 (hook) | AC-6 (vision/waitlist band) |
+| Hero *Aurora Slim* | `layout-hero--aurora-slim` | variant slim, radius lg, grid | AC-6 |
+| Hero *Aurora Light* | `layout-hero--aurora-light` | variant light (pastel aurora); grid set, so it is ignored | D-2, AC-1 |
+| Hero *Curved Edge* | `layout-hero--curved-edge` | DE, aurora, grid, edge curve, lg, radius none, footer with two `inverse` buttons, a following page block | AC-7, AC-8 |
+| Hero *Curved Edge Colors* | `layout-hero--curved-edge-colors` | all 10 colours sm + slim + light with `edge="curve"`; last one before an `lc-section background="gray"` with `--lc-hero-edge-color` set to it | AC-7, AC-9, hook |
+| Steps *Default* | `data-display-steps--default` | 4 EN steps | AC-10, AC-11 |
+| Steps *German* | `data-display-steps--german` | 4 DE steps, step 4 label „Datenschutzerklärung“ | AC-11, AC-21 |
+| Steps *Orientations* | `data-display-steps--orientations` | forced vertical, forced horizontal, and `--lc-steps-breakpoint: 30rem` in a 32rem box | AC-11 hook |
+| Steps *With Headings* | `data-display-steps--with-headings` | headingLevel 3, labels only | AC-12 |
+| Note *Default* | `components-note--default` | title + detail | AC-13 |
+| Note *Example* | `components-note--example` | EN chip; DE chip `Beispiel`; projected detail; headingLevel 3, in a `ul role="list"` | AC-13, AC-14 |
+| Note *On A Band* | `components-note--on-a-band` | 3 notes in an aurora hero | AC-13 (white in both themes) |
+| Frame notes *Default* | `data-display-device-frame-notes--default` | phone sm and md, 3 DE notes, `side` end | AC-15 |
+| Frame notes *Start* | `data-display-device-frame-notes--start` | phone md, `side="start"` | AC-15 |
+| Frame notes *Laptop* | `data-display-device-frame-notes--laptop` | laptop sm and md in a 760 px box | AC-15 |
+| Frame notes *In The Hero* | `data-display-device-frame-notes--in-the-hero` | the one-pager hero: aurora + grid + curve, lg, DE, `--lc-hero-media-width: 34rem`, phone sm notch + 3 notes, Edu 80 | AC-15, AC-22 look |
+| Character *Looks Ahead* / *Peeks Around Corner* | `components-character--looks-ahead` / `--peeks-around-corner` | `poseStory()` | AC-17, AC-18 |
+| Character *Website Poses* | `components-character--website-poses` | both `colorMode="dark"` on an aurora band, 168 / 120 via `--lc-character-size`, and the light pair at 120 | AC-18 |
+
+*All Poses* (16) and *Static Files* change on purpose. All other baseline stories must be hash-identical (`--compare=tmp/story-shots/076/baseline`).
+
+## 9. Verification
+
+| AC | How | Expected |
+|---|---|---|
+| 1 | unit: class `hero--aurora`; CSS: `.hero--aurora` holds the 3 layers of D-1, the 9 loop rules unchanged. Shots *Aurora* 360/1280 L+D | band colours sampled at 5 points equal in L and D |
+| 2 | unit: `grid` → `hero--grid`, none without; CSS `::before` has `pointer-events: none`, `z-index: -1`, `background-size: 56px 56px`. Measure: AX tree has no node for it | period 56.00 |
+| 3 | hero spec: channel-max of all aurora stops vs white, + grid composite. Review samples the band pixels behind label, title, body, link and chip | ≥ 6.21 / 5.20 · pastel ≥ 4.72 |
+| 4 | `--forced-colors` shots *Aurora Grid*, *Curved Edge*; spec reads the FC rule | `background-image` none, `::before`/`::after` display none, text CanvasText |
+| 5 | spec: no `url(` in `hero.component.scss`; compat prerender | 0 |
+| 6 | *Aurora*, *Aurora Band*, *Aurora Slim* at 360/1280 | white text, no clipping |
+| 7, 8 | measure the hero height with `edge` toggled (updateStoryArgs) and the `::after` top vs `.hero__inner`/footer bottom, DE *Curved Edge* 360/1024/1280 | equal heights. Arc top = content bottom + 8 (lg 32/40/56 deep) |
+| 9 | *Curved Edge Colors* L/D. Unchanged hero stories `--compare` | 0 differ |
+| 10 | unit: `list`/`listitem` roles, 0 `button`, 0 `[tabindex]`, number text once per li. axe on steps stories | 0 violations |
+| 11 | *German* + *Default* 360/1024/1280: li rects, `scrollWidth ≤ clientWidth`. Compat HTML has the `ol` | vertical at 360 (li 81.2, label x+64), horizontal at 1024 (4 li in one row) |
+| 12 | contrast spec (§5 values). `--forced-colors` shot *Default* | ≥ 4.5 text, ≥ 3 circle |
+| 13, 14 | unit: title `p` (or `hN`), chip text first, `exampleLabel`, no host `title`. *On A Band* L+D: card bg rgb(255,255,255) in both | §5 |
+| 15, 16 | measure in *Default*, *Start*, *Laptop*, *In The Hero* at 360/1024/1280: note ∩ `.lc-device-frame__screen` area, note-to-screen gap, stacked notes x/width = host, document scroll | ∩ 0, gap 2.00 wide. Stacked at 360 (x = host x, w = host w), `scrollWidth` 360. Frame baselines identical |
+| 17 | assets spec (+2 poses, drawn dark proven by the rule), generator run, files in the build output | 32 files |
+| 18 | spec: `src` of both images per `colorMode`, `alt=""`/`aria-label`. *Website Poses* at 168/120 | dark file in `colorMode="dark"` |
+| 19 | docs, README rows, manifest list 16. Brand check §1 | done (pass) |
+| 20 | full suite; `--compare` baseline (372) | only *All Poses* and *Static Files* differ |
+| 21 | lint, story argTypes with descriptions/defaults, DE stories at 360 | — |
+| D-13 | unit (`hero.component.spec`, new `describe`): static `title="Willkommen"` → `host.hasAttribute('title')` false, `.hero__title` text `Willkommen`. Bound `[title]` → false, also after a change. Compat: new `EXPECT_IN_HTML` row on `home.html`'s `<lc-hero title="Weniger Papierkram." />`: the `<lc-hero` start tag has no `title=` and the `h1` holds the text. Review: measure `document.querySelectorAll('lc-hero[title]').length` over the 26 hero(-hosting) stories, then `--compare` with the baseline | 65 → **0** hosts; 156/156 shots identical. No existing assertion changes (the `hero.slot-fill` outerHTML pins compare two renders after the fix). |
+| 22 | compat `EXPECT_IN_HTML`: `<ol class="lc-steps…" role="list">`, `class="lc-note"`, `hero--aurora`, `hero--edge-curve`, `lc-device-frame-notes`. Changelog names G-OP1/4/8/11/12 and the one-pager | — |
