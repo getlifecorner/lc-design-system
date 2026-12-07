@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.54.0] - 2026-12-07
+
+Three finance-intelligence rows and one review fix in one version: focus on a card's title after its content changed, the kit chevron on `lcListItem` template rows, a symbol in a description-list badge, and a wrapped badge that starts flush with its value. Gap IDs: finance-intelligence designsprache-2-prove-2026-12-07 rows 1–3; review F-1 of request 075. No API breaks; one migration for lists that draw their own chevron.
+
+### Added
+
+- **`lc-card focusTitle()`** (designsprache-2-prove-2026-12-07 row 1, snapshot and gap cards): after an action replaced a card's content, `afterNextRender(() => card().focusTitle(), { injector })` moves focus to the title's heading (`tabindex="-1"`, no Tab stop; WCAG 2.4.3), so pages no longer query kit markup. A link, heading-button or toggle title keeps its control (nothing is activated, Tab reaches it next); a `clickable` card that is the button is focused itself; without a `title` nothing happens. Keyboard focus shows a 2 px `--color-primary-500` ring (offset 2 px; 4.36:1 light, 9.12:1 dark; `Highlight` in forced colours); a mouse click shows none.
+- **`lc-list showChevron` on `lcListItem` template rows** (row 2): `clickable` and `href` rows drawn by a template now end with the kit chevron after the template content (20 px, `--color-text-tertiary` 5.83:1 light, 6.70:1 dark, decorative), at the row's end padding (16 px `md`, 12 px `sm`) and centred, also when the template doesn't fill the row. Plain template rows get none.
+- **`DescriptionListItem.badgeIcon`** (row 3, receipt „Herkunft“): a kit icon before the badge's word, as `lc-badge`'s `icon` (14 px in `md`, 12 px in `sm`, `--lc-badge-gap`), in every layout; decorative, the row is still read „Herkunft, Freigegeben“; ignored without `badge`. Rows stay as high as without the icon (38 px `md`, 27 px `sm`). Register the icon as for any `lc-icon`.
+
+### Fixed
+
+- **`lc-description-list`: a badge after a value that wraps onto its own line starts flush with the value's lines** (review F-1 of request 075, present since 3.36; seen in the receipt's „Herkunft“ row). The 6 px before the badge are now a space at the end of the value's line instead of the badge's margin, so a wrapped badge no longer starts 6 px in: offset 0 (was 6) in `stacked`, and in `rows` in RTL. On the value's line the gap stays 6 px; row heights, value lines and every badge that doesn't wrap are unchanged (80/80 description-list story shots identical). The DOM gains one empty `span.lc-dl__badge-space` before such a badge; text, names and the `lc-dl__badge--after-value` class are unchanged.
+
+### Migration
+
+- A list template that draws its own chevron and sets `showChevron` now shows two: drop the template's chevron.
+
+### Compatibility
+
+- No API breaks. Cards that never call `focusTitle()`, lists without `showChevron` and items without `badgeIcon` render the 3.53.0 DOM byte for byte (comment anchors included), except the empty `span.lc-dl__badge-space` before a badge that follows a value (Fixed above). An app style that set `margin-inline-start` on `.lc-dl__badge--after-value` now adds to the 6 px space. Tested: 7867 unit tests, 324 + 80 story shots compared, Angular 22 and 21.0 consumer checks (Node 24).
+
 ## [3.53.0] - 2026-12-06
 
 The `lc-select` count text, the ten open backlog rows and six finance-intelligence gap files closed in one version. Gap IDs: 073-F1; backlog 072-n1 … 072-n5, 073-n1 … 073-n4; finance-intelligence investitionen-prove-2026-11-28 row 1, app-shell-prove-2026-11-29 rows 1–2, fragen-2026-12-04 rows 1–3, benutzer-2026-12-04 row 1, massnahmen-2026-12-04 row 1, designsprache-2-2026-12-05 rows 1–6; review follow-ups 074-s1 and X-7. No API breaks.

@@ -23,7 +23,7 @@ metadata:
 - 069 r1 vs the 069 baselines: `navigation-sidenav--action-items` 1280 L/D differs (busy spinner frame, Δ ≤ 2) and `--themed-rail-badges` 1280 D (rail icon edges x 34–37, Δ ≤ 36), byte-equal in the dev's and the review run: baseline outliers, not badge changes. Palette ×11 the dev saw were identical in r1.
 - 072 r1: `navigation-sidenav--lazy-children` 1280 L/D is spinner-random too (D flipped between two runs on one build). `rail-group-menu(-rtl)` must be shot without `--full` (the capture scrolls and closes the menu). `feedback-tooltip--description` opens its tooltip on the right (button 16 px from the edge, CDK flips the centred bottom tooltip).
 
-- 074 (3.52.0 stability re-run): 13 of 17 `components-chat--*` stories differ 4/4 between runs (`new Date()` timestamps). Only empty, touch-targets and pending-attachments(-english) are stable. Card, dl, money, table (without the 3 random ones), charts, progress, modal, confirm and header were 100 % stable.
+- 074 (3.52.0 stability re-run): 13 of 17 `components-chat--*` stories differ 4/4 between runs (`new Date()` timestamps). Only empty, touch-targets and pending-attachments(-english) are stable. Card, dl, money, table (without the 3 random ones), charts, progress, modal, confirm and header were 100 % stable. 075 (3.53.0): all 31 card, 20 dl and 30 `data-display-list--*` stories at 360/1280 L/D `--full` were 324 / 324 stable (busy-rows included).
 
 **Why:** a hash diff on an unstable story wastes a shot opening in review.
 **How to apply:** do a quick stability re-run when capturing baselines (`--compare` against the fresh baseline).
