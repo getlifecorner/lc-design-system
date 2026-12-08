@@ -601,6 +601,17 @@ const EXPECT_IN_HTML = [
   // 3.57 (request 078, probe-357.ts, AC-9): custom logo sizes in the prerendered HTML (life-os T026).
   ['header logo: your own emblem files carry their 100 × 100 before JS (built-in sm would be 32; T026)', (html) => imagesCarry(html, /<lc-header(?=[^>]*\sid="compat-header-357")[^>]*>[^]*?<\/lc-header>/, ['width="100"', 'height="100"'], 2)],
   ['sidenav: the natural brand image carries its 485 × 100 before JS (T026)', (html) => imagesCarry(html, /<lc-sidenav(?=[^>]*\sid="compat-sidenav-357")[^>]*>[^]*?<\/lc-sidenav>/, ['class="lc-sidenav__brand-logo"', 'width="485"', 'height="100"'], 1)],
+  // 3.58 (request 079, probe-358.ts, AC-15): a row action loading on first render (finance-intelligence quellen row 1).
+  ['table: a loading row action is busy before JS, focusable, content kept under the spinner (quellen row 1)', (html) => {
+    const table = html.match(/<div(?=[^>]*\sid="compat-table-358")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
+    const button = (name) => table.match(new RegExp(`<button(?=[^>]*\\saria-label="Hochladen: ${name}")[^>]*>`))?.[0] ?? '';
+    const plan = button('Plan');
+    const ist = button('Ist');
+    return /\saria-busy="true"/.test(plan) && /\saria-disabled="true"/.test(plan) && /\sclass="[^"]*\bbtn-loading\b/.test(plan) && !/\sdisabled(?:=""|\s|>)/.test(plan)
+      && /<span(?=[^>]*\sclass="loading-spinner")[^>]*><\/span>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-table__action-content")/.test(table)
+      && /\saria-busy="false"/.test(ist) && !/\bbtn-loading\b/.test(ist)
+      && /\.lc-table__actions\[_ngcontent-[^\]]*\]\s*\.btn\.btn-loading\s*>\s*\.loading-spinner\s*\{\s*position:\s*absolute;\s*inset:\s*0;\s*margin:\s*auto;?\s*\}/.test(html);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

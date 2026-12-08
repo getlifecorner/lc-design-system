@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
-import { ChangeDetectionStrategy, Component, computed, input, signal, type OnDestroy } from '@angular/core';
-import { TableComponent, type RowToggleEvent, type SortEvent, type TableAction, type TableColumn } from './table.component';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal, type OnDestroy } from '@angular/core';
+import { TableComponent, type ActionClickEvent, type RowToggleEvent, type SortEvent, type TableAction, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
 import { SortableHeadComponent } from './sortable-head.component';
 import { BadgeComponent } from '../badge/badge.component';
@@ -1823,5 +1823,142 @@ export const SentenceHeadDe: Story = {
           <lc-table [columns]="columns" [data]="data" size="sm" headStyle="sentence" caption="Kostenstellen Dezember 2026" />
         </lc-card>
       </div>`,
+  }),
+};
+
+/**
+ * The page side of a row action's load run (request 079, finance-intelligence
+ * quellen-2026-12-08 row 1): `busy` holds the ids of the rows whose run is
+ * going, the action's `loading` reads it, and the page announces the run in its
+ * own `role="status"`. „Fokus auf …“ stands in for a dialog that returns the
+ * focus to the row's action when it closes.
+ */
+@Component({
+  selector: 'lc-table-row-action-loading-demo',
+  standalone: true,
+  imports: [TableComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; gap: 8px;">
+      <lc-table
+        #table
+        [columns]="columns"
+        [data]="data"
+        [actions]="actions"
+        idKey="id"
+        caption="Quellen"
+        actionsLabel="Aktionen"
+        actionsAlign="end"
+        (actionClick)="actionClick.emit($event)"
+      ></lc-table>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <lc-button variant="secondary" size="sm" (clicked)="toggle()">{{ planBusy() ? 'Ladelauf beenden' : 'Ladelauf starten' }}</lc-button>
+        <lc-button variant="outline" size="sm" (clicked)="table.focusAction('plan', 'upload')">Fokus auf „Hochladen“ (Plan)</lc-button>
+      </div>
+      <p role="status" style="margin: 0; font-size: var(--typography-font-size-sm); color: var(--color-text-secondary);">{{ status() }}</p>
+    </div>
+  `,
+})
+class TableRowActionLoadingDemoComponent {
+  /** Emits the table's `actionClick` (the story's action log). */
+  readonly actionClick = output<ActionClickEvent>();
+  /** Ids of the rows whose load run is going. */
+  private readonly busy = signal(new Set(['plan']));
+  protected readonly planBusy = computed(() => this.busy().has('plan'));
+  protected readonly status = signal('Ladelauf für Plan läuft.');
+  protected readonly columns: TableColumn[] = [
+    { key: 'name', label: 'Quelle' },
+    { key: 'status', label: 'Status' },
+  ];
+  protected readonly data = [
+    { id: 'plan', name: 'Plan', status: 'Läuft' },
+    { id: 'ist', name: 'Ist', status: 'Bereit' },
+    { id: 'prognose', name: 'Prognose', status: 'Bereit' },
+  ];
+  protected readonly actions: TableAction[] = [
+    {
+      key: 'upload',
+      label: 'Hochladen',
+      icon: 'upload',
+      ariaLabel: (row) => `Hochladen: ${row['name']}`,
+      loading: (row) => this.busy().has(row['id'] as string),
+    },
+  ];
+
+  protected toggle(): void {
+    const running = !this.planBusy();
+    this.busy.set(running ? new Set(['plan']) : new Set());
+    this.status.set(running ? 'Ladelauf für Plan läuft.' : 'Ladelauf für Plan beendet.');
+  }
+}
+
+/** 3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1): a row action's busy state. */
+export const RowActionLoading: Story = {
+  name: 'Row Action Loading',
+  decorators: [moduleMetadata({ imports: [TableRowActionLoadingDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1): `TableAction.loading`, `true` or a function of the row like `disabled`, gives that row\'s action `lc-button`\'s loading state. „Hochladen“ in the row *Plan* shows the kit spinner in place of its icon and label and keeps its width (109.31 px, like *Ist*), so the column does not jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus while the run starts and ends, and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Its name stays the row\'s `ariaLabel` („Hochladen: Plan“). The table announces nothing: the page announces the run in its own `role="status"`. `focusAction(\'plan\', \'upload\')` moves the focus to that button after the next render, e.g. when the upload dialog closes (WCAG 2.4.3); it needs `idKey` and does nothing for a row that isn\'t rendered.',
+      },
+    },
+  },
+  args: { actionClick: fn() },
+  render: (args) => ({
+    props: args,
+    template: `<lc-table-row-action-loading-demo (actionClick)="actionClick($event)" />`,
+  }),
+};
+
+/** 3.58 (request 079): a label-only and an icon-only action while loading keep their size. */
+export const RowActionLoadingIconOnly: Story = {
+  name: 'Row Action Loading Icon Only',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.58 (request 079): `loading` on a label-only action („Upload“) and an icon-only action („Refresh“, named „Refresh: Plan“) in the row *Plan*. Both keep their size: the label-only button is as wide as the one in *Actuals* (59.94 × 25 px), the icon-only box stays 20 × 20 px with the spinner centred in it (before 3.58, lc-button\'s own spinner was squeezed in beside the icon).',
+      },
+    },
+  },
+  args: { actionClick: fn() },
+  render: (args) => ({
+    props: {
+      ...args,
+      columns: [
+        { key: 'name', label: 'Source' },
+        { key: 'status', label: 'Status' },
+      ],
+      data: [
+        { id: 'plan', name: 'Plan', status: 'Running' },
+        { id: 'actuals', name: 'Actuals', status: 'Ready' },
+        { id: 'forecast', name: 'Forecast', status: 'Ready' },
+      ],
+      actions: [
+        { key: 'upload', label: 'Upload', loading: (row: Record<string, unknown>) => row['id'] === 'plan' },
+        {
+          key: 'refresh',
+          icon: 'arrow-path',
+          tooltip: 'Refresh',
+          ariaLabel: (row: Record<string, unknown>) => `Refresh: ${row['name']}`,
+          loading: (row: Record<string, unknown>) => row['id'] === 'plan',
+        },
+      ] as TableAction[],
+    },
+    template: `
+      <div lang="en">
+        <lc-table
+          [columns]="columns"
+          [data]="data"
+          [actions]="actions"
+          idKey="id"
+          caption="Sources"
+          (actionClick)="actionClick($event)"
+        ></lc-table>
+      </div>
+    `,
   }),
 };

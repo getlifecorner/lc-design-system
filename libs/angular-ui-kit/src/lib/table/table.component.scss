@@ -763,3 +763,27 @@
   overflow-wrap: break-word;
   text-wrap: balance;
 }
+
+// Loading row action (3.58, request 079): lc-button puts its spinner before the
+// content, which would widen the button by spinner + gap (xs 109.31 → 129.31 px
+// for icon + „Hochladen“) and squeeze an icon-only box. Here the spinner sits
+// centred over the content, which keeps its box hidden: the width stays.
+// Colours, opacity, ring and forced colours stay lc-button's. Appended after
+// the pinned rules (sortable-head spec hashes everything before sr-only).
+.lc-table__actions ::ng-deep .btn.btn-loading {
+  position: relative;
+}
+
+.lc-table__actions ::ng-deep .btn.btn-loading > .loading-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+// Only rendered while loading: the box icon + gap + label had as .btn flex items.
+.lc-table__action-content {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  visibility: hidden;
+}

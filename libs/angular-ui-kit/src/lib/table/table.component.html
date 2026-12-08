@@ -199,14 +199,16 @@
                         [size]="action.size ?? 'xs'"
                         [iconOnly]="!action.label"
                         [disabled]="isActionDisabled(action, dr.row, dr.absIndex)"
+                        [loading]="isActionLoading(action, dr.row, dr.absIndex)"
                         [ariaLabel]="actionAriaLabel(action, dr.row, dr.absIndex)"
                         (clicked)="onActionClick(action, dr.row, dr.absIndex)"
                       >
-                        @if (action.icon) {
-                          <lc-icon [name]="action.icon" size="sm" [decorative]="true" />
-                        }
-                        @if (action.label) {
-                          {{ action.label }}
+                        <!-- 3.58: while loading, the content keeps its box hidden under
+                             lc-button's spinner, so the button keeps its width. -->
+                        @if (isActionLoading(action, dr.row, dr.absIndex)) {
+                          <span class="lc-table__action-content"><ng-container [ngTemplateOutlet]="actionContent" [ngTemplateOutletContext]="{ $implicit: action }" /></span>
+                        } @else {
+                          <ng-container [ngTemplateOutlet]="actionContent" [ngTemplateOutletContext]="{ $implicit: action }" />
                         }
                       </lc-button>
                     }
@@ -339,3 +341,13 @@
     </div>
   </div>
 }
+
+<!-- A row action's icon and label (3.58: projected bare, or wrapped while loading). -->
+<ng-template #actionContent let-action>
+  @if (action.icon) {
+    <lc-icon [name]="action.icon" size="sm" [decorative]="true" />
+  }
+  @if (action.label) {
+    {{ action.label }}
+  }
+</ng-template>

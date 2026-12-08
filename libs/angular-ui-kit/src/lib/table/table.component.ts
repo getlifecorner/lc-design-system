@@ -10,6 +10,10 @@ import {
   viewChild,
   viewChildren,
   afterRenderEffect,
+  afterNextRender,
+  inject,
+  Injector,
+  type AfterRenderRef,
   ContentChildren,
   QueryList,
 } from '@angular/core';
@@ -120,6 +124,22 @@ export interface TableAction {
   hidden?: (row: Record<string, unknown>, rowIndex: number) => boolean;
   /** Disable this action for specific rows */
   disabled?: (row: Record<string, unknown>, rowIndex: number) => boolean;
+  /**
+   * Busy state of this action's button (3.58, finance-intelligence quellen
+   * row 1): `true`, or a function of the row like `disabled`. The button
+   * shows the kit spinner in place of its icon and label and keeps its width;
+   * it stays in the Tab order with `aria-disabled="true"` and
+   * `aria-busy="true"` (a focused button keeps the focus, also when a dialog
+   * returns it) and ignores click, Enter and Space: no `actionClick`, no
+   * `rowClick`. Its name stays `ariaLabel`. The table announces nothing;
+   * announce the run in your own live region. A function that reads signals
+   * updates by itself; set `idKey` so a row keeps its button (and the focus)
+   * when `data` gets new objects. `hidden` wins over it; if `disabled` is
+   * true too, the native `disabled` wins and the button leaves the Tab order.
+   *
+   * @default false
+   */
+  loading?: boolean | ((row: Record<string, unknown>, rowIndex: number) => boolean);
 }
 
 export type TableActionsAlign = 'start' | 'center' | 'end';
@@ -253,6 +273,8 @@ function isFromNestedControl(event: Event): boolean {
  * - Empty state text for no data
  * - `footerRow` (3.36): a sum row in `<tfoot>`, outside sorting, filtering,
  *   paging and the tree; `TableAction.ariaLabel` names each row's action
+ * - 3.58: `TableAction.loading` (spinner, keeps width and focus, no events)
+ *   and `focusAction(rowId, actionKey)`
  * - Accessible with proper table semantics
  *
  * @example
@@ -1006,6 +1028,59 @@ export class TableComponent {
     return action.disabled ? action.disabled(row, rowIndex) : false;
   }
 
+  /** Whether the action's button is busy (3.58): `loading` or its result for the row. */
+  protected isActionLoading(
+    action: TableAction,
+    row: Record<string, unknown>,
+    rowIndex: number
+  ): boolean {
+    return typeof action.loading === 'function' ? !!action.loading(row, rowIndex) : !!action.loading;
+  }
+
+  private readonly injector = inject(Injector);
+
+  /** The `focusAction()` hook waiting for the next render. */
+  private pendingActionFocus?: AfterRenderRef;
+
+  /**
+   * Moves the focus to the button of the action `actionKey` in the row whose
+   * `idKey` value is `rowId` (compared as text, like selection), after the
+   * next render (3.58), e.g. when the dialog that action opened closes
+   * (WCAG 2.4.3). Flat and tree mode, for a row that is rendered now (current
+   * page, passes the filters, not inside a collapsed group); it never changes
+   * the page, a filter or an expanded state. A loading action is focused.
+   * Does nothing, and doesn't throw, without `idKey`, for an empty or unknown
+   * `rowId`, a row that isn't rendered, an unknown action key, an action
+   * hidden in that row or natively disabled, or when the table is destroyed
+   * first. A second call before that render replaces the first.
+   * @param rowId The row's `idKey` value.
+   * @param actionKey The `TableAction.key`.
+   */
+  focusAction(rowId: string, actionKey: string): void {
+    this.pendingActionFocus?.destroy();
+    this.pendingActionFocus = afterNextRender(
+      () => {
+        this.pendingActionFocus = undefined;
+        if (!this.idKey() || !rowId) return;
+        const rows = this.displayRows();
+        const index = rows.findIndex((r) => r.key === String(rowId));
+        if (index < 0) return;
+        const { row, absIndex } = rows[index];
+        // The n-th rendered action of the row: the ones not hidden for it, in `actions()` order.
+        const visible = this.actions().filter((a) => !this.isActionHidden(a, row, absIndex));
+        const at = visible.findIndex((a) => a.key === actionKey);
+        if (at < 0) return;
+        const button = this.rowEls()[index]?.nativeElement
+          .querySelectorAll('.lc-table__actions > lc-button')
+          .item(at)
+          ?.querySelector('button');
+        if (!button || button.disabled) return;
+        button.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
   /**
    * Accessible name of an action button (3.36): `ariaLabel` (a string or the
    * row's result) over `tooltip`, `label` and `key`; without it, as before.
@@ -1074,6 +1149,11 @@ export class TableComponent {
     }
     // Keys typed into an inline editor or the row's own controls are theirs.
     if ((event.target as HTMLElement).tagName === 'INPUT') return;
+    // 3.58 (K-1): Enter and Space on a nested control (a row action, the
+    // chevron) are that control's: no `rowClick`, no selection toggle, and no
+    // `preventDefault()` that would cancel its click. Arrows still move rows.
+    const rowEl = event.currentTarget as Element | null;
+    if ((event.key === 'Enter' || event.key === ' ') && rowEl && event.target !== rowEl) return;
     const rows = this.displayRows();
     const index = rows.findIndex((r) => r.key === dr.key);
     if (index < 0) return;
