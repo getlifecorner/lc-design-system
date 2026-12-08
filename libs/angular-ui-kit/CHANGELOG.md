@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.55.0] - 2026-12-08
+
+The life-os website one-pager (concept `website-one-pager.md` §7) built from the kit, and the cockpit's header back under its bundle budget. Gap IDs: life-os G-OP1, G-OP4, G-OP8, G-OP11, G-OP12, kit-gap-header-menu; P-1, P-2 of request 076. No API breaks.
+
+### Added
+
+- **`lc-hero color="aurora"` and `grid`** (G-OP1): two radial glows over #0f3e47 → #082328, pure CSS, no images or animation. White text ≥ 6.21:1 at the brightest point, 5.20 over a grid line; with `variant="light"` a pastel aurora (10.78 / 5.40 / 4.72). `grid` adds a decorative 56 px line grid faded towards the top end, behind the content, hidden in forced colours.
+- **`lc-hero edge="curve"`** (G-OP4): the bottom edge becomes a wide arc in `--lc-hero-edge-color` (default `--color-background`; set it to the next section's colour). It is cut from the bottom padding, so the hero keeps its height (DE story: 446.84 px at 360, 464.48 at 1024/1280) and 8 px stay between content and arc. Depth below 640 / from 640 / from 1024 px: sm 16/24/32, md 24/32/40, lg 32/40/56, slim 8/12/16.
+- **`lc-steps`** (`@lifecorner/angular-ui-kit/steps`, G-OP8): a static numbered `ol` from `steps: StepsItem[]`, vertical below `--lc-steps-breakpoint` (48rem of its own width) and horizontal above, already in prerendered HTML; `orientation` forces one, `headingLevel` makes labels headings. No buttons or Tab stops. Contrast (worst of 5 surfaces): number 8.48 / dark 6.35, circle 4.15 / 7.57, label 16.88 / 13.15, description 7.19 / 9.25.
+- **`lc-note`** (`@lifecorner/angular-ui-kit/note`, G-OP11): title, optional `detail`, optional „Example“ chip (`example`, `exampleLabel`), `headingLevel`, content slot; white inside `lc-hero` in both themes (17.73 / 7.55 / 8.48). Hooks `--lc-note-radius`, `--lc-note-bg`, `--lc-note-shadow`.
+- **`lc-device-frame-notes`** (G-OP11 placement, in `/device-frame`): puts `[frame-notes]` beside an `lc-device-frame`, over the bezel only (0 px over the screen, 2 px gap), or under the frame at full width when there is no room (360 px: no horizontal scroll); `side="start"`. Pure CSS.
+- **`lc-character` poses `looks-ahead` and `peeks-around-corner`** (G-OP12), light and dark, as component, string entry and files: 16 poses.
+
+### Changed
+
+- **`lc-header` loads its user menu lazily** (kit-gap-header-menu, life-os cockpit 195 kB gzip > 180 kB budget): `lc-menu`, the CDK overlay and `lc-tooltip` are a chunk of their own (about 28 kB gzip), loaded when the browser is first idle after the header renders (offline: at the next `online` event) or at once on the first use of the trigger. A header-only app: initial JS 510.2 → 407.5 kB raw, 148.1 → 125.0 kB gzip (CLI estimate 127.57 → 110.25 kB). Until then, and in prerendered HTML, a look-alike trigger with the same box, name, `aria-haspopup="menu"` and `aria-expanded="false"` stands in (trigger and header rects unchanged in 342 shots); its first click, tap, Enter or Space opens the menu when it arrived and focuses the first item. Tab, Shift+Tab (also with Alt), Escape or a press outside before then cancels it (Ctrl/Cmd+Tab and a switch to another window don't). A failed load leaves the trigger with `aria-disabled="true"` until a reload, without an error.
+
+### Fixed
+
+- **No static `title` attribute on the host** of `lc-accordion`, `lc-alert`, `lc-button`, `lc-callout`, `lc-card`, `lc-chat`, `lc-confirm-dialog`, `lc-error-display`, `lc-header`, `lc-notification-center`, `lc-page-header` (P-2) and `lc-hero` (P-1): `title="…"` showed a browser tooltip over the whole component (288 + 65 hosts in the kit's stories, now 0). Visible titles unchanged; `lc-button`'s inner button keeps `title` as its tooltip.
+
+### Compatibility
+
+- No API breaks; `HeroColor`, `CharacterPose` gain members. `lc-header`: inputs, outputs, `toggleDropdown()`, `closeDropdown()`, `isDropdownOpen()` unchanged; `lc-menu` is in the DOM only after the chunk loaded, so a unit test that opens the menu right after creating the header renders the block first (`for (const b of await fixture.getDeferBlocks()) await b.render(DeferBlockState.Complete)`). An app that renders `lc-sidenav` eagerly still bundles `lc-menu` (defer it, *Bundle Size › Side navigation*). An own `[attr.title]` on these 12 hosts no longer applies. Tested: 7986 unit tests, Angular 22 consumer build and prerender (158 checks), check-entries 31 checks.
+
 ## [3.54.0] - 2026-12-07
 
 Three finance-intelligence rows and one review fix in one version: focus on a card's title after its content changed, the kit chevron on `lcListItem` template rows, a symbol in a description-list badge, and a wrapped badge that starts flush with its value. Gap IDs: finance-intelligence designsprache-2-prove-2026-12-07 rows 1–3; review F-1 of request 075. No API breaks; one migration for lists that draw their own chevron.

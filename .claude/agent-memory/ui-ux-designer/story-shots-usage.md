@@ -12,6 +12,8 @@ The agent's cwd is outside lc-design-system. Run as `cd /Users/eric/Documents/Pr
 **062 r1:** a `label.click()` in a measure focuses the input, so a later "ring before/after `focus()`" compare reads no change: blur first or test the ring in a separate pass. Reuse a developer's compare folders only after `find libs/angular-ui-kit/src -newer <first shot> -not -name '*.spec.ts'` is empty. Byte-identical diffs across 3 post-change runs can still be raster noise (sidenav active-pill corner): locate the pixels with `elementsFromPoint` before calling it a change.
 **064 r2:** a started background run can't be stopped (`pkill` needs approval). Before a `--compare` run, check that the reference folder holds those components (`ls <dir> | sed 's/--.*//' | sort | uniq -c`; 064's r1 compare was split over `r1-ca`/`r1-cb`); afterwards `diff -rq new ref | grep -v "^Only in"` rescues a misdirected run.
 
+**076 r2:** the stale check counts spec files too: a spec-only edit after the build forces a rebuild (~22 s), which wipes `dist/…/zz-NNN/` (copy the developer's measure to `tmp/story-shots/NNN/` first, paste it inline).
+
 Reference values (3.22.0, 360 px): Storybook canvas padding 16 px (card 328 wide); lc-card padding md 16 + border 1; stat-trend label 12 px / 18 px line, row 31.38 px, column gap 4 px, sparkline 28 px.
 
 **Why:** saves trial and error on permissions and re-measuring.

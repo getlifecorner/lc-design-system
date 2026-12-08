@@ -92,3 +92,22 @@ Developer's Storybook build (01:19, not stale) and header-only app `tmp/076/c/en
 | F-5 | nit | build.md changelog draft, `bundle-size.mdx` l. 156 | sizes of the last check-entries run | draft and mdx say 407.6 kB raw / CLI 110.22 kB; round 3 measured 407.5 / 110.19 (gzip 125.0 unchanged). Take the round-4 numbers |
 
 **Verdict:** changes requested (F-4). Round 4 checks: `r3-app.mjs` on the rebuilt header-only app (X6 `after` as X3; X5 still opens), the spec's Alt cases, F-5 numbers. No story compare: the change is inside the pending-only listener.
+
+## Round 4 — 2026-12-08, commit 334b26d (libs/tools = f96f917)
+
+`git diff --quiet f96f917 -- libs tools` holds; f96f917 vs 91e1204 changes only `header.component.ts` (condition + comment), `header.lazy-menu.spec.ts` and `bundle-size.mdx` l. 156. Header-only app `tmp/076/d/entries/app-next/dist/header/browser` (`main-IJQA4ZN3.js`: `key==="Tab"&&!o.ctrlKey&&!o.metaKey||o.key==="Escape"`). Mine: `r4-app.mjs` (= `r3-app.mjs`, own OUT `r4-app/`, plus X8 Alt+Shift+Tab, X9 Meta+Tab) → `r4-app.log`, 15 sessions. No story compare, no shot opened.
+
+| AC | Result | Evidence |
+|---|---|---|
+| D-21 app (F-4) | pass | X6 Alt+Tab: `left` focus `body`, `exp` "false", menu false; `after` (3.5 s, chunk arrived, `lcMenu` true) focus `body`, `exp` "false", menu false = X3 `after`. X5 Ctrl+Tab and X9 Meta+Tab: focus stays on the pending look-alike, `after` focus item 1 (`menuitem`), `exp` "true" (kept, as designed). X8 Alt+Shift+Tab: focus logo, stays closed. K, X1–X4, X7, E1, E2 as in round 3; P/L 360/1280 hashes `bf31c977…`, `2629e629…` (prerender = loaded); `errors: []` in all sessions |
+| D-21 code + spec | pass | `cancelOnKey` l. 528 `Tab && !ctrlKey && !metaKey`, comment l. 512–518 = change note 4; spec l. 327–348 `it.each` Tab / Shift+Tab / Alt+Tab / Alt+Shift+Tab cancel (not prevented, late menu closed, no item focused), l. 364 Ctrl/Meta keep with item 1 focused = §C3; 29 / 29 (`tmp/076/r4-t-lazy.log`) |
+| D-21 texts | pass | §C2 unchanged (Alt not named, correct): JSDoc, changelog draft "Tab, Shift+Tab, Escape or a press outside … a switch to another window doesn't" |
+| AC-23 (F-5) | pass | `tmp/076/d/check-entries.log` l. 50: 407.5 kB raw / 125.0 kB gzip / 110.25 kB CLI; `bundle-size.mdx` l. 156 "510.2 kB to 407.5 kB raw", 125.0 gzip; build.md AC-23 row and changelog draft "127.57 → 110.25 kB"; 407.6 / 110.22 / 110.19 0 in `libs/` and the draft |
+
+**F-4, F-5** (round 3): closed.
+
+### Findings
+
+None.
+
+**Verdict:** approved. No open findings from this review (F-1 … F-5 closed; F-2 and F-3 shipped as D-21/D-22).

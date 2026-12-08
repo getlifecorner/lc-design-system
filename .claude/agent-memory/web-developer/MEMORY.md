@@ -1,2 +1,2 @@
-- [Gates and measuring](reference_gates-and-measuring.md) — baselines after 075 r1, gate order, Node 23 vs 24, whole-baseline compare, measure/jq, Bash forms, no WebKit
-- [Build pitfalls](feedback_build-pitfalls.md) — default-DOM proof, anchors per @if branch (075), wrap-indent space (075 r1), axe label-in-name, Jest/jsdom, SCSS slot pins, entries, lint
+- [Gates and measuring](reference_gates-and-measuring.md) — baselines after 076 r4, Jest worker SIGSEGV, fresh compat work dir, gate order, Node 23 vs 24, compare, measure/jq, Bash forms
+- [Build pitfalls](feedback_build-pitfalls.md) — default-DOM proof, anchors per @if branch, axe label-in-name, Jest/jsdom, SCSS slot pins, entries, @defer in Jest, effect listeners (076 r3)
