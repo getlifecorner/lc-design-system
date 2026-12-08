@@ -124,3 +124,4 @@ Interactively, in this repository: `/lc-request <requirement or path> [--from <p
 | [078](078-header-logo-sizes/) lc-header logo sizes for custom logo sources | bundle (life-os) | life-os T026 (logo sizes) | 3.57.0 | |
 | [079](079-table-action-loading-focus/) lc-table row action loading state and focus method | bundle (finance-intelligence) | finance-intelligence quellen-2026-12-08 row 1 | 3.58.0 | |
 | [080](080-hero-primary-focus-ring/) Focus ring of a primary button on an lc-hero band (3:1 against band and fill) | life-os | kit-gap-hero-focus-ring | 3.58.1 | |
+| [081](081-hero-focus-ring-repeat/) Focus ring of a primary button on an lc-hero band (repeat of 080) | life-os | kit-gap-hero-focus-ring | needs-owner (resolved by 080, 3.58.1; npm approval) | |
