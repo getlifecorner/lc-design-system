@@ -46,6 +46,7 @@ metadata:
 
 - **078:** a designer's measure for "every `lc-sidenav`" can throw on a text-brand rail (`.lc-sidenav__logo--brand` is also `.lc-sidenav__logo`, no `lc-logo img`): guard with `if (!img) return null`. A drawer can carry `lc-sidenav--collapsed` (desktop `mode="drawer"` + `collapsed`): drawer-only logo rules need `:not(.lc-sidenav--collapsed)`. **r1 must-fix:** any new declaration on a kit `img` class, even `max-width: var(--_x, none)`, beats a consumer's global `img { max-width: 100% }` reset (0,2,0 vs 0,0,1) and changes defaults: set it only in the parent that needs it (`parent lc-logo ::ng-deep .lc-logo`); check with `tmp/078/measure/reset.mjs` (reset + 100 px box). Default-DOM proof that also overrides the *new* template from disk (both sides via `overrideComponent`) avoids templateUrl/JIT differences: `tmp/078/zz-078-default-dom.spec.ts.txt`.
 
+- **079 (lc-table):** `sortable-head.component.spec` hashes compiled `table.component.scss` up to `.lc-table__sr-only`: new table rules go at the file end. Specs using `triggerEventHandler('keydown', {key, target})` pass no `currentTarget`: a new `target !== currentTarget` check needs a null guard. The MCP manifest extracts inputs/outputs only, not methods (a public method reaches it via the class JSDoc). Chromium forced-colours emulation: GrayText = rgb(96,0,0) light / rgb(63,242,63) dark.
 **Why:** none of these show in the code; each cost a debug round.
 **How to apply:** check this list before debugging a spec, story or shot diff; add new traps compactly.
 

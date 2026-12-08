@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.58.0] - 2026-12-08
+
+A busy state for `lc-table` row actions that keeps the focus, and a public way to focus a row's action. Gap ID: finance-intelligence quellen-2026-12-08 row 1 (page „Quellen“, V9-1). No API breaks.
+
+### Added
+
+- **`TableAction.loading`** (quellen row 1): `true` or a function of the row, like `disabled`. That row's action shows the kit spinner in place of its icon and label and keeps its size (xs „Hochladen“ 109.31 × 30 px loading and at rest; `lc-button`'s own loading would have grown it to 129.31; icon-only stays 20 × 20 with the spinner centred), so the column doesn't jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus when the run starts and ends (also when a dialog returns it), and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Name, colours (spinner = the button's ink at 50 %), focus ring, forced colours and reduced motion are `lc-button`'s. The table announces nothing: announce the run in your own live region. With `disabled` the native `disabled` wins; `hidden` wins over both. Busy in prerendered HTML before JavaScript.
+- **`lc-table.focusAction(rowId, actionKey)`** (quellen row 1, WCAG 2.4.3): moves the focus to that action of the row whose `idKey` value is `rowId`, after the next render, e.g. when the upload dialog closes. Flat and tree mode, rows rendered now (current page, filters, expanded groups); never changes page, filter or expansion. A loading action is focused; nothing happens (no error) without `idKey`, for an unknown or not rendered row, an unknown, hidden or natively disabled action, or after destroy. A second call before the render replaces the first.
+
+### Fixed
+
+- **`lc-table` tree mode** (`idKey` + `parentKey`): Enter or Space on a button inside a row (a row action, the group chevron) emitted `rowClick` (Space: toggled the selection) and cancelled the button's own click. They are now the button's: Enter on an action emits `actionClick`, on the chevron toggles the group. Enter and Space on the row itself and the arrow keys are unchanged.
+
+### Compatibility
+
+- No API breaks: one optional field and one method; tables without `loading` render identical markup (7 table configurations compared); 204 of 216 table shots identical to 3.57, the other 12 are stories with a random column. Fix in tree mode: Enter or Space on a button inside a row no longer emits `rowClick`; on the row itself as before.
+
 ## [3.57.0] - 2026-12-08
 
 Your own logo files in `lc-header` and `lc-sidenav` without layout shift, and a sidenav lockup that fits its brand row. Gap IDs: life-os T026 (logo sizes for custom logo sources). No API breaks.
