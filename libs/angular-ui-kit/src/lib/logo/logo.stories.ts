@@ -125,7 +125,7 @@ export const LightAndDark: Story = {
   render: () => ({
     template: `
       <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
-        <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #ffffff; border: 1px solid var(--color-border); border-radius: 12px;">
           <lc-logo variant="full" size="md" colorMode="light"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
             <lc-logo variant="emblem" size="lg" colorMode="light"></lc-logo>

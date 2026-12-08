@@ -170,8 +170,9 @@ numbers.entries = { total: entries.length, public: publicEntries.length, interna
 // 125 since 3.44 (request 064): + split-button;
 // 126 since 3.45 (request 065): + command-palette;
 // 128 since 3.55 (request 076): + steps, note;
-// 129 since 3.57 (request 078): + internal/image.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 129 &&subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 129 since 3.57 (request 078): + internal/image;
+// 130 since 3.59 (request 082): + disclosure.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 130 &&subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);

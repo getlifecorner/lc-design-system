@@ -801,7 +801,7 @@ export const AllVariants: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #555;">Active</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Active</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" (clicked)="clicked($event)">Primary</lc-button>
             <lc-button variant="secondary" (clicked)="clicked($event)">Secondary</lc-button>
@@ -814,7 +814,7 @@ export const AllVariants: Story = {
           </div>
         </div>
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #555;">Disabled</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Disabled</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" [disabled]="true">Primary</lc-button>
             <lc-button variant="secondary" [disabled]="true">Secondary</lc-button>
@@ -827,7 +827,7 @@ export const AllVariants: Story = {
           </div>
         </div>
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #555;">Loading</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Loading</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" [loading]="true">Primary</lc-button>
             <lc-button variant="secondary" [loading]="true">Secondary</lc-button>
@@ -849,7 +849,7 @@ export const ButtonGroup: Story = {
     props: args,
     moduleMetadata: { imports: [IconComponent] },
     template: `
-      <div style="display: flex; gap: 8px; justify-content: flex-end; padding: 16px; border-top: 1px solid #e5e7eb;">
+      <div style="display: flex; gap: 8px; justify-content: flex-end; padding: 16px; border-top: 1px solid var(--color-border);">
         <lc-button variant="ghost" (clicked)="clicked($event)">Cancel</lc-button>
         <lc-button variant="outline" (clicked)="clicked($event)">Save Draft</lc-button>
         <lc-button variant="primary" (clicked)="clicked($event)">

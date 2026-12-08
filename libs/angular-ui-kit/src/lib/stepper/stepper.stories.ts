@@ -155,7 +155,7 @@ export const CheckoutFlow: Story = {
           ]"
           [activeStep]="1"
         ></lc-stepper>
-        <div style="margin-top: 24px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+        <div style="margin-top: 24px; padding: 20px; border: 1px solid var(--color-border); border-radius: 8px;">
           <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">Shipping Address</h3>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">

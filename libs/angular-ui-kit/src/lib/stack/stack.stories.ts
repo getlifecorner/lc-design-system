@@ -114,31 +114,31 @@ export const GapSizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">gap: xs</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">gap: xs</div>
           <lc-stack direction="horizontal" gap="xs">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">gap: sm</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">gap: sm</div>
           <lc-stack direction="horizontal" gap="sm">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">gap: md</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">gap: md</div>
           <lc-stack direction="horizontal" gap="md">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">gap: lg</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">gap: lg</div>
           <lc-stack direction="horizontal" gap="lg">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">gap: xl</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">gap: xl</div>
           <lc-stack direction="horizontal" gap="xl">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
@@ -153,7 +153,7 @@ export const Wrapping: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="max-width: 300px; border: 1px dashed #ccc; padding: 12px; border-radius: 6px;">
+      <div style="max-width: 300px; border: 1px dashed var(--color-border); padding: 12px; border-radius: 6px;">
         <lc-stack [direction]="direction" [gap]="gap" [wrap]="wrap">
           <div style="${childStyle}">Tag One</div>
           <div style="${childStyle}">Tag Two</div>
@@ -174,20 +174,20 @@ export const FormLayout: Story = {
         <lc-stack direction="vertical" gap="lg">
           <lc-stack direction="vertical" gap="sm">
             <label style="font-size: 14px; font-weight: 500;">Full Name</label>
-            <input style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px;" placeholder="John Doe" />
+            <input style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px;" placeholder="John Doe" />
           </lc-stack>
           <lc-stack direction="horizontal" gap="md" [fullWidth]="true">
             <lc-stack direction="vertical" gap="sm" style="flex: 1;">
               <label style="font-size: 14px; font-weight: 500;">City</label>
-              <input style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="City" />
+              <input style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="City" />
             </lc-stack>
             <lc-stack direction="vertical" gap="sm" style="width: 100px;">
               <label style="font-size: 14px; font-weight: 500;">ZIP</label>
-              <input style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="12345" />
+              <input style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="12345" />
             </lc-stack>
           </lc-stack>
           <lc-stack direction="horizontal" gap="sm" justify="end">
-            <button style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 6px; background: white; cursor: pointer;">Cancel</button>
+            <button style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Cancel</button>
             <button style="padding: 8px 16px; border: none; border-radius: 6px; background: #4f8ef7; color: white; cursor: pointer;">Save</button>
           </lc-stack>
         </lc-stack>

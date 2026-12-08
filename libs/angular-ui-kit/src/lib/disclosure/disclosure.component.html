@@ -1,0 +1,29 @@
+<!-- 3.59 (request 082 G, G-OP28): native details/summary, so it opens and
+     closes without JavaScript. The heading inside the summary keeps the
+     question in the page outline (HTML allows heading content in summary). -->
+<details class="lc-disclosure" [class]="classes()" [attr.open]="open() ? '' : null">
+  <summary class="lc-disclosure__summary">
+    @switch (headingLevel()) {
+      @case (1) {
+        <h1 class="lc-disclosure__heading">{{ summary() }}</h1>
+      }
+      @case (2) {
+        <h2 class="lc-disclosure__heading">{{ summary() }}</h2>
+      }
+      @case (4) {
+        <h4 class="lc-disclosure__heading">{{ summary() }}</h4>
+      }
+      @case (5) {
+        <h5 class="lc-disclosure__heading">{{ summary() }}</h5>
+      }
+      @case (6) {
+        <h6 class="lc-disclosure__heading">{{ summary() }}</h6>
+      }
+      @default {
+        <h3 class="lc-disclosure__heading">{{ summary() }}</h3>
+      }
+    }
+    <lc-icon class="lc-disclosure__chevron" name="chevron-down" size="sm" [decorative]="true" />
+  </summary>
+  <div class="lc-disclosure__body"><ng-content /></div>
+</details>

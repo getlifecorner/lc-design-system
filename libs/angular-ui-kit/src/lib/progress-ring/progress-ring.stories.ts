@@ -88,19 +88,19 @@ export const Dashboard: Story = {
       <div style="display: flex; gap: 24px; flex-wrap: wrap;">
         <div style="text-align: center;">
           <lc-progress-ring [value]="92" color="success" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: #666;">Uptime</div>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Uptime</div>
         </div>
         <div style="text-align: center;">
           <lc-progress-ring [value]="67" color="primary" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: #666;">CPU</div>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">CPU</div>
         </div>
         <div style="text-align: center;">
           <lc-progress-ring [value]="45" color="warning" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: #666;">Memory</div>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Memory</div>
         </div>
         <div style="text-align: center;">
           <lc-progress-ring [value]="12" color="error" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: #666;">Errors</div>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Errors</div>
         </div>
       </div>
     `,

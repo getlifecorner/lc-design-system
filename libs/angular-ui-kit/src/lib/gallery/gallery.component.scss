@@ -21,7 +21,9 @@
     font-size: var(--typography-font-size-sm, 0.875rem);
     font-family: var(--typography-font-family, sans-serif);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 0.15s;
+    transition-timing-function: ease;
 
     // Request 043 (F-26): the link ink, 6.21:1 light and 11.78:1 dark (the
     // primary-500 hover ink was 4.36:1 in light).

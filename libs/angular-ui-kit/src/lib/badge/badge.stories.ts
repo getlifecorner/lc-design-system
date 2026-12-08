@@ -160,7 +160,7 @@ export const AllVariants: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: #555;">Status Badges</p>
+          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Status Badges</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <lc-badge variant="default">Draft</lc-badge>
             <lc-badge variant="primary">In Review</lc-badge>
@@ -171,7 +171,7 @@ export const AllVariants: Story = {
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: #555;">Pill Badges (counts)</p>
+          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Pill Badges (counts)</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <lc-badge variant="primary" [rounded]="true">3</lc-badge>
             <lc-badge variant="error" [rounded]="true">99+</lc-badge>
@@ -179,7 +179,7 @@ export const AllVariants: Story = {
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: #555;">Sizes</p>
+          <p style="margin: 0 0 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Sizes</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <lc-badge variant="primary" size="xs">XS</lc-badge>
             <lc-badge variant="primary" size="sm">Small</lc-badge>
@@ -261,16 +261,16 @@ export const InContext: Story = {
   },
   render: () => ({
     template: `
-      <div style="max-width: 280px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
-        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
+      <div style="max-width: 280px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border);">
           <span style="font-size: 14px;">Inbox</span>
           <lc-badge variant="primary" [rounded]="true">24</lc-badge>
         </div>
-        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border);">
           <span style="font-size: 14px;">Tasks</span>
           <lc-badge variant="warning" [rounded]="true">5</lc-badge>
         </div>
-        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border);">
           <span style="font-size: 14px;">Notifications</span>
           <lc-badge variant="error" [rounded]="true">3</lc-badge>
         </div>

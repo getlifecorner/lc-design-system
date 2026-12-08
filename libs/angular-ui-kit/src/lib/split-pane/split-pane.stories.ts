@@ -50,15 +50,15 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="height: 320px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+      <div style="height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
         <lc-split-pane [initialSize]="initialSize" [minSize]="minSize" [maxSize]="maxSize">
-          <div slot="start" style="${paneStyle} background: #fafafa;">
+          <div slot="start" style="${paneStyle} background: var(--color-surface-sunken);">
             <strong>Start pane</strong>
-            <p style="color:#666;">Fixed, adjustable width. Drag the separator, double-click it to reset, or focus it and use the arrow keys.</p>
+            <p style="color: var(--color-text-secondary);">Fixed, adjustable width. Drag the separator, double-click it to reset, or focus it and use the arrow keys.</p>
           </div>
           <div slot="end" style="${paneStyle}">
             <strong>End pane</strong>
-            <p style="color:#666;">Fills the remaining space.</p>
+            <p style="color: var(--color-text-secondary);">Fills the remaining space.</p>
           </div>
         </lc-split-pane>
       </div>`,
@@ -69,9 +69,9 @@ export const Persistent: Story = {
   name: 'Persistent Width',
   render: () => ({
     template: `
-      <div style="height: 260px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+      <div style="height: 260px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
         <lc-split-pane [initialSize]="240" [minSize]="160" [maxSize]="'50%'" storageKey="storybook-demo">
-          <div slot="start" style="${paneStyle} background: #fafafa;">
+          <div slot="start" style="${paneStyle} background: var(--color-surface-sunken);">
             Resize me, then reload the page — the width is restored from localStorage.
           </div>
           <div slot="end" style="${paneStyle}">Content area</div>
@@ -84,13 +84,13 @@ export const StackedBreakpoint: Story = {
   name: 'Stacked Below Breakpoint',
   render: () => ({
     template: `
-      <p style="font-size: 13px; color: #666;">
+      <p style="font-size: 13px; color: var(--color-text-secondary);">
         Narrow the viewport below 720px: the panes stack vertically and the
         resizer disappears.
       </p>
-      <div style="height: 320px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+      <div style="height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
         <lc-split-pane [initialSize]="260" [minSize]="180" [stackBelow]="720">
-          <div slot="start" style="${paneStyle} background: #fafafa;">Start pane</div>
+          <div slot="start" style="${paneStyle} background: var(--color-surface-sunken);">Start pane</div>
           <div slot="end" style="${paneStyle}">End pane</div>
         </lc-split-pane>
       </div>`,

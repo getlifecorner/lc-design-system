@@ -130,33 +130,33 @@ export const NotificationSettings: Story = {
       <div style="max-width: 400px;">
         <h4 style="margin: 0 0 16px; font-weight: 600;">Notification Preferences</h4>
         <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
             <div>
               <div style="font-weight: 500;">Email notifications</div>
-              <div style="font-size: 12px; color: #666;">Receive updates about your projects</div>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Receive updates about your projects</div>
             </div>
-            <lc-switch variant="primary" [checked]="true"></lc-switch>
+            <lc-switch ariaLabel="Email notifications" variant="primary" [checked]="true"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
             <div>
               <div style="font-weight: 500;">Push notifications</div>
-              <div style="font-size: 12px; color: #666;">Get notified on your device</div>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Get notified on your device</div>
             </div>
-            <lc-switch variant="primary" [checked]="true"></lc-switch>
+            <lc-switch ariaLabel="Push notifications" variant="primary" [checked]="true"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
             <div>
               <div style="font-weight: 500;">Weekly digest</div>
-              <div style="font-size: 12px; color: #666;">Summary of activity every Monday</div>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Summary of activity every Monday</div>
             </div>
-            <lc-switch variant="primary" [checked]="false"></lc-switch>
+            <lc-switch ariaLabel="Weekly digest" variant="primary" [checked]="false"></lc-switch>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
             <div>
               <div style="font-weight: 500;">Marketing emails</div>
-              <div style="font-size: 12px; color: #666;">Product updates and promotions</div>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Product updates and promotions</div>
             </div>
-            <lc-switch variant="primary" [checked]="false"></lc-switch>
+            <lc-switch ariaLabel="Marketing emails" variant="primary" [checked]="false"></lc-switch>
           </div>
         </div>
       </div>`,
@@ -169,23 +169,23 @@ export const FeatureFlags: Story = {
     template: `
       <div style="max-width: 500px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Feature Flags</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: #666;">Toggle experimental features for this environment.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Toggle experimental features for this environment.</p>
         <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
             <span style="font-family: monospace; font-size: 13px;">new_dashboard_layout</span>
-            <lc-switch variant="success" [checked]="true" size="sm"></lc-switch>
+            <lc-switch ariaLabel="new_dashboard_layout" variant="success" [checked]="true" size="sm"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
             <span style="font-family: monospace; font-size: 13px;">ai_suggestions</span>
-            <lc-switch variant="success" [checked]="true" size="sm"></lc-switch>
+            <lc-switch ariaLabel="ai_suggestions" variant="success" [checked]="true" size="sm"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
             <span style="font-family: monospace; font-size: 13px;">beta_export_v2</span>
-            <lc-switch variant="warning" [checked]="false" size="sm"></lc-switch>
+            <lc-switch ariaLabel="beta_export_v2" variant="warning" [checked]="false" size="sm"></lc-switch>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
             <span style="font-family: monospace; font-size: 13px;">delete_account_flow</span>
-            <lc-switch variant="danger" [checked]="false" size="sm"></lc-switch>
+            <lc-switch ariaLabel="delete_account_flow" variant="danger" [checked]="false" size="sm"></lc-switch>
           </div>
         </div>
       </div>`,

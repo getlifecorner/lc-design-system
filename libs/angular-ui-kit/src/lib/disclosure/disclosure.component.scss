@@ -1,0 +1,202 @@
+// 3.59 (request 082 G, G-OP28): a native details/summary with the look of
+// lc-accordion. Pure CSS: the state is the `open` attribute, so the item
+// works and looks final in prerendered HTML before (or without) JavaScript.
+// The summary is a block (old WebKit ignored `display: flex` on summary); the
+// chevron sits absolutely in the room kept at the summary's end.
+
+$radius-inner: calc(var(--border-radius-lg) - 1px);
+
+:host {
+  display: block;
+}
+
+.lc-disclosure {
+  margin: 0;
+}
+
+// A single outlined item: the card of lc-accordion.
+.lc-disclosure--outlined:not(.lc-disclosure--grouped) {
+  border: 1px solid var(--lc-disclosure-border, var(--color-border));
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-1);
+}
+
+// In a group: a 1 px divider above every item but the first.
+:host(:not(:first-child)) > .lc-disclosure--grouped {
+  border-top: 1px solid var(--lc-disclosure-border, var(--color-border));
+}
+
+.lc-disclosure__summary {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--size-min-touch-height, 2.75rem);
+  list-style: none;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  // WebKit's marker; `display: block` already drops the list-item marker.
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}
+
+// The hover fill and the ring follow the frame's corners (no overflow:
+// hidden, which would cut the ring): top corners always, bottom ones while
+// closed. In a group: the first item's top and the last closed item's bottom.
+.lc-disclosure--outlined:not(.lc-disclosure--grouped) > .lc-disclosure__summary,
+:host(:first-child) > .lc-disclosure--outlined.lc-disclosure--grouped > .lc-disclosure__summary {
+  border-start-start-radius: $radius-inner;
+  border-start-end-radius: $radius-inner;
+}
+
+.lc-disclosure--outlined:not(.lc-disclosure--grouped):not([open]) > .lc-disclosure__summary,
+:host(:last-child) > .lc-disclosure--outlined.lc-disclosure--grouped:not([open]) > .lc-disclosure__summary {
+  border-end-start-radius: $radius-inner;
+  border-end-end-radius: $radius-inner;
+}
+
+.lc-disclosure__heading {
+  margin: 0;
+  min-width: 0;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-disclosure__chevron {
+  position: absolute;
+  top: 50%;
+  margin-top: -10px;
+  color: var(--color-text-secondary);
+}
+
+.lc-disclosure__summary:hover > .lc-disclosure__chevron {
+  color: var(--color-text-primary);
+}
+
+.lc-disclosure[open] > .lc-disclosure__summary > .lc-disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-disclosure__chevron {
+    transition-property: transform;
+    transition-duration: var(--animation-duration-base);
+  }
+}
+
+.lc-disclosure__body {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  // Review 082 N-2: long German compounds hyphenate as in the heading (with
+  // `lang`); `break-word` stays the fallback.
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+// Sizes: type and padding as lc-accordion's; the summary's end keeps the
+// chevron's room (padding + 20 px + 12 px). Summary height md 50.5, sm 45.5,
+// lg 61.5 at 100 % text.
+.lc-disclosure--sm {
+  > .lc-disclosure__summary {
+    padding-block: 0.8125rem;
+    padding-inline: 0.875rem 2.875rem;
+    font-size: 0.8125rem;
+  }
+
+  > .lc-disclosure__summary > .lc-disclosure__chevron {
+    inset-inline-end: 0.875rem;
+  }
+
+  > .lc-disclosure__body {
+    padding: 0.625rem 0.875rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.lc-disclosure--md {
+  > .lc-disclosure__summary {
+    padding-block: 0.875rem;
+    padding-inline: 1.125rem 3.125rem;
+    font-size: 0.9375rem;
+  }
+
+  > .lc-disclosure__summary > .lc-disclosure__chevron {
+    inset-inline-end: 1.125rem;
+  }
+
+  > .lc-disclosure__body {
+    padding: 0.875rem 1.125rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+.lc-disclosure--lg {
+  > .lc-disclosure__summary {
+    padding-block: 1.125rem;
+    padding-inline: 1.375rem 3.375rem;
+    font-size: 1.0625rem;
+  }
+
+  > .lc-disclosure__summary > .lc-disclosure__chevron {
+    inset-inline-end: 1.375rem;
+  }
+
+  > .lc-disclosure__body {
+    padding: 1rem 1.375rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+}
+
+// Plain: no frame, flush with the text column (the summary's end keeps the
+// chevron's 20 + 12 px). Hover: no fill, the question underlined. The ring
+// sits just outside the flush box, so the text doesn't cut it.
+.lc-disclosure--plain {
+  > .lc-disclosure__summary {
+    padding-inline: 0 2rem;
+
+    &:hover {
+      background-color: transparent;
+
+      > .lc-disclosure__heading {
+        text-decoration: underline;
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: 0;
+      border-radius: var(--border-radius-sm);
+    }
+  }
+
+  > .lc-disclosure__summary > .lc-disclosure__chevron {
+    inset-inline-end: 0;
+  }
+
+  > .lc-disclosure__body {
+    padding-inline: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-disclosure__summary:focus-visible {
+    outline-color: Highlight;
+  }
+}

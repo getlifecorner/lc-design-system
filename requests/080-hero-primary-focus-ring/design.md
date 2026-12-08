@@ -1,6 +1,6 @@
 # Design 080: focus ring of a primary button on an lc-hero band
 
-- **Status:** ready
+- **Status:** ready (values floored 2026-12-08, request 082 AC-20: every contrast value is floored to 2 decimals, as the specs, stories and changelog quote them; minimums unchanged)
 - **Spec:** [spec.md](spec.md): AC-1 … AC-11
 
 ## 1. Approach
@@ -12,9 +12,9 @@ This extends `button.component.scss` with three rules, and touches nothing else 
 | Band | Ring, from the fill outwards | Reads as |
 |---|---|---|
 | dark bands (9 colours + aurora) | fill · white 0–2 px · white 2–4 px · band | one 4 px white ring |
-| `variant="light"` (10 pastels) | fill · white 0–2 px · neutral-800 2–4 px · pastel | two-tone ring (C40, 14.68:1) |
+| `variant="light"` (10 pastels) | fill · white 0–2 px · neutral-800 2–4 px · pastel | two-tone ring (C40, 14.67:1) |
 
-**Why not the inverse two-tone ring** (`--_lc-hero-ring-gap`, a #111827 band next to the pill): the gap sits next to the teal fill, and #111827 vs the fill is **2.86** at rest, 1.94 on hover and 1.35 when active, all below 3:1 (AC-1 fails). The inverse can use it because its pill is white. The tone next to the fill has to be light: white vs the fill is 6.21 / 9.13 / 13.18.
+**Why not the inverse two-tone ring** (`--_lc-hero-ring-gap`, a #111827 band next to the pill): the gap sits next to the teal fill, and #111827 vs the fill is **2.86** at rest, 1.94 on hover and 1.35 when active, all below 3:1 (AC-1 fails). The inverse can use it because its pill is white. The tone next to the fill has to be light: white vs the fill is 6.21 / 9.13 / 13.17.
 
 **Scope:** `lc-hero` descendants, **except the `[hero-media]` subtree**. Media holds light cards with their own primary actions, and a white ring would vanish on a white card. Examples: life-os `lc-waitlist-cta look="band"` (a soft `lc-next-step-card` with a primary submit in the waitlist hero's media) and the hero stories' `mediaCardStyle` (#fff). The hero already scopes its band rules this way (`.hero__body` sets `--lc-btn-overflow-wrap`, "not on `.hero__media`, cards there keep their own action rules"). The life-os CTA sits in the default slot (`home.page.ts` l. 171–180), so it is covered.
 
@@ -92,7 +92,7 @@ The ring geometry is the 3.58 ring: 4 px outside the border box. Only the colour
 |---|---|
 | default, hover, active | unchanged |
 | focus-visible | ring per §1 |
-| focus + hover / active | same ring; the gap reads 9.13 / 13.18 against the hover / active fill |
+| focus + hover / active | same ring; the gap reads 9.13 / 13.17 against the hover / active fill |
 | loading + focus | `opacity: 1` while focused (as `.btn-inverse.btn-loading`), with the band ring. At rest it stays at 0.5 |
 | disabled | not focusable (native); unchanged |
 | `[hero-media]` subtree | unchanged (3.58 ring); see the limits |
@@ -109,10 +109,10 @@ The bands and the fill are the same in both themes (fill `--color-primary-fill` 
 
 | Pair | Min / values | Needed |
 |---|---|---|
-| white outline vs dark band, per colour (min of both stops) | primary 4.60 · secondary 4.62 · neutral 7.56 · success 4.69 · info 6.17 · warning 4.63 · accent-orange 4.62 · **accent-purple 4.58** · accent-violet 8.87 · aurora 6.21 (glow = primary-600) · aurora glow + 8 % grid line 5.21 | 3 |
-| white gap vs fill: rest / hover / active | **6.21** / 9.13 / 13.18 | 3 |
-| neutral-800 outline vs light band, per colour | primary 12.03 · secondary 11.91 · neutral 11.86 · success 12.94 · info 12.03 · warning 13.18 · accent-orange 12.81 · accent-purple 10.78 · **accent-violet 10.57** · aurora 10.79 | 3 |
-| two tones (light variant): white vs neutral-800 | 14.68 (C40 needs 9) | 9 |
+| white outline vs dark band, per colour (min of both stops) | primary 4.60 · secondary 4.61 · neutral 7.55 · success 4.69 · info 6.17 · warning 4.63 · accent-orange 4.62 · **accent-purple 4.58** · accent-violet 8.86 · aurora 6.21 (glow = primary-600) · aurora glow + 8 % grid line 5.20 | 3 |
+| white gap vs fill: rest / hover / active | **6.21** / 9.13 / 13.17 | 3 |
+| neutral-800 outline vs light band, per colour | primary 12.03 · secondary 11.91 · neutral 11.85 · success 12.94 · info 12.03 · warning 13.18 · accent-orange 12.81 · accent-purple 10.78 · **accent-violet 10.57** · aurora 10.78 | 3 |
+| two tones (light variant): white vs neutral-800 | 14.67 (C40 needs 9) | 9 |
 | **before** (primary-500 ring) vs dark band | primary 1.05 … accent-violet 2.03, aurora 1.42; vs fill 1.42 | — |
 | rejected: #111827 gap vs fill rest / hover / active | 2.86 / 1.94 / 1.35 | 3 ✗ |
 
@@ -145,7 +145,7 @@ All existing button and hero stories stay byte-identical. Baseline: `tmp/story-s
 
 | AC | How | Expected value |
 |---|---|---|
-| AC-1 | new story, 360/1280, light/dark: `--measure` focuses each CTA in hero 1 and 2 (sm, md, lg) and reads `outlineColor`, `outlineOffset`, `boxShadow`; contrast from the computed colours; screenshot pixels 1 px outside the ring on 4 sides | `rgb(255,255,255)` 2px/2px, `rgb(255,255,255) 0 0 0 3px`; white vs band ≥ 4.58 (aurora ≥ 5.21), vs fill 6.21 |
+| AC-1 | new story, 360/1280, light/dark: `--measure` focuses each CTA in hero 1 and 2 (sm, md, lg) and reads `outlineColor`, `outlineOffset`, `boxShadow`; contrast from the computed colours; screenshot pixels 1 px outside the ring on 4 sides | `rgb(255,255,255)` 2px/2px, `rgb(255,255,255) 0 0 0 3px`; white vs band ≥ 4.58 (aurora ≥ 5.20), vs fill 6.21 |
 | AC-2 | unit spec (in `button.styles.spec.ts` or a new `button.hero-ring.spec.ts`): parse the `$hero-colors` stops and the light gradients from the hero CSS, compute white vs each dark stop, neutral-800 vs each pastel stop, white vs primary-600/700/800 | min 4.58 / 10.57 / 6.21, all ≥ 3 |
 | AC-3 | spec: the loading rule text `opacity: 1`, selector weight > `.btn.btn-loading:focus-visible`; story hero 2 loading CTA focused via `--measure` | opacity 1, outline #fff, shadow 3px white |
 | AC-4 | spec: `.btn:focus-visible`, `.btn.btn-loading:focus-visible` and `.btn-primary` rules unchanged, the 3 new selectors all start with `lc-hero ` and end in `:focus-visible`; `--compare=tmp/story-shots/080/baseline` on the 82 ids | 0 differing (known flaky: animated loading spinners) |

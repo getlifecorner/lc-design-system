@@ -1,0 +1,17 @@
+// 3.59 (request 082 G, G-OP28): the group draws the frame, its items the
+// 1 px dividers between them (disclosure styles). The look of
+// lc-accordion-group's outlined items, without gaps.
+:host {
+  display: block;
+}
+
+:host(.lc-disclosure-group--outlined) {
+  border: 1px solid var(--lc-disclosure-border, var(--color-border));
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-1);
+}
+
+:host(.lc-disclosure-group--plain) {
+  border-block: 1px solid var(--lc-disclosure-border, var(--color-border));
+}

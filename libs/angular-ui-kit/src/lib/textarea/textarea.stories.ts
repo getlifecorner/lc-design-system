@@ -262,7 +262,7 @@ export const FeedbackForm: Story = {
     template: `
       <div style="max-width: 480px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Send Feedback</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: #666;">Help us improve by sharing your thoughts.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Help us improve by sharing your thoughts.</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-textarea
             label="What went well?"
@@ -492,6 +492,29 @@ export const OneLineBesideAButton: Story = {
           <lc-textarea label="Frage an den Assistenten" placeholder="Nachricht …" size="md" [rows]="1" [autoResize]="true" [maxRows]="5"></lc-textarea>
         </div>
         <lc-button variant="primary" size="md" [iconOnly]="true" ariaLabel="Senden"><lc-icon slot="icon-before" name="send" size="sm" [decorative]="true"></lc-icon></lc-button>
+      </div>`,
+  }),
+};
+
+/** 3.59 (request 082 N-3, obs. 9): helper text or error beside the character counter and without it, on the page. */
+export const HelperAndCounterDe: Story = {
+  name: 'Helper and Counter (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 N-3, obs. 9): the helper text or the error sits 1 px below the footer top in every `lc-textarea`, as in `lc-input`: beside the character counter it starts on the counter\'s top, on the page and on an `lc-hero` band (*Layout/Hero › Fields on the Band*). The message column takes the counter\'s font size; before, the line box of the inherited size pushed the text 5 px below the counter on a 16 px page (2 px at 360 and 6 px at 1280 px inside an `lc-hero`) and, without a counter (last field), 6 px below the footer top. A wrapped helper keeps the counter\'s line height.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;">
+        <lc-textarea label="Nachricht" [required]="true" helperText="Höchstens 200 Zeichen." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
+        <lc-textarea label="Begründung" helperText="Beschreiben Sie kurz, warum die Haushaltsbuchkategorie geändert werden soll." [maxLength]="500" [showCharacterCount]="true" [rows]="3"></lc-textarea>
+        <lc-textarea label="Kommentar" [error]="true" errorMessage="Bitte mindestens 20 Zeichen schreiben." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
+        <lc-textarea label="Notiz" helperText="Nur für Sie sichtbar." [rows]="3"></lc-textarea>
       </div>`,
   }),
 };

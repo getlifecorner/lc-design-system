@@ -45,31 +45,57 @@
     font-size: 0.75em;
   }
 
+  // 3.59 (request 082 X-1, WCAG 1.4.1 / 1.4.11): a status avatar doesn't clip,
+  // so the dot shows whole over the disc's edge (it was cut to a sliver).
+  // Image, initials and person glyph need no clip.
+  &--with-status {
+    overflow: visible;
+  }
+
+  // The dot: ink `--_lc-avatar-dot`, ring and cut-outs `--_lc-avatar-dot-gap`
+  // (private). A shape per status, so it reads without hue: online solid,
+  // away crescent, busy bar, offline hollow. Every ink ≥ 5.29:1 light,
+  // ≥ 6.70 dark against the ring (`theme-contrast.spec.ts`, request 082 X-1).
   &__status {
+    --_lc-avatar-dot-gap: var(--color-surface);
     position: absolute;
     bottom: 0;
     right: 0;
     width: 25%;
     height: 25%;
     border-radius: 50%;
-    border: 2px solid var(--color-surface);
-
+    border: 2px solid var(--_lc-avatar-dot-gap);
 
     &--online {
-      background-color: var(--color-success);
+      --_lc-avatar-dot: var(--color-text-success);
+      background: var(--_lc-avatar-dot);
     }
 
     &--offline {
-      background-color: var(--color-text-tertiary);
-
+      --_lc-avatar-dot: var(--color-text-tertiary);
+      background: radial-gradient(
+        circle closest-side,
+        var(--_lc-avatar-dot-gap) calc(50% - 0.5px),
+        var(--_lc-avatar-dot) calc(50% + 0.5px)
+      );
     }
 
     &--away {
-      background-color: var(--color-warning-500);
+      --_lc-avatar-dot: var(--color-text-warning);
+      background:
+        radial-gradient(
+          circle at 20% 20%,
+          var(--_lc-avatar-dot-gap) calc(34% - 0.5px),
+          transparent calc(34% + 0.5px)
+        ),
+        var(--_lc-avatar-dot);
     }
 
     &--busy {
-      background-color: var(--color-error-500);
+      --_lc-avatar-dot: var(--color-error-500);
+      background:
+        linear-gradient(var(--_lc-avatar-dot-gap), var(--_lc-avatar-dot-gap)) center / 64% 30% no-repeat,
+        var(--_lc-avatar-dot);
     }
   }
 
@@ -80,8 +106,8 @@
     font-size: var(--typography-font-size-xs, 0.75rem);
 
     .lc-avatar__status {
-      width: 0.375rem;
-      height: 0.375rem;
+      width: 0.5rem;
+      height: 0.5rem;
       border-width: 1px;
     }
   }
@@ -92,8 +118,8 @@
     font-size: var(--typography-font-size-sm, 0.875rem);
 
     .lc-avatar__status {
-      width: 0.5rem;
-      height: 0.5rem;
+      width: 0.625rem;
+      height: 0.625rem;
       border-width: 1.5px;
     }
   }
@@ -104,8 +130,8 @@
     font-size: var(--typography-font-size-base, 1rem);
 
     .lc-avatar__status {
-      width: 0.625rem;
-      height: 0.625rem;
+      width: 0.75rem;
+      height: 0.75rem;
       border-width: 2px;
     }
   }
@@ -116,8 +142,8 @@
     font-size: var(--typography-font-size-lg, 1.125rem);
 
     .lc-avatar__status {
-      width: 0.75rem;
-      height: 0.75rem;
+      width: 0.875rem;
+      height: 0.875rem;
       border-width: 2px;
     }
   }
@@ -128,8 +154,8 @@
     font-size: var(--typography-font-size-xl, 1.25rem);
 
     .lc-avatar__status {
-      width: 1rem;
-      height: 1rem;
+      width: 1.125rem;
+      height: 1.125rem;
       border-width: 2px;
     }
   }
@@ -189,6 +215,17 @@ $lc-avatar-member-colors: (
   .lc-avatar--person {
     box-sizing: border-box;
     border: 1px solid CanvasText;
+  }
+}
+
+// Forced colours: the gradients would be forced to `none`, so the dot keeps
+// its own colours, CanvasText ink on a Canvas ring, and its shape (request 082
+// X-1). After the modifier rules, so it wins at equal weight.
+@media (forced-colors: active) {
+  .lc-avatar__status {
+    forced-color-adjust: none;
+    --_lc-avatar-dot: CanvasText;
+    --_lc-avatar-dot-gap: Canvas;
   }
 }
 

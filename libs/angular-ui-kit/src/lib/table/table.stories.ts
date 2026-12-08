@@ -925,7 +925,7 @@ export const EnterpriseUsers: Story = {
             return 'default';
         }
       },
-      trendColor: (trend: unknown) => (Number(trend ?? 0) >= 0 ? '#047857' : '#b91c1c'),
+      trendColor: (trend: unknown) => (Number(trend ?? 0) >= 0 ? 'var(--color-text-success)' : 'var(--color-text-error)'),
       trendPrefix: (trend: unknown) => (Number(trend ?? 0) >= 0 ? '+' : ''),
       onDetails: (row: Record<string, unknown>) => {
         // Demo handler for Storybook interaction

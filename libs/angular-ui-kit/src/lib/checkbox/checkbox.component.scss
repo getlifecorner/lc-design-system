@@ -112,7 +112,9 @@
   // small radius keeps it recognisably square.
   border-radius: 4px;
   background-color: var(--color-surface);
-  transition: all 150ms ease-in-out;
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
   box-sizing: border-box;
 
   // primary-fill / on-primary keep the check legible in both themes
@@ -138,7 +140,9 @@
   color: var(--color-on-primary);
   opacity: 0;
   transform: scale(0.8);
-  transition: all 150ms ease-in-out;
+  transition-property: color, background-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
 
   .checkbox-checked &,
   .checkbox-indeterminate & {
@@ -238,11 +242,11 @@
 // Animation for state changes
 @media (prefers-reduced-motion: no-preference) {
   .checkbox-box {
-    transition: all 10ms ease-in-out;
+    transition-duration: 10ms;
   }
 
   .checkbox-icon {
-    transition: all 10ms ease-in-out;
+    transition-duration: 10ms;
   }
 }
 

@@ -2,14 +2,17 @@
 @use '../../styles/tokens/colors' as *;
 
 // Textarea Component Styles
+// 3.59 (request 082 N-4): no shared gap. The label keeps its 8 px to the
+// field (margin below); the footer sits 4 px below the field, as in lc-input
+// (it was the wrapper's 8 px gap, so every textarea with a footer is 4 px shorter).
 .lc-textarea-wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
   width: 100%;
 }
 
 .lc-textarea-label {
+  margin-block-end: var(--lc-density-gap-sm, var(--spacing-2));
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
@@ -30,7 +33,9 @@
   // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
   border: 1px solid var(--color-field-border);
   border-radius: var(--border-radius-md);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
   resize: vertical;
   outline: none;
   
@@ -198,10 +203,18 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--lc-density-gap-sm, var(--spacing-2));
+  margin-block-start: var(--lc-density-gap-xs, var(--spacing-1));
 }
 
+// 3.59 (request 082 N-3, obs. 9): the message column takes the counter's font
+// size in every footer. Its own line box (the strut of the inherited 16/24 size)
+// put the helper or error text below the counter (text tops 5 px apart on a 16 px
+// page, 2 / 6 px inside an lc-hero at 360 / 1280 px) and, without a counter,
+// 6 px below the footer top (lc-input: 1). Now the text sits 1 px below the
+// footer top in every lc-textarea, as in lc-input.
 .lc-textarea-messages {
   flex: 1;
+  font-size: var(--font-size-xs);
 }
 
 .lc-textarea-input-wrapper {

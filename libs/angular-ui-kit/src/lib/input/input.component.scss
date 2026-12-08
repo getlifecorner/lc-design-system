@@ -36,7 +36,9 @@
   // --color-border (#d1d5db on white, 1.47:1) is for decorative lines only.
   border: 1px solid var(--color-field-border);
   border-radius: var(--border-radius-md);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
 
   // Hover darkens the boundary (--color-border-strong is lighter than the
   // field border since SI-8). Not while focused (request 042, F-19): this rule

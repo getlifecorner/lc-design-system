@@ -3,13 +3,25 @@ import { moduleMetadata } from '@storybook/angular';
 import { expect, within } from 'storybook/test';
 import { FooterComponent, type FooterSection } from './footer.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
+import { HeaderComponent } from '../header/header.component';
 
 const meta: Meta<FooterComponent> = {
   title: 'Layout/Footer',
   component: FooterComponent,
   argTypes: {
     showBorder: { control: 'boolean' },
-    compact: { control: 'boolean' },
+    compact: {
+      control: 'boolean',
+      description: 'Compact layout (single row): drops the sections and centres the bottom line. Does not apply to `layout="row"`',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    layout: {
+      control: 'inline-radio',
+      options: ['columns', 'row'],
+      description:
+        "How the links are laid out. `'columns'`: a column per section with its title. `'row'`: the links of all sections in one wrapping row without titles; the copyright at the end of the row from 768 px, below the links on narrower screens",
+      table: { defaultValue: { summary: "'columns'" } },
+    },
     variant: { control: 'select', options: ['default', 'primary', 'dark', 'neutral'] },
     headingLevel: {
       control: 'select',
@@ -34,7 +46,8 @@ Footer component for application-wide bottom navigation.
 - Multi-section navigation with link groups inside a labelled \`<nav>\` (\`navAriaLabel\`, default \`Footer\`)
 - Section titles at a configurable heading level (\`headingLevel\`, \`2–6\`, default \`4\`) — the level changes the outline, not the look
 - Copyright text display (plus a default slot for extra content in the bottom row)
-- Compact single-row layout option
+- Compact single-row layout option (drops the sections)
+- Row layout (\`layout="row"\`): the links of all sections in one wrapping row with the copyright, no titles (a legal footer)
 - Color variants (\`default\`, \`primary\`, \`dark\`, \`neutral\`)
 - Optional top border
 
@@ -394,6 +407,140 @@ export const SectionsLargeText: LargeTextStory = {
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
         <lc-footer lang="de" [sections]="sectionsDe" navAriaLabel="Fußzeile" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
         <lc-footer lang="en" [sections]="sectionsEn" copyright="© 2026 LifeCorner" />
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
+/** The life-os legal footer (kit-gap-footer-row): one section, four German links. */
+const legalDe: FooterSection[] = [
+  {
+    title: 'Rechtliches',
+    links: [
+      { label: 'Impressum', href: '#impressum' },
+      { label: 'Datenschutz', href: '#datenschutz' },
+      { label: 'Kontakt', href: '#kontakt' },
+      { label: 'LinkedIn', href: '#linkedin', external: true, rel: 'me' },
+    ],
+  },
+];
+
+/** The same links in English, with the current page marked. */
+const legalEn: FooterSection[] = [
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Legal notice', href: '#legal-notice' },
+      { label: 'Privacy', href: '#privacy' },
+      { label: 'Contact', href: '#contact', current: true },
+      { label: 'LinkedIn', href: '#linkedin', external: true, rel: 'me' },
+    ],
+  },
+];
+
+/**
+ * 3.59 (request 082 A, life-os kit-gap-footer-row): the links in one row with
+ * the copyright, no section title.
+ */
+export const Row: Story = {
+  name: 'Row',
+  args: { layout: 'row', variant: 'dark', compact: true, showBorder: true },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 A, life-os kit-gap-footer-row): `layout="row"` shows the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`. The copyright sits at the end of the row from 768 px (one 77 px footer) and below the links on narrower screens (at 360 px: three links, then LinkedIn, then the copyright). Links stay 44 px targets with `rel`, `current` and the external hint as in the columns. `compact` is ignored for the row (set here on purpose). German, `variant="dark"`.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, legalDe },
+    template: `
+      <lc-footer
+        lang="de"
+        [sections]="legalDe"
+        [layout]="layout"
+        [variant]="variant"
+        [compact]="compact"
+        [showBorder]="showBorder"
+        navAriaLabel="Rechtliches und Kontakt"
+        externalLinkHint="(öffnet in neuem Tab)"
+        copyright="© 2026 LifeCorner"
+      />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Rechtliches und Kontakt' });
+    await expect(within(nav).queryAllByRole('heading')).toHaveLength(0);
+    await expect(within(nav).getAllByRole('link')).toHaveLength(4);
+  },
+};
+
+export const RowVariants: Story = {
+  name: 'Row Variants',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 A): `layout="row"` in the four variants (`default`, `primary`, `dark`, `neutral`), English, "Contact" marked as the current page. Inks and the 2 px focus ring (`--color-primary-500`, at least 3.96:1 on every variant ground) are the columns ones.',
+      },
+    },
+  },
+  render: () => ({
+    props: { legalEn, variants: ['default', 'primary', 'dark', 'neutral'] },
+    template: `
+      <div lang="en" style="display: flex; flex-direction: column; gap: 24px;">
+        @for (variant of variants; track variant) {
+          <lc-footer [sections]="legalEn" layout="row" [variant]="variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 LifeCorner · ' + variant" />
+        }
+      </div>`,
+  }),
+};
+
+export const RowGutter: Story = {
+  name: 'Row Gutter',
+  decorators: [moduleMetadata({ imports: [HeaderComponent] })],
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.59 (request 082 A, AC-5): the row's inline padding is the header's gutter: `--lc-density-padding-md` up to 768 px and `--lc-density-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, which is how life-os lines its footer up with its header.",
+      },
+    },
+  },
+  render: () => ({
+    props: { legalDe },
+    template: `
+      <div lang="de" style="--lc-density-padding-md: 20px; --lc-density-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
+        <lc-header size="sm" logo="full" homeHref="#start" homeAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
+        <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
+      </div>`,
+  }),
+};
+
+export const RowLargeText: LargeTextStory = {
+  name: 'Row Large Text',
+  args: { textSize: '200%' },
+  argTypes: { textSize: textSizeArgType },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 A, AC-7): the row footer with the root text at 200 % (German, then English). Links wrap link by link and a word wider than the line breaks inside the word (`overflow-wrap: anywhere` on the nav), so the page never scrolls sideways at 320 or 360 px. At 100 % (`textSize`) the row is as in *Row*.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, legalDe, legalEn },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
+        <lc-footer lang="de" [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
+        <lc-footer lang="en" [sections]="legalEn" layout="row" navAriaLabel="Legal and contact" copyright="© 2026 LifeCorner" />
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),

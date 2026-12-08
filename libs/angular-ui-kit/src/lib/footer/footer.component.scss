@@ -125,6 +125,57 @@
     }
   }
 
+  // Row layout (3.59, life-os kit-gap-footer-row): the links of all sections
+  // in one wrapping row, no titles, and the copyright at the end of the row
+  // from 768 px (below the links on narrower screens). Pure CSS, so the row
+  // holds in prerendered HTML. The nav keeps `.footer__sections` for its
+  // `overflow-wrap: anywhere` (200 % text at 320 px) and drops the grid.
+  &--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--lc-density-gap-xl, 2rem);
+    row-gap: var(--lc-density-gap-sm, 0.5rem);
+    padding: var(--lc-density-padding-md, 1rem) var(--lc-density-padding-lg, 1.5rem);
+
+    // The header's gutter (082 r1, AC-5): `lc-header` pads its row with
+    // --lc-density-padding-md up to 768 px, so the first link and the
+    // copyright line up with the logo on phones too.
+    @media (max-width: 768px) {
+      padding-inline: var(--lc-density-padding-md, 1rem);
+    }
+
+    .footer__sections--row {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+
+    // Row gap 0: every link is a 44 px target, which already spaces the rows.
+    .footer__links--row {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: var(--lc-density-gap-lg, 1.5rem);
+      row-gap: 0;
+    }
+
+    .footer__bottom {
+      flex: 1 0 100%;
+    }
+
+    .footer__bottom:empty {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .footer__bottom {
+        flex: 0 1 auto;
+        margin-inline-start: auto;
+      }
+    }
+  }
+
   // Color variants.
   //
   // `primary` and `dark` are LITERAL values, not the semantic tokens: both

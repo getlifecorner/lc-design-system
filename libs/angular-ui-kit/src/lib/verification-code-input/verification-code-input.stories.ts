@@ -129,17 +129,17 @@ export const TwoFactorAuth: Story = {
       <div style="max-width: 380px; text-align: center;">
         <div style="margin-bottom: 24px;">
           <div style="width: 56px; height: 56px; background: var(--color-primary-subtle); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
-            <lc-icon name="shield-check" size="lg" color="var(--color-primary-500)"></lc-icon>
+            <lc-icon name="shield-check" size="lg" color="var(--color-primary-500)" [decorative]="true"></lc-icon>
           </div>
           <h3 style="margin: 0 0 4px; font-size: 18px; font-weight: 600;">Two-Factor Authentication</h3>
-          <p style="margin: 0; font-size: 13px; color: #666;">Enter the 6-digit code from your authenticator app.</p>
+          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">Enter the 6-digit code from your authenticator app.</p>
         </div>
         <lc-verification-code-input
           label=""
           [length]="6"
           hint=""
         ></lc-verification-code-input>
-        <p style="margin: 16px 0 0; font-size: 12px; color: #666;">Didn't receive a code? <a href="#" style="color: var(--color-primary-500); text-decoration: none;">Resend</a></p>
+        <p style="margin: 16px 0 0; font-size: 12px; color: var(--color-text-secondary);">Didn't receive a code? <a href="#" style="color: var(--color-link); text-decoration: underline;">Resend</a></p>
       </div>`,
   }),
 };
@@ -151,7 +151,7 @@ export const EmailVerification: Story = {
       <div style="max-width: 380px; text-align: center;">
         <div style="margin-bottom: 24px;">
           <h3 style="margin: 0 0 4px; font-size: 18px; font-weight: 600;">Verify your email</h3>
-          <p style="margin: 0; font-size: 13px; color: #666;">We sent a verification code to <strong>name&#64;example.com</strong></p>
+          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">We sent a verification code to <strong>name&#64;example.com</strong></p>
         </div>
         <lc-verification-code-input
           label=""
@@ -162,7 +162,7 @@ export const EmailVerification: Story = {
         <div style="margin-top: 20px;">
           <lc-button variant="primary" [fullWidth]="true">Verify Email</lc-button>
         </div>
-        <p style="margin: 12px 0 0; font-size: 12px; color: #666;">Code expires in 10 minutes</p>
+        <p style="margin: 12px 0 0; font-size: 12px; color: var(--color-text-secondary);">Code expires in 10 minutes</p>
       </div>`,
   }),
 };

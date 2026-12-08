@@ -52,7 +52,9 @@
   // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
   border: 1px solid var(--color-field-border);
   border-radius: var(--border-radius-md);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
   cursor: text;
 
   &::placeholder {
@@ -199,7 +201,9 @@
   border-radius: calc(var(--border-radius-sm) + 0.125rem);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:hover {
     color: var(--color-text-primary);
@@ -250,7 +254,9 @@
   min-width: 280px;
   opacity: 0;
   transform: translateY(-8px);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: opacity, transform;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
   pointer-events: none;
 
   &.lc-datepicker-calendar--open {
@@ -286,7 +292,9 @@
   border-radius: var(--border-radius-md);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:hover {
     background-color: var(--color-surface-hover);
@@ -324,7 +332,9 @@
   border: 1px solid var(--color-primary-200);
   border-radius: var(--border-radius-md);
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:hover {
     background-color: var(--color-primary-50);
@@ -378,7 +388,9 @@
   border: none;
   border-radius: var(--border-radius-md);
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:hover:not(:disabled) {
     background-color: var(--color-surface-hover);

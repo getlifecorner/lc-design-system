@@ -361,7 +361,7 @@ a.btn {
 // neutral-800 on the light variant) and a 3 px white shadow fills the 2 px
 // offset gap and runs 1 px under the outline (no seam). White on the dark bands
 // at least 4.58:1, neutral-800 on the pastels 10.57, the white gap on the fill
-// 6.21 (hover 9.13, active 13.18); the same in both themes. Not inside
+// 6.21 (hover 9.13, active 13.17); the same in both themes. Not inside
 // `[hero-media]`: light cards there keep the default ring. (0,4,1) beats
 // `.btn.btn-loading:focus-visible`; a focused loading CTA is opaque, as inverse.
 lc-hero .btn.btn-primary:not([hero-media] *):focus-visible {

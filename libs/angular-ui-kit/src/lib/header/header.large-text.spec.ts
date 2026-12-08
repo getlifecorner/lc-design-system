@@ -104,8 +104,11 @@ describe('HeaderComponent — large text (AS-31)', () => {
     const { fixture, header } = render(LargeTextHostComponent);
     fixture.componentInstance.navItems.set([{ label: 'Heute', href: '/heute', current: true }]);
     fixture.detectChanges();
-    expect(childClasses(header)).toEqual(['lc-header__brand', 'lc-header__nav', 'lc-header__spacer', 'lc-header__end']);
-    const focusable = [...header.querySelectorAll<HTMLElement>('a[href], button')].map(
+    // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group.
+    // From 1024 px (the inline copy) the order is brand → nav → end group, as before.
+    expect(childClasses(header)).toEqual(['lc-header__brand', 'lc-header__nav', 'lc-header__spacer', 'lc-header__end', 'lc-header__nav']);
+    expect(header.lastElementChild?.classList).toContain('lc-header__nav--row');
+    const focusable = [...header.querySelectorAll<HTMLElement>('a[href], button')].filter((e) => !e.closest('.lc-header__nav--row')).map(
       (e) => e.closest('.lc-header__brand, .lc-header__nav, .lc-header__end')?.classList[0],
     );
     const firstEnd = focusable.indexOf('lc-header__end');

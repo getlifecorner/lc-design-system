@@ -26,7 +26,9 @@
   // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
   border: 1px solid var(--color-field-border);
   border-radius: var(--border-radius-md);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
   cursor: pointer;
   user-select: none;
 
@@ -210,7 +212,9 @@
   border-radius: calc(var(--border-radius-sm) + 0.125rem);
   color: var(--lc-select-clear-fg, var(--color-text-secondary));
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:hover {
     color: var(--lc-select-clear-hover-fg, var(--color-text-primary));
@@ -276,7 +280,9 @@
   overflow-y: auto;
   opacity: 0;
   transform: translateY(-8px);
-  transition: all var(--animation-duration-base) var(--animation-timing-ease);
+  transition-property: opacity, transform;
+  transition-duration: var(--animation-duration-base);
+  transition-timing-function: var(--animation-timing-ease);
   pointer-events: none;
 
   &.lc-select__dropdown--open {
@@ -320,7 +326,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-md);
   outline: none;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
 
   &:focus {
     border-color: var(--color-primary-500);
@@ -347,7 +355,9 @@
   border: none;
   border-radius: var(--border-radius-md);
   cursor: pointer;
-  transition: all var(--animation-duration-fast) var(--animation-timing-ease);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-timing-ease);
   text-align: left;
   width: 100%;
 

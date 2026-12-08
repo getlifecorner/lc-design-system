@@ -57,14 +57,16 @@ describe('lc-header middle slot, menu entries and homeLink (3.45)', () => {
     const { el } = render();
     const bar = el.querySelector('header.lc-header') as HTMLElement;
     const children = Array.from(bar.children).map((c) => c.className.split(' ')[0]);
-    expect(children).toEqual(['lc-header__brand', 'lc-header__nav', 'search-trigger', 'lc-header__spacer', 'lc-header__end']);
+    // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group.
+    expect(children).toEqual(['lc-header__brand', 'lc-header__nav', 'search-trigger', 'lc-header__spacer', 'lc-header__end', 'lc-header__nav']);
     expect(el.querySelector('.lc-header__end .end-link')).not.toBeNull();
   });
 
   it('adds nothing without middle content', () => {
     const { el } = render((h) => h.middle.set(false));
     const children = Array.from((el.querySelector('header.lc-header') as HTMLElement).children).map((c) => c.className.split(' ')[0]);
-    expect(children).toEqual(['lc-header__brand', 'lc-header__nav', 'lc-header__spacer', 'lc-header__end']);
+    // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group.
+    expect(children).toEqual(['lc-header__brand', 'lc-header__nav', 'lc-header__spacer', 'lc-header__end', 'lc-header__nav']);
   });
 
   it('lets the middle content shrink on the brand row', () => {

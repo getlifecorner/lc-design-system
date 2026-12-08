@@ -12,6 +12,14 @@ import { DescriptionListComponent } from '../description-list/description-list.c
 import { ChipComponent } from '../chip/chip.component';
 import { CharacterComponent } from '../character/character.component';
 import { SectionComponent } from '../section/section.component';
+import { NextStepCardComponent } from '../next-step-card/next-step-card.component';
+import { InputComponent } from '../input/input.component';
+import { TextareaComponent } from '../textarea/textarea.component';
+import { SelectComponent } from '../select/select.component';
+import { CheckboxComponent } from '../checkbox/checkbox.component';
+import { CheckboxGroupComponent } from '../checkbox/checkbox-group.component';
+import { RadioComponent } from '../radio/radio.component';
+import { RadioGroupComponent } from '../radio/radio-group.component';
 
 const meta: Meta<HeroComponent> = {
   title: 'Layout/Hero',
@@ -1062,7 +1070,7 @@ export const PrimaryActionFocus: Story = {
     docs: {
       description: {
         story:
-          '3.58.1 (request 080, kit-gap-hero-focus-ring): a focused `variant="primary"` button (`lc-button` and `a[lcButton]`) on an `lc-hero` band gets a ring that holds 3:1 against the band and the fill. The outline (2 px at a 2 px offset) takes the band ink, white on the dark bands and aurora, `neutral-800` on `variant="light"`; under it a 3 px white shadow fills the gap next to the pill. Computed minimums: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), neutral-800 at least 10.57 on the pastels, the white gap 6.21 on the fill (9.13 hover, 13.17 active), the same in both themes; before it was primary-500, 1.05 to 2.03 on the bands and 1.42 on the fill. A focused loading button is opaque, as `inverse`. Forced colours: `Highlight`. Buttons inside `[hero-media]` (light cards there) keep the default ring; other variants on a band should use `inverse`, `inverse-outline` or `inverse-ghost`. In the story view the first CTA is focused with Tab on load; tab on to see the others.',
+          '3.58.1 (request 080, kit-gap-hero-focus-ring): a focused `variant="primary"` button (`lc-button` and `a[lcButton]`) on an `lc-hero` band gets a ring that holds 3:1 against the band and the fill. The outline (2 px at a 2 px offset) takes the band ink, white on the dark bands and aurora, `neutral-800` on `variant="light"`; under it a 3 px white shadow fills the gap next to the pill. Computed minimums: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), neutral-800 at least 10.57 on the pastels, the white gap 6.21 on the fill (9.13 hover, 13.17 active), the same in both themes; before it was primary-500, 1.05 to 2.03 on the bands and 1.42 on the fill. A focused loading button is opaque, as `inverse`. Forced colours: `Highlight`. Since 3.59 every other variant gets a ring that follows its surface: see *Focus Ring on Every Variant* and *Focus Ring on Surfaces*. In the story view the first CTA is focused with Tab on load; tab on to see the others.',
       },
     },
   },
@@ -1093,4 +1101,237 @@ export const PrimaryActionFocus: Story = {
     const cta = canvasElement.querySelector<HTMLElement>('lc-hero a.btn-primary');
     await waitFor(() => expect(canvasElement.ownerDocument.activeElement).toBe(cta));
   },
+};
+
+/** Tab to the first focusable element of the story, in the story view only (as *Primary Action Focus*). */
+const tabToFirst: Story['play'] = async ({ canvasElement, viewMode }) => {
+  if (viewMode !== 'story') return;
+  await userEvent.tab();
+  const first = canvasElement.querySelector<HTMLElement>('lc-hero .btn');
+  await waitFor(() => expect(canvasElement.ownerDocument.activeElement).toBe(first));
+};
+
+const EVERY_VARIANT_ROW = `
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; --lc-btn-overflow-wrap: anywhere;">
+    <a lcButton variant="primary" href="#primaer">Primär</a>
+    <a lcButton variant="secondary" href="#sekundaer">Sekundär</a>
+    <a lcButton variant="outline" href="#kontur">Kontur</a>
+    <a lcButton variant="ghost" href="#ghost">Ghost</a>
+    <a lcButton variant="danger" href="#loeschen">Löschen</a>
+    <a lcButton variant="warning" href="#warnung">Warnung</a>
+    <a lcButton variant="info" href="#hinweis">Hinweis</a>
+    <a lcButton variant="link" href="#mehr">Mehr erfahren</a>
+    <a lcButton variant="inverse" href="#invers">Invers</a>
+    <a lcButton variant="inverse-outline" href="#invers-kontur">Invers Kontur</a>
+    <a lcButton variant="inverse-ghost" href="#invers-ghost">Invers Ghost</a>
+    <lc-button variant="secondary">Speichern</lc-button>
+  </div>`;
+
+export const FocusRingOnEveryVariant: Story = {
+  name: 'Focus Ring on Every Variant',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 D, 080-s1): every button variant on an `lc-hero` band gets a focus ring that holds 3:1 against the band and its fill. On the band (body and `[hero-footer]`) the non-inverse variants take the 3.58.1 primary ring: the band ink as the outline (white on the dark bands and aurora, at least 4.58:1; `neutral-800` on `variant="light"`, at least 10.57) over a 3 px white gap (on the fills at least 4.61, secondary). `warning` (a light fill) gets a white outline over a 3 px #111827 gap (7.85 on the fill). The inverse variants keep their own ring. Forced colours: `Highlight`. Values floored, the same in both themes. Outline, ghost and link take the band\'s ink at rest (3.59, O2; see *Text on the Band*); the inverse variants are made for the dark bands. In the story view the first button is focused with Tab on load; tab on to see the others.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-hero title="Jede Variante auf dem Band" label="LIFECORNER" color="aurora" size="md" [grid]="true" borderRadius="none">
+          <p style="margin: 0 0 24px;">Fokus mit der Tab-Taste: der Ring hält auf dem Band und auf der Füllung.</p>
+          ${EVERY_VARIANT_ROW}
+        </lc-hero>
+        <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
+          ${EVERY_VARIANT_ROW}
+        </lc-hero>
+      </div>`,
+  }),
+  play: tabToFirst,
+};
+
+export const FocusRingOnSurfaces: Story = {
+  name: 'Focus Ring on Surfaces',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 D, 080-s2, s3): the ring follows the surface a button sits on. Inside `[hero-media]`, `lc-card`, `lc-next-step-card` or an element you mark `[hero-surface]` (your own card that paints its own surface), every non-inverse variant gets a two-tone ring (WCAG C40): a #111827 outline over a 3 px white gap, 17.73:1 between the tones, so one of them holds on any ground: #111827 on a white card 17.73, white on the dark-theme card at least 15, white on the band at least 4.58 (a button directly in `[hero-media]`). Buttons in the body and `[hero-footer]` keep the band ring. In the story view the first button (on the white `[hero-surface]` card in the body, where 3.58.1 drew white on white) is focused with Tab on load; tab on to see the others.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent, CardComponent, NextStepCardComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero title="Ringe folgen der Fläche" label="LIFECORNER" color="accent-purple" size="md" borderRadius="none">
+          <div hero-surface style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: var(--color-surface); color: var(--color-text-primary); --lc-btn-overflow-wrap: anywhere;">
+            <lc-button variant="primary">Übernehmen</lc-button>
+            <lc-button variant="ghost">Später</lc-button>
+          </div>
+          <div hero-media style="display: flex; flex-direction: column; gap: 16px; --lc-btn-overflow-wrap: anywhere;">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <lc-button variant="primary">Direkt auf dem Band</lc-button>
+              <lc-button variant="secondary">Sekundär</lc-button>
+            </div>
+            <lc-card title="Monatsstand">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <lc-button variant="primary">Freigeben</lc-button>
+                <lc-button variant="outline">Prüfen</lc-button>
+              </div>
+            </lc-card>
+          </div>
+          <div hero-footer>
+            <lc-next-step-card cardTitle="Nächster Schritt" message="Lade den Vertrag hoch." primaryLabel="Hochladen" secondaryLabel="Später" />
+          </div>
+        </lc-hero>
+      </div>`,
+  }),
+  play: tabToFirst,
+};
+
+const SETTLED_CHIPS = [
+  'Verträge', 'Fristen', 'Kosten', 'Versicherungen', 'Steuern', 'Wohnen', 'Mobilität',
+  'Gesundheit', 'Kinder', 'Haustiere', 'Energie', 'Internet', 'Abos', 'Vorsorge',
+];
+
+export const SettledOnLoad: Story = {
+  name: 'Settled on Load',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 B, life-os one-pager): the page of the report, an aurora band with 14 quiet chips, an `lc-input size="lg"`, a primary `a[lcButton]` and an inline link button. No CSS transition starts while it loads: measured 0 in Chromium and WebKit (`tools/agents/webkit-check.mjs --check=load`), as on the prerendered life-os page. Kit styles arrive with their components, so every element is styled once. Transitions on load come from a dev server that adds component styles later (`ng serve` with component-style HMR): measure settled pages on a production build, serve with `--no-hmr`, or run e2e with `reducedMotion: \'reduce\'`. See *Foundations › Sizes & Animation › Transitions on load*. Hover, focus and press keep their transitions.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ChipComponent, InputComponent, ButtonComponent, ButtonLinkComponent] },
+    props: { chips: SETTLED_CHIPS },
+    template: `
+      <div lang="de">
+        <lc-hero title="Alles, was deine Familie am Laufen hält." label="LIFECORNER" color="aurora" size="lg" borderRadius="none">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px;">
+            @for (chip of chips; track chip) {
+              <lc-chip variant="quiet" size="sm">{{ chip }}</lc-chip>
+            }
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; --lc-btn-overflow-wrap: anywhere;">
+            <lc-input size="lg" type="email" label="E-Mail-Adresse" placeholder="name@beispiel.de" style="flex: 1 1 16rem;" />
+            <a lcButton variant="primary" size="lg" href="#warteliste">Auf die Warteliste</a>
+          </div>
+          <p style="margin: 16px 0 0;"><lc-button variant="link" [inline]="true">So funktioniert's</lc-button></p>
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+const TEXT_ON_THE_BAND = `
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 16px; --lc-btn-overflow-wrap: anywhere;">
+    <lc-button variant="outline">Kontur</lc-button>
+    <lc-button variant="outline" tone="primary">Kontur primär</lc-button>
+    <lc-button variant="ghost">Ghost</lc-button>
+    <lc-button variant="link">Mehr erfahren</lc-button>
+    <lc-button variant="outline" [ariaPressed]="true">Kontur gedrückt</lc-button>
+    <lc-button variant="ghost" [ariaPressed]="true">Ghost gedrückt</lc-button>
+    <lc-button variant="ghost" [disabled]="true">Ghost deaktiviert</lc-button>
+  </div>
+  <p style="margin: 0 0 16px;">Ein Satz mit einem <lc-button variant="link" [inline]="true">eingebetteten Link</lc-button> auf dem Band.</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px;">
+    <lc-input type="email" label="E-Mail-Adresse" placeholder="name@beispiel.de" [required]="true" helperText="Wir schreiben dir einmal zum Start." />
+    <lc-input label="Vorname" value="Jo" [maxLength]="40" [showCharCount]="true" error="Bitte gib deinen ganzen Vornamen ein." />
+  </div>
+  <div hero-footer>
+    <lc-card title="Auf einer Karte">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; --lc-btn-overflow-wrap: anywhere;">
+        <lc-button variant="outline">Prüfen</lc-button>
+        <lc-button variant="ghost">Später</lc-button>
+      </div>
+    </lc-card>
+  </div>`;
+
+export const TextOnTheBand: Story = {
+  name: 'Text on the Band',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.59 (request 082 O2): content that uses the page's text colours takes the band's ink on an `lc-hero` band, in both themes. Outline buttons: ink border and text on the band's glass (8.17:1 on aurora, 13.30 on `variant=\"light\"`), on hover the inverted pill; ghost and link: the ink (6.21 on aurora, at least 4.58 on the dark bands, 12.03 on the pastels), ghost hover on the glass, link hover underlined; pressed outline and ghost: the light pressed look (7.85). `lc-input` on the band: label, helper, error and counter in the ink, the field in the light palette (fill at least 4.38:1 on the dark bands, border at least 3.48 on the pastels); the error keeps its red border. Before 3.59 these measured 1.00–2.85:1. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes: they paint their own surface. Your `--lc-button-*` hooks still win. Hover with the pointer to see the hover states.",
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, InputComponent, CardComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-hero title="Text auf dem Band" label="LIFECORNER" color="aurora" size="md" [grid]="true" borderRadius="none">
+          ${TEXT_ON_THE_BAND}
+        </lc-hero>
+        <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
+          ${TEXT_ON_THE_BAND}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+const FIELDS_ON_THE_BAND = `
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px; margin: 0 0 16px;">
+    <lc-textarea label="Nachricht" [required]="true" helperText="Höchstens 200 Zeichen." [maxLength]="200" [showCharacterCount]="true" />
+    <lc-select label="Thema" placeholder="Thema wählen" [required]="true" helperText="Wähle das passende Thema."
+               [options]="[{ value: 'finanzen', label: 'Finanzen' }, { value: 'vertraege', label: 'Verträge' }, { value: 'sonstiges', label: 'Sonstiges' }]" />
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px;">
+    <lc-checkbox-group legend="Was interessiert dich?" helpText="Mehrere Antworten sind möglich." [value]="['finanzen']">
+      <lc-checkbox value="finanzen" label="Finanzen" />
+      <lc-checkbox value="vertraege" label="Verträge" />
+    </lc-checkbox-group>
+    <lc-radio-group legend="Wie dürfen wir dich erreichen?" [value]="'email'">
+      <lc-radio value="email" label="E-Mail" />
+      <lc-radio value="telefon" label="Telefon" />
+    </lc-radio-group>
+    <lc-checkbox label="Ich stimme der Datenschutzerklärung zu" [required]="true" [error]="true" errorMessage="Bitte stimme zu, um fortzufahren." />
+  </div>
+  <div hero-footer>
+    <lc-card title="Auf einer Karte">
+      <lc-checkbox label="Newsletter abonnieren" [checked]="true" />
+    </lc-card>
+  </div>`;
+
+export const FieldsOnTheBand: Story = {
+  name: 'Fields on the Band',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.59 (request 082 O2a): `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` on an `lc-hero` band, in both themes, as `lc-input` (*Text on the Band*). Labels, legends, help, errors, the counter and the required `*` take the band's ink (4.60:1 on aurora, at least 4.58 on the dark bands, 10.57 on the pastels); the fields and boxes the light palette (fill `#fff` at least 4.58 on the dark bands, `lc-select` `#f9fafb` 4.38, border at least 3.48 on the pastels); a checked box or radio and the focus ring of a box or radio take the ink too (focus them with Tab). Before 3.59: 1.00–1.08:1 on the dark bands. An error keeps its message, `aria-invalid` and the red border of an unchecked box. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes. The `lc-select` panel opens on the page and keeps the page palette; other controls (`lc-switch`, `lc-datepicker`, `lc-combobox` …) keep it too: give them a surface.",
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: {
+      imports: [CardComponent, TextareaComponent, SelectComponent, CheckboxComponent, CheckboxGroupComponent, RadioComponent, RadioGroupComponent],
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-hero title="Felder auf dem Band" label="LIFECORNER" color="aurora" size="md" [grid]="true" borderRadius="none">
+          ${FIELDS_ON_THE_BAND}
+        </lc-hero>
+        <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
+          ${FIELDS_ON_THE_BAND}
+        </lc-hero>
+      </div>`,
+  }),
 };

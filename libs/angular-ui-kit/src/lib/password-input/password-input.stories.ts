@@ -146,7 +146,7 @@ export const LoginForm: Story = {
     template: `
       <div style="max-width: 360px;">
         <h3 style="margin: 0 0 4px; font-size: 20px; font-weight: 600;">Welcome back</h3>
-        <p style="margin: 0 0 20px; font-size: 13px; color: #666;">Enter your credentials to access your account.</p>
+        <p style="margin: 0 0 20px; font-size: 13px; color: var(--color-text-secondary);">Enter your credentials to access your account.</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-email-input label="Email" placeholder="you@example.com" [required]="true"></lc-email-input>
           <lc-password-input label="Password" placeholder="Enter password" [required]="true"></lc-password-input>
@@ -162,7 +162,7 @@ export const SignupForm: Story = {
     template: `
       <div style="max-width: 360px;">
         <h3 style="margin: 0 0 4px; font-size: 20px; font-weight: 600;">Create account</h3>
-        <p style="margin: 0 0 20px; font-size: 13px; color: #666;">Get started with a free account.</p>
+        <p style="margin: 0 0 20px; font-size: 13px; color: var(--color-text-secondary);">Get started with a free account.</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-email-input label="Email" placeholder="you@example.com" [required]="true" [validateOnInput]="true"></lc-email-input>
           <lc-password-input label="Password" placeholder="Create a password" [showStrengthMeter]="true" [showRequirements]="true" [required]="true"></lc-password-input>

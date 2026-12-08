@@ -190,7 +190,7 @@ describe('primary button focus ring on an lc-hero band (3.58.1, request 080)', (
       expect(LIGHT.map(([n]) => n)).toEqual(names);
     });
 
-    // Floored over the gradient; design §5 quotes them rounded (neutral 7.56, accent-violet 8.87).
+    // Floored over the gradient (design §5 floored since request 082).
     it('white outline on the dark bands: at least 4.58 (accent-purple)', () => {
       const values = Object.fromEntries(DARK.map((b) => [b[0], worst(WHITE, b)]));
       expect(values).toEqual({
@@ -212,11 +212,11 @@ describe('primary button focus ring on an lc-hero band (3.58.1, request 080)', (
       expect(ink).toEqual(hex('#1f2937'));
       const values = LIGHT.map((b) => worst(ink, b));
       expect(Math.min(...values)).toBe(10.57);
-      // White vs neutral-800, the two tones of the light ring (C40 needs 9); floored, design §5 rounds to 14.68.
+      // White vs neutral-800, the two tones of the light ring (C40 needs 9); floored since request 082.
       expect(floor2(ratio(WHITE, ink))).toBe(14.67);
     });
 
-    // Channel bound of every aurora stop (as hero.aurora-edge.spec.ts); design §5 rounds to 5.21 / 10.79.
+    // Channel bound of every aurora stop (as hero.aurora-edge.spec.ts); floored since request 082.
     it('aurora: white 6.21 at the lightest bound, 5.20 on a grid line; pastel aurora 10.78', () => {
       const lightest = channel(stopsOf(rule('.hero--aurora', hero)), Math.max);
       expect(floor2(ratio(WHITE, lightest))).toBe(6.21);
@@ -225,7 +225,7 @@ describe('primary button focus ring on an lc-hero band (3.58.1, request 080)', (
       expect(floor2(ratio(hex('#1f2937'), darkest))).toBe(10.78);
     });
 
-    // primary-600 / -700 / -800 in both themes; design §5 rounds the active value to 13.18.
+    // primary-600 / -700 / -800 in both themes; floored since request 082.
     it('the white gap on the fill at rest, hover and active: 6.21 / 9.13 / 13.17', () => {
       const fills = ['#1a6a79', '#144f5b', '#0d353d'].map((h) => floor2(ratio(WHITE, hex(h))));
       expect(fills).toEqual([6.21, 9.13, 13.17]);

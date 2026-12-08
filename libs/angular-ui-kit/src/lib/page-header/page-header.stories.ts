@@ -273,8 +273,8 @@ export const WithBreadcrumbs: Story = {
     props: args,
     template: `
       <lc-page-header [title]="title" [subtitle]="subtitle" [showDivider]="showDivider">
-        <nav slot="breadcrumbs" style="font-size:.875rem;color:#666">
-          Home · Workspace · <span style="color:#111;font-weight:500">Settings</span>
+        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--color-text-secondary)">
+          Home · Workspace · <span style="color: var(--color-text-primary);font-weight:500">Settings</span>
         </nav>
         <lc-button slot="actions" variant="primary">Save changes</lc-button>
       </lc-page-header>
@@ -456,8 +456,8 @@ export const FullExample: Story = {
         badge="Active"
         [showDivider]="true"
       >
-        <nav slot="breadcrumbs" style="font-size:.875rem;color:#666">
-          Workspaces · Engineering · <span style="color:#111">Project Phoenix</span>
+        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--color-text-secondary)">
+          Workspaces · Engineering · <span style="color: var(--color-text-primary)">Project Phoenix</span>
         </nav>
 
         <lc-button slot="actions" variant="secondary">Share</lc-button>

@@ -141,11 +141,27 @@ describe('lc-chip on a hero band and the emphasis / quiet variants (3.40, G-HV4)
       for (const [, , from, published] of bands) expect(published).toBe(from);
     });
 
-    it('the private properties paint nothing in the hero', () => {
-      for (const name of ['ink', 'glass', 'ring-gap', 'band-from']) {
-        const uses = [...heroCss.matchAll(new RegExp(`var\\(--_lc-hero-${name}`, 'g'))];
-        expect([name, uses.length]).toEqual([name, 0]);
+    // 3.59 (request 082 D, O2; reason: the owner's O-2 fix, review 082): was "the
+    // private properties paint nothing in the hero". The hero now reads its ink,
+    // glass and gap for projected page-ink content on the band: the focus ring
+    // (only under :focus-visible) and outline/ghost/link buttons and lc-input's
+    // texts (outside the surfaces). Still nothing of the hero's own markup reads
+    // them, and the band's dark stop is read nowhere. O2a (r2, owner 2026-12-08
+    // 17:05): 6 → 8 rules, the other fields' checked boxes / radios and their
+    // focus rings (rules 10, 11; their texts joined rule 6's list).
+    it('the private properties paint only projected buttons and field texts / boxes in the hero', () => {
+      expect([...heroCss.matchAll(/var\(--_lc-hero-band-from/g)]).toHaveLength(0);
+      const rules = [...heroCss.matchAll(/\n([^{}\n]+) \{[^{}]*var\(--_lc-hero-(?:ink|glass|ring-gap)/g)].map((m) => m[1]);
+      expect(rules).toHaveLength(8);
+      for (const selector of rules) {
+        expect(selector.startsWith(':host ::ng-deep ')).toBe(true);
+        expect(selector).toMatch(/\.btn|input-label|\.checkbox-box|\.radio-circle/);
+        expect(selector).not.toMatch(/\.hero/);
       }
+      // The ring reads the ink only under :focus-visible (082 D).
+      expect(rules.filter((s) => !s.includes(':not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *)'))).toEqual([
+        expect.stringMatching(/:focus-visible$/),
+      ]);
     });
   });
 });

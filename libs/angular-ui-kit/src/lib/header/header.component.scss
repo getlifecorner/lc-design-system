@@ -75,12 +75,18 @@
 // From 1024 px the nav sits in the row between brand and the end content.
 // Below, the nav takes a row of its own after them (order + full basis) and
 // its list wraps line by line, so a long German label or 200 % text never
-// scrolls sideways. DOM order stays brand → nav → end slot, which is the focus
-// order in both layouts.
+// scrolls sideways. 3.59 (request 082 C, WCAG 2.4.3): the nav is rendered
+// twice, `--inline` after the brand and `--row` after the end group, and
+// one shows per width, so the DOM and focus order are brand → nav → end from
+// 1024 px and brand → end → nav below (row by row).
 .lc-header__nav {
   display: flex;
   align-items: center;
   min-width: 0;
+}
+
+.lc-header__nav--row {
+  display: none;
 }
 
 .lc-header__nav-list {
@@ -145,6 +151,14 @@
     // Line the first link's text up with the brand above it (it follows the
     // link padding hook, 3.56).
     margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));
+  }
+
+  .lc-header--has-nav .lc-header__nav--inline {
+    display: none;
+  }
+
+  .lc-header--has-nav .lc-header__nav--row {
+    display: flex;
   }
 }
 
@@ -446,6 +460,13 @@ $hamburger-glyph: 24px;
   }
 }
 
+// 3.59 (request 082 C2, WCAG 2.4.3): the row copy of the context button
+// (`contextPlacement="below"`, after the end group in the DOM) shows only up
+// to 640 px, through the `.lc-header--context-below` rule below.
+.lc-header__context-info--row {
+  display: none;
+}
+
 // 3.36 (request 056, app-shell row 1): `contextBadge`. The button may grow to
 // 340 px: at 220 the name „September 2026 · Fassung 1“ (192 px) kept 89 px
 // beside „Freigegeben“. Name and badge share one row; the name keeps its
@@ -481,7 +502,7 @@ $hamburger-glyph: 24px;
 // is set only with a `contextName`). Up to 640 px the end group dissolves
 // (`display: contents`), so title, end slot, theme button and account menu
 // keep their first-row places while the context button takes a row of its
-// own after them (and after a has-nav header's nav row): as wide as the
+// own after them (before a has-nav header's nav row since 3.59): as wide as the
 // header, bleeding into its padding as the nav row does so the label's text
 // lines up with the brand, at least 44 px high, its texts start-aligned.
 // From 641 px nothing applies: the button sits in the end group as before.
@@ -491,6 +512,17 @@ $hamburger-glyph: 24px;
 
     .lc-header__end {
       display: contents;
+    }
+
+    // 3.59 (request 082 C): the nav row after the context row, as in the DOM.
+    .lc-header__nav--row {
+      order: 3;
+    }
+
+    // 3.59 (request 082 C2): the inline copy gives way to the row copy, which
+    // follows the account menu in the DOM, so the focus order is the rows'.
+    .lc-header__end > .lc-header__context-info {
+      display: none;
     }
 
     .lc-header__context-info {

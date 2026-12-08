@@ -4,6 +4,20 @@ export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type AvatarStatus = 'online' | 'offline' | 'away' | 'busy';
 
 /**
+ * 3.59 (request 082 O13): the status words that follow the name in the
+ * avatar's accessible name („David Park, online“).
+ */
+export type AvatarStatusLabels = Record<AvatarStatus, string>;
+
+/** English status words of `lc-avatar`; pass `statusLabels` for another language. */
+export const DEFAULT_AVATAR_STATUS_LABELS: Readonly<AvatarStatusLabels> = {
+  online: 'online',
+  offline: 'offline',
+  away: 'away',
+  busy: 'busy',
+};
+
+/**
  * How the browser loads the image (3.11.2, G-40). The same union as
  * `CharacterLoading`, kept separate because entries don't import each other.
  * - `eager`: no attribute, the browser default.
@@ -149,8 +163,27 @@ export class AvatarComponent {
    */
   loading = input<AvatarLoading>('eager');
 
-  /** Status indicator */
+  /**
+   * Status indicator. Shown as a dot with its own shape: online solid, away
+   * crescent, busy bar, offline hollow. 3.59 (request 082 O13): the status
+   * word follows the name in the accessible name („David Park, online“; words
+   * from `statusLabels`). With `decorative`, put the status into the
+   * control's own name.
+   * @default undefined
+   */
   status = input<AvatarStatus>();
+
+  /**
+   * 3.59 (request 082 O13): the status words that follow the name in the
+   * avatar's accessible name („David Park, online“), over the English
+   * defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy).
+   * German: `{ online: 'online', offline: 'offline', away: 'abwesend',
+   * busy: 'beschäftigt' }`. Only read with a `status`. A status left out, or
+   * given as `undefined`, `''` or only spaces, keeps its English word
+   * (request 082 N-6).
+   * @default {}
+   */
+  statusLabels = input<Partial<AvatarStatusLabels>>({});
 
   /**
    * Background of the initials: `default` (neutral) or a member colour
@@ -260,6 +293,21 @@ export class AvatarComponent {
    */
   ariaLabel = computed(() => {
     return this.alt() || this.name() || 'Avatar';
+  });
+
+  /**
+   * The box's accessible name: `ariaLabel()`, then the status word after a
+   * comma when there is a `status` (request 082 O13; the dot is hidden).
+   */
+  protected readonly accessibleName = computed(() => {
+    const status = this.status();
+    if (!status) {
+      return this.ariaLabel();
+    }
+    // A missing or blank word keeps the English default (request 082 N-6).
+    const given = this.statusLabels()?.[status];
+    const word = typeof given === 'string' && given.trim() !== '' ? given : DEFAULT_AVATAR_STATUS_LABELS[status];
+    return `${this.ariaLabel()}, ${word}`;
   });
 
   /** The size's px, written as the `<img>` `width` and `height` (G-40). */

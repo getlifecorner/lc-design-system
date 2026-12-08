@@ -154,7 +154,9 @@ export interface HeaderContextBadge {
  *   email in its header wrap instead of being cut.
  * - `contextPlacement="below"` (3.33): up to 640 px the context button
  *   (`contextName`) takes a full-width row of its own under the title instead
- *   of being hidden; from 641 px it sits in the end group as before.
+ *   of being hidden; from 641 px it sits in the end group as before. Since
+ *   3.59 the button is rendered twice (the row copy after the end group) and
+ *   CSS shows one, so the focus follows the rows (WCAG 2.4.3).
  * - `focusContext()` (3.34): moves the focus to the context button after the
  *   next render, e.g. after a choice in the sheet it opened (WCAG 2.4.3).
  * - `contextBadge` (3.36): the context's state as a badge inside the context
@@ -539,6 +541,9 @@ export class HeaderComponent {
   /** The context button (`contextName`), while it is rendered. */
   private readonly contextButton = viewChild<ElementRef<HTMLButtonElement>>('contextButton');
 
+  /** The row copy of the context button (`contextPlacement="below"`, 3.59), while it is rendered. */
+  private readonly contextButtonRow = viewChild<ElementRef<HTMLButtonElement>>('contextButtonRow');
+
   /** The `focusContext()` hook waiting for the next render. */
   private pendingContextFocus?: AfterRenderRef;
 
@@ -795,7 +800,7 @@ export class HeaderComponent {
   }
 
   /**
-   * Moves the focus to the context button after the next render (3.34), so a
+   * Moves the focus to the visible context button after the next render (3.34), so a
    * `contextName` set just before is already in its name. Call it right after
    * the choice, or when the sheet that changes the context closes. Does
    * nothing while the button isn't shown (no `contextName`, or up to 640 px
@@ -807,7 +812,13 @@ export class HeaderComponent {
     this.pendingContextFocus = afterNextRender(
       () => {
         this.pendingContextFocus = undefined;
-        this.contextButton()?.nativeElement.focus();
+        // 3.59 (082 C2): with `contextPlacement="below"` the button exists
+        // twice and CSS hides one. The inline copy first; if it didn't take
+        // the focus (hidden up to 640 px), the row copy.
+        const inline = this.contextButton()?.nativeElement;
+        inline?.focus();
+        if (inline?.matches(':focus')) return;
+        this.contextButtonRow()?.nativeElement.focus();
       },
       { injector: this.injector },
     );

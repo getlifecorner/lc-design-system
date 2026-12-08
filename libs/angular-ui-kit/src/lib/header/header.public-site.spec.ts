@@ -72,9 +72,10 @@ describe('HeaderComponent — public site (G-2)', () => {
 
     it('renders navItems as <nav aria-label><ul><li><a>, marking only the current page', () => {
       const { el } = render();
-      const nav = el.querySelector('nav.lc-header__nav');
+      // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group. Read the inline copy; both copies hold the same links.
+      const nav = el.querySelector('nav.lc-header__nav--inline');
       expect(nav?.getAttribute('aria-label')).toBe('Hauptnavigation');
-      const links = [...el.querySelectorAll<HTMLAnchorElement>('nav ul > li > a')];
+      const links = [...el.querySelectorAll<HTMLAnchorElement>('nav.lc-header__nav--inline ul > li > a')];
       expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
         ['Sicherheit', '/de/sicherheit'],
         ['So bauen wir', '/de/so-bauen-wir'],
@@ -87,7 +88,8 @@ describe('HeaderComponent — public site (G-2)', () => {
       const { fixture, el } = render();
       fixture.componentInstance.navItems.set([{ label: 'Roadmap', href: '/de/roadmap', current: true }]);
       fixture.detectChanges();
-      const links = el.querySelectorAll('nav a');
+      // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group. Read the inline copy.
+      const links = el.querySelectorAll('nav.lc-header__nav--inline a');
       expect(links.length).toBe(1);
       expect(links[0].getAttribute('aria-current')).toBe('page');
     });

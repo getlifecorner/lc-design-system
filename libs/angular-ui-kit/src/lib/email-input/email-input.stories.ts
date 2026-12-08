@@ -164,7 +164,7 @@ export const InviteForm: Story = {
     template: `
       <div style="max-width: 400px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Invite Team Members</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: #666;">Send invitations to join your workspace.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Send invitations to join your workspace.</p>
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <lc-email-input label="Email 1" placeholder="colleague@company.com" [required]="true" [validateOnInput]="true"></lc-email-input>
           <lc-email-input label="Email 2" placeholder="colleague@company.com" [validateOnInput]="true"></lc-email-input>

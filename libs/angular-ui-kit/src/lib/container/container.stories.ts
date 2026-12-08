@@ -107,21 +107,21 @@ export const PageLayout: Story = {
   name: 'Page Layout (Composition)',
   render: () => ({
     template: `
-      <div style="background: #f5f5f5; padding: 24px 0;">
+      <div style="background: var(--color-surface-sunken); padding: 24px 0;">
         <lc-container size="lg">
           <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Project Dashboard</h2>
-          <p style="margin: 0 0 16px; color: #666; font-size: 14px;">Overview of your project metrics and recent activity.</p>
+          <p style="margin: 0 0 16px; color: var(--color-text-secondary); font-size: 14px;">Overview of your project metrics and recent activity.</p>
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-              <div style="font-size: 12px; color: #666;">Tasks</div>
+            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Tasks</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">42</div>
             </div>
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-              <div style="font-size: 12px; color: #666;">Completed</div>
+            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Completed</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">28</div>
             </div>
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-              <div style="font-size: 12px; color: #666;">Team</div>
+            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+              <div style="font-size: 12px; color: var(--color-text-secondary);">Team</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">7</div>
             </div>
           </div>

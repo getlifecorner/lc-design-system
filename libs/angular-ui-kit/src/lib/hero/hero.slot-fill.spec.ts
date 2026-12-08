@@ -87,7 +87,8 @@ describe('lc-hero — slot contrast (3.37, request 057, monatsstand row 1)', () 
     expect(body).not.toMatch(/opacity/);
     expect(rule(heroCss, '.hero--light .hero__body')).toMatch(/^\s*color: rgba\(31, 41, 55, 0\.75\);\s*$/);
     // No rule of the hero dims the body (or anything) through opacity, apart from the light variant's label.
-    const dimmed = [...heroCss.matchAll(/\n([^{}\n]+) \{[^{}]*opacity:/g)].map((m) => m[1]);
+    // 3.59 (request 082 D): `opacity: 1` doesn't dim (a focused loading button stays opaque), so it isn't counted.
+    const dimmed = [...heroCss.matchAll(/\n([^{}\n]+) \{[^{}]*opacity:(?!\s*1;)/g)].map((m) => m[1]);
     expect(dimmed).toEqual(['.hero--light .hero__label']);
   });
 

@@ -109,13 +109,13 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
-        <div style="border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Small" message="Compact empty state" icon="inbox" size="sm"></lc-empty-state>
         </div>
-        <div style="border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Medium" message="Default empty state" icon="inbox" size="md"></lc-empty-state>
         </div>
-        <div style="border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Large" message="Prominent empty state" icon="inbox" size="lg"></lc-empty-state>
         </div>
       </div>`,
@@ -126,7 +126,7 @@ export const InCard: Story = {
   name: 'Inside a Card (Composition)',
   render: () => ({
     template: `
-      <div style="max-width: 400px; border: 1px solid #eee; border-radius: 12px; padding: 32px;">
+      <div style="max-width: 400px; border: 1px solid var(--color-border); border-radius: 12px; padding: 32px;">
         <lc-empty-state
           heading="No activity yet"
           message="Once your team starts working, activity will appear here."

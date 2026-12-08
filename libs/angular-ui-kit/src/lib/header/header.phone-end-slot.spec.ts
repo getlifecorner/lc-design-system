@@ -110,7 +110,9 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
     it('AC-13: focus order logo, nav, language link, CTA; each name read once', () => {
       const { fixture, el } = render();
       const site = el.querySelector('#site') as HTMLElement;
-      const focusable = [...site.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+      // 3.59 (request 082 C, AC-12/13): the nav exists twice; the row copy (shown below 1024 px) follows the end group.
+      // From 1024 px (inline copy shown, row copy display: none) the order is as before.
+      const focusable = [...site.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((f) => !f.closest('.lc-header__nav--row'));
       expect(focusable.map((f) => computedName(site, f))).toEqual([
         'LifeCorner – Startseite',
         'Fragen',

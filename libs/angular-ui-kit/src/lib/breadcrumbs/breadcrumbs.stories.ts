@@ -113,15 +113,15 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">Small</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">Small</div>
           <lc-breadcrumbs [items]="items" size="sm"></lc-breadcrumbs>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">Medium (default)</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">Medium (default)</div>
           <lc-breadcrumbs [items]="items" size="md"></lc-breadcrumbs>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 4px;">Large</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px;">Large</div>
           <lc-breadcrumbs [items]="items" size="lg"></lc-breadcrumbs>
         </div>
       </div>`,
@@ -139,13 +139,13 @@ export const InPageHeader: Story = {
   name: 'In Page Header (Composition)',
   render: () => ({
     template: `
-      <div style="max-width: 600px; border-bottom: 1px solid #eee; padding-bottom: 16px;">
+      <div style="max-width: 600px; border-bottom: 1px solid var(--color-border); padding-bottom: 16px;">
         <lc-breadcrumbs
           [items]="items"
           size="sm"
         ></lc-breadcrumbs>
         <h2 style="margin: 8px 0 4px; font-size: 22px; font-weight: 600;">Project Settings</h2>
-        <p style="margin: 0; font-size: 13px; color: #666;">Manage your project configuration and team members.</p>
+        <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">Manage your project configuration and team members.</p>
       </div>`,
     props: {
       items: [
@@ -167,7 +167,7 @@ export const StateNavigation: Story = {
           [items]="items"
           (itemClick)="onItemClick($event)"
         ></lc-breadcrumbs>
-        <p style="margin: 8px 0 0; font-size: 13px; color: #666;">
+        <p style="margin: 8px 0 0; font-size: 13px; color: var(--color-text-secondary);">
           Items without <code>url</code> render as buttons and emit
           <code>itemClick</code> — useful when a click should change in-memory
           state instead of navigating to a route.

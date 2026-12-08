@@ -162,7 +162,7 @@ export const Default: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 280px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid #ddd; background: white; cursor: pointer;">Account ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: white; cursor: pointer;">Account ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -186,7 +186,7 @@ export const WithDividers: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 300px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid #ddd; background: white; cursor: pointer;">Actions ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: white; cursor: pointer;">Actions ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -209,7 +209,7 @@ export const WithDisabled: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid #ddd; background: white; cursor: pointer;">More ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: white; cursor: pointer;">More ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -232,7 +232,7 @@ export const FileMenu: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 6px 10px; border-radius: 4px; border: 1px solid #ddd; background: white; cursor: pointer; font-size: 18px;">⋮</button>
+          <button trigger style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--color-border); background: white; cursor: pointer; font-size: 18px;">⋮</button>
         </lc-menu>
       </div>`,
   }),
@@ -257,7 +257,7 @@ export const CompactSize: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 220px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size" [minWidth]="minWidth">
-          <button trigger style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ddd; background: white; cursor: pointer; font-size: 14px;">Edit ▾</button>
+          <button trigger style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border); background: white; cursor: pointer; font-size: 14px;">Edit ▾</button>
         </lc-menu>
       </div>`,
   }),

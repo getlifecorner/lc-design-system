@@ -77,8 +77,12 @@ Animation values for consistent transitions and motion.
 ## Usage
 
 ```css
-transition: all var(--animation-duration-fast) var(--animation-easing-easeInOut);
+transition:
+  color var(--animation-duration-fast) var(--animation-easing-easeInOut),
+  background-color var(--animation-duration-fast) var(--animation-easing-easeInOut);
 ```
+
+List the properties that change; never `all`: late CSS or a size change then animates size and spacing too. The kit's own rules use lists since 3.59 (`.btn` since 3.11.2).
 
 ## Example
 
@@ -94,3 +98,19 @@ transition: all var(--animation-duration-fast) var(--animation-easing-easeInOut)
 </div>
 
 > **Tip:** Keep animations short (max 300ms) and use `prefers-reduced-motion` for accessibility.
+
+## Transitions on load
+
+A page built with the kit starts no CSS transition while it loads: measured 0 in Chromium, WebKit and Firefox, on prerendered HTML without JavaScript and in the client-rendered story *Layout › Hero › Settled on Load* (3.59, request 082). Kit styles arrive with their components (inlined in the JavaScript bundle or as `<style>` in prerendered HTML), so every element is styled once, with its final values.
+
+Transitions run on load only when a component's CSS arrives *after* its elements were first styled. Angular's dev server does that with component-style hot reload (`ng serve`, on by default): it adds each component's CSS as a `<link rel="stylesheet">` when the component is created, and every declared transition then runs from the browser defaults to the styled values (colours on chips, buttons and fields).
+
+The same happens when the theme class (`light`, `system`) reaches `<html>` after the page rendered: without it the dark look applies, so in the light theme every themed colour changes once and its transition runs (Storybook's own theme decorator does this: 6 transitions on *Settled on Load* in light, 0 in dark). Write the class into your HTML (`<html class="light">`) or set it before the app starts.
+
+To measure a settled page (e2e, screenshots):
+
+- measure a production build (`ng build`, prerendered or served statically), or
+- serve with `ng serve --no-hmr`, or
+- run the browser with reduced motion (Playwright `reducedMotion: 'reduce'`): the kit's global rule then sets `transition-duration: 0.01ms`.
+
+Hover, focus and press transitions are not affected. No class or setting is needed in your app.

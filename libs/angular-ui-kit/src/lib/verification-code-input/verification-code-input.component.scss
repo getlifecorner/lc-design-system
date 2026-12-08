@@ -38,7 +38,9 @@
   border-radius: var(--border-radius-md);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-  transition: all 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
 
   // A 2 px outline on the border (F-15): a filled digit already has the
   // primary border, so the 20 % halo (1.28:1 light) was its only cue.

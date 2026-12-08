@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { AVATAR_MEMBER_COLORS, AvatarComponent } from './avatar.component';
+import { AVATAR_MEMBER_COLORS, AvatarComponent, DEFAULT_AVATAR_STATUS_LABELS } from './avatar.component';
 
 /** WCAG relative luminance of a #rrggbb colour. */
 function luminance(hex: string): number {
@@ -250,6 +250,78 @@ describe('AvatarComponent', () => {
 
       const avatar = avatarElement.querySelector('.lc-avatar');
       expect(avatar?.getAttribute('aria-label')).toBe('User Avatar');
+    });
+  });
+
+  // 3.59 (request 082 O13, WCAG 1.3.1 / 4.1.2): the children of an `img` are
+  // presentational, so the dot's own label was never announced. The status
+  // word now follows the name in the box's name; the dot is hidden.
+  describe('Status in the accessible name (request 082 O13)', () => {
+    const box = () => avatarElement.querySelector('.lc-avatar') as HTMLElement;
+    const dot = () => avatarElement.querySelector('.lc-avatar__status') as HTMLElement;
+    const set = (inputs: Record<string, unknown>) => {
+      for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+      fixture.detectChanges();
+    };
+
+    it.each([
+      ['online', 'John Doe, online'],
+      ['offline', 'John Doe, offline'],
+      ['away', 'John Doe, away'],
+      ['busy', 'John Doe, busy'],
+    ])('names a %s avatar "%s"', (status, name) => {
+      set({ name: 'John Doe', status });
+      expect([box().getAttribute('role'), box().getAttribute('aria-label')]).toEqual(['img', name]);
+    });
+
+    it('takes the words from statusLabels (German)', () => {
+      set({ name: 'John Doe', status: 'away', statusLabels: { online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' } });
+      expect(box().getAttribute('aria-label')).toBe('John Doe, abwesend');
+      set({ status: 'busy' });
+      expect(box().getAttribute('aria-label')).toBe('John Doe, beschäftigt');
+    });
+
+    it('falls back to the English word for a status missing from partial labels', () => {
+      set({ name: 'John Doe', status: 'offline', statusLabels: { away: 'abwesend' } });
+      expect(box().getAttribute('aria-label')).toBe('John Doe, offline');
+      expect(DEFAULT_AVATAR_STATUS_LABELS).toEqual({ online: 'online', offline: 'offline', away: 'away', busy: 'busy' });
+    });
+
+    // 3.59 (request 082 N-6): the spread merge gave „John Doe, undefined“ / „John Doe, “.
+    it.each([
+      ['undefined', undefined],
+      ['empty', ''],
+      ['blank', '   '],
+    ])('an %s word keeps the English word', (_kind, word) => {
+      set({ name: 'John Doe', status: 'away', statusLabels: { away: word, busy: 'beschäftigt' } });
+      expect(box().getAttribute('aria-label')).toBe('John Doe, away');
+      set({ status: 'busy' });
+      expect(box().getAttribute('aria-label')).toBe('John Doe, beschäftigt');
+    });
+
+    it('follows alt, then name, then "Avatar"', () => {
+      set({ status: 'online' });
+      expect(box().getAttribute('aria-label')).toBe('Avatar, online');
+      set({ src: 'https://example.com/a.jpg', alt: 'Lena Brandt', name: 'Lena' });
+      expect(box().getAttribute('aria-label')).toBe('Lena Brandt, online');
+      // The public `ariaLabel()` stays the name alone.
+      expect(component.ariaLabel()).toBe('Lena Brandt');
+    });
+
+    it('hides the dot: aria-hidden, no aria-label', () => {
+      set({ name: 'John Doe', status: 'online' });
+      expect([dot().getAttribute('aria-hidden'), dot().hasAttribute('aria-label'), dot().hasAttribute('role')]).toEqual(['true', false, false]);
+    });
+
+    it('decorative with a status: no role, no name, box hidden', () => {
+      set({ name: 'John Doe', status: 'busy', decorative: true });
+      expect([box().hasAttribute('role'), box().hasAttribute('aria-label'), box().getAttribute('aria-hidden')]).toEqual([false, false, 'true']);
+    });
+
+    it('without a status the name is unchanged, and statusLabels alone changes nothing', () => {
+      set({ name: 'John Doe', statusLabels: { online: 'da' } });
+      expect(box().getAttribute('aria-label')).toBe('John Doe');
+      expect(dot()).toBeNull();
     });
   });
 

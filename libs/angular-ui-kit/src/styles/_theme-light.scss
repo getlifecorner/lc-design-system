@@ -555,3 +555,16 @@ lc-hero lc-chip {
 lc-hero lc-note {
   @include -light-theme-colors;
 }
+
+// Fields on an `lc-hero` band (3.59, request 082 O2 and O2a): the dark field
+// (#1a2c3a) measured 1.08:1 on the bands and its border 1.77, a dark box
+// 1.05. The light field holds 4.38:1 or more on the dark bands (#fff of
+// lc-textarea and the boxes 4.58), its border #6b7280 3.48 or more on the
+// pastels. Texts, `*`, checked borders and box rings take the band's ink
+// (hero styles); the groups need no block (their texts are hero rules, their
+// boxes are lc-checkbox / lc-radio). Not inside a surface the hero knows (as
+// its rings). Its own block, not part of the list above (theme-modes.spec).
+// A no-op in light.
+lc-hero :is(lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  @include -light-theme-colors;
+}

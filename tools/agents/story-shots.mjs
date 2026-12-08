@@ -18,6 +18,10 @@
  *        [--axe[=<tags>]]
  *        [--out=tmp/story-shots] [--compare=<baseline dir>]
  *
+ * --full shoots the whole page: the viewport grows to the content height before
+ * a plain capture (no captureBeyondViewport, request 082 T-1), and the shot is
+ * clipped to the content height.
+ *
  * --forced-colors also emulates `forced-colors: active` (Windows high
  * contrast), for the forced-colors rules of a component (request 021). The
  * file names stay the same, so give such a run its own --out directory.
@@ -267,10 +271,20 @@ try {
           const measure = typeof args.measure === 'string' ? await evaluate(`(async () => (${args.measure}))()`) : undefined;
           let clip;
           if (args.full) {
-            const { cssContentSize } = await page.send('Page.getLayoutMetrics');
-            clip = { x: 0, y: 0, width, height: Math.ceil(cssContentSize.height), scale: 1 };
+            // Request 082 T-1: `captureBeyondViewport` resized the frame only for the capture and sometimes
+            // painted text from a stale layout (the hero's inline link at 14 instead of 18 px). Grow the
+            // viewport to the content height first, let the page lay out and paint, then take a plain
+            // viewport capture, clipped to the content height (as before).
+            const contentHeight = async () => Math.ceil((await page.send('Page.getLayoutMetrics')).cssContentSize.height);
+            const fullHeight = await contentHeight();
+            if (fullHeight > height) {
+              await page.send('Emulation.setDeviceMetricsOverride', { width, height: fullHeight, deviceScaleFactor: 1, mobile: false });
+              await evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))');
+              await new Promise((r) => setTimeout(r, 150));
+            }
+            clip = { x: 0, y: 0, width, height: Math.min(Math.max(fullHeight, height), await contentHeight()), scale: 1 };
           }
-          const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: !!clip, ...(clip && { clip }) });
+          const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, ...(clip && { clip }) });
           const name = `${story}--${width}-${theme}.png`;
           const file = join(out, name);
           const png = Buffer.from(data, 'base64');

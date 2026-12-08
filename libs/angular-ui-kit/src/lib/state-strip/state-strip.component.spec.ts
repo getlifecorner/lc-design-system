@@ -96,6 +96,19 @@ describe('StateStripComponent (3.36, request 056)', () => {
       render({ segments: mixed, stateLabels: { warning: 'teilweise geladen' } });
       expect(grid()?.getAttribute('aria-label')).toBe('1 succeeded, 2 teilweise geladen, 1 failed, 1 pending');
     });
+
+    // 3.59 (request 082 N-6): the spread merge gave „2 undefined“ / „2 “.
+    it('an undefined, empty or blank word keeps the English word; a given word is used as is', () => {
+      const mixed: StateStripSegment[] = [
+        { state: 'neutral', label: 'a' },
+        { state: 'warning', label: 'b' },
+        { state: 'success', label: 'c' },
+        { state: 'error', label: 'd' },
+      ];
+      render({ segments: mixed, stateLabels: { success: undefined, warning: '', error: '   ', neutral: 'ausstehend' } });
+      expect(grid()?.getAttribute('aria-label')).toBe('1 succeeded, 1 with warnings, 1 failed, 1 ausstehend');
+      expect(computedName(host(), cells()[1])).toBe('b, with warnings');
+    });
   });
 
   describe('AC-3: one Tab stop, arrows, caption', () => {

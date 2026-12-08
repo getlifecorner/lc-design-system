@@ -153,7 +153,7 @@ export const DestructiveConfirmation: Story = {
         <div slot="header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <lc-icon name="exclamation-triangle" size="md" color="var(--color-error-default)" [decorative]="true"></lc-icon>
-            <h2 style="color: #991b1b;">Delete Account</h2>
+            <h2 style="color: var(--color-text-error);">Delete Account</h2>
           </div>
         </div>
         <div slot="body">

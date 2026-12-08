@@ -100,15 +100,15 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Small</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Small</div>
           <lc-toggle-group [options]="options" selected="1m" size="sm"></lc-toggle-group>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Medium (default)</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Medium (default)</div>
           <lc-toggle-group [options]="options" selected="1m" size="md"></lc-toggle-group>
         </div>
         <div>
-          <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Large</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Large</div>
           <lc-toggle-group [options]="options" selected="1m" size="lg"></lc-toggle-group>
         </div>
       </div>`,
@@ -148,13 +148,13 @@ export const ViewSwitcher: Story = {
           <lc-toggle-group [options]="viewOptions" selected="grid" size="sm"></lc-toggle-group>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-          <div style="border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
             <div style="font-weight: 500;">Project Alpha</div>
-            <div style="font-size: 12px; color: #666; margin-top: 4px;">3 tasks remaining</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">3 tasks remaining</div>
           </div>
-          <div style="border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
             <div style="font-weight: 500;">Project Beta</div>
-            <div style="font-size: 12px; color: #666; margin-top: 4px;">7 tasks remaining</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">7 tasks remaining</div>
           </div>
         </div>
       </div>`,

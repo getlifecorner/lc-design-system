@@ -252,7 +252,8 @@ AppHeaderComponent - Global application header for the LifeCorner shell
   below it takes a second row and wraps, links are 44 px high. Label: \`navAriaLabel\`.
 - \`[slot='end']\` — content at the end of the first row, e.g. a language link
   (\`<a slot="end" lcButton variant="ghost" hreflang="en" lang="en">\`). DOM and focus
-  order: brand → nav → end slot.
+  order follow the rows (3.59): brand → nav → end slot from 1024 px, brand → end slot → nav
+  below, where the nav is the second row (see *Tab Order on Two Rows*).
 - \`showUserMenu\` (default \`true\`) hides the account menu, \`titleTag\` renders the
   title as \`h1 | h2 | h3 | p | span | div\` (default \`h1\`), \`sticky\` (default
   \`true\`) can be switched off.
@@ -1260,7 +1261,7 @@ export const MiddleSlotAndMenuEntries: Story = {
     docs: {
       description: {
         story:
-          'The middle slot sits on the brand’s row after the nav (DOM and focus order brand → nav → middle → end) and shrinks before the end group wraps. `userMenuItems` appear between Profil and Abmelden as plain `menuitem`s; their clicks go to `userMenuItemClick`. The second header’s logo is a `<span>` named by its `alt`, not a tab stop.',
+          'The middle slot sits on the brand’s row after the nav (DOM and focus order brand → nav → middle → end from 1024 px; below, where the nav is the second row, brand → middle → end → nav since 3.59) and shrinks before the end group wraps. `userMenuItems` appear between Profil and Abmelden as plain `menuitem`s; their clicks go to `userMenuItemClick`. The second header’s logo is a `<span>` named by its `alt`, not a tab stop.',
       },
     },
     controls: { include: ['title', 'userName', 'userEmail', 'userMenuItems', 'homeLink', 'userMenuItemClick'] },
@@ -1360,6 +1361,45 @@ export const CustomLogoWithSizes: Story = {
         </lc-header>
         <lc-header title="Acme Family" subtitle="Household book" [logoDecorative]="true" [logoEmblemSrc]="mark" [logoDarkEmblemSrc]="markDark"
                    logoEmblemSrcWidth="64" logoEmblemSrcHeight="64" userName="Sarah Connor" userEmail="sarah@example.com" [sticky]="false" />
+      </div>`,
+  }),
+};
+
+/**
+ * 3.59 (request 082 C, life-os UX review 2026-12-08, WCAG 2.4.3): the tab
+ * order follows the rows when the nav takes a row of its own.
+ */
+export const TabOrderOnTwoRows: Story = {
+  name: 'Tab Order on Two Rows',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 C, WCAG 2.4.3): below 1024 px the nav is the second row, under the brand and the end group. The header renders the nav twice, once after the brand (shown from 1024 px) and once after the end group (shown below), and CSS shows one, so the tab and reading order follow the rows: logo, end slot, nav links below 1024 px; logo, nav, end slot from 1024 px (as before). The hidden copy is `display: none`: out of the tab order and the accessibility tree, one nav landmark at a time. First a header with nav and end slot (language link and CTA), then one with `[slot=middle]` (on row 1, before the end group below 1024 px), then `contextPlacement="below"` with a nav: up to 640 px the context row comes before the nav row, as in the DOM. German. Tab through at 360, 768 and 1280 px.',
+      },
+    },
+  },
+  render: () => ({
+    props: { page: onePagerPages[0] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
+        <lc-header size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+                   homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+          <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
+             [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
+          <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+        </lc-header>
+        <lc-header size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+                   homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+          <a slot="middle" lcButton variant="ghost" size="lg" href="#suche">Suchen</a>
+          <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+        </lc-header>
+        <lc-header size="sm" [sticky]="false" title="LifeCorner" titleTag="span" contextPlacement="below"
+                   contextLabel="Haushalt" contextName="Familie Apfelbaum" contextAriaLabel="Haushalt wählen"
+                   [navItems]="page.nav" [navAriaLabel]="page.navLabel"
+                   userName="Johanna Müller" userMenuAriaLabel="Menü für Johanna Müller" profileLabel="Einstellungen" logoutLabel="Abmelden" />
       </div>`,
   }),
 };

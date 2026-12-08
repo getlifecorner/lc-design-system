@@ -612,6 +612,39 @@ const EXPECT_IN_HTML = [
       && /\saria-busy="false"/.test(ist) && !/\bbtn-loading\b/.test(ist)
       && /\.lc-table__actions\[_ngcontent-[^\]]*\]\s*\.btn\.btn-loading\s*>\s*\.loading-spinner\s*\{\s*position:\s*absolute;\s*inset:\s*0;\s*margin:\s*auto;?\s*\}/.test(html);
   }],
+  // 3.59 (request 082, probe-359.ts, AC-7): lc-footer layout="row" before JS (life-os kit-gap-footer-row).
+  ['footer row: row classes and the row rule before JS (kit-gap-footer-row)', (html) => {
+    const footer = html.match(/<div(?=[^>]*\sid="compat-footer-359")[^>]*>([^]*?)<\/lc-footer>/)?.[1] ?? '';
+    return /<footer(?=[^>]*\sclass="[^"]*\bfooter--row\b)(?=[^>]*\sclass="[^"]*\bfooter--dark\b)(?![^>]*\bfooter--compact\b)[^>]*>/.test(footer)
+      && /<nav(?=[^>]*\sclass="footer__sections footer__sections--row")(?=[^>]*\saria-label="Rechtliches und Kontakt")[^>]*>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sclass="footer__links footer__links--row")/.test(footer)
+      && (footer.match(/<a(?=[^>]*\sclass="footer__link)/g) ?? []).length === 4
+      && !/<h[2-6]/.test(footer)
+      && /\.footer--row\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*flex;\s*flex-wrap:\s*wrap;\s*align-items:\s*center;/.test(html);
+  }],
+  // 3.59 (request 082 C, AC-12): the nav twice, the row copy after the end group, one shown per width by CSS before JS.
+  ['header nav copies: inline before the end group, row copy after it, CSS picks one per width (082 C)', (html) =>
+    /<nav(?=[^>]*\sclass="lc-header__nav lc-header__nav--inline")(?=[^>]*aria-label="Hauptnavigation")[^>]*>[^]*?<div[^>]*class="lc-header__end"[^]*?<nav(?=[^>]*\sclass="lc-header__nav lc-header__nav--row")(?=[^>]*aria-label="Hauptnavigation")[^>]*>[^]*?aria-current="page"/.test(html)
+      && /\.lc-header__nav--row\s*\{\s*display:\s*none;?\s*\}/.test(html)
+      && /\.lc-header--has-nav\s+\.lc-header__nav--inline\s*\{\s*display:\s*none;?\s*\}/.test(html)],
+  // 3.59 (request 082, probe-359.ts, AC-19): the surface ring of a button on a white card in an lc-hero (080-s3), CSS only.
+  ['hero: a button on a [hero-surface] card and the surface ring rule before JS (080-s3)', (html) =>
+    /<div(?=[^>]*\shero-surface)[^>]*>(?:<!--[^]*?-->|\s)*<lc-button[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-primary\b)/.test(html.match(/<div(?=[^>]*\sid="compat-hero-359")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '')
+      && /\[hero-surface\][^{}]*\)\s*\.btn:not\([^{}]*:focus-visible[^{}]*\{\s*outline-color:\s*#111827;\s*box-shadow:\s*0 0 0 3px var\(--color-neutral-white\);?\s*\}/.test(html)],
+  // 3.59 (request 082 G, probe-359.ts, AC-23, AC-25): lc-disclosure is a native
+  // details/summary in the HTML, the question an h3 inside the summary, the
+  // second item open, no ARIA state to update, and the rules before JS.
+  ['disclosure: details/summary with an h3, the second open, no aria-expanded, the rules before JS (G-OP28)', (html) => {
+    const d = html.match(/<div(?=[^>]*\sid="compat-disclosure-359")[^>]*>([^]*?)<\/lc-disclosure-group>/)?.[1] ?? '';
+    const items = d.match(/<details[^>]*>/g) ?? [];
+    return items.length === 2
+      && items.every((t) => /^<details(?=[^>]*\sclass="lc-disclosure\b[^"]*\blc-disclosure--grouped\b)/.test(t))
+      && !/\sopen\b/.test(items[0]) && /\sopen=""/.test(items[1])
+      && (d.match(/<summary[^>]*\sclass="lc-disclosure__summary"[^>]*>(?:<!--[^]*?-->|\s)*<h3[^>]*\sclass="lc-disclosure__heading"[^>]*>/g) ?? []).length === 2
+      && /Wer kann meine Daten sehen\?<\/h3>/.test(d)
+      && !/aria-expanded|aria-controls/.test(d)
+      && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*block;/.test(html)
+      && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]::-webkit-details-marker\s*\{\s*display:\s*none;?\s*\}/.test(html);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],
@@ -848,10 +881,16 @@ const EXPECT_IN_HTML = [
   // is a class and CSS only: the header carries the class, the context button is
   // in the page once with its name, and the ≤ 640 px rules (the end group
   // dissolved, the button's own row) are in the page's CSS before JS (052 AC-8).
-  ['header context row below: class, one button, the rules before JS (app-shell row 1, 052 AC-8)', (html) => {
+  // 3.59 (082 C2): plus one row copy after the end group, which CSS shows up to
+  // 640 px instead of the inline copy (both rules before JS).
+  ['header context row below: class, inline + row copy, the rules before JS (app-shell row 1, 052 AC-8, 082 C2)', (html) => {
     const h = html.match(/<lc-header(?=[^>]*\sid="compat-header-333")[^>]*>(?:(?!<\/lc-header>)[^])*<\/lc-header>/)?.[0] ?? '';
     return /<header[^>]*\sclass="[^"]*\blc-header--context-below\b/.test(h)
       && (h.match(/\sclass="lc-header__context-info"/g) ?? []).length === 1
+      && (h.match(/\sclass="lc-header__context-info lc-header__context-info--row"/g) ?? []).length === 1
+      && /<\/div>(?:<!--[^]*?-->)*<button[^>]*\sclass="lc-header__context-info lc-header__context-info--row"/.test(h)
+      && /\.lc-header__context-info--row\s*\{\s*display:\s*none;?\s*\}/.test(html)
+      && /\.lc-header--context-below\s+\.lc-header__end\s*>\s*\.lc-header__context-info\s*\{\s*display:\s*none;?\s*\}/.test(html)
       && /\saria-label="Monatsstand wählen, Monatsstand September 2026 · Fassung 1"/.test(h)
       && /@media\s*\(max-width:\s*640px\)\s*\{\s*\.lc-header--context-below\s*\{\s*justify-content:\s*flex-end;?\s*\}\s*\.lc-header--context-below\s+\.lc-header__end\s*\{\s*display:\s*contents;?\s*\}/.test(html);
   }],

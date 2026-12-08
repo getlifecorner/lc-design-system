@@ -17,7 +17,15 @@ const meta: Meta<AvatarComponent> = {
     status: {
       control: 'select',
       options: [undefined, 'online', 'offline', 'away', 'busy'],
-      description: 'Shows a colored dot indicator for user presence',
+      description:
+        'Shows a dot for user presence, a shape per status (3.59, request 082 X-1): online solid, away crescent, busy bar, offline hollow, each at least 3:1 against its ring. The status word is announced after the name (`statusLabels`, request 082 O13): „David Park, online“',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    statusLabels: {
+      control: 'object',
+      description:
+        "3.59 (request 082 O13): the status words after the name in the accessible name, over the English defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy). German: `{ online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' }`. Only read with a `status`",
+      table: { defaultValue: { summary: '{}' } },
     },
     name: { description: 'Full name — initials are extracted automatically (e.g. "John Doe" → "JD")' },
     src: { description: 'URL for the avatar image. Falls back to initials if the image fails to load' },
@@ -112,23 +120,23 @@ export const AllSizes: Story = {
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="text-align: center;">
           <lc-avatar name="Anna Bell" size="xs"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: #666;">xs</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xs</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Ben Carter" size="sm"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: #666;">sm</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">sm</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Clara Davis" size="md"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: #666;">md</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">md</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Daniel Evans" size="lg"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: #666;">lg</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">lg</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Emma Fischer" size="xl"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: #666;">xl</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xl</div>
         </div>
       </div>`,
   }),
@@ -141,19 +149,19 @@ export const StatusVariants: Story = {
       <div style="display: flex; align-items: center; gap: 24px;">
         <div style="text-align: center;">
           <lc-avatar name="Online User" size="lg" status="online"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: #666;">Online</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Online</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Away User" size="lg" status="away"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: #666;">Away</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Away</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Busy User" size="lg" status="busy"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: #666;">Busy</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Busy</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Offline User" size="lg" status="offline"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: #666;">Offline</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Offline</div>
         </div>
       </div>`,
   }),
@@ -168,28 +176,28 @@ export const TeamList: Story = {
           <lc-avatar name="Alice Johnson" size="md" status="online"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Alice Johnson</div>
-            <div style="font-size: 12px; color: #666;">Product Manager</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary);">Product Manager</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Bob Williams" size="md" status="busy"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Bob Williams</div>
-            <div style="font-size: 12px; color: #666;">Senior Engineer</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary);">Senior Engineer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Carol Martinez" size="md" status="away"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Carol Martinez</div>
-            <div style="font-size: 12px; color: #666;">UX Designer</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary);">UX Designer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Dan Lee" size="md" status="offline"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Dan Lee</div>
-            <div style="font-size: 12px; color: #666;">QA Engineer</div>
+            <div style="font-size: 12px; color: var(--color-text-secondary);">QA Engineer</div>
           </div>
         </div>
       </div>`,
@@ -440,3 +448,81 @@ export const SquareLetters: Story = {
   }),
 };
 
+/** 3.59 (request 082 O13): the status word follows the name in the accessible name, in German. */
+export const StatusLabelsDe: Story = {
+  name: 'Status Labels (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 O13): the status word follows the name in the avatar\'s accessible name („Jonas Weber, abwesend“). `statusLabels` gives the German words; the dot itself is hidden from assistive technology.',
+      },
+    },
+    controls: { include: [] },
+  },
+  render: () => ({
+    props: {
+      labels: { online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' },
+      people: [
+        { name: 'Lena Brandt', status: 'online', role: 'Produktmanagerin' },
+        { name: 'Jonas Weber', status: 'away', role: 'Softwareentwickler' },
+        { name: 'Aylin Demir', status: 'busy', role: 'UX-Designerin' },
+        { name: 'Tom Ek', status: 'offline', role: 'Qualitätssicherung' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+        @for (person of people; track person.name) {
+          <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
+            <lc-avatar [name]="person.name" size="lg" [status]="person.status" [statusLabels]="labels"></lc-avatar>
+            <div>
+              <div style="font-weight: 500;">{{ person.name }}</div>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">{{ person.role }}</div>
+            </div>
+          </div>
+        }
+      </div>`,
+  }),
+};
+
+/** 3.59 (request 082 X-1): the status dot at every size, square, on a member colour and on an image. */
+export const StatusSizes: Story = {
+  name: 'Status Sizes',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.59 (request 082 X-1, WCAG 1.4.1 / 1.4.11): each status has its own shape (online solid, away crescent, busy bar, offline hollow) and holds 3:1 against its ring in both themes; in forced colours the shapes stay. The dot shows whole over the edge of the disc. Rows: xs–xl, a square lg, an lg on an identity colour (`--lc-avatar-bg`) and lg images.',
+      },
+    },
+    controls: { include: [] },
+  },
+  render: () => ({
+    props: {
+      statuses: ['online', 'away', 'busy', 'offline'],
+      sizes: ['xs', 'sm', 'md', 'lg', 'xl'],
+      names: { online: 'Lena Brandt', away: 'Jonas Weber', busy: 'Aylin Demir', offline: 'Tom Ek' },
+      headers: { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' },
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(64px, max-content)); gap: 16px 24px; align-items: center; justify-items: center;">
+        @for (status of statuses; track status) {
+          <div style="font-size: 12px; color: var(--color-text-secondary);">{{ headers[status] }}</div>
+        }
+        @for (size of sizes; track size) {
+          @for (status of statuses; track status) {
+            <lc-avatar [size]="size" [name]="names[status]" [status]="status"></lc-avatar>
+          }
+        }
+        @for (status of statuses; track status) {
+          <lc-avatar size="lg" shape="square" [name]="names[status]" [status]="status"></lc-avatar>
+        }
+        @for (status of statuses; track status) {
+          <lc-avatar size="lg" style="--lc-avatar-bg: var(--color-member-3); --lc-avatar-color: var(--color-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
+        }
+        @for (status of statuses; track status) {
+          <lc-avatar size="lg" src="/assets/lifecorner-emblem.svg" alt="LifeCorner" [name]="names[status]" [status]="status"></lc-avatar>
+        }
+      </div>`,
+  }),
+};

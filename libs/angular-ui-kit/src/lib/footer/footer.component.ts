@@ -36,6 +36,12 @@ export interface FooterSection {
 
 export type FooterVariant = 'default' | 'primary' | 'dark' | 'neutral';
 
+/**
+ * How the footer lays out its links (`layout`): a column per section with its
+ * title, or the links of all sections in one wrapping row without titles.
+ */
+export type FooterLayout = 'columns' | 'row';
+
 /** Heading level of the section titles (`headingLevel`). */
 export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -58,7 +64,9 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * - Links: `current` page (`aria-current`), `rel`, `external` (new tab, with a
  *   text hint for screen readers — `externalLinkHint`); 44 px touch targets
  * - Copyright text display
- * - Compact single-row layout option
+ * - Compact single-row layout option (drops the sections)
+ * - Row layout (`layout="row"`): the links in one wrapping row with the
+ *   copyright, no section titles (a legal footer)
  * - Color variants (default, primary, dark, neutral)
  * - Optional top border
  *
@@ -77,8 +85,22 @@ export class FooterComponent {
   /** Whether to show a top border */
   showBorder = input<boolean>(true);
 
-  /** Compact layout (single row) */
+  /**
+   * Compact layout (single row): drops the `sections` and centres the bottom
+   * line. Does not apply to `layout="row"`.
+   * @default false
+   */
   compact = input<boolean>(false);
+
+  /**
+   * How the links are laid out. `'columns'`: a column per section with its
+   * title (as before). `'row'`: the links of all sections in one wrapping
+   * row, without titles; the `<nav>` keeps `navAriaLabel`; the copyright
+   * sits at the end of the row from 768 px and below the links on narrower
+   * screens. `compact` does not apply to `'row'`.
+   * @default 'columns'
+   */
+  layout = input<FooterLayout>('columns');
 
   /** Color variant */
   variant = input<FooterVariant>('default');
@@ -98,9 +120,13 @@ export class FooterComponent {
   protected footerClasses = computed(() => {
     const classes = ['footer', `footer--${this.variant()}`];
     if (this.showBorder()) classes.push('footer--bordered');
-    if (this.compact()) classes.push('footer--compact');
+    if (this.layout() === 'row') classes.push('footer--row');
+    else if (this.compact()) classes.push('footer--compact');
     return classes.join(' ');
   });
+
+  /** The links of all sections in order, for `layout="row"`. */
+  protected rowLinks = computed(() => this.sections().flatMap((section) => section.links));
 
   /** `rel` of a link: its own value, else `noopener noreferrer` for external links. */
   protected linkRel(link: FooterLink): string | null {

@@ -457,7 +457,7 @@ export const WithFooter: Story = {
         <p style="margin: 0 0 16px; font-size: 14px; color: var(--color-text-secondary); line-height: 1.5;">
           Renew now to keep access to all premium features including advanced analytics, priority support, and unlimited exports.
         </p>
-        <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+        <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--color-border);">
           <lc-button variant="ghost" size="sm">Remind Later</lc-button>
           <lc-button variant="primary" size="sm">Renew Now</lc-button>
         </div>
@@ -582,7 +582,7 @@ export const SectionCards: Story = {
         <lc-card variant="outlined" title="Projects" badge="2" badgeVariant="primary" subtitle="Each project maps to a Git repository." padding="lg">
           <lc-button card-header-action variant="primary" size="sm" iconLeft="plus">New project</lc-button>
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="padding: 10px 0; border-bottom: 1px solid #f3f4f6;">
+            <div style="padding: 10px 0; border-bottom: 1px solid var(--color-border);">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Sample Project</p>
               <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary);">Spec driven project</p>
             </div>

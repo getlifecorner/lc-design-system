@@ -116,6 +116,9 @@ export * from '@lifecorner/angular-ui-kit/progress-bar';
 // Divider Component
 export * from '@lifecorner/angular-ui-kit/divider';
 
+// Disclosure Component (3.59, request 082 G, G-OP28): native details/summary, no JavaScript
+export * from '@lifecorner/angular-ui-kit/disclosure';
+
 // Search Input Component
 export * from '@lifecorner/angular-ui-kit/search-input';
 

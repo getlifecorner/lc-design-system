@@ -667,3 +667,162 @@ $hero-colors: (
     margin-top: 3rem;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Focus rings of projected buttons (3.59, request 082 D, 080-s1 … s3)
+// ---------------------------------------------------------------------------
+// The ring follows the surface a button sits on, not its variant. The .btn
+// ring (primary-500) read 1.05–2.03:1 on the bands for every variant, and the
+// 3.58.1 primary band ring put a white ring on a white card.
+// - On the band (body, [hero-footer]): every non-inverse variant takes the
+//   3.58.1 band ring (the primary rule itself stays in the button sheet): the
+//   band's ink as the outline over a 3 px white shadow. Ink vs the bands at
+//   least 4.58 (white) / 10.57 (neutral-800 on the pastels); the white gap vs
+//   the fills at least 4.61 (secondary).
+// - Warning (a light fill): a white outline over a 3 px #111827 shadow; the
+//   dark gap 7.85 on the fill, the white outline at least 4.58 on the bands.
+// - On a surface ([hero-media], [hero-surface], lc-card, lc-next-step-card, or
+//   a .btn that is itself [hero-media]): a two-tone ring (WCAG C40), a
+//   #111827 outline over a 3 px white shadow, 17.73:1 between the tones, so
+//   one of them holds on any ground (white card, dark card, the band).
+//   $color-neutral-900 is literal: the token flips under the dark root.
+// Inverse variants keep their own rings. (0,4,0) for the band and warning
+// rules, (0,5,0) for the surface one, written after them; it also beats the
+// button's (0,4,1) primary band ring on a card in the body. Only focused:
+// at rest nothing changes.
+:host ::ng-deep .btn:not(.btn-primary, .btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
+  outline-color: var(--_lc-hero-ink);
+  box-shadow: 0 0 0 3px var(--color-neutral-white);
+}
+
+:host ::ng-deep .btn.btn-warning:focus-visible {
+  outline-color: var(--color-neutral-white);
+  box-shadow: 0 0 0 3px colors.$color-neutral-900;
+}
+
+:host ::ng-deep :is([hero-media], [hero-surface], lc-card, lc-next-step-card) .btn:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
+:host ::ng-deep .btn[hero-media]:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
+  outline-color: colors.$color-neutral-900;
+  box-shadow: 0 0 0 3px var(--color-neutral-white);
+}
+
+// A focused loading button keeps its ring opaque, as inverse and the 3.58.1
+// primary band ring do ((0,5,0) beats `.btn.btn-loading:focus-visible`).
+:host ::ng-deep .btn.btn-loading:not(.btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  :host ::ng-deep .btn:not(.btn-primary, .btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
+  :host ::ng-deep .btn.btn-warning:focus-visible,
+  :host ::ng-deep :is([hero-media], [hero-surface], lc-card, lc-next-step-card) .btn:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
+  :host ::ng-deep .btn[hero-media]:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page-ink content on the band (3.59, request 082 O2, review O-2)
+// ---------------------------------------------------------------------------
+// Outline, ghost and link buttons and the texts of lc-input kept the page
+// theme's ink on the fixed bands: 1.00–2.85:1. On the band they now take the
+// band's ink (white on the dark bands, neutral-800 on the pastels): at least
+// 4.58:1 (6.21 on aurora, 12.03 on the pastels in both themes). Not inside a
+// surface ([hero-media], [hero-surface], lc-card, lc-next-step-card), which
+// paints its own ground. The button hooks keep winning: only the last fallback
+// changes, through the tokens the button reads, set on the element.
+// 1. Outline at rest: band ink on the band's glass (8.17 on aurora). Direct,
+//    because its hover reads --color-neutral-white, which is also the ring gap.
+:host ::ng-deep .btn.btn-outline:not([aria-pressed="true"]):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  background-color: var(--lc-button-outline-bg, var(--_lc-hero-glass));
+  border-color: var(--_lc-hero-ink);
+  color: var(--_lc-hero-ink);
+
+  // 2. Hover: the inverted pill (ink fill, gap-colour text; 17.73 on the dark
+  //    bands, 14.67 on the pastels). (0,6,0) beats tone="primary" too; active
+  //    keeps the button's brightness(.92).
+  &:hover:not(:disabled, .btn-loading) {
+    background-color: var(--_lc-hero-ink);
+    border-color: var(--_lc-hero-ink);
+    color: var(--_lc-hero-ring-gap);
+  }
+}
+
+// 3. Ghost: ink at rest and on hover, the glass as hover and active fill.
+:host ::ng-deep .btn.btn-ghost:not([aria-pressed="true"]):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  --color-text-secondary: var(--_lc-hero-ink);
+  --color-text-primary: var(--_lc-hero-ink);
+  --color-surface-hover: var(--_lc-hero-glass);
+  --color-surface-selected: var(--_lc-hero-glass);
+}
+
+// 4. Link: ink at rest, on hover (with the underline) and when active.
+:host ::ng-deep .btn.btn-link:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  --color-primary-600: var(--_lc-hero-ink);
+  --color-primary-700: var(--_lc-hero-ink);
+  --color-primary-800: var(--_lc-hero-ink);
+}
+
+// 5. Pressed outline / ghost: the light pressed look in both themes (literal
+//    light values; a no-op in light). Dark pressed measured 3.34 on the dark
+//    bands and 1.03 on the pastels; now 7.85 (text on the tint).
+:host ::ng-deep .btn:is(.btn-outline, .btn-ghost)[aria-pressed="true"]:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  --color-surface-selected: #{colors.$color-primary-100};
+  --color-primary-200: #{colors.$color-primary-200};
+  --color-primary-600: #{colors.$color-primary-600};
+  --color-primary-700: #{colors.$color-primary-700};
+}
+
+// 6, 8. The texts of lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio
+//    and the two groups take the ink ((0,3,0) beats the components' (0,2,0));
+//    the counter's warning and over-limit too (the state is in "41 / 40" and
+//    the live region). The errors keep their text, role="alert" and the red
+//    field border, and the aria-hidden `*` follows the label (9). The fields
+//    themselves take the light palette (_theme-light.scss, `lc-hero
+//    :is(lc-input, …)`). Request 082 O2a: before, 1.00–1.08:1 on dark bands.
+:host ::ng-deep :is(.input-label, .input-helper, .input-error, .char-count, .lc-textarea-label, .lc-textarea-helper-text, .lc-textarea-error-message, .lc-textarea-character-count, .lc-select__label, .lc-select__helper, .lc-select__error, .checkbox-label, .checkbox-help-text, .checkbox-error-message, .radio-label, .radio-help-text, .radio-error-message, .lc-checkbox-group__legend, .lc-checkbox-group__help, .lc-checkbox-group__error, .lc-radio-group__legend, .lc-radio-group__help, .lc-radio-group__error):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  color: var(--_lc-hero-ink);
+}
+
+// (0,4,1): the input's own `.input-label .required-indicator` is (0,4,0) and
+// its sheet comes after the hero's, so the element name breaks the tie.
+:host ::ng-deep lc-input .input-label:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .required-indicator {
+  color: inherit;
+}
+
+// 9. The other fields' `*` follows its text (red measured 1.00–2.31:1 on the
+//    bands). (0,3,0) beats the components' (0,2,0); the checkbox and radio
+//    `*` is an ::after at (0,4,1), so its rule is (0,5,1).
+:host ::ng-deep :is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  color: inherit;
+}
+
+:host ::ng-deep :is(.checkbox-label.checkbox-required .checkbox-label-text, .radio-label.radio-required .radio-label-text):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *)::after {
+  color: inherit;
+}
+
+// 10. A checked or indeterminate box and a checked radio get an ink border
+//     (primary-fill measured 1.00 on aurora); the fill and the white check
+//     stay (6.21 on #1a6a79). (0,5,1): the components' error rule
+//     `.checkbox-label.checkbox-error .checkbox-box` is (0,5,0) and their
+//     sheet can come after the hero's, so the element name breaks the tie and
+//     a checked error box takes the ink too (red 1.02 on the dark bands; the
+//     error stays in the message, aria-invalid and the unchecked boxes).
+//     Disabled + checked (0,6,0) keeps its dimmed look.
+:host ::ng-deep :is(lc-checkbox .checkbox-label:is(.checkbox-checked, .checkbox-indeterminate) .checkbox-box, lc-radio .radio-label.radio-checked .radio-circle):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+  border-color: var(--_lc-hero-ink);
+}
+
+// 11. The focus ring of a box or radio sits 2 px off it, on the band: ink
+//     ((0,6,0) beats the components' `.checkbox-input:focus + .checkbox-box`,
+//     (0,5,0)). Primary-500 measured 1.05 on aurora.
+:host ::ng-deep :is(.checkbox-label .checkbox-input, .radio-label .radio-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle) {
+  outline-color: var(--_lc-hero-ink);
+}
+
+@media (forced-colors: active) {
+  :host ::ng-deep :is(.checkbox-label .checkbox-input, .radio-label .radio-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle) {
+    outline-color: Highlight;
+  }
+}

@@ -81,6 +81,22 @@ let nextHeroId = 0;
  *   doesn't wrap and is too narrow for its labels now also lets a one-word
  *   button shrink with its neighbours at 100 % text; give action rows
  *   `flex-wrap: wrap`.
+ * - Focus rings follow the surface a button sits on (3.59): on the band (body,
+ *   `[hero-footer]`) every non-inverse variant gets the band's ink over a white
+ *   gap; inside `[hero-media]`, `lc-card`, `lc-next-step-card` or an element
+ *   marked `[hero-surface]` (your own card that paints its own surface) a
+ *   two-tone ring (#111827 over white) that holds on any ground. Inverse
+ *   variants keep their own ring. At rest nothing changes.
+ * - Page-ink content on the band (3.59): outline, ghost and link buttons and
+ *   the texts of `lc-input`, `lc-textarea`, `lc-select`, `lc-checkbox`,
+ *   `lc-radio` and their groups (labels, legends, help, errors, counter, `*`)
+ *   take the band's ink (white on the dark bands, neutral-800 on
+ *   `variant="light"`; at least 4.58:1), as do checked boxes and radios and
+ *   their focus rings; the fields and boxes the light palette, pressed buttons
+ *   the light pressed look; not inside the surfaces above. `--lc-button-*`
+ *   hooks still win. The `lc-select` panel and other controls (`lc-switch`,
+ *   `lc-datepicker`, `lc-combobox` …) keep the page palette: give them a
+ *   surface (`[hero-surface]`, `lc-card`) on a band.
  * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color`
  *   (`var(--color-background)`: the surface below the hero; set it to the next
  *   section's background when that isn't the page's).

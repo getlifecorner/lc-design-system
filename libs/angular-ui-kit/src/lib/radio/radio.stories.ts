@@ -98,19 +98,19 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; gap: 32px; align-items: flex-start;">
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <span style="font-size: 11px; color: #666; font-weight: 500;">XS</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); font-weight: 500;">XS</span>
           <lc-radio name="size-xs" value="a" label="Extra small" size="xs"></lc-radio>
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <span style="font-size: 11px; color: #666; font-weight: 500;">SM</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); font-weight: 500;">SM</span>
           <lc-radio name="size-sm" value="a" label="Small" size="sm"></lc-radio>
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <span style="font-size: 11px; color: #666; font-weight: 500;">MD</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); font-weight: 500;">MD</span>
           <lc-radio name="size-md" value="a" label="Medium" size="md"></lc-radio>
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <span style="font-size: 11px; color: #666; font-weight: 500;">LG</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); font-weight: 500;">LG</span>
           <lc-radio name="size-lg" value="a" label="Large" size="lg"></lc-radio>
         </div>
       </div>`,
@@ -124,13 +124,13 @@ export const ShippingMethod: Story = {
       <fieldset style="border: none; padding: 0; margin: 0; max-width: 400px;">
         <legend style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Shipping Method</legend>
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          <div style="border: 1px solid #e2e2e2; border-radius: 8px; padding: 12px 16px;">
+          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px;">
             <lc-radio name="shipping" value="standard" label="Standard Shipping" helpText="5-7 business days — Free"></lc-radio>
           </div>
-          <div style="border: 1px solid #e2e2e2; border-radius: 8px; padding: 12px 16px;">
+          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px;">
             <lc-radio name="shipping" value="express" label="Express Shipping" helpText="2-3 business days — $9.99"></lc-radio>
           </div>
-          <div style="border: 1px solid #e2e2e2; border-radius: 8px; padding: 12px 16px;">
+          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px;">
             <lc-radio name="shipping" value="overnight" label="Overnight Shipping" helpText="Next business day — $24.99"></lc-radio>
           </div>
         </div>

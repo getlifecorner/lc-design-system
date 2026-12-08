@@ -53,29 +53,67 @@ describe('HeaderComponent — contextPlacement (3.33, request 052)', () => {
     expect(contextButtons()).toHaveLength(0);
   });
 
-  it('AC-6, AC-8: one button in both placements, same name, label before name, emits contextClick', () => {
+  it("AC-6, AC-8: one button with 'inline'", () => {
+    set({ contextLabel: 'Monatsstand', contextName: 'September 2026 · Fassung 1' });
+    expect(contextButtons()).toHaveLength(1);
+    expect(el.querySelector('.lc-header__context-info--row')).toBeNull();
+  });
+
+  // 3.59 (request 082 C2, WCAG 2.4.3, owner 2026-12-08): was "one button in both
+  // placements". With 'below' the button is rendered twice (the inline copy in
+  // the end group, the row copy after it) and CSS shows one per width, so the
+  // focus order follows the rows. Both copies keep the 3.33 contract.
+  it("AC-6, AC-8: 'below' renders the inline copy and a row copy, same name, label before name, both emit contextClick", () => {
     set({
       contextPlacement: 'below',
       contextLabel: 'Monatsstand',
       contextName: 'September 2026 · Fassung 1',
       contextAriaLabel: 'Monatsstand wählen',
     });
-    expect(contextButtons()).toHaveLength(1);
-    const button = contextButtons()[0];
-    expect(button.getAttribute('aria-label')).toBe('Monatsstand wählen, Monatsstand September 2026 · Fassung 1');
-    expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe('Monatsstand September 2026 · Fassung 1');
-    expect(button.querySelector('.lc-header__context-name')?.getAttribute('title')).toBe('September 2026 · Fassung 1');
+    expect(contextButtons()).toHaveLength(2);
+    expect(contextButtons()[1].classList).toContain('lc-header__context-info--row');
     let clicks = 0;
     fixture.componentInstance.contextClick.subscribe(() => clicks++);
-    button.click();
-    expect(clicks).toBe(1);
+    for (const button of contextButtons()) {
+      expect(button.getAttribute('type')).toBe('button');
+      expect(button.getAttribute('aria-label')).toBe('Monatsstand wählen, Monatsstand September 2026 · Fassung 1');
+      expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe('Monatsstand September 2026 · Fassung 1');
+      expect(button.querySelector('.lc-header__context-name')?.getAttribute('title')).toBe('September 2026 · Fassung 1');
+      button.click();
+    }
+    expect(clicks).toBe(2);
   });
 
-  it('AC-6: the DOM order is unchanged (end slot, theme, context, account menu): only CSS moves the button', () => {
-    set({ contextPlacement: 'below', contextName: 'Acme', showThemeButton: false });
+  it("AC-6, AC-8: 'below' with a badge gives both copies the badge class and the badge", () => {
+    set({ contextPlacement: 'below', contextName: 'Oktober 2026', contextBadge: { label: 'Freigegeben', variant: 'success' } });
+    for (const button of contextButtons()) {
+      expect(button.classList).toContain('lc-header__context-info--badge');
+      expect(button.querySelector('lc-badge')?.textContent?.trim()).toBe('Freigegeben');
+    }
+  });
+
+  // 3.59 (082 C2): was "the DOM order is unchanged … only CSS moves the button".
+  // The end group is unchanged; the row copy follows it, before a nav row.
+  it('AC-6: the end group is unchanged (end slot, theme, context, account menu); the row copy follows it', () => {
+    set({ contextPlacement: 'below', contextName: 'Acme', showThemeButton: false, navItems: [{ label: 'Start', href: '/' }] });
     const end = el.querySelector('.lc-header__end') as HTMLElement;
     expect([...end.children].map((c) => c.tagName.toLowerCase())).toEqual(['button', 'lc-menu']);
     expect(end.children[0].classList).toContain('lc-header__context-info');
+    expect(end.children[0].classList).not.toContain('lc-header__context-info--row');
+    const row = end.nextElementSibling as HTMLElement;
+    expect(row.classList).toContain('lc-header__context-info--row');
+    expect(row.nextElementSibling?.classList).toContain('lc-header__nav--row');
+  });
+
+  it('focusContext() focuses the row copy when the inline copy does not take the focus (hidden up to 640 px)', async () => {
+    set({ contextPlacement: 'below', contextName: 'Acme' });
+    const [inline, row] = [...contextButtons()];
+    // jsdom has no layout: a hidden inline copy is simulated by a focus() that does nothing.
+    inline.focus = () => undefined;
+    fixture.componentInstance.focusContext();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(row);
   });
 
   describe('AC-6, AC-7: the rules (compiled CSS)', () => {
@@ -96,6 +134,11 @@ describe('HeaderComponent — contextPlacement (3.33, request 052)', () => {
       expect(block).toMatch(
         /\.lc-header--context-below \.lc-header__context-info \{\s*display: flex;\s*order: 2;\s*flex: 1 0 calc\(100% \+ 2 \* var\(--spacing-3\)\);\s*margin: 0 calc\(-1 \* var\(--spacing-3\)\) var\(--spacing-2\);\s*max-width: none;\s*min-height: var\(--size-min-touch-height, 2\.75rem\);\s*align-items: flex-start;\s*justify-content: center;\s*text-align: start;\s*\}/,
       );
+    });
+
+    it('082 C2: hide the row copy from 641 px and the inline copy up to 640 px', () => {
+      expect(css).toMatch(/\n\.lc-header__context-info--row \{\s*display: none;\s*\}/);
+      expect(block).toMatch(/\.lc-header--context-below \.lc-header__end > \.lc-header__context-info \{\s*display: none;\s*\}/);
     });
 
     it("AC-7: keep 'inline' hidden up to 640 px, as before", () => {

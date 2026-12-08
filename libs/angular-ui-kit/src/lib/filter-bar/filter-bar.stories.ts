@@ -105,15 +105,15 @@ export const AboveTable: Story = {
         <lc-filter-bar [filters]="filters" size="sm"></lc-filter-bar>
         <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
           <thead>
-            <tr style="border-bottom: 2px solid #eee;">
+            <tr style="border-bottom: 2px solid var(--color-border);">
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Name</th>
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Email</th>
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Role</th>
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 8px 12px; font-size: 13px;">Alice</td><td style="padding: 8px 12px; font-size: 13px;">alice&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
-            <tr style="border-bottom: 1px solid #f0f0f0;"><td style="padding: 8px 12px; font-size: 13px;">Bob</td><td style="padding: 8px 12px; font-size: 13px;">bob&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Alice</td><td style="padding: 8px 12px; font-size: 13px;">alice&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
+            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Bob</td><td style="padding: 8px 12px; font-size: 13px;">bob&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
             <tr><td style="padding: 8px 12px; font-size: 13px;">Carol</td><td style="padding: 8px 12px; font-size: 13px;">carol&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
           </tbody>
         </table>

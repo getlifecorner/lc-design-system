@@ -1,7 +1,7 @@
 <div 
   [class]="avatarClasses()"
   [attr.role]="decorative() ? null : 'img'"
-  [attr.aria-label]="decorative() ? null : ariaLabel()"
+  [attr.aria-label]="decorative() ? null : accessibleName()"
   [attr.aria-hidden]="decorative() ? 'true' : null"
 >
   @if (showImage()) {
@@ -31,9 +31,7 @@
   }
 
   @if (status()) {
-    <span 
-      class="lc-avatar__status lc-avatar__status--{{ status() }}"
-      [attr.aria-label]="status() + ' status'"
-    ></span>
+    <!-- Visual only: the status word is part of the box's name (request 082 O13). -->
+    <span class="lc-avatar__status lc-avatar__status--{{ status() }}" aria-hidden="true"></span>
   }
 </div>

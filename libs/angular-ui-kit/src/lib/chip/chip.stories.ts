@@ -153,15 +153,15 @@ export const StatusLabels: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
           <span>Deploy to staging</span>
           <lc-chip variant="success" size="sm">Completed</lc-chip>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
           <span>Code review</span>
           <lc-chip variant="warning" size="sm">In Progress</lc-chip>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
           <span>Database migration</span>
           <lc-chip variant="error" size="sm">Failed</lc-chip>
         </div>
@@ -178,7 +178,7 @@ export const FilterBar: Story = {
   render: () => ({
     template: `
       <div style="max-width: 500px;">
-        <div style="font-size: 13px; color: #666; margin-bottom: 8px;">Active filters:</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px;">Active filters:</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <lc-chip variant="primary" icon="user" [removable]="true">Assigned to me</lc-chip>
           <lc-chip variant="default" [removable]="true">Priority: High</lc-chip>
@@ -195,13 +195,13 @@ export const TagInput: Story = {
     template: `
       <div style="max-width: 400px;">
         <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Tags</label>
-        <div style="border: 1px solid #ddd; border-radius: 6px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <div style="border: 1px solid var(--color-border); border-radius: 6px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
           <lc-chip variant="default" size="sm" [removable]="true">Angular</lc-chip>
           <lc-chip variant="default" size="sm" [removable]="true">TypeScript</lc-chip>
           <lc-chip variant="default" size="sm" [removable]="true">Storybook</lc-chip>
-          <span style="font-size: 13px; color: #999; padding: 2px 4px;">Add tag...</span>
+          <span style="font-size: 13px; color: var(--color-text-tertiary); padding: 2px 4px;">Add tag...</span>
         </div>
-        <div style="font-size: 12px; color: #666; margin-top: 4px;">Press Enter to add a tag</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">Press Enter to add a tag</div>
       </div>`,
   }),
 };

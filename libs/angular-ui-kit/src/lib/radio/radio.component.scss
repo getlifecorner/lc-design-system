@@ -75,7 +75,9 @@
   border: 2px solid var(--color-field-border);
   border-radius: 50%;
   background-color: var(--color-surface);
-  transition: all 150ms ease-in-out;
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
   box-sizing: border-box;
 
   // primary-fill / on-primary keep the dot legible in both themes
@@ -101,7 +103,9 @@
   background-color: var(--color-on-primary);
   opacity: 0;
   transform: scale(0);
-  transition: all 150ms ease-in-out;
+  transition-property: color, background-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
 
   .radio-checked & {
     opacity: 1;
@@ -200,11 +204,11 @@
 // Animation for state changes
 @media (prefers-reduced-motion: no-preference) {
   .radio-circle {
-    transition: all 10ms ease-in-out;
+    transition-duration: 10ms;
   }
 
   .radio-dot {
-    transition: all 10ms ease-in-out;
+    transition-duration: 10ms;
   }
 }
 

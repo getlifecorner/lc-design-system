@@ -216,7 +216,7 @@ export const LargeForm: Story = {
             </div>
           </div>
           <lc-checkbox label="Make this project public"></lc-checkbox>
-          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border);">
             <lc-button variant="ghost">Cancel</lc-button>
             <lc-button variant="primary">Create Project</lc-button>
           </div>

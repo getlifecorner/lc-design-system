@@ -181,7 +181,7 @@ export const WithMiddleContent: Story = {
         <strong slot="start">Users</strong>
         <input
           placeholder="Search users…"
-          style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid #ddd;border-radius:.375rem;"
+          style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid var(--color-border);border-radius:.375rem;"
         />
         <lc-button slot="end" variant="secondary" size="sm">Filter</lc-button>
         <lc-button slot="end" variant="primary" size="sm">Add user</lc-button>
@@ -228,7 +228,7 @@ export const Sticky: Story = {
   },
   render: () => ({
     template: `
-      <div style="height:200px;overflow:auto;border:1px solid #ccc;border-radius:.5rem">
+      <div style="height:200px;overflow:auto;border:1px solid var(--color-border);border-radius:.5rem">
         <lc-toolbar background="surface" border="bottom" [sticky]="true">
           <strong slot="start">Sticky toolbar</strong>
           <lc-button slot="end" variant="primary" size="sm">Action</lc-button>
@@ -284,21 +284,21 @@ export const DensityCascade: Story = {
   },
   render: () => ({
     template: `
-      <div data-density="compact" style="border:1px dashed #ccc;padding:1rem;margin-bottom:1rem;border-radius:.5rem">
+      <div data-density="compact" style="border:1px dashed var(--color-border);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui">data-density="compact" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Compact</strong>
           <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
-      <div data-density="cosy" style="border:1px dashed #ccc;padding:1rem;margin-bottom:1rem;border-radius:.5rem">
+      <div data-density="cosy" style="border:1px dashed var(--color-border);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui">data-density="cosy" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Cosy</strong>
           <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
-      <div data-density="comfortable" style="border:1px dashed #ccc;padding:1rem;border-radius:.5rem">
+      <div data-density="comfortable" style="border:1px dashed var(--color-border);padding:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui">data-density="comfortable" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Comfortable</strong>

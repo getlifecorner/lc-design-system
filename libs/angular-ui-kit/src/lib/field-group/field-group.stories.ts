@@ -74,7 +74,7 @@ export const OrderSummary: Story = {
   name: 'Order Summary (Composition)',
   render: () => ({
     template: `
-      <div style="max-width: 360px; border: 1px solid #eee; border-radius: 8px; padding: 20px;">
+      <div style="max-width: 360px; border: 1px solid var(--color-border); border-radius: 8px; padding: 20px;">
         <h4 style="margin: 0 0 16px; font-weight: 600;">Order #12847</h4>
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <lc-field-group label="Status" value="Shipped" icon="truck" [compact]="true"></lc-field-group>

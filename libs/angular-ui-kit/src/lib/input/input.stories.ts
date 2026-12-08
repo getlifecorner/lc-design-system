@@ -197,7 +197,7 @@ export const LoginForm: Story = {
   },
   render: () => ({
     template: `
-      <div style="max-width: 360px; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+      <div style="max-width: 360px; padding: 24px; border: 1px solid var(--color-border); border-radius: 12px;">
         <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 600;">Welcome back</h2>
         <p style="margin: 0 0 20px; font-size: 14px; color: var(--color-text-secondary);">Sign in to your account</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">

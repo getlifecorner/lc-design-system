@@ -2562,3 +2562,45 @@ describe('Component pairings of 3.53 (request 074)', () => {
     ]);
   });
 });
+
+describe('Component pairings of 3.59 (request 082 X-1)', () => {
+  const floor = (n: number) => Math.floor(n * 100) / 100;
+  const avatarCss = compile(resolve(__dirname, '../lib/avatar/avatar.component.scss')).css;
+  // The lc-avatar status dot (WCAG 1.4.11): its ink against its ring (`--color-surface`, also the
+  // cut-outs of the crescent, the bar and the ring) and against the page where the dot passes the disc.
+  const INKS = { online: '--color-text-success', away: '--color-text-warning', busy: '--color-error-500', offline: '--color-text-tertiary' };
+
+  it('reads the inks and the ring from the stylesheet', () => {
+    expect(avatarCss).toMatch(/\n\.lc-avatar__status \{[^}]*--_lc-avatar-dot-gap: var\(--color-surface\);/);
+    for (const [status, token] of Object.entries(INKS)) {
+      expect(avatarCss).toMatch(new RegExp(`\\n\\.lc-avatar__status--${status} \\{\\s*--_lc-avatar-dot: var\\(${token}\\);`));
+    }
+  });
+
+  // [light, dark], floored (design §5 X-1 row).
+  const EXPECTED = {
+    onlineRing: [5.29, 8.4],
+    awayRing: [6.02, 7.65],
+    busyRing: [8.39, 8.68],
+    offlineRing: [5.83, 6.7],
+    onlinePage: [5.29, 9.16],
+    awayPage: [6.02, 8.34],
+    busyPage: [8.39, 9.47],
+    offlinePage: [5.83, 7.31],
+  };
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette: every ink at least 3:1', (_palette, tokens, i) => {
+    const c = (name: string) => color(tokens, name);
+    const page = c('--color-background');
+    const ring = over(c('--color-surface'), page);
+    const got: Record<string, number> = {};
+    for (const [status, token] of Object.entries(INKS)) {
+      got[`${status}Ring`] = floor(ratio(over(c(token), ring), ring));
+      got[`${status}Page`] = floor(ratio(over(c(token), page), page));
+    }
+    expect(got).toEqual(Object.fromEntries(Object.entries(EXPECTED).map(([key, pair]) => [key, pair[i]])));
+    for (const [key, value] of Object.entries(got)) {
+      expect([key, value >= 3]).toEqual([key, true]);
+    }
+  });
+});

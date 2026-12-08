@@ -98,15 +98,27 @@ export class StateStripComponent {
    * The state words for the counts and the segment names, over the English
    * defaults (`DEFAULT_STATE_STRIP_LABELS`: succeeded, with warnings, failed,
    * pending). German: `{ success: 'geladen', warning: 'teilweise geladen',
-   * error: 'fehlgeschlagen', neutral: 'ausstehend' }`.
+   * error: 'fehlgeschlagen', neutral: 'ausstehend' }`. A state left out, or
+   * given as `undefined`, `''` or only spaces, keeps its English word
+   * (3.59, request 082 N-6).
    * @default {}
    */
   readonly stateLabels = input<Partial<StateStripLabels>>({});
 
   private readonly cellEls = viewChildren<ElementRef<HTMLElement>>('cell');
 
-  /** The state words in use. */
-  private readonly words = computed<StateStripLabels>(() => ({ ...DEFAULT_STATE_STRIP_LABELS, ...this.stateLabels() }));
+  /** The state words in use: a given word unless it is missing or blank (request 082 N-6). */
+  private readonly words = computed<StateStripLabels>(() => {
+    const given = this.stateLabels() ?? {};
+    const words = { ...DEFAULT_STATE_STRIP_LABELS };
+    for (const state of STATES) {
+      const word = given[state];
+      if (typeof word === 'string' && word.trim() !== '') {
+        words[state] = word;
+      }
+    }
+    return words;
+  });
 
   /** One entry per segment: its state (unknown states draw as neutral) and its name. */
   protected readonly cells = computed(() => {

@@ -50,7 +50,7 @@ export const Default: Story = {
     props: args,
     template: `<lc-section [spacing]="spacing" [background]="background">
       <h3 style="margin: 0 0 8px; font-weight: 600;">Section Title</h3>
-      <p style="margin: 0; color: #666;">This section has medium spacing and no background color. It provides consistent vertical rhythm between content blocks.</p>
+      <p style="margin: 0; color: var(--color-text-secondary);">This section has medium spacing and no background color. It provides consistent vertical rhythm between content blocks.</p>
     </lc-section>`,
   }),
 };
@@ -62,7 +62,7 @@ export const GrayBackground: Story = {
     props: args,
     template: `<lc-section [spacing]="spacing" [background]="background">
       <h3 style="margin: 0 0 8px; font-weight: 600;">Featured Content</h3>
-      <p style="margin: 0; color: #666;">Gray background sections visually separate content from the default white page.</p>
+      <p style="margin: 0; color: var(--color-text-secondary);">Gray background sections visually separate content from the default white page.</p>
     </lc-section>`,
   }),
 };
@@ -110,19 +110,19 @@ export const PageLayout: Story = {
       <div>
         <lc-section spacing="lg" background="none">
           <h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700;">Welcome to LifeCorner</h2>
-          <p style="margin: 0; color: #666; max-width: 600px;">Your personal productivity platform for managing tasks, tracking habits, and organizing your life.</p>
+          <p style="margin: 0; color: var(--color-text-secondary); max-width: 600px;">Your personal productivity platform for managing tasks, tracking habits, and organizing your life.</p>
         </lc-section>
         <lc-section spacing="lg" background="gray">
           <h3 style="margin: 0 0 12px; font-weight: 600;">Quick Stats</h3>
           <div style="display: flex; gap: 24px;">
-            <div><div style="font-size: 24px; font-weight: 700;">12</div><div style="font-size: 12px; color: #666;">Active Tasks</div></div>
-            <div><div style="font-size: 24px; font-weight: 700;">3</div><div style="font-size: 12px; color: #666;">Projects</div></div>
-            <div><div style="font-size: 24px; font-weight: 700;">87%</div><div style="font-size: 12px; color: #666;">Completion</div></div>
+            <div><div style="font-size: 24px; font-weight: 700;">12</div><div style="font-size: 12px; color: var(--color-text-secondary);">Active Tasks</div></div>
+            <div><div style="font-size: 24px; font-weight: 700;">3</div><div style="font-size: 12px; color: var(--color-text-secondary);">Projects</div></div>
+            <div><div style="font-size: 24px; font-weight: 700;">87%</div><div style="font-size: 12px; color: var(--color-text-secondary);">Completion</div></div>
           </div>
         </lc-section>
         <lc-section spacing="md" background="none">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Recent Activity</h3>
-          <p style="margin: 0; color: #666;">Your latest updates will appear here once you start working.</p>
+          <p style="margin: 0; color: var(--color-text-secondary);">Your latest updates will appear here once you start working.</p>
         </lc-section>
       </div>`,
   }),

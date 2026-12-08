@@ -1,5 +1,34 @@
 <footer [class]="footerClasses()" role="contentinfo">
-  @if (sections().length > 0 && !compact()) {
+  @if (sections().length > 0 && layout() === 'row') {
+    <nav class="footer__sections footer__sections--row" [attr.aria-label]="navAriaLabel()">
+      <ul class="footer__links footer__links--row">
+        @for (link of rowLinks(); track $index) {
+          <li>
+            <a
+              class="footer__link"
+              [class.footer__link--current]="link.current"
+              [href]="link.href"
+              [target]="link.external ? '_blank' : '_self'"
+              [attr.rel]="linkRel(link)"
+              [attr.aria-current]="link.current ? 'page' : null"
+            >
+              {{ link.label }}
+              @if (link.external) {
+                <span class="footer__sr-only">{{ externalLinkHint() }}</span>
+                <lc-icon
+                  name="external-link"
+                  size="xs"
+                  class="footer__external-icon"
+                  aria-hidden="true"
+                  [decorative]="true"
+                />
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  } @else if (sections().length > 0 && !compact()) {
     <nav class="footer__sections" [attr.aria-label]="navAriaLabel()">
       @for (section of sections(); track section.title) {
         <div class="footer__section">

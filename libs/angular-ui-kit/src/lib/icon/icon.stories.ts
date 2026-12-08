@@ -42,7 +42,7 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
         [ngModel]="search()"
         (ngModelChange)="search.set($event)"
         placeholder="Search icons…"
-        style="padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
+        style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
       />
       <span style="font-size: 13px; color: #6B7280;">
         {{ filtered().length }} of {{ icons.length }} icons
