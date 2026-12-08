@@ -142,7 +142,14 @@ describe('HeaderComponent — large text (AS-31)', () => {
       if (!match) throw new Error(`rule ${selector} not found`);
       return match[1];
     };
-    const gap = 'var(--lc-density-gap-md, var(--spacing-4))';
+    // 3.56 (request 077, D-5): the row gap is read once into `--_lc-header-gap`
+    // on `.lc-header` (default: the density gap, as before), so the phone
+    // end-slot rule can narrow it; brand and title compensate that value.
+    const gap = 'var(--_lc-header-gap)';
+
+    it('reads the row gap once from the density gap (3.56)', () => {
+      expect(scss).toMatch(/\n\.lc-header \{[^}]*--_lc-header-gap: var\(--lc-density-gap-md, var\(--spacing-4\)\);[^}]*\n {2}gap: var\(--_lc-header-gap\);/s);
+    });
 
     it('lets every header wrap, with no row gap', () => {
       expect(scss).toMatch(/\.lc-header \{[^}]*flex-wrap: wrap;\s*row-gap: 0;/s);

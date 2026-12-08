@@ -74,6 +74,13 @@ let nextHeroId = 0;
  *   band as a wide arc (`--lc-hero-edge-color`, default
  *   `var(--color-background)`). CSS only, so prerendered HTML is right before
  *   JavaScript runs. The host keeps no `title` attribute (no browser tooltip).
+ * - Buttons in the body and in `[hero-footer]` break inside a word instead of
+ *   leaving the band at 200 % text on a phone (3.56): the hero sets
+ *   `--lc-btn-overflow-wrap: anywhere` there. To opt out, set
+ *   `--lc-btn-overflow-wrap: break-word` on your action row. A row that
+ *   doesn't wrap and is too narrow for its labels now also lets a one-word
+ *   button shrink with its neighbours at 100 % text; give action rows
+ *   `flex-wrap: wrap`.
  * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color`
  *   (`var(--color-background)`: the surface below the hero; set it to the next
  *   section's background when that isn't the page's).

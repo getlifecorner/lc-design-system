@@ -4,6 +4,7 @@ import { fn, expect, userEvent, within } from 'storybook/test';
 import { HeaderComponent } from './header.component';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { ModalComponent } from '../modal/modal.component';
+import { HeroComponent } from '../hero/hero.component';
 
 /**
  * The application header provides top-level navigation, branding, user info,
@@ -248,6 +249,15 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 \`contextAriaLabel\`, \`profileLabel\`, \`logoutLabel\`.
 
 **Theming Tokens:** \`--lc-header-bg\`, \`--lc-header-fg\`, \`--lc-header-fg-secondary\`, \`--lc-header-border\`, \`--lc-header-hover-bg\`, \`--lc-header-trigger-border\`, \`--lc-header-trigger-fg\`
+
+**Nav spacing (3.56, G-OP22):** \`--lc-header-nav-gap\` (default \`var(--spacing-1)\`, 4 px) between the nav links,
+\`--lc-header-nav-link-padding-x\` (default \`var(--spacing-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
+padding a German five-link row fits one line at 1024 px (see *One Row at 1024 (DE)*).
+
+**Phone end slot (3.56, G-OP17):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
+buttons become 44 px touch buttons (16 px label); with \`shortLabel\` (below 768 px) logo \`xs\`, "EN" and
+"Warteliste" share one row at 360 px (see *Public Site with Short Labels*). On a dark band: \`theme="dark"\` or
+\`variant="inverse-ghost"\` links (see *On a Dark Band*).
 `,
       },
     },
@@ -561,6 +571,159 @@ export const PublicSitePhone: Story = {
                  homeAriaLabel="Produkt – Startseite" navAriaLabel="Hauptnavigation" [navItems]="navItems">
         <a slot="end" lcButton variant="ghost" href="#en" hreflang="en" lang="en">English</a>
       </lc-header>`,
+  }),
+};
+
+/** The one-pager's anchor nav (life-os, request 077), German and English. */
+const onePagerNav = {
+  de: [
+    { label: 'Fragen', href: '#fragen' },
+    { label: "So funktioniert's", href: '#so-gehts' },
+    { label: 'Für wen', href: '#fuer-wen' },
+    { label: 'Vertrauen', href: '#vertrauen' },
+    { label: 'Start', href: '#start' },
+  ],
+  en: [
+    { label: 'Questions', href: '#questions' },
+    { label: 'How it works', href: '#how-it-works' },
+    { label: 'For whom', href: '#for-whom' },
+    { label: 'Trust', href: '#trust' },
+    { label: 'Start', href: '#start' },
+  ],
+};
+
+/** The DE and EN page texts of the one-pager header and hero (request 077). */
+const onePagerPages = [
+  {
+    lang: 'de', other: 'en', home: 'LifeCorner – Startseite', navLabel: 'Hauptnavigation', nav: onePagerNav.de,
+    langLabel: 'English', langShort: 'EN', langAria: 'Open this page in English, EN', langHref: '#en',
+    cta: 'Auf die Warteliste', ctaShort: 'Warteliste', how: "So funktioniert's",
+    title: 'Weniger Papierkram.', body: 'Du siehst, was wichtig ist, und warum.',
+  },
+  {
+    lang: 'en', other: 'de', home: 'LifeCorner – home', navLabel: 'Main navigation', nav: onePagerNav.en,
+    langLabel: 'Deutsch', langShort: 'DE', langAria: 'Diese Seite auf Deutsch öffnen, DE', langHref: '#de',
+    cta: 'Join the waitlist', ctaShort: 'Waitlist', how: 'How it works',
+    title: 'Less paperwork.', body: 'You see what matters, and why.',
+  },
+];
+
+/** 3.56 (request 077, G-OP17): logo, language link and CTA in one row at 360 px. */
+export const PublicSiteWithShortLabels: Story = {
+  name: 'Public Site with Short Labels',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP17): `size="sm"`, the logo lockup at `logoSize="xs"`, five anchor links and two `a[lcButton]` `size="lg"` in `[slot=\'end\']` with `shortLabel`: German first, English below. Below 768 px they read "EN" and "Warteliste" ("DE" and "Waitlist"); the names stay "Open this page in English, EN" and "Auf die Warteliste". Below 480 px the header uses 8 px gaps and the slot\'s buttons are 44 px touch buttons with a 16 px label, so at 360 px logo, "EN" and "Warteliste" share the first row at every density (21.19 px to spare at comfortable, 37.19 cosy, 45.19 compact) and the nav takes the second row. From 480 px nothing changes; at 320 px or 200 % text the buttons move to a row of their own (AS-31).',
+      },
+    },
+  },
+  render: () => ({
+    props: { pages: onePagerPages },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        @for (page of pages; track page.lang) {
+          <lc-header [attr.lang]="page.lang" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+                     homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+            <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
+               [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
+            <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+          </lc-header>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lang = canvas.getByRole('link', { name: 'Open this page in English, EN' });
+    await expect(lang.querySelector('.btn__label-short')?.textContent).toBe('EN');
+    await expect(canvas.getByRole('link', { name: 'Auf die Warteliste' }).querySelector('.btn__label-short')?.getAttribute('aria-hidden')).toBe('true');
+  },
+};
+
+/** 3.56 (request 077, G-OP19): the header and the hero's second action as text links on the band. */
+export const OnADarkBand: Story = {
+  name: 'On a Dark Band',
+  decorators: [moduleMetadata({ imports: [HeroComponent] })],
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP19): a `theme="dark"` header on the band colour (`--lc-header-bg: var(--color-primary-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="inverse-ghost"`: white text without fill or border, a tint and an underline on hover and press, the inverse focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. A header on an *auto* theme with a dark `--lc-header-bg` keeps light-surface colours for `ghost`: use `theme="dark"` or `inverse-ghost` there. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
+      },
+    },
+  },
+  render: () => ({
+    props: { pages: onePagerPages },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        @for (page of pages; track page.lang) {
+          <div [attr.lang]="page.lang">
+            <lc-header theme="dark" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+                       homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav"
+                       style="--lc-header-bg: var(--color-primary-fill-active); --lc-header-border: transparent;">
+              <a slot="end" lcButton variant="inverse-ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other"
+                 [attr.lang]="page.other" [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
+              <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+            </lc-header>
+            <lc-hero color="primary" borderRadius="none" contentWidth="lg" size="md" [title]="page.title" [headingLevel]="2">
+              <p style="margin: 0;">{{ page.body }}</p>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; --lc-btn-overflow-wrap: anywhere;">
+                <a lcButton variant="primary" size="lg" href="#warteliste">{{ page.cta }}</a>
+                <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
+                  {{ page.how }}
+                  <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
+                </a>
+              </div>
+            </lc-hero>
+          </div>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('link', { name: "So funktioniert's" }).classList.contains('btn-inverse-ghost')).toBe(true);
+    await expect(canvas.getByRole('link', { name: 'Open this page in English, EN' }).classList.contains('btn-inverse-ghost')).toBe(true);
+  },
+};
+
+/** 3.56 (request 077, G-OP22): the German row at 1024 px, without and with the nav link padding hook. */
+export const OneRowAt1024De: Story = {
+  name: 'One Row at 1024 (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP22), `data-density="comfortable"`, `size="sm"`, logo `xs`, five anchors, "English" and "Auf die Warteliste" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 963.41 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--spacing-2)` (8 px instead of 12) on the header: the row needs 923.41 (DE) / 893.42 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 947.41). View it at 1024 px.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      rows: [
+        { key: 'A', caption: 'A · no setting (DE)', style: '', page: onePagerPages[0] },
+        { key: 'B', caption: 'B · --lc-header-nav-link-padding-x: var(--spacing-2) (DE)', style: '--lc-header-nav-link-padding-x: var(--spacing-2)', page: onePagerPages[0] },
+        { key: 'C', caption: 'C · --lc-header-nav-link-padding-x: var(--spacing-2) (EN)', style: '--lc-header-nav-link-padding-x: var(--spacing-2)', page: onePagerPages[1] },
+      ],
+    },
+    template: `
+      <div data-density="comfortable" style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px;">
+        @for (row of rows; track row.key) {
+          <div [attr.lang]="row.page.lang">
+            <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 32px 4px;">{{ row.caption }}</div>
+            <lc-header [attr.data-row]="row.key" [style]="row.style" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false"
+                       [showUserMenu]="false" homeHref="#start" [homeAriaLabel]="row.page.home" [navAriaLabel]="row.page.navLabel"
+                       [navItems]="row.page.nav">
+              <a slot="end" lcButton variant="ghost" size="lg" [href]="row.page.langHref" [attr.hreflang]="row.page.other"
+                 [attr.lang]="row.page.other" [shortLabel]="row.page.langShort" [attr.aria-label]="row.page.langAria">{{ row.page.langLabel }}</a>
+              <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="row.page.ctaShort">{{ row.page.cta }}</a>
+            </lc-header>
+          </div>
+        }
+      </div>`,
   }),
 };
 

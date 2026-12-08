@@ -32,7 +32,13 @@ describe('lc-button styles', () => {
     });
 
     it('nothing re-enables nowrap for a button or a link variant', () => {
-      expect(css).not.toMatch(/white-space:\s*nowrap/);
+      // 3.56 (request 077, D-2): the one `nowrap` is the visually hidden full
+      // label below 768 px (1 × 1 and clipped, the kit's .sr-only
+      // declarations), never a visible label; everything else stays as before.
+      const hidden = /\n {2}\.btn > \.btn__label \{[^}]*\}/;
+      expect(css.match(/white-space:\s*nowrap/g)).toHaveLength(1);
+      expect(css.match(hidden)?.[0]).toMatch(/width: 1px;[^}]*overflow: hidden;\s*clip: rect\(0, 0, 0, 0\);\s*white-space: nowrap;/);
+      expect(css.replace(hidden, '')).not.toMatch(/white-space:\s*nowrap/);
     });
 
     it('the inline variant keeps flowing with the surrounding text', () => {

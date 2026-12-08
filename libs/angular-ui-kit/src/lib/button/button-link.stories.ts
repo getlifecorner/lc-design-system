@@ -29,10 +29,11 @@ links to social profiles.
 - No event listeners: navigation is the browser's. After SSR or prerendering the
   markup is a plain \`<a class="btn btn-primary btn-lg" href="…">\`, so it works with
   JavaScript disabled. \`routerLink\` may sit on the same anchor for in-app navigation.
-- Same variants (\`primary | secondary | outline | ghost | link | danger | warning | info | inverse | inverse-outline\`),
+- Same variants (\`primary | secondary | outline | ghost | link | danger | warning | info | inverse | inverse-outline | inverse-ghost\`),
   sizes (\`xs | sm | md | lg\`) and modifiers (\`fullWidth\`, \`iconOnly\`, \`inline\`, \`flush\`, \`tone\` since 3.15) as
   \`lc-button\`, from the same stylesheet. Icon slots: \`[slot='icon-before']\`,
   \`[slot='icon-after']\`.
+- 3.56: \`shortLabel\` shows a shorter text below a 768 px viewport (CSS only); the accessible name stays the full label or the \`aria-label\`.
 - Labels wrap instead of overflowing the viewport (WCAG 1.4.10 reflow).
 - A link cannot be disabled or busy — render plain text or an \`lc-button\` for those
   states. \`iconOnly\` links need an \`aria-label\`.
@@ -46,9 +47,9 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline', 'inverse-ghost'],
       description:
-        'Visual style variant (same as lc-button). `inverse` (3.13, G-WL1): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (3.36): the quieter link beside it on the same bands',
+        'Visual style variant (same as lc-button). `inverse` (3.13, G-WL1): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (3.36): the quieter link beside it on the same bands. `inverse-ghost` (3.56, G-OP19): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
@@ -72,6 +73,12 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
       description:
         '3.9 (AS-26): drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
       table: { defaultValue: { summary: 'false' } },
+    },
+    shortLabel: {
+      control: 'text',
+      description:
+        '3.56 (G-OP17, same as lc-button): a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Warteliste" for "Auf die Warteliste". The accessible name stays the full label or the `aria-label` at every width; for an abbreviation ("EN") set an `aria-label` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
+      table: { defaultValue: { summary: "''" } },
     },
   },
 };
@@ -239,6 +246,82 @@ export const InverseOutline: Story = {
     const link = within(canvasElement).getByRole('link', { name: 'Herkunft' });
     await expect(link.getAttribute('href')).toBe('#herkunft');
     await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse-outline', 'btn-lg']);
+  },
+};
+
+/** 3.56 (request 077, G-OP19): the hero's second action as a text link on the band. */
+export const InverseGhost: Story = {
+  name: 'Inverse Ghost',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP19): `variant="inverse-ghost"` on a link, the borderless text link on a dark band, here "So funktioniert\'s →" beside the primary CTA, and beside an `inverse` link below. White text and icon, no fill or border at rest; hover and active add a 24 % / 36 % `#111827` tint and an underline. Text at least 4.58:1 at rest on all nine `lc-hero` bands, the inverse two-tone focus ring at least 4.58:1. `lg` is 48.5 px high, as `inverse`. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (3.56).',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [HeroComponent, IconComponent] },
+    template: `
+      <lc-hero title="Weniger Papierkram." color="primary" size="sm" lang="de">
+        <p style="margin: 0;">Du siehst, was wichtig ist.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
+          <a lcButton variant="primary" size="lg" href="#warteliste">Auf die Warteliste</a>
+          <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
+            So funktioniert's
+            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
+          </a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px;">
+          <a lcButton variant="inverse" size="lg" href="#warteliste-2">Auf die Warteliste</a>
+          <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts-2">
+            So funktioniert's
+            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
+          </a>
+        </div>
+      </lc-hero>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getAllByRole('link', { name: "So funktioniert's" })[0];
+    await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse-ghost', 'btn-lg']);
+  },
+};
+
+/** 3.56 (request 077, G-OP17): the four life-os header links with their short labels. */
+export const ShortLabel: Story = {
+  name: 'Short Label',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP17): `shortLabel` on a link. Below a 768 px viewport the CTA reads "Warteliste" / "Waitlist" and the language link "EN" / "DE"; from 768 px the full labels show. CSS only, so the prerendered page is right before JavaScript. The accessible name is the full label or the `aria-label` at every width ("Open this page in English, EN" contains both texts, WCAG 2.5.3). The last link has an arrow after its label.',
+      },
+    },
+  },
+  args: { variant: 'primary', size: 'lg', shortLabel: 'Warteliste' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [IconComponent] },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+        <a lcButton [variant]="variant" [size]="size" [shortLabel]="shortLabel" href="#warteliste" lang="de">Auf die Warteliste</a>
+        <a lcButton variant="primary" size="lg" shortLabel="Waitlist" href="#waitlist" lang="en">Join the waitlist</a>
+        <a lcButton variant="ghost" size="lg" shortLabel="EN" href="#en" hreflang="en" lang="en"
+           aria-label="Open this page in English, EN">English</a>
+        <a lcButton variant="ghost" size="lg" shortLabel="DE" href="#de" hreflang="de" lang="de"
+           aria-label="Diese Seite auf Deutsch öffnen, DE">Deutsch</a>
+        <a lcButton variant="outline" size="lg" shortLabel="Weiter" href="#weiter" lang="de">
+          Weiter zur Anmeldung
+          <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
+        </a>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('link', { name: 'Auf die Warteliste' }).querySelector('.btn__label-short')?.textContent).toBe('Warteliste');
+    await expect(canvas.getByRole('link', { name: 'Open this page in English, EN' }).querySelector('.btn__label')?.textContent).toBe('English');
   },
 };
 

@@ -666,6 +666,38 @@ export const StageActions: Story = {
   }),
 };
 
+/** 3.56 (request 077, G-OP19): the text link beside the main action on every band. */
+export const TextLinkOnEveryBand: Story = {
+  name: 'Text Link on Every Band',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP19): the main action „Auf die Warteliste“ (`inverse`) and the text link „So funktioniert\'s →“ (`inverse-ghost`, `size="lg"`) on the nine bands and the aurora, `variant="slim"`. The text link has no fill and no border; its white text reads at least 4.58:1 at rest (accent-purple is the lowest), 6.41 on hover and 7.62 pressed, 6.21 on the aurora. Hover and active add a tint and an underline; the focus ring is the inverse one. The same in both themes.',
+      },
+    },
+  },
+  render: () => ({
+    props: { colors: [...STAGE_COLORS, 'aurora'] as HeroColor[], names: { ...BAND_NAMES_DE, aurora: 'Aurora' } },
+    moduleMetadata: { imports: [ButtonLinkComponent, IconComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        @for (color of colors; track color) {
+          <lc-hero [label]="names[color]" title="Weniger Papierkram." [color]="color" variant="slim" size="sm" [headingLevel]="2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+              <a lcButton variant="inverse" size="lg" [href]="'#warteliste-' + color">Auf die Warteliste</a>
+              <a lcButton variant="inverse-ghost" size="lg" [href]="'#so-gehts-' + color">
+                So funktioniert's
+                <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
+              </a>
+            </div>
+          </lc-hero>
+        }
+      </div>`,
+  }),
+};
+
 /** German names of the bands for story labels (3.45, backlog 057-n6: no token names). */
 const BAND_NAMES_DE: Record<string, string> = {
   primary: 'Petrol',

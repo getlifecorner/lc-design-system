@@ -580,6 +580,24 @@ const EXPECT_IN_HTML = [
       && !/<button|tabindex=/.test(steps)
       && /--_lc-steps-h:\s*clamp\(\s*0px\s*,\s*\(\s*100cqi\s*-\s*var\(--_lc-steps-breakpoint\)\s*\)\s*\*\s*10000\s*\+\s*10000px\s*,\s*10000px\s*\)/.test(html);
   }],
+  // 3.56 (request 077, probe-356.ts): short labels, the inverse-ghost link and the header's phone and nav rules, before JS.
+  // (minified or not: the 767.98 / 479.98 queries may also come as range syntax)
+  ['short label: both texts in the HTML, the short one aria-hidden, the switch a viewport query (G-OP17, 077 AC-2)', (html) => {
+    const header = html.match(/<div(?=[^>]*\sid="compat-header-356")[^>]*>([^]*?)<\/lc-header>/)?.[1] ?? '';
+    const pair = (full, short) => new RegExp(`<span class="btn__label"(?:\\s[^>]*)?>(?:<!--[^]*?-->|\\s)*${full}(?:<!--[^]*?-->|\\s)*</span>(?:<!--[^]*?-->|\\s)*<span(?=[^>]*\\sclass="btn__label-short")(?=[^>]*\\saria-hidden="true")[^>]*>${short}</span>`);
+    const button = html.match(/<lc-button(?=[^>]*\sid="compat-button-356")[^>]*>([^]*?)<\/lc-button>/)?.[1] ?? '';
+    return /<a(?=[^>]*\shreflang="en")(?=[^>]*\saria-label="Open this page in English, EN")(?=[^>]*\sclass="btn btn-inverse-ghost btn-lg")[^>]*>/.test(header)
+      && pair('English', 'EN').test(header)
+      && pair('Auf die Warteliste', 'Warteliste').test(header)
+      && /<button(?=[^>]*\sclass="btn btn-secondary btn-md")[^>]*>/.test(button) && pair('Anfrage senden', 'Senden').test(button)
+      && /\.btn__label-short\s*\{\s*display:\s*none;?\s*\}/.test(html)
+      && /@media\s*\(\s*(?:max-width:\s*767\.98px|width\s*<=?\s*76[78](?:\.98)?px)\s*\)\s*\{\s*\.btn\s*>\s*\.btn__label-short\s*\{\s*display:\s*inline;?\s*\}\s*\.btn\s*>\s*\.btn__label\s*\{\s*position:\s*absolute;/.test(html);
+  }],
+  ['inverse-ghost and the header phone end slot and nav hook rules before JS (G-OP19, G-OP22, 077 AC-27)', (html) =>
+    /\.btn-inverse-ghost\s*\{\s*background-color:\s*(?:transparent|#0000(?:0000)?);\s*color:\s*var\(--color-neutral-white\);?\s*\}/.test(html)
+      && /@media\s*\(\s*(?:max-width:\s*479\.98px|width\s*<=?\s*4(?:79\.98|80)px)\s*\)\s*\{\s*\.lc-header:has\(\s*>\s*\.lc-header__end\s*>\s*\[slot=['"]?end['"]?\]\s*\)\s*\{\s*--_lc-header-gap:\s*var\(--spacing-2\);?\s*\}/.test(html)
+      && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-x,\s*var\(--spacing-3\)\)/.test(html)
+      && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-x:\s*var\(--spacing-2\);?")[^>]*>/.test(html)],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

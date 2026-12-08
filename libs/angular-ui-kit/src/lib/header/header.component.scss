@@ -29,10 +29,14 @@
   // Horizontal padding lives in a var so the hamburger slot below can
   // compensate it exactly (including the responsive value).
   --lc-header-padding-x: var(--lc-density-padding-lg, var(--spacing-6));
+  // The row gap, read once (3.56, request 077, D-5): the phone end-slot rule
+  // below 480 px narrows it, and the hamburger, brand, title and end group
+  // that compensate the gap follow.
+  --_lc-header-gap: var(--lc-density-gap-md, var(--spacing-4));
 
   display: flex;
   align-items: center;
-  gap: var(--lc-density-gap-md, var(--spacing-4));
+  gap: var(--_lc-header-gap);
   // Every header wraps, with no row gap: when brand and end group don't fit
   // side by side (200 % text on a phone), the end group takes a second row
   // instead of covering the brand or running past the screen (AS-31, AS-30).
@@ -93,12 +97,19 @@
   display: flex;
 }
 
+// Hooks (3.56, request 077, G-OP22): --lc-header-nav-gap (default
+// var(--spacing-1), 4 px) between the links and --lc-header-nav-link-padding-x
+// (default var(--spacing-3), 12 px) inside each, e.g. var(--spacing-2) keeps a
+// German five-link row at 1024 px on one line (963 → 923 px of 960). Every
+// link keeps at least 44 × 44 px, its label centred.
 .lc-header__nav-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   // 44 px touch target (WCAG 2.5.5 / the kit's --size-min-touch-height).
   min-height: var(--size-min-touch-height, 2.75rem);
-  padding: 0 var(--spacing-3);
+  min-width: var(--size-min-touch-width, 2.75rem);
+  padding: 0 var(--lc-header-nav-link-padding-x, var(--spacing-3));
   border-radius: var(--border-radius-md);
   color: var(--_lc-header-fg-secondary);
   font-size: var(--font-size-sm);
@@ -131,8 +142,9 @@
   .lc-header--has-nav .lc-header__nav {
     order: 1;
     flex-basis: 100%;
-    // Line the first link's text up with the brand above it.
-    margin-left: calc(-1 * var(--spacing-3));
+    // Line the first link's text up with the brand above it (it follows the
+    // link padding hook, 3.56).
+    margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));
   }
 }
 
@@ -232,7 +244,7 @@ $hamburger-glyph: 24px;
     var(--lc-header-hamburger-slot, 56px) / 2 - var(--lc-header-padding-x) - #{$hamburger-glyph * 0.5}
   );
   // Trade the row's flex gap for the (smaller) toggle-to-brand gap.
-  margin-right: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--lc-density-gap-md, var(--spacing-4)));
+  margin-right: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--_lc-header-gap));
   color: var(--_lc-header-trigger-fg);
 
   // The inner ghost button is a little wider than the glyph; it overflows the
@@ -259,7 +271,7 @@ $hamburger-glyph: 24px;
   align-items: center;
   gap: var(--spacing-3);
   width: min-content;
-  max-width: calc(100% - var(--lc-density-gap-md, var(--spacing-4)));
+  max-width: calc(100% - var(--_lc-header-gap));
   min-width: 0;
 }
 
@@ -305,7 +317,7 @@ $hamburger-glyph: 24px;
   font-weight: 700;
   color: var(--_lc-header-fg);
   margin: 0;
-  margin-inline-end: calc(-1 * var(--lc-density-gap-md, var(--spacing-4)));
+  margin-inline-end: calc(-1 * var(--_lc-header-gap));
   line-height: 1.2;
   overflow-wrap: break-word;
   transition: color 0.2s ease;
@@ -363,13 +375,35 @@ $hamburger-glyph: 24px;
   align-items: center;
   align-self: stretch;
   justify-content: flex-end;
-  gap: 0 var(--lc-density-gap-md, var(--spacing-4));
+  gap: 0 var(--_lc-header-gap);
   margin-inline-start: auto;
   min-width: 0;
   max-width: 100%;
 
   &:empty {
     display: none;
+  }
+}
+
+// Phone end slot (3.56, request 077, G-OP17, D-4, D-5): below 480 px a header
+// with `[slot='end']` content narrows its row gaps to 8 px, and buttons and
+// button links in the slot become 44 px touch buttons (16 px label, padding
+// 10 / 12, at least 44 × 44). Logo xs, "EN" and "Warteliste" then share a
+// 360 px row at every density (21.19 px spare at comfortable). The header
+// padding stays the page gutter. From 480 px nothing applies; at 320 px or
+// 200 % text the end group still takes a second row (AS-31). Link, icon-only,
+// inline and row buttons keep their own box. (0,4,1) beats the size classes.
+@media (max-width: 479.98px) {
+  .lc-header:has(> .lc-header__end > [slot='end']) {
+    --_lc-header-gap: var(--spacing-2);
+  }
+
+  .lc-header__end > a.btn[slot='end']:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),
+  .lc-header__end > lc-button[slot='end'] > .btn:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row) {
+    min-height: var(--size-min-touch-height, 2.75rem);
+    min-width: var(--size-min-touch-width, 2.75rem);
+    padding: var(--spacing-2-5) var(--spacing-3);
+    font-size: var(--font-size-base);
   }
 }
 

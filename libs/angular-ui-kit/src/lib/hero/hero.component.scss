@@ -554,11 +554,22 @@ $hero-colors: (
 // 3.38 (request 058, 057-s2, design H1): label, title and body are white at
 // full strength on a default band (4.58:1 or more on all nine); the 85 % body
 // and the 80 % label of 3.37 fell to 1.93:1. The body inherits the band's ink.
+// 3.56 (request 077 E-1, WCAG 1.4.4 / 1.4.10): `.hero` clips (`overflow:
+// hidden`), and `.btn`'s `break-word` keeps a word's min-content width, so at
+// 200 % text on a phone a one-word label ("Freigeben", "So funktioniert's")
+// ran past the band and was cut. In wrapping rows, block content and the
+// footer grid `anywhere` breaks inside a word only when it is wider than its
+// line. A flex row without `flex-wrap` that is too narrow for its labels lets
+// a one-word button shrink with its neighbours at 100 % too (review r2, S-2;
+// documented in the class JSDoc). The property inherits into projected
+// buttons; a consumer row opts out with `break-word`. Not on `.hero__media`
+// (cards there keep their own action rules), no `hyphens`.
 .hero__body {
   margin-top: 1rem;
   font-size: 0.875rem;
   line-height: 1.6;
   max-width: 48rem;
+  --lc-btn-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
     font-size: 1rem;
@@ -635,6 +646,8 @@ $hero-colors: (
 // ---------------------------------------------------------------------------
 // Scoped to this host: a bare `::ng-deep` here would be a global rule and
 // style every `[hero-footer]` in the app, projected into a hero or not.
+// 3.56 (request 077 E-1): CTAs here break inside a long word at 200 % text
+// instead of being cut at the band's edge, as in `.hero__body`.
 :host ::ng-deep [hero-footer] {
   display: grid;
   grid-template-columns: 1fr;
@@ -642,6 +655,7 @@ $hero-colors: (
   margin-top: 2rem;
   padding-top: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
+  --lc-btn-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
     grid-template-columns: repeat(2, 1fr);

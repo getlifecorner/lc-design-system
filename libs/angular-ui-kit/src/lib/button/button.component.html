@@ -25,6 +25,7 @@
     'btn-info': variant() === 'info',
     'btn-inverse': variant() === 'inverse',
     'btn-inverse-outline': variant() === 'inverse-outline',
+    'btn-inverse-ghost': variant() === 'inverse-ghost',
     'btn-xs': size() === 'xs',
     'btn-sm': size() === 'sm',
     'btn-md': size() === 'md',
@@ -47,8 +48,15 @@
   @if (!loading()) {
     <ng-content select="[slot='icon-before']" />
   }
-  <ng-content></ng-content>
+  <!-- 3.56 (G-OP17): with a short label the label is wrapped, so CSS can swap the
+       two below 768 px; the default content is projected once, through #label. -->
+  @if (hasShortLabel()) {
+    <span class="btn__label"><ng-container [ngTemplateOutlet]="label" /></span><span class="btn__label-short" aria-hidden="true">{{ shortLabel() }}</span>
+  } @else {
+    <ng-container [ngTemplateOutlet]="label" />
+  }
   @if (!loading()) {
     <ng-content select="[slot='icon-after']" />
   }
 </button>
+<ng-template #label><ng-content /></ng-template>

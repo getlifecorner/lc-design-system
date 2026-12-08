@@ -5,6 +5,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import type { ButtonSize, ButtonTone, ButtonVariant } from './button.component';
 
 /**
@@ -32,7 +33,8 @@ import type { ButtonSize, ButtonTone, ButtonVariant } from './button.component';
  * ancestor that is a wrapping row or a column. In a non-wrapping row it lets a
  * one-word button shrink with its neighbours, which is why the default stays
  * `break-word`. The kit sets it in `lc-footer`'s link row, the page-header
- * actions, the next-step-card's narrow actions and the narrow alert's actions.
+ * actions, the next-step-card's narrow actions, the narrow alert's actions
+ * and the `lc-hero` body and footer slot (3.56).
  *
  * @example
  * ```html
@@ -48,9 +50,21 @@ import type { ButtonSize, ButtonTone, ButtonVariant } from './button.component';
   // An attribute selector on purpose: the anchor must stay the element in the
   // DOM so native link behaviour and attributes are untouched.
   selector: 'a[lcButton]',
-  template: `<ng-content select="[slot='icon-before']" /><ng-content /><ng-content
-      select="[slot='icon-after']"
-    />`,
+  // 3.56 (G-OP17): with a short label the label is wrapped, so CSS can swap the
+  // two below 768 px; the default content is projected once, through #label.
+  // Whitespace-only text between the tags is dropped by the compiler.
+  imports: [NgTemplateOutlet],
+  template: `
+    <ng-content select="[slot='icon-before']" />
+    @if (hasShortLabel()) {
+      <span class="btn__label"><ng-container [ngTemplateOutlet]="label" /></span>
+      <span class="btn__label-short" aria-hidden="true">{{ shortLabel() }}</span>
+    } @else {
+      <ng-container [ngTemplateOutlet]="label" />
+    }
+    <ng-content select="[slot='icon-after']" />
+    <ng-template #label><ng-content /></ng-template>
+  `,
   // The same stylesheet as lc-button: identical style text is registered once,
   // whichever of the two renders first.
   styleUrl: './button.component.scss',
@@ -69,7 +83,11 @@ export class ButtonLinkComponent {
    * or `variant="light"` heroes. CSS hook `--lc-button-inverse-fg` (default
    * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline` (3.36) is
    * the quieter link beside it on the same bands: white text and keyline on a
-   * dark translucent fill, the same sizes and height.
+   * dark translucent fill, the same sizes and height. `inverse-ghost` (3.56,
+   * G-OP19) is the text link on the same bands and on a dark header
+   * (`theme="dark"`): white label and icons, no fill or border at rest; hover
+   * and active add a 24 % / 36 % #111827 tint and an underline; the inverse
+   * focus ring. Same sizes and heights (lg 48.5 px). Not for light bands.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');
@@ -102,6 +120,22 @@ export class ButtonLinkComponent {
    * @default false
    */
   readonly flush = input(false);
+  /**
+   * Shorter visible label below 768 px (3.56, G-OP17), e.g. "Warteliste" for
+   * "Auf die Warteliste". CSS only (viewport query), so it holds in
+   * prerendered HTML. The accessible name stays the full label (or
+   * `aria-label`) at every width: the short text is `aria-hidden`, and below
+   * 768 px the full label is visually hidden but still read. Use a word of the
+   * full label; for an abbreviation ("EN" for "English") set an `aria-label`
+   * that contains both, e.g. "Open this page in English, EN" (WCAG 2.5.3; not
+   * in parentheses, which label-in-name checks such as axe drop). Ignored with
+   * `iconOnly`; blank = no short label.
+   * @default ''
+   */
+  readonly shortLabel = input('');
+
+  /** A non-blank `shortLabel` on a link that is not icon-only (3.56). */
+  protected readonly hasShortLabel = computed(() => this.shortLabel().trim() !== '' && !this.iconOnly());
 
   /** Classes on the anchor; merged with the consumer's own `class`. */
   protected readonly hostClasses = computed(() => {

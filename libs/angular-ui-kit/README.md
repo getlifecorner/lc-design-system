@@ -74,8 +74,8 @@ and the CSP notes.
 | Component | Selector | Description |
 |-----------|----------|-------------|
 | Accordion | `lc-accordion` | Expandable/collapsible panels with optional rich header template (`lcAccordionHeader`) and lazy/deferred body (`lcAccordionContent` + `[lazy]`/`[destroyOnClose]`) |
-| Button | `lc-button` | Primary, secondary, and text buttons |
-| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript |
+| Button | `lc-button` | Primary, secondary, and text buttons; `shortLabel` (a shorter visible label below 768 px, the name stays the full label) and `variant="inverse-ghost"` (a text link on dark bands) since 3.56 |
+| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (3.56) |
 | Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`) |
 | Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
 | Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
@@ -128,7 +128,7 @@ and the CSP notes.
 | Breadcrumbs | `lc-breadcrumbs` | Breadcrumb navigation |
 | Command Palette | `lc-command-palette` | A search field over grouped results in a top-anchored dialog: keyboard across groups, async groups (loading, error with retry, empty), highlighted matches, an optional `mod+k` shortcut; shows what the app passes, fetches nothing (3.45) |
 | Footer | `lc-footer` | Site or app footer with labelled link sections |
-| Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels |
+| Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels; below 480 px 44 px end-slot buttons and 8 px gaps, nav hooks `--lc-header-nav-gap` and `--lc-header-nav-link-padding-x` (3.56) |
 | Pagination | `lc-pagination` | Page navigation |
 | Sidenav | `lc-sidenav` | Side navigation; docked, drawer, or transparent with pill items |
 | Sidenav Placeholder | `lc-sidenav-placeholder` | Inert skeleton with the docked sidenav's boxes, the `@placeholder` of a deferred `lc-sidenav` (no layout shift; phones never load the sidenav) |

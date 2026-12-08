@@ -112,6 +112,28 @@ export interface HeaderContextBadge {
  *   when it doesn't fit beside the logo and the title's longest word (200 %
  *   text on a phone), it takes the end of a second row instead of covering the
  *   brand or widening the page (3.10.1, AS-31). The subtitle ends with "…".
+ * - Phone end slot (3.56, G-OP17): below a 480 px viewport a header with
+ *   `[slot='end']` content narrows its row gaps to 8 px, and `lc-button` and
+ *   `a[lcButton]` in the slot become 44 px touch buttons (16 px label,
+ *   padding 10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the
+ *   row shape). With `shortLabel` on both buttons (e.g. "EN" and "Warteliste",
+ *   shown below 768 px), logo `xs` and the two buttons share one row at 360 px
+ *   at every density (21.19 px spare at comfortable, 37.19 cosy, 45.19
+ *   compact); the header padding stays. At 320 px or 200 % text the end group
+ *   still takes a second row (AS-31). From 480 px nothing changes.
+ * - Nav spacing hooks (3.56, G-OP22): `--lc-header-nav-gap` (default
+ *   `var(--spacing-1)`, 4 px) between the nav links and
+ *   `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px)
+ *   inside each, set on `lc-header` or an ancestor. With
+ *   `--lc-header-nav-link-padding-x: var(--spacing-2)` a German row (logo xs,
+ *   five links, "English" and "Auf die Warteliste" lg) needs 923 instead of
+ *   963 px of 960 at 1024 px (comfortable) and stays one 57 px row. Every link
+ *   keeps at least 44 × 44 px; below 1024 px the nav row's offset follows the
+ *   padding, so the first label still lines up with the brand.
+ * - On a dark band (3.56, G-OP19): use `theme="dark"` (the header re-declares
+ *   the dark palette, so ghost links read 12.53:1) or, on a band colour set
+ *   through `--lc-header-bg`, `a[lcButton] variant="inverse-ghost"`: white
+ *   text without fill or border, the inverse focus ring.
  * App shell ("Weite", kit 3.3):
  * - `variant="transparent"`: no background and no border, the header sits on
  *   the page (pair it with `[sticky]="false"`, a header without a surface

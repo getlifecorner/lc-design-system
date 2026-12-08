@@ -33,13 +33,17 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
     expect(css.match(/overflow-wrap:/g)).toHaveLength(1);
   });
 
-  it('is set to anywhere in exactly four places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1)', () => {
+  // 3.56 (request 077 E-1): five places, `lc-hero` joins the list. Its band
+  // clips (`overflow: hidden`), so at 200 % text on a phone a one-word button
+  // in the body or the footer slot was cut at the band's edge.
+  it('is set to anywhere in exactly five places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56)', () => {
     const setters = stylesheets()
       .filter((f) => /--lc-btn-overflow-wrap:/.test(readFileSync(join(lib, f), 'utf-8')))
       .map((f) => f.split('\\').join('/'));
     expect(setters).toEqual([
       'alert/alert.component.scss',
       'footer/footer.component.scss',
+      'hero/hero.component.scss',
       'next-step-card/next-step-card.component.scss',
       'page-header/page-header.component.scss',
     ]);
@@ -82,11 +86,42 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
     );
   });
 
+  // 3.56 (request 077 E-1): the hero body and its footer slot, not the media
+  // column (cards there keep their own action rules). Two declarations, none
+  // inside a media query or a variant.
+  it('lc-hero: the body and the [hero-footer] slot, not the media column (3.56, request 077 E-1)', () => {
+    const css = compiled('hero/hero.component.scss');
+    const body = rule(css, '.hero__body');
+    const footer = rule(css, ':host ::ng-deep [hero-footer]');
+    expect(body).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
+    expect(footer).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
+    expect(rule(css, '.hero__media')).not.toMatch(/--lc-btn-overflow-wrap/);
+    expect(css.match(/--lc-btn-overflow-wrap/g)).toHaveLength(2);
+    // No hyphenation for the slots: it would change the wrapping at 100 %.
+    expect(body + footer).not.toMatch(/hyphens/);
+  });
+
+  // 3.56 (request 077 E-1): the list names the hero, so the sentence changed.
   it.each(['button.component.ts', 'button-link.component.ts'])('documents the hook in the class JSDoc of %s', (file) => {
     const source = readFileSync(resolve(__dirname, file), 'utf-8').replace(/\s*\n\s*\*\s?/g, ' ');
     expect(source).toContain('CSS hook `--lc-btn-overflow-wrap` (`break-word | anywhere`, default `break-word`)');
     expect(source).toContain(
-      "The kit sets it in `lc-footer`'s link row, the page-header actions, the next-step-card's narrow actions and the narrow alert's actions.",
+      "The kit sets it in `lc-footer`'s link row, the page-header actions, the next-step-card's narrow actions, the narrow alert's actions and the `lc-hero` body and footer slot (3.56).",
+    );
+  });
+
+  // 3.56 (review r2, S-2): the bullet also names the limit. In a flex row
+  // without `flex-wrap` that is too narrow for its labels, `anywhere` lowers
+  // each button's min-content, so a one-word button shrinks with its
+  // neighbours at 100 % too (360 px: "Warteliste" 135 × 49 → 93 × 94).
+  it('documents the hero default, the opt-out and the non-wrapping-row limit in the lc-hero class JSDoc (3.56)', () => {
+    // A bullet's continuation lines are indented, so every run of spaces joins.
+    const source = readFileSync(resolve(lib, 'hero/hero.component.ts'), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
+    expect(source).toContain(
+      'Buttons in the body and in `[hero-footer]` break inside a word instead of leaving the band at 200 % text on a phone (3.56): the hero sets `--lc-btn-overflow-wrap: anywhere` there. To opt out, set `--lc-btn-overflow-wrap: break-word` on your action row.',
+    );
+    expect(source).toContain(
+      "A row that doesn't wrap and is too narrow for its labels now also lets a one-word button shrink with its neighbours at 100 % text; give action rows `flex-wrap: wrap`.",
     );
   });
 });

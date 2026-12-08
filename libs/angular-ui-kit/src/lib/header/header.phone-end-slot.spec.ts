@@ -1,0 +1,150 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { resolve } from 'path';
+import { compile } from 'sass';
+import { HeaderComponent, type HeaderNavItem } from './header.component';
+import { ButtonComponent } from '../button/button.component';
+import { ButtonLinkComponent } from '../button/button-link.component';
+import { computedName } from '../../testing/axe-jsdom';
+
+/**
+ * 3.56 (request 077): the phone end slot below 480 px (G-OP17, AC-7 … AC-11,
+ * design D-4, D-5), the nav spacing hooks (G-OP22, AC-23 … AC-28, D-7) and the
+ * focus order with short labels (AC-13). Geometry is measured in the stories
+ * (build.md); here the stylesheet contract and the selector scope.
+ */
+const css = '\n' + compile(resolve(__dirname, 'header.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
+const PHONE = '@media (max-width: 479.98px) {';
+const SIZED =
+  '.lc-header__end > a.btn[slot=end]:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),\n' +
+  '  .lc-header__end > lc-button[slot=end] > .btn:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row)';
+
+/** The body of the media block that starts with `head`. */
+function block(head: string): string {
+  const at = css.indexOf(`\n${head}`);
+  expect(at).toBeGreaterThan(-1);
+  return css.slice(at + head.length + 1, css.indexOf('\n}', at));
+}
+
+/** Declarations of `selector` inside `text`, whitespace normalised. */
+function decls(text: string, selector: string): string {
+  const at = text.indexOf(`${selector} {`);
+  expect(at).toBeGreaterThan(-1);
+  return text.slice(text.indexOf('{', at) + 1, text.indexOf('}', at)).trim().replace(/\s+/g, ' ');
+}
+
+const NAV: readonly HeaderNavItem[] = [
+  { label: 'Fragen', href: '#fragen' },
+  { label: "So funktioniert's", href: '#so-gehts', current: true },
+  { label: 'Für wen', href: '#fuer-wen' },
+  { label: 'Vertrauen', href: '#vertrauen' },
+  { label: 'Start', href: '#start' },
+];
+
+@Component({
+  standalone: true,
+  imports: [HeaderComponent, ButtonComponent, ButtonLinkComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-header id="site" size="sm" logoSize="xs" [sticky]="false" [showUserMenu]="false" homeHref="#start"
+               homeAriaLabel="LifeCorner – Startseite" navAriaLabel="Hauptnavigation" [navItems]="nav">
+      <a id="lang" slot="end" lcButton variant="ghost" size="lg" href="/en/" hreflang="en" lang="en"
+         shortLabel="EN" aria-label="Open this page in English, EN">English</a>
+      <a id="cta" slot="end" lcButton variant="primary" size="lg" href="#warteliste" shortLabel="Warteliste">Auf die Warteliste</a>
+      <lc-button id="cta-b" slot="end" variant="primary" size="lg" shortLabel="Warteliste">Auf die Warteliste</lc-button>
+      <a id="text" slot="end" lcButton variant="link" href="#hilfe">Hilfe</a>
+      <lc-button id="icon" slot="end" variant="ghost" [iconOnly]="true" ariaLabel="Suchen"><span>?</span></lc-button>
+    </lc-header>
+    <lc-header id="shell" title="USM X" [showUserMenu]="false" />
+  `,
+})
+class Host {
+  readonly nav = NAV;
+}
+
+describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
+  describe('stylesheet (AC-7, AC-8, AC-10, D-4, D-5)', () => {
+    it('reads the row gap once and uses it in the five places that compensate it', () => {
+      expect(decls(css, '\n.lc-header')).toContain('--_lc-header-gap: var(--lc-density-gap-md, var(--spacing-4));');
+      expect(css.match(/--lc-density-gap-md/g)).toHaveLength(1);
+      expect(css.match(/var\(--_lc-header-gap\)/g)).toHaveLength(5);
+      expect(decls(css, '\n.lc-header__end')).toContain('gap: 0 var(--_lc-header-gap);');
+    });
+
+    it('below 480 px: 8 px gaps for a header with end-slot content, 44 px touch buttons in the slot', () => {
+      const phone = block(PHONE);
+      expect(decls(phone, '.lc-header:has(> .lc-header__end > [slot=end])')).toBe('--_lc-header-gap: var(--spacing-2);');
+      expect(decls(phone, SIZED)).toBe(
+        'min-height: var(--size-min-touch-height, 2.75rem); min-width: var(--size-min-touch-width, 2.75rem); padding: var(--spacing-2-5) var(--spacing-3); font-size: var(--font-size-base);',
+      );
+      // Nothing else in the block, and no other 479.98 px query.
+      expect(phone.match(/\{/g)).toHaveLength(2);
+      expect(css.match(/479\.98px/g)).toHaveLength(1);
+    });
+  });
+
+  describe('selector scope in the rendered header (AC-8, AC-10)', () => {
+    function render() {
+      TestBed.configureTestingModule({ imports: [Host], providers: [provideRouter([]), provideHttpClient(withXhr())] });
+      const fixture = TestBed.createComponent(Host);
+      fixture.detectChanges();
+      return { fixture, el: fixture.nativeElement as HTMLElement };
+    }
+
+    it('sizes the two pill buttons only, not the link, the icon-only button or anything outside the slot', () => {
+      const { fixture, el } = render();
+      const hit = [...el.querySelectorAll(SIZED.replace(/\n\s*/g, ' '))].map((n) => n.id || n.closest('[id]')?.id);
+      expect(hit).toEqual(['lang', 'cta', 'cta-b']);
+      fixture.destroy();
+    });
+
+    it('narrows the gap only in a header with end-slot content', () => {
+      const { fixture, el } = render();
+      const headers = [...el.querySelectorAll('.lc-header:has(> .lc-header__end > [slot=end])')];
+      expect(headers.map((h) => h.closest('lc-header')?.id)).toEqual(['site']);
+      fixture.destroy();
+    });
+
+    it('AC-13: focus order logo, nav, language link, CTA; each name read once', () => {
+      const { fixture, el } = render();
+      const site = el.querySelector('#site') as HTMLElement;
+      const focusable = [...site.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+      expect(focusable.map((f) => computedName(site, f))).toEqual([
+        'LifeCorner – Startseite',
+        'Fragen',
+        "So funktioniert's",
+        'Für wen',
+        'Vertrauen',
+        'Start',
+        'Open this page in English, EN',
+        'Auf die Warteliste',
+        'Auf die Warteliste',
+        'Hilfe',
+        'Suchen',
+      ]);
+      fixture.destroy();
+    });
+  });
+
+  describe('nav spacing hooks (AC-23, AC-25, AC-26, D-7)', () => {
+    it('links: padding from --lc-header-nav-link-padding-x (12 px), at least 44 × 44, label centred', () => {
+      const link = decls(css, '\n.lc-header__nav-link');
+      expect(link).toContain('justify-content: center;');
+      expect(link).toContain('min-height: var(--size-min-touch-height, 2.75rem);');
+      expect(link).toContain('min-width: var(--size-min-touch-width, 2.75rem);');
+      expect(link).toContain('padding: 0 var(--lc-header-nav-link-padding-x, var(--spacing-3));');
+    });
+
+    it('gap from --lc-header-nav-gap (4 px), unchanged', () => {
+      expect(decls(css, '\n.lc-header__nav-list')).toContain('gap: 0 var(--lc-header-nav-gap, var(--spacing-1));');
+    });
+
+    it('below 1024 px the nav row offset follows the link padding, so the first label lines up with the brand', () => {
+      expect(decls(block('@media (max-width: 1023.98px) {'), '.lc-header--has-nav .lc-header__nav')).toBe(
+        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));',
+      );
+    });
+  });
+});

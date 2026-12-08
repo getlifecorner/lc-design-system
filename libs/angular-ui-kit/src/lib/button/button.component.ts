@@ -8,7 +8,7 @@ import {
   ChangeDetectionStrategy,
   ViewEncapsulation,
 } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 
 export type ButtonVariant =
   | 'primary'
@@ -20,7 +20,8 @@ export type ButtonVariant =
   | 'warning'
   | 'info'
   | 'inverse'
-  | 'inverse-outline';
+  | 'inverse-outline'
+  | 'inverse-ghost';
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ButtonType = 'button' | 'submit' | 'reset';
 
@@ -45,7 +46,7 @@ export type ButtonShape = 'pill' | 'row';
 @Component({
   selector: 'lc-button',
   standalone: true,
-  imports: [NgClass],
+  imports: [NgClass, NgTemplateOutlet],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
   encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
@@ -62,8 +63,9 @@ export type ButtonShape = 'pill' | 'row';
  *
  * Features:
  * - Multiple variants (primary, secondary, outline, ghost, link, danger,
- *   warning, info, inverse, inverse-outline)
+ *   warning, info, inverse, inverse-outline, inverse-ghost)
  * - Size options (xs, sm, md, lg)
+ * - A shorter visible label below 768 px (`shortLabel`, 3.56)
  * - Loading state with spinner
  * - Icon-only mode
  * - Full-width layout option
@@ -77,7 +79,8 @@ export type ButtonShape = 'pill' | 'row';
  * ancestor that is a wrapping row or a column. In a non-wrapping row it lets a
  * one-word button shrink with its neighbours, which is why the default stays
  * `break-word`. The kit sets it in `lc-footer`'s link row, the page-header
- * actions, the next-step-card's narrow actions and the narrow alert's actions.
+ * actions, the next-step-card's narrow actions, the narrow alert's actions
+ * and the `lc-hero` body and footer slot (3.56).
  *
  * CSS hook `--lc-button-outline-bg` (3.44, default `var(--color-primary-wash)`,
  * 6 % of the light primary in both themes): the ground of `variant="outline"`,
@@ -100,6 +103,11 @@ export class ButtonComponent {
    * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline` (3.36) is
    * the quieter action beside it on the same bands: white text and keyline on
    * a dark translucent fill, the same sizes, height, icon slots and states.
+   * `inverse-ghost` (3.56, G-OP19) is the text link on the same bands and on a
+   * dark header (`theme="dark"`): white label and icons, no fill or border at
+   * rest; hover and active add a 24 % / 36 % #111827 tint and an underline;
+   * the inverse focus ring. Same sizes and heights (lg 48.5 px). Not for light
+   * bands.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');
@@ -251,8 +259,27 @@ export class ButtonComponent {
    */
   readonly ariaKeyShortcuts = input('');
 
+  /**
+   * Shorter visible label below 768 px (3.56, G-OP17), e.g. "Warteliste" for
+   * "Auf die Warteliste". CSS only (viewport query), so it holds in
+   * prerendered HTML. The accessible name stays the full label (or
+   * `aria-label`/`ariaLabel`) at every width: the short text is `aria-hidden`,
+   * and below 768 px the full label is visually hidden but still read. Use a
+   * word of the full label; for an abbreviation ("EN" for "English") set an
+   * `aria-label` that contains both, e.g. "Open this page in English, EN"
+   * (WCAG 2.5.3; not in parentheses, which label-in-name checks such as axe
+   * drop). Ignored with `iconOnly`; blank = no short label.
+   * @default ''
+   */
+  readonly shortLabel = input('');
+
   /** The row shape drops these modifiers (it overrides them, 3.44). */
   protected readonly isRow = computed(() => this.shape() === 'row');
+
+  /** A non-blank `shortLabel` on a button that is not icon-only (3.56). */
+  protected readonly hasShortLabel = computed(
+    () => this.shortLabel().trim() !== '' && !(this.iconOnly() && !this.isRow()),
+  );
 
   readonly clicked = output<void>();
   readonly focused = output<void>();

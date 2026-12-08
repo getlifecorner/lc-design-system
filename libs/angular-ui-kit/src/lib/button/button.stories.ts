@@ -19,7 +19,8 @@ The Button component is the primary interactive element for triggering actions.
 It supports multiple variants, sizes, states, and slots for icons.
 
 **Key Features:**
-- 10 visual variants for different contexts, including \`inverse\` for the dark \`lc-hero\` bands (since 3.13) and the quieter \`inverse-outline\` beside it (since 3.36)
+- 11 visual variants for different contexts, including \`inverse\` for the dark \`lc-hero\` bands (since 3.13), the quieter \`inverse-outline\` beside it (since 3.36) and the text link \`inverse-ghost\` (since 3.56)
+- A shorter visible label below 768 px, \`shortLabel\` (since 3.56; the accessible name stays the full label)
 - 4 sizes (xs, sm, md, lg)
 - Loading state with spinner; since 3.17 a loading button keeps focus (\`aria-disabled\`, clicks ignored)
 - Icon slots (before/after)
@@ -42,9 +43,9 @@ same variants and sizes and works without JavaScript (see **Components / Button 
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline', 'inverse-ghost'],
       description:
-        'Visual style variant. `inverse` (3.13, G-WL1): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (3.36): the quieter action beside it on the same bands, white text and border on a dark translucent fill',
+        'Visual style variant. `inverse` (3.13, G-WL1): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (3.36): the quieter action beside it on the same bands, white text and border on a dark translucent fill. `inverse-ghost` (3.56, G-OP19): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
@@ -131,6 +132,12 @@ same variants and sizes and works without JavaScript (see **Components / Button 
     ariaKeyShortcuts: {
       control: 'text',
       description: '3.44: `aria-keyshortcuts` on the inner `<button>` (e.g. `Alt+Shift+S`); empty renders none',
+      table: { defaultValue: { summary: "''" } },
+    },
+    shortLabel: {
+      control: 'text',
+      description:
+        '3.56 (G-OP17): a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Warteliste" for "Auf die Warteliste". The accessible name stays the full label (or `ariaLabel`) at every width: the short text is `aria-hidden`, the full label visually hidden but read. For an abbreviation ("EN") set an `ariaLabel` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
       table: { defaultValue: { summary: "''" } },
     },
     clicked: { action: 'clicked', description: 'Emitted when the button is clicked' },
@@ -401,6 +408,93 @@ export const InverseOutline: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: 'Provenance' }).classList.contains('btn-inverse-outline')).toBe(true);
     await expect(canvas.getByRole('button', { name: 'Add' }).classList.contains('btn-icon-only')).toBe(true);
+  },
+};
+
+/** 3.56 (request 077, G-OP19): the text link on a dark band. */
+export const InverseGhost: Story = {
+  name: 'Inverse Ghost',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP19): `variant="inverse-ghost"`, the text link beside an `inverse` button on the `lc-hero` bands and on a dark header (`theme="dark"`). White label and icons, no fill and no border at rest; hover adds a 24 % and active a 36 % `#111827` tint plus an underline, so the state shows by more than colour. White text reads at least 4.58:1 at rest, 6.41 on hover and 7.62 when pressed on all nine bands (accent-purple is the lowest); the focus ring is the inverse one, white over a 2 px dark band (two-tone at least 4.58:1). The same `.btn` box as `inverse`: `lg` is 48.5 px high. The same in both themes; in forced colours the text takes the system colour and the ring `Highlight`. Not for light bands. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (3.56).',
+      },
+    },
+  },
+  args: { variant: 'inverse-ghost', size: 'lg' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [HeroComponent, IconComponent] },
+    template: `
+      <lc-hero title="Weniger Papierkram." color="primary" size="sm" lang="de">
+        <p style="margin: 0;">The text link beside the inverse button on the teal band.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
+          <lc-button variant="inverse" size="lg">Auf die Warteliste</lc-button>
+          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">
+            So funktioniert's
+            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true"></lc-icon>
+          </lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px;">
+          <lc-button [variant]="variant" size="sm">Klein</lc-button>
+          <lc-button [variant]="variant" size="md">Mittel</lc-button>
+          <lc-button [variant]="variant" size="lg">Groß</lc-button>
+          <lc-button [variant]="variant" [size]="size" [loading]="true">Lädt…</lc-button>
+          <lc-button [variant]="variant" [size]="size" [disabled]="true">Nicht verfügbar</lc-button>
+        </div>
+      </lc-hero>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: "So funktioniert's" }).classList.contains('btn-inverse-ghost')).toBe(true);
+  },
+};
+
+/** 3.56 (request 077, G-OP17): a shorter visible label below 768 px. */
+export const ShortLabel: Story = {
+  name: 'Short Label',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.56 (request 077, life-os G-OP17): `shortLabel` shows a shorter text below a 768 px viewport, CSS only, so it is right in prerendered HTML before JavaScript. The accessible name stays the full label at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but still read (once). "Warteliste" is a word of "Auf die Warteliste"; for the abbreviation "EN" the button gets an `ariaLabel` that contains both, "Open this page in English, EN" (WCAG 2.5.3; not in parentheses, which axe drops). Below: with an icon after it, loading, full width, and `iconOnly`, which ignores it. Resize the canvas across 768 px to see the switch.',
+      },
+    },
+  },
+  args: { variant: 'primary', size: 'lg', shortLabel: 'Warteliste' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [IconComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <lc-button [variant]="variant" [size]="size" [shortLabel]="shortLabel" (clicked)="clicked($event)">Auf die Warteliste</lc-button>
+          <lc-button variant="primary" size="lg" shortLabel="Waitlist" lang="en">Join the waitlist</lc-button>
+          <lc-button variant="ghost" size="lg" shortLabel="EN" ariaLabel="Open this page in English, EN" lang="en">English</lc-button>
+          <lc-button variant="ghost" size="lg" shortLabel="DE" ariaLabel="Diese Seite auf Deutsch öffnen, DE">Deutsch</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <lc-button variant="outline" size="lg" shortLabel="Weiter">
+            Weiter zur Anmeldung
+            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true"></lc-icon>
+          </lc-button>
+          <lc-button variant="primary" size="lg" shortLabel="Senden" [loading]="true">Anfrage senden</lc-button>
+          <lc-button variant="ghost" size="lg" shortLabel="Neu" [iconOnly]="true" ariaLabel="Hinzufügen">
+            <lc-icon name="plus" size="sm" [decorative]="true"></lc-icon>
+          </lc-button>
+        </div>
+        <div style="width: 100%; max-width: 320px;">
+          <lc-button variant="secondary" size="lg" shortLabel="Warteliste" [fullWidth]="true">Auf die Warteliste</lc-button>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cta = canvas.getAllByRole('button', { name: 'Auf die Warteliste' })[0];
+    await expect(cta.querySelector('.btn__label-short')?.textContent).toBe('Warteliste');
+    await expect(canvas.getByRole('button', { name: 'Open this page in English, EN' }).querySelector('.btn__label-short')?.getAttribute('aria-hidden')).toBe('true');
+    await expect(canvas.getByRole('button', { name: 'Hinzufügen' }).querySelector('.btn__label-short')).toBeNull();
   },
 };
 

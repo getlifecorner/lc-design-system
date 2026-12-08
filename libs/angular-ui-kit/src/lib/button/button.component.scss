@@ -271,6 +271,37 @@ a.btn {
   }
 }
 
+// Inverse ghost (3.56, request 077, G-OP19): the text link on the same bands
+// and on a dark header (`theme="dark"`). White label and icons, no fill or
+// border at rest; hover and active add a 24 % / 36 % $color-neutral-900 tint
+// and an underline (more than colour alone), the inverse two-tone ring. Text
+// at least 4.58:1 at rest, 6.41 on hover, 7.62 active on the nine bands; ring
+// white 4.58 / #111827 3.77 or more. The `.btn` box, so the heights equal
+// `inverse` at every size. The same in both themes.
+.btn-inverse-ghost {
+  background-color: transparent;
+  color: var(--color-neutral-white);
+
+  &:hover:not(:disabled, .btn-loading) {
+    background-color: rgba($color-neutral-900, 0.24);
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.0625em);
+    text-underline-offset: 0.15em;
+  }
+
+  &:active:not(:disabled, .btn-loading) {
+    background-color: rgba($color-neutral-900, 0.36);
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.0625em);
+    text-underline-offset: 0.15em;
+  }
+
+  &:focus-visible {
+    outline-color: var(--color-neutral-white);
+    box-shadow: 0 0 0 2px $color-neutral-900;
+  }
+}
+
 // In forced colours the transparent border becomes the boundary.
 @media (forced-colors: active) {
   .btn-inverse {
@@ -296,6 +327,11 @@ a.btn {
   .btn-inverse-outline:focus-visible {
     outline-color: Highlight;
   }
+
+  // 3.56: inverse-ghost keeps the system text colours; only its ring.
+  .btn-inverse-ghost:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 // A focused loading inverse button (3.17): at 50 % no ring colour reaches 3:1
@@ -309,6 +345,12 @@ a.btn {
 // `.btn.btn-loading:focus-visible` (0,3,0), whose text-colour ring is meant
 // for light grounds.
 .btn.btn-inverse-outline.btn-loading:focus-visible {
+  opacity: 1;
+  outline-color: var(--color-neutral-white);
+}
+
+// And for a focused loading inverse ghost (3.56).
+.btn.btn-inverse-ghost.btn-loading:focus-visible {
   opacity: 1;
   outline-color: var(--color-neutral-white);
 }
@@ -331,6 +373,10 @@ a.btn {
   }
 
   .btn.btn-inverse-outline.btn-loading:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .btn.btn-inverse-ghost.btn-loading:focus-visible {
     outline-color: Highlight;
   }
 }
@@ -503,6 +549,33 @@ a.btn {
 .icon-after {
   display: inline-flex;
   align-items: center;
+}
+
+// Short label (3.56, request 077, G-OP17): `shortLabel` wraps the label in
+// `.btn__label` and adds an `aria-hidden` `.btn__label-short`. Below a 768 px
+// viewport the short text shows and the full label is visually hidden but
+// still read (the kit's .sr-only declarations), so the accessible name is the
+// full label at every width. A viewport query: right in prerendered HTML.
+.btn__label-short {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .btn > .btn__label-short {
+    display: inline;
+  }
+
+  .btn > .btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
 }
 
 // 3.48 (request 068, usm-x row 70): `ariaPressed` true on an outline or ghost
