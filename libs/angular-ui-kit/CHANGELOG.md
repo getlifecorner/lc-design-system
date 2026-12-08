@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.56.0] - 2026-12-08
+
+The life-os one-pager header on phones and on its dark band: short button labels, a header end slot that fits a 360 px row, a text-link button for dark bands and documented nav spacing for the German row at 1024 px; `lc-hero` keeps its buttons inside the band at 200 % text. Gap IDs: life-os G-OP17, G-OP19, G-OP22 (`website-one-pager.md` §7). No API breaks.
+
+### Added
+
+- **`shortLabel` on `lc-button` and `a[lcButton]`** (G-OP17): a shorter visible label below a 768 px viewport, e.g. "Warteliste" for "Auf die Warteliste", "EN" for "English". CSS only, so prerendered HTML is right before JavaScript. The accessible name stays the full label (or the `aria-label`) at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but read once. For an abbreviation set an `aria-label` that contains both, e.g. "Open this page in English, EN" (not in parentheses, which axe drops). Ignored with `iconOnly`.
+- **`variant="inverse-ghost"`** (G-OP19, the hero's "So funktioniert's →" and the language link on the band): white text and icons without fill or border on the `lc-hero` bands and on a dark header; hover and active add a 24 % / 36 % `#111827` tint and an underline; the inverse two-tone focus ring. Text ≥ 4.58:1 at rest, 6.41 hover, 7.62 active on all nine bands (6.21 on aurora, 13.17 or more on dark headers); ring ≥ 4.58. Same box as `inverse` (lg 48.5 px), same in both themes; forced colours: system text, `Highlight` ring.
+- **`lc-header` nav spacing hooks** (G-OP22): `--lc-header-nav-gap` (default `var(--spacing-1)`, 4 px, now documented) and `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px). With `var(--spacing-2)` the German row (logo xs, five links, "English" and "Auf die Warteliste" lg) needs 923.41 instead of 963.41 of 960 px at 1024 px (comfortable) and stays one 57 px row (EN 893.42). Links keep at least 44 × 44 px; below 1024 px the nav row's offset follows the padding.
+
+### Changed
+
+- **`lc-header` end slot on phones** (G-OP17): below a 480 px viewport a header with `[slot='end']` content uses 8 px gaps (instead of the density gap, 24 / 16 / 8) and turns `lc-button` and `a[lcButton]` in the slot into 44 px touch buttons (16 px label, padding 10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the row shape). With short labels, logo xs, "EN" and "Warteliste" share one row at 360 px at every density: 21.19 px to spare at comfortable, 37.19 cosy, 45.19 compact (3.55: wrapped, 85.55 px too wide at comfortable with lg buttons). From 480 px nothing changes; at 320 px or 200 % text the end group still takes a second row (AS-31). Headers without end-slot content are unchanged.
+
+### Fixed
+
+- **`lc-hero`**: buttons in the body and in `[hero-footer]` break inside a long word at 200 % text on a phone instead of being cut at the band's edge (WCAG 1.4.4, 1.4.10; e.g. *Stage Actions* "Freigeben", "Herkunft"): the hero sets `--lc-btn-overflow-wrap: anywhere` there. 0 of 166 hero buttons cut at 320 and 360 px (was 116); at 100 % text 65 shots of 13 hero stories at 320–1280 px are unchanged. To opt out, set `--lc-btn-overflow-wrap: break-word` on the action row. At 100 % text this also acts in an action row that doesn't wrap (`display: flex` without `flex-wrap: wrap`, `lc-stack` without `wrap`) and is too narrow for its labels: a one-word button shrinks with its neighbours and can break inside the word (e.g. "Warteliste" beside "Mehr über das Projekt erfahren" at 360 px), where before such rows often ran past the band. Give action rows `flex-wrap: wrap`, or opt out as above.
+
+### Compatibility
+
+- No API breaks; `ButtonVariant` gains `inverse-ghost`. Without `shortLabel`, elements, classes and sizes render as before; Angular adds comment anchors only (inner `<button>` 3 → 6, `lc-button` host + 1, `a[lcButton]` + 4), so a test comparing `innerHTML` with comments sees them. Below 480 px, `lc-button` and `a[lcButton]` in a header's end slot are 44 px high with a 16 px label: `md` was 42 px (padding 16 → 12 px), `sm` 35.5 px (label 14 → 16 px), `lg` 48.5 px (label 18 → 16 px); the row gaps drop from 24 / 16 to 8 px for any `[slot='end']` content, also links or icon-only items. Hash-identical: 288 button, button-link and hero shots, 242 of 256 header shots (the rest: the four end-slot stories at 360 and unstable shots), app-shell. Tested: 8020 unit tests, Angular 21 and 22 compat (prerendered short labels and rules).
+
 ## [3.55.0] - 2026-12-08
 
 The life-os website one-pager (concept `website-one-pager.md` §7) built from the kit, and the cockpit's header back under its bundle budget. Gap IDs: life-os G-OP1, G-OP4, G-OP8, G-OP11, G-OP12, kit-gap-header-menu; P-1, P-2 of request 076. No API breaks.
