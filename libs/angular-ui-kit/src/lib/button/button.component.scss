@@ -355,6 +355,31 @@ a.btn {
   outline-color: var(--color-neutral-white);
 }
 
+// 3.58.1 (request 080, kit-gap-hero-focus-ring): a primary button on an lc-hero
+// band. The primary-500 ring read 1.05–2.03:1 on the bands (aurora 1.42) and
+// 1.42 on the fill. The outline takes the band's ink (`--_lc-hero-ink`: white,
+// neutral-800 on the light variant) and a 3 px white shadow fills the 2 px
+// offset gap and runs 1 px under the outline (no seam). White on the dark bands
+// at least 4.58:1, neutral-800 on the pastels 10.57, the white gap on the fill
+// 6.21 (hover 9.13, active 13.18); the same in both themes. Not inside
+// `[hero-media]`: light cards there keep the default ring. (0,4,1) beats
+// `.btn.btn-loading:focus-visible`; a focused loading CTA is opaque, as inverse.
+lc-hero .btn.btn-primary:not([hero-media] *):focus-visible {
+  outline-color: var(--_lc-hero-ink);
+  box-shadow: 0 0 0 3px var(--color-neutral-white);
+}
+
+lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  lc-hero .btn.btn-primary:not([hero-media] *):focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
 // Forced colours (3.17): a loading button looks like a natively disabled one
 // (GrayText); while focused it is opaque with the Highlight ring.
 @media (forced-colors: active) {

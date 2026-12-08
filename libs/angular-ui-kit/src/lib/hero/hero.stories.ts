@@ -1049,3 +1049,48 @@ export const CurvedEdgeColors: Story = {
       </div>`,
   }),
 };
+
+/**
+ * 3.58.1 (request 080, kit-gap-hero-focus-ring): a focused primary CTA on the
+ * aurora, primary and pastel aurora bands. The story view tabs to the first CTA.
+ */
+export const PrimaryActionFocus: Story = {
+  name: 'Primary Action Focus',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.58.1 (request 080, kit-gap-hero-focus-ring): a focused `variant="primary"` button (`lc-button` and `a[lcButton]`) on an `lc-hero` band gets a ring that holds 3:1 against the band and the fill. The outline (2 px at a 2 px offset) takes the band ink, white on the dark bands and aurora, `neutral-800` on `variant="light"`; under it a 3 px white shadow fills the gap next to the pill. Computed minimums: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), neutral-800 at least 10.57 on the pastels, the white gap 6.21 on the fill (9.13 hover, 13.17 active), the same in both themes; before it was primary-500, 1.05 to 2.03 on the bands and 1.42 on the fill. A focused loading button is opaque, as `inverse`. Forced colours: `Highlight`. Buttons inside `[hero-media]` (light cards there) keep the default ring; other variants on a band should use `inverse`, `inverse-outline` or `inverse-ghost`. In the story view the first CTA is focused with Tab on load; tab on to see the others.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-hero title="Alles, was deine Familie am Laufen hält." label="LIFECORNER" color="aurora" size="lg" [grid]="true" edge="curve" borderRadius="none">
+          <p style="margin: 0 0 24px;">Du siehst, was wichtig ist. Verträge, Fristen und Kosten an einem Ort, mit Quelle.</p>
+          <a lcButton variant="primary" size="lg" href="#warteliste">Jetzt kostenlos auf die Warteliste setzen</a>
+        </lc-hero>
+        <lc-hero title="Monatsstand Oktober 2026" color="primary" size="md" [headingLevel]="2">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="sm">Speichern</lc-button>
+            <lc-button variant="primary" size="md">Speichern</lc-button>
+            <lc-button variant="primary" size="lg">Freigeben</lc-button>
+            <lc-button variant="primary" size="lg" [loading]="true">Wird gespeichert</lc-button>
+          </div>
+        </lc-hero>
+        <lc-hero title="In zwei Minuten startklar" variant="light" color="aurora" size="md" [headingLevel]="2">
+          <a lcButton variant="primary" size="lg" href="#los">Loslegen</a>
+        </lc-hero>
+      </div>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await userEvent.tab();
+    const cta = canvasElement.querySelector<HTMLElement>('lc-hero a.btn-primary');
+    await waitFor(() => expect(canvasElement.ownerDocument.activeElement).toBe(cta));
+  },
+};
