@@ -123,3 +123,4 @@ Interactively, in this repository: `/lc-request <requirement or path> [--from <p
 | [077](077-header-menu-button-short-label/) lc-header without the menu in the initial bundle, short button labels on phones, end slot at 360 px, text-link button on a dark band, German header row at 1024 px | life-os | kit-gap-header-menu, G-OP17, G-OP19, G-OP22 | 3.56.0 | |
 | [078](078-header-logo-sizes/) lc-header logo sizes for custom logo sources | bundle (life-os) | life-os T026 (logo sizes) | 3.57.0 | |
 | [079](079-table-action-loading-focus/) lc-table row action loading state and focus method | bundle (finance-intelligence) | finance-intelligence quellen-2026-12-08 row 1 | 3.58.0 | |
+| [080](080-hero-primary-focus-ring/) Focus ring of a primary button on an lc-hero band (3:1 against band and fill) | life-os | kit-gap-hero-focus-ring | 3.58.1 | |

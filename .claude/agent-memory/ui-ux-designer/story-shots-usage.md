@@ -13,6 +13,7 @@ The agent's cwd is outside lc-design-system. Run as `cd /Users/eric/Documents/Pr
 **064 r2:** a started background run can't be stopped (`pkill` needs approval). Before a `--compare` run, check that the reference folder holds those components (`ls <dir> | sed 's/--.*//' | sort | uniq -c`; 064's r1 compare was split over `r1-ca`/`r1-cb`); afterwards `diff -rq new ref | grep -v "^Only in"` rescues a misdirected run.
 
 **076 r2:** the stale check counts spec files too: a spec-only edit after the build forces a rebuild (~22 s), which wipes `dist/…/zz-NNN/` (copy the developer's measure to `tmp/story-shots/NNN/` first, paste it inline).
+**080 r1:** `node tmp/story-shots/<NNN>/x.mjs` (own PNG sampler, also the old 077 `r1-px.mjs`) needed approval this time, with and without `cd`/redirect; only `node tools/agents/story-shots.mjs …` ran. Don't plan a review on a local Node script: prove ring/band contrast from the spec's parsed stops + `--measure` computed styles.
 
 Reference values (3.22.0, 360 px): Storybook canvas padding 16 px (card 328 wide); lc-card padding md 16 + border 1; stat-trend label 12 px / 18 px line, row 31.38 px, column gap 4 px, sparkline 28 px.
 

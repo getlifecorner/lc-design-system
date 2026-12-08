@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.58.1] - 2026-12-08
+
+A visible focus ring for a primary button on an `lc-hero` band. Gap ID: life-os kit-gap-hero-focus-ring (website one-pager, UX review P1). No API breaks.
+
+### Fixed
+
+- **Focus ring of a primary button on an `lc-hero` band** (life-os kit-gap-hero-focus-ring, one-pager hero `/de/`, `/en/`; WCAG 2.4.7 / 1.4.11): a focused `variant="primary"` `lc-button` or `a[lcButton]` inside `lc-hero` showed the teal primary-500 ring, 1.05–2.03:1 against the bands (aurora 1.42; life-os measured 1.8 / 2.3 / 2.9) and 1.42:1 against the fill. The ring now takes the band's ink (white; `neutral-800` on `variant="light"`) over a white 2 px gap next to the pill, at the same 2 + 2 px geometry: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), `neutral-800` at least 10.57 on the pastels, the gap 6.21:1 on the fill (9.13 hover, 13.17 active), the same in light and dark. A focused loading primary button in a hero is opaque, as `inverse`. Forced colours: `Highlight`. Pure CSS, right in prerendered HTML. The 4 px ring stays inside the band and 4 px above a curved edge; a 2-line German label keeps it. life-os can drop the `variant="inverse"` fallback on the hero CTA.
+
+### Compatibility
+
+- No API change: no input, hook or class; styles only, and only while a primary button inside `lc-hero` has `:focus-visible`. At rest, and everywhere outside a hero, nothing changes (82 button, button-link and hero stories compared with 3.58.0 at 360 / 1280 px, light and dark: 328 of 328 screenshots identical).
+- Known limits: a primary button on a light surface (a white card) in the hero's body or footer gets the white ring, invisible on white; a primary button directly on the band inside `[hero-media]` keeps the default ring, since the light cards there need it; other non-inverse variants on a band (secondary, outline, ghost, danger, warning, info, link) keep the primary-500 ring (1.05–2.03:1): use `inverse`, `inverse-outline` or `inverse-ghost` there.
+
 ## [3.58.0] - 2026-12-08
 
 A busy state for `lc-table` row actions that keeps the focus, and a public way to focus a row's action. Gap ID: finance-intelligence quellen-2026-12-08 row 1 (page „Quellen“, V9-1). No API breaks.

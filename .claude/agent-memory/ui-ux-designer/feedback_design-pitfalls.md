@@ -165,6 +165,8 @@ metadata:
 
 **Why:** each of these cost a round trip or would have broken the build.
 
+- **080:** a two-tone ring's inner tone must contrast the FILL it touches (the inverse #111827 gap works on a white pill, fails 2.86 on teal). Outline at offset 2 + box-shadow spread 2 leaves an anti-aliasing seam at fractional y → spread 3 (1 px under the outline). Band rules for slotted buttons must skip `[hero-media]` (light cards with primary actions live there, e.g. life-os waitlist card). Brace measures: no `cd`, cwd = repo, `> tmp/…log`, `String.fromCharCode(123)` for CSS braces.
+
 **How to apply:** name the relevant ones in the design's risk list.
 
 Related: [[reference-measured-values]], [[reference-review-techniques]]
