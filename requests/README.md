@@ -121,3 +121,4 @@ Interactively, in this repository: `/lc-request <requirement or path> [--from <p
 | [075](075-card-list-description-list/) lc-card focusTitle, lc-list chevron for template rows, lc-description-list badge icon | bundle (finance-intelligence) | designsprache-2-prove-2026-12-07 rows 1–3 | 3.54.0 | |
 | [076](076-hero-steps-note-character/) lc-hero aurora and curved edge, lc-steps, lc-note, lc-character poses | bundle (life-os) | G-OP1, G-OP4, G-OP8, G-OP11, G-OP12, kit-gap-header-menu | 3.55.0 | |
 | [077](077-header-menu-button-short-label/) lc-header without the menu in the initial bundle, short button labels on phones, end slot at 360 px, text-link button on a dark band, German header row at 1024 px | life-os | kit-gap-header-menu, G-OP17, G-OP19, G-OP22 | 3.56.0 | |
+| [078](078-header-logo-sizes/) lc-header logo sizes for custom logo sources | bundle (life-os) | life-os T026 (logo sizes) | 3.57.0 | |

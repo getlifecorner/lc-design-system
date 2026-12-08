@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.57.0] - 2026-12-08
+
+Your own logo files in `lc-header` and `lc-sidenav` without layout shift, and a sidenav lockup that fits its brand row. Gap IDs: life-os T026 (logo sizes for custom logo sources). No API breaks.
+
+### Added
+
+- **Logo sizes for your own logo files on `lc-header` and `lc-sidenav`** (life-os website relaunch T026): `logoSrcWidth` / `logoSrcHeight` (full lockup, light and dark) and `logoEmblemSrcWidth` / `logoEmblemSrcHeight` (emblem) on both, forwarded to `lc-logo` and written as the `<img>` `width`/`height`, also in prerendered HTML; `lc-sidenav` also `brandLogoSrcWidth` / `brandLogoSrcHeight` for `brandLogoFit="natural"`. The browser reserves the box before the file loads: no layout shift (was: the logo 0 px wide until load, then 116.39 px for an xs lockup, the nav moving 40 → 156.39 px at 1280 px; the natural brand name +96 px). `logoSize` still sets the height. A dark file must have the same ratio as its light partner; give an SVG without `width`/`height` its `viewBox` size. Numbers or numeric strings; one value alone writes nothing; the built-in logo keeps 485 × 100 / the emblem's px square.
+
+### Fixed
+
+- **`lc-sidenav`**: an image lockup wider than its brand row (md 232.8 px in the 165 px beside the chevron of a 240 px rail) ran under the collapse chevron or the drawer's close button and past the rail; it now scales down, keeping its ratio, to that room (165 / 181 / 196 px), 12 px clear of the control. xs/sm lockups and the collapsed rail are unchanged. No API change.
+- **`lc-header` docs**: `logo` is a flag (any non-empty value shows the full lockup), not an image URL; the old example `[logo]="'/assets/logo.svg'"` showed the built-in lockup.
+
+### Migration
+
+- life-os: set `logo="full"` with `logoSrc` / `logoDarkSrc` and `logoSrcWidth` / `logoSrcHeight` instead of the built-in dark lockup workaround.
+
+### Compatibility
+
+- No API breaks; new inputs optional, defaults render byte-identical (header and sidenav DOM); of 364 header, sidenav and logo shots only the 8 with an oversized lockup change (F-1), the rest are identical or raster noise. New internal entry `internal/image` (no semver guarantee).
+
 ## [3.56.0] - 2026-12-08
 
 The life-os one-pager header on phones and on its dark band: short button labels, a header end slot that fits a 360 px row, a text-link button for dark bands and documented nav spacing for the German row at 1024 px; `lc-hero` keeps its buttons inside the band at 200 % text. Gap IDs: life-os G-OP17, G-OP19, G-OP22 (`website-one-pager.md` §7). No API breaks.

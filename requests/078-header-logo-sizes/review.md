@@ -28,3 +28,19 @@ Storybook build 09:48 (no `libs/angular-ui-kit/src` file newer); developer shots
 Changelog for the release-manager: the *Compatibility* sentence "new internal entry `internal/image`" stays; no `max-width` note is needed once F-R1 is fixed.
 
 **Verdict:** changes requested (F-R1). Round 2 needs only: the 3 F-1 stories + new sidenav story with M3 (360/1280, L/D), `r1-reset2` measure re-run (expect 100, `100%`), and a compare of the header/logo stories against `baseline`.
+
+## Round 2 — 2026-12-08, commit 51cb7b1 (libs/tools = 863697e)
+
+Storybook build 10:08 (no `libs/angular-ui-kit/src` file newer). Opened 0 shots: the 3 r2-m3 shots that differ from `build-m3` are raster at the right viewport edge (pixel diff, `076/r3-pxdiff.mjs`: *Sidebar-First Layout* 1280 L 8 px x 1278–1279, *Prominent Brand* 1024 L 4 px x 1022–1023, 360 L 2 px x 358; Δ 1 each), outside the logo row (x 16–198).
+
+| AC / finding | Result | Evidence |
+|---|---|---|
+| F-R1 → AC-5 | **pass** | `logo.component.scss` byte-identical to 3.56 (`git diff 84ef214` empty); no `--_lc-logo-max-width` in `src/lib` outside the negative pins; sidenav rules l. 174–180 as D-8a r1. Reset re-run by me (`tmp/078/r2-review.log`): logo *Full* in 100 px box under `img{max-width:100%}` → **100, `100%`** (= 3.56); dev `r2-reset.log` same. Header + logo vs `baseline`: 188/188 identical (`r2-cmp-{1,2,3}`, summary lines checked) |
+| AC-16 (F-1) | pass | M3 values in `r2-m3.log` equal `build-m3.log` in all 24 shots (diffed), axe 0 in 24; under the consumer reset the sidenav lockup still caps: 165 px, `100%`, clear 12 to the chevron (`r2-review.log`) |
+| F-R2 | pass (closed) | `showLogo` `@default false`, `logoSize` `@default 'md'`; `test:tools` 23/23 |
+| Pins | pass | `sidenav.logo-size.spec.ts` l. 162–183: both D-8a rules, no private property, logo scss without `max-width`, placeholder untouched |
+| Other AC | unchanged | Round 1 stands; `git diff --quiet 863697e -- libs tools` holds |
+
+No new findings; nothing outside this request.
+
+**Verdict:** approved. Changelog: no `max-width` note needed (see round 1).
