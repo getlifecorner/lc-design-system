@@ -58,8 +58,30 @@ const meta: Meta<SidenavComponent> = {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description:
-        'Size of the brand logo when `showLogo=true`. The logo area grows automatically so the logo is never clipped. Default is `md` (64px) which aligns with `<lc-header size="md">`. Use `lg`/`xl` for an extra-prominent brand block.',
+        'Size of the brand logo when `showLogo=true`. The logo area grows automatically so the logo is never clipped and never wider than the brand row: docked and expanded it scales down, keeping its ratio, to the room beside the collapse chevron; in the drawer, to the room beside the close button (3.57). Default is `md` (64px) which aligns with `<lc-header size="md">`. Use `lg`/`xl` for an extra-prominent brand block.',
       table: { defaultValue: { summary: 'md' } },
+    },
+    logoSrcWidth: {
+      control: 'number',
+      description:
+        '3.57 (T026): intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`. Set it together with `logoSrcHeight` so the box is reserved before the file loads (no layout shift); `logoSize` still sets the rendered height.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoSrcHeight: {
+      control: 'number',
+      description: '3.57 (T026): intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See `logoSrcWidth`.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoEmblemSrcWidth: {
+      control: 'number',
+      description:
+        "3.57 (T026): intrinsic width in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the built-in emblem keeps the size's px square.",
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoEmblemSrcHeight: {
+      control: 'number',
+      description: '3.57 (T026): intrinsic height in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     mobileBreakpoint: {
       control: 'number',
@@ -176,6 +198,17 @@ const meta: Meta<SidenavComponent> = {
       description:
         "3.50 (usm-x row 75): `'natural'` draws `brandLogoSrc` at its own aspect ratio, `--lc-sidenav-brand-logo-height` high (default 24 px; a 4:1 wordmark is 96 × 24), without the tile, at most the brand's width; the collapsed rail shows the tile with `brandIcon` or the letter. `'tile'`: 24 px in the 32 px tile, as before",
       table: { defaultValue: { summary: "'tile'" } },
+    },
+    brandLogoSrcWidth: {
+      control: 'number',
+      description:
+        "3.57 (request 078): intrinsic width in px of your `brandLogoSrc` file, written as the `<img>` `width` when `brandLogoFit=\"natural\"`; set it with `brandLogoSrcHeight` so the brand name doesn't move when the file loads. `--lc-sidenav-brand-logo-height` still sets the rendered height.",
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    brandLogoSrcHeight: {
+      control: 'number',
+      description: '3.57 (request 078): intrinsic height in px of your `brandLogoSrc` file. See `brandLogoSrcWidth`.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     brandToggle: {
       control: 'boolean',
@@ -792,7 +825,7 @@ export const BadgeAccessibleNameGerman: Story = {
 export const SidebarFirstLayout: Story = {
   name: 'Sidebar-First Layout',
   parameters: {
-    docs: { description: { story: 'The sidenav takes full height beside the header. Logo is shown at the top with default `logoSize="md"` (64px brand block, aligned with `<lc-header size="md">`). In docked + expanded mode, the brand row also shows a dedicated chevron button to collapse quickly. For an extra-prominent brand, see *Sidebar-First Layout (Prominent Brand)* below.' } },
+    docs: { description: { story: 'The sidenav takes full height beside the header. Logo is shown at the top with default `logoSize="md"` (64px brand block, aligned with `<lc-header size="md">`). In docked + expanded mode, the brand row also shows a dedicated chevron button to collapse quickly. For an extra-prominent brand, see *Sidebar-First Layout (Prominent Brand)* below. 3.57 (request 078): the lockup scales down to the room beside the chevron (165 px at a 240 px rail, 181 at 256) and, in the drawer, beside the close button (196 px).' } },
     layout: 'fullscreen',
   },
   render: () => ({
@@ -966,7 +999,7 @@ export const SidebarFirstProminentBrand: Story = {
     docs: {
       description: {
         story:
-          'Extra-prominent brand block via `logoSize="lg"` (80px). Pair with `<lc-header size="lg">` so the header lines up with the taller brand area. The brand row keeps the dedicated chevron collapse button for quick toggling. The default `md` size (64px) is shown in *Sidebar-First Layout* above.',
+          'Extra-prominent brand block via `logoSize="lg"` (80px). Pair with `<lc-header size="lg">` so the header lines up with the taller brand area. The brand row keeps the dedicated chevron collapse button for quick toggling. The default `md` size (64px) is shown in *Sidebar-First Layout* above. 3.57 (request 078): the lockup scales down to the room beside the chevron (165 px at a 240 px rail, 181 at 256) and, in the drawer, beside the close button (196 px).',
       },
     },
     layout: 'fullscreen',
@@ -2235,6 +2268,53 @@ export const RailTemplate: Story = {
           </ng-template>
         </lc-sidenav>
         <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Einkauf München</div>
+      </div>`,
+  }),
+};
+
+/** Story assets (request 078): a 5:1 lockup (400 × 80) and a 64 × 64 mark, light and dark. */
+const lockupSvg = (mark: string, glyph: string, bar: string, accent: string) =>
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80"><rect x="4" y="4" width="72" height="72" rx="18" fill="${mark}"/><circle cx="40" cy="40" r="16" fill="${glyph}"/><rect x="96" y="14" width="288" height="24" rx="12" fill="${bar}"/><rect x="96" y="48" width="184" height="18" rx="9" fill="${accent}"/></svg>`,
+  );
+const markSvg = (mark: string, glyph: string) =>
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${mark}"/><circle cx="32" cy="32" r="14" fill="${glyph}"/></svg>`,
+  );
+const ACME_LOCKUP = lockupSvg('#208497', '#ffffff', '#1f2937', '#7c5cc4');
+const ACME_LOCKUP_DARK = lockupSvg('#84c7d4', '#101c26', '#e5e7eb', '#b9a3f0');
+const ACME_MARK = markSvg('#208497', '#ffffff');
+const ACME_MARK_DARK = markSvg('#84c7d4', '#101c26');
+
+/** 3.57 (request 078, life-os website relaunch T026): your own logo files with their intrinsic size. */
+export const CustomLogoWithSizes: Story = {
+  name: 'Custom Logo With Sizes',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.57 (request 078, life-os T026): your own files with their intrinsic size, so the browser reserves the box before they load and nothing beside the logo moves. (1) `[showLogo]="true"`, `logoSize="sm"`, `logoSrc` / `logoDarkSrc` (a 5:1 lockup) with `logoSrcWidth="400"` and `logoSrcHeight="80"`: 160 × 32, it fits beside the chevron. (2) Collapsed: the emblem files with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`, 32 × 32. (3) `brandLogoFit="natural"` with `brandLogoSrcWidth="96"` and `brandLogoSrcHeight="24"`: the wordmark 96 × 24, the name beside it from the first paint. The files swap with the theme; both of a pair must have the same ratio.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      items: standardItems,
+      activeRoute: '/dashboard',
+      lockup: ACME_LOCKUP,
+      lockupDark: ACME_LOCKUP_DARK,
+      mark: ACME_MARK,
+      markDark: ACME_MARK_DARK,
+      wordmark: WORDMARK,
+    },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+        ${brandRail('[showLogo]="true" logoSize="sm" [logoSrc]="lockup" [logoDarkSrc]="lockupDark" logoSrcWidth="400" logoSrcHeight="80" logoAlt="Acme" ariaLabel="Acme (expanded)"')}
+        ${brandRail('[showLogo]="true" [collapsed]="true" logoSize="sm" [logoSrc]="lockup" [logoDarkSrc]="lockupDark" logoSrcWidth="400" logoSrcHeight="80" [logoEmblemSrc]="mark" [logoDarkEmblemSrc]="markDark" logoEmblemSrcWidth="64" logoEmblemSrcHeight="64" logoAlt="Acme" ariaLabel="Acme (collapsed)"', '240px', 'overflow: visible; position: relative;')}
+        ${brandRail('brandName="Acme" [brandLogoSrc]="wordmark" brandLogoFit="natural" brandLogoSrcWidth="96" brandLogoSrcHeight="24" brandAriaLabel="Acme – Home" ariaLabel="Acme (natural)"')}
       </div>`,
   }),
 };

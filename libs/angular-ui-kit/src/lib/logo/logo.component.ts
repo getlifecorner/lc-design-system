@@ -6,6 +6,8 @@ import {
   computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
+// 3.57 (request 078, D-4): one coercion for lc-logo, lc-header and lc-sidenav.
+import { type IntrinsicSize, intrinsicPair, toIntrinsicSize } from '@lifecorner/angular-ui-kit/internal/image';
 
 /**
  * Injection token for the base path used to resolve the built-in
@@ -36,27 +38,6 @@ const EMBLEM_PX: Readonly<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number>> = { 
 
 /** The built-in lockup files' own size (viewBox and `width`/`height` of both SVGs). */
 const LOCKUP_SIZE = { width: 485, height: 100 } as const;
-
-/** The `width`/`height` pair written on one `<img>`; `null` writes no size attributes. */
-type IntrinsicSize = { readonly width: number; readonly height: number } | null;
-
-/**
- * `srcWidth="160"` from a template is the number 160. A finite value > 0 is
- * rounded to whole px; `''`, `0`, negative values, `NaN`, `null` and
- * `undefined` become `undefined` (no attribute).
- */
-function toIntrinsicSize(value: number | string | null | undefined): number | undefined {
-  if (value === null || value === undefined || value === '') {
-    return undefined;
-  }
-  const px = Number(value);
-  return Number.isFinite(px) && px > 0 ? Math.round(px) : undefined;
-}
-
-/** A pair only when both values are defined. */
-function pair(width: number | undefined, height: number | undefined): IntrinsicSize {
-  return width !== undefined && height !== undefined ? { width, height } : null;
-}
 
 /**
  * Logo component for displaying a brand identity.
@@ -276,8 +257,8 @@ export class LogoComponent {
   /** The consumer's pair for the current variant (a dark file shares its light partner's pair). */
   private readonly customSize = computed<IntrinsicSize>(() =>
     this.variant() === 'emblem'
-      ? pair(this.emblemSrcWidth(), this.emblemSrcHeight())
-      : pair(this.srcWidth(), this.srcHeight()),
+      ? intrinsicPair(this.emblemSrcWidth(), this.emblemSrcHeight())
+      : intrinsicPair(this.srcWidth(), this.srcHeight()),
   );
 
   /** `width`/`height` of the light `<img>`: follows the file it shows (G-38). */

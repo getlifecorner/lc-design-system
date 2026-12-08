@@ -50,6 +50,7 @@ import { MenuComponent, type MenuItem, type MenuPosition } from '@lifecorner/ang
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { TooltipDirective, type TooltipPosition } from '@lifecorner/angular-ui-kit/tooltip';
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { type IntrinsicSize, intrinsicPair, toIntrinsicSize } from '@lifecorner/angular-ui-kit/internal/image';
 import { SidenavLabelDirective } from './sidenav-label.directive';
 import { SidenavRailDirective, type SidenavRailContext } from './sidenav-rail.directive';
 import { SidenavRailTip } from './sidenav-rail-tip';
@@ -197,6 +198,12 @@ interface LabelPart {
  *   `ng-template[lcSidenavRail]` for the collapsed rail with the class
  *   `lc-sidenav__rail-item`, and a cut label's tooltip described without the
  *   label (`tooltipDescription`)
+ * - 3.57 (request 078, T026): `logoSrcWidth` / `logoSrcHeight` and
+ *   `logoEmblemSrcWidth` / `logoEmblemSrcHeight` for your own `showLogo`
+ *   files, `brandLogoSrcWidth` / `brandLogoSrcHeight` for a
+ *   `brandLogoFit="natural"` image, so the box is reserved before they load;
+ *   an image lockup wider than its brand row scales down to the room beside
+ *   the collapse chevron or the drawer's close button
  *
  * @example
  * ```html
@@ -258,7 +265,14 @@ export class SidenavComponent implements OnDestroy {
   /** Whether the sidenav is collapsed to icon-only rail (two-way bindable) */
   readonly collapsed = model(false);
 
-  /** Whether to show the logo at the top of the sidenav */
+  /**
+   * Whether to show the logo at the top of the sidenav.
+   *
+   * Your own brand: `logoSrc` / `logoDarkSrc` with `logoSrcWidth` /
+   * `logoSrcHeight` (collapsed emblem: `logoEmblemSrc…`), both files the same
+   * ratio, so the box is reserved before they load (3.57, T026).
+   * @default false
+   */
   readonly showLogo = input(false);
 
   /** Custom URL for the full brand logo (forwarded to inner `<lc-logo>`). */
@@ -269,10 +283,54 @@ export class SidenavComponent implements OnDestroy {
   readonly logoDarkSrc = input('');
   /** Optional dark-theme URL for the emblem-only brand logo. */
   readonly logoDarkEmblemSrc = input('');
+  /**
+   * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`),
+   * forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`.
+   * Set it together with `logoSrcHeight` so the box is reserved before the
+   * file loads (no layout shift); `logoSize` still sets the rendered height.
+   * The dark file must have the same ratio. For an SVG without
+   * `width`/`height`, give its `viewBox` size. Without both values no size
+   * attributes are written; the built-in lockup always carries its own
+   * 485 × 100 (3.57, T026).
+   * @default undefined
+   */
+  readonly logoSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See
+   * `logoSrcWidth`.
+   * @default undefined
+   */
+  readonly logoSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic width in px of your `logoEmblemSrc` file (and
+   * `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it
+   * together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the
+   * built-in emblem keeps the size's px square (3.57, T026).
+   * @default undefined
+   */
+  readonly logoEmblemSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic height in px of your `logoEmblemSrc` file (and
+   * `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.
+   * @default undefined
+   */
+  readonly logoEmblemSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
   /** Alt text for the brand logo. */
   readonly logoAlt = input('');
 
-  /** Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md` for a prominent brand block aligned with `<lc-header size="md">` (both 64px). Also sets the height of the text brand (`brandName`). */
+  /**
+   * Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md` for a prominent brand block aligned with `<lc-header size="md">` (both 64px). Also sets the height of the text brand (`brandName`).
+   * The image lockup is never wider than the brand row (3.57, request 078): docked and expanded it scales down, keeping its ratio, to the room beside the collapse chevron; in the drawer, to the room beside the close button.
+   * @default 'md'
+   */
   readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
 
   /**
@@ -363,6 +421,28 @@ export class SidenavComponent implements OnDestroy {
    * @default 'tile'
    */
   readonly brandLogoFit = input<SidenavBrandLogoFit>('tile');
+
+  /**
+   * Intrinsic width in px of your `brandLogoSrc` file, written as the `<img>`
+   * `width` when `brandLogoFit="natural"`; set it with `brandLogoSrcHeight` so
+   * the brand name doesn't move when the file loads.
+   * `--lc-sidenav-brand-logo-height` still sets the rendered height. Ignored
+   * for `tile` (24 × 24 by CSS). Without both values no size attributes are
+   * written (3.57, request 078).
+   * @default undefined
+   */
+  readonly brandLogoSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+
+  /**
+   * Intrinsic height in px of your `brandLogoSrc` file. See
+   * `brandLogoSrcWidth`.
+   * @default undefined
+   */
+  readonly brandLogoSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
 
   /**
    * Docked mode (3.50, usm-x row 74): the brand is a `<button>` that collapses
@@ -1486,6 +1566,11 @@ export class SidenavComponent implements OnDestroy {
   /** 3.50 (usm-x row 75): `brandLogoSrc` drawn at its own ratio, without the tile (expanded only). */
   protected readonly naturalLogo = computed(
     () => this.brandLogoFit() === 'natural' && !!this.brandLogoSrc() && !this.isRail(),
+  );
+
+  /** 3.57 (request 078): `width`/`height` of the natural brand image; `null` writes none. */
+  protected readonly brandLogoSize = computed<IntrinsicSize>(() =>
+    intrinsicPair(this.brandLogoSrcWidth(), this.brandLogoSrcHeight()),
   );
 
   /** `contextmenu` on an item (3.44): emitted, never prevented; not for disabled items. */

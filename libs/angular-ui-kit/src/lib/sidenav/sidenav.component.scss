@@ -161,6 +161,31 @@
   }
 }
 
+// 3.57 (request 078, F-1): the image lockup scales down, keeping its ratio, to
+// the room the brand row leaves beside the collapse chevron (docked, expanded)
+// or the drawer's close button, instead of running under them and past the
+// rail (md 232.8 px in the 165 px of a 240 px rail). Only here, where the room
+// is fixed: a percentage `max-width` makes an <img> compressible (min-content
+// 0), which would collapse a `width: min-content` brand such as lc-header's.
+// lc-logo itself declares no `max-width`, so a consumer's global
+// `img { max-width: 100% }` reset keeps applying to every other lc-logo.
+// Not in the _sidenav-docked mixins: lc-sidenav-placeholder includes
+// `docked.logo`, and its logo shape stays as it is.
+.lc-sidenav__logo-link lc-logo {
+  min-width: 0;
+}
+
+.lc-sidenav__logo-link lc-logo ::ng-deep .lc-logo {
+  max-width: 100%;
+}
+
+// The drawer's image-logo row keeps the close button's room: right 16 + close
+// 40 + gap 12 = 68 px. Physical, as the close button's own `right: 1rem` (it
+// stays right in RTL). A collapsed rail and the text brand keep their padding.
+.lc-sidenav--drawer:not(.lc-sidenav--collapsed) .lc-sidenav__logo:not(.lc-sidenav__logo--brand) {
+  padding-right: calc(var(--spacing-4) + 2.5rem + var(--spacing-3));
+}
+
 .lc-sidenav__logo-toggle {
   display: inline-flex;
   align-items: center;

@@ -34,6 +34,7 @@ import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { ThemeService } from '@lifecorner/angular-ui-kit/theme';
 import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
 import { containsWords, labelWords, nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { toIntrinsicSize } from '@lifecorner/angular-ui-kit/internal/image';
 
 /** A link in the header's main navigation (`navItems`). */
 export interface HeaderNavItem {
@@ -87,6 +88,9 @@ export interface HeaderContextBadge {
  *
  * Features:
  * - Clickable logo for home navigation
+ * - Your own brand: `logo="full"` + `logoSrc` / `logoDarkSrc` with
+ *   `logoSrcWidth` / `logoSrcHeight` (emblem: `logoEmblemSrc…`), both files
+ *   the same ratio, so the box is reserved before they load (3.57, T026)
  * - Optional title and subtitle display
  * - User profile dropdown with avatar, name, email, optional Profile link, and Logout
  * - Optional theme toggle button in header. By default the button toggles the
@@ -180,7 +184,7 @@ export interface HeaderContextBadge {
  * @example
  * ```html
  * <lc-header
- *   [logo]="'/assets/logo.svg'"
+ *   logo="full"
  *   [title]="'LifeCorner'"
  *   [subtitle]="'User Profile'"
  *   [userName]="'John Doe'"
@@ -194,6 +198,16 @@ export interface HeaderContextBadge {
  *   (themeToggleClick)="trackThemeToggle()"
  *   (profileClick)="navigateToProfile()"
  *   (logoutClick)="handleLogout()"
+ * />
+ *
+ * <!-- Your own lockup, light and dark (same ratio): the box is reserved before the files load -->
+ * <lc-header
+ *   logo="full"
+ *   logoSrc="/assets/acme-logo.svg"
+ *   logoDarkSrc="/assets/acme-logo-dark.svg"
+ *   logoSrcWidth="400"
+ *   logoSrcHeight="80"
+ *   logoAlt="Acme"
  * />
  *
  * <!-- App-controlled theme: the header only reports the click -->
@@ -248,6 +262,13 @@ export interface HeaderContextBadge {
 })
 export class HeaderComponent {
   readonly theme = input<'light' | 'dark' | 'auto'>('auto');
+  /**
+   * Shows the full lockup instead of the emblem: any non-empty value, e.g.
+   * `logo="full"`. The value is not loaded as an image: the lockup is the
+   * built-in LifeCorner one, or your `logoSrc` / `logoDarkSrc` (with
+   * `logoSrcWidth` / `logoSrcHeight`).
+   * @default ''
+   */
   readonly logo = input('');
   /**
    * Render the brand block. On its own this shows the emblem; with `logo` set
@@ -264,6 +285,46 @@ export class HeaderComponent {
   readonly logoDarkSrc = input('');
   /** Optional dark-theme URL for the emblem-only brand logo. */
   readonly logoDarkEmblemSrc = input('');
+  /**
+   * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`),
+   * forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`.
+   * Set it together with `logoSrcHeight` so the box is reserved before the
+   * file loads (no layout shift); `logoSize` still sets the rendered height.
+   * The dark file must have the same ratio. For an SVG without
+   * `width`/`height`, give its `viewBox` size. Without both values no size
+   * attributes are written; the built-in lockup always carries its own
+   * 485 × 100 (3.57, T026).
+   * @default undefined
+   */
+  readonly logoSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See
+   * `logoSrcWidth`.
+   * @default undefined
+   */
+  readonly logoSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic width in px of your `logoEmblemSrc` file (and
+   * `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it
+   * together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the
+   * built-in emblem keeps the size's px square (3.57, T026).
+   * @default undefined
+   */
+  readonly logoEmblemSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
+  /**
+   * Intrinsic height in px of your `logoEmblemSrc` file (and
+   * `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.
+   * @default undefined
+   */
+  readonly logoEmblemSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: toIntrinsicSize,
+  });
   /** Alt text for the brand logo (forwarded to inner `<lc-logo>`). */
   readonly logoAlt = input('');
   /**

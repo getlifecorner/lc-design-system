@@ -598,6 +598,9 @@ const EXPECT_IN_HTML = [
       && /@media\s*\(\s*(?:max-width:\s*479\.98px|width\s*<=?\s*4(?:79\.98|80)px)\s*\)\s*\{\s*\.lc-header:has\(\s*>\s*\.lc-header__end\s*>\s*\[slot=['"]?end['"]?\]\s*\)\s*\{\s*--_lc-header-gap:\s*var\(--spacing-2\);?\s*\}/.test(html)
       && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-x,\s*var\(--spacing-3\)\)/.test(html)
       && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-x:\s*var\(--spacing-2\);?")[^>]*>/.test(html)],
+  // 3.57 (request 078, probe-357.ts, AC-9): custom logo sizes in the prerendered HTML (life-os T026).
+  ['header logo: your own emblem files carry their 100 × 100 before JS (built-in sm would be 32; T026)', (html) => imagesCarry(html, /<lc-header(?=[^>]*\sid="compat-header-357")[^>]*>[^]*?<\/lc-header>/, ['width="100"', 'height="100"'], 2)],
+  ['sidenav: the natural brand image carries its 485 × 100 before JS (T026)', (html) => imagesCarry(html, /<lc-sidenav(?=[^>]*\sid="compat-sidenav-357")[^>]*>[^]*?<\/lc-sidenav>/, ['class="lc-sidenav__brand-logo"', 'width="485"', 'height="100"'], 1)],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

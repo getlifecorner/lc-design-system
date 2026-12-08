@@ -72,8 +72,9 @@ describe('secondary entries (AS-15)', () => {
   // G-HV2) the public `area-map` entry; 3.44 (request 064, usm-x row 30) the
   // public `split-button` entry; 3.45 (request 065, usm-x row 34) the public
   // `command-palette` entry; 3.55 (request 076, G-OP8, G-OP11) the public
-  // `steps` and `note` entries.
-  it('has one entry per folder: 122 public and 6 internal', () => {
+  // `steps` and `note` entries; 3.57 (request 078, D-4) the internal `image`
+  // entry (one intrinsic-size coercion for lc-logo, lc-header, lc-sidenav).
+  it('has one entry per folder: 122 public and 7 internal', () => {
     expect(publicEntries).toHaveLength(122);
     expect(publicEntries).toContain('steps');
     expect(publicEntries).toContain('note');
@@ -88,6 +89,7 @@ describe('secondary entries (AS-15)', () => {
       'internal/a11y',
       'internal/chart',
       'internal/icon-set',
+      'internal/image',
       'internal/navigation',
       'internal/overlay',
       'internal/url',

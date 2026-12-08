@@ -115,6 +115,10 @@
             [emblemSrc]="logoEmblemSrc()"
             [darkSrc]="logoDarkSrc()"
             [darkEmblemSrc]="logoDarkEmblemSrc()"
+            [srcWidth]="logoSrcWidth()"
+            [srcHeight]="logoSrcHeight()"
+            [emblemSrcWidth]="logoEmblemSrcWidth()"
+            [emblemSrcHeight]="logoEmblemSrcHeight()"
             [alt]="logoAlt() || 'Logo'"
           />
         </button>
@@ -618,7 +622,13 @@
   <span class="lc-sidenav__brand-mark" aria-hidden="true"><ng-content select="[sidenav-brand-mark]"></ng-content></span>
   @if (naturalLogo()) {
     <!-- 3.50 (usm-x row 75): `brandLogoFit="natural"`: the logo at its own ratio, no tile (the rail shows the tile). -->
-    <img class="lc-sidenav__brand-logo" [src]="brandLogoSrc()" alt="" />
+    <img
+      class="lc-sidenav__brand-logo"
+      [src]="brandLogoSrc()"
+      alt=""
+      [attr.width]="brandLogoSize()?.width ?? null"
+      [attr.height]="brandLogoSize()?.height ?? null"
+    />
   } @else {
     <span class="lc-sidenav__brand-tile" aria-hidden="true">
       @if (brandLogoSrc() && brandLogoFit() !== 'natural') {

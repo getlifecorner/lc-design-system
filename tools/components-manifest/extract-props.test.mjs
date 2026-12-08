@@ -182,6 +182,24 @@ test('known props of the library reach the summary', () => {
   assert.match(summaryOf('button/button-link.component.ts'), /^\/\/ Selector: a\[lcButton\]$/m);
 });
 
+test('3.57 (request 078, AC-1): the logo size inputs of lc-header and lc-sidenav reach get-documentation like lc-logo’s', () => {
+  const metaOf = (path) => toComponentMeta(extractComponentApi(readFileSync(join(LIB, path), 'utf8')).classes[0]).props;
+  const logo = metaOf('logo/logo.component.ts');
+  const header = metaOf('header/header.component.ts');
+  const sidenav = metaOf('sidenav/sidenav.component.ts');
+  const names = ['logoSrcWidth', 'logoSrcHeight', 'logoEmblemSrcWidth', 'logoEmblemSrcHeight'];
+  for (const [props, list] of [[header, names], [sidenav, [...names, 'brandLogoSrcWidth', 'brandLogoSrcHeight']]]) {
+    for (const name of list) {
+      assert.deepEqual(props[name].type, logo.srcWidth.type, name);
+      assert.deepEqual(props[name].defaultValue, { value: 'undefined' }, name);
+      assert.match(props[name].description, /^Intrinsic (width|height) in px of your `\w+` file/, name);
+      assert.match(props[name].description, /transform: toIntrinsicSize$/, name);
+    }
+  }
+  assert.match(header.logoSrcWidth.description, /The dark file must have the same ratio\./);
+  assert.match(header.logo.description, /^Shows the full lockup instead of the emblem: any non-empty value, e\.g\. `logo="full"`\. The value is not loaded as an image/);
+});
+
 test('toComponentMeta gives get-documentation every input, model and output', () => {
   const { classes } = extractComponentApi(FIXTURE);
   const { props } = toComponentMeta(classes[0]);

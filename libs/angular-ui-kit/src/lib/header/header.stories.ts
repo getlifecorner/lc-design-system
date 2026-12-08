@@ -65,7 +65,34 @@ const meta: Meta<HeaderComponent> = {
         "3.15: what the account avatars (the trigger and the menu header) show without a photo and without `userName`. `'initials'`: \"?\" (as before). `'person'`: a neutral person glyph. The trigger's accessible name stays `userMenuAriaLabel`",
       table: { defaultValue: { summary: "'initials'" } },
     },
-    logo: { description: 'URL to a logo image' },
+    logo: {
+      control: 'text',
+      description:
+        'Shows the full lockup instead of the emblem: any non-empty value, e.g. `logo="full"`. The value is not loaded as an image: the lockup is the built-in LifeCorner one, or your `logoSrc` / `logoDarkSrc` (with `logoSrcWidth` / `logoSrcHeight`).',
+      table: { defaultValue: { summary: "''" } },
+    },
+    logoSrcWidth: {
+      control: 'number',
+      description:
+        '3.57 (T026): intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`. Set it together with `logoSrcHeight` so the box is reserved before the file loads (no layout shift); `logoSize` still sets the rendered height.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoSrcHeight: {
+      control: 'number',
+      description: '3.57 (T026): intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See `logoSrcWidth`.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoEmblemSrcWidth: {
+      control: 'number',
+      description:
+        "3.57 (T026): intrinsic width in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the built-in emblem keeps the size's px square.",
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    logoEmblemSrcHeight: {
+      control: 'number',
+      description: '3.57 (T026): intrinsic height in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     logoSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -195,6 +222,9 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 
 **Key Features:**
 - Clickable logo for home navigation
+- Your own brand: \`logo="full"\` + \`logoSrc\` / \`logoDarkSrc\` with \`logoSrcWidth\` / \`logoSrcHeight\`
+  (emblem: \`logoEmblemSrc…\`), both files the same ratio, so the box is reserved before they load
+  (3.57, T026; see *Custom Logo With Sizes*)
 - Configurable brand logo size via \`logoSize\` (\`xs | sm | md | lg | xl\`);
   the header grows automatically for \`lg\` / \`xl\` so the logo isn't clipped.
   Set \`[showLogo]="false"\` when the brand lives in the sidenav (sidebar-first layout).
@@ -1291,3 +1321,45 @@ export const DecorativeLogoDe: Story = {
   }),
 };
 
+/** Story assets (request 078): a 5:1 lockup (400 × 80) and a 64 × 64 mark, light and dark. */
+const lockupSvg = (mark: string, glyph: string, bar: string, accent: string) =>
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80"><rect x="4" y="4" width="72" height="72" rx="18" fill="${mark}"/><circle cx="40" cy="40" r="16" fill="${glyph}"/><rect x="96" y="14" width="288" height="24" rx="12" fill="${bar}"/><rect x="96" y="48" width="184" height="18" rx="9" fill="${accent}"/></svg>`,
+  );
+const markSvg = (mark: string, glyph: string) =>
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${mark}"/><circle cx="32" cy="32" r="14" fill="${glyph}"/></svg>`,
+  );
+const ACME_LOCKUP = lockupSvg('#208497', '#ffffff', '#1f2937', '#7c5cc4');
+const ACME_LOCKUP_DARK = lockupSvg('#84c7d4', '#101c26', '#e5e7eb', '#b9a3f0');
+const ACME_MARK = markSvg('#208497', '#ffffff');
+const ACME_MARK_DARK = markSvg('#84c7d4', '#101c26');
+
+/** 3.57 (request 078, life-os website relaunch T026): your own logo files with their intrinsic size. */
+export const CustomLogoWithSizes: Story = {
+  name: 'Custom Logo With Sizes',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.57 (request 078, life-os T026): your own light and dark files with their intrinsic size, so the browser reserves the logo box before they load (no layout shift; without the pair the logo is 0 px wide until the file arrives and the title or nav jumps). A: `logo="full"`, `logoSize="xs"`, `logoSrc` / `logoDarkSrc` (a 5:1 lockup) with `logoSrcWidth="400"` and `logoSrcHeight="80"`: 120 × 24 px from the first paint, the end slot on the same row at 360 px. B: the emblem, `logoEmblemSrc` / `logoDarkEmblemSrc` with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`: 48 × 48, the title beside it. The files swap with the theme; both of a pair must have the same ratio. `logo` is only a flag: its value is never loaded.',
+      },
+    },
+  },
+  render: () => ({
+    props: { lockup: ACME_LOCKUP, lockupDark: ACME_LOCKUP_DARK, mark: ACME_MARK, markDark: ACME_MARK_DARK },
+    template: `
+      <div style="display: grid; gap: 24px;">
+        <lc-header size="sm" logo="full" logoSize="xs" [logoSrc]="lockup" [logoDarkSrc]="lockupDark" logoSrcWidth="400" logoSrcHeight="80"
+                   logoAlt="Acme" homeHref="#" homeAriaLabel="Acme – Home" [sticky]="false" [showUserMenu]="false">
+          <a slot="end" lcButton size="lg" href="#waitlist">Join the waitlist</a>
+        </lc-header>
+        <lc-header title="Acme Family" subtitle="Household book" [logoDecorative]="true" [logoEmblemSrc]="mark" [logoDarkEmblemSrc]="markDark"
+                   logoEmblemSrcWidth="64" logoEmblemSrcHeight="64" userName="Sarah Connor" userEmail="sarah@example.com" [sticky]="false" />
+      </div>`,
+  }),
+};
