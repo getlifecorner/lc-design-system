@@ -125,3 +125,4 @@ Interactively, in this repository: `/lc-request <requirement or path> [--from <p
 | [079](079-table-action-loading-focus/) lc-table row action loading state and focus method | bundle (finance-intelligence) | finance-intelligence quellen-2026-12-08 row 1 | 3.58.0 | |
 | [080](080-hero-primary-focus-ring/) Focus ring of a primary button on an lc-hero band (3:1 against band and fill) | life-os | kit-gap-hero-focus-ring | 3.58.1 | |
 | [081](081-hero-focus-ring-repeat/) Focus ring of a primary button on an lc-hero band (repeat of 080) | life-os | kit-gap-hero-focus-ring | needs-owner (resolved by 080, 3.58.1; npm approval) | |
+| [082](082-footer-row-transitions-focus-backlog/) lc-footer links in one row, no transitions on load, header tab order on two rows, hero band focus rings for all variants, backlog | bundle (life-os, owner) | kit-gap-footer-row, transitions on load, header tab order, 080-s1…s3, backlog 054-n2, 080-n1 + G-OP28 | 3.59.0 | |
