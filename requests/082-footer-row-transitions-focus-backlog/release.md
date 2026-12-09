@@ -21,8 +21,8 @@
 
 | ID | Finding | Source | Route |
 |---|---|---|---|
-| 082-n1 | On an `lc-hero` band the `lc-select` panel, `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` keep the page palette (listed as Known in the changelog) | build.md O2a | backlog |
-| 082-n2 | Raw colours left in stories (13 named white/black, 1 `#fafafa`, 8 coloured demo borders; axe 0, decoration) | build.md deviation 12, review r6 N-5 | backlog |
+| 082-n1 | On an `lc-hero` band the `lc-select` panel, `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` keep the page palette (listed as Known in the changelog) | build.md O2a | queue (inbox 20261209-132129, owner: next bundle) |
+| 082-n2 | Raw colours left in stories (13 named white/black, 1 `#fafafa`, 8 coloured demo borders; axe 0, decoration) | build.md deviation 12, review r6 N-5 | queue (inbox 20261209-132129, owner: next bundle) |
 
 Everything else named in review.md, design.md and build.md (T-1, N-1 to N-6, O-2, O2a, O9, O13, X-1, observations 9–16, 054-n2, 080-n1) is fixed in this release. 054-n2 and 080-n1 were deleted from `requests/BACKLOG.md` by the spec-writer. No `queue` items.
 
@@ -50,3 +50,13 @@ Everything else named in review.md, design.md and build.md (T-1, N-1 to N-6, O-2
 
   `import { FooterComponent } from '@lifecorner/angular-ui-kit/footer'`, `DisclosureComponent, DisclosureGroupComponent` from `…/disclosure`. Header: nothing to change. Tests that query `nav.lc-header__nav` take the visible one. Check visual baselines of forms with `lc-textarea` and of status avatars.
 - **Stories:** `layout-footer--row`, `--row-variants`, `--row-gutter`, `--row-large-text`, the disclosure stories (`components-disclosure--*`, 7), `layout-hero--text-on-the-band`, `layout-hero--fields-on-the-band`, `layout-hero--focus-ring-on-every-variant`, `form-textarea--helper-and-counter-de`, avatar *Status Labels (DE)* and *Status Sizes* on design.life-cockpit.de.
+
+## Runs (recorded by the dispatcher)
+
+| Step | Result |
+|---|---|
+| CI on release commit `a399dd4` | run 48240940994: failure (compat 21.0, 21, 22.0: the lc-disclosure row expected `open=""`) |
+| Fix `e0852b7` (tools/compat only, libs identical) | compat 21.0/21/22.0 = 166, 22 = 167 checks, PASS; test:tools 23/23 |
+| CI on `e0852b7` | run 48311994737: success |
+| Tag `v3.59.0` on `e0852b7` (owner: "Fix, dann 3.59.0 taggen") | publish run 48313135418: success, package staged; Deploy Docs 48311994766 and 48313135184: success |
+| npm stage | waiting for the owner: `npm stage list @lifecorner/angular-ui-kit`, then `npm stage approve <id>` (2FA) |
