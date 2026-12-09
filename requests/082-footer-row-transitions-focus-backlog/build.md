@@ -81,7 +81,7 @@
 | N-1 | story text |
 | AC-23 | spec (details/summary, no ARIA state, no event binding); compat row; `wk-details.log`: 12/12 WebKit, 12/12 Chromium with JS off |
 | AC-24 | spec h1–h6 + summary text; axe 0 in jsdom and in 48 shots (`new.log`, 7 stories + `text-on-the-band`, 360/1024/1280 L/D) |
-| AC-25 | spec `open=""` / none; compat row (second item `open=""`) |
+| AC-25 | spec `open=""` / none; compat row (second item `open`, bare or `=""`: release fix below) |
 | AC-26 | `m-disc.log`: chevron `matrix(-1, 0, 0, -1, 0, 0)` open, `none` closed; transition only under `no-preference` (spec); `wk-load.log` 0 transitions WebKit 27.2 + Chromium 156 on `open`, `faq-group`, `text-on-the-band` (24/24) |
 | AC-27 | `m-disc.log`: summary height sm 45.5, md 50.5, lg 61.5, width = item inner width, `display: block`; focus ring 2 px solid #208497 / #84c7d4, offset −2 (plain 0, radius 10); forced colours shots `fc/` |
 | AC-28 | `faq-group` 360/1024/1280: dividers 0,1,1,1,1,1 px, radius 18; click on item 1 → items 1 and 2 open |
@@ -110,6 +110,14 @@
 | r10 N-6 | the 4 new tests; the existing label tests (German, partial) pass unchanged, so valid labels render as before |
 
 ## Gates
+
+**Release fix (after CI on `a399dd4` failed, 2026-12-09).** The compat disclosure row demanded `open=""`; Angular 21.0 (21.0.9), 21 (21.2.27) and 22.0 (22.0.8) prerender a bare `open`, only 22 (22.3.2) writes `open=""` (checked in each app's `dist/compat/browser/index.html`). The row now accepts both, `/\sopen(?:="")?(?=[\s>])/`, and the closed first item is checked with the same pattern. Only `tools/compat/check-angular-majors.mjs` changed; `git diff --quiet a399dd4 -- libs` holds. Logs in `tmp/082/compat-fix/`.
+
+| Gate (release fix) | Result |
+|---|---|
+| compat, full matrix (dist of `a399dd4`) | **PASS on 21.0, 21, 22.0, 22**: 166 / 166 / 166 / 167 checks (22 adds the CSP entry), 0 missing; disclosure row ok on all four |
+| test:tools | 23 passed, 0 failed |
+| test, lint, build, build-storybook | not rerun: `libs/` unchanged since `a399dd4` (r10 results hold) |
 
 Round 10 ran on the libs/tools tree of `aa50ae5` (`git diff --quiet aa50ae5 -- libs tools`); logs in `tmp/082/r10/`. **Final gate tree of 3.59.0 for the release-manager.** `git diff ad4f8df aa50ae5 -- libs tools` = the 2 r9 story files + 4 r10 files (2 components, 2 specs); no template, style or `EXPECT_IN_HTML` row changed, so the r8 Storybook, shots and compat 22 results hold.
 

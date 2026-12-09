@@ -638,7 +638,8 @@ const EXPECT_IN_HTML = [
     const items = d.match(/<details[^>]*>/g) ?? [];
     return items.length === 2
       && items.every((t) => /^<details(?=[^>]*\sclass="lc-disclosure\b[^"]*\blc-disclosure--grouped\b)/.test(t))
-      && !/\sopen\b/.test(items[0]) && /\sopen=""/.test(items[1])
+      // the latest 22 writes open="", 21.0, 21 and 22.0 a bare open (CI on a399dd4)
+      && !/\sopen(?:="")?(?=[\s>])/.test(items[0]) && /\sopen(?:="")?(?=[\s>])/.test(items[1])
       && (d.match(/<summary[^>]*\sclass="lc-disclosure__summary"[^>]*>(?:<!--[^]*?-->|\s)*<h3[^>]*\sclass="lc-disclosure__heading"[^>]*>/g) ?? []).length === 2
       && /Wer kann meine Daten sehen\?<\/h3>/.test(d)
       && !/aria-expanded|aria-controls/.test(d)
