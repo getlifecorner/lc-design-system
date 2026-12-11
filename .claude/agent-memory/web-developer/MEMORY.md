@@ -1,2 +1,2 @@
-- [Gates and measuring](reference_gates-and-measuring.md) — baselines after 082, WebKit/Playwright via npx cache, Jest SIGSEGV, compat work dir, gate order, compare, measure
-- [Build pitfalls](feedback_build-pitfalls.md) — default-DOM proof, anchors per @if branch, axe label-in-name, Jest/jsdom, SCSS slot pins, entries, @defer in Jest, effect listeners (076 r3)
+- [Gates and measuring](reference_gates-and-measuring.md) — gate order, Jest/lint/test:tools quirks, story-shots compare noise, pixel diff, manifest check, compat rows
+- [Build pitfalls](feedback_build-pitfalls.md) — default DOM, encapsulation weight, hero ng-deep + overlay panels, axe label-in-name, SCSS pins, CDK fit, designer measures

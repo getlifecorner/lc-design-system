@@ -30,5 +30,6 @@ metadata:
 - 077 r1 (3.56 build vs 3.55 baseline): header *Above Sidenav* 768 D differs by bytes only (0 px) or 9 px Δ ≤ 29 on pill corners; *Logo Sizes* 768 L / 1280 L / 1024 D (Δ ≤ 2), *Context Below/Badge*, *Focus Context* 1024 D (116 px Δ ≤ 7) flip between runs; app-shell *Wide Page* 360 D 1 px Δ 5. Pixel-diff (`076/r3-pxdiff.mjs`) before calling a hash difference a change. A shot taken 400 ms after resetting `html.style.fontSize` from 200 % can show an `lc-hero` unpainted (dev `077/text200`); the same sequence repainted fine on rerun (`077/r1-px.mjs` samples pixels).
 
 - 082 r3: `--full` (captureBeyondViewport) sometimes paints `layout-hero--text-on-the-band` inline link at 14 px at 1024/1280 (computed 18). Proof of artefact: viewport capture with `--height=<content h>` (1297 at 1280) is 0 px vs the reference. Use that instead of re-running `--full`.
+- 083: `form-datepicker--time-de` placed its time list at random (x16 y87 or x64 y71) because the canvas padding arrived after the play opened it; fixed in 3.60 with `layout: fullscreen` + own padding (list x16 y87, hash-stable). Same risk for any story whose play opens a CDK overlay at render.
 **Why:** a hash diff on an unstable story wastes a shot opening in review.
 **How to apply:** do a quick stability re-run when capturing baselines (`--compare` against the fresh baseline).

@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.60.0] - 2026-12-11
+
+Focus methods for the timeline and the page header, a list that keeps its chevron room, a responsive full-width button, a switch label on the side it says, a card head whose chevron stays on its line, a taller horizon so the sun's ring shows whole, and readable controls on `lc-hero` bands. Gap IDs: life-os G-WP1, G-WP3; finance-intelligence services row 1; finligence services-prove rows 1 and 2, datenlandkarte-prove row 1, datenlandkarte-build row 1; 082-n1, 082-n2, form-datepicker--time-de placement. No API breaks; one visual change to check (the switch label side, see Compatibility).
+
+### Added
+
+- **`lc-timeline.focusItem(idOrIndex)`**, **`lc-page-header.focusTitle()`** (ADR-0009): move the focus to an item's or the page's title heading (`tabindex="-1"`, no tab stop) after the next render, e.g. after „Mehr anzeigen“ or „Erneut versuchen“; in a `selectable` timeline to the item's button.
+- **`lc-list` input `reserveChevron`** (finance-intelligence services row 1): with `showChevron`, plain rows keep the chevron's room, so mixed link and plain rows end their amounts on one edge (measured Δ 0 at 360 and 1280 px; was 32 px). Default `false`.
+- **`DescriptionListItem.termLines`** (finligence datenlandkarte-build row 1): muted 12/16 px lines under the term inside the `dt` (5.84:1 light, 7.31:1 dark); value and `<time>` unchanged.
+- **`fullWidth="mobile"`** on `lc-button` and `a[lcButton]` (`ButtonFullWidth`; life-os G-WP1): full width below 481 px (328 of 328 px at 360, 448 of 448 at 480), natural from 481 px; CSS only, so it holds in prerendered HTML.
+- **Hook `--lc-btn-flush-min-height`** (finligence services-prove row 2): the flush link's minimum height (default 44 px, floor 24 px). `0` → as high as its text and block padding (sm 33.5 px, md 40), 2 px below a bordered button; as high as that button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size.
+
+### Changed
+
+- **`lc-card.focusTitle()`** also focuses an untitled clickable card that is itself the button (it did nothing).
+
+### Fixed
+
+- **`lc-switch` label side** (finligence services-prove row 1): `labelPosition="right"` (default) now draws the label after the track (it was before it; `"left"` keeps the 3.59 look), `"left"` before; RTL mirrors, the checked thumb stays in the track in RTL; forced colours show a `CanvasText` track and `Highlight` when checked.
+- **Card head with `headerActionWrap` + `collapsible`** (finligence datenlandkarte-prove row 1): the chevron stays on the action's line at the inline end (never alone on a line); head 45–86 px at 360–1280.
+- **`.lc-horizon` minimum height** (life-os G-WP3): land + r + 47 px (was + 22), so the sun's outer ring shows whole (ring top at least 1 px on five stories at 360, 1024, 1280 and 1920 px); blocks at the minimum grow 25 px.
+- **Controls on `lc-hero` bands** (082-n1, WCAG 1.4.3 / 1.4.11): `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the select, combobox and datepicker panels take the band ink and light palette as the 3.59 fields (texts at least 4.58:1 on dark bands, 10.57:1 on pastels; switch track with a 1 px ink ring).
+- Docs (stories): raw colours use tokens, except where a story shows a user-supplied colour (082-n2); the `form-datepicker--time-de` story no longer places its time list differently on each load (it ran in a padded canvas that arrived late; the story now sets its own padding). The component was not affected.
+
+### Compatibility
+
+- Check the visual baselines of labelled `lc-switch`es: the default label now sits after the track. Use `labelPosition="left"` for the 3.59 look.
+- Blocks at the `.lc-horizon` minimum height grow by 25 px.
+- Every new input is optional and renders as before by default.
+
 ## [3.59.0] - 2026-12-09
 
 A legal footer in one row, a FAQ disclosure that works without JavaScript, readable text and focus rings on `lc-hero` bands, a header tab order that follows its rows, avatars that announce and show their status, and property lists instead of `transition: all`. Gap IDs: life-os kit-gap-footer-row, G-OP28, life-os UX review 2026-12-08 (header), 080-s1…s3, 054-n2, 080-n1, review 082 O-2, O2a, N-2, N-3, N-4, N-5, N-6, X-1, observations 9 and 13, T-1. No API breaks.
