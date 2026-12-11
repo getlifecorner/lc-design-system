@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { CardComponent } from './card.component';
@@ -9,6 +9,71 @@ import { BadgeComponent } from '../badge/badge.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
+import { SelectComponent } from '../select/select.component';
+import { ProgressRingComponent } from '../progress-ring/progress-ring.component';
+
+/** 3.60 (request 083, finance-intelligence cockpit row 1): the quotas of the demo. */
+const QUOTAS = [
+  { name: 'Belege', used: 2, of: 5 },
+  { name: 'Verträge', used: 3, of: 5 },
+  { name: 'Konten', used: 4, of: 5 },
+];
+
+/**
+ * 3.60 (request 083, AC-12): untitled clickable quota cards; one opens its
+ * receipt, „Beleg schließen“ closes it and `focusTitle()` returns focus to
+ * that card (the card is the button, so it is focused itself).
+ */
+@Component({
+  selector: 'lc-card-quota-focus-demo',
+  standalone: true,
+  imports: [CardComponent, ButtonComponent, ProgressRingComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 720px;">
+      <h2 style="margin: 0; font-size: var(--font-size-lg); color: var(--color-text-primary);">Kontingente</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 16px;">
+        @for (quota of quotas; track quota.name; let i = $index) {
+          <lc-card variant="outlined" [clickable]="true" [ariaLabel]="label(quota) + ', Beleg öffnen'" (cardClick)="open(i)">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <lc-progress-ring [value]="(quota.used / quota.of) * 100" size="sm" [showValue]="false" [ariaLabel]="quota.name" />
+              <p style="margin: 0; color: var(--color-text-primary);">{{ label(quota) }}</p>
+            </div>
+          </lc-card>
+        }
+      </div>
+      @if (openIndex() !== null) {
+        <section aria-label="Beleg" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface);">
+          <p style="margin: 0; flex: 1 1 12rem; color: var(--color-text-primary);">Beleg zu {{ quotas[openIndex()!].name }}: {{ quotas[openIndex()!].used }} von {{ quotas[openIndex()!].of }} genutzt.</p>
+          <lc-button #closeButton variant="outline" (clicked)="close()">Beleg schließen</lc-button>
+        </section>
+      }
+    </div>
+  `,
+})
+class CardQuotaFocusDemoComponent {
+  private readonly cards = viewChildren(CardComponent);
+  private readonly closeButton = viewChild('closeButton', { read: ElementRef });
+  private readonly injector = inject(Injector);
+  protected readonly quotas = QUOTAS;
+  protected readonly openIndex = signal<number | null>(null);
+
+  protected label(quota: (typeof QUOTAS)[number]): string {
+    return `${quota.name}: ${quota.used} von ${quota.of}`;
+  }
+
+  protected open(index: number): void {
+    this.openIndex.set(index);
+    afterNextRender(() => (this.closeButton()?.nativeElement as HTMLElement | undefined)?.querySelector('button')?.focus(), { injector: this.injector });
+  }
+
+  protected close(): void {
+    const index = this.openIndex();
+    this.openIndex.set(null);
+    // The close button is gone after this render: focus returns to the quota's card.
+    if (index !== null) afterNextRender(() => this.cards()[index]?.focusTitle(), { injector: this.injector });
+  }
+}
 
 /** The two states of the monthly snapshot card (request 075, design §7). */
 const SNAPSHOT_STATES = [
@@ -382,7 +447,7 @@ export const Flat: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <lc-card [title]="title" [variant]="variant" [padding]="padding" style="background: #f9fafb;">
+      <lc-card [title]="title" [variant]="variant" [padding]="padding" style="background: var(--color-neutral-50);">
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
           <div>
             <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--color-text-primary);">128</p>
@@ -1144,6 +1209,86 @@ export const FocusTitleAfterAction: Story = {
       const active = canvasElement.ownerDocument.activeElement;
       expect(active?.tagName).toBe('H2');
       expect(active?.textContent?.trim()).toBe('Monatsstand Oktober 2026 freigegeben');
+    });
+  },
+};
+
+/**
+ * 3.60 (request 083, finligence datenlandkarte-prove row 1, AC-4, AC-5): on a
+ * collapsible `headerActionWrap` card the action and the chevron wrap as one
+ * unit, so the chevron never stands alone on a line.
+ */
+export const HeaderActionWrapChevron: Story = {
+  name: 'Header Action Wrap Chevron',
+  decorators: [moduleMetadata({ imports: [SearchInputComponent, SelectComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finligence datenlandkarte-prove row 1): on a collapsible card with `headerActionWrap`, `[card-header-action]` and the chevron move as one unit. Either both stay on the title's line, or both move to the line under the title, the chevron 16 px after the action at the head's end. Before 3.60 the chevron could wrap alone (a 60 px action at 360 px, a 100 px one at 390 px). CSS only (margins), so it holds before JavaScript; the head stays one toggle, at least 44 px high, and the action stays its own control. Three German titles (11, 14, 21 characters) with a 60 px button, a 140 px select and a 220 px search.",
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-card variant="outlined" padding="lg" title="Kosten 2026" [headerActionWrap]="true" [collapsible]="true">
+          <lc-button card-header-action variant="outline" size="sm" [fullWidth]="true" style="display: block; width: 60px;">CSV</lc-button>
+          <p style="margin: 0;">12 Kostenstellen.</p>
+        </lc-card>
+        <lc-card variant="outlined" padding="lg" title="Datenlandkarte" [headerActionWrap]="true" [collapsible]="true">
+          <lc-select card-header-action size="sm" ariaLabel="Ansicht" placeholder="Ansicht" [options]="[{ value: 'quellen', label: 'Quellen' }, { value: 'felder', label: 'Felder' }]" style="display: block; width: 140px;" />
+          <p style="margin: 0;">8 Quellen, 214 Felder.</p>
+        </lc-card>
+        <lc-card variant="outlined" padding="lg" title="Steuerbescheinigungen" [headerActionWrap]="true" [collapsible]="true">
+          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Steuerbescheinigungen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
+          <p style="margin: 0;">5 Bescheinigungen.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/**
+ * 3.60 (request 083, finance-intelligence cockpit row 1, AC-11, AC-12): a
+ * clickable card without a title gets the focus back from `focusTitle()`.
+ */
+export const FocusClickableCardAfterClose: Story = {
+  name: 'Focus Clickable Card After Close',
+  decorators: [moduleMetadata({ imports: [CardQuotaFocusDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finance-intelligence cockpit row 1): three untitled `clickable` quota cards around an `lc-progress-ring`, each named by `ariaLabel`. A card opens its receipt; „Beleg schließen“ closes it, and the page calls `focusTitle()` on that card after the render: a card that is itself the button is focused itself, also without a `title` (before 3.60 the call did nothing), with its focus ring, and a screen reader reads its `ariaLabel` (WCAG 2.4.3). Nothing is activated (no `cardClick`). An untitled card that is not clickable still does nothing. The story opens the second card's receipt and closes it with the keyboard on load.",
+      },
+    },
+  },
+  render: () => ({
+    template: `<lc-card-quota-focus-demo />`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const card = await waitFor(() => {
+      const c = canvasElement.querySelectorAll<HTMLElement>('lc-card .card[role="button"]')[1];
+      expect(c).toBeTruthy();
+      return c;
+    });
+    card.focus();
+    await userEvent.keyboard('{Enter}');
+    const close = await waitFor(() => {
+      const b = canvasElement.querySelector<HTMLButtonElement>('section lc-button button');
+      expect(b).not.toBeNull();
+      expect(canvasElement.ownerDocument.activeElement).toBe(b);
+      return b as HTMLButtonElement;
+    });
+    close.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      const active = canvasElement.ownerDocument.activeElement as HTMLElement | null;
+      expect(active?.getAttribute('role')).toBe('button');
+      expect(active?.getAttribute('aria-label')).toBe('Verträge: 3 von 5, Beleg öffnen');
     });
   },
 };

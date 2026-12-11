@@ -781,7 +781,9 @@ $hero-colors: (
 //    field border, and the aria-hidden `*` follows the label (9). The fields
 //    themselves take the light palette (_theme-light.scss, `lc-hero
 //    :is(lc-input, …)`). Request 082 O2a: before, 1.00–1.08:1 on dark bands.
-:host ::ng-deep :is(.input-label, .input-helper, .input-error, .char-count, .lc-textarea-label, .lc-textarea-helper-text, .lc-textarea-error-message, .lc-textarea-character-count, .lc-select__label, .lc-select__helper, .lc-select__error, .checkbox-label, .checkbox-help-text, .checkbox-error-message, .radio-label, .radio-help-text, .radio-error-message, .lc-checkbox-group__legend, .lc-checkbox-group__help, .lc-checkbox-group__error, .lc-radio-group__legend, .lc-radio-group__help, .lc-radio-group__error):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+//    3.60 (request 083, 082-n1, D-1): lc-switch, lc-datepicker, lc-combobox
+//    and lc-number-input join the list (lc-search-input has no visible text).
+:host ::ng-deep :is(.input-label, .input-helper, .input-error, .char-count, .lc-textarea-label, .lc-textarea-helper-text, .lc-textarea-error-message, .lc-textarea-character-count, .lc-select__label, .lc-select__helper, .lc-select__error, .checkbox-label, .checkbox-help-text, .checkbox-error-message, .radio-label, .radio-help-text, .radio-error-message, .lc-checkbox-group__legend, .lc-checkbox-group__help, .lc-checkbox-group__error, .lc-radio-group__legend, .lc-radio-group__help, .lc-radio-group__error, .lc-switch-label, .lc-switch-help, .lc-datepicker__label, .lc-datepicker__helper, .lc-datepicker__error, .lc-combobox__label, .lc-combobox__helper, .lc-combobox__error, .number-input__label, .number-input__helper, .number-input__error):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
   color: var(--_lc-hero-ink);
 }
 
@@ -793,8 +795,8 @@ $hero-colors: (
 
 // 9. The other fields' `*` follows its text (red measured 1.00–2.31:1 on the
 //    bands). (0,3,0) beats the components' (0,2,0); the checkbox and radio
-//    `*` is an ::after at (0,4,1), so its rule is (0,5,1).
-:host ::ng-deep :is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
+//    `*` is an ::after at (0,4,1), so its rule is (0,5,1). 3.60: + lc-combobox.
+:host ::ng-deep :is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required, .lc-combobox__required):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
   color: inherit;
 }
 
@@ -821,8 +823,31 @@ $hero-colors: (
   outline-color: var(--_lc-hero-ink);
 }
 
+// 13. lc-switch on the band (3.60, request 083, 082-n1, D-2): its focus ring
+//     takes the ink ((0,4,0) beats the switch's `.lc-switch:focus-visible`,
+//     (0,3,0) with its [_ngcontent]), and an enabled track gets a 1 px inset
+//     ring in the ink: the off track (#d1d5db) measured 1.08 on the pastel
+//     band, the checked one (#1a6a79) 1.88 on aurora. Inset: the box keeps its
+//     size. A disabled switch keeps its dimmed look (exempt).
+:host ::ng-deep .lc-switch:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):focus-visible {
+  outline-color: var(--_lc-hero-ink);
+}
+
+:host ::ng-deep .lc-switch:not(.lc-switch--disabled):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .lc-switch-track {
+  box-shadow: inset 0 0 0 1px var(--_lc-hero-ink);
+}
+
 @media (forced-colors: active) {
   :host ::ng-deep :is(.checkbox-label .checkbox-input, .radio-label .radio-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle) {
     outline-color: Highlight;
+  }
+
+  // The switch draws its own system-colour track in forced colours (switch styles, D-4c).
+  :host ::ng-deep .lc-switch:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):focus-visible {
+    outline-color: Highlight;
+  }
+
+  :host ::ng-deep .lc-switch:not(.lc-switch--disabled):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .lc-switch-track {
+    box-shadow: none;
   }
 }

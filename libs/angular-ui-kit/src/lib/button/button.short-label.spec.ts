@@ -119,8 +119,11 @@ describe('lc-button / a[lcButton] shortLabel (3.56, G-OP17)', () => {
   describe('styles (AC-1, AC-2: CSS only, a viewport query)', () => {
     it('hides the short text by default and swaps below 768 px', () => {
       expect(decls(css, '\n.btn__label-short')).toBe('display: none;');
-      // Only one media query of the stylesheet is a width query.
-      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width']);
+      // Only one media query of the stylesheet is a width query. 3.60 (request 083,
+      // D-11): + the `fullWidth="mobile"` query (480.98 px), which holds only
+      // `.btn-full-width-mobile`; the short-label swap stays the one 767.98 px query.
+      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width']);
+      expect(css.match(/@media \(max-width: [\d.]+px\)/g)).toEqual(['@media (max-width: 480.98px)', '@media (max-width: 767.98px)']);
       const phone = phoneRules();
       expect(decls(phone, '.btn > .btn__label-short')).toBe('display: inline;');
     });

@@ -594,3 +594,18 @@
   min-width: 0;
   max-width: 100%;
 }
+
+// 3.60 (request 083, finligence datenlandkarte-prove row 1, D-3): action and
+// chevron wrap as one unit. The action reserves the chevron's room (gap +
+// 20 px icon) in its end margin, and the chevron's negative start margin
+// pulls it into that room: its outer size plus gap is 0, so it always fits on
+// the action's line and never stands alone. Margins are no hit area, so the
+// chevron spot stays part of the toggle's ::after. Wide heads and heads
+// without an action keep their geometry (the sum is unchanged).
+.card-header-wrap.card-collapsible .card__header-action {
+  margin-inline-end: calc(var(--lc-density-gap-md, var(--spacing-4)) + 20px);
+}
+
+.card-header-wrap.card-collapsible .card__chevron {
+  margin-inline-start: calc(-1 * (var(--lc-density-gap-md, var(--spacing-4)) + 20px));
+}

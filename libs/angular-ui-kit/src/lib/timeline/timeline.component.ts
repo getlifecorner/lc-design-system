@@ -1,7 +1,10 @@
 import {
+  AfterRenderRef,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   afterRenderEffect,
   contentChild,
   inject,
@@ -111,6 +114,8 @@ const STATE_COLORS: Record<TimelineItemState, string> = {
  * - Dark mode support
  * - 3.46: a horizontal timeline that overflows becomes a named tab stop
  *   (`scrollLabel`) that the arrow keys scroll; titles centre over their markers
+ * - `focusItem(idOrIndex)` (3.60): moves the focus to an item's title (or its
+ *   button in a `selectable` timeline) after the next render
  *
  * @example
  * ```html
@@ -184,6 +189,10 @@ export class TimelineComponent {
   private readonly baseId = `lc-timeline-${++nextTimelineId}`;
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly list = viewChild<ElementRef<HTMLOListElement>>('list');
+  private readonly injector = inject(Injector);
+
+  /** The `focusItem()` hook waiting for the next render. */
+  private pendingItemFocus?: AfterRenderRef;
 
   /** Whether the list's content is wider than its box (measured in the browser only). */
   private readonly overflowing = signal(false);
@@ -213,6 +222,57 @@ export class TimelineComponent {
       for (const item of Array.from(list.children)) observer.observe(item);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  /**
+   * Moves the focus to an item after the next render (3.60, finance-intelligence
+   * regeln row 1), e.g. to the first new entry after „Mehr anzeigen“ (WCAG
+   * 2.4.3). A string is an item `id`, a number its index (items without `id`
+   * are found by index, as rendering tracks them). The title gets
+   * `tabindex="-1"` and the focus, so it stays out of the Tab order and a
+   * screen reader reads it with its heading level (set `headingLevel`; without
+   * it the title is a `<p>`). In a `selectable` timeline the item's button
+   * gets the focus and the Tab stop. Does nothing for an unknown id, an index
+   * out of range, an untitled item of a non-selectable timeline, or when the
+   * timeline is destroyed first; a second call before that render replaces the
+   * first. Call it right after changing `items`:
+   *
+   * ```ts
+   * this.events.update((list) => [...list, ...more]);
+   * this.timeline().focusItem(more[0].id);
+   * ```
+   * @param idOrIndex The item's `id`, or its index in `items`.
+   */
+  focusItem(idOrIndex: string | number): void {
+    this.pendingItemFocus?.destroy();
+    this.pendingItemFocus = afterNextRender(
+      () => {
+        this.pendingItemFocus = undefined;
+        const items = this.items() ?? [];
+        const index =
+          typeof idOrIndex === 'number'
+            ? Number.isInteger(idOrIndex) && idOrIndex >= 0 && idOrIndex < items.length
+              ? idOrIndex
+              : -1
+            : items.findIndex((item) => item.id === idOrIndex);
+        const row = index < 0 ? null : this.list()?.nativeElement.children.item(index);
+        // The row's own header only: a nested timeline in an lcTimelineContent body stays out.
+        const header = row?.querySelector(':scope > .timeline__content > .timeline__header');
+        if (!header) return;
+        if (this.selectable()) {
+          const button = header.querySelector<HTMLElement>('.timeline__button');
+          if (!button) return;
+          this.focusIndex.set(index);
+          button.focus();
+          return;
+        }
+        const title = header.querySelector<HTMLElement>(':scope > .timeline__title');
+        if (!title) return;
+        title.setAttribute('tabindex', '-1');
+        title.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Index of the item that owns the tab stop: the selected one, else the first. */

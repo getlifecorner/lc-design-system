@@ -162,7 +162,7 @@ export const Default: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [trigger]="trigger" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">
             Open Popover
           </button>
           <div popover-content>
@@ -170,7 +170,7 @@ export const Default: Story = {
               <div style="${itemStyle}">Edit</div>
               <div style="${itemStyle}">Duplicate</div>
               <div style="${itemStyle}">Archive</div>
-              <div style="${itemStyle}; color: #9d0e0e;">Delete</div>
+              <div style="${itemStyle}; color: var(--color-text-error);">Delete</div>
             </div>
           </div>
         </lc-popover>
@@ -185,7 +185,7 @@ export const HoverTrigger: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [trigger]="trigger" [showArrow]="showArrow">
-          <span popover-trigger style="text-decoration: underline; cursor: help; color: #208497;">
+          <span popover-trigger style="text-decoration: underline; cursor: help; color: var(--color-link);">
             Hover me for details
           </span>
           <div popover-content>
@@ -203,19 +203,19 @@ export const Positions: Story = {
     template: `
       <div style="padding: 120px; display: flex; gap: 80px; justify-content: center; flex-wrap: wrap;">
         <lc-popover position="top">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Top</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Top</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Top popover</p></div>
         </lc-popover>
         <lc-popover position="bottom">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Bottom</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Bottom</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Bottom popover</p></div>
         </lc-popover>
         <lc-popover position="left">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Left</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Left</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Left popover</p></div>
         </lc-popover>
         <lc-popover position="right">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Right</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Right</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Right popover</p></div>
         </lc-popover>
       </div>`,
@@ -229,7 +229,7 @@ export const NoArrow: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">
             No Arrow
           </button>
           <div popover-content>

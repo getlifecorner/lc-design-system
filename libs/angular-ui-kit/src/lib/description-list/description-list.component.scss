@@ -367,6 +367,22 @@ lc-badge.lc-dl__badge {
   border: 0;
 }
 
+// ── term lines (3.60, request 083, finance-intelligence datenlandkarte-build
+// row 1, D-10) ───────────────────────────────────────────────────────────────
+// Muted lines under the term, inside the dt: 12/16 at 400 in the tertiary ink
+// (5.84:1 light / 7.31:1 dark on the page; also in `sm`, where the term is
+// 12 px: weight and colour mark it). Blocks, so the row's first baseline stays
+// the term's and the value keeps the first line; they wrap in the term share.
+// Before the icon rules, which carry no colour.
+.lc-dl__term .lc-dl__term-line {
+  display: block;
+  margin-top: var(--spacing-0-5);
+  font-size: var(--font-size-xs);
+  line-height: 1rem;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-tertiary);
+}
+
 // ── value lines of a total (3.53, request 074, investitionen-prove row 1) ───
 // One block per line („Plan 395.000,00 €“), aligned as the value; it breaks
 // only between its small muted term and its amount (which keeps the total's

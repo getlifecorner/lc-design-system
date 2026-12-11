@@ -142,10 +142,13 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
   });
 
   describe('AC-2: no title, and the card that is the button', () => {
+    // 3.60 (request 083, AC-11): the untitled `clickable` row moved to the
+    // 3.60 block below: a card that is itself the button is now focused
+    // without a title too (the requested change). Plain and link cards keep
+    // the 3.54 contract.
     it.each([
       ['plain', {}],
       ['link card', { mode: 'href' as Mode, ariaLabel: 'Monatsstand öffnen' }],
-      ['clickable', { mode: 'card' as Mode, ariaLabel: 'Monatsstand öffnen' }],
     ])('without a title (%s): no throw, focus stays', (_kind, patch) => {
       create({ title: undefined, ...patch });
       const html = el().innerHTML;
@@ -174,6 +177,43 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
       host.card().focusTitle();
       expect(attrs()).toEqual(before);
       expect(before).toEqual(['article', 'Monatsstand']);
+    });
+  });
+
+  describe('3.60 (request 083, finance-intelligence cockpit row 1, AC-11): the untitled card that is the button', () => {
+    const card = () => el().querySelector('.card') as HTMLElement;
+
+    it.each([
+      ['clickTarget="card"', 'card' as CardClickTarget],
+      // Without a title, 'heading' renders the card as the button (documented fallback, design D-7).
+      ['clickTarget="heading" without a title', 'heading' as CardClickTarget],
+    ])('%s: the role="button" card is focused, named by ariaLabel, nothing activated', (_kind, target) => {
+      create({ title: undefined, mode: 'card', ariaLabel: 'Kontingent Belege: 3 von 5' });
+      host.clickTarget.set(target);
+      fixture.detectChanges();
+      const before = tabbables();
+      host.card().focusTitle();
+      expect(card().getAttribute('role')).toBe('button');
+      expect(card().getAttribute('aria-label')).toBe('Kontingent Belege: 3 von 5');
+      expect(document.activeElement).toBe(card());
+      expect(tabbables()).toEqual(before);
+      expect([host.clicks, host.toggles, navigate.mock.calls.length]).toEqual([0, 0, 0]);
+    });
+
+    it('an untitled card that is not clickable still does nothing', () => {
+      create({ title: undefined, mode: 'plain', ariaLabel: 'Kontingent' });
+      const html = el().innerHTML;
+      host.card().focusTitle();
+      expect(document.activeElement?.id).toBe('before');
+      expect(el().innerHTML).toBe(html);
+    });
+
+    it('a titled card whose target is the heading still focuses the heading (3.54 unchanged)', () => {
+      create({ mode: 'heading' });
+      host.card().focusTitle();
+      expect(document.activeElement).toBe(heading());
+      expect(card().getAttribute('role')).toBe('article');
+      expect(host.clicks).toBe(0);
     });
   });
 

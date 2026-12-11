@@ -476,6 +476,11 @@ export const Time: Story = {
 export const TimeDe: Story = {
   name: 'Time (DE)',
   parameters: {
+    // 3.60 (request 083 review r1 F-3): the play opens the list as soon as the story renders. In
+    // some loads the canvas' 16 px layout padding was not applied yet at that moment (story root at
+    // 0,0), so the list took the CDK's end-aligned position and kept it when the padding arrived:
+    // it covered the field's edge and the helper. The story brings its own padding instead.
+    layout: 'fullscreen',
     controls: { disable: true },
     docs: {
       description: {
@@ -488,8 +493,10 @@ export const TimeDe: Story = {
     moduleMetadata: { imports: [FormsModule] },
     props: { value: '14:30' },
     template: `
-      <div lang="de" style="max-width: 20rem; min-height: 340px;">
-        <lc-datepicker mode="time" label="Beginn" [(ngModel)]="value" timeAriaLabel="Uhrzeit" timeListAriaLabel="Uhrzeit wählen" clearTimeAriaLabel="Uhrzeit löschen" helperText="Zwischen 07:00 und 19:00 Uhr" minTime="07:00" maxTime="19:00" />
+      <div style="padding: 1rem;">
+        <div lang="de" style="max-width: 20rem; min-height: 340px;">
+          <lc-datepicker mode="time" label="Beginn" [(ngModel)]="value" timeAriaLabel="Uhrzeit" timeListAriaLabel="Uhrzeit wählen" clearTimeAriaLabel="Uhrzeit löschen" helperText="Zwischen 07:00 und 19:00 Uhr" minTime="07:00" maxTime="19:00" />
+        </div>
       </div>`,
   }),
   play: async ({ canvasElement, viewMode }) => {

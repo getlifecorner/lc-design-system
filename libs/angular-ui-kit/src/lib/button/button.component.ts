@@ -26,6 +26,13 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ButtonType = 'button' | 'submit' | 'reset';
 
 /**
+ * Width of a button (3.60): `true` stretches it to its container, `false`
+ * keeps its natural width, `'mobile'` stretches it below 481 px viewport width
+ * only (life-os G-WP1, the mail rule).
+ */
+export type ButtonFullWidth = boolean | 'mobile';
+
+/**
  * Colour tone of `variant="outline"` (3.15). `primary`: text and border in the
  * primary colour. Other variants ignore it.
  */
@@ -147,7 +154,15 @@ export class ButtonComponent {
    */
   readonly loading = input(false);
   readonly iconOnly = input(false);
-  readonly fullWidth = input(false);
+  /**
+   * Stretches the button to its container's width. `'mobile'` (3.60, life-os
+   * G-WP1): full width below 481 px viewport width, natural width from 481 px
+   * (the mail rule); CSS only (a media query), so prerendered HTML is right
+   * before JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its
+   * square size and `inline` its text flow, as with `true`.
+   * @default false
+   */
+  readonly fullWidth = input<ButtonFullWidth>(false);
   readonly ariaLabel = input('');
 
   /**
@@ -222,8 +237,16 @@ export class ButtonComponent {
    * content edge: the label starts at the edge, and the button keeps its height
    * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS
    * hook `--lc-btn-flush-align: end` (default `start`) on the host or an
-   * ancestor: every line of the label then ends at the edge. Ignored on other
-   * variants and with `iconOnly` (3.9, AS-26).
+   * ancestor: every line of the label then ends at the edge. 3.60 (finligence
+   * services-prove row 2): the CSS hook `--lc-btn-flush-min-height` (default
+   * `var(--size-min-touch-height, 2.75rem)`, 44 px) sets the minimum height;
+   * `0` makes it as high as its text and block padding (sm 33.5 px, md 40),
+   * 2 px lower than a bordered button of the same size; as high as that
+   * button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)`
+   * (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It
+   * never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the
+   * host or an ancestor, inside your own media query for desktop-only use.
+   * Ignored on other variants and with `iconOnly` (3.9, AS-26).
    * @default false
    */
   readonly flush = input(false);

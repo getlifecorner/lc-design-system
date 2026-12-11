@@ -102,7 +102,9 @@ describe('flush link buttons (AS-26)', () => {
       expect(body).toMatch(/padding-inline:\s*0;/);
       expect(body).not.toMatch(/padding(-block|-top|-bottom)?:/);
       expect(body).toMatch(/min-width:\s*var\(--size-min-touch-width, 2\.75rem\);/);
-      expect(body).toMatch(/min-height:\s*var\(--size-min-touch-height, 2\.75rem\);/);
+      // 3.60 (request 083, D-9): the 44 px default now sits behind the opt-in hook
+      // `--lc-btn-flush-min-height` with a 24 px floor; unset it computes to 44 px as before.
+      expect(body).toMatch(/min-height:\s*max\(24px, var\(--lc-btn-flush-min-height, var\(--size-min-touch-height, 2\.75rem\)\)\);/);
     });
 
     it('AC-12: starts the label and every wrapped line at the edge; --lc-btn-flush-align (default start) picks the edge', () => {
@@ -131,5 +133,58 @@ describe('flush link buttons (AS-26)', () => {
       expect(rule('.btn-lg')).toBe('padding: var(--spacing-3) var(--spacing-6);\n  font-size: var(--font-size-lg);');
       expect(rule('.btn-link')).toMatch(/padding:\s*0;/);
     });
+  });
+});
+
+/**
+ * 3.60 (request 083, AC-16, review r1 F-1): the documented equal-height values
+ * for `--lc-btn-flush-min-height`. A bordered button of a size is its line box
+ * plus block padding plus a 1 px border on each side; a flush link has no
+ * border (`.btn-link`), so it needs the hook at that sum + 2 px.
+ */
+describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', () => {
+  const flush = '.btn-link.btn-flush:not(.btn-icon-only, .btn-inline)';
+  const tokens = ['_spacing.scss', '_typography.scss']
+    .map((f) => readFileSync(resolve(__dirname, '../../styles/tokens', f), 'utf8'))
+    .join('\n');
+  const rem = (name: string): number => {
+    const m = tokens.match(new RegExp(`\\$${name}:\\s*([\\d.]+)rem;`));
+    expect(m).not.toBeNull();
+    return Number((m as RegExpMatchArray)[1]);
+  };
+  const lineHeight = Number((tokens.match(/\$typography-line-height-tight:\s*([\d.]+);/) as RegExpMatchArray)[1]);
+  const docs = [
+    readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8'),
+    readFileSync(resolve(__dirname, 'button-link.component.ts'), 'utf8'),
+  ].map((src) => src.replace(/\n\s*\*\s?/g, ' '));
+  const story = readFileSync(resolve(__dirname, 'button.stories.ts'), 'utf8');
+
+  it.each([
+    ['sm', 'spacing-2', 'font-size-sm', 'calc(2.09375rem + 2px)', 35.5],
+    ['md', 'spacing-2-5', 'font-size-base', 'calc(2.5rem + 2px)', 42],
+    ['lg', 'spacing-3', 'font-size-lg', 'calc(2.90625rem + 2px)', 48.5],
+  ])('%s: the documented hook value equals the bordered button height', (size, padding, font, value, px) => {
+    // The size rule and the base rule still use the tokens this sum is built from.
+    expect(rule(`.btn-${size}`)).toContain(`padding: var(--${padding}) `);
+    expect(rule(`.btn-${size}`)).toContain(`font-size: var(--${font});`);
+    expect(css).toMatch(/line-height:\s*var\(--line-height-tight\);\s*border:\s*1px solid transparent;/);
+    const box = 2 * rem(padding) + rem(`typography-${font}`) * lineHeight;
+    expect(`calc(${box}rem + 2px)`).toBe(value);
+    expect(box * 16 + 2).toBe(px);
+    // Above the 24 px floor of the flush rule, so the value reaches min-height unclamped.
+    expect(px).toBeGreaterThan(24);
+    expect(rule(flush)).toContain('min-height: max(24px, var(--lc-btn-flush-min-height,');
+    for (const doc of docs) expect(doc).toContain('`' + value + '`');
+  });
+
+  it('the Flush Link Height story shows the default, the sm equal-height value and 0 in three rows', () => {
+    const start = story.indexOf('export const FlushLinkHeight');
+    const body = story.slice(start, story.indexOf('export const', start + 10));
+    const rows = body.match(/<div style="display: flex; flex-wrap: wrap;[^"]*"/g) ?? [];
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).not.toContain('--lc-btn-flush-min-height');
+    expect(rows[1]).toContain('--lc-btn-flush-min-height: calc(2.09375rem + 2px);');
+    expect(rows[2]).toContain('--lc-btn-flush-min-height: 0;');
+    expect(body).not.toContain('2.21875rem');
   });
 });

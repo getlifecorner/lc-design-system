@@ -7,3 +7,4 @@
 export * from './overlay-stack.service';
 export * from './overlay-insets.service';
 export * from './focus-return';
+export * from './on-band';

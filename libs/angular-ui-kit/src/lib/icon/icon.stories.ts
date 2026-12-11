@@ -44,10 +44,10 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
         placeholder="Search icons…"
         style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
       />
-      <span style="font-size: 13px; color: #6B7280;">
+      <span style="font-size: 13px; color: var(--color-text-secondary);">
         {{ filtered().length }} of {{ icons.length }} icons
       </span>
-      <label style="font-size: 13px; color: #6B7280; display: flex; align-items: center; gap: 4px; margin-left: auto;">
+      <label style="font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; margin-left: auto;">
         <input type="checkbox" [ngModel]="showSolid()" (ngModelChange)="showSolid.set($event)" />
         Solid
       </label>
@@ -63,12 +63,12 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
           [title]="'Click to copy: ' + icon"
         >
           <lc-icon [name]="icon" [variant]="showSolid() ? 'solid' : 'outline'" size="md" [decorative]="true"></lc-icon>
-          <span style="font-size: 10px; color: #6B7280; margin-top: 6px; text-align: center; word-break: break-all; line-height: 1.3;">{{ icon }}</span>
+          <span style="font-size: 10px; color: var(--color-text-secondary); margin-top: 6px; text-align: center; word-break: break-all; line-height: 1.3;">{{ icon }}</span>
         </button>
       }
     </div>
     @if (filtered().length === 0) {
-      <div style="text-align: center; padding: 48px 0; color: #9CA3AF;">
+      <div style="text-align: center; padding: 48px 0; color: var(--color-text-tertiary);">
         No icons match "{{ search() }}"
       </div>
     }
@@ -242,23 +242,23 @@ export const Sizes: Story = {
       <div style="display: flex; align-items: center; gap: 24px;">
         <div style="text-align: center;">
           <lc-icon name="star" size="xs"></lc-icon>
-          <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">xs · 16px</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xs · 16px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="sm"></lc-icon>
-          <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">sm · 20px</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">sm · 20px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="md"></lc-icon>
-          <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">md · 24px</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">md · 24px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="lg"></lc-icon>
-          <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">lg · 32px</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">lg · 32px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="xl"></lc-icon>
-          <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">xl · 40px</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xl · 40px</div>
         </div>
       </div>`,
   }),
@@ -269,9 +269,9 @@ export const OutlineVsSolid: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto auto auto; gap: 16px 32px; align-items: center;">
-        <div style="font-size: 12px; color: #6B7280; font-weight: 600;">Icon</div>
-        <div style="font-size: 12px; color: #6B7280; font-weight: 600;">Outline</div>
-        <div style="font-size: 12px; color: #6B7280; font-weight: 600;">Solid</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Icon</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Outline</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Solid</div>
         <span style="font-size: 13px;">Heart</span>
         <lc-icon name="heart" variant="outline" size="md"></lc-icon>
         <lc-icon name="heart" variant="solid" size="md" color="#ef4444"></lc-icon>
@@ -350,8 +350,8 @@ export const UnknownNameFallback: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto auto; gap: 12px 24px; align-items: center;">
-        <span style="font-size: 12px; color: #6B7280; font-weight: 600;">Name</span>
-        <span style="font-size: 12px; color: #6B7280; font-weight: 600;">Rendered</span>
+        <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Name</span>
+        <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Rendered</span>
         <span style="font-size: 13px; font-family: monospace;">flask (valid)</span>
         <lc-icon name="flask" size="lg"></lc-icon>
         <span style="font-size: 13px; font-family: monospace;">x-mark (alias)</span>

@@ -220,6 +220,21 @@ $timeline-colors: (
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text-primary);
+
+  // 3.60 (request 083, D-13): focused by `focusItem()` after a keyboard
+  // action (`tabindex="-1"`); the card title's ring (an outline: no layout
+  // shift). Nothing matches at rest.
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--border-radius-sm);
+
+    // An outline on a non-focused element turns CanvasText in forced
+    // colours; the focused title gets the system focus colour.
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
 }
 
 .timeline__title-mono {

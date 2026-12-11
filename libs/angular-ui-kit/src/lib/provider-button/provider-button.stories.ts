@@ -171,12 +171,15 @@ export const Appearances: Story = {
   render: () => ({
     template: `
       <div style="display: grid; gap: 16px; max-width: 360px">
+        <!-- user-supplied colour: Google's light page (#ffffff) -->
         <div style="padding: 16px; background: #ffffff; border-radius: 12px">
           <lc-provider-button appearance="light" text="continue" size="lg" [fullWidth]="true" />
         </div>
+        <!-- user-supplied colour: Google's dark page (#131314) -->
         <div style="padding: 16px; background: #131314; border-radius: 12px">
           <lc-provider-button appearance="dark" text="continue" size="lg" [fullWidth]="true" />
         </div>
+        <!-- user-supplied colour: Google's light page (#ffffff) -->
         <div style="padding: 16px; background: #ffffff; border-radius: 12px">
           <lc-provider-button appearance="neutral" text="continue" size="lg" [fullWidth]="true" />
         </div>

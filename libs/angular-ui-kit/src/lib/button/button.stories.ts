@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { fn, expect, userEvent, within } from 'storybook/test';
 import { ButtonComponent } from './button.component';
+import { ButtonLinkComponent } from './button-link.component';
 import { IconComponent } from '../icon/icon.component';
 import { HeroComponent } from '../hero/hero.component';
 import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
@@ -103,7 +104,13 @@ same variants and sizes and works without JavaScript (see **Components / Button 
       description: '3.42: id(s) for `aria-controls` on the inner `<button>` (the panel it opens); empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
-    fullWidth: { control: 'boolean', description: 'Stretches the button to full container width' },
+    fullWidth: {
+      control: 'select',
+      options: [false, true, 'mobile'],
+      description:
+        "Stretches the button to its container's width. `'mobile'` (3.60, life-os G-WP1): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
+      table: { type: { summary: "boolean | 'mobile'" }, defaultValue: { summary: 'false' } },
+    },
     iconOnly: { control: 'boolean', description: 'Renders as a square icon-only button' },
     flush: {
       control: 'boolean',
@@ -1106,6 +1113,75 @@ export const PressedLook: Story = {
           <lc-button variant="outline" [ariaPressed]="false">Eigene Farben</lc-button>
           <lc-button variant="outline" [ariaPressed]="true">Eigene Farben</lc-button>
         </div>
+      </div>`,
+  }),
+};
+
+/**
+ * 3.60 (request 083, finligence services-prove row 2, AC-16, AC-17): the
+ * `--lc-btn-flush-min-height` hook lets a flush link be as high as its
+ * neighbour button (`calc(2.09375rem + 2px)` for sm) or its own text (`0`).
+ */
+export const FlushLinkHeight: Story = {
+  name: 'Flush Link Height',
+  argTypes: {
+    '--lc-btn-flush-min-height': {
+      control: false,
+      description:
+        'CSS hook on `lc-button` / `a[lcButton]` with `flush` (3.60): the minimum height of the flush link. `0` makes it as high as its text and block padding (sm 33.5 px, md 40), 2 px lower than a bordered button of the same size; as high as that button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
+      table: { category: 'CSS hooks', defaultValue: { summary: 'var(--size-min-touch-height, 2.75rem)' } },
+    },
+  } as Meta<ButtonComponent>['argTypes'],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finligence services-prove row 2): an `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: calc(2.09375rem + 2px)` on the row, the flush link is as high as the `sm` button beside it (35.5 px, exact at any root font size). Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding (33.5 px), 2 px lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+          <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
+          <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: calc(2.09375rem + 2px);">
+          <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
+          <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: 0;">
+          <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
+          <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
+        </div>
+      </div>`,
+  }),
+};
+
+/**
+ * 3.60 (request 083, life-os G-WP1, AC-21, AC-22): `fullWidth="mobile"`
+ * stretches the button below 481 px only.
+ */
+export const FullWidthOnMobile: Story = {
+  name: 'Full Width On Mobile',
+  decorators: [moduleMetadata({ imports: [ButtonLinkComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, life-os G-WP1): `fullWidth=\"mobile\"` on `lc-button` and `a[lcButton]`: full width below 481 px viewport width, natural width from 481 px, the rule LifeCorner's mails use. A media query (`max-width: 480.98px`), so the prerendered page is right before JavaScript. `true` and `false` behave as before; `iconOnly` keeps its square and `inline` its text flow; `loading` keeps the width. German label, both themes.",
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <div><lc-button variant="primary" size="lg" fullWidth="mobile">Auf die Warteliste</lc-button></div>
+        <div><a lcButton variant="outline" size="lg" fullWidth="mobile" href="#so-funktioniert-es">So funktioniert es</a></div>
+        <div><lc-button variant="primary" size="lg" fullWidth="mobile" [loading]="true">Wird eingetragen</lc-button></div>
       </div>`,
   }),
 };

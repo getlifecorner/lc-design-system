@@ -74,10 +74,10 @@ and the CSP notes.
 | Component | Selector | Description |
 |-----------|----------|-------------|
 | Accordion | `lc-accordion` | Expandable/collapsible panels with optional rich header template (`lcAccordionHeader`) and lazy/deferred body (`lcAccordionContent` + `[lazy]`/`[destroyOnClose]`) |
-| Button | `lc-button` | Primary, secondary, and text buttons; `shortLabel` (a shorter visible label below 768 px, the name stays the full label) and `variant="inverse-ghost"` (a text link on dark bands) since 3.56 |
-| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (3.56) |
+| Button | `lc-button` | Primary, secondary, and text buttons; `shortLabel` (a shorter visible label below 768 px, the name stays the full label) and `variant="inverse-ghost"` (a text link on dark bands) since 3.56; `fullWidth="mobile"` (full width below 481 px) and the flush-link height hook `--lc-btn-flush-min-height` since 3.60 |
+| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (3.56), `fullWidth="mobile"` (3.60) |
 | Disclosure | `lc-disclosure`, `lc-disclosure-group` | A question and its answer on a native `<details>` / `<summary>`: opens and closes without JavaScript (click, Enter, Space; prerendered HTML too), the question as a heading inside the summary, `open` for the initial state, the look of `lc-accordion`; the group draws one frame with dividers, items stay independent, e.g. a website FAQ (3.59) |
-| Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`) |
+| Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`); `focusTitle()` also focuses an untitled card that is the button (3.60) |
 | Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
 | Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
 | Icon | `lc-icon` | Tabler SVG icons; fail-loud on unknown names (dev warning + visible placeholder, optional `[strict]` throw); exports `ICON_NAMES` / `isValidIconName` / `ICON_ALIASES` (+ `icon-names.json`) for static checking; tree-shakable glyphs: `provideLcIcons([ICON_HOME, …])` with the constants of `@lifecorner/angular-ui-kit/icons` |
@@ -104,7 +104,7 @@ and the CSP notes.
 | Radio | `lc-radio` | Radio button |
 | Radio Group | `lc-radio-group` | `<fieldset>` with a legend, one help text and one error around `lc-radio`s; `[(value)]` or a form control |
 | Select | `lc-select` | Dropdown select |
-| Switch | `lc-switch` | Toggle switch |
+| Switch | `lc-switch` | Toggle switch; `labelPosition` puts the label on its side, also in RTL (fixed in 3.60) |
 | Textarea | `lc-textarea` | Multi-line text input |
 | Verification Code | `lc-verification-code-input` | OTP/code input |
 
@@ -116,7 +116,7 @@ and the CSP notes.
 | App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px |
 | Container | `lc-container` | Page container with max-width |
 | Drawer | `lc-drawer` | Slide-in side panel |
-| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `display` and `auth` sizes |
+| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `display` and `auth` sizes; `focusTitle()` (3.60) |
 | Section | `lc-section` | Content section |
 | Spacer | `lc-spacer` | Spacing utility |
 | Stack | `lc-stack` | Flex layout utility |
@@ -144,13 +144,13 @@ and the CSP notes.
 | Avatar Group | `lc-avatar-group` | Stacked avatars, e.g. a household's member row |
 | Badge | `lc-badge` | Status badge |
 | Chip | `lc-chip` | Tag/label chip; `wrap` for long labels, `emphasis` / `quiet` variants and an on-band palette in `lc-hero` (3.40) |
-| Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links |
+| Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links; muted `termLines` under a term (3.60) |
 | Device Frame Notes | `lc-device-frame-notes` | Notes on the edge of an `lc-device-frame`: beside it over the bezel (never the screen) where there is room, stacked below on a phone; CSS only (3.55, entry `device-frame`) |
 | Device Frame | `lc-device-frame` | A phone bezel (3.39) or a laptop (3.40) around projected media (app screenshots): sizes, optional notch, a 3:1 rim in both themes, CSS hooks |
 | Empty State | `lc-empty-state` | Placeholder for empty content |
 | Field Group | `lc-field-group` | Grouped form fields |
 | Filter Bar | `lc-filter-bar` | Filter controls |
-| List | `lc-list` | List display |
+| List | `lc-list` | List display; `reserveChevron` keeps the chevron's room on plain rows (3.60) |
 | Log Viewer | `lc-log-viewer` | Streaming log/terminal viewer with virtualization |
 | Metric Card | `lc-metric-card` | KPI/metric display |
 | Money | `lc-money` | An amount in minor units: locale, ISO 4217 minor units, U+2212 minus, tabular figures, spoken text; `formatMoney()` for formatters (3.16) |
@@ -163,7 +163,7 @@ and the CSP notes.
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates |
 | Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (3.45, entry `table`) |
-| Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`) |
+| Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`); `focusItem(idOrIndex)` (3.60) |
 | Toggle Group | `lc-toggle-group` | Segmented toggle |
 
 ### Feedback

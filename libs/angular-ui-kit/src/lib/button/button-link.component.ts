@@ -6,7 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import type { ButtonSize, ButtonTone, ButtonVariant } from './button.component';
+import type { ButtonFullWidth, ButtonSize, ButtonTone, ButtonVariant } from './button.component';
 
 /**
  * `lc-button` styling on a native link: `<a lcButton href="…">`.
@@ -101,8 +101,15 @@ export class ButtonLinkComponent {
   readonly tone = input<ButtonTone>('neutral');
   /** Size, as on `lc-button`. `lg` (48.5 px high) meets the 44 px touch target. */
   readonly size = input<ButtonSize>('md');
-  /** Stretch the link to the full width of its container. */
-  readonly fullWidth = input(false);
+  /**
+   * Stretches the link to its container's width. `'mobile'` (3.60, life-os
+   * G-WP1): full width below 481 px viewport width, natural width from 481 px
+   * (the mail rule); CSS only (a media query), so prerendered HTML is right
+   * before JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its
+   * square size and `inline` its text flow, as with `true`.
+   * @default false
+   */
+  readonly fullWidth = input<ButtonFullWidth>(false);
   /** Square icon-only link. Give the anchor an `aria-label`. */
   readonly iconOnly = input(false);
   /**
@@ -115,8 +122,16 @@ export class ButtonLinkComponent {
    * content edge: the label starts at the edge, and the link keeps its height
    * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS
    * hook `--lc-btn-flush-align: end` (default `start`) on the link or an
-   * ancestor: every line of the label then ends at the edge. Ignored on other
-   * variants and with `iconOnly` (3.9, AS-26).
+   * ancestor: every line of the label then ends at the edge. 3.60 (finligence
+   * services-prove row 2): the CSS hook `--lc-btn-flush-min-height` (default
+   * `var(--size-min-touch-height, 2.75rem)`, 44 px) sets the minimum height;
+   * `0` makes it as high as its text and block padding (sm 33.5 px, md 40),
+   * 2 px lower than a bordered button of the same size; as high as that
+   * button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)`
+   * (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It
+   * never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link or
+   * an ancestor, inside your own media query for desktop-only use. Ignored on
+   * other variants and with `iconOnly` (3.9, AS-26).
    * @default false
    */
   readonly flush = input(false);
@@ -141,7 +156,8 @@ export class ButtonLinkComponent {
   protected readonly hostClasses = computed(() => {
     const classes = ['btn', `btn-${this.variant()}`, `btn-${this.size()}`];
     if (this.iconOnly()) classes.push('btn-icon-only');
-    if (this.fullWidth()) classes.push('btn-full-width');
+    if (this.fullWidth() === true) classes.push('btn-full-width');
+    if (this.fullWidth() === 'mobile') classes.push('btn-full-width-mobile');
     if (this.inline()) classes.push('btn-inline');
     if (this.flush()) classes.push('btn-flush');
     if (this.variant() === 'outline' && this.tone() === 'primary') classes.push('btn-tone-primary');

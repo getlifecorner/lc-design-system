@@ -100,6 +100,7 @@
       class="lc-datepicker-calendar"
       [class.lc-datepicker-calendar--open]="isOpen()"
       [class.lc-datepicker-calendar--month]="isMonthMode()"
+      [class.lc-panel-on-band]="panelOnBand()"
       [id]="inputId + '-calendar'"
       role="dialog"
       [attr.aria-label]="isMonthMode() ? monthDialogAriaLabel() : dialogAriaLabel()"
@@ -286,6 +287,7 @@
       <div
         #timeList
         class="lc-datepicker-times"
+        [class.lc-panel-on-band]="timePanelOnBand()"
         role="listbox"
         [id]="timeInputId + '-list'"
         [attr.aria-label]="timeListAriaLabel()"

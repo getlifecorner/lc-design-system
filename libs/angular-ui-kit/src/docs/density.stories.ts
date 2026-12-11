@@ -64,7 +64,7 @@ const panelContent = /* HTML */ `
 
   <lc-card variant="outlined" style="margin-top: 1rem; display:block">
     <h3 style="margin:0 0 .25rem;font:600 0.95rem/1.3 system-ui">Account details</h3>
-    <p style="margin:0 0 1rem;color:var(--color-text-secondary, #6b7280);font:400 0.85rem/1.4 system-ui">
+    <p style="margin:0 0 1rem;color:var(--color-text-secondary);font:400 0.85rem/1.4 system-ui">
       Layout rhythm cascades from the wrapper's <code>data-density</code>.
     </p>
 
@@ -99,13 +99,18 @@ const panelContent = /* HTML */ `
   ></lc-pagination>
 `;
 
+// 3.60 (request 083, AC-3): the three densities keep their accent as a border, from theme tokens.
+const COMPACT = 'var(--color-border-strong)';
+const COSY = 'var(--color-info-default)';
+const COMFORTABLE = 'var(--color-success-default)';
+
 const panelStyle = (accent: string) => /* CSS */ `
   flex: 1 1 0;
   min-width: 0;
   padding: 1.25rem;
   border: 1px solid ${accent};
   border-radius: .75rem;
-  background: var(--color-background, #fff);
+  background: var(--color-background);
   position: relative;
   overflow: hidden;
 `;
@@ -114,7 +119,7 @@ const panelLabel = (label: string, accent: string, note: string) => /* HTML */ `
   <div style="
     display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;
     margin: -1.25rem -1.25rem 1rem;padding:.5rem .75rem;
-    background:${accent};color:#fff;
+    background:var(--color-surface-secondary);color:var(--color-text-primary);border-bottom:2px solid ${accent};
     font:600 0.75rem/1 system-ui;letter-spacing:.05em;text-transform:uppercase;
   ">
     <span>${label}</span>
@@ -140,22 +145,22 @@ export const SideBySide: Story = {
   },
   render: () => ({
     template: /* HTML */ `
-      <div style="padding:1.5rem;background:var(--color-surface, #f8fafc);min-height:100vh">
+      <div style="padding:1.5rem;background:var(--color-surface);min-height:100vh">
         <div style="
           display:flex;gap:1rem;align-items:stretch;flex-wrap:wrap;
         ">
-          <div data-density="compact" style="${panelStyle('#475569')}">
-            ${panelLabel('Compact', '#475569', 'data-density="compact"')}
+          <div data-density="compact" style="${panelStyle(COMPACT)}">
+            ${panelLabel('Compact', COMPACT, 'data-density="compact"')}
             ${panelContent}
           </div>
 
-          <div data-density="cosy" style="${panelStyle('#0ea5e9')}">
-            ${panelLabel('Cosy', '#0ea5e9', 'data-density="cosy" — default')}
+          <div data-density="cosy" style="${panelStyle(COSY)}">
+            ${panelLabel('Cosy', COSY, 'data-density="cosy" — default')}
             ${panelContent}
           </div>
 
-          <div data-density="comfortable" style="${panelStyle('#10b981')}">
-            ${panelLabel('Comfortable', '#10b981', 'data-density="comfortable"')}
+          <div data-density="comfortable" style="${panelStyle(COMFORTABLE)}">
+            ${panelLabel('Comfortable', COMFORTABLE, 'data-density="comfortable"')}
             ${panelContent}
           </div>
         </div>
@@ -177,19 +182,19 @@ export const Stacked: Story = {
   },
   render: () => ({
     template: /* HTML */ `
-      <div style="padding:1.5rem;background:var(--color-surface, #f8fafc)">
-        <div data-density="compact" style="${panelStyle('#475569')};margin-bottom:1.25rem">
-          ${panelLabel('Compact', '#475569', 'data-density="compact"')}
+      <div style="padding:1.5rem;background:var(--color-surface)">
+        <div data-density="compact" style="${panelStyle(COMPACT)};margin-bottom:1.25rem">
+          ${panelLabel('Compact', COMPACT, 'data-density="compact"')}
           ${panelContent}
         </div>
 
-        <div data-density="cosy" style="${panelStyle('#0ea5e9')};margin-bottom:1.25rem">
-          ${panelLabel('Cosy', '#0ea5e9', 'data-density="cosy" — default')}
+        <div data-density="cosy" style="${panelStyle(COSY)};margin-bottom:1.25rem">
+          ${panelLabel('Cosy', COSY, 'data-density="cosy" — default')}
           ${panelContent}
         </div>
 
-        <div data-density="comfortable" style="${panelStyle('#10b981')}">
-          ${panelLabel('Comfortable', '#10b981', 'data-density="comfortable"')}
+        <div data-density="comfortable" style="${panelStyle(COMFORTABLE)}">
+          ${panelLabel('Comfortable', COMFORTABLE, 'data-density="comfortable"')}
           ${panelContent}
         </div>
       </div>
@@ -210,14 +215,14 @@ export const TokenInspector: Story = {
   },
   render: () => ({
     template: /* HTML */ `
-      <div style="padding:1.5rem;background:var(--color-surface, #f8fafc);font-family:system-ui">
+      <div style="padding:1.5rem;background:var(--color-surface);font-family:system-ui">
         <div style="display:flex;gap:1rem;flex-wrap:wrap">
           ${(['compact', 'cosy', 'comfortable'] as const)
             .map(
               (mode) => /* HTML */ `
                 <div
                   data-density="${mode}"
-                  style="flex:1 1 0;min-width:240px;padding:1rem;border:1px solid #cbd5e1;border-radius:.5rem;background:#fff"
+                  style="flex:1 1 0;min-width:240px;padding:1rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-surface)"
                 >
                   <h4 style="margin:0 0 .75rem;font:600 0.85rem/1 system-ui;text-transform:uppercase;letter-spacing:.05em">
                     ${mode}
@@ -240,9 +245,9 @@ export const TokenInspector: Story = {
                           style="display:flex;align-items:center;gap:.5rem;font:400 0.75rem/1.4 ui-monospace,monospace;margin-bottom:.25rem"
                         >
                           <span
-                            style="display:inline-block;background:#0ea5e9;height:8px;width:var(--lc-density-${key});flex-shrink:0;border-radius:2px"
+                            style="display:inline-block;background:var(--color-info-default);height:8px;width:var(--lc-density-${key});flex-shrink:0;border-radius:2px"
                           ></span>
-                          <span style="color:#475569;min-width:7.5rem">--lc-density-${key}</span>
+                          <span style="color:var(--color-text-secondary);min-width:7.5rem">--lc-density-${key}</span>
                         </div>
                       `,
                     )
@@ -272,8 +277,8 @@ export const LocalOverride: Story = {
   },
   render: () => ({
     template: /* HTML */ `
-      <div data-density="comfortable" style="padding:1.5rem;background:var(--color-surface, #f8fafc)">
-        <p style="margin:0 0 1rem;font:600 0.85rem/1.2 system-ui;color:#10b981;letter-spacing:.05em;text-transform:uppercase">
+      <div data-density="comfortable" style="padding:1.5rem;background:var(--color-surface)">
+        <p style="margin:0 0 1rem;font:600 0.85rem/1.2 system-ui;color:var(--color-text-success);letter-spacing:.05em;text-transform:uppercase">
           Outer wrapper: data-density="comfortable"
         </p>
 
@@ -286,8 +291,8 @@ export const LocalOverride: Story = {
           ></lc-list>
         </lc-card>
 
-        <div data-density="compact" style="border:1px dashed #475569;padding:1rem;border-radius:.5rem">
-          <p style="margin:0 0 .75rem;font:600 0.75rem/1.2 system-ui;color:#475569;letter-spacing:.05em;text-transform:uppercase">
+        <div data-density="compact" style="border:1px dashed var(--color-border-strong);padding:1rem;border-radius:.5rem">
+          <p style="margin:0 0 .75rem;font:600 0.75rem/1.2 system-ui;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase">
             Nested wrapper: data-density="compact" (wins inside this subtree)
           </p>
 

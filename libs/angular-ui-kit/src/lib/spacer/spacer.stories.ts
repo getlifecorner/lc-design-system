@@ -41,9 +41,9 @@ export const Auto: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; border: 1px dashed var(--color-border); border-radius: 6px; height: 200px;">
-        <div style="padding: 12px; background: #e0f2fe;">Header area</div>
+        <div style="padding: 12px; background: var(--color-primary-subtle);">Header area</div>
         <lc-spacer size="auto"></lc-spacer>
-        <div style="padding: 12px; background: #e0f2fe;">Footer pushed to bottom</div>
+        <div style="padding: 12px; background: var(--color-primary-subtle);">Footer pushed to bottom</div>
       </div>`,
   }),
 };

@@ -22,7 +22,8 @@ the toolbar).
 
 **Use:** the global class \`.lc-horizon\` (from the kit's stylesheet) on the
 **last block** of a page whose container is a flex column. It takes the
-remaining height (\`flex: 1 0 auto\`) and never shrinks below land + sun + 22 px;
+remaining height (\`flex: 1 0 auto\`) and never shrinks below land + sun + 47 px
+(3.60, G-WP3: the sun's outer ring, r + 46 px, shows whole; 3.59: + 22 px);
 with more content it moves below the fold by itself. Use it only where a page
 has room to breathe (a daily overview, sign-in and registration, not-found and
 offline pages), never behind text. Only a compact footer may sit on the land:
@@ -43,8 +44,9 @@ empty block \`aria-hidden="true"\`.
 \`.lc-horizon__land\`. The slot sizes him (the \`size\` input doesn't apply); his
 feet stand on the line (the box bottom lies 12.5 % of his size below it, where
 the standing poses' feet end), and the block's height above the line becomes
-max(sun + 22 px, figure + 8 px), so a block with him is 176 px tall at 1024 px
-instead of 164 px. A block without the figure renders exactly as before. He is
+max(sun + 47 px, figure + 8 px); at 1024 px the sun term (189 px) is the larger,
+so a block with him is as tall as one without (3.60; 3.59: 176 px with him,
+164 px without). He is
 decorative and never a pointer target; forced-colour modes hide him. In
 \`lc-app-shell\` (3.9, AS-29) the attribute \`shell-horizon-figure\` does the same:
 \`<lc-character shell-horizon-figure pose="comforts" />\`.

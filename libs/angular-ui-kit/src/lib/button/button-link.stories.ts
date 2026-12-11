@@ -65,7 +65,13 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
       description: 'Size (same as lc-button); lg meets the 44 px touch target',
       table: { defaultValue: { summary: 'md' } },
     },
-    fullWidth: { control: 'boolean', description: 'Stretches the link to the full container width' },
+    fullWidth: {
+      control: 'select',
+      options: [false, true, 'mobile'],
+      description:
+        "Stretches the link to its container's width. `'mobile'` (3.60, life-os G-WP1): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
+      table: { type: { summary: "boolean | 'mobile'" }, defaultValue: { summary: 'false' } },
+    },
     iconOnly: { control: 'boolean', description: 'Square icon-only link (needs aria-label)' },
     inline: { control: 'boolean', description: 'Flows with surrounding text (pair with variant="link")' },
     flush: {

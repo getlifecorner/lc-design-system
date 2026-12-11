@@ -815,3 +815,59 @@ export const BadgeIconsDe: Story = {
     `,
   }),
 };
+
+/** 3.60 (request 083, finance-intelligence datenlandkarte-build row 1): sources with their role under the name. */
+const termLineItems: DescriptionListItem[] = [
+  {
+    term: 'Kontoauszug Sparkasse',
+    termLines: ['Primärquelle für Umsätze und Salden der Girokonten seit 2026'],
+    value: '12.03.2026, 08:15',
+    datetime: '2026-03-12T08:15:00+01:00',
+  },
+  {
+    term: 'Haushaltsbuch',
+    termLines: ['Sekundärquelle', 'manuell gepflegt'],
+    value: '10.03.2026, 19:40',
+    datetime: '2026-03-10T19:40:00+01:00',
+  },
+  {
+    term: 'Bank-API',
+    termLines: ['Abgleich', 'täglich um 6 Uhr', 'seit 01.03.2026'],
+    value: '12.03.2026, 06:00',
+    datetime: '2026-03-12T06:00:00+01:00',
+  },
+  { term: 'Ohne Rolle', value: '3 Felder' },
+  { term: 'Quellen gesamt', termLines: ['aktiv'], value: '3', total: true },
+];
+
+/** 3.60 (request 083, finance-intelligence datenlandkarte-build row 1, AC-18 … AC-20): muted lines under the term. */
+export const TermLines: Story = {
+  name: 'Term Lines',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { items: termLineItems, totalAriaLabel: 'Summe' },
+  parameters: {
+    controls: { include: ['items', 'totalAriaLabel'] },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finance-intelligence datenlandkarte-build row 1): `termLines` on an item render muted lines under the term, inside the `dt` (12/16 px at 400, `--color-text-tertiary`: 5.84:1 light, 7.31:1 dark), e.g. the role of a source under its name. The value and its `<time datetime>` stay on the term's first line, right-aligned; a 60-character line wraps inside the term's share at 360 px and from 1024 px, with no horizontal overflow. A screen reader reads name, lines, value; a clickable row's name includes the lines. One to three lines, an item without lines (as before), a `total`; `rows` md with leaders, `rows` sm clickable, `stacked` md.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md · Leader">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="md" [leaders]="true" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm · klickbar">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="sm" [clickable]="true" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="stacked" size="md" />
+        </lc-card>
+      </div>
+    `,
+  }),
+};

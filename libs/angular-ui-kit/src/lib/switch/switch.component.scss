@@ -11,11 +11,11 @@
     flex-direction: row;
   }
   
+  // 3.60 (request 083, finligence services-prove row 1, D-4): the DOM order
+  // is the side (label after the button), so the row needs no reversal; the
+  // 3.59 `row-reverse` drew the label on the left. RTL mirrors by itself.
   &.lc-switch-wrapper--label-right {
-    flex-direction: row-reverse;
-    // Reversed row packs at the right edge by default — keep the pair at the
-    // start of the line like the label-left variant.
-    justify-content: flex-end;
+    flex-direction: row;
   }
 
   // A row with a label: at least 44 px high (3.16, BA-1). The label carries
@@ -97,7 +97,13 @@
   appearance: none;
   cursor: pointer;
   user-select: none;
-  
+  // 3.60 (request 083, D-4b): the checked thumb travels toward the inline end.
+  --_lc-switch-dir: 1;
+
+  &:dir(rtl) {
+    --_lc-switch-dir: -1;
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
@@ -117,7 +123,7 @@
     }
     
     &.lc-switch--checked .lc-switch-thumb {
-      transform: translateX(1rem);
+      transform: translateX(calc(var(--_lc-switch-dir) * 1rem));
     }
   }
   
@@ -133,7 +139,7 @@
     }
     
     &.lc-switch--checked .lc-switch-thumb {
-      transform: translateX(1.25rem);
+      transform: translateX(calc(var(--_lc-switch-dir) * 1.25rem));
     }
   }
   
@@ -149,7 +155,7 @@
     }
     
     &.lc-switch--checked .lc-switch-thumb {
-      transform: translateX(1.5rem);
+      transform: translateX(calc(var(--_lc-switch-dir) * 1.5rem));
     }
   }
   
@@ -165,7 +171,7 @@
     }
     
     &.lc-switch--checked .lc-switch-thumb {
-      transform: translateX(1.75rem);
+      transform: translateX(calc(var(--_lc-switch-dir) * 1.75rem));
     }
   }
   
@@ -250,6 +256,50 @@
   border-top-color: var(--color-primary-fill);
   border-radius: var(--border-radius-full);
   animation: spin 0.8s linear infinite;
+}
+
+// 3.60 (request 083, D-4c, WCAG 1.4.11): in forced colours the track and the
+// thumb both became Canvas with no border (1.00:1, the switch vanished). The
+// track gets a CanvasText border in place of 1 px of its padding (box
+// unchanged), the thumb CanvasText; checked: Highlight / HighlightText;
+// disabled: GrayText. The wrapper in each selector out-weighs the colour
+// variants (`.lc-switch.lc-switch--primary.lc-switch--checked .lc-switch-track`)
+// and the error track; disabled comes last and wins over checked.
+@media (forced-colors: active) {
+  .lc-switch-wrapper .lc-switch .lc-switch-track {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    padding: 1px;
+    background-color: Canvas;
+  }
+
+  .lc-switch-wrapper .lc-switch .lc-switch-thumb {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-track {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-thumb {
+    background-color: HighlightText;
+  }
+
+  .lc-switch-wrapper .lc-switch.lc-switch--disabled .lc-switch-track {
+    border-color: GrayText;
+    background-color: Canvas;
+  }
+
+  .lc-switch-wrapper .lc-switch.lc-switch--disabled .lc-switch-thumb {
+    background-color: GrayText;
+  }
+
+  .lc-switch:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 @keyframes spin {

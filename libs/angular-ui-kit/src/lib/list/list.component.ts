@@ -177,6 +177,8 @@ export type ListItemPart = 'row' | 'action';
  * - `showChevron` (3.36): a decorative chevron at the end of every
  *   `clickable` or `href` row; 3.54 (request 075): also after the content of
  *   an `lcListItem` template
+ * - `reserveChevron` (3.60): rows without a chevron keep its room, hidden, so
+ *   mixed `href` and plain rows end at one edge
  * - 3.37: a `clickable` row with an `action` holds a native button stretched
  *   over the row (named by the row) beside its action, so no control sits
  *   inside another (WCAG 4.1.2); one Tab stop for the row, then the action
@@ -267,6 +269,17 @@ export class ListComponent {
    * @default false
    */
   showChevron = input<boolean>(false);
+
+  /**
+   * Keeps the chevron's room empty at the end of rows that show none (3.60,
+   * finance-intelligence services row 1), so in a list that mixes `href` and
+   * plain rows every row, and the amount an `lcListItem` template ends with,
+   * ends at one edge. Only with `showChevron`. The room is the same 20 px icon
+   * and row gap, hidden (`visibility: hidden`): no text, no focus, nothing
+   * read, no pointer target.
+   * @default false
+   */
+  reserveChevron = input<boolean>(false);
 
   /**
    * Read after a busy row's text (3.44); rows with an `aria-label` get
@@ -439,6 +452,11 @@ export class ListComponent {
    */
   protected hasChevron(item: ListItem): boolean {
     return this.showChevron() && (this.clickable() || !!item.href);
+  }
+
+  /** Whether a row without a chevron keeps its room, hidden (3.60, `reserveChevron`). */
+  protected reservesChevron(item: ListItem): boolean {
+    return this.reserveChevron() && this.showChevron() && !this.hasChevron(item);
   }
 
   /**

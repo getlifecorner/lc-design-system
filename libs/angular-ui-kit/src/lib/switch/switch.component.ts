@@ -85,7 +85,10 @@ export class SwitchComponent implements ControlValueAccessor {
   readonly label = input<string>('');
 
   /**
-   * Label position relative to switch
+   * Side of the label: `'right'` after the track (inline end), `'left'` before
+   * it (inline start); RTL mirrors. 3.60: `'right'` draws the label on the
+   * right (3.59 drew it on the left; `'left'` keeps that look).
+   * @default 'right'
    */
   readonly labelPosition = input<'left' | 'right'>('right');
 

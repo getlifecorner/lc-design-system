@@ -55,7 +55,7 @@ Stack component for flexbox-based layout composition.
 export default meta;
 type Story = StoryObj<StackComponent>;
 
-const childStyle = 'padding: 12px 16px; background: #e5e7eb; border-radius: 6px; font-size: 13px;';
+const childStyle = 'padding: 12px 16px; background: var(--color-surface-sunken); color: var(--color-text-primary); border-radius: 6px; font-size: 13px;';
 
 export const Vertical: Story = {
   name: 'Vertical (Default)',
@@ -187,8 +187,8 @@ export const FormLayout: Story = {
             </lc-stack>
           </lc-stack>
           <lc-stack direction="horizontal" gap="sm" justify="end">
-            <button style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: white; cursor: pointer;">Cancel</button>
-            <button style="padding: 8px 16px; border: none; border-radius: 6px; background: #4f8ef7; color: white; cursor: pointer;">Save</button>
+            <button style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Cancel</button>
+            <button style="padding: 8px 16px; border: none; border-radius: 6px; background: var(--color-primary-fill); color: var(--color-on-primary); cursor: pointer;">Save</button>
           </lc-stack>
         </lc-stack>
       </div>`,

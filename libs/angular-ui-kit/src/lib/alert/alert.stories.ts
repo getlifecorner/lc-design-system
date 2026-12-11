@@ -564,11 +564,13 @@ export const BlockingQuestionDe: Story = {
 const CUSTOM_COLOR_STYLES = `
   <style>
     ::ng-deep .story-alert-recording {
+      /* user-supplied colour: the consumer's own violet (light theme) through the hooks */
       --lc-alert-bg: color-mix(in srgb, #4e3f84 12%, transparent);
       --lc-alert-border: #4e3f84;
       --lc-alert-icon: #4e3f84;
     }
     ::ng-deep :root:not(.light) .story-alert-recording {
+      /* user-supplied colour: the consumer's own violet (dark theme) through the hooks */
       --lc-alert-bg: color-mix(in srgb, #a38fc4 18%, transparent);
       --lc-alert-border: #a38fc4;
       --lc-alert-icon: #a38fc4;

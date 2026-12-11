@@ -105,6 +105,7 @@
       #dropdownPanel
       class="lc-select__dropdown"
       [class.lc-select__dropdown--open]="isOpen()"
+      [class.lc-panel-on-band]="panelOnBand()"
       [style.--_lc-select-field-width.px]="fieldWidth()"
       [attr.lang]="panelLang()"
     >

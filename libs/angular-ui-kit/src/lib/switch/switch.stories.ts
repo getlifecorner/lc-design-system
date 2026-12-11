@@ -29,7 +29,9 @@ const meta: Meta<SwitchComponent> = {
     labelPosition: {
       control: 'select',
       options: ['left', 'right'],
-      description: 'Whether the label appears before or after the switch',
+      description:
+        "Side of the label: `'left'` before the track (inline start), `'right'` after it (inline end). 3.60: `'right'` really draws the label on the right (3.59 drew it on the left); RTL mirrors both",
+      table: { defaultValue: { summary: "'right'" } },
     },
     checked: { description: 'Whether the switch is currently on' },
     disabled: { description: 'Prevents interaction' },
@@ -260,5 +262,39 @@ export const HelpTextAt200Text: LargeTextStory = {
         <div lang="en"><lc-switch size="lg" label="Share health bookings" helpText="Your household sees health bookings in the shared overview" [checked]="true" /></div>
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
+const SIDE_LABEL = 'Benachrichtigungen per E-Mail';
+const SIDE_HELP = 'Höchstens eine E-Mail pro Tag.';
+const sideRows = (prefix: string) => (['right', 'left'] as const)
+  .map((position) => `
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'})" />
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, an)" [checked]="true" />
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, Hilfe)" helpText="${SIDE_HELP}" [checked]="true" />`)
+  .join('');
+
+/**
+ * 3.60 (request 083, finligence services-prove row 1, AC-6): `labelPosition`
+ * puts the label on its side in LTR and RTL; the checked thumb sits at the
+ * track's inline end in RTL too.
+ */
+export const LabelSide: Story = {
+  name: 'Label Side',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finligence services-prove row 1): `labelPosition=\"right\"` (the default) draws the label after the track, at its inline end; `\"left\"` before it. The DOM order is the side (right: button, then label; left: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"left\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (3.59: invisible).",
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">${sideRows('')}</div>
+        <div dir="rtl" style="display: flex; flex-direction: column; gap: 8px;">${sideRows('RTL, ')}</div>
+      </div>`,
   }),
 };

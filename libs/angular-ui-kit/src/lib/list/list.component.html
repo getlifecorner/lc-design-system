@@ -6,11 +6,13 @@
   @if (itemTemplate(); as tpl) {
     <!-- 3.54 (request 075, D-4): the lcListItem template; a clickable or href row ends with the plain rows'
          chevron after it (the lc-icon is the directive's own template). One anchor, as the ngTemplateOutlet
-         before, so a template row without the chevron keeps the nodes of 3.53. -->
+         before, so a template row without the chevron keeps the nodes of 3.53.
+         3.60 (request 083, D-8): with reserveChevron a row without one renders the same icon, hidden. -->
     <lc-icon
-      *lcListRowTemplate="tpl.template; item: item; chevron: hasChevron(item)"
+      *lcListRowTemplate="tpl.template; item: item; chevron: hasChevron(item) || reservesChevron(item)"
       name="chevron-right"
       class="lc-list__chevron"
+      [class.lc-list__chevron--reserved]="reservesChevron(item)"
       size="sm"
       [decorative]="true"
     />
@@ -74,9 +76,15 @@
       }
     </div>
 
-    <!-- 3.36: a decorative chevron ends a clickable or linked row. -->
-    @if (hasChevron(item)) {
-      <lc-icon name="chevron-right" class="lc-list__chevron" size="sm" [decorative]="true" />
+    <!-- 3.36: a decorative chevron ends a clickable or linked row; 3.60: or its hidden room (reserveChevron). -->
+    @if (hasChevron(item) || reservesChevron(item)) {
+      <lc-icon
+        name="chevron-right"
+        class="lc-list__chevron"
+        [class.lc-list__chevron--reserved]="reservesChevron(item)"
+        size="sm"
+        [decorative]="true"
+      />
     }
   }
 </ng-template>

@@ -83,3 +83,38 @@ describe('lc-card headerActionWrap (3.50)', () => {
     expect(css).toMatch(/\n\.card__header-left \{\s*flex: 1;\s*min-width: 0;\s*\}/);
   });
 });
+
+/**
+ * 3.60 (request 083, finligence datenlandkarte-prove row 1, AC-4, AC-5, D-3):
+ * on a collapsible wrapping head, action and chevron wrap as one unit. The
+ * action reserves the chevron's room (gap + 20 px) in its end margin and the
+ * chevron pulls itself into it, so its outer size plus gap is 0. The geometry
+ * (chevron row = action row, chevron at the head's end) is measured on the
+ * story *Header Action Wrap Chevron*.
+ */
+describe('lc-card headerActionWrap chevron (3.60)', () => {
+  const css = '\n' + compile(resolve(__dirname, 'card.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
+  const rule = (selector: string) => {
+    const start = css.indexOf(`\n${selector} {`);
+    expect([selector, start > -1]).toEqual([selector, true]);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
+  };
+  const ROOM = 'var(--lc-density-gap-md, var(--spacing-4)) + 20px';
+
+  it('the action reserves the chevron and its gap in its end margin', () => {
+    expect(rule('.card-header-wrap.card-collapsible .card__header-action')).toBe(`margin-inline-end: calc(${ROOM});`);
+  });
+
+  it('the chevron pulls itself into that room (outer size + gap = 0)', () => {
+    expect(rule('.card-header-wrap.card-collapsible .card__chevron')).toBe(`margin-inline-start: calc(-1 * (${ROOM}));`);
+  });
+
+  it('the room equals the head gap plus the sm icon (the head gap is the same token)', () => {
+    expect(css).toMatch(/\n\.card__header \{[^}]*gap: var\(--lc-density-gap-md, var\(--spacing-4\)\);/);
+  });
+
+  it('only a collapsible wrapping head gets the margins (non-wrapping and plain heads unchanged)', () => {
+    const margins = [...css.matchAll(/\n([^{}\n]+)\{[^}]*margin-inline-(?:start|end): calc\([^}]*\}/g)].map(([, sel]) => sel.trim());
+    expect(margins).toEqual(['.card-header-wrap.card-collapsible .card__header-action', '.card-header-wrap.card-collapsible .card__chevron']);
+  });
+});

@@ -20,6 +20,11 @@ import { CheckboxComponent } from '../checkbox/checkbox.component';
 import { CheckboxGroupComponent } from '../checkbox/checkbox-group.component';
 import { RadioComponent } from '../radio/radio.component';
 import { RadioGroupComponent } from '../radio/radio-group.component';
+import { SwitchComponent } from '../switch/switch.component';
+import { DatepickerComponent } from '../datepicker/datepicker.component';
+import { ComboboxComponent } from '../combobox/combobox.component';
+import { NumberInputComponent } from '../number-input/number-input.component';
+import { SearchInputComponent } from '../search-input/search-input.component';
 
 const meta: Meta<HeroComponent> = {
   title: 'Layout/Hero',
@@ -379,8 +384,10 @@ export const AllLightColors: Story = {
   }),
 };
 
+// user-supplied colour: a stand-in for the consumer's media (an app screen), the same in both themes.
 const mediaCardStyle =
   'display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);';
+// user-supplied colour: the media stand-in's rows.
 const mediaRowStyle = 'height: 12px; border-radius: 6px; background: #e0f1f4;';
 
 export const WithMedia: Story = {
@@ -1316,7 +1323,7 @@ export const FieldsOnTheBand: Story = {
     docs: {
       description: {
         story:
-          "3.59 (request 082 O2a): `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` on an `lc-hero` band, in both themes, as `lc-input` (*Text on the Band*). Labels, legends, help, errors, the counter and the required `*` take the band's ink (4.60:1 on aurora, at least 4.58 on the dark bands, 10.57 on the pastels); the fields and boxes the light palette (fill `#fff` at least 4.58 on the dark bands, `lc-select` `#f9fafb` 4.38, border at least 3.48 on the pastels); a checked box or radio and the focus ring of a box or radio take the ink too (focus them with Tab). Before 3.59: 1.00–1.08:1 on the dark bands. An error keeps its message, `aria-invalid` and the red border of an unchecked box. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes. The `lc-select` panel opens on the page and keeps the page palette; other controls (`lc-switch`, `lc-datepicker`, `lc-combobox` …) keep it too: give them a surface.",
+          "3.59 (request 082 O2a): `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` on an `lc-hero` band, in both themes, as `lc-input` (*Text on the Band*). Labels, legends, help, errors, the counter and the required `*` take the band's ink (4.60:1 on aurora, at least 4.58 on the dark bands, 10.57 on the pastels); the fields and boxes the light palette (fill `#fff` at least 4.58 on the dark bands, `lc-select` `#f9fafb` 4.38, border at least 3.48 on the pastels); a checked box or radio and the focus ring of a box or radio take the ink too (focus them with Tab). Before 3.59: 1.00–1.08:1 on the dark bands. An error keeps its message, `aria-invalid` and the red border of an unchecked box. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes. Since 3.60 the `lc-select` panel takes the light palette too, and `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input` and `lc-search-input` follow the band: see *Controls on the Band*.",
       },
     },
   },
@@ -1331,6 +1338,55 @@ export const FieldsOnTheBand: Story = {
         </lc-hero>
         <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
           ${FIELDS_ON_THE_BAND}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+const CONTROLS_ON_THE_BAND = `
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px; margin: 0 0 16px;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <lc-switch label="Benachrichtigungen per E-Mail" />
+      <lc-switch label="Wochenbericht" [checked]="true" />
+      <lc-switch label="Erinnerungen" helpText="Einen Tag vor jeder Frist." [checked]="true" />
+    </div>
+    <lc-datepicker label="Stichtag" placeholder="Datum wählen" helperText="TT.MM.JJJJ" locale="de-DE" />
+    <lc-combobox label="Kategorie" placeholder="Kategorie suchen" [required]="true" helperText="Tippe, um zu filtern."
+                 [options]="[{ value: 'wohnen', label: 'Wohnen' }, { value: 'mobilitaet', label: 'Mobilität' }, { value: 'freizeit', label: 'Freizeit' }]" />
+    <lc-number-input label="Monatliches Budget" helperText="In Euro, ohne Cent." suffix="€" [min]="0" [step]="50" />
+    <lc-search-input placeholder="Buchungen durchsuchen" ariaLabel="Buchungen durchsuchen" />
+    <lc-select label="Konto" placeholder="Konto wählen" helperText="Das Konto für die Auswertung."
+               [options]="[{ value: 'giro', label: 'Girokonto' }, { value: 'tagesgeld', label: 'Tagesgeld' }]" />
+  </div>
+  <div hero-footer>
+    <lc-card title="Auf einer Karte">
+      <lc-switch label="Newsletter abonnieren" [checked]="true" />
+    </lc-card>
+  </div>`;
+
+export const ControlsOnTheBand: Story = {
+  name: 'Controls on the Band',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, 082-n1): `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the `lc-select` panel on an `lc-hero` band, as the 3.59 fields (*Fields on the Band*). The fields take the light palette, labels, help, errors and the combobox `*` the band's ink (at least 4.58:1 on the dark bands, 10.57 on the pastels). The switch's track gets a 1 px inset ring in the ink (before: the off track 1.08:1 on the pastel band, the checked one 1.88 on aurora) and its focus ring takes the ink. The select, combobox and datepicker panels open outside the hero and take the light palette too (`lc-panel-on-band`), so field and panel are one surface. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (the card in `[hero-footer]`) nothing changes.",
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: {
+      imports: [CardComponent, SwitchComponent, DatepickerComponent, ComboboxComponent, NumberInputComponent, SearchInputComponent, SelectComponent],
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-hero title="Steuerelemente auf dem Band" label="LIFECORNER" color="aurora" size="md" [grid]="true" borderRadius="none">
+          ${CONTROLS_ON_THE_BAND}
+        </lc-hero>
+        <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
+          ${CONTROLS_ON_THE_BAND}
         </lc-hero>
       </div>`,
   }),

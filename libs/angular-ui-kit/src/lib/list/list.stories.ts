@@ -60,6 +60,12 @@ const meta: Meta<ListComponent> = {
         '3.36: ends every `clickable` or `href` row with a decorative `chevron-right` after badge, metadata and action; 3.54: also after the content of an `lcListItem` template (a template that draws its own chevron must drop it). Plain rows get none; row height, focus ring and `actionClick` are unchanged',
       table: { defaultValue: { summary: 'false' } },
     },
+    reserveChevron: {
+      control: 'boolean',
+      description:
+        '3.60 (finance-intelligence services row 1): with `showChevron`, a row without a chevron (plain, not clickable, no href) keeps its room empty at its end, so in a list that mixes `href` and plain rows every row, and the amount an `lcListItem` template ends with, ends at one edge. Hidden: no text, no focus, nothing read',
+      table: { defaultValue: { summary: 'false' } },
+    },
     linkClick: {
       description:
         '3.16: a plain left click on an `href` row ({ item, event }). Call `event.preventDefault()` and navigate with the router for in-app links; modified and middle clicks do not emit.',
@@ -972,3 +978,39 @@ export const IndentedRows: Story = {
   }),
 };
 
+
+/** 3.60 (request 083, finance-intelligence services row 1): mixed href and plain rows of costs. */
+const COST_ROWS = [
+  { id: 'leb', label: 'Lebensmittel', amount: '1.234,56 €', href: '#kosten-lebensmittel' },
+  { id: 'kto', label: 'Kontoführung', amount: '9,90 €' },
+  { id: 'mob', label: 'Mobilität und öffentlicher Nahverkehr', amount: '86,00 €', href: '#kosten-mobilitaet' },
+  { id: 'gez', label: 'Rundfunkbeitrag', amount: '18,36 €' },
+];
+
+export const ReserveChevron: Story = {
+  name: 'Reserve Chevron',
+  decorators: [moduleMetadata({ imports: [ListItemTemplateDirective] })],
+  args: { showChevron: true, reserveChevron: true },
+  parameters: {
+    controls: { include: ['reserveChevron'] },
+    docs: {
+      description: {
+        story:
+          '3.60 (request 083, finance-intelligence services row 1): `[reserveChevron]="true"` with `showChevron` on a list that mixes `href` rows (with the chevron) and plain rows (without), each drawn by an `lcListItem` template that ends with an amount. A plain row keeps the chevron\'s room (the same 20 px icon and row gap, hidden), so every amount ends at one right edge (measured difference 0 at 360 and 1280 px; without it the plain rows\' amounts end 32 px further right). The room shows nothing, takes no focus and is not read. Upper list `md`, lower `sm`. Toggle the control to compare. Default `false`: the DOM and look are as before.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { reserveChevron: args.reserveChevron, rows: COST_ROWS },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
+        @for (size of ['md', 'sm']; track size) {
+          <lc-list [items]="rows" [size]="size" [showDividers]="true" [showChevron]="true" [reserveChevron]="reserveChevron">
+            <ng-template lcListItem let-item>
+              <span style="flex: 1; min-width: 0; hyphens: auto; overflow-wrap: anywhere; color: var(--color-text-primary);">{{ item.label }}</span>&ngsp;<span class="amount" style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+            </ng-template>
+          </lc-list>
+        }
+      </div>`,
+  }),
+};

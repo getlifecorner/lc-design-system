@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { TimelineComponent } from './timeline.component';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { TimelineComponent, type TimelineItem } from './timeline.component';
+import { ButtonComponent } from '../button/button.component';
 import {
   TimelineContentDirective,
   TimelineMetaDirective,
@@ -36,6 +39,9 @@ Chronological event display for activity feeds, changelogs, and process tracking
 - 3.46 (066): a horizontal timeline that is wider than its box (and not \`selectable\`) becomes a tab stop
   named \`scrollLabel\` that the arrow keys scroll, with the kit's focus ring; titles centre over their
   markers (see *Horizontal, German*)
+- 3.60 (083): \`focusItem(idOrIndex)\` moves the focus to an item's title (\`tabindex="-1"\`) or, in a
+  \`selectable\` timeline, its button after the next render, e.g. after „Mehr anzeigen“ (see
+  *Focus Item After Show More*)
         `,
       },
     },
@@ -290,3 +296,85 @@ export const HorizontalGerman: Story = {
   },
 };
 
+
+/** 3.60 (request 083, finance-intelligence regeln row 1): the rule history of the demo. */
+const RULE_HISTORY: TimelineItem[] = [
+  { id: 'r-1', title: 'Regel „Miete“ angelegt', description: 'Von Lena Brandt.', timestamp: '1. Dezember 2026', datetime: '2026-12-01' },
+  { id: 'r-2', title: 'Betrag angepasst', description: 'Von 1.150,00 € auf 1.180,00 €.', timestamp: '3. Dezember 2026', datetime: '2026-12-03' },
+  { id: 'r-3', title: 'Konto geändert', description: 'Girokonto statt Tagesgeld.', timestamp: '5. Dezember 2026', datetime: '2026-12-05' },
+  { id: 'r-4', title: 'Regel pausiert', timestamp: '7. Dezember 2026', datetime: '2026-12-07' },
+  { id: 'r-5', title: 'Regel fortgesetzt', timestamp: '8. Dezember 2026', datetime: '2026-12-08' },
+  { id: 'r-6', title: 'Kategorie „Wohnen“ gesetzt', timestamp: '10. Dezember 2026', datetime: '2026-12-10' },
+];
+
+/**
+ * 3.60 (request 083, AC-8): „Mehr anzeigen“ appends three entries and moves the
+ * focus to the first new entry's title with `focusItem()`.
+ */
+@Component({
+  selector: 'lc-timeline-show-more-demo',
+  standalone: true,
+  imports: [TimelineComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 480px;">
+      <lc-timeline [items]="shown()" [headingLevel]="3" />
+      @if (shown().length < all.length) {
+        <lc-button variant="outline" (clicked)="showMore()">Mehr anzeigen</lc-button>
+      }
+    </div>
+  `,
+})
+class TimelineShowMoreDemoComponent {
+  private readonly timeline = viewChild.required(TimelineComponent);
+  protected readonly all = RULE_HISTORY;
+  protected readonly shown = signal(RULE_HISTORY.slice(0, 3));
+
+  protected showMore(): void {
+    const next = this.all.slice(this.shown().length, this.shown().length + 3);
+    this.shown.update((list) => [...list, ...next]);
+    // The button disappears with this render: focus the first new entry's title.
+    this.timeline().focusItem(next[0].id as string);
+  }
+}
+
+const FOCUS_ITEM_SNIPPET = `readonly timeline = viewChild.required(TimelineComponent);
+
+showMore(): void {
+  const next = this.all.slice(this.shown().length, this.shown().length + 3);
+  this.shown.update((list) => [...list, ...next]);
+  // After the next render: the title gets tabindex="-1" and the focus.
+  this.timeline().focusItem(next[0].id);
+}`;
+
+export const FocusItemAfterShowMore: Story = {
+  name: 'Focus Item After Show More',
+  decorators: [moduleMetadata({ imports: [TimelineShowMoreDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finance-intelligence regeln row 1): „Mehr anzeigen“ appends three entries; the page calls `focusItem(id)` right after changing `items`, and after the next render the first new entry's title (`h3` here, `headingLevel` 3) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3): no own Tab stop, read with its heading level, the 2 px `--color-primary-500` ring after a keyboard action. A number is an index; in a `selectable` timeline the item's button gets the focus and the Tab stop. An unknown id, an index out of range or an untitled plain item: nothing happens. The story presses „Mehr anzeigen“ with the keyboard on load.",
+      },
+      source: { code: FOCUS_ITEM_SNIPPET, language: 'typescript' },
+    },
+  },
+  render: () => ({ template: `<lc-timeline-show-more-demo />` }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const button = await waitFor(() => {
+      const b = canvasElement.querySelector<HTMLButtonElement>('lc-button button');
+      expect(b).not.toBeNull();
+      return b as HTMLButtonElement;
+    });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      const active = canvasElement.ownerDocument.activeElement as HTMLElement | null;
+      expect(active?.tagName).toBe('H3');
+      expect(active?.textContent?.trim()).toBe('Regel pausiert');
+      expect(active?.getAttribute('tabindex')).toBe('-1');
+    });
+  },
+};

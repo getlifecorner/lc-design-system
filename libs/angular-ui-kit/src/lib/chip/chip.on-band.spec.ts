@@ -152,10 +152,11 @@ describe('lc-chip on a hero band and the emphasis / quiet variants (3.40, G-HV4)
     it('the private properties paint only projected buttons and field texts / boxes in the hero', () => {
       expect([...heroCss.matchAll(/var\(--_lc-hero-band-from/g)]).toHaveLength(0);
       const rules = [...heroCss.matchAll(/\n([^{}\n]+) \{[^{}]*var\(--_lc-hero-(?:ink|glass|ring-gap)/g)].map((m) => m[1]);
-      expect(rules).toHaveLength(8);
+      // 3.60 (request 083, D-2): + the lc-switch ring and track ring on the band (8 → 10).
+      expect(rules).toHaveLength(10);
       for (const selector of rules) {
         expect(selector.startsWith(':host ::ng-deep ')).toBe(true);
-        expect(selector).toMatch(/\.btn|input-label|\.checkbox-box|\.radio-circle/);
+        expect(selector).toMatch(/\.btn|input-label|\.checkbox-box|\.radio-circle|\.lc-switch/);
         expect(selector).not.toMatch(/\.hero/);
       }
       // The ring reads the ink only under :focus-visible (082 D).

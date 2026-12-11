@@ -79,6 +79,7 @@
     <div
       #dropdownEl
       class="lc-combobox__dropdown"
+      [class.lc-panel-on-band]="panelOnBand()"
       [style.--_lc-combobox-field-width.px]="fieldWidth()"
       role="listbox"
       [id]="listboxId"

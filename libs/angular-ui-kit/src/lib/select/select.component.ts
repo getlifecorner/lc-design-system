@@ -16,6 +16,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export interface SelectOption {
   value: string | number;
@@ -233,6 +234,13 @@ export class SelectComponent implements ControlValueAccessor {
    * Read at every opening; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? closestLang(this.host.nativeElement) : null));
+
+  /**
+   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
+   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
+   * field does; the overlay renders outside the hero. `false` while closed.
+   */
+  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
    * The trigger's width in px while the dropdown is open (3.33, request 052,

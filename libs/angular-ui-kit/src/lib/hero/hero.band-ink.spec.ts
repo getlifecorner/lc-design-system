@@ -48,18 +48,31 @@ const TEXT_CLASSES = [
   '.radio-label', '.radio-help-text', '.radio-error-message',
   '.lc-checkbox-group__legend', '.lc-checkbox-group__help', '.lc-checkbox-group__error',
   '.lc-radio-group__legend', '.lc-radio-group__help', '.lc-radio-group__error',
+  // 3.60 (request 083, 082-n1, design D-1): the texts of lc-switch, lc-datepicker,
+  // lc-combobox and lc-number-input join the list (lc-search-input shows none).
+  '.lc-switch-label', '.lc-switch-help',
+  '.lc-datepicker__label', '.lc-datepicker__helper', '.lc-datepicker__error',
+  '.lc-combobox__label', '.lc-combobox__helper', '.lc-combobox__error',
+  '.number-input__label', '.number-input__helper', '.number-input__error',
 ];
 const TEXTS = `${B}:is(${TEXT_CLASSES.join(', ')})${N}`;
 const REQUIRED = `${B}lc-input .input-label${N} .required-indicator`;
 /** Rule 9: the other fields' `*`; the checkbox / radio one is an ::after. */
-const REQUIRED_O2A = `${B}:is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required)${N}`;
+// 3.60 (request 083, D-1): + `.lc-combobox__required`.
+const REQUIRED_O2A = `${B}:is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required, .lc-combobox__required)${N}`;
 const REQUIRED_AFTER = `${B}:is(.checkbox-label.checkbox-required .checkbox-label-text, .radio-label.radio-required .radio-label-text)${N}`;
 /** Rule 10: checked box / radio border. */
 const CHECKED = `${B}:is(lc-checkbox .checkbox-label:is(.checkbox-checked, .checkbox-indeterminate) .checkbox-box, lc-radio .radio-label.radio-checked .radio-circle)${N}`;
 /** Rule 11: the box / radio focus ring. */
 const BOX_RING = `${B}:is(.checkbox-label .checkbox-input, .radio-label .radio-input)${N}:is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle)`;
-/** Rules 7 and 12: the fields take the light palette. O2a widened `lc-hero lc-input` to the five fields. */
-const FIELD = `lc-hero :is(lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio)${N}`;
+/**
+ * Rules 7 and 12: the fields take the light palette. O2a widened `lc-hero lc-input` to the five fields;
+ * 3.60 (request 083, 082-n1, design D-1) to the other five field hosts.
+ */
+const FIELD = `lc-hero :is(lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio, lc-switch, lc-datepicker, lc-combobox, lc-number-input, lc-search-input)${N}`;
+/** Rule 13 (3.60, D-2): the switch's focus ring and its enabled track's inset ring take the ink. */
+const SWITCH_RING = `${B}.lc-switch${N}:focus-visible`;
+const SWITCH_TRACK = `${B}.lc-switch:not(.lc-switch--disabled)${N} .lc-switch-track`;
 
 /**
  * Specificity [ids, classes, types] of a compiled selector, with Angular's emulation added: `:host`
@@ -164,8 +177,9 @@ describe('lc-hero: page-ink content on the band (3.59, request 082 O2)', () => {
       expect(light).toContain('\nlc-hero lc-chip {');
     });
 
+    // 3.60 (request 083, D-1): 23 → 34 classes, the four other fields' texts.
     it('8: the texts of every field and group take the ink (one list with rule 6)', () => {
-      expect(TEXT_CLASSES).toHaveLength(23);
+      expect(TEXT_CLASSES).toHaveLength(34);
       expect(rule(TEXTS)).toBe('color: var(--_lc-hero-ink);');
     });
 
@@ -206,7 +220,7 @@ describe('lc-hero: page-ink content on the band (3.59, request 082 O2)', () => {
     });
 
     it('every rule leaves the surfaces out (the N exclusion of the rings)', () => {
-      for (const s of [OUTLINE, OUTLINE_HOVER, GHOST, LINK, PRESSED, TEXTS, REQUIRED, REQUIRED_O2A, REQUIRED_AFTER, CHECKED, BOX_RING, FIELD]) expect(s).toContain(N);
+      for (const s of [OUTLINE, OUTLINE_HOVER, GHOST, LINK, PRESSED, TEXTS, REQUIRED, REQUIRED_O2A, REQUIRED_AFTER, CHECKED, BOX_RING, FIELD, SWITCH_RING, SWITCH_TRACK]) expect(s).toContain(N);
     });
   });
 

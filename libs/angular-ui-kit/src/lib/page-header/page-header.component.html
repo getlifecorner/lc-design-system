@@ -20,7 +20,7 @@
           <ng-template #titleSuffix><ng-content select="[slot='title-suffix']" /></ng-template>
           @switch (level()) {
             @case (1) {
-              <h1 [class]="titleClasses()">
+              <h1 #titleEl [class]="titleClasses()">
                 {{ title() }}
                 @if (badge()) {
                   <span class="lc-page-header__badge">{{ badge() }}</span>
@@ -31,7 +31,7 @@
               </h1>
             }
             @case (2) {
-              <h2 [class]="titleClasses()">
+              <h2 #titleEl [class]="titleClasses()">
                 {{ title() }}
                 @if (badge()) {
                   <span class="lc-page-header__badge">{{ badge() }}</span>
@@ -42,7 +42,7 @@
               </h2>
             }
             @case (3) {
-              <h3 [class]="titleClasses()">
+              <h3 #titleEl [class]="titleClasses()">
                 {{ title() }}
                 @if (badge()) {
                   <span class="lc-page-header__badge">{{ badge() }}</span>

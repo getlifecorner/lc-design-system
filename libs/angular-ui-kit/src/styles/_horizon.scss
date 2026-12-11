@@ -8,8 +8,9 @@
  * the same geometry draws the night horizon (the colour tokens switch).
  *
  * Use it as the LAST block of a page that is a flex column: it takes the
- * remaining height (flex: 1) and never shrinks below land + sun + 22 px. With
- * more content above it moves below the fold by itself. Never put text on it,
+ * remaining height (flex: 1) and never shrinks below land + sun + 47 px (3.60,
+ * life-os G-WP3: the sun's outer ring reaches r + 46 px; + 22 px cut it by
+ * 24 px). With more content above it moves below the fold by itself. Never put text on it,
  * except a compact footer (or a floating bar) on the land:
  *
  *   <div class="page" style="display: flex; flex-direction: column; min-height: 100dvh">
@@ -41,7 +42,7 @@
  * .lc-horizon__figure (lc-character, <img>, <picture>, or an element holding an
  * inline <svg>), placed BEFORE .lc-horizon__land. His feet stand on the line
  * (the box bottom 12.5 % of its size below it); the block's height above the
- * line becomes max(sun + 22 px, figure + 8 px). Decorative, never a target:
+ * line becomes max(sun + 47 px, figure + 8 px). Decorative, never a target:
  *
  *   <div class="lc-horizon" aria-hidden="true">
  *     <lc-character class="lc-horizon__figure" pose="comforts" />
@@ -63,7 +64,9 @@
 
   position: relative;
   flex: 1 0 auto;
-  min-height: calc(var(--_lc-horizon-land) + var(--_lc-horizon-r) + 22px);
+  // 3.60 (request 083, life-os G-WP3, D-12): + 47 px = the ring's transparent
+  // edge (r + 46 px) + 1 px, so the outer ring shows whole at the minimum.
+  min-height: calc(var(--_lc-horizon-land) + var(--_lc-horizon-r) + 47px);
 
   // Layers, top first: line · sun · ring · halo · land · sky fade. Everything
   // above the land is drawn in the box above the line ("sky box": the full
@@ -142,7 +145,7 @@
 // Only a block WITH the figure gets the taller minimum; without it the block
 // renders exactly as before.
 @mixin figure-min-height {
-  min-height: calc(var(--_lc-horizon-land) + max(var(--_lc-horizon-r) + 22px, var(--_lc-horizon-fig) + 8px));
+  min-height: calc(var(--_lc-horizon-land) + max(var(--_lc-horizon-r) + 47px, var(--_lc-horizon-fig) + 8px));
 }
 
 // The slot sizes the figure (an lc-character's `size` input doesn't apply).

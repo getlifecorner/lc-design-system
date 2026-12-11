@@ -222,6 +222,14 @@ $lc-list-member-colors: (
   }
 }
 
+// 3.60 (request 083, finance-intelligence services row 1, D-8): the room of a
+// chevron on a row that has none (`reserveChevron`): the same icon, gap and
+// auto margin, so every row ends at one edge; hidden from sight, the
+// accessibility tree and the pointer.
+.lc-list__chevron--reserved {
+  visibility: hidden;
+}
+
 // Pointer and hover only on rows that act (3.3, AC-3): a plain list is not
 // an affordance.
 .lc-list--clickable .lc-list__item {

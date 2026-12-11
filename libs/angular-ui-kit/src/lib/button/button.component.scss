@@ -459,6 +459,17 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   width: 100%;
 }
 
+// 3.60 (request 083, life-os G-WP1, D-11): `fullWidth="mobile"` is full width
+// below 481 px viewport width and natural from 481 px (the mail rule). A media
+// query, so prerendered HTML is right before JavaScript. Same weight as
+// `.btn-full-width`, right after it: `iconOnly` (0,2,0) and `inline` keep their
+// precedence.
+@media (max-width: 480.98px) {
+  .btn-full-width-mobile {
+    width: 100%;
+  }
+}
+
 // Inline text button — flows with the surrounding copy instead of forming a
 // pill. Typography is inherited so a clickable row title or a linked counter
 // reads exactly like its non-interactive siblings; the focus ring gets a small
@@ -504,6 +515,12 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
 // (`start` by default, or `end`) picks the edge; `end` puts every line at the
 // end edge, for a link at the end of a row (`justify-content: space-between`).
 // It inherits, so set it on the link, the `lc-button` host or an ancestor.
+// 3.60 (request 083, finligence services-prove row 2, D-9): the minimum
+// height reads the hook `--lc-btn-flush-min-height` (default the 44 px touch
+// height); `0` lets the link be as high as its text and block padding (sm 33.5,
+// md 40), 2 px lower than a bordered button; `calc(2.09375rem + 2px)` (sm),
+// `calc(2.5rem + 2px)` (md), `calc(2.90625rem + 2px)` (lg) match that button.
+// 24 px floor (WCAG 2.5.8). It inherits like the align hook.
 // The small radius shapes the focus ring around the text (it reaches 4 px
 // past the edge: leave that room). (0,3,0) beats the size classes. With
 // `inline` the inline variant wins: it is excluded here, since a <button>
@@ -512,7 +529,7 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
 .btn-link.btn-flush:not(.btn-icon-only, .btn-inline) {
   padding-inline: 0;
   min-width: var(--size-min-touch-width, 2.75rem);
-  min-height: var(--size-min-touch-height, 2.75rem);
+  min-height: max(24px, var(--lc-btn-flush-min-height, var(--size-min-touch-height, 2.75rem)));
   justify-content: var(--lc-btn-flush-align, start);
   text-align: var(--lc-btn-flush-align, start);
   border-radius: var(--border-radius-sm);

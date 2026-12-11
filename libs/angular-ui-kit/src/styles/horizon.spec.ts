@@ -62,9 +62,11 @@ describe('.lc-horizon (LK-1)', () => {
     expect(step).toContain(`var(--lc-horizon-sun-radius, ${radius})`);
   });
 
-  it('is the last block of a flex column: grows, never shrinks below land + sun + 22 px', () => {
+  // 3.60 (request 083, life-os G-WP3, D-12): + 22 px → + 47 px; the minimum cut
+  // the sun's outer ring (r + 46 px) by 24 px.
+  it('is the last block of a flex column: grows, never shrinks below land + sun + 47 px', () => {
     expect(base).toMatch(/flex:\s*1 0 auto/);
-    expect(base).toMatch(/min-height:\s*calc\(var\(--_lc-horizon-land\) \+ var\(--_lc-horizon-r\) \+ 22px\)/);
+    expect(base).toMatch(/min-height:\s*calc\(var\(--_lc-horizon-land\) \+ var\(--_lc-horizon-r\) \+ 47px\)/);
   });
 
   it('drops the decoration in forced-colour modes', () => {

@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
   computed,
   input,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
@@ -65,6 +67,9 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  * `--color-overline`), `--lc-page-header-title-font-size` (default: the size's
  * value, 24 px for `default`), `--lc-page-header-title-aside-below` (`0`|`1`,
  * default `0`).
+ *
+ * `focusTitle()` (3.60) moves focus to the title's heading (`tabindex="-1"`,
+ * out of the Tab order) after an action replaced the page's state (WCAG 2.4.3).
  *
  * Full-blown navigation primitives like `lc-tabs` — which render both the tab
  * strip **and** their panel content — belong **below** the page header, never
@@ -199,6 +204,25 @@ export class PageHeaderComponent {
     };
     return ['lc-page-header__title', scale[this.size()]].filter(Boolean).join(' ');
   });
+
+  /** The rendered title heading, any level (3.60); none without a `title`. */
+  private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
+
+  /**
+   * Moves focus to the title's heading (3.60, finance-intelligence app-shell
+   * row 1), e.g. after „Erneut versuchen“ replaced a page's state (WCAG
+   * 2.4.3). The heading gets `tabindex="-1"` first: no Tab stop, and a screen
+   * reader reads it with its level (1, 2 or 3). Call it after the new content
+   * has rendered: `afterNextRender(() => this.header().focusTitle(), { injector })`
+   * with `header = viewChild.required(PageHeaderComponent)`. Does nothing
+   * without a `title`.
+   */
+  focusTitle(): void {
+    const heading = this.titleEl()?.nativeElement;
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus();
+  }
 
   protected hostClasses = computed(() =>
     [

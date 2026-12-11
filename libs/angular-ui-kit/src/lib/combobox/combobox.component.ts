@@ -26,6 +26,7 @@ import { ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export interface ComboboxOption {
   value: string;
@@ -254,6 +255,13 @@ export class ComboboxComponent implements ControlValueAccessor {
    * open; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = openPanelLang(this.isOpen);
+
+  /**
+   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
+   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
+   * field does; the overlay renders outside the hero. `false` while closed.
+   */
+  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
    * The field's width in px while the list is open (3.33, request 052,

@@ -138,6 +138,9 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
     // 3.54 (request 075, D-4): + `margin-inline-start: auto` (0 px in plain rows, design §1).
     expect(css).toMatch(/\n\.lc-list__chevron \{\s*flex-shrink: 0;\s*margin-inline-start: auto;\s*color: var\(--color-text-tertiary\);\s*\}/);
     expect(css).toMatch(/\n\.lc-list__chevron:dir\(rtl\) \{\s*transform: scaleX\(-1\);\s*\}/);
-    expect(css.match(/lc-list__chevron/g)).toHaveLength(2);
+    // 3.60 (request 083, D-8): + one modifier rule, `.lc-list__chevron--reserved { visibility: hidden }`
+    // (reserveChevron only; it never matches by default). The chevron itself keeps its two rules.
+    expect(css.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(2);
+    expect(css.match(/lc-list__chevron--reserved/g)).toHaveLength(1);
   });
 });

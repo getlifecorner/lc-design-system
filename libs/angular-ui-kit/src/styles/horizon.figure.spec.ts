@@ -39,12 +39,13 @@ describe('.lc-horizon__figure (G-4)', () => {
     expect(css.slice(start, css.indexOf('}', start))).not.toContain('--_lc-horizon-fig');
   });
 
-  it('raises the minimum above the line to max(sun + 22 px, figure + 8 px) only with a figure child', () => {
+  // 3.60 (request 083, D-12): the sun term + 22 px → + 47 px (outer ring whole); the figure term is unchanged.
+  it('raises the minimum above the line to max(sun + 47 px, figure + 8 px) only with a figure child', () => {
     expect(rule('.lc-horizon:has(> .lc-horizon__figure)')).toMatch(
-      /min-height:\s*calc\(var\(--_lc-horizon-land\) \+ max\(var\(--_lc-horizon-r\) \+ 22px, var\(--_lc-horizon-fig\) \+ 8px\)\)/,
+      /min-height:\s*calc\(var\(--_lc-horizon-land\) \+ max\(var\(--_lc-horizon-r\) \+ 47px, var\(--_lc-horizon-fig\) \+ 8px\)\)/,
     );
-    // The block without the figure keeps land + sun + 22 px (horizon.spec.ts).
-    expect(rule('.lc-horizon')).toMatch(/min-height:\s*calc\(var\(--_lc-horizon-land\) \+ var\(--_lc-horizon-r\) \+ 22px\)/);
+    // The block without the figure keeps land + sun + 47 px (horizon.spec.ts).
+    expect(rule('.lc-horizon')).toMatch(/min-height:\s*calc\(var\(--_lc-horizon-land\) \+ var\(--_lc-horizon-r\) \+ 47px\)/);
   });
 
   it('places the figure left of the sun with the gap, its feet on the line, sized by the slot', () => {

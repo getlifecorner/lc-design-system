@@ -123,7 +123,7 @@ export const LeftPosition: Story = {
       <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
         <div style="padding: 8px;">
           <div style="display: flex; flex-direction: column; gap: 4px;">
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; background: #eff6ff; color: #1d4ed8; text-decoration: none; font-size: 14px;">Dashboard</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; background: var(--color-primary-subtle); color: var(--color-on-primary-subtle); text-decoration: none; font-size: 14px;">Dashboard</a>
             <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Projects</a>
             <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Team</a>
             <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Reports</a>

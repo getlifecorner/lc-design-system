@@ -63,7 +63,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   scale
  * - `focusTitle()` (3.54): moves focus to the title's heading
  *   (`tabindex="-1"`, out of the Tab order) after an action replaced the
- *   card's content, so focus doesn't fall back to the page (WCAG 2.4.3)
+ *   card's content, so focus doesn't fall back to the page (WCAG 2.4.3); 3.60: a
+ *   `clickable` card that is itself the button is focused itself, also
+ *   without a `title`
  *
  * @example
  * ```html
@@ -405,16 +407,20 @@ export class CardComponent {
    * Tab reaches the control next. A `clickable` card that is itself the button
    * (`clickTarget="card"`) is focused itself. Call it after the new content
    * has rendered, e.g. `afterNextRender(() => this.card().focusTitle(), { injector })`
-   * with `card = viewChild.required(CardComponent)`. Does nothing without a
-   * `title`.
+   * with `card = viewChild.required(CardComponent)`. A `clickable` card that
+   * is itself the button is focused itself, also without a `title` (3.60,
+   * finance-intelligence cockpit row 1: its `ariaLabel` is read). Otherwise it
+   * does nothing without a `title`.
    */
   focusTitle(): void {
-    if (!this.title()) return;
+    // 3.60 (request 083, D-7): the rendered role="button" card, titled or not;
+    // nothing is activated (no click, no cardClick).
     if (this.isClickable() && !this.headingTarget()) {
       // D-2: a focusable heading inside role="button" would be a nested control.
       this.cardEl().nativeElement.focus();
       return;
     }
+    if (!this.title()) return;
     const heading = this.titleEl()?.nativeElement;
     if (!heading) return;
     heading.setAttribute('tabindex', '-1');

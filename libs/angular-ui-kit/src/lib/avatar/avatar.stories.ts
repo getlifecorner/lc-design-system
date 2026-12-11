@@ -209,10 +209,10 @@ export const AvatarStack: Story = {
   render: () => ({
     template: `
       <div style="display: flex;">
-        <lc-avatar name="User One" size="md" style="margin-left: 0; border: 2px solid white; border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="User Two" size="md" style="margin-left: -8px; border: 2px solid white; border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="User Three" size="md" style="margin-left: -8px; border: 2px solid white; border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="+5" size="md" style="margin-left: -8px; border: 2px solid white; border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User One" size="md" style="margin-left: 0; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User Two" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User Three" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="+5" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
       </div>`,
   }),
 };

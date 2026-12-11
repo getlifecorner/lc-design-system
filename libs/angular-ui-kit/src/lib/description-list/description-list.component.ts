@@ -24,6 +24,14 @@ export type DescriptionListEmphasis =
 export interface DescriptionListItem {
   /** Label shown on the term side of the row. */
   term: string;
+  /**
+   * Muted lines under the term, inside the term (3.60, finance-intelligence
+   * datenlandkarte-build row 1), e.g. the role of a source under its name. The
+   * value stays on the term's first line; a line wraps inside the term's
+   * share. Read after the term, before the value. Empty or missing: as before.
+   * @default undefined
+   */
+  termLines?: readonly string[];
   /** Value shown on the description side of the row. */
   value: string;
   /**

@@ -125,6 +125,7 @@ export const LightAndDark: Story = {
   render: () => ({
     template: `
       <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+        <!-- user-supplied colour: the brand's light ground (#ffffff), where colorMode="light" belongs -->
         <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #ffffff; border: 1px solid var(--color-border); border-radius: 12px;">
           <lc-logo variant="full" size="md" colorMode="light"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
@@ -133,6 +134,7 @@ export const LightAndDark: Story = {
             <lc-logo variant="emblem" size="xs" colorMode="light"></lc-logo>
           </div>
         </div>
+        <!-- user-supplied colour: the brand's dark ground (#0a121b), where colorMode="dark" belongs -->
         <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #0a121b; border-radius: 12px;">
           <lc-logo variant="full" size="md" colorMode="dark"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
@@ -227,6 +229,7 @@ export const OnDarkBackground: Story = {
   name: 'On Dark Background',
   render: () => ({
     template: `
+      <!-- user-supplied colour: the brand's dark ground (#0a121b) -->
       <div style="display: flex; align-items: center; gap: 24px; padding: 24px; background: #0a121b; border-radius: 8px;">
         <lc-logo variant="full" size="md" colorMode="dark"></lc-logo>
         <lc-logo variant="emblem" size="md" colorMode="dark"></lc-logo>

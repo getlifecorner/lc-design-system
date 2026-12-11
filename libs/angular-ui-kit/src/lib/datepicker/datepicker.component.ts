@@ -23,6 +23,7 @@ import {
 } from '@angular/forms';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export type DateValue = Date | string | null;
 
@@ -525,6 +526,16 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * the panel is open; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? (this.hostLang() ?? (this.locale() || null)) : null));
+
+  /**
+   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
+   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
+   * field does; the overlay renders outside the hero. `false` while closed.
+   */
+  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
+
+  /** 3.60: the same for the time list. */
+  protected readonly timePanelOnBand = openPanelOnBand(this.timeOpen);
 
   /** 3.48: the host's closest `[lang]` while the time list is open. */
   private readonly timeHostLang = openPanelLang(this.timeOpen);

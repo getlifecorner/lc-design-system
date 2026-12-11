@@ -323,10 +323,11 @@ const EXPECT_IN_HTML = [
   ['header context badge inside the button, in its name (AC-9)', /<lc-header[^>]*\sid="compat-header-336"[^]*?<button(?=[^>]*\sclass="lc-header__context-info lc-header__context-info--badge")(?=[^>]*\saria-label="Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben")[^>]*>[^]*?<lc-badge[^>]*\sclass="lc-header__context-badge"[^>]*>[^]*?Freigegeben[^]*?<\/button>/],
   ['hero title as h2, inverse-outline link in it (AC-13, AC-27)', /<lc-hero[^>]*\sid="compat-hero-336"[^]*?<h2[^>]*\sclass="hero__title"[^>]*>522\.530,00 €<\/h2>[^]*?<a(?=[^>]*\sid="compat-inverse-outline-336")(?=[^>]*\sclass="btn btn-inverse-outline btn-lg")[^>]*>/],
   // 3.39 (request 059, AC-17): the prefix ends at its comma, and one space follows it.
+  // (3.60, request 083 D-10: the termLines `@for` leaves one empty anchor comment before `</dt>`)
   ['description list: badge value and total with its hidden label (AC-7, AC-11)', (html) => {
     const dl = html.match(/<lc-description-list[^>]*\sid="compat-dl-336"[^]*?<\/lc-description-list>/)?.[0] ?? '';
     return /<lc-badge[^>]*\sclass="lc-dl__badge"[^>]*>/.test(dl)
-      && /<div(?=[^>]*\sclass="lc-dl__row lc-dl__row--total")[^>]*>(?:<!--[^]*?-->|\s)*<dt[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__sr-only"[^>]*>Summe,<\/span>(?:<!--[^]*?-->)* (?:<!--[^]*?-->)*Gesamtkosten Ist<\/dt>/.test(dl);
+      && /<div(?=[^>]*\sclass="lc-dl__row lc-dl__row--total")[^>]*>(?:<!--[^]*?-->|\s)*<dt[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__sr-only"[^>]*>Summe,<\/span>(?:<!--[^]*?-->)* (?:<!--[^]*?-->)*Gesamtkosten Ist(?:<!--[^]*?-->)*<\/dt>/.test(dl);
   }],
   ['list chevron on the clickable row, decorative (AC-8)', /<lc-list[^>]*\sid="compat-list-336"[^]*?<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/],
   // 3.39 (request 059, probe-339.ts): the device frame and the picture in the server HTML, before JS
@@ -646,6 +647,34 @@ const EXPECT_IN_HTML = [
       && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*block;/.test(html)
       && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]::-webkit-details-marker\s*\{\s*display:\s*none;?\s*\}/.test(html);
   }],
+  // 3.60 (request 083, probe-360.ts, AC-26): fullWidth="mobile" on both button forms,
+  // the class and its media rule before JS (life-os G-WP1, AC-21).
+  ['button fullWidth="mobile": the class on lc-button and a[lcButton], the 480 px media rule before JS (G-WP1)', (html) => {
+    const b = html.match(/<div(?=[^>]*\sid="compat-button-360")[^>]*>([^]*?)<\/div>/)?.[1] ?? '';
+    return /<button(?=[^>]*\sclass="[^"]*\bbtn-full-width-mobile\b)(?![^>]*\bbtn-full-width\b(?!-))[^>]*>/.test(b)
+      && /<a(?=[^>]*\shref="\/de\/warteliste")(?=[^>]*\sclass="[^"]*\bbtn-full-width-mobile\b)(?![^>]*\bbtn-full-width\b(?!-))[^>]*>/.test(b)
+      && /@media\s*\(\s*(?:max-width:\s*480\.98px|width\s*<=?\s*480\.98px|width\s*<\s*481px)\s*\)\s*\{\s*\.btn-full-width-mobile\s*\{\s*width:\s*100%;?\s*\}/.test(html);
+  }],
+  // 3.60 (request 083 B9, AC-18): the term lines inside the dt, the value's time after it.
+  ['description list termLines: a line under the term inside the dt, its rule before JS (datenlandkarte-build row 1)', (html) => {
+    const d = html.match(/<div(?=[^>]*\sid="compat-dl-360")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
+    return /<dt[^>]*\sclass="lc-dl__term"[^>]*>(?:<!--[^]*?-->)*Kontoauszug Sparkasse(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__term-line"[^>]*>Primärquelle für Umsätze<\/span>(?:<!--[^]*?-->|\s)*<\/dt>/.test(d)
+      && /<\/dt>[^]*?<time(?=[^>]*\sdatetime="2026-03-12T08:15:00\+01:00")[^>]*>12\.03\.2026, 08:15<\/time>/.test(d)
+      && /\.lc-dl__term\[_ngcontent-[^\]]*\]\s*\.lc-dl__term-line\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*block;/.test(html);
+  }],
+  // 3.60 (request 083 B7, AC-14): reserveChevron keeps a hidden chevron on the plain row.
+  ['list reserveChevron: the link row shows its chevron, the plain row a hidden one, the rule before JS (services row 1)', (html) => {
+    const l = html.match(/<div(?=[^>]*\sid="compat-list-360")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
+    const icons = l.match(/<lc-icon(?=[^>]*\sclass="[^"]*\blc-list__chevron\b)[^>]*>/g) ?? [];
+    return icons.length === 2
+      && icons.filter((t) => /\blc-list__chevron--reserved\b/.test(t)).length === 1
+      && /<a(?=[^>]*\shref="\/de\/kosten\/lebensmittel")[^]*?<lc-icon(?=[^>]*\sclass="[^"]*\blc-list__chevron\b)(?![^>]*--reserved)[^>]*>/.test(l)
+      && /\.lc-list__chevron--reserved\[_ngcontent-[^\]]*\]\s*\{\s*visibility:\s*hidden;?\s*\}/.test(html);
+  }],
+  // 3.60 (request 083 B2, AC-5): a collapsible card with a wrapped header action keeps the chevron on the title line, CSS only.
+  ['card headerActionWrap + collapsible: both classes and the chevron rule before JS (datenlandkarte-prove row 1)', (html) =>
+    /<div(?=[^>]*\sid="compat-card-360")[^>]*>(?:<!--[^]*?-->|\s)*<lc-card[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bcard-collapsible\b)(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)/.test(html)
+      && /\.card-header-wrap\.card-collapsible\[_ngcontent-[^\]]*\]\s*\.card__chevron\[_ngcontent-[^\]]*\]\s*\{\s*margin-inline-start:\s*calc\(-1\s*\*/.test(html)],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

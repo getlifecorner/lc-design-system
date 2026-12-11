@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, ViewEncapsulation, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { PageHeaderComponent } from './page-header.component';
 import { ButtonComponent } from '../button/button.component';
 import { ChipComponent } from '../chip/chip.component';
@@ -28,6 +29,9 @@ The **Page Header** is the top-of-page title block that introduces a route. It c
 breadcrumbs, a title, a subtitle, an optional badge, a primary actions area, secondary
 metadata and a free-form body region — all wired up with density-aware spacing so every
 page in the app gets the same vertical rhythm out of the box.
+
+\`focusTitle()\` (3.60) moves the focus to the title's heading (\`tabindex="-1"\`, read with its level)
+after an action replaced the page's state, e.g. „Erneut versuchen“ (see *Focus Title After Retry*).
 
 It is **not** the global application header (use \`lc-header\` for that, which provides
 chrome like logo, user menu, theme toggle). The page header lives **inside** the routing
@@ -768,4 +772,80 @@ export const OverlineAndTitleHooks: Story = {
         </div>
       </div>`,
   }),
+};
+
+/**
+ * 3.60 (request 083, AC-10): the page „Kosten“ fails to load; „Erneut
+ * versuchen“ replaces the error with the numbers, and `focusTitle()` moves the
+ * focus to the page title.
+ */
+@Component({
+  selector: 'lc-page-header-retry-demo',
+  standalone: true,
+  imports: [PageHeaderComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="max-width: 640px;">
+      <lc-page-header title="Kosten" subtitle="Dezember 2026" [level]="1" />
+      @if (failed()) {
+        <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface);">
+          <p style="margin: 0; flex: 1 1 14rem; color: var(--color-text-primary);">Die Zahlen konnten nicht geladen werden.</p>
+          <lc-button variant="outline" (clicked)="retry()">Erneut versuchen</lc-button>
+        </div>
+      } @else {
+        <p style="margin: 0; color: var(--color-text-primary);">Ausgaben im Dezember: 2.184,30 € (Vormonat 2.031,85 €).</p>
+      }
+    </div>
+  `,
+})
+class PageHeaderRetryDemoComponent {
+  private readonly header = viewChild.required(PageHeaderComponent);
+  private readonly injector = inject(Injector);
+  protected readonly failed = signal(true);
+
+  protected retry(): void {
+    this.failed.set(false);
+    // The used button is gone after this render: focus the page title.
+    afterNextRender(() => this.header().focusTitle(), { injector: this.injector });
+  }
+}
+
+const FOCUS_TITLE_SNIPPET = `readonly header = viewChild.required(PageHeaderComponent);
+private readonly injector = inject(Injector);
+
+retry(): void {
+  this.failed.set(false);
+  afterNextRender(() => this.header().focusTitle(), { injector: this.injector });
+}`;
+
+export const FocusTitleAfterRetry: Story = {
+  name: 'Focus Title After Retry',
+  decorators: [moduleMetadata({ imports: [PageHeaderRetryDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "3.60 (request 083, finance-intelligence app-shell row 1): the page „Kosten“ couldn't load its numbers; „Erneut versuchen“ replaces the error with them, so the button that had focus disappears. The page then calls `focusTitle()` after the render: the title's heading (`h1`; levels 1, 2 and 3 work alike) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3), stays out of the Tab order and is read with its level. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px); nothing moves. Without a `title` the call does nothing. The story presses „Erneut versuchen“ with the keyboard on load.",
+      },
+      source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
+    },
+  },
+  render: () => ({ template: `<lc-page-header-retry-demo />` }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const button = await waitFor(() => {
+      const b = canvasElement.querySelector<HTMLButtonElement>('lc-button button');
+      expect(b).not.toBeNull();
+      return b as HTMLButtonElement;
+    });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      const active = canvasElement.ownerDocument.activeElement as HTMLElement | null;
+      expect(active?.tagName).toBe('H1');
+      expect(active?.textContent?.trim()).toBe('Kosten');
+      expect(active?.getAttribute('tabindex')).toBe('-1');
+    });
+  },
 };
