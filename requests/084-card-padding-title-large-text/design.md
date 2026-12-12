@@ -335,7 +335,7 @@ Last addition. One component rule set (`lc-empty-state`) and five demo rows. The
 | D-21 | `tooltip.stories.ts`: `WithDelay`, `OnIcons`, `Toolbar`, `Language` | `flex-wrap: wrap` on the row that holds the buttons | Page scroll at 200 % text (and 18 px at 320 px, 100 %, in `WithDelay`). `WithDelay` at 360 px: "No delay" on one line, "800ms" on the second |
 | | `empty-state.stories.ts` `Sizes` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr))` | 39 px page scroll at 320 px, 100 % text; three squeezed columns at 360 px |
 
-**New story** `feedback-empty-state--state-page-large-text`, name "State Page at 200 % Text (phone)", built like *KPI Cards at 200 % Text* (`textSize` arg, `[attr.data-lc-story-text]`, `layout: 'fullscreen'`), German, then English, each `iconTone="primary" messageSize="md" icon="user-x"` with the `lg` outline button of `StatePage`:
+**New story** `feedback-empty-state--state-page-large-text`, name "State Page at 200 % Text (phone)", built like *KPI Cards at 200 % Text* (`textSize` arg, `[attr.data-lc-story-text]`, `layout: 'fullscreen'`), but with `padding: 1rem`, the column of `--state-page` (change note, review round 5: the padding was missing here), German, then English, each `iconTone="primary" messageSize="md" icon="user-x"` with the `lg` outline button of `StatePage`:
 
 | `lang` | `heading` | `message` | Button |
 |---|---|---|---|

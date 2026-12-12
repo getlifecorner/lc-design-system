@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.60.1] - 2026-12-12
+
+Cards, gutters, page headers and buttons keep their width for the text on a phone with large text, and toolbar actions, card titles, badges, header actions, KPI changes and the text of empty states stay inside their component. Gap IDs: life-os G-WP6, G-WP7. No API breaks; nothing changes at 100 % text except where something ran out of its component.
+
+### Fixed
+
+- **Padding at large text on a phone** (life-os G-WP6 and G-WP7, website waitlist pages): below 481 px the `--lc-density-padding-*` steps stop at their px value (`min(1.5rem, 24px)`), so `lc-card` padding, the `lc-container` gutter and every other inset on these tokens no longer double at 200 % text. Gaps keep following the text. Text column of an `lc-card padding="lg"` in an `lc-container` at 200 % text:
+
+  | Density | 360 px | 320 px |
+  |---|---|---|
+  | `comfortable` | 246 px (was 134) | 206 px (was 94) |
+  | `cosy` (default) | 278 px (was 198) | 238 px (was 158) |
+
+  An `lc-page-header size="title"` heading such as „Nachricht gesendet“ now stays inside the card in WebKit at 320 px (it ended 13 px past it), and a field in an `lc-next-step-card` is 259 px wide at 360 px (was 163). `lc-page-header` `compact`, `secondary` and `comfortable`, the `lc-toolbar` `density` steps and the soft `lc-next-step-card` stop at their px value too. CSS only, so it holds in prerendered HTML.
+- **`lc-card truncateTitle` with a badge** (WCAG 1.4.4): at 200 % text on a phone the badge left the title 24 px, or nothing in `comfortable`. The title now takes its own line under the icon and keeps 176 / 160 px beside the badge at 360 px; a badge that doesn't fit wraps under it.
+- **Side padding of `lc-button` and `a[lcButton]`** (G-WP7): below 481 px it stops at 8 / 12 / 16 / 24 px (`xs` to `lg`). At 200 % text an `lg` button had 96 px of padding and broke „Startseit / e“; „Zur Startseite“ now takes two lines at 360 px (was three) and „Eintragen“ one at 320 px. The height keeps following the text; `iconOnly`, `inline`, `flush`, `row` and the split button are unchanged.
+- **`lc-toolbar` with `wrap`** (the default; WCAG 1.4.4): the start and end groups wrap inside the toolbar too. At 200 % text on a 360 px phone two actions ended up to 123 px past it and scrolled the page by 91 px, and a footer inside a card cut "Save" by 41 px; now every control stays inside.
+- **`lc-card` title** (WCAG 1.4.4): at large text a word wider than its line breaks inside the card, from 12 letters with a hyphen in the page's `lang`. At 200 % text on a 360 px phone "Service management" ended 40 px past a link card, and „Zuordnung“ lay on the chevron of a collapsible one; both words now stay whole there, because the title takes the line under the icon.
+- **`lc-card` head with a badge, a header action or the chevron** (WCAG 1.4.4): from 125 % text size (a 20 px root) and at every width, icon, title, action and chevron wrap inside the head where they don't fit on one line, and the badge wraps under the title. At 200 % text on a 360 px phone a badge ended up to 188 px past the card and an action lay up to 52 px over the title; on a 1280 px page a badge still ended 75 px past it. The chevron stays at the end of the title's line, or of the action's line if there is one. No input needed; `headerActionWrap` keeps doing this at every text size.
+- **`lc-stat-trend`** (WCAG 1.4.4): from 125 % text size the change moves under the value where both don't fit, a long change wraps inside its pill, and a long label hyphenates in the page's `lang`. At 200 % text value or change ended up to 143 px past a card at 360 px and 115 px at 1280 px. A value wider than its tile breaks between two digits as a last resort, so use a compact value (`48,2 Mio. €`) for long numbers.
+- **`lc-empty-state`** (WCAG 1.4.4): a word wider than the component breaks inside it, and from 125 % text size a long heading hyphenates in the page's `lang`. At 200 % text on a 360 px phone „Zugriffsberechtigungsverwaltung“ ended 155 px past it and scrolled the page by 123 px; an e-mail address in the message ended 175 px past it. The address breaks without a hyphen.
+- **`lc-next-step-card` `[slot=meta]`**: an e-mail address wider than the line breaks; it ended 48 px past the card at 360 px and 200 % text.
+- **`lc-header` context and nav rows, `lc-modal` ×**: their bleed stops with the padding, so the context row no longer scrolls the page by 8 px at 360 px and 200 % text and the × stays inside the dialog in `compact`.
+- Docs: `--lc-density-padding-sm` is 16 px in `comfortable` (the density overview said 20).
+- Docs: the card, tooltip and empty-state stories, and the snippets the MCP serves from them, used `iconLeft`, `iconBefore` and `variant="outlined"`, which `lc-button` doesn't have. If you copied one: an icon goes into `slot="icon-before"` or `slot="icon-after"` (`<lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />`), and the bordered button is `variant="outline"`.
+
+### Compatibility
+
+- Padding and button changes show only below 481 px with a root text size above 100 %, card title changes also at every width from 125 %; check visual baselines taken that way. The toolbar groups and the next-step card's meta line wrap at every width, but only where they ran out of their component before. `[wrap]="false"` on `lc-toolbar` is unchanged. A `--lc-density-padding-*` value of your own is used as it is.
+- The card head, the `lc-stat-trend` changes and the hyphens of the `lc-empty-state` heading apply only from a 20 px root font size (125 % text); up to there every head, tile and heading renders exactly as before. An app whose own root is 20 px or more gets them at its normal size. They use a CSS style query (Chrome and Edge 111, Safari 18, Firefox 151); an older browser keeps the one-line head and value row, and breaks a long `lc-empty-state` heading without a hyphen.
+- `lc-empty-state` at 100 % text: only a word that ran out of the component before moves (that heading at 320 px, by 10 px).
+- If a one-word `lc-button` label is wider than its label room at 200 % text, set the existing hook `--lc-btn-overflow-wrap: anywhere` on its block, with `hyphens: auto` beside it, so the break gets a hyphen in the page's `lang`.
+
 ## [3.60.0] - 2026-12-11
 
 Focus methods for the timeline and the page header, a list that keeps its chevron room, a responsive full-width button, a switch label on the side it says, a card head whose chevron stays on its line, a taller horizon so the sun's ring shows whole, and readable controls on `lc-hero` bands. Gap IDs: life-os G-WP1, G-WP3; finance-intelligence services row 1; finligence services-prove rows 1 and 2, datenlandkarte-prove row 1, datenlandkarte-build row 1; 082-n1, 082-n2, form-datepicker--time-de placement. No API breaks; one visual change to check (the switch label side, see Compatibility).

@@ -151,3 +151,37 @@ F-14 is a fault of the component, older than this request, and `lc-empty-state` 
 **Seen, no finding:** at 200 % text and 360 px the tooltip of the first `--on-icons` button opens to its right and ends 3 px past the screen. Its text is whole (24 px of padding). The overlay adds its 8 px offset after it has moved the panel onto the screen; a change there would move tooltips at 100 % text too.
 
 **Verdict:** changes requested (F-14 to F-16). F-10 to F-13 are approved.
+
+## Round 5 — 2026-12-12, commit 44afe24 (libs and tools = `21c0dbf`)
+
+Since round 4 only `lc-empty-state` (SCSS, class doc), two story files and one spec changed. Evidence: own jobs in `tmp/084/r5-review/` (the CSS before D-20 as control), the shot folders compared by content, the developer's measurements and axe log in `tmp/084/r5/`; 7 shots opened.
+
+| # | Result | Evidence |
+|---|---|---|
+| F-14, D-20 | fixed | new story, 200 %, 320, 360, 480, 481 and 1280 px: page scroll 0, no text past the component; heading / message `de` 3 / 5 lines at 320 and 360 px, `en` 3 / 5 and 2 / 5; WebKit and Firefox the same at 360 px. With the old CSS: page scroll 166 and 146, heading 155 and address 175 px past it at 360 px |
+| D-20, wording | pass | „Zugriffsberech-tigungsverwal-tung“, "administra-tion": correct syllables with a hyphen; the address breaks without one |
+| D-20, 100 % text | pass, the owner's condition holds | old against new CSS in 10 kinds of shrink-to-fit parents (grid, flex, inline, table, absolute, `min-content`, RTL) × 32 texts, two message sizes, 360 and 1280 px, three engines: 0 of 3,840 pairs move; the control in a 200 px parent moves only the long heading, as intended |
+| `--state-page`, `layout-app-shell--state-page-aligned` | pass | 200 %: page scroll 0 (was 143 and 123 in the first, 0 in the second). 100 %: only the heading at 320 px moves, 1.4 px inside (was 10.4 past) |
+| F-15, F-16, D-21 | fixed | positions and page scroll as §13.2; tooltips still open at their button in the wrapped rows, 100 and 200 % |
+| Shots | pass | against `r4-after` and `r4-base` only `--sizes` and `--with-delay` at 360 px differ, plus two of `full-height-nav` (known noise) |
+| axe | pass | developer's log: 0 in the six stories, both themes |
+| API, docs | pass | no new input, slot or hook; class doc and argType as §13.1 |
+| AC-1 … AC-13 | pass | as rounds 1 to 4: none of their files changed; gates on `21c0dbf` hold |
+
+### The question
+
+**Story padding `1rem`: confirmed.** The line counts of §13.2 were measured on the column of `--state-page` (256 and 296 px), and `1rem` gives exactly that column. §13.1 had left it open and now says so. The heading without a hyphen at 320 px and 100 % text is as designed.
+
+### Findings
+
+Nothing that 084 caused or made worse is open. Two nits are older than this request, so they don't go into this version (owner, 2026-12-12 13:41); one wording nit is for the release step.
+
+| # | Severity | Where | Expected | Actual | Route |
+|---|---|---|---|---|---|
+| F-17 | nit | changelog draft, *Compatibility*, second bullet | names the heading of `lc-empty-state` beside card head and stat trend: its hyphens also start at a 20 px root and need the style query; an older browser breaks the word without a hyphen | names only card head and `lc-stat-trend` | release-manager, in the changelog |
+| B-1 | nit, older | `lcTooltip`, first button of `feedback-tooltip--on-icons`, 360 px, 200 % | the tooltip ends on the screen | it ends 3.1 px past the right edge (the 8 px offset is added after the panel was moved onto the screen); its text is whole | backlog |
+| B-2 | nit, older | `lc-empty-state iconTone="primary"`, 200 % | circle and icon keep their ratio | the circle doubles (48 → 96 px), the icon stays 24 px, because `lc-icon` sizes are px. Decorative, no WCAG failure | backlog |
+
+**For the queue:** nothing. No older `must-fix` or `should-fix` was found in this round, and all of rounds 1 to 4 are closed.
+
+**Verdict:** approved. F-14 to F-16 are closed, no `must-fix` or `should-fix` is open.
