@@ -40,11 +40,11 @@ export const Positions: Story = {
   name: 'All Positions',
   render: () => ({
     template: `
-      <div style="display: flex; gap: 24px; padding: 80px 60px;">
-        <lc-button lcTooltip="Appears above the element" tooltipPosition="top" variant="outlined">Top</lc-button>
-        <lc-button lcTooltip="Appears below the element" tooltipPosition="bottom" variant="outlined">Bottom</lc-button>
-        <lc-button lcTooltip="Appears to the left" tooltipPosition="left" variant="outlined">Left</lc-button>
-        <lc-button lcTooltip="Appears to the right" tooltipPosition="right" variant="outlined">Right</lc-button>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 80px 60px;">
+        <lc-button lcTooltip="Appears above the element" tooltipPosition="top" variant="outline">Top</lc-button>
+        <lc-button lcTooltip="Appears below the element" tooltipPosition="bottom" variant="outline">Bottom</lc-button>
+        <lc-button lcTooltip="Appears to the left" tooltipPosition="left" variant="outline">Left</lc-button>
+        <lc-button lcTooltip="Appears to the right" tooltipPosition="right" variant="outline">Right</lc-button>
       </div>`,
   }),
 };
@@ -53,10 +53,10 @@ export const WithDelay: Story = {
   name: 'With Show Delay',
   render: () => ({
     template: `
-      <div style="display: flex; gap: 16px; padding: 40px;">
-        <lc-button lcTooltip="Instant (0ms)" [tooltipShowDelay]="0" variant="outlined">No delay</lc-button>
-        <lc-button lcTooltip="Shows after 300ms" [tooltipShowDelay]="300" variant="outlined">300ms</lc-button>
-        <lc-button lcTooltip="Shows after 800ms" [tooltipShowDelay]="800" variant="outlined">800ms</lc-button>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 40px;">
+        <lc-button lcTooltip="Instant (0ms)" [tooltipShowDelay]="0" variant="outline">No delay</lc-button>
+        <lc-button lcTooltip="Shows after 300ms" [tooltipShowDelay]="300" variant="outline">300ms</lc-button>
+        <lc-button lcTooltip="Shows after 800ms" [tooltipShowDelay]="800" variant="outline">800ms</lc-button>
       </div>`,
   }),
 };
@@ -65,11 +65,11 @@ export const OnIcons: Story = {
   name: 'On Icon Buttons',
   render: () => ({
     template: `
-      <div style="display: flex; gap: 12px; padding: 40px;">
-        <lc-button lcTooltip="Edit document" tooltipPosition="bottom" variant="outlined" [iconOnly]="true" iconBefore="pencil" size="sm"></lc-button>
-        <lc-button lcTooltip="Delete item" tooltipPosition="bottom" variant="outlined" [iconOnly]="true" iconBefore="trash" size="sm"></lc-button>
-        <lc-button lcTooltip="Share link" tooltipPosition="bottom" variant="outlined" [iconOnly]="true" iconBefore="share" size="sm"></lc-button>
-        <lc-button lcTooltip="Download file" tooltipPosition="bottom" variant="outlined" [iconOnly]="true" iconBefore="arrow-down-tray" size="sm"></lc-button>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 40px;">
+        <lc-button lcTooltip="Edit document" tooltipPosition="bottom" variant="outline" size="sm" [iconOnly]="true" ariaLabel="Edit"><lc-icon slot="icon-before" name="pencil" size="sm" [decorative]="true" /></lc-button>
+        <lc-button lcTooltip="Delete item" tooltipPosition="bottom" variant="outline" size="sm" [iconOnly]="true" ariaLabel="Delete"><lc-icon slot="icon-before" name="trash" size="sm" [decorative]="true" /></lc-button>
+        <lc-button lcTooltip="Share link" tooltipPosition="bottom" variant="outline" size="sm" [iconOnly]="true" ariaLabel="Share"><lc-icon slot="icon-before" name="share" size="sm" [decorative]="true" /></lc-button>
+        <lc-button lcTooltip="Download file" tooltipPosition="bottom" variant="outline" size="sm" [iconOnly]="true" ariaLabel="Download"><lc-icon slot="icon-before" name="arrow-down-tray" size="sm" [decorative]="true" /></lc-button>
       </div>`,
   }),
 };
@@ -79,7 +79,7 @@ export const LongContent: Story = {
   render: () => ({
     template: `
       <div style="padding: 60px;">
-        <lc-button lcTooltip="This tooltip has a longer description that explains the action in more detail. It wraps to multiple lines automatically." tooltipPosition="top" variant="outlined">Hover for details</lc-button>
+        <lc-button lcTooltip="This tooltip has a longer description that explains the action in more detail. It wraps to multiple lines automatically." tooltipPosition="top" variant="outline">Hover for details</lc-button>
       </div>`,
   }),
 };
@@ -88,7 +88,7 @@ export const Toolbar: Story = {
   name: 'Toolbar (Composition)',
   render: () => ({
     template: `
-      <div style="display: inline-flex; gap: 2px; padding: 40px; background: var(--color-surface-2); border-radius: 8px;">
+      <div style="display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 40px; background: var(--color-surface-2); border-radius: 8px;">
         <lc-button lcTooltip="Bold (Ctrl+B)" tooltipPosition="bottom" variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Bold"><lc-icon slot="icon-before" name="bold" size="sm" [decorative]="true"></lc-icon></lc-button>
         <lc-button lcTooltip="Italic (Ctrl+I)" tooltipPosition="bottom" variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Italic"><lc-icon slot="icon-before" name="italic" size="sm" [decorative]="true"></lc-icon></lc-button>
         <lc-button lcTooltip="Underline (Ctrl+U)" tooltipPosition="bottom" variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Underline"><lc-icon slot="icon-before" name="underline" size="sm" [decorative]="true"></lc-icon></lc-button>
@@ -112,7 +112,7 @@ export const Language: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: flex; gap: 24px; padding: 60px 16px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 60px 16px;">
         <lc-button lcTooltip="Save your current progress">Save</lc-button>
         <div lang="de">
           <lc-button lcTooltip="Änderungen speichern, bevor du die Seite verlässt" tooltipPosition="bottom">Speichern</lc-button>
@@ -198,7 +198,7 @@ export const Description: Story = {
   render: () => ({
     template: `
       <div lang="de" style="padding: 72px 64px;">
-        <lc-button lcTooltip="Fett (Strg+B)" tooltipDescription="Strg+B" tooltipPosition="bottom" variant="outlined" size="sm" [iconOnly]="true" ariaLabel="Fett"><lc-icon slot="icon-before" name="bold" size="sm" [decorative]="true"></lc-icon></lc-button>
+        <lc-button lcTooltip="Fett (Strg+B)" tooltipDescription="Strg+B" tooltipPosition="bottom" variant="outline" size="sm" [iconOnly]="true" ariaLabel="Fett"><lc-icon slot="icon-before" name="bold" size="sm" [decorative]="true"></lc-icon></lc-button>
       </div>`,
   }),
   play: async ({ canvasElement, viewMode }) => {

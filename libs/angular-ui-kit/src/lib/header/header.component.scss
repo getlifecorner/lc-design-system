@@ -15,6 +15,8 @@
  * follows the global theme; variant="transparent" declares its own values.
  */
 
+@use '../../styles/mixins' as mix;
+
 .lc-header {
   // DS2.0 dark-first: default header tokens follow the semantic surface tokens.
   // `.lc-header--light` opts back into a light bar.
@@ -716,5 +718,17 @@ html.dark .lc-header:not(.lc-header--light),
 @media print {
   .lc-header-host {
     display: none;
+  }
+}
+
+// 3.60.1 (request 084): below 481 px the header's padding stops at its px
+// value, so the bleed of the context and nav rows stops too; at 200 % text the
+// context row gave 8 px page scroll. Bleed and inner padding read the same
+// token, so the labels keep the brand's edge. The context button shown here is
+// its row copy (`contextPlacement="below"`).
+@media (max-width: 480.98px) {
+  .lc-header__context-info--row,
+  .lc-header--has-nav .lc-header__nav {
+    --spacing-3: #{mix.capped(0.75rem)};
   }
 }

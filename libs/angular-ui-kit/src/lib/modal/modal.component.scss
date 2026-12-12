@@ -3,6 +3,7 @@
 @use '../../styles/tokens/typography' as *;
 @use '../../styles/tokens/border-radius' as *;
 @use '../../styles/tokens/elevation' as *;
+@use '../../styles/mixins' as mix;
 
 :host {
   display: contents;
@@ -280,5 +281,14 @@
   // 3.44: the top placement's own entrance too (no transform animation).
   .lc-modal.lc-modal--placement-top {
     animation: none;
+  }
+}
+
+// 3.60.1 (request 084): below 481 px the header's padding stops at its px
+// value, so the bleed of the × stops too; at 200 % text it ended 4 px past
+// the screen in the compact density.
+@media (max-width: 480.98px) {
+  .lc-modal__close {
+    --spacing-2: #{mix.capped(0.5rem)};
   }
 }

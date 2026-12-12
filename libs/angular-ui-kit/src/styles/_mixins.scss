@@ -13,6 +13,27 @@
 // _theme-light.scss), so a single @include works correctly in both themes.
 // =============================================================================
 
+@use 'sass:math';
+
+// 3.60.1 (request 084, life-os G-WP6, G-WP7): a rem length that stops at its
+// value at a 16 px root: `capped(1.5rem)` → `min(1.5rem, 24px)`. For insets on
+// narrow screens, so a larger text size doesn't take the column's width. One
+// argument, so rem and px can't drift apart.
+@function capped($rem) {
+  @return min(#{$rem}, #{math.div($rem, 1rem) * 16px});
+}
+
+// 3.60.1 (request 084, D-13): rules for enlarged text only, from a 20 px root
+// (125 %). The switch `--_lc-text-enlarged` is set on `body` in _density.scss. A
+// style query needs no size containment, so no intrinsic width changes; a
+// browser without style queries (before Chrome 111, Safari 18, Firefox 151)
+// skips the block and keeps the layout of 100 % text.
+@mixin enlarged-text {
+  @container style(--_lc-text-enlarged: 1px) {
+    @content;
+  }
+}
+
 // Accessible focus ring. Replaces the duplicated
 // `outline: 2px solid var(--color-primary-500)` scattered across components.
 @mixin focus-ring($color: var(--color-primary-500), $offset: 2px, $width: 2px) {

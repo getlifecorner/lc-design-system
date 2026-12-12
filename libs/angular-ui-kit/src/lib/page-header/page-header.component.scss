@@ -1,5 +1,7 @@
 // lc-page-header — density-aware page title block, no Tailwind.
 
+@use '../../styles/mixins' as mix;
+
 .lc-page-header {
   display: flex;
   flex-direction: column;
@@ -371,5 +373,20 @@
   // ── Divider ──────────────────────────────────────────────────────────────
   &--divided {
     border-bottom: 1px solid var(--color-border, var(--color-neutral-200, #e5e5e5));
+  }
+}
+
+// ── Narrow screens, large text (3.60.1, request 084) ────────────────────────
+// The sizes that set their own padding stop at its px value below 481 px, as
+// the density tokens do; a compact header would otherwise get a wider inset
+// than the default one at 200 % text.
+@media (max-width: 480.98px) {
+  .lc-page-header--size-compact,
+  .lc-page-header--size-secondary {
+    --lc-density-padding-md: #{mix.capped(0.75rem)};
+  }
+
+  .lc-page-header--size-comfortable {
+    --lc-density-padding-md: #{mix.capped(2.5rem)};
   }
 }

@@ -470,6 +470,30 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 }
 
+// 3.60.1 (request 084, life-os G-WP7, D-9): below 481 px the side padding
+// stops at its value at a 16 px root, as the card padding does, so larger text
+// doesn't take the label's width ("Startseite" at 200 % text: 96 of 246 px
+// were padding). The block padding, and so the height, keeps following the
+// text. Here, after the size rules and before the shapes: `iconOnly`, `inline`,
+// `flush` and `row` keep their own padding.
+@media (max-width: 480.98px) {
+  .btn-xs {
+    padding-inline: min(var(--spacing-2), 8px);
+  }
+
+  .btn-sm {
+    padding-inline: min(var(--spacing-3), 12px);
+  }
+
+  .btn-md {
+    padding-inline: min(var(--spacing-4), 16px);
+  }
+
+  .btn-lg {
+    padding-inline: min(var(--spacing-6), 24px);
+  }
+}
+
 // Inline text button — flows with the surrounding copy instead of forming a
 // pill. Typography is inherited so a clickable row title or a linked counter
 // reads exactly like its non-interactive siblings; the focus ring gets a small

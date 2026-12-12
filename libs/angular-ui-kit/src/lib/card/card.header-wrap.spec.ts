@@ -113,8 +113,13 @@ describe('lc-card headerActionWrap chevron (3.60)', () => {
     expect(css).toMatch(/\n\.card__header \{[^}]*gap: var\(--lc-density-gap-md, var\(--spacing-4\)\);/);
   });
 
+  // 3.60.1 (request 084, D-14): the rules behind the enlarged-text query repeat the
+  // margins for every collapsible head. This test guards the layout at 100 % text, so
+  // it reads the CSS before that query; density.large-text.spec.ts covers the block.
   it('only a collapsible wrapping head gets the margins (non-wrapping and plain heads unchanged)', () => {
-    const margins = [...css.matchAll(/\n([^{}\n]+)\{[^}]*margin-inline-(?:start|end): calc\([^}]*\}/g)].map(([, sel]) => sel.trim());
+    const enlarged = css.indexOf('@container style(');
+    expect(enlarged).toBeGreaterThan(-1);
+    const margins = [...css.slice(0, enlarged).matchAll(/\n([^{}\n]+)\{[^}]*margin-inline-(?:start|end): calc\([^}]*\}/g)].map(([, sel]) => sel.trim());
     expect(margins).toEqual(['.card-header-wrap.card-collapsible .card__header-action', '.card-header-wrap.card-collapsible .card__chevron']);
   });
 });

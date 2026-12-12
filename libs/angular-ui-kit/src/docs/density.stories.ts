@@ -33,7 +33,7 @@ inside without template changes.
 | \`--lc-density-gap-lg\` | 12px | 24px | 32px |
 | \`--lc-density-gap-xl\` | 16px | 32px | 48px |
 | \`--lc-density-padding-xs\` | 4px | 8px | 12px |
-| \`--lc-density-padding-sm\` | 8px | 12px | 20px |
+| \`--lc-density-padding-sm\` | 8px | 12px | 16px |
 | \`--lc-density-padding-md\` | 12px | 16px | 24px |
 | \`--lc-density-padding-lg\` | 16px | 24px | 32px |
 | \`--lc-density-padding-xl\` | 24px | 32px | 48px |

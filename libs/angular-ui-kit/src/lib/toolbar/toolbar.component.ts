@@ -122,6 +122,7 @@ export class ToolbarComponent {
 
   /**
    * Allow toolbar content to wrap onto multiple lines on small viewports.
+   * The start and end groups wrap inside too (3.60.1).
    * @default true
    */
   readonly wrap = input<boolean>(true);

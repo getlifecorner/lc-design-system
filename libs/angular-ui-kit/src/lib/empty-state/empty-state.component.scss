@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -6,8 +8,15 @@
   text-align: center;
   gap: 0.25rem;
 
+  // 3.60.1 (request 084, D-20, WCAG 1.4.4): as centred flex items, heading and
+  // message were never narrower than their longest word. `width: 100%` gives the
+  // line the component's width, so a longer word breaks inside it. Not
+  // `max-width: min(100%, 32rem)`: that takes the 32rem cap out of the intrinsic
+  // width, and a grid `auto` column around the component would grow.
   &__heading {
+    width: 100%;
     margin: 0;
+    overflow-wrap: break-word;
     line-height: var(--line-height-tight, 1.25);
     font-size: 1.125rem;
     font-weight: 600;
@@ -15,7 +24,9 @@
   }
 
   &__message {
+    width: 100%;
     margin: 0;
+    overflow-wrap: break-word;
     font-size: 0.875rem;
     color: var(--color-text-tertiary);
   }
@@ -89,4 +100,13 @@
   }
 }
 
-// ── Dark mode ─────────────────────────────────────────────────────
+// 3.60.1 (request 084, D-20): from a 20 px root a long heading hyphenates in the
+// page's `lang`, as the card title does; at 100 % text `hyphens` would move line
+// breaks. Not the message: browsers also hyphenate inside an e-mail address, and
+// a false hyphen makes the address wrong.
+@include mix.enlarged-text {
+  .empty-state__heading {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+  }
+}

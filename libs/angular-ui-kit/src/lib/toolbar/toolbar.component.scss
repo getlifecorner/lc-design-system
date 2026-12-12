@@ -1,5 +1,7 @@
 // lc-toolbar — density-aware horizontal control strip, no Tailwind.
 
+@use '../../styles/mixins' as mix;
+
 .lc-toolbar {
   display: flex;
   flex-direction: row;
@@ -107,9 +109,26 @@
   }
 
   // ── Wrapping ─────────────────────────────────────────────────────────────
+  // 3.60.1 (request 084, WCAG 1.4.4): the start and end group wrap inside too.
+  // A group shares a line only where it fits whole, so this shows only when a
+  // group alone on its line is wider than the toolbar (two buttons at 200 %
+  // text on a phone). `__main` shrinks as before.
   &--wrap {
     flex-wrap: wrap;
     row-gap: var(--lc-density-gap-sm, 0.5rem);
+
+    > .lc-toolbar__start,
+    > .lc-toolbar__end {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      overflow-wrap: break-word;
+    }
+  }
+
+  // One control wider than the toolbar stops at its edge. No weight of its
+  // own, so an app's `max-width` wins.
+  :where(&--wrap > &__start, &--wrap > &__end) > * {
+    max-width: 100%;
   }
 
   // ── Sticky ───────────────────────────────────────────────────────────────
@@ -118,5 +137,25 @@
     top: 0;
     z-index: 10;
     backdrop-filter: blur(8px);
+  }
+}
+
+// ── Narrow screens, large text (3.60.1, request 084) ────────────────────────
+// The `density` steps stop at their px value below 481 px, as the density
+// tokens do, so compact stays the narrowest at 200 % text.
+@media (max-width: 480.98px) {
+  .lc-toolbar--density-compact {
+    --lc-density-padding-sm: #{mix.capped(0.375rem)};
+    --lc-density-padding-md: #{mix.capped(0.5rem)};
+  }
+
+  .lc-toolbar--density-cosy {
+    --lc-density-padding-sm: #{mix.capped(0.625rem)};
+    --lc-density-padding-md: #{mix.capped(0.875rem)};
+  }
+
+  .lc-toolbar--density-comfortable {
+    --lc-density-padding-sm: #{mix.capped(0.875rem)};
+    --lc-density-padding-md: #{mix.capped(1.25rem)};
   }
 }

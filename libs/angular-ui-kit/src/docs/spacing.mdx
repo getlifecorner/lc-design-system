@@ -120,6 +120,10 @@ Used by `lc-card`, `lc-modal`, `lc-toolbar`, `lc-page-header`, `lc-section`.
 | `--lc-density-padding-lg` | 16px | 24px | 32px |
 | `--lc-density-padding-xl` | 24px | 32px | 48px |
 
+Below 481 px these steps stop at their px value, so a larger text size doesn't
+take the column's width. Gaps keep growing with the text. An override of your
+own is used as it is. The side padding of `lc-button` stops the same way.
+
 ### Section rhythm — between major page sections
 
 | Token | `compact` | `cosy` (default) | `comfortable` |

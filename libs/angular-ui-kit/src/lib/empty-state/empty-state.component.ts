@@ -32,6 +32,9 @@ export type EmptyStateMessageSize = 'sm' | 'md';
  * - Action slot for projected CTA buttons
  * - Centered layout with visual hierarchy
  *
+ * A word wider than the component breaks inside it; from 125 % text size a long
+ * heading hyphenates in the page's `lang` (3.60.1).
+ *
  * @example
  * ```html
  * <lc-empty-state

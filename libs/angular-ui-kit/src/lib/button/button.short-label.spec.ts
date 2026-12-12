@@ -122,8 +122,14 @@ describe('lc-button / a[lcButton] shortLabel (3.56, G-OP17)', () => {
       // Only one media query of the stylesheet is a width query. 3.60 (request 083,
       // D-11): + the `fullWidth="mobile"` query (480.98 px), which holds only
       // `.btn-full-width-mobile`; the short-label swap stays the one 767.98 px query.
-      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width']);
-      expect(css.match(/@media \(max-width: [\d.]+px\)/g)).toEqual(['@media (max-width: 480.98px)', '@media (max-width: 767.98px)']);
+      // 3.60.1 (request 084, D-9): + a second 480.98 px query, which holds only the
+      // size classes' side padding (pinned in `styles/density.large-text.spec.ts`).
+      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width', '@media (max-width']);
+      expect(css.match(/@media \(max-width: [\d.]+px\)/g)).toEqual([
+        '@media (max-width: 480.98px)',
+        '@media (max-width: 480.98px)',
+        '@media (max-width: 767.98px)',
+      ]);
       const phone = phoneRules();
       expect(decls(phone, '.btn > .btn__label-short')).toBe('display: inline;');
     });

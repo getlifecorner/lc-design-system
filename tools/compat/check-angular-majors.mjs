@@ -675,6 +675,17 @@ const EXPECT_IN_HTML = [
   ['card headerActionWrap + collapsible: both classes and the chevron rule before JS (datenlandkarte-prove row 1)', (html) =>
     /<div(?=[^>]*\sid="compat-card-360")[^>]*>(?:<!--[^]*?-->|\s)*<lc-card[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bcard-collapsible\b)(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)/.test(html)
       && /\.card-header-wrap\.card-collapsible\[_ngcontent-[^\]]*\]\s*\.card__chevron\[_ngcontent-[^\]]*\]\s*\{\s*margin-inline-start:\s*calc\(-1\s*\*/.test(html)],
+  // 3.60.1 (request 084, AC-10): below 481 px the padding tokens and the soft next-step card
+  // stop at their px value, CSS only (lc-container and the soft card are in home.html). The card
+  // head wraps from 125 % text: the registered switch, its value on `body`, and the card's style query.
+  ['large text: capped padding tokens and soft card below 481 px, the enlarged-text switch and the card head query before JS (G-WP6, G-WP7)', (html) => {
+    const phone = String.raw`@media\s*\(\s*(?:max-width:\s*480\.98px|width\s*<=?\s*480\.98px|width\s*<\s*481px)\s*\)\s*\{\s*`;
+    return new RegExp(String.raw`${phone}:root\s*\{[^}]*--lc-density-padding-md:\s*min\(1rem,\s*16px\);[^}]*--lc-density-padding-lg:\s*min\(1\.5rem,\s*24px\)`).test(html)
+      && new RegExp(String.raw`${phone}\.lc-next-step-card--soft\[_ngcontent-[^\]]*\]\s*\{\s*padding:\s*min\(1\.5rem,\s*24px\)`).test(html)
+      && /@property\s+--_lc-text-enlarged\s*\{\s*syntax:\s*(["'])<length>\1;\s*inherits:\s*true;\s*initial-value:\s*0(?:px)?;?\s*\}/.test(html)
+      && /\bbody\s*\{[^}]*--_lc-text-enlarged:\s*clamp\(0px,\s*\(1rem - 20px\)\s*\*\s*1000\s*\+\s*1px,\s*1px\)/.test(html)
+      && /@container\s+style\(--_lc-text-enlarged:\s*1px\)\s*\{\s*\.card__header\[_ngcontent-[^\]]*\]\s*\{[^}]*flex-wrap:\s*wrap/.test(html);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

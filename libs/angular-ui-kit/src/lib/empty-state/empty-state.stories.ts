@@ -99,7 +99,7 @@ export const ErrorState: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-empty-state [heading]="heading" [message]="message" [icon]="icon" [size]="size">
-      <lc-button variant="outlined">Try Again</lc-button>
+      <lc-button variant="outline">Try Again</lc-button>
     </lc-empty-state>`,
   }),
 };
@@ -108,7 +108,7 @@ export const Sizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 24px;">
         <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Small" message="Compact empty state" icon="inbox" size="sm"></lc-empty-state>
         </div>
@@ -198,5 +198,66 @@ export const StatePage: Story = {
           </lc-button>
         </lc-empty-state>
       </div>`,
+  }),
+};
+
+/** Root text size of the large-text story; a story control, not an input. */
+type StoryTextSize = '200%' | '100%';
+
+const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
+
+const largeTextState = (lang: 'de' | 'en', heading: string, message: string, action: string) => `
+  <lc-empty-state lang="${lang}" icon="user-x" iconTone="primary" messageSize="md" heading="${heading}"
+                  message="${message}">
+    <lc-button variant="outline" tone="primary" size="lg">
+      <lc-icon slot="icon-before" name="logout" size="sm" [decorative]="true" />
+      ${action}
+    </lc-button>
+  </lc-empty-state>`;
+
+/**
+ * 3.60.1 (request 084, WCAG 1.4.4): the state page on a phone with the text
+ * size doubled, with a long compound heading and an e-mail address.
+ */
+export const StatePageLargeText: StoryObj<EmptyStateComponent & { textSize: StoryTextSize }> = {
+  name: 'State Page at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          "3.60.1 (request 084): the state page at 200 % root text. A word wider than the component breaks inside it, and from 125 % text size (a 20 px root) a long `heading` hyphenates in the page's `lang`. Before, the German heading ended 155 px past the component at 360 px and scrolled the page. The `message` never gets a hyphen, because browsers would also put one into the e-mail address; the address breaks without one. German, then English. Open it in the canvas at 360 or 320 px.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 1rem; display: flex; flex-direction: column; gap: 32px;">
+        ${largeTextState(
+          'de',
+          'Zugriffsberechtigungsverwaltung',
+          'Schreib an zugriffsberechtigungen@beispielfirma.example, wenn dir eine Rolle fehlt.',
+          'Abmelden',
+        )}
+        ${largeTextState(
+          'en',
+          'Access rights administration',
+          'Write to access-administration@example-company.example if you need a role.',
+          'Sign out',
+        )}
+      </div>
+      ${LARGE_TEXT_STYLE}`,
   }),
 };

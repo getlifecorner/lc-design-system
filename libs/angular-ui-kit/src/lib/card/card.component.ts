@@ -179,7 +179,8 @@ export class CardComponent {
   variant = input<CardVariant>('elevated');
 
   /**
-   * Padding inside the card
+   * Padding inside the card. Below 481 px viewport width the padding doesn't
+   * grow with the text size (3.60.1).
    * @default 'md'
    */
   padding = input<'none' | 'xs' | 'sm' | 'md' | 'lg'>('md');
@@ -305,6 +306,7 @@ export class CardComponent {
   /**
    * Keep the title on one line with an ellipsis (3.44, usm-x row 24); the full
    * title is the heading's `title` attribute. A badge beside it never shrinks.
+   * At large text on a phone the badge moves under the title (3.60.1).
    * @default false
    */
   truncateTitle = input<boolean>(false);
@@ -325,7 +327,8 @@ export class CardComponent {
    * title at the head's full width (12 px below), so a search on a phone card
    * never covers the title. On a collapsible card the chevron follows the
    * action onto that line. Wide cards look as before. CSS only, so it holds
-   * in prerendered HTML.
+   * in prerendered HTML. From 125 % text size every head wraps like this where
+   * its parts don't fit (3.60.1).
    * @default false
    */
   headerActionWrap = input<boolean>(false);

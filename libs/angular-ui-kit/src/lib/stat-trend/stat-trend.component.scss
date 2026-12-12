@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .lc-stat-trend {
   display: inline-flex;
   flex-direction: column;
@@ -145,4 +147,32 @@
 // Icon at the end with a slot: icon and slot are grouped at the end edge.
 :host(:not(.lc-stat-trend--icon-after-label)) .lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label {
   margin-inline-end: auto;
+}
+
+// 3.60.1 (request 084, D-15, WCAG 1.4.4): from a 20 px root, at every width, the
+// change wraps under the value, and value, change and label stay inside the tile
+// (at 200 % text they ended up to 143 px past a card). Nothing here applies at
+// 100 % text. A value wider than the tile breaks between two digits.
+@include mix.enlarged-text {
+  .lc-stat-trend {
+    max-inline-size: 100%;
+  }
+
+  .lc-stat-trend__row {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .lc-stat-trend__value,
+  .lc-stat-trend__change {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .lc-stat-trend__label {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
 }

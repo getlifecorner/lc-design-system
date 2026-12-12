@@ -62,6 +62,7 @@ Stat trend component for displaying KPI values with change indicators.
 - \`sentiment\` colours by good or bad instead (costs rising = negative); the arrow keeps the direction and a screen-reader text names both
 - Optional embedded sparkline chart
 - Configurable sparkline color theme
+- 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
 - 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPlacement="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
 
 **Header slot \`[stat-trend-end]\` (3.52):**
@@ -597,6 +598,74 @@ export const HeaderRtl: Story = {
     `,
     moduleMetadata: {
       imports: [StatTrendComponent, CardComponent, BadgeComponent, SparklineComponent],
+    },
+  }),
+};
+
+/** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+
+const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
+
+/** Two KPI tiles in cards: a short change and, with a sentiment, a long one. */
+const largeTextTiles = (
+  lang: 'de' | 'en',
+  first: { label: string; value: string; change: string },
+  second: { label: string; value: string; change: string },
+) => `
+  <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
+    <lc-card variant="outlined">
+      <lc-stat-trend label="${first.label}" value="${first.value}" change="${first.change}" icon="chart-bar" [sparklineData]="data" />
+    </lc-card>
+    <lc-card variant="outlined">
+      <lc-stat-trend label="${second.label}" value="${second.value}" change="${second.change}" sentiment="positive" ${lang === 'de' ? '[labels]="deLabels" ' : ''}icon="file-text" [sparklineData]="data" />
+    </lc-card>
+  </div>`;
+
+/**
+ * 3.60.1 (request 084, Q-2, WCAG 1.4.4): KPI tiles in cards at enlarged text.
+ * The change moves under the value where both don't fit.
+ */
+export const LargeText: StoryObj<StatTrendComponent & { textSize: StoryTextSize }> = {
+  name: 'KPI Cards at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          "3.60.1 (request 084): tiles with an `icon` and a sparkline in cards at 200 % root text. From 125 % text size (a 20 px root), at every width, the change moves under the value where both don't fit, a long change wraps inside its pill, and a long `label` hyphenates in the page's `lang`. Before, value or change ended up to 143 px past the card. At 100 % (`textSize`) nothing changes. A value wider than its tile breaks between two digits, so use a compact value („48,2 Mio. €“) for long numbers. German, then English. Open it in the canvas at 360 or 320 px.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, data: REVENUE_DATA, deLabels: DE_LABELS },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+        ${largeTextTiles(
+          'de',
+          { label: 'Umsatz', value: '482.350&nbsp;€', change: '+12,5&nbsp;%' },
+          { label: 'Auftragseingang', value: '48,2&nbsp;Mio.&nbsp;€', change: '+3,1&nbsp;% zum Vormonat' },
+        )}
+        ${largeTextTiles(
+          'en',
+          { label: 'Revenue', value: '$482,350', change: '+12.5%' },
+          { label: 'Order intake', value: '$48.2m', change: '+3.1% on last month' },
+        )}
+      </div>
+      ${LARGE_TEXT_STYLE}`,
+    moduleMetadata: {
+      imports: [StatTrendComponent, CardComponent],
     },
   }),
 };

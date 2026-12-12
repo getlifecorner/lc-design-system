@@ -82,6 +82,9 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * own line), also inside an `lc-badge`, so it stays a separate word next to
  * the label (axe's WCAG 2.5.3 check joins them without one).
  *
+ * From 125 % text size the change moves under the value where both don't fit
+ * (3.60.1).
+ *
  * @example
  * ```html
  * <lc-stat-trend label="Revenue" value="$42,350" change="+12.5%" [sparklineData]="data" />

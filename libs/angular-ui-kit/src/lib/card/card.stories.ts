@@ -9,6 +9,9 @@ import { BadgeComponent } from '../badge/badge.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
+import { ContainerComponent } from '../container/container.component';
+import { PageHeaderComponent } from '../page-header/page-header.component';
+import { TypographyComponent } from '../typography/typography.component';
 import { SelectComponent } from '../select/select.component';
 import { ProgressRingComponent } from '../progress-ring/progress-ring.component';
 
@@ -218,7 +221,7 @@ Use it for content sections, dashboard widgets, and list items.
     padding: {
       control: 'select',
       options: ['none', 'xs', 'sm', 'md', 'lg'],
-      description: 'Internal padding',
+      description: 'Internal padding. Below 481 px viewport width the padding doesn\'t grow with the text size (3.60.1)',
       table: { defaultValue: { summary: 'md' } },
     },
     borderRadius: {
@@ -302,7 +305,7 @@ Use it for content sections, dashboard widgets, and list items.
     },
     truncateTitle: {
       control: 'boolean',
-      description: '3.44 (usm-x row 24): the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks',
+      description: '3.44 (usm-x row 24): the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks; at large text on a phone it moves under the title (3.60.1)',
       table: { defaultValue: { summary: 'false' } },
     },
     headerSize: {
@@ -315,7 +318,7 @@ Use it for content sections, dashboard widgets, and list items.
     headerActionWrap: {
       control: 'boolean',
       description:
-        '3.50 (usm-x row 86): the head may wrap: when the title would get less than `--lc-card-header-title-min` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds)',
+        '3.50 (usm-x row 86): the head may wrap: when the title would get less than `--lc-card-header-title-min` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (3.60.1)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -378,7 +381,7 @@ export const CompactIcon: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 640px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; max-width: 640px;">
         <lc-card variant="outlined" title="Default tile" subtitle="iconSize=&quot;md&quot;" icon="settings" iconVariant="subtle" padding="md">
           <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Standard leading tile.</p>
         </lc-card>
@@ -396,7 +399,7 @@ export const StatusBadgeSlot: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 640px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; max-width: 640px;">
         <lc-card variant="outlined" title="Configuration" icon="adjustments" iconVariant="subtle" iconSize="sm" padding="md">
           <lc-badge card-badge variant="success" [rounded]="true" [dot]="true">Complete</lc-badge>
           <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">All required fields are set.</p>
@@ -472,7 +475,7 @@ export const Clickable: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 600px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 16px; max-width: 600px;">
         <lc-card variant="outlined" [clickable]="true" title="Starter" padding="md">
           <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">$9<span style="font-size: 14px; color: var(--color-text-secondary);">/mo</span></p>
           <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">5 projects, 1 user</p>
@@ -559,7 +562,7 @@ export const Variants: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px;">
         <lc-card variant="elevated" title="Elevated" padding="md">
           <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Box shadow for depth</p>
         </lc-card>
@@ -580,10 +583,10 @@ export const WithBadge: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 700px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; max-width: 700px;">
         <lc-card variant="outlined" title="Members" badge="3" subtitle="People with access to this organization." padding="lg">
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
               <lc-avatar name="Jane Doe" size="sm"></lc-avatar>
               <div style="flex: 1;">
                 <p style="margin: 0; font-weight: 500; font-size: 14px;">Jane Doe</p>
@@ -608,16 +611,16 @@ export const WithHeaderAction: Story = {
   render: () => ({
     template: `
       <lc-card variant="outlined" title="Projects" subtitle="Each project maps to a Git repository." padding="lg" style="max-width: 600px;">
-        <lc-button card-header-action variant="primary" size="sm" iconLeft="plus">New project</lc-button>
+        <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />New project</lc-button>
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 0;">
             <div>
               <p style="margin: 0; font-weight: 600; font-size: 15px;">Sample Project</p>
               <p style="margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary);">Spec driven project</p>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <lc-button variant="ghost" size="xs" iconLeft="pencil">Edit</lc-button>
-              <lc-button variant="ghost" size="xs" iconLeft="trash">Delete</lc-button>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <lc-button variant="ghost" size="xs"><lc-icon slot="icon-before" name="pencil" size="xs" [decorative]="true" />Edit</lc-button>
+              <lc-button variant="ghost" size="xs"><lc-icon slot="icon-before" name="trash" size="xs" [decorative]="true" />Delete</lc-button>
             </div>
           </div>
         </div>
@@ -632,10 +635,10 @@ export const SectionCards: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 900px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 20px; max-width: 900px;">
         <lc-card variant="outlined" title="Members" badge="1" badgeVariant="primary" subtitle="People with access to this organization." padding="lg">
-          <lc-button card-header-action variant="ghost" size="sm" iconLeft="plus">Invite</lc-button>
-          <div style="display: flex; align-items: center; gap: 12px;">
+          <lc-button card-header-action variant="ghost" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />Invite</lc-button>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
             <lc-avatar name="Jane Doe" size="sm"></lc-avatar>
             <div style="flex: 1;">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Jane Doe</p>
@@ -645,7 +648,7 @@ export const SectionCards: Story = {
           </div>
         </lc-card>
         <lc-card variant="outlined" title="Projects" badge="2" badgeVariant="primary" subtitle="Each project maps to a Git repository." padding="lg">
-          <lc-button card-header-action variant="primary" size="sm" iconLeft="plus">New project</lc-button>
+          <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />New project</lc-button>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="padding: 10px 0; border-bottom: 1px solid var(--color-border);">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Sample Project</p>
@@ -1141,7 +1144,7 @@ export const HeaderActionWrap: Story = {
         </lc-card>
         <lc-card variant="outlined" padding="lg" title="Objekttypen" badge="128">
           <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Objekttypen durchsuchen (ohne Umbruch)" style="display: block; width: 220px; max-width: 100%;" />
-          <p style="margin: 0;">Ohne headerActionWrap (wie bisher).</p>
+          <p style="margin: 0; overflow-wrap: anywhere;">Ohne headerActionWrap (wie bisher).</p>
         </lc-card>
       </div>`,
   }),
@@ -1291,4 +1294,230 @@ export const FocusClickableCardAfterClose: Story = {
       expect(active?.getAttribute('aria-label')).toBe('Verträge: 3 von 5, Beleg öffnen');
     });
   },
+};
+
+/** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+type StoryDensity = 'compact' | 'cosy' | 'comfortable';
+
+const textSizeArgType = {
+  control: 'inline-radio',
+  options: ['200%', '100%'],
+  description:
+    "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+  table: { defaultValue: { summary: "'200%'" } },
+} as const;
+
+const densityArgType = {
+  control: 'inline-radio',
+  options: ['compact', 'cosy', 'comfortable'],
+  description:
+    "`data-density` on the wrapper (the life-os website runs `comfortable`): gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
+  table: { defaultValue: { summary: "'comfortable'" } },
+} as const;
+
+const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
+
+/** The two waitlist cards of the life-os website in one language: contact sent with its action, waitlist closed. */
+const waitlistCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: string, action: string, closed: string, closedText: string) => `
+  <div lang="${lang}" style="display: flex; flex-direction: column; gap: 24px;">
+    <lc-container size="sm">
+      <lc-card variant="outlined" borderRadius="lg" padding="lg">
+        <lc-page-header size="title" [level]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
+        <lc-typography variant="body1">${sentText}</lc-typography>
+        <div style="margin-top: 24px; --lc-btn-overflow-wrap: anywhere; hyphens: auto;">
+          <lc-button variant="primary" size="lg" fullWidth="mobile">${action}</lc-button>
+        </div>
+      </lc-card>
+    </lc-container>
+    <lc-container size="sm">
+      <lc-card variant="outlined" borderRadius="lg" padding="lg">
+        <lc-page-header size="title" [level]="2" [noPaddingX]="true" paddingTop="none" title="${closed}" />
+        <lc-typography variant="body1">${closedText}</lc-typography>
+      </lc-card>
+    </lc-container>
+  </div>`;
+
+/**
+ * 3.60.1 (request 084, life-os G-WP6, G-WP7): a page card on a phone with
+ * large text. Below 481 px the gutter and the card padding keep their px
+ * value, so the column keeps its width and the titles stay in the card.
+ */
+export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSize; density: StoryDensity }> = {
+  name: 'Page Card at 200 % Text (phone)',
+  decorators: [moduleMetadata({ imports: [ContainerComponent, PageHeaderComponent, TypographyComponent, ButtonComponent] })],
+  args: { textSize: '200%', density: 'comfortable' },
+  argTypes: { textSize: textSizeArgType, density: densityArgType },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize', 'density'] },
+    docs: {
+      description: {
+        story:
+          "3.60.1 (request 084, life-os G-WP6 and G-WP7): the waitlist cards of the life-os website, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter (24 px) and the card padding (32 px) no longer grow with the text, so the text column is 246 px wide at 360 px (was 134) and 206 px at 320 px (was 94), and „Nachricht gesendet“ stays inside the card in WebKit too. At 100 % (`textSize`) and from 481 px nothing changes. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
+        ${waitlistCards('de', 1, 'Nachricht gesendet', 'Wir haben deine Nachricht bekommen und melden uns so bald wie möglich.', 'Zur Startseite', 'Warteliste geschlossen', 'Die Warteliste nimmt gerade keine neuen Anmeldungen an.')}
+        ${waitlistCards('en', 2, 'Message sent', 'We have received your message and will answer as soon as we can.', 'Back to the start page', 'The waitlist is closed', 'The waitlist takes no new sign-ups right now.')}
+      </div>
+      ${LARGE_TEXT_STYLE}`,
+  }),
+};
+
+/** Card padding below 481 px per density step and `padding` (3.60.1), in px. */
+const DENSITY_PADDINGS = [
+  { density: 'compact', cards: [{ padding: 'lg', px: 16 }, { padding: 'md', px: 12 }, { padding: 'sm', px: 8 }, { padding: 'xs', px: 4 }] },
+  { density: 'cosy', cards: [{ padding: 'lg', px: 24 }, { padding: 'md', px: 16 }, { padding: 'sm', px: 12 }, { padding: 'xs', px: 8 }] },
+  { density: 'comfortable', cards: [{ padding: 'lg', px: 32 }, { padding: 'md', px: 24 }, { padding: 'sm', px: 16 }, { padding: 'xs', px: 12 }] },
+];
+
+/**
+ * 3.60.1 (request 084, AC-6): every `padding` in the three densities. Below
+ * 481 px each step stops at its px value, so the order holds at 200 % text.
+ */
+export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
+  name: 'Paddings per Density at 200 % Text (phone)',
+  decorators: [moduleMetadata({ imports: [ContainerComponent] })],
+  args: { textSize: '200%' },
+  argTypes: { textSize: textSizeArgType },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          '3.60.1 (request 084): `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, densities: DENSITY_PADDINGS },
+    template: `
+      <div lang="en" [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 32px; overflow-wrap: break-word;">
+        @for (block of densities; track block.density) {
+          <div [attr.data-density]="block.density">
+            <lc-container size="sm">
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                @for (card of block.cards; track card.padding) {
+                  <lc-card variant="outlined" [padding]="card.padding">
+                    <p style="margin: 0;">{{ block.density }} · {{ card.padding }} · {{ card.px }}&nbsp;px</p>
+                  </lc-card>
+                }
+              </div>
+            </lc-container>
+          </div>
+        }
+      </div>
+      ${LARGE_TEXT_STYLE}`,
+  }),
+};
+
+/** A link card and a collapsible card whose titles are wider than the title column at 200 % text. */
+const longTitleCards = (lang: 'de' | 'en', link: string, linkText: string, rules: string, rulesText: string) => `
+  <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
+    <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="${link}" href="#/sources/usm">
+      <p style="margin: 0; font-size: var(--font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--color-text-secondary);">${linkText}</p>
+    </lc-card>
+    <lc-card variant="outlined" [headingLevel]="2" icon="file-text" iconSize="sm" title="${rules}" [collapsible]="true">
+      <p style="margin: 0; font-size: var(--font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--color-text-secondary);">${rulesText}</p>
+    </lc-card>
+  </div>`;
+
+/**
+ * 3.60.1 (request 084, WCAG 1.4.4): the card's own title on a phone with large
+ * text. It takes a line of its own under the icon when it doesn't fit beside it;
+ * only a word wider than that line breaks, inside the card.
+ */
+export const TitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
+  name: 'Card Titles at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: { textSize: textSizeArgType },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          '3.60.1 (request 084): `title` in a link card (`href`, `icon`) and in a `collapsible` card (`iconSize="sm"`) at 200 % root text. A title that doesn\'t fit beside its icon takes the line under it, so „Zuordnung“ and "management" stay whole at 360 px; a word wider than that line breaks inside the card, from 12 letters with a hyphen in the page\'s `lang`. Before, "Service management" ended 40 px past the card and „Zuordnung“ lay on the chevron. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+        ${longTitleCards('de', 'Leistungsverrechnung', 'Schlüssel und Mengen aus der Leistungsverrechnung.', 'Direkte Zuordnung', 'Kosten gehen ohne Schlüssel an eine Kostenstelle.')}
+        ${longTitleCards('en', 'Service management', 'Keys and quantities from service management.', 'Direct allocation', 'Costs go to one cost centre without a key.')}
+      </div>
+      ${LARGE_TEXT_STYLE}`,
+  }),
+};
+
+/** Three heads whose parts don't fit on one line at 200 % text: icon and badge, badge and action, icon, action and chevron. */
+const fullHeadCards = (
+  lang: 'de' | 'en',
+  source: { title: string; badge: string; subtitle: string; text: string },
+  members: { title: string; subtitle: string; action: string; text: string },
+  centres: { title: string; subtitle: string; action: string; text: string },
+) => `
+  <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
+    <lc-card variant="outlined" [headingLevel]="2" icon="database" iconSize="sm" iconVariant="subtle" title="${source.title}" subtitle="${source.subtitle}">
+      <lc-badge card-badge variant="warning" [rounded]="true" [dot]="true">${source.badge}</lc-badge>
+      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${source.text}</p>
+    </lc-card>
+    <lc-card variant="outlined" [headingLevel]="2" title="${members.title}" badge="12" subtitle="${members.subtitle}">
+      <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />${members.action}</lc-button>
+      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${members.text}</p>
+    </lc-card>
+    <lc-card variant="outlined" [headingLevel]="2" icon="file-text" iconSize="sm" title="${centres.title}" subtitle="${centres.subtitle}" [collapsible]="true">
+      <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="${centres.action}">
+        <lc-icon name="plus" size="sm" [decorative]="true" />
+      </lc-button>
+      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${centres.text}</p>
+    </lc-card>
+  </div>`;
+
+/**
+ * 3.60.1 (request 084, Q-1, WCAG 1.4.4): the card head with a badge, an action
+ * and the chevron at enlarged text. Its parts wrap inside the head.
+ */
+export const HeadsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
+  name: 'Card Heads at 200 % Text (phone)',
+  decorators: [moduleMetadata({ imports: [ButtonComponent] })],
+  args: { textSize: '200%' },
+  argTypes: { textSize: textSizeArgType },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          "3.60.1 (request 084): three heads at 200 % root text: an `icon` with an `lc-badge` in `[card-badge]`, a `badge` count with a `[card-header-action]` button, and a `collapsible` card with an icon-only action. From 125 % text size (a 20 px root), at every width, icon, title, action and chevron wrap inside the head where they don't fit on one line, and the badge wraps under the title; the chevron stays at the end of the action's line, or of the title's line without an action. Before, a badge ended up to 188 px past the card and an action lay on the title. At 100 % (`textSize`) nothing changes. CSS only, so it holds before JavaScript. German, then English. Open it in the canvas at 360 or 320 px.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+        ${fullHeadCards(
+          'de',
+          { title: 'Datenquelle', badge: 'Veraltet', subtitle: 'Zuletzt vor 3 Tagen abgeglichen', text: 'Die Zahlen können abweichen.' },
+          { title: 'Mitglieder', subtitle: 'Personen mit Zugriff', action: 'Einladen', text: 'Zwei Einladungen sind offen.' },
+          { title: 'Kostenstellen', subtitle: '7 Regeln', action: 'Regel hinzufügen', text: 'Die Regeln gelten ab Januar.' },
+        )}
+        ${fullHeadCards(
+          'en',
+          { title: 'Data source', badge: 'Out of date', subtitle: 'Last synced 3 days ago', text: 'The figures may differ.' },
+          { title: 'Members', subtitle: 'People with access', action: 'Invite', text: 'Two invitations are open.' },
+          { title: 'Cost centres', subtitle: '7 rules', action: 'Add rule', text: 'The rules apply from January.' },
+        )}
+      </div>
+      ${LARGE_TEXT_STYLE}`,
+  }),
 };

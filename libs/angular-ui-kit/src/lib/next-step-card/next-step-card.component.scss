@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // The host is a size container: the narrow layout (TD-1) follows the card's
 // own width, not the viewport, so the card works in a phone page, a side
 // column and a dialog alike. A size container contributes no intrinsic width,
@@ -163,9 +165,17 @@
     border-top: 1px solid var(--color-border-subtle, var(--color-border));
     font-size: var(--typography-font-size-xs, 0.8125rem);
     color: var(--color-text-tertiary);
+    overflow-wrap: break-word;
 
     &:empty {
       display: none;
+    }
+
+    // 3.60.1 (request 084, D-11): a word wider than the whole line (an e-mail
+    // address at 200 % text) breaks instead of leaving the card. `max-width`
+    // caps the item's automatic minimum at the line, so nothing else breaks.
+    :host ::ng-deep :where(&) > * {
+      max-width: 100%;
     }
   }
 
@@ -390,6 +400,14 @@
     --lc-nsc-narrow-actions-offset: 0.25rem;
 
     padding: 1.5rem;
+  }
+
+  // 3.60.1 (request 084): on a phone the soft card's padding stops at 24 px,
+  // as the density tokens do, so larger text keeps its column.
+  @media (max-width: 480.98px) {
+    .lc-next-step-card--soft {
+      padding: mix.capped(1.5rem);
+    }
   }
 }
 

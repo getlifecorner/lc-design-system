@@ -15,6 +15,8 @@ import { NextStepCardComponent, type NextStepCardTone } from './next-step-card.c
 import { ButtonComponent } from '../button/button.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
 import { IconComponent } from '../icon/icon.component';
+import { ContainerComponent } from '../container/container.component';
+import { InputComponent } from '../input/input.component';
 
 /** The three states of the monthly snapshot in the *Focus After Action* story. */
 const SNAPSHOT_STEPS: readonly { tone: NextStepCardTone; icon: string; title: string; message: string; action: string }[] = [
@@ -604,3 +606,52 @@ export const FocusAfterAction: Story = {
   },
 };
 
+/** One language of the waitlist sign-up (life-os website): a card with a field and its action, in the page container. */
+const joinCard = (lang: 'de' | 'en', title: string, message: string, label: string, action: string) => `
+  <lc-container lang="${lang}" size="sm">
+    <lc-next-step-card variant="default" tone="primary" icon="mail" titleTag="h2" [announce]="false"
+      cardTitle="${title}" message="${message}">
+      <lc-input slot="body" type="email" size="lg" label="${label}" autocomplete="email" />
+      <lc-button slot="actions" size="lg">${action}</lc-button>
+    </lc-next-step-card>
+  </lc-container>`;
+
+/**
+ * 3.60.1 (request 084, life-os G-WP7): a form field in the card on a phone
+ * with large text. Below 481 px the gutter and the card padding keep their px
+ * value, so the field keeps its width.
+ */
+export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryTextSize; density: 'compact' | 'cosy' | 'comfortable' }> = {
+  name: 'Form Field at 200 % Text (phone)',
+  decorators: [moduleMetadata({ imports: [ContainerComponent, InputComponent, ButtonComponent] })],
+  args: { textSize: '200%', density: 'comfortable' },
+  argTypes: {
+    textSize: textSizeArgType,
+    density: {
+      control: 'inline-radio',
+      options: ['compact', 'cosy', 'comfortable'],
+      description:
+        "`data-density` on the wrapper (the life-os website runs `comfortable`): gutter and card padding 12 / 16 / 24 px below 481 px, at both text sizes. Story only, not a component input",
+      table: { defaultValue: { summary: "'comfortable'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize', 'density'] },
+    docs: {
+      description: {
+        story:
+          '3.60.1 (request 084, life-os G-WP7): the waitlist sign-up of the life-os website, an `lc-input` in `[slot=body]` and an `lc-button` in `[slot=actions]` inside `lc-container size="sm"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter and the card padding (24 px each) no longer grow with the text, so the field is 259 px wide at 360 px (was 163) and 219 px at 320 px (was 123). At 100 % (`textSize`) and from 481 px nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
+        ${joinCard('de', 'Auf die Warteliste', 'Wir schreiben dir, sobald ein Platz frei ist.', 'E-Mail-Adresse', 'Eintragen')}
+        ${joinCard('en', 'Join the waitlist', 'We will write to you when there is a place.', 'Email address', 'Sign up')}
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};

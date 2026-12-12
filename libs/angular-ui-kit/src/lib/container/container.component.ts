@@ -16,7 +16,8 @@ export type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full';
  * caps at the `--lc-content-max-width` token (1536px) — the widest step
  * before `full`, for data-dense pages that `xl` squeezes but `full` stretches
  * across ultrawide displays. Padding follows the `--lc-density-padding-*`
- * tokens and steps up at 640px / 1024px.
+ * tokens and steps up at 640px / 1024px; below 481 px the gutter doesn't grow
+ * with the text size (3.60.1).
  *
  * @example
  * ```html
