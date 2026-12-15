@@ -159,3 +159,12 @@
     --lc-density-padding-md: #{mix.capped(1.25rem)};
   }
 }
+
+// ── inset=false (3.61, request 085 AC-17/18, ADR-0047) ──────────────────────
+// No inline padding, so the first control lines up with the page title and
+// the cards. The class is set only on an unpainted toolbar (transparent, no
+// `around` border): on paint the padding stays. Block padding unchanged.
+// Appended; (0,2,0) beats the base and the density rules.
+.lc-toolbar.lc-toolbar--flush {
+  padding-inline: 0;
+}

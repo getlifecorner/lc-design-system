@@ -26,6 +26,7 @@
       @if (heading()) {
         <header class="lc-drawer__header">
           <h2 class="lc-drawer__heading">{{ heading() }}</h2>
+          <ng-content select="[drawer-header-end]" />
           <button
             type="button"
             class="lc-drawer__close"

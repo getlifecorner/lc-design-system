@@ -686,6 +686,38 @@ const EXPECT_IN_HTML = [
       && /\bbody\s*\{[^}]*--_lc-text-enlarged:\s*clamp\(0px,\s*\(1rem - 20px\)\s*\*\s*1000\s*\+\s*1px,\s*1px\)/.test(html)
       && /@container\s+style\(--_lc-text-enlarged:\s*1px\)\s*\{\s*\.card__header\[_ngcontent-[^\]]*\]\s*\{[^}]*flex-wrap:\s*wrap/.test(html);
   }],
+  // 3.61 (request 085, probe-361.ts, AC-30): lc-month-grid's twelve buttons, their names and one Tab stop before JS (ST-2).
+  ['month grid: 12 month buttons in a named group, German names with year and state, one Tab stop, the column rules before JS (ST-2)', (html) => {
+    const m = html.match(/<div(?=[^>]*\sid="compat-month-361")[^>]*>([^]*?)<\/lc-month-grid>/)?.[1] ?? '';
+    const buttons = m.match(/<button(?=[^>]*\stype="button")(?=[^>]*\sclass="[^"]*\blc-month-grid__cell\b)[^>]*>/g) ?? [];
+    return /<div(?=[^>]*\srole="group")(?=[^>]*\saria-label="Kontoauszüge 2026")[^>]*>/.test(m)
+      && buttons.length === 12
+      && buttons.filter((b) => /\stabindex="0"/.test(b)).length === 1
+      && buttons.filter((b) => /\stabindex="-1"/.test(b)).length === 11
+      && /<span[^>]*\sclass="lc-month-grid__month"[^>]*>Feb\.<\/span><span[^>]*\sclass="lc-month-grid__sr"[^>]*> 2026, fehlt<\/span>/.test(m)
+      && /<span[^>]*\sclass="lc-month-grid__month"[^>]*>März<\/span><span[^>]*\sclass="lc-month-grid__sr"[^>]*> 2026, vorhanden<\/span>/.test(m)
+      && /lc-month-grid__cell--neutral/.test(m)
+      && /@container\s*\(\s*min-width:\s*60rem\s*\)\s*\{\s*\.lc-month-grid__list\[_ngcontent-[^\]]*\]\s*\{\s*grid-template-columns:\s*repeat\(12,/.test(html);
+  }],
+  // 3.61 (request 085, AC-4, AC-8, AC-17, AC-37): CSS-only items hold in prerendered HTML.
+  ['table currentRowKey: exactly that row is aria-current="true", the bar rule before JS (datenlandkarte-prove)', (html) => {
+    const t = html.match(/<div(?=[^>]*\sid="compat-table-361")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
+    return (t.match(/<tr[^>]*\saria-current="true"[^>]*>/g) ?? []).length === 1
+      && /<tr[^>]*\saria-current="true"[^>]*>[^]*?Juni/.test(t)
+      && /tr\[aria-current=(["']?)true\1\][^{>]*>\s*(?:\[_ngcontent-[^\]]*\])?:first-child[^{]*\{\s*box-shadow:\s*inset 3px 0 0 var\(--color-primary-600\)/.test(html);
+  }],
+  ['app page asideFill: the class with a named aside and its sticky rule before JS (agent window)', (html) =>
+    /<lc-app-page(?=[^>]*\sid="compat-page-361")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--aside-fill\b)[^>]*>/.test(html)
+      && /\.lc-app-page--aside-fill\[_ngcontent-[^\]]*\]\s*>\s*\.lc-app-page__aside\[_ngcontent-[^\]]*\]\s*\{\s*position:\s*sticky;/.test(html)],
+  ['toolbar inset=false: the flush class on a transparent toolbar and its rule before JS (page title alignment)', (html) =>
+    /<div(?=[^>]*\sid="compat-toolbar-361")[^>]*>(?:<!--[^]*?-->|\s)*<lc-toolbar(?=[^>]*\sclass="[^"]*\blc-toolbar--flush\b)[^>]*>/.test(html)
+      && /\.lc-toolbar\.lc-toolbar--flush\s*\{\s*padding-inline:\s*0;?\s*\}/.test(html)],
+  ['next-step card stacked built-in actions: the primary before the secondary in the HTML (statement import)', (html) => {
+    const n = html.match(/<div(?=[^>]*\sid="compat-nsc-361")[^>]*>([^]*?)<\/lc-next-step-card>/)?.[1] ?? '';
+    const primary = n.indexOf('Hochladen');
+    const secondary = n.indexOf('Später');
+    return primary > -1 && secondary > primary;
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

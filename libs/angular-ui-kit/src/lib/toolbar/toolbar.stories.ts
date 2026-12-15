@@ -117,6 +117,12 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
       description: 'Pin to top of scroll container.',
       table: { defaultValue: { summary: 'false' } },
     },
+    inset: {
+      control: 'boolean',
+      description:
+        'Inline padding (3.61, fragen-2026-12-15 row 6). `false`: no inline padding at any density, so the first control lines up with a page title or cards. Only on an unpainted toolbar: with `background="surface"`/`"muted"` or `border="around"` the padding stays. Block padding is unchanged.',
+      table: { defaultValue: { summary: 'true' } },
+    },
   },
 };
 export default meta;
@@ -389,5 +395,70 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
         ${actionBars('en', '42 items', ['Sort', 'Group', 'Filter'], 'Cancel', 'Save')}
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
+/** 3.61 (request 085, fragen-2026-12-15 row 6): a toolbar without inline padding under a page title, above cards. */
+const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: string, card: string) => `
+  <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--color-border);">
+    <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--color-text-primary);">${title}</h2>
+    <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
+      <lc-button slot="start" variant="secondary" size="sm">${filter}</lc-button>
+      <lc-button slot="end" variant="primary" size="sm">${add}</lc-button>
+    </lc-toolbar>
+    <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-secondary);">${card}</div>
+  </section>`;
+
+export const FlushWithPageTitle: Story = {
+  name: 'Flush With Page Title',
+  args: { inset: false, density: 'cosy' },
+  parameters: {
+    controls: { include: ['inset', 'density'] },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 6, AC-17): `[inset]="false"` on a transparent toolbar between a page title and cards: no inline padding at `compact`, `cosy` and `comfortable`, so the first button starts at the title\'s and the card\'s edge (14 px further out than before at `cosy`). The second block is `dir="rtl"`: the edges mirror. Block padding and gaps are unchanged; `inset` defaults to `true` (as before).',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
+        ${flushBlock('ltr', 'Fragen', 'Filter', 'Neue Frage', 'Frühere Gespräche')}
+        ${flushBlock('rtl', 'أسئلة', 'تصفية', 'سؤال جديد', 'محادثات سابقة')}
+      </div>`,
+  }),
+};
+
+export const FlushOnPaint: Story = {
+  name: 'Flush On Paint',
+  args: { inset: false, density: 'cosy' },
+  parameters: {
+    controls: { include: ['inset', 'density'] },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, AC-18): `[inset]="false"` on a painted toolbar has no effect: with `background="muted"` and with `border="around"` the inline padding stays, so the controls never touch a painted or bordered edge. The transparent toolbar at the top is flush, for comparison.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
+          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
+        </lc-toolbar>
+        <lc-toolbar [inset]="inset" [density]="density" background="muted" border="none">
+          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
+        </lc-toolbar>
+        <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="around">
+          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
+        </lc-toolbar>
+      </div>`,
   }),
 };

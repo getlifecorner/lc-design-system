@@ -43,6 +43,12 @@ const meta: Meta<SwitchComponent> = {
         'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 14 px secondary text; a tap on it toggles too. Empty renders no element.',
       table: { defaultValue: { summary: "''" } },
     },
+    describedBy: {
+      control: 'text',
+      description:
+        'Ids of elements outside the switch that describe it (space-separated), e.g. the reason a switch is locked, below a list. `aria-describedby` lists the help id first, then these. Empty adds nothing (3.61).',
+      table: { defaultValue: { summary: "''" } },
+    },
   },
   parameters: {
     docs: {
@@ -295,6 +301,36 @@ export const LabelSide: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
         <div style="display: flex; flex-direction: column; gap: 8px;">${sideRows('')}</div>
         <div dir="rtl" style="display: flex; flex-direction: column; gap: 8px;">${sideRows('RTL, ')}</div>
+      </div>`,
+  }),
+};
+
+/**
+ * 3.61 (request 085 AC-3, finligence datenlandkarte-prove-2026-12-12 row 2):
+ * the last switch that is on is locked; the sentence below the list says why,
+ * and `describedBy` ties it to the switch.
+ */
+export const DescribedByReasonDe: Story = {
+  name: 'Described By Reason DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, finligence „Quellen ordnen“): the last source that is on can’t be turned off, so its switch is disabled. The reason stands once below the list, not in every row; `describedBy="quellen-grund"` ties it to the locked switch, so a screen reader reads „Kontoauszüge, Schalter, ein, gedimmt, Mindestens eine Quelle muss eingeschaltet bleiben.“ With `helpText` as well, the help text is read first, then the reason.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 8px; max-width: 480px;">
+        <h3 id="quellen-titel" style="margin: 0; font-size: var(--font-size-base); font-weight: var(--font-weight-semibold);">Quellen</h3>
+        <ul aria-labelledby="quellen-titel" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
+          <li><lc-switch label="Kontoauszüge" [checked]="true" [disabled]="true" describedBy="quellen-grund" /></li>
+          <li><lc-switch label="Belege aus dem Postfach" /></li>
+          <li><lc-switch label="Verträge" helpText="Nur Verträge mit Laufzeit." /></li>
+        </ul>
+        <p id="quellen-grund" style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
       </div>`,
   }),
 };

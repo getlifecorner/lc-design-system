@@ -227,6 +227,12 @@ The Table component displays structured data in rows and columns with advanced d
         '3.36: one `<tfoot>` row below all data rows (a record of the data shape, e.g. a sum), with the columns, formatters and `lcTableCell` templates (`footer: true`); never sorted, filtered, paged, selected or counted; first cell is the row header',
       table: { defaultValue: { summary: 'undefined' } },
     },
+    currentRowKey: {
+      control: 'text',
+      description:
+        '3.61 (request 085, finance-intelligence kosten-prove-2026-12-14 row 1): the row whose `idKey` value equals it (as text) is the current one: `aria-current="true"` and a 3 px `--color-primary-600` bar at its inline-start edge (right in RTL; `Highlight` in forced colours). Not selection; it never pages, filters or scrolls. Needs `idKey`; unset, empty or unknown marks nothing',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     hasChildrenKey: {
       control: 'text',
       description:
@@ -1960,5 +1966,103 @@ export const RowActionLoadingIconOnly: Story = {
         ></lc-table>
       </div>
     `,
+  }),
+};
+
+const supplierColumns: TableColumn[] = [
+  { key: 'name', label: 'Lieferant', sortable: true },
+  { key: 'contracts', label: 'Verträge', align: 'end' },
+  { key: 'plan', label: 'Plan in €', align: 'end', sortable: true },
+  { key: 'actual', label: 'Ist in €', align: 'end', sortable: true },
+];
+const supplierData = [
+  { key: '100610', name: 'Bürobedarf Nord GmbH', contracts: 2, plan: '18.400', actual: '17.950' },
+  { key: '100620', name: 'Stadtwerke Beispielstadt', contracts: 3, plan: '42.000', actual: '44.310' },
+  { key: '100630', name: 'Cloud Hosting Rhein-Main AG', contracts: 1, plan: '36.000', actual: '35.880' },
+  { key: '100640', name: 'Druckerei Süd KG', contracts: 4, plan: '9.600', actual: '11.240' },
+  { key: '100650', name: 'Reinigungsdienst Sauber & Co.', contracts: 1, plan: '14.400', actual: '14.400' },
+];
+
+/**
+ * 3.61 (request 085 AC-4…AC-7, finance-intelligence „Kosten“, card „Ist je
+ * Lieferant“): a jump from „Verträge“ lands on one supplier; `currentRowKey`
+ * marks that row. The buttons move the mark like a new jump would.
+ */
+@Component({
+  selector: 'lc-table-current-row-demo',
+  standalone: true,
+  imports: [TableComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; gap: 12px;">
+      <lc-table
+        [columns]="columns"
+        [data]="data"
+        idKey="key"
+        [currentRowKey]="current()"
+        variant="striped"
+        [hoverable]="true"
+        [selectable]="true"
+        caption="Ist je Lieferant"
+        selectAllAriaLabel="Alle Zeilen auswählen"
+        selectRowAriaLabel="Zeile auswählen"
+      />
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <lc-button variant="secondary" size="sm" (clicked)="current.set('100620')">Stadtwerke markieren</lc-button>
+        <lc-button variant="secondary" size="sm" (clicked)="current.set('100640')">Druckerei markieren</lc-button>
+        <lc-button variant="outline" size="sm" (clicked)="current.set(undefined)">Markierung entfernen</lc-button>
+      </div>
+    </div>
+  `,
+})
+class TableCurrentRowDemoComponent {
+  protected readonly columns = supplierColumns;
+  protected readonly data = supplierData;
+  protected readonly current = signal<string | undefined>('100620');
+}
+
+export const CurrentRowDe: Story = {
+  name: 'Current Row DE',
+  decorators: [moduleMetadata({ imports: [TableCurrentRowDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, finance-intelligence kosten-prove-2026-12-14 row 1): a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--color-primary-600` (dark: primary-300), at least 5.34:1 (light) and 8.14:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-table-current-row-demo />` }),
+};
+
+export const CurrentRowRtlTree: Story = {
+  name: 'Current Row RTL Tree',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085 AC-5): in `dir="rtl"` the bar sits on the physical right, at the row\'s start edge; in tree mode the current row is a child row (`role="row"`), with `size="sm"`. In forced colours the bar is a `Highlight` border.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'name', label: 'Lieferant' },
+        { key: 'actual', label: 'Ist in €', align: 'end' },
+      ],
+      data: [
+        { key: 'energie', parent: '', name: 'Energie', actual: '44.310' },
+        { key: '100620', parent: 'energie', name: 'Stadtwerke Beispielstadt', actual: '44.310' },
+        { key: 'it', parent: '', name: 'IT', actual: '35.880' },
+        { key: '100630', parent: 'it', name: 'Cloud Hosting Rhein-Main AG', actual: '35.880' },
+      ],
+    },
+    template: `
+      <div dir="rtl" lang="de">
+        <lc-table [columns]="columns" [data]="data" idKey="key" parentKey="parent" currentRowKey="100620" size="sm" variant="bordered" caption="Ist je Lieferant" />
+      </div>`,
   }),
 };

@@ -1,0 +1,32 @@
+<div class="lc-month-grid__group" role="group" [attr.aria-label]="groupLabel()">
+  <ol class="lc-month-grid__list">
+    @for (cell of cells(); track cell.month; let i = $index) {
+      <li class="lc-month-grid__item">
+        <button
+          #cell
+          type="button"
+          class="lc-month-grid__cell lc-month-grid__cell--{{ cell.state }}"
+          [attr.tabindex]="i === current() ? 0 : -1"
+          (click)="onClick(i)"
+          (focus)="onFocus(i)"
+          (keydown)="onKeydown($event, i)"
+        >
+          <span class="lc-month-grid__month">{{ cell.name }}</span><span class="lc-month-grid__sr">{{ cell.rest }}</span>
+          <span class="lc-month-grid__mark lc-month-grid__mark--{{ cell.state }}" aria-hidden="true"></span>
+          @if (cell.label) {
+            <span class="lc-month-grid__label"><span class="lc-month-grid__sr">, </span>{{ cell.label }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ol>
+  @if (legend()) {
+    <ul class="lc-month-grid__legend">
+      @for (item of legendItems(); track item.state) {
+        <li class="lc-month-grid__legend-item">
+          <span class="lc-month-grid__mark lc-month-grid__mark--{{ item.state }}" aria-hidden="true"></span>{{ item.word }}
+        </li>
+      }
+    </ul>
+  }
+</div>

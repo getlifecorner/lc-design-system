@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK, ICON_INFORMATION_CIRCLE } from '@lifecorner/angular-ui-kit/icons';
@@ -101,7 +102,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
 @Component({
   selector: 'lc-next-step-card',
   standalone: true,
-  imports: [ButtonComponent, IconComponent],
+  imports: [ButtonComponent, IconComponent, NgTemplateOutlet],
   // Its default `icon` and the action glyphs.
   viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK])],
   templateUrl: './next-step-card.component.html',
@@ -172,7 +173,12 @@ export class NextStepCardComponent implements AfterViewChecked {
   /** Message below the title. For markup, use the default slot instead. */
   message = input<string>();
 
-  /** Label of the primary action. Omit to render no primary button. */
+  /**
+   * Label of the primary action. Omit to render no primary button.
+   * `[slot='actions']` replaces all built-in actions: with projected actions
+   * neither the primary, the secondary nor the link is rendered.
+   * @default undefined
+   */
   primaryLabel = input<string>();
 
   /** Optional leading icon of the primary action. */
@@ -190,12 +196,36 @@ export class NextStepCardComponent implements AfterViewChecked {
   /** Why the primary action is disabled — shown as tooltip on the button. */
   primaryDisabledReason = input<string>('');
 
-  /** Label of the ghost secondary action (rendered with a chevron). */
+  /**
+   * Label of the ghost secondary action (rendered with a chevron). Inline it
+   * stands before the primary; with `actionsLayout="stacked"` after it (3.61:
+   * the primary first). `[slot='actions']` replaces all built-in actions:
+   * `secondaryLabel` isn't rendered beside projected actions; project the
+   * secondary too.
+   * @default undefined
+   */
   secondaryLabel = input<string>();
 
   /**
+   * Disables the secondary action (3.61, ST-9), like `primaryDisabled`: no
+   * `secondaryClick`, and it REQUIRES `secondaryDisabledReason` (a dev
+   * warning without one).
+   * @default false
+   */
+  secondaryDisabled = input<boolean>(false);
+
+  /**
+   * Why the secondary action is disabled (3.61), reachable on the button as
+   * the primary's reason is (`lc-button` `disabledReason`).
+   * @default ''
+   */
+  secondaryDisabledReason = input<string>('');
+
+  /**
    * Label of an external link rendered instead of the primary button
-   * (opens in a new tab). Requires `linkHref`.
+   * (opens in a new tab). Requires `linkHref`. `[slot='actions']` replaces
+   * all built-in actions, the link included.
+   * @default undefined
    */
   linkLabel = input<string>();
 
@@ -283,6 +313,14 @@ export class NextStepCardComponent implements AfterViewChecked {
         console.warn(
           '[lc-next-step-card] `primaryDisabled` is set without a `primaryDisabledReason`. ' +
             'A disabled primary action must explain why (shown as tooltip).',
+        );
+      }
+    });
+    effect(() => {
+      if (isDevMode() && this.secondaryDisabled() && !this.secondaryDisabledReason()) {
+        console.warn(
+          '[lc-next-step-card] `secondaryDisabled` is set without a `secondaryDisabledReason`. ' +
+            'A disabled secondary action must explain why (shown as tooltip).',
         );
       }
     });

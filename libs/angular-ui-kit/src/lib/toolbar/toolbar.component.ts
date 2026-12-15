@@ -139,6 +139,17 @@ export class ToolbarComponent {
    */
   readonly sticky = input<boolean>(false);
 
+  /**
+   * Inline padding (3.61, ADR-0047, fragen-2026-12-15 row 6). `false`: no
+   * inline padding at any density, so the first control stands on the edge
+   * of the content around it (a page title, cards). Only on an unpainted
+   * toolbar: with `background="surface"`/`"muted"` or `border="around"` the
+   * padding stays, so controls never touch a painted edge. Block padding is
+   * unchanged.
+   * @default true
+   */
+  readonly inset = input<boolean>(true);
+
   protected readonly hostClasses = computed(() =>
     [
       'lc-toolbar',
@@ -148,6 +159,7 @@ export class ToolbarComponent {
       `lc-toolbar--align-${this.align()}`,
       this.wrap() ? 'lc-toolbar--wrap' : null,
       this.sticky() ? 'lc-toolbar--sticky' : null,
+      !this.inset() && this.background() === 'transparent' && this.border() !== 'around' ? 'lc-toolbar--flush' : null,
     ]
       .filter(Boolean)
       .join(' '),

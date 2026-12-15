@@ -382,6 +382,17 @@ export class TooltipDirective implements OnDestroy {
       .withPositions(this.getPositions());
     this.positionStrategy = positionStrategy;
 
+    // 3.61 (request 085, 084-B1): after every placement (open, flip, scroll,
+    // resize) keep the panel inside the viewport. The CDK's push can leave a
+    // panel past the edge (large text on a phone); its own transform stays.
+    const apply = positionStrategy.apply.bind(positionStrategy);
+    positionStrategy.apply = () => {
+      // The CDK measures the pane without the last clamp
+      this.overlayRef?.overlayElement?.style.removeProperty('translate');
+      apply();
+      this.clampToViewport();
+    };
+
     // Keep the tooltip element's position class in sync with the side the
     // overlay actually chose (it flips at viewport edges)
     this.positionSubscription = positionStrategy.positionChanges.subscribe((change) => {
@@ -393,6 +404,25 @@ export class TooltipDirective implements OnDestroy {
       positionStrategy,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
     }) as OverlayRef;
+  }
+
+  /**
+   * Moves the pane back inside the viewport when the panel ends past an edge,
+   * with the CSS `translate` property on top of the CDK's placement (rounded
+   * up to 0.5 px, never past the opposite edge). A panel that fits leaves the
+   * pane's style exactly as the CDK set it (3.61, request 085, 084-B1).
+   */
+  private clampToViewport(): void {
+    const pane = this.overlayRef?.overlayElement;
+    if (!pane) return;
+    const panel = (this.tooltipRef?.location.nativeElement as HTMLElement | undefined) ?? pane;
+    const root = pane.ownerDocument?.documentElement;
+    if (!root) return;
+    const rect = panel.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    const dx = clampShift(rect.left, rect.right, root.clientWidth);
+    const dy = clampShift(rect.top, rect.bottom, root.clientHeight);
+    if (dx || dy) pane.style.setProperty('translate', `${dx}px ${dy}px`);
   }
 
   /** Preferred position first, then the fallbacks the overlay may flip to. */
@@ -473,4 +503,15 @@ export class TooltipDirective implements OnDestroy {
       this.overlayRef = undefined;
     }
   }
+}
+
+/**
+ * The shift that brings `[start, end]` inside `[0, size]`: the overflow past
+ * one edge rounded up to 0.5 px, but never past the other edge; 0 when it fits.
+ */
+function clampShift(start: number, end: number, size: number): number {
+  const up = (value: number) => Math.ceil(value * 2) / 2;
+  if (end > size) return -Math.min(up(end - size), Math.max(0, start));
+  if (start < 0) return Math.min(up(-start), Math.max(0, size - end));
+  return 0;
 }

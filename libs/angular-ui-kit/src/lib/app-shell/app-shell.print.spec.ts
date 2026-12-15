@@ -33,7 +33,9 @@ describe('print rules of lc-app-shell and lc-header (3.50)', () => {
       '@media print { .lc-app-shell { --_clearance: var(--lc-app-shell-bottom-clearance, 0px); min-height: 0; background-image: var(--lc-app-shell-bg-image, none); }' +
         ` .lc-app-shell, ${fullHeight} { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "body" "end"; }` +
         ` .lc-app-shell > .lc-app-shell__nav, ${fullHeight} > .lc-app-shell__nav { display: none; }` +
-        ` .lc-app-shell > .lc-app-shell__footer, ${fullHeight} > .lc-app-shell__footer { padding-left: env(safe-area-inset-left, 0px); } }`,
+        ` .lc-app-shell > .lc-app-shell__footer, ${fullHeight} > .lc-app-shell__footer { padding-left: env(safe-area-inset-left, 0px); }` +
+        // 3.61 (085 AC-11): the block also hides `[shell-bottom-bar]` in print, like the bottom nav.
+        ' :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] { display: none; } }',
     ]);
   });
 

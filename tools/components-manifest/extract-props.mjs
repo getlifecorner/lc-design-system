@@ -12,9 +12,14 @@
  *   models   model(), model.required()   — two-way: [(name)], emits nameChange
  *   outputs  output(), outputFromObservable(), @Output() EventEmitter<T>
  * plus the JSDoc of each member and the interfaces / type aliases the file
- * exports (the types the props refer to).
+ * exports (the types the props refer to). 3.61 (request 085, ST-4): an exported
+ * interface that extends a kit interface (`ListItem extends ItemRowState`)
+ * also prints the inherited members it doesn't declare, with their JSDoc,
+ * after its own (`resolveInterface`, see `kitInterfaceResolver`).
  */
 import ts from 'typescript';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const INPUT_FNS = new Set(['input', 'model']);
 const OUTPUT_FNS = new Set(['output', 'outputFromObservable']);
@@ -189,11 +194,87 @@ function extractClass(classDecl, sourceFile) {
 }
 
 /**
+ * The members an interface inherits from the kit interfaces it extends (by a
+ * plain name, no type arguments), skipping the ones it declares itself; deeper
+ * bases follow. Printed with their JSDoc (first paragraph), under a
+ * `// from <Base>` line, in the printer's 4-space indent.
+ */
+function inheritedLines(decl, sourceFile, resolveInterface, printer, own = null, seen = new Set()) {
+  const declared = own ?? new Set(decl.members.map((m) => memberName(m, sourceFile)).filter(Boolean));
+  const lines = [];
+  for (const clause of decl.heritageClauses ?? []) {
+    if (clause.token !== ts.SyntaxKind.ExtendsKeyword) continue;
+    for (const type of clause.types) {
+      if (!ts.isIdentifier(type.expression) || type.typeArguments?.length) continue;
+      const name = type.expression.text;
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const base = resolveInterface?.(name);
+      if (!base) continue;
+      const block = [];
+      for (const member of base.node.members) {
+        const key = memberName(member, base.sourceFile);
+        if (!key || declared.has(key)) continue;
+        declared.add(key);
+        const doc = docOf(member, base.sourceFile);
+        if (doc) block.push(`    /** ${doc} */`);
+        block.push(`    ${printer.printNode(ts.EmitHint.Unspecified, member, base.sourceFile).trim()}`);
+      }
+      if (block.length) lines.push(`    // from ${name}`, ...block);
+      lines.push(...inheritedLines(base.node, base.sourceFile, resolveInterface, printer, declared, seen));
+    }
+  }
+  return lines;
+}
+
+/** Inserts the inherited members before the closing brace of a printed interface. */
+function withInherited(printed, decl, sourceFile, resolveInterface, printer) {
+  const lines = resolveInterface ? inheritedLines(decl, sourceFile, resolveInterface, printer) : [];
+  if (!lines.length) return printed;
+  const end = printed.lastIndexOf('}');
+  return `${printed.slice(0, end)}${lines.join('\n')}\n${printed.slice(end)}`;
+}
+
+/**
+ * Finds exported interfaces by name in the kit's source (`libs/angular-ui-kit/src/lib`),
+ * for `extractComponentApi`'s `resolveInterface`. A name exported by more than one
+ * file resolves to nothing (no guessing). Specs and stories are skipped.
+ * @param {string} libDir
+ * @returns {(name: string) => { node: ts.InterfaceDeclaration, sourceFile: ts.SourceFile } | undefined}
+ */
+export function kitInterfaceResolver(libDir) {
+  const files = new Map();
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.ts$/.test(entry.name) && !/\.(spec|stories)\.ts$/.test(entry.name)) {
+        const text = readFileSync(path, 'utf-8');
+        for (const match of text.matchAll(/^export interface (\w+)/gm)) {
+          files.set(match[1], files.has(match[1]) ? null : { path, text });
+        }
+      }
+    }
+  };
+  walk(libDir);
+  const cache = new Map();
+  return (name) => {
+    const file = files.get(name);
+    if (!file) return undefined;
+    if (!cache.has(file.path)) cache.set(file.path, ts.createSourceFile(file.path, file.text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS));
+    const sourceFile = cache.get(file.path);
+    const node = sourceFile.statements.find((s) => ts.isInterfaceDeclaration(s) && s.name.text === name);
+    return node ? { node, sourceFile } : undefined;
+  };
+}
+
+/**
  * @param {string} source  TypeScript source of a component/directive file
  * @param {string} [fileName]
+ * @param {{ resolveInterface?: ReturnType<typeof kitInterfaceResolver> }} [options]
  * @returns {{ classes: Array<{ name: string, selector?: string, inputs: object[], outputs: object[] }>, types: string[] }}
  */
-export function extractComponentApi(source, fileName = 'component.ts') {
+export function extractComponentApi(source, fileName = 'component.ts', { resolveInterface } = {}) {
   const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const classes = [];
   const types = [];
@@ -204,7 +285,8 @@ export function extractComponentApi(source, fileName = 'component.ts') {
     }
     const exported = (ts.getModifiers?.(stmt) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
     if (exported && (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt))) {
-      types.push(printer.printNode(ts.EmitHint.Unspecified, stmt, sourceFile));
+      const printed = printer.printNode(ts.EmitHint.Unspecified, stmt, sourceFile);
+      types.push(ts.isInterfaceDeclaration(stmt) ? withInherited(printed, stmt, sourceFile, resolveInterface, printer) : printed);
     }
   }
   return { classes, types };

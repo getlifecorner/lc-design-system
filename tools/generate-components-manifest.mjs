@@ -14,7 +14,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
-import { extractComponentApi, formatApiSummary, toComponentMeta } from './components-manifest/extract-props.mjs';
+import { extractComponentApi, formatApiSummary, kitInterfaceResolver, toComponentMeta } from './components-manifest/extract-props.mjs';
 import { extractStoryData } from './components-manifest/extract-story-data.mjs';
 import { importDoc } from './components-manifest/import-line.mjs';
 
@@ -23,6 +23,8 @@ const STORYBOOK_OUTPUT = join(ROOT, 'dist/storybook/angular-ui-kit');
 const INDEX_PATH = join(STORYBOOK_OUTPUT, 'index.json');
 const MANIFESTS_DIR = join(STORYBOOK_OUTPUT, 'manifests');
 const OUTPUT_PATH = join(MANIFESTS_DIR, 'components.json');
+// 3.61 (request 085, ST-4): inherited members of kit interfaces (ListItem extends ItemRowState)
+const resolveInterface = kitInterfaceResolver(join(ROOT, 'libs/angular-ui-kit/src/lib'));
 
 // --- Helpers ---
 
@@ -34,11 +36,11 @@ const OUTPUT_PATH = join(MANIFESTS_DIR, 'components.json');
 function extractProps(componentPath, subcomponentPaths = []) {
   const absPath = resolve(ROOT, componentPath.replace(/^\.\//, ''));
   if (!existsSync(absPath)) return null;
-  const api = extractComponentApi(readFileSync(absPath, 'utf-8'), absPath);
+  const api = extractComponentApi(readFileSync(absPath, 'utf-8'), absPath, { resolveInterface });
   for (const cls of api.classes) cls.path = componentPath;
   for (const subPath of subcomponentPaths) {
     if (subPath === absPath || !existsSync(subPath)) continue;
-    const sub = extractComponentApi(readFileSync(subPath, 'utf-8'), subPath);
+    const sub = extractComponentApi(readFileSync(subPath, 'utf-8'), subPath, { resolveInterface });
     for (const cls of sub.classes) {
       cls.path = `./${relative(ROOT, subPath)}`;
       if (!api.classes.some((c) => c.name === cls.name)) api.classes.push(cls);

@@ -125,6 +125,7 @@
             [attr.aria-posinset]="treeMode() ? dr.posInSet : null"
             [attr.aria-setsize]="treeMode() ? dr.setSize : null"
             [attr.aria-selected]="treeMode() && selectable() ? isRowSelected(dr.row) : null"
+            [attr.aria-current]="currentKeyText() !== null && dr.key === currentKeyText() ? 'true' : null"
             (click)="onRowClick(dr.row, $event)"
             (focus)="onRowFocus(dr)"
             (keydown)="onRowKeydown($event, dr)"

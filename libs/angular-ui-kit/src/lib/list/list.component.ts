@@ -282,8 +282,9 @@ export class ListComponent {
   reserveChevron = input<boolean>(false);
 
   /**
-   * Read after a busy row's text (3.44); rows with an `aria-label` get
-   * ", <busyLabel>" appended to it. German: „Wird geladen“.
+   * Read after the text of a row whose `ListItem.busy` is true (3.44); rows
+   * with an `aria-label` get ", <busyLabel>" appended to it. German: „Wird
+   * geladen“.
    * @default 'Loading'
    */
   busyLabel = input<string>('Loading');

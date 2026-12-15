@@ -288,3 +288,32 @@ export const ReturnFocusTo: Story = {
       </lc-drawer>`,
   }),
 };
+
+/** 3.61 (request 085, fragen-2026-12-15 row 2): a link button and a quiet figure at the end of the header. */
+export const HeaderEndDe: Story = {
+  name: 'Header End DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 2, AC-19, AC-20): an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `heading` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
+      },
+    },
+  },
+  args: { open: true, position: 'right', size: 'lg', heading: 'Fragen', closeAriaLabel: 'Schließen' },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel">
+        <div drawer-header-end>
+          <lc-button variant="link" size="sm">Frühere Gespräche</lc-button>
+          <span style="font-size: 13px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
+        </div>
+        <div style="padding: 16px; color: var(--color-text-secondary);">Stelle eine Frage zu deinen Kosten.</div>
+      </lc-drawer>
+      <lc-drawer lang="de" [open]="open" position="left" size="sm" heading="" ariaLabel="Schnellzugriff" [hasOverlay]="false" [closeAriaLabel]="closeAriaLabel">
+        <div drawer-header-end>Nicht gezeigt</div>
+        <div style="padding: 64px 16px 16px; color: var(--color-text-secondary);">Ohne Überschrift: kein Kopf, × oben am Ende.</div>
+      </lc-drawer>`,
+  }),
+};

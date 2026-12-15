@@ -129,3 +129,38 @@
 
 /* DS2.0: the drawer reads its surface/text/border from semantic tokens (already
    dark-first), so no per-theme override is needed. */
+
+/* ── [drawer-header-end] (3.61, request 085 AC-19/20, fragen-2026-12-15 row 7) ──
+   A small action or a quiet figure between the heading and ×. On one line it
+   stands at the end, on the heading's baseline; when narrow it wraps to a line
+   of its own at the start. × leaves the flow (absolute, top end, its 32 px
+   slot kept by the header's end padding), so it stays at the end of the first
+   line. Only with a heading (the floating × has no header row). Appended; every
+   rule needs the projected attribute, so a header without it is as 3.60.1. */
+.lc-drawer__header:has(> [drawer-header-end]) {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding-inline-end: calc(1.25rem + 2rem + 12px);
+}
+
+.lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__heading {
+  flex: 1 1 auto;
+  padding-block: 0.25rem;
+}
+
+.lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__close {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1.25rem;
+}
+
+:host ::ng-deep .lc-drawer__header > [drawer-header-end] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}

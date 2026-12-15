@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { signal } from '@angular/core';
-import { FileUploadComponent } from './file-upload.component';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import {
+  FileUploadComponent,
+  type FileUploadFile,
+  type FileUploadFileState,
+  type FileUploadRejectionLabels,
+  type FileUploadStateLabels,
+} from './file-upload.component';
+import { ButtonComponent } from '../button/button.component';
 
 const meta: Meta<FileUploadComponent> = {
   title: 'Form/File Upload',
@@ -140,6 +147,61 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       description:
         '3.24: BCP 47 locale of the shown sizes (max line, drop zone name, file list): `de-DE` gives "20,0 MB". Units stay B/KB/MB (1024 base). Empty keeps the built-in notation ("20.0 MB"); an invalid locale falls back to it.',
       table: { defaultValue: { summary: "''" } },
+    },
+    fileStates: {
+      control: 'object',
+      description:
+        '3.61 (ST-1): per-file `{ file, state, progress?, message? }`, addressed by the `File` object from `filesSelected`. Each row names its state (`stateLabels`), shows a bar while uploading or reading with `progress`, and a retry button when failed; a count line and an overall bar stand above the list. A polite live region speaks state changes, never progress. Empty: the list as before',
+      table: { defaultValue: { summary: '[]' } },
+    },
+    stateLabels: {
+      control: 'object',
+      description: '3.61: words of the states over the English defaults (Waiting, Uploading, Reading, Done, Failed). German: Wartet · Wird hochgeladen · Wird gelesen · Fertig · Fehlgeschlagen',
+      table: { defaultValue: { summary: '{}' } },
+    },
+    fileCountLabel: {
+      control: 'text',
+      description: '3.61: the count line above the list with `fileStates`, `{done}` and `{total}`. German: „{done} von {total} fertig“',
+      table: { defaultValue: { summary: "'{done} of {total} done'" } },
+    },
+    failedCountLabel: {
+      control: 'text',
+      description: '3.61: added to the count line while a file failed, `{failed}`. German: „{failed} fehlgeschlagen“',
+      table: { defaultValue: { summary: "'{failed} failed'" } },
+    },
+    retryFileAriaLabel: {
+      control: 'text',
+      description: '3.61: name of a failed row\'s retry button, `{name}` = the file name (appended without it). German: „{name} erneut hochladen“',
+      table: { defaultValue: { summary: "'Retry {name}'" } },
+    },
+    showRejections: {
+      control: 'boolean',
+      description: '3.61 (ST-3, ST-7): a message per rejected file under the drop zone (file name and reason from `rejectionLabels`), announced politely, replaced on the next selection. Off: nothing shown, as before',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    rejectionLabels: {
+      control: 'object',
+      description: '3.61: messages of the rejections over the English defaults; `{max}` in `count` is `maxFiles`',
+      table: { defaultValue: { summary: '{}' } },
+    },
+    maxFiles: {
+      control: 'number',
+      description: '3.61: most files in the selection with `multiple`; more are rejected with `code: \'count\'`. `0`: no limit',
+      table: { defaultValue: { summary: '0' } },
+    },
+    rejectEmptyFiles: {
+      control: 'boolean',
+      description: '3.61: reject 0-byte files with `code: \'empty\'` (after the type check, before the size). Off: accepted, as before',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    showRestrictions: {
+      control: 'boolean',
+      description: '3.61 (ST-5): show the generated „Accepted:“ and „Max:“ lines. `false` hides them and drops them from the zone\'s name (say them in `hint`); `accept` and `maxSizeBytes` are still checked',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    fileRetry: {
+      description: '3.61: the retry button of a failed row was pressed, with that file. Start its upload again and set its state',
+      table: { category: 'Outputs', defaultValue: { summary: '—' } },
     },
   },
 };
@@ -610,6 +672,180 @@ export const ImageGroundsWhiteLogo: Story = {
             </div>
           </div>
         </div>
+      </div>`,
+  }),
+};
+
+const STATES_DE: Partial<FileUploadStateLabels> = {
+  waiting: 'Wartet',
+  uploading: 'Wird hochgeladen',
+  reading: 'Wird gelesen',
+  done: 'Fertig',
+  failed: 'Fehlgeschlagen',
+};
+
+/** The five statements of the import story: two share a name. */
+const statementFiles = (): File[] => [
+  fileOf('Kontoauszug_2026-01.pdf', 184320, 'application/pdf'),
+  fileOf('Kontoauszug_2026-02.pdf', 201728, 'application/pdf'),
+  fileOf('Kontoauszug_2026-03.pdf', 176128, 'application/pdf'),
+  fileOf('Kontoauszug_2026-03.pdf', 176640, 'application/pdf'),
+  fileOf('Kontoauszug_2026-04.pdf', 190464, 'application/pdf'),
+];
+
+/**
+ * 3.61 (request 085, ST-1): the statement import's upload. The page sets the
+ * state of each selected file; the buttons move them on, retry starts a
+ * failed one again.
+ */
+@Component({
+  selector: 'lc-file-upload-states-demo',
+  standalone: true,
+  imports: [FileUploadComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div [attr.lang]="de() ? 'de' : 'en'" style="max-width: 480px; display: flex; flex-direction: column; gap: 12px;">
+      @if (de()) {
+        <lc-file-upload accept=".pdf" [multiple]="true" locale="de-DE" [fileStates]="states()" [stateLabels]="statesDe"
+                        hint="Kontoauszüge hierher ziehen oder klicken" acceptedLabel="Erlaubt:" maxSizeLabel="Höchstens:" removeFileAriaLabel="{name} entfernen"
+                        fileCountLabel="{done} von {total} fertig" failedCountLabel="{failed} fehlgeschlagen"
+                        retryFileAriaLabel="{name} erneut hochladen"
+                        (filesSelected)="onFiles($event)" (fileRetry)="retry($event)" />
+      } @else {
+        <lc-file-upload accept=".pdf" [multiple]="true" [fileStates]="states()"
+                        (filesSelected)="onFiles($event)" (fileRetry)="retry($event)" />
+      }
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <lc-button variant="secondary" size="sm" (clicked)="advance()">{{ de() ? 'Weiter' : 'Advance' }}</lc-button>
+        <lc-button variant="outline" size="sm" (clicked)="failFirst()">{{ de() ? 'Ersten Upload abbrechen' : 'Fail the first upload' }}</lc-button>
+      </div>
+    </div>
+  `,
+})
+class FileUploadStatesDemoComponent {
+  readonly de = input(false);
+  protected readonly statesDe = STATES_DE;
+  protected readonly states = signal<FileUploadFileState[]>([]);
+
+  protected onFiles(files: FileUploadFile[]): void {
+    const start: Pick<FileUploadFileState, 'state' | 'progress' | 'message'>[] = [
+      { state: 'done' },
+      { state: 'reading', progress: 70 },
+      { state: 'uploading', progress: 40 },
+      { state: 'failed', message: this.de() ? 'Datei beschädigt' : 'File damaged' },
+      { state: 'waiting' },
+    ];
+    this.states.set(
+      files.map((f, i) => this.states().find((s) => s.file === f.file) ?? { file: f.file, ...(start[i] ?? { state: 'waiting' }) }),
+    );
+  }
+
+  protected retry(file: FileUploadFile): void {
+    this.states.update((all) => all.map((s) => (s.file === file.file ? { file: s.file, state: 'uploading', progress: 0 } : s)));
+  }
+
+  /** Moves each file one step on: waiting → uploading → reading → done. */
+  protected advance(): void {
+    this.states.update((all) =>
+      all.map((s): FileUploadFileState => {
+        if (s.state === 'waiting') return { file: s.file, state: 'uploading', progress: 0 };
+        if (s.state === 'uploading') return (s.progress ?? 0) >= 80 ? { file: s.file, state: 'reading', progress: 0 } : { ...s, progress: (s.progress ?? 0) + 40 };
+        if (s.state === 'reading') return (s.progress ?? 0) >= 60 ? { file: s.file, state: 'done' } : { ...s, progress: (s.progress ?? 0) + 40 };
+        return s;
+      }),
+    );
+  }
+
+  protected failFirst(): void {
+    const first = this.states().find((s) => s.state === 'uploading' || s.state === 'reading');
+    if (!first) return;
+    this.states.update((all) => all.map((s) => (s === first ? { file: s.file, state: 'failed', message: this.de() ? 'Zeitüberschreitung' : 'Timed out' } : s)));
+  }
+}
+
+const fileStatesStory = (de: boolean): Story => ({
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, finance-intelligence statement import ST-1, AC-24 to AC-27, AC-36): five dropped statements, two with the same name, each with a state from `fileStates`: done (check), reading and uploading with a bar, failed with its reason and a retry button, waiting. Above the list the count line („1 von 5 fertig, 1 fehlgeschlagen“ in German) and an overall bar. Each row names its state in words; a polite live region speaks state changes, never progress, and the list is `aria-busy` while a file uploads or is read. Rows are addressed by the `File` object, so the two equal names stay apart. *Advance* moves the files on, the second button fails the first running upload, retry starts a failed file again.',
+      },
+    },
+  },
+  render: () => ({
+    props: { de },
+    template: `<lc-file-upload-states-demo [de]="de" />`,
+    moduleMetadata: { imports: [FileUploadStatesDemoComponent] },
+  }),
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    dropOn(canvasElement, statementFiles());
+  },
+});
+
+export const FileStatesDe: Story = { name: 'File States DE', ...fileStatesStory(true) };
+
+export const FileStates: Story = { name: 'File States', ...fileStatesStory(false) };
+
+const REJECTIONS_DE: Partial<FileUploadRejectionLabels> = {
+  type: 'Dieser Dateityp wird nicht akzeptiert.',
+  size: 'Diese Datei ist zu groß.',
+  empty: 'Diese Datei ist leer.',
+  count: 'Zu viele Dateien (höchstens {max}).',
+};
+
+export const RejectionsDe: Story = {
+  name: 'Rejections DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, ST-3, ST-7, AC-31, AC-32): `[showRejections]="true"` lists each rejected file with its reason under the drop zone, announced politely and replaced on the next selection. `[maxFiles]="3"` rejects files beyond the third (`code: \'count\'`), `[rejectEmptyFiles]="true"` a 0-byte file (`\'empty\'`, after the type check). The story drops six files: a spreadsheet (type), an empty PDF, and four PDFs, of which the fourth is one too many.',
+      },
+    },
+  },
+  render: () => ({
+    props: { labels: REJECTIONS_DE, states: STATES_DE },
+    template: `
+      <div lang="de" style="max-width: 480px;">
+        <lc-file-upload accept=".pdf" [multiple]="true" [maxFiles]="3" [rejectEmptyFiles]="true" [showRejections]="true"
+                        [rejectionLabels]="labels" [maxSizeBytes]="5242880" locale="de-DE"
+                        hint="Kontoauszüge hierher ziehen oder klicken" acceptedLabel="Erlaubt:" maxSizeLabel="Höchstens:" removeFileAriaLabel="{name} entfernen" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    dropOn(canvasElement, [
+      fileOf('Umsätze.xlsx', 18432, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+      fileOf('Kontoauszug_leer.pdf', 0, 'application/pdf'),
+      fileOf('Kontoauszug_2026-01.pdf', 184320, 'application/pdf'),
+      fileOf('Kontoauszug_2026-02.pdf', 201728, 'application/pdf'),
+      fileOf('Kontoauszug_2026-03.pdf', 176128, 'application/pdf'),
+      fileOf('Kontoauszug_2026-04.pdf', 190464, 'application/pdf'),
+    ]);
+  },
+};
+
+export const OwnOpenButtonDe: Story = {
+  name: 'Own Open Button DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, ST-3, ST-5, AC-33, AC-35): the page\'s own „Kontoauszüge auswählen“ button calls `open()` in its click handler, which opens the file picker like a click on the drop zone (same task, so the browser allows it; nothing while `disabled`). `[showRestrictions]="false"` hides the generated „Akzeptiert:“ and „Max.:“ lines and drops them from the zone\'s name, so the `hint` states them; `accept` and `maxSizeBytes` are still checked.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+        <lc-button variant="primary" (clicked)="upload.open()">Kontoauszüge auswählen</lc-button>
+        <lc-file-upload #upload accept=".pdf" [multiple]="true" [maxSizeBytes]="5242880" [showRestrictions]="false" locale="de-DE"
+                        hint="PDF-Kontoauszüge bis 5 MB hierher ziehen oder klicken" removeFileAriaLabel="{name} entfernen"
+                        style="align-self: stretch;" />
       </div>`,
   }),
 };

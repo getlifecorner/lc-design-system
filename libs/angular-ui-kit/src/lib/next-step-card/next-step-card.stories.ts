@@ -167,6 +167,17 @@ const meta: Meta<NextStepCardComponent> = {
     },
     primaryLoading: { control: 'boolean' },
     primaryDisabled: { control: 'boolean' },
+    secondaryDisabled: {
+      control: 'boolean',
+      description:
+        '3.61 (ST-9): disables the secondary action like `primaryDisabled`: no `secondaryClick`. Requires `secondaryDisabledReason` (dev warning without one).',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    secondaryDisabledReason: {
+      control: 'text',
+      description: '3.61: why the secondary action is disabled, reachable on the button like the primary\'s reason (`lc-button` `disabledReason`).',
+      table: { defaultValue: { summary: "''" } },
+    },
     announce: { control: 'boolean' },
   },
   parameters: {
@@ -653,5 +664,57 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
         ${joinCard('en', 'Join the waitlist', 'We will write to you when there is a place.', 'Email address', 'Sign up')}
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
+/** 3.61 (request 085, ST-9): the secondary answer disabled with its reason, inline and stacked. */
+export const SecondaryDisabledDe: Story = {
+  name: 'Secondary Disabled DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, statement import ST-9, AC-38, AC-39): `[secondaryDisabled]="true"` with `secondaryDisabledReason`: the secondary button is disabled like the primary with `primaryDisabled`, emits nothing, and its reason is the button\'s tooltip (its `title`, as `lc-button` `disabledReason` and the primary\'s `primaryDisabledReason`); the button is natively disabled, so it takes no focus. Inline (top) and stacked (bottom); without a reason a dev warning names the missing input.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Kontoauszüge importieren"
+          message="3 von 5 Auszügen sind fertig gelesen."
+          primaryLabel="Import abschließen" secondaryLabel="Fehlende nachreichen"
+          [secondaryDisabled]="true" secondaryDisabledReason="Erst wenn alle Uploads fertig sind." />
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Kontoauszüge importieren"
+          message="3 von 5 Auszügen sind fertig gelesen." actionsLayout="stacked" actionSize="lg"
+          primaryLabel="Import abschließen" secondaryLabel="Fehlende nachreichen"
+          [secondaryDisabled]="true" secondaryDisabledReason="Erst wenn alle Uploads fertig sind." />
+      </div>
+    `,
+  }),
+};
+
+/** 3.61 (request 085, ST-8): stacked built-in actions, the primary first. */
+export const StackedBuiltInActionsDe: Story = {
+  name: 'Stacked Built-in Actions DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, statement import ST-8, AC-37): with `actionsLayout="stacked"` the built-in primary (or link) comes first in the DOM, the focus order and the view, the secondary below it, at `actionSize="lg"`. The inline card below is unchanged: the secondary stands before the primary, which ends the row. CSS only, so the order holds in prerendered HTML.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Kontoauszüge hochladen"
+          message="Lade die Auszüge der letzten zwölf Monate hoch." actionsLayout="stacked" actionSize="lg"
+          primaryLabel="Auszüge hochladen" secondaryLabel="Später" />
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Kontoauszüge hochladen"
+          message="Lade die Auszüge der letzten zwölf Monate hoch." actionSize="lg"
+          primaryLabel="Auszüge hochladen" secondaryLabel="Später" />
+      </div>
+    `,
   }),
 };

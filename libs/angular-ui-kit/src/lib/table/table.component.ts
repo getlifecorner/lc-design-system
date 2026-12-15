@@ -481,6 +481,24 @@ export class TableComponent {
    */
   parentKey = input<string | undefined>(undefined);
 
+  /**
+   * The current row (3.61): the row whose `idKey` value equals it (compared as
+   * text, like selection) gets `aria-current="true"` and a 3 px bar at its
+   * inline-start edge (`--color-primary-600`; the right edge in RTL), e.g. the
+   * supplier a link from another page jumped to. Not selection: it never
+   * selects, pages, filters or scrolls. Needs `idKey`; `undefined`, `null`,
+   * `''` or an unknown key marks nothing. Moving it keeps rows, focus and
+   * selection; the mark follows its row through sort, filter and paging.
+   * @default undefined
+   */
+  currentRowKey = input<string | number | null | undefined>(undefined);
+
+  /** `currentRowKey` as text, or null when nothing is current (no `idKey`, unset or empty). */
+  protected readonly currentKeyText = computed(() => {
+    const key = this.currentRowKey();
+    return this.idKey() && key != null && key !== '' ? String(key) : null;
+  });
+
   /** Column key the chevron + indentation attach to. Default: first column. */
   treeColumn = input<string | undefined>(undefined);
 

@@ -17,6 +17,18 @@ import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overla
  */
 const BAR_VAR = '--_lc-app-shell-bar';
 
+/**
+ * Private custom properties of `[shell-bottom-bar]` (3.61): its border-box
+ * height, where it stands (8 px above the shown bottom nav, else 16 px above
+ * the inset), and the clearance's base when no nav is shown.
+ */
+const BOTTOM_BAR_VAR = '--_lc-app-shell-bottom-bar';
+const BOTTOM_BAR_BOTTOM_VAR = '--_lc-app-shell-bottom-bar-bottom';
+const BOTTOM_BASE_VAR = '--_lc-app-shell-bottom-base';
+
+/** The header slot's border-box height (3.61), read by `lc-app-page asideFill`. */
+const HEADER_VAR = '--_lc-app-shell-header';
+
 /** What a fixed overlay keeps free without a header or without a shown bar (AS-34). */
 const TOP_INSET = 'env(safe-area-inset-top, 0px)';
 const BOTTOM_INSET = 'env(safe-area-inset-bottom, 0px)';
@@ -55,6 +67,15 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *   (measured in the browser; `--lc-app-shell-bottom-clearance` overrides it),
  *   so it never covers content. With the horizon, the bar rests on the land
  *   instead, and the land grows with a taller bar (3.10.1, AS-31).
+ * - `[shell-bottom-bar]` (3.61) — a bar above `lc-bottom-nav` below 1024 px,
+ *   e.g. an `lc-alert` with the actions of a running task. It stands 8 px
+ *   above the shown bottom nav (16 px above the safe-area inset without one),
+ *   16 px from the side edges (or the side insets), on
+ *   `--lc-app-shell-bottom-bar-bg` with `--lc-app-shell-bottom-bar-radius`.
+ *   The shell adds its measured height + 8 px to the bottom clearance (the
+ *   hook still wins) and keeps toasts above it. Hidden from 1024 px and in
+ *   print, like the bottom nav; an empty element takes no space. Focus order:
+ *   the bar before the nav.
  * - `[shell-footer]` — e.g. a compact `lc-footer`; after the page, or with
  *   `horizon` in a row of its own below the horizon, painted in the land's
  *   colour (`--color-land-3`): the land grows by the footer's height, so
@@ -91,6 +112,9 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * - `--lc-app-shell-bottom-clearance` — the space kept free for the bottom
  *   bar below 1024 px. Default: the bar's height + 40 px + the inset, at
  *   least `112px` + the inset.
+ * - `--lc-app-shell-bottom-bar-bg` / `--lc-app-shell-bottom-bar-radius` —
+ *   the ground and corner radius under `[shell-bottom-bar]` (3.61). Default
+ *   `var(--color-surface)` / `var(--border-radius-md)`.
  * - `--lc-app-shell-bg` — the page colour behind everything (the sky).
  *   Default `var(--color-background)`.
  * - `--lc-app-shell-bg-image` — a layer over the page colour. Default
@@ -182,9 +206,33 @@ export class AppShellComponent {
       insets.top.set(TOP_INSET);
       insets.bottom.set(BOTTOM_INSET);
       let bar: Element | null = null;
+      // [shell-bottom-bar] (3.61) and the measured edges it stands on.
+      let extra: Element | null = null;
+      let extraHeight = 0;
+      // The shown bar's top edge from the viewport's bottom; null while none is shown.
+      let navTop: number | null = null;
+      const setVar = (name: string, value: string | null) => {
+        if (value !== null) shell.style.setProperty(name, value);
+        else if (shell.style.getPropertyValue(name)) shell.style.removeProperty(name);
+      };
+      // Where a bottom toast ends, and where [shell-bottom-bar] stands.
+      const publish = () => {
+        if (extra && extraHeight > 0) {
+          setVar(BOTTOM_BAR_VAR, `${extraHeight}px`);
+          setVar(BOTTOM_BAR_BOTTOM_VAR, navTop !== null ? `${navTop + 8}px` : `calc(16px + ${BOTTOM_INSET})`);
+          setVar(BOTTOM_BASE_VAR, navTop !== null ? null : `calc(32px + ${BOTTOM_INSET})`);
+          // Its top edge, from the same values that place it (085 F-2): a
+          // computed `bottom` read here can still be the previous one.
+          insets.bottom.set(navTop !== null ? `${navTop + 8 + extraHeight}px` : `calc(${16 + extraHeight}px + ${BOTTOM_INSET})`);
+        } else {
+          for (const name of [BOTTOM_BAR_VAR, BOTTOM_BAR_BOTTOM_VAR, BOTTOM_BASE_VAR]) setVar(name, null);
+          insets.bottom.set(navTop !== null ? `${navTop}px` : BOTTOM_INSET);
+        }
+      };
       const clear = () => {
         shell.style.removeProperty(BAR_VAR);
-        insets.bottom.set(BOTTOM_INSET);
+        navTop = null;
+        publish();
       };
       const sizes = new ResizeObserver((entries) => {
         const entry = entries[entries.length - 1];
@@ -195,7 +243,8 @@ export class AppShellComponent {
           // Its top edge from the viewport's bottom: its own `bottom` (16 px
           // plus the inset when floating) plus its border box.
           const bottom = parseFloat(getComputedStyle(bar).bottom);
-          insets.bottom.set(`${(Number.isFinite(bottom) ? bottom : 0) + borderBoxHeight(entry, bar)}px`);
+          navTop = (Number.isFinite(bottom) ? bottom : 0) + borderBoxHeight(entry, bar);
+          publish();
         } else clear();
       });
       // The header wrapper carries the top inset (its padding), so its border
@@ -203,11 +252,26 @@ export class AppShellComponent {
       const headerSizes = new ResizeObserver((entries) => {
         const height = borderBoxHeight(entries[entries.length - 1], header);
         insets.top.set(height > 0 ? `${height}px` : TOP_INSET);
+        setVar(HEADER_VAR, height > 0 ? `${height}px` : null);
       });
       headerSizes.observe(header);
+      // [shell-bottom-bar]'s border box (0 when hidden, from 1024 px, or empty).
+      const extraSizes = new ResizeObserver((entries) => {
+        extraHeight = extra ? borderBoxHeight(entries[entries.length - 1], extra) : 0;
+        publish();
+      });
       // The bar may come later (`@if (items())` around it) or go again.
       const pick = () => {
-        const next = slot.querySelector('.lc-bottom-nav') ?? slot.firstElementChild;
+        const children = Array.from(slot.children);
+        const nextExtra = children.find((child) => child.hasAttribute('shell-bottom-bar')) ?? null;
+        if (nextExtra !== extra) {
+          if (extra) extraSizes.unobserve(extra);
+          extra = nextExtra;
+          extraHeight = 0;
+          if (extra) extraSizes.observe(extra);
+          else publish();
+        }
+        const next = slot.querySelector('.lc-bottom-nav') ?? children.find((child) => !child.hasAttribute('shell-bottom-bar')) ?? null;
         if (next === bar) return;
         if (bar) sizes.unobserve(bar);
         bar = next;
@@ -220,6 +284,7 @@ export class AppShellComponent {
       destroyRef.onDestroy(() => {
         sizes.disconnect();
         headerSizes.disconnect();
+        extraSizes.disconnect();
         changes?.disconnect();
         insets.top.set(null);
         insets.bottom.set(null);

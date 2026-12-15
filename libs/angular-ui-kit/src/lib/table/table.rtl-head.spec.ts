@@ -41,7 +41,8 @@ describe('table head in RTL (3.51, 071-n6)', () => {
 
     it('every RTL rule is an LTR rule of the sheet plus :where(:dir(rtl)), after it (same weight, wins by order)', () => {
       const selectors = [...tail.matchAll(/\n([^{}\n@][^{}]*?) \{/g)].map((m) => m[1]).filter((s) => s.includes(RTL));
-      expect(selectors).toHaveLength(7);
+      // 3.61 (request 085, AC-5): + the current-row bar on the physical right, same contract
+      expect(selectors).toHaveLength(8);
       for (const list of selectors) {
         for (const selector of list.split(/,\s*/)) {
           const ltr = selector.replace(RTL, '');

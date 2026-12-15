@@ -57,13 +57,15 @@
   // ── iconTone="primary" (3.15) ─────────────────────────────────
   // A 24 px icon on a 48 px tinted circle, from tokens only (7.85:1 light,
   // 9.68:1 dark). In forced colours the circle becomes Canvas, the icon CanvasText.
+  // 3.61 (request 085, 084-B2): the circle is px like the icon, so the ratio
+  // stays 48 : 24 at every text size (3rem grew to 96 px at 200 % text).
   &__icon--primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 3rem;
-    height: 3rem;
+    width: 48px;
+    height: 48px;
     border-radius: var(--border-radius-full);
     background-color: var(--color-primary-100);
     color: var(--color-primary-700);

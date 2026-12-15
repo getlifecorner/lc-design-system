@@ -279,6 +279,52 @@ bare URLs become links automatically.
   },
 };
 
+export const NestedLists: Story = {
+  args: {
+    content: `## Budget 2027
+
+- Personnel: +120,000 €
+  - Two new positions
+    - One of them part-time
+    - Both from April
+  - Salary increase 3 %
+- External consulting: +61,000 €
+  - Of which data centre 2027: 48,000 €
+- Back at level 1
+
+## Statement import
+
+1. Prepare the statement
+   - Export the bank CSV
+   - Check the date range
+2. Import it
+
+- Release checklist
+  1. Run the tests
+  2. Build the library
+
+## Tasks
+
+- [ ] Ship the release
+  - [x] Changelog written
+  - [ ] Tag pushed
+- [x] Review done
+`,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A list line indented two or more spaces deeper than the item before it (a tab counts ' +
+          'four) is a list inside that item, after its text; the same indent is a sibling and less ' +
+          'goes back to that level. The nested list follows its own marker (`-`/`*` or `1.`), task ' +
+          'items keep their named checkbox at any depth. Markers: disc, circle, square. Markdown ' +
+          'without indented list lines renders as before.',
+      },
+    },
+  },
+};
+
 export const MermaidSupport: Story = {
   args: {
     content: `### Mermaid Example

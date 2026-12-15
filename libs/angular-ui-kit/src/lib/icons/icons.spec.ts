@@ -31,8 +31,9 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
   // 3.40 (G-HV1) appended shopping-bag, target, heart and gift with 2 filled glyphs: 150 → 156; the 150 keep their order.
   // 3.42 (062 AC-13, usm-x row 2) added the hand-picked minus (outline + solid) after plus: 156 → 158. Hand-picked
   // glyphs come first, so every Tabler index below moved by 2 (133 → 135, 137 → 139, 150 → 152).
-  it('BUNDLED_ICONS holds the 158 glyphs of the maps (3.5.1 + 3.16 + 3.22 + 3.40 + 3.42), in order, with identical markup', () => {
-    expect(GLYPHS_351).toHaveLength(158);
+  // 3.61 (085 AC-1) appended the Tabler key arrow-up (outline only): 158 → 159; the 158 keep their order.
+  it('BUNDLED_ICONS holds the 159 glyphs of the maps (3.5.1 + 3.16 + 3.22 + 3.40 + 3.42 + 3.61), in order, with identical markup', () => {
+    expect(GLYPHS_351).toHaveLength(159);
     const plus = GLYPHS_351.findIndex(({ name }) => name === 'plus');
     expect(GLYPHS_351.slice(plus, plus + 4).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
       'outline:plus',
@@ -53,6 +54,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
       'solid:heart',
       'outline:gift',
       'solid:gift',
+      'outline:arrow-up',
     ]);
     expect(GLYPHS_351.slice(139, 152).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
       'outline:search',
@@ -78,7 +80,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
     const exported = ICONS as unknown as Record<string, unknown>;
     for (const icon of BUNDLED_ICONS) expect(exported[iconConstantName(icon.name, icon.variant)]).toBe(icon);
     const names = Object.keys(exported).filter((n) => n.startsWith('ICON_'));
-    expect(names).toHaveLength(158); // 3.42: + ICON_MINUS, ICON_MINUS_SOLID (was 156)
+    expect(names).toHaveLength(159); // 3.61: + ICON_ARROW_UP (was 158); 3.42: + ICON_MINUS, ICON_MINUS_SOLID (was 156)
     expect(exported['ICON_MINUS']).toMatchObject({ name: 'minus', variant: 'outline' });
     expect(exported['ICON_MINUS_SOLID']).toMatchObject({ name: 'minus', variant: 'solid' });
     expect(Object.keys(exported).filter((n) => !n.startsWith('ICON_'))).toEqual(['BUNDLED_ICONS']);
@@ -90,7 +92,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
   it('ships plain object literals only, so a bundler keeps just the imported constants', () => {
     const source = readFileSync(join(__dirname, 'icons.data.ts'), 'utf-8');
     const constants = source.split('\n').filter((line) => line.startsWith('export const ICON_'));
-    expect(constants).toHaveLength(158); // 3.42: + the two minus constants (was 156)
+    expect(constants).toHaveLength(159); // 3.61: + ICON_ARROW_UP (was 158); 3.42: + the two minus constants (was 156)
     for (const line of constants) {
       expect(line).toMatch(/^export const ICON_[A-Z0-9_]+: LcIconDefinition = \{ name: '[a-z0-9-]+', variant: '(outline|solid)', svg: '<svg [^']*<\/svg>' \};$/);
     }

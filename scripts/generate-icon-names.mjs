@@ -90,6 +90,8 @@ const INLINE_TABLER_NAMES = [
   'search', 'lock', 'device-tablet', 'player-play', 'player-pause', 'clipboard', 'arrow-down',
   // life areas on a public website: shopping, goals, health, people who matter (3.40, G-HV1)
   'shopping-bag', 'target', 'heart', 'gift',
+  // the counterpart of arrow-down for order and sort controls (3.61, datenlandkarte-prove row 1)
+  'arrow-up',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */

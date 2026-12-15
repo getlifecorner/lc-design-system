@@ -19,6 +19,7 @@ import { FooterComponent } from '../footer/footer.component';
 import { CharacterComponent } from '../character/character.component';
 import { StatTrendComponent } from '../stat-trend/stat-trend.component';
 import { CardComponent } from '../card/card.component';
+import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 
 const nav = [
   { id: 'today', icon: 'sun', label: 'Heute', route: '/', displayOrder: 1 },
@@ -141,6 +142,7 @@ The frame of an app: header, side navigation, page, bottom bar, footer and the h
 | \`[shell-nav]\` | hidden | a docked column, 240 px (248 from 1440, 280 from 1920; \`--lc-app-shell-nav-width\`), sticky once the header is gone. Use \`lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"\` |
 | default | the page | the page, up to the window's right edge |
 | \`[shell-bottom-nav]\` | \`lc-bottom-nav\` (fixed); the shell keeps the bar's real height free at the end: 112 px + the inset, more when the bar grows with the text size (\`--lc-app-shell-bottom-clearance\`) | hidden |
+| \`[shell-bottom-bar]\` (3.61) | a bar above the bottom nav, e.g. an \`lc-alert\` with the actions of a running task: fixed, 8 px above the shown nav (16 px above the inset without one), 16 px from the sides, on \`--lc-app-shell-bottom-bar-bg\` (\`var(--color-surface)\`) with \`--lc-app-shell-bottom-bar-radius\` (\`var(--border-radius-md)\`); its height + 8 px is added to the bottom clearance and toasts stay above it; focus order: the bar, then the nav. An empty element takes no space | hidden |
 | \`[shell-footer]\` | after the page; with \`horizon\` in a row of its own below it, in the land's colour (\`--color-land-3\`), so the land grows by the footer's height (3.9) | the same |
 | \`[shell-horizon-figure]\` | with \`horizon\`: Edu (\`lc-character\`, \`<img alt="">\`, \`<picture>\` or an inline \`<svg>\`) on the line, left of the sun, as a direct child of \`.lc-horizon\`; 64 px (3.9) | 96 px, 128 px from 1920 px |
 
@@ -159,6 +161,8 @@ Input \`navPlacement="full-height"\` (3.14) runs the \`[shell-nav]\` column from
 Input \`horizon\` closes the page with the horizon block (\`.lc-horizon\`, from the kit's styles). Its land is 112 px on a phone (more under a bar taller than 72 px, by the difference: 3.10.1, AS-31) and 72 · 80 · 96 · 128 px from 1024 · 1280 · 1440 · 1920 px (3.9, LK-12; \`--lc-horizon-land\`). With a \`[shell-footer]\` the footer's height is added below that, so a page with a footer needs no override: \`--lc-horizon-land\` is the land above the footer. The horizon is \`aria-hidden\` (decoration): a figure in it gets \`alt=""\` and nothing focusable; the footer is outside it and stays reachable.
 
 **\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledby\` or \`asideAriaLabel\`.
+
+Input \`asideFill\` (3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). Name, tint and hairline stay; CSS only.
 
 Inputs \`reserveAside\` and \`contentWidth\` (3.28) keep one frame on every page from 1280 px. \`reserveAside\` (default \`false\`) keeps the right column, with its width, tint and hairline, on a page that has nothing to put there: an empty \`<div aria-hidden="true">\` with no role, no name and no content, so the page's \`main\` and content sit exactly where they sit on a page with a named aside (AS-35). A named aside wins. \`contentWidth="wide"\` (default \`'default'\`; type \`AppPageContentWidth\`) lays the page out like a page with a right column, leaves the column empty and untinted, and lets children marked \`[page-wide]\` (e.g. a table's wrapper) run over it, up to 928 px of content (or \`contentMaxWidth\` when it is not \`880px\`; \`none\` means the whole column). The other children, such as the page header and the next-step card, keep the standard column, so the title doesn't move between pages (AS-36). With a named aside, \`'wide'\` has no effect: the content stays in the standard column and the aside keeps its content and tint. Below 1280 px both inputs change nothing.
 
@@ -1166,5 +1170,134 @@ export const CollapsedRailDe: Story = {
           </lc-app-page>
         </lc-app-shell>
       </div>`,
+  }),
+};
+
+// ── 3.61 (request 085): the filled right column and the bottom bar ─────────
+
+type AsideFillStory = StoryObj<AppShellComponent & { asideFill: boolean }>;
+
+const asideChatMessages: ChatMessage[] = [
+  { id: 'a1', role: 'user', content: 'Welche Monate fehlen noch?', name: 'Jana Berger', timestamp: new Date(2026, 11, 15, 9, 2) },
+  { id: 'a2', role: 'agent', content: 'Für 2026 fehlen die Auszüge für März und Juli. Alle anderen Monate sind vollständig.', name: 'Assistent', timestamp: new Date(2026, 11, 15, 9, 2) },
+];
+
+/** 3.61 (request 085, fragen-2026-12-15 row 1): an agent window in the right column, beside a long page. */
+export const AsideFillWithChatDe: AsideFillStory = {
+  name: 'Aside Fill With Chat DE',
+  args: { horizon: false, asideFill: true },
+  argTypes: {
+    asideFill: {
+      control: 'boolean',
+      description:
+        '`lc-app-page` from 1280 px: the named right column sticks below the shell\'s header (`--lc-app-page-aside-top`, default the measured header height), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height. CSS only; below 1280 px hidden as before',
+      table: { defaultValue: { summary: 'false' } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 1, AC-8, AC-9): `<lc-app-page asideFill asideLabelledby="story-chat">` with `<h2 page-aside>` and `<lc-chat page-aside>` beside a 2,000 px page. From 1280 px the column sticks below the 64 px header and fills the rest of the viewport; the chat takes the free height, so its input stays at the bottom while the page scrolls. The column keeps its name, tint and hairline; the document gets no overflow rule, and the focus rings at its edge are not clipped. Below 1280 px the column is hidden as before. Turn `asideFill` off to see the 3.60.1 column, which ends with its content.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, nav, messages: asideChatMessages },
+    moduleMetadata: { imports: [ChatComponent] },
+    template: `
+      <div lang="de">
+        <lc-app-shell [horizon]="horizon">${frameHeader}
+          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+                      variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+          <lc-app-page [asideFill]="asideFill" asideLabelledby="story-chat">
+            <h1 style="margin: 0; font-size: 32px; color: var(--color-text-primary);">Datenlandkarte</h1>
+            ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
+            <h2 page-aside id="story-chat" style="margin: 0 0 16px; font-size: 22px; color: var(--color-text-primary);">Fragen</h2>
+            <lc-chat page-aside title="Fragen" [showHeader]="false" [messages]="messages" placeholder="Frage eingeben …"
+                     inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf" />
+          </lc-app-page>
+          <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+        </lc-app-shell>
+      </div>`,
+  }),
+};
+
+/** 3.61: shows a toast on click, as a page would after an action. */
+@Component({
+  selector: 'lc-story-toast-button',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<button type="button" class="btn btn-secondary btn-sm" (click)="show()">Hinweis zeigen</button>`,
+})
+class StoryToastButtonComponent {
+  private readonly service = inject(ToastService);
+
+  protected show(): void {
+    this.service.show({ message: 'Auszug gespeichert.', variant: 'success', position: 'bottom-center', duration: 4000 });
+  }
+}
+
+/** The frame of the bottom bar stories; `withNav` adds the floating bottom nav. */
+const bottomBarTemplate = (withNav: boolean) => `
+  <div lang="de">
+    <lc-app-shell>
+      <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Kontoauszüge" titleTag="span" />
+      <lc-app-page>
+        <h1 style="margin: 0; font-size: 30px; line-height: 1.25; color: var(--color-text-primary);">Import</h1>
+        <lc-story-toast-button />
+        ${placeholder('‹Seiteninhalt›', 900)}
+        <p style="margin: 0; color: var(--color-text-secondary);">Letzte Zeile der Seite: bleibt über der Leiste lesbar.</p>
+      </lc-app-page>
+      <div shell-bottom-bar>
+        <lc-alert variant="info" title="Import läuft" message="3 von 5 Auszügen gelesen.">
+          <lc-button slot="action" variant="outline" size="lg">Anzeigen</lc-button>
+          <lc-button slot="action" variant="ghost" size="lg">Abbrechen</lc-button>
+        </lc-alert>
+      </div>${withNav ? `
+      <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="bar" activeRoute="/" />` : ''}
+    </lc-app-shell>
+    <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />
+  </div>`;
+
+/** 3.61 (request 085, ST-6): a running import above the bottom nav on a phone. */
+export const BottomBarDe: Story = {
+  name: 'Bottom Bar DE',
+  args: { horizon: false },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, statement import ST-6, AC-10, AC-11): `<div shell-bottom-bar>` with an `lc-alert` and its actions „Anzeigen“ and „Abbrechen“ stands 8 px above the floating bottom nav below 1024 px, 16 px from the sides, on `--lc-app-shell-bottom-bar-bg` with `--lc-app-shell-bottom-bar-radius`. The shell adds its measured height + 8 px to the bottom clearance, so the page\'s last line stays readable, and toasts („Hinweis zeigen“) end above the bar. Focus order: page, bar, nav. Hidden from 1024 px and in print; an empty element takes no space.',
+      },
+      story: { inline: false, height: '720px' },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, bar: barDE },
+    moduleMetadata: { imports: [StoryToastButtonComponent] },
+    template: bottomBarTemplate(true),
+  }),
+};
+
+/** 3.61 (ST-6): the bar without a bottom nav. */
+export const BottomBarWithoutNavDe: Story = {
+  name: 'Bottom Bar Without Nav DE',
+  args: { horizon: false },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, ST-6, AC-10): the same bar on a page without a bottom nav: it stands 16 px above the safe-area inset, and the clearance is its height + 40 px + the inset.',
+      },
+      story: { inline: false, height: '720px' },
+    },
+  },
+  render: (args) => ({
+    props: { ...args },
+    moduleMetadata: { imports: [StoryToastButtonComponent] },
+    template: bottomBarTemplate(false),
   }),
 };

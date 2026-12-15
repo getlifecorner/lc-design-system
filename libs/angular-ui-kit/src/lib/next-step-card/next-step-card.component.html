@@ -72,16 +72,21 @@
         </lc-button>
       }
       @if (secondaryLabel()) {
-        <lc-button variant="outline" tone="primary" [size]="actionSize()" (clicked)="secondaryClick.emit()">
+        <lc-button
+          variant="outline"
+          tone="primary"
+          [size]="actionSize()"
+          [disabled]="secondaryDisabled()"
+          [disabledReason]="secondaryDisabledReason()"
+          (clicked)="secondaryClick.emit()"
+        >
           {{ secondaryLabel() }}
         </lc-button>
       }
     } @else if (!hasProjectedActions()) {
-      @if (secondaryLabel()) {
-        <lc-button variant="ghost" [size]="actionSize()" (clicked)="secondaryClick.emit()">
-          {{ secondaryLabel() }}
-          <lc-icon slot="icon-after" name="chevron-right" size="xs" [decorative]="true" />
-        </lc-button>
+      <!-- 3.61 (ST-8): inline puts the secondary before the primary; stacked after it (primary first). -->
+      @if (secondaryLabel() && actionsLayout() !== 'stacked') {
+        <ng-container *ngTemplateOutlet="secondaryButton" />
       }
       @if (showLink()) {
         <a
@@ -108,6 +113,22 @@
           {{ primaryLabel() }}
         </lc-button>
       }
+      @if (secondaryLabel() && actionsLayout() === 'stacked') {
+        <ng-container *ngTemplateOutlet="secondaryButton" />
+      }
     }
   </div>
 </div>
+
+<ng-template #secondaryButton>
+  <lc-button
+    variant="ghost"
+    [size]="actionSize()"
+    [disabled]="secondaryDisabled()"
+    [disabledReason]="secondaryDisabledReason()"
+    (clicked)="secondaryClick.emit()"
+  >
+    {{ secondaryLabel() }}
+    <lc-icon slot="icon-after" name="chevron-right" size="xs" [decorative]="true" />
+  </lc-button>
+</ng-template>

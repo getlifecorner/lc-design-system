@@ -40,10 +40,10 @@
     @if (imageHint()) {
       <p class="file-upload__hint" [id]="ids.hint">{{ imageHint() }}</p>
     }
-    @if (accept()) {
+    @if (showRestrictions() && accept()) {
       <p class="file-upload__accept" [id]="ids.accept">{{ acceptedLabel() }} {{ accept() }}</p>
     }
-    @if (maxSizeBytes() > 0) {
+    @if (showRestrictions() && maxSizeBytes() > 0) {
       <p class="file-upload__accept" [id]="ids.max">{{ maxSizeLabel() }} {{ formatSize(maxSizeBytes()) }}</p>
     }
     <p class="file-upload-image__error" role="alert" [id]="ids.error">{{ imageErrorText() }}</p>
@@ -67,32 +67,90 @@
       <!-- Real spaces between the lines, so the visible text reads as words
            that the drop zone's name contains (WCAG 2.5.3). -->
       <p class="file-upload__hint">{{ hint() }}</p>
-      @if (accept()) {
+      @if (showRestrictions() && accept()) {
         &ngsp;<p class="file-upload__accept">{{ acceptedLabel() }} {{ accept() }}</p>
       }
-      @if (maxSizeBytes() > 0) {
+      @if (showRestrictions() && maxSizeBytes() > 0) {
         &ngsp;<p class="file-upload__accept">{{ maxSizeLabel() }} {{ formatSize(maxSizeBytes()) }}</p>
       }
     </div>
   </div>
 
+  <!-- 3.61 (ST-3, ST-7): the rejections of the last selection, outside the zone (not in its name). -->
+  @if (showRejections()) {
+    <ul class="file-upload__rejections" aria-live="polite">
+      @for (message of rejections(); track $index) {
+        <li class="file-upload__rejection"><lc-icon name="alert-circle" class="file-upload__rejection-icon" [decorative]="true" />{{ message }}</li>
+      }
+    </ul>
+  }
+
   @if (selectedFiles().length > 0) {
-    <ul class="file-upload__list">
-      @for (f of selectedFiles(); track f.name; let i = $index) {
-        <li class="file-upload__file">
+    <!-- 3.61 (ST-1): the count line and the overall bar, with states only. -->
+    @if (hasStates()) {
+      <p class="file-upload__count">{{ countText() }}</p>
+      <lc-progress-bar class="file-upload__overall" size="md" [value]="overallProgress()" [ariaLabel]="countText()" />
+    }
+    <!-- 3.61: rows are tracked by their object, so equal names stay apart and a row keeps its DOM and focus. -->
+    <ul class="file-upload__list" [attr.aria-busy]="busy() ? 'true' : null">
+      @for (f of selectedFiles(); track f) {
+        @let entry = stateFor(f);
+        <li class="file-upload__file" [class.file-upload__file--state]="!!entry">
           <lc-icon name="document" class="file-upload__file-icon" [decorative]="true"></lc-icon>
           <span class="file-upload__file-name">{{ f.name }}</span>
           <span class="file-upload__file-size">{{ formatSize(f.size) }}</span>
+          @if (entry?.state === 'failed') {
+            <button
+              type="button"
+              class="file-upload__file-retry"
+              [disabled]="disabled()"
+              (click)="retryFile(f); $event.stopPropagation()"
+              [attr.aria-label]="retryLabel(f)"
+            >
+              <lc-icon name="arrow-path" [decorative]="true"></lc-icon>
+            </button>
+          }
           <button
             type="button"
             class="file-upload__file-remove"
-            (click)="removeFile(i); $event.stopPropagation()"
-            [attr.aria-label]="removeFileAriaLabel() + ' ' + f.name"
+            [disabled]="disabled()"
+            (click)="removeFile(f); $event.stopPropagation()"
+            [attr.aria-label]="removeLabel(f)"
           >
             <lc-icon name="x-mark" [decorative]="true"></lc-icon>
           </button>
+          @if (entry) {
+            <div
+              class="file-upload__file-state"
+              [class.file-upload__file-state--done]="entry.state === 'done'"
+              [class.file-upload__file-state--failed]="entry.state === 'failed'"
+            >
+              @if (entry.state === 'done') {
+                <lc-icon name="circle-check" size="xs" class="file-upload__file-state-icon" [decorative]="true" />
+              } @else if (entry.state === 'failed') {
+                <lc-icon name="alert-circle" size="xs" class="file-upload__file-state-icon" [decorative]="true" />
+              }
+              <!-- One flex item: the word and its suffix keep their own spacing („Fehlgeschlagen: …“) -->
+              <span class="file-upload__file-state-text"
+                ><span class="file-upload__file-state-word">{{ stateWords()[entry.state] }}</span>
+                @if (showsProgress(entry)) {
+                  <span> · {{ percentText(entry.progress) }}</span>
+                } @else if (entry.state === 'failed' && entry.message) {
+                  <span>: {{ entry.message }}</span>
+                }</span
+              >
+            </div>
+            @if (showsProgress(entry)) {
+              <lc-progress-bar class="file-upload__file-progress" size="sm" [value]="percent(entry.progress)" [ariaLabel]="f.name" />
+            }
+          }
         </li>
       }
     </ul>
+  }
+
+  <!-- 3.61 (AC-27): one polite region for the state changes, present with fileStates. -->
+  @if (fileStates().length) {
+    <p class="file-upload__sr-only file-upload__status" aria-live="polite">{{ statusText() }}</p>
   }
 }

@@ -223,6 +223,9 @@ export * from '@lifecorner/angular-ui-kit/status-dot';
 // State Strip Component (the states of the last runs, 3.36)
 export * from '@lifecorner/angular-ui-kit/state-strip';
 
+// Month Grid Component (the twelve months of a year with their state, 3.61)
+export * from '@lifecorner/angular-ui-kit/month-grid';
+
 // ToggleGroup Component
 export * from '@lifecorner/angular-ui-kit/toggle-group';
 

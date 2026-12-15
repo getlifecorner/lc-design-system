@@ -787,3 +787,25 @@
   gap: inherit;
   visibility: hidden;
 }
+
+// Current row (3.61, request 085 AC-4/5, kosten-prove-2026-12-14 row 1):
+// `currentRowKey` puts `aria-current="true"` on the row; its first cell (the
+// select cell when `selectable`) draws a 3 px bar at the inline-start edge as
+// an inset shadow, so no box, padding or column moves. RTL: the physical
+// right. primary-600 (dark: primary-300) is ≥ 5.34:1 (light) / 8.14:1 (dark)
+// against every row ground (plain, striped, hover, selected). Forced colours
+// drop shadows: a `Highlight` border there instead. Appended after the pinned
+// rules; it only matches the new attribute.
+.lc-table tbody tr[aria-current='true'] > :first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary-600);
+}
+
+.lc-table tbody tr[aria-current='true'] > :first-child:where(:dir(rtl)) {
+  box-shadow: inset -3px 0 0 var(--color-primary-600);
+}
+
+@media (forced-colors: active) {
+  .lc-table tbody tr[aria-current='true'] > :first-child {
+    border-inline-start: 3px solid Highlight;
+  }
+}

@@ -1,6 +1,8 @@
 <div
   class="lc-chat"
   [class.lc-chat--borderless]="!bordered()"
+  [class.lc-chat--action-touch]="actionSize() === 'touch'"
+  [class.lc-chat--action-lg]="actionSize() === 'lg'"
   [class.lc-chat--width-narrow]="contentWidth() === 'narrow'"
   [class.lc-chat--width-full]="contentWidth() === 'full'"
 >
@@ -108,6 +110,10 @@
             }
             @if (showTimestamps() && msg.timestamp && msg.role !== 'user' && !msg.name) {
               <div class="lc-chat__time lc-chat__time--tight">{{ formatTime(msg.timestamp) }}</div>
+            }
+            <!-- 3.61: #messageFooter below a completed, non-status message (outside the announcer). -->
+            @if (messageFooter && !msg.streaming && !isSemanticStatus(msg.status)) {
+              <div class="lc-chat__message-footer"><ng-container *ngTemplateOutlet="messageFooter; context: { $implicit: msg }" /></div>
             }
           </div>
           @if (showTimestamps() && msg.timestamp && msg.role === 'user') {
@@ -218,12 +224,15 @@
             <span class="lc-chat__counter" [class.lc-chat__counter--limit]="atLimit()" [id]="counterId">{{ counterText() }}</span>
           }
         }
+        <!-- 3.61: with `stoppable` while streaming, the same button is the stop button (focus stays on it). -->
         <button
+          #sendButton
           class="lc-chat__send-btn"
-          [disabled]="(!inputValue().trim() && !pendingAttachments().length) || disabled() || sendDisabled()"
-          (click)="send()"
-          [attr.aria-label]="sendAriaLabel()"
-          [attr.aria-describedby]="sendDisabled() ? reasonId : null"
+          [class.lc-chat__send-btn--stop]="stopMode()"
+          [disabled]="actionDisabled()"
+          (click)="onActionClick()"
+          [attr.aria-label]="stopMode() ? stopLabel() : sendAriaLabel()"
+          [attr.aria-describedby]="sendDisabled() && !stopMode() ? reasonId : null"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M3 10l7-7m0 0l7 7m-7-7v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 10 10)"/>

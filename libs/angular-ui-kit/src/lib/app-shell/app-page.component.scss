@@ -151,3 +151,33 @@
     max-width: none;
   }
 }
+
+// asideFill (3.61, request 085 AC-8/9, fragen-2026-12-15 row 2): the named
+// right column sticks below the shell header (`--_lc-app-shell-header`,
+// measured by lc-app-shell; `--lc-app-page-aside-top` wins), is as high as the
+// rest of the viewport and scrolls on its own, so a docked lc-chat keeps its
+// input in view. Its last child takes the free height. The document gets no
+// overflow rule; the 40 px side padding keeps focus rings inside the scroll
+// box. Appended; it only matches the new class.
+@media (min-width: 1280px) {
+  .lc-app-page--aside-fill {
+    --_aside-top: var(--lc-app-page-aside-top, var(--_lc-app-shell-header, 0px));
+  }
+
+  .lc-app-page--aside-fill > .lc-app-page__aside {
+    position: sticky;
+    top: var(--_aside-top);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    block-size: calc(100vh - var(--_aside-top));
+    block-size: calc(100dvh - var(--_aside-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :host ::ng-deep .lc-app-page--aside-fill > .lc-app-page__aside > :last-child {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+}

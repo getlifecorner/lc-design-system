@@ -10,10 +10,13 @@ import {
   linkedSignal,
   ElementRef,
   viewChild,
+  effect,
+  untracked,
 } from '@angular/core';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_FILE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CIRCLE_CHECK, ICON_FILE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 
 /**
  * What `lc-file-upload` shows (3.49, usm-x row 71): the drop zone with its
@@ -38,17 +41,70 @@ export interface FileUploadFile {
   type: string;
 }
 
-/** Why `lc-file-upload` rejected a file. */
-export type FileUploadRejectionCode = 'size' | 'type';
+/**
+ * Why `lc-file-upload` rejected a file. 3.61 adds `'empty'` (a 0-byte file
+ * with `rejectEmptyFiles`) and `'count'` (over `maxFiles`).
+ */
+export type FileUploadRejectionCode = 'size' | 'type' | 'empty' | 'count';
 
 /** Payload of `lc-file-upload`'s `fileRejected`. */
 export interface FileUploadRejection {
   file: File;
-  /** Fixed English text ("File type not accepted", "File too large"); translate from `code`. */
+  /**
+   * Fixed English text ("File type not accepted", "File is empty", "File too
+   * large", "Too many files"); translate from `code`.
+   */
   reason: string;
-  /** `'type'`: matches no `accept` token (checked first); `'size'`: over `maxSizeBytes`. */
+  /**
+   * In the order of the checks: `'type'` matches no `accept` token, `'empty'`
+   * 0 bytes (`rejectEmptyFiles`, 3.61), `'size'` over `maxSizeBytes`,
+   * `'count'` over `maxFiles` (3.61).
+   */
   code: FileUploadRejectionCode;
 }
+
+/** State of one selected file while the app uploads and reads it (3.61). */
+export type FileUploadState = 'waiting' | 'uploading' | 'reading' | 'done' | 'failed';
+
+/**
+ * The state of one selected file (3.61, `fileStates`). `file` is the `File`
+ * object from `filesSelected` (`FileUploadFile.file`): rows are addressed by
+ * that object, never by name, so two files with the same name stay apart.
+ */
+export interface FileUploadFileState {
+  file: File;
+  state: FileUploadState;
+  /** 0…100 while `uploading` or `reading`: a progress bar in the row. Unset: no bar. */
+  progress?: number;
+  /** A short reason shown after the state word of a `failed` row („Datei beschädigt“). */
+  message?: string;
+}
+
+/** Words of the states (`stateLabels`, 3.61). */
+export type FileUploadStateLabels = Record<FileUploadState, string>;
+
+/** Messages of the rejections (`rejectionLabels`, 3.61); `{max}` in `count` is `maxFiles`. */
+export type FileUploadRejectionLabels = Record<FileUploadRejectionCode, string>;
+
+/** English defaults of `stateLabels` (3.61). */
+export const DEFAULT_FILE_UPLOAD_STATE_LABELS: FileUploadStateLabels = {
+  waiting: 'Waiting',
+  uploading: 'Uploading',
+  reading: 'Reading',
+  done: 'Done',
+  failed: 'Failed',
+};
+
+/** English defaults of `rejectionLabels` (3.61). */
+export const DEFAULT_FILE_UPLOAD_REJECTION_LABELS: FileUploadRejectionLabels = {
+  type: 'This file type is not accepted.',
+  size: 'This file is too large.',
+  empty: 'This file is empty.',
+  count: 'Too many files (at most {max}).',
+};
+
+/** `{name}` in a label is the file name; without it the name is appended (3.61). */
+const withName = (label: string, name: string) => (label.includes('{name}') ? label.replace(/\{name\}/g, name) : `${label} ${name}`);
 
 /** RFC 9110 `token` (lower-cased): one MIME type or subtype, without parameters. */
 const MIME_PART = "[!#$%&'*+.^_`|~0-9a-z-]+";
@@ -88,8 +144,8 @@ function matchesToken(file: File, token: string): boolean {
 @Component({
   selector: 'lc-file-upload',
   standalone: true,
-  imports: [ButtonComponent, IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK])],
+  imports: [ButtonComponent, IconComponent, ProgressBarComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH])],
   templateUrl: './file-upload.component.html',
   styleUrls: ['./file-upload.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -115,6 +171,12 @@ function matchesToken(file: File, token: string): boolean {
  *   image (`imageSrc`) on a chosen ground (`imageBackground`), a choose /
  *   replace button and a remove button (`imageRemoved`); a rejected file is
  *   shown in place and announced. The kit never stores or uploads the file.
+ * - 3.61 (life-os statement import, ST-1, ST-3, ST-5…ST-7): per-file states
+ *   with progress, a count line and an overall bar (`fileStates`), a retry
+ *   button on failed rows (`fileRetry`); opt-in rejection messages in the
+ *   zone (`showRejections`, `rejectionLabels`), `maxFiles` and
+ *   `rejectEmptyFiles`; `open()` for an own button; `showRestrictions=false`
+ *   hides the accepted and max lines; `{name}` in `removeFileAriaLabel`.
  *
  * @example
  * ```html
@@ -266,12 +328,98 @@ export class FileUploadComponent {
   maxSizeLabel = input('Max:');
 
   /**
-   * Accessible name of a selected file's remove button, followed by the file
-   * name ("Remove file bericht.csv"), so each button in the list has its own
-   * name.
+   * Accessible name of a selected file's remove button, so each button in
+   * the list has its own name. 3.61: `{name}` is replaced by the file name
+   * („{name} entfernen“); without it the name is appended ("Remove file
+   * bericht.csv").
    * @default 'Remove file'
    */
   removeFileAriaLabel = input('Remove file');
+
+  /**
+   * Per-file state and progress (3.61, ST-1), addressed by the `File` object
+   * from `filesSelected`. Each row then names its state in words
+   * (`stateLabels`), shows a bar while `progress` is set and the file is
+   * uploading or reading, and a retry button when it failed; a count line
+   * (`fileCountLabel`, `failedCountLabel`) and an overall bar stand above the
+   * list. A polite live region speaks state changes, never progress; the list
+   * is `aria-busy` while a file uploads or is read. Empty: the list as before.
+   * @default []
+   */
+  readonly fileStates = input<FileUploadFileState[]>([]);
+
+  /**
+   * Words of the states (3.61), merged over the English defaults
+   * (`DEFAULT_FILE_UPLOAD_STATE_LABELS`). German: Wartet · Wird hochgeladen
+   * · Wird gelesen · Fertig · Fehlgeschlagen.
+   * @default {}
+   */
+  readonly stateLabels = input<Partial<FileUploadStateLabels>>({});
+
+  /**
+   * Count line above the list with `fileStates` (3.61): `{done}` and
+   * `{total}`. German: „{done} von {total} fertig“.
+   * @default '{done} of {total} done'
+   */
+  readonly fileCountLabel = input('{done} of {total} done');
+
+  /**
+   * Added to the count line while a file failed (3.61): `{failed}`. German:
+   * „{failed} fehlgeschlagen“.
+   * @default '{failed} failed'
+   */
+  readonly failedCountLabel = input('{failed} failed');
+
+  /**
+   * Name of a failed row's retry button (3.61): `{name}` is the file name
+   * (appended without it). German: „{name} erneut hochladen“.
+   * @default 'Retry {name}'
+   */
+  readonly retryFileAriaLabel = input('Retry {name}');
+
+  /**
+   * Shows a message per rejected file under the drop zone (3.61, ST-3/ST-7):
+   * the file name and its reason (`rejectionLabels`), announced politely and
+   * replaced on the next selection. Off: nothing shown, as before (show your
+   * own from `fileRejected`).
+   * @default false
+   */
+  readonly showRejections = input<boolean>(false);
+
+  /**
+   * Messages of the rejections (3.61), merged over the English defaults
+   * (`DEFAULT_FILE_UPLOAD_REJECTION_LABELS`); `{max}` in `count` is
+   * `maxFiles`. German: „Dieser Dateityp wird nicht akzeptiert.“, „Diese
+   * Datei ist zu groß.“, „Diese Datei ist leer.“, „Zu viele Dateien
+   * (höchstens {max}).“
+   * @default {}
+   */
+  readonly rejectionLabels = input<Partial<FileUploadRejectionLabels>>({});
+
+  /**
+   * Most files in the selection with `multiple` (3.61): files beyond it,
+   * those already selected included, are rejected with `code: 'count'`.
+   * `0`: no limit. Ignored with `multiple=false`.
+   * @default 0
+   */
+  readonly maxFiles = input<number>(0);
+
+  /**
+   * Rejects 0-byte files with `code: 'empty'` (3.61), checked after the type
+   * and before the size. Off: an empty file is accepted, as before.
+   * @default false
+   */
+  readonly rejectEmptyFiles = input<boolean>(false);
+
+  /**
+   * Shows the generated „Accepted:“ and „Max:“ lines (3.61, ST-5). `false`
+   * hides them in both variants and drops them from the zone's name, which is
+   * then `hint` alone (say the restrictions there); `accept` and
+   * `maxSizeBytes` are still checked and the native input keeps `accept`.
+   * @default true
+   */
+  readonly showRestrictions = input<boolean>(true);
+
 
   /**
    * BCP 47 locale of the shown sizes (max line, drop zone name, file list):
@@ -287,10 +435,11 @@ export class FileUploadComponent {
   readonly filesSelected = output<FileUploadFile[]>();
 
   /**
-   * Emitted once per rejected file, before `filesSelected`. `code`: `'type'`
-   * (matches no `accept` token; checked first) or `'size'` (over
-   * `maxSizeBytes`). `reason` is a fixed English text ("File type not
-   * accepted", "File too large"); translate from `code`.
+   * Emitted once per rejected file, before `filesSelected`. `code`, in the
+   * order of the checks: `'type'` (matches no `accept` token), `'empty'`
+   * (0 bytes, with `rejectEmptyFiles`, 3.61), `'size'` (over `maxSizeBytes`)
+   * or `'count'` (beyond `maxFiles`, 3.61). `reason` is a fixed English text;
+   * translate from `code`, or use `showRejections`.
    */
   readonly fileRejected = output<FileUploadRejection>();
 
@@ -300,8 +449,115 @@ export class FileUploadComponent {
    */
   readonly imageRemoved = output<void>();
 
+  /** The retry button of a failed row was pressed (3.61): upload that file again. */
+  readonly fileRetry = output<FileUploadFile>();
+
   protected isDragOver = signal(false);
   protected selectedFiles = signal<FileUploadFile[]>([]);
+
+  /** 3.61: the messages of the last selection's rejections (`showRejections`). */
+  protected readonly rejections = signal<string[]>([]);
+
+  /** 3.61: the live region's text: the last state changes, never progress. */
+  protected readonly statusText = signal('');
+
+  /** 3.61: `fileStates` by `File` object. */
+  private readonly stateMap = computed(() => new Map(this.fileStates().map((entry) => [entry.file, entry])));
+
+  /** 3.61: the words of the states. */
+  protected readonly stateWords = computed<FileUploadStateLabels>(() => ({ ...DEFAULT_FILE_UPLOAD_STATE_LABELS, ...this.stateLabels() }));
+
+  /** 3.61: the state of a selected file (undefined: none given). */
+  protected stateFor(f: FileUploadFile): FileUploadFileState | undefined {
+    return this.stateMap().get(f.file);
+  }
+
+  /** 3.61: whether a selected file has a state (count line, overall bar). */
+  protected readonly hasStates = computed(() => {
+    const map = this.stateMap();
+    return this.selectedFiles().some((f) => map.has(f.file));
+  });
+
+  /** 3.61: the count line: done of total, and the failed files. */
+  protected readonly countText = computed(() => {
+    const files = this.selectedFiles();
+    const map = this.stateMap();
+    const done = files.filter((f) => map.get(f.file)?.state === 'done').length;
+    const failed = files.filter((f) => map.get(f.file)?.state === 'failed').length;
+    const line = this.fileCountLabel().replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(files.length));
+    return failed ? `${line}, ${this.failedCountLabel().replace(/\{failed\}/g, String(failed))}` : line;
+  });
+
+  /** 3.61: the overall bar: done and failed files count whole, a running file by its progress. */
+  protected readonly overallProgress = computed(() => {
+    const files = this.selectedFiles();
+    if (!files.length) return 0;
+    const map = this.stateMap();
+    const sum = files.reduce((total, f) => {
+      const entry = map.get(f.file);
+      if (!entry || entry.state === 'waiting') return total;
+      if (entry.state === 'done' || entry.state === 'failed') return total + 100;
+      return total + this.percent(entry.progress);
+    }, 0);
+    return Math.round(sum / files.length);
+  });
+
+  /** 3.61: a file uploads or is read: the list is `aria-busy`. */
+  protected readonly busy = computed(() => {
+    const map = this.stateMap();
+    return this.selectedFiles().some((f) => {
+      const state = map.get(f.file)?.state;
+      return state === 'uploading' || state === 'reading';
+    });
+  });
+
+  /** 3.61: whether a row shows its own bar (progress given while uploading or reading). */
+  protected showsProgress(entry: FileUploadFileState | undefined): boolean {
+    return !!entry && entry.progress != null && (entry.state === 'uploading' || entry.state === 'reading');
+  }
+
+  /** 3.61: progress clamped to 0…100. */
+  protected percent(progress: number | undefined): number {
+    const value = Number(progress);
+    return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+  }
+
+  /** 3.61: „45 %“ in `locale` (English without one). */
+  protected percentText(progress: number | undefined): string {
+    const value = this.percent(progress) / 100;
+    try {
+      return new Intl.NumberFormat(this.locale() || 'en', { style: 'percent', maximumFractionDigits: 0 }).format(value);
+    } catch {
+      return `${Math.round(value * 100)}%`;
+    }
+  }
+
+  /** The remove button's name: `{name}` replaced, else the name appended (3.61). */
+  protected removeLabel(f: FileUploadFile): string {
+    return withName(this.removeFileAriaLabel(), f.name);
+  }
+
+  /** The retry button's name (3.61). */
+  protected retryLabel(f: FileUploadFile): string {
+    return withName(this.retryFileAriaLabel(), f.name);
+  }
+
+  /** The text of one rejection (3.61): „bericht.exe: Dieser Dateityp wird nicht akzeptiert.“ */
+  private rejectionText(rejection: FileUploadRejection): string {
+    const label = { ...DEFAULT_FILE_UPLOAD_REJECTION_LABELS, ...this.rejectionLabels() }[rejection.code];
+    return `${rejection.file.name}: ${label.replace(/\{max\}/g, String(this.maxFiles()))}`;
+  }
+
+  /**
+   * Opens the file picker like a click on the drop zone (3.61, ST-3): the
+   * native input's `click()` in the same task, so the browser's user
+   * activation holds; call it from your own button's click handler
+   * (`(click)="upload.open()"`). Nothing while `disabled`.
+   */
+  open(): void {
+    this.openFilePicker();
+  }
+
   protected readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private readonly chooseRef = viewChild('choose', { read: ElementRef });
 
@@ -325,6 +581,7 @@ export class FileUploadComponent {
     const code = this.imageError();
     if (code === 'type') return this.typeRejectedLabel();
     if (code === 'size') return `${this.sizeRejectedLabel()} ${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}`;
+    if (code === 'empty') return { ...DEFAULT_FILE_UPLOAD_REJECTION_LABELS, ...this.rejectionLabels() }.empty;
     return '';
   });
 
@@ -335,8 +592,8 @@ export class FileUploadComponent {
   protected readonly chooseDescribedBy = computed(() =>
     [
       this.imageHint() ? this.ids.hint : '',
-      this.accept() ? this.ids.accept : '',
-      this.maxSizeBytes() > 0 ? this.ids.max : '',
+      this.showRestrictions() && this.accept() ? this.ids.accept : '',
+      this.showRestrictions() && this.maxSizeBytes() > 0 ? this.ids.max : '',
       this.ids.error,
     ]
       .filter(Boolean)
@@ -359,6 +616,26 @@ export class FileUploadComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.errorTimer));
+    // 3.61 (AC-27): one polite message per file and state change, joined when
+    // several change at once; progress alone says nothing. A file that first
+    // appears as `waiting` has not changed yet.
+    const last = new Map<File, FileUploadState>();
+    effect(() => {
+      const states = this.fileStates();
+      untracked(() => {
+        const words = this.stateWords();
+        const lines: string[] = [];
+        for (const entry of states) {
+          const before = last.get(entry.file);
+          if (before === entry.state || (before === undefined && entry.state === 'waiting')) continue;
+          const word = words[entry.state] ?? entry.state;
+          lines.push(`${entry.file.name}: ${word}${entry.state === 'failed' && entry.message ? `: ${entry.message}` : ''}`);
+        }
+        last.clear();
+        for (const entry of states) last.set(entry.file, entry.state);
+        if (lines.length) this.statusText.set(lines.join('. '));
+      });
+    });
   }
 
   protected dropzoneClasses = computed(() => {
@@ -378,8 +655,8 @@ export class FileUploadComponent {
   protected readonly dropzoneAriaLabel = computed(() =>
     [
       this.hint(),
-      this.accept() ? `${this.acceptedLabel()} ${this.accept()}` : '',
-      this.maxSizeBytes() > 0 ? `${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}` : '',
+      this.showRestrictions() && this.accept() ? `${this.acceptedLabel()} ${this.accept()}` : '',
+      this.showRestrictions() && this.maxSizeBytes() > 0 ? `${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}` : '',
     ]
       .filter(Boolean)
       .join(', '),
@@ -459,9 +736,15 @@ export class FileUploadComponent {
     }
   }
 
-  protected removeFile(index: number): void {
-    this.selectedFiles.update((files) => files.filter((_, i) => i !== index));
+  /** Removes one row; by its object (3.61), so equal names stay apart. */
+  protected removeFile(file: FileUploadFile): void {
+    this.selectedFiles.update((files) => files.filter((f) => f !== file));
     this.filesSelected.emit(this.selectedFiles());
+  }
+
+  /** 3.61: retry on a failed row. */
+  protected retryFile(file: FileUploadFile): void {
+    if (!this.disabled()) this.fileRetry.emit(file);
   }
 
   /**
@@ -519,6 +802,9 @@ export class FileUploadComponent {
     if (tokens.length && !tokens.some((token) => matchesToken(file, token))) {
       return { file, reason: 'File type not accepted', code: 'type' };
     }
+    if (this.rejectEmptyFiles() && file.size === 0) {
+      return { file, reason: 'File is empty', code: 'empty' };
+    }
     if (this.maxSizeBytes() > 0 && file.size > this.maxSizeBytes()) {
       return { file, reason: 'File too large', code: 'size' };
     }
@@ -532,13 +818,19 @@ export class FileUploadComponent {
       return;
     }
     const accepted: FileUploadFile[] = [];
-
+    const rejected: string[] = [];
+    // 3.61: `maxFiles` counts the selection and this pick (with `multiple` only).
+    const limit = this.multiple() ? Math.max(0, Math.floor(Number(this.maxFiles()) || 0)) : 0;
+    let count = this.selectedFiles().length;
     for (const file of files) {
-      const rejection = this.rejectionOf(file);
+      let rejection = this.rejectionOf(file);
+      if (!rejection && limit > 0 && count >= limit) rejection = { file, reason: 'Too many files', code: 'count' };
       if (rejection) {
         this.fileRejected.emit(rejection);
+        rejected.push(this.rejectionText(rejection));
         continue;
       }
+      count++;
       accepted.push({
         file,
         name: file.name,
@@ -547,6 +839,8 @@ export class FileUploadComponent {
       });
     }
 
+    // 3.61: the zone's messages belong to this selection (shown with `showRejections`).
+    this.rejections.set(rejected);
     if (this.multiple()) {
       this.selectedFiles.update((prev) => [...prev, ...accepted]);
     } else {

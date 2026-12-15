@@ -282,4 +282,57 @@
       padding-left: env(safe-area-inset-left, 0px);
     }
   }
+  // 3.61 (085 AC-11): [shell-bottom-bar] is not printed either, like the bottom nav.
+  :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] {
+    display: none;
+  }
+}
+
+// ── [shell-bottom-bar] (3.61, request 085 AC-10/11, fragen-2026-12-15 row 3) ──
+// A bar above lc-bottom-nav below 1024 px (a running task). Projected into the
+// bar wrapper before the nav, so it is hidden with it from 1024 px. Fixed,
+// 16 px from the side edges (or the side insets); 8 px above the shown nav
+// (`--_lc-app-shell-bottom-bar-bottom`, measured; before JavaScript the nav's
+// 72 px fallback + 16 + 8). The clearance grows by its border box + 8 px
+// (`--_lc-app-shell-bottom-bar`), only while it has content; without a shown
+// nav the base is 32 px + the inset (B + 40 + inset). The hook still wins.
+// Appended (its print rule is in the print block above); every rule needs the
+// new attribute, so a shell without it is as 3.60.1.
+:host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] {
+  position: fixed;
+  z-index: var(--lc-bottom-nav-z, 900);
+  inset-inline-start: max(16px, env(safe-area-inset-left, 0px));
+  inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  bottom: var(--_lc-app-shell-bottom-bar-bottom, calc(var(--_lc-app-shell-bar, 72px) + 24px + env(safe-area-inset-bottom, 0px)));
+  box-sizing: border-box;
+  background: var(--lc-app-shell-bottom-bar-bg, var(--color-surface));
+  border-radius: var(--lc-app-shell-bottom-bar-radius, var(--border-radius-md));
+  box-shadow: var(--elevation-1);
+}
+
+:host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar]:empty {
+  display: none;
+}
+
+// Screen only: in print the bar is hidden and the clearance is 0 (071).
+@media screen and (max-width: 1023.98px) {
+  .lc-app-shell:has(> .lc-app-shell__bottom-nav > [shell-bottom-bar]:not(:empty)) {
+    --_clearance: var(
+      --lc-app-shell-bottom-clearance,
+      calc(
+        var(
+            --_lc-app-shell-bottom-base,
+            max(calc(112px + env(safe-area-inset-bottom, 0px)), calc(var(--_lc-app-shell-bar, 72px) + 40px + env(safe-area-inset-bottom, 0px)))
+          ) +
+          var(--_lc-app-shell-bottom-bar, 0px) + 8px
+      )
+    );
+  }
+
+  // With the horizon the nav rests on the land: the land grows by the bar too.
+  .lc-app-shell--horizon:has(> .lc-app-shell__bottom-nav > [shell-bottom-bar]:not(:empty)) > .lc-app-shell__horizon {
+    --_lc-horizon-land: calc(
+      var(--lc-horizon-land, 112px) + max(0px, var(--_lc-app-shell-bar, 72px) - 72px) + var(--_lc-app-shell-bottom-bar, 0px) + 8px
+    );
+  }
 }

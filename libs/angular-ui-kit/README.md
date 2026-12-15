@@ -159,6 +159,7 @@ and the CSP notes.
 | Skeleton | `lc-skeleton` | Loading placeholder |
 | Spinner | `lc-spinner` | Loading indicator |
 | Steps | `lc-steps` | A static numbered list (`ol`) with 48 px circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it without JavaScript; nothing interactive (3.55) |
+| Month Grid | `lc-month-grid` | The twelve months of a year at a glance: covered, missing or before tracking, as a shape and a word, 3 / 6 / 12 columns, one Tab stop with arrow keys (3.61) |
 | State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (3.36) |
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates |

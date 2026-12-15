@@ -87,9 +87,12 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
       return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
     };
 
+    // 3.61 (request 085, 084-B2, AC-41): 3rem became 48px, identical at 100 %
+    // text, so the circle keeps 48 : 24 with the px icon at every text size.
     it('AC-7: a 48 px circle from tokens only', () => {
       const circle = rule('.empty-state__icon--primary');
-      for (const d of ['width: 3rem', 'height: 3rem', 'border-radius: var(--border-radius-full)', 'background-color: var(--color-primary-100)', 'color: var(--color-primary-700)']) {
+      expect(circle).not.toMatch(/rem/);
+      for (const d of ['width: 48px', 'height: 48px', 'border-radius: var(--border-radius-full)', 'background-color: var(--color-primary-100)', 'color: var(--color-primary-700)']) {
         expect(circle).toContain(d);
       }
       expect(circle).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);

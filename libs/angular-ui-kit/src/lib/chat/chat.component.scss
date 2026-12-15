@@ -711,3 +711,67 @@
     outline-color: Highlight;
   }
 }
+
+// ── 3.61 (request 085) ─────────────────────────────────────
+// Appended after the pinned rules; each rule matches only a new class.
+
+// Stop (`stoppable` while streaming, fragen-2026-12-15 row 4): the send button
+// in place and size, its arrow hidden, a 12 px square in its ink (on-primary
+// on primary-fill, the send pair). Forced colours: a ButtonText square.
+.lc-chat__send-btn--stop svg {
+  display: none;
+}
+
+.lc-chat__send-btn--stop::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+// actionSize (fragen-2026-12-15 row 8): `touch` 44 px below 1024 px, `lg` at
+// every width; the hit area never gets smaller than the button.
+.lc-chat--action-lg {
+  --_lc-chat-action: max(2rem, 44px);
+}
+
+@media (max-width: 1023.98px) {
+  .lc-chat--action-touch {
+    --_lc-chat-action: max(2rem, 44px);
+  }
+}
+
+.lc-chat--action-touch,
+.lc-chat--action-lg {
+  .lc-chat__send-btn,
+  .lc-chat__attach-btn {
+    width: var(--_lc-chat-action, 2rem);
+    height: var(--_lc-chat-action, 2rem);
+
+    &::before {
+      inset: min(0px, calc((var(--_lc-chat-action, 2rem) - var(--size-min-touch-height, 2.75rem)) / 2));
+    }
+  }
+}
+
+// #messageFooter (fragen-2026-12-15 row 5): a row of controls below the
+// message, 8 px below its content; an empty template takes no space.
+.lc-chat__message-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 0.5rem);
+  margin-top: var(--spacing-2, 0.5rem);
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-chat__send-btn--stop::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

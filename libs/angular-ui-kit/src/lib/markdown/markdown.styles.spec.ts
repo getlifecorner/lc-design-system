@@ -50,6 +50,29 @@ describe('lc-markdown prose styles (G-8)', () => {
     const wrap = rule('.lc-markdown__table-wrap');
     expect(wrap).toMatch(/hyphens:\s*manual/);
     expect(wrap).toMatch(/overflow-wrap:\s*break-word/);
+    // 085 F-1: a host's inherited `word-break: break-word` (the chat bubble) must not squeeze the cells
+    expect(wrap).toMatch(/word-break:\s*normal/);
+    // 3.61: while it scrolls it is a tab stop (tabindex set in the browser) with an inset ring
+    expect(rule('.lc-markdown__table-wrap:focus-visible')).toMatch(/outline-offset:\s*-2px/);
+  });
+
+  it('085 N-5: in the chat variant only, a right-aligned figure stays on one line', () => {
+    expect(rule('.lc-markdown--chat .lc-markdown__cell--right')).toMatch(/white-space:\s*nowrap/);
+    // other variants keep wrapping right-aligned cells as before
+    expect(css).not.toMatch(/(^|\})\s*\.lc-markdown__cell--right\s*\{[^}]*nowrap/);
+  });
+
+  it('085 F-5: nested lists sit tight under their item, with their own markers', () => {
+    expect(rule('.lc-markdown li > ol')).toMatch(/margin:\s*0\.25em 0 0/);
+    expect(rule('.lc-markdown--chat li > ol')).toMatch(/margin:\s*0;/);
+    expect(rule('.lc-markdown ul ul')).toMatch(/list-style:\s*circle/);
+    expect(rule('.lc-markdown ul ul ul')).toMatch(/list-style:\s*square/);
+    // chat after the base rule (same weight), so it wins
+    expect(css.indexOf('.lc-markdown--chat li > ul')).toBeGreaterThan(css.indexOf('.lc-markdown li > ul'));
+    // a nested list under a task takes a row of its own; a task without one keeps its row as before
+    expect(rule('.lc-markdown__task-item:has(> ul, > ol)')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule('.lc-markdown__task-item > ol')).toMatch(/flex:\s*0 0 100%/);
+    expect(rule('.lc-markdown__task-item')).not.toMatch(/flex-wrap/);
   });
 
   it('keeps heading anchors out of the link styling', () => {

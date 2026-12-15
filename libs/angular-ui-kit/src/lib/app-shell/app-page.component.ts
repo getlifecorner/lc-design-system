@@ -51,6 +51,9 @@ export type AppPageContentWidth = 'default' | 'wide';
  *   the other children (the page header, the next-step card) keep the
  *   standard column, so the title doesn't move between pages. Next to a named
  *   aside, and below 1280 px, it renders like `'default'`.
+ * - `asideFill` (3.61) keeps the named right column in view from 1280 px,
+ *   below the shell header and as high as the rest of the viewport, with its
+ *   own scroll; its last child takes the free height (an agent `lc-chat`).
  * - `busy` marks the page as loading: `aria-busy="true"` on `<main>` while a
  *   skeleton stands in for the content (AS-12). No visual change.
  * - `paddingX="header"` lines the content up with `lc-header` (3.15): its
@@ -69,6 +72,9 @@ export type AppPageContentWidth = 'default' | 'wide';
  * - `--lc-app-page-padding-top`: the space above the content (default: `paddingTop`).
  * - `--lc-app-page-gap`: the space between the content's children (24 px, 40 px from 1024 px).
  * - `--lc-app-page-aside-width`: the right column (360 px, 400 from 1440, 460 from 1920).
+ * - `--lc-app-page-aside-top`: where the right column sticks with `asideFill`
+ *   (default: the `lc-app-shell` header's measured height, else `0px`). Set it
+ *   for a prerendered page with a fixed header (3.61).
  *
  * @example
  * ```html
@@ -157,6 +163,19 @@ export class AppPageComponent {
    */
   readonly contentWidth = input<AppPageContentWidth>('default');
 
+  /**
+   * From 1280 px: the named right column stays in view while the page
+   * scrolls. It sticks below the shell's header (`--lc-app-page-aside-top`,
+   * default: the measured `lc-app-shell` header height, `0px` before
+   * JavaScript or outside the shell), is as high as the rest of the viewport
+   * and scrolls on its own; its last child takes the free height, e.g. an
+   * `lc-chat` projected as `<lc-chat page-aside …>` after an `<h2 page-aside>`,
+   * so the chat's input stays at the bottom. Name, tint and hairline stay.
+   * CSS only. Below 1280 px the column is hidden as before.
+   * @default false
+   */
+  readonly asideFill = input(false);
+
   /** The right column renders only when it has an accessible name. */
   protected readonly hasAside = computed(() => !!(this.asideLabelledby() || this.asideAriaLabel()));
 
@@ -181,6 +200,7 @@ export class AppPageComponent {
     const classes = ['lc-app-page'];
     if (this.hasAside() || this.reserveAside() || this.wide()) classes.push('lc-app-page--aside');
     if (this.wide()) classes.push('lc-app-page--wide');
+    if (this.asideFill() && this.hasAside()) classes.push('lc-app-page--aside-fill');
     if (this.paddingX() === 'header') classes.push('lc-app-page--pad-x-header');
     if (this.paddingTop() !== 'default') classes.push(`lc-app-page--pad-top-${this.paddingTop()}`);
     return classes.join(' ');

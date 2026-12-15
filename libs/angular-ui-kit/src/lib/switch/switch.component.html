@@ -26,7 +26,7 @@
     role="switch"
     [attr.aria-checked]="checkedState()"
     [attr.aria-label]="ariaLabel() || null"
-    [attr.aria-describedby]="helpTextId()"
+    [attr.aria-describedby]="describedByIds()"
     [attr.aria-required]="required() || null"
     [attr.aria-busy]="loading() || null"
     [attr.aria-disabled]="loading() && !isDisabled() ? true : null"

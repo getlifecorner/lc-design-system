@@ -1,0 +1,173 @@
+// lc-month-grid (3.61, request 085, ST-2): twelve months, one button each.
+// The columns follow the container (3 / 6 / 12, in rem so 200 % text keeps 3
+// on a phone), so the layout holds in prerendered HTML.
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.lc-month-grid__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 30rem) {
+  .lc-month-grid__list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 60rem) {
+  .lc-month-grid__list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.lc-month-grid__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.lc-month-grid__cell {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-field-border);
+    background-color: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.lc-month-grid__cell--missing,
+.lc-month-grid__cell--missing:hover {
+  border-style: dashed;
+  border-color: var(--color-field-border);
+}
+
+.lc-month-grid__month {
+  max-inline-size: 100%;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+}
+
+.lc-month-grid__cell--before .lc-month-grid__month,
+.lc-month-grid__cell--neutral .lc-month-grid__month {
+  color: var(--color-text-secondary);
+}
+
+.lc-month-grid__label {
+  max-inline-size: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+// The mark: 10 px, its space kept also for neutral (no mark).
+.lc-month-grid__mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  box-sizing: border-box;
+
+  &--covered {
+    border-radius: var(--border-radius-full);
+    background-color: var(--color-text-success);
+  }
+
+  &--missing {
+    border: 2px solid var(--color-text-warning);
+    border-radius: var(--border-radius-full);
+  }
+
+  &--before::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 4px;
+    block-size: 2px;
+    background-color: var(--color-field-border);
+  }
+}
+
+.lc-month-grid__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: var(--spacing-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+}
+
+.lc-month-grid__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+}
+
+// Read, not shown: the year and the state word complete the cell's name.
+.lc-month-grid__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Forced colours: the marks keep their shapes in the text colour, the cells
+// are buttons with system borders, the focus ring is the system colour.
+@media (forced-colors: active) {
+  .lc-month-grid__cell {
+    border-color: ButtonText;
+  }
+
+  .lc-month-grid__cell:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .lc-month-grid__mark--covered,
+  .lc-month-grid__mark--before::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .lc-month-grid__mark--missing {
+    border-color: CanvasText;
+  }
+}

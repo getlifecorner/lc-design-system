@@ -59,6 +59,9 @@ const NOT_ICONS: Record<string, string> = {
   'chat/chat.component.html: file': 'input type',
   'chat/chat.component.ts: user': 'message role',
   'chip/chip.component.ts: error': 'chip variant',
+  // 3.61 (request 085): lc-file-upload's `done` is a file state, not a glyph.
+  'file-upload/file-upload.component.html: done': 'file state',
+  'file-upload/file-upload.component.ts: done': 'file state',
   'input/input.component.ts: done': 'enterkeyhint value',
   'input/input.component.ts: password': 'input type',
   'input/input.component.ts: search': 'enterkeyhint value',

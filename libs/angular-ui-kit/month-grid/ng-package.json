@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../src/lib/month-grid/index.ts"
+  }
+}

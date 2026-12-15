@@ -4,5 +4,8 @@
   "lib": {
     "entryFile": "src/index.ts"
   },
-  "assets": ["src/assets/**/*", "src/styles/**/*"]
+  "assets": [
+    "src/assets/**/*",
+    { "glob": "**/*", "input": "src/styles", "output": "src/styles", "ignore": ["**/*.spec.ts"] }
+  ]
 }

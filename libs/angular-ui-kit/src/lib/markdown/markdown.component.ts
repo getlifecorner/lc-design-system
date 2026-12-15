@@ -6,6 +6,7 @@ import {
   computed,
   signal,
   effect,
+  afterRenderEffect,
   untracked,
   inject,
   ElementRef,
@@ -61,6 +62,41 @@ const BLOCK_PLACEHOLDER = /\u0000LCBLOCK(\d+)\u0000/g;
 
 /** Instances numbered so their mermaid render ids never collide on one page. */
 let markdownInstances = 0;
+
+/**
+ * Stand-in for a task id until the lists are built (085 F-5): nested lists are
+ * built before step 7 and parked, so the ids are numbered in one pass after
+ * step 9, in document order. NUL-bracketed like the block placeholder.
+ */
+const TASK_ID_MARK = `${BLOCK_MARK}LCTASK${BLOCK_MARK}`;
+// eslint-disable-next-line no-control-regex -- the NUL bracket is the point: unforgeable
+const TASK_ID_PAIR = /aria-labelledby="\u0000LCTASK\u0000"><\/span><span class="lc-markdown__task-label" id="\u0000LCTASK\u0000"/g;
+
+/** Stand-in for a run of nested lists (085 F-5) while steps 7–9 run. */
+const listPlaceholder = (idx: number): string => `${BLOCK_MARK}LCLIST${idx}${BLOCK_MARK}`;
+// eslint-disable-next-line no-control-regex -- the NUL bracket is the point: unforgeable
+const LIST_PLACEHOLDER = /\u0000LCLIST(\d+)\u0000/g;
+
+/** A list line: indent, marker (`-`, `*` or `1.`), text. */
+const LIST_LINE = /^([ \t]*)([-*]|\d+\.)[ \t]+(.*)$/;
+/** The text of a task item after its `-`/`*` marker. */
+const TASK_TEXT = /^\[([xX ])\][ \t]+(.*)$/;
+
+/** A task item up to its label; nested lists and `</li>` follow. */
+const taskItemOpen = (checked: boolean, label: string): string =>
+  '<li class="lc-markdown__task-item">' +
+  `<span class="lc-markdown__checkbox${checked ? ' lc-markdown__checkbox--checked' : ''}" role="checkbox" aria-checked="${checked}" aria-disabled="true" aria-labelledby="${TASK_ID_MARK}"></span>` +
+  `<span class="lc-markdown__task-label" id="${TASK_ID_MARK}">${label}</span>`;
+
+interface NestedList {
+  tag: 'ul' | 'ol';
+  indent: number;
+  items: { open: string; lists: NestedList[] }[];
+}
+
+/** A task checkbox and its label span as the sanitizer leaves them (id dropped). */
+const TASK_LABEL_AFTER_SANITIZER =
+  /(aria-labelledby="(lc-md-\d+-task-\d+)"><\/span><span class="lc-markdown__task-label")>/g;
 
 /**
  * Markdown renderer component.
@@ -248,7 +284,10 @@ export class MarkdownComponent implements OnDestroy {
    * on its attribute allow-list. The heading ids are put back afterwards: they
    * are what anchors and the `rendered` TOC point at, and each is a `[\w-]`
    * slug this parser produced itself, so re-adding them reopens nothing. The
-   * cursor walks the parsed headings in document order across the parts.
+   * cursor walks the parsed headings in document order across the parts. The
+   * task-label ids (F-4) come back the same way, each from its checkbox's
+   * `aria-labelledby` right before it; the source is escaped in step 2, so only
+   * the parser can produce that pair.
    */
   private sanitizeHtml(html: string, cursor: { next: number }): string {
     const headings = this.headings();
@@ -257,11 +296,13 @@ export class MarkdownComponent implements OnDestroy {
       return html;
     }
     const sanitized = this.sanitizer.sanitize(SecurityContext.HTML, html) || '';
-    return sanitized.replace(/<h([1-6])(\s[^>]*)?>/g, (tag, level: string, attrs = '') => {
-      const heading = headings[cursor.next++];
-      if (!heading || /\sid=/.test(attrs)) return tag;
-      return `<h${level} id="${heading.id}"${attrs}>`;
-    });
+    return sanitized
+      .replace(/<h([1-6])(\s[^>]*)?>/g, (tag, level: string, attrs = '') => {
+        const heading = headings[cursor.next++];
+        if (!heading || /\sid=/.test(attrs)) return tag;
+        return `<h${level} id="${heading.id}"${attrs}>`;
+      })
+      .replace(TASK_LABEL_AFTER_SANITIZER, '$1 id="$2">');
   }
 
   protected containerClasses = computed(() => {
@@ -303,6 +344,14 @@ export class MarkdownComponent implements OnDestroy {
       void this.renderMermaidParts(this.renderParts());
     });
 
+    // 3.61 (085, WCAG 2.1.1): a table wider than its wrapper scrolls; while
+    // it does, the wrapper is a tab stop, so the keyboard can scroll it too.
+    // A table that fits keeps the DOM as before (no tabindex).
+    afterRenderEffect(() => {
+      this.renderParts();
+      untracked(() => this.watchTableScroll());
+    });
+
     // React to a render that produced change highlights: emit, schedule fade,
     // and optionally scroll the first changed block into view.
     effect(() => {
@@ -312,9 +361,46 @@ export class MarkdownComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.tableScroll?.disconnect();
     this.httpSub?.unsubscribe();
     clearTimeout(this.fadeTimer);
     clearTimeout(this.scrollTimer);
+  }
+
+  private tableScroll?: ResizeObserver;
+
+  /**
+   * Observes every table wrapper and its table (085 N-6: a table can widen
+   * while its wrapper keeps its size, e.g. after a web font swap or an image
+   * load); either one re-marks the wrapper. See `markScrollable`.
+   */
+  private watchTableScroll(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.tableScroll ??= new ResizeObserver((entries) => {
+      const wraps = new Set<Element>();
+      for (const entry of entries) {
+        const wrap = entry.target.closest('.lc-markdown__table-wrap');
+        if (wrap) wraps.add(wrap);
+      }
+      for (const wrap of wraps) this.markScrollable(wrap);
+    });
+    this.tableScroll.disconnect();
+    const wraps = (this.host.nativeElement as HTMLElement).querySelectorAll('.lc-markdown__table-wrap');
+    for (const wrap of Array.from(wraps)) {
+      this.tableScroll.observe(wrap);
+      const table = wrap.querySelector(':scope > table');
+      if (table) this.tableScroll.observe(table);
+      this.markScrollable(wrap);
+    }
+  }
+
+  /** `tabindex="0"` while the wrapper scrolls horizontally, none while its table fits. */
+  private markScrollable(wrap: Element): void {
+    if (wrap.scrollWidth > wrap.clientWidth + 1) {
+      if (wrap.getAttribute('tabindex') !== '0') wrap.setAttribute('tabindex', '0');
+    } else if (wrap.hasAttribute('tabindex')) {
+      wrap.removeAttribute('tabindex');
+    }
   }
 
   protected onLinkClick(event: MouseEvent): void {
@@ -558,20 +644,24 @@ export class MarkdownComponent implements OnDestroy {
     // 6. Tables (GFM)
     processed = this.parseTables(processed);
 
+    // 6b. Nested lists (3.61, 085 F-5): a run of list lines that starts at
+    //     column 0 and holds an indented one is built here and parked until
+    //     step 9 is done (the column-0 steps 7–9 can't nest). Runs without an
+    //     indented line are left to steps 7–9: their HTML stays as before.
+    const lists: string[] = [];
+    processed = this.nestLists(processed, lists);
+
     // 7. Task lists. Angular's HTML sanitizer strips <input>, so the checkbox is
     // rendered as a styled <span role="checkbox"> (which survives sanitization and
     // carries accessible checked/disabled state) rather than a form control.
+    // 3.61 (085 F-4, WCAG 4.1.2): the checkbox is named by its label span
+    // (`aria-labelledby`), not `aria-label` (read twice) and not by nesting the
+    // label (a checkbox's children are presentational: links would be lost).
+    // The id is the parser's own `[\w-]` token, unique per instance and render;
+    // `sanitizeHtml` puts it back after the sanitizer (which drops `id`).
     processed = processed.replace(
-      /^[-*]\s+\[[xX]\]\s+(.*)$/gm,
-      '<li class="lc-markdown__task-item">' +
-        '<span class="lc-markdown__checkbox lc-markdown__checkbox--checked" role="checkbox" aria-checked="true" aria-disabled="true"></span>' +
-        '<span class="lc-markdown__task-label">$1</span></li>'
-    );
-    processed = processed.replace(
-      /^[-*]\s+\[ \]\s+(.*)$/gm,
-      '<li class="lc-markdown__task-item">' +
-        '<span class="lc-markdown__checkbox" role="checkbox" aria-checked="false" aria-disabled="true"></span>' +
-        '<span class="lc-markdown__task-label">$1</span></li>'
+      /^[-*]\s+\[([xX ])\]\s+(.*)$/gm,
+      (_match, mark: string, label: string) => `${taskItemOpen(mark !== ' ', label)}</li>`
     );
 
     // 8. Unordered lists
@@ -595,6 +685,17 @@ export class MarkdownComponent implements OnDestroy {
       /((?:<li data-ol>.*<\/li>\n?)+)/g,
       (run) => `<ol>${run.replace(/ data-ol/g, '')}</ol>`
     );
+
+    // 9b. Put the nested lists back, then number the task ids in document
+    //     order (one counter per parse, as before).
+    if (lists.length) {
+      processed = processed.replace(LIST_PLACEHOLDER, (_match, idx: string) => lists[Number(idx)] ?? '');
+    }
+    let task = 0;
+    processed = processed.replace(TASK_ID_PAIR, () => {
+      const id = `lc-md-${this.instanceId}-task-${task++}`;
+      return `aria-labelledby="${id}"></span><span class="lc-markdown__task-label" id="${id}"`;
+    });
 
     // 10. Inline code
     processed = processed.replace(
@@ -680,6 +781,91 @@ export class MarkdownComponent implements OnDestroy {
     }
 
     return { html: processed, blocks, headings };
+  }
+
+  /**
+   * Step 6b (085 F-5). Finds each run of consecutive list lines that starts at
+   * column 0; a run with an indented line becomes nested lists (stored in
+   * `lists`, a placeholder line in its place). Everything else is returned
+   * untouched, so markdown without indented list lines is byte-identical.
+   */
+  private nestLists(text: string, lists: string[]): string {
+    const lines = text.split('\n');
+    const out: string[] = [];
+    let changed = false;
+    let i = 0;
+    while (i < lines.length) {
+      const first = LIST_LINE.exec(lines[i]);
+      if (!first || first[1] !== '') {
+        out.push(lines[i++]);
+        continue;
+      }
+      let end = i + 1;
+      while (end < lines.length && LIST_LINE.test(lines[end])) end++;
+      const run = lines.slice(i, end);
+      if (run.some((line) => /^[ \t]/.test(line))) {
+        out.push(listPlaceholder(lists.length));
+        lists.push(this.renderNestedRun(run));
+        changed = true;
+      } else {
+        out.push(...run);
+      }
+      i = end;
+    }
+    return changed ? out.join('\n') : text;
+  }
+
+  /**
+   * One run of list lines as nested lists. A line indented ≥ 2 columns deeper
+   * than the previous item (a tab = 4) opens a list inside that item, after
+   * its text; the same indent is a sibling; less closes back to the level it
+   * fits. A marker of the other kind (`-`/`*` vs `1.`) starts a new list on
+   * its level. Task items keep their checkbox at any depth.
+   */
+  private renderNestedRun(run: string[]): string {
+    const root: NestedList[] = [];
+    const stack: { list: NestedList; container: NestedList[] }[] = [];
+    for (const line of run) {
+      const match = LIST_LINE.exec(line);
+      if (!match) continue;
+      const [, lead, marker, text] = match;
+      const indent = lead.replace(/\t/g, '    ').length;
+      const tag: NestedList['tag'] = /\d/.test(marker) ? 'ol' : 'ul';
+      const task = tag === 'ul' ? TASK_TEXT.exec(text) : null;
+      const open = task ? taskItemOpen(task[1] !== ' ', task[2]) : `<li>${text}`;
+
+      let top = stack[stack.length - 1];
+      if (top && indent >= top.list.indent + 2) {
+        const parent = top.list.items[top.list.items.length - 1];
+        const list: NestedList = { tag, indent, items: [] };
+        parent.lists.push(list);
+        stack.push({ list, container: parent.lists });
+      } else {
+        while (
+          stack.length > 1 &&
+          indent < top.list.indent &&
+          indent < stack[stack.length - 2].list.indent + 2
+        ) {
+          stack.pop();
+          top = stack[stack.length - 1];
+        }
+        if (!top) {
+          const list: NestedList = { tag, indent, items: [] };
+          root.push(list);
+          stack.push({ list, container: root });
+        } else if (top.list.tag !== tag) {
+          const list: NestedList = { tag, indent: top.list.indent, items: [] };
+          top.container.push(list);
+          stack[stack.length - 1] = { list, container: top.container };
+        }
+      }
+      stack[stack.length - 1].list.items.push({ open, lists: [] });
+    }
+    const render = (list: NestedList): string =>
+      `<${list.tag}>` +
+      list.items.map((item) => `${item.open}${item.lists.map(render).join('')}</li>`).join('') +
+      `</${list.tag}>`;
+    return root.map(render).join('');
   }
 
   private parseTables(text: string): string {

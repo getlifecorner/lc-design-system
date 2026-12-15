@@ -21,6 +21,7 @@ let nextUniqueId = 0;
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
  * - Help text below the label, linked by `aria-describedby` (`helpText`, 3.16)
+ * - `describedBy`: ids of a reason outside the switch, after the help text (3.61)
  * - Rows with a label or help text are at least 44 px high
  *   (`--lc-switch-min-height`, default `var(--size-min-touch-height)`; `0`
  *   restores the 3.15 rows of 21/24/28 px)
@@ -107,6 +108,16 @@ export class SwitchComponent implements ControlValueAccessor {
   readonly helpText = input<string>('');
 
   /**
+   * Ids of elements outside the switch that describe it (space-separated),
+   * for a reason that stands elsewhere, e.g. a sentence below a list of
+   * switches („Mindestens eine Quelle muss eingeschaltet bleiben.“). The
+   * switch's `aria-describedby` lists the `helpText` id first, then these.
+   * Empty: no extra ids, `aria-describedby` as before (3.61).
+   * @default ''
+   */
+  readonly describedBy = input<string>('');
+
+  /**
    * Emitted when checked state changes
    */
   readonly checkedChange = output<boolean>();
@@ -116,6 +127,9 @@ export class SwitchComponent implements ControlValueAccessor {
 
   /** id of the rendered help text (only while `helpText` is set). */
   readonly helpTextId = computed(() => (this.helpText() ? `${this.switchId}-help` : null));
+
+  /** `aria-describedby` of the switch: the help id, then `describedBy` (null when both are empty). */
+  readonly describedByIds = computed(() => [this.helpTextId(), this.describedBy().trim()].filter(Boolean).join(' ') || null);
 
   /**
    * Effective checked state: follows the `checked` input, overridden by

@@ -129,6 +129,33 @@ Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring insi
         '3.53 (review 074 S-1): accessible name of the scrollable message history. The history is a named region (`role="region"`) and a tab stop, so the keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is unique on the page if it holds several chats. `\'\'` falls back to the default. German: „Nachrichtenverlauf“.',
       table: { defaultValue: { summary: "'Message history'" } },
     },
+    stoppable: {
+      control: 'boolean',
+      description:
+        '3.61 (fragen-2026-12-15 row 4): while `isStreaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    stopLabel: {
+      control: 'text',
+      description: '3.61: accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.',
+      table: { defaultValue: { summary: "'Stop response'" } },
+    },
+    actionSize: {
+      control: 'inline-radio',
+      options: ['sm', 'touch', 'lg'],
+      description:
+        "3.61 (fragen row 8): size of send, attach and stop. `'sm'` 32 px at every width, `'touch'` 44 px below 1024 px and 32 px from 1024 px, `'lg'` 44 px at every width; every size keeps a 44 px hit area.",
+      table: { defaultValue: { summary: "'sm'" } },
+    },
+    characterCountFrom: {
+      control: { type: 'number', min: 0, max: 1, step: 0.05 },
+      description: '3.61 (fragen row 9): share of `maxLength` from which the counter shows and is announced; `0.9` with 4,000 shows it from 3,600. Clamped to 0…1; `0` shows it always.',
+      table: { defaultValue: { summary: '0.8' } },
+    },
+    stopRequest: {
+      description: '3.61: the stop button was pressed (`stoppable`). Stop the stream and set `isStreaming` to false.',
+      table: { category: 'Outputs', defaultValue: { summary: '—' } },
+    },
   },
 };
 export default meta;
@@ -806,5 +833,171 @@ export const HistoryRegionDe: Story = {
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLElement>('.lc-chat__messages')?.focus({ preventScroll: true });
+  },
+};
+
+/**
+ * 3.61 (request 085, fragen-2026-12-15 row 4): an answer being written, with
+ * the stop button in the send button's place. Stopping ends the stream; the
+ * button below starts a new one.
+ */
+@Component({
+  selector: 'lc-chat-stop-demo',
+  standalone: true,
+  imports: [ChatComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; gap: 12px; height: 560px;">
+      <lc-chat ${chatDe} stopLabel="Antwort stoppen" [stoppable]="true" [isStreaming]="streaming()"
+               [messages]="messages()" (stopRequest)="stop()" style="flex: 1 1 auto; min-height: 0;"></lc-chat>
+      <div>
+        <lc-button variant="secondary" size="sm" [disabled]="streaming()" (clicked)="start()">Neue Antwort starten</lc-button>
+      </div>
+    </div>
+  `,
+})
+class ChatStopDemoComponent {
+  protected readonly streaming = signal(true);
+  protected readonly messages = signal<ChatMessage[]>(this.withStream(true));
+
+  protected stop(): void {
+    this.streaming.set(false);
+    this.messages.set(this.withStream(false));
+  }
+
+  protected start(): void {
+    this.streaming.set(true);
+    this.messages.set(this.withStream(true));
+  }
+
+  private withStream(streaming: boolean): ChatMessage[] {
+    return [
+      ...questionMessages,
+      { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+      { id: 'q4', role: 'agent', content: 'Vor allem die Cloud-Lizenzen (+86.000 €) und externe Beratung im Projekt', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18), streaming },
+    ];
+  }
+}
+
+export const StopStreamingDe: Story = {
+  name: 'Stop Streaming DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 4, AC-12, AC-13): `[stoppable]="true"` while `isStreaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-chat-stop-demo />`, moduleMetadata: { imports: [ChatStopDemoComponent] } }),
+};
+
+const reportAnswer = [
+  '## IT-Kosten Oktober 2026',
+  '',
+  'Die Kosten lagen **3,1 %** über dem Plan.',
+  '',
+  '### Größte Abweichungen',
+  '',
+  '- Cloud-Lizenzen: +86.000 €',
+  '- Externe Beratung: +61.000 €',
+  '  - davon Rechenzentrum 2027: 48.000 €',
+  '',
+  '| Position | Plan | Ist | Abweichung |',
+  '|---|---:|---:|---:|',
+  '| Cloud-Lizenzen | 1,20 Mio. € | 1,29 Mio. € | +7,2 % |',
+  '| Beratung | 0,40 Mio. € | 0,46 Mio. € | +15,3 % |',
+  '| Arbeitsplatzservice | 0,90 Mio. € | 0,89 Mio. € | −1,3 % |',
+].join('\n');
+
+/** 3.61 (fragen row 5 to 7): an answer with headings, lists and a table, its footer, and one answer still being written. */
+export const MessageFooterDe: Story = {
+  name: 'Message Footer DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 rows 5 to 7, AC-14 to AC-16): `<ng-template #messageFooter let-msg>` renders under each finished message inside its bubble (flex, wraps, 8 px apart), here „Herkunft“ and „Details“ on the agent\'s answers (the template decides per message; an empty footer takes no space); a message still being written (`streaming`) and status messages get none. The Markdown answer reads the chat hooks for its block gap, heading sizes, list indent and table cells (`--lc-chat-content-*`); without them it renders as before.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 640px;">
+        <lc-chat ${chatDe} renderMarkdown="agent" [messages]="messages" [isStreaming]="true">
+          <ng-template #messageFooter let-msg>
+            @if (msg.role === 'agent') {
+              <lc-button variant="ghost" size="sm" (clicked)="0">Herkunft</lc-button>
+              <lc-button variant="ghost" size="sm" (clicked)="0">Details</lc-button>
+            }
+          </ng-template>
+        </lc-chat>
+      </div>
+    `,
+    props: {
+      messages: [
+        ...questionMessages,
+        { id: 'f3', role: 'user', content: 'Bitte mit Tabelle.', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+        { id: 'f4', role: 'agent', content: reportAnswer, name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
+        { id: 'f5', role: 'user', content: 'Und im Vorjahr?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 20) },
+        { id: 'f6', role: 'agent', content: 'Im Oktober 2025 lagen die IT-Kosten', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 20), streaming: true },
+      ] satisfies ChatMessage[],
+    },
+    moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
+  }),
+};
+
+/** 3.61 (fragen row 8): 44 px actions on a phone, with attach and the counter. */
+export const ActionSizeTouchDe: Story = {
+  name: 'Action Size Touch DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 8, AC-21): `actionSize="touch"`: attach, send and stop are 44 × 44 px below 1024 px (32 px from 1024 px; `\'lg\'` keeps 44 px everywhere). At 360 px attach, the counter „3.612 von 4.000 Zeichen“ and send fit the 284 px actions row with 8 px gaps. The story types 3,612 characters (in the story view).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px;">
+        <lc-chat ${chatDe} [messages]="messages" [maxLength]="4000" [allowFileUpload]="true" actionSize="touch"></lc-chat>
+      </div>
+    `,
+    props: { messages: questionMessages },
+    moduleMetadata: { imports: [ChatComponent] },
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    await typeIntoComposer(canvasElement, sentence.repeat(40).slice(0, 3612));
+  },
+};
+
+/** 3.61 (fragen row 9): the counter from 90 % of 4,000 characters. */
+export const CharacterCountFromDe: Story = {
+  name: 'Character Count From DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.61 (request 085, fragen-2026-12-15 row 9, AC-22, AC-23): `[characterCountFrom]="0.9"` with `[maxLength]="4000"`: the counter shows and is announced from 3,600 characters (default 0.8 = 3,200), with the numbers in the locale („3.600 von 4.000 Zeichen“). The story types 3,600 characters (in the story view).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px;">
+        <lc-chat ${chatDe} [messages]="messages" [maxLength]="4000" [characterCountFrom]="0.9"></lc-chat>
+      </div>
+    `,
+    props: { messages: questionMessages },
+    moduleMetadata: { imports: [ChatComponent] },
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    await typeIntoComposer(canvasElement, sentence.repeat(40).slice(0, 3600));
   },
 };

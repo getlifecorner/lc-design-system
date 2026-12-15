@@ -34,6 +34,11 @@ const CLOSE_ANIMATION_MS = 250;
  * - Close on Escape key support
  * - Heading text display
  * - Content projection for arbitrary body content
+ * - `[drawer-header-end]` (3.61): a small action or a quiet figure between
+ *   the heading and × (focus order heading, slot, ×). On one line it stands
+ *   at the end on the heading's baseline; in a narrow drawer it wraps below
+ *   the heading while × stays at the end of the first line. Needs `heading`:
+ *   without it there is no header row and the slot isn't shown.
  * - Accessible with ARIA dialog role, focus trap and focus restore;
  *   `returnFocusTo` (3.35) names the element that gets the focus back after
  *   the drawer closed (WebKit doesn't focus a tapped button, so the one

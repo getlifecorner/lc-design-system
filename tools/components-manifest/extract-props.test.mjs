@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractComponentApi, formatApiSummary, toComponentMeta } from './extract-props.mjs';
+import { extractComponentApi, formatApiSummary, kitInterfaceResolver, toComponentMeta } from './extract-props.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = join(ROOT, 'libs/angular-ui-kit/src/lib');
@@ -229,5 +229,51 @@ test('every library component with an API yields props for get-documentation', (
       }
     }
   }
+});
+
+test('3.61 (request 085, ST-4, AC-34): ListItem prints busy, disabledReason and tooltip from ItemRowState, with their JSDoc', () => {
+  const resolveInterface = kitInterfaceResolver(LIB);
+  const path = join(LIB, 'list/list.component.ts');
+  const api = extractComponentApi(readFileSync(path, 'utf-8'), path, { resolveInterface });
+  const listItem = api.types.find((t) => t.startsWith('export interface ListItem '));
+  assert.ok(listItem, 'ListItem printed');
+  const inherited = listItem.slice(listItem.indexOf('// from ItemRowState'));
+  assert.match(inherited, /\/\*\* The row's action is running: spinner, `aria-busy`, activation ignored, focus kept\. \*\/\n\s+busy\?: boolean;/);
+  assert.match(inherited, /\/\*\* Why the row is disabled[^*]*\*\/\n\s+disabledReason\?: string;/);
+  assert.match(inherited, /\/\*\* The row's tooltip \(hover and keyboard focus\)\. \*\/\n\s+tooltip\?: string;/);
+  // declared by ListItem itself: not repeated
+  assert.equal((listItem.match(/\n\s+disabled\?: boolean;/g) ?? []).length, 1);
+  assert.match(listItem, /\n}$/);
+  // busyLabel names the item flag
+  const busyLabel = api.classes.flatMap((c) => c.inputs).find((p) => p.name === 'busyLabel');
+  assert.match(busyLabel.description, /ListItem\.busy/);
+});
+
+test('3.61 (AC-34): without a resolver, or for a base outside the kit, the printed interface is unchanged', () => {
+  const source = `import type { Outside } from 'elsewhere';\nexport interface A extends Outside { a: string }\nexport interface B extends Base { b: string }\ninterface Base { c?: number }`;
+  const plain = extractComponentApi(source).types;
+  const resolved = extractComponentApi(source, 'c.ts', { resolveInterface: kitInterfaceResolver(LIB) }).types;
+  assert.deepEqual(resolved, plain);
+});
+
+test('3.61 (AC-34): only interfaces that extend a kit interface change in the manifest types', () => {
+  const resolveInterface = kitInterfaceResolver(LIB);
+  const changed = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith('.component.ts') || name.endsWith('.directive.ts')) {
+        const source = readFileSync(path, 'utf-8');
+        const before = extractComponentApi(source, path).types;
+        const after = extractComponentApi(source, path, { resolveInterface }).types;
+        after.forEach((t, i) => {
+          if (t !== before[i]) changed.push(t.match(/interface (\w+)/)?.[1]);
+        });
+      }
+    }
+  };
+  walk(LIB);
+  assert.deepEqual(changed, ['ListItem']);
 });
 

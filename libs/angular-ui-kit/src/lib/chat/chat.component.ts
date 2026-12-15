@@ -13,12 +13,14 @@ import {
   effect,
   inject,
   input,
+  untracked,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
+import { markdownToPlainText } from './chat-plain-text';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
@@ -88,6 +90,14 @@ export interface ChatMessage {
   data?: Record<string, unknown>;
 }
 
+/**
+ * Size of the chat's built-in actions (send, attach, stop; 3.61).
+ * - `sm`: 32 × 32 px at every width (with a 44 px hit area), as before.
+ * - `touch`: 44 × 44 px below 1024 px, 32 px from 1024 px.
+ * - `lg`: 44 × 44 px at every width.
+ */
+export type ChatActionSize = 'sm' | 'touch' | 'lg';
+
 export interface ChatSendEvent {
   content: string;
   /** Files attached to the outgoing message, if any. */
@@ -143,6 +153,17 @@ export interface ChatFileAttachEvent {
  *   message field, e.g. after opening an `lc-modal` or `lc-drawer` with the
  *   chat (`viewChild(ChatComponent)` then `chat.focusInput()`; no effect while
  *   `disabled`).
+ * - 3.61: `stoppable` turns the send button into a stop button while
+ *   `isStreaming` (`stopLabel`, `stopRequest`); `#messageFooter` renders
+ *   below each completed message (e.g. link buttons); `actionSize` gives send,
+ *   attach and stop 44 px targets; `characterCountFrom` sets where the counter
+ *   starts, and the counter groups digits by `locale` („3.612 von 4.000“).
+ *   Markdown hooks (set on `lc-chat` or higher; each default is the look
+ *   before): `--lc-chat-content-h1-size` (1.25rem), `-h2-size` (1.125rem),
+ *   `-h3-size` (1rem), `-h4-size` (0.9375rem, also h5, h6),
+ *   `-heading-margin` (8px 0 4px), `-block-gap` (6px, below paragraphs,
+ *   lists, tables), `-list-indent` (1.25em), `-table-font-size`
+ *   (`var(--font-size-sm)`), `-table-cell-padding` (0.5rem 0.75rem).
  *
  * @example Basic
  * ```html
@@ -315,14 +336,54 @@ export class ChatComponent {
    */
   readonly regionLabel = input('Message history');
 
+  /**
+   * While `isStreaming`, the send button becomes a stop button in its place
+   * and size (3.61, fragen-2026-12-15 row 4): named `stopLabel`, enabled
+   * also with an empty field or `sendDisabled`, it emits `stopRequest` on
+   * click, Enter and Space. Enter in the field then sends nothing and keeps
+   * the text. The send button returns when streaming ends.
+   * @default false
+   */
+  readonly stoppable = input<boolean>(false);
+  /**
+   * Accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.
+   * @default 'Stop response'
+   */
+  readonly stopLabel = input('Stop response');
+  /**
+   * Size of send, attach and stop (3.61, fragen-2026-12-15 row 8): `'sm'`
+   * 32 px at every width, `'touch'` 44 px below 1024 px (phones and tablets)
+   * and 32 px from 1024 px, `'lg'` 44 px at every width. Every size keeps a
+   * hit area of at least 44 px.
+   * @default 'sm'
+   */
+  readonly actionSize = input<ChatActionSize>('sm');
+  /**
+   * Share of `maxLength` from which the counter shows and is announced
+   * (3.61, fragen-2026-12-15 row 9): `0.9` with 4,000 shows it from 3,600.
+   * Clamped to 0…1; `0` shows it always.
+   * @default 0.8
+   */
+  readonly characterCountFrom = input<number>(0.8);
   /** Emits when user sends a message. */
   messageSend = output<ChatSendEvent>();
+  /** Emits when the stop button is pressed (`stoppable`): stop the stream and set `isStreaming` to false. */
+  readonly stopRequest = output<void>();
 
   /** Emits whenever files are added to the pending attachments list. */
   fileAttach = output<ChatFileAttachEvent>();
 
   /** Custom template for rendering message content. Context: { $implicit: ChatMessage } */
   @ContentChild('messageTemplate') messageTemplate?: TemplateRef<{ $implicit: ChatMessage }>;
+  /**
+   * Template below each completed message (3.61, fragen-2026-12-15 row 5),
+   * e.g. link buttons („Herkunft“, „Details“). Context: { $implicit: ChatMessage }.
+   * Rendered after the content, attachments and time, with the built-in
+   * markdown and with `#messageTemplate`; not on a streaming message (it
+   * appears when the message completes) and not on status messages (`info`…
+   * `error`). Not part of the live announcement.
+   */
+  @ContentChild('messageFooter') messageFooter?: TemplateRef<{ $implicit: ChatMessage }>;
 
   protected readonly inputValue = signal('');
   protected readonly pendingAttachments = signal<ChatAttachment[]>([]);
@@ -335,12 +396,16 @@ export class ChatComponent {
   /** The history region's name: `regionLabel`, `''` falls back to the default (3.53, S-1). */
   protected readonly regionName = computed(() => this.regionLabel() || 'Message history');
 
-  /** 0 below 80 % of `maxLength`, 1 from 80 %, 2 at the limit (3.53). */
+  /** 0 below `characterCountFrom` of `maxLength` (80 % by default), 1 from there, 2 at the limit (3.53, 3.61). */
   private readonly countStage = computed(() => {
     const max = this.maxLength();
     if (max === null) return 0;
     const count = this.inputValue().length;
-    return count >= max ? 2 : count >= max * 0.8 ? 1 : 0;
+    const raw = Number(this.characterCountFrom());
+    const from = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0.8;
+    // Rounded, so 4000 × 0.9 is 3600 and not 3600.0000000000005.
+    const threshold = Math.round(max * from * 1e6) / 1e6;
+    return count >= max ? 2 : count >= threshold ? 1 : 0;
   });
 
   /** The visible counter shows from 80 % of `maxLength` (3.53). */
@@ -349,12 +414,23 @@ export class ChatComponent {
   /** At the limit: the counter in the warning ink (3.53). */
   protected readonly atLimit = computed(() => this.countStage() === 2);
 
-  /** `characterCountLabel` with the count and the limit (3.53). */
-  protected readonly counterText = computed(() =>
-    this.characterCountLabel()
-      .replace(/\{n\}/g, String(this.inputValue().length))
-      .replace(/\{max\}/g, String(this.maxLength() ?? '')),
-  );
+  /** Digits of the counter in `locale` (3.61): „3.612“ in `de-DE`; plain digits for an invalid locale. */
+  private readonly countFormat = computed<(n: number) => string>(() => {
+    try {
+      const format = new Intl.NumberFormat(this.locale() || undefined);
+      return (n: number) => format.format(n);
+    } catch {
+      return (n: number) => String(n);
+    }
+  });
+  /** `characterCountLabel` with the count and the limit, grouped by `locale` (3.53, 3.61). */
+  protected readonly counterText = computed(() => {
+    const max = this.maxLength();
+    const format = this.countFormat();
+    return this.characterCountLabel()
+      .replace(/\{n\}/g, format(this.inputValue().length))
+      .replace(/\{max\}/g, max === null ? '' : format(max));
+  });
 
   /**
    * Text of the counter's live region (3.53): set only when the count crosses
@@ -384,6 +460,21 @@ export class ChatComponent {
   private static readonly AT_BOTTOM_THRESHOLD = 32;
 
   private readonly scrollContainer = viewChild.required<ElementRef<HTMLDivElement>>('scrollContainer');
+  private readonly sendButton = viewChild<ElementRef<HTMLButtonElement>>('sendButton');
+
+  /** The send button is the stop button (3.61): `stoppable` while `isStreaming`. */
+  protected readonly stopMode = computed(() => this.stoppable() && this.isStreaming());
+
+  /** Whether the send button (not in stop mode) is disabled. */
+  private readonly sendBlocked = computed(
+    () => (!this.inputValue().trim() && !this.pendingAttachments().length) || this.disabled() || this.sendDisabled(),
+  );
+
+  /** The button's `disabled`: in stop mode only `disabled` (3.61). */
+  protected readonly actionDisabled = computed(() => (this.stopMode() ? this.disabled() : this.sendBlocked()));
+
+  /** Stop mode on the previous run of the focus effect. */
+  private wasStopMode = false;
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
   @ViewChild('composerInput') private composerInput?: ElementRef<HTMLTextAreaElement>;
 
@@ -402,13 +493,16 @@ export class ChatComponent {
    * non-user message. Streaming turns are announced once they finish (a
    * token-by-token live region would be unusable); user turns were typed by
    * the reader; semantic-status messages carry their own `aria-live`/`alert`.
+   * A message rendered as Markdown is announced without its syntax (3.61).
    */
   protected readonly announcement = computed(() => {
     const msgs = this.messages();
     for (let i = msgs.length - 1; i >= 0; i--) {
       const m = msgs[i];
       if (m.role === 'user' || m.streaming || this.isSemanticStatus(m.status)) continue;
-      return m.name ? `${m.name}: ${m.content}` : m.content;
+      // 3.61 (085 N-2): a Markdown message is spoken without its syntax (no „#“, „**“, „|“).
+      const text = !this.messageTemplate && this.shouldRenderMarkdown(m.role) ? markdownToPlainText(m.content) : m.content;
+      return m.name ? `${m.name}: ${text}` : text;
     }
     return '';
   });
@@ -435,6 +529,38 @@ export class ChatComponent {
       if (!this.atBottom) return;
       afterNextRender(() => this.scrollToBottom(), { injector: this.injector });
     });
+    // 3.61 (AC-13): stop mode ends while the stop button has the focus and the
+    // send button that returns is disabled (empty field): the focus goes to
+    // the field first, so it never falls to <body>. A component effect runs
+    // before this component's template is refreshed, so before the button is
+    // disabled.
+    effect(() => {
+      const stop = this.stopMode();
+      if (this.wasStopMode && !stop) untracked(() => this.keepFocusOffDisabledButton());
+      this.wasStopMode = stop;
+    });
+  }
+
+  /** Moves the focus from the send button to the field when the button is (about to be) disabled. */
+  private keepFocusOffDisabledButton(): void {
+    const button = this.sendButton()?.nativeElement;
+    const field = this.composerInput?.nativeElement;
+    if (!button || !field || button.ownerDocument.activeElement !== button) return;
+    if (this.sendBlocked() && !field.disabled) field.focus();
+  }
+
+  /** Click on the send button: stop in stop mode (3.61), else send. */
+  protected onActionClick(): void {
+    if (this.stopMode()) {
+      if (!this.disabled()) this.stopRequest.emit();
+      return;
+    }
+    const button = this.sendButton()?.nativeElement;
+    const hadFocus = !!button && button.ownerDocument.activeElement === button;
+    this.send();
+    // 3.61 (AC-13): the field is empty now, so the button is disabled with
+    // the next render; the focus moves to the field first, never to <body>.
+    if (hadFocus) this.keepFocusOffDisabledButton();
   }
 
   protected onInput(event: Event): void {
@@ -481,6 +607,8 @@ export class ChatComponent {
     // Enter while an IME composition is open commits the composition, not the message.
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
+      // 3.61 (AC-12): while the stop button shows, Enter sends nothing and the text stays.
+      if (this.stopMode()) return;
       this.send();
     }
   }
