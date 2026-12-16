@@ -90,3 +90,27 @@ Storybook build of the developer reused (not stale). Own run: `tmp/story-shots/0
 | F-5 | should-fix (owner rule: fix in this release) | `lc-markdown` step 8/9 lists; AC-16 story *Message Footer DE* (and the same answer in *Stop Streaming DE*) | nested lists render as nested lists: design.md §3.4 „Nested lists (r3)“, §8 *Nested Lists*, §9 F-5. The agent window shows model output, which nests lists routinely; the new `--lc-chat-content-list-indent` hook only means something with them | the indented line „  - davon Rechenzentrum 2027: 48.000 €“ renders as literal text „- davon …“ after the list (360 shot), not as an item; the list regexes are anchored at column 0. Pre-existing parser limit, made visible by the new story (my design missed it in §8) |
 
 **Verdict:** changes requested (F-5 only; F-4, N-5, N-6 done). Round 4 checks: §9 F-5 row; markdown 9 stories `--compare` vs `r3-md`, chat vs `r3-chat`.
+
+## Round 4 — 2026-12-16 (libs = fc459ba = HEAD a33ef42)
+
+Storybook build of the developer reused (not stale). Own run: `tmp/story-shots/085/r4-rv` (+ `.log`): *Nested Lists* and *Message Footer DE*, 360/1280 L/D, `--axe` + `--measure`. Developer compares re-checked by `diff -rq`.
+
+| AC / item | Result | Evidence |
+|---|---|---|
+| F-5 (§9 row) | pass | *Message Footer DE* 360/1280 L/D: „davon Rechenzentrum 2027: 48.000 €“ is an `li` in a `ul` (circle) inside the „Externe Beratung“ `li`; text x 90 = 72.5 + 17.5 (chat list indent), nested margin 0, top 19.6 px below the parent line; 0 `p` starting with „- “; doc 360 / 1280; axe 0 (3 `aria-prohibited-attr` incomplete, not 085's markdown) |
+| *Nested Lists* | pass | 360/1280 L/D: level 1 x 40, level 2 x 64, level 3 x 88 (+ 24 each); markers disc › circle › square, `ol > ul` disc, `ul > ol` decimal; nested `ul` margin-top 4 px (0.25em); back-out to level 1 correct; nested tasks: checkbox x 64 under the parent label (64.8), label x 88.8, width 255.2 (360) / 1175.2 (1280), names kept; doc = viewport; axe 0 (8 shots). Shots `r4-rv/…nested-lists--360-light`, `--1280-dark` read: as §3.4 |
+| markdown compare | pass | `r4-md` vs `r3-md`: 36 / 36 identical (no-indent HTML unchanged; *GFM Features* task rows unchanged) |
+| chat compare | pass | `r4-chat` vs `r3-chat`: 62 differ = the 58 clock/caret shots of r3 + *Message Footer DE* × 4 (F-5, expected) + *Action Size Touch DE* / *Character Count From DE* 1280 D: 3 px, Δ 1 at the send button (box 1252–1262 × 523–534, pxdiff) = raster noise. *Stop Streaming DE* identical: it never held the indented answer (my r3 note was wrong; design.md change note r4) |
+| deviation: task-item row rule (`:has()`) | **approved** | needed: a task `li` is a flex row, a nested list would sit beside the label. Built: wrap, `row-gap: 0`, label `flex: 1 1 0; min-width: 0` (long words still wrap through the root `overflow-wrap: anywhere`), list `flex: 0 0 100%` border-box; tasks without nested list unchanged (md compare identical). Fallback without `:has()`: list beside the label, accepted (kit precedent: card, tabs, alert, drawer). Written into design.md §3.4 (change note r4) |
+| other AC | pass | as round 3 |
+
+### Findings
+
+None from 085. Follow-ups (route `queue`, owner cut-off „F-5 noch, dann Release“: older parser faults, not caused by 085, not fixed in 3.61.0, do not block):
+
+| # | Severity | Where | Expected | Actual |
+|---|---|---|---|---|
+| FU-1 | should-fix (queue) | `lc-markdown` list parser | a flat `- a` followed directly by `1. b` ends the `ul` and opens an `ol` with „b“ | „1. b“ stays a text line (seen by the developer, build.md Round 4; predates 085) |
+| FU-2 | should-fix (queue) | `lc-markdown` list parser | a list right after a paragraph line (no blank line between) is a `ul` with only `li` children | `<br>` elements inside the `<ul>` (invalid list content model; predates 085) |
+
+**Verdict:** approved. F-4, N-5, N-6, F-5 done; FU-1, FU-2 go to the release's *Open items* as `queue`.

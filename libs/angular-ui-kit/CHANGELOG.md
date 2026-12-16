@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.61.0] - 2026-12-16
+
+The pieces for finance-intelligence's agent window and supplier costs and for life-os's statement import: a stop button and a footer per message in `lc-chat`, a right column that fills the viewport and a bar above the bottom nav in the shell, a current row in `lc-table`, per-file states in `lc-file-upload`, the new `lc-month-grid`, nested Markdown lists, and three fixes from the 084 backlog. Gap IDs: datenlandkarte-prove-2026-12-12 rows 1–2, kosten-prove-2026-12-14 row 1, fragen-2026-12-15 rows 2–9, ST-1…ST-9, 084-B1…B3. No API breaks; three deliberate default changes are named under *Changed* and *Migration*.
+
+### Added
+
+- **`lc-month-grid`** (ST-2, entry `@lifecorner/angular-ui-kit/month-grid`): the twelve months of a year as buttons, each with a state as a shape and a word (covered: dot, missing: ring on a dashed cell, before tracking: dash, neutral). Names read „März 2026, fehlt“ (short stand-alone month names per `locale`; German „März“, „Sept.“). 3, 6 or 12 columns by the container's width (360 px: 3 × 104 px, cells at least 45 px high; 200 % text: still 3 × 88 px, no overflow; 1024 px: 12 × 75 px), one Tab stop with arrow keys, `monthClick`, `stateLabels`, `locale`. All 12 cells are prerendered; forced colours keep the shapes in system colours.
+- **`lc-chat`** (fragen rows 4–5, 8–9): `stoppable` + `stopLabel` + `stopRequest` (while a reply streams, the send button turns into a stop button in its place and size, a 12 px square, enabled also with an empty field; Enter then sends nothing and keeps the text), the template `#messageFooter` under every finished message (never under a status or an empty message, not read by the live region), `actionSize` (`'touch'`: send, attach and stop are 44 px below 1024 px and 32 px from there, `'lg'`: 44 px everywhere; default `'sm'`, 32 px), `characterCountFrom` (default 0.8 as before; `0.9` with 4,000 characters shows the counter from 3.600), and the hooks `--lc-chat-content-*` for headings, lists and tables in a message.
+- **`lc-app-page asideFill`** + `--lc-app-page-aside-top` (fragen): from 1280 px the named right column sticks below the header and fills the viewport (from 64 px to the viewport's bottom, also after scrolling the page by 1000 px), its last child (a chat) takes the free height; below 1280 px nothing changes.
+- **`lc-app-shell [shell-bottom-bar]`** + `--lc-app-shell-bottom-bar-bg` and `-radius` (ST-6, fragen): a bar 8 px above the bottom nav, added to the clearance (the content ends above it), also without a nav; bottom toasts end 16 px above it (360 px: the bar's top 299.5 px from the bottom, at 200 % text 581 px; 768 px: 180.5 / 420 px).
+- **`lc-table currentRowKey`** (kosten-prove row 1): with an `idKey`, the row with that key gets `aria-current="true"` and a 3 px `--color-primary-600` bar at its start (right in RTL, `Highlight` in forced colours); one row at a time, it follows sorting, filtering and paging, and an unknown key marks nothing. Without the input the DOM is as before.
+- **`lc-file-upload`** (ST-1, ST-3, ST-5, ST-6, ST-7): `fileStates` (per file a `state` of waiting, uploading, reading, done or failed, an optional `progress` and a `message`, shown as a word, a bar and a count line „1 von 5 fertig, 1 fehlgeschlagen“) with `stateLabels`, a retry button per failed file (`fileRetry`, 44 px hit area), `showRejections` + `rejectionLabels` (a rejected file names itself and its reason in the zone), `maxFiles`, `rejectEmptyFiles`, `showRestrictions` (`false` drops the accept and size lines and leaves them out of the zone's name), a public `open()` for your own button, and `{name}` in `removeFileAriaLabel`.
+- `lc-switch describedBy` (datenlandkarte row 2: the switch's `aria-describedby` points at your sentence, after the help text), `lc-toolbar inset` (fragen, ADR-0047: `false` aligns the toolbar's title with the page title and the cards), `lc-drawer [drawer-header-end]` (fragen: an action in the header beside the ×, wrapping under the heading at 360 px), `lc-next-step-card secondaryDisabled` + `secondaryDisabledReason` (ST-9: the reason is the button's tooltip; a disabled secondary emits nothing), `ICON_ARROW_UP` (datenlandkarte row 1; `provideLcIcons` no longer loads the whole set for `arrow-up`; 159 constants).
+
+### Changed
+
+- `lc-chat`: counter numbers follow `locale` (default `de-DE`): „3.612 von 4.000 Zeichen“ (was „3612 von 4000“).
+- `lc-next-step-card actionsLayout="stacked"` with the built-in actions: the primary (or link) action comes first and the secondary below it (ST-8), as `actionsStyle="equal"` already did. Both are 291 × 48.5 px at 360 px.
+- `FileUploadRejectionCode` gains `'empty'` and `'count'`; they are only emitted with `rejectEmptyFiles` and `maxFiles`.
+- Docs: the MCP shows `ListItem`'s inherited `busy`, `disabledReason` and `tooltip` (ST-4); the `lc-next-step-card` input docs say that `[slot='actions']` replaces the built-in actions.
+
+### Fixed
+
+- **`lcTooltip` stays inside the viewport** (084-B1): at 360 px and 200 % text the first tooltip of *On Icon Buttons* ended 3.1 px past the right edge, now 0.4 px inside; a tooltip that fits is not moved (hash-identical at 100 %).
+- **`lc-empty-state iconTone="primary"`** (084-B2): the circle is 48 px at every text size (it was 96 px at 200 % around a 24 px icon); identical at 100 %.
+- **The package no longer ships the style specs** (084-B3): 462 → 451 files before the new entry (454 with it); `./styles` and `./styles/*` stay exported.
+- **`lc-chat`**: sending with the button no longer leaves the focus on `<body>`; it moves to the field.
+- **`lc-chat` and `lc-markdown` tables** (fragen row 6): a Markdown table in a message keeps its columns and scrolls inside the bubble (the bubble's `word-break` had squeezed it to 276 px and cut words: „Beratun-g“); now 367 px in a 276 px column at 360 px. A wrapper that scrolls is a tab stop with a 2 px inset ring (WCAG 2.1.1; 4.37:1 light, 9.13:1 dark); a table that fits is unchanged. A table that widens on its own (a font swap, an image) turns its wrapper into a tab stop too. In chat, figures in right-aligned columns stay on one line („1,20 Mio. €“ was three lines at 360 px).
+- **`lc-markdown` task lists** (WCAG 4.1.2): each checkbox is named by its item's text through `aria-labelledby` („Write documentation“, „Completed item“); it was nameless (axe `aria-toggle-field-name` on 4 + 3 + 4 checkboxes in *Default*, *GFM Features*, *Compact*). State and disabled as before, links in the label stay links, ids are unique per instance, with `sanitize=false` too.
+- **`lc-markdown` nested lists** (fragen AC-16, the agent window's model output): a list line indented two or more spaces under an item (a tab counts four) is now a list inside that item, `ul` or `ol` by its own marker, task items included; markers disc › circle › square, indent 24 px (chat 17.5 px). It rendered as literal „- davon …“ text after the list. Markdown without an indented list line renders byte-identical.
+- **`lc-chat` live region**: a Markdown message is read without its syntax („IT-Kosten“, not „## IT-Kosten“; no `**`, `|` or link URLs); plain messages as before.
+
+### Compatibility
+
+- Check the visual baselines of chat messages with Markdown tables (they scroll now), with indented list lines (now nested lists) and with a counter near the limit (grouped digits). Everything else, including every component without the new inputs, renders as before.
+- A nested list under a task item uses `:has()` to take its own row; a browser without it (before Chrome 105, Safari 15.4, Firefox 121) shows the list beside the label.
+- `lc-month-grid` names the month in the stand-alone form of `locale` (German keeps „März“, „Sept.“); pass `stateLabels` for any other language of the state words.
+
+### Migration
+
+- An exhaustive `switch` over `FileUploadRejectionCode` needs cases for `'empty'` and `'count'`. A test that pins the old stacked order of `lc-next-step-card` or the ungrouped counter text must change.
+
+### Known
+
+- `lc-markdown` lists: a flat `- a` followed directly by `1. b` leaves „1. b“ as text instead of opening an `ol`, and a list that follows a paragraph line without a blank line gets `<br>` inside the `<ul>`. Both were there before 3.61; leave a blank line before a list and between two list types.
+
 ## [3.60.1] - 2026-12-12
 
 Cards, gutters, page headers and buttons keep their width for the text on a phone with large text, and toolbar actions, card titles, badges, header actions, KPI changes and the text of empty states stay inside their component. Gap IDs: life-os G-WP6, G-WP7. No API breaks; nothing changes at 100 % text except where something ran out of its component.
