@@ -344,3 +344,88 @@ flowchart TD
     },
   },
 };
+
+/** 3.62 (request 086): the same text with and without blank lines, default and chat variant. */
+const listPairs = (lang: 'en' | 'de') => {
+  const t =
+    lang === 'de'
+      ? {
+          intro: 'Offene Punkte:',
+          a: 'Kontoauszug für März hochladen',
+          b: 'Zeitraum prüfen',
+          c: 'Auszug importieren',
+          d: 'Summen bestätigen',
+          e: 'Rechenzentrumsdienstleistungsvereinbarung prüfen',
+          after: 'Ein Absatz nach der Liste.',
+          tasks: 'Aufgaben:',
+          nested: 'Details:',
+          captions: ['Ohne Leerzeilen', 'Mit Leerzeilen', 'Chat, ohne Leerzeilen', 'Chat, mit Leerzeilen'],
+        }
+      : {
+          intro: 'Next steps:',
+          a: 'Export the bank CSV',
+          b: 'Check the date range',
+          c: 'Import the statement',
+          d: 'Confirm the totals',
+          e: 'Check the data centre services agreement',
+          after: 'A paragraph after the list.',
+          tasks: 'Tasks:',
+          nested: 'Details:',
+          captions: ['Without blank lines', 'With blank lines', 'Chat, without blank lines', 'Chat, with blank lines'],
+        };
+  const tight =
+    `${t.intro}\n- ${t.a}\n- ${t.b}\n1. ${t.c}\n2. ${t.d}\n\n${t.after}\n\n` +
+    `${t.tasks}\n- [ ] ${t.a}\n- [x] ${t.e}\n\n${t.nested}\n- ${t.c}\n  - ${t.d}`;
+  const loose =
+    `${t.intro}\n\n- ${t.a}\n- ${t.b}\n\n1. ${t.c}\n2. ${t.d}\n\n${t.after}\n\n` +
+    `${t.tasks}\n\n- [ ] ${t.a}\n- [x] ${t.e}\n\n${t.nested}\n\n- ${t.c}\n  - ${t.d}`;
+  return { lang, captions: t.captions, tight, loose };
+};
+
+const listPairsTemplate = `
+  <div [attr.lang]="lang" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+    @for (card of [
+      { caption: captions[0], md: tight, variant: 'default' },
+      { caption: captions[1], md: loose, variant: 'default' },
+      { caption: captions[2], md: tight, variant: 'chat' },
+      { caption: captions[3], md: loose, variant: 'chat' }
+    ]; track card.caption) {
+      <section class="story-list-card" style="border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: 12px; background: var(--color-surface); min-width: 0;">
+        <h3 style="margin: 0 0 8px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">{{ card.caption }}</h3>
+        <lc-markdown [content]="card.md" [variant]="$any(card.variant)" />
+      </section>
+    }
+  </div>
+`;
+
+export const ListsWithoutBlankLines: Story = {
+  render: () => ({ props: listPairs('en'), template: listPairsTemplate }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, 085-s1, 085-s2): a list needs no blank line before or after it. A list ' +
+          'right after a paragraph line ends the paragraph (no line break inside the list), `- a` ' +
+          'directly followed by `1. b` starts a numbered list, and text after a list and a blank line ' +
+          'is a paragraph. Each pair renders the same, in the default and the `chat` variant: the ' +
+          'gap between a paragraph and its list is the gap with a blank line.',
+      },
+    },
+  },
+};
+
+export const ListsWithoutBlankLinesDE: Story = {
+  name: 'Lists Without Blank Lines DE',
+  render: () => ({ props: listPairs('de'), template: listPairsTemplate }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The same pairs in German (`lang="de"`), with a long compound in a task item that ' +
+          'hyphenates at 360 px.',
+      },
+    },
+  },
+};

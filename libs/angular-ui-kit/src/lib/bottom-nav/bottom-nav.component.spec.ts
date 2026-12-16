@@ -336,8 +336,10 @@ describe('BottomNavComponent', () => {
       expect(scss).not.toMatch(/\.lc-bottom-nav__item \{[^}]*justify-content: center;/s);
     });
 
-    it('lets the label reach 8 px into its neighbours at 100 % text and keeps a 4 px gutter from 150 % (AS-31)', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*--_reach: clamp\(-4px, 32px - 1\.5rem, 8px\);/s);
+    // 3.62 (086 design §11, review r3 #5/#6): the 8 px reach at 100 % let two
+    // wrapped neighbours overlap; a label now stays inside its column (reach 0).
+    it('keeps the label inside its column at 100 % text and a 4 px gutter from 150 % (AS-31)', () => {
+      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*--_reach: clamp\(-4px, 32px - 1\.5rem, 0px\);/s);
       expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*max-width: calc\(100% \+ var\(--_reach\)\);/s);
       expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*margin-inline: calc\(var\(--_reach\) \/ -2\);/s);
     });

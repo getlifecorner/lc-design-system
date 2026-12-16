@@ -5,6 +5,7 @@
   [class.lc-chat--action-lg]="actionSize() === 'lg'"
   [class.lc-chat--width-narrow]="contentWidth() === 'narrow'"
   [class.lc-chat--width-full]="contentWidth() === 'full'"
+  [class.lc-chat--no-avatars]="!showAvatars()"
 >
   @if (showHeader()) {
     <div class="lc-chat__header">
@@ -76,7 +77,8 @@
               } @else if (shouldRenderMarkdown(msg.role)) {
                 <lc-markdown [content]="msg.content" variant="chat" />
               } @else {
-                {{ msg.content }}
+                <!-- No whitespace around the text: `pre-wrap` would show it (086 r1 #1). -->
+                <ng-container>{{ msg.content }}</ng-container>
               }
               <span class="lc-chat__cursor" [class.lc-chat__cursor--visible]="msg.streaming"></span>
             </div>

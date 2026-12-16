@@ -156,6 +156,12 @@ Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring insi
       description: '3.61: the stop button was pressed (`stoppable`). Stop the stream and set `isStreaming` to false.',
       table: { category: 'Outputs', defaultValue: { summary: '—' } },
     },
+    showAvatars: {
+      control: 'boolean',
+      description:
+        'Avatars next to the messages (user image or monogram, agent dot). 3.62 (fragen row 12): `false` also hides the connector line of a status marker, since no rail column stands; the status icon, its halo, the screen-reader prefix and `role="alert"` / `aria-live` stay.',
+      table: { defaultValue: { summary: 'true' } },
+    },
   },
 };
 export default meta;
@@ -451,7 +457,7 @@ export const WithDiffViewer: Story = {
       <div style="height: 600px;">
         <lc-chat title="Assistant" [messages]="messages">
           <ng-template #messageTemplate let-msg>
-            {{ msg.content }}
+            <ng-container>{{ msg.content }}</ng-container>
             @if (msg.data?.diff) {
               <div style="margin-top: 8px;">
                 <lc-diff-viewer
@@ -490,7 +496,7 @@ export const WithMarkdown: Story = {
             @if (msg.data?.markdown) {
               <lc-markdown [content]="msg.data.markdownContent" variant="compact" />
             } @else {
-              {{ msg.content }}
+              <ng-container>{{ msg.content }}</ng-container>
             }
           </ng-template>
         </lc-chat>
@@ -1000,4 +1006,77 @@ export const CharacterCountFromDe: Story = {
     const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
     await typeIntoComposer(canvasElement, sentence.repeat(40).slice(0, 3600));
   },
+};
+
+// ── 3.62 (request 086, finance-intelligence fragen rows 11 and 12) ──
+
+const noAvatarMessages: ChatMessage[] = [
+  { id: 'n1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Jana Berger', timestamp: new Date(2026, 11, 16, 9, 0) },
+  {
+    id: 'n2',
+    role: 'agent',
+    content: 'Abgebrochen. Bis hierher belegt: Die IT-Kosten lagen im Oktober bei 4,82 Mio. €, 3,1 % über dem Plan.',
+    name: 'Assistent',
+    status: 'info',
+    timestamp: new Date(2026, 11, 16, 9, 1),
+  },
+  { id: 'n3', role: 'user', content: 'Und wie viel davon entfällt auf das Rechenzentrum?', name: 'Jana Berger', timestamp: new Date(2026, 11, 16, 9, 2) },
+  { id: 'n4', role: 'agent', content: 'Diese Antwort konnte ich nicht mit Zahlen belegen.', name: 'Assistent', status: 'info', timestamp: new Date(2026, 11, 16, 9, 3) },
+  { id: 'n5', role: 'agent', content: 'Die Verbindung ist abgebrochen. Bitte fragen Sie erneut.', name: 'Assistent', status: 'error', timestamp: new Date(2026, 11, 16, 9, 4) },
+];
+
+/** 3.62 (fragen row 12): status answers without avatars draw no connector line. */
+export const StatusWithoutAvatarsDe: Story = {
+  name: 'Status Without Avatars DE',
+  args: { showAvatars: false },
+  parameters: {
+    controls: { include: ['showAvatars'] },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, finance-intelligence fragen row 12): with `showAvatars=false` agent turns have no dot, so a status message is the only marker and its line ran into the next turn. Now no connector is drawn; the status icon keeps its place and its 2 px halo, the screen-reader prefix („Info:“, „Fehler:“) and `role="alert"` (error) / `aria-live` stay. Switch `showAvatars` on to see the 3.61 rail with its line.',
+      },
+    },
+  },
+  render: (args) => ({
+    template: `
+      <div lang="de" style="height: 560px;">
+        <lc-chat ${chatDe} [messages]="messages" [showAvatars]="showAvatars"></lc-chat>
+      </div>
+    `,
+    props: { ...args, messages: noAvatarMessages },
+  }),
+};
+
+/** 3.62 (fragen row 11): the spacing hooks are read on lc-chat or any ancestor. */
+export const PaddingHooksDe: Story = {
+  name: 'Padding Hooks DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, finance-intelligence fragen row 11): the spacing hooks `--lc-chat-thread-gap`, `-messages-pad-block`, `-messages-pad-inline`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-input-area-pad` and `-composer-pad` are read where they are used, so a value on `lc-chat` or on any ancestor wins (before 3.62 only a value on the inner `.lc-chat` did). Left: the defaults (messages 12 px inline, input area 12 px). Middle: `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. Right: the same on an ancestor `div`. Lengths need a unit (`0px`, not `0`).',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+        <figure style="margin: 0; min-width: 0;">
+          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Standard (12 px)</figcaption>
+          <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
+        </figure>
+        <figure style="margin: 0; min-width: 0;">
+          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">16 px am Element</figcaption>
+          <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false" style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"></lc-chat></div>
+        </figure>
+        <figure style="margin: 0; min-width: 0;">
+          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">16 px am Vorfahren</figcaption>
+          <div style="height: 360px; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
+        </figure>
+      </div>
+    `,
+    props: { messages: noAvatarMessages.slice(0, 3) },
+  }),
 };

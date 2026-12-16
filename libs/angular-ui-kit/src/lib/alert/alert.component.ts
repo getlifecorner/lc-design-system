@@ -48,6 +48,14 @@ export type AlertActionsLayout = 'inline' | 'stacked';
  */
 export type AlertRole = 'alert' | 'status' | 'alertdialog';
 
+/**
+ * Fill of an `lc-alert` (3.62): `tint` lets the page show through the
+ * variant's translucent tint; `solid` lays that tint over the opaque
+ * `--color-floating-bar-surface`, with the floating bar's shadow, for an
+ * alert that floats over scrolling content.
+ */
+export type AlertSurface = 'tint' | 'solid';
+
 /** Counter for the title and message ids of an `alertdialog`, in creation order. */
 let nextAlertId = 0;
 
@@ -82,6 +90,9 @@ let nextAlertId = 0;
  *   described by the message, focused when it shows, focus returned when it
  *   hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
  *   `--lc-alert-fg` and `--lc-alert-icon` (on the alert or any ancestor)
+ * - 3.62: `surface="solid"` for an alert that floats over scrolling content
+ *   (a bar above the bottom nav): opaque, with the floating bar's shadow
+ *   (hook `--lc-alert-shadow`, read only with `solid`; `none` drops it)
  *
  * @example
  * ```html
@@ -228,6 +239,18 @@ export class AlertComponent {
   role = input<AlertRole | undefined>(undefined);
 
   /**
+   * Fill (3.62, finance-intelligence fragen row 10). `tint`: the variant's
+   * translucent tint, as before. `solid`: the same tint laid over the opaque
+   * `--color-floating-bar-surface`, with the floating bar's shadow
+   * (`--shadow-floating-bar`, hook `--lc-alert-shadow`), for an alert that
+   * floats over scrolling content, e.g. a bar above the bottom nav. Nothing of
+   * the page shows through; contrast stays AA in every variant and theme.
+   * `--lc-alert-bg` is laid over the surface too.
+   * @default 'tint'
+   */
+  surface = input<AlertSurface>('tint');
+
+  /**
    * Emitted when alert is dismissed
    */
   readonly dismissed = output<void>();
@@ -248,6 +271,9 @@ export class AlertComponent {
     }
     if (this.showIcon()) {
       classes.push('lc-alert--with-icon');
+    }
+    if (this.surface() === 'solid') {
+      classes.push('lc-alert--solid');
     }
     if (!this.visible()) {
       classes.push('lc-alert--hidden');

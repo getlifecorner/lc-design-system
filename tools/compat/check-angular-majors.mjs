@@ -718,6 +718,23 @@ const EXPECT_IN_HTML = [
     const secondary = n.indexOf('Später');
     return primary > -1 && secondary > primary;
   }],
+  // 3.62 (request 086, probe-362.ts, AC-1, AC-2, AC-7, AC-18): in the server HTML, before JS.
+  ['markdown lists without blank lines: the paragraph ends before the ul, the ol is its own block, no <br> in a list (085-s1, 085-s2)', (html) => {
+    const m = html.match(/<div(?=[^>]*\sid="compat-md-362")[^>]*>([^]*?)<\/lc-markdown>/)?.[1] ?? '';
+    return /<p>Offene Punkte:<\/p>\s*<ul><li>Zeitraum prüfen<\/li>\s*<li>Summen bestätigen<\/li><\/ul>\s*<ol><li>Auszug importieren<\/li><\/ol>/.test(m)
+      && !/<(ul|ol)>(?:(?!<\/\1>)[^])*<br>/.test(m);
+  }],
+  ['alert surface="solid": the host class and the opaque layer and shadow rules before JS (fragen row 10)', (html) =>
+    /<div(?=[^>]*\sid="compat-alert-362")[^>]*>(?:<!--[^]*?-->|\s)*<lc-alert(?=[^>]*\sclass="[^"]*\blc-alert--solid\b)[^>]*>/.test(html)
+      && /\.lc-alert--solid\s*\{\s*box-shadow:\s*var\(--lc-alert-shadow,\s*var\(--shadow-floating-bar\)\)/.test(html)
+      && /\.lc-alert--solid\.lc-alert--info\s*\{\s*background-color:\s*var\(--color-floating-bar-surface/.test(html)],
+  ['description list iconLabel: role="img" named by the label on the lc-icon, not hidden; without it aria-hidden (fragen row 14)', (html) => {
+    const d = html.match(/<div(?=[^>]*\sid="compat-dl-362")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
+    const icons = d.match(/<lc-icon(?=[^>]*\sclass="[^"]*\blc-dl__icon\b)[^>]*>/g) ?? [];
+    return icons.length === 2
+      && /\srole="img"/.test(icons[0]) && /\saria-label="von der KI berechnet"/.test(icons[0]) && !/aria-hidden/.test(icons[0])
+      && /\saria-hidden="true"/.test(icons[1]) && !/\srole=/.test(icons[1]);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

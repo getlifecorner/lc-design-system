@@ -51,8 +51,17 @@ interface BottomNavEntry {
  *   `aria-current="page"` on the current destination.
  * - Items are at least 48 px high and 64 px wide: a 24 px icon over a 12 px
  *   label that is always visible and wraps at large text sizes.
+ * - Label budget: labels never leave their column, so neighbours never
+ *   overlap, and a current label is as wide as before (its emphasis is
+ *   painted), so selecting an item never re-wraps the bar. In columns under
+ *   67 px (five items at 360 px) labels are 11 px; one line holds about 61 px
+ *   (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by
+ *   the page `lang`) and every item grows from 74 to 86 px. Keep labels to one
+ *   short word; give a long compound a soft hyphen at the joint
+ *   (`'Haushalts\u00ADübersicht'`).
  * - The current item sits on a 56 × 32 px pill in `--color-surface-selected`,
- *   its icon drawn heavier and its label bold in `--color-on-surface-selected`.
+ *   its icon drawn heavier and its label emphasised (painted, bold in forced
+ *   colours) in `--color-on-surface-selected`.
  * - The current item follows `activeRoute` by its first path segment, so a
  *   sub-page (`/household/members`) keeps its destination current; `/` only
  *   matches itself. Query and fragment are ignored.

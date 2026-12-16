@@ -164,6 +164,16 @@ export interface ChatFileAttachEvent {
  *   `-heading-margin` (8px 0 4px), `-block-gap` (6px, below paragraphs,
  *   lists, tables), `-list-indent` (1.25em), `-table-font-size`
  *   (`var(--font-size-sm)`), `-table-cell-padding` (0.5rem 0.75rem).
+ * - 3.62: the spacing hooks are read on `lc-chat` or any ancestor (before,
+ *   only on the inner `.lc-chat`), each default the look before:
+ *   `--lc-chat-thread-gap` (12px), `-messages-pad-block` (16px),
+ *   `-messages-pad-inline` (12px), `-bubble-font` (`var(--font-size-sm)`),
+ *   `-bubble-line` (1.5), `-bubble-pad-block` (8px), `-bubble-pad-inline`
+ *   (12px), `-header-pad-block` (8px), `-input-area-pad` (12px),
+ *   `-composer-pad` (8px). Lengths need a unit (`0px`, not `0`: the thread gap
+ *   is used in `calc()`); `-input-area-pad` and `-composer-pad` take a
+ *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a status
+ *   message draws no connector line (no rail column stands).
  *
  * @example Basic
  * ```html
@@ -234,7 +244,11 @@ export class ChatComponent {
   /** Disable the input. */
   disabled = input<boolean>(false);
 
-  /** Show avatars next to messages. */
+  /**
+   * Show avatars next to messages. 3.62: `false` also hides the connector line
+   * of a status marker (no rail column stands); its icon stays.
+   * @default true
+   */
   showAvatars = input<boolean>(true);
 
   /** Show timestamps. */
@@ -373,7 +387,12 @@ export class ChatComponent {
   /** Emits whenever files are added to the pending attachments list. */
   fileAttach = output<ChatFileAttachEvent>();
 
-  /** Custom template for rendering message content. Context: { $implicit: ChatMessage } */
+  /**
+   * Custom template for rendering message content. Context: { $implicit: ChatMessage }.
+   * The content keeps line breaks (`white-space: pre-wrap`), so whitespace
+   * around a text interpolation shows: write `<ng-container>{{ msg.content }}</ng-container>`,
+   * not `{{ msg.content }}` on a line of its own (4 px indent, 3.62).
+   */
   @ContentChild('messageTemplate') messageTemplate?: TemplateRef<{ $implicit: ChatMessage }>;
   /**
    * Template below each completed message (3.61, fragen-2026-12-15 row 5),

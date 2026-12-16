@@ -871,3 +871,56 @@ export const TermLines: Story = {
     `,
   }),
 };
+
+/** 3.62 (request 086, finance-intelligence fragen row 14): computed values with a labelled calculator icon. */
+const iconLabelItems = (iconLabel: string): DescriptionListItem[] => [
+  { term: 'Kostenstelle', value: '4711 · IT-Betrieb' },
+  { term: 'Ist-Kosten', value: '98.765,00 €', icon: 'calculator', iconLabel },
+  { term: 'Abweichung zum Plan', value: '+12.345,00 €', icon: 'calculator', iconLabel, emphasis: 'strong' },
+  { term: 'Prognose Dezember', value: '48.000,00 €', icon: 'calculator', iconLabel, badge: 'Schätzung' },
+  { term: 'Summe Abweichungen', value: '+60.345,00 €', icon: 'calculator', iconLabel, total: true },
+];
+
+type IconLabelStory = StoryObj<DescriptionListComponent & { iconLabel: string }>;
+
+export const IconWithALabel: IconLabelStory = {
+  name: 'Icon With A Label',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { iconLabel: 'von der KI berechnet' },
+  argTypes: {
+    iconLabel: {
+      control: 'text',
+      description:
+        '3.62 (fragen row 14): `DescriptionListItem.iconLabel`, here set on every calculator item. The icon gets `role="img"` with this `aria-label` on its `lc-icon` and is read before the value; empty or whitespace keeps it decorative (`aria-hidden`), as before. Nothing visible changes.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+  },
+  parameters: {
+    controls: { include: ['iconLabel'] },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, finance-intelligence fragen row 14): a calculator icon before a computed value says „von der KI berechnet“ where it stands. With `iconLabel` the icon is `role="img"` named by the label, in the prerendered HTML, and nothing above it is hidden: the value reads „von der KI berechnet +12.345,00 €“, the clickable row „Abweichung zum Plan von der KI berechnet +12.345,00 €“. The look is the same as without the label (rows and stacked, `md` and `sm`, forced colours). Ignored without `icon`, with `statusTone` and on a total with `values`; with a badge the labelled icon comes before the badge word, and `badgeIcon` stays decorative. Clear the label to compare.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { items: iconLabelItems(args.iconLabel ?? '') },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md">
+          <lc-description-list [items]="items" layout="rows" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+          <lc-description-list [items]="items" layout="stacked" size="md" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
+          <lc-description-list [items]="items" layout="rows" size="sm" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md · clickable">
+          <lc-description-list [items]="items" layout="rows" size="md" [clickable]="true" />
+        </lc-card>
+      </div>
+    `,
+  }),
+};

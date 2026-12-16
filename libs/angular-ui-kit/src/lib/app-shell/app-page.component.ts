@@ -75,6 +75,13 @@ export type AppPageContentWidth = 'default' | 'wide';
  * - `--lc-app-page-aside-top`: where the right column sticks with `asideFill`
  *   (default: the `lc-app-shell` header's measured height, else `0px`). Set it
  *   for a prerendered page with a fixed header (3.61).
+ * - `--lc-app-page-aside-padding-inline`: both inline paddings of the right
+ *   column from 1280 px, also with `asideFill` (default 40 px; the block
+ *   padding stays). With `asideFill` the column is a scroll box that clips at
+ *   its padding edge: keep at least 4 px (the kit's 2 px focus ring + 2 px
+ *   offset) when a focusable element sits on the column's edge, or let that
+ *   element pad itself, e.g. `0px` for a docked tool window whose head, chat
+ *   and composer set their own 16 px (3.62).
  *
  * @example
  * ```html

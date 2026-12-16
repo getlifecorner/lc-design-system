@@ -2604,3 +2604,79 @@ describe('Component pairings of 3.59 (request 082 X-1)', () => {
     }
   });
 });
+
+// Request 086 (3.62, finance-intelligence fragen row 10, AC-10): `lc-alert
+// surface="solid"` lays the variant tint over the opaque
+// --color-floating-bar-surface. Text, link (rest and hover), icon, the × glyph
+// on its hover tint and the focus ring, computed on that composite in every
+// variant (design 086 §5).
+describe('lc-alert solid surface (request 086, AC-10)', () => {
+  const css = compile(resolve(__dirname, '../lib/alert/alert.component.scss')).css;
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
+  const rule = (selector: string) => {
+    const found = rules.filter((r) => r.selector === selector);
+    expect(found).toHaveLength(1);
+    return found[0].body;
+  };
+  const variants = ['info', 'success', 'warning', 'error'];
+  /** Design 086 §5 minima per palette [light, dark]. */
+  const expected = {
+    text: [13.66, 11.63],
+    link: [4.78, 7.93],
+    linkHover: [7.03, 9.31],
+    icon: [4.78, 5.61],
+    xHover: [9.59, 8.08],
+    ring: [3.36, 6.7],
+  };
+
+  it('the solid rule lays the rest tint over the floating-bar surface', () => {
+    for (const v of variants) {
+      const tint = rule(`.lc-alert--${v}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/);
+      expect(tint).not.toBeNull();
+      const t = (tint as RegExpMatchArray)[1];
+      expect(rule(`.lc-alert--solid.lc-alert--${v}`).replace(/\s+/g, ' ').trim()).toBe(
+        `background-color: var(--color-floating-bar-surface, var(--color-surface)); background-image: linear-gradient(var(--lc-alert-bg, ${t}), var(--lc-alert-bg, ${t}));`,
+      );
+    }
+  });
+
+  describe.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette', (_palette, tokens, i) => {
+    const base = color(tokens, '--color-floating-bar-surface');
+    const fills = variants.map((v) => {
+      const tint = rule(`.lc-alert--${v}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/) as RegExpMatchArray;
+      const hover = rule(`.lc-alert--${v} .lc-alert__close:hover`).match(/background-color: (rgba\([^)]+\));/) as RegExpMatchArray;
+      const fill = over(parse(tint[1]), base);
+      return { v, fill, hover: over(parse(hover[1]), fill) };
+    });
+    const min = (ink: (v: string) => string, on: 'fill' | 'hover' = 'fill') =>
+      Math.min(...fills.map((f) => ratio(over(color(tokens, ink(f.v)), f[on]), f[on])));
+
+    it('the surface is opaque', () => {
+      expect(base[3]).toBe(1);
+    });
+
+    it('title and message ≥ 4.5:1, action link ≥ 4.5:1 at rest and on hover', () => {
+      const got = {
+        text: min(() => '--color-text-primary'),
+        link: min(() => '--color-link'),
+        linkHover: min(() => '--color-link-hover'),
+      };
+      for (const [key, value] of Object.entries(got)) {
+        expect([key, value]).toEqual([key, expect.closeTo(expected[key as keyof typeof expected][i], 2)]);
+        expect([key, value >= 4.5]).toEqual([key, true]);
+      }
+    });
+
+    it('icon, × glyph on its hover tint and the focus ring ≥ 3:1', () => {
+      const got = {
+        icon: min((v) => `--color-on-${v}-subtle`),
+        xHover: min(() => '--color-text-primary', 'hover'),
+        ring: min(() => '--color-primary-500'),
+      };
+      for (const [key, value] of Object.entries(got)) {
+        expect([key, value]).toEqual([key, expect.closeTo(expected[key as keyof typeof expected][i], 2)]);
+        expect([key, value >= 3]).toEqual([key, true]);
+      }
+    });
+  });
+});

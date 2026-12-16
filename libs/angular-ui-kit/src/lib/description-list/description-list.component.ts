@@ -88,10 +88,20 @@ export interface DescriptionListItem {
    * finance-intelligence kosten row 3). Always decorative (`aria-hidden`), so
    * the value's text must say what the icon shows („6,7 % über Budget“ with
    * `arrow-up`). It is not part of a link and comes before a badge. Register
-   * it as for any `lc-icon`.
+   * it as for any `lc-icon`. 3.62: `iconLabel` names it instead.
    * @default undefined
    */
   icon?: string;
+  /**
+   * Accessible name of `icon` (3.62, finance-intelligence fragen row 14),
+   * e.g. „von der KI berechnet“: the icon is then announced before the value
+   * (`role="img"` with this `aria-label` on the `lc-icon`, in the prerendered
+   * HTML) and in a clickable row's name. Unset, empty or whitespace: decorative
+   * as before. Ignored without `icon`, with `statusTone` (which replaces the
+   * icon) and on a `total` with `values`. The look doesn't change.
+   * @default undefined
+   */
+  iconLabel?: string;
   /**
    * The sum item (3.36, app-shell row 2): a rule above and a double rule
    * below (`--color-field-border`), term and value semibold with tabular
@@ -178,6 +188,7 @@ let nextUniqueId = 0;
  * - 3.53: value lines on a sum item (`values`: Plan and Ist under each other)
  *   and a status dot with the value in the tone's ink (`statusTone`).
  * - 3.54: a decorative icon in an item's badge (`badgeIcon`).
+ * - 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
  *
  * @example
  * ```html
@@ -282,6 +293,11 @@ export class DescriptionListComponent {
   protected badgeShowsValue(item: DescriptionListItem): boolean {
     const value = (item.value ?? '').trim();
     return value !== '' && value.toLowerCase() !== (item.badge ?? '').trim().toLowerCase();
+  }
+
+  /** 3.62: the item's `iconLabel`, trimmed; `null` when it is unset or blank. */
+  protected iconLabelOf(item: DescriptionListItem): string | null {
+    return item.iconLabel?.trim() || null;
   }
 
   /** 3.53: a `total` item with at least one value line (`values`). */

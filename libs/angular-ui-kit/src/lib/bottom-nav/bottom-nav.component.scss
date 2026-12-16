@@ -69,6 +69,9 @@
   display: flex;
   flex: 1 1 0;
   min-width: 0;
+  // 3.62 (086 r2 #4): the query container of the narrow-column label rule at
+  // the end of this file. Its width comes from the bar, never from content.
+  container: lc-bottom-nav-entry / inline-size;
 }
 
 // The whole column is the link: 64 px high and 64 px wide where the bar has
@@ -138,15 +141,21 @@
   color: currentColor;
 }
 
-// The label may reach 4 px into the neighbouring columns (labels are centred,
-// so short neighbours leave that room): "Dokumente" (≈ 66 px at 12 px) stays on
-// one line in a five-item floating bar at 360 px, whose columns are ≈ 62 px.
-// The reach shrinks as the text grows (8 px at a 16 px root, 0 at ≈ 21 px) and
-// turns into a gutter from 150 % text (−4 px from a 24 px root: the label is
-// 2 px narrower than its column on each side), so at 200 % text neighbouring
+// The label never leaves its column (reach 0 at 100 % text; 3.62, 086 §11:
+// the former 8 px reach let two wrapped neighbours overlap). From 150 % text
+// the reach turns into a gutter (−4 px from a 24 px root: the label is 2 px
+// narrower than its column on each side), so at 200 % text neighbouring
 // labels keep ≥ 4 px of ink between them and never read as one word (AS-31).
+// Labels never leave their column, so neighbours never overlap, and a current
+// label is as wide as before (its emphasis is painted), so selecting an item
+// never re-wraps the bar. In columns under 67 px (five items at 360 px) labels
+// are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A
+// longer label wraps (hyphenated by the page `lang`) and every item grows from
+// 74 to 86 px. Keep labels to one short word; give a long compound a soft
+// hyphen at the joint (`'Haushalts\u00ADübersicht'`). (11 px rule at the end
+// of this file.)
 .lc-bottom-nav__label {
-  --_reach: clamp(-4px, 32px - 1.5rem, 8px);
+  --_reach: clamp(-4px, 32px - 1.5rem, 0px);
 
   max-width: calc(100% + var(--_reach));
   margin-inline: calc(var(--_reach) / -2);
@@ -162,7 +171,8 @@
   hyphens: auto;
 }
 
-// Current item: pill, heavier icon and bold ink — more than colour (1.4.1).
+// Current item: pill, heavier icon and emphasised ink (painted, bold in forced
+// colours) — more than colour (1.4.1).
 .lc-bottom-nav__item--current {
   color: var(--_current-fg);
 
@@ -170,8 +180,15 @@
     background-color: var(--_current-bg);
   }
 
+  // 3.62 (086 §11): the emphasis is painted, not a heavier weight, so the
+  // current label is exactly as wide as the others and selecting an item never
+  // re-wraps the bar (11 px bold „Dokumente“ 64.0 px vs 61.3 regular in a
+  // 61.6 px column: 74 → 86 px). ±0.03em of the ink ≈ semibold (0.33 px at
+  // 11 px); paint only, same colour, same contrast.
   .lc-bottom-nav__label {
-    font-weight: var(--font-weight-bold, 700);
+    text-shadow:
+      0.03em 0 0 currentColor,
+      -0.03em 0 0 currentColor;
   }
 
   // The outline icon drawn heavier (2.4 instead of 2): Tabler's filled set
@@ -244,5 +261,22 @@
 @media print {
   .lc-bottom-nav {
     display: none;
+  }
+}
+
+// 3.62 (086 r2 #4, design §10/§11): in a column under 67 px the label is
+// 11 px („Documents“ 66 px at 12 px in a 62 px column). From 67 px the widest
+// 12 px story label („Dokumente“ 66.2) fits its column at 12 px.
+@container lc-bottom-nav-entry (width < 67px) {
+  .lc-bottom-nav__label {
+    font-size: var(--font-size-2xs, 0.6875rem);
+  }
+}
+
+// Forced colours drop `text-shadow`: the current label is bold there, as
+// before 3.62 (its width may change in that mode).
+@media (forced-colors: active) {
+  .lc-bottom-nav__item--current .lc-bottom-nav__label {
+    font-weight: var(--font-weight-bold, 700);
   }
 }

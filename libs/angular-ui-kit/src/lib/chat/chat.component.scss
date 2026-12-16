@@ -13,18 +13,12 @@
   --lc-chat-content-width: 46rem;
 
   // Vertical rhythm — a single compact scale so the chat stays space-efficient
-  // for dense tool/agent logs. Exposed as custom properties so a consumer can
-  // still fine-tune the spacing via CSS without a component input.
-  --lc-chat-thread-gap: var(--spacing-3, 0.75rem);
-  --lc-chat-messages-pad-block: var(--spacing-4, 1rem);
-  --lc-chat-messages-pad-inline: var(--spacing-3, 0.75rem);
-  --lc-chat-bubble-font: var(--font-size-sm, 0.875rem);
-  --lc-chat-bubble-line: var(--line-height-normal, 1.5);
-  --lc-chat-bubble-pad-block: var(--spacing-2, 0.5rem);
-  --lc-chat-bubble-pad-inline: var(--spacing-3, 0.75rem);
-  --lc-chat-header-pad-block: var(--spacing-2, 0.5rem);
-  --lc-chat-input-area-pad: var(--spacing-3, 0.75rem);
-  --lc-chat-composer-pad: var(--spacing-2, 0.5rem);
+  // for dense tool/agent logs. 3.62 (request 086, fragen row 11): the spacing
+  // hooks --lc-chat-thread-gap, -messages-pad-block, -messages-pad-inline,
+  // -bubble-font, -bubble-line, -bubble-pad-block, -bubble-pad-inline,
+  // -header-pad-block, -input-area-pad and -composer-pad are read where they
+  // are used, with the 3.61 value as fallback, and never declared here, so a
+  // value on lc-chat or any ancestor wins (as on this element before).
 
   display: flex;
   flex-direction: column;
@@ -55,7 +49,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--lc-chat-header-pad-block) var(--spacing-4);
+  padding: var(--lc-chat-header-pad-block, var(--spacing-2, 0.5rem)) var(--spacing-4);
   border-bottom: 1px solid var(--color-divider);
   background: var(--color-surface);
 }
@@ -91,8 +85,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding-block: var(--lc-chat-messages-pad-block);
-  padding-inline: var(--lc-chat-messages-pad-inline);
+  padding-block: var(--lc-chat-messages-pad-block, var(--spacing-4, 1rem));
+  padding-inline: var(--lc-chat-messages-pad-inline, var(--spacing-3, 0.75rem));
   // 3.53 (review 074 S-1): the history is a named tab stop. Its ring sits 2 px
   // inside; the stacking context lets the thread (z-index -1) scroll under it.
   isolation: isolate;
@@ -118,7 +112,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--lc-chat-thread-gap);
+  gap: var(--lc-chat-thread-gap, var(--spacing-3, 0.75rem));
 }
 
 // Bottom-anchored: few messages sit at the bottom with empty space above.
@@ -193,7 +187,7 @@
   position: absolute;
   left: 50%;
   top: 0.55rem; // dot centre
-  bottom: calc(-1 * var(--lc-chat-thread-gap)); // bridge the gap to the next dot
+  bottom: calc(-1 * var(--lc-chat-thread-gap, var(--spacing-3, 0.75rem))); // bridge the gap to the next dot
   width: 1.5px;
   transform: translateX(-50%);
   background: var(--color-divider);
@@ -201,6 +195,13 @@
 }
 
 .lc-chat__message:last-child .lc-chat__marker::before {
+  display: none;
+}
+
+// 3.62 (request 086, fragen row 12): without avatars there is no rail column
+// (agent turns have no dot), so a status marker draws no connector; the icon,
+// its halo and the announcement stay.
+.lc-chat--no-avatars .lc-chat__marker::before {
   display: none;
 }
 
@@ -313,8 +314,8 @@
 .lc-chat__bubble {
   flex: 1;
   min-width: 0;
-  font-size: var(--lc-chat-bubble-font);
-  line-height: var(--lc-chat-bubble-line);
+  font-size: var(--lc-chat-bubble-font, var(--font-size-sm, 0.875rem));
+  line-height: var(--lc-chat-bubble-line, var(--line-height-normal, 1.5));
   word-break: break-word;
   color: var(--color-text-primary);
 
@@ -325,7 +326,7 @@
     z-index: 1;
     flex: 0 1 auto;
     max-width: min(85%, 34rem);
-    padding: var(--lc-chat-bubble-pad-block) var(--lc-chat-bubble-pad-inline);
+    padding: var(--lc-chat-bubble-pad-block, var(--spacing-2, 0.5rem)) var(--lc-chat-bubble-pad-inline, var(--spacing-3, 0.75rem));
     border: 1px solid color-mix(in srgb, var(--color-primary-500) 22%, transparent);
     border-radius: var(--border-radius-lg);
     background: color-mix(in srgb, var(--color-primary-500) 10%, var(--color-surface-2));
@@ -432,7 +433,7 @@
 
 // ── Composer (input area) ───────────────────────────────────
 .lc-chat__input-area {
-  padding: var(--lc-chat-input-area-pad);
+  padding: var(--lc-chat-input-area-pad, var(--spacing-3, 0.75rem));
   border-top: 1px solid var(--color-divider);
   background: var(--color-surface);
 }
@@ -444,7 +445,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2, 0.5rem);
-  padding: var(--lc-chat-composer-pad);
+  padding: var(--lc-chat-composer-pad, var(--spacing-2, 0.5rem));
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-xl);

@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '../../styles/mixins' as mix;
 
 // Every alert is a size container (3.13.1, G-WL4), so the narrow layout below
@@ -346,9 +347,18 @@ $text-link: 'a:where(:not(.btn))';
 // alert or any ancestor wins; unset, each resolves to the 3.42 value written
 // as its fallback. The icon follows --lc-alert-fg when only that is set. The
 // × hover keeps the variant tint.
+// 3.62 (request 086): the rest tints, read by the variant rules and by
+// `surface="solid"` below.
+$alert-tints: (
+  success: rgba(142, 164, 117, 0.12),
+  error: rgba(157, 14, 14, 0.14),
+  warning: rgba(225, 160, 64, 0.14),
+  info: rgba(59, 101, 136, 0.16),
+);
+
 // Success variant
 .lc-alert--success {
-  background-color: var(--lc-alert-bg, rgba(142, 164, 117, 0.12));
+  background-color: var(--lc-alert-bg, #{map.get($alert-tints, success)});
   border-color: var(--lc-alert-border, rgba(142, 164, 117, 0.4));
   color: var(--lc-alert-fg, var(--color-text-primary));
 
@@ -363,7 +373,7 @@ $text-link: 'a:where(:not(.btn))';
 
 // Error variant
 .lc-alert--error {
-  background-color: var(--lc-alert-bg, rgba(157, 14, 14, 0.14));
+  background-color: var(--lc-alert-bg, #{map.get($alert-tints, error)});
   border-color: var(--lc-alert-border, rgba(157, 14, 14, 0.45));
   color: var(--lc-alert-fg, var(--color-text-primary));
 
@@ -378,7 +388,7 @@ $text-link: 'a:where(:not(.btn))';
 
 // Warning variant
 .lc-alert--warning {
-  background-color: var(--lc-alert-bg, rgba(225, 160, 64, 0.14));
+  background-color: var(--lc-alert-bg, #{map.get($alert-tints, warning)});
   border-color: var(--lc-alert-border, rgba(225, 160, 64, 0.42));
   color: var(--lc-alert-fg, var(--color-text-primary));
 
@@ -393,7 +403,7 @@ $text-link: 'a:where(:not(.btn))';
 
 // Info variant
 .lc-alert--info {
-  background-color: var(--lc-alert-bg, rgba(59, 101, 136, 0.16));
+  background-color: var(--lc-alert-bg, #{map.get($alert-tints, info)});
   border-color: var(--lc-alert-border, rgba(59, 101, 136, 0.42));
   color: var(--lc-alert-fg, var(--color-text-primary));
 
@@ -419,5 +429,28 @@ $text-link: 'a:where(:not(.btn))';
   }
   to {
     opacity: 0;
+  }
+}
+
+// 3.62 (request 086, finance-intelligence fragen row 10): `surface="solid"`
+// for an alert that floats over scrolling content. The variant tint (or
+// --lc-alert-bg) is a one-colour image over the opaque floating-bar surface,
+// so nothing of the page shows through; the shadow is the floating bar's
+// (hook --lc-alert-shadow, read only here). (0,2,0) beats the variant rule.
+.lc-alert--solid {
+  box-shadow: var(--lc-alert-shadow, var(--shadow-floating-bar));
+}
+
+@each $variant, $tint in $alert-tints {
+  .lc-alert--solid.lc-alert--#{$variant} {
+    background-color: var(--color-floating-bar-surface, var(--color-surface));
+    background-image: linear-gradient(var(--lc-alert-bg, #{$tint}), var(--lc-alert-bg, #{$tint}));
+  }
+}
+
+// Forced colours: Canvas with the system-colour border, no image.
+@media (forced-colors: active) {
+  .lc-alert.lc-alert--solid {
+    background-image: none;
   }
 }

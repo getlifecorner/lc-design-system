@@ -36,7 +36,7 @@
             </span></span>
           } @else if (item.icon) {
             <!-- D-1/D-6: icon and value in one row (inline-flex in stacked, inline nowrap in rows), so the icon never ends a line alone; the value inside is the whole 3.45 chain. -->
-            <span class="lc-dl__icon-row"><lc-icon class="lc-dl__icon" [name]="item.icon" size="xs" [decorative]="true" aria-hidden="true" /><span class="lc-dl__icon-text">
+            <span class="lc-dl__icon-row"><lc-icon class="lc-dl__icon" [name]="item.icon" size="xs" [decorative]="true" aria-hidden="true" [attr.aria-hidden]="iconLabelOf(item) ? null : 'true'" [attr.role]="iconLabelOf(item) ? 'img' : null" [attr.aria-label]="iconLabelOf(item)" /><span class="lc-dl__icon-text">
               @if (item.badge) {
                 @if (badgeShowsValue(item)) {
                   @if (item.href) {

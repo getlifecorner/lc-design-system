@@ -20,6 +20,7 @@ import { CharacterComponent } from '../character/character.component';
 import { StatTrendComponent } from '../stat-trend/stat-trend.component';
 import { CardComponent } from '../card/card.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
+import { ButtonComponent } from '../button/button.component';
 
 const nav = [
   { id: 'today', icon: 'sun', label: 'Heute', route: '/', displayOrder: 1 },
@@ -353,7 +354,7 @@ export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
  * (`on timer`) so both states can be seen and measured.
  */
 const lazyNavTemplate = `
-  <lc-app-shell [horizon]="horizon">
+  <lc-app-shell [horizon]="horizon" [attr.lang]="lang">
     <lc-header shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                subtitle="Unser Haushalt" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1" userName="Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau"
@@ -384,7 +385,8 @@ const lazyNav = (labels: { today: string; household: string; settings: string })
 ];
 
 const EN = { today: 'Today', household: 'Household overview', settings: 'Notification settings' };
-const DE = { today: 'Heute', household: 'Haushaltsübersicht', settings: 'Benachrichtigungseinstellungen' };
+// 3.62 (086 §11): soft hyphens at the joints of the long compounds.
+const DE = { today: 'Heute', household: 'Haushalts\u00ADübersicht', settings: 'Benachrichtigungs\u00ADeinstellungen' };
 
 export const LazySideNavigation: Story = {
   name: 'Lazy side navigation',
@@ -400,11 +402,15 @@ export const LazySideNavigation: Story = {
   render: (args) => ({ props: { ...args, lazyNav: lazyNav(EN) }, template: lazyNavTemplate }),
 };
 
-/** The same with long German labels: they end with an ellipsis at 1024 px, as before (AC-11). */
+/**
+ * The same with long German labels (`lang="de"` on the shell): they end with an
+ * ellipsis at 1024 px, as before (AC-11). Long compounds carry a soft hyphen at
+ * the joint; browsers hyphenate only words in their dictionary.
+ */
 export const LazySideNavigationGerman: Story = {
   name: 'Lazy side navigation (German)',
   args: { horizon: true },
-  render: (args) => ({ props: { ...args, lazyNav: lazyNav(DE) }, template: lazyNavTemplate }),
+  render: (args) => ({ props: { ...args, lang: 'de', lazyNav: lazyNav(DE) }, template: lazyNavTemplate }),
 };
 
 /**
@@ -1214,6 +1220,90 @@ export const AsideFillWithChatDe: AsideFillStory = {
             <h1 style="margin: 0; font-size: 32px; color: var(--color-text-primary);">Datenlandkarte</h1>
             ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
             <h2 page-aside id="story-chat" style="margin: 0 0 16px; font-size: 22px; color: var(--color-text-primary);">Fragen</h2>
+            <lc-chat page-aside title="Fragen" [showHeader]="false" [messages]="messages" placeholder="Frage eingeben …"
+                     inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf" />
+          </lc-app-page>
+          <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+        </lc-app-shell>
+      </div>`,
+  }),
+};
+
+type AsidePaddingStory = StoryObj<AppShellComponent & { asidePaddingInline: string }>;
+
+const asidePaddingArgType = {
+  control: 'text',
+  description:
+    '3.62 (fragen row 13): `--lc-app-page-aside-padding-inline` on `lc-app-page` or any ancestor sets both inline paddings of the right column from 1280 px, also with `asideFill`; the block padding stays. With `asideFill` the column is a scroll box that clips at its padding edge: keep at least 4 px (the 2 px focus ring + 2 px offset) when a focusable element sits on its edge, or let that element pad itself (`0px` for a docked tool window). Story arg, set as the hook',
+  table: { defaultValue: { summary: '40px' } },
+} as const;
+
+/** 3.62 (request 086, fragen rows 11 and 13): a docked agent window whose head, history and composer keep 16 px. */
+export const DockedAgentWindowDe: AsidePaddingStory = {
+  name: 'Docked Agent Window DE',
+  args: { horizon: false, asidePaddingInline: '0px' },
+  argTypes: { asidePaddingInline: asidePaddingArgType },
+  parameters: {
+    controls: { include: ['asidePaddingInline'] },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, finance-intelligence fragen rows 11 and 13): the recipe for a tool window docked in the right column. `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px`; the window\'s head pads itself 16 px (h2 „Fragen“ and a ghost `sm` button „Neue Unterhaltung“) and takes the chat\'s surface (`background: var(--color-surface)`), so head, history and composer read as one window on the tinted column; `lc-chat [bordered]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge, with no horizontal overflow; the keyboard order is unchanged.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, nav, messages: asideChatMessages },
+    moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
+    template: `
+      <div lang="de">
+        <lc-app-shell [horizon]="horizon">${frameHeader}
+          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+                      variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+          <lc-app-page [asideFill]="true" asideLabelledby="story-agent-window" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
+            <h1 style="margin: 0; font-size: 32px; color: var(--color-text-primary);">Datenlandkarte</h1>
+            ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
+            <div page-aside class="story-agent-head" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 8px; background: var(--color-surface);">
+              <h2 id="story-agent-window" style="margin: 0; min-width: 0; font-size: 22px; color: var(--color-text-primary);">Fragen</h2>
+              <lc-button variant="ghost" size="sm">Neue Unterhaltung</lc-button>
+            </div>
+            <lc-chat page-aside title="Fragen" [showHeader]="false" [bordered]="false" [messages]="messages" placeholder="Frage eingeben …"
+                     inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
+                     style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;" />
+          </lc-app-page>
+          <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+        </lc-app-shell>
+      </div>`,
+  }),
+};
+
+/** 3.62 (request 086, fragen row 13): the right column's inline padding through the hook. */
+export const AsidePaddingDe: AsidePaddingStory = {
+  name: 'Aside Padding DE',
+  args: { horizon: false, asidePaddingInline: '16px' },
+  argTypes: { asidePaddingInline: asidePaddingArgType },
+  parameters: {
+    controls: { include: ['asidePaddingInline'] },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086, finance-intelligence fragen row 13, AC-15, AC-16): `--lc-app-page-aside-padding-inline: 16px` on `lc-app-page` with `asideFill`. Both inline paddings of the column are 16 px at 1280, 1440 and 1920 px; the block padding is as before. The full-width button „Neue Frage stellen“ sits on both inline edges of the content; its focus ring (2 px + 2 px offset) ends 12 px inside the scroll box, so it is not clipped, also in forced colours. Unset, the column keeps 40 px; below 1280 px it is hidden as before.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, nav, messages: asideChatMessages },
+    moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
+    template: `
+      <div lang="de">
+        <lc-app-shell [horizon]="horizon">${frameHeader}
+          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+                      variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+          <lc-app-page [asideFill]="true" asideLabelledby="story-tools" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
+            <h1 style="margin: 0; font-size: 32px; color: var(--color-text-primary);">Datenlandkarte</h1>
+            ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
+            <h2 page-aside id="story-tools" style="margin: 0 0 16px; font-size: 22px; color: var(--color-text-primary);">Werkzeuge</h2>
+            <div page-aside style="margin: 0 0 16px;"><lc-button variant="primary" [fullWidth]="true" class="story-aside-edge-button">Neue Frage stellen</lc-button></div>
             <lc-chat page-aside title="Fragen" [showHeader]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf" />
           </lc-app-page>

@@ -3,6 +3,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { AlertComponent } from './alert.component';
 import { ButtonComponent } from '../button/button.component';
+import { BottomNavComponent } from '../bottom-nav/bottom-nav.component';
 
 /** Texts of the blocking question (request 063), English and German. */
 const QUESTION_TEXTS = {
@@ -126,6 +127,13 @@ Use it to inform users about important state changes, errors, warnings, or confi
       description:
         '3.43 (usm-x row 7): `AlertRole`. Unset = `alert` for error / warning, `status` otherwise (as before). `alertdialog` is a blocking question: named by the title, described by the message, no live region, `tabindex="-1"`; focus moves to it when it shows and returns to the element that had it when it hides or is destroyed. Put the answers in `slot="action"`.',
       table: { defaultValue: { summary: 'undefined' } },
+    },
+    surface: {
+      control: 'inline-radio',
+      options: ['tint', 'solid'],
+      description:
+        '3.62 (finance-intelligence fragen row 10): `AlertSurface`. `tint` — the variant\'s translucent tint, the page shows through (as before). `solid` — the same tint laid over the opaque `--color-floating-bar-surface`, with the floating bar\'s shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`; `none` drops it), for an alert that floats over scrolling content, e.g. a bar above the bottom nav. `--lc-alert-bg` is laid over the surface too.',
+      table: { defaultValue: { summary: 'tint' } },
     },
   },
 };
@@ -598,6 +606,165 @@ export const CustomColorsDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         <lc-alert class="story-alert-recording" variant="info" icon="player-record" title="In Aufnahme" message="Ihr Vorgang wird gerade aufgenommen. Änderungen anderer erscheinen erst danach."></lc-alert>
         <lc-alert class="story-alert-medium" variant="info" icon="alert-circle" title="Mittel – Wartung geplant" message="Am Samstag zwischen 6 und 8 Uhr ist der Katalog nur lesbar."></lc-alert>
+      </div>`,
+  }),
+};
+
+// ── 3.62 (request 086, finance-intelligence fragen row 10): surface="solid" ──
+
+/** The five destinations of life-os (as in the app-shell stories). */
+const floatingNav = (labels: [string, string, string, string, string]) =>
+  [
+    { id: 'today', icon: 'sun', route: '/' },
+    { id: 'household', icon: 'home', route: '/household' },
+    { id: 'documents', icon: 'folder', route: '/documents' },
+    { id: 'finances', icon: 'wallet', route: '/finances' },
+    { id: 'settings', icon: 'settings', route: '/settings' },
+  ].map((item, i) => ({ ...item, label: labels[i], displayOrder: i + 1 }));
+
+const FLOATING_TEXTS = {
+  en: {
+    h1: 'Statement March 2026',
+    p: 'The page keeps scrolling under the bar. Every row below is part of the page; the alert above the bottom bar floats over it.',
+    title: 'Question in progress',
+    message: 'The answer is being written. You can keep reading the page.',
+    cancel: 'Cancel',
+    close: 'Close',
+    nav: floatingNav(['Today', 'Household', 'Documents', 'Finances', 'Settings']),
+    rows: ['Rent', 'Electricity', 'Insurance', 'Groceries', 'Mobile', 'Internet', 'Pension', 'Savings'],
+    navLabel: 'Main navigation',
+  },
+  de: {
+    h1: 'Kontoauszug März 2026',
+    p: 'Die Seite scrollt unter der Leiste weiter. Jede Zeile darunter gehört zur Seite; der Hinweis über der unteren Leiste schwebt darüber.',
+    title: 'Frage läuft',
+    message: 'Die Antwort wird geschrieben. Sie können die Seite weiter lesen.',
+    cancel: 'Abbrechen',
+    close: 'Schließen',
+    nav: floatingNav(['Heute', 'Haushalt', 'Dokumente', 'Finanzen', 'Einstellungen']),
+    rows: ['Miete', 'Strom', 'Versicherung', 'Lebensmittel', 'Mobilfunk', 'Internet', 'Altersvorsorge', 'Sparen'],
+    navLabel: 'Hauptnavigation',
+  },
+};
+
+const FLOATING_STYLES = `
+  <style>
+    ::ng-deep .story-float-page { padding: 16px 16px 240px; min-height: 2000px; box-sizing: border-box; }
+    ::ng-deep .story-float-page h1 { margin: 0 0 12px; font-size: var(--font-size-2xl); }
+    ::ng-deep .story-float-page p { margin: 0 0 16px; max-width: 40rem; }
+    ::ng-deep .story-float-figure { height: 220px; margin: 0 0 16px; border-radius: var(--border-radius-md);
+      background: repeating-linear-gradient(45deg, var(--color-primary-700) 0 8px, var(--color-warning-default) 8px 16px); }
+    ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; background: var(--color-text-primary); }
+    ::ng-deep .story-float-table { width: 100%; border-collapse: collapse; }
+    ::ng-deep .story-float-table td { padding: 12px 8px; border-bottom: 1px solid var(--color-border); }
+    ::ng-deep .story-float-stack { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+    @media (min-width: 1024px) {
+      ::ng-deep .story-float-stack { max-width: 560px; margin-inline: auto; }
+    }
+  </style>`;
+
+const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
+  <div lang="${lang}" class="story-float-page">
+    <h1>{{ t.h1 }}</h1>
+    <p>{{ t.p }}</p>
+    <div class="story-float-figure" aria-hidden="true"></div>
+    <div class="story-float-band" aria-hidden="true"></div>
+    <table class="story-float-table">
+      <tbody>
+        @for (row of t.rows; track row; let i = $index) {
+          <tr><td>{{ row }}</td><td style="text-align: end;">{{ (i + 1) * 123 }},00 €</td></tr>
+        }
+      </tbody>
+    </table>
+    <p style="margin-top: 16px;">{{ t.p }}</p>
+    <div class="story-float-stack">
+      <lc-alert [variant]="variant" [surface]="surface" [title]="t.title" [message]="t.message" [dismissible]="true" [closeAriaLabel]="t.close">
+        <lc-button slot="action" variant="outline" size="sm">{{ t.cancel }}</lc-button>
+      </lc-alert>
+      <lc-bottom-nav variant="floating" [fixed]="false" [ariaLabel]="t.navLabel" [items]="t.nav" activeRoute="/" />
+    </div>
+  </div>`;
+
+const FLOATING_DOCS =
+  '3.62 (request 086, finance-intelligence fragen row 10): an alert in a bar above the bottom nav floats over a page that scrolls under it. With `surface="solid"` (this story\'s default) the variant tint lies on the opaque `--color-floating-bar-surface` and the box has the floating bar\'s shadow, so nothing of the page shows through and the bar reads as one layer with the bottom nav. Switch `surface` to `tint` to see the page through it. The stack is the app\'s: `position: fixed`, 16 px from the sides and the bottom (plus the safe area), 8 px gap; from 1024 px at most 560 px, centred.';
+
+export const FloatingOverAScrollingPage: Story = {
+  decorators: [moduleMetadata({ imports: [ButtonComponent, BottomNavComponent] })],
+  args: { surface: 'solid', variant: 'info' },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['surface', 'variant'] },
+    docs: { description: { story: FLOATING_DOCS } },
+  },
+  render: (args) => ({ props: { ...args, t: FLOATING_TEXTS.en }, template: floatingTemplate('en') }),
+};
+
+export const FloatingOverAScrollingPageDE: Story = {
+  name: 'Floating Over A Scrolling Page DE',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, BottomNavComponent] })],
+  args: { surface: 'solid', variant: 'info' },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['surface', 'variant'] },
+    docs: { description: { story: `${FLOATING_DOCS} German: „Frage läuft“, „Abbrechen“, the nav as in the app-shell stories.` } },
+  },
+  render: (args) => ({ props: { ...args, t: FLOATING_TEXTS.de }, template: floatingTemplate('de') }),
+};
+
+const SOLID_STYLES = `
+  <style>
+    ::ng-deep .story-solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    ::ng-deep .story-solid-grid figure { margin: 0; min-width: 0; }
+    ::ng-deep .story-solid-grid figcaption { margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+    ::ng-deep .story-solid-panel { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--border-radius-md); }
+    ::ng-deep .story-solid-panel--black { background: #000; }
+    ::ng-deep .story-solid-panel--white { background: #fff; }
+    ::ng-deep .story-solid-panel--stripes {
+      background: repeating-linear-gradient(45deg, var(--color-primary-700) 0 8px, var(--color-warning-default) 8px 16px);
+    }
+    ::ng-deep .story-solid-hook-translucent {
+      --lc-alert-bg: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+      --lc-alert-border: var(--color-primary-500);
+      --lc-alert-icon: var(--color-on-primary-subtle);
+    }
+    ::ng-deep .story-solid-hook-opaque { --lc-alert-bg: var(--color-surface-sunken); }
+  </style>`;
+
+const SOLID_VARIANTS = `
+  <lc-alert variant="info" [surface]="surface" title="Info" message="Nothing of the page shows through." />
+  <lc-alert variant="success" [surface]="surface" title="Success" message="Nothing of the page shows through." />
+  <lc-alert variant="warning" [surface]="surface" title="Warning" message="Nothing of the page shows through." />
+  <lc-alert variant="error" [surface]="surface" title="Error" message="Nothing of the page shows through." />`;
+
+export const SolidSurface: Story = {
+  args: { surface: 'solid' },
+  parameters: {
+    controls: { include: ['surface'] },
+    docs: {
+      description: {
+        story:
+          '3.62 (request 086): `surface="solid"` on a black, a white and a striped page: each alert\'s pixels are the same on all three (the variant tint over `--color-floating-bar-surface`, light `#fff`, dark `#14222e`; shadow `--shadow-floating-bar`). The *Stripes, tint* panel shows the default for comparison. *Hooks*: a translucent `--lc-alert-bg` (the primary at 14 %, with `--lc-alert-border` and `--lc-alert-icon`) is laid over the opaque surface too; an opaque one (`--color-surface-sunken`) shows as set. Contrast on the composite, all variants and themes: text ≥ 11.63:1, link ≥ 4.78:1, icon ≥ 4.78:1, × on its hover tint ≥ 8.08:1, focus ring ≥ 3.36:1. In forced colours the box is Canvas with its system-colour border.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `${SOLID_STYLES}
+      <div class="story-solid-grid">
+        <figure><figcaption>Black</figcaption><div class="story-solid-panel story-solid-panel--black">${SOLID_VARIANTS}</div></figure>
+        <figure><figcaption>White</figcaption><div class="story-solid-panel story-solid-panel--white">${SOLID_VARIANTS}</div></figure>
+        <figure><figcaption>Stripes</figcaption><div class="story-solid-panel story-solid-panel--stripes">${SOLID_VARIANTS}</div></figure>
+        <figure><figcaption>Stripes, tint</figcaption><div class="story-solid-panel story-solid-panel--stripes">
+          <lc-alert variant="info" surface="tint" title="Info" message="The page shows through." />
+          <lc-alert variant="success" surface="tint" title="Success" message="The page shows through." />
+          <lc-alert variant="warning" surface="tint" title="Warning" message="The page shows through." />
+          <lc-alert variant="error" surface="tint" title="Error" message="The page shows through." />
+        </div></figure>
+        <figure><figcaption>Hooks</figcaption><div class="story-solid-panel story-solid-panel--stripes">
+          <lc-alert class="story-solid-hook-translucent" variant="info" [surface]="surface" title="Translucent --lc-alert-bg" message="Laid over the opaque surface." />
+          <lc-alert class="story-solid-hook-opaque" variant="info" [surface]="surface" title="Opaque --lc-alert-bg" message="Shows as set." />
+        </div></figure>
       </div>`,
   }),
 };

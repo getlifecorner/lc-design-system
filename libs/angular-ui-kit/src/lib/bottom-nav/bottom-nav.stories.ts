@@ -104,7 +104,7 @@ Bottom navigation bar for phones and tablets: the main destinations as links in 
 **Key Features:**
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
 - Items at least 64 × 64 px: a 24 px icon over a 12 px label that is always visible and wraps at large text sizes
-- The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and a bold label in \`--color-on-surface-selected\`
+- The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and an emphasised label (painted, bold in forced colours) in \`--color-on-surface-selected\`
 - Current by the first path segment (\`/household/members\` keeps Household current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
 - \`showMore\`: "More" on request, also when every destination fits (fixed slots such as two destinations plus "More"); it takes one of the \`maxItems\` entries
@@ -147,6 +147,14 @@ export const Floating: Story = {
 /** Five destinations with German labels; "Dokumente" still fits on one line at 360 px. */
 export const FiveDestinations: Story = {
   args: { items: fiveDestinations, activeRoute: '/finances/accounts', variant: 'floating', ariaLabel: 'Hauptnavigation' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Haushalts\\u00ADübersicht\'`).',
+      },
+    },
+  },
   render: (args) => ({
     props: args,
     template: phoneFrame(

@@ -88,6 +88,16 @@ const taskItemOpen = (checked: boolean, label: string): string =>
   `<span class="lc-markdown__checkbox${checked ? ' lc-markdown__checkbox--checked' : ''}" role="checkbox" aria-checked="${checked}" aria-disabled="true" aria-labelledby="${TASK_ID_MARK}"></span>` +
   `<span class="lc-markdown__task-label" id="${TASK_ID_MARK}">${label}</span>`;
 
+/**
+ * Steps 8 and 9: one run of `<li>` lines as a list. The run keeps the line
+ * break behind its last item inside the list (the HTML as before 3.62); when
+ * that break began a blank line (`next` is a line break and then text), it is
+ * put back after the list, so step 15 still sees the blank line and the text
+ * after it becomes a paragraph (086, AC-3).
+ */
+const wrapListRun = (tag: 'ul' | 'ol', run: string, next: string): string =>
+  `<${tag}>${run}</${tag}>` + (run.endsWith('\n') && next.length === 2 && next[0] === '\n' && next[1] !== '\n' ? '\n' : '');
+
 interface NestedList {
   tag: 'ul' | 'ol';
   indent: number;
@@ -669,10 +679,12 @@ export class MarkdownComponent implements OnDestroy {
       /^[-*]\s+(.*)$/gm,
       '<li>$1</li>'
     );
-    // Wrap consecutive <li> in <ul>
+    // Wrap consecutive <li> in <ul>. 3.62 (086, 085-s1): the line break before
+    // an ordered item stays outside, so step 9 finds „1. b“ at a line start.
     processed = processed.replace(
-      /((?:<li[^>]*>.*<\/li>\n?)+)/g,
-      '<ul>$1</ul>'
+      /(?:<li[^>]*>.*<\/li>(?:\n(?!\d+\.\s))?)+/g,
+      (run: string, offset: number, whole: string) =>
+        wrapListRun('ul', run, whole.slice(offset + run.length, offset + run.length + 2))
     );
 
     // 9. Ordered lists — marked while wrapping, so a run of them gets its <ol>
@@ -682,8 +694,9 @@ export class MarkdownComponent implements OnDestroy {
       '<li data-ol>$1</li>'
     );
     processed = processed.replace(
-      /((?:<li data-ol>.*<\/li>\n?)+)/g,
-      (run) => `<ol>${run.replace(/ data-ol/g, '')}</ol>`
+      /(?:<li data-ol>.*<\/li>\n?)+/g,
+      (run: string, offset: number, whole: string) =>
+        wrapListRun('ol', run.replace(/ data-ol/g, ''), whole.slice(offset + run.length, offset + run.length + 2))
     );
 
     // 9b. Put the nested lists back, then number the task ids in document
@@ -760,6 +773,13 @@ export class MarkdownComponent implements OnDestroy {
           trimmed.startsWith(BLOCK_MARK)
         ) {
           return trimmed;
+        }
+        // 3.62 (086, 085-s2): a list right after paragraph lines (no blank
+        // line) ends the paragraph; the list and what follows stay as a block
+        // that starts with a list does (no <br> inside it).
+        const list = trimmed.search(/\n<(?:ul|ol)>/);
+        if (list > 0) {
+          return `<p>${trimmed.slice(0, list).replace(/\n/g, '<br>')}</p>${trimmed.slice(list)}`;
         }
         return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
       })
