@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.62.0] - 2026-12-18
+
+A floating alert that nothing shows through, spacing hooks that work on `lc-chat` itself, a right column whose padding you set, a named icon in `lc-description-list`, and the Markdown list faults left open in 3.61. Gap IDs: 085-s1, 085-s2, finance-intelligence fragen-2026-12-15 rows 10–14, and three bottom-nav and chat faults found in the review. No API breaks; what changes by default is named under *Changed* and *Migration*.
+
+### Added
+
+- **`lc-alert surface="solid"`** (`AlertSurface` = `'tint' | 'solid'`, default `'tint'`; fragen row 10, ADR-0047): for an alert that floats over scrolling content, for example the bar above the bottom nav. The variant tint is laid over the opaque `--color-floating-bar-surface` with the floating bar's shadow (hook `--lc-alert-shadow`, `none` drops it), so nothing of the page shows through: the pixels are equal over a black, a white and a striped page and at any scroll offset. A translucent `--lc-alert-bg` is laid over the surface too. Contrast on the composite, all variants, light / dark: text ≥ 11.63:1, link ≥ 4.78:1, icon ≥ 4.78:1, × on hover ≥ 8.08:1, focus ring ≥ 3.36:1. Forced colours: Canvas with the system border. Same geometry as `tint`; the default renders as before.
+- **`lc-chat` spacing hooks on the host** (fragen row 11): `--lc-chat-messages-pad-inline`, `--lc-chat-input-area-pad` and the eight other spacing hooks (`-thread-gap`, `-messages-pad-block`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-composer-pad`) now work when set on `lc-chat` or any ancestor; before, only the inner `.lc-chat` read them. `16px` gives messages 16 px inline and the input area 16 px on all sides (360 and 1280 px). Unset: 12 px as before. Use lengths with a unit (`0px`).
+- **`--lc-app-page-aside-padding-inline`** (fragen row 13): both inline paddings of the right column from 1280 px, also with `asideFill`. Default 40 px; the block padding is unchanged. At `16px` a docked tool window's head, messages and composer stand 16 px from the column's edge at 1280, 1440 and 1920 px (story *Docked Agent Window DE*; give the head the chat's surface, `--color-surface`, so the window reads as one layer). A focus ring on an element at the column's edge needs 4 px: a full-width button's ring ends 12 px inside the column at 16 px.
+- **`DescriptionListItem.iconLabel`** (fragen row 14): names the item's `icon` („von der KI berechnet“). The `lc-icon` gets `role="img"` with that `aria-label`, in the prerendered HTML, and is read before the value: „Abweichung zum Plan von der KI berechnet +12.345,00 €“ for a clickable row. Unset, empty or blank: decorative as before, the DOM unchanged. Nothing visible changes (full-page hashes with and without the label are equal, also in forced colours).
+
+### Changed
+
+- **`lc-chat showAvatars="false"`**: a status message no longer draws a connector line (fragen row 12; no avatar column stands to connect). Icon, halo, the screen-reader prefix and `role="alert"`/`aria-live` stay. With avatars (the default) as before.
+- **`lc-bottom-nav`: the current label is emphasised by paint, not by a bold weight** (review of request 086): bold made „Dokumente“ / „Documents“ 2.7 px wider (64.0 against 61.3 px at 11 px) than its 61.6 px item, so selecting it wrapped the label and the bar jumped from 74 to 86 px. The current label now keeps the medium weight and gets a 0.03 em shadow in its own colour (about semibold, same ink, same contrast), so selecting any item no longer changes the bar's height (0 of 200 measured bars). Forced colours, which drop shadows, keep the bold label. Visible on every current bottom-nav label; no API change.
+
+### Fixed
+
+- **`lc-markdown` lists without blank lines** (085-s1, 085-s2; chat answers and legal pages): `- a` directly followed by `1. b` opens a numbered list (it was the text „1. b“); a list right after a paragraph line ends the paragraph (it was `<br>` inside a `<ul>` inside the `<p>`), also nested and task lists; text after a list and a blank line is a paragraph (it was bare text), so it gets the `p` margins: 16 px, in a chat 6 px. The result equals the blank-line version at 360 and 1280 px. Markdown without these cases renders byte-identical (41,370 generated texts compared with 3.61: every difference is one of these cases). Closes the 3.61 *Known* entry.
+- **`lc-chat` plain-text messages start at the content edge** (review of request 086; older than 3.61): the template's whitespace around the text showed under `white-space: pre-wrap`, so the first line of every user message, agent message without Markdown and status message sat 3.8 px in from the following lines, a space stood before the streaming cursor, and one-line bubbles were 7.6 px too wide. The text is now exactly `content`, its own spaces and line breaks kept. Markdown answers are unchanged. A `#messageTemplate` has the same trap: write `<ng-container>{{ msg.content }}</ng-container>`.
+- **`lc-bottom-nav` labels no longer overlap** (review of request 086; five floating items at 320–375 px, long German labels in three-item bars): a label stays inside its item (it used to reach 4 px into each neighbour: „Documents“ overlapped „Household“ by 1.9 px at 360 px, two wrapped German compounds by 4.0–5.4 px at 320–375 px). In an item narrower than 67 px the label is 11 px. Measured over 48 stories at 320–768 px: at least 2.8 px of ink between labels (5.4 px at 150 and 200 % text), the English five-item bar at 360 px on one line, 74 px high. Items 67 px or wider with short labels render as before. Label budget: in items under 67 px one line holds about 61 px (about 9 characters, „Dokumente“ is 61.3 px); a longer label wraps, hyphenated by the page `lang`, and every item grows from 74 to 86 px. Keep labels to one short word and give a long compound a soft hyphen at the joint (`'Haushalts­übersicht'`).
+
+### Compatibility
+
+- No API breaks. Check the visual baselines of Markdown with these list cases, of chats with `showAvatars=false` and a status message, of every chat with plain-text messages (3.8 px further left, bubbles 7.6 px narrower; intended), of bottom navs with items under 67 px (11 px labels) or long wrapping labels, and of every current bottom-nav label (painted emphasis instead of bold). `lc-alert`, `lc-app-page` and `lc-description-list` without the new input or hook render as in 3.61.0.
+
+### Migration
+
+- A test that pins the chat's plain-text node with a space before or after the text, or the `font-weight: 700` of a current bottom-nav label (outside forced colours), must change.
+
+### Known
+
+- `lc-bottom-nav`, five items at 360 px: „Household“ and „Documents“ sit 2.8 px apart (about one word space at 11 px; icons and pills separate the items). At 320 px an English label without a hyphenation dictionary breaks „Househol|d“ (legible, no overlap), and a long raw compound without a soft hyphen breaks wherever the browser's dictionary lacks it, two such neighbours 2–4 px apart. Shorten five-item labels or add soft hyphens (label budget above).
+
 ## [3.61.0] - 2026-12-16
 
 The pieces for finance-intelligence's agent window and supplier costs and for life-os's statement import: a stop button and a footer per message in `lc-chat`, a right column that fills the viewport and a bar above the bottom nav in the shell, a current row in `lc-table`, per-file states in `lc-file-upload`, the new `lc-month-grid`, nested Markdown lists, and three fixes from the 084 backlog. Gap IDs: datenlandkarte-prove-2026-12-12 rows 1–2, kosten-prove-2026-12-14 row 1, fragen-2026-12-15 rows 2–9, ST-1…ST-9, 084-B1…B3. No API breaks; three deliberate default changes are named under *Changed* and *Migration*.

@@ -75,3 +75,22 @@ Prototype of §11 (`v7.log`, all 48 stories with a bar × 320/360/375/768): one 
 Accepted limits (§11, backlog): a raw compound without a soft hyphen breaks anywhere where the dictionary lacks it, and two such neighbours sit 2–4 px apart without overlapping; EN 360 Household↔Documents 2.8 px; EN 320 „Househol|d“.
 
 **Verdict:** changes requested (#5, #6; both specified in design.md §11)
+
+## Round 4 — 2026-12-18, code = gates commit e2af722 (= 5da3894; Storybook build current)
+
+Developer's `tmp/086/r4/sum.txt` (192 shots, 200 bars), `lazy1024b.log`, `fc.log` checked against §11; own shots `tmp/story-shots/086/r4/` (*Five Destinations*, *Floating*, *Lazy Side Navigation (German)* × 320/360/1024 × L/D, label measure); 6 shots opened (incl. `baseline-nav` *Five Destinations* 360 for comparison).
+
+| r3 # | Result | Evidence |
+|---|---|---|
+| 5 | pass | `sum.txt`: 0 bars jump for any current item, `out` max −0.2 px, min ink gap 2.8 (≥ 2.2), weight 500 + shadow on every current label. Own: *Five Destinations* 320/360/1024 bar 74, 11 px, „Dokumente“ out −0.2, gaps 22.3/14.4/7/7.2 (≥ 7); current „Finanzen“ 500, `text-shadow` ±0.33 px in `--_current-fg` (L rgb(20,79,91), D rgb(163,213,223) = ink unchanged → contrast unchanged); *Floating* 12 px, shadow ±0.36 px. Shots: painted emphasis reads as semibold in both themes, same width as before selection. FC 360 (`fc.log`): weight 700, shadow none |
+| 6 | pass | Own: bar 102 at 320/360, gaps 41/19.1 and 54.3/32.4 (§11: 19.1/32.5), `lang="de"` on the shell, labels inside their column (out ≤ −5.8); shots: „Haushalts-|übersicht“, „Benachrichti-|gungs-|einstellungen“, no overlap. 1024 (`lazy1024b.log`): sidenav ellipsis, clipped, soft hyphen invisible; EN story without `lang`. The 3 `DIFF` lines in `sum.txt` compare with `v7` (story before the soft hyphens) and equal the `v8` expectation |
+
+API/docs: no input change; label-budget sentence and „emphasised (painted, bold in forced colours)“ in component JSDoc, SCSS and stories as §11; spec assertions changed with the stated reason (build.md §Round 4).
+
+### Findings
+
+| # | Severity | Where | Expected | Actual |
+|---|---|---|---|---|
+| 7 | nit (older, story only; backlog) | *Five Destinations* story frame at 320/360 | the bar sits inside its demo frame | the bar's right edge overhangs the bordered frame by about 14 px; identical in `baseline-nav` (before 086), component unaffected |
+
+**Verdict:** approved. #7 → backlog. Accepted limits from §10/§11 (EN 360 Household↔Documents 2.8 px, EN 320 „Househol|d“, raw compounds without soft hyphen) stay as backlog rows.

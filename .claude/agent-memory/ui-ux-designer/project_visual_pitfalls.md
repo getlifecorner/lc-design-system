@@ -33,3 +33,4 @@ metadata:
 - 083: `form-datepicker--time-de` placed its time list at random (x16 y87 or x64 y71) because the canvas padding arrived after the play opened it; fixed in 3.60 with `layout: fullscreen` + own padding (list x16 y87, hash-stable). Same risk for any story whose play opens a CDK overlay at render.
 **Why:** a hash diff on an unstable story wastes a shot opening in review.
 **How to apply:** do a quick stability re-run when capturing baselines (`--compare` against the fresh baseline).
+- 086 r4: bottom-nav *Five Destinations* bar overhangs its bordered demo frame by ~14 px at 320/360 since before 086 (story only, backlog nit #7); not a regression when seen again.

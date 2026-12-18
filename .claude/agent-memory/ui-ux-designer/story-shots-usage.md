@@ -19,3 +19,4 @@ Reference values (3.22.0, 360 px): Storybook canvas padding 16 px (card 328 wide
 
 **Why:** saves trial and error on permissions and re-measuring.
 **How to apply:** use these forms first; re-measure if the kit version changed. Related: [[axe-label-in-name-pitfalls]].
+**086 r3:** crop a shot without Node: `sips --cropOffset <y> <x> -c <h> <w> in.png --out <scratchpad>/x.png` (offset **before** `-c`, otherwise it silently keeps the full image). `node tmp/story-shots/076/r3-pxdiff.mjs a.png b.png` still runs without a prompt; an injected `<style>` gives Δ1 pixels at the right viewport edge (x = w−1/w−2), not a change.
