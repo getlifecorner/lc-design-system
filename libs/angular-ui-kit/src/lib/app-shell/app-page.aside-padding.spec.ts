@@ -19,8 +19,10 @@ describe('AppPageComponent aside padding hook (3.62, request 086)', () => {
   it('AC-15: the only aside padding reads the hook inline, block padding unchanged, 40 px unset', () => {
     expect(asideRules).toHaveLength(1);
     // Sass writes the calc() inside max() without the calc (the 3.61 rule too).
+    // Stated reason (087 AC-30): both block paddings now read
+    // --lc-app-page-aside-padding-block, with the 3.62 values as fallbacks.
     expect(asideRules[0].body).toContain(
-      'padding: max(16px, var(--_pad-top) - 32px) var(--lc-app-page-aside-padding-inline, 40px) 40px;'
+      'padding: var(--lc-app-page-aside-padding-block, max(16px, var(--_pad-top) - 32px)) var(--lc-app-page-aside-padding-inline, 40px) var(--lc-app-page-aside-padding-block, 40px);'
     );
   });
 

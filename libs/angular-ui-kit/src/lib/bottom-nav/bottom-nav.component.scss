@@ -273,10 +273,12 @@
   }
 }
 
-// Forced colours drop `text-shadow`: the current label is bold there, as
-// before 3.62 (its width may change in that mode).
+// Forced colours drop `text-shadow`: the current label is underlined there
+// (3.63, 086-n4). The underline is width-neutral, so selecting an item never
+// re-wraps the bar in that mode either (bold re-wrapped „Dokumente“).
 @media (forced-colors: active) {
   .lc-bottom-nav__item--current .lc-bottom-nav__label {
-    font-weight: var(--font-weight-bold, 700);
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
   }
 }

@@ -163,7 +163,7 @@ Input \`horizon\` closes the page with the horizon block (\`.lc-horizon\`, from 
 
 **\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledby\` or \`asideAriaLabel\`.
 
-Input \`asideFill\` (3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). Name, tint and hairline stay; CSS only.
+Input \`asideFill\` (3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). 3.63: under a header that scrolls away the column follows the header's visible bottom (directly below it at the top, at 0 once it is gone), and \`--lc-app-page-aside-padding-block\` sets its block padding (*Docked Agent Window DE*, *… Scrolled DE*). Name, tint and hairline stay; CSS only.
 
 Inputs \`reserveAside\` and \`contentWidth\` (3.28) keep one frame on every page from 1280 px. \`reserveAside\` (default \`false\`) keeps the right column, with its width, tint and hairline, on a page that has nothing to put there: an empty \`<div aria-hidden="true">\` with no role, no name and no content, so the page's \`main\` and content sit exactly where they sit on a page with a named aside (AS-35). A named aside wins. \`contentWidth="wide"\` (default \`'default'\`; type \`AppPageContentWidth\`) lays the page out like a page with a right column, leaves the column empty and untinted, and lets children marked \`[page-wide]\` (e.g. a table's wrapper) run over it, up to 928 px of content (or \`contentMaxWidth\` when it is not \`880px\`; \`none\` means the whole column). The other children, such as the page header and the next-step card, keep the standard column, so the title doesn't move between pages (AS-36). With a named aside, \`'wide'\` has no effect: the content stays in the standard column and the aside keeps its content and tint. Below 1280 px both inputs change nothing.
 
@@ -1234,24 +1234,32 @@ type AsidePaddingStory = StoryObj<AppShellComponent & { asidePaddingInline: stri
 const asidePaddingArgType = {
   control: 'text',
   description:
-    '3.62 (fragen row 13): `--lc-app-page-aside-padding-inline` on `lc-app-page` or any ancestor sets both inline paddings of the right column from 1280 px, also with `asideFill`; the block padding stays. With `asideFill` the column is a scroll box that clips at its padding edge: keep at least 4 px (the 2 px focus ring + 2 px offset) when a focusable element sits on its edge, or let that element pad itself (`0px` for a docked tool window). Story arg, set as the hook',
+    '3.62 (fragen row 13): `--lc-app-page-aside-padding-inline` on `lc-app-page` or any ancestor sets both inline paddings of the right column from 1280 px, also with `asideFill`; the block padding has its own hook (`--lc-app-page-aside-padding-block`, 3.63). With `asideFill` the column is a scroll box that clips at its padding edge: keep at least 4 px (the 2 px focus ring + 2 px offset) when a focusable element sits on its edge, or let that element pad itself (`0px` for a docked tool window). Story arg, set as the hook',
   table: { defaultValue: { summary: '40px' } },
 } as const;
 
-/** 3.62 (request 086, fragen rows 11 and 13): a docked agent window whose head, history and composer keep 16 px. */
-export const DockedAgentWindowDe: AsidePaddingStory = {
+type DockedWindowStory = StoryObj<AppShellComponent & { asidePaddingInline: string; asidePaddingBlock: string }>;
+
+const asidePaddingBlockArgType = {
+  control: 'text',
+  description:
+    '3.63 (fragen row 16): `--lc-app-page-aside-padding-block` on `lc-app-page` or any ancestor sets both block paddings of the right column from 1280 px (a length with a unit, `0px`). Unset: `max(16px, padding-top − 32px)` above and 40 px below. With `asideFill` the column is a scroll box that clips at its padding edge, so a focus ring on its top or bottom edge needs its element\'s own padding. Story arg, set as the hook',
+  table: { defaultValue: { summary: 'unset' } },
+} as const;
+
+const DOCKED_DOCS =
+  'The recipe for a tool window docked in the right column (3.62, request 086, finance-intelligence fragen rows 11 and 13; 3.63, request 087, rows 16 and 19). `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px` and `--lc-app-page-aside-padding-block: 0px`: the window stands on the column\'s edges and reaches the viewport\'s bottom edge. The head pads itself 16 px (h2 „Fragen“ and a ghost `sm` button „Neue Unterhaltung“) on the column\'s tint (`background: var(--color-background-low)`), so it meets the header\'s tinted column part in one colour; `lc-chat [bordered]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` stands on `--color-surface`. The header scrolls away (`[sticky]="false"`, and inside the shell its slot scrolls): the column follows its visible bottom, directly below it at the top and at 0 once it is gone, with no empty band above the window. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge; the keyboard order is unchanged.';
+
+/** 3.62 (request 086, fragen rows 11 and 13), 3.63 (request 087, rows 16 and 19): the docked agent window at scroll 0. */
+export const DockedAgentWindowDe: DockedWindowStory = {
   name: 'Docked Agent Window DE',
-  args: { horizon: false, asidePaddingInline: '0px' },
-  argTypes: { asidePaddingInline: asidePaddingArgType },
+  args: { horizon: false, asidePaddingInline: '0px', asidePaddingBlock: '0px' },
+  argTypes: { asidePaddingInline: asidePaddingArgType, asidePaddingBlock: asidePaddingBlockArgType },
   parameters: {
-    controls: { include: ['asidePaddingInline'] },
-    docs: {
-      description: {
-        story:
-          '3.62 (request 086, finance-intelligence fragen rows 11 and 13): the recipe for a tool window docked in the right column. `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px`; the window\'s head pads itself 16 px (h2 „Fragen“ and a ghost `sm` button „Neue Unterhaltung“) and takes the chat\'s surface (`background: var(--color-surface)`), so head, history and composer read as one window on the tinted column; `lc-chat [bordered]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge, with no horizontal overflow; the keyboard order is unchanged.',
-      },
-    },
+    controls: { include: ['asidePaddingInline', 'asidePaddingBlock'] },
+    docs: { description: { story: DOCKED_DOCS + ' This story shows scroll 0; *Docked Agent Window Scrolled DE* shows scroll 600.' } },
   },
+  // The docked agent window (3.62 recipe; 3.63: block padding 0, the head on the column's tint).
   render: (args) => ({
     props: { ...args, nav, messages: asideChatMessages },
     moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
@@ -1260,10 +1268,12 @@ export const DockedAgentWindowDe: AsidePaddingStory = {
         <lc-app-shell [horizon]="horizon">${frameHeader}
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-          <lc-app-page [asideFill]="true" asideLabelledby="story-agent-window" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
+          <lc-app-page [asideFill]="true" asideLabelledby="story-agent-window"
+                       [style.--lc-app-page-aside-padding-inline]="asidePaddingInline"
+                       [style.--lc-app-page-aside-padding-block]="asidePaddingBlock">
             <h1 style="margin: 0; font-size: 32px; color: var(--color-text-primary);">Datenlandkarte</h1>
             ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
-            <div page-aside class="story-agent-head" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 8px; background: var(--color-surface);">
+            <div page-aside class="story-agent-head" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 8px; background: var(--color-background-low);">
               <h2 id="story-agent-window" style="margin: 0; min-width: 0; font-size: 22px; color: var(--color-text-primary);">Fragen</h2>
               <lc-button variant="ghost" size="sm">Neue Unterhaltung</lc-button>
             </div>
@@ -1275,6 +1285,31 @@ export const DockedAgentWindowDe: AsidePaddingStory = {
         </lc-app-shell>
       </div>`,
   }),
+};
+
+/** 3.63 (request 087, fragen row 19): the same window after the page scrolled 600 px. */
+export const DockedAgentWindowScrolledDe: DockedWindowStory = {
+  name: 'Docked Agent Window Scrolled DE',
+  args: { horizon: false, asidePaddingInline: '0px', asidePaddingBlock: '0px' },
+  argTypes: { asidePaddingInline: asidePaddingArgType, asidePaddingBlock: asidePaddingBlockArgType },
+  parameters: {
+    controls: { include: ['asidePaddingInline', 'asidePaddingBlock'] },
+    docs: {
+      description: {
+        story:
+          DOCKED_DOCS +
+          ' This story scrolls the page to 600 px (from 1280 px): the header is gone and the column starts at the viewport\'s top, still reaching its bottom edge (3.62 left a 64 px empty band above it).',
+      },
+    },
+  },
+  render: DockedAgentWindowDe.render,
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const doc = canvasElement.ownerDocument;
+    (doc.scrollingElement ?? doc.documentElement).scrollTop = 600;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  },
 };
 
 /** 3.62 (request 086, fragen row 13): the right column's inline padding through the hook. */

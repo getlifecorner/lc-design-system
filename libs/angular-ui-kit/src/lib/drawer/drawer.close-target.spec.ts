@@ -42,7 +42,8 @@ describe('DrawerComponent close target and heading (3.19.1, request 025)', () =>
   it('AC-5: the heading keeps 12 px to the button and wraps a long word with a hyphen', () => {
     const header = body('.lc-drawer__header');
     expect(header).toMatch(/gap: var\(--spacing-3\);/);
-    expect(header).toMatch(/padding: 1rem 1\.25rem;/);
+    // Stated reason (087 AC-33): the inline padding is the hook `--lc-drawer-header-padding-inline`, its default 1.25rem as before.
+    expect(header).toMatch(/padding: 1rem var\(--lc-drawer-header-padding-inline, 1\.25rem\);/);
     const heading = body('.lc-drawer__heading');
     expect(heading).toMatch(/min-width: 0;/);
     expect(heading).toMatch(/overflow-wrap: break-word;/);

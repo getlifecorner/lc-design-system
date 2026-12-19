@@ -135,6 +135,12 @@ Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring insi
         '3.61 (fragen-2026-12-15 row 4): while `isStreaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
       table: { defaultValue: { summary: 'false' } },
     },
+    stopActive: {
+      control: 'boolean',
+      description:
+        '3.63 (fragen-2026-12-15 row 15): with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `isStreaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
+      table: { defaultValue: { summary: 'false' } },
+    },
     stopLabel: {
       control: 'text',
       description: '3.61: accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.',
@@ -897,6 +903,64 @@ export const StopStreamingDe: Story = {
     },
   },
   render: () => ({ template: `<lc-chat-stop-demo />`, moduleMetadata: { imports: [ChatStopDemoComponent] } }),
+};
+
+/**
+ * 3.63 (request 087, fragen-2026-12-15 row 15): a run that shows its own
+ * working message and locks the field; the stop button stays usable.
+ */
+@Component({
+  selector: 'lc-chat-stop-active-demo',
+  standalone: true,
+  imports: [ChatComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="display: flex; flex-direction: column; gap: 12px; height: 560px;">
+      <lc-chat ${chatDe} stopLabel="Antwort stoppen" actionSize="touch" [stoppable]="true" [stopActive]="running()"
+               [disabled]="running()" [messages]="messages()" (stopRequest)="stop()" style="flex: 1 1 auto; min-height: 0;"></lc-chat>
+      <div>
+        <lc-button variant="secondary" size="sm" [disabled]="running()" (clicked)="start()">Lauf neu starten</lc-button>
+      </div>
+    </div>
+  `,
+})
+class ChatStopActiveDemoComponent {
+  protected readonly running = signal(true);
+  protected readonly messages = signal<ChatMessage[]>(this.withRun(true));
+
+  protected stop(): void {
+    this.running.set(false);
+    this.messages.set(this.withRun(false));
+  }
+
+  protected start(): void {
+    this.running.set(true);
+    this.messages.set(this.withRun(true));
+  }
+
+  private withRun(running: boolean): ChatMessage[] {
+    return [
+      ...questionMessages,
+      { id: 'q3', role: 'user', content: 'Lies bitte die drei Kontoauszüge vom November ein.', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+      running
+        ? { id: 'run', role: 'agent', status: 'info', content: 'Ich lese die Auszüge … (Schritt 2 von 4: Buchungen erkennen)', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) }
+        : { id: 'run', role: 'agent', status: 'warning', content: 'Abgebrochen. Bereits gelesene Buchungen sind verworfen.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
+    ];
+  }
+}
+
+export const StopActiveDe: Story = {
+  name: 'Stop Active DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.63 (request 087, fragen-2026-12-15 row 15, AC-26…AC-29): `[stoppable]="true"` with `[stopActive]="true"` and `[disabled]="true"`: the run shows its own working message (a status message), so there are no typing dots, no cursor and no streaming badge. The field and attach are locked; „Antwort stoppen“ stays enabled (44 px with `actionSize="touch"` below 1024 px) and emits `stopRequest` on click, Enter or Space. When the run ends with the focus on the stop button, the focus goes to the field once the page enables it again, and to the history region while it stays `disabled`, never to <body>.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-chat-stop-active-demo />`, moduleMetadata: { imports: [ChatStopActiveDemoComponent] } }),
 };
 
 const reportAnswer = [

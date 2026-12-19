@@ -1,0 +1,23 @@
+# Log 087: chart axis labels, chat stop mode, aside/drawer/modal padding, aside under a scrolling header, headless file picker, read-only steps
+
+## Owner decisions
+
+2026-12-19 23:29: AC-12 cut line (move line-chart, area-chart, waterfall-chart, scatter-plot to the backlog if they would double the build) → no: all charts stay in 087; nothing is moved out of this request ("nichts schieben").
+2026-12-20 00:26: review r1 nits 2–4 (chat stories at 360 px start with the working message below the fold; pipeline connector lines vanish in forced colours; picker story button 42 px < 44 px) → fix all three in 3.63.0 in the same round as finding 1; nothing to the backlog.
+2026-12-20 00:52: review r2 should-fix 1 (chat does not follow a last message that grows, e.g. an image loading) → fix it in 3.63.0, then release. Nit 2 (All Statuses labels 2 px apart at 360) and any older fault found after this go as follow-ups to the inbox; they do not block.
+
+
+## Handoffs
+
+Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimated.
+
+| Time | From → to | Status | Reason | Task |
+|---|---|---|---|---|
+| 2026-12-19 23:08 | spec-writer → ui-ux-designer | done | The spec is ready (41 ACs, minor, 086-n1…n4 folded in) and no decision needs the owner: it has no major, no new dependency, and no scope or brand question. | Design the API and visuals for AC-1…41 of requests/087-chart-axis-chat-stop-file-picker-steps/spec.md. Decisions to make: (1) the headless picker shape (input on `lc-file-upload` or directive on `lc-button`) and the payload and localized-text API (AC-13…19); (2) the read-only step shape (AC-20…25); (3) how the column learns the header's visible bottom, and the recipe changes (AC-30, AC-37…40; design rows F and I together); (4) how the charts get the tick-width helper and whether the AC-12 cut line holds. First find the bottom-nav overhang's cause (AC-1, AC-2) and re-measure 086-n1…n4 (AC-3, AC-4). Capture the baselines. |
+| 2026-12-19 23:35 | ui-ux-designer → web-developer | done | design.md covers AC-1…41 (AC-12 in, owner 23:29); no owner decision, no new token or dependency. | Implement design.md for request 087 (all pieces A–I, all six charts). |
+| 2026-12-20 00:17 | web-developer → ui-ux-designer | done | All pieces A–I built; all gates green on 6c51359 (480 suites / 8736 tests, lint 0 errors, build, test:tools 26, Storybook, compat 22); compare diffs only the expected and known-noise shots. | Review request 087: the 13 new stories and the changed bottom-nav, pipeline all-statuses and docked-agent recipe shots (build.md §Gates). |
+| 2026-12-20 00:31 | ui-ux-designer → web-developer | changes-requested | Round 1: all 41 ACs pass by measurement, but one must-fix against design §3 (pending pipeline labels 6 px low). | Fix review.md round 1 finding 1 (`vertical-align: top` on `.lc-pipeline__node`, spec pin, changelog line); nits 2–4 optional or backlog. |
+| 2026-12-20 01:40 | web-developer → ui-ux-designer | done | Review r1 finding 1 and nits 2–4 fixed (owner 2026-12-20: all in this round); gates green on 109ecc7 (481 suites / 8742 tests, lint 0 errors, build, Storybook, compat 22). | Review round 2: pipeline *Progress*, *Progress DE*, *All Statuses* (incl. FC), chat stories at 360 (end at the latest turn), *Headless Picker DE* (build.md §Round 1 fixes). |
+| 2026-12-20 02:10 | ui-ux-designer → release-manager | done | Round 2 approved: r1 must-fix and nits 2–4 verified by measurement (labels 8/12 px below every node, FC connectors CanvasText, 25 chat stories end at the bottom, picker 48.5 px); should-fix 1 = changelog wording (no image-load follow), behaviour queued; nit 2 backlog. | Prepare the release for request 087. |
+| 2026-12-20 00:52 | owner → web-developer | changes-requested | Owner decision: review r2 should-fix 1 goes into 3.63.0 instead of the queue; then release. | Fix review.md round 2 finding 1: lc-chat follows content growth of the messages (watch the messages or let the thread grow), with a real-content spec (a last message that grows 120 px keeps a reader who was at the bottom at the bottom; a reader who scrolled up is not moved); fix the changelog and code comment wording to match; then hand back to ui-ux-designer for a short round 3. |
+| 2026-12-20 01:00 | web-developer → ui-ux-designer | done | Review r2 should-fix 1 fixed (owner 2026-12-20: in 3.63.0): lc-chat observes every turn, a last turn growing 120 px is followed at the bottom, a scrolled-up reader stays; gates green on 47c464d (481 suites / 8746 tests, lint 0 errors, build, Storybook). | Review round 3 (short): chat follow-on-growth (`tmp/087/r2/grow.log`, `chat.follow-resize.spec`), changelog *Fixed* wording; compare r2 → r3 only timestamp noise (build.md §Round 2 fix). |

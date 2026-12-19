@@ -4,6 +4,7 @@ import {
   FileUploadComponent,
   type FileUploadFile,
   type FileUploadFileState,
+  type FileUploadRejection,
   type FileUploadRejectionLabels,
   type FileUploadStateLabels,
 } from './file-upload.component';
@@ -65,9 +66,9 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
     },
     variant: {
       control: 'inline-radio',
-      options: ['dropzone', 'image'],
+      options: ['dropzone', 'image', 'picker'],
       description:
-        '3.49 (usm-x row 71): `image` shows one image field (preview tile, choose/replace, remove) instead of the drop zone and its list. A file is checked as in the drop zone and emitted as `[file]`; a rejected one is shown under the field and announced.',
+        '3.49 (usm-x row 71): `image` shows one image field (preview tile, choose/replace, remove) instead of the drop zone and its list. A file is checked as in the drop zone and emitted as `[file]`; a rejected one is shown under the field and announced. 3.63 (ST-10): `picker` draws nothing but the hidden native input (no zone, hint, list, count or rejection list; no role, no tab stop; the host takes no room); your own button calls `open()` in its click handler. The checks are the zone\'s; each pick stands alone (`filesSelected` carries only that pick\'s accepted files, `maxFiles` counts within the pick), and each rejection carries its localized `message`.',
       table: { defaultValue: { summary: "'dropzone'" } },
     },
     imageSrc: {
@@ -848,4 +849,71 @@ export const OwnOpenButtonDe: Story = {
                         style="align-self: stretch;" />
       </div>`,
   }),
+};
+
+/**
+ * 3.63 (request 087, life-os ST-10): the entry button „Auszüge wählen“ opens
+ * the native picker itself; the page keeps the picked files and shows the
+ * rejections in its own words (`message`).
+ */
+@Component({
+  selector: 'lc-file-upload-picker-demo',
+  standalone: true,
+  imports: [FileUploadComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" style="max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+      <lc-button variant="primary" size="lg" (clicked)="upload.open()">Auszüge wählen</lc-button>
+      <lc-file-upload #upload variant="picker" accept=".pdf" [multiple]="true" [maxFiles]="12" [maxSizeBytes]="5242880"
+                      [rejectEmptyFiles]="true" [rejectionLabels]="labels"
+                      (filesSelected)="picked.set($event)" (fileRejected)="rejected.update((r) => [...r, $event])" />
+      <p style="margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+        {{ picked().length ? 'Gewählt: ' + names(picked()) : 'Noch keine Auszüge gewählt.' }}
+      </p>
+      @if (rejected().length) {
+        <ul style="margin: 0; padding-left: 1.25rem; color: var(--color-text-primary); font-size: var(--font-size-sm);">
+          @for (r of rejected(); track $index) {
+            <li>{{ r.file.name }}: {{ r.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  `,
+})
+class FileUploadPickerDemoComponent {
+  protected readonly labels = REJECTIONS_DE;
+  protected readonly picked = signal<FileUploadFile[]>([]);
+  protected readonly rejected = signal<FileUploadRejection[]>([]);
+
+  protected names(files: FileUploadFile[]): string {
+    return files.map((f) => f.name).join(', ');
+  }
+}
+
+export const HeadlessPickerDe: Story = {
+  name: 'Headless Picker DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '3.63 (request 087, life-os ST-10, AC-13…AC-16): `variant="picker"` draws nothing; the page\'s own „Auszüge wählen“ button calls `open()` in its click handler, so the native picker opens in the same task (one tap from Today or Finances). `accept=".pdf"`, `[maxFiles]="12"`, 5 MB and `[rejectEmptyFiles]="true"` check as in the zone; `filesSelected` carries only this pick\'s accepted files, and each `fileRejected` carries its German `message` from `rejectionLabels` („Diese Datei ist zu groß.“), which the page lists itself. The story picks three files once it is shown: one accepted, one empty, one too large.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-file-upload-picker-demo />`, moduleMetadata: { imports: [FileUploadPickerDemoComponent] } }),
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const field = canvasElement.querySelector<HTMLInputElement>('lc-file-upload input[type="file"]');
+    if (!field) return;
+    Object.defineProperty(field, 'files', {
+      configurable: true,
+      value: [
+        fileOf('Kontoauszug_2026-11.pdf', 184320, 'application/pdf'),
+        fileOf('Kontoauszug_leer.pdf', 0, 'application/pdf'),
+        fileOf('Jahresübersicht_2026.pdf', 7340032, 'application/pdf'),
+      ],
+    });
+    field.dispatchEvent(new Event('change'));
+  },
 };

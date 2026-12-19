@@ -12,7 +12,9 @@
   // outside instead of piercing .lc-pipeline__marker/__node):
   --lc-pipeline-node-bg: var(--color-surface);
   --lc-pipeline-node-fg: var(--color-text-tertiary);
-  --lc-pipeline-node-border: var(--lc-pipeline-line);
+  // 3.63 (request 087 AC-24): the node border only pending nodes keep is the
+  // field border (4.83 / 7.31 on the background); border-strong was 1.60 / 1.86.
+  --lc-pipeline-node-border: var(--color-field-border);
 
   // Compact spine: smaller nodes, thinner connectors, tighter grid. The label
   // and caption drop a step so the whole chain reads as a dense status strip.
@@ -87,6 +89,11 @@
     border: var(--lc-pipeline-line-weight) solid var(--lc-pipeline-node-border);
     color: var(--lc-pipeline-node-fg);
     box-sizing: border-box;
+    // 3.63 (review 087 r1-1): an inline-flex box without an icon (pending)
+    // takes its baseline at its bottom edge and grew the marker's line box
+    // (34 instead of 28 px at md), so its label sat 6 px lower. Top-aligned,
+    // every node keeps the marker at 28 (md) / 24 px (sm).
+    vertical-align: top;
   }
 
   &__label {
@@ -227,5 +234,81 @@
     .lc-pipeline__label {
       color: var(--color-text-secondary);
     }
+  }
+}
+
+// ── State words (3.63, request 087 AC-22) ──────────────────────────────────
+// Read after the label by assistive technology, never shown.
+.lc-pipeline__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ── Progress line (3.63, request 087 AC-20…AC-24, life-os ST-11) ──────────
+// `activeStep`: the current label is semibold, every other label medium, so
+// the current step shows by weight (and aria-current), not by colour alone.
+// Long German words wrap inside their column; below a 16rem host (200 % text
+// on a phone) the horizontal line stacks like the vertical one.
+:host(.lc-pipeline-host--progress) {
+  container: lc-pipeline / inline-size;
+}
+
+.lc-pipeline--progress {
+  .lc-pipeline__label {
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .lc-pipeline__step--current .lc-pipeline__label {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+@container lc-pipeline (width < 16rem) {
+  .lc-pipeline--progress.lc-pipeline--horizontal {
+    flex-direction: column;
+    gap: 0;
+
+    .lc-pipeline__step {
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-3);
+      padding-bottom: var(--spacing-4);
+    }
+
+    .lc-pipeline__connector {
+      left: calc(var(--lc-pipeline-node-size) / 2);
+      top: var(--lc-pipeline-node-size);
+      width: var(--lc-pipeline-line-weight);
+      height: calc(100% - var(--lc-pipeline-node-size));
+      transform: translateX(-50%);
+    }
+
+    .lc-pipeline__text {
+      margin-top: 0;
+      padding-right: 0;
+      padding-top: calc((var(--lc-pipeline-node-size) - 1.25rem) / 2);
+    }
+  }
+}
+
+// ── Forced colours (3.63, review 087 r1-3) ────────────────────────────────
+// The connectors are background fills, which forced colours paint as Canvas:
+// they vanished. They keep their line in CanvasText; nodes, check and the
+// dashed border still carry each state. Three classes: beats the status and
+// orientation rules (two classes) that set the connector's fill.
+@media (forced-colors: active) {
+  .lc-pipeline .lc-pipeline__step .lc-pipeline__connector {
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
 }

@@ -40,6 +40,21 @@ export interface PipelineStep {
 export type PipelineOrientation = 'horizontal' | 'vertical';
 export type PipelineSize = 'sm' | 'md';
 
+/** Words read after a step's label by assistive technology, per status (3.63). */
+export type PipelineStatusLabels = Record<PipelineStatus, string>;
+
+/**
+ * English defaults of `statusLabels` (3.63). An empty word reads nothing.
+ * German: erledigt · läuft · (leer) · braucht Aufmerksamkeit · fehlgeschlagen.
+ */
+export const DEFAULT_PIPELINE_STATUS_LABELS: PipelineStatusLabels = {
+  complete: 'done',
+  current: 'in progress',
+  pending: '',
+  warning: 'needs attention',
+  error: 'failed',
+};
+
 const STATUS_ICON: Record<PipelineStatus, string> = {
   complete: 'check',
   current: 'point',
@@ -55,6 +70,14 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
  * from the active index), each pipeline node carries its own explicit status,
  * so it can show completed, current, pending, warning and error nodes in the
  * same chain — with an optional caption under each label.
+ *
+ * 3.63 (life-os ST-11): `activeStep` makes the chain a read-only progress
+ * line of a flow the system advances (Choose · Read · Check · Done): steps
+ * before it are done (check), it is current (`aria-current="step"`, semibold
+ * label), the rest pending (medium labels). Nothing is focusable and nothing
+ * emits. Below a host width of 16rem (200 % text on a phone) the horizontal
+ * line stacks vertically. Every step's state is read after its label
+ * (`statusLabels`, „Wählen, erledigt“), also in status mode.
  *
  * @example
  * ```html
@@ -75,6 +98,8 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
   templateUrl: './pipeline.component.html',
   styleUrls: ['./pipeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // 3.63: the host is a size container in progress mode (stacks below 16rem).
+  host: { '[class.lc-pipeline-host--progress]': 'progress()' },
 })
 export class PipelineComponent {
   /** Ordered pipeline nodes. */
@@ -91,27 +116,72 @@ export class PipelineComponent {
    */
   readonly size = input<PipelineSize>('md');
 
-  /** Whether nodes are clickable (emits `stepClick`). @default false */
+  /** Whether nodes are clickable (emits `stepClick`). Ignored with `activeStep`. @default false */
   readonly clickable = input<boolean>(false);
+
+  /**
+   * The current step of a flow the system advances (3.63, ST-11). A number
+   * makes the chain a read-only progress line: steps before it are done
+   * (check), it is current (`aria-current="step"`, semibold label), the rest
+   * pending (medium labels); each step's `status` and `icon` and `clickable`
+   * are ignored, and no element is focusable. Below 0 every step is pending,
+   * from `steps.length` every step is done; then no step is current. `null`:
+   * the steps' own statuses, as before.
+   * @default null
+   */
+  readonly activeStep = input<number | null>(null);
+
+  /**
+   * Words read after a label by assistive technology (3.63), merged over
+   * `DEFAULT_PIPELINE_STATUS_LABELS` (`done`, `in progress`, none for
+   * pending, `needs attention`, `failed`). An empty word reads nothing. With
+   * `activeStep` the current step's word is not used (`aria-current` is
+   * announced). German: `{ complete: 'erledigt', current: 'läuft', warning:
+   * 'braucht Aufmerksamkeit', error: 'fehlgeschlagen' }`.
+   * @default {}
+   */
+  readonly statusLabels = input<Partial<PipelineStatusLabels>>({});
 
   /** Emitted when a node is activated (only when `clickable`). */
   readonly stepClick = output<PipelineStep>();
 
+  /** Progress mode (3.63): `activeStep` is a number. */
+  protected readonly progress = computed(() => typeof this.activeStep() === 'number');
+
   protected readonly hostClass = computed(
     () =>
-      `lc-pipeline lc-pipeline--${this.orientation()} lc-pipeline--size-${this.size()}`,
+      `lc-pipeline lc-pipeline--${this.orientation()} lc-pipeline--size-${this.size()}` +
+      (this.progress() ? ' lc-pipeline--progress' : ''),
   );
 
-  protected iconFor(step: PipelineStep): string {
-    return step.icon ?? STATUS_ICON[step.status];
+  /** The words over the English defaults (3.63). */
+  private readonly words = computed<PipelineStatusLabels>(() => ({ ...DEFAULT_PIPELINE_STATUS_LABELS, ...this.statusLabels() }));
+
+  /** A step's status: its own, or (3.63, `activeStep`) done / current / pending by its index. */
+  protected statusAt(index: number, step: PipelineStep): PipelineStatus {
+    const active = this.activeStep();
+    if (typeof active !== 'number') return step.status;
+    if (index < active) return 'complete';
+    return index === active ? 'current' : 'pending';
   }
 
-  protected stepClass(step: PipelineStep): string {
-    return `lc-pipeline__step lc-pipeline__step--${step.status}`;
+  /** The word read after the label (3.63); none for the current step of a progress line. */
+  protected wordFor(status: PipelineStatus): string {
+    if (status === 'current' && this.progress()) return '';
+    return this.words()[status] ?? '';
+  }
+
+  protected iconFor(step: PipelineStep, status: PipelineStatus = step.status): string {
+    if (this.progress()) return STATUS_ICON[status];
+    return step.icon ?? STATUS_ICON[status];
+  }
+
+  protected stepClass(status: PipelineStatus): string {
+    return `lc-pipeline__step lc-pipeline__step--${status}`;
   }
 
   protected onActivate(step: PipelineStep): void {
-    if (this.clickable()) {
+    if (this.clickable() && !this.progress()) {
       this.stepClick.emit(step);
     }
   }

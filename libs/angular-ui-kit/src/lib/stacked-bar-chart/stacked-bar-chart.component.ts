@@ -13,9 +13,13 @@ import {
 } from '@angular/core';
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_TICK_FONT_PX,
   ChartValueFormatter,
   formatChartValue,
   niceScale,
+  readSvgTextFontPx,
+  tickBandEnd,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -84,6 +88,9 @@ export class StackedBarChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
+  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
   constructor() {
     afterNextRender(() => {
       const obs = new ResizeObserver(([entry]) => {
@@ -91,6 +98,7 @@ export class StackedBarChartComponent {
       });
       obs.observe(this._el.nativeElement);
       this._destroyRef.onDestroy(() => obs.disconnect());
+      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-stacked-bar-chart__grid-label'));
     });
     if (isDevMode()) {
       effect(() => {
@@ -113,7 +121,10 @@ export class StackedBarChartComponent {
    * `width="100%"` and its viewBox follows the measured container width);
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
-   * unset for a fully fluid chart.
+   * unset for a fully fluid chart. The left band follows the widest formatted
+   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead.
+   * @default undefined
    */
   width = input<number | undefined>(undefined);
   height = input<number>(200);
@@ -132,7 +143,13 @@ export class StackedBarChartComponent {
   showGrid = input<boolean>(true);
   barGap = input<number>(0.3);
 
-  /** Formats segment/total value labels and axis ticks. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats segment/total value labels and axis ticks. Defaults to a
+   * float-safe `String(value)`. The left band follows the widest formatted
+   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead (horizontal: the first and last tick stay inside at both ends).
+   * @default float-safe `String(value)`
+   */
   formatValue = input<ChartValueFormatter>(formatChartValue);
 
   /**
@@ -195,12 +212,37 @@ export class StackedBarChartComponent {
 
   protected readonly isVertical = computed(() => this.orientation() === 'vertical');
 
-  private readonly plot = computed(() => ({
-    x: this.PL,
-    y: this.PT,
-    w: this.effectiveWidth() - this.PL - this.PR,
-    h: this.height() - this.PT - this.PB,
-  }));
+  /** The formatted axis ticks (none without categories or with `showGrid` off). */
+  private readonly tickLabels = computed(() => {
+    if (!this.showGrid() || !this.categories()?.length) return [];
+    const fmt = this.formatValue();
+    return this.scale().ticks.map((tick) => fmt(tick));
+  });
+
+  /**
+   * Start and end bands of the plot (3.63): vertical, the left band holds the
+   * widest tick; horizontal, the first and last tick are centred on the
+   * plot's ends. 40 / 10 for every tick that fits.
+   */
+  private readonly bands = computed(() => {
+    const labels = this.tickLabels();
+    const px = this._tickFontPx();
+    if (this.isVertical()) return { left: tickBandStart(labels, this.PL, px), right: this.PR };
+    return {
+      left: tickBandEnd(labels[0], this.PL, px),
+      right: tickBandEnd(labels[labels.length - 1], this.PR, px),
+    };
+  });
+
+  private readonly plot = computed(() => {
+    const { left, right } = this.bands();
+    return {
+      x: left,
+      y: this.PT,
+      w: this.effectiveWidth() - left - right,
+      h: this.height() - this.PT - this.PB,
+    };
+  });
 
   /** Positive and negative stack extents per category (positives and negatives stack separately). */
   private readonly extents = computed(() =>
@@ -235,9 +277,8 @@ export class StackedBarChartComponent {
   }
 
   protected readonly gridLines = computed(() => {
-    if (!this.showGrid() || !this.categories()?.length) return [];
-    const fmt = this.formatValue();
-    return this.scale().ticks.map((tick) => ({ pos: this.valueToPos(tick), label: fmt(tick) }));
+    const labels = this.tickLabels();
+    return this.scale().ticks.slice(0, labels.length).map((tick, i) => ({ pos: this.valueToPos(tick), label: labels[i] }));
   });
 
   protected readonly stacks = computed(() => {

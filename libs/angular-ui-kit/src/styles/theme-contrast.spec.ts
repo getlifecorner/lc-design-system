@@ -2680,3 +2680,47 @@ describe('lc-alert solid surface (request 086, AC-10)', () => {
     });
   });
 });
+
+/**
+ * Request 087 (3.63, design 087 §5, AC-24, AC-40): the progress line of
+ * `lc-pipeline` (labels, done and current nodes, the pending node's border,
+ * now `--color-field-border`) on the page, the surface and the column tint,
+ * and the docked agent window's head on the column tint (`--color-background-low`).
+ */
+describe('Component pairings of 3.63 (request 087)', () => {
+  const pipeline = compile(resolve(__dirname, '../lib/pipeline/pipeline.component.scss')).css;
+  const grounds = ['--color-background', '--color-surface', '--color-background-low'];
+  const floor = (n: number) => Math.floor(n * 100) / 100;
+  // [light, dark], minimum over the three grounds, floored to two decimals.
+  const expected: Record<string, [number, number]> = {
+    labelDone: [16.88, 15.85],
+    labelPending: [7.19, 11.15],
+    nodeFill: [4.15, 9.12],
+    pendingBorder: [4.6, 6.7],
+    headText: [16.88, 15.87],
+    headGhost: [7.19, 11.17],
+    headRing: [4.15, 9.14],
+  };
+
+  it('the pending node border is the field border (border-strong was 1.60 / 1.86)', () => {
+    expect(pipeline).toMatch(/--lc-pipeline-node-border: var\(--color-field-border\);/);
+  });
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette: text ≥ 4.5:1, nodes and borders ≥ 3:1', (_palette, tokens, i) => {
+    const c = (name: string) => color(tokens, name);
+    const on = (ink: string, base: string) => ratio(over(c(ink), c(base)), c(base));
+    const min = (ink: string) => floor(Math.min(...grounds.map((g) => on(ink, g))));
+    const got = {
+      labelDone: min('--color-text-primary'),
+      labelPending: min('--color-text-secondary'),
+      nodeFill: min('--color-primary-500'),
+      pendingBorder: min('--color-field-border'),
+      headText: floor(on('--color-text-primary', '--color-background-low')),
+      headGhost: floor(on('--color-text-secondary', '--color-background-low')),
+      headRing: floor(on('--color-primary-500', '--color-background-low')),
+    };
+    expect(got).toEqual(Object.fromEntries(Object.entries(expected).map(([key, pair]) => [key, pair[i]])));
+    for (const key of ['labelDone', 'labelPending', 'headText', 'headGhost'] as const) expect([key, got[key] >= 4.5]).toEqual([key, true]);
+    for (const key of ['nodeFill', 'pendingBorder', 'headRing'] as const) expect([key, got[key] >= 3]).toEqual([key, true]);
+  });
+});

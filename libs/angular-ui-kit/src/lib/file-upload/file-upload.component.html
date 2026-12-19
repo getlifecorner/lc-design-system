@@ -48,7 +48,8 @@
     }
     <p class="file-upload-image__error" role="alert" [id]="ids.error">{{ imageErrorText() }}</p>
   </div>
-} @else {
+} @else if (variant() !== 'picker') {
+  <!-- 3.63 (ST-10): `picker` draws nothing but the input above; the page's own button calls open(). -->
   <div
     [class]="dropzoneClasses()"
     (dragover)="onDragOver($event)"

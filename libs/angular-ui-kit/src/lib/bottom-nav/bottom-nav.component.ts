@@ -60,7 +60,7 @@ interface BottomNavEntry {
  *   short word; give a long compound a soft hyphen at the joint
  *   (`'Haushalts\u00ADübersicht'`).
  * - The current item sits on a 56 × 32 px pill in `--color-surface-selected`,
- *   its icon drawn heavier and its label emphasised (painted, bold in forced
+ *   its icon drawn heavier and its label emphasised (painted; underlined in forced
  *   colours) in `--color-on-surface-selected`.
  * - The current item follows `activeRoute` by its first path segment, so a
  *   sub-page (`/household/members`) keeps its destination current; `/` only

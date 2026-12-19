@@ -11,8 +11,12 @@ import {
 } from '@angular/core';
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_TICK_FONT_PX,
   formatChartValue,
   niceScale,
+  readSvgTextFontPx,
+  tickBandEnd,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -80,6 +84,9 @@ export class BarChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
+  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
   constructor() {
     afterNextRender(() => {
       const obs = new ResizeObserver(([entry]) => {
@@ -87,6 +94,7 @@ export class BarChartComponent {
       });
       obs.observe(this._el.nativeElement);
       this._destroyRef.onDestroy(() => obs.disconnect());
+      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-bar-chart__grid-label'));
     });
   }
 
@@ -98,7 +106,9 @@ export class BarChartComponent {
    * `width="100%"` and its viewBox follows the measured container width);
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
-   * unset for a fully fluid chart.
+   * unset for a fully fluid chart. The left band follows the widest formatted
+   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -131,7 +141,8 @@ export class BarChartComponent {
 
   /**
    * How the category labels are set. `'axis'`: one line of SVG text on the
-   * category axis, in a fixed 40 px band left of a horizontal bar or centred
+   * category axis, in a 40 px band left of a horizontal bar (wider only when
+   * the first value tick needs it) or centred
    * under a vertical column. Long labels can run out of the chart. `'wrap'`:
    * HTML text that wraps to the room it needs and follows the text size. A
    * horizontal chart becomes a list of rows: the label and the value on one
@@ -164,7 +175,10 @@ export class BarChartComponent {
   /**
    * Formats the value labels and the axis ticks. For a bar it gets the bar's
    * item as the second argument; for an axis tick it gets the tick only
-   * (`item` is `undefined`). An item's `valueText` takes precedence.
+   * (`item` is `undefined`). An item's `valueText` takes precedence. The left
+   * band follows the widest formatted tick (3.63): a tick label never leaves
+   * the chart box; the plot shrinks instead (horizontal: the first and last
+   * tick stay inside at both ends).
    * @default float-safe `String(value)`
    */
   formatValue = input<BarChartValueFormatter>(formatChartValue);
@@ -214,13 +228,38 @@ export class BarChartComponent {
     return this.showValues() && negative ? 18 : 2;
   });
 
+  /** The formatted axis ticks (none without data or with `showGrid` off). */
+  private readonly tickLabels = computed(() => {
+    if (!this.showGrid() || !this.data()?.length) return [];
+    const fmt = this.formatValue();
+    return this.scale().ticks.map((tick) => fmt(tick));
+  });
+
+  /**
+   * Start and end bands of the plot (3.63): vertical, the left band holds the
+   * widest tick (`text-anchor="end"`); horizontal, the first and last tick are
+   * centred on the plot's ends. 40 / 10 for every tick that fits.
+   */
+  private readonly bands = computed(() => {
+    const labels = this.tickLabels();
+    const px = this._tickFontPx();
+    if (this.isVertical()) {
+      return { left: tickBandStart(labels, this.PADDING_LEFT, px), right: this.PADDING_RIGHT };
+    }
+    return {
+      left: tickBandEnd(labels[0], this.PADDING_LEFT, px),
+      right: tickBandEnd(labels[labels.length - 1], this.PADDING_RIGHT, px),
+    };
+  });
+
   private readonly plot = computed(() => {
     const w = this.effectiveWidth();
     const h = this.height();
+    const { left, right } = this.bands();
     return {
-      x: this.PADDING_LEFT,
+      x: left,
       y: this.PADDING_TOP,
-      w: w - this.PADDING_LEFT - this.PADDING_RIGHT,
+      w: w - left - right,
       h: h - this.PADDING_TOP - this.paddingBottom(),
     };
   });
@@ -249,11 +288,10 @@ export class BarChartComponent {
   }
 
   protected readonly gridLines = computed(() => {
-    if (!this.showGrid() || !this.data()?.length) return [];
-    const fmt = this.formatValue();
-    return this.scale().ticks.map((tick) => ({
+    const labels = this.tickLabels();
+    return this.scale().ticks.slice(0, labels.length).map((tick, i) => ({
       pos: this.valueToPos(tick),
-      label: fmt(tick),
+      label: labels[i],
     }));
   });
 

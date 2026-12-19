@@ -8,3 +8,4 @@ export * from './chart-color';
 export * from './chart-palette';
 export * from './chart-path';
 export * from './chart-scale';
+export * from './chart-text';

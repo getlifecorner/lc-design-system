@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  afterNextRender,
+  inject,
   input,
   computed,
   signal,
@@ -8,9 +11,13 @@ import {
 } from '@angular/core';
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_TICK_FONT_PX,
   ChartValueFormatter,
   formatChartValue,
   niceScale,
+  readSvgTextFontPx,
+  tickBandEnd,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -55,8 +62,25 @@ const TOOLTIP_H = 18;
  * ```
  */
 export class ScatterPlotComponent {
+  private readonly _el = inject(ElementRef);
+
+  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
+  constructor() {
+    afterNextRender(() => {
+      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-scatter-plot__label'));
+    });
+  }
+
   readonly series = input.required<ScatterSeries[]>();
-  /** Chart width in pixels (fixed; the SVG is not fluid). */
+  /**
+   * Chart width in pixels (fixed; the SVG is not fluid). The left band
+   * follows the widest formatted y tick (3.63): a tick label never leaves the
+   * chart box; the plot shrinks instead (the first and last x tick stay
+   * inside at both ends).
+   * @default 400
+   */
   readonly width = input(400);
   /** Chart height in pixels. */
   readonly height = input(300);
@@ -67,6 +91,12 @@ export class ScatterPlotComponent {
   readonly showTooltip = input(true);
   readonly dotRadius = input(4);
   readonly xAxisLabel = input('');
+  /**
+   * Title of the y axis, drawn rotated in a 20 px column at the left edge.
+   * The left band follows the widest formatted y tick (3.63) and keeps this
+   * column clear of it.
+   * @default ''
+   */
   readonly yAxisLabel = input('');
   /**
    * Whether the dots are interactive: keyboard-focusable buttons that show
@@ -74,7 +104,12 @@ export class ScatterPlotComponent {
    * false the chart is a static image (`role="img"`).
    */
   readonly interactive = input(true);
-  /** Formats axis ticks and the default point label. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats axis ticks and the default point label. Defaults to a float-safe
+   * `String(value)`. The left band follows the widest formatted tick (3.63): a
+   * tick label never leaves the chart box; the plot shrinks instead.
+   * @default float-safe `String(value)`
+   */
   readonly formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
    * Accessible name of the chart. Defaults to a generated summary naming the
@@ -115,12 +150,44 @@ export class ScatterPlotComponent {
   private readonly xScale = computed(() => this.extent(this.allPoints().map(p => p.x)));
   private readonly yScale = computed(() => this.extent(this.allPoints().map(p => p.y)));
 
-  protected readonly plotArea = computed(() => ({
-    x: this.PL,
-    y: this.PT,
-    w: this.width() - this.PL - this.PR,
-    h: this.height() - this.PT - this.PB,
-  }));
+  /** Width of the rotated y axis title's column at the left edge (3.63). */
+  private readonly TITLE_COLUMN = 20;
+
+  /** The formatted ticks that are drawn (none with `showGrid` or the axis' labels off). */
+  private readonly tickLabels = computed(() => {
+    const fmt = this.formatValue();
+    const grid = this.showGrid();
+    return {
+      x: grid && this.showXLabels() ? this.xScale().ticks.map((tick) => fmt(tick)) : [],
+      y: grid && this.showYLabels() ? this.yScale().ticks.map((tick) => fmt(tick)) : [],
+    };
+  });
+
+  /**
+   * Plot bands (3.63): left, the title column (with a `yAxisLabel`) plus the
+   * widest y tick and its 6 px gap, and half the first x tick; right, half
+   * the last x tick. 48 / 16 for every tick that fits.
+   */
+  private readonly bands = computed(() => {
+    const { x, y } = this.tickLabels();
+    const px = this._tickFontPx();
+    const yBand = tickBandStart(y, 0, px);
+    const title = yBand && this.yAxisLabel() ? this.TITLE_COLUMN : 0;
+    return {
+      left: Math.max(this.PL, title + yBand, tickBandEnd(x[0], this.PL, px)),
+      right: tickBandEnd(x[x.length - 1], this.PR, px),
+    };
+  });
+
+  protected readonly plotArea = computed(() => {
+    const { left, right } = this.bands();
+    return {
+      x: left,
+      y: this.PT,
+      w: this.width() - left - right,
+      h: this.height() - this.PT - this.PB,
+    };
+  });
 
   private toSx(x: number): number {
     const { min, max } = this.xScale();

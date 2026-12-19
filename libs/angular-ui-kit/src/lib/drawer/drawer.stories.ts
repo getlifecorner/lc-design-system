@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { DrawerComponent } from './drawer.component';
+import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 
 const meta: Meta<DrawerComponent> = {
   title: 'Feedback/Drawer',
@@ -45,6 +46,13 @@ Use it for secondary navigation, detail panels, filters, and forms.
       control: 'text',
       description: 'Accessible name of the close button — translate it with the page',
       table: { defaultValue: { summary: 'Close drawer' } },
+    },
+    surface: {
+      control: 'inline-radio',
+      options: ['gradient', 'plain'],
+      description:
+        "3.63 (fragen-2026-12-15 row 17): the panel's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground. CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`, read on the header: set it on the drawer or any ancestor) sets the head's inline padding; the `[drawer-header-end]` end padding and the × offset follow it.",
+      table: { defaultValue: { summary: "'gradient'" } },
     },
     returnFocusTo: {
       control: false,
@@ -314,6 +322,37 @@ export const HeaderEndDe: Story = {
       <lc-drawer lang="de" [open]="open" position="left" size="sm" heading="" ariaLabel="Schnellzugriff" [hasOverlay]="false" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>Nicht gezeigt</div>
         <div style="padding: 64px 16px 16px; color: var(--color-text-secondary);">Ohne Überschrift: kein Kopf, × oben am Ende.</div>
+      </lc-drawer>`,
+  }),
+};
+
+const TOOL_CHAT_DE: ChatMessage[] = [
+  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'a1', role: 'agent', content: 'Zwei: die Hausratversicherung (31.01.) und der Stromvertrag (15.01.). Beide verlängern sich um 12 Monate, wenn du nicht kündigst.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
+];
+
+/** 3.63 (request 087, fragen-2026-12-15 row 17): a tool window with a chat that stands on the edge. */
+export const ToolDrawerWithChat: Story = {
+  name: 'Tool Drawer With Chat',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.63 (request 087, fragen-2026-12-15 row 17, AC-32…AC-34): `surface="plain"` paints only `--color-surface`, and `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
+      },
+    },
+  },
+  args: { open: true, position: 'right', size: 'md', heading: 'Fragen', closeAriaLabel: 'Schließen', surface: 'plain' },
+  render: (args) => ({
+    props: { ...args, messages: TOOL_CHAT_DE },
+    moduleMetadata: { imports: [DrawerComponent, ChatComponent] },
+    template: `
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel"
+        [surface]="surface" style="--lc-drawer-header-padding-inline: 16px;">
+        <span drawer-header-end style="font-size: 13px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
+        <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
+          sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
+          style="display: block; height: 100%; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 12px 16px;"></lc-chat>
       </lc-drawer>`,
   }),
 };

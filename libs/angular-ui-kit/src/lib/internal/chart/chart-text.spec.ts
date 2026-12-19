@@ -1,0 +1,68 @@
+import { CHART_TICK_FONT_PX, estimateTextWidth, readSvgTextFontPx, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
+
+/** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
+describe('chart-text', () => {
+  it('estimates with the 067 em table (unchanged values) at the given size', () => {
+    expect(estimateTextWidth('Periodisierung', 11)).toBeCloseTo(75.64, 2);
+    expect(estimateTextWidth(`Periodi${SOFT_HYPHEN}sierung`, 11)).toBeCloseTo(75.64, 2);
+    expect(estimateTextWidth('é', 11)).toBeCloseTo(7.7, 5);
+    expect(estimateTextWidth('中', 10)).toBe(10);
+    expect(estimateTextWidth('', 10)).toBe(0);
+  });
+
+  it('counts U+00A0 and U+202F as a space and U+2212 as „+“', () => {
+    expect(estimateTextWidth(String.fromCharCode(0xa0), 10)).toBeCloseTo(estimateTextWidth(' ', 10), 10);
+    expect(estimateTextWidth(String.fromCharCode(0x202f), 10)).toBeCloseTo(estimateTextWidth(' ', 10), 10);
+    expect(estimateTextWidth(String.fromCharCode(0x2212), 10)).toBeCloseTo(estimateTextWidth('+', 10), 10);
+  });
+
+  it('measures locale separators and units as rendered („1.250.000“, „3.000.000 Tokens“)', () => {
+    expect(estimateTextWidth('1.250.000', 10)).toBeCloseTo(48.53, 2);
+    expect(estimateTextWidth('3.000.000 Tokens', 10)).toBeCloseTo(88.09, 2);
+  });
+
+  describe('tickBandStart', () => {
+    it('keeps the minimum for no ticks and empty strings', () => {
+      expect(tickBandStart([], 40)).toBe(40);
+      expect(tickBandStart(['', ' '], 40)).toBe(40);
+    });
+
+    it('keeps the minimum for narrow ticks („0“, „50“, „1.000“, „100%“)', () => {
+      expect(tickBandStart(['0', '50', '1.000', '100%'], 40)).toBe(40);
+      expect(tickBandStart(['60000'], 50)).toBe(50);
+    });
+
+    it('grows to ceil(1.04 × widest) + 6 for wide ticks (3, 8, 13, 16 characters)', () => {
+      expect(tickBandStart(['0 M', '3 M'], 40)).toBe(40);
+      expect(tickBandStart(['0,0 Mio.', '3,0 Mio.'], 40)).toBe(47);
+      expect(tickBandStart(['0 Mio. Tokens', '3 Mio. Tokens'], 40)).toBe(76);
+      expect(tickBandStart(['0 Tokens', '3.000.000 Tokens'], 40)).toBe(98);
+      expect(tickBandStart(['1.250.000'], 40)).toBe(57);
+    });
+
+    it('scales with the font size (200 % text)', () => {
+      expect(tickBandStart(['3.000.000 Tokens'], 40, 20)).toBe(Math.ceil(1.04 * 176.18) + 6);
+    });
+  });
+
+  describe('tickBandEnd', () => {
+    it('keeps the minimum without a label or for a narrow one', () => {
+      expect(tickBandEnd(undefined, 10)).toBe(10);
+      expect(tickBandEnd('', 10)).toBe(10);
+      expect(tickBandEnd('100', 10)).toBe(10);
+    });
+
+    it('grows to half the label for a centred wide tick (also negative)', () => {
+      expect(tickBandEnd('4.000.000 Tokens', 10)).toBe(Math.ceil((1.04 * estimateTextWidth('4.000.000 Tokens', 10)) / 2));
+      expect(tickBandEnd(`${String.fromCharCode(0x2212)}4.000.000 Tokens`, 40)).toBe(50);
+    });
+  });
+
+  it('reads the tick font size from a probe and falls back without one (jsdom)', () => {
+    const host = document.createElement('div');
+    expect(readSvgTextFontPx(host, 'x')).toBe(CHART_TICK_FONT_PX);
+    host.innerHTML = '<svg _ngcontent-abc=""></svg>';
+    expect(readSvgTextFontPx(host, 'x', 12)).toBe(12);
+    expect(host.querySelectorAll('text').length).toBe(0);
+  });
+});

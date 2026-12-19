@@ -141,7 +141,8 @@ export interface ChatFileAttachEvent {
  * - Streaming cursor indicator for AI responses
  * - Typing indicator with animated dots
  * - Auto-scroll to the latest message (new turns, streamed tokens, history
- *   loads) — only while the reader is at the bottom; scrolling up pauses it
+ *   loads; 3.63: the history re-wrapping or resizing) — only while the reader
+ *   is at the bottom; scrolling up pauses it
  * - Optional avatars and timestamps
  * - Configurable header with title
  * - Send on Enter with Shift+Enter for newline
@@ -174,6 +175,9 @@ export interface ChatFileAttachEvent {
  *   is used in `calc()`); `-input-area-pad` and `-composer-pad` take a
  *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a status
  *   message draws no connector line (no rail column stands).
+ * - 3.63: `stopActive` with `stoppable` shows the stop button without
+ *   `isStreaming` (no typing dots, cursor or badge) and keeps it enabled
+ *   while `disabled` locks the field and attach.
  *
  * @example Basic
  * ```html
@@ -360,6 +364,18 @@ export class ChatComponent {
    */
   readonly stoppable = input<boolean>(false);
   /**
+   * With `stoppable`, the send button is the stop button while this is true
+   * (3.63, fragen-2026-12-15 row 15), without the typing dots, the cursor or
+   * the streaming badge (they follow `isStreaming` only), for a run that shows
+   * its own working message. It stays enabled while `disabled` locks the
+   * field and attach; click, Enter and Space emit `stopRequest`. When stop
+   * mode ends while the stop button has the focus, the focus goes to the
+   * field, or to the history region while `disabled`. Without `stoppable` it
+   * does nothing.
+   * @default false
+   */
+  readonly stopActive = input<boolean>(false);
+  /**
    * Accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.
    * @default 'Stop response'
    */
@@ -481,16 +497,21 @@ export class ChatComponent {
   private readonly scrollContainer = viewChild.required<ElementRef<HTMLDivElement>>('scrollContainer');
   private readonly sendButton = viewChild<ElementRef<HTMLButtonElement>>('sendButton');
 
-  /** The send button is the stop button (3.61): `stoppable` while `isStreaming`. */
-  protected readonly stopMode = computed(() => this.stoppable() && this.isStreaming());
+  /** The send button is the stop button (3.61): `stoppable` while `isStreaming` or (3.63) `stopActive`. */
+  protected readonly stopMode = computed(() => this.stoppable() && (this.isStreaming() || this.stopActive()));
+
+  /** Stop mode through `stopActive` (3.63): the stop button stays enabled under `disabled`. */
+  private readonly stopAlwaysEnabled = computed(() => this.stoppable() && this.stopActive());
 
   /** Whether the send button (not in stop mode) is disabled. */
   private readonly sendBlocked = computed(
     () => (!this.inputValue().trim() && !this.pendingAttachments().length) || this.disabled() || this.sendDisabled(),
   );
 
-  /** The button's `disabled`: in stop mode only `disabled` (3.61). */
-  protected readonly actionDisabled = computed(() => (this.stopMode() ? this.disabled() : this.sendBlocked()));
+  /** The button's `disabled`: in stop mode only `disabled` (3.61), never through `stopActive` (3.63). */
+  protected readonly actionDisabled = computed(() =>
+    this.stopMode() ? this.disabled() && !this.stopAlwaysEnabled() : this.sendBlocked(),
+  );
 
   /** Stop mode on the previous run of the focus effect. */
   private wasStopMode = false;
@@ -536,6 +557,37 @@ export class ChatComponent {
       };
       this.ngZone.runOutsideAngular(() => el.addEventListener('scroll', onScroll, { passive: true }));
       this.destroyRef.onDestroy(() => el.removeEventListener('scroll', onScroll));
+      // 3.63 (review 087 r1-2, r2-1): the history scrolls without a new
+      // message — it narrows or gets shorter (a page's padding or a panel
+      // arrives late, a phone turns, a keyboard opens) and the turns re-wrap,
+      // or a turn grows on its own (an image or a Markdown block loads). No
+      // scroll event fires then, so a reader at the bottom was left short of
+      // the latest message (21–41 px at 360; 120 px for a 120 px image).
+      // Follow those size changes, only at the bottom. The thread is clamped
+      // to the history's height (`min-height: 0`), so its own size does not
+      // change when a turn grows: every turn (and the typing row) is observed
+      // too, and a MutationObserver keeps that set in step with the `@for`.
+      if (typeof ResizeObserver === 'undefined') return;
+      const thread = el.querySelector('.lc-chat__thread');
+      const ro = new ResizeObserver(() => {
+        if (this.atBottom) this.scrollToBottom();
+      });
+      this.ngZone.runOutsideAngular(() => {
+        ro.observe(el);
+        if (!thread) return;
+        ro.observe(thread);
+        for (const turn of Array.from(thread.children)) ro.observe(turn);
+        if (typeof MutationObserver === 'undefined') return;
+        const mo = new MutationObserver((records) => {
+          for (const record of records) {
+            record.removedNodes.forEach((n) => n instanceof Element && ro.unobserve(n));
+            record.addedNodes.forEach((n) => n instanceof Element && ro.observe(n));
+          }
+        });
+        mo.observe(thread, { childList: true });
+        this.destroyRef.onDestroy(() => mo.disconnect());
+      });
+      this.destroyRef.onDestroy(() => ro.disconnect());
     });
 
     // Follow the conversation: a new turn, a streamed token on the last turn
@@ -560,18 +612,37 @@ export class ChatComponent {
     });
   }
 
-  /** Moves the focus from the send button to the field when the button is (about to be) disabled. */
+  /**
+   * Moves the focus from the send button to the field when the button is
+   * (about to be) disabled; to the history region when the field is disabled
+   * too (3.63: a `stopActive` stop button under `disabled`), never to <body>.
+   */
   private keepFocusOffDisabledButton(): void {
     const button = this.sendButton()?.nativeElement;
     const field = this.composerInput?.nativeElement;
     if (!button || !field || button.ownerDocument.activeElement !== button) return;
-    if (this.sendBlocked() && !field.disabled) field.focus();
+    if (!this.sendBlocked()) return;
+    if (!field.disabled) {
+      field.focus();
+      return;
+    }
+    // The field is disabled (still, in this render): the history region holds
+    // the focus; a field enabled with the same change takes it after render.
+    const region = this.scrollContainer().nativeElement;
+    region.focus();
+    if (this.disabled()) return;
+    afterNextRender(
+      () => {
+        if (region.ownerDocument.activeElement === region && !field.disabled) field.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Click on the send button: stop in stop mode (3.61), else send. */
   protected onActionClick(): void {
     if (this.stopMode()) {
-      if (!this.disabled()) this.stopRequest.emit();
+      if (!this.disabled() || this.stopAlwaysEnabled()) this.stopRequest.emit();
       return;
     }
     const button = this.sendButton()?.nativeElement;

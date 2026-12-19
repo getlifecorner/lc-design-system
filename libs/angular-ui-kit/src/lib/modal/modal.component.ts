@@ -38,6 +38,12 @@ export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
  */
 export type ModalPlacement = 'center' | 'auto' | 'sheet' | 'top';
 
+/** The dialog's background (3.63): `gradient` (the surface gradient, as before) or `plain` (only `--color-surface`). */
+export type ModalSurface = 'gradient' | 'plain';
+
+/** The body's padding (3.63): `default` (`--lc-density-padding-md`, as before) or `none`. */
+export type ModalBodyPadding = 'default' | 'none';
+
 /**
  * Modal dialog component for focused user interactions.
  *
@@ -54,6 +60,10 @@ export type ModalPlacement = 'center' | 'auto' | 'sheet' | 'top';
  * - Header, body, and footer content slots
  * - Optional close button
  * - Accessible with ARIA dialog role
+ * - 3.63: `bodyPadding="none"` and `surface="plain"` let a chat or a list
+ *   fill the body edge to edge on `--color-surface` (a sheet with a chat:
+ *   set the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
+ *   `var(--lc-density-padding-md)`, the head's inline edge)
  *
  * @example
  * ```html
@@ -138,6 +148,24 @@ export class ModalComponent implements OnDestroy {
   closeAriaLabel = input('Close modal');
 
   /**
+   * The body's padding (3.63, fragen-2026-12-15 row 18): `'none'` removes it
+   * in every placement (the gap between body children stays), so a chat or
+   * a list fills the body edge to edge; `'default'` keeps
+   * `--lc-density-padding-md`.
+   * @default 'default'
+   */
+  bodyPadding = input<ModalBodyPadding>('default');
+
+  /**
+   * The dialog's background (3.63, fragen-2026-12-15 row 18): `'plain'`
+   * paints only `--color-surface` (`background-image: none`), so a chat
+   * inside stands on the same ground; `'gradient'` keeps the surface
+   * gradient.
+   * @default 'gradient'
+   */
+  surface = input<ModalSurface>('gradient');
+
+  /**
    * Element that gets the focus back after the dialog closed (3.34), instead
    * of the one that had it at open. Set it to the trigger: WebKit (Safari,
    * every iOS browser) doesn't focus a tapped button, so the captured element
@@ -193,7 +221,11 @@ export class ModalComponent implements OnDestroy {
    * Computed modal classes
    */
   protected modalClasses = computed(() => {
-    return `lc-modal lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
+    let cls = `lc-modal lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
+    // 3.63: classes only for non-default values, so the default DOM is as before.
+    if (this.surface() === 'plain') cls += ' lc-modal--plain';
+    if (this.bodyPadding() === 'none') cls += ' lc-modal--body-flush';
+    return cls;
   });
 
   private readonly overlayStack = inject(OverlayStackService);

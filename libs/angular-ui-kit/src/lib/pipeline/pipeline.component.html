@@ -1,28 +1,37 @@
 <ol [class]="hostClass()">
-  @for (step of steps(); track $index; let last = $last) {
-    <li [class]="stepClass(step)" [class.lc-pipeline__step--last]="last">
-      @if (clickable()) {
+  @for (step of steps(); track $index; let i = $index, last = $last) {
+    @let status = statusAt(i, step);
+    <li
+      [class]="stepClass(status)"
+      [class.lc-pipeline__step--last]="last"
+      [attr.aria-current]="progress() && status === 'current' ? 'step' : null"
+    >
+      @if (clickable() && !progress()) {
         <button type="button" class="lc-pipeline__hit" (click)="onActivate(step)">
-          <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step }" />
+          <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step, status: status }" />
         </button>
       } @else {
-        <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step }" />
+        <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step, status: status }" />
       }
     </li>
   }
 </ol>
 
-<ng-template #body let-step>
+<ng-template #body let-step let-status="status">
   <span class="lc-pipeline__marker">
     <span class="lc-pipeline__connector" aria-hidden="true"></span>
     <span class="lc-pipeline__node">
-      @if (iconFor(step)) {
-        <lc-icon [name]="iconFor(step)" size="xs" [decorative]="true" />
+      @if (iconFor(step, status)) {
+        <lc-icon [name]="iconFor(step, status)" size="xs" [decorative]="true" />
       }
     </span>
   </span>
   <span class="lc-pipeline__text">
     <span class="lc-pipeline__label">{{ step.label }}</span>
+    <!-- 3.63: the state in words for assistive technology („Wählen, erledigt“). -->
+    @if (wordFor(status); as word) {
+      <span class="lc-pipeline__sr-only">, {{ word }}</span>
+    }
     @if (step.caption) {
       <span class="lc-pipeline__caption">{{ step.caption }}</span>
     }

@@ -1,0 +1,109 @@
+/**
+ * Text widths for the chart family (3.63, ki-prove row 1): a width estimate
+ * of the kit font stack and the axis bands that follow the formatted tick
+ * labels. Pure (no DOM), so the server-rendered SVG already has the band the
+ * browser keeps; only the tick font size is read in the browser
+ * ({@link readSvgTextFontPx}), so 200 % text widens the band.
+ *
+ * Every chart used to keep a constant start band (40 px; waterfall 50,
+ * scatter 48): a formatted tick wider than about 34 px („3 Mio. Tokens“) ran
+ * out of the chart box. The band now grows with the widest tick and the plot
+ * shrinks instead; a tick that fits keeps the old band exactly.
+ */
+
+/** U+00AD: a soft hyphen, a break point drawn as „-“ when used (width 0 on one line). */
+export const SOFT_HYPHEN = String.fromCharCode(0xad);
+
+/** The tick label font size in px when nothing is measured (0.625rem at 16 px). */
+export const CHART_TICK_FONT_PX = 10;
+
+/** Gap between a start-band tick label (`text-anchor="end"` at `plot.x − 6`) and the plot. */
+export const CHART_TICK_GAP = 6;
+
+/**
+ * Safety factor over the estimate: the real ink measured headless is
+ * 1.009–1.022 × the table (request 087 design §1), so the band never ends
+ * smaller than the drawn label.
+ */
+const SAFETY = 1.04;
+
+/**
+ * Advance widths in em of the kit font stack (headless Chromium on macOS,
+ * SF Pro, weight 400; the widest of SF, Helvetica and Arial, so the estimate
+ * is at least the real width on Windows and Android). Request 067 design §3;
+ * 3.63 adds U+00A0 and U+202F (as a space) and U+2212 (as „+“).
+ */
+const CHAR_EM: Readonly<Record<string, number>> = {
+  '0': 0.636, '1': 0.47, '2': 0.609, '3': 0.633, '4': 0.649, '5': 0.624, '6': 0.643, '7': 0.594, '8': 0.645, '9': 0.643,
+  a: 0.558, b: 0.62, c: 0.565, d: 0.62, e: 0.577, f: 0.368, g: 0.615, h: 0.594, i: 0.253, j: 0.252, k: 0.549, l: 0.259,
+  m: 0.876, n: 0.589, o: 0.597, p: 0.616, q: 0.615, r: 0.396, s: 0.52, t: 0.369, u: 0.589, v: 0.548, w: 0.78, x: 0.53,
+  y: 0.549, z: 0.545,
+  A: 0.68, B: 0.663, C: 0.722, D: 0.732, E: 0.602, F: 0.578, G: 0.752, H: 0.748, I: 0.273, J: 0.544, K: 0.665, L: 0.574,
+  M: 0.88, N: 0.748, O: 0.777, P: 0.641, Q: 0.777, R: 0.659, S: 0.643, T: 0.64, U: 0.743, V: 0.68, W: 0.974, X: 0.685,
+  Y: 0.661, Z: 0.668,
+  'ä': 0.558, 'ö': 0.597, 'ü': 0.589, 'ß': 0.628, 'Ä': 0.68, 'Ö': 0.777, 'Ü': 0.743,
+  ' ': 0.282, '.': 0.303, ',': 0.303, ':': 0.303, ';': 0.303, '-': 0.478, '–': 0.589, '(': 0.388, ')': 0.388,
+  '/': 0.311, '&': 0.717, '+': 0.636, '%': 0.931, '€': 0.636, '…': 0.811,
+  [String.fromCharCode(0xa0)]: 0.282,
+  [String.fromCharCode(0x202f)]: 0.282,
+  [String.fromCharCode(0x2212)]: 0.636,
+};
+
+/** Width of `ch` in em: the table, 1 em from U+2E80 (CJK), 0 for U+00AD, else 0.7 em. */
+function charEm(ch: string): number {
+  if (ch === SOFT_HYPHEN) return 0;
+  const known = CHAR_EM[ch];
+  if (known !== undefined) return known;
+  return (ch.codePointAt(0) ?? 0) >= 0x2e80 ? 1 : 0.7;
+}
+
+/** The estimated width of `text` in px at `fontPx` (no DOM: prerendering, jsdom, first render). */
+export function estimateTextWidth(text: string, fontPx: number): number {
+  let em = 0;
+  for (const ch of text) em += charEm(ch);
+  return em * fontPx;
+}
+
+/**
+ * The start band of an axis whose tick labels end `CHART_TICK_GAP` before the
+ * plot (`text-anchor="end"`): `max(min, ceil(1.04 × widest estimate) + 6)`.
+ * Empty labels count 0, so no ticks (no data, `showGrid=false`) give `min`.
+ */
+export function tickBandStart(labels: readonly string[], min: number, fontPx = CHART_TICK_FONT_PX): number {
+  let widest = 0;
+  for (const label of labels) widest = Math.max(widest, estimateTextWidth(label.trim(), fontPx));
+  if (!widest) return min;
+  return Math.max(min, Math.ceil(SAFETY * widest) + CHART_TICK_GAP);
+}
+
+/**
+ * The band at an end of an axis whose tick label is centred on the plot's
+ * edge (`text-anchor="middle"`): `max(min, ceil(1.04 × estimate / 2))`.
+ * No label or an empty one gives `min`.
+ */
+export function tickBandEnd(label: string | undefined, min: number, fontPx = CHART_TICK_FONT_PX): number {
+  const width = label ? estimateTextWidth(label.trim(), fontPx) : 0;
+  if (!width) return min;
+  return Math.max(min, Math.ceil((SAFETY * width) / 2));
+}
+
+/**
+ * The computed font size in px of an SVG `<text>` with `className` inside
+ * `host`'s first `<svg>` (a temporary probe that carries the SVG's
+ * encapsulation attribute, so it gets the component's label font), or
+ * `fallback` when it can't be read (no SVG, jsdom, `display: none`).
+ * Browser only: call it after render.
+ */
+export function readSvgTextFontPx(host: HTMLElement, className: string, fallback = CHART_TICK_FONT_PX): number {
+  const svg = host.querySelector('svg');
+  if (!svg || typeof getComputedStyle !== 'function') return fallback;
+  const probe = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'text');
+  for (const attr of Array.from(svg.attributes)) {
+    if (attr.name.startsWith('_ngcontent')) probe.setAttribute(attr.name, attr.value);
+  }
+  probe.setAttribute('class', className);
+  svg.appendChild(probe);
+  const px = parseFloat(getComputedStyle(probe).fontSize);
+  probe.remove();
+  return px > 0 ? px : fallback;
+}

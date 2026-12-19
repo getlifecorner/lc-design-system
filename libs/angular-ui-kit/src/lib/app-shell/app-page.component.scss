@@ -4,7 +4,7 @@
  *
  * Public hooks (documented in the component JSDoc, 3.15): --lc-app-page-padding-x,
  * --lc-app-page-padding-top, --lc-app-page-gap, --lc-app-page-aside-width,
- * --lc-app-page-aside-padding-inline (3.62); each
+ * --lc-app-page-aside-padding-inline (3.62), --lc-app-page-aside-padding-block (3.63); each
  * holds one value at every width and wins over the inputs. The content cap
  * comes from the `contentMaxWidth` input (--lc-app-page-content-max).
  */
@@ -79,12 +79,15 @@
   // Docked to the window's right edge: a tint and a 1 px hairline, both
   // fading towards the bottom. Its content starts 32 px above the page's.
   // 3.62 (request 086, fragen row 13): the inline padding reads
-  // --lc-app-page-aside-padding-inline (40 px unset); the block padding stays.
+  // --lc-app-page-aside-padding-inline (40 px unset); 3.63 (request 087,
+  // fragen row 16): both block paddings read --lc-app-page-aside-padding-block
+  // (unset: as before).
   .lc-app-page__aside {
     display: block;
     min-width: 0;
     box-sizing: border-box;
-    padding: max(16px, calc(var(--_pad-top) - 32px)) var(--lc-app-page-aside-padding-inline, 40px) 40px;
+    padding: var(--lc-app-page-aside-padding-block, max(16px, calc(var(--_pad-top) - 32px)))
+      var(--lc-app-page-aside-padding-inline, 40px) var(--lc-app-page-aside-padding-block, 40px);
     background: linear-gradient(180deg, var(--color-background-low), transparent);
     border-left: 1px solid var(--color-hairline, var(--color-border));
     border-image: linear-gradient(180deg, var(--color-hairline, var(--color-border)) 60%, transparent) 1;

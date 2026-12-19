@@ -735,6 +735,26 @@ const EXPECT_IN_HTML = [
       && /\srole="img"/.test(icons[0]) && /\saria-label="von der KI berechnet"/.test(icons[0]) && !/aria-hidden/.test(icons[0])
       && /\saria-hidden="true"/.test(icons[1]) && !/\srole=/.test(icons[1]);
   }],
+  // 3.63 (request 087, probe-363.ts, AC-8, AC-13, AC-21, AC-22): in the server HTML, before JS.
+  ['chart tick band: the left band follows the widest formatted tick, ticks at x 92 for „3.000.000 Tokens“ (ki-prove row 1)', (html) => {
+    const c = html.match(/<div(?=[^>]*\sid="compat-chart-363")[^>]*>([^]*?)<\/lc-bar-chart>/)?.[1] ?? '';
+    return /<text(?=[^>]*\sx="92")[^>]*>\s*3\.000\.000 Tokens\s*<\/text>/.test(c)
+      && !/<text(?=[^>]*\sx="34")[^>]*class="lc-bar-chart__grid-label/.test(c);
+  }],
+  ['file upload variant="picker": only the hidden input in a host marked lc-file-upload--picker, display: contents (ST-10)', (html) => {
+    const p = html.match(/<div(?=[^>]*\sid="compat-picker-363")[^>]*>([^]*?)<\/lc-file-upload>/)?.[1] ?? '';
+    const inner = p.replace(/^[^]*?<lc-file-upload[^>]*>/, '').replace(/<!--[^]*?-->/g, '').trim();
+    return /<lc-file-upload(?=[^>]*\sclass="[^"]*\blc-file-upload--picker\b)[^>]*>/.test(p)
+      && /^<input(?=[^>]*\stype="file")[^>]*>$/.test(inner)
+      && /\.lc-file-upload--picker[^{]*\{\s*display:\s*contents;?\s*\}/.test(html);
+  }],
+  ['pipeline activeStep: exactly one aria-current="step" (the current step) and the done word (ST-11)', (html) => {
+    const s = html.match(/<div(?=[^>]*\sid="compat-steps-363")[^>]*>([^]*?)<\/lc-pipeline>/)?.[1] ?? '';
+    return (s.match(/aria-current="step"/g) ?? []).length === 1
+      && /<li(?=[^>]*\saria-current="step")[^>]*>[^]*?Lesen/.test(s)
+      && /Wählen<\/span>(?:<!--[^]*?-->|\s)*<span[^>]*class="lc-pipeline__sr-only"[^>]*>, erledigt<\/span>/.test(s)
+      && /\.lc-pipeline--progress[^{]*\.lc-pipeline__step--current[^{]*\.lc-pipeline__label[^{]*\{\s*font-weight:\s*var\(--font-weight-semibold\)/.test(html);
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

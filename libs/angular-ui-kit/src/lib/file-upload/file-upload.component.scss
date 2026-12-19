@@ -293,6 +293,13 @@
   border: 0;
 }
 
+// ── picker (3.63, request 087, life-os ST-10) ───────────────────────────────
+// Nothing drawn but the hidden input: the host has no box, so it takes no
+// room and adds no flex or grid gap (a host class, so also before JavaScript).
+:host(.lc-file-upload--picker) {
+  display: contents;
+}
+
 // ── single image (3.49, request 069, usm-x row 71, design §3B) ──────────────
 // A preview tile (160 × 96 by default) and the buttons beside it; they wrap
 // under the tile when both don't fit (360: 160 + 16 + 175.7 > 328). The lines

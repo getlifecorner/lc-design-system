@@ -18,9 +18,12 @@ import {
   type ChartPoint,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_TICK_FONT_PX,
   ChartValueFormatter,
   formatChartValue,
   niceScale,
+  readSvgTextFontPx,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -89,6 +92,9 @@ export class LineChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
+  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
   constructor() {
     afterNextRender(() => {
       const obs = new ResizeObserver(([entry]) => {
@@ -96,6 +102,7 @@ export class LineChartComponent {
       });
       obs.observe(this._el.nativeElement);
       this._destroyRef.onDestroy(() => obs.disconnect());
+      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-line-chart__y-label'));
     });
   }
 
@@ -110,7 +117,10 @@ export class LineChartComponent {
    * `width="100%"` and its viewBox follows the measured container width);
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
-   * unset for a fully fluid chart.
+   * unset for a fully fluid chart. The left band follows the widest formatted
+   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead.
+   * @default undefined
    */
   width = input<number | undefined>(undefined);
 
@@ -152,7 +162,12 @@ export class LineChartComponent {
   /** Force a minimum Y value (e.g. 0 for cost charts to avoid negative baseline). */
   yMin = input<number | null>(null);
 
-  /** Formats Y-axis tick labels. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`.
+   * The left band follows the widest formatted tick (3.63): a tick label
+   * never leaves the chart box; the plot shrinks instead.
+   * @default float-safe `String(value)`
+   */
   formatValue = input<ChartValueFormatter>(formatChartValue);
 
   /**
@@ -204,12 +219,25 @@ export class LineChartComponent {
     Math.max(...this.cleanSeries().map((s) => s.data.length), 0)
   );
 
-  protected readonly plotArea = computed(() => ({
-    x: this.PL,
-    y: this.PT,
-    w: this.effectiveWidth() - this.PL - this.PR,
-    h: this.height() - this.PT - this.PB,
-  }));
+  /** The formatted y ticks drawn left of the plot (none with `showGrid` or `showYLabels` off). */
+  private readonly tickLabels = computed(() => {
+    if (!this.showGrid() || !this.showYLabels()) return [];
+    const fmt = this.formatValue();
+    return this.scale().ticks.map((tick) => fmt(tick));
+  });
+
+  /** The left band (3.63): the widest y tick plus its 6 px gap, at least 40. */
+  private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
+
+  protected readonly plotArea = computed(() => {
+    const left = this.bandLeft();
+    return {
+      x: left,
+      y: this.PT,
+      w: this.effectiveWidth() - left - this.PR,
+      h: this.height() - this.PT - this.PB,
+    };
+  });
 
   private valueToY(value: number): number {
     const { min, max } = this.scale();

@@ -21,9 +21,13 @@ const sixDestinations: BottomNavItem[] = [
   fiveDestinations[4],
 ];
 
-/** A 360 px phone frame; the bar renders in flow (`fixed=false`) at its bottom. */
+/**
+ * A 360 px phone frame (narrower viewports: the viewport's width); the bar renders in flow
+ * (`fixed=false`) at its bottom. Stories using it are `layout: 'fullscreen'` (3.63, 086-s1):
+ * in the padded canvas a fixed 360 px frame ran past a 320–375 px viewport and cut the bar.
+ */
 const phoneFrame = (bar: string, padding = '0', lang = 'en') => `
-  <div lang="${lang}" style="width: 360px; height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
+  <div lang="${lang}" style="width: min(360px, 100%); height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
               box-sizing: border-box; padding: ${padding}; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden;">
     ${bar}
   </div>`;
@@ -104,7 +108,7 @@ Bottom navigation bar for phones and tablets: the main destinations as links in 
 **Key Features:**
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
 - Items at least 64 × 64 px: a 24 px icon over a 12 px label that is always visible and wraps at large text sizes
-- The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and an emphasised label (painted, bold in forced colours) in \`--color-on-surface-selected\`
+- The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and an emphasised label (painted; underlined in forced colours) in \`--color-on-surface-selected\`
 - Current by the first path segment (\`/household/members\` keeps Household current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
 - \`showMore\`: "More" on request, also when every destination fits (fixed slots such as two destinations plus "More"); it takes one of the \`maxItems\` entries
@@ -124,6 +128,7 @@ type Story = StoryObj<BottomNavComponent>;
 /** Two destinations, docked to the bottom edge. */
 export const Default: Story = {
   args: { items: twoDestinations, activeRoute: '/', ariaLabel: 'Main navigation', variant: 'docked' },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -135,6 +140,7 @@ export const Default: Story = {
 /** The "Weite" look (LK-5): an inset, elevated pill on the page. */
 export const Floating: Story = {
   args: { items: twoDestinations, activeRoute: '/', variant: 'floating' },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -148,10 +154,11 @@ export const Floating: Story = {
 export const FiveDestinations: Story = {
   args: { items: fiveDestinations, activeRoute: '/finances/accounts', variant: 'floating', ariaLabel: 'Hauptnavigation' },
   parameters: {
+    layout: 'fullscreen',
     docs: {
       description: {
         story:
-          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Haushalts\\u00ADübersicht\'`).',
+          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Haushalts\\u00ADübersicht\'`). Known limits, re-measured in 3.63 (086-n1…n3): five English items at 360 px keep 2.8 px between „Household“ and „Documents“ (5.8 at 375); English at 320 px without `lang` breaks „Househol|d“ mid-word (gap 3.4 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
       },
     },
   },
@@ -178,6 +185,7 @@ export const FinanceDestination: Story = {
     ariaLabel: 'Hauptnavigation',
     variant: 'docked',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -198,6 +206,7 @@ export const OverflowMore: Story = {
     moreRoute: '/more',
     ariaLabel: 'Hauptnavigation',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -219,6 +228,7 @@ export const ShowMore: Story = {
     variant: 'docked',
     ariaLabel: 'Main navigation',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -243,6 +253,7 @@ export const ShowMoreGerman: Story = {
     variant: 'floating',
     ariaLabel: 'Hauptnavigation',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -265,6 +276,7 @@ export const ShowMoreFixedSlots: Story = {
     variant: 'docked',
     ariaLabel: 'Main navigation',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -286,6 +298,7 @@ export const WithBadges: Story = {
     variant: 'floating',
     badgeAriaLabel: '{value} neu',
   },
+  parameters: { layout: 'fullscreen' },
   render: (args) => ({
     props: args,
     template: phoneFrame(
@@ -314,6 +327,7 @@ export const MoreBadge: Story = {
     ariaLabel: 'Main navigation',
   },
   parameters: {
+    layout: 'fullscreen',
     docs: {
       description: {
         story:
@@ -388,6 +402,7 @@ export const MoreBadgeGerman: Story = {
     ariaLabel: 'Hauptnavigation',
   },
   parameters: {
+    layout: 'fullscreen',
     docs: {
       description: {
         story:

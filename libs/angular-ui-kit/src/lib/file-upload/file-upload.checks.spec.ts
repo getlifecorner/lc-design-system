@@ -89,7 +89,8 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
       fixture.detectChanges();
       const big = file('ist.csv', 25 * 1024 * 1024, 'text/csv');
       drop(big);
-      expect(rejections()).toEqual([{ file: big, reason: 'File too large', code: 'size' }]);
+      // Stated reason (087 AC-16, design §2): every rejection now also carries its localized `message`; reason and code are unchanged.
+      expect(rejections()).toEqual([{ file: big, reason: 'File too large', code: 'size', message: 'This file is too large.' }]);
       expect(lastSelected()).toEqual([]);
     });
 
@@ -106,7 +107,8 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
       fixture.detectChanges();
       const xlsx = file('liste.xlsx', 10, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       drop(xlsx);
-      expect(rejections()).toEqual([{ file: xlsx, reason: 'File type not accepted', code: 'type' }]);
+      // Stated reason (087 AC-16): the payload adds `message`, as above.
+      expect(rejections()).toEqual([{ file: xlsx, reason: 'File type not accepted', code: 'type', message: 'This file type is not accepted.' }]);
       expect(lastSelected()).toEqual([]);
       expect(fixture.nativeElement.querySelector('.file-upload__list')).toBeNull();
     });

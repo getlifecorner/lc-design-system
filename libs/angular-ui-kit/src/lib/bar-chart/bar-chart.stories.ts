@@ -372,3 +372,73 @@ export const WrappedColumnLabels: Story = {
     ),
   }),
 };
+
+// ---------------------------------------------------------------------------
+// 3.63 (request 087, ki-prove 2026-12-19 row 1): German tick labels 3, 8, 13
+// and 16 characters wide in 400 px cards. The left band follows the widest
+// formatted tick, so no label leaves the chart box; the plot shrinks instead.
+// ---------------------------------------------------------------------------
+
+const WIDE_MINUS = String.fromCharCode(0x2212);
+
+/** Ticks below 1,000 (days, counts) stay plain; larger values carry the card's unit. */
+const plainBelow1000 = (format: (v: number) => string) => (v: number) => (Math.abs(v) < 1000 ? String(v) : format(v));
+
+/** The four tick formats of the story: „3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“. */
+const WIDE_TICKS: { axis: string; format: (v: number) => string }[] = [
+  { axis: '„3 M“', format: plainBelow1000((v) => `${(v / 1e6).toLocaleString('de-DE')} M`) },
+  { axis: '„3,0 Mio.“', format: plainBelow1000((v) => `${(v / 1e6).toLocaleString('de-DE', { minimumFractionDigits: 1 })} Mio.`) },
+  { axis: '„3 Mio. Tokens“', format: plainBelow1000((v) => `${(v / 1e6).toLocaleString('de-DE')} Mio. Tokens`) },
+  { axis: '„3.000.000 Tokens“', format: plainBelow1000((v) => `${v < 0 ? WIDE_MINUS : ''}${Math.abs(v).toLocaleString('de-DE')} Tokens`) },
+];
+
+/** A card at most 400 px wide (padding md: 366 px for the chart), as on the „Verwaltung › KI“ page. */
+const wideCard = (title: string, subtitle: string, chart: string) => `
+    <lc-card variant="outlined" padding="md" [title]="${title}" [subtitle]="${subtitle}" style="max-width: 400px">
+      ${chart}
+    </lc-card>`;
+
+const WIDE_DOCS =
+  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (3.63, ki-prove row 1). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
+
+const TOKENS_PER_DAY: BarChartItem[] = [
+  { value: 1200000, label: 'Mo' },
+  { value: 2800000, label: 'Di' },
+  { value: 900000, label: 'Mi' },
+  { value: 2100000, label: 'Do' },
+  { value: 1700000, label: 'Fr' },
+  { value: 400000, label: 'Sa' },
+  { value: 2500000, label: 'So' },
+];
+
+const BALANCE_PER_DAY: BarChartItem[] = [
+  { value: -3400000, label: 'Mo' },
+  { value: 2200000, label: 'Di' },
+  { value: -1100000, label: 'Mi' },
+  { value: 2900000, label: 'Do' },
+  { value: 600000, label: 'Fr' },
+];
+
+export const WideAxisLabelsDe: Story = {
+  name: 'Wide Axis Labels (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          WIDE_DOCS +
+          ' The fifth card is horizontal: the first and last value tick („−4.000.000 Tokens“, „4.000.000 Tokens“) are centred on the plot\'s ends, so the bands at both ends grow by half their width.',
+      },
+    },
+  },
+  render: () => ({
+    props: { ticks: WIDE_TICKS, data: TOKENS_PER_DAY, balance: BALANCE_PER_DAY, horizontal: WIDE_TICKS[3].format },
+    moduleMetadata: { imports: [BarChartComponent, CardComponent] },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        @for (t of ticks; track t.axis) {
+          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-bar-chart [data]="data" [formatValue]="t.format" [showValues]="false" [ariaLabel]="'Tokens pro Tag, Achse ' + t.axis" />`)}
+        }
+        ${wideCard("'Saldo pro Tag'", "'Horizontal, Achse „4.000.000 Tokens“'", `<lc-bar-chart [data]="balance" orientation="horizontal" [formatValue]="horizontal" [showValues]="false" ariaLabel="Saldo pro Tag" />`)}
+      </div>`,
+  }),
+};

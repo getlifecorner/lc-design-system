@@ -1,4 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+
+/** The shell's header height var (3.61); `lc-app-page` overrides it on its host with the visible bottom (3.63). */
+const HEADER_VAR = '--_lc-app-shell-header';
 
 /**
  * Horizontal padding of `lc-app-page` (3.15).
@@ -54,6 +68,10 @@ export type AppPageContentWidth = 'default' | 'wide';
  * - `asideFill` (3.61) keeps the named right column in view from 1280 px,
  *   below the shell header and as high as the rest of the viewport, with its
  *   own scroll; its last child takes the free height (an agent `lc-chat`).
+ *   3.63: under a header that scrolls away (`lc-header [sticky]="false"`, and
+ *   every header inside `lc-app-shell`, whose slot scrolls), the column
+ *   follows the header's visible bottom: directly below it at the top, at 0
+ *   once it is gone, always reaching the viewport's bottom.
  * - `busy` marks the page as loading: `aria-busy="true"` on `<main>` while a
  *   skeleton stands in for the content (AS-12). No visual change.
  * - `paddingX="header"` lines the content up with `lc-header` (3.15): its
@@ -82,6 +100,13 @@ export type AppPageContentWidth = 'default' | 'wide';
  *   offset) when a focusable element sits on the column's edge, or let that
  *   element pad itself, e.g. `0px` for a docked tool window whose head, chat
  *   and composer set their own 16 px (3.62).
+ * - `--lc-app-page-aside-padding-block`: both block paddings of the right
+ *   column from 1280 px (3.63; unset: `max(16px, padding-top − 32px)` above,
+ *   40 px below). A length with a unit (`0px`). With `asideFill` the column
+ *   is a scroll box that clips at its padding edge, as for the inline hook:
+ *   with `0px` a focus ring on its top or bottom edge needs its element's own
+ *   padding (4 px). `0px` lets a docked tool window reach the viewport's
+ *   bottom edge.
  *
  * @example
  * ```html
@@ -178,10 +203,76 @@ export class AppPageComponent {
    * and scrolls on its own; its last child takes the free height, e.g. an
    * `lc-chat` projected as `<lc-chat page-aside …>` after an `<h2 page-aside>`,
    * so the chat's input stays at the bottom. Name, tint and hairline stay.
-   * CSS only. Below 1280 px the column is hidden as before.
+   * Below 1280 px the column is hidden as before. 3.63: when the shell's
+   * header scrolls away, the column follows its visible bottom (`max(0,
+   * header bottom)`), so no empty band stays above it; the page writes that
+   * value on its host while it scrolls (browser only, from 1280 px, not when
+   * `--lc-app-page-aside-top` is set). Before JavaScript the column starts in
+   * flow directly below the header.
    * @default false
    */
   readonly asideFill = input(false);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** True after the first render in the browser (never on the server). */
+  private readonly rendered = signal(false);
+
+  /** The column follows the header's visible bottom (3.63): a named aside with `asideFill`, in the browser. */
+  private readonly followsHeader = computed(() => this.rendered() && this.asideFill() && this.hasAside());
+
+  constructor() {
+    afterNextRender(() => this.rendered.set(true));
+    effect((onCleanup) => {
+      if (!this.followsHeader()) return;
+      onCleanup(untracked(() => this.followHeader()));
+    });
+  }
+
+  /**
+   * Writes the shell header's visible bottom (`max(0, bottom)`) on the host
+   * as `--_lc-app-shell-header` while the window scrolls or resizes, once per
+   * frame and only when it moved by 0.5 px or more (3.63, request 087 AC-37).
+   * Only inside `lc-app-shell` with a header, from 1280 px, and when
+   * `--lc-app-page-aside-top` is unset; removed again below 1280 px, for an
+   * empty header and on cleanup. Returns the cleanup.
+   */
+  private followHeader(): () => void {
+    const host = this.host.nativeElement;
+    const win = host.ownerDocument.defaultView;
+    const slot = host.closest('.lc-app-shell')?.querySelector<HTMLElement>(':scope > .lc-app-shell__header');
+    if (!win || !slot || typeof win.matchMedia !== 'function') return () => undefined;
+    if (win.getComputedStyle(host).getPropertyValue('--lc-app-page-aside-top').trim()) return () => undefined;
+    const wide = win.matchMedia('(min-width: 1280px)');
+    let frame = 0;
+    let written: number | null = null;
+    const clear = () => {
+      if (written === null) return;
+      host.style.removeProperty(HEADER_VAR);
+      written = null;
+    };
+    const update = () => {
+      frame = 0;
+      const box = slot.getBoundingClientRect();
+      if (!wide.matches || box.height === 0) return clear();
+      const visible = Math.max(0, box.bottom);
+      if (written !== null && Math.abs(visible - written) < 0.5) return;
+      host.style.setProperty(HEADER_VAR, `${visible}px`);
+      written = visible;
+    };
+    const schedule = () => {
+      if (!frame) frame = win.requestAnimationFrame(update);
+    };
+    win.addEventListener('scroll', schedule, { passive: true });
+    win.addEventListener('resize', schedule, { passive: true });
+    update();
+    return () => {
+      win.removeEventListener('scroll', schedule);
+      win.removeEventListener('resize', schedule);
+      if (frame) win.cancelAnimationFrame(frame);
+      clear();
+    };
+  }
 
   /** The right column renders only when it has an accessible name. */
   protected readonly hasAside = computed(() => !!(this.asideLabelledby() || this.asideAriaLabel()));

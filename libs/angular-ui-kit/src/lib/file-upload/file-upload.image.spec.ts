@@ -185,7 +185,8 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
       ]) {
         expect([name, new RegExp(`@default ${value.replace(/[.*()]/g, '\\$&')}\\s*\\n\\s*\\*/\\s*\\n\\s*readonly ${name} = input`).test(source)]).toEqual([name, true]);
       }
-      expect(source).toMatch(/export type FileUploadVariant = 'dropzone' \| 'image';/);
+      // Stated reason (087 AC-13, design §2): 3.63 adds `'picker'`; both 3.49 values stay.
+      expect(source).toMatch(/export type FileUploadVariant = 'dropzone' \| 'image' \| 'picker';/);
       expect(source).toMatch(/export type FileUploadImageBackground = 'surface' \| 'light' \| 'dark' \| 'checkered';/);
     });
   });

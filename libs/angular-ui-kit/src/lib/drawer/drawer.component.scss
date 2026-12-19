@@ -56,7 +56,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3);
-    padding: 1rem 1.25rem;
+    // 3.63 (fragen row 17): the inline padding is a hook, read on the header,
+    // so it works on the host or any ancestor.
+    padding: 1rem var(--lc-drawer-header-padding-inline, 1.25rem);
     border-bottom: 1px solid var(--color-divider);
     flex-shrink: 0;
   }
@@ -143,7 +145,7 @@
   align-items: baseline;
   column-gap: 12px;
   row-gap: 8px;
-  padding-inline-end: calc(1.25rem + 2rem + 12px);
+  padding-inline-end: calc(var(--lc-drawer-header-padding-inline, 1.25rem) + 2rem + 12px);
 }
 
 .lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__heading {
@@ -154,7 +156,7 @@
 .lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__close {
   position: absolute;
   inset-block-start: 1rem;
-  inset-inline-end: 1.25rem;
+  inset-inline-end: var(--lc-drawer-header-padding-inline, 1.25rem);
 }
 
 :host ::ng-deep .lc-drawer__header > [drawer-header-end] {
@@ -163,4 +165,11 @@
   align-items: baseline;
   gap: 12px;
   min-width: 0;
+}
+
+/* ── surface="plain" (3.63, request 087 AC-32, fragen-2026-12-15 row 17) ──
+   Only --color-surface, no gradient, so a chat inside stands on the same
+   ground. Forced colours drop the gradient anyway (Canvas). */
+.lc-drawer__panel--plain {
+  background-image: none;
 }

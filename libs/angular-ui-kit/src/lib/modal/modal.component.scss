@@ -292,3 +292,15 @@
     --spacing-2: #{mix.capped(0.5rem)};
   }
 }
+
+// ── surface="plain" and bodyPadding="none" (3.63, request 087 AC-35/36,
+// fragen-2026-12-15 row 18) ───────────────────────────────────────────────
+// Only --color-surface (forced colours drop the gradient anyway), and a body
+// without padding in every placement, so a chat fills the sheet edge to edge.
+.lc-modal.lc-modal--plain {
+  background-image: none;
+}
+
+.lc-modal--body-flush .lc-modal__body {
+  padding: 0;
+}

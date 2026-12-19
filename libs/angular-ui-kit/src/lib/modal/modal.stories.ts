@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { userEvent } from 'storybook/test';
 import { ModalComponent } from './modal.component';
+import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 
 const meta: Meta<ModalComponent> = {
   title: 'Feedback/Modal',
@@ -49,6 +50,20 @@ Click the **Open Modal** button in each story to see the modal in action.
       description:
         '3.3: `center` (3.2); `auto` — a bottom sheet below 640 px viewport width, centred above; `sheet` — always a bottom sheet. The sheet spans the width, rounds its top corners, keeps clear of `env(safe-area-inset-bottom)` and is at most 90 dvh high. 3.44: `top` — anchored at `--lc-modal-top-offset` (default `10dvh`, at least safe area + 16 px) and centred horizontally; it grows downward only and the body scrolls 16 px above the bottom edge. `full` size ignores it.',
       table: { defaultValue: { summary: 'center' } },
+    },
+    bodyPadding: {
+      control: 'inline-radio',
+      options: ['default', 'none'],
+      description:
+        "3.63 (fragen-2026-12-15 row 18): `'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-density-padding-md`.",
+      table: { defaultValue: { summary: "'default'" } },
+    },
+    surface: {
+      control: 'inline-radio',
+      options: ['gradient', 'plain'],
+      description:
+        "3.63 (fragen-2026-12-15 row 18): the dialog's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground.",
+      table: { defaultValue: { summary: "'gradient'" } },
     },
     returnFocusTo: {
       control: false,
@@ -332,3 +347,36 @@ export const InitialFocus: Story = {
   },
 };
 
+const TOOL_CHAT_DE: ChatMessage[] = [
+  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'a1', role: 'agent', content: 'Zwei: die Hausratversicherung (31.01.) und der Stromvertrag (15.01.). Beide verlängern sich um 12 Monate, wenn du nicht kündigst.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
+];
+
+/** 3.63 (request 087, fragen-2026-12-15 row 18): a sheet that is a chat, edge to edge. */
+export const SheetWithChatDe: Story = {
+  name: 'Sheet With Chat DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '3.63 (request 087, fragen-2026-12-15 row 18, AC-35, AC-36): `placement="sheet"` with `bodyPadding="none"` and `surface="plain"`: the chat (no border, no own header) fills the body edge to edge on `--color-surface`, without a gradient frame. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-density-padding-md)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
+      },
+    },
+  },
+  args: { open: true, size: 'md', placement: 'sheet', bodyPadding: 'none', surface: 'plain' },
+  render: (args) => ({
+    props: { ...args, isOpen: args.open, messages: TOOL_CHAT_DE },
+    moduleMetadata: { imports: [ModalComponent, ChatComponent] },
+    template: `
+      <lc-button variant="primary" (click)="isOpen = true">Fragen öffnen</lc-button>
+      <lc-modal lang="de" [open]="isOpen" (openChange)="isOpen = $event" [size]="size" [placement]="placement"
+        [bodyPadding]="bodyPadding" [surface]="surface" ariaLabelledBy="chat-sheet-title" closeAriaLabel="Schließen">
+        <div slot="header"><h2 id="chat-sheet-title">Fragen</h2></div>
+        <div slot="body" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto;">
+          <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
+            sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
+            style="display: block; height: 50dvh; --lc-chat-messages-pad-inline: var(--lc-density-padding-md, var(--spacing-6)); --lc-chat-input-area-pad: 12px var(--lc-density-padding-md, var(--spacing-6));"></lc-chat>
+        </div>
+      </lc-modal>`,
+  }),
+};

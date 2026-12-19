@@ -6,7 +6,7 @@ import { compile } from 'sass';
  * 3.62 (request 086, review r2 #4 and r3 #5/#6, design §10/§11): a label never
  * leaves its column (reach capped at 0 at every width), in a column under
  * 67 px it is 11 px, and a current label is as wide as any other (painted
- * emphasis, bold only in forced colours), so selecting an item never re-wraps
+ * emphasis, underlined in forced colours since 3.63), so selecting an item never re-wraps
  * the bar. jsdom has no layout and no container queries: the compiled rules
  * are pinned here, the gaps and bar heights are measured in the stories
  * (build.md 086).
@@ -57,10 +57,14 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
     expect(outsideForced).not.toMatch(/--current[^{]*\.lc-bottom-nav__label \{[^}]*font-weight/);
   });
 
-  it('forced colours (no text-shadow) restore the bold current label', () => {
+  // Stated reason (087 design §1, AC-3, 086-n4): the bold current label
+  // re-wrapped „Dokumente“ in forced colours (bar 74 → 86 px); the underline
+  // marks it without changing its width, and the weight stays regular.
+  it('forced colours (no text-shadow) underline the current label without a heavier weight', () => {
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.lc-bottom-nav__item--current \.lc-bottom-nav__label \{\s*font-weight: var\(--font-weight-bold, 700\);\s*\}\s*\}/,
+      /@media \(forced-colors: active\) \{\s*\.lc-bottom-nav__item--current \.lc-bottom-nav__label \{\s*text-decoration: underline 2px;\s*text-underline-offset: 3px;\s*\}\s*\}/,
     );
+    expect(css).not.toMatch(/--current[^{]*\.lc-bottom-nav__label \{[^}]*font-weight/);
   });
 
   it('documents the label budget in the JSDoc', () => {

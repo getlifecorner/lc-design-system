@@ -10,9 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import {
+  CHART_TICK_FONT_PX,
   ChartValueFormatter,
   formatChartValue,
   niceScale,
+  readSvgTextFontPx,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
@@ -103,6 +106,9 @@ export class WaterfallChartComponent {
   /** The label font size in px (3.47): computed in the browser, 11 before. */
   private readonly _labelFontPx = signal<number>(WATERFALL_LABEL_FONT_PX);
 
+  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
   constructor() {
     afterNextRender(() => {
       const obs = new ResizeObserver(([entry]) => {
@@ -114,6 +120,7 @@ export class WaterfallChartComponent {
         destroyed = true;
         obs.disconnect();
       });
+      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-waterfall-chart__grid-label'));
       // 3.47: real label widths, again once the web fonts are in.
       this.installMeasure();
       (this._el.nativeElement as HTMLElement).ownerDocument?.fonts?.ready?.then(() => {
@@ -163,7 +170,10 @@ export class WaterfallChartComponent {
    * `width="100%"` and its viewBox follows the measured container width);
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
-   * unset for a fully fluid chart.
+   * unset for a fully fluid chart. The left band follows the widest formatted
+   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead.
+   * @default undefined
    */
   width = input<number | undefined>(undefined);
   height = input<number>(250);
@@ -177,6 +187,9 @@ export class WaterfallChartComponent {
   /**
    * Formats value labels and axis ticks. Defaults to a float-safe
    * `String(value)`; incremental steps are additionally prefixed with their sign.
+   * The left band follows the widest formatted tick (3.63): a tick label never
+   * leaves the chart box; the plot shrinks instead.
+   * @default float-safe `String(value)`
    */
   formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
@@ -205,6 +218,16 @@ export class WaterfallChartComponent {
     () => this._containerWidth() || this.width() || DEFAULT_WIDTH
   );
 
+  /** The formatted value ticks (none without data or with `showGrid` off). */
+  private readonly tickLabels = computed(() => {
+    if (!this.showGrid() || !this.entries().length) return [];
+    const fmt = this.formatValue();
+    return this.scale().ticks.map((tick) => fmt(tick));
+  });
+
+  /** The left band (3.63): the widest value tick plus its 6 px gap, at least 50. */
+  private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
+
   /**
    * Per bar: the wrapped or cut label (3.47), or `null` when it is drawn as
    * before (it fits, or `wrapLabels` is off).
@@ -214,7 +237,7 @@ export class WaterfallChartComponent {
     if (!this.wrapLabels() || !labels.length) return labels.map(() => null);
     const fontPx = this._labelFontPx();
     const measure = this._measure() ?? ((text: string) => estimateLabelWidth(text, fontPx));
-    return layoutWaterfallLabels(labels, this.effectiveWidth(), measure).map((r, i) =>
+    return layoutWaterfallLabels(labels, this.effectiveWidth(), measure, this.bandLeft()).map((r, i) =>
       r.lines.length === 1 && !r.cut ? null : { lines: r.lines, title: r.cut ? plainLabel(labels[i]) : '' },
     );
   });
@@ -283,9 +306,9 @@ export class WaterfallChartComponent {
 
     const w = this.effectiveWidth();
     const h = this.height();
-    const plotW = w - this.PL - this.PR;
+    const left = this.bandLeft();
+    const plotW = w - left - this.PR;
     const gap = this.barGap();
-    const fmt = this.formatValue();
 
     const totalBarW = plotW / entries.length;
     const barW = totalBarW * (1 - gap);
@@ -295,7 +318,7 @@ export class WaterfallChartComponent {
       const top = this.toY(Math.max(e.start, e.end));
       const bottom = this.toY(Math.min(e.start, e.end));
       return {
-        x: this.PL + i * totalBarW + barOff,
+        x: left + i * totalBarW + barOff,
         y: top,
         width: barW,
         height: Math.max(bottom - top, 1),
@@ -306,7 +329,7 @@ export class WaterfallChartComponent {
         // The item's own amount — not `end - start`, which drifts (0.1 + 0.2).
         value: e.delta,
         valueText: this.valueLabel(e),
-        labelX: this.PL + i * totalBarW + totalBarW / 2,
+        labelX: left + i * totalBarW + totalBarW / 2,
         labelY: h - this.PB + 16,
         valueY: top - 6,
         endVal: e.end,
@@ -317,16 +340,15 @@ export class WaterfallChartComponent {
     if (this.showConnectors()) {
       for (let i = 0; i < entries.length - 1; i++) {
         connectors.push({
-          x1: this.PL + i * totalBarW + barOff + barW,
-          x2: this.PL + (i + 1) * totalBarW + barOff,
+          x1: left + i * totalBarW + barOff + barW,
+          x2: left + (i + 1) * totalBarW + barOff,
           y: this.toY(entries[i].end),
         });
       }
     }
 
-    const gridLines = this.showGrid()
-      ? this.scale().ticks.map((tick) => ({ y: this.toY(tick), label: fmt(tick) }))
-      : [];
+    const labels = this.tickLabels();
+    const gridLines = this.scale().ticks.slice(0, labels.length).map((tick, i) => ({ y: this.toY(tick), label: labels[i] }));
 
     return { bars, connectors, gridLines };
   });
@@ -334,10 +356,11 @@ export class WaterfallChartComponent {
   /** Value axis on the left plus the zero baseline (inside the plot when the data goes negative). */
   protected readonly axisLine = computed(() => {
     const zeroY = this.entries().length ? this.toY(0) : this.height() - this.PB;
+    const left = this.bandLeft();
     return {
-      vx1: this.PL, vy1: this.PT,
-      vx2: this.PL, vy2: this.height() - this.PB,
-      hx1: this.PL, hy1: zeroY,
+      vx1: left, vy1: this.PT,
+      vx2: left, vy2: this.height() - this.PB,
+      hx1: left, hy1: zeroY,
       hx2: this.effectiveWidth() - this.PR, hy2: zeroY,
     };
   });

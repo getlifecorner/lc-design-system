@@ -21,8 +21,10 @@ import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 /**
  * What `lc-file-upload` shows (3.49, usm-x row 71): the drop zone with its
  * file list, or one image field (preview tile, choose/replace, remove).
+ * 3.63 (ST-10): `'picker'` draws nothing but the hidden native input; your
+ * own button calls `open()`.
  */
-export type FileUploadVariant = 'dropzone' | 'image';
+export type FileUploadVariant = 'dropzone' | 'image' | 'picker';
 
 /**
  * Ground of the image preview (3.49): `surface` (the page theme's surface),
@@ -55,6 +57,13 @@ export interface FileUploadRejection {
    * large", "Too many files"); translate from `code`.
    */
   reason: string;
+  /**
+   * The localized sentence (3.63, ST-10): `rejectionLabels` over the English
+   * defaults, `{max}` filled, without the file name („Diese Datei ist zu
+   * groß.“). Set in every variant; optional in the type only, so a payload
+   * built by hand stays assignable.
+   */
+  message?: string;
   /**
    * In the order of the checks: `'type'` matches no `accept` token, `'empty'`
    * 0 bytes (`rejectEmptyFiles`, 3.61), `'size'` over `maxSizeBytes`,
@@ -144,6 +153,8 @@ function matchesToken(file: File, token: string): boolean {
 @Component({
   selector: 'lc-file-upload',
   standalone: true,
+  // 3.63 (ST-10): a class on the host, so the picker takes no room also in prerendered HTML.
+  host: { '[class.lc-file-upload--picker]': "variant() === 'picker'" },
   imports: [ButtonComponent, IconComponent, ProgressBarComponent],
   viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH])],
   templateUrl: './file-upload.component.html',
@@ -177,6 +188,12 @@ function matchesToken(file: File, token: string): boolean {
  *   zone (`showRejections`, `rejectionLabels`), `maxFiles` and
  *   `rejectEmptyFiles`; `open()` for an own button; `showRestrictions=false`
  *   hides the accepted and max lines; `{name}` in `removeFileAriaLabel`.
+ * - 3.63 (life-os ST-10): `variant="picker"` draws no zone, hint, list, count
+ *   or rejection list (no role, no tab stop, host `display: contents`): your
+ *   own button calls `open()` in its click handler. The checks are the
+ *   zone's; each pick stands alone (`filesSelected` carries only that pick's
+ *   accepted files, `maxFiles` counts within the pick). Every rejection
+ *   carries its localized `message`.
  *
  * @example
  * ```html
@@ -216,6 +233,17 @@ export class FileUploadComponent {
    * the drop zone and emitted with `filesSelected` (`[file]`); the app shows
    * it by setting `imageSrc`. A rejected file is shown under the field and
    * announced (`typeRejectedLabel`, `sizeRejectedLabel`).
+   *
+   * `'picker'` (3.63, ST-10): draws nothing but the hidden native input (no
+   * zone, hint, list, count or rejection list; no role, no tab stop; the host
+   * is `display: contents`, so it takes no room). Your own button calls
+   * `open()` in its click handler, so the browser's user activation holds.
+   * `accept`, `maxSizeBytes`, `maxFiles` (with `multiple`) and
+   * `rejectEmptyFiles` check as in the zone, in the same order. Each pick
+   * stands alone: `filesSelected` carries only that pick's accepted files
+   * (also `[]` when all were rejected) and `maxFiles` counts within the
+   * pick. `hint`, `fileStates`, `showRejections` and the list labels are not
+   * used; a rejection's `message` gives its localized sentence.
    * @default 'dropzone'
    */
   readonly variant = input<FileUploadVariant>('dropzone');
@@ -439,7 +467,8 @@ export class FileUploadComponent {
    * order of the checks: `'type'` (matches no `accept` token), `'empty'`
    * (0 bytes, with `rejectEmptyFiles`, 3.61), `'size'` (over `maxSizeBytes`)
    * or `'count'` (beyond `maxFiles`, 3.61). `reason` is a fixed English text;
-   * translate from `code`, or use `showRejections`.
+   * `message` (3.63) is the localized sentence from `rejectionLabels`, or use
+   * `showRejections`.
    */
   readonly fileRejected = output<FileUploadRejection>();
 
@@ -451,6 +480,9 @@ export class FileUploadComponent {
 
   /** The retry button of a failed row was pressed (3.61): upload that file again. */
   readonly fileRetry = output<FileUploadFile>();
+
+  /** 3.63: set on destroy; a `change` from a chooser still open is ignored then. */
+  private destroyed = false;
 
   protected isDragOver = signal(false);
   protected selectedFiles = signal<FileUploadFile[]>([]);
@@ -544,8 +576,13 @@ export class FileUploadComponent {
 
   /** The text of one rejection (3.61): „bericht.exe: Dieser Dateityp wird nicht akzeptiert.“ */
   private rejectionText(rejection: FileUploadRejection): string {
-    const label = { ...DEFAULT_FILE_UPLOAD_REJECTION_LABELS, ...this.rejectionLabels() }[rejection.code];
-    return `${rejection.file.name}: ${label.replace(/\{max\}/g, String(this.maxFiles()))}`;
+    return `${rejection.file.name}: ${this.rejectionMessage(rejection.code)}`;
+  }
+
+  /** The localized sentence of a rejection (3.63): the label over the English default, `{max}` filled. */
+  private rejectionMessage(code: FileUploadRejectionCode): string {
+    const label = { ...DEFAULT_FILE_UPLOAD_REJECTION_LABELS, ...this.rejectionLabels() }[code];
+    return label.replace(/\{max\}/g, String(this.maxFiles()));
   }
 
   /**
@@ -615,7 +652,10 @@ export class FileUploadComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.errorTimer));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      clearTimeout(this.errorTimer);
+    });
     // 3.61 (AC-27): one polite message per file and state change, joined when
     // several change at once; progress alone says nothing. A file that first
     // appears as `waiting` has not changed yet.
@@ -712,6 +752,8 @@ export class FileUploadComponent {
 
   protected onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+    // 3.63: a chooser still open when the host is destroyed reports nothing.
+    if (this.destroyed) return;
     if (input.files?.length) {
       this.processFiles(input.files);
     }
@@ -796,19 +838,23 @@ export class FileUploadComponent {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  /** Why `file` is rejected: type first, then size; null when it is accepted. */
+  /** Why `file` is rejected: type first, then size; null when it is accepted. 3.63: with its `message`. */
   private rejectionOf(file: File): FileUploadRejection | null {
     const tokens = this.acceptTokens();
     if (tokens.length && !tokens.some((token) => matchesToken(file, token))) {
-      return { file, reason: 'File type not accepted', code: 'type' };
+      return this.rejection(file, 'File type not accepted', 'type');
     }
     if (this.rejectEmptyFiles() && file.size === 0) {
-      return { file, reason: 'File is empty', code: 'empty' };
+      return this.rejection(file, 'File is empty', 'empty');
     }
     if (this.maxSizeBytes() > 0 && file.size > this.maxSizeBytes()) {
-      return { file, reason: 'File too large', code: 'size' };
+      return this.rejection(file, 'File too large', 'size');
     }
     return null;
+  }
+
+  private rejection(file: File, reason: string, code: FileUploadRejectionCode): FileUploadRejection {
+    return { file, reason, code, message: this.rejectionMessage(code) };
   }
 
   private processFiles(fileList: FileList): void {
@@ -819,12 +865,14 @@ export class FileUploadComponent {
     }
     const accepted: FileUploadFile[] = [];
     const rejected: string[] = [];
+    // 3.63: the picker keeps no selection; each pick stands alone.
+    const picker = this.variant() === 'picker';
     // 3.61: `maxFiles` counts the selection and this pick (with `multiple` only).
     const limit = this.multiple() ? Math.max(0, Math.floor(Number(this.maxFiles()) || 0)) : 0;
-    let count = this.selectedFiles().length;
+    let count = picker ? 0 : this.selectedFiles().length;
     for (const file of files) {
       let rejection = this.rejectionOf(file);
-      if (!rejection && limit > 0 && count >= limit) rejection = { file, reason: 'Too many files', code: 'count' };
+      if (!rejection && limit > 0 && count >= limit) rejection = this.rejection(file, 'Too many files', 'count');
       if (rejection) {
         this.fileRejected.emit(rejection);
         rejected.push(this.rejectionText(rejection));
@@ -837,6 +885,11 @@ export class FileUploadComponent {
         size: file.size,
         type: file.type,
       });
+    }
+
+    if (picker) {
+      this.filesSelected.emit(this.multiple() ? accepted : accepted.slice(0, 1));
+      return;
     }
 
     // 3.61: the zone's messages belong to this selection (shown with `showRejections`).
