@@ -33,4 +33,5 @@ metadata:
 - 083: `form-datepicker--time-de` placed its time list at random (x16 y87 or x64 y71) because the canvas padding arrived after the play opened it; fixed in 3.60 with `layout: fullscreen` + own padding (list x16 y87, hash-stable). Same risk for any story whose play opens a CDK overlay at render.
 **Why:** a hash diff on an unstable story wastes a shot opening in review.
 **How to apply:** do a quick stability re-run when capturing baselines (`--compare` against the fresh baseline).
-- 086 r4: bottom-nav *Five Destinations* bar overhangs its bordered demo frame by ~14 px at 320/360 since before 086 (story only, backlog nit #7); not a regression when seen again.
+- 086 r4: bottom-nav *Five Destinations* bar overhangs its bordered demo frame by ~14 px at 320/360 since before 086 (story only, backlog nit #7); not a regression when seen again. Cause (087): `phoneFrame` is a fixed 360 px box in the 16 px canvas; 087 moves the 12 phoneFrame stories to `layout: 'fullscreen'` + `min(360px, 100%)`, so they differ from the 087 baseline by design.
+- 087 r1: chat *Keyboard Focus* 360 L can differ in the whole message column when the attachment image loads late (baseline without image); *With File Upload* 24 antialias px. Not changes.

@@ -2,6 +2,46 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.63.0] - 2026-12-20
+
+Chart tick labels that stay inside their card, a file picker without a drop zone, a read-only step line, a stop button for runs the page controls, a plain drawer and sheet for a chat, and a right column that follows a header which scrolls away. Gap IDs: ki-prove-2026-12-19 row 1, life-os ST-10 and ST-11, fragen-2026-12-15 rows 15–19, 086-s1, 086-n1…n4. No API breaks; what changes by default is named under *Changed* and *Migration*.
+
+### Added
+
+- **`lc-file-upload variant="picker"`** (life-os ST-10, „Auszüge wählen“ on Today and Finances): draws nothing (the host is `display: contents`, no drop zone, no tab stop, no live region); your own button calls `open()` in its click handler, so the native picker opens in the same tap. `accept`, `maxSizeBytes`, `maxFiles` (per pick) and `rejectEmptyFiles` check as in the zone, and `filesSelected` carries only this pick's accepted files (not the accumulated selection). New **`FileUploadRejection.message`**, in every variant: the localized sentence from `rejectionLabels` („Diese Datei ist zu groß.“), so a page no longer copies the defaults. A `change` after destroy is ignored.
+- **`lc-pipeline activeStep` and `statusLabels`** (life-os ST-11, the import's „Wählen · Lesen · Prüfen · Fertig“; read-only progress): the steps before `activeStep` are done, that one is current, the rest pending. The current step has `aria-current="step"` (also in the prerendered HTML), a done step has a check and the word „done“ / „erledigt“ for screen readers (`statusLabels`, `PipelineStatusLabels`; empty reads nothing), and there are no buttons or tab stops. Current labels are semibold, the others medium. Four German labels fit one row at 320, 360, 1024 and 1280 px; below 16 rem (200 % text on a phone) the steps stack, 4 rows in 1 column, with no page scroll. Contrast light / dark: label ink 17.74 / 17.29 (pending 7.56 / 12.17), node borders ≥ 4.37.
+- **`lc-chat stopActive`** (fragen row 15): with `stoppable`, the send button is the stop button while your own run works, with its own working message (a status message), without typing dots or cursor, and it stays enabled when `disabled` locks the field (44 px at 360 px with `actionSize="touch"`, 32 px at 1024 and 1280 px; „Antwort stoppen“). Enter sends nothing and keeps the text. When the run ends with the focus on the stop button, the focus goes to the field, or to the history region while the page keeps it `disabled`, never to the body.
+- **`lc-drawer surface="plain"` and `--lc-drawer-header-padding-inline`** (fragen row 17, ADR-0047): the panel paints only `--color-surface` (`background-image: none`). With `16px` the heading, the × and a chat inside stand on one 16 px edge at 360 and 1024 px (the hook also moves the end figure and the × offset; default `1.25rem` as before). **`lc-modal surface="plain"` and `bodyPadding="none"`** (row 18): a chat fills the sheet's body edge to edge, heading, messages and composer 16 px from the panel's edge. Defaults (`gradient`, `default`) render as before.
+- **`--lc-app-page-aside-padding-block`** (fragen row 16): both block paddings of the right column from 1280 px (`0px` lets a docked chat end at the viewport's bottom: 900 of 900 px). Unset: the 3.62 values (24–80 px top, 40 px bottom).
+
+### Changed
+
+- **Chart tick bands follow the labels** (ki-prove row 1; `lc-bar-chart`, `-stacked-bar-chart`, `-line-chart`, `-area-chart`, `-waterfall-chart`, `-scatter-plot`): the left band is the widest formatted tick plus 6 px (40 / 47 / 76 / 98 px for „3 M“ / „3,0 Mio.“ / „3 Mio. Tokens“ / „3.000.000 Tokens“; waterfall keeps its 50 px minimum, scatter 48 px plus 20 px with `yAxisLabel`), estimated from the strings, so prerendered HTML and the hydrated chart agree. A tick no longer leaves the chart box (at least 2.5 px inside at 360 and 1280 px, light and dark); the plot narrows, the host and the viewBox keep their size (294 / 328 px and 366 / 400 px). Horizontal bar charts keep their first and last value tick inside. Labels that fitted before render byte-identical to 3.62 (24 SVGs compared). The category labels of `labelLayout="axis"` keep their 40 px band; `labelLayout="wrap"` is the remedy for long ones.
+- **`lc-app-page asideFill` under a header that scrolls away** (fragen row 19): the column starts at the header's visible bottom (64, 34, 32, 0 px while scrolling) instead of leaving a header-high band above it (64, 34, 32, 0 px at scroll 0, 30, 32, 600; the column's bottom stays at the viewport's, 900 of 900 px at 1280, 1440 and 1920 px). Sticky header, no header and `--lc-app-page-aside-top` as before.
+- **`lc-bottom-nav` in forced colours**: the current label is underlined (2 px) instead of bold, so selecting an item no longer changes the bar's height (086-n4; 0 jumps at 320, 360 and 768 px).
+- **`lc-pipeline`**: the pending node's dashed border is `--color-field-border` (3:1 and more on the surface; it was 1.60:1 light and 1.86:1 dark).
+- Docs: the *Five Destinations* story states the five-item label limits measured in 3.62 (086-n1…n3). The recipe *Docked Agent Window DE* gives the window's head `--color-background-low`, the colour of the header's column part, so the two meet in one colour (pixel rows 63 and 64 equal at 1280 and 1440 px, light and dark; fragen row 19), and *Docked Agent Window Scrolled DE* shows the same window after scrolling 600 px.
+
+### Fixed
+
+- **Bottom-nav stories**: the phone frame no longer overhangs by 14 px at 320–375 px (086-s1); the stories' frame is `min(360px, 100%)` wide. The component was not affected.
+- **`lc-pipeline`: a pending step's label sat 6 px lower** (2 px at `size="sm"`) than the others, because its empty node grew the line. Every label now starts 8 px (sm 12 px) below its node, in every state; complete, current, warning and error steps are unchanged.
+- **`lc-pipeline` in forced colours**: the connector lines vanished (they were fills); they now draw in the system text colour (2 px, 1 px at `sm`).
+- **`lc-chat` stays at the latest message when the history or a turn resizes**: when the history narrows or gets shorter after the first render (late page padding, a drawer, a turned phone) or a turn grows on its own (an image or a Markdown block loads), a reader at the bottom stays at the bottom; at 360 px the stories ended 21–41 px short of the last turn, and a last turn growing 120 px left the reader 120 px short. A reader who scrolled up is never moved.
+
+### Compatibility
+
+- No API breaks; every new input is optional and renders as before when unset. Check visual baselines of pending pipeline steps (label 6 px higher, dashed border), pipelines in forced colours, chats whose history or last turn resized after the first render (now scrolled to the end) and charts whose tick labels are wider than 34 px (narrower plot). `lc-drawer`, `lc-modal`, `lc-file-upload` zone and image, and `lc-app-page` without the new input or hook render as in 3.62.0.
+
+### Migration
+
+- A test that compares a `fileRejected` payload with `toEqual` must expect the new `message` field (codes and order are unchanged).
+
+### Known
+
+- `lc-chat` (older than 3.63): a history that scrolls ends at the last turn's bottom edge without the history's 16 px bottom padding, because the thread is clamped to the history's height (360 px *Default*: scroll height 581 = 16 px top + 565 px of turns).
+- `lc-pipeline` with five steps at 360 px (story *All Statuses*): „Complete“ and „Current“ stand 2 px apart and read as one word. Shorten the labels or use `size="sm"`.
+
 ## [3.62.0] - 2026-12-18
 
 A floating alert that nothing shows through, spacing hooks that work on `lc-chat` itself, a right column whose padding you set, a named icon in `lc-description-list`, and the Markdown list faults left open in 3.61. Gap IDs: 085-s1, 085-s2, finance-intelligence fragen-2026-12-15 rows 10–14, and three bottom-nav and chat faults found in the review. No API breaks; what changes by default is named under *Changed* and *Migration*.

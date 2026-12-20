@@ -66,3 +66,20 @@ Storybook rebuilt once (a spec file was newer than the build; `tmp/087/r2rev/bui
 | 2 | nit (backlog, pre-existing) | *All Statuses* story 360 | labels separated | „Complete“ ends at 81.2, „Current“ starts at 83.2: 2 px, read as „CompleteCurrent“ (same in the 087 baseline). Shorter labels or `size="sm"` in the story at 360. |
 
 **Verdict:** approved. No must-fix; finding 1's wording goes into the release, its behaviour and nit 2 are follow-ups.
+
+## Round 3 — 2026-12-20, libs/tools = gate commit 47c464d (HEAD fae7b47, `git diff --quiet 47c464d -- libs tools` holds)
+
+Storybook build current (story-shots did not refuse). Own probe `tmp/087/r3rev/m-grow2.js` → `grow2.log` (*Default*, *Streaming*, *History Region DE* × 360/1024 dark); developer's `tmp/087/r2/grow.log` (5 stories × 360/1280 light) read. Opened 0 shots (no visual change: r2 → r3 compare = timestamp bands and a caret only).
+
+| r2 finding | Result | Evidence (scrollTop / max) |
+|---|---|---|
+| r2-1 should-fix: follow a turn that grows on its own | pass | At the bottom: first turn +80 px → follows (*Default* 360 316/316, *Streaming* 1024 255/255); last turn +120 px → follows (436/436, 375/375, *History Region DE* 360 649/649); both shrink → 236/236, 175/175, 449/449. Scrolled up 100 px, last turn +120 px → not moved (336/556, 275/495, 549/769). Developer: scrolled to 0 → stays 0 when the range ≥ 32 px; < 32 px counts as bottom (existing `AT_BOTTOM_THRESHOLD`, accepted r2) |
+| Code (chat.component.ts l. 560–590) | pass | `ResizeObserver` on history, thread and each thread child; `MutationObserver` (childList) adds / removes turns; both disconnect on destroy; zone-free; guarded for SSR (`typeof ResizeObserver`) |
+| Spec | pass | `chat.follow-resize.spec` 8 tests: 120 px growth at the bottom / scrolled up, added and removed turns, typing row, destroy |
+| Changelog *Fixed* (build.md draft) | pass | Names history resize and "a turn grows on its own (an image or a Markdown block loads)", 21–41 px and 120 px, "a reader who scrolled up is never moved" = measured behaviour |
+
+### Findings
+
+None new. Open, routed `queue` (owner cut-off 2026-12-20, older than 087): r2 nit 2 (*All Statuses* labels 2 px apart at 360); the history's 16 px bottom padding missing from the scroll range (build.md §Round 2 fix, follow-up).
+
+**Verdict:** approved for 3.63.0.
