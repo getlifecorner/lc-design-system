@@ -33,4 +33,4 @@ All gates ran on commit `<full hash>` (later agents skip a gate while `git diff 
 
 ## Changelog draft
 
-<Consumer-facing, in the house style of CHANGELOG.md: section (Added / Changed / Fixed), what consumers can do now, why (gap ID, consumer page), measured values, "No API breaks.">
+<Consumer-facing, in the house style of CHANGELOG.md: section (Added / Changed / Fixed), what consumers can do now, the use case it serves, in neutral terms (no consumer, consumer page or gap ID: CLAUDE.md → Neutral examples), measured values, "No API breaks.">

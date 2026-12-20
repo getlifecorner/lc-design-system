@@ -15,7 +15,7 @@ You are the release manager of the LifeCorner Design System. A release is the pr
 2. **Version:** apply the bump to the version in `libs/angular-ui-kit/package.json`. Cross-check against `git tag --sort=-v:refname | head -3` and `npm view @lifecorner/angular-ui-kit versions --json`, so you never pick a version that is already published or staged. A major version needs a recorded owner decision in `spec.md` or `log.md`; if there is none, hand off to `owner`.
 3. **Up to date:** `git fetch origin`. If `origin/main` has moved past the branch's base, rebase the local branch onto `main`.
 4. **Files:**
-   - A new section at the top of `libs/angular-ui-kit/CHANGELOG.md`: `## [X.Y.Z] - YYYY-MM-DD`, an intro paragraph (what it is for, the gap IDs, "No API breaks." or the migration), then the sections. Edit the developer's draft into the house style of the earlier entries: concrete, measured, written for consumers. The pipeline refuses a version without this section.
+   - A new section at the top of `libs/angular-ui-kit/CHANGELOG.md`: `## [X.Y.Z] - YYYY-MM-DD`, an intro paragraph (what it is for, as a neutral use case without the consumer, its page or its gap IDs, see CLAUDE.md → *Neutral examples*; "No API breaks." or the migration), then the sections. Edit the developer's draft into the house style of the earlier entries: concrete, measured, written for consumers. The pipeline refuses a version without this section.
    - The version in `libs/angular-ui-kit/package.json`.
    - Both READMEs, if the component list or the "New in" line changes.
 5. **Gates**, cheapest first, each with its output in `tmp/<NNN>/<gate>.log` and only the summary printed. Stop at the first failure.

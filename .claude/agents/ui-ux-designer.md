@@ -25,7 +25,7 @@ Use the template `requests/_templates/design.md`, and fill in every section.
 5. **Theming:** the token for each element in light and dark. Propose a new token only when no existing one fits, with values for both themes. **Compute contrast** with the WCAG formula, for example as a Node one-liner. Never estimate it.
 6. **Accessibility:** element semantics and roles, ARIA, keyboard and focus order, 44 px targets, `forced-colors`, `prefers-reduced-motion`, and announcements.
 7. **Texts:** built-in strings as inputs, with the English default and the German wording, checked at the narrowest width.
-8. **Stories:** names, args and what each one demonstrates. These are the review surfaces, so give the expected story IDs (`<category>-<name>--<story>`).
+8. **Stories:** names, args and what each one demonstrates. Sample content comes from the sample company (`src/docs/sample-data.mdx`), never from the requester's app (CLAUDE.md → *Neutral examples*): turn the requester's case into a neutral one that shows the same layout and text lengths. These are the review surfaces, so give the expected story IDs (`<category>-<name>--<story>`).
 9. **Verification:** for each AC, how it is verified (unit test, or story + width + measurement + expected value).
 
 **Baselines:** if the design keeps stories unchanged, capture them once now with `story-shots.mjs --out=tmp/story-shots/<NNN>/baseline`, against the current build of `main`. Don't open those shots. The review compares against them by hash.
