@@ -2,13 +2,14 @@
 
 A standalone Angular component library (`@lifecorner/angular-ui-kit`, formerly `@life-cockpit/angular-ui-kit`) with 112 accessible, themeable components built with Angular 22 (apps on Angular 21 and 22 are supported), TailwindCSS, and design tokens.
 
-Docs and Storybook: https://design.life-cockpit.de (MCP endpoint `/mcp`). The site moves to `design.lifecorner.de` once the owner registers `lifecorner.de`; until then the domain and the CDK stack keep the old name.
+Docs and Storybook: https://design.lifecorner.de (MCP endpoint `/mcp`). Demo app: https://design.lifecorner.de/demo/, a sample company's workspace built from the kit's components (light and dark, English and German). The old host redirects its pages there and still answers `/mcp`.
 
 ## Structure
 
 | Project | Path | Description |
 |---------|------|-------------|
 | `ui-kit` | `libs/angular-ui-kit/` | Publishable Angular component library |
+| `demo` | `apps/demo/` | Demo app of the kit's sample company, prerendered under `/demo/` (not published) |
 
 ## Quick Start
 

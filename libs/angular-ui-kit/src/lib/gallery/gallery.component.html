@@ -116,12 +116,18 @@
     }
 
     <!-- Image -->
-    <div class="gallery__lightbox-content">
+    <div
+      #lightboxContent
+      class="gallery__lightbox-content"
+      [attr.tabindex]="lightboxScrolls() ? 0 : null"
+      [attr.role]="lightboxScrolls() ? 'region' : null"
+      [attr.aria-label]="lightboxScrolls() ? lightboxRegionName() : null"
+    >
       <img
         class="gallery__lightbox-image"
         [src]="item.src"
         [alt]="item.alt || ''"
-        [style.transform]="lightboxTransform()"
+        [style.--gallery-zoom]="lightboxZoomFactor()"
       />
     </div>
 

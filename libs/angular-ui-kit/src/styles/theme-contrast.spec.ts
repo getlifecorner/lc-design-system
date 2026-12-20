@@ -732,6 +732,9 @@ describe('Component pairings of 3.21.1 (request 029)', () => {
     ['upload', '.file-upload__file-remove:hover', { background: 'rgba(157, 14, 14, 0.18)', color: ink('error') }],
     ['rating', '.rating__icon--filled', { color: ink('warning') }],
     ['rating', '.rating__icon-fill', { color: ink('warning') }],
+    // 3.64 (089 review r3 B-7): the outline of an empty star is a UI boundary; --color-border-strong was 1.60 / 1.87.
+    ['rating', '.rating__icon--empty', { color: 'var(--color-field-border)' }],
+    ['rating', '.rating__icon--half', { color: 'var(--color-field-border)' }],
     ['log', '.lc-log-viewer__line--info .lc-log-viewer__level', { color: ink('info') }],
     ['log', '.lc-log-viewer__line--warn .lc-log-viewer__level', { color: ink('warning') }],
     ['log', '.lc-log-viewer__line--error .lc-log-viewer__level', { color: ink('error') }],
@@ -2722,5 +2725,159 @@ describe('Component pairings of 3.63 (request 087)', () => {
     expect(got).toEqual(Object.fromEntries(Object.entries(expected).map(([key, pair]) => [key, pair[i]])));
     for (const key of ['labelDone', 'labelPending', 'headText', 'headGhost'] as const) expect([key, got[key] >= 4.5]).toEqual([key, true]);
     for (const key of ['nodeFill', 'pendingBorder', 'headRing'] as const) expect([key, got[key] >= 3]).toEqual([key, true]);
+  });
+});
+
+/**
+ * Request 089 (3.64, review r1 C-1 to C-5): lc-calendar's event chips, outside
+ * days, active view button, today's number and today's column head, and
+ * lc-choice-prompt's custom toggle, read from the compiled component sheets.
+ * A chip lays its tint over the surface (an opaque base), so it reads the same
+ * on every ground it sits on (the surface, the outside tint, today's 6 % and
+ * 12 % primary tints): laid straight on today's hover tint, the translucent
+ * dark warning tint measured 4.37:1.
+ */
+describe('Component pairings of 3.64 (request 089)', () => {
+  const calendar = compile(resolve(__dirname, '../lib/calendar/calendar.component.scss')).css;
+  const prompt = compile(resolve(__dirname, '../lib/choice-prompt/choice-prompt.component.scss')).css;
+  const floor = (n: number) => Math.floor(n * 100) / 100;
+  const chips: [string, string, string][] = [
+    ['primary', '--color-primary-subtle', '--color-on-primary-subtle'],
+    ['secondary', '--color-secondary-100', '--color-secondary-700'],
+    ['success', '--color-success-subtle', '--color-on-success-subtle'],
+    ['warning', '--color-warning-subtle', '--color-on-warning-subtle'],
+    ['error', '--color-error-subtle', '--color-on-error-subtle'],
+    ['info', '--color-info-subtle', '--color-on-info-subtle'],
+  ];
+  // [light, dark], floored to two decimals.
+  const expected: Record<string, [number, number]> = {
+    'chip primary': [8.48, 7.63],
+    'chip secondary': [6.26, 8.68],
+    'chip success': [4.85, 6.24],
+    'chip warning': [5.52, 5.55],
+    'chip error': [10.97, 8.37],
+    'chip info': [9.08, 8.98],
+    'outside day number': [5.58, 5.56],
+    'outside day number, hover': [5.3, 5.99],
+    'active view and today number': [6.21, 6.21],
+    'today column head': [8.13, 6.69],
+    'custom toggle on surface': [6.21, 10.8],
+    'custom toggle on surface-2': [5.94, 8.96],
+  };
+
+  it('the sheets use these tokens', () => {
+    for (const [variant, bg, ink] of chips) {
+      for (const block of ['event-dot', 'time-event']) {
+        expect(calendar).toMatch(
+          new RegExp(
+            `\\.lc-calendar__${block}--${variant} \\{\\s*background: linear-gradient\\(var\\(${bg}\\), var\\(${bg}\\)\\) var\\(--color-surface\\);\\s*color: var\\(${ink}\\);\\s*box-shadow: inset 3px 0 0 var\\(--color-${variant}-(?:500|default)\\);`,
+          ),
+        );
+      }
+    }
+    expect(calendar).not.toMatch(/opacity: 0\.4/);
+    expect(calendar).toMatch(/\.lc-calendar__day-cell--other \{\s*background: var\(--color-surface-2\);\s*\}/);
+    expect(calendar).toMatch(/\.lc-calendar__day-cell--other:hover \{\s*background: var\(--color-surface-hover\);\s*\}/);
+    expect(calendar).toMatch(/\.lc-calendar__day-cell--other \.lc-calendar__day-number \{\s*color: var\(--color-text-tertiary\);\s*\}/);
+    expect(calendar).toMatch(/\.lc-calendar__view-toggle button\.active \{\s*background: var\(--color-primary-fill\);\s*color: var\(--color-on-primary\);/);
+    expect(calendar).toMatch(/\.lc-calendar__day-cell--today \.lc-calendar__day-number \{\s*background: var\(--color-primary-fill\);\s*color: var\(--color-on-primary\);/);
+    expect(calendar).toMatch(/\.lc-calendar__time-col-header--today \{\s*color: var\(--color-on-primary-subtle\);/);
+    expect(prompt).toMatch(/\.lc-choice-prompt__custom-toggle \{[^}]*color: var\(--color-link\);/);
+    expect(prompt).toMatch(/\.lc-choice-prompt__custom-toggle:hover:not\(:disabled\) \{\s*color: var\(--color-link-hover\);/);
+  });
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette: every pairing ≥ 4.5:1', (_palette, tokens, i) => {
+    const c = (name: string) => color(tokens, name);
+    const primary = c('--color-primary-500');
+    const tint = (share: number, base: Rgba) => over([primary[0], primary[1], primary[2], share], base);
+    const surface = c('--color-surface');
+    const surface2 = over(c('--color-surface-2'), surface);
+    const on = (ink: string, base: Rgba) => ratio(over(c(ink), base), base);
+    const got: Record<string, number> = {};
+    for (const [variant, bg, ink] of chips) got[`chip ${variant}`] = floor(on(ink, over(c(bg), surface)));
+    got['outside day number'] = floor(on('--color-text-tertiary', surface2));
+    got['outside day number, hover'] = floor(on('--color-text-tertiary', over(c('--color-surface-hover'), surface)));
+    got['active view and today number'] = floor(on('--color-on-primary', over(c('--color-primary-fill'), surface)));
+    got['today column head'] = floor(on('--color-on-primary-subtle', tint(0.06, surface2)));
+    got['custom toggle on surface'] = floor(on('--color-link', surface));
+    got['custom toggle on surface-2'] = floor(on('--color-link', surface2));
+    expect(got).toEqual(Object.fromEntries(Object.entries(expected).map(([key, pair]) => [key, pair[i]])));
+    for (const [key, value] of Object.entries(got)) expect([key, value >= 4.5]).toEqual([key, true]);
+  });
+});
+
+/**
+ * 3.64 (request 089, review r2 C-6, D-2, D-3, N-1): the gantt bars' grounds and
+ * inks, also under the 15 % black progress shade, the rim of the two grounds
+ * below 3:1 on the light surface, the document viewer's text preview and
+ * download button, and the notification row's dismiss sign on read and unread
+ * rows.
+ */
+describe('Gantt bars, document viewer and dismiss sign of 3.64 (request 089)', () => {
+  const sheet = (name: string) => compile(resolve(__dirname, `../lib/${name}/${name}.component.scss`)).css;
+  const floor = (n: number) => Math.floor(n * 100) / 100;
+  const bars: [string, string, string, boolean][] = [
+    ['primary', '--color-primary-600', '--color-surface', false],
+    ['secondary', '--color-secondary-600', '--color-surface', false],
+    ['success', '--color-success-default', '--color-on-warning', true],
+    ['warning', '--color-warning-default', '--color-on-warning', true],
+    ['error', '--color-error-default', '--color-surface', false],
+    ['info', '--color-info-default', '--color-surface', false],
+  ];
+
+  it('the sheets use these tokens', () => {
+    const gantt = sheet('gantt-chart');
+    for (const [variant, ground, ink, rim] of bars) {
+      const edge = rim ? `\\s*box-shadow: inset 0 0 0 1px var\\(--color-on-${variant}-subtle\\);` : '';
+      expect(gantt).toMatch(new RegExp(`\\.lc-gantt__bar--${variant} \\{\\s*background: var\\(${ground}\\);\\s*color: var\\(${ink}\\);${edge}\\s*\\}`));
+    }
+    expect(gantt).toMatch(/\.lc-gantt__bar-label \{[^}]*color: inherit;/);
+    expect(gantt).toMatch(/\.lc-gantt__bar-progress \{[^}]*background: rgba\(0, 0, 0, 0\.15\);/);
+    const viewer = sheet('document-viewer');
+    expect(viewer).toMatch(/\.doc-viewer__download-btn \{[^}]*color: var\(--color-link\);/);
+    expect(viewer).toMatch(/\.doc-viewer__download-btn:hover \{\s*background: var\(--color-primary-fill\);\s*color: var\(--color-on-primary\);/);
+    expect(viewer).toMatch(/\.doc-viewer__text \{[^}]*color: var\(--color-text-primary\);/);
+  });
+
+  // [light, dark], floored to two decimals.
+  const expected: Record<string, [number, number]> = {
+    'bar primary': [6.21, 10.8],
+    'bar primary, shaded': [7.79, 7.76],
+    'bar secondary': [4.61, 11.39],
+    'bar secondary, shaded': [5.97, 8.17],
+    'bar success': [6.51, 11.82],
+    'bar success, shaded': [4.82, 8.47],
+    'bar warning': [7.85, 12.34],
+    'bar warning, shaded': [5.74, 8.83],
+    'bar error': [8.39, 8.68],
+    'bar error, shaded': [10.18, 6.3],
+    'bar info': [6.17, 10.64],
+    'bar info, shaded': [7.74, 7.65],
+    'text preview': [17.73, 15.85],
+    download: [6.21, 10.8],
+    'download, hover': [6.21, 6.21],
+    'dismiss sign, read row': [5.83, 6.7],
+    'dismiss sign, unread row': [5.01, 5.05],
+  };
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette: every pairing ≥ 4.5:1, every bar edge ≥ 3:1', (_palette, tokens, i) => {
+    const c = (name: string) => color(tokens, name);
+    const surface = c('--color-surface');
+    const on = (ink: string, base: Rgba) => floor(ratio(over(c(ink), base), base));
+    const got: Record<string, number> = {};
+    for (const [variant, ground, ink, rim] of bars) {
+      const bar = over(c(ground), surface);
+      got[`bar ${variant}`] = on(ink, bar);
+      got[`bar ${variant}, shaded`] = on(ink, over([0, 0, 0, 0.15], bar));
+      const edge = floor(ratio(rim ? over(c(`--color-on-${variant}-subtle`), surface) : bar, surface));
+      expect([variant, edge >= 3]).toEqual([variant, true]);
+    }
+    got['text preview'] = on('--color-text-primary', surface);
+    got['download'] = on('--color-link', surface);
+    got['download, hover'] = on('--color-on-primary', over(c('--color-primary-fill'), surface));
+    got['dismiss sign, read row'] = on('--color-text-tertiary', surface);
+    got['dismiss sign, unread row'] = on('--color-text-tertiary', over(c('--color-surface-selected'), surface));
+    expect(got).toEqual(Object.fromEntries(Object.entries(expected).map(([key, pair]) => [key, pair[i]])));
+    for (const [key, value] of Object.entries(got)) expect([key, value >= 4.5]).toEqual([key, true]);
   });
 });

@@ -31,14 +31,19 @@ const isPlaceholder = (svg: Element | null) => !!svg && Array.from(svg.children)
 const paths = (svg: string) => Array.from(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.querySelectorAll('path')).map((p) => p.getAttribute('d'));
 
 describe('ICON_ARROW_UP (3.61, request 085 AC-1)', () => {
-  it('is the last generator key, the Tabler outline, on the grid and stroke of ICON_ARROW_DOWN', () => {
-    expect(INLINE_TABLER_NAMES[INLINE_TABLER_NAMES.length - 1]).toBe('arrow-up');
+  // 3.64 appended 13 keys after it (089 r1 G-1, r2 G-4): it is the last key of 3.61, right before them.
+  it('is the last generator key of 3.61, the Tabler outline, on the grid and stroke of ICON_ARROW_DOWN', () => {
+    expect(INLINE_TABLER_NAMES[INLINE_TABLER_NAMES.indexOf('point') - 1]).toBe('arrow-up');
+    expect(INLINE_TABLER_NAMES.slice(INLINE_TABLER_NAMES.indexOf('arrow-up') + 1)).toEqual([
+      'point', 'cloud-upload', 'fold-down', 'fold-up', 'folder-open', 'file-type-pdf', 'arrows-maximize', 'folder',
+      'photo', 'code', 'download', 'arrows-minimize', 'bell',
+    ]);
     expect(ICON_ARROW_UP).toEqual({ name: 'arrow-up', variant: 'outline', svg: compact(readFileSync(TABLER('outline/arrow-up.svg'), 'utf-8')) });
     expect(ICON_ARROW_UP.svg).toBe(INLINE_TABLER_SVGS['arrow-up'].outline);
     expect(paths(ICON_ARROW_UP.svg)).toEqual(['M12 5l0 14', 'M18 11l-6 -6', 'M6 11l6 -6']);
     const head = (svg: string) => svg.slice(0, svg.indexOf('>') + 1);
     expect(head(ICON_ARROW_UP.svg)).toBe(head(ICON_ARROW_DOWN.svg));
-    expect(BUNDLED_ICONS[BUNDLED_ICONS.length - 1]).toBe(ICON_ARROW_UP);
+    expect(BUNDLED_ICONS[BUNDLED_ICONS.findIndex((icon) => icon.name === 'point') - 1]).toBe(ICON_ARROW_UP);
   });
 
   it('resolves to its own inline key; no filled glyph (Tabler has none)', () => {

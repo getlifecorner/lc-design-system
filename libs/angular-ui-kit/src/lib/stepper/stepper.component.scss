@@ -176,3 +176,19 @@
     margin-top: 1.5rem;
   }
 }
+
+// Since 3.64: below 1024 px a step that can be opened (32 to 41 px high) takes taps
+// on at least 44 × 44 px through an unpainted, centred layer. Every step is
+// positioned, also a disabled one, so crowded steps paint in the same order as before.
+@media (max-width: 1023.98px) {
+  .lc-stepper__step {
+    position: relative;
+  }
+
+  .lc-stepper__step:not(:disabled)::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

@@ -60,6 +60,8 @@ Semantics and roles · ARIA · keyboard and focus order · 44 px targets · forc
 | Story | Expected ID | Args | Shows |
 |---|---|---|---|
 
+**Demo:** <route, section, coverage row> | none (reason)
+
 ## 9. Verification
 
 | AC | How | Expected value |

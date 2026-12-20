@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
+  ICON_BELL,
   ICON_CHECK_CIRCLE,
   ICON_CIRCLE_X,
   ICON_EXCLAMATION_TRIANGLE,
@@ -50,7 +51,7 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
   selector: 'lc-notification-center',
   standalone: true,
   imports: [IconComponent, SearchInputComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X])],
+  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X, ICON_BELL])],
   templateUrl: './notification-center.component.html',
   styleUrls: ['./notification-center.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +86,12 @@ export class NotificationCenterComponent {
 
   /** Placeholder of the search field. */
   readonly searchPlaceholder = input('Search notifications…');
+
+  /**
+   * Accessible name of the search field (since 3.64).
+   * @default 'Search'
+   */
+  readonly searchAriaLabel = input('Search');
 
   /** Label of the "all" filter (the count follows in parentheses). */
   readonly filterAllLabel = input('All');

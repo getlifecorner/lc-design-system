@@ -15,7 +15,15 @@ import {
 } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_MINUS, ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import {
+  ICON_ARROWS_MAXIMIZE,
+  ICON_CHEVRON_LEFT,
+  ICON_CHEVRON_RIGHT,
+  ICON_DOWNLOAD,
+  ICON_MINUS,
+  ICON_PLUS,
+  ICON_X_MARK,
+} from '@lifecorner/angular-ui-kit/icons';
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -56,7 +64,8 @@ const SIZE_COLUMNS: Record<GallerySize, number> = {
  *   gallery needs no `returnFocusTo` (since 3.35)
  * - Optional captions and category filtering
  * - Lazy loading with placeholder shimmer
- * - Zoom control in lightbox
+ * - Zoom control in lightbox; a zoomed-in image is a named tab stop that the
+ *   arrow keys scroll (since 3.64), so there they don't change the image
  * - Download button in lightbox
  * - Dark/light theme support
  *
@@ -73,7 +82,17 @@ const SIZE_COLUMNS: Record<GallerySize, number> = {
   selector: 'lc-gallery',
   standalone: true,
   imports: [IconComponent, NgStyle, CdkTrapFocus],
-  viewProviders: [ɵprovideKitIcons([ICON_PLUS, ICON_MINUS, ICON_X_MARK, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT])],
+  viewProviders: [
+    ɵprovideKitIcons([
+      ICON_PLUS,
+      ICON_MINUS,
+      ICON_X_MARK,
+      ICON_CHEVRON_LEFT,
+      ICON_CHEVRON_RIGHT,
+      ICON_ARROWS_MAXIMIZE,
+      ICON_DOWNLOAD,
+    ]),
+  ],
   templateUrl: './gallery.component.html',
   styleUrls: ['./gallery.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,7 +133,7 @@ export class GalleryComponent implements OnDestroy {
   /** Label of the "all" category filter (shown when the items span more than one category). */
   readonly filterAllLabel = input('All');
 
-  /** Accessible name of the lightbox dialog. */
+  /** Accessible name of the lightbox dialog, and of a zoomed-in image without `alt`. */
   readonly lightboxAriaLabel = input('Image lightbox');
 
   /** Accessible name of the lightbox zoom-out button. */
@@ -155,6 +174,7 @@ export class GalleryComponent implements OnDestroy {
 
   private readonly injector = inject(Injector);
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  private readonly lightboxContent = viewChild<ElementRef<HTMLElement>>('lightboxContent');
   /** Element that opened the lightbox — focus returns there on close. */
   private triggerElement: HTMLElement | null = null;
 
@@ -219,10 +239,14 @@ export class GalleryComponent implements OnDestroy {
     return `${idx + 1} / ${this.filteredItems().length}`;
   });
 
-  protected lightboxTransform = computed(() => {
-    const z = this.lightboxZoom() / 100;
-    return `scale(${z})`;
-  });
+  /** The zoom as a factor (1 = 100 %), handed to the image as a custom property. */
+  protected lightboxZoomFactor = computed(() => this.lightboxZoom() / 100);
+
+  /** A zoomed-in image scrolls, so its box is a named tab stop (WCAG 2.1.1). */
+  protected lightboxScrolls = computed(() => this.lightboxZoom() > 100);
+
+  /** The region's name: the image's `alt`, then the lightbox's own name. */
+  protected lightboxRegionName = computed(() => this.lightboxItem()?.alt || this.lightboxAriaLabel());
 
   protected canGoPrev = computed(() => {
     const idx = this.lightboxIndex();
@@ -356,10 +380,14 @@ export class GalleryComponent implements OnDestroy {
    * Keyboard handling while the lightbox is open. Bound on the lightbox itself
    * (focus is trapped inside it) and, as a fallback, on `document`. A handled
    * Escape stops propagating so an enclosing modal/drawer doesn't close too.
+   * On a focused, zoomed-in image the arrow keys scroll it sideways instead of
+   * changing the image, or its sides were out of reach for the keyboard.
    */
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (this.lightboxIndex() === null) return;
+    const onImage = this.lightboxScrolls() && event.target === this.lightboxContent()?.nativeElement;
+    if (onImage && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     switch (event.key) {
       case 'Escape':
         event.stopPropagation();

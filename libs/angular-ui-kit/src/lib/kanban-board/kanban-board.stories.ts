@@ -52,27 +52,27 @@ export const Default: Story = {
       {
         id: 'todo', title: 'To Do', color: '#3b82f6', limit: 5,
         cards: [
-          { id: '4', title: 'Implement auth flow', priority: 'critical', labels: [{ text: 'Backend', color: '#fef3c7' }], assignee: 'Marlene' },
-          { id: '5', title: 'Setup CI/CD', priority: 'medium', assignee: 'Ben' },
+          { id: '4', title: 'Implement auth flow', priority: 'critical', labels: [{ text: 'Backend', color: '#fef3c7' }], assignee: 'Mika' },
+          { id: '5', title: 'Setup CI/CD', priority: 'medium', assignee: 'Mika' },
         ],
       },
       {
         id: 'progress', title: 'In Progress', color: '#f59e0b', limit: 3,
         cards: [
-          { id: '6', title: 'API endpoints', description: 'REST API for user management', priority: 'high', assignee: 'Aylin' },
+          { id: '6', title: 'API endpoints', description: 'REST API for user management', priority: 'high', assignee: 'Mika' },
         ],
       },
       {
         id: 'review', title: 'Review', color: '#8b5cf6', limit: 2,
         cards: [
-          { id: '7', title: 'Landing page', priority: 'medium', assignee: 'Jonas', labels: [{ text: 'Frontend', color: '#d1fae5' }] },
+          { id: '7', title: 'Landing page', priority: 'medium', assignee: 'Mika', labels: [{ text: 'Frontend', color: '#d1fae5' }] },
         ],
       },
       {
         id: 'done', title: 'Done', color: '#22c55e',
         cards: [
-          { id: '8', title: 'Project setup', assignee: 'Marlene' },
-          { id: '9', title: 'Database schema', assignee: 'Ben' },
+          { id: '8', title: 'Project setup', assignee: 'Mika' },
+          { id: '9', title: 'Database schema', assignee: 'Mika' },
         ],
       },
     ],

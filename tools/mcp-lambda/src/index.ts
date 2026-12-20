@@ -9,7 +9,7 @@ import {
   STORYBOOK_MCP_INSTRUCTIONS,
 } from '@storybook/mcp';
 
-const STORYBOOK_URL = process.env.STORYBOOK_URL || 'https://design.life-cockpit.de';
+const STORYBOOK_URL = process.env.STORYBOOK_URL || 'https://design.lifecorner.de';
 
 const CORS_HEADERS: Record<string, string> = {
   'access-control-allow-origin': '*',

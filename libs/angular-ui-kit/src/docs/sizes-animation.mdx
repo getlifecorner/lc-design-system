@@ -31,6 +31,11 @@ Standardized sizes for interactive elements (buttons, inputs, etc.).
   ))}
 </div>
 
+Since 3.64, below 1024 px viewport width `--size-interactive-md-height` is **44px** and
+`--size-interactive-md-padding` `0.625rem 1rem`, so an `md` field is a 44 px touch target
+there (lc-input, lc-select, lc-datepicker and the other md fields); from 1024 px they are
+40px and `0.5rem 1rem` as above. xs, sm and lg don't change.
+
 ## Minimum Touch Target
 
 The minimum touch target is **44px** (`spacing-11`) per WCAG 2.5.5. All interactive elements should be at least this size.

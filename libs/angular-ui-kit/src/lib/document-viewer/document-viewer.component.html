@@ -59,7 +59,12 @@
 }
 
 <!-- Content area -->
-<div class="doc-viewer__content">
+<div
+  class="doc-viewer__content"
+  [attr.tabindex]="contentIsRegion() ? 0 : null"
+  [attr.role]="contentIsRegion() ? 'region' : null"
+  [attr.aria-label]="contentIsRegion() ? regionName() : null"
+>
   @if (loading()) {
     <div class="doc-viewer__loading">
       <lc-spinner size="lg" />
@@ -87,12 +92,17 @@
       }
 
       @case ('image') {
-        <div class="doc-viewer__image-container">
+        <div
+          class="doc-viewer__image-container"
+          [attr.tabindex]="imageIsRegion() ? 0 : null"
+          [attr.role]="imageIsRegion() ? 'region' : null"
+          [attr.aria-label]="imageIsRegion() ? regionName() : null"
+        >
           <img
             class="doc-viewer__image"
             [src]="src()"
             [alt]="displayName()"
-            [style.transform]="imageTransform()"
+            [style.--doc-viewer-zoom]="zoomFactor()"
             (load)="onImageLoad()"
             (error)="onImageError()"
           />

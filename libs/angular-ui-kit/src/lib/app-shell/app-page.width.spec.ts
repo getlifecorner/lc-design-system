@@ -63,11 +63,13 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
   });
 
   describe('AC-10: unchanged defaults', () => {
+    // 3.64 (request 089, review r1 G-2): <main> gained tabindex="-1" (focus
+    // after a route change); everything else is the 3.27.2 DOM.
     it('renders the 3.27.2 DOM without the new inputs: classes, style, one anchor', () => {
       const { page } = render();
       expect(markup(page)).toBe(
         '<div class="lc-app-page" style="--lc-app-page-content-max: 880px;">' +
-          '<main class="lc-app-page__main" id="main"><div class="lc-app-page__content"><h1>Konten</h1><div page-wide="" class="t-wide">Tabelle</div></div></main>' +
+          '<main tabindex="-1" class="lc-app-page__main" id="main"><div class="lc-app-page__content"><h1>Konten</h1><div page-wide="" class="t-wide">Tabelle</div></div></main>' +
           '<!--container--></div>',
       );
       expect(page.style.getPropertyValue('--_lc-app-page-wide-max')).toBe('');

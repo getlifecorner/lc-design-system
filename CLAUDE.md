@@ -1,6 +1,6 @@
 # LifeCorner Design System
 
-`@lifecorner/angular-ui-kit`: about 110 standalone Angular components, built with Angular 22 for apps on Angular 21 and 22 (peer range `^21.0.0 || ^22.0.0`), styled with SCSS and design tokens. The docs (Storybook) and an MCP endpoint run at `design.life-cockpit.de`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
+`@lifecorner/angular-ui-kit`: about 110 standalone Angular components, built with Angular 22 for apps on Angular 21 and 22 (peer range `^21.0.0 || ^22.0.0`), styled with SCSS and design tokens. The docs (Storybook), an MCP endpoint (`/mcp`) and a demo app (`/demo/`) run at `design.lifecorner.de`; the old host `design.life-cockpit.de` redirects its pages there and still answers `/mcp`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
 
 Everything in this repository is written in English: code, docs, commits, changelog and the request documents.
 
@@ -16,6 +16,9 @@ Everything in this repository is written in English: code, docs, commits, change
 | Tool tests (MCP manifest extractor) | `npm run test:tools` |
 | Consumer check on Angular 21 and 22 (AOT, strictTemplates, prerender) | `node tools/compat/check-angular-majors.mjs [--only=22]` (after the library build; several minutes, needs the network) |
 | Design tokens | `npm run build:tokens` (`libs/angular-ui-kit/tokens.json` → `src/styles/tokens/`, `src/lib/tokens/`) |
+| Demo app | `npx nx run demo:build` (links the built library, prerenders under `/demo/` → `dist/demo`) · dev server: `npx nx run demo:serve` (port 4300) |
+| Demo guard | `npx nx run demo:guard` (after build-storybook and `node tools/generate-components-manifest.mjs`: coverage, selectors, docs links, imports, styles, prerendered pages) |
+| Demo screenshots and measurements | `node tools/agents/story-shots.mjs --demo [--routes=/,/overview,…] [--langs=en,de] [--net] [--axe] [--measure=…]` (after the demo build) |
 
 Use the `npx nx run angular-ui-kit:<target>` form: the project settings allow exactly that.
 
@@ -29,6 +32,7 @@ Use the `npx nx run angular-ui-kit:<target>` form: the project settings allow ex
 - `README.md` (root) and `libs/angular-ui-kit/README.md`: both list the components.
 - `tools/compat/`: the consumer app (`template/`) and the expected prerendered HTML (`EXPECT_IN_HTML` in `check-angular-majors.mjs`).
 - `tools/generate-components-manifest.mjs` and `tools/mcp-lambda/`: the MCP manifest and server. They read the inputs and their JSDoc from the component source and the descriptions from the stories.
+- `apps/demo/`: the demo app (Nx project `demo`, not published): the sample company's workspace built from the kit by its package name, resolved to `dist/libs/angular-ui-kit`. `src/app/coverage.ts` places every manifest component on a page or excludes it with a reason; `scripts/guard.mjs` checks that. A kit gap found there goes to the inbox, never into the demo's CSS.
 - `requests/`: one folder per request that goes through the agent pipeline (see below).
 
 ## Conventions
@@ -39,7 +43,7 @@ Use the `npx nx run angular-ui-kit:<target>` form: the project settings allow ex
 - **Mobile first:** design at 360 px first, then check 1024 and 1280 px (and 1920 px for page-level layouts). German strings are long, so check them.
 - **Texts:** every built-in text can be changed through a `locale` or label input, with English defaults and German verified.
 - **Compatibility:** a minor or patch release has no API breaks. A new input is optional, and its default renders exactly as before. Add no runtime dependency and don't change the peer range unless the request says so and the owner agreed.
-- **Neutral examples (owner decision 2026-12-20):** the kit serves any product, so its public texts name none of the owner's apps. Stories, the docs pages, JSDoc, both READMEs and the changelog take their sample content from the kit's fictional sample company (`libs/angular-ui-kit/src/docs/sample-data.mdx`). They never name a consuming project or its brand (life-os, the LifeCorner app or website, Finligance/finance-intelligence, LC Factory, life-cockpit), and they don't copy its flows (private finances such as bank accounts, IBANs, statement import and household sharing; the waitlist; Edu as a guide; the agent pipeline). Where a text says where a feature comes from, it gives only the version ("since 3.40"). The requester, the request number and the gap IDs stay in `requests/` and in the commit messages. The exceptions are the kit's own brand: the package name, the `lc-logo` and `lc-character` components with their own stories, the Storybook brand and the docs domain.
+- **Neutral examples (owner decision 2026-12-20):** the kit serves any product, so its public texts name none of the owner's apps. Stories, the docs pages, JSDoc, both READMEs and the changelog take their sample content from the kit's fictional sample company (`libs/angular-ui-kit/src/docs/sample-data.mdx`). They never name a consuming project or its brand (life-os, the LifeCorner app or website, Finligance/finance-intelligence, LC Factory, life-cockpit), and they don't copy its flows (private finances such as bank accounts, IBANs, statement import and household sharing; the waitlist; Edu as a guide; the agent pipeline). Where a text says where a feature comes from, it gives only the version ("since 3.40"). The requester, the request number and the gap IDs stay in `requests/` and in the commit messages. The exceptions are the kit's own brand: the package name, the `lc-logo` and `lc-character` components with their own stories, the Storybook brand and the docs domain `design.lifecorner.de`.
 - **Stories:** `title: '<Category>/<Name>'`, and each argType has a `description` and a `table.defaultValue`. Every new input, slot or variant gets a story, because stories are what the design review looks at.
 - **Tests:** a Jest spec sits next to the component. Change an existing assertion only for a stated reason; it describes behaviour consumers rely on.
 - **Git:** linear `main`. Branches are named `feat/<major.minor>-<slug>` or `fix/<major.minor.patch>-<slug>`. Commit messages use Conventional Commits in English (`feat(hero): …`); the body says why, what changed and what was measured (widths, contrast, test counts). Release commits are `release: X.Y.Z — <summary>`, with an annotated tag `vX.Y.Z` and the message `vX.Y.Z – <summary>`. **Stage files by name, never `git add -A`**: the working tree often holds unrelated local files (`tools/infra/cdk-outputs.json`, drafts).
@@ -52,7 +56,7 @@ The version lives in `libs/angular-ui-kit/package.json`. Releases run only throu
 - **The normal path (release-manager):** push the release commit to `main` and wait for CI, then push the annotated tag `vX.Y.Z` (`vX.Y.Z – <summary>`) on it. The tag starts the workflow; the agents' token has only Actions read and can't dispatch it. Its *publish* job runs the tests and the production build, and `npm stage publish` through npm trusted publishing (OIDC, with provenance). A tag run doesn't check the version against the changelog and the existing tags, so the release-manager checks that before tagging. A failed run leaves its tag behind; that version is spent.
 - **By hand (owner):** `gh workflow run publish-npm.yml --ref main -f version=X.Y.Z` also checks the version against `package.json`, the changelog section and the existing tags, and its *tag* job tags the commit only after staging succeeded.
 
-The staged version becomes public once it is approved with 2FA (`npm stage approve <id>`). A push to `main` also runs CI and `deploy-docs.yml` (Storybook and the MCP on `design.life-cockpit.de`). **Never run `npm publish` or `npm stage approve` locally, never push a release tag from an agent except the release-manager's one tag per release (step 2.4, never `--tags`, never moved), and never deploy the docs stack by hand.**
+The staged version becomes public once it is approved with 2FA (`npm stage approve <id>`). A push to `main` also runs CI and `deploy-docs.yml` (Storybook, the MCP and the demo on `design.lifecorner.de`). **Never run `npm publish` or `npm stage approve` locally, never push a release tag from an agent except the release-manager's one tag per release (step 2.4, never `--tags`, never moved), and never deploy the docs stack by hand.**
 
 ## Working economically (every agent)
 

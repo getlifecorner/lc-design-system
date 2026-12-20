@@ -74,8 +74,10 @@
   }
 
   // Recommendation badge: primary tint tokens, label starts uppercase by
-  // content ("Empfehlung"), no text-transform.
+  // content ("Empfehlung"), no text-transform. It keeps its width (since 3.64):
+  // in a narrow option the label wraps, the badge doesn't break inside its word.
   &__badge {
+    flex: none;
     padding: 0.0625rem 0.3125rem;
     background: var(--color-primary-subtle);
     border-radius: var(--border-radius-sm, 0.3125rem);
@@ -99,16 +101,22 @@
     }
   }
 
+  // Since 3.64 the link ink (6.21:1 light, 10.81:1 dark on the surface);
+  // --color-primary measured 4.37:1 on the light surface.
   &__custom-toggle {
     padding: 0;
     background: none;
     border: none;
     font-family: inherit;
     font-size: var(--typography-font-size-sm, 0.8125rem);
-    color: var(--color-primary);
+    color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--color-link-hover);
+    }
 
     &:focus-visible {
       outline: 2px solid var(--color-primary);
@@ -201,6 +209,27 @@
       padding: 0.25rem 0.5rem;
       font-size: var(--typography-font-size-xs, 0.75rem);
     }
+  }
+}
+
+// Since 3.64: below 1024 px options, the custom toggle, the secondary actions
+// and the custom input are at least 44 px high (25 and 18 px before), their
+// content centred; the submit button takes taps on 44 px (hitArea="touch").
+@media (max-width: 1023.98px) {
+  .lc-choice-prompt__option {
+    min-block-size: 44px;
+    justify-content: center;
+  }
+
+  .lc-choice-prompt__custom-toggle,
+  .lc-choice-prompt__secondary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .lc-choice-prompt__input {
+    min-block-size: 44px;
   }
 }
 

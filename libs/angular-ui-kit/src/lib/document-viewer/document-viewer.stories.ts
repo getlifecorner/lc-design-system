@@ -82,6 +82,29 @@ const SAMPLE_TEXT = `Application Log — 2026-05-06
 [09:30:01] INFO  — Health check passed
 `;
 
+/** A German delivery note without links or code, longer than its viewer. */
+const DELIVERY_NOTE_DE = `# Lieferschein November 2026
+
+Baumschule Immergrund an Farnholm, Gründach Halmgrund.
+
+| Position | Menge |
+| --- | --- |
+| Substrat für Extensivdächer | 12 Paletten |
+| Gräser im Topf | 240 Stück |
+| Sedummatten | 86 Quadratmeter |
+| Drainageplatten | 40 Stück |
+
+## Hinweise zur Anlieferung
+
+Die Lieferung kommt mit dem Kran auf das Dach. Bitte die Zufahrt zum Innenhof ab sieben Uhr freihalten.
+
+- Gräser am selben Tag wässern
+- Sedummatten innerhalb von zwei Tagen verlegen
+- Leere Paletten sammelt der Fahrer beim nächsten Termin ein
+
+Angenommen von Jonas Weber am 16. November 2026.
+`;
+
 const meta: Meta<DocumentViewerComponent> = {
   title: 'Data Display/Document Viewer',
   component: DocumentViewerComponent,
@@ -102,6 +125,7 @@ Document viewer component for previewing various file types.
 - Toolbar with filename, type badge, zoom, download, and fullscreen
 - Loading and error states
 - Dark/light theme support
+- Keyboard: a Markdown or text document is a named tab stop that the arrow keys scroll, an image one while it is zoomed in (since 3.64)
 `,
       },
     },
@@ -114,6 +138,11 @@ Document viewer component for previewing various file types.
     language: {
       control: 'select',
       options: ['typescript', 'javascript', 'html', 'css', 'scss', 'json', 'bash', 'python', 'java', 'text'],
+    },
+    regionLabel: {
+      control: 'text',
+      description: 'Accessible name of the scrollable document (`role="region"`, since 3.64); unset or empty: the file name in the toolbar',
+      table: { defaultValue: { summary: 'undefined' } },
     },
   },
 };
@@ -203,6 +232,33 @@ export const KeyboardFocus: Story = {
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLElement>('.doc-viewer__btn')?.focus({ preventScroll: true });
+  },
+};
+
+/** Since 3.64: the document itself is a named tab stop. */
+export const ContentRegionDe: Story = {
+  name: 'Content Region DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.64: a Markdown or text document is a tab stop (`role="region"`), so the arrow keys, Page Up and Page Down scroll it (WCAG 2.1.1). Its name is `regionLabel`, here „Inhalt des Lieferscheins“; without it, the file name in the toolbar. The content is focused as Tab would focus it (in the story view): the 2 px ring lies inside the frame and stays complete on all four sides while the document scrolls, `Highlight` in forced colours. An image is a stop only while it is zoomed in; code and PDF bring their own.',
+      },
+    },
+  },
+  args: {
+    content: DELIVERY_NOTE_DE,
+    type: 'markdown',
+    filename: 'lieferschein-2026-11.md',
+    height: '280px',
+    regionLabel: 'Inhalt des Lieferscheins',
+    fullscreenAriaLabel: 'Vollbild',
+    exitFullscreenAriaLabel: 'Vollbild beenden',
+    loadingLabel: 'Dokument wird geladen …',
+  },
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLElement>('.doc-viewer__content')?.focus({ preventScroll: true });
   },
 };
 

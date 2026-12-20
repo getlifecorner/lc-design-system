@@ -466,6 +466,14 @@
   --line-height-base: var(--line-height-normal);
   --line-height-relaxed: var(--typography-line-height-relaxed);
   --animation-timing-ease: var(--animation-easing-ease-in-out);
+
+  // Since 3.64: below 1024 px an md field is 44 px high (40 px from 1024 px),
+  // a 44 px touch target: lc-input (email, password), lc-select,
+  // lc-datepicker, the table pagination and the md fields that read the token.
+  @media (max-width: 1023.98px) {
+    --size-interactive-md-height: 2.75rem;
+    --size-interactive-md-padding: 0.625rem 1rem;
+  }
 }
 
 :root.dark,

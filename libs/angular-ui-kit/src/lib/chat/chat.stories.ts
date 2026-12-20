@@ -1143,3 +1143,44 @@ export const PaddingHooksDe: Story = {
     props: { messages: noAvatarMessages.slice(0, 3) },
   }),
 };
+
+/** Since 3.64: actions in a message footer with a 44 px hit area on a phone. */
+export const MessageFooterTouchDe: Story = {
+  name: 'Message Footer Touch DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.64: two `sm` actions in `#messageFooter` with `hitArea="touch"` (an outline „Aufgabe öffnen“ and a ghost „Im Plan zeigen“), under a 16 px answer (`--lc-chat-bubble-font`). Below 1024 px each takes taps on a 44 px high area centred on the 35.5 px button; the footer row keeps its height and the answer its look. The chat itself needs no new input: `actionSize="touch"` covers its own attach, send and stop buttons.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="height: 520px; --lc-chat-bubble-font: var(--font-size-base);">
+        <lc-chat ${chatDe} [messages]="messages">
+          <ng-template #messageFooter let-msg>
+            @if (msg.role === 'agent') {
+              <lc-button variant="outline" size="sm" hitArea="touch" (clicked)="0">Aufgabe öffnen</lc-button>
+              <lc-button variant="ghost" size="sm" hitArea="touch" (clicked)="0">Im Plan zeigen</lc-button>
+            }
+          </ng-template>
+        </lc-chat>
+      </div>
+    `,
+    props: {
+      messages: [
+        { id: 't1', role: 'user', content: 'Ist der Kran für Halmgrund gebucht?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 10, 9, 15) },
+        {
+          id: 't2',
+          role: 'agent',
+          content: 'Noch nicht: Die Aufgabe „Kran für Montag buchen“ ist offen und liegt bei Jonas Weber. Vorher nimmt Emil Sandoval die Abdichtung ab.',
+          name: 'Assistent',
+          timestamp: new Date(2026, 11, 10, 9, 15),
+        },
+      ] satisfies ChatMessage[],
+    },
+    moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
+  }),
+};

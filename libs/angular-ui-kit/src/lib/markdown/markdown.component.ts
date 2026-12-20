@@ -631,7 +631,7 @@ export class MarkdownComponent implements OnDestroy {
           .replace(/\s+/g, '-');
         headings.push({ level, text, id });
         const anchor = showAnchors
-          ? `<a href="#${id}" class="lc-markdown__anchor" aria-hidden="true">#</a>`
+          ? `<a href="#${id}" class="lc-markdown__anchor" aria-hidden="true" tabindex="-1">#</a>`
           : '';
         return `<h${level} id="${id}">${anchor}${text}</h${level}>`;
       }

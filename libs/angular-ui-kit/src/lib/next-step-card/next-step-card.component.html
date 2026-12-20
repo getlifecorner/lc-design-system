@@ -47,7 +47,7 @@
       <!-- Two answers of the same weight (since 3.16): the primary first, both outline in the primary tone. -->
       @if (showLink()) {
         <a
-          class="btn btn-secondary btn-{{ actionSize() }} lc-next-step-card__link"
+          class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
           [href]="linkHref()"
           [attr.target]="linkTarget()"
           [attr.rel]="linkRel()"
@@ -60,6 +60,7 @@
           variant="outline"
           tone="primary"
           [size]="actionSize()"
+          hitArea="touch"
           [loading]="primaryLoading()"
           [disabled]="primaryDisabled()"
           [disabledReason]="primaryDisabledReason()"
@@ -76,6 +77,7 @@
           variant="outline"
           tone="primary"
           [size]="actionSize()"
+          hitArea="touch"
           [disabled]="secondaryDisabled()"
           [disabledReason]="secondaryDisabledReason()"
           (clicked)="secondaryClick.emit()"
@@ -90,7 +92,7 @@
       }
       @if (showLink()) {
         <a
-          class="btn btn-secondary btn-{{ actionSize() }} lc-next-step-card__link"
+          class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
           [href]="linkHref()"
           [attr.target]="linkTarget()"
           [attr.rel]="linkRel()"
@@ -102,6 +104,7 @@
         <lc-button
           variant="primary"
           [size]="actionSize()"
+          hitArea="touch"
           [loading]="primaryLoading()"
           [disabled]="primaryDisabled()"
           [disabledReason]="primaryDisabledReason()"
@@ -124,6 +127,7 @@
   <lc-button
     variant="ghost"
     [size]="actionSize()"
+    hitArea="touch"
     [disabled]="secondaryDisabled()"
     [disabledReason]="secondaryDisabledReason()"
     (clicked)="secondaryClick.emit()"

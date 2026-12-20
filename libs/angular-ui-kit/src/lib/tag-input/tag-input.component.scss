@@ -174,3 +174,18 @@
     color: var(--color-text-primary);
   }
 }
+
+// Since 3.64: below 1024 px the field is as high as an md field there (44 px;
+// 40 px from 1024 px), and a suggestion is a 44 px target (33 px from 1024 px).
+@media (max-width: 1023.98px) {
+  .lc-tag-input__container {
+    min-block-size: var(--size-interactive-md-height, 40px);
+  }
+
+  .lc-tag-input__suggestion {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+}

@@ -127,6 +127,20 @@
   }
 }
 
+// Since 3.64: below 1024 px the input takes taps on 44 px of height. Its
+// 6 px track is the padding box between two transparent 19 px borders (the
+// gradient and the hairline stay on it; the radius 3 px round it), and the
+// negative margin keeps the 6 px in the layout. Thumb unchanged.
+@media (max-width: 1023.98px) {
+  .slider__input {
+    box-sizing: content-box;
+    border-block: calc((44px - 0.375rem) / 2) solid transparent;
+    margin-block: calc((0.375rem - 44px) / 2);
+    background-clip: padding-box;
+    border-radius: 0.1875rem / calc(0.1875rem + (44px - 0.375rem) / 2);
+  }
+}
+
 // Forced colours drop box-shadows, and with them the thumb's ring: the input
 // draws an outline in the system focus colour instead, 8 px out so it clears
 // the thumb, which overhangs the 6 px track by 6 px.

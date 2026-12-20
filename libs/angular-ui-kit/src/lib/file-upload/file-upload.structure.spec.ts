@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { ICON_CLOUD_UPLOAD } from '@lifecorner/angular-ui-kit/icons';
 import { FileUploadComponent, FileUploadFile } from './file-upload.component';
 
 /**
@@ -287,6 +288,13 @@ describe('lc-file-upload default rendering (3.25.2, request 040)', () => {
       'aria-label': 'Drag & drop files here, or click to browse',
       'aria-disabled': 'false',
     });
+    // 3.64 (request 089, review r1 G-1): the zone registers its cloud glyph, so
+    // the svg renders at once instead of being fetched later; it is compared
+    // apart and left out of the 3.25.1 markup.
+    const svg = zoneEl.querySelector('.file-upload__icon .icon-container > svg') as SVGElement;
+    const paths = (root: Element) => Array.from(root.querySelectorAll('path')).map((p) => p.getAttribute('d'));
+    expect(paths(svg)).toEqual(paths(new DOMParser().parseFromString(ICON_CLOUD_UPLOAD.svg, 'image/svg+xml').documentElement));
+    svg.remove();
     const content = zoneEl.innerHTML.replace(/ _ng(content|host)-[a-z0-9-]+=""/g, '').replace(/<!--[\s\S]*?-->/g, '');
     // The zone's children as rendered by 3.25.1 after its input (one-off comparison, build.md 040).
     expect(content).toBe(

@@ -32,6 +32,8 @@
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.2",
     "@angular/language-service": "^22.2.2",
+    "@angular/platform-server": "^22.2.2",
+    "@angular/ssr": "^22.2.2",
     "@eslint/js": "^9.8.0",
     "@nx/angular": "23.3.0",
     "@nx/eslint": "23.3.0",

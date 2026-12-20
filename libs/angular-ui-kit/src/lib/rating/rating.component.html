@@ -42,6 +42,6 @@
     }
   </div>
   @if (showValue()) {
-    <span class="rating__value">{{ value() }}/{{ max() }}</span>
+    <span class="rating__value">{{ formatNumber(value()) }}/{{ formatNumber(max()) }}</span>
   }
 </div>

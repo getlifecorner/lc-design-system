@@ -31,7 +31,7 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { GalleryComponent } from './gallery/gallery.component';
 import { DocumentViewerComponent } from './document-viewer/document-viewer.component';
 import { DependencyViewerComponent } from './dependency-viewer/dependency-viewer.component';
-import { RichTextEditorComponent } from './rich-text-editor/rich-text-editor.component';
+import { RichTextEditorComponent, type ToolbarAction } from './rich-text-editor/rich-text-editor.component';
 import { PasswordInputComponent } from './password-input/password-input.component';
 import { EmailInputComponent } from './email-input/email-input.component';
 import { TagInputComponent } from './tag-input/tag-input.component';
@@ -230,6 +230,16 @@ describe('Translatable labels (i18n)', () => {
       'Vorheriger Monat',
       'Nächster Monat',
     ]);
+    // 3.64 (089 review r3 A-2): the hint under the calendar, for the start and then the end date.
+    const day = () => f.nativeElement.querySelector('.lc-drp__day:not(.lc-drp__day--outside)') as HTMLButtonElement;
+    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Select start date');
+    set(f, { selectStartLabel: 'Startdatum wählen' });
+    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Startdatum wählen');
+    day().click();
+    f.detectChanges();
+    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Select end date');
+    set(f, { selectEndLabel: 'Enddatum wählen' });
+    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Enddatum wählen');
   });
 
   describe('lc-datepicker', () => {
@@ -313,6 +323,14 @@ describe('Translatable labels (i18n)', () => {
     expect(text(f.nativeElement, '.lc-stat-trend__sr-only')).toBe(', up, unfavourable');
     set(f, { labels: { up: 'gestiegen', negative: 'ungünstig' } });
     expect(text(f.nativeElement, '.lc-stat-trend__sr-only')).toBe(', gestiegen, ungünstig');
+  });
+
+  it('lc-stat-trend: sparklineAriaLabel names the sparkline, unset it keeps the generated summary (3.64)', () => {
+    const f = create(StatTrendComponent, { value: '4', sparklineData: [2, 3, 3, 4, 3, 4] });
+    const names = () => [attr(f.nativeElement, 'svg.lc-sparkline'), text(f.nativeElement, 'svg.lc-sparkline title')];
+    expect(names()).toEqual(Array(2).fill('Sparkline: 6 points, min 2, max 4, last 4'));
+    set(f, { sparklineAriaLabel: 'Letzte 6 Monate: Minimum 2, Maximum 4, zuletzt 4' });
+    expect(names()).toEqual(Array(2).fill('Letzte 6 Monate: Minimum 2, Maximum 4, zuletzt 4'));
   });
 
   it('lc-spinner: loadingLabel', () => {
@@ -493,6 +511,10 @@ describe('Translatable labels (i18n)', () => {
     ]);
     expect(text(f.nativeElement, '.lc-nc__item-priority')).toBe('Dringend');
     expect(attr(f.nativeElement, '.lc-nc__item-dismiss')).toBe('Ausblenden: Neu');
+    // 3.64 (089 review r3 A-3): the search field's name.
+    expect(attr(f.nativeElement, '.lc-nc__search input')).toBe('Search');
+    set(f, { searchAriaLabel: 'Benachrichtigungen durchsuchen' });
+    expect(attr(f.nativeElement, '.lc-nc__search input')).toBe('Benachrichtigungen durchsuchen');
   });
 
   it('lc-gallery: filter and lightbox labels', () => {
@@ -563,6 +585,57 @@ describe('Translatable labels (i18n)', () => {
     expect(text(f.nativeElement, '.lc-rich-text-editor__footer')).toContain('Wörter');
   });
 
+  it('lc-rich-text-editor: linkPromptLabel is the text of the link dialog (3.64)', () => {
+    const f = create(RichTextEditorComponent);
+    const asked: (string | undefined)[] = [];
+    const before = window.prompt;
+    window.prompt = (message?: string) => {
+      asked.push(message);
+      return null;
+    };
+    try {
+      const link = f.nativeElement.querySelector('[aria-label="Insert Link"]') as HTMLButtonElement;
+      link.click();
+      set(f, { linkPromptLabel: 'Adresse des Links (URL):' });
+      link.click();
+    } finally {
+      window.prompt = before;
+    }
+    expect(asked).toEqual(['Enter URL:', 'Adresse des Links (URL):']);
+  });
+
+  it('lc-rich-text-editor: insertTexts, per action, with the English text as fallback (3.64)', () => {
+    const actions: ToolbarAction[] = [
+      'bold', 'italic', 'underline', 'strikethrough', 'h1', 'h2', 'h3', 'ul', 'ol', 'blockquote', 'code', 'codeblock', 'link', 'image', 'hr',
+    ];
+    const f = create(RichTextEditorComponent, { mode: 'markdown', toolbar: { actions } });
+    const cmp = f.componentInstance;
+    const inserted = (selection = '') =>
+      actions.map((_, i) => {
+        cmp.writeValue(selection);
+        f.detectChanges();
+        const area = f.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+        area.value = selection;
+        area.setSelectionRange(0, selection.length);
+        let value = '';
+        const sub = cmp.contentChange.subscribe((v) => (value = v));
+        (f.nativeElement.querySelectorAll('.lc-rich-text-editor__toolbar-btn')[i] as HTMLButtonElement).click();
+        sub.unsubscribe();
+        return value;
+      });
+    expect(inserted()).toEqual([
+      '**bold text**', '*italic text*', '<u>underlined text</u>', '~~strikethrough~~', '# Heading 1', '## Heading 2', '### Heading 3', '- List item', '1. List item',
+      '> Quote', '`code`', '```\ncode\n```', '[link text](url)', '![alt text](url)', '\n---\n',
+    ]);
+    set(f, { insertTexts: { bold: 'fetter Text', ol: 'Listeneintrag', image: 'Bildbeschreibung', hr: 'nichts' } });
+    const german = inserted();
+    expect([german[0], german[1], german[7], german[8], german[13], german[14]]).toEqual([
+      '**fetter Text**', '*italic text*', '- List item', '1. Listeneintrag', '![Bildbeschreibung](url)', '\n---\n',
+    ]);
+    // A selection always wins.
+    expect(inserted('Dach')[0]).toBe('**Dach**');
+  });
+
   it('lc-password-input: toggle, strength and requirement labels', () => {
     const f = create(PasswordInputComponent, { showStrengthMeter: true, showRequirements: true });
     const toggle = () => f.nativeElement.querySelector('[aria-label="Show password"], [aria-label="Passwort anzeigen"]');
@@ -622,6 +695,18 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '[role="radiogroup"]')).toBe('Rating');
     set(f, { ariaLabel: 'Bewertung' });
     expect(attr(f.nativeElement, '[role="radiogroup"]')).toBe('Bewertung');
+    // 3.64 (089 review r2 L-2): the stars' names, with {value} and {max}.
+    const stars = () => [...f.nativeElement.querySelectorAll('.rating__star')].map((s) => (s as HTMLElement).getAttribute('aria-label'));
+    expect(stars()).toEqual(['1 of 5 stars', '2 of 5 stars', '3 of 5 stars', '4 of 5 stars', '5 of 5 stars']);
+    set(f, { starAriaLabel: '{value} von {max} Sternen', max: 3 });
+    expect(stars()).toEqual(['1 von 3 Sternen', '2 von 3 Sternen', '3 von 3 Sternen']);
+    // 3.64 (089 review r3 A-5): the number's locale, in the names and in `showValue`.
+    set(f, { max: 5, allowHalf: true, showValue: true });
+    f.componentInstance.writeValue(4.5);
+    f.detectChanges();
+    expect([stars()[4], text(f.nativeElement, '.rating__value')]).toEqual(['4.5 von 5 Sternen', '4.5/5']);
+    set(f, { locale: 'de-DE' });
+    expect([stars()[4], text(f.nativeElement, '.rating__value')]).toEqual(['4,5 von 5 Sternen', '4,5/5']);
   });
 
   it('lc-table: selection, sort, filter and pagination labels', () => {

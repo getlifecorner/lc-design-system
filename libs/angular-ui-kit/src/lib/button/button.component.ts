@@ -50,6 +50,12 @@ export type ButtonAriaHasPopup = boolean | 'menu' | 'listbox' | 'tree' | 'grid' 
  */
 export type ButtonShape = 'pill' | 'row';
 
+/**
+ * Hit area of a button (since 3.64): `'visual'` is the button itself, `'touch'`
+ * at least 44 × 44 px below 1024 px viewport width.
+ */
+export type ButtonHitArea = 'visual' | 'touch';
+
 @Component({
   selector: 'lc-button',
   standalone: true,
@@ -296,8 +302,35 @@ export class ButtonComponent {
    */
   readonly shortLabel = input('');
 
+  /**
+   * Hit area below 1024 px viewport width (since 3.64). `'touch'` extends the
+   * area that takes taps and clicks to at least 44 × 44 px, centred on the
+   * button, without changing its look or the layout: `sm` (35.5 px high) gains
+   * 4.25 px above and below, `md` (42 px) 1 px, an icon-only `sm` (30 px) 7 px
+   * on every side. From 1024 px, and where the button is 44 px or more, the
+   * area is the button. Buttons closer than 44 px share the overlap
+   * `44 − (size + gap)` and the later button takes it, so give every button of
+   * a row the same value. An ancestor with `overflow: hidden` clips the
+   * extension. Ignored with `shape="row"`, `inline` and on a flush link, which
+   * keep their own target. `'visual'`: the area is the button.
+   * @default 'visual'
+   */
+  readonly hitArea = input<ButtonHitArea>('visual');
+
   /** The row shape drops these modifiers (it overrides them, since 3.44). */
   protected readonly isRow = computed(() => this.shape() === 'row');
+
+  /**
+   * `hitArea="touch"` on a button that keeps no target of its own: not the row
+   * shape, not `inline`, not a flush link (since 3.64).
+   */
+  protected readonly hitTouch = computed(
+    () =>
+      this.hitArea() === 'touch' &&
+      !this.isRow() &&
+      !this.inline() &&
+      !(this.flush() && this.variant() === 'link' && !this.iconOnly()),
+  );
 
   /** A non-blank `shortLabel` on a button that is not icon-only (since 3.56). */
   protected readonly hasShortLabel = computed(

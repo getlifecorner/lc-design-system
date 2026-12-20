@@ -129,6 +129,13 @@ export class StatTrendComponent {
   /** Color of the sparkline. Auto-matched to trend direction if not set. */
   sparklineColor = input<SparklineColor | undefined>(undefined);
 
+  /**
+   * Accessible name and tooltip of the sparkline (since 3.64), for example
+   * `Last 6 months: min 2, max 4, last 4`. Empty: the generated English summary.
+   * @default ''
+   */
+  sparklineAriaLabel = input<string>('');
+
   /** Optional icon name (Tabler icon). */
   icon = input<string>('');
 
@@ -144,7 +151,8 @@ export class StatTrendComponent {
    * Whether the tile takes the full width of its container (since 3.52): the
    * host becomes `display: block; inline-size: 100%`, so the header reaches the
    * container's end edge. The value row, the change and the 120 px sparkline
-   * keep their size and start position.
+   * keep their size and start position; since 3.64 the change wraps under the
+   * value when both don't fit on one row.
    * @default false
    */
   fullWidth = input(false, { transform: booleanAttribute });

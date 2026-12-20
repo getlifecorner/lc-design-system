@@ -39,4 +39,4 @@ Every finding this release doesn't fix. `queue` = open `must-fix` or `should-fix
 <snippet>
 ```
 
-- **Stories:** <story IDs on design.life-cockpit.de>
+- **Stories:** <story IDs on design.lifecorner.de>; demo: https://design.lifecorner.de/demo/

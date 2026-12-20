@@ -30,7 +30,8 @@ Set the inputs per instance. Static values work with Angular's own i18n
 Labels that are followed by data are prefixes (`dismissAriaLabel` +
 the title, `selectRowAriaLabel` + the row number). Labels with a placeholder
 replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
-(`maxTagsReachedLabel`), `{n}` and `{total}` (`digitAriaLabel`).
+(`maxTagsReachedLabel`), `{n}` and `{total}` (`digitAriaLabel`), `{value}` and
+`{max}` (`starAriaLabel`).
 
 ## Locales
 
@@ -45,6 +46,7 @@ replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
 | `lc-chat` | `locale` | `de-DE` | message times |
 | `lc-log-viewer` | `locale` | `en-US` | line timestamps (24-hour) |
 | `lc-money` (since 3.16) | `locale` | `''`: the app's `LOCALE_ID` (Angular's default `en-US`) | the amount, its currency and sign, and the spoken text („minus 42,17 Euro“); `formatMoney()` takes the same `locale` option |
+| `lc-rating` (since 3.64) | `locale` | `''`: the number as it is (`4.5`) | the value of `showValue` and of the star names (`de-DE`: „4,5/5“, „4,5 von 5 Sternen“) |
 
 Charts format numbers through `formatValue` and describe themselves through a
 generated English summary; set `ariaLabel` to give a chart a translated name.
@@ -70,10 +72,10 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-code-block` | `copyLabel` `Copy`<br />`copyAriaLabel` `Copy code`<br />`copiedLabel` `Copied`<br />`copiedAnnouncement` `Copied to clipboard` |
 | `lc-color-picker` | `ariaLabel` `Color picker`<br />`hexAriaLabel` `Hex color value`<br />`swatchesAriaLabel` `Color swatches` |
 | `lc-combobox` | `clearAriaLabel` `Clear`<br />`createOptionLabel` `Create` |
-| `lc-date-range-picker` | `clearAriaLabel` `Clear`<br />`previousMonthAriaLabel` `Previous month`<br />`nextMonthAriaLabel` `Next month` |
+| `lc-date-range-picker` | `clearAriaLabel` `Clear`<br />`previousMonthAriaLabel` `Previous month`<br />`nextMonthAriaLabel` `Next month`<br />`selectStartLabel` `Select start date` (since 3.64)<br />`selectEndLabel` `Select end date` (since 3.64) |
 | `lc-datepicker` | `clearAriaLabel` `Clear date`<br />`dialogAriaLabel` `Choose date`<br />`previousMonthAriaLabel` `Previous month`<br />`nextMonthAriaLabel` `Next month`<br />`todayLabel` `Today`<br />`selectedAriaLabel` `selected` |
 | `lc-dependency-viewer` | `zoomInLabel` `Zoom in`<br />`zoomOutLabel` `Zoom out`<br />`resetZoomLabel` `Reset`<br />`depthLabel` `Depth:`<br />`childrenLabel` `Children:`<br />`dependsOnLabel` `Depends on:`<br />`dependenciesLabel` `Dependencies:`<br />`regionLabel` `Dependency graph` (since 3.27: the canvas while it scrolls sideways) |
-| `lc-document-viewer` | `zoomOutAriaLabel` `Zoom out`<br />`zoomInAriaLabel` `Zoom in`<br />`resetZoomAriaLabel` `Reset zoom`<br />`downloadAriaLabel` `Download`<br />`fullscreenAriaLabel` `Fullscreen`<br />`exitFullscreenAriaLabel` `Exit fullscreen`<br />`loadingLabel` `Loading document…`<br />`previewUnavailableTitle` `Preview not available`<br />`previewUnavailableMessage` `This file type cannot be previewed.`<br />`downloadFileLabel` `Download file`<br />`untitledLabel` `Document`<br />`markdownTypeLabel` `Markdown`<br />`imageTypeLabel` `Image`<br />`textTypeLabel` `Text`<br />`fileTypeLabel` `File`<br />`loadErrorLabel` `Failed to load document:`<br />`blockedUrlMessage` `This document URL cannot be displayed` |
+| `lc-document-viewer` | `regionLabel` unset: the file name in the toolbar (since 3.64: the scrolling content)<br />`zoomOutAriaLabel` `Zoom out`<br />`zoomInAriaLabel` `Zoom in`<br />`resetZoomAriaLabel` `Reset zoom`<br />`downloadAriaLabel` `Download`<br />`fullscreenAriaLabel` `Fullscreen`<br />`exitFullscreenAriaLabel` `Exit fullscreen`<br />`loadingLabel` `Loading document…`<br />`previewUnavailableTitle` `Preview not available`<br />`previewUnavailableMessage` `This file type cannot be previewed.`<br />`downloadFileLabel` `Download file`<br />`untitledLabel` `Document`<br />`markdownTypeLabel` `Markdown`<br />`imageTypeLabel` `Image`<br />`textTypeLabel` `Text`<br />`fileTypeLabel` `File`<br />`loadErrorLabel` `Failed to load document:`<br />`blockedUrlMessage` `This document URL cannot be displayed` |
 | `lc-drawer` | `closeAriaLabel` `Close drawer` |
 | `lc-email-input` | `requiredMessage` `Email address is required`<br />`invalidMessage` `Please enter a valid email address` |
 | `lc-error-display` | `errorTitleLabel` `Error`<br />`warningTitleLabel` `Warning`<br />`infoTitleLabel` `Information` |
@@ -86,15 +88,16 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-markdown` | `changedMarkerLabel` `(geändert)`<br />`changedSummaryOneLabel` `Abschnitt geändert`<br />`changedSummaryManyLabel` `Abschnitte geändert`<br />`mermaidLoadingLabel` `Rendering Mermaid diagram...`<br />`mermaidErrorLabel` `Mermaid diagram could not be rendered.`<br />`mermaidUnavailableLabel` `Mermaid runtime is not available.` |
 | `lc-modal` | `closeAriaLabel` `Close modal` |
 | `lc-money` (since 3.16) | `minusLabel` `minus`<br />`plusLabel` `plus` (spoken before the amount; the same in German) |
-| `lc-notification-center` | `markAllReadLabel` `Mark all read`<br />`clearAllLabel` `Clear all`<br />`searchPlaceholder` `Search notifications…`<br />`filterAllLabel` `All`<br />`filterErrorLabel` `Error`<br />`filterWarningLabel` `Warning`<br />`filterSuccessLabel` `Success`<br />`filterInfoLabel` `Info`<br />`dismissAriaLabel` `Dismiss notification:`<br />`otherCategoryLabel` `Other`<br />`lowPriorityLabel` `Low`<br />`highPriorityLabel` `High`<br />`urgentPriorityLabel` `Urgent`<br />`justNowLabel` `Just now`<br />`minutesAgoLabel` `{n}m ago`<br />`hoursAgoLabel` `{n}h ago`<br />`daysAgoLabel` `{n}d ago` |
+| `lc-notification-center` | `markAllReadLabel` `Mark all read`<br />`clearAllLabel` `Clear all`<br />`searchPlaceholder` `Search notifications…`<br />`searchAriaLabel` `Search` (since 3.64)<br />`filterAllLabel` `All`<br />`filterErrorLabel` `Error`<br />`filterWarningLabel` `Warning`<br />`filterSuccessLabel` `Success`<br />`filterInfoLabel` `Info`<br />`dismissAriaLabel` `Dismiss notification:`<br />`otherCategoryLabel` `Other`<br />`lowPriorityLabel` `Low`<br />`highPriorityLabel` `High`<br />`urgentPriorityLabel` `Urgent`<br />`justNowLabel` `Just now`<br />`minutesAgoLabel` `{n}m ago`<br />`hoursAgoLabel` `{n}h ago`<br />`daysAgoLabel` `{n}d ago` |
 | `lc-number-input` | `decrementAriaLabel` `Decrease value`<br />`incrementAriaLabel` `Increase value` |
 | `lc-password-input` | `showPasswordAriaLabel` `Show password`<br />`hidePasswordAriaLabel` `Hide password`<br />`strengthLabel` `Password strength:`<br />`weakLabel` `Weak`<br />`fairLabel` `Fair`<br />`goodLabel` `Good`<br />`strongLabel` `Strong`<br />`requirementsAriaLabel` `Password requirements`<br />`minLengthRequirementLabel` `At least 8 characters`<br />`uppercaseRequirementLabel` `One uppercase letter (A-Z)`<br />`lowercaseRequirementLabel` `One lowercase letter (a-z)`<br />`digitRequirementLabel` `One digit (0-9)`<br />`symbolRequirementLabel` `One symbol (!@#$%^&*)`<br />`requirementMetLabel` `(met)`<br />`requirementNotMetLabel` `(not met)` |
-| `lc-rating` | `ariaLabel` `Rating` |
-| `lc-rich-text-editor` | `actionTitles` `{}` (per action)<br />`richModeLabel` `Rich`<br />`richModeTitle` `Rich Text`<br />`markdownModeLabel` `MD`<br />`markdownModeTitle` `Markdown`<br />`splitModeLabel` `Split`<br />`splitModeTitle` `Split View`<br />`markdownEditorAriaLabel` `Markdown editor`<br />`wordsLabel` `words`<br />`charactersLabel` `characters` |
+| `lc-rating` | `ariaLabel` `Rating`<br />`starAriaLabel` `{value} of {max} stars` (since 3.64) |
+| `lc-rich-text-editor` | `actionTitles` `{}` (per action)<br />`insertTexts` `{}` (per action, since 3.64: what the Markdown toolbar inserts without a selection)<br />`linkPromptLabel` `Enter URL:` (since 3.64)<br />`richModeLabel` `Rich`<br />`richModeTitle` `Rich Text`<br />`markdownModeLabel` `MD`<br />`markdownModeTitle` `Markdown`<br />`splitModeLabel` `Split`<br />`splitModeTitle` `Split View`<br />`markdownEditorAriaLabel` `Markdown editor`<br />`wordsLabel` `words`<br />`charactersLabel` `characters` |
 | `lc-search-input` | `clearAriaLabel` `Clear search` |
 | `lc-select` | `clearAriaLabel` `Clear selection`<br />`searchPlaceholder` `Search...`<br />`searchAriaLabel` built-in by context<br />`noOptionsLabel` `No options found` |
 | `lc-sidenav` | `toggleAriaLabel` `Toggle sidebar`<br />`collapseAriaLabel` built-in by context<br />`collapseTitle` `Collapse sidebar`<br />`closeAriaLabel` `Close navigation` |
 | `lc-spinner` | `loadingLabel` `Loading` |
+| `lc-stat-trend` | `sparklineAriaLabel` `''`: the generated English summary (since 3.64)<br />`labels` `{}` (the words of the `sentiment` text) |
 | `lc-table` | `filterPlaceholderLabel` `Filter`<br />`selectAllAriaLabel` `Select all rows`<br />`selectRowAriaLabel` `Select row`<br />`sortedAscendingLabel` `sorted ascending`<br />`sortedDescendingLabel` `sorted descending`<br />`expandRowAriaLabel` `Aufklappen:`<br />`collapseRowAriaLabel` `Einklappen:`<br />`rangeOfLabel` `of`<br />`rowsPerPageAriaLabel` `Rows per page`<br />`previousPageAriaLabel` `Previous page`<br />`nextPageAriaLabel` `Next page`<br />`filterAriaLabel` `Filter by` |
 | `lc-tag-input` | `maxTagsReachedLabel` `Maximum of {max} tags reached`<br />`removeTagAriaLabel` `Remove`<br />`suggestionsAriaLabel` `Suggestions` |
 | `lc-toast-outlet` | `closeAriaLabel` `Close notification` |

@@ -240,6 +240,25 @@
   }
 }
 
+// Since 3.64: below 1024 px the md control and its steppers follow the md
+// field token (44 px there, 40 px from 1024 px). xs, sm and lg keep their
+// rules (they out-weigh these).
+@media (max-width: 1023.98px) {
+  .number-input__button {
+    width: var(--size-interactive-md-height, 2.5rem);
+    height: var(--size-interactive-md-height, 2.5rem);
+  }
+
+  .number-input--no-steppers .number-input__input {
+    height: var(--size-interactive-md-height, 2.5rem);
+  }
+
+  // The md value box fills the control's height (44 px), as xs, sm and lg do.
+  .number-input__input {
+    align-self: stretch;
+  }
+}
+
 @media (forced-colors: active) {
   // 3.48 (request 068, 067-n3): the focus halo is a box-shadow, which forced
   // colours drop, so a focused field showed no focus: a 2 px Highlight

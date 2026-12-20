@@ -47,12 +47,14 @@ pending. Nothing is focusable. Every step's state is read after its label (\`sta
 export default meta;
 type Story = StoryObj<PipelineComponent>;
 
+// A garden project from first visit to care (since 3.64: short labels, so every
+// label fits its column at 320 px; the widest is 35.1 px).
 const steps = [
-  { label: 'Connect', caption: 'Token valid', status: 'complete' as const },
-  { label: 'Checkout', caption: '2 hours ago', status: 'complete' as const },
-  { label: 'Profile', caption: 'Detected', status: 'complete' as const },
-  { label: 'Analyze', caption: 'Running…', status: 'current' as const },
-  { label: 'Graph', caption: 'Out of date', status: 'warning' as const },
+  { label: 'Visit', caption: '12 Oct', status: 'complete' as const },
+  { label: 'Plan', caption: '2 Nov', status: 'complete' as const },
+  { label: 'Offer', caption: 'Signed', status: 'complete' as const },
+  { label: 'Build', caption: 'Week 3 of 6', status: 'current' as const },
+  { label: 'Care', caption: 'Reply due', status: 'warning' as const },
 ];
 
 export const Horizontal: Story = {
@@ -84,14 +86,22 @@ export const Compact: Story = {
 };
 
 export const AllStatuses: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The five statuses in order: `complete` („Done“, check), `current` („Now“), `warning` („Late“), `error` („Error“) and `pending` („Next“, dashed node). Since 3.64 the labels are short, so they stand apart at 360 px.',
+      },
+    },
+  },
   args: {
     orientation: 'horizontal',
     steps: [
-      { label: 'Complete', status: 'complete' },
-      { label: 'Current', status: 'current' },
-      { label: 'Warning', status: 'warning' },
+      { label: 'Done', status: 'complete' },
+      { label: 'Now', status: 'current' },
+      { label: 'Late', status: 'warning' },
       { label: 'Error', status: 'error' },
-      { label: 'Pending', status: 'pending' },
+      { label: 'Next', status: 'pending' },
     ],
   },
   render: (args) => ({
@@ -152,5 +162,32 @@ export const ProgressDe: Story = {
         <lc-pipeline [steps]="steps" [activeStep]="activeStep" [statusLabels]="statusLabels" [orientation]="orientation" />
         <lc-pipeline [steps]="steps" [activeStep]="activeStep" [statusLabels]="statusLabels" [orientation]="orientation" size="sm" />
       </div>`,
+  }),
+};
+
+// ── Since 3.64: long words break inside their column ──────────
+
+const LONG_LABELS_DE = [
+  { label: 'Bestandsaufnahme', status: 'complete' as const },
+  { label: 'Pflanzplanung', status: 'complete' as const },
+  { label: 'Angebot', caption: 'Wartet auf Antwort', status: 'current' as const },
+  { label: 'Bewässerung', status: 'pending' as const },
+  { label: 'Pflegevertrag', status: 'pending' as const },
+];
+
+export const LongLabelsDe: Story = {
+  name: 'Long Labels DE',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.64: a horizontal label or caption wider than its column breaks inside the column (`overflow-wrap: anywhere; hyphens: auto`) instead of running into the next step. German words get hyphens where the page sets `lang="de"`; at 360 px „Bestandsaufnahme“, „Pflanzplanung“ and „Pflegevertrag“ break inside their columns and every label ends at least 12 px plus the gap before the next one. At 1280 px each label is one line. An English word too wide for its column breaks without a hyphen (browsers don\'t hyphenate capitalised English words), so keep horizontal labels short. The vertical orientation is unchanged.',
+      },
+    },
+  },
+  args: { steps: LONG_LABELS_DE, statusLabels: STATUS_LABELS_DE, size: 'md', orientation: 'horizontal' },
+  render: (args) => ({
+    props: args,
+    template: `<div lang="de" style="max-width: 760px;"><lc-pipeline [steps]="steps" [statusLabels]="statusLabels" [size]="size" [orientation]="orientation" /></div>`,
   }),
 };

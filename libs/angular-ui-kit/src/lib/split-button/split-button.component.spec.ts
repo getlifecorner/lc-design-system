@@ -94,7 +94,8 @@ describe('lc-split-button (3.44)', () => {
     expect(face().textContent?.replace(/\s+/g, ' ').trim()).toBe('▣ Speichern');
     expect(face().querySelector('.face-icon')).not.toBeNull();
     expect(face().className).toContain('btn-outline');
-    expect(sorted(caret())).toBe('btn btn-md btn-outline lc-split-button__caret');
+    // 3.64 (request 089, review r1 T-3): + btn-hit-touch, lc-button's hit layer below 1024 px.
+    expect(sorted(caret())).toBe('btn btn-hit-touch btn-md btn-outline lc-split-button__caret');
   });
 
   it('gives the caret its name, aria-haspopup="menu" and aria-expanded (bound in the template)', () => {
@@ -190,7 +191,7 @@ describe('lc-split-button (3.44)', () => {
     expect(sorted(el().querySelector('[role="group"]') as HTMLElement)).toBe(classes.split(' ').sort().join(' '));
     expect(face().classList).toContain(`btn-${variant}`);
     expect(face().classList).toContain(`btn-${size}`);
-    expect(sorted(caret())).toBe(`btn lc-split-button__caret btn-${variant} btn-${size}`.split(' ').sort().join(' '));
+    expect(sorted(caret())).toBe(`btn btn-hit-touch lc-split-button__caret btn-${variant} btn-${size}`.split(' ').sort().join(' '));
   });
 
   it('passes axe, closed and open', async () => {

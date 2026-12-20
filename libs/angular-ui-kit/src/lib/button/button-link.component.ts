@@ -6,7 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import type { ButtonFullWidth, ButtonSize, ButtonTone, ButtonVariant } from './button.component';
+import type { ButtonFullWidth, ButtonHitArea, ButtonSize, ButtonTone, ButtonVariant } from './button.component';
 
 /**
  * `lc-button` styling on a native link: `<a lcButton href="…">`.
@@ -150,6 +150,21 @@ export class ButtonLinkComponent {
    */
   readonly shortLabel = input('');
 
+  /**
+   * Hit area below 1024 px viewport width (since 3.64). `'touch'` extends the
+   * area that takes taps and clicks to at least 44 × 44 px, centred on the
+   * button, without changing its look or the layout: `sm` (35.5 px high) gains
+   * 4.25 px above and below, `md` (42 px) 1 px, an icon-only `sm` (30 px) 7 px
+   * on every side. From 1024 px, and where the button is 44 px or more, the
+   * area is the button. Buttons closer than 44 px share the overlap
+   * `44 − (size + gap)` and the later button takes it, so give every button of
+   * a row the same value. An ancestor with `overflow: hidden` clips the
+   * extension. Ignored with `shape="row"`, `inline` and on a flush link, which
+   * keep their own target. `'visual'`: the area is the button.
+   * @default 'visual'
+   */
+  readonly hitArea = input<ButtonHitArea>('visual');
+
   /** A non-blank `shortLabel` on a link that is not icon-only (since 3.56). */
   protected readonly hasShortLabel = computed(() => this.shortLabel().trim() !== '' && !this.iconOnly());
 
@@ -162,6 +177,14 @@ export class ButtonLinkComponent {
     if (this.inline()) classes.push('btn-inline');
     if (this.flush()) classes.push('btn-flush');
     if (this.variant() === 'outline' && this.tone() === 'primary') classes.push('btn-tone-primary');
+    // Since 3.64: not on `inline` or a flush link, which keep their own target.
+    if (
+      this.hitArea() === 'touch' &&
+      !this.inline() &&
+      !(this.flush() && this.variant() === 'link' && !this.iconOnly())
+    ) {
+      classes.push('btn-hit-touch');
+    }
     return classes.join(' ');
   });
 }

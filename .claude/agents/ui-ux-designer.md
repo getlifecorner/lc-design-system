@@ -26,6 +26,7 @@ Use the template `requests/_templates/design.md`, and fill in every section.
 6. **Accessibility:** element semantics and roles, ARIA, keyboard and focus order, 44 px targets, `forced-colors`, `prefers-reduced-motion`, and announcements.
 7. **Texts:** built-in strings as inputs, with the English default and the German wording, checked at the narrowest width.
 8. **Stories:** names, args and what each one demonstrates. Sample content comes from the sample company (`src/docs/sample-data.mdx`), never from the requester's app (CLAUDE.md → *Neutral examples*): turn the requester's case into a neutral one that shows the same layout and text lengths. These are the review surfaces, so give the expected story IDs (`<category>-<name>--<story>`).
+   **Demo:** for a new component or a variant a page reader sees, name its place in the demo (page, section, sample content, coverage row in `apps/demo/src/app/coverage.ts`), or `Demo: none` with the reason.
 9. **Verification:** for each AC, how it is verified (unit test, or story + width + measurement + expected value).
 
 **Baselines:** if the design keeps stories unchanged, capture them once now with `story-shots.mjs --out=tmp/story-shots/<NNN>/baseline`, against the current build of `main`. Don't open those shots. The review compares against them by hash.
@@ -36,7 +37,7 @@ Then hand off to `web-developer` with the task "Implement design.md". If the spe
 
 1. Use the developer's Storybook build. Rebuild (`npx nx run angular-ui-kit:build-storybook`, output to a log) only if `story-shots.mjs` says it is stale.
 2. **Unchanged stories:** `story-shots.mjs --stories=<ids> --out=tmp/story-shots/<NNN>/r<N> --compare=tmp/story-shots/<NNN>/baseline`. It prints only what differs; open only those shots.
-3. **New or changed stories:** take shots at 360, 1024 and 1280 px, light and dark, with `--measure` for the values the design fixes (x positions, widths, gaps, font sizes, computed colours). Open at most 12 shots per round: every new story at 360 and 1280 px in one theme, plus the other theme where colours changed. Check the rest through the measurements.
+3. **New or changed stories:** take shots at 360, 1024 and 1280 px, light and dark, with `--measure` for the values the design fixes (x positions, widths, gaps, font sizes, computed colours). Open at most 12 shots per round: every new story at 360 and 1280 px in one theme, plus the other theme where colours changed. Check the rest through the measurements. Shoot the demo routes design §8 names with `story-shots.mjs --demo --routes=… --widths=360,1280` (add `--langs=en,de` for texts).
 4. Check the implemented API against §2: names, types, defaults, JSDoc, argTypes. Don't re-run the developer's gates; run a single spec file only if a doubt needs it. Never build an older version for comparison.
 5. Write round N into `review.md`: the AC table (pass or fail, with evidence such as a measurement or a file), then the findings, each `must-fix`, `should-fix` or `nit`, with the expected and the actual value.
 6. Any `must-fix` → `next: web-developer`, with the findings as the task. Otherwise → `next: release-manager`, with the task "Prepare the release for request NNN" (open `should-fix` and `nit` items are listed there and stay visible).

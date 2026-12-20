@@ -37,7 +37,8 @@
     'btn-flush': flush() && !isRow(),
     'btn-tone-primary': variant() === 'outline' && tone() === 'primary',
     'btn-loading': loading(),
-    'btn-row': isRow()
+    'btn-row': isRow(),
+    'btn-hit-touch': hitTouch()
   }"
   (click)="handleClick($event)"
   (focus)="handleFocus()"

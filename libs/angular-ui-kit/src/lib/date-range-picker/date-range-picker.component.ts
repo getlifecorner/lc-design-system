@@ -77,6 +77,18 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   /** Accessible name of the next-month button. */
   readonly nextMonthAriaLabel = input('Next month');
 
+  /**
+   * Hint under the calendar (announced) while the start date is chosen (since 3.64).
+   * @default 'Select start date'
+   */
+  readonly selectStartLabel = input('Select start date');
+
+  /**
+   * Hint under the calendar (announced) while the end date is chosen (since 3.64).
+   * @default 'Select end date'
+   */
+  readonly selectEndLabel = input('Select end date');
+
   readonly rangeChange = output<DateRange>();
 
   protected isOpen = signal(false);
@@ -168,7 +180,31 @@ export class DateRangePickerComponent implements ControlValueAccessor {
       if (!this.isOpen()) return;
       untracked(() => {
         const panel = this.panelEl()?.nativeElement;
-        if (!panel || panel.contains(document.activeElement)) return;
+        if (!panel) return;
+        // Below 1024 px the panel can be wider than the room beside the field: keep it 8 px
+        // inside the box that clips or scrolls it (a dialog's body, a drawer), else inside
+        // the page. Before the focus, which would scroll that box or the page sideways. The
+        // panel is new on each opening.
+        if (window.innerWidth < 1024) {
+          const page = document.documentElement.clientWidth;
+          let from = 0;
+          let to = page;
+          for (let el = panel.parentElement; el && el !== document.body; el = el.parentElement) {
+            if (getComputedStyle(el).overflowX === 'visible') continue;
+            const x = el.getBoundingClientRect().left + el.clientLeft;
+            from = Math.max(0, x);
+            to = Math.min(page, x + el.clientWidth);
+            break;
+          }
+          // From the width read once, so a transition can't falsify it. 280 px is the
+          // panel's width from 1024 px (and everywhere before 3.64).
+          const { left, width } = panel.getBoundingClientRect();
+          const max = Math.max(280, to - from - 16);
+          panel.style.maxWidth = `${max}px`;
+          const shift = Math.min(left + Math.min(width, max) - (to - 8), left - from);
+          if (shift > 0) panel.style.left = `${-shift}px`;
+        }
+        if (panel.contains(document.activeElement)) return;
         const target =
           panel.querySelector<HTMLButtonElement>('.lc-drp__day--start:not(:disabled)') ??
           panel.querySelector<HTMLButtonElement>('.lc-drp__day--today:not(:disabled)') ??

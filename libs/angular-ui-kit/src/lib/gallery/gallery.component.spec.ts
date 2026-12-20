@@ -488,4 +488,65 @@ describe('GalleryComponent', () => {
       }
     });
   });
+
+  /**
+   * 3.64 (request 089, review r2 D-5): a zoomed-in image is a named tab stop that
+   * the arrow keys scroll; the zoom changes its layout size.
+   */
+  describe('lightbox zoom (3.64)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const content = () => el().querySelector('.gallery__lightbox-content') as HTMLElement;
+    const image = () => el().querySelector('.gallery__lightbox-image') as HTMLElement;
+    const region = () => [content().getAttribute('tabindex'), content().getAttribute('role'), content().getAttribute('aria-label')];
+    const press = (label: string) => {
+      (el().querySelector(`[aria-label="${label}"]`) as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+    const open = () => {
+      fixture.detectChanges();
+      (el().querySelector('.gallery__item') as HTMLElement).click();
+      fixture.detectChanges();
+    };
+
+    it('is a region with the image\'s alt only above 100 %, the zoom a layout factor without a transform', () => {
+      host.items = [{ src: '/img/1.jpg', alt: 'Roof garden' }];
+      open();
+      expect([region(), image().style.getPropertyValue('--gallery-zoom'), image().style.transform]).toEqual([[null, null, null], '1', '']);
+      press('Zoom in');
+      expect([region(), image().style.getPropertyValue('--gallery-zoom')]).toEqual([['0', 'region', 'Roof garden'], '1.25']);
+      press('Reset zoom');
+      expect(region()).toEqual([null, null, null]);
+    });
+
+    it('takes the lightbox\'s name without an alt', () => {
+      host.items = [{ src: '/img/1.jpg' }];
+      open();
+      press('Zoom in');
+      expect(region()).toEqual(['0', 'region', 'Image lightbox']);
+    });
+
+    it('left and right scroll the focused image and change it everywhere else; Escape still closes', () => {
+      host.items = [
+        { src: '/img/1.jpg', alt: 'One' },
+        { src: '/img/2.jpg', alt: 'Two' },
+      ];
+      open();
+      press('Zoom in');
+      const key = (target: HTMLElement, name: string) => {
+        const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        fixture.detectChanges();
+        return event.defaultPrevented;
+      };
+      content().focus();
+      expect(key(content(), 'ArrowRight')).toBe(false);
+      expect(image().getAttribute('src')).toBe('/img/1.jpg');
+      key(el().querySelector('[aria-label="Zoom in"]') as HTMLElement, 'ArrowRight');
+      expect(image().getAttribute('src')).toBe('/img/2.jpg');
+      press('Zoom in');
+      content().focus();
+      key(content(), 'Escape');
+      expect(el().querySelector('.gallery__lightbox')).toBeNull();
+    });
+  });
 });

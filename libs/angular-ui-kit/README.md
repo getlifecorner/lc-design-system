@@ -6,12 +6,13 @@ Angular UI component library for the **LifeCorner Design System** — 111 access
 
 | | |
 |---|---|
-| 📖 **Live documentation & Storybook** | https://design.life-cockpit.de (moves to `design.lifecorner.de` once that domain is registered) |
-| 🤖 **MCP server for AI agents** | https://design.life-cockpit.de/mcp |
+| 📖 **Live documentation & Storybook** | https://design.lifecorner.de |
+| 🧪 **Demo app** | https://design.lifecorner.de/demo/ (a sample company's workspace built from the kit) |
+| 🤖 **MCP server for AI agents** | https://design.lifecorner.de/mcp |
 | 📦 **npm package** | https://www.npmjs.com/package/@lifecorner/angular-ui-kit |
 | 🐙 **Source code** | https://github.com/getlifecorner/lc-design-system |
 
-> **Renamed in 3.3.0.** Up to 3.2.x this package was `@life-cockpit/angular-ui-kit` (now deprecated). Replace the import and `@use` paths with `@lifecorner/angular-ui-kit`; the `lc-` selectors, `LC_*` tokens and the API stay the same. The docs site and the MCP endpoint stay on `design.life-cockpit.de` until `lifecorner.de` is registered, then move to `design.lifecorner.de`.
+> **Renamed in 3.3.0.** Up to 3.2.x this package was `@life-cockpit/angular-ui-kit` (now deprecated). Replace the import and `@use` paths with `@lifecorner/angular-ui-kit`; the `lc-` selectors, `LC_*` tokens and the API stay the same. Since 3.64 the docs site and the MCP endpoint are on `design.lifecorner.de`; the old host redirects its pages and still answers `/mcp`.
 
 ## Installation
 
@@ -298,13 +299,13 @@ All components react to a density token cascade. Set the density on any ancestor
 </div>
 ```
 
-See the *Design Tokens → Density* section on https://design.life-cockpit.de for the full token reference.
+See the *Design Tokens → Density* section on https://design.lifecorner.de for the full token reference.
 
 ## MCP Server for AI Agents
 
 The design system ships with a hosted **Model Context Protocol** server that lets AI coding agents (Copilot, Claude, Cursor, etc.) discover components, props, variants and usage examples without hallucinating.
 
-**Endpoint:** `https://design.life-cockpit.de/mcp`
+**Endpoint:** `https://design.lifecorner.de/mcp`
 
 ### VS Code / GitHub Copilot
 
@@ -315,7 +316,7 @@ Add to your `.vscode/mcp.json` (or workspace `settings.json`):
   "servers": {
     "lc-design-sys": {
       "type": "http",
-      "url": "https://design.life-cockpit.de/mcp"
+      "url": "https://design.lifecorner.de/mcp"
     }
   }
 }
@@ -327,7 +328,7 @@ Add to your `.vscode/mcp.json` (or workspace `settings.json`):
 {
   "mcpServers": {
     "lc-design-sys": {
-      "url": "https://design.life-cockpit.de/mcp"
+      "url": "https://design.lifecorner.de/mcp"
     }
   }
 }

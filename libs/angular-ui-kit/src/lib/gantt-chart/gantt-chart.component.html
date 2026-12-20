@@ -88,7 +88,9 @@
             (keydown)="onTaskKeydown($event, bar.task)"
           >
             @if (bar.progress > 0) {
-              <div class="lc-gantt__bar-progress" [style.width.%]="bar.progress"></div>
+              <div class="lc-gantt__bar-track">
+                <div class="lc-gantt__bar-progress" [style.width.%]="bar.progress"></div>
+              </div>
             }
             <span class="lc-gantt__bar-label">{{ bar.task.title }}</span>
           </div>

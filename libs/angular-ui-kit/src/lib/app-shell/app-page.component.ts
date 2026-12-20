@@ -46,7 +46,7 @@ export type AppPageContentWidth = 'default' | 'wide';
  * centred at a reading width, and an optional right column docked to the
  * window's right edge.
  *
- * - `<main [id]="mainId">` holds the default slot as a column (24 px apart,
+ * - `<main [id]="mainId" tabindex="-1">` holds the default slot as a column (24 px apart,
  *   40 px from 1024 px), centred and capped at `contentMaxWidth` (880 px of
  *   content). Side padding 24 · 32 · 48 · 56 · 72 · 96 px at 360 · 640 ·
  *   1024 · 1280 · 1440 · 1920 px.
@@ -131,7 +131,12 @@ export type AppPageContentWidth = 'default' | 'wide';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppPageComponent {
-  /** Id of the `<main>` element (the skip link's target). */
+  /**
+   * Id of the `<main>` element (the skip link's target). Since 3.64 the
+   * `<main>` is focusable for focus after a route change (`tabindex="-1"`,
+   * not in the tab order, no focus ring): `document.getElementById(id).focus()`.
+   * @default 'main'
+   */
   readonly mainId = input('main');
 
   /**

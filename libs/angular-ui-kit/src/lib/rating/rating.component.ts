@@ -51,7 +51,10 @@ export type RatingSize = 'sm' | 'md' | 'lg';
 export class RatingComponent implements ControlValueAccessor {
   private static nextId = 0;
 
-  /** Maximum number of stars */
+  /**
+   * Maximum number of stars. Below 1024 px a star is 44 px wide; more stars than
+   * fit at 44 px share the row, at least 24 px each (since 3.64).
+   */
   max = input<number>(5);
 
   /** Size variant */
@@ -74,6 +77,20 @@ export class RatingComponent implements ControlValueAccessor {
 
   /** Accessible name of the star group when no visible `label` is set. */
   ariaLabel = input('Rating');
+
+  /**
+   * Accessible name of each star; `{value}` and `{max}` are replaced
+   * (since 3.64), for example `{value} von {max} Sternen`.
+   * @default '{value} of {max} stars'
+   */
+  starAriaLabel = input('{value} of {max} stars');
+
+  /**
+   * BCP 47 locale of the number in `showValue` and in the star names
+   * (since 3.64): `de-DE` shows `4,5/5`. Empty: the number as it is (`4.5/5`).
+   * @default ''
+   */
+  locale = input<string>('');
 
   /** Emits the selected rating */
   ratingChange = output<number>();
@@ -140,7 +157,13 @@ export class RatingComponent implements ControlValueAccessor {
   protected starLabel(star: number): string {
     const val = this.value();
     const shown = this.isStarChecked(star) && val !== star ? val : star;
-    return `${shown} of ${this.max()} stars`;
+    return this.starAriaLabel().replace('{value}', this.formatNumber(shown)).replace('{max}', this.formatNumber(this.max()));
+  }
+
+  /** A number in `locale`, or as it is without one. */
+  protected formatNumber(value: number): string {
+    const locale = this.locale();
+    return locale ? value.toLocaleString(locale) : String(value);
   }
 
   /**

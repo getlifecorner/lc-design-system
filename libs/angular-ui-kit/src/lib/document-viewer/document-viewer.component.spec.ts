@@ -3,6 +3,8 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentViewerComponent, DocumentType } from './document-viewer.component';
 import { CodeBlockLanguage } from '../code-block/code-block.component';
 import { provideHttpClient, withXhr } from '@angular/common/http';
+import { resolve } from 'path';
+import { compile } from 'sass';
 
 @Component({
   standalone: true,
@@ -412,5 +414,141 @@ describe('DocumentViewerComponent', () => {
     fixture.detectChanges();
     const viewer = fixture.nativeElement.querySelector('.doc-viewer');
     expect(viewer.style.height).toBe('300px');
+  });
+
+  /**
+   * 3.64 (request 089, review r2 D-1, D-4): the scrolling document is a named
+   * tab stop; the zoom changes the layout size, so every edge can be scrolled to.
+   */
+  describe('content region and zoom (3.64)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const region = (selector: string) => {
+      const node = el().querySelector(selector) as HTMLElement;
+      return [node.getAttribute('tabindex'), node.getAttribute('role'), node.getAttribute('aria-label')];
+    };
+    const NONE = [null, null, null];
+    const CONTENT = '.doc-viewer__content';
+    const IMAGE = '.doc-viewer__image-container';
+    const press = (label: string) => {
+      (el().querySelector(`[aria-label="${label}"]`) as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+
+    it.each(['markdown', 'text'] as DocumentType[])('a %s document is always a stop, named by the file name', (type) => {
+      host.content.set('Text');
+      host.type.set(type);
+      host.filename.set('notes.md');
+      fixture.detectChanges();
+      expect(region(CONTENT)).toEqual(['0', 'region', 'notes.md']);
+    });
+
+    it('the name is regionLabel, then the file name, then untitledLabel; an empty regionLabel falls through', () => {
+      const viewer = TestBed.createComponent(DocumentViewerComponent);
+      const name = () => (viewer.nativeElement as HTMLElement).querySelector(CONTENT)?.getAttribute('aria-label');
+      viewer.componentRef.setInput('content', 'Text');
+      viewer.componentRef.setInput('type', 'text');
+      viewer.detectChanges();
+      expect(name()).toBe('Document');
+      viewer.componentRef.setInput('filename', 'app.log');
+      viewer.detectChanges();
+      expect(name()).toBe('app.log');
+      viewer.componentRef.setInput('regionLabel', 'Inhalt des Protokolls');
+      viewer.detectChanges();
+      expect(name()).toBe('Inhalt des Protokolls');
+      viewer.componentRef.setInput('regionLabel', '');
+      viewer.detectChanges();
+      expect(name()).toBe('app.log');
+    });
+
+    it('code and PDF bring their own stop; no preview, an error and loading have none', () => {
+      host.content.set('const a = 1;');
+      host.type.set('code');
+      fixture.detectChanges();
+      expect(region(CONTENT)).toEqual(NONE);
+      host.content.set('');
+      host.type.set('pdf');
+      host.src.set('/report.pdf');
+      fixture.detectChanges();
+      expect(region(CONTENT)).toEqual(NONE);
+      host.type.set('auto');
+      host.src.set('/archive.zip');
+      fixture.detectChanges();
+      expect(region(CONTENT)).toEqual(NONE);
+      // An error (no source at all).
+      host.type.set('text');
+      host.src.set('');
+      fixture.detectChanges();
+      expect(el().querySelector('.doc-viewer__error')).toBeTruthy();
+      expect(region(CONTENT)).toEqual(NONE);
+    });
+
+    it('a document still loading is no stop, a loaded one is', async () => {
+      let finish: (text: string) => void = () => undefined;
+      const original = globalThis.fetch;
+      globalThis.fetch = jest.fn(() => new Promise((resolve) => (finish = (text) => resolve({ ok: true, text: async () => text } as Response)))) as typeof fetch;
+      try {
+        host.src.set('/notes.txt');
+        fixture.detectChanges();
+        expect(el().querySelector('.doc-viewer__loading')).toBeTruthy();
+        expect(region(CONTENT)).toEqual(NONE);
+        finish('Loaded');
+        await new Promise((resolve) => setTimeout(resolve));
+        fixture.detectChanges();
+        expect(region(CONTENT)).toEqual(['0', 'region', 'notes.txt']);
+      } finally {
+        globalThis.fetch = original;
+      }
+    });
+
+    it('an image is a stop only while it is zoomed in; the zoom is a layout factor, no transform', () => {
+      host.src.set('/plan.png');
+      host.filename.set('plan.png');
+      fixture.detectChanges();
+      const image = () => el().querySelector('.doc-viewer__image') as HTMLElement;
+      const factor = () => image().style.getPropertyValue('--doc-viewer-zoom');
+      expect([region(IMAGE), region(CONTENT), factor(), image().style.transform]).toEqual([NONE, NONE, '1', '']);
+      press('Zoom in');
+      expect([region(IMAGE), factor()]).toEqual([['0', 'region', 'plan.png'], '1.25']);
+      press('Zoom out');
+      expect([region(IMAGE), factor()]).toEqual([NONE, '1']);
+      press('Zoom out');
+      expect([region(IMAGE), factor()]).toEqual([NONE, '0.75']);
+    });
+
+    describe('styles', () => {
+      const css = compile(resolve(__dirname, 'document-viewer.component.scss')).css;
+
+      it('the ring is inset and follows the frame\'s corners; the document lies under it', () => {
+        expect(css).toMatch(/\.doc-viewer__content \{[^}]*isolation: isolate;/);
+        expect(css).toMatch(
+          /\.doc-viewer__content:focus-visible, \.doc-viewer__image-container:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;/,
+        );
+        expect(css).toMatch(/border-end-start-radius: 7px;\s*border-end-end-radius: 7px;/);
+        expect(css).toMatch(/\.doc-viewer__content:first-child:focus-visible,[^{]*\{\s*border-radius: 7px;/);
+        for (const part of ['markdown', 'text']) expect(css).toMatch(new RegExp(`\\.doc-viewer__${part} \\{\\s*position: relative;\\s*z-index: -1;`));
+        const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+        expect(forced).toMatch(/\.doc-viewer__content:focus-visible,\s*\.doc-viewer__image-container:focus-visible \{\s*outline-color: Highlight;/);
+      });
+
+      it('the text preview has no block of its own (the global pre is a dark fill in both themes)', () => {
+        const text = css.match(/\.doc-viewer__text \{[^}]*\}/)?.[0] ?? '';
+        expect(text).toMatch(/border-radius: 0;\s*background: transparent;\s*overflow: visible;/);
+      });
+
+      it('the zoomed image grows in the layout and starts at the scroll origin', () => {
+        expect(css).toMatch(/\.doc-viewer__image-container \{\s*display: flex;\s*align-items: flex-start;\s*justify-content: flex-start;/);
+        const image = css.match(/\.doc-viewer__image \{[^}]*\}/)?.[0] ?? '';
+        for (const rule of [
+          'flex: none;',
+          'max-width: calc(100% * var(--doc-viewer-zoom, 1));',
+          'max-height: calc(100% * var(--doc-viewer-zoom, 1));',
+          'margin: auto;',
+          'zoom: var(--doc-viewer-zoom, 1);',
+        ]) {
+          expect(image).toContain(rule);
+        }
+        expect(image).not.toMatch(/transform/);
+      });
+    });
   });
 });

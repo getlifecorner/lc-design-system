@@ -108,7 +108,7 @@ export const Default: Story = {
             <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">2h ago</span>
-                <span>Marlene pushed 3 commits to <strong>feature/auth</strong></span>
+                <span>Mika pushed 3 commits to <strong>feature/auth</strong></span>
               </div>
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">5h ago</span>
@@ -116,7 +116,7 @@ export const Default: Story = {
               </div>
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">1d ago</span>
-                <span>Aylin merged PR <strong>#89</strong></span>
+                <span>Mika merged PR <strong>#89</strong></span>
               </div>
             </div>
           </div>
@@ -286,7 +286,7 @@ export const KeyboardFocus: Story = {
           <p style="margin: 0; color: var(--color-text-secondary);">This project is in the development phase: 12 of 15 tasks of this sprint are done.</p>
         </lc-tab>
         <lc-tab label="Activity">
-          <p style="margin: 0; color: var(--color-text-secondary);">Marlene pushed 3 commits to feature/auth.</p>
+          <p style="margin: 0; color: var(--color-text-secondary);">Mika pushed 3 commits to feature/auth.</p>
         </lc-tab>
       </lc-tabs>`,
   }),

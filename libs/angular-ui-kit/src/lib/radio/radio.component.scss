@@ -232,3 +232,25 @@
     background-color: GrayText;
   }
 }
+
+// Since 3.64: below 1024 px the label row (box and text) is at least 44 px
+// high, its content centred, so every size is a 44 px target. The help and error
+// text move up into the row's spare height, 5 px under the text (4 from 1024 px);
+// the positioned label stays on top and keeps the taps.
+@media (max-width: 1023.98px) {
+  .radio-label {
+    min-block-size: 44px;
+    align-items: center;
+  }
+
+  .radio-help-text,
+  .radio-error-message {
+    margin-top: -0.25rem;
+  }
+
+  // A label that wraps fills the row, so it has no spare height: this padding
+  // keeps the text below it 4 px away. One line still fits the 44 px row.
+  .radio-label:has(+ .radio-help-text, + .radio-error-message) .radio-label-text {
+    padding-block: 0.5rem;
+  }
+}

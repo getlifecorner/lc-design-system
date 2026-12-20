@@ -265,8 +265,14 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
       // 3.39 (request 059, D-5, folds 057-n1): xs/sm/md got their own
       // `:has(.lc-select__clear)` padding (select.clearable.spec.ts pins it);
       // the base paddings above stay those of 3.36.
-      expect(css.match(/:has\(\.lc-select__clear\)/g)?.length).toBe(4);
-      expect(css.match(/\.lc-select__clear::before/g)?.length).toBe(1);
+      // 3.64 (request 089, review r1 T-10): below 1024 px md takes the lg ×
+      // rules, one more `:has()` padding and one more `::before`, both inside
+      // the 1023.98 px block (touch-targets-364.spec.ts pins them).
+      expect(css.match(/:has\(\.lc-select__clear\)/g)?.length).toBe(5);
+      expect(css.match(/\.lc-select__clear::before/g)?.length).toBe(2);
+      const outside = css.replace(/@media \(max-width: 1023\.98px\) \{[\s\S]*?\n\}/g, '');
+      expect(outside.match(/:has\(\.lc-select__clear\)/g)?.length).toBe(4);
+      expect(outside.match(/\.lc-select__clear::before/g)?.length).toBe(1);
     });
   });
 });

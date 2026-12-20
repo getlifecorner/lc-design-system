@@ -479,6 +479,30 @@
   margin-inline-start: var(--spacing-1);
 }
 
+// Since 3.64: below 1024 px the md field is 44 px high (the md size tokens), so
+// its × takes the lg rules: taps on 44 × 44 px through an unpainted ::before
+// that ends at the chevron's left edge, and the lg room before it, so a long
+// value's ellipsis ends 4 px before the × box. The box, its hover fill and its
+// focus ring stay 24 px.
+@media (max-width: 1023.98px) {
+  .lc-select--md .lc-select__clear {
+    margin-right: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, (100% - 44px) / 2);
+    }
+  }
+
+  .lc-select.lc-select--md:has(.lc-select__clear) {
+    padding-right: calc(
+      var(--spacing-3) + 1.25rem + var(--spacing-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
+        max(0px, (44px - 1.5rem) / 2)
+    );
+  }
+}
+
 // Forced colours keep the highlight ring in the system focus colour.
 @media (forced-colors: active) {
   .lc-select__option.lc-select__option--highlighted {

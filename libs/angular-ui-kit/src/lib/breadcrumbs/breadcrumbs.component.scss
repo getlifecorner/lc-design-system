@@ -140,3 +140,24 @@
     max-width: 150px;
   }
 }
+
+// Since 3.64: below 1024 px a link takes taps on at least 44 px of height: block
+// padding up to 44 px, taken back by the same negative margin, so the row and
+// the link's look (its hover fill grows, the text stays) keep their place; it
+// keeps `overflow: hidden` for the ellipsis. Wrapped rows are 12 px apart (a 30 px
+// pitch, 22 before), so a lower row's link never covers the centre of the one above;
+// the focus ring sits inside the taller box, 6 px above the text.
+@media (max-width: 1023.98px) {
+  .lc-breadcrumbs {
+    row-gap: 0.75rem;
+  }
+
+  .lc-breadcrumbs__link {
+    padding-block: max(var(--spacing-1), calc((44px - 1lh) / 2));
+    margin-block: calc(-1 * max(var(--spacing-1), calc((44px - 1lh) / 2)));
+
+    &:focus-visible {
+      outline-offset: -7px;
+    }
+  }
+}

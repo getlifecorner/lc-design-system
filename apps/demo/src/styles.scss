@@ -1,0 +1,275 @@
+// The demo's styles: the kit's global styles plus the page layout of the
+// sample app. Tokens only; no `::ng-deep`, no `!important` and no selector on a
+// kit inner class (a kit gap goes to the inbox, not here).
+@use '@lifecorner/angular-ui-kit/styles';
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+// ── Text ────────────────────────────────────────────────────────────
+
+.demo-h1 {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.demo-h2 {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.demo-h3 {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-lg);
+}
+
+.demo-modal-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.demo-muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.demo-strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.demo-link {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+.demo-link--target {
+  // A link in a table cell or a list row: 44 px high, so it is a touch target of its own.
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--spacing-11);
+  min-inline-size: var(--spacing-11);
+}
+
+.demo-break {
+  // Long words break only when they don't fit alone, so a table column keeps its
+  // longest word and the table scrolls inside its own region at 360 px. At least
+  // 9rem wide: two words such as „Hotel Morgenbucht“ take two lines, not four.
+  display: inline-block;
+  min-inline-size: 9rem;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.demo-footer__notice {
+  margin: var(--spacing-4) 0 0;
+  color: var(--color-text-secondary);
+}
+
+// ── Page blocks ─────────────────────────────────────────────────────
+
+.demo-public {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.demo-public__main {
+  flex: 1 0 auto;
+}
+
+// Focusable for focus after a route change, as lc-app-page's <main>: no ring on a landmark.
+.demo-public__main:focus {
+  outline: none;
+}
+
+.demo-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.demo-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-width: 0;
+}
+
+.demo-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+
+  .demo-h2 {
+    margin: 0;
+  }
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+
+.demo-row--end {
+  justify-content: flex-end;
+}
+
+.demo-grid-2,
+.demo-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+}
+
+.demo-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.demo-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding-block-end: var(--spacing-6); // the kit's tab panel spacing above
+  min-width: 0;
+}
+
+.demo-popover {
+  max-width: 16rem;
+
+  p {
+    margin: 0 0 var(--spacing-2);
+  }
+}
+
+// ── Start page ──────────────────────────────────────────────────────
+
+.demo-cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  max-width: 28rem;
+  margin-block-start: var(--spacing-6);
+}
+
+.demo-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+}
+
+// ── Overview ────────────────────────────────────────────────────────
+
+.demo-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-4);
+}
+
+.demo-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4);
+}
+
+.demo-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+}
+
+// ── Projects ────────────────────────────────────────────────────────
+
+.demo-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.demo-filters-inline {
+  display: none;
+}
+
+.demo-step-body {
+  padding-block: var(--spacing-6) 0;
+}
+
+// ── Project page: the assistant inside main below 1280 px ────────────
+
+.demo-inline-chat__frame {
+  height: 32rem;
+}
+
+.demo-aside-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+// ── Components page ─────────────────────────────────────────────────
+
+.demo-components {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-components__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-1) var(--spacing-2);
+  padding-block: var(--spacing-3);
+  border-block-end: 1px solid var(--color-border-subtle);
+}
+
+// ── Breakpoints (360 first) ─────────────────────────────────────────
+
+@media (min-width: 768px) {
+  .demo-grid-2,
+  .demo-two,
+  .demo-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .demo-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .demo-filters-inline {
+    display: block;
+  }
+
+  .demo-filters-button {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .demo-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .demo-inline-chat {
+    display: none;
+  }
+}

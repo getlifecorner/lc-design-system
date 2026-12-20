@@ -12,13 +12,17 @@ import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
 import { CalloutComponent } from '@lifecorner/angular-ui-kit/callout';
 import { ChatComponent } from '@lifecorner/angular-ui-kit/chat';
 import { DateRangePickerComponent } from '@lifecorner/angular-ui-kit/date-range-picker';
+import { DocumentViewerComponent } from '@lifecorner/angular-ui-kit/document-viewer';
 import { EmailInputComponent } from '@lifecorner/angular-ui-kit/email-input';
+import { GalleryComponent } from '@lifecorner/angular-ui-kit/gallery';
 import { HeaderComponent } from '@lifecorner/angular-ui-kit/header';
 import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card';
 import { NotificationCenterComponent } from '@lifecorner/angular-ui-kit/notification-center';
 import { NumberInputComponent } from '@lifecorner/angular-ui-kit/number-input';
 import { PasswordInputComponent } from '@lifecorner/angular-ui-kit/password-input';
 import { PipelineComponent } from '@lifecorner/angular-ui-kit/pipeline';
+import { FileUploadComponent } from '@lifecorner/angular-ui-kit/file-upload';
+import { TreeViewComponent } from '@lifecorner/angular-ui-kit/tree-view';
 import { RatingComponent } from '@lifecorner/angular-ui-kit/rating';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { LogViewerComponent } from '@lifecorner/angular-ui-kit/log-viewer';
@@ -157,6 +161,37 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
       expect(unused).toEqual([]);
     });
 
+    // 3.64 (request 089, review r2 G-4): the scan above skips a name the inline
+    // set doesn't know, which hid five fetched glyphs and `code-bracket`, a name
+    // Tabler doesn't have (a placeholder). So every literal a kit template hands
+    // to `lc-icon`, and every type icon of lc-document-viewer, must resolve.
+    it('draws no glyph the inline set lacks: every literal of a kit lc-icon and every TYPE_ICONS value resolves', () => {
+      const literals: string[] = [];
+      const unresolved: string[] = [];
+      const check = (where: string, name: string, variant: 'outline' | 'solid') => {
+        literals.push(name);
+        if (!resolveInlineGlyph(name, variant)) unresolved.push(`${where}: ${variant} '${name}'`);
+      };
+      for (const folder of kitFolders) {
+        for (const { file, code } of sourcesOf(folder)) {
+          const where = `${folder}/${file}`;
+          for (const [tag] of code.matchAll(/<lc-icon\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+            const variant = /\svariant="solid"/.test(tag) ? 'solid' : 'outline';
+            const plain = tag.match(/\sname="([^"]+)"/)?.[1];
+            if (plain) check(where, plain, variant);
+            // A binding: only the results of a ternary or fallback are names, not what it compares.
+            const bound = tag.match(/\s\[name\]="([^"]+)"/)?.[1] ?? '';
+            for (const [, name] of bound.matchAll(/(?:^|\?\?|\|\||\?|:)\s*'([^']+)'/g)) check(where, name, variant);
+          }
+          const types = code.match(/const TYPE_ICONS[^{]*\{([^}]*)\}/)?.[1] ?? '';
+          for (const [, name] of types.matchAll(/:\s*'([^']+)'/g)) check(`${where} TYPE_ICONS`, name, 'outline');
+        }
+      }
+      expect(literals.length).toBeGreaterThan(90);
+      expect(literals).toEqual(expect.arrayContaining(['photo', 'code', 'arrows-pointing-in', 'arrow-down-tray', 'bell']));
+      expect(unresolved).toEqual([]);
+    });
+
     // 3.19.1 (request 025, 024 review): an lc-icon without `decorative` or
     // `ariaLabel` renders an unnamed `role="img"` (axe svg-img-alt). Every tag
     // in a kit template, inline ones included, says which it is.
@@ -259,6 +294,74 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
         { label: 'C', status: 'error' },
       ];
       expectOwnGlyphs(render(PipelineComponent, { steps }), 3);
+    });
+
+    // 3.64 (request 089, review r1 G-1): these glyphs were fetched from LC_ICON_BASE_PATH.
+    it('lc-pipeline: the current step\'s point', () => {
+      const fixture = render(PipelineComponent, { steps: [{ label: 'A', status: 'current' }] });
+      expectOwnGlyphs(fixture, 1);
+      const svg = (fixture.nativeElement as HTMLElement).querySelector('lc-icon .icon-container > svg') as Element;
+      expect(pathsOf(svg)).toEqual(pathsOf(ICONS.ICON_POINT.svg));
+    });
+
+    it('lc-tree-view: fold-down, fold-up, folder, folder-open and file-type-pdf', () => {
+      const nodes = [
+        { id: 'a', name: 'Plans', expanded: true, children: [{ id: 'a1', name: 'roof.pdf' }] },
+        { id: 'b', name: 'Photos', children: [{ id: 'b1', name: 'site.txt' }] },
+      ];
+      const fixture = render(TreeViewComponent, { nodes });
+      expectOwnGlyphs(fixture, 5);
+      const drawn = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('lc-icon .icon-container > svg')).map((svg) =>
+        JSON.stringify(pathsOf(svg)),
+      );
+      for (const icon of [ICONS.ICON_FOLD_DOWN, ICONS.ICON_FOLD_UP, ICONS.ICON_FOLDER, ICONS.ICON_FOLDER_OPEN, ICONS.ICON_FILE_TYPE_PDF]) {
+        expect([icon.name, drawn.includes(JSON.stringify(pathsOf(icon.svg)))]).toEqual([icon.name, true]);
+      }
+    });
+
+    it('lc-file-upload: cloud-arrow-up (cloud-upload)', () => {
+      const fixture = render(FileUploadComponent);
+      expectOwnGlyphs(fixture, 1);
+      const svg = (fixture.nativeElement as HTMLElement).querySelector('lc-icon.file-upload__icon .icon-container > svg') as Element;
+      expect(pathsOf(svg)).toEqual(pathsOf(ICONS.ICON_CLOUD_UPLOAD.svg));
+    });
+
+    // 3.64 (request 089, review r2 G-4).
+    it.each([
+      ['photo, minus, plus, arrows-maximize and download', { src: '/plan.png', type: 'image' }, ['PHOTO', 'MINUS', 'PLUS', 'ARROWS_MAXIMIZE', 'DOWNLOAD']],
+      ['code', { content: 'a', type: 'code' }, ['CODE', 'ARROWS_MAXIMIZE']],
+      ['file and download, in the toolbar and on the button', { src: '/plan.zip' }, ['FILE', 'DOWNLOAD', 'ARROWS_MAXIMIZE']],
+    ])('lc-document-viewer: %s', (_glyphs, inputs, names) => {
+      const fixture = render(DocumentViewerComponent, inputs);
+      expectOwnGlyphs(fixture, names.length);
+      const drawn = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('lc-icon .icon-container > svg')).map((svg) =>
+        JSON.stringify(pathsOf(svg)),
+      );
+      const icons = ICONS as unknown as Record<string, { svg: string }>;
+      for (const name of names) expect([name, drawn.includes(JSON.stringify(pathsOf(icons[`ICON_${name}`].svg)))]).toEqual([name, true]);
+    });
+
+    it('lc-document-viewer: arrows-minimize in full screen', () => {
+      const fixture = render(DocumentViewerComponent, { content: 'a', type: 'text' });
+      (fixture.componentInstance as unknown as { isFullscreen: { set(value: boolean): void } }).isFullscreen.set(true);
+      fixture.detectChanges();
+      expectOwnGlyphs(fixture, 2);
+      const svg = (fixture.nativeElement as HTMLElement).querySelector('.doc-viewer__btn .icon-container > svg') as Element;
+      expect(pathsOf(svg)).toEqual(pathsOf(ICONS.ICON_ARROWS_MINIMIZE.svg));
+    });
+
+    it('lc-gallery: the lightbox\'s download and its other tools', () => {
+      const fixture = render(GalleryComponent, { items: [{ src: '/a.jpg', alt: 'Roof' }] });
+      ((fixture.nativeElement as HTMLElement).querySelector('.gallery__item') as HTMLElement).click();
+      fixture.detectChanges();
+      expectOwnGlyphs(fixture, 5);
+    });
+
+    it('lc-notification-center: the empty list\'s bell', () => {
+      const fixture = render(NotificationCenterComponent, { notifications: [] });
+      const svg = (fixture.nativeElement as HTMLElement).querySelector('.lc-nc__empty-icon .icon-container > svg') as Element;
+      expectOwnGlyphs(fixture, 1);
+      expect(pathsOf(svg)).toEqual(pathsOf(ICONS.ICON_BELL.svg));
     });
 
     it('lc-notification-center: one status glyph per type', () => {

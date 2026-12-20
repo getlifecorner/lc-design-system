@@ -34,6 +34,12 @@ const meta: Meta<StatTrendComponent> = {
         'Words of the screen-reader text when `sentiment` is set: `up`, `down`, `unchanged`, `positive`, `negative`, `neutral`. Missing keys fall back to English (up, down, unchanged, favourable, unfavourable, neutral).',
       table: { defaultValue: { summary: '{}' } },
     },
+    sparklineAriaLabel: {
+      control: 'text',
+      description:
+        'Accessible name and tooltip of the sparkline (since 3.64), for example `Last 6 months: min 2, max 4, last 4`. Empty: the generated English summary.',
+      table: { defaultValue: { summary: "''" } },
+    },
     iconPlacement: {
       control: 'select',
       options: ['end', 'after-label'],
@@ -292,7 +298,8 @@ const DE_LABELS: StatTrendLabels = {
 /**
  * Costs: a rise in costs is bad, so `sentiment="negative"` colours "+3,1 %" in
  * the error colours while the arrow still points up. A screen reader hears
- * "+3,1 %, gestiegen, ungünstig" (German `labels`).
+ * "+3,1 %, gestiegen, ungünstig" (German `labels`), and `sparklineAriaLabel`
+ * (since 3.64) names the line in German.
  */
 export const Costs: Story = {
   args: {
@@ -302,6 +309,7 @@ export const Costs: Story = {
     sentiment: 'negative',
     labels: DE_LABELS,
     sparklineData: [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2],
+    sparklineAriaLabel: 'Letzte 10 Monate: Minimum 44,1, Maximum 48,2, zuletzt 48,2',
   },
   render: (args) => ({
     props: args,
@@ -315,6 +323,7 @@ export const Costs: Story = {
             [sentiment]="sentiment"
             [labels]="labels"
             [sparklineData]="sparklineData"
+            [sparklineAriaLabel]="sparklineAriaLabel"
           ></lc-stat-trend>
         </lc-card>
       </div>

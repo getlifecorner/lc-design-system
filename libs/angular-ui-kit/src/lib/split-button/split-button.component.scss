@@ -71,6 +71,15 @@ lc-split-button {
   z-index: 1;
 }
 
+// Since 3.64: below 1024 px the sm caret is 44 px wide, as at md, and both
+// parts take taps on at least 44 px (the face through hitArea="touch", the
+// caret through lc-button's btn-hit-touch), without overlapping each other.
+@media (max-width: 1023.98px) {
+  .lc-split-button--sm .lc-split-button__caret {
+    min-inline-size: 44px;
+  }
+}
+
 // Filled parts have transparent borders: forced colours show both outlines.
 @media (forced-colors: active) {
   .lc-split-button .btn {

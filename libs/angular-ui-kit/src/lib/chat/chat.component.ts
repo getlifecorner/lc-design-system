@@ -122,6 +122,8 @@ export interface ChatFileAttachEvent {
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
     // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
+    // Since 3.64: a tap on the composer's frame focuses the message field.
+    '(click)': 'onComposerClick($event)',
   },
 })
 /**
@@ -178,6 +180,8 @@ export interface ChatFileAttachEvent {
  * - Since 3.63: `stopActive` with `stoppable` shows the stop button without
  *   `isStreaming` (no typing dots, cursor or badge) and keeps it enabled while
  *   `disabled` locks the field and attach.
+ * - Since 3.64: a tap inside the composer, outside its actions and pending
+ *   attachments, puts the cursor into the message field.
  *
  * @example Basic
  * ```html
@@ -689,6 +693,20 @@ export class ChatComponent {
     };
     focus();
     afterNextRender(focus, { injector: this.injector });
+  }
+
+  /**
+   * A click inside the composer, outside its actions and pending attachments,
+   * puts the cursor into the message field (since 3.64): the whole composer box
+   * is the field's target, not only its 32 px line.
+   */
+  protected onComposerClick(event: MouseEvent): void {
+    if (this.disabled()) return;
+    const target = event.target as Element | null;
+    if (!target?.closest('.lc-chat__composer')) return;
+    if (target.closest('.lc-chat__composer-actions, .lc-chat__pending-attachments, textarea')) return;
+    const field = this.composerInput?.nativeElement;
+    if (field && field.ownerDocument.activeElement !== field) field.focus();
   }
 
   /** Resize the textarea to fit its content so the composer hugs the text. */

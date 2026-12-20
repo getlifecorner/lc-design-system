@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CIRCLE_CHECK, ICON_FILE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CIRCLE_CHECK, ICON_CLOUD_UPLOAD, ICON_FILE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 
 /**
@@ -157,7 +157,7 @@ function matchesToken(file: File, token: string): boolean {
   // Since 3.63: a class on the host, so the picker takes no room also in prerendered HTML.
   host: { '[class.lc-file-upload--picker]': "variant() === 'picker'" },
   imports: [ButtonComponent, IconComponent, ProgressBarComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH])],
+  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CLOUD_UPLOAD])],
   templateUrl: './file-upload.component.html',
   styleUrls: ['./file-upload.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -214,6 +214,7 @@ const EXPECT_IN_HTML = [
   ['page header overline', /class="[^"]*lc-overline[^"]*"[^>]*>\s*Montag, 12\. Oktober/],
   // 3.5 (request 001)
   ['app page busy (AS-12)', /<main(?=[^>]*id="shell-main")(?=[^>]*aria-busy="true")[^>]*>/],
+  ['app page main focusable for focus after a route change (3.64)', /<main(?=[^>]*id="shell-main")(?=[^>]*tabindex="-1")[^>]*>/],
   ['inline icon decorated (AS-14)', /<div[^>]*class="icon-container icon-md icon-outline"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*height="24px")(?=[^>]*role="img")[^>]*>/],
   ['tt: page busy before JS (AS-12)', /<main(?=[^>]*id="tt-main")(?=[^>]*aria-busy="true")[^>]*>/, 'tt/index.html'],
   ['tt: one current sidenav link (AS-16)', oneCurrentSidenavLink, 'tt/index.html'],
@@ -754,6 +755,20 @@ const EXPECT_IN_HTML = [
       && /<li(?=[^>]*\saria-current="step")[^>]*>[^]*?Lesen/.test(s)
       && /Wählen<\/span>(?:<!--[^]*?-->|\s)*<span[^>]*class="lc-pipeline__sr-only"[^>]*>, erledigt<\/span>/.test(s)
       && /\.lc-pipeline--progress[^{]*\.lc-pipeline__step--current[^{]*\.lc-pipeline__label[^{]*\{\s*font-weight:\s*var\(--font-weight-semibold\)/.test(html);
+  }],
+  // 3.64 (request 089, probe-364.ts, AC-13, AC-15): in the server HTML, before JS.
+  ['button hitArea="touch": btn-hit-touch on the inner <button> and on <a lcButton>, not with "visual", the 1023.98 px rule in the CSS', (html) => {
+    const h = html.match(/<div(?=[^>]*\sid="compat-hit-364")[^>]*>([^]*?)<\/div>/)?.[1] ?? '';
+    const buttons = [...h.matchAll(/<button\b[^>]*>/g)].map((m) => m[0]);
+    return buttons.length === 2
+      && /\sclass="[^"]*\bbtn-hit-touch\b/.test(buttons[0])
+      && !/btn-hit-touch/.test(buttons[1])
+      && /<a(?=[^>]*\shref="\/projekte")(?=[^>]*\sclass="[^"]*\bbtn-hit-touch\b)[^>]*>/.test(h)
+      && /@media\s*\((?:max-width:\s*1023\.98px|width\s*<\s*=?\s*1023\.98px)\)\s*\{\s*\.btn\.btn-hit-touch\s*\{\s*position:\s*relative;?\s*\}\s*\.btn\.btn-hit-touch::?before\s*\{/.test(html);
+  }],
+  ['button hitArea="touch" in a chat message footer (prerendered with the agent answer)', (html) => {
+    const c = html.match(/<div(?=[^>]*\sid="compat-chat-364")[^>]*>([^]*?)<\/lc-chat>/)?.[1] ?? '';
+    return /<button(?=[^>]*\sclass="[^"]*\bbtn-hit-touch\b)[^>]*>(?:(?!<\/button>)[^])*Aufgabe öffnen/.test(c);
   }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)

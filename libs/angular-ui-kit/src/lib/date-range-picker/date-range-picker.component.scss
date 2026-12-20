@@ -204,3 +204,56 @@
     color: var(--color-text-tertiary);
   }
 }
+
+// Since 3.64: below 1024 px the trigger (38 px high inside the 40 px field) and the
+// clear button (26 × 38 px) take taps on at least 44 × 44 px through a ::before that
+// paints nothing. The clear button comes later, so its layer wins over the trigger's.
+@media (max-width: 1023.98px) {
+  .lc-drp__trigger {
+    position: relative;
+  }
+
+  .lc-drp__trigger::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+
+  .lc-drp__clear {
+    position: relative;
+  }
+
+  .lc-drp__clear::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+
+  // The panel's days and arrows are 44 px targets: seven 44 px columns, the
+  // padding and the border make 334 px, on a narrower page all but 1rem a side
+  // (at 360 px days of 44.3 px).
+  .lc-drp__dropdown {
+    width: min(calc(100vw - 2rem), 334px);
+    padding: var(--spacing-2);
+  }
+
+  .lc-drp__header {
+    margin-bottom: 0;
+  }
+
+  .lc-drp__nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lc-drp__day {
+    aspect-ratio: auto;
+    height: 44px;
+  }
+
+  .lc-drp__footer {
+    padding-inline: var(--spacing-1);
+  }
+}

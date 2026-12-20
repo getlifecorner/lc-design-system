@@ -1691,7 +1691,7 @@ A page of data sources: end-aligned number columns, a loading button that keeps 
 
 ## [3.16.0] - 2026-10-31
 
-The parts for a page that connects accounts: a money display, switch help text, keyboard table rows with a caption, equal answers on the next-step card, real link rows in lists, and the wallet and bank icons in the inline set. One new entry point, `@lifecorner/angular-ui-kit/money`. No API breaks.
+The parts for a settings page with amounts: a money display, switch help text, keyboard table rows with a caption, equal answers on the next-step card, real link rows in lists, and the wallet and bank icons in the inline set. One new entry point, `@lifecorner/angular-ui-kit/money`. No API breaks.
 
 ### Added
 

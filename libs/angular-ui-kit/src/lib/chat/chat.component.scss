@@ -109,7 +109,11 @@
   max-width: var(--lc-chat-content-width, 46rem);
   margin-inline: auto;
   flex: 1 1 auto;
-  min-height: 0;
+  // 3.64: `auto`, not `0`. A clamped thread (0) stopped at the history's
+  // height, so the history's end padding (`--lc-chat-messages-pad-block`) lay
+  // outside the scroll range and an overflowing chat ended 16 px early. A short
+  // thread still grows (flex) and keeps the bottom anchor.
+  min-height: auto;
   display: flex;
   flex-direction: column;
   gap: var(--lc-chat-thread-gap, var(--spacing-3, 0.75rem));

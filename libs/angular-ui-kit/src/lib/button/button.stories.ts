@@ -147,6 +147,13 @@ same variants and sizes and works without JavaScript (see **Components / Button 
         'Since 3.56: a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Frühzugang" for "Frühzugang anfragen". The accessible name stays the full label (or `ariaLabel`) at every width: the short text is `aria-hidden`, the full label visually hidden but read. For an abbreviation ("EN") set an `ariaLabel` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
       table: { defaultValue: { summary: "''" } },
     },
+    hitArea: {
+      control: 'inline-radio',
+      options: ['visual', 'touch'],
+      description:
+        "Since 3.64: the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the button, without changing its look or the layout (sm 35.5 px gains 4.25 px above and below, md 42 px 1 px, an icon-only sm 7 px on every side). From 1024 px, and where the button is 44 px or more, the area is the button. Buttons closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every button of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `shape=\"row\"`, `inline` and on a flush link",
+      table: { type: { summary: "'visual' | 'touch'" }, defaultValue: { summary: "'visual'" } },
+    },
     clicked: { action: 'clicked', description: 'Emitted when the button is clicked' },
     focused: { action: 'focused', description: 'Emitted when the button receives focus' },
     blurred: { action: 'blurred', description: 'Emitted when the button loses focus' },
@@ -1182,5 +1189,69 @@ export const FullWidthOnMobile: Story = {
         <div><a lcButton variant="outline" size="lg" fullWidth="mobile" href="#so-funktioniert-es">So funktioniert es</a></div>
         <div><lc-button variant="primary" size="lg" fullWidth="mobile" [loading]="true">Wird eingetragen</lc-button></div>
       </div>`,
+  }),
+};
+
+/** Story aid of the hit-area stories: the switch and the outline it draws (not a component input). */
+const showHitAreaArgType = {
+  control: 'boolean',
+  description:
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--color-field-border` (4.83:1 light, 7.31:1 dark on the background). Below 1024 px only, where the area exists',
+  table: { defaultValue: { summary: 'false' } },
+} as const;
+
+/** The outline of `showHitArea`, scoped to the story's wrapper (`data-lc-show-hit`). */
+const showHitAreaStyle = `<style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--color-field-border); }</style>`;
+
+/**
+ * Since 3.64: `hitArea="touch"` gives `sm`, `md`, `xs` and icon-only buttons a
+ * 44 × 44 px hit area below 1024 px, without changing their look.
+ */
+export const HitAreaTouch: StoryObj<ButtonComponent & { showHitArea: boolean }> = {
+  name: 'Hit Area Touch',
+  args: { hitArea: 'touch', showHitArea: false },
+  argTypes: { showHitArea: showHitAreaArgType } as Meta<ButtonComponent>['argTypes'],
+  parameters: {
+    controls: { include: ['hitArea', 'showHitArea'] },
+    docs: {
+      description: {
+        story:
+          "Since 3.64: every button of this story has the control's `hitArea` (`touch`). Below 1024 px each takes taps and clicks on at least 44 × 44 px, centred on the button; the look, the row heights and every position stay as with `'visual'`, and the focus ring follows the visible button. `showHitArea` outlines the extension. Rows, 8 px apart inside a group: two `sm` side by side (hit boxes 44 high, no overlap), two `md` (no overlap), two `sm` stacked (0.5 px overlap, the later button takes it), two `xs` (side by side no overlap, they would share 11 px stacked), icon-only `sm` and `md` (44 × 44; the `sm` row shares 6 px between neighbours). The overlap of two neighbours is `max(0, 44 − (size + gap))`. From 1024 px the hit area is the button. An ancestor with `overflow: hidden` clips the extension.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [IconComponent] },
+    template: `
+      <div [attr.data-lc-show-hit]="showHitArea ? '' : null" style="max-width: 328px; display: flex; flex-direction: column; gap: 24px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <lc-button variant="outline" size="sm" [hitArea]="hitArea">Open task</lc-button>
+          <lc-button variant="ghost" size="sm" [hitArea]="hitArea">Assign</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <lc-button variant="primary" size="md" [hitArea]="hitArea">Save</lc-button>
+          <lc-button variant="outline" size="md" [hitArea]="hitArea">Cancel</lc-button>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+          <lc-button variant="primary" size="sm" [hitArea]="hitArea">Approve plan</lc-button>
+          <lc-button variant="outline" size="sm" [hitArea]="hitArea">Request changes</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <lc-button variant="outline" size="xs" [hitArea]="hitArea">Reply</lc-button>
+          <lc-button variant="outline" size="xs" [hitArea]="hitArea">Forward</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <lc-button variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Edit task" [hitArea]="hitArea"><lc-icon name="pencil" size="sm" [decorative]="true" /></lc-button>
+          <lc-button variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Delete task" [hitArea]="hitArea"><lc-icon name="trash" size="sm" [decorative]="true" /></lc-button>
+          <lc-button variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Share task" [hitArea]="hitArea"><lc-icon name="share" size="sm" [decorative]="true" /></lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <lc-button variant="ghost" size="md" [iconOnly]="true" ariaLabel="Edit task" [hitArea]="hitArea"><lc-icon name="pencil" size="sm" [decorative]="true" /></lc-button>
+          <lc-button variant="ghost" size="md" [iconOnly]="true" ariaLabel="Delete task" [hitArea]="hitArea"><lc-icon name="trash" size="sm" [decorative]="true" /></lc-button>
+          <lc-button variant="ghost" size="md" [iconOnly]="true" ariaLabel="Share task" [hitArea]="hitArea"><lc-icon name="share" size="sm" [decorative]="true" /></lc-button>
+        </div>
+      </div>
+      ${showHitAreaStyle}`,
   }),
 };

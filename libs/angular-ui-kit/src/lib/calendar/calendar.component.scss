@@ -10,6 +10,10 @@
 // ── Header ──────────────────────────────────────────────────
 .lc-calendar__header {
   display: flex;
+  // Since 3.64: the view toggle moves to a second row when nav, title and
+  // toggle don't fit (at 360 px the nav shrank and the toggle was clipped).
+  flex-wrap: wrap;
+  gap: var(--spacing-4) var(--spacing-2);
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
@@ -24,6 +28,26 @@
   gap: 0.5rem;
 }
 
+// Event colours (since 3.64): the subtle tint with its ink (the filled chips
+// with white text measured 1.44 to 4.37:1). The tint is laid over the surface,
+// so a chip reads the same on an outside day and on today's tint: the dark
+// tints are translucent, and today's hover tint took the warning chip to
+// 4.37:1. The variant's fill stays as a 3 px stripe at the start (decorative).
+@mixin calendar-event-colour($tint, $ink, $fill) {
+  background: linear-gradient(var($tint), var($tint)) var(--color-surface);
+  color: var($ink);
+  box-shadow: inset 3px 0 0 var($fill);
+}
+
+@mixin calendar-event-colours {
+  &--primary { @include calendar-event-colour(--color-primary-subtle, --color-on-primary-subtle, --color-primary-500); }
+  &--secondary { @include calendar-event-colour(--color-secondary-100, --color-secondary-700, --color-secondary-500); }
+  &--success { @include calendar-event-colour(--color-success-subtle, --color-on-success-subtle, --color-success-default); }
+  &--warning { @include calendar-event-colour(--color-warning-subtle, --color-on-warning-subtle, --color-warning-default); }
+  &--error { @include calendar-event-colour(--color-error-subtle, --color-on-error-subtle, --color-error-default); }
+  &--info { @include calendar-event-colour(--color-info-subtle, --color-on-info-subtle, --color-info-default); }
+}
+
 // Shared keyboard focus ring for every button in the calendar chrome and grid.
 %calendar-focus-ring {
   &:focus-visible {
@@ -36,6 +60,7 @@
 .lc-calendar__nav-btn {
   @extend %calendar-focus-ring;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 2rem;
@@ -75,11 +100,13 @@
 
 }
 
+// Since 3.64 the toggle doesn't clip (its buttons' hit areas reach past it):
+// the first and last button carry the inner corners.
 .lc-calendar__view-toggle {
   display: flex;
   border: 1px solid var(--color-border);
   border-radius: 0.375rem;
-  overflow: hidden;
+  overflow: visible;
 
 
   button {
@@ -94,9 +121,13 @@
     transition: background 0.15s, color 0.15s;
 
     &:not(:last-child) { border-right: 1px solid var(--color-border); }
+    &:first-child { border-start-start-radius: calc(0.375rem - 1px); border-end-start-radius: calc(0.375rem - 1px); }
+    &:last-child { border-start-end-radius: calc(0.375rem - 1px); border-end-end-radius: calc(0.375rem - 1px); }
     &:hover { background: var(--color-surface-2); }
+    // Since 3.64 the primary fill (6.21:1 in both themes; primary-500 measured
+    // 4.37:1 light, 1.89:1 dark).
     &.active {
-      background: var(--color-primary-500);
+      background: var(--color-primary-fill);
       color: var(--color-on-primary);
     }
 
@@ -104,9 +135,11 @@
 }
 
 // ── Month View ──────────────────────────────────────────────
+// `minmax(0, 1fr)` (since 3.64): seven equal columns; `1fr` let a long event
+// title widen its column (33 to 140.5 px at 360 px).
 .lc-calendar__weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   border-bottom: 1px solid var(--color-border);
 
 }
@@ -123,7 +156,7 @@
 
 .lc-calendar__week-row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 
   &:not(:last-child) {
     border-bottom: 1px solid var(--color-divider);
@@ -145,8 +178,13 @@
     &:hover { background: color-mix(in srgb, var(--color-primary-500) 12%, transparent); }
   }
 
+  // Since 3.64 a tinted cell with tertiary numbers instead of 40 % opacity,
+  // which took the number to 1.93:1 (light) and 2.87:1 (dark).
   &--other {
-    opacity: 0.4;
+    background: var(--color-surface-2);
+    &:hover { background: var(--color-surface-hover); }
+
+    .lc-calendar__day-number { color: var(--color-text-tertiary); }
   }
 
 }
@@ -171,7 +209,7 @@
   &:hover { background: var(--color-surface-hover); }
 
   .lc-calendar__day-cell--today & {
-    background: var(--color-primary-500);
+    background: var(--color-primary-fill);
     color: var(--color-on-primary);
     font-weight: 700;
   }
@@ -186,21 +224,19 @@
   font: inherit;
   text-align: left;
   font-size: 0.6875rem;
-  padding: 0.0625rem 0.25rem;
+  // 3 px between the 3 px colour bar and the text (since 3.64), same text width.
+  padding-block: 0.0625rem;
+  padding-inline: 0.375rem 0.125rem;
   border-radius: 0.1875rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 0.125rem;
-  color: var(--color-on-primary);
+  // Since 3.64 (WCAG 2.5.8): at least 24 px high, by size (they were 18.5).
+  min-block-size: 24px;
   cursor: pointer;
 
-  &--primary { background: var(--color-primary-500); }
-  &--secondary { background: var(--color-secondary-500); }
-  &--success { background: var(--color-success-default); }
-  &--warning { background: var(--color-warning-default); }
-  &--error { background: var(--color-error-default); }
-  &--info { background: var(--color-info-default); }
+  @include calendar-event-colours;
 }
 
 .lc-calendar__more {
@@ -244,7 +280,7 @@
   &:hover { background: var(--color-surface-hover); }
 
   &--today {
-    color: var(--color-primary-500);
+    color: var(--color-on-primary-subtle);
     background: color-mix(in srgb, var(--color-primary-500) 6%, transparent);
   }
 
@@ -300,15 +336,29 @@
   font: inherit;
   font-size: 0.6875rem;
   text-align: left;
-  color: var(--color-on-primary);
   overflow: hidden;
   cursor: pointer;
   z-index: 1;
 
-  &--primary { background: var(--color-primary-500); }
-  &--secondary { background: var(--color-secondary-500); }
-  &--success { background: var(--color-success-default); }
-  &--warning { background: var(--color-warning-default); }
-  &--error { background: var(--color-error-default); }
-  &--info { background: var(--color-info-default); }
+  @include calendar-event-colours;
+}
+
+// Since 3.64: below 1024 px the nav, today and view buttons take taps on at
+// least 44 × 44 px through a ::before that paints nothing (the header's 12 px
+// padding and 16 px row gap hold it). The day cell is the day's target.
+@media (max-width: 1023.98px) {
+  .lc-calendar__nav-btn,
+  .lc-calendar__today-btn,
+  .lc-calendar__view-toggle button {
+    position: relative;
+  }
+
+  .lc-calendar__nav-btn::before,
+  .lc-calendar__today-btn::before,
+  .lc-calendar__view-toggle button::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
 }

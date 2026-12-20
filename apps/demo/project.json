@@ -1,0 +1,85 @@
+{
+  "name": "demo",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/demo/src",
+  "prefix": "demo",
+  "tags": [],
+  "targets": {
+    "link": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node apps/demo/scripts/link-kit.mjs"
+      }
+    },
+    "build": {
+      "executor": "@angular/build:application",
+      "dependsOn": [
+        "^build",
+        "link"
+      ],
+      "cache": false,
+      "outputs": [
+        "{workspaceRoot}/dist/demo"
+      ],
+      "options": {
+        "outputPath": "dist/demo",
+        "index": "apps/demo/src/index.html",
+        "browser": "apps/demo/src/main.ts",
+        "server": "apps/demo/src/main.server.ts",
+        "outputMode": "static",
+        "baseHref": "/demo/",
+        "tsConfig": "apps/demo/tsconfig.json",
+        "inlineStyleLanguage": "scss",
+        "styles": [
+          "apps/demo/src/styles.scss"
+        ],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/demo/public"
+          }
+        ],
+        "preserveSymlinks": false,
+        "allowedCommonJsDependencies": [
+          "cytoscape-fcose",
+          "cytoscape-cose-bilkent",
+          "@braintree/sanitize-url",
+          "dayjs"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "outputHashing": "all",
+          "optimization": true,
+          "sourceMap": false,
+          "budgets": []
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "dependsOn": [
+        "link"
+      ],
+      "options": {
+        "buildTarget": "demo:build:development",
+        "port": 4300
+      }
+    },
+    "guard": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node apps/demo/scripts/guard.mjs"
+      }
+    }
+  }
+}

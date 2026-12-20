@@ -4,9 +4,12 @@ import { join, relative, resolve } from 'path';
 /**
  * The kit's public texts are neutral (since 3.63.1): stories, docs pages, JSDoc
  * and comments, the template comments (they ship in the package), the global
- * styles, the READMEs and the changelog name no consuming project, no request or finding number, and no real company or
- * person. Sample content comes from the sample company
- * (`src/docs/sample-data.mdx`); a provenance note is only "since X.Y".
+ * styles, the READMEs and the changelog name no consuming project, no request
+ * or finding number, and no real company or person. Sample content comes from
+ * the sample company (`src/docs/sample-data.mdx`); a provenance note is only
+ * "since X.Y". Since 3.64 the demo app's sources (`apps/demo/src`) too, and the
+ * old docs host `design.life-cockpit.de` only in the changelog (the move to
+ * `design.lifecorner.de`).
  *
  * A failure lists `file:line [pattern] text`. Reword the line; extend the
  * allowlist only for the kit's own names or a third-party identifier.
@@ -34,8 +37,12 @@ const PATTERNS: Readonly<Record<string, RegExp>> = {
 /** The kit's former names (N5) and the glyph names of the Tabler icon set (N2). */
 const ALLOW: Readonly<Record<string, RegExp>> = {
   N2: /\bbrand-netflix\b/g,
-  N5: /design\.life-cockpit\.de|@life-cockpit\/angular-ui-kit|life-cockpit-(?:logo|emblem|angular-ui-kit)\w*|Life-Cockpit (?:logo|assets)/gi,
+  N5: /@life-cockpit\/angular-ui-kit|life-cockpit-(?:logo|emblem|angular-ui-kit)\w*|Life-Cockpit (?:logo|assets)/gi,
 };
+
+/** The old docs host (N5): since 3.64 only the changelog names it, for the move and the history. */
+const OLD_HOST = /design\.life-cockpit\.de/gi;
+const OLD_HOST_FILES = /CHANGELOG\.md$/;
 
 /** Files about the kit's own brand, where N3 and N3S are not checked. */
 const BRAND_FILES = /\/lib\/(?:logo|character|character-svg)\/|assets\/README\.md$|CHANGELOG\.md$/;
@@ -60,7 +67,9 @@ function publicFiles(): string[] {
       !/\.spec\.ts$|\/testing\/|test-setup/.test(path) &&
       /\/src\/(?:styles\/.*\.scss|docs\/.*\.(?:mdx|ts)|lib\/.*\.(?:ts|component\.html)|index\.ts|assets\/README\.md)$/.test(path),
   );
-  return [...inSource, 'README.md', `${LIB}README.md`, `${LIB}CHANGELOG.md`].sort();
+  // Since 3.64: the demo app of the sample company is public too (deployed with the docs).
+  const demo = walk('apps/demo/src').filter((path) => /\.(?:ts|html|scss)$/.test(path));
+  return [...inSource, ...demo, 'README.md', `${LIB}README.md`, `${LIB}CHANGELOG.md`].sort();
 }
 
 /** The released versions, `3.40.0` from each `## [3.40.0]` heading. */
@@ -73,7 +82,8 @@ function violations(path: string, line: string): string[] {
     .filter(([key, pattern]) => {
       if (key.startsWith('N3') && BRAND_FILES.test(path)) return false;
       if (key === 'N3S' && !story) return false;
-      if (!pattern.test(ALLOW[key] ? line.replace(ALLOW[key], '') : line)) return false;
+      const allowed = ALLOW[key] ? line.replace(ALLOW[key], '') : line;
+      if (!pattern.test(key === 'N5' && OLD_HOST_FILES.test(path) ? allowed.replace(OLD_HOST, '') : allowed)) return false;
       return !(key === 'N3' && !story && N3_BRAND.test(line));
     })
     .map(([key]) => key);
@@ -142,5 +152,24 @@ describe('Neutral public texts', () => {
     ['src/lib/logo/logo.stories.ts', 'The LifeCorner logo: Edu'],
   ])('lets the kit\'s own names pass in %s: %s', (path, line) => {
     expect(violations(`${LIB}${path}`, line)).toEqual([]);
+  });
+
+  // 3.64: the docs moved to design.lifecorner.de; the old host is history, named in the changelog only.
+  it.each([
+    ['README.md', 'Docs and Storybook: https://design.life-cockpit.de'],
+    [`${LIB}README.md`, '**Endpoint:** `https://design.life-cockpit.de/mcp`'],
+    [`${LIB}src/lib/x/x.stories.ts`, "'see https://design.life-cockpit.de'"],
+    ['apps/demo/src/app/x.ts', "const docs = 'https://design.life-cockpit.de';"],
+  ])('catches the old docs host outside the changelog: %s', (path, line) => {
+    expect(violations(path, line)).toContain('N5');
+  });
+
+  it.each([
+    [`${LIB}CHANGELOG.md`, '| Docs | `https://design.life-cockpit.de` | `https://design.lifecorner.de` |'],
+    ['README.md', 'Docs and Storybook: https://design.lifecorner.de (MCP endpoint `/mcp`)'],
+    [`${LIB}README.md`, '"url": "https://design.lifecorner.de/mcp"'],
+    ['apps/demo/src/app/shell/footer.ts', 'A demo of the LifeCorner Design System with a fictional company.'],
+  ])('lets the new host pass, and the old one in the changelog: %s', (path, line) => {
+    expect(violations(path, line)).toEqual([]);
   });
 });

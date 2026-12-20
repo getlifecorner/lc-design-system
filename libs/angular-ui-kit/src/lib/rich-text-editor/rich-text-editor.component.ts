@@ -85,6 +85,24 @@ const DEFAULT_TOOLBAR: ToolbarConfig = {
   ],
 };
 
+/** What a toolbar action inserts without a selection (`insertTexts` overrides single ones). */
+const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
+  bold: 'bold text',
+  italic: 'italic text',
+  underline: 'underlined text',
+  strikethrough: 'strikethrough',
+  h1: 'Heading 1',
+  h2: 'Heading 2',
+  h3: 'Heading 3',
+  ul: 'List item',
+  ol: 'List item',
+  blockquote: 'Quote',
+  code: 'code',
+  codeblock: 'code',
+  link: 'link text',
+  image: 'alt text',
+};
+
 /**
  * Rich Text Editor with Markdown support.
  *
@@ -158,6 +176,20 @@ export class RichTextEditorComponent implements ControlValueAccessor {
    * @default {}
    */
   actionTitles = input<Partial<Record<ToolbarAction, string>>>({});
+
+  /**
+   * Text of the dialog that asks for a link's address in the rich-text mode (since 3.64).
+   * @default 'Enter URL:'
+   */
+  linkPromptLabel = input('Enter URL:');
+
+  /**
+   * Sample text the Markdown toolbar inserts without a selection, by action
+   * (`{ bold: 'fetter Text' }`, since 3.64); missing ones keep the English
+   * default. `hr` inserts no text.
+   * @default {}
+   */
+  insertTexts = input<Partial<Record<ToolbarAction, string>>>({});
 
   /** Label of the rich-text mode button. */
   richModeLabel = input('Rich');
@@ -323,7 +355,7 @@ export class RichTextEditorComponent implements ControlValueAccessor {
         document.execCommand('insertHTML', false, '<pre><code>' + this.getSelection() + '</code></pre>');
         break;
       case 'link': {
-        const url = prompt('Enter URL:');
+        const url = prompt(this.linkPromptLabel());
         if (url) document.execCommand('createLink', false, url);
         break;
       }
@@ -342,65 +374,66 @@ export class RichTextEditorComponent implements ControlValueAccessor {
     const end = textarea.selectionEnd;
     const text = this.markdown();
     const selected = text.substring(start, end);
+    const content = selected || this.insertTexts()[action] || DEFAULT_INSERT_TEXTS[action] || '';
 
     let insertion = '';
     let cursorOffset = 0;
 
     switch (action) {
       case 'bold':
-        insertion = `**${selected || 'bold text'}**`;
+        insertion = `**${content}**`;
         cursorOffset = selected ? insertion.length : 2;
         break;
       case 'italic':
-        insertion = `*${selected || 'italic text'}*`;
+        insertion = `*${content}*`;
         cursorOffset = selected ? insertion.length : 1;
         break;
       case 'underline':
-        insertion = `<u>${selected || 'underlined text'}</u>`;
+        insertion = `<u>${content}</u>`;
         cursorOffset = selected ? insertion.length : 3;
         break;
       case 'strikethrough':
-        insertion = `~~${selected || 'strikethrough'}~~`;
+        insertion = `~~${content}~~`;
         cursorOffset = selected ? insertion.length : 2;
         break;
       case 'h1':
-        insertion = `# ${selected || 'Heading 1'}`;
+        insertion = `# ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'h2':
-        insertion = `## ${selected || 'Heading 2'}`;
+        insertion = `## ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'h3':
-        insertion = `### ${selected || 'Heading 3'}`;
+        insertion = `### ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'ul':
-        insertion = `- ${selected || 'List item'}`;
+        insertion = `- ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'ol':
-        insertion = `1. ${selected || 'List item'}`;
+        insertion = `1. ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'blockquote':
-        insertion = `> ${selected || 'Quote'}`;
+        insertion = `> ${content}`;
         cursorOffset = insertion.length;
         break;
       case 'code':
-        insertion = `\`${selected || 'code'}\``;
+        insertion = `\`${content}\``;
         cursorOffset = selected ? insertion.length : 1;
         break;
       case 'codeblock':
-        insertion = `\`\`\`\n${selected || 'code'}\n\`\`\``;
+        insertion = `\`\`\`\n${content}\n\`\`\``;
         cursorOffset = 4;
         break;
       case 'link':
-        insertion = `[${selected || 'link text'}](url)`;
+        insertion = `[${content}](url)`;
         cursorOffset = selected ? insertion.length - 5 : 1;
         break;
       case 'image':
-        insertion = `![${selected || 'alt text'}](url)`;
+        insertion = `![${content}](url)`;
         cursorOffset = selected ? insertion.length - 5 : 2;
         break;
       case 'hr':

@@ -164,7 +164,11 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
     expect(rule('.lc-combobox--lg .lc-combobox__clear::before')).toMatch(
       /content: "";\n\s*position: absolute;\n\s*inset: -0\.625rem -0\.375rem -0\.625rem -0\.875rem;/,
     );
-    expect(css).not.toMatch(/lc-combobox--(xs|sm|md) \.lc-combobox__clear/);
+    // Changed in 3.64 (request 089, review r3 A-8): md has the same hit area, but only
+    // below 1024 px (pinned in touch-targets-364.spec.ts); xs and sm have none.
+    const from1024 = css.replace(/@media \(max-width: 1023\.98px\) \{(?:[^{}]*\{[^}]*\})*\s*\}/g, '');
+    expect(from1024).not.toMatch(/lc-combobox--(xs|sm|md) \.lc-combobox__clear/);
+    expect(css).not.toMatch(/lc-combobox--(xs|sm) \.lc-combobox__clear/);
   });
 
   it('AC-4, AC-11: the lg input is 44 px high inside the 4 px wrapper padding; xs to md keep their heights', () => {

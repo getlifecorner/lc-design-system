@@ -80,6 +80,13 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
         'Since 3.9: drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
       table: { defaultValue: { summary: 'false' } },
     },
+    hitArea: {
+      control: 'inline-radio',
+      options: ['visual', 'touch'],
+      description:
+        "Since 3.64 (same as lc-button): the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the link, without changing its look or the layout (sm 35.5 px gains 4.25 px above and below, md 42 px 1 px, an icon-only sm 7 px on every side). From 1024 px, and where the link is 44 px or more, the area is the link. Links closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every link of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `inline` and on a flush link",
+      table: { type: { summary: "'visual' | 'touch'" }, defaultValue: { summary: "'visual'" } },
+    },
     shortLabel: {
       control: 'text',
       description:
@@ -530,5 +537,43 @@ export const OutlinePrimaryTone: Story = {
           <a lcButton variant="primary" [tone]="tone" size="lg" href="#abmelden">Abmelden</a>
         </div>
       </div>`,
+  }),
+};
+
+/** Story aid of the hit-area story: the switch and the outline it draws (not a component input). */
+const showHitAreaArgType = {
+  control: 'boolean',
+  description:
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--color-field-border` (4.83:1 light, 7.31:1 dark on the background). Below 1024 px only, where the area exists',
+  table: { defaultValue: { summary: 'false' } },
+} as const;
+
+/**
+ * Since 3.64: `hitArea="touch"` on `a[lcButton]`: a 44 × 44 px hit area below
+ * 1024 px, without changing the link's look.
+ */
+export const HitAreaTouch: StoryObj<ButtonLinkComponent & { showHitArea: boolean }> = {
+  name: 'Hit Area Touch',
+  args: { hitArea: 'touch', showHitArea: false },
+  argTypes: { showHitArea: showHitAreaArgType } as Meta<ButtonLinkComponent>['argTypes'],
+  parameters: {
+    controls: { include: ['hitArea', 'showHitArea'] },
+    docs: {
+      description: {
+        story:
+          "Since 3.64: `a[lcButton]` with the control's `hitArea` (`touch`): an `sm` link, an `md` link and an icon-only `sm` link, 8 px apart. Below 1024 px each takes taps and clicks on at least 44 × 44 px, centred on the link; look, height and positions stay as with `'visual'`, the focus ring follows the visible link. `showHitArea` outlines the extension. From 1024 px the hit area is the link. See *Components / Button → Hit Area Touch* for the overlap rule.",
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [IconComponent] },
+    template: `
+      <div [attr.data-lc-show-hit]="showHitArea ? '' : null" style="max-width: 328px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <a lcButton variant="outline" size="sm" [hitArea]="hitArea" href="#projects">Projects</a>
+        <a lcButton variant="outline" size="md" [hitArea]="hitArea" href="#invoices">Invoices</a>
+        <a lcButton variant="ghost" size="sm" [iconOnly]="true" [hitArea]="hitArea" href="#settings" aria-label="Settings"><lc-icon name="settings" size="sm" [decorative]="true" /></a>
+      </div>
+      <style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--color-field-border); }</style>`,
   }),
 };

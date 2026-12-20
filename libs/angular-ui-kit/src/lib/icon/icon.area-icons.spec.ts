@@ -46,7 +46,9 @@ const MOCK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><p
 describe('shopping-bag, target, heart and gift in the inline set (3.40, G-HV1)', () => {
   // 3.61 (085 AC-1) appended arrow-up after the four, so the window ends one key before the end.
   it('appends the four to the generator list, after arrow-down', () => {
-    expect(INLINE_TABLER_NAMES.slice(-6, -1)).toEqual(['arrow-down', ...NEW_KEYS]);
+    // Later keys follow them (3.61 arrow-up, the 3.64 group), so read from arrow-down.
+    const at = INLINE_TABLER_NAMES.indexOf('arrow-down');
+    expect(INLINE_TABLER_NAMES.slice(at, at + 5)).toEqual(['arrow-down', ...NEW_KEYS]);
     const script = readFileSync(resolve(__dirname, '../../../../../scripts/generate-icon-names.mjs'), 'utf-8');
     expect(script).toContain("'shopping-bag', 'target', 'heart', 'gift',");
   });

@@ -51,9 +51,10 @@
   gap: 0.25rem;
 }
 
-// 28 × 28: WCAG 2.5.8 by size (≥ 24). 44 px pitches need 160 px for four
-// buttons and overflow the 360 px toolbar with German pills by 22 px (request
-// 036, F-12).
+// 28 × 28, 4 px apart: 44 px pitches need 160 px for four buttons and overflow the
+// 360 px toolbar with German pills by 22 px (request 036, F-12). Below 1024 px an
+// unpainted layer (end of this file) extends the hit box to 44 × 44, which the
+// toolbar's 8 px padding holds; neighbours share 12 px (since 3.64).
 .lc-log-viewer__tool-btn {
   display: inline-flex;
   align-items: center;
@@ -492,6 +493,20 @@
 
     &:hover {
       background: #585b70;
+    }
+  }
+}
+
+// Since 3.64: 44 × 44 px hit boxes for the 28 px toolbar buttons below 1024 px.
+@media (max-width: 1023.98px) {
+  .lc-log-viewer__tool-btn {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
     }
   }
 }

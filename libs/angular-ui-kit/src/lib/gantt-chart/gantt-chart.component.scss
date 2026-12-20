@@ -148,7 +148,6 @@
   position: absolute;
   border-radius: var(--border-radius-sm);
   cursor: pointer;
-  overflow: hidden;
   display: flex;
   align-items: center;
   min-width: 0.25rem;
@@ -162,12 +161,33 @@
     z-index: 2;
   }
 
-  &--primary { background: var(--color-primary-500); }
-  &--secondary { background: var(--color-secondary-500); }
-  &--success { background: var(--color-success-default); }
-  &--warning { background: var(--color-warning-default); }
-  &--error { background: var(--color-error-default); }
-  &--info { background: var(--color-info-default); }
+  // Since 3.64 each ground has its own ink (white on all of them was 2.26 to 8.39:1
+  // light, 1.44 to 1.99:1 dark): at least 4.62:1 light, 8.69:1 dark, and 4.79 / 6.32
+  // under the progress shade. Success and warning grounds are below 3:1 against the
+  // light surface, so an inset 1 px rim draws their edge; the focus ring replaces it.
+  &--primary { background: var(--color-primary-600); color: var(--color-surface); }
+  &--secondary { background: var(--color-secondary-600); color: var(--color-surface); }
+  &--success {
+    background: var(--color-success-default);
+    color: var(--color-on-warning);
+    box-shadow: inset 0 0 0 1px var(--color-on-success-subtle);
+  }
+  &--warning {
+    background: var(--color-warning-default);
+    color: var(--color-on-warning);
+    box-shadow: inset 0 0 0 1px var(--color-on-warning-subtle);
+  }
+  &--error { background: var(--color-error-default); color: var(--color-surface); }
+  &--info { background: var(--color-info-default); color: var(--color-surface); }
+}
+
+// Clips the progress shade to the bar's corners (since 3.64 the bar itself doesn't
+// clip, so its hit layer can reach past it).
+.lc-gantt__bar-track {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .lc-gantt__bar-progress {
@@ -185,7 +205,7 @@
   padding: 0 0.375rem;
   font-size: 0.6875rem;
   font-weight: 500;
-  color: #fff;
+  color: inherit;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -217,5 +237,21 @@
   .lc-gantt__bar:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+}
+
+// Since 3.64: below 1024 px a bar (24 px high in a 40 px row) takes taps on 44 × 44 px
+// through an unpainted, centred layer; rows share 4 px. The layer ends 2 px below the
+// last row, which must not make the timeline scroll.
+@media (max-width: 1023.98px) {
+  .lc-gantt__bar::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+
+  .lc-gantt__timeline-wrapper {
+    overflow-y: hidden;
   }
 }

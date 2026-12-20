@@ -27,6 +27,7 @@ The AC table of `spec.md` and `design.md` (on later rounds, only the findings in
 - **Tests:** cover each AC that a unit test can check. Add a test that pins the unchanged default rendering. Never weaken an existing assertion; if one has to change, explain why in `build.md`.
 - **Docs:** the component lists in both READMEs for a new component, and `src/docs/*.mdx` for new tokens or global classes.
 - **Server rendering:** if the AC require prerendered HTML, extend `tools/compat/template` and `EXPECT_IN_HTML` in `tools/compat/check-angular-majors.mjs`.
+- **Demo:** place what design §8 *Demo* names into `apps/demo` and its coverage row (sample content only; a kit gap goes to the inbox, never into demo CSS).
 - **No new runtime dependency** and no change to the peer range. If one seems unavoidable, hand off to `owner`.
 
 ## Gates, all green before you hand off
@@ -39,6 +40,7 @@ While you work, run only the spec files you touch. Run the gates once at the end
 4. `npm run test:tools`, if `tools/` changed
 5. `npx nx run angular-ui-kit:build-storybook`, then `node tools/agents/story-shots.mjs --stories=<new and changed story ids> --out=tmp/story-shots/<NNN>`. Open at most 6 shots yourself (each new story at 360 and 1280 px); the designer reviews the rest.
 6. `node tools/compat/check-angular-majors.mjs --only=22`, if you changed what renders on the server
+7. `npx nx run demo:build`, and after build-storybook and the manifest generator (`node tools/generate-components-manifest.mjs`) `npx nx run demo:guard`, when the public API, the demo or its coverage changed
 
 ## Commit
 

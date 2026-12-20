@@ -215,3 +215,14 @@
     border-color: ButtonText;
   }
 }
+
+// Since 3.64: below 1024 px the 40 px `md` button takes taps on 44 px of height
+// through an unpainted, centred layer (`::before` is the state layer).
+@media (max-width: 1023.98px) {
+  .lc-provider-button::after {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

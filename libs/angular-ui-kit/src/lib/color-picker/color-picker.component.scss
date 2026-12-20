@@ -126,6 +126,65 @@
   }
 }
 
+// Since 3.64, below 1024 px:
+// - The native picker and the hex field are as high as an md field (44 px).
+// - Seven swatches per row on a 360 px page (`max-width`, 16rem from 1024 px).
+// - Each swatch is a 44 × 44 px box without a gap (24 px boxes 6 px apart
+//   before): 10 px of transparent padding round the 24 px colour. The colour
+//   (`content-box`) and the selected and light marks (`::after`) stay on the
+//   inner 24 px; the focus ring sits 2 px outside it.
+@media (max-width: 1023.98px) {
+  .color-picker__native {
+    width: var(--size-interactive-md-height, 2.5rem);
+    height: var(--size-interactive-md-height, 2.5rem);
+  }
+
+  .color-picker__hex-input {
+    block-size: var(--size-interactive-md-height, 2.5rem);
+  }
+
+  .color-picker__swatches {
+    gap: 0;
+    max-width: 22rem;
+  }
+
+  .color-picker__swatch {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 0;
+    border-radius: calc(var(--border-radius-sm) + 10px);
+    background-clip: content-box;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 2px solid transparent;
+      border-radius: var(--border-radius-sm);
+      pointer-events: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -8px;
+    }
+
+    &--selected {
+      box-shadow: none;
+
+      &::after {
+        border-color: var(--color-primary-500);
+        box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary-500);
+      }
+    }
+
+    &--light::after {
+      border-color: var(--color-border);
+    }
+  }
+}
+
 // Forced colours: the ring is Highlight (request 042).
 @media (forced-colors: active) {
   .color-picker__native:focus-visible {

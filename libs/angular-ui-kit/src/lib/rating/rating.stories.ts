@@ -1,3 +1,4 @@
+import { FormsModule } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { RatingComponent } from './rating.component';
 
@@ -11,6 +12,16 @@ const meta: Meta<RatingComponent> = {
     disabled: { control: 'boolean' },
     showValue: { control: 'boolean' },
     allowHalf: { control: 'boolean' },
+    starAriaLabel: {
+      control: 'text',
+      description: 'Accessible name of each star; `{value}` and `{max}` are replaced (since 3.64)',
+      table: { defaultValue: { summary: '{value} of {max} stars' } },
+    },
+    locale: {
+      control: 'text',
+      description: 'BCP 47 locale of the number in `showValue` and in the star names (since 3.64): `de-DE` shows `4,5/5`. Empty: the number as it is (`4.5/5`)',
+      table: { defaultValue: { summary: "''" } },
+    },
   },
 
   parameters: {
@@ -37,7 +48,7 @@ export default meta;
 type Story = StoryObj<RatingComponent>;
 
 export const Default: Story = {
-  args: { max: 5, size: 'md', label: 'Bewertung', showValue: true },
+  args: { max: 5, size: 'md', label: 'Bewertung', showValue: true, starAriaLabel: '{value} von {max} Sternen' },
 };
 
 export const Large: Story = {
@@ -49,7 +60,31 @@ export const Small: Story = {
 };
 
 export const HalfStars: Story = {
-  args: { max: 5, size: 'lg', allowHalf: true, label: 'Bewertung', showValue: true },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Half steps in German: with `locale="de-DE"` (since 3.64) a value of 4.5 reads „4,5/5“, and its star „4,5 von 5 Sternen“.',
+      },
+    },
+  },
+  args: { max: 5, size: 'lg', allowHalf: true, label: 'Bewertung', showValue: true, starAriaLabel: '{value} von {max} Sternen', locale: 'de-DE' },
+  render: (args) => ({
+    moduleMetadata: { imports: [RatingComponent, FormsModule] },
+    props: { ...args, readonly: args.readonly ?? false, disabled: args.disabled ?? false, average: 4.5 },
+    template: `
+      <lc-rating
+        [max]="max"
+        [size]="size"
+        [allowHalf]="allowHalf"
+        [label]="label"
+        [showValue]="showValue"
+        [starAriaLabel]="starAriaLabel"
+        [locale]="locale"
+        [readonly]="readonly"
+        [disabled]="disabled"
+        [ngModel]="average"
+      ></lc-rating>`,
+  }),
 };
 
 export const Readonly: Story = {
@@ -61,5 +96,13 @@ export const Disabled: Story = {
 };
 
 export const TenStars: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Below 1024 px a star is a 44 px target. Ten don\'t fit a phone at that width, so they share the row: 29 × 44 px each on a 360 px page (since 3.64), never less than 24 px.',
+      },
+    },
+  },
   args: { max: 10, size: 'sm', showValue: true },
 };

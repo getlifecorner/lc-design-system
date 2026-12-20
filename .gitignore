@@ -49,8 +49,9 @@ __screenshots__/
 
 
 storybook-static
-# CDK
+# CDK (cdk.context.json holds looked-up IDs; this repository is public)
 cdk.out
+cdk.context.json
 
 .nx/polygraph
 .nx/self-healing

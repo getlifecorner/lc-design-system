@@ -115,11 +115,33 @@
 
   // ── Content area ─────────────────────────────────────────────────────────
 
+  // Since 3.64 a Markdown or text document is a named tab stop (WCAG 2.1.1),
+  // so its inset ring lies on the content's edge. `isolation` keeps the
+  // document's `z-index: -1` (below) inside this box: without it a code block's
+  // own scroll layer would paint over the ring while the document scrolls.
   &__content {
     flex: 1;
     overflow: auto;
     position: relative;
     min-height: 200px;
+    isolation: isolate;
+  }
+
+  // The ring follows the frame's inner corners (8 px less the 1 px border).
+  &__content,
+  &__image-container {
+    @include mix.focus-ring($offset: -2px);
+
+    &:focus-visible {
+      border-end-start-radius: 7px;
+      border-end-end-radius: 7px;
+    }
+  }
+
+  // Without the toolbar the content has the upper corners too.
+  &__content:first-child:focus-visible,
+  &__content:first-child &__image-container:focus-visible {
+    border-radius: 7px;
   }
 
   &__loading {
@@ -159,10 +181,16 @@
 
   // ── Image viewer ─────────────────────────────────────────────────────────
 
+  // Since 3.64 the zoom changes the image's layout size, not a `transform`:
+  // the box scrolls to every edge (a scaled image overflowed to the left and
+  // top, where nothing can scroll: 131 and 34 px at 200 % on a 360 px page).
+  // `margin: auto` centres an image smaller than the box; `flex-start` keeps a
+  // larger one inside the scroll range. Browsers without CSS `zoom` (Firefox
+  // before 126) stop at the image's natural size.
   &__image-container {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
+    justify-content: flex-start;
     width: 100%;
     height: 100%;
     overflow: auto;
@@ -170,11 +198,12 @@
   }
 
   &__image {
-    max-width: 100%;
-    max-height: 100%;
+    flex: none;
+    max-width: calc(100% * var(--doc-viewer-zoom, 1));
+    max-height: calc(100% * var(--doc-viewer-zoom, 1));
+    margin: auto;
     object-fit: contain;
-    transition: transform 0.2s ease;
-    transform-origin: center center;
+    zoom: var(--doc-viewer-zoom, 1);
   }
 
   // ── Markdown ─────────────────────────────────────────────────────────────
@@ -182,6 +211,8 @@
   // gives the rendered document its page margins and measure.
 
   &__markdown {
+    position: relative;
+    z-index: -1;
     padding: 1.5rem 2rem;
     max-width: 65rem;
     overflow-wrap: break-word;
@@ -189,9 +220,16 @@
 
   // ── Text viewer ──────────────────────────────────────────────────────────
 
+  // The document's own look, not the global `pre` block (dark fill, radius,
+  // own scroll box), which made light text previews unreadable (1.02:1).
   &__text {
+    position: relative;
+    z-index: -1;
     margin: 0;
     padding: 1.5rem 2rem;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
     white-space: pre-wrap;
     word-break: break-word;
     font-family: var(--typography-font-family-mono, 'SF Mono', monospace);
@@ -237,15 +275,17 @@
     border: 1px solid var(--color-primary-500);
     border-radius: 0.375rem;
     background: transparent;
-    color: var(--color-primary-500);
+    // The link ink (6.21:1 light, 10.81 dark) and the fill pair on hover (6.21
+    // in both): primary-500 was 4.37 in light, white on it 1.89 in dark.
+    color: var(--color-link);
     font-size: var(--typography-font-size-sm, 0.875rem);
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
-      background: var(--color-primary-500);
-      color: #fff;
+      background: var(--color-primary-fill);
+      color: var(--color-on-primary);
     }
 
     @include mix.focus-ring;
@@ -262,7 +302,16 @@
 // Forced colours: the rings are Highlight (request 042).
 @media (forced-colors: active) {
   .doc-viewer__btn:focus-visible,
-  .doc-viewer__download-btn:focus-visible {
+  .doc-viewer__download-btn:focus-visible,
+  .doc-viewer__content:focus-visible,
+  .doc-viewer__image-container:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+// Since 3.64: below 1024 px the download button is a 44 px target (39 before).
+@media (max-width: 1023.98px) {
+  .doc-viewer__download-btn {
+    min-block-size: 44px;
   }
 }

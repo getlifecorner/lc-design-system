@@ -342,3 +342,108 @@ describe('date-range-picker.component 3.3: SI-8 field border', () => {
     expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
   });
 });
+
+/**
+ * 3.64 (request 089, review "Decision on A-9", r4 A-14): below 1024 px the panel
+ * is wider than the field may leave room for. On opening it stays 8 px inside the
+ * box that clips or scrolls it (a dialog's body, a drawer), else inside the page,
+ * by moving left and, in a narrow box, by getting narrower. Both are set before
+ * the focus could scroll that box or the page sideways.
+ */
+describe('date-range-picker.component 3.64: the panel stays in its box and in the page (089 A-9, A-14)', () => {
+  @Component({
+    imports: [DateRangePickerComponent],
+    template: `<div class="box" [style.overflow-x]="overflow"><div><lc-date-range-picker /></div></div>`,
+  })
+  class BoxHost {
+    overflow = 'visible';
+  }
+
+  interface Layout {
+    viewport: number;
+    /** The panel's left and right edge as laid out, before the shift. */
+    panel: [number, number];
+    /** Left and right edge of a box around the picker with `overflow-x: auto`. */
+    box?: [number, number];
+  }
+
+  /** Opens the picker twice; the panel's inline styles, and its `left` when the focus moved. */
+  const open = async ({ viewport, panel, box }: Layout) => {
+    const focusedAt: string[] = [];
+    const computedStyle = window.getComputedStyle.bind(window);
+    const mocks = [
+      jest.replaceProperty(window, 'innerWidth', viewport),
+      jest.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+        return box && this.classList.contains('box') ? box[1] - box[0] : viewport;
+      }),
+      // jsdom has no initial value for overflow-x: '' instead of the browser's 'visible'.
+      jest.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+        const style = computedStyle(el, pseudo);
+        return style.overflowX ? style : ({ overflowX: 'visible' } as CSSStyleDeclaration);
+      }),
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const [left, right] = this.classList.contains('lc-drp__dropdown') ? panel : box && this.classList.contains('box') ? box : [0, 0];
+        return { left, right, width: right - left } as DOMRect;
+      }),
+      jest.spyOn(HTMLButtonElement.prototype, 'focus').mockImplementation(function (this: HTMLButtonElement) {
+        const dropdown = this.closest<HTMLElement>('.lc-drp__dropdown');
+        if (dropdown) focusedAt.push(dropdown.style.left);
+      }),
+    ];
+    try {
+      await TestBed.configureTestingModule({ imports: [BoxHost] }).compileComponents();
+      const fixture = TestBed.createComponent(BoxHost);
+      if (box) fixture.componentInstance.overflow = 'auto';
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const trigger = el.querySelector('.lc-drp__trigger') as HTMLButtonElement;
+      const lefts: string[] = [];
+      const maxWidths: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        trigger.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const { style } = el.querySelector('.lc-drp__dropdown') as HTMLElement;
+        lefts.push(style.left);
+        maxWidths.push(style.maxWidth);
+        trigger.click();
+        fixture.detectChanges();
+      }
+      return { lefts, focusedAt, maxWidths };
+    } finally {
+      mocks.forEach((mock) => ('mockRestore' in mock ? mock.mockRestore() : mock.restore()));
+    }
+  };
+  const twice = (value: string) => [value, value];
+
+  it('360 px, panel to 368: it moves 16 px left (8 px inside the page), before the focus, on every opening', async () => {
+    expect(await open({ viewport: 360, panel: [40, 368] })).toEqual({ lefts: twice('-16px'), focusedAt: twice('-16px'), maxWidths: twice('344px') });
+  });
+
+  it('360 px, panel to 352: it stays at the field', async () => {
+    expect(await open({ viewport: 360, panel: [24, 352] })).toEqual({ lefts: twice(''), focusedAt: twice(''), maxWidths: twice('344px') });
+  });
+
+  it('1024 px: it never moves and keeps its width, in a box too', async () => {
+    const untouched = { lefts: twice(''), focusedAt: twice(''), maxWidths: twice('') };
+    expect(await open({ viewport: 1024, panel: [760, 1040] })).toEqual(untouched);
+    TestBed.resetTestingModule();
+    expect(await open({ viewport: 1024, panel: [724, 1004], box: [704, 1024] })).toEqual(untouched);
+  });
+
+  it('in a dialog body (18 to 342 at 360 px, field at 42): 308 px wide and 8 px inside the body', async () => {
+    expect(await open({ viewport: 360, panel: [42, 370], box: [18, 342] })).toEqual({
+      lefts: twice('-16px'),
+      focusedAt: twice('-16px'),
+      maxWidths: twice('308px'),
+    });
+  });
+
+  it('in a box too narrow for 280 px: it stays 280 px wide and never starts before the box', async () => {
+    expect(await open({ viewport: 768, panel: [20, 354], box: [0, 280] })).toEqual({
+      lefts: twice('-20px'),
+      focusedAt: twice('-20px'),
+      maxWidths: twice('280px'),
+    });
+  });
+});

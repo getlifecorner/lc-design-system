@@ -71,8 +71,8 @@
 
     <div class="lc-drp__footer">
       <span class="lc-drp__hint" aria-live="polite">
-        @if (selecting() === 'start') { Select start date }
-        @else { Select end date }
+        @if (selecting() === 'start') { {{ selectStartLabel() }} }
+        @else { {{ selectEndLabel() }} }
       </span>
     </div>
   </div>

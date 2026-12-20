@@ -15,7 +15,7 @@
 
 ## Gates
 
-All gates ran on commit `<full hash>` (later agents skip a gate while `git diff --quiet <hash> -- libs tools` holds).
+All gates ran on commit `<full hash>` (later agents skip a gate while `git diff --quiet <hash> -- libs tools apps` holds).
 
 | Gate | Result |
 |---|---|
@@ -26,6 +26,8 @@ All gates ran on commit `<full hash>` (later agents skip a gate while `git diff 
 | `npx nx run angular-ui-kit:build-storybook` | |
 | Story screenshots | `tmp/story-shots/<NNN>/…` |
 | `node tools/compat/check-angular-majors.mjs` | <lines run, or "server rendering unchanged"> |
+
+**Demo:** <files; demo:build and demo:guard result> | not affected
 
 ## Deviations from the design
 

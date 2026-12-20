@@ -247,6 +247,25 @@
   color: var(--color-text-error);
 }
 
+// Since 3.64: below 1024 px the md frame is 44 px high (the input 34 px plus
+// the frame's 4 px padding and border), as the other md fields there.
+@media (max-width: 1023.98px) {
+  .lc-combobox--md .lc-combobox__input {
+    block-size: 2.125rem;
+  }
+
+  // The × has the 44 × 44 hit area of lg (see `.lc-combobox--lg .lc-combobox__clear`).
+  .lc-combobox--md .lc-combobox__clear {
+    margin-inline-start: 0.625rem;
+  }
+
+  .lc-combobox--md .lc-combobox__clear::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.375rem -0.625rem -0.875rem;
+  }
+}
+
 @media (forced-colors: active) {
   .lc-combobox__input-wrapper:focus-within,
   .lc-combobox--error .lc-combobox__input-wrapper:focus-within {

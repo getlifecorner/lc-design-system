@@ -169,6 +169,19 @@ describe('MarkdownComponent', () => {
       expect(el.querySelector('h1 a.lc-markdown__anchor')?.getAttribute('href')).toBe('#hello-world');
     });
 
+    // 3.64 (request 089, review r3 B-6): a link hidden from assistive technology must not be a tab stop (WCAG 4.1.2).
+    it.each([true, false])('keeps the hidden heading anchors out of the tab order (sanitize %s)', (sanitize) => {
+      fixture.componentRef.setInput('sanitize', sanitize);
+      fixture.componentRef.setInput('content', '# One\n\n## Two');
+      fixture.componentRef.setInput('showHeadingAnchors', true);
+      fixture.detectChanges();
+      const anchors = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a.lc-markdown__anchor')];
+      expect(anchors.map((a) => [a.getAttribute('aria-hidden'), a.getAttribute('tabindex')])).toEqual([
+        ['true', '-1'],
+        ['true', '-1'],
+      ]);
+    });
+
     it('should wrap ordered items in an <ol>', () => {
       fixture.componentRef.setInput('content', '1. First\n2. Second\n\n- a\n- b');
       fixture.detectChanges();

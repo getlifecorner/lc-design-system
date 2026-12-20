@@ -84,7 +84,7 @@ export default meta;
 type Story = StoryObj<TimelineComponent>;
 
 const sampleItems = [
-  { title: 'Projekt erstellt', description: 'Repository initialisiert und CI/CD eingerichtet.', timestamp: '1. Mai 2026', color: 'primary' as const },
+  { title: 'Projekt erstellt', description: 'Mika Jansen hat das Repository angelegt und CI/CD eingerichtet.', timestamp: '1. Mai 2026', color: 'primary' as const },
   { title: 'Design System v1.0', description: '25 Komponenten released.', timestamp: '3. Mai 2026', color: 'success' as const, icon: 'check' },
   { title: 'Beta-Feedback', description: 'Nutzertests abgeschlossen, 12 Issues gemeldet.', timestamp: '4. Mai 2026', color: 'warning' as const, icon: 'exclamation-triangle' },
   { title: 'Hotfix deployed', timestamp: '5. Mai 2026', color: 'error' as const },

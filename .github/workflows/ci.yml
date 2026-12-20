@@ -25,7 +25,11 @@ jobs:
       - name: Run tests
         run: npx nx run angular-ui-kit:test --ci
 
-      - name: Test tools (components manifest extractor)
+      # The docs stack's synth test (tools/infra/test) needs the stack's own dependencies.
+      - name: Install the docs stack's dependencies
+        run: npm ci --prefix tools/infra
+
+      - name: Test tools (components manifest extractor, docs stack, story shots)
         run: npm run test:tools
 
       - name: Build angular-ui-kit library
@@ -36,6 +40,37 @@ jobs:
           NX_DAEMON: 'false'
           NODE_OPTIONS: '--max-old-space-size=8192'
         run: npx nx build-storybook angular-ui-kit --skipNxCache --verbose
+
+      # Since 3.64: every manifest component is placed in the demo or excluded
+      # with a reason, and every docs link of the demo's overview exists.
+      - name: Demo coverage guard
+        run: |
+          node tools/generate-components-manifest.mjs
+          npx nx run demo:guard
+
+  # Since 3.64: the demo app (apps/demo) against the built library, AOT with
+  # strictTemplates, prerendered under /demo/, and its prerendered pages checked.
+  demo:
+    name: Demo app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build angular-ui-kit library
+        run: npx nx build angular-ui-kit --configuration=production
+
+      - name: Build and prerender the demo
+        run: npx nx run demo:build
+
+      - name: Check the prerendered pages
+        run: node apps/demo/scripts/guard.mjs --html
 
   # The package is built with Angular 22 in partial-compilation mode, and the
   # consumer's compiler links it. The peer range claims Angular 21 and 22, so

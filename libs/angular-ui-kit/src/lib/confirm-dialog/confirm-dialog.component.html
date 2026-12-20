@@ -45,6 +45,7 @@
     <lc-button
       #cancelButton
       variant="ghost"
+      hitArea="touch"
       [size]="buttonSize()"
       (clicked)="onCancel()"
     >
@@ -53,6 +54,7 @@
     <lc-button
       #confirmButton
       [variant]="confirmButtonVariant()"
+      hitArea="touch"
       [size]="buttonSize()"
       [disabled]="!confirmAllowed()"
       [loading]="confirmLoading()"

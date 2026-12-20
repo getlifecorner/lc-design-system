@@ -44,7 +44,17 @@ jobs:
           NODE_OPTIONS: '--max-old-space-size=8192'
         run: npx nx build-storybook angular-ui-kit --skipNxCache --verbose
 
-      - name: Test the components manifest extractor
+      # Since 3.64 the demo app is served under /demo/ next to Storybook.
+      - name: Build angular-ui-kit library
+        run: npx nx build angular-ui-kit --configuration=production
+
+      - name: Build and prerender the demo
+        run: npx nx run demo:build
+
+      - name: Install CDK dependencies
+        run: cd tools/infra && npm ci
+
+      - name: Test the components manifest extractor and the docs stacks
         run: npm run test:tools
 
       - name: Generate components manifest
@@ -59,18 +69,35 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Install CDK dependencies
-        run: cd tools/infra && npm ci
+      # Synth finds the Route 53 zone of lifecorner.de by its name (tools/infra/lib/hosted-zone.ts).
+      # Without exactly one such zone it fails here, before anything is deployed. The logs of
+      # this repository are public, so the ID is masked before the next step could print it.
+      - name: Find the zone of lifecorner.de and synthesize both stacks
+        working-directory: tools/infra
+        run: |
+          npx cdk synth LifeCockpitDocsCertificate LifeCockpitDocs --quiet
+          ZONE_ID=$(jq -er '[to_entries[] | select(.key | startswith("hosted-zone:")) | .value.Id | sub("^/hostedzone/"; "")] | if length == 1 then .[0] else error("cdk.context.json has no single hosted zone") end' cdk.context.json)
+          echo "::add-mask::$ZONE_ID"
 
-      - name: Deploy Docs stack
-        run: cd tools/infra && npx cdk deploy LifeCockpitDocs --require-approval never --outputs-file cdk-outputs.json
+      # The certificate of design.lifecorner.de (us-east-1) and the docs stack, as synthesized above.
+      - name: Deploy the certificate and docs stacks
+        run: >-
+          cd tools/infra && npx cdk deploy --app cdk.out LifeCockpitDocsCertificate LifeCockpitDocs
+          --require-approval never --outputs-file cdk-outputs.json
 
       - name: Sync Storybook to S3
         run: |
           BUCKET_NAME=$(jq -r '.LifeCockpitDocs.DocsBucketName' tools/infra/cdk-outputs.json)
-          aws s3 sync dist/storybook/angular-ui-kit/ "s3://$BUCKET_NAME/" --delete
+          aws s3 sync dist/storybook/angular-ui-kit/ "s3://$BUCKET_NAME/" --delete --exclude "demo/*"
 
-      - name: Invalidate CloudFront cache
+      - name: Sync the demo to S3
         run: |
-          DISTRIBUTION_ID=$(jq -r '.LifeCockpitDocs.DistributionId' tools/infra/cdk-outputs.json)
-          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+          BUCKET_NAME=$(jq -r '.LifeCockpitDocs.DocsBucketName' tools/infra/cdk-outputs.json)
+          aws s3 sync dist/demo/browser/ "s3://$BUCKET_NAME/demo/" --delete
+
+      - name: Invalidate both CloudFront distributions
+        run: |
+          for KEY in DesignDistributionId DistributionId; do
+            DISTRIBUTION_ID=$(jq -r ".LifeCockpitDocs.$KEY" tools/infra/cdk-outputs.json)
+            aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+          done

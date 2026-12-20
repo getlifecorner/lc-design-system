@@ -70,6 +70,13 @@ interface HourSlot {
  * - Time grid for day and week views with hourly slots
  * - Click handlers for events and date cells
  *
+ * Targets (since 3.64): below 1024 px the nav, today and view buttons take
+ * taps on 44 × 44 px. In the month view the day cell (about 44 × 88 px at
+ * 360 px, seven equal columns) is the day's target; its event chips are
+ * 24 px high (WCAG 2.5.8 by size), as seven columns leave no room for 44 px
+ * chips. The day and week views list the same events as larger blocks.
+ * Event chips use the variant's subtle tint and ink (at least 4.5:1).
+ *
  * @example
  * ```html
  * <lc-calendar [events]="events" view="month" [firstDayOfWeek]="1" />

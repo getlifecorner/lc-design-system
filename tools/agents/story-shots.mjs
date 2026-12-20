@@ -39,6 +39,21 @@
  * makes the exit code 1 (request 014).
  * Refuses a Storybook build that is older than the library source (rebuild it).
  * CHROME_PATH overrides the browser.
+ *
+ * Demo app (since 3.64, after `npx nx run demo:build`):
+ *   node tools/agents/story-shots.mjs --demo [--routes=/,/overview,/projects/<slug>,/no-such-page]
+ *        [--langs=en,de] [--widths] [--themes] [--height] [--full] [--forced-colors]
+ *        [--measure='<JS>'] [--axe[=<tags>]] [--net] [--out] [--compare]
+ * serves dist/demo/browser under /demo/ with the mapping of the docs host
+ * (tools/infra/functions/demo-request.js and demo-response.js: a route serves
+ * its prerendered index.html, any other extensionless path the not-found page
+ * with status 404), sets the theme by emulating prefers-color-scheme and the
+ * language by `?lang=`. Default routes: every prerendered route; default
+ * language: en. Files are `demo-<route>--<width>-<theme>-<lang>.png` (`/` is
+ * `start`). Each line has the document's `status`; --net adds `net`: requests to
+ * another origin, responses of 400 and more (besides the document) and console
+ * errors and uncaught exceptions, and any of them makes the exit code 1.
+ * Refuses a demo build older than apps/demo/src or dist/libs/angular-ui-kit.
  */
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -47,10 +62,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const STORYBOOK = join(ROOT, 'dist/storybook/angular-ui-kit');
+const DEMO_DIR = join(ROOT, 'dist/demo/browser');
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -65,9 +82,6 @@ function fail(message) {
   process.exit(1);
 }
 
-if (!existsSync(join(STORYBOOK, 'index.json'))) {
-  fail('no Storybook build in dist/storybook/angular-ui-kit - run `npx nx build-storybook angular-ui-kit` first');
-}
 /** Newest modification time of the files below `dir`, in ms. */
 function newestMtime(dir) {
   let newest = 0;
@@ -77,31 +91,66 @@ function newestMtime(dir) {
   }
   return newest;
 }
-const sourceChanged = Math.max(
-  newestMtime(join(ROOT, 'libs/angular-ui-kit/src')),
-  newestMtime(join(ROOT, 'libs/angular-ui-kit/.storybook')),
-);
-if (sourceChanged > statSync(join(STORYBOOK, 'index.json')).mtimeMs) {
-  fail('the Storybook build is older than libs/angular-ui-kit/src - run `npx nx run angular-ui-kit:build-storybook` first');
+const DEMO = Boolean(args.demo);
+let stories = [];
+
+if (!DEMO) {
+  if (!existsSync(join(STORYBOOK, 'index.json'))) {
+    fail('no Storybook build in dist/storybook/angular-ui-kit - run `npx nx build-storybook angular-ui-kit` first');
+  }
+  const sourceChanged = Math.max(
+    newestMtime(join(ROOT, 'libs/angular-ui-kit/src')),
+    newestMtime(join(ROOT, 'libs/angular-ui-kit/.storybook')),
+  );
+  if (sourceChanged > statSync(join(STORYBOOK, 'index.json')).mtimeMs) {
+    fail('the Storybook build is older than libs/angular-ui-kit/src - run `npx nx run angular-ui-kit:build-storybook` first');
+  }
+
+  const storyIds = Object.values(JSON.parse(readFileSync(join(STORYBOOK, 'index.json'), 'utf8')).entries)
+    .filter((e) => e.type === 'story')
+    .map((e) => e.id);
+
+  if (args.list) {
+    const filter = typeof args.list === 'string' ? args.list : '';
+    for (const id of storyIds.filter((id) => id.includes(filter))) console.log(id);
+    process.exit(0);
+  }
+
+  stories = list(args.stories, []);
+  if (!stories.length) fail('pass --stories=<id>[,<id>] (find ids with --list=<filter>)');
+  const unknown = stories.filter((id) => !storyIds.includes(id));
+  if (unknown.length) {
+    const hints = unknown.flatMap((id) => storyIds.filter((s) => s.startsWith(id.split('--')[0]))).slice(0, 15);
+    fail(`unknown story id(s): ${unknown.join(', ')}${hints.length ? `\nsame component: ${hints.join(', ')}` : ''}\n(is the Storybook build older than the story?)`);
+  }
 }
 
-const storyIds = Object.values(JSON.parse(readFileSync(join(STORYBOOK, 'index.json'), 'utf8')).entries)
-  .filter((e) => e.type === 'story')
-  .map((e) => e.id);
+// --- Demo app (since 3.64) ---
 
-if (args.list) {
-  const filter = typeof args.list === 'string' ? args.list : '';
-  for (const id of storyIds.filter((id) => id.includes(filter))) console.log(id);
-  process.exit(0);
+/** The demo's prerendered routes below /demo ("/", "/overview", …). */
+let demoRoutes = [];
+let demoRequest;
+let demoResponse;
+if (DEMO) {
+  if (!existsSync(join(DEMO_DIR, 'index.html'))) fail('no demo build in dist/demo/browser - run `npx nx run demo:build` first');
+  const built = statSync(join(DEMO_DIR, 'index.html')).mtimeMs;
+  if (Math.max(newestMtime(join(ROOT, 'apps/demo/src')), newestMtime(join(ROOT, 'dist/libs/angular-ui-kit'))) > built) {
+    fail('the demo build is older than apps/demo/src or dist/libs/angular-ui-kit - run `npx nx run demo:build` first');
+  }
+  demoRoutes = Object.keys(JSON.parse(readFileSync(join(ROOT, 'dist/demo/prerendered-routes.json'), 'utf8')).routes ?? {})
+    .map((route) => route.replace(/^\/demo/, '') || '/');
+  /** A CloudFront function of the docs host, run as it runs there. */
+  const cloudFrontFunction = (file, replacements = {}) => {
+    let code = readFileSync(join(ROOT, 'tools/infra/functions', file), 'utf8');
+    for (const [name, value] of Object.entries(replacements)) code = code.split(name).join(JSON.stringify(value));
+    return runInNewContext(`${code}\n;handler`, {});
+  };
+  demoRequest = cloudFrontFunction('demo-request.js', { __ROUTES__: demoRoutes });
+  demoResponse = cloudFrontFunction('demo-response.js');
 }
-
-const stories = list(args.stories, []);
-if (!stories.length) fail('pass --stories=<id>[,<id>] (find ids with --list=<filter>)');
-const unknown = stories.filter((id) => !storyIds.includes(id));
-if (unknown.length) {
-  const hints = unknown.flatMap((id) => storyIds.filter((s) => s.startsWith(id.split('--')[0]))).slice(0, 15);
-  fail(`unknown story id(s): ${unknown.join(', ')}${hints.length ? `\nsame component: ${hints.join(', ')}` : ''}\n(is the Storybook build older than the story?)`);
-}
+const routes = list(args.routes, demoRoutes);
+const langs = list(args.langs, ['en']);
+const routeSlug = (route) => route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-') || 'start';
 const widths = list(args.widths, ['360', '1024', '1280']).map(Number);
 const themes = list(args.themes, ['light', 'dark']);
 const height = Number(args.height ?? 900);
@@ -126,7 +175,25 @@ const MIME = {
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.map': 'application/json',
 };
+/** The demo under /demo/, mapped by the docs host's CloudFront functions; nothing else. */
+function serveDemo(req, res) {
+  const uri = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  const mapped = demoRequest({ request: { uri, method: req.method, headers: {}, querystring: {} } }).uri;
+  const file = join(DEMO_DIR, mapped.replace(/^\/demo(?=\/|$)/, ''));
+  if (!mapped.startsWith('/demo') || !file.startsWith(DEMO_DIR) || !existsSync(file) || statSync(file).isDirectory()) {
+    res.writeHead(404).end();
+    return;
+  }
+  const { statusCode } = demoResponse({ request: { uri: mapped }, response: { statusCode: 200, headers: {} } });
+  res.writeHead(statusCode, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+  res.end(readFileSync(file));
+}
+
 const server = createServer((req, res) => {
+  if (DEMO) {
+    serveDemo(req, res);
+    return;
+  }
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   let file = join(STORYBOOK, path);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -187,8 +254,13 @@ async function connect(url) {
   });
   let id = 0;
   const pending = new Map();
+  const listeners = new Map();
   ws.onmessage = ({ data }) => {
     const msg = JSON.parse(data);
+    if (msg.method) {
+      for (const fn of listeners.get(msg.method) ?? []) fn(msg.params);
+      return;
+    }
     const p = pending.get(msg.id);
     if (!p) return;
     pending.delete(msg.id);
@@ -200,6 +272,7 @@ async function connect(url) {
         pending.set(++id, { res, rej, method });
         ws.send(JSON.stringify({ id, method, params }));
       }),
+    on: (method, fn) => listeners.set(method, [...(listeners.get(method) ?? []), fn]),
     close: () => ws.close(),
   };
 }
@@ -251,9 +324,70 @@ async function runAxe() {
   }))`);
 }
 
+/** Waits until the demo page is hydrated in the wanted language, idle and painted (deferred blocks rendered). */
+async function waitForDemo(route, lang) {
+  const deadline = Date.now() + 20000;
+  while (Date.now() < deadline) {
+    const ready = await evaluate(`document.readyState === 'complete' && !!document.querySelector('demo-root')?.childElementCount && document.documentElement.lang === ${JSON.stringify(lang)}`).catch(() => false);
+    if (ready) {
+      const idle = 'new Promise((r) => requestIdleCallback(() => r(), { timeout: 2000 }))';
+      await evaluate(`${idle}.then(() => ${idle})`);
+      await evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))');
+      await new Promise((r) => setTimeout(r, 300));
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error(`${route} (${lang}): not ready within 20 s`);
+}
+
+// --- Network and console log of a demo shot (--net) ---
+
+const net = { foreign: [], failed: [], console: [], status: 0, document: '' };
+const origin = new URL(base).origin;
+if (DEMO) {
+  await page.send('Network.enable');
+  await page.send('Log.enable');
+  page.on('Network.requestWillBeSent', ({ request, type }) => {
+    if (type === 'Document' && !net.document) net.document = request.url;
+    if (!request.url.startsWith(origin) && !request.url.startsWith('data:') && !request.url.startsWith('blob:')) net.foreign.push(request.url);
+  });
+  page.on('Network.responseReceived', ({ response, type }) => {
+    if (type === 'Document' && response.url === net.document) net.status = response.status;
+    else if (response.status >= 400) net.failed.push(`${response.status} ${response.url.replace(origin, '')}`);
+  });
+  page.on('Runtime.consoleAPICalled', ({ type, args: values }) => {
+    if (type === 'error' || type === 'assert') net.console.push(values.map((v) => v.value ?? v.description ?? '').join(' ').slice(0, 300));
+  });
+  page.on('Runtime.exceptionThrown', ({ exceptionDetails }) => {
+    net.console.push((exceptionDetails.exception?.description ?? exceptionDetails.text).slice(0, 300));
+  });
+  page.on('Log.entryAdded', ({ entry }) => {
+    // The document's own 404 (an unknown path) is reported as `status`, not as an error.
+    if (entry.level === 'error' && !(entry.url === net.document && net.status === 404)) net.console.push(`${entry.source}: ${entry.text}`.slice(0, 300));
+  });
+}
+
+/** The shots to take: each with its URL, file name, label and how to wait for it. */
+const targets = DEMO
+  ? routes.flatMap((route) =>
+      langs.map((lang) => ({
+        label: { route, lang },
+        url: () => `${base}/demo${route === '/' ? '/' : route}?lang=${lang}`,
+        name: (width, theme) => `demo-${routeSlug(route)}--${width}-${theme}-${lang}.png`,
+        wait: () => waitForDemo(route, lang),
+      })),
+    )
+  : stories.map((story) => ({
+      label: { story },
+      url: (theme) => `${base}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story&globals=theme:${theme}`,
+      name: (width, theme) => `${story}--${width}-${theme}.png`,
+      wait: () => waitForStory(story),
+    }));
+
 let failed = false;
 try {
-  for (const story of stories) {
+  for (const target of targets) {
     for (const theme of themes) {
       for (const width of widths) {
         await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
@@ -264,10 +398,10 @@ try {
             ...(args['forced-colors'] ? [{ name: 'forced-colors', value: 'active' }] : []),
           ],
         });
-        const url = `${base}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story&globals=theme:${theme}`;
+        Object.assign(net, { foreign: [], failed: [], console: [], status: 0, document: '' });
         try {
-          await page.send('Page.navigate', { url });
-          await waitForStory(story);
+          await page.send('Page.navigate', { url: target.url(theme) });
+          await target.wait();
           const measure = typeof args.measure === 'string' ? await evaluate(`(async () => (${args.measure}))()`) : undefined;
           let clip;
           if (args.full) {
@@ -285,7 +419,7 @@ try {
             clip = { x: 0, y: 0, width, height: Math.min(Math.max(fullHeight, height), await contentHeight()), scale: 1 };
           }
           const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, ...(clip && { clip }) });
-          const name = `${story}--${width}-${theme}.png`;
+          const name = target.name(width, theme);
           const file = join(out, name);
           const png = Buffer.from(data, 'base64');
           writeFileSync(file, png);
@@ -301,12 +435,15 @@ try {
             axeCounts.violations += axe.violations.length;
             if (axe.violations.length) failed = true;
           }
-          if (compare !== 'identical' || measure !== undefined || axe) {
-            console.log(JSON.stringify({ story, width, theme, file: file.replace(`${ROOT}/`, ''), ...(compare && { compare }), ...(measure !== undefined && { measure }), ...(axe && { axe }) }));
+          const netLog = DEMO && args.net ? { foreign: net.foreign, failed: net.failed, console: net.console } : undefined;
+          if (netLog && (netLog.foreign.length || netLog.failed.length || netLog.console.length)) failed = true;
+          const status = DEMO ? { status: net.status } : {};
+          if (DEMO || compare !== 'identical' || measure !== undefined || axe) {
+            console.log(JSON.stringify({ ...target.label, width, theme, file: file.replace(`${ROOT}/`, ''), ...status, ...(compare && { compare }), ...(measure !== undefined && { measure }), ...(axe && { axe }), ...(netLog && { net: netLog }) }));
           }
         } catch (error) {
           failed = true;
-          console.log(JSON.stringify({ story, width, theme, error: error.message }));
+          console.log(JSON.stringify({ ...target.label, width, theme, error: error.message }));
         }
       }
     }
@@ -316,7 +453,7 @@ try {
   browser.close();
   chrome.kill();
   server.close();
-  rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 if (baseline) console.log(JSON.stringify(counts));
 if (axeSource) console.log(JSON.stringify({ axe: axeCounts }));

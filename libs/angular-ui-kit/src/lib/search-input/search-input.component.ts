@@ -55,6 +55,8 @@ let nextUniqueId = 0;
  * - Disabled state support
  * - Submit event on Enter key
  * - Two-way bindable `value` so a parent can preset or reset the query
+ * - Since 3.64: below 1024 px the `md` field is 44 px high, and a tap on the
+ *   frame (icon, padding) puts the cursor into the field
  *
  * @example
  * ```html
@@ -74,6 +76,10 @@ let nextUniqueId = 0;
   templateUrl: './search-input.component.html',
   styleUrls: ['./search-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // Since 3.64: a tap on the frame (icon, padding) focuses the field.
+    '(click)': 'onFrameClick($event)',
+  },
 })
 export class SearchInputComponent {
   /**
@@ -265,6 +271,14 @@ export class SearchInputComponent {
       event.stopPropagation();
       this.clear();
     }
+  }
+
+  /** A click on the frame outside the field and the × puts the cursor into the field. */
+  protected onFrameClick(event: MouseEvent): void {
+    if (this.disabled()) return;
+    const target = event.target as Element | null;
+    if (!target || target.closest('input, button')) return;
+    this.inputRef()?.nativeElement.focus();
   }
 
   protected clear(): void {

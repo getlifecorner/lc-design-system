@@ -258,6 +258,17 @@
   animation: spin 0.8s linear infinite;
 }
 
+// Since 3.64: below 1024 px the switch takes taps on at least 44 × 44 px (the
+// md track is 24 px high) through a ::before that paints nothing.
+@media (max-width: 1023.98px) {
+  .lc-switch::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
 // 3.60 (request 083, D-4c, WCAG 1.4.11): in forced colours the track and the
 // thumb both became Canvas with no border (1.00:1, the switch vanished). The
 // track gets a CanvasText border in place of 1 px of its padding (box

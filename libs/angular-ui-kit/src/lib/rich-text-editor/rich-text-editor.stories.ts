@@ -37,6 +37,17 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
     disabled: { control: 'boolean', description: 'Disable the editor' },
     readonly: { control: 'boolean', description: 'Make the editor readonly' },
     showWordCount: { control: 'boolean', description: 'Show word/character count footer' },
+    linkPromptLabel: {
+      control: 'text',
+      description: "Text of the dialog that asks for a link's address in the rich-text mode (since 3.64)",
+      table: { defaultValue: { summary: 'Enter URL:' } },
+    },
+    insertTexts: {
+      control: 'object',
+      description:
+        "Sample text the Markdown toolbar inserts without a selection, by action (`{ bold: 'fetter Text' }`, since 3.64); missing ones keep the English default. `hr` inserts no text.",
+      table: { defaultValue: { summary: '{}' } },
+    },
   },
 };
 
@@ -217,7 +228,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every built-in text German. The 14 toolbar buttons are 44 × 44 px (were 32) and the mode buttons at least 44 px high (were 26), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The toolbar is 201 px high at 360 px (was 113) and 61 px from 1024 px (was 49); the German modes fit at 320 px. The frame is the field boundary `--color-field-border`: 4.83:1 in light and 7.31:1 in dark on the page (`--color-border` was 1.23 / 1.29). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark).',
+          'Since 3.27.1: every built-in text German. The 14 toolbar buttons are 44 × 44 px (were 32) and the mode buttons at least 44 px high (were 26), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The toolbar is 201 px high at 360 px (was 113) and 61 px from 1024 px (was 49); the German modes fit at 320 px. The frame is the field boundary `--color-field-border`: 4.83:1 in light and 7.31:1 in dark on the page (`--color-border` was 1.23 / 1.29). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark). Since 3.64 the link dialog (`linkPromptLabel`) and the sample texts of the Markdown toolbar (`insertTexts`) are German too: „Fett“ without a selection inserts `**fetter Text**`.',
       },
     },
   },
@@ -250,6 +261,23 @@ export const TouchTargets: Story = {
       codeblock: 'Codeblock',
       link: 'Link',
       hr: 'Trennlinie',
+    },
+    linkPromptLabel: 'Adresse des Links (URL):',
+    insertTexts: {
+      bold: 'fetter Text',
+      italic: 'kursiver Text',
+      underline: 'unterstrichener Text',
+      strikethrough: 'durchgestrichener Text',
+      h1: 'Überschrift 1',
+      h2: 'Überschrift 2',
+      h3: 'Überschrift 3',
+      ul: 'Listeneintrag',
+      ol: 'Listeneintrag',
+      blockquote: 'Zitat',
+      code: 'Code',
+      codeblock: 'Code',
+      link: 'Linktext',
+      image: 'Bildbeschreibung',
     },
   },
 };

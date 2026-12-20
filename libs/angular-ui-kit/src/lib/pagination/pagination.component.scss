@@ -192,3 +192,25 @@
     transition: none;
   }
 }
+
+// Since 3.64: below 1024 px sm buttons are 36 px (as md) and sm and md buttons
+// take taps on at least 44 × 44 px through a ::before that paints nothing.
+@media (max-width: 1023.98px) {
+  .lc-pagination--sm .lc-pagination__button {
+    min-inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  .lc-pagination--sm .lc-pagination__button,
+  .lc-pagination--md .lc-pagination__button {
+    position: relative;
+  }
+
+  .lc-pagination--sm .lc-pagination__button::before,
+  .lc-pagination--md .lc-pagination__button::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

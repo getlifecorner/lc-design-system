@@ -31,6 +31,12 @@
   padding: var(--_pad-top) var(--_pad-x) 16px;
 }
 
+// Since 3.64 `<main>` is focusable (tabindex -1) for focus after a route
+// change: a focused landmark shows no ring, as it is no control.
+.lc-app-page__main:focus {
+  outline: none;
+}
+
 // The page content: a column, centred, at most --lc-app-page-content-max wide
 // (880 px by default — the page gains air on wide screens, not line length).
 .lc-app-page__content {

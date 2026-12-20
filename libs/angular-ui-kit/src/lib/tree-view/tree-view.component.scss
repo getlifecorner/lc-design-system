@@ -229,3 +229,20 @@ $indent-width: 18px;
     outline-color: Highlight;
   }
 }
+
+// Since 3.64: below 1024 px a row is 44 px high unless `--lc-tree-view-row-height`
+// says otherwise (26 from 1024 px), and the toolbar buttons are 44 px targets in a
+// 45 px toolbar. The 16 px chevron stays: a tap on its row toggles the folder too.
+@media (max-width: 1023.98px) {
+  .lc-tree-view__toolbar {
+    padding-block: 0;
+  }
+
+  .lc-tree-view__tool-btn {
+    min-block-size: 44px;
+  }
+
+  .lc-tree-view__item {
+    height: var(--lc-tree-view-row-height, 44px);
+  }
+}

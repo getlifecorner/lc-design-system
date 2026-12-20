@@ -147,6 +147,15 @@
       margin-top: var(--spacing-2);
       padding-right: var(--spacing-3);
     }
+
+    // A label or caption wider than its column breaks inside the column
+    // (3.64): it used to run into the next step's label. The progress rule
+    // (3.63) widened to every horizontal line; the vertical one is unchanged.
+    .lc-pipeline__label,
+    .lc-pipeline__caption {
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
   }
 
   // ── Vertical ────────────────────────────────────────────────────────────────

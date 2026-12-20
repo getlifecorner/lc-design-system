@@ -16,7 +16,7 @@ const sampleNotifications: Notification[] = [
   },
   {
     id: '3', title: 'New comment on PR #142',
-    message: 'Marlene: "Looks good, just one small suggestion on the validation logic."',
+    message: 'Mika: "Looks good, just one small suggestion on the validation logic."',
     type: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Code Review',
     actionLabel: 'Reply',
   },
@@ -33,7 +33,7 @@ const sampleNotifications: Notification[] = [
   },
   {
     id: '6', title: 'New team member joined',
-    message: 'Ben has been added to the development team.',
+    message: 'Mika Jansen has been added to the development team.',
     type: 'info', priority: 'low', timestamp: ago(1440), read: true, category: 'Team',
   },
   {
@@ -77,6 +77,7 @@ Notification center for displaying and managing a list of notifications.
     showPriority: { control: 'boolean', description: 'Show priority badge on non-normal notifications', table: { defaultValue: { summary: 'false' } } },
     groupByCategory: { control: 'boolean', description: 'Group notifications under category headers', table: { defaultValue: { summary: 'false' } } },
     emptyMessage: { control: 'text', description: 'Message shown when there are no notifications', table: { defaultValue: { summary: 'No notifications' } } },
+    searchAriaLabel: { control: 'text', description: 'Accessible name of the search field (since 3.64)', table: { defaultValue: { summary: 'Search' } } },
     maxHeight: { control: 'text', description: 'Max height of the notification list (CSS value)', table: { defaultValue: { summary: '480px' } } },
   },
 };
@@ -180,11 +181,11 @@ export const PriorityOnUnreadRows: Story = {
         type: 'warning', priority: 'high', timestamp: ago(180), read: true, category: 'Abrechnung',
       },
       {
-        id: 'p5', title: 'Neuer Kommentar zu PR #142', message: 'Marlene: „Sieht gut aus, nur ein kleiner Vorschlag zur Validierung.“',
+        id: 'p5', title: 'Neuer Kommentar zu PR #142', message: 'Mika: „Sieht gut aus, nur ein kleiner Vorschlag zur Validierung.“',
         type: 'info', priority: 'normal', timestamp: ago(300), read: true, category: 'Code-Review',
       },
       {
-        id: 'p6', title: 'Neues Teammitglied', message: 'Ben wurde dem Entwicklungsteam hinzugefügt.',
+        id: 'p6', title: 'Neues Teammitglied', message: 'Mika Jansen wurde dem Entwicklungsteam hinzugefügt.',
         type: 'info', priority: 'low', timestamp: ago(1500), read: false, category: 'Team',
       },
     ],
@@ -196,6 +197,7 @@ export const PriorityOnUnreadRows: Story = {
     markAllReadLabel: 'Alle als gelesen markieren',
     clearAllLabel: 'Alle löschen',
     searchPlaceholder: 'Benachrichtigungen durchsuchen…',
+    searchAriaLabel: 'Benachrichtigungen durchsuchen',
     filterAllLabel: 'Alle',
     filterErrorLabel: 'Fehler',
     filterWarningLabel: 'Warnung',
@@ -267,6 +269,7 @@ export const TouchTargets: Story = {
     markAllReadLabel: 'Alle als gelesen markieren',
     clearAllLabel: 'Alle löschen',
     searchPlaceholder: 'Benachrichtigungen durchsuchen…',
+    searchAriaLabel: 'Benachrichtigungen durchsuchen',
     filterAllLabel: 'Alle',
     filterErrorLabel: 'Fehler',
     filterWarningLabel: 'Warnung',

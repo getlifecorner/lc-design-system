@@ -148,7 +148,8 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
 
     it('each new selector needs a 3.52 host class or [stat-trend-end] content', () => {
       const added = selectors(css.slice(NEW));
-      expect(added).toHaveLength(8);
+      // 3.64 (request 089, review r1 G-3): + the wrapping row of a full-width tile, appended last.
+      expect(added).toHaveLength(9);
       for (const s of added) expect(s).toMatch(/:host\(\.lc-stat-trend--(full-width|icon-after-label)\)|:host\(:not\(\.lc-stat-trend--icon-after-label\)\) .*\[stat-trend-end\]|\[stat-trend-end\]/);
     });
 
@@ -173,14 +174,14 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
         h.fullWidth.set(true);
       });
       const rules = selectors(encapsulateStyle(css.slice(NEW), 'c1'));
-      expect(rules).toHaveLength(8);
+      expect(rules).toHaveLength(9); // 3.64: + the full-width row (last)
       expect(rules[4]).toBe('.lc-stat-trend__header[_ngcontent-c1]:has(> [stat-trend-end])');
       // No scope attribute inside any :has(): the projected element carries the consumer's, not ours.
       for (const s of rules) for (const m of s.matchAll(/:has\(([^)]*)\)/g)) expect(m[1]).not.toContain('_ng');
       // The test renderer adds no scope attributes: map them back onto the plain DOM to match.
       const plain = (s: string) => s.replace(/([^\s>]*)\[_nghost-c1\]/g, 'lc-stat-trend$1').replaceAll('[_ngcontent-c1]', '');
       // Slot present, icon at the end, fullWidth: every rule but after-label's matches.
-      expect(rules.map((s) => root().querySelectorAll(plain(s)).length > 0)).toEqual([true, true, false, true, true, true, true, true]);
+      expect(rules.map((s) => root().querySelectorAll(plain(s)).length > 0)).toEqual([true, true, false, true, true, true, true, true, true]);
     });
   });
 });

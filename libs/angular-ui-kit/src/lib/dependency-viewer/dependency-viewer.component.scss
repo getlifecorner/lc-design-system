@@ -342,3 +342,19 @@
     outline-color: Highlight;
   }
 }
+
+// Since 3.64: below 1024 px the 28 px toolbar buttons take taps on 44 × 44 px
+// through an unpainted, centred layer, which the toolbar's 8 px padding holds
+// (4 px apart: neighbours share 12 px).
+@media (max-width: 1023.98px) {
+  .dep-viewer__btn {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}

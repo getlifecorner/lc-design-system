@@ -92,6 +92,12 @@ const INLINE_TABLER_NAMES = [
   'shopping-bag', 'target', 'heart', 'gift',
   // the counterpart of arrow-down for order and sort controls (3.61, datenlandkarte-prove row 1)
   'arrow-up',
+  // glyphs pipeline, file-upload, tree-view and document-viewer draw (registered by them), so
+  // none is fetched (3.64)
+  'point', 'cloud-upload', 'fold-down', 'fold-up', 'folder-open', 'file-type-pdf', 'arrows-maximize', 'folder',
+  // the glyphs document-viewer, gallery and notification-center draw in the states one doesn't
+  // see first: image and code documents, download, leaving full screen, the empty list (3.64)
+  'photo', 'code', 'download', 'arrows-minimize', 'bell',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */
@@ -137,11 +143,11 @@ function writeInlineTabler(tablerSvgs) {
 import type { IconSetVariant as IconVariant } from './icon-set-types';
 
 /**
- * Tabler icons inlined at build time (3.3, G-7), keyed by Tabler name, then
+ * Tabler icons inlined at build time (since 3.3), keyed by Tabler name, then
  * variant (\`solid\` only where Tabler has a filled icon). \`lc-icon\` uses them
  * after the hand-picked {@link INLINE_ICON_SVGS} and before any request, so
- * they render offline and in prerendered HTML. Since 3.6 (AS-17) they load
- * lazily with the rest of the kit's set, unless an app registers them.
+ * they render offline and in prerendered HTML. Since 3.6 they load lazily with
+ * the rest of the kit's set, unless an app registers them.
  */
 export const INLINE_TABLER_SVGS: Readonly<Record<string, Partial<Record<IconVariant, string>>>> = {
 ${entries.join('\n')}
@@ -189,7 +195,8 @@ import type { LcIconDefinition } from '@lifecorner/angular-ui-kit/icon';
 
 ${constants(handPicked).join('\n')}
 
-// The Tabler icons inlined at build time (3.3, G-7), keyed like 3.5.1's INLINE_TABLER_SVGS.
+// The Tabler icons inlined at build time (since 3.3), keyed like 3.5.1's
+// INLINE_TABLER_SVGS.
 
 ${constants(tablerSvgs).join('\n')}
 
@@ -210,10 +217,10 @@ function writeInlineIndex(handPicked, tablerSvgs) {
   const keys = (entries) => entries.map(([name]) => name).join(' ');
   const ts = `${HEADER}
 /**
- * The keys of the kit's inline set without their markup (3.6, AS-17): which
- * names rendered from bundled markup in 3.5.1. \`lc-icon\` needs them to keep
- * 3.5.1's lookup order (and \`isInlineIconName\`) while the markup itself lives
- * in \`@lifecorner/angular-ui-kit/icons\` and the lazy \`internal/icon-set\`.
+ * The keys of the kit's inline set without their markup (since 3.6): which
+ * names rendered from bundled markup in 3.5.1. \`lc-icon\` needs them to
+ * keep 3.5.1's lookup order (and \`isInlineIconName\`) while the markup itself
+ * lives in \`@lifecorner/angular-ui-kit/icons\` and the lazy \`internal/icon-set\`.
  * Space-joined, split on first use.
  */
 

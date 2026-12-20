@@ -683,3 +683,21 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
     outline-color: Highlight;
   }
 }
+
+// hitArea="touch" (since 3.64): below 1024 px a ::before of at least 44 × 44 px,
+// centred on the button, takes taps and clicks as the button. It paints nothing
+// (also in forced colours), so look, layout and focus ring stay the button's.
+// Percentages refer to the padding box: the 1 px border lies inside the 44 px.
+// 44 CSS px, not the rem token: enlarged text grows the button, not the layer.
+@media (max-width: 1023.98px) {
+  .btn.btn-hit-touch {
+    position: relative;
+  }
+
+  .btn.btn-hit-touch::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

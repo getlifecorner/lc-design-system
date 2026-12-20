@@ -436,3 +436,28 @@
 .lc-nc__empty-text {
   font-size: var(--typography-font-size-sm, 0.875rem);
 }
+
+// Since 3.64: below 1024 px the row's dismiss (24 × 24) and action (17 high)
+// take taps on 44 × 44 px through an unpainted, centred layer; the row itself is
+// the title's target.
+@media (max-width: 1023.98px) {
+  .lc-nc__item-dismiss,
+  .lc-nc__item-action {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+// Since 3.64: where nothing hovers, the dismiss button shows at rest (it was
+// invisible but could be tapped).
+@media (hover: none), (max-width: 1023.98px) {
+  .lc-nc__item-dismiss {
+    opacity: 1;
+  }
+}

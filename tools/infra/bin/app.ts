@@ -1,13 +1,5 @@
 #!/usr/bin/env node
 import 'source-map-support/register';
-import * as cdk from 'aws-cdk-lib';
-import { DocsStack } from '../lib/docs-stack';
+import { createDocsApp } from '../lib/app';
 
-const app = new cdk.App();
-
-new DocsStack(app, 'LifeCockpitDocs', {
-  env: {
-    region: process.env['CDK_DEFAULT_REGION'] ?? 'eu-central-1',
-    account: process.env['CDK_DEFAULT_ACCOUNT'],
-  },
-});
+createDocsApp();

@@ -122,3 +122,28 @@
     border: 0;
   }
 }
+
+// Since 3.64: below 1024 px the md frame is 44 px high, as the other md fields
+// there; a tap on the frame outside the × focuses the field.
+@media (max-width: 1023.98px) {
+  .search-input--md {
+    min-block-size: 44px;
+    padding-block: 0.5625rem;
+  }
+
+  // The × takes taps on 44 × 44 px through a ::before that paints nothing; the
+  // field ends where that layer starts, so it covers no text.
+  .search-input--md .search-input__clear,
+  .search-input--lg .search-input__clear {
+    position: relative;
+    margin-inline-start: 0.25rem;
+  }
+
+  .search-input--md .search-input__clear::before,
+  .search-input--lg .search-input__clear::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

@@ -124,11 +124,14 @@ describe('lc-button / a[lcButton] shortLabel (3.56, G-OP17)', () => {
       // `.btn-full-width-mobile`; the short-label swap stays the one 767.98 px query.
       // 3.60.1 (request 084, D-9): + a second 480.98 px query, which holds only the
       // size classes' side padding (pinned in `styles/density.large-text.spec.ts`).
-      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width', '@media (max-width']);
+      // 3.64 (request 089, AC-7): + the `hitArea="touch"` query (1023.98 px), appended
+      // last, which holds only `.btn.btn-hit-touch` (pinned in `button.hit-area.spec.ts`).
+      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width', '@media (max-width', '@media (max-width']);
       expect(css.match(/@media \(max-width: [\d.]+px\)/g)).toEqual([
         '@media (max-width: 480.98px)',
         '@media (max-width: 480.98px)',
         '@media (max-width: 767.98px)',
+        '@media (max-width: 1023.98px)',
       ]);
       const phone = phoneRules();
       expect(decls(phone, '.btn > .btn__label-short')).toBe('display: inline;');

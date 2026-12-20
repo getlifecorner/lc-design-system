@@ -239,9 +239,10 @@ describe('IconComponent under Trusted Types (AS-14)', () => {
     // 3.40 (G-HV1) added shopping-bag, target, heart and gift (+ 2 filled glyphs): 150 → 156.
     // 3.42 (062 AC-13) added the hand-picked minus (outline + solid): 156 → 158, with the placeholder 157 → 159.
     // 3.61 (085 AC-1) added arrow-up (outline): 158 → 159, with the placeholder 159 → 160.
-    it('returns each of the 159 bundled constants and the placeholder unchanged', () => {
-      expect(ALL_BUNDLED).toHaveLength(159);
-      expect(bundledIconSvgs().size).toBe(160);
+    // 3.64 (089 r1 G-1, r2 G-4) added 13 Tabler keys with 6 filled glyphs: 159 → 178, with the placeholder 160 → 179.
+    it('returns each of the 178 bundled constants and the placeholder unchanged', () => {
+      expect(ALL_BUNDLED).toHaveLength(178);
+      expect(bundledIconSvgs().size).toBe(179);
       for (const svg of [...ALL_BUNDLED, ICON_FALLBACK_SVG]) expect(rules.createHTML(svg)).toBe(svg);
     });
 

@@ -1,6 +1,7 @@
 <div [class]="classes()" role="group">
   <lc-button
     class="lc-split-button__face"
+    hitArea="touch"
     [variant]="variant()"
     [size]="size()"
     [disabled]="disabled()"
@@ -32,7 +33,7 @@
     <button
       trigger
       type="button"
-      class="btn lc-split-button__caret btn-{{ variant() }} btn-{{ size() }}"
+      class="btn btn-hit-touch lc-split-button__caret btn-{{ variant() }} btn-{{ size() }}"
       [class.btn-loading]="caretInert()"
       [class.btn-tone-primary]="variant() === 'outline' && tone() === 'primary'"
       [disabled]="caretDisabled()"

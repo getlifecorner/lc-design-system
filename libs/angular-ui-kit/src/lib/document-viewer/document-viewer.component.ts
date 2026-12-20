@@ -13,7 +13,18 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_EXCLAMATION_TRIANGLE, ICON_FILE, ICON_FILE_TEXT, ICON_MINUS, ICON_PLUS } from '@lifecorner/angular-ui-kit/icons';
+import {
+  ICON_ARROWS_MAXIMIZE,
+  ICON_ARROWS_MINIMIZE,
+  ICON_CODE,
+  ICON_DOWNLOAD,
+  ICON_EXCLAMATION_TRIANGLE,
+  ICON_FILE,
+  ICON_FILE_TEXT,
+  ICON_MINUS,
+  ICON_PHOTO,
+  ICON_PLUS,
+} from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { CodeBlockComponent, CodeBlockLanguage } from '@lifecorner/angular-ui-kit/code-block';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
@@ -69,7 +80,7 @@ const TYPE_ICONS: Record<string, string> = {
   markdown: 'document-text',
   image: 'photo',
   text: 'document',
-  code: 'code-bracket',
+  code: 'code',
   unknown: 'document',
 };
 
@@ -87,6 +98,9 @@ const TYPE_ICONS: Record<string, string> = {
  * - Toolbar with filename, type badge, zoom, download, and fullscreen
  * - Loading and error states
  * - Dark/light theme support
+ * - Keyboard: a Markdown or text document is a named tab stop that the arrow keys
+ *   scroll, an image one while it is zoomed in (since 3.64); code and PDF bring
+ *   their own
  *
  * `src` is only ever embedded (iframe) or downloaded when it is a http(s),
  * blob: or relative URL — or a `data:application/pdf` — so a `javascript:` URL
@@ -103,7 +117,20 @@ const TYPE_ICONS: Record<string, string> = {
   selector: 'lc-document-viewer',
   standalone: true,
   imports: [IconComponent, SpinnerComponent, CodeBlockComponent, MarkdownComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_PLUS, ICON_MINUS, ICON_EXCLAMATION_TRIANGLE, ICON_FILE, ICON_FILE_TEXT])],
+  viewProviders: [
+    ɵprovideKitIcons([
+      ICON_PLUS,
+      ICON_MINUS,
+      ICON_EXCLAMATION_TRIANGLE,
+      ICON_FILE,
+      ICON_FILE_TEXT,
+      ICON_ARROWS_MAXIMIZE,
+      ICON_ARROWS_MINIMIZE,
+      ICON_PHOTO,
+      ICON_CODE,
+      ICON_DOWNLOAD,
+    ]),
+  ],
   templateUrl: './document-viewer.component.html',
   styleUrls: ['./document-viewer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,6 +164,14 @@ export class DocumentViewerComponent implements OnDestroy {
 
   /** Height of the viewer container */
   readonly height = input('500px');
+
+  /**
+   * Accessible name of the scrollable document (`role="region"`, since 3.64).
+   * Unset or empty: the file name shown in the toolbar. Use a short, localised
+   * name that is unique on the page.
+   * @default undefined
+   */
+  readonly regionLabel = input<string | undefined>(undefined);
 
   /** Accessible name of the zoom-out button. */
   readonly zoomOutAriaLabel = input('Zoom out');
@@ -267,11 +302,24 @@ export class DocumentViewerComponent implements OnDestroy {
     return this.content() || this.fetchedContent();
   });
 
-  /** Image transform style for zoom */
-  protected imageTransform = computed(() => {
-    const z = this.zoom() / 100;
-    return `scale(${z})`;
+  /** The zoom as a factor (1 = 100 %), handed to the image's box as a custom property. */
+  protected zoomFactor = computed(() => this.zoom() / 100);
+
+  /** The region's name: `regionLabel`, then the toolbar's file name (`''` falls through). */
+  protected regionName = computed(() => this.regionLabel() || this.displayName());
+
+  /**
+   * Whether the content area is the named tab stop (WCAG 2.1.1): a loaded
+   * Markdown or text document, always, so it holds in prerendered HTML too.
+   * `lc-code-block` and the PDF frame bring their own stop.
+   */
+  protected contentIsRegion = computed(() => {
+    const t = this.resolvedType();
+    return (t === 'markdown' || t === 'text') && !this.loading() && !this.error();
   });
+
+  /** An image only scrolls while it is zoomed in. */
+  protected imageIsRegion = computed(() => this.zoom() > 100);
 
   /** Whether zoom controls should be shown */
   protected showZoom = computed(() => {

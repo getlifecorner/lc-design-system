@@ -17,6 +17,7 @@
       #hamburger
       variant="ghost"
       size="sm"
+      hitArea="touch"
       [iconOnly]="true"
       [ariaLabel]="hamburgerAriaLabel()"
       (clicked)="onHamburgerClick()"
@@ -102,6 +103,7 @@
       <lc-button
         variant="ghost"
         size="sm"
+        hitArea="touch"
         [iconOnly]="true"
         [ariaLabel]="themeService.isDark() ? themeToLightAriaLabel() : themeToDarkAriaLabel()"
         (clicked)="onThemeButtonClick()"
