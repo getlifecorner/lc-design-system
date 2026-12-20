@@ -128,3 +128,34 @@ P4: /\bobs\. ?\d|\breview r\d|\bdocs\/ux\/|\btmp\/\d{3}\/|[(,;] ?[GO]\d\b|\(n\d\
 **For round 3:** after the library build, `node tmp/story-shots/088/r2/package-scan.mjs` must report 0 hits in the package and in its source maps (now 321 in 32 files, and 66). Run AC-11, AC-12 and AC-15 again, AC-15 for templates as in `design.md` → *Changes after review round 2*. No new screenshots: no rendered text changes.
 
 **Verdict:** changes requested
+
+## Round 3 — 2026-12-20, commit 38c9eb7 (`libs` and `tools` equal to the gates commit c9068c1)
+
+No shots: no rendered text changed (AC-15). "Build" means: taken from `build.md`, not run again. The scans ran on the developer's library build, which is newer than every source file.
+
+| # | Result | Evidence |
+|---|---|---|
+| 8 | fixed | The 24 lines read in the diff, each worded as listed, the values 31, 23, 1280 and 360 px kept; `r2/guard-extra2.mjs`: 0 hits in 476 files |
+| 9 | fixed | `r2/template-scan.mjs`: 0 files; `r2/package-scan.mjs`: 0 hits in the package (321 before) and 0 in the source maps (66). A wider scan of the package, independent of the guard (IDs, finding and request numbers, paths, flows), finds no consumer, request or gap ID |
+| Guard | as asked | `N4c`, `P4` and `src/lib/**/*.component.html` are in, with their own cases |
+
+**The 9 templates beyond the list** (`combobox`, `hero`, `number-input`, `pipeline`, `popover`, `select`, `stacked-bar-chart`, `state-strip`, `textarea`): confirmed. Only "3.36: …" became "Since 3.36: …" or the like. In all 38 templates the number of comments is the same, and no comment cites a version that it didn't cite before. "Tenant Halmgrund Housing" in the `header` comment follows finding 4.
+
+| AC | Result | Evidence |
+|---|---|---|
+| 4, 9 | pass | Findings 2, 8 and 9 fixed, scans above |
+| 5, 7 | pass | Findings 1 and 3 fixed in round 2 |
+| 11, 12 | pass | `cl-check.py` run again: 155 headings, 446 `###`, 1,264 bullets, no version with another structure |
+| 15 | pass | `ac15-r2.mjs` run again: 186 files, 38 of them templates, 0 different |
+| 16 | pass | Build. *select.groups* and *tooltip.description* lost their Jest worker (SIGSEGV) in the full run and passed alone |
+| 1–3, 6, 8, 10, 13, 14, 17–21 | pass | Rounds 1 and 2, and build |
+
+### Findings
+
+| # | Severity | Where | Expected | Actual |
+|---|---|---|---|---|
+| 10 | nit | Round 2, sample people in `tabs`, `notification-center`, `kanban-board`, `timeline` | Work that fits the roles | Open, for the backlog |
+| 11 | nit | `CHANGELOG.md`, 3.16.0 intro | "The parts for a settings page with amounts: a money display, …" | "The parts for a page that connects accounts: …". It names no consumer, but it is the last trace of that flow |
+| 12 | nit | `combobox.component.html:3` · `neutral-content.spec.ts:7` | No internal test name in a shipped comment · comment wrapped like its neighbours | "(compat probe-330)" · one line of about 115 characters |
+
+**Verdict:** approved. No open `must-fix` or `should-fix`; findings 10 to 12 go to the backlog.

@@ -1,3 +1,3 @@
 - [life-os sources](reference_life-os-sources.md) — where gap registers, B-decisions, ADRs, CSP constants and kit-pinning tests live in life-os
 - [Kit consumers](project_kit-consumers.md) — life-os app/website, LC Factory: configs that constrain semver and "unchanged defaults"
-- [Requesters and spec traps](project_requesters-and-spec-traps.md) — finance-intelligence gap files, wrong premises found by grep, bundle size
+- [Requesters and spec traps](project_requesters-and-spec-traps.md) — finance-intelligence/usm-x gap files, wrong premises found by grep, bundle size, text-rewrite sizing (088)

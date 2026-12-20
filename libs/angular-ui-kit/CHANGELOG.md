@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.63.1] - 2026-12-20
+
+One invented company in every example, so the sample content in the docs, the typings and this changelog fits any product and can be copied into a demo as it stands. No API breaks.
+
+### Changed
+
+- **Documentation: one fictional sample company in every example.** All stories, the docs pages, the READMEs and this changelog now take their names, projects, tasks, invoices and support tickets from one invented company, Farnholm, in German and English. The new page *Sample Company* in the docs lists all of it (a team of eight, customers, projects, tasks, invoices, support tickets, app destinations, and a sample logo and figure), so you can copy consistent sample data into your own demos. Story IDs are unchanged; the one new entry is `sample-company--docs` (1,595 entries in the index).
+- **JSDoc and typings: origins are given as versions only.** A description that says where a feature comes from now reads "since 3.40". Every `@default` and every description of an input is still there, also through the MCP (127 components, 975 snippets, 1,595 inputs, as before). The comments in the component templates, which are part of the published code and source maps, follow the same rule, and so do the comments in the shipped style files.
+- **Changelog: older entries describe the use case in neutral terms.** All 155 earlier versions keep their headings, sections and bullets in the same order; versions, dates, measured values and the notes on API breaks are unchanged.
+
+### Compatibility
+
+- No API breaks. Components, inputs, styles, tokens and defaults are unchanged, and so are the story IDs; the package contains the same 454 files. The sample logo and figure are Storybook assets and not part of the package.
+
 ## [3.63.0] - 2026-12-20
 
 Chart tick labels that stay inside their card, a file picker without a drop zone, a read-only step line, a stop button for runs the page controls, a plain drawer and sheet for a chat, and a right column that follows a header which scrolls away. No API breaks; what changes by default is named under *Changed* and *Migration*.
