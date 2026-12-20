@@ -22,19 +22,19 @@ export interface ConfirmOptions {
   variant?: ConfirmDialogVariant;
   icon?: string;
   requireText?: RequireTextConfig;
-  /** Accessible name of the close button (3.3). */
+  /** Accessible name of the close button (since 3.3). */
   closeAriaLabel?: string;
-  /** Size of both buttons (3.3): `lg` for a 44 px touch target. */
+  /** Size of both buttons (since 3.3): `lg` for a 44 px touch target. */
   buttonSize?: ConfirmDialogButtonSize;
-  /** `center`, `auto` (a bottom sheet below 640 px) or `sheet` (3.3). */
+  /** `center`, `auto` (a bottom sheet below 640 px) or `sheet` (since 3.3). */
   placement?: ModalPlacement;
   /**
-   * Element that gets the focus back after the dialog closed (3.34); see
+   * Element that gets the focus back after the dialog closed (since 3.34); see
    * `lc-modal` `returnFocusTo`.
    */
   returnFocusTo?: HTMLElement | null;
   /**
-   * Where the focus starts at open (3.53): `first` (the ×, as before),
+   * Where the focus starts at open (since 3.53): `first` (the ×, as before),
    * `cancel` or `confirm`; see `lc-confirm-dialog` `initialFocus`.
    */
   initialFocus?: ConfirmDialogInitialFocus;

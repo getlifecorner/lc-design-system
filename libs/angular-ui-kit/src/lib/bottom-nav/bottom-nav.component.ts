@@ -58,12 +58,12 @@ interface BottomNavEntry {
  *   (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by
  *   the page `lang`) and every item grows from 74 to 86 px. Keep labels to one
  *   short word; give a long compound a soft hyphen at the joint
- *   (`'Haushalts\u00ADübersicht'`).
+ *   (`'Bauprojekt\u00ADübersicht'`).
  * - The current item sits on a 56 × 32 px pill in `--color-surface-selected`,
  *   its icon drawn heavier and its label emphasised (painted; underlined in forced
  *   colours) in `--color-on-surface-selected`.
  * - The current item follows `activeRoute` by its first path segment, so a
- *   sub-page (`/household/members`) keeps its destination current; `/` only
+ *   sub-page (`/projects/members`) keeps its destination current; `/` only
  *   matches itself. Query and fragment are ignored.
  * - More than `maxItems` destinations: the first `maxItems − 1` stay, the
  *   rest move behind a "More" entry (`moreLabel`, `moreIcon`, `moreRoute`);
@@ -86,8 +86,8 @@ interface BottomNavEntry {
  *   variant="floating"
  *   ariaLabel="Hauptnavigation"
  *   [items]="[
- *     { id: 'today', label: 'Heute', icon: 'sun', route: '/' },
- *     { id: 'household', label: 'Haushalt', icon: 'home', route: '/household' }
+ *     { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+ *     { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' }
  *   ]"
  *   [activeRoute]="router.url"
  *   (reselect)="scrollToTop()"
@@ -120,7 +120,7 @@ export class BottomNavComponent {
   /** Accessible name of the `<nav>` landmark. */
   readonly ariaLabel = input('Main navigation');
 
-  /** `docked` spans the bottom edge; `floating` is the inset, elevated pill (LK-5). */
+  /** `docked` spans the bottom edge; `floating` is the inset, elevated pill. */
   readonly variant = input<BottomNavVariant>('docked');
 
   /**
@@ -179,7 +179,7 @@ export class BottomNavComponent {
    * destinations' badges; pass the value to show. It sits on the bar's last
    * entry; values up to three characters (`'99+'`) fit: on the last entry a
    * badge that would pass the entry's edge moves left until it ends there
-   * (3.33). `null` or `undefined`: no badge. Known limit (3.35, 052-n3):
+   * (since 3.33). `null` or `undefined`: no badge. Known limit (since 3.35):
    * '99+' on the last entry of a five-entry bar at 360 px starts 3.2 px
    * (docked) / 3.4 px (floating) left of the pill centre and covers two of the
    * More glyph's three dots; the label and the read badge text still name the
@@ -261,7 +261,7 @@ export class BottomNavComponent {
     this.moreClick.emit();
   }
 
-  /** First-segment match: `/household/members` keeps `/household` current. */
+  /** First-segment match: `/projects/members` keeps `/projects` current. */
   private matches(route: string): boolean {
     const path = this.activePath();
     const target = route.split(/[?#]/)[0] || '/';

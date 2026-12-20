@@ -15,11 +15,11 @@ Progress bar for displaying completion status.
 - 6 color themes
 - 4 size options (xs, sm, md, lg)
 - Optional percentage label
-- Indeterminate mode with animation; a static striped bar or dashed ring under reduced motion (3.17)
-- System colours under \`forced-colors: active\` (3.17)
+- Indeterminate mode with animation; a static striped bar or dashed ring under reduced motion (since 3.17)
+- System colours under \`forced-colors: active\` (since 3.17)
 - Full ARIA support
 
-The bar is a visual aid: the text next to it carries the meaning. Write the status as text („USM wird geladen …“) and announce changes from a live region (\`role="status"\`); screen readers don't announce a progress bar's changes by themselves. Give \`ariaLabel\` the same words as the status.
+The bar is a visual aid: the text next to it carries the meaning. Write the status as text („Katalog wird geladen …“) and announce changes from a live region (\`role="status"\`); screen readers don't announce a progress bar's changes by themselves. Give \`ariaLabel\` the same words as the status.
         `,
       },
     },
@@ -33,7 +33,7 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
     color: {
       control: 'select',
       options: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'],
-      description: 'Colour of the fill. 3.53 (request 074, designsprache-2 row 6): `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
+      description: 'Colour of the fill. Since 3.53: `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: {
@@ -56,7 +56,7 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
     indeterminate: {
       control: 'boolean',
       description:
-        'Progress of unknown length: no value, no label. Moves a 40 % segment (linear) or spins (circle); under `prefers-reduced-motion: reduce` a full-width striped fill or a dashed ring that stays still (3.17)',
+        'Progress of unknown length: no value, no label. Moves a 40 % segment (linear) or spins (circle); under `prefers-reduced-motion: reduce` a full-width striped fill or a dashed ring that stays still (since 3.17)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -86,7 +86,7 @@ export const Colors: Story = {
     docs: {
       description: {
         story:
-          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--color-primary-500` (as `lc-progress-ring` does): 3.96:1 light, 6.69:1 dark on a surface-2 track (was 2.89:1 dark before 3.25, F-14). `secondary` reads `--color-secondary-graphic`; the status colours read their `--color-on-<status>-subtle` inks. 3.53 (request 074, finance-intelligence designsprache-2 row 6): `neutral` reads the new `--color-neutral-graphic` (#6b7280 light: 4.39:1 on the track, 4.83:1 on the surface; #93a4ad dark: 4.92:1 on the track over a raised card), for a share that is neither good nor bad, where `secondary` reads as a second brand colour.',
+          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--color-primary-500` (as `lc-progress-ring` does): 3.96:1 light, 6.69:1 dark on a surface-2 track (was 2.89:1 dark before 3.25). `secondary` reads `--color-secondary-graphic`; the status colours read their `--color-on-<status>-subtle` inks. Since 3.53: `neutral` reads the new `--color-neutral-graphic` (#6b7280 light: 4.39:1 on the track, 4.83:1 on the surface; #93a4ad dark: 4.92:1 on the track over a raised card), for a share that is neither good nor bad, where `secondary` reads as a second brand colour.',
       },
     },
   },
@@ -141,7 +141,7 @@ export const Indeterminate: Story = {
       description: {
         story:
           'With motion, a 40 % segment moves across the track (the circle spins). ' +
-          'Under `prefers-reduced-motion: reduce` nothing moves (3.17): the fill spans the whole track in 45° stripes, so it reads as busy, not as a value; ' +
+          'Under `prefers-reduced-motion: reduce` nothing moves (since 3.17): the fill spans the whole track in 45° stripes, so it reads as busy, not as a value; ' +
           'the circle shows a ring of 12 dashes. Under `forced-colors: active` the fill is `Highlight`, the track has a 1 px `CanvasText` outline ' +
           '(the circle\'s track is `GrayText`), and the stripes stay. Role and `aria-*` are the same in every case: no `aria-valuenow`.',
       },
@@ -150,7 +150,7 @@ export const Indeterminate: Story = {
   args: { indeterminate: true, color: 'primary', size: 'md' },
 };
 
-/** 3.17 (request 021): every size of both variants, indeterminate (static under reduced motion). */
+/** Since 3.17: every size of both variants, indeterminate (static under reduced motion). */
 export const IndeterminateSizes: Story = {
   name: 'Indeterminate Sizes',
   parameters: {

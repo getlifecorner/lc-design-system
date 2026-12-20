@@ -34,7 +34,7 @@ const RECENT: CommandPaletteGroup = {
   heading: 'Recent',
   items: [
     { id: 'inv-2026-114', label: 'Invoice 2026-114', icon: 'clock', hint: 'Yesterday' },
-    { id: 'cc-4711', label: 'Cost centre 4711 Facility management', icon: 'clock', hint: '3 days ago' },
+    { id: 'cc-4711', label: 'Cost centre 4711 Garden care', icon: 'clock', hint: '3 days ago' },
   ],
 };
 
@@ -159,7 +159,7 @@ const meta: Meta<CommandPaletteComponent> = {
     activeId: {
       control: 'text',
       description:
-        '3.48 (usm-x row 47): id of the item under the cursor (two-way). Setting it moves the cursor to the first enabled option with that id (`aria-activedescendant`, scrolled into view); an unknown or disabled id falls back to the first enabled option and writes its id back. The palette writes it on every cursor move. `CommandPaletteItem.badge` (3.48, usm-x row 48): a count at the line’s end („56/60“, `lc-badge` xs, `badgeVariant`), never shrinks, part of the name.',
+        'Since 3.48: id of the item under the cursor (two-way). Setting it moves the cursor to the first enabled option with that id (`aria-activedescendant`, scrolled into view); an unknown or disabled id falls back to the first enabled option and writes its id back. The palette writes it on every cursor move. `CommandPaletteItem.badge` (since 3.48): a count at the line’s end („56/60“, `lc-badge` xs, `badgeVariant`), never shrinks, part of the name.',
       table: { defaultValue: { summary: 'null' } },
     },
     itemSelect: { action: 'itemSelect', description: '`{ item, group }` on Enter or click. Closes unless the item has `keepOpen`.' },
@@ -172,7 +172,7 @@ const meta: Meta<CommandPaletteComponent> = {
     docs: {
       description: {
         component: `
-A command palette (3.45, usm-x row 34): a search field over grouped results in a top-anchored dialog. It shows what the app passes and fetches nothing: filter local groups on \`queryChange\`, start a server search on the debounced \`searchChange\`, and pass a group with \`loading\`, \`error\` or \`emptyText\` meanwhile.
+A command palette (since 3.45): a search field over grouped results in a top-anchored dialog. It shows what the app passes and fetches nothing: filter local groups on \`queryChange\`, start a server search on the debounced \`searchChange\`, and pass a group with \`loading\`, \`error\` or \`emptyText\` meanwhile.
 
 - Below 640 px a sheet from the top edge with a Cancel button; from 640 px a centred panel (\`--lc-command-palette-width\`, default \`40rem\`; \`--lc-command-palette-max-height\`, default \`32rem\`).
 - Keys: ArrowUp/Down over every group (disabled options skipped, wrapping), Home/End, PageUp/Down, Enter selects, Escape clears the query first and then closes. The listbox scrolls: the cursor stays on its option (and in place) while results arrive; a group's first option brings its heading into view; the pointer only highlights.
@@ -335,7 +335,7 @@ export const ShortcutAndTrigger: Story = {
   render: () => ({ template: `<lc-command-palette-trigger-demo />` }),
 };
 
-/** 3.48 (request 068, usm-x rows 47, 48): the rail's counts and a line that replaces itself. */
+/** Since 3.48: the rail's counts and a line that replaces itself. */
 const NAV_COUNTS: CommandPaletteGroup = {
   id: 'nav',
   heading: 'Navigation',
@@ -397,7 +397,7 @@ export const ActiveIdAndCounts: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x rows 47, 48). Each navigation line ends with its count, as the rail shows it: `badge: \'56/60\'` (an `lc-badge` xs after the hint, before the shortcut; it never shrinks, the hint ellipsises first, and it is part of the option’s name: „Offene Tickets Stammdaten 56/60“). „Ansicht anheften“ is `keepOpen`: choosing it replaces the line with „Ansicht lösen“, and the app sets `[(activeId)]` to the new line’s id in the same change, so the cursor stays on it. An unknown id falls back to the first enabled line.',
+          'Since 3.48: each navigation line ends with its count, as the rail shows it: `badge: \'56/60\'` (an `lc-badge` xs after the hint, before the shortcut; it never shrinks, the hint ellipsises first, and it is part of the option’s name: „Offene Tickets Stammdaten 56/60“). „Ansicht anheften“ is `keepOpen`: choosing it replaces the line with „Ansicht lösen“, and the app sets `[(activeId)]` to the new line’s id in the same change, so the cursor stays on it. An unknown id falls back to the first enabled line.',
       },
     },
   },

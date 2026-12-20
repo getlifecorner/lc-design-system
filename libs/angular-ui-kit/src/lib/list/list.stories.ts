@@ -35,57 +35,57 @@ const meta: Meta<ListComponent> = {
     clickable: {
       control: 'boolean',
       description:
-        'Render rows as focusable buttons (Enter / Space emit itemClick). Set this whenever itemClick is handled. 3.3: only clickable rows get the pointer cursor and the hover background.',
+        'Render rows as focusable buttons (Enter / Space emit itemClick). Set this whenever itemClick is handled. Since 3.3: only clickable rows get the pointer cursor and the hover background.',
     },
     clampDescription: {
       control: 'boolean',
-      description: '3.3: clamp each description to two lines (3.2). `false` shows reading text in full.',
+      description: 'Since 3.3: clamp each description to two lines (since 3.2). `false` shows reading text in full.',
       table: { defaultValue: { summary: 'true' } },
     },
     actionVariant: {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info'],
-      description: '3.3: variant of the built-in row action (`ListItem.action`).',
+      description: 'Since 3.3: variant of the built-in row action (`ListItem.action`).',
       table: { defaultValue: { summary: 'ghost' } },
     },
     actionSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: '3.3: size of the built-in row action — `xs` (3.2, about 25 px) … `lg` (48.5 px, the 44 px touch target).',
+      description: 'Since 3.3: size of the built-in row action — `xs` (since 3.2, about 25 px) … `lg` (48.5 px, the 44 px touch target).',
       table: { defaultValue: { summary: 'xs' } },
     },
     showChevron: {
       control: 'boolean',
       description:
-        '3.36: ends every `clickable` or `href` row with a decorative `chevron-right` after badge, metadata and action; 3.54: also after the content of an `lcListItem` template (a template that draws its own chevron must drop it). Plain rows get none; row height, focus ring and `actionClick` are unchanged',
+        'Since 3.36: ends every `clickable` or `href` row with a decorative `chevron-right` after badge, metadata and action; since 3.54: also after the content of an `lcListItem` template (a template that draws its own chevron must drop it). Plain rows get none; row height, focus ring and `actionClick` are unchanged',
       table: { defaultValue: { summary: 'false' } },
     },
     reserveChevron: {
       control: 'boolean',
       description:
-        '3.60 (finance-intelligence services row 1): with `showChevron`, a row without a chevron (plain, not clickable, no href) keeps its room empty at its end, so in a list that mixes `href` and plain rows every row, and the amount an `lcListItem` template ends with, ends at one edge. Hidden: no text, no focus, nothing read',
+        'Since 3.60: with `showChevron`, a row without a chevron (plain, not clickable, no href) keeps its room empty at its end, so in a list that mixes `href` and plain rows every row, and the amount an `lcListItem` template ends with, ends at one edge. Hidden: no text, no focus, nothing read',
       table: { defaultValue: { summary: 'false' } },
     },
     linkClick: {
       description:
-        '3.16: a plain left click on an `href` row ({ item, event }). Call `event.preventDefault()` and navigate with the router for in-app links; modified and middle clicks do not emit.',
+        'Since 3.16: a plain left click on an `href` row ({ item, event }). Call `event.preventDefault()` and navigate with the router for in-app links; modified and middle clicks do not emit.',
       table: { defaultValue: { summary: '—' } },
     },
     busyLabel: {
       control: 'text',
-      description: '3.44: read after a `busy` row\'s text; rows with an `aria-label` get ", <busyLabel>" appended. German „Wird geladen“',
+      description: 'Since 3.44: read after a `busy` row\'s text; rows with an `aria-label` get ", <busyLabel>" appended. German „Wird geladen“',
       table: { defaultValue: { summary: "'Loading'" } },
     },
     headingLevel: {
       control: 'select',
       options: [2, 3, 4, 5, 6],
-      description: '3.44: the `h2`–`h6` of heading items (`ListItem.heading`)',
+      description: 'Since 3.44: the `h2`–`h6` of heading items (`ListItem.heading`)',
       table: { defaultValue: { summary: '3' } },
     },
     multiColumn: {
       control: 'boolean',
       description:
-        '3.44: a vertical list flows into as many columns as fit (`--lc-list-column-width`, default 18rem; `--lc-list-column-gap`, default `--spacing-6`). Rows never split, a heading stays with its first row; reading order is down each column',
+        'Since 3.44: a vertical list flows into as many columns as fit (`--lc-list-column-width`, default 18rem; `--lc-list-column-gap`, default `--spacing-6`). Rows never split, a heading stays with its first row; reading order is down each column',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -105,23 +105,23 @@ List component for displaying structured item collections.
 - Subtitle and description lines
 - Trailing badges with color variants
 - Metadata text (dates, sizes, counts)
-- Action buttons with click events; 3.3: \`actionVariant\`, \`actionSize\` and a per-row
+- Action buttons with click events; since 3.3: \`actionVariant\`, \`actionSize\` and a per-row
   \`ListItem.actionAriaLabel\` when the visible label repeats on every row
-- Long unbroken texts wrap (3.3); pointer and hover only on \`clickable\` rows (3.3)
+- Long unbroken texts wrap (since 3.3); pointer and hover only on \`clickable\` rows (since 3.3)
 - Selected state: a tinted row and, since 3.33, \`aria-current="true"\` on the row element (pair it with a visible mark such as a badge)
 - Accessible with ARIA list role; \`clickable\` rows are keyboard-operable
-- Link rows (3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, at least 44 px);
+- Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, at least 44 px);
   \`linkClick\` reports plain clicks for router navigation. A disabled item stays a plain row, and an \`href\` row
   renders no \`action\` (nothing interactive inside a link, also not in an \`lcListItem\` template)
-- 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
+- Since 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
   (\`'action'\`) after the next render, e.g. when the sheet that action opened closes; it does nothing for an
   unknown id or a row without that part (see *Focus Item*)
-- 3.36: \`showChevron\` ends every \`clickable\` or \`href\` row with a decorative chevron (see *Chevron Rows*);
-  3.54: also rows drawn by an \`lcListItem\` template, after the template (see *Template Chevron Rows*)
-- 3.37: a \`clickable\` row with an \`action\` holds a native button beside the action, so no control is nested in
+- Since 3.36: \`showChevron\` ends every \`clickable\` or \`href\` row with a decorative chevron (see *Chevron Rows*);
+  Since 3.54: also rows drawn by an \`lcListItem\` template, after the template (see *Template Chevron Rows*)
+- Since 3.37: a \`clickable\` row with an \`action\` holds a native button beside the action, so no control is nested in
   another (axe \`nested-interactive\`); the look, the names and the keys are unchanged. Labels hyphenate long
   (German) compounds in the page's \`lang\` (see *German Labels*)
-- 3.39: \`ListItem.ariaLabel\` names the control of an \`href\` or \`clickable\` row (jump marks such as „Zu Lücken,
+- Since 3.39: \`ListItem.ariaLabel\` names the control of an \`href\` or \`clickable\` row (jump marks such as „Zu Lücken,
   3 offen“); a row with an action is named by its parts joined by commas, without the action (see *Jump Marks*)
 `,
       },
@@ -231,10 +231,10 @@ export const WithAvatars: Story = {
   name: 'With Avatars',
   args: {
     items: [
-      { label: 'Anna Schmidt', subtitle: 'Product Designer', avatar: 'AS' },
-      { label: 'Ben Weber', subtitle: 'Frontend Engineer', avatar: 'BW' },
-      { label: 'Clara Müller', subtitle: 'Project Manager', avatar: 'CM' },
-      { label: 'David Klein', subtitle: 'Backend Engineer', avatar: 'DK' },
+      { label: 'Marlene Lindqvist', subtitle: 'Founder and managing director', avatar: 'ML' },
+      { label: 'Ben Ito', subtitle: 'Project lead', avatar: 'BI' },
+      { label: 'Aylin Demir', subtitle: 'Landscape architect', avatar: 'AD' },
+      { label: 'Jonas Weber', subtitle: 'Site manager', avatar: 'JW' },
     ],
     showDividers: true,
   },
@@ -254,10 +254,10 @@ export const WithBadges: Story = {
 };
 
 const sourceStatusItems = [
-  { id: 'usm', label: 'USM', subtitle: 'Heute, 08:12', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const },
+  { id: 'catalogue', label: 'Servicekatalog', subtitle: 'Heute, 08:12', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const },
   { id: 'crm', label: 'CRM-Export', subtitle: 'Vor 9 Tagen', icon: 'document', badge: 'Veraltet', badgeVariant: 'warning' as const },
   { id: 'erp', label: 'ERP-Schnittstelle', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
-  { id: 'bank', label: 'Bankkonten', subtitle: 'Noch nie geladen', icon: 'building-bank', badge: 'Neu', badgeVariant: 'primary' as const },
+  { id: 'stock', label: 'Lagerbestand', subtitle: 'Noch nie geladen', icon: 'archive-box', badge: 'Neu', badgeVariant: 'primary' as const },
   { id: 'manual', label: 'Manuelle Liste', subtitle: 'Nicht veröffentlicht', icon: 'document-text', badge: 'Entwurf', badgeVariant: 'default' as const },
 ];
 
@@ -267,7 +267,7 @@ export const StatusBadges: Story = {
     docs: {
       description: {
         story:
-          'Source states as badges, in the default and the `card` variant (3.17): every badge text reaches at least 4.5:1 ' +
+          'Source states as badges, in the default and the `card` variant (since 3.17): every badge text reaches at least 4.5:1 ' +
           'on the list, card and hover backgrounds in both themes (success 4.85:1 light and 5.17:1 dark, warning 5.52:1 and 4.61:1, ' +
           'error 6.33:1 and 7.17:1). The badges use the `lc-badge` subtle token pairs.',
       },
@@ -339,23 +339,23 @@ export const ContactList: Story = {
   args: {
     items: [
       {
-        label: 'Emma Johnson',
-        subtitle: 'emma.johnson@example.com',
-        avatar: 'EJ',
+        label: 'Nora Castellan',
+        subtitle: 'nora.castellan@example.com',
+        avatar: 'NC',
         metadata: 'Online',
         action: 'Message',
       },
       {
-        label: 'Liam Brown',
-        subtitle: 'liam.brown@example.com',
-        avatar: 'LB',
+        label: 'Aylin Demir',
+        subtitle: 'aylin.demir@example.com',
+        avatar: 'AD',
         metadata: 'Away',
         action: 'Message',
       },
       {
-        label: 'Sophie Davis',
-        subtitle: 'sophie.davis@example.com',
-        avatar: 'SD',
+        label: 'Clara Bennett',
+        subtitle: 'clara.bennett@example.com',
+        avatar: 'CB',
         metadata: 'Offline',
         action: 'Message',
       },
@@ -370,7 +370,7 @@ export const NotificationList: Story = {
     items: [
       {
         label: 'New comment on your post',
-        subtitle: 'Anna replied to your design review',
+        subtitle: 'Aylin replied to your design review',
         icon: 'chat-bubble-left',
         badge: 'New',
         badgeVariant: 'primary' as const,
@@ -425,32 +425,33 @@ export const LargeSize: Story = {
 };
 
 /**
- * Members with their member colour (LK-7): `avatarColor` (`member-1` … `member-6`)
- * gives the initials avatar the person's colour with white initials, as `lc-avatar`'s `color`.
+ * Members with their member colour: `avatarColor` (`member-1` … `member-6`) gives
+ * the initials avatar the person's colour with white initials, as `lc-avatar`'s
+ * `color`.
  */
 export const MemberAvatars: Story = {
   name: 'Member Avatars (avatarColor)',
   args: {
     items: [
       {
-        label: 'Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau',
+        label: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
         subtitle: 'Mitglied seit 12. Okt. 2026',
-        avatar: 'JA',
+        avatar: 'ML',
         avatarColor: 'member-1' as const,
         badge: 'Du',
         badgeVariant: 'primary' as const,
       },
-      { label: 'Tom Ek', subtitle: 'Mitglied seit 12. Okt. 2026', avatar: 'TE', avatarColor: 'member-2' as const },
-      { label: 'Lena Morgen', subtitle: 'Wartet auf Bestätigung', avatar: 'LM', avatarColor: 'member-3' as const },
+      { label: 'Ben Ito', subtitle: 'Mitglied seit 12. Okt. 2026', avatar: 'BI', avatarColor: 'member-2' as const },
+      { label: 'Aylin Demir', subtitle: 'Wartet auf Bestätigung', avatar: 'AD', avatarColor: 'member-3' as const },
     ],
     size: 'lg',
     showDividers: true,
   },
 };
 
-/** 3.3 (AC-1): 48.5 px outline actions with a name per row („iPhone · Safari entfernen“). */
+/** Since 3.3: 48.5 px outline actions with a name per row („iPhone · Safari entfernen“). */
 export const RowActionsWithNames: Story = {
-  name: 'Row actions with names (3.3)',
+  name: 'Row actions with names (since 3.3)',
   args: {
     items: [
       { id: 'a', label: 'iPhone · Safari', subtitle: 'Zuletzt heute, 20:05', icon: 'device-mobile', action: 'Entfernen', actionAriaLabel: 'iPhone · Safari entfernen' },
@@ -462,17 +463,17 @@ export const RowActionsWithNames: Story = {
   },
 };
 
-// 3.16 (TD-4, request 022): link rows.
-const accountItems = [
-  { id: 'giro', label: 'Girokonto', subtitle: 'Sparkasse München · DE12 •••• 4711', bank: 'Sparkasse München', balance: 245017, href: '/finanzen/konten/giro' },
-  { id: 'joint', label: 'Gemeinschaftskonto Haushalt', subtitle: 'ING · DE89 •••• 0815', bank: 'ING Bank', balance: -4217, href: '/finanzen/konten/haushalt' },
+// Since 3.16: link rows.
+const projectItems = [
+  { id: 'courtyard', label: 'Innenhof Ostkai', subtitle: 'Kontorhaus Ostkai · RE-2026-0412', customer: 'Kontorhaus Ostkai', budget: 245017, href: '/projects/ostkai' },
+  { id: 'roof', label: 'Dachgarten Morgenbucht', subtitle: 'Hotel · RE-2026-0410', customer: 'Hotel Morgenbucht', budget: -4217, href: '/projects/morgenbucht' },
   {
-    id: 'savings',
-    label: 'Tagesgeld',
-    subtitle: 'DKB · Verbindung abgelaufen',
-    bank: 'Deutsche Kreditbank',
-    balance: 1000000,
-    href: '/finanzen/konten/tagesgeld',
+    id: 'green-roof',
+    label: 'Gründach Halmgrund',
+    subtitle: 'Wohnbau · Zugang abgelaufen',
+    customer: 'Wohnbau Halmgrund',
+    budget: 1000000,
+    href: '/projects/halmgrund',
     disabled: true,
   },
 ];
@@ -484,25 +485,25 @@ export const LinkRows: Story = {
     docs: {
       description: {
         story:
-          'Accounts as link rows: each row is an `<a href>` with an `lcListItem` template (avatar, name, `lc-money`). ' +
-          'The disabled account (expired connection) stays a plain row without a link.',
+          'Projects with their remaining budget as link rows: each row is an `<a href>` with an `lcListItem` template (avatar, name, `lc-money`). ' +
+          'The disabled project (expired access) stays a plain row without a link.',
       },
     },
   },
-  args: { items: accountItems, showDividers: true, linkClick: fn() },
+  args: { items: projectItems, showDividers: true, linkClick: fn() },
   render: (args) => ({
     props: args,
     template: `
       <div lang="de" style="max-width: 480px;">
         <lc-list [items]="items" [showDividers]="showDividers" (linkClick)="linkClick($event)">
           <ng-template lcListItem let-item>
-            <lc-avatar [name]="item.bank" size="sm" [decorative]="true" />
+            <lc-avatar [name]="item.customer" size="sm" [decorative]="true" />
             <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere;">
               <span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
               <span style="font-size: var(--font-size-sm); color: var(--color-text-tertiary);">{{ item.subtitle }}</span>
             </span>
             <span style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">
-              <lc-money [amountMinor]="item.balance" currency="EUR" locale="de-DE" />
+              <lc-money [amountMinor]="item.budget" currency="EUR" locale="de-DE" />
             </span>
           </ng-template>
         </lc-list>
@@ -516,14 +517,14 @@ const snapshotChoices = [
   { id: '2026-07-1', label: 'Juli 2026 · Fassung 1' },
 ];
 
-/** 3.33 (request 052, finance-intelligence app-shell row 2): the current choice is announced, not only tinted. */
+/** Since 3.33: the current choice is announced, not only tinted. */
 export const CurrentChoice: Story = {
   name: 'Current Choice',
   parameters: {
     docs: {
       description: {
         story:
-          '3.33 (request 052, finance-intelligence app-shell row 2): the sheet „Monatsstand wählen“. The row with `selected: true` carries `aria-current="true"` on its row element, so a screen reader announces it as the current one; the other rows carry no attribute. It works on button rows (`clickable`, first list) and on link rows (`href`, second list), and on plain rows. The look is unchanged: the tint plus the visible badge „Gewählt“, so the state is never colour alone.',
+          'Since 3.33: the sheet „Monatsstand wählen“. The row with `selected: true` carries `aria-current="true"` on its row element, so a screen reader announces it as the current one; the other rows carry no attribute. It works on button rows (`clickable`, first list) and on link rows (`href`, second list), and on plain rows. The look is unchanged: the tint plus the visible badge „Gewählt“, so the state is never colour alone.',
       },
     },
   },
@@ -556,16 +557,16 @@ const snapshotHistory = [
 ].map((item) => ({ ...item, action: 'Details', actionAriaLabel: `Details zu ${item.label}` }));
 
 /**
- * 3.34 (request 054, finance-intelligence monatsstand row 3): when the sheet
- * a row opened closes, the focus goes back to that row's action or button.
+ * Since 3.34: when the sheet a row opened closes, the focus goes back to that
+ * row's action or button.
  */
 export const FocusItem: Story = {
-  name: 'Focus Item (3.34)',
+  name: 'Focus Item (since 3.34)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.34 (request 054, finance-intelligence monatsstand row 3): „Details“ in the history and a row of the choice list open one sheet. When it closes (Schließen in the footer or the header, Escape, the backdrop), the page calls `focusItem(id, \'action\')` on the history or `focusItem(id)` on the choice list, and after the next render the focus is on that row\'s „Details“ or on the row itself, also in WebKit, where a tap does not focus a button. The ring follows `:focus-visible`: shown after Escape or a key, not after a pointer close. An unknown id or a row without the part leaves the focus where it is.',
+          'Since 3.34: „Details“ in the history and a row of the choice list open one sheet. When it closes (Schließen in the footer or the header, Escape, the backdrop), the page calls `focusItem(id, \'action\')` on the history or `focusItem(id)` on the choice list, and after the next render the focus is on that row\'s „Details“ or on the row itself, also in WebKit, where a tap does not focus a button. The ring follows `:focus-visible`: shown after Escape or a key, not after a pointer close. An unknown id or a row without the part leaves the focus where it is.',
       },
     },
   },
@@ -602,22 +603,22 @@ export const LinkRowsSmall: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'The sources line of the Today page: `sm` link rows with subtitles and a badge, each at least 44 px high.',
+        story: 'A sources line on an overview page: `sm` link rows with subtitles and a badge, each at least 44 px high.',
       },
     },
   },
   args: {
     items: [
-      { id: 'bank', label: 'Banken', subtitle: '2 Verbindungen · vor 5 Min. aktualisiert', icon: 'building-bank', href: '/quellen/banken' },
+      { id: 'notes', label: 'Lieferscheine', subtitle: '2 Lieferanten · vor 5 Min. aktualisiert', icon: 'document-text', href: '/sources/delivery-notes' },
       {
-        id: 'health',
-        label: 'Gesundheitsbuchungen',
-        subtitle: 'Nicht mit dem Haushalt geteilt',
+        id: 'bookings',
+        label: 'Projektbuchungen',
+        subtitle: 'Nicht mit dem Projektraum geteilt',
         icon: 'shield-lock',
         badge: 'nur für dich',
-        href: '/quellen/gesundheit',
+        href: '/sources/bookings',
       },
-      { id: 'wallet', label: 'Haushaltskasse', subtitle: 'Manuell gepflegt', icon: 'wallet', href: '/quellen/haushaltskasse' },
+      { id: 'wallet', label: 'Baustellenkasse', subtitle: 'Manuell gepflegt', icon: 'wallet', href: '/sources/petty-cash' },
     ],
     size: 'sm',
     showDividers: true,
@@ -642,11 +643,11 @@ export const LinkRowsWithRouter: Story = {
 For in-app links prevent the browser navigation and use the router:
 
 \`\`\`html
-<lc-list [items]="accounts" (linkClick)="openAccount($event)" />
+<lc-list [items]="accounts" (linkClick)="openProject($event)" />
 \`\`\`
 
 \`\`\`ts
-openAccount({ item, event }: ListLinkClickEvent) {
+openProject({ item, event }: ListLinkClickEvent) {
   event.preventDefault();
   this.router.navigateByUrl(item.href!);
 }
@@ -659,8 +660,8 @@ Here the handler logs the link and prevents the navigation.
   },
   args: {
     items: [
-      { id: 'giro', label: 'Girokonto', subtitle: 'Sparkasse München', icon: 'building-bank', href: '/finanzen/konten/giro' },
-      { id: 'joint', label: 'Gemeinschaftskonto Haushalt', subtitle: 'ING', icon: 'building-bank', href: '/finanzen/konten/haushalt' },
+      { id: 'courtyard', label: 'Innenhof Ostkai', subtitle: 'Kontorhaus Ostkai', icon: 'folder', href: '/projects/ostkai' },
+      { id: 'roof', label: 'Dachgarten Morgenbucht', subtitle: 'Hotel Morgenbucht', icon: 'folder', href: '/projects/morgenbucht' },
     ],
     showDividers: true,
     linkClick: fn(),
@@ -669,7 +670,7 @@ Here the handler logs the link and prevents the navigation.
     props: {
       ...args,
       lastLink: '–',
-      openAccount(this: { lastLink: string; linkClick: (e: ListLinkClickEvent) => void }, e: ListLinkClickEvent) {
+      openProject(this: { lastLink: string; linkClick: (e: ListLinkClickEvent) => void }, e: ListLinkClickEvent) {
         e.event.preventDefault();
         this.lastLink = e.item.href ?? '–';
         this.linkClick(e);
@@ -677,7 +678,7 @@ Here the handler logs the link and prevents the navigation.
     },
     template: `
       <div lang="de" style="max-width: 480px;">
-        <lc-list [items]="items" [showDividers]="showDividers" (linkClick)="openAccount($event)" />
+        <lc-list [items]="items" [showDividers]="showDividers" (linkClick)="openProject($event)" />
         <p style="margin-top: 1rem; font-family: monospace; color: var(--color-text-secondary);">
           Router-Ziel: <strong>{{ lastLink }}</strong>
         </p>
@@ -685,14 +686,14 @@ Here the handler logs the link and prevents the navigation.
   }),
 };
 
-/** The rows of the *Chevron Rows* story (request 056, quellen row 3). */
+/** The rows of the *Chevron Rows* story. */
 const chevronSources = [
-  { id: 'sap', label: 'SAP-Ist (Kostenstellen-Einzelposten, Buchungskreis 1000)', subtitle: 'Heute, 06:00', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden', actionAriaLabel: 'SAP-Ist laden' },
-  { id: 'usm', label: 'USM-Leistungsverrechnung', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
+  { id: 'actuals', label: 'Ist-Werte (Kostenstellen-Einzelposten, Buchungskreis 1000)', subtitle: 'Heute, 06:00', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden', actionAriaLabel: 'Ist-Werte laden' },
+  { id: 'services', label: 'FH-Leistungsverrechnung', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
   { id: 'plan', label: 'Planwerte 2026', subtitle: 'Noch nie geladen', icon: 'document-text', badge: 'Ausstehend', disabled: true },
 ];
 
-/** 3.36 (request 056, quellen row 3): rows that open details end with a chevron. */
+/** Since 3.36: rows that open details end with a chevron. */
 export const ChevronRows: Story = {
   name: 'Chevron Rows',
   args: { showChevron: true },
@@ -701,7 +702,7 @@ export const ChevronRows: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence quellen row 3): `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--color-text-tertiary`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
+          'Since 3.36: `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--color-text-tertiary`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
       },
     },
   },
@@ -721,14 +722,14 @@ export const ChevronRows: Story = {
   }),
 };
 
-/** The posts of the *Template Chevron Rows* story (request 075, design §7). */
+/** The posts of the *Template Chevron Rows* story. */
 const templatePosts = [
-  { id: 'rz', label: 'Rechenzentrumsbetrieb', status: 'offen', tone: 'open', amount: '12.400,00 €' },
+  { id: 'roofs', label: 'Dachbegrünungsbetrieb', status: 'offen', tone: 'open', amount: '12.400,00 €' },
   { id: 'liz', label: 'Lizenzen Arbeitsplatz', status: 'in Prüfung', tone: 'wait', amount: '8.150,00 €' },
-  { id: 'rue', label: 'Instandhaltungsrücklagenverwaltung Rechenzentrumsinfrastruktur', status: 'offen', tone: 'open', amount: '1.250.000,00 €' },
+  { id: 'rue', label: 'Instandhaltungsrücklagenverwaltung Dachbewässerungsinfrastruktur', status: 'offen', tone: 'open', amount: '1.250.000,00 €' },
 ];
 
-/** 3.54 (request 075, finance-intelligence designsprache-2 row 2): template rows end with the chevron too. */
+/** Since 3.54: template rows end with the chevron too. */
 export const TemplateChevronRows: Story = {
   name: 'Template Chevron Rows',
   decorators: [moduleMetadata({ imports: [ListItemTemplateDirective, StatusDotComponent] })],
@@ -738,7 +739,7 @@ export const TemplateChevronRows: Story = {
     docs: {
       description: {
         story:
-          '3.54 (request 075, finance-intelligence designsprache-2 row 2): `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--color-text-tertiary`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
+          'Since 3.54: `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--color-text-tertiary`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
       },
     },
   },
@@ -780,7 +781,7 @@ export const TemplateChevronRows: Story = {
   }),
 };
 
-/** 3.37 (request 057, 056-n1): long German labels hyphenate instead of breaking inside a word. */
+/** Since 3.37: long German labels hyphenate instead of breaking inside a word. */
 export const GermanLabels: Story = {
   name: 'German Labels',
   parameters: {
@@ -788,7 +789,7 @@ export const GermanLabels: Story = {
     docs: {
       description: {
         story:
-          '3.37 (request 057, backlog 056-n1): the label hyphenates long compounds in the page\'s `lang` (`hyphens: auto`, as the card title) before it breaks anywhere, so „USM-Leistungsverrechnung“ no longer breaks as „USM-Leistungsverre / chnung“ at 360 px. Words under 12 letters never hyphenate (`hyphenate-limit-chars: 12 4 3`), so English labels keep their breaks. `sm` and `md`, with and without the chevron, in a `lang="de"` page. The first row is `clickable` with an action.',
+          'Since 3.37: the label hyphenates long compounds in the page\'s `lang` (`hyphens: auto`, as the card title) before it breaks anywhere, so „FH-Leistungsverrechnung“ no longer breaks inside a syllable at 360 px. Words under 12 letters never hyphenate (`hyphenate-limit-chars: 12 4 3`), so English labels keep their breaks. `sm` and `md`, with and without the chevron, in a `lang="de"` page. The first row is `clickable` with an action.',
       },
     },
   },
@@ -804,14 +805,14 @@ export const GermanLabels: Story = {
   }),
 };
 
-/** 3.39 (request 059, finance-intelligence stammdaten-prove row 1): jump marks named by `ariaLabel`. */
+/** Since 3.39: jump marks named by `ariaLabel`. */
 const jumpLinks = [
   { id: 'gaps', label: 'Lücken', badge: '3 offen', badgeVariant: 'warning' as const, href: '#luecken', ariaLabel: 'Zu Lücken, 3 offen' },
   { id: 'maps', label: 'Zuordnungen', badge: 'keine', href: '#zuordnungen', ariaLabel: 'Zu Zuordnungen, keine' },
 ];
 const jumpRows = [
   { id: 'rules', label: 'Prüfregeln', badge: '2 offen', badgeVariant: 'warning' as const, ariaLabel: 'Zu Prüfregeln, 2 offen' },
-  { id: 'sap', label: 'SAP-Ist', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden' },
+  { id: 'actuals', label: 'Ist-Werte', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden' },
 ];
 const jumpPlain = [{ id: 'master', label: 'Stammdaten', badge: 'vollständig', badgeVariant: 'success' as const, ariaLabel: 'Zu Stammdaten, vollständig' }];
 
@@ -822,7 +823,7 @@ export const JumpMarks: Story = {
     docs: {
       description: {
         story:
-          '3.39 (request 059, finance-intelligence stammdaten-prove row 1): `ListItem.ariaLabel` names the row\'s control, for jump marks whose name says where they lead. First list: `href` rows, the `<a>` is named „Zu Lücken, 3 offen“ and „Zu Zuordnungen, keine“. Second list (`clickable`): the `role="button"` row „Zu Prüfregeln, 2 offen“, and a row with an action, whose native button has no `ariaLabel` and is named by its parts joined by commas, „SAP-Ist, Heute, 06:00, Geladen“, without the action „Laden“ (057-n5). Third list: a plain row; its `ariaLabel` is not rendered (it has no control) and a dev warning names it. Put all the visible text of the row into the name, in order (WCAG 2.5.3). Nothing changes visually; without `ariaLabel` a row renders as in 3.38.',
+          'Since 3.39: `ListItem.ariaLabel` names the row\'s control, for jump marks whose name says where they lead. First list: `href` rows, the `<a>` is named „Zu Lücken, 3 offen“ and „Zu Zuordnungen, keine“. Second list (`clickable`): the `role="button"` row „Zu Prüfregeln, 2 offen“, and a row with an action, whose native button has no `ariaLabel` and is named by its parts joined by commas, „Ist-Werte, Heute, 06:00, Geladen“, without the action „Laden“. Third list: a plain row; its `ariaLabel` is not rendered (it has no control) and a dev warning names it. Put all the visible text of the row into the name, in order (WCAG 2.5.3). Nothing changes visually; without `ariaLabel` a row renders as in 3.38.',
       },
     },
   },
@@ -837,9 +838,9 @@ export const JumpMarks: Story = {
   }),
 };
 
-// ── 3.44 (request 064, usm-x row 20) ─────────────────────────────────────────
+// ── 3.44 ─────────────────────────────────────────
 
-/** 3.44: busy rows: spinner, `aria-busy`, no activation; the action shows `loading`. */
+/** Since 3.44: busy rows: spinner, `aria-busy`, no activation; the action shows `loading`. */
 export const BusyRows: Story = {
   name: 'Busy Rows',
   parameters: {
@@ -847,7 +848,7 @@ export const BusyRows: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 20): `busy` rows show a 16 px spinner in their leading slot (the icon’s 20 px box, the avatar’s 40 px box, or before the label of a row without either), carry `aria-busy` and `aria-disabled`, keep their focus and ignore click, Enter and Space (no `itemClick` / `linkClick`); a row’s built-in action shows `loading`. `busyLabel` is read after the row’s text, or appended to its `aria-label` („…, Wird geladen“). First list `clickable`, second a link list with one busy `href` row.',
+          'Since 3.44: `busy` rows show a 16 px spinner in their leading slot (the icon’s 20 px box, the avatar’s 40 px box, or before the label of a row without either), carry `aria-busy` and `aria-disabled`, keep their focus and ignore click, Enter and Space (no `itemClick` / `linkClick`); a row’s built-in action shows `loading`. `busyLabel` is read after the row’s text, or appended to its `aria-label` („…, Wird geladen“). First list `clickable`, second a link list with one busy `href` row.',
       },
     },
   },
@@ -855,7 +856,7 @@ export const BusyRows: Story = {
     props: {
       rows: [
         { id: 'a', label: 'Berichte', subtitle: 'Icon', icon: 'chart-bar', busy: true },
-        { id: 'b', label: 'Johanna Apfelbaum', subtitle: 'Avatar', avatar: 'JA', avatarColor: 'member-2', busy: true },
+        { id: 'b', label: 'Marlene Lindqvist', subtitle: 'Avatar', avatar: 'ML', avatarColor: 'member-2', busy: true },
         { id: 'c', label: 'Kostenstellen', subtitle: 'Aktion', icon: 'building-bank', action: 'Laden', busy: true },
         { id: 'd', label: 'Ohne Icon', subtitle: 'Kein Icon, kein Avatar', busy: true },
         { id: 'e', label: 'Bereit', subtitle: 'Nicht beschäftigt', icon: 'check' },
@@ -873,7 +874,7 @@ export const BusyRows: Story = {
   }),
 };
 
-/** 3.44: a tooltip, a badge tooltip and disabled rows with a reason. */
+/** Since 3.44: a tooltip, a badge tooltip and disabled rows with a reason. */
 export const TooltipsAndReasons: Story = {
   name: 'Tooltips And Reasons',
   parameters: {
@@ -881,7 +882,7 @@ export const TooltipsAndReasons: Story = {
     docs: {
       description: {
         story:
-          '3.44: `tooltip` and `badgeTooltip` show as one kit tooltip on the row’s focus target, on hover anywhere on the row and on keyboard focus (joined with „ · “; `aria-describedby` while shown; Escape hides it). A `disabled` row with a `disabledReason` stays focusable, its content dimmed (not its focus ring), and the reason is its tooltip. A plain row with a tooltip becomes a tab stop. Lists: clickable, links, plain.',
+          'Since 3.44: `tooltip` and `badgeTooltip` show as one kit tooltip on the row’s focus target, on hover anywhere on the row and on keyboard focus (joined with „ · “; `aria-describedby` while shown; Escape hides it). A `disabled` row with a `disabledReason` stays focusable, its content dimmed (not its focus ring), and the reason is its tooltip. A plain row with a tooltip becomes a tab stop. Lists: clickable, links, plain.',
       },
     },
   },
@@ -914,8 +915,8 @@ const columnRows = [
   { id: 'late', label: 'Überfällig', href: '#ueberfaellig', icon: 'clock', badge: '2', badgeVariant: 'error' as const, indent: 1 },
   { id: 'kst', label: 'Kostenstellen', href: '#kostenstellen', icon: 'building-bank', badge: '48' },
   { id: 'lv', label: 'Leistungsverrechnung', href: '#leistungsverrechnung', icon: 'arrow-path', badge: '7' },
-  { id: 'h2', label: 'Customizing', heading: true },
-  { id: 'cls', label: 'Klassen', href: '#klassen', icon: 'clipboard', badge: '31' },
+  { id: 'h2', label: 'Einstellungen', heading: true },
+  { id: 'plants', label: 'Pflanzen', href: '#pflanzen', icon: 'clipboard', badge: '31' },
   { id: 'ui', label: 'Oberfläche', href: '#oberflaeche', icon: 'device-desktop', badge: '9' },
   { id: 'ext', label: 'Erweiterungen', href: '#erweiterungen', icon: 'plus', badge: '4' },
   { id: 'nav', label: 'Navigation', href: '#navigation', icon: 'settings', badge: '3' },
@@ -927,7 +928,7 @@ const columnRows = [
   { id: 'sup', label: 'Unterstützung', href: '#support', icon: 'users', badge: '2' },
 ];
 
-/** 3.44: heading items in one list that flows into columns. */
+/** Since 3.44: heading items in one list that flows into columns. */
 export const HeadingsInColumns: Story = {
   name: 'Headings In Columns',
   parameters: {
@@ -935,7 +936,7 @@ export const HeadingsInColumns: Story = {
     docs: {
       description: {
         story:
-          '3.44: heading items (`heading: true`, `h3` here, inside `role="listitem"`, label only, no control or divider) in one `multiColumn` list of 14 link rows with badges and dividers. The list flows into as many 18rem columns as fit (one at 360 px, four at 1280 px), rows never split, and a heading never ends a column. Reading order is down each column. German strings; no `max-width` wrapper.',
+          'Since 3.44: heading items (`heading: true`, `h3` here, inside `role="listitem"`, label only, no control or divider) in one `multiColumn` list of 14 link rows with badges and dividers. The list flows into as many 18rem columns as fit (one at 360 px, four at 1280 px), rows never split, and a heading never ends a column. Reading order is down each column. German strings; no `max-width` wrapper.',
       },
     },
   },
@@ -945,7 +946,7 @@ export const HeadingsInColumns: Story = {
   }),
 };
 
-/** 3.44: indent levels 0–3 in the three sizes, with an indented heading. */
+/** Since 3.44: indent levels 0–3 in the three sizes, with an indented heading. */
 export const IndentedRows: Story = {
   name: 'Indented Rows',
   parameters: {
@@ -953,7 +954,7 @@ export const IndentedRows: Story = {
     docs: {
       description: {
         story:
-          '3.44: `indent` 0–3 on `clickable` rows with dividers, in `sm` (28 px a step), `md` (32) and `lg` (36): a child’s icon lands at its parent’s label. Hover, divider and focus ring stay full width. One heading item is indented too.',
+          'Since 3.44: `indent` 0–3 on `clickable` rows with dividers, in `sm` (28 px a step), `md` (32) and `lg` (36): a child’s icon lands at its parent’s label. Hover, divider and focus ring stay full width. One heading item is indented too.',
       },
     },
   },
@@ -979,12 +980,12 @@ export const IndentedRows: Story = {
 };
 
 
-/** 3.60 (request 083, finance-intelligence services row 1): mixed href and plain rows of costs. */
+/** Since 3.60: mixed href and plain rows of costs. */
 const COST_ROWS = [
-  { id: 'leb', label: 'Lebensmittel', amount: '1.234,56 €', href: '#kosten-lebensmittel' },
-  { id: 'kto', label: 'Kontoführung', amount: '9,90 €' },
-  { id: 'mob', label: 'Mobilität und öffentlicher Nahverkehr', amount: '86,00 €', href: '#kosten-mobilitaet' },
-  { id: 'gez', label: 'Rundfunkbeitrag', amount: '18,36 €' },
+  { id: 'plants', label: 'Pflanzen', amount: '1.234,56 €', href: '#kosten-pflanzen' },
+  { id: 'waste', label: 'Entsorgung', amount: '9,90 €' },
+  { id: 'crane', label: 'Anlieferung und Kran für den Innenhof', amount: '86,00 €', href: '#kosten-anlieferung' },
+  { id: 'cuttings', label: 'Schnittabfuhr', amount: '18,36 €' },
 ];
 
 export const ReserveChevron: Story = {
@@ -996,7 +997,7 @@ export const ReserveChevron: Story = {
     docs: {
       description: {
         story:
-          '3.60 (request 083, finance-intelligence services row 1): `[reserveChevron]="true"` with `showChevron` on a list that mixes `href` rows (with the chevron) and plain rows (without), each drawn by an `lcListItem` template that ends with an amount. A plain row keeps the chevron\'s room (the same 20 px icon and row gap, hidden), so every amount ends at one right edge (measured difference 0 at 360 and 1280 px; without it the plain rows\' amounts end 32 px further right). The room shows nothing, takes no focus and is not read. Upper list `md`, lower `sm`. Toggle the control to compare. Default `false`: the DOM and look are as before.',
+          'Since 3.60: `[reserveChevron]="true"` with `showChevron` on a list that mixes `href` rows (with the chevron) and plain rows (without), each drawn by an `lcListItem` template that ends with an amount. A plain row keeps the chevron\'s room (the same 20 px icon and row gap, hidden), so every amount ends at one right edge (measured difference 0 at 360 and 1280 px; without it the plain rows\' amounts end 32 px further right). The room shows nothing, takes no focus and is not read. Upper list `md`, lower `sm`. Toggle the control to compare. Default `false`: the DOM and look are as before.',
       },
     },
   },

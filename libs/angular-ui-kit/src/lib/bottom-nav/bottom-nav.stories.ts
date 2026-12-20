@@ -3,16 +3,16 @@ import { fn } from 'storybook/test';
 import { BottomNavComponent, BottomNavItem } from './bottom-nav.component';
 
 const twoDestinations: BottomNavItem[] = [
-  { id: 'today', label: 'Today', icon: 'sun', route: '/' },
-  { id: 'household', label: 'Household', icon: 'home', route: '/household' },
+  { id: 'overview', label: 'Overview', icon: 'home', route: '/' },
+  { id: 'customers', label: 'Customers', icon: 'users', route: '/customers' },
 ];
 
 const fiveDestinations: BottomNavItem[] = [
-  { id: 'today', label: 'Heute', icon: 'sun', route: '/' },
-  { id: 'contracts', label: 'Verträge', icon: 'file-text', route: '/contracts' },
-  { id: 'finances', label: 'Finanzen', icon: 'wallet', route: '/finances' },
-  { id: 'documents', label: 'Dokumente', icon: 'folder', route: '/documents' },
-  { id: 'household', label: 'Haushalt', icon: 'home', route: '/household' },
+  { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+  { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' },
+  { id: 'tasks', label: 'Aufgaben', icon: 'check-circle', route: '/tasks' },
+  { id: 'documents', label: 'Dokumente', icon: 'file-text', route: '/documents' },
+  { id: 'customers', label: 'Kunden', icon: 'users', route: '/customers' },
 ];
 
 const sixDestinations: BottomNavItem[] = [
@@ -22,9 +22,10 @@ const sixDestinations: BottomNavItem[] = [
 ];
 
 /**
- * A 360 px phone frame (narrower viewports: the viewport's width); the bar renders in flow
- * (`fixed=false`) at its bottom. Stories using it are `layout: 'fullscreen'` (3.63, 086-s1):
- * in the padded canvas a fixed 360 px frame ran past a 320–375 px viewport and cut the bar.
+ * A 360 px phone frame (narrower viewports: the viewport's width); the bar renders
+ * in flow (`fixed=false`) at its bottom. Stories using it are `layout:
+ * 'fullscreen'` (since 3.63): in the padded canvas a fixed 360 px frame ran past a
+ * 320–375 px viewport and cut the bar.
  */
 const phoneFrame = (bar: string, padding = '0', lang = 'en') => `
   <div lang="${lang}" style="width: min(360px, 100%); height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
@@ -88,7 +89,7 @@ const meta: Meta<BottomNavComponent> = {
     moreBadge: {
       control: 'object',
       description:
-        'Badge on the "More" entry (`BottomNavBadge`: `{ value, variant? }`, on overflow or with `showMore`), e.g. the open tasks on the pages behind it: drawn like an item badge and read after the label through `badgeAriaLabel`. The kit doesn\'t add up the hidden destinations\' badges; pass the value to show. It sits on the bar\'s last entry; values up to three characters (`\'99+\'`) fit: on the last entry a badge that would pass the entry\'s edge moves left until it ends there (3.33). `null` or `undefined`: no badge',
+        'Badge on the "More" entry (`BottomNavBadge`: `{ value, variant? }`, on overflow or with `showMore`), e.g. the open tasks on the pages behind it: drawn like an item badge and read after the label through `badgeAriaLabel`. The kit doesn\'t add up the hidden destinations\' badges; pass the value to show. It sits on the bar\'s last entry; values up to three characters (`\'99+\'`) fit: on the last entry a badge that would pass the entry\'s edge moves left until it ends there (since 3.33). `null` or `undefined`: no badge',
       table: { defaultValue: { summary: 'null' } },
     },
     badgeAriaLabel: {
@@ -109,7 +110,7 @@ Bottom navigation bar for phones and tablets: the main destinations as links in 
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
 - Items at least 64 × 64 px: a 24 px icon over a 12 px label that is always visible and wraps at large text sizes
 - The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and an emphasised label (painted; underlined in forced colours) in \`--color-on-surface-selected\`
-- Current by the first path segment (\`/household/members\` keeps Household current); \`/\` only matches itself
+- Current by the first path segment (\`/projects/members\` keeps Projects current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
 - \`showMore\`: "More" on request, also when every destination fits (fixed slots such as two destinations plus "More"); it takes one of the \`maxItems\` entries
 - \`reselect\` when the current item is tapped again
@@ -137,7 +138,7 @@ export const Default: Story = {
   }),
 };
 
-/** The "Weite" look (LK-5): an inset, elevated pill on the page. */
+/** The "Weite" look: an inset, elevated pill on the page. */
 export const Floating: Story = {
   args: { items: twoDestinations, activeRoute: '/', variant: 'floating' },
   parameters: { layout: 'fullscreen' },
@@ -152,13 +153,13 @@ export const Floating: Story = {
 
 /** Five destinations with German labels; "Dokumente" still fits on one line at 360 px. */
 export const FiveDestinations: Story = {
-  args: { items: fiveDestinations, activeRoute: '/finances/accounts', variant: 'floating', ariaLabel: 'Hauptnavigation' },
+  args: { items: fiveDestinations, activeRoute: '/tasks/board', variant: 'floating', ariaLabel: 'Hauptnavigation' },
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         story:
-          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Haushalts\\u00ADübersicht\'`). Known limits, re-measured in 3.63 (086-n1…n3): five English items at 360 px keep 2.8 px between „Household“ and „Documents“ (5.8 at 375); English at 320 px without `lang` breaks „Househol|d“ mid-word (gap 3.4 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
+          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (since 3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`). Known limits, re-measured in 3.63: five English items at 360 px keep 2.5 px between „Customers“ and „Documents“ (5.5 at 375); English at 320 px without `lang` breaks „Customer|s“ mid-word (gap 2.5 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
       },
     },
   },
@@ -172,16 +173,16 @@ export const FiveDestinations: Story = {
   }),
 };
 
-/** 3.16 (TD-3): Finanzen as the current destination; `wallet` is in the inline set, so it renders without a request. */
+/** Since 3.16: Rechnungen as the current destination; `wallet` is in the inline set, so it renders without a request. */
 export const FinanceDestination: Story = {
   name: 'Finance Destination',
   args: {
     items: [
-      { id: 'today', label: 'Heute', icon: 'sun', route: '/' },
-      { id: 'finances', label: 'Finanzen', icon: 'wallet', route: '/finances' },
-      { id: 'household', label: 'Haushalt', icon: 'home', route: '/household' },
+      { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+      { id: 'invoices', label: 'Rechnungen', icon: 'wallet', route: '/invoices' },
+      { id: 'customers', label: 'Kunden', icon: 'users', route: '/customers' },
     ],
-    activeRoute: '/finances',
+    activeRoute: '/invoices',
     ariaLabel: 'Hauptnavigation',
     variant: 'docked',
   },
@@ -200,7 +201,7 @@ export const FinanceDestination: Story = {
 export const OverflowMore: Story = {
   args: {
     items: sixDestinations,
-    activeRoute: '/household',
+    activeRoute: '/customers',
     variant: 'floating',
     moreLabel: 'Mehr',
     moreRoute: '/more',
@@ -218,7 +219,10 @@ export const OverflowMore: Story = {
   }),
 };
 
-/** `showMore` (3.18): two destinations plus "More" although both fit; "More" is current on a sub-page of `moreRoute`. */
+/**
+ * `showMore` (since 3.18): two destinations plus "More" although both fit;
+ * "More" is current on a sub-page of `moreRoute`.
+ */
 export const ShowMore: Story = {
   args: {
     items: twoDestinations,
@@ -238,12 +242,15 @@ export const ShowMore: Story = {
   }),
 };
 
-/** `showMore` (3.18): a bar with fixed slots, two destinations plus "Mehr", floating; "Mehr" is current on its own page. */
+/**
+ * `showMore` (since 3.18): a bar with fixed slots, two destinations plus
+ * "Mehr", floating; "Mehr" is current on its own page.
+ */
 export const ShowMoreGerman: Story = {
   name: 'Show More (German, floating)',
   args: {
     items: [
-      { id: 'cockpit', label: 'Cockpit', icon: 'presentation-chart-line', route: '/cockpit' },
+      { id: 'overview', label: 'Übersicht', icon: 'home', route: '/uebersicht' },
       { id: 'costs', label: 'Kosten', icon: 'banknotes', route: '/kosten' },
     ],
     showMore: true,
@@ -265,11 +272,11 @@ export const ShowMoreGerman: Story = {
   }),
 };
 
-/** `showMore` with `maxItems` 3: "More" takes one of the three entries, so Finances moves behind it; without `moreRoute` "More" is a button that emits `moreClick`. */
+/** `showMore` with `maxItems` 3: "More" takes one of the three entries, so Projects moves behind it; without `moreRoute` "More" is a button that emits `moreClick`. */
 export const ShowMoreFixedSlots: Story = {
   name: 'Show More with Fixed Slots',
   args: {
-    items: [...twoDestinations, { id: 'finances', label: 'Finances', icon: 'wallet', route: '/finances' }],
+    items: [...twoDestinations, { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects' }],
     maxItems: 3,
     showMore: true,
     activeRoute: '/',
@@ -308,19 +315,19 @@ export const WithBadges: Story = {
   }),
 };
 
-/** `moreBadge` (3.31, request 050): overflow, a hidden destination is current, so "More" carries the badge on its pill. */
+/** `moreBadge` (since 3.31): overflow, a hidden destination is current, so "More" carries the badge on its pill. */
 export const MoreBadge: Story = {
   name: 'More Badge',
   args: {
     items: [
-      { id: 'today', label: 'Today', icon: 'sun', route: '/' },
-      { id: 'contracts', label: 'Contracts', icon: 'file-text', route: '/contracts', badge: { value: 2, variant: 'primary' } },
-      { id: 'finances', label: 'Finances', icon: 'wallet', route: '/finances' },
-      { id: 'documents', label: 'Documents', icon: 'folder', route: '/documents' },
+      { id: 'overview', label: 'Overview', icon: 'home', route: '/' },
+      { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, variant: 'primary' } },
+      { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks' },
+      { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents' },
       { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar' },
-      { id: 'household', label: 'Household', icon: 'home', route: '/household' },
+      { id: 'customers', label: 'Customers', icon: 'users', route: '/customers' },
     ],
-    activeRoute: '/household',
+    activeRoute: '/customers',
     moreRoute: '/more',
     moreBadge: { value: 3, variant: 'primary' },
     variant: 'docked',
@@ -331,7 +338,7 @@ export const MoreBadge: Story = {
     docs: {
       description: {
         story:
-          '`moreBadge` (3.31, request 050): six destinations, so the first four stay and "More" takes the rest. A hidden destination (Household) is current, so "More" is current and its badge sits on the pill. The kit does not add up the hidden badges: the app passes the value. Screen readers hear "Contracts 2 new" and "More 3 new" (`badgeAriaLabel`).',
+          '`moreBadge` (since 3.31): six destinations, so the first four stay and "More" takes the rest. A hidden destination (Customers) is current, so "More" is current and its badge sits on the pill. The kit does not add up the hidden badges: the app passes the value. Screen readers hear "Projects 2 new" and "More 3 new" (`badgeAriaLabel`).',
       },
     },
   },
@@ -344,17 +351,17 @@ export const MoreBadge: Story = {
   }),
 };
 
-/** The *More Badge* destinations: four stay, "More" takes the rest (request 052). */
+/** The *More Badge* destinations: four stay, "More" takes the rest. */
 const moreBadgeItems: BottomNavItem[] = [
-  { id: 'today', label: 'Today', icon: 'sun', route: '/' },
-  { id: 'contracts', label: 'Contracts', icon: 'file-text', route: '/contracts', badge: { value: 2, variant: 'primary' } },
-  { id: 'finances', label: 'Finances', icon: 'wallet', route: '/finances' },
-  { id: 'documents', label: 'Documents', icon: 'folder', route: '/documents' },
+  { id: 'overview', label: 'Overview', icon: 'home', route: '/' },
+  { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, variant: 'primary' } },
+  { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks' },
+  { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar' },
-  { id: 'household', label: 'Household', icon: 'home', route: '/household' },
+  { id: 'customers', label: 'Customers', icon: 'users', route: '/customers' },
 ];
 
-/** 3.33 (request 052, 050-n6): a three-character More badge stays inside the bar. */
+/** Since 3.33: a three-character More badge stays inside the bar. */
 export const MoreBadgeThreeCharacters: Story = {
   name: 'More Badge, Three Characters',
   parameters: {
@@ -364,7 +371,7 @@ export const MoreBadgeThreeCharacters: Story = {
     docs: {
       description: {
         story:
-          '3.33 (request 052, 050-n6): "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (it ended 1.2 px past the docked and 1.4 px past the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Contracts) never move. The value is shown as passed, never shortened. Known limit (3.35, 052-n3): "99+" (37.4 px) starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
+          'Since 3.33: "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (it ended 1.2 px past the docked and 1.4 px past the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Projects) never move. The value is shown as passed, never shortened. Known limit (since 3.35): "99+" (37.4 px) starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
       },
     },
   },
@@ -373,23 +380,23 @@ export const MoreBadgeThreeCharacters: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         ${phoneFrame(
-          `<lc-bottom-nav [items]="moreBadgeItems" activeRoute="/household" moreRoute="/more" [moreBadge]="ninetyNine"
+          `<lc-bottom-nav [items]="moreBadgeItems" activeRoute="/customers" moreRoute="/more" [moreBadge]="ninetyNine"
              variant="docked" [fixed]="false" ariaLabel="Main navigation, docked" />`,
         )}
         ${phoneFrame(
-          `<lc-bottom-nav [items]="moreBadgeItems" activeRoute="/household" moreRoute="/more" [moreBadge]="ninetyNine"
+          `<lc-bottom-nav [items]="moreBadgeItems" activeRoute="/customers" moreRoute="/more" [moreBadge]="ninetyNine"
              variant="floating" [fixed]="false" ariaLabel="Main navigation, floating" />`,
         )}
       </div>`,
   }),
 };
 
-/** `moreBadge` with `showMore` (3.31, request 050): the Finance Intelligence bar, "Mehr" read as "Mehr 1 offen". */
+/** `moreBadge` with `showMore` (since 3.31): two destinations plus "Mehr", which is read as "Mehr 1 offen". */
 export const MoreBadgeGerman: Story = {
   name: 'More Badge (German, floating)',
   args: {
     items: [
-      { id: 'cockpit', label: 'Cockpit', icon: 'presentation-chart-line', route: '/cockpit' },
+      { id: 'overview', label: 'Übersicht', icon: 'home', route: '/uebersicht' },
       { id: 'costs', label: 'Kosten', icon: 'banknotes', route: '/kosten' },
     ],
     showMore: true,
@@ -406,7 +413,7 @@ export const MoreBadgeGerman: Story = {
     docs: {
       description: {
         story:
-          '`moreBadge` with `showMore` (3.31, request 050): the Finance Intelligence bar with two destinations plus "Mehr", which carries the open assignments behind it. With `badgeAriaLabel="{value} offen"` screen readers hear "Mehr 1 offen".',
+          '`moreBadge` with `showMore` (since 3.31): a bar with two destinations plus "Mehr", which carries the open assignments behind it. With `badgeAriaLabel="{value} offen"` screen readers hear "Mehr 1 offen".',
       },
     },
   },
@@ -422,36 +429,36 @@ export const MoreBadgeGerman: Story = {
   }),
 };
 
-/** The Finance Intelligence bar of request 051: Kosten with a badge, "Mehr" with `moreBadge`. */
-const fiBarItems: BottomNavItem[] = [
-  { id: 'cockpit', label: 'Cockpit', icon: 'presentation-chart-line', route: '/cockpit' },
+/** A bar with two destinations: Kosten with a badge, "Mehr" with `moreBadge`. */
+const barItems: BottomNavItem[] = [
+  { id: 'overview', label: 'Übersicht', icon: 'home', route: '/uebersicht' },
   { id: 'costs', label: 'Kosten', icon: 'banknotes', route: '/kosten', badge: { value: 2, variant: 'primary' } },
 ];
-const fiBarItemsKostenCurrent: BottomNavItem[] = [
-  fiBarItems[0],
-  { ...fiBarItems[1], badge: { value: 4, variant: 'success' } },
+const barItemsCostsCurrent: BottomNavItem[] = [
+  barItems[0],
+  { ...barItems[1], badge: { value: 4, variant: 'success' } },
 ];
 
-/** 3.32 (request 051, 050-f1): a badge on the current pill reads like a badge on the bar. */
+/** Since 3.32: a badge on the current pill reads like a badge on the bar. */
 export const CurrentPillBadges: Story = {
   name: 'Badges on the Current Pill',
   parameters: {
     docs: {
       description: {
         story:
-          '3.32 (request 051, follow-up 050-f1, WCAG 1.4.3): a badge on the current pill has the bar colour under its own translucent fill, so it reads exactly like a badge on the bar. In dark, warning text measured 4.03:1 (floating) and 4.26:1 (docked) on the pill tint, success 4.49:1; now the lowest is warning at 5.17:1 floating and 5.55:1 docked. Light is unchanged (lowest success 4.85:1). Badges off the current pill (Kosten in the first two bars, Mehr in the third) keep their colours. The backdrop reads `--lc-bottom-nav-bg` when the app sets it.',
+          'Since 3.32 (WCAG 1.4.3): a badge on the current pill has the bar colour under its own translucent fill, so it reads exactly like a badge on the bar. In dark, warning text measured 4.03:1 (floating) and 4.26:1 (docked) on the pill tint, success 4.49:1; now the lowest is warning at 5.17:1 floating and 5.55:1 docked. Light is unchanged (lowest success 4.85:1). Badges off the current pill (Kosten in the first two bars, Mehr in the third) keep their colours. The backdrop reads `--lc-bottom-nav-bg` when the app sets it.',
       },
     },
   },
   render: () => ({
-    props: { fiBarItems, fiBarItemsKostenCurrent, openAssignments: { value: 1, variant: 'warning' }, offenLabel: '{value} offen' },
+    props: { barItems, barItemsCostsCurrent, openAssignments: { value: 1, variant: 'warning' }, offenLabel: '{value} offen' },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 360px;">
-        <lc-bottom-nav [items]="fiBarItems" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/mehr/stammdaten"
+        <lc-bottom-nav [items]="barItems" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/mehr/stammdaten"
           [moreBadge]="openAssignments" [badgeAriaLabel]="offenLabel" variant="floating" [fixed]="false" ariaLabel="Hauptnavigation, schwebend" />
-        <lc-bottom-nav [items]="fiBarItems" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/mehr/stammdaten"
+        <lc-bottom-nav [items]="barItems" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/mehr/stammdaten"
           [moreBadge]="openAssignments" [badgeAriaLabel]="offenLabel" variant="docked" [fixed]="false" ariaLabel="Hauptnavigation, angedockt" />
-        <lc-bottom-nav [items]="fiBarItemsKostenCurrent" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/kosten"
+        <lc-bottom-nav [items]="barItemsCostsCurrent" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/kosten"
           [moreBadge]="openAssignments" [badgeAriaLabel]="offenLabel" variant="floating" [fixed]="false" ariaLabel="Hauptnavigation, Kosten aktuell" />
       </div>`,
   }),
@@ -463,12 +470,12 @@ export const FixedToViewport: Story = {
   parameters: { docs: { disable: true }, layout: 'fullscreen' },
 };
 
-/** The five German destinations of life-os (AS-31). */
+/** Five German destinations, one with a long label. */
 const germanDestinations: BottomNavItem[] = [
-  { id: 'today', label: 'Heute', icon: 'sun', route: '/' },
-  { id: 'household', label: 'Haushalt', icon: 'home', route: '/household' },
-  { id: 'documents', label: 'Dokumente', icon: 'folder', route: '/documents' },
-  { id: 'finances', label: 'Finanzen', icon: 'wallet', route: '/finances' },
+  { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+  { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' },
+  { id: 'documents', label: 'Dokumente', icon: 'file-text', route: '/documents' },
+  { id: 'tasks', label: 'Aufgaben', icon: 'check-circle', route: '/tasks' },
   { id: 'settings', label: 'Einstellungen', icon: 'settings', route: '/settings' },
 ];
 
@@ -487,7 +494,7 @@ const textSizeArgType = {
 /** Raises the root text size in the canvas only (`#storybook-root`), so the docs page keeps 100 %. */
 const largeTextStyle = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
-/** AS-31: the floating bar fixed to a phone screen at 200 % text, German labels. */
+/** The floating bar fixed to a phone screen at 200 % text, German labels. */
 export const FloatingLargeText: LargeTextStory = {
   name: 'Floating at 200 % Text (German, fixed)',
   args: { items: germanDestinations, activeRoute: '/', variant: 'floating', fixed: true, ariaLabel: 'Hauptnavigation', textSize: '200%' },
@@ -501,7 +508,7 @@ export const FloatingLargeText: LargeTextStory = {
     template: `
       <div lang="de" [attr.data-lc-story-text]="textSize"
            style="min-height: 100vh; box-sizing: border-box; padding: 1rem; background: var(--color-background); color: var(--color-text-primary);">
-        <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25;">Heute</h1>
+        <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25;">Übersicht</h1>
         <p style="margin: 0; font-size: 1rem; line-height: 1.5;">Die Leiste teilt die Breite gleichmäßig auf; ihre Beschriftungen brechen um, statt über den Rand zu laufen.</p>
         <lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" [ariaLabel]="ariaLabel" />
       </div>
@@ -509,7 +516,7 @@ export const FloatingLargeText: LargeTextStory = {
   }),
 };
 
-/** AS-31: docked and floating bars with 3, 4 and 5 German destinations at 200 % text, in the flow. */
+/** Docked and floating bars with 3, 4 and 5 German destinations at 200 % text, in the flow. */
 export const ItemCountsLargeText: LargeTextStory = {
   name: 'Item Counts at 200 % Text (German, docked and floating)',
   args: { textSize: '200%' },

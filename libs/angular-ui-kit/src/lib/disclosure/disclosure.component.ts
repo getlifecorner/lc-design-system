@@ -13,9 +13,9 @@ export type DisclosureSize = 'sm' | 'md' | 'lg';
 export type DisclosureHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
- * A question and its answer that open and close without JavaScript (3.59,
- * request 082 G, G-OP28): a native `<details>` / `<summary>`, e.g. for a FAQ
- * on a prerendered website. The look of `lc-accordion`.
+ * A question and its answer that open and close without JavaScript
+ * (since 3.59): a native `<details>` / `<summary>`, e.g. for a FAQ on a
+ * prerendered website. The look of `lc-accordion`.
  *
  * Features:
  * - Click, Enter and Space on the summary open and close it in every engine,

@@ -3,11 +3,11 @@ import type { IconVariant } from './icon.component';
 import { offerIconSvgs } from './icon-trusted-types';
 
 /**
- * One glyph shipped by the kit (3.6, AS-17). Import the constants from
+ * One glyph shipped by the kit (since 3.6). Import the constants from
  * `@lifecorner/angular-ui-kit/icons` (`ICON_HOME`, `ICON_X_MARK_SOLID`, …) and
  * register them with {@link provideLcIcons}. Markup you write yourself is not
- * supported: it has to pass the same allow-list as fetched icons, or it
- * renders the placeholder.
+ * supported: it has to pass the same allow-list as fetched icons, or it renders
+ * the placeholder.
  */
 export interface LcIconDefinition {
   /** The 3.5.1 key of the glyph, e.g. `x-mark` or `mail` (aliases resolve to it). */
@@ -89,12 +89,12 @@ function appScope(): IconScope {
 }
 
 /**
- * Registers kit glyphs for every `lc-icon` below this injector: `app.config`,
- * a route's `providers` or a component's `providers` (3.6, AS-17). Registered
- * glyphs render synchronously, in prerendered HTML too, and only they (plus
- * the kit's internal ones) are bundled. Glyphs add up along the injector tree
- * and across several calls in one injector; for `unregistered`, the nearest
- * call that sets it wins.
+ * Registers kit glyphs for every `lc-icon` below this injector: `app.config`, a
+ * route's `providers` or a component's `providers` (since 3.6). Registered
+ * glyphs render synchronously, in prerendered HTML too, and only they (plus the
+ * kit's internal ones) are bundled. Glyphs add up along the injector tree and
+ * across several calls in one injector; for `unregistered`, the nearest call
+ * that sets it wins.
  *
  * Without any call, every 3.5.1 name still renders: the kit's set loads once,
  * lazily (see {@link LcIconOptions}).

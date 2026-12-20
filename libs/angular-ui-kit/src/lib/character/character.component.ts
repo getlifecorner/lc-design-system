@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, InjectionToken, computed, inject, i
 import { LC_LOGO_BASE_PATH } from '@lifecorner/angular-ui-kit/logo';
 import type { CharacterPose } from '@lifecorner/angular-ui-kit/character-svg';
 
-// A type-only re-export: no runtime edge to the SVG strings (3.8, G-4).
+// A type-only re-export: no runtime edge to the SVG strings (since 3.8).
 export type { CharacterPose } from '@lifecorner/angular-ui-kit/character-svg';
 
 /** Edge of the figure's square box in px. `--lc-character-size` overrides it. */
@@ -16,7 +16,7 @@ export type CharacterSize = 48 | 64 | 80 | 96 | 128;
 export type CharacterColorMode = 'auto' | 'dark';
 
 /**
- * How the browser loads the drawings (3.11.2, G-39).
+ * How the browser loads the drawings (since 3.11.2).
  * - `eager`: no attribute, the browser default; keep it above the fold.
  * - `lazy`: `loading="lazy"` on every drawing, for a figure below the fold.
  */
@@ -44,7 +44,7 @@ function toCharacterSize(value: CharacterSize | `${CharacterSize}`): CharacterSi
 }
 
 /**
- * Edu, the LifeCorner character, in one of his poses (3.8, gap G-4).
+ * Edu, the LifeCorner character, in one of his poses (since 3.8).
  *
  * Renders the pose files as `<img>` (no inline SVG, no Trusted Types policy),
  * in a square box that is sized by CSS before any JavaScript runs, so the

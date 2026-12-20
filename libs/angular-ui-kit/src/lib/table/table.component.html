@@ -34,7 +34,7 @@
       <tr>
         @if (selectable()) {
           <th class="lc-table__select-cell" scope="col">
-            <!-- The label's ::before covers the cell: a 44 px hit area (request 043). -->
+            <!-- The label's ::before covers the cell: a 44 px hit area. -->
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only stops the click; the checkbox inside is the keyboard control -->
             <label class="lc-table__select-hit" (click)="$event.stopPropagation()">
               <input
@@ -60,7 +60,7 @@
             (click)="handleSort(column.key)"
             (keydown)="column.sortable ? onHeaderKeydown($event, column.key) : null">
             @if (column.align === 'end') {
-              <!-- 3.17: the arrow is placed before the label (CSS), so the label stays
+              <!-- Since 3.17: the arrow is placed before the label (CSS), so the label stays
                    flush with the figures; in the DOM it still follows the label. No
                    whitespace between the label and the arrow. -->
               <span class="lc-table__sort-label">{{ column.label }}@if (column.sortable && getSortState(column.key)) {<span class="sort-indicator" [attr.aria-label]="getSortState(column.key) === 'asc' ? sortedAscendingLabel() : sortedDescendingLabel()">
@@ -95,7 +95,7 @@
             @if (showActionsLabel()) {
               {{ actionsLabel() }}
             } @else {
-              <!-- 3.48 (F7): the head's name stays, for screen readers only -->
+              <!-- Since 3.48: the head's name stays, for screen readers only -->
               <span class="lc-table__sr-only">{{ actionsLabel() }}</span>
             }
           </th>
@@ -132,7 +132,7 @@
           >
             @if (selectable()) {
               <td class="lc-table__select-cell" [attr.role]="treeMode() ? 'gridcell' : null">
-                <!-- A click in the cell toggles the box, never the row (request 043). -->
+                <!-- A click in the cell toggles the box, never the row. -->
                 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only stops the click; the checkbox inside is the keyboard control -->
                 <label class="lc-table__select-hit" (click)="$event.stopPropagation()">
                   <input
@@ -204,7 +204,7 @@
                         [ariaLabel]="actionAriaLabel(action, dr.row, dr.absIndex)"
                         (clicked)="onActionClick(action, dr.row, dr.absIndex)"
                       >
-                        <!-- 3.58: while loading, the content keeps its box hidden under
+                        <!-- Since 3.58: while loading, the content keeps its box hidden under
                              lc-button's spinner, so the button keeps its width. -->
                         @if (isActionLoading(action, dr.row, dr.absIndex)) {
                           <span class="lc-table__action-content"><ng-container [ngTemplateOutlet]="actionContent" [ngTemplateOutletContext]="{ $implicit: action }" /></span>
@@ -222,7 +222,7 @@
       }
     </tbody>
     @if (footerRow(); as footer) {
-      <!-- 3.36: one footer row below every data row; never sorted, filtered,
+      <!-- Since 3.36: one footer row below every data row; never sorted, filtered,
            paged, selected or counted. Its first cell is the row header. -->
       <tfoot class="lc-table__footer">
         <tr [attr.role]="treeMode() ? 'row' : null">
@@ -262,7 +262,7 @@
   </table>
 </div>
 
-<!-- 3.36: a footer cell. In the tree column the label lines up with the level-0
+<!-- Since 3.36: a footer cell. In the tree column the label lines up with the level-0
      labels (an empty disclosure slot before it). Templates get `footer: true`. -->
 <ng-template #footerCell let-row="row" let-column="column">
   @if (isTreeColumn(column.key)) {
@@ -343,7 +343,7 @@
   </div>
 }
 
-<!-- A row action's icon and label (3.58: projected bare, or wrapped while loading). -->
+<!-- A row action's icon and label (since 3.58: projected bare, or wrapped while loading). -->
 <ng-template #actionContent let-action>
   @if (action.icon) {
     <lc-icon [name]="action.icon" size="sm" [decorative]="true" />

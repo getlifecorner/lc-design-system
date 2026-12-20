@@ -23,13 +23,13 @@
   --font-size-6xl: 3.75rem; // 60px
   --font-size-7xl: 4.5rem; // 72px
 
-  // Page-title scale (3.3, LK-2). Each step grows with the viewport (see the
-  // media queries below), so one token gives the right size on every device.
-  //   display     Today's greeting: 40 · 52 (1024) · 56 (1280) · 60 (1440) · 72 (1920)
-  //   title       every other page title: 32 · 40 · 40 · 44 · 48
-  //   auth-title  the sign-in and registration <h1>: 30 · 34 (from 1024)
-  //   overline    the line above a title (a date, a section): 13 · 14 · 14 · 15 · 16
-  // Weight 700 (the kit maximum) for display, title and auth-title.
+  // Page-title scale (since 3.3). Each step grows with the viewport (see the media
+  // queries below), so one token gives the right size on every device. display the
+  // overview greeting: 40 · 52 (1024) · 56 (1280) · 60 (1440) · 72 (1920) title
+  // every other page title: 32 · 40 · 40 · 44 · 48 auth-title the sign-in and
+  // registration <h1>: 30 · 34 (from 1024) overline the line above a title (a date,
+  // a section): 13 · 14 · 14 · 15 · 16 Weight 700 (the kit maximum) for display,
+  // title and auth-title.
   --font-size-display: 2.5rem; // 40px
   --font-size-title: 2rem; // 32px
   --font-size-auth-title: 1.875rem; // 30px
@@ -174,14 +174,14 @@ i {
 }
 
 // ============================================================================
-// Page-title classes (3.3, LK-2 / LK-3)
+// Page-title classes (since 3.3)
 // ============================================================================
-// For a page's own heading outside lc-page-header (Today's greeting, an auth
-// page). Each class sets size, line height, letter spacing and weight from the
+// For a page's own heading outside lc-page-header (the overview greeting, an
+// auth page). Each class sets size, line height, letter spacing and weight from the
 // scale above and grows with the viewport. Put the class on the real heading
 // element (`<h1 class="lc-display">`); the classes carry no margins.
 
-// Today's greeting: the one display-size heading of the app.
+// The overview greeting: the one display-size heading of the app.
 .lc-display {
   font-size: var(--font-size-display);
   line-height: var(--line-height-display);

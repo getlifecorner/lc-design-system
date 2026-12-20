@@ -14,7 +14,7 @@ export type StatTrendDirection = 'up' | 'down' | 'neutral';
 /** Whether a change is good or bad for the reader, independent of its direction. */
 export type StatTrendSentiment = 'positive' | 'negative' | 'neutral';
 
-/** Where the header `icon` sits (3.52): at the end of the header, or right after the label. */
+/** Where the header `icon` sits (since 3.52): at the end of the header, or right after the label. */
 export type StatTrendIconPlacement = 'end' | 'after-label';
 
 /**
@@ -72,18 +72,18 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * hidden text names the direction and the sentiment ("+3.1 %, up, unfavourable"),
  * so the meaning never rests on colour alone. Translate it with `labels`.
  *
- * Header arrangement (3.52): `fullWidth` lets the tile fill its container,
- * `iconPlacement="after-label"` puts the icon right after the label, and the
- * `[stat-trend-end]` slot takes one element (a state `lc-badge`) at the end of
- * the header, vertically centred on the label row. The order is always label,
- * icon, slot. When the row is too narrow, the slot moves to a second header row
- * at the start. The slot renders only with a `label` or `icon` (the header
- * needs one). Start the slot's text with a space (`&ngsp;` or the text on its
- * own line), also inside an `lc-badge`, so it stays a separate word next to
- * the label (axe's WCAG 2.5.3 check joins them without one).
+ * Header arrangement (since 3.52): `fullWidth` lets the tile fill its
+ * container, `iconPlacement="after-label"` puts the icon right after the label,
+ * and the `[stat-trend-end]` slot takes one element (a state `lc-badge`) at the
+ * end of the header, vertically centred on the label row. The order is always
+ * label, icon, slot. When the row is too narrow, the slot moves to a second
+ * header row at the start. The slot renders only with a `label` or `icon` (the
+ * header needs one). Start the slot's text with a space (`&ngsp;` or the text
+ * on its own line), also inside an `lc-badge`, so it stays a separate word next
+ * to the label (axe's WCAG 2.5.3 check joins them without one).
  *
  * From 125 % text size the change moves under the value where both don't fit
- * (3.60.1).
+ * (since 3.60.1).
  *
  * @example
  * ```html
@@ -133,16 +133,16 @@ export class StatTrendComponent {
   icon = input<string>('');
 
   /**
-   * Where the header `icon` sits (3.52): `'end'` at the end of the header,
-   * before a `[stat-trend-end]` element (as before); `'after-label'` 8 px after
-   * the label, also in a wide (`fullWidth`) header.
+   * Where the header `icon` sits (since 3.52): `'end'` at the end of the
+   * header, before a `[stat-trend-end]` element (as before); `'after-label'` 8
+   * px after the label, also in a wide (`fullWidth`) header.
    * @default 'end'
    */
   iconPlacement = input<StatTrendIconPlacement>('end');
 
   /**
-   * Whether the tile takes the full width of its container (3.52): the host
-   * becomes `display: block; inline-size: 100%`, so the header reaches the
+   * Whether the tile takes the full width of its container (since 3.52): the
+   * host becomes `display: block; inline-size: 100%`, so the header reaches the
    * container's end edge. The value row, the change and the 120 px sparkline
    * keep their size and start position.
    * @default false

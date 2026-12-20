@@ -1,4 +1,4 @@
-<!-- 3.48 (usm-x row 67): `datetime` is a group named by the label, its two
+<!-- Since 3.48: `datetime` is a group named by the label, its two
      fields in one wrapping row; `time` has the time field only. -->
 <div
   class="lc-datepicker-wrapper"
@@ -79,7 +79,7 @@
         />
       </svg>
     </div>
-    <!-- 3.33 (request 052, D-5): the overlay's origin (see the SCSS). -->
+    <!-- Since 3.33: the overlay's origin (see the SCSS). -->
     <span #overlayOrigin class="lc-datepicker-overlay-origin" aria-hidden="true"></span>
   </div>
 
@@ -155,7 +155,7 @@
       </div>
 
       @if (isMonthMode()) {
-        <!-- Month grid (3.29): APG grid, one roving tab stop, named by the year title -->
+        <!-- Month grid (since 3.29): APG grid, one roving tab stop, named by the year title -->
         <div class="lc-datepicker-months" role="grid" [attr.aria-labelledby]="inputId + '-year'">
           @for (row of monthRows(); track $index) {
             <div class="lc-datepicker-month-row" role="row">
@@ -210,7 +210,7 @@
   </ng-template>
   }
 
-  <!-- 3.48 (usm-x row 67): the time field (`time`, `datetime`): a combobox over
+  <!-- Since 3.48: the time field (`time`, `datetime`): a combobox over
        a list of `timeStep` options; typed times are kept as text until Enter or blur. -->
   @if (mode() !== 'date') {
     @if (mode() === 'datetime') {

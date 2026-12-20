@@ -105,8 +105,9 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   it.each(['button.component.ts', 'button-link.component.ts'])('documents the hook in the class JSDoc of %s', (file) => {
     const source = readFileSync(resolve(__dirname, file), 'utf-8').replace(/\s*\n\s*\*\s?/g, ' ');
     expect(source).toContain('CSS hook `--lc-btn-overflow-wrap` (`break-word | anywhere`, default `break-word`)');
+    // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
     expect(source).toContain(
-      "The kit sets it in `lc-footer`'s link row, the page-header actions, the next-step-card's narrow actions, the narrow alert's actions and the `lc-hero` body and footer slot (3.56).",
+      "The kit sets it in `lc-footer`'s link row, the page-header actions, the next-step-card's narrow actions, the narrow alert's actions and the `lc-hero` body and footer slot (since 3.56).",
     );
   });
 
@@ -117,8 +118,9 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   it('documents the hero default, the opt-out and the non-wrapping-row limit in the lc-hero class JSDoc (3.56)', () => {
     // A bullet's continuation lines are indented, so every run of spaces joins.
     const source = readFileSync(resolve(lib, 'hero/hero.component.ts'), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
+    // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
     expect(source).toContain(
-      'Buttons in the body and in `[hero-footer]` break inside a word instead of leaving the band at 200 % text on a phone (3.56): the hero sets `--lc-btn-overflow-wrap: anywhere` there. To opt out, set `--lc-btn-overflow-wrap: break-word` on your action row.',
+      'Buttons in the body and in `[hero-footer]` break inside a word instead of leaving the band at 200 % text on a phone (since 3.56): the hero sets `--lc-btn-overflow-wrap: anywhere` there. To opt out, set `--lc-btn-overflow-wrap: break-word` on your action row.',
     );
     expect(source).toContain(
       "A row that doesn't wrap and is too narrow for its labels now also lets a one-word button shrink with its neighbours at 100 % text; give action rows `flex-wrap: wrap`.",

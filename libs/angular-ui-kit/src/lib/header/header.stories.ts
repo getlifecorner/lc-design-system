@@ -6,6 +6,12 @@ import { SidenavComponent } from '../sidenav/sidenav.component';
 import { ModalComponent } from '../modal/modal.component';
 import { HeroComponent } from '../hero/hero.component';
 
+/** The sample company's mark (served for the stories only), for a header without `logo="full"`. */
+const SAMPLE_MARK =
+  'logoEmblemSrc="/sample/mark.svg" logoDarkEmblemSrc="/sample/mark-dark.svg" logoEmblemSrcWidth="64" logoEmblemSrcHeight="64"';
+/** The sample company's lockup (served for the stories only), for `logo="full"` and an expanded sidenav. */
+const SAMPLE_LOGO = 'logoSrc="/sample/logo.svg" logoDarkSrc="/sample/logo-dark.svg" logoSrcWidth="485" logoSrcHeight="100"';
+
 /**
  * The application header provides top-level navigation, branding, user info,
  * and quick actions. Typically placed at the very top of the page layout.
@@ -19,12 +25,17 @@ const meta: Meta<HeaderComponent> = {
     themeToggleClick: fn(),
     logoutClick: fn(),
     profileClick: fn(),
+    // The sample company's mark (served for the stories only).
+    logoEmblemSrc: '/sample/mark.svg',
+    logoDarkEmblemSrc: '/sample/mark-dark.svg',
+    logoEmblemSrcWidth: 64,
+    logoEmblemSrcHeight: 64,
   },
   argTypes: {
     hamburgerClick: {
       action: 'hamburgerClick',
       description:
-        'Emitted when the hamburger menu is clicked. 3.36: carries the hamburger\'s native `<button>`, e.g. for `lc-sidenav [returnFocusTo]="$event"`; handlers without `$event` work as before',
+        'Emitted when the hamburger menu is clicked. Since 3.36: carries the hamburger\'s native `<button>`, e.g. for `lc-sidenav [returnFocusTo]="$event"`; handlers without `$event` work as before',
     },
     themeToggleClick: { action: 'themeToggleClick', description: 'Emitted when the theme toggle is clicked' },
     logoutClick: { action: 'logoutClick', description: 'Emitted when logout is clicked' },
@@ -32,7 +43,7 @@ const meta: Meta<HeaderComponent> = {
     title: { description: 'Application or page title' },
     subtitle: {
       description:
-        'Secondary text below the title (e.g. a household name), shown as typed: one line, cut with "…" when it does not fit; the full text is its `title` attribute and stays readable for screen readers. `--lc-header-subtitle-max-width` caps it',
+        'Secondary text below the title (e.g. a team name), shown as typed: one line, cut with "…" when it does not fit; the full text is its `title` attribute and stays readable for screen readers. `--lc-header-subtitle-max-width` caps it',
     },
     variant: {
       control: 'select',
@@ -45,7 +56,7 @@ const meta: Meta<HeaderComponent> = {
       control: 'select',
       options: ['icon', 'avatar'],
       description:
-        'What the account button shows: `icon` (user icon and chevron, at least 44 px high) or `avatar` (the initials of `userName` in a 48 px round button; the avatar is decorative, the button is named `userMenuAriaLabel`, a comma and the initials, e.g. "Menü für Johanna Müller, JM")',
+        'What the account button shows: `icon` (user icon and chevron, at least 44 px high) or `avatar` (the initials of `userName` in a 48 px round button; the avatar is decorative, the button is named `userMenuAriaLabel`, a comma and the initials, e.g. "Menü für Nora Castellan, NC")',
       table: { defaultValue: { summary: 'icon' } },
     },
     userAvatarSrc: {
@@ -62,35 +73,35 @@ const meta: Meta<HeaderComponent> = {
       control: 'inline-radio',
       options: ['initials', 'person'],
       description:
-        "3.15: what the account avatars (the trigger and the menu header) show without a photo and without `userName`. `'initials'`: \"?\" (as before). `'person'`: a neutral person glyph. The trigger's accessible name stays `userMenuAriaLabel`",
+        "Since 3.15: what the account avatars (the trigger and the menu header) show without a photo and without `userName`. `'initials'`: \"?\" (as before). `'person'`: a neutral person glyph. The trigger's accessible name stays `userMenuAriaLabel`",
       table: { defaultValue: { summary: "'initials'" } },
     },
     logo: {
       control: 'text',
       description:
-        'Shows the full lockup instead of the emblem: any non-empty value, e.g. `logo="full"`. The value is not loaded as an image: the lockup is the built-in LifeCorner one, or your `logoSrc` / `logoDarkSrc` (with `logoSrcWidth` / `logoSrcHeight`).',
+        'Shows the full lockup instead of the emblem: any non-empty value, e.g. `logo="full"`. The value is not loaded as an image: the lockup is the built-in one, or your `logoSrc` / `logoDarkSrc` (with `logoSrcWidth` / `logoSrcHeight`).',
       table: { defaultValue: { summary: "''" } },
     },
     logoSrcWidth: {
       control: 'number',
       description:
-        '3.57 (T026): intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`. Set it together with `logoSrcHeight` so the box is reserved before the file loads (no layout shift); `logoSize` still sets the rendered height.',
+        'Since 3.57: intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded to `lc-logo` `srcWidth` and written as the `<img>` `width`. Set it together with `logoSrcHeight` so the box is reserved before the file loads (no layout shift); `logoSize` still sets the rendered height.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     logoSrcHeight: {
       control: 'number',
-      description: '3.57 (T026): intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See `logoSrcWidth`.',
+      description: 'Since 3.57: intrinsic height in px of your `logoSrc` file (and `logoDarkSrc`). See `logoSrcWidth`.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     logoEmblemSrcWidth: {
       control: 'number',
       description:
-        "3.57 (T026): intrinsic width in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the built-in emblem keeps the size's px square.",
+        "Since 3.57: intrinsic width in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`), forwarded to `lc-logo` `emblemSrcWidth`; set it together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the built-in emblem keeps the size's px square.",
       table: { defaultValue: { summary: 'undefined' } },
     },
     logoEmblemSrcHeight: {
       control: 'number',
-      description: '3.57 (T026): intrinsic height in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.',
+      description: 'Since 3.57: intrinsic height in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     logoSize: {
@@ -130,13 +141,13 @@ const meta: Meta<HeaderComponent> = {
       control: 'inline-radio',
       options: ['inline', 'below'],
       description:
-        '3.33 (app-shell row 1): where the context button sits up to 640 px. `inline`: in the end group, hidden up to 640 px (as before). `below`: up to 640 px a row of its own under the title, as wide as the header and at least 44 px high; title, `end` slot and account menu stay in the first row. From 641 px both render the button inline. No second row without `contextName`',
+        'Since 3.33: where the context button sits up to 640 px. `inline`: in the end group, hidden up to 640 px (as before). `below`: up to 640 px a row of its own under the title, as wide as the header and at least 44 px high; title, `end` slot and account menu stay in the first row. From 641 px both render the button inline. No second row without `contextName`',
       table: { defaultValue: { summary: 'inline' } },
     },
     contextBadge: {
       control: 'object',
       description:
-        '3.36 (app-shell row 1): `{ label, variant? }`, the state of the context as an `lc-badge` (`sm`, rounded) inside the context button after `contextName`. Its label ends the button\'s accessible name unless `contextAriaLabel` holds it; the button may grow to 340 px, a long name ends with "…" and the badge stays whole',
+        'Since 3.36: `{ label, variant? }`, the state of the context as an `lc-badge` (`sm`, rounded) inside the context button after `contextName`. Its label ends the button\'s accessible name unless `contextAriaLabel` holds it; the button may grow to 340 px, a long name ends with "…" and the badge stays whole',
       table: { defaultValue: { summary: 'undefined' } },
     },
     theme: {
@@ -163,24 +174,24 @@ const meta: Meta<HeaderComponent> = {
     homeLink: {
       control: 'boolean',
       description:
-        '3.45 (backlog 064-n1): `false` renders the logo as a plain `<span>` (named by its `alt`), not a link and not a tab stop; `homeHref` and `homeAriaLabel` are then unused',
+        'Since 3.45: `false` renders the logo as a plain `<span>` (named by its `alt`), not a link and not a tab stop; `homeHref` and `homeAriaLabel` are then unused',
       table: { defaultValue: { summary: 'true' } },
     },
     logoDecorative: {
       control: 'boolean',
       description:
-        "3.53 (request 074, app-shell-prove row 2): while `title` is shown, the logo's `alt` is empty, so the brand is read once. Ignored without a title (then `logoAlt`, else 'Logo', so the header keeps a name). In a home link the link keeps `homeAriaLabel`",
+        "Since 3.53: while `title` is shown, the logo's `alt` is empty, so the brand is read once. Ignored without a title (then `logoAlt`, else 'Logo', so the header keeps a name). In a home link the link keeps `homeAriaLabel`",
       table: { defaultValue: { summary: 'false' } },
     },
     userMenuItems: {
       control: 'object',
       description:
-        '3.45 (backlog 064-n1): caller entries (`MenuItem[]`) in the account menu between Profile and Logout; a click emits `userMenuItemClick` and closes the menu. Ids `profile` and `logout` are reserved',
+        'Since 3.45: caller entries (`MenuItem[]`) in the account menu between Profile and Logout; a click emits `userMenuItemClick` and closes the menu. Ids `profile` and `logout` are reserved',
       table: { defaultValue: { summary: '[]' } },
     },
     userMenuItemClick: {
       action: 'userMenuItemClick',
-      description: '3.45: the clicked `userMenuItems` entry',
+      description: 'Since 3.45: the clicked `userMenuItems` entry',
       table: { defaultValue: { summary: '—' } },
     },
     navItems: {
@@ -204,7 +215,7 @@ const meta: Meta<HeaderComponent> = {
     hamburgerAriaLabel: { description: 'Accessible name of the hamburger', table: { defaultValue: { summary: 'Toggle sidebar menu' } } },
     userMenuAriaLabel: {
       description:
-        'Accessible name of the account menu trigger. With `userMenuTrigger="avatar"` the button is named this text, a comma and the initials it shows ("Menü für Johanna Müller, JM"), so a voice-control user can say what they see (WCAG 2.5.3). Nothing is added when `userName` gives no initials or the text already holds them as a word; a photo does not change the name',
+        'Accessible name of the account menu trigger. With `userMenuTrigger="avatar"` the button is named this text, a comma and the initials it shows ("Menü für Nora Castellan, NC"), so a voice-control user can say what they see (WCAG 2.5.3). Nothing is added when `userName` gives no initials or the text already holds them as a word; a photo does not change the name',
       table: { defaultValue: { summary: 'Open user menu' } },
     },
     themeToDarkAriaLabel: { description: 'Theme button label in the light theme', table: { defaultValue: { summary: 'Switch to dark mode' } } },
@@ -218,13 +229,13 @@ const meta: Meta<HeaderComponent> = {
     docs: {
       description: {
         component: `
-AppHeaderComponent - Global application header for the LifeCorner shell
+AppHeaderComponent - Global application header for the app shell
 
 **Key Features:**
 - Clickable logo for home navigation
 - Your own brand: \`logo="full"\` + \`logoSrc\` / \`logoDarkSrc\` with \`logoSrcWidth\` / \`logoSrcHeight\`
   (emblem: \`logoEmblemSrc…\`), both files the same ratio, so the box is reserved before they load
-  (3.57, T026; see *Custom Logo With Sizes*)
+  (since 3.57; see *Custom Logo With Sizes*)
 - Configurable brand logo size via \`logoSize\` (\`xs | sm | md | lg | xl\`);
   the header grows automatically for \`lg\` / \`xl\` so the logo isn't clipped.
   Set \`[showLogo]="false"\` when the brand lives in the sidenav (sidebar-first layout).
@@ -241,8 +252,8 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 - \`theme\` input (\`auto\` | \`light\` | \`dark\`) with internal CSS tokens
 - Logo auto-adapts color to the header's theme
 - OnPush change detection for performance
-- Print (3.50): the header is not printed (\`display: none\` in \`@media print\`), like \`lc-sidenav\` and \`lc-bottom-nav\`; nothing changes on screen (see *App Shell › Print*)
-- Lazy user menu (3.55): the user menu (\`lc-menu\` with the CDK overlay and \`lc-tooltip\`, about 28 kB gzip, see the changelog) is a separate chunk. It loads when the browser is first idle after the header renders (not while offline: then on the next \`online\` event), or at once when the trigger is used first. Until then a look-alike trigger with the same box, name and state is shown, also in prerendered HTML; its first activation opens the menu as soon as it is there and moves the focus to the first item. Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window doesn't. If the chunk can't load, the trigger stays with \`aria-disabled\` until the page is reloaded. See *Bundle Size › Header*.
+- Print (since 3.50): the header is not printed (\`display: none\` in \`@media print\`), like \`lc-sidenav\` and \`lc-bottom-nav\`; nothing changes on screen (see *App Shell › Print*)
+- Lazy user menu (since 3.55): the user menu (\`lc-menu\` with the CDK overlay and \`lc-tooltip\`, about 28 kB gzip, see the changelog) is a separate chunk. It loads when the browser is first idle after the header renders (not while offline: then on the next \`online\` event), or at once when the trigger is used first. Until then a look-alike trigger with the same box, name and state is shown, also in prerendered HTML; its first activation opens the menu as soon as it is there and moves the focus to the first item. Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window doesn't. If the chunk can't load, the trigger stays with \`aria-disabled\` until the page is reloaded. See *Bundle Size › Header*.
 
 **Public, prerendered sites** (see the *Public Site* stories):
 - \`homeHref\` — the brand becomes a plain \`<a href>\`; no router and no JavaScript needed.
@@ -252,7 +263,7 @@ AppHeaderComponent - Global application header for the LifeCorner shell
   below it takes a second row and wraps, links are 44 px high. Label: \`navAriaLabel\`.
 - \`[slot='end']\` — content at the end of the first row, e.g. a language link
   (\`<a slot="end" lcButton variant="ghost" hreflang="en" lang="en">\`). DOM and focus
-  order follow the rows (3.59): brand → nav → end slot from 1024 px, brand → end slot → nav
+  order follow the rows (since 3.59): brand → nav → end slot from 1024 px, brand → end slot → nav
   below, where the nav is the second row (see *Tab Order on Two Rows*).
 - \`showUserMenu\` (default \`true\`) hides the account menu, \`titleTag\` renders the
   title as \`h1 | h2 | h3 | p | span | div\` (default \`h1\`), \`sticky\` (default
@@ -260,18 +271,18 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 - The \`ThemeService\` — which reads and writes the theme class and \`localStorage\` —
   is only created when \`showThemeButton\` is on.
 
-**App shell ("Weite", 3.3)** (see the *App Shell* stories):
+**App shell ("Weite", since 3.3)** (see the *App Shell* stories):
 - \`variant="transparent"\` — no background and no border; use it with \`[sticky]="false"\`.
 - \`userMenuTrigger="avatar"\` — the account button is the person's initials avatar
   (\`userAvatarColor\`, \`userAvatarSrc\`) in a 48 px round button; the icon trigger is
   44 px high in every density. The avatar button is named \`userMenuAriaLabel\`, a comma
-  and the initials it shows ("Menü für Johanna Müller, JM", WCAG 2.5.3); see
+  and the initials it shows ("Menü für Nora Castellan, NC", WCAG 2.5.3); see
   *Avatar Trigger Names*.
 - The subtitle is one line with "…", its full text in \`title\`, shown as typed.
 - The account menu is at most \`min(18rem, 100vw − 2rem)\` wide; name and email wrap.
-- 3.34: \`focusContext()\` moves the focus to the context button after the next render, e.g. after a
+- Since 3.34: \`focusContext()\` moves the focus to the context button after the next render, e.g. after a
   choice in the sheet it opened; it does nothing while the button is not shown (see *Focus Context*).
-- 3.36: \`contextBadge\` shows the context's state as a badge inside the context button, part of its name (see
+- Since 3.36: \`contextBadge\` shows the context's state as a badge inside the context button, part of its name (see
   *Context Badge*); \`hamburgerClick\` emits the hamburger's \`<button>\` for \`lc-sidenav [returnFocusTo]\` (see
   *Hamburger Focus Return*).
 
@@ -281,13 +292,13 @@ AppHeaderComponent - Global application header for the LifeCorner shell
 
 **Theming Tokens:** \`--lc-header-bg\`, \`--lc-header-fg\`, \`--lc-header-fg-secondary\`, \`--lc-header-border\`, \`--lc-header-hover-bg\`, \`--lc-header-trigger-border\`, \`--lc-header-trigger-fg\`
 
-**Nav spacing (3.56, G-OP22):** \`--lc-header-nav-gap\` (default \`var(--spacing-1)\`, 4 px) between the nav links,
+**Nav spacing (since 3.56):** \`--lc-header-nav-gap\` (default \`var(--spacing-1)\`, 4 px) between the nav links,
 \`--lc-header-nav-link-padding-x\` (default \`var(--spacing-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
 padding a German five-link row fits one line at 1024 px (see *One Row at 1024 (DE)*).
 
-**Phone end slot (3.56, G-OP17):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
+**Phone end slot (since 3.56):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
 buttons become 44 px touch buttons (16 px label); with \`shortLabel\` (below 768 px) logo \`xs\`, "EN" and
-"Warteliste" share one row at 360 px (see *Public Site with Short Labels*). On a dark band: \`theme="dark"\` or
+"Frühzugang" share one row at 360 px (see *Public Site with Short Labels*). On a dark band: \`theme="dark"\` or
 \`variant="inverse-ghost"\` links (see *On a Dark Band*).
 `,
       },
@@ -299,12 +310,12 @@ export default meta;
 type Story = StoryObj<HeaderComponent>;
 
 export const Default: Story = {
-  args: { title: 'LifeCorner', subtitle: 'Design System', userName: 'Sarah Connor', userEmail: 'sarah@example.com' },
+  args: { title: 'Farnholm', subtitle: 'Design System', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com' },
 };
 
 export const WithHamburger: Story = {
   name: 'With Hamburger Menu',
-  args: { title: 'LifeCorner', subtitle: 'Dashboard', userName: 'Sarah Connor', userEmail: 'sarah@example.com', showHamburger: true },
+  args: { title: 'Farnholm', subtitle: 'Dashboard', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com', showHamburger: true },
 };
 
 export const AboveSidenav: Story = {
@@ -330,12 +341,12 @@ export const AboveSidenav: Story = {
     },
     template: `
       <div style="display: flex; flex-direction: column; height: 480px; border: 1px solid var(--color-border);">
-        <lc-header
-          title="LifeCorner"
+        <lc-header ${SAMPLE_MARK}
+          title="Farnholm"
           [showHamburger]="true"
           [sidenavOpen]="!collapsed"
           sidenavId="story-sidenav"
-          userName="Sarah Connor"
+          userName="Clara Bennett"
           (hamburgerClick)="collapsed = !collapsed"
         ></lc-header>
         <div style="display: flex; flex: 1; min-height: 0;">
@@ -357,12 +368,12 @@ export const AboveSidenav: Story = {
 
 export const WithThemeToggle: Story = {
   name: 'With Theme Toggle',
-  args: { title: 'LifeCorner', userName: 'Sarah Connor', userEmail: 'sarah@example.com', showThemeButton: true },
+  args: { title: 'Farnholm', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com', showThemeButton: true },
 };
 
 export const FullFeatured: Story = {
   name: 'All Options Enabled',
-  args: { title: 'LifeCorner', subtitle: 'Project Dashboard', userName: 'Sarah Connor', userEmail: 'sarah@example.com', showHamburger: true, showThemeButton: true, showProfileMenuItem: true, contextName: 'Acme Corp', contextLabel: 'Tenant' },
+  args: { title: 'Farnholm', subtitle: 'Project Dashboard', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com', showHamburger: true, showThemeButton: true, showProfileMenuItem: true, contextName: 'Halmgrund Housing', contextLabel: 'Tenant' },
 };
 
 export const Minimal: Story = {
@@ -378,10 +389,10 @@ export const WithLongTitle: Story = {
 export const DarkTheme: Story = {
   name: 'Dark Theme',
   args: {
-    title: 'LifeCorner',
+    title: 'Farnholm',
     subtitle: 'Design System',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
     showThemeButton: true,
     theme: 'dark',
   },
@@ -390,15 +401,15 @@ export const DarkTheme: Story = {
 export const LightThemeExplicit: Story = {
   name: 'Light Theme (Explicit)',
   args: {
-    title: 'LifeCorner',
+    title: 'Farnholm',
     subtitle: 'Dashboard',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
     theme: 'light',
   },
 };
 
-/** 3.44 (request 064, usm-x row 4): the hooks set on an ancestor win, and the bar takes a gradient. */
+/** Since 3.44: the hooks set on an ancestor win, and the bar takes a gradient. */
 export const HooksOnAnAncestor: Story = {
   name: 'Hooks On An Ancestor',
   parameters: {
@@ -406,7 +417,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 4): `--lc-header-bg`, `--lc-header-fg`, `--lc-header-fg-secondary`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--color-primary-fill-active` → `--color-primary-fill`; white text 13.18:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
+          'Since 3.44: `--lc-header-bg`, `--lc-header-fg`, `--lc-header-fg-secondary`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--color-primary-fill-active` → `--color-primary-fill`; white text 13.18:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
       },
     },
   },
@@ -414,14 +425,14 @@ export const HooksOnAnAncestor: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
         <div style="--lc-header-bg: linear-gradient(90deg, var(--color-primary-fill-active), var(--color-primary-fill)); --lc-header-fg: var(--color-on-primary); --lc-header-fg-secondary: var(--color-on-primary); --lc-header-trigger-fg: var(--color-on-primary); --lc-header-border: transparent;">
-          <lc-header title="USM X" subtitle="Arbeitsbereich" [sticky]="false" userName="Johanna Apfelbaum" />
+          <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
         </div>
-        <lc-header title="USM X" subtitle="Arbeitsbereich" [sticky]="false" userName="Johanna Apfelbaum" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
       </div>`,
   }),
 };
 
-/** 3.44 (request 064, usm-x row 4): an open lc-modal veils the sticky header. */
+/** Since 3.44: an open lc-modal veils the sticky header. */
 export const UnderAModal: Story = {
   name: 'Under A Modal',
   decorators: [moduleMetadata({ imports: [ModalComponent] })],
@@ -429,7 +440,7 @@ export const UnderAModal: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 4): the sticky header’s layer is `--lc-header-z` (default 900, was 1000): below `lc-modal` (backdrop 999, dialog 1000), the drawer (1100) and toasts (1200), above page content. The open modal’s backdrop covers the header, so the header is dimmed and not clickable while the dialog is open.',
+          'Since 3.44: the sticky header’s layer is `--lc-header-z` (default 900, was 1000): below `lc-modal` (backdrop 999, dialog 1000), the drawer (1100) and toasts (1200), above page content. The open modal’s backdrop covers the header, so the header is dimmed and not clickable while the dialog is open.',
       },
       story: { inline: false, height: '480px' },
     },
@@ -438,7 +449,7 @@ export const UnderAModal: Story = {
     props: { open: true },
     template: `
       <div lang="de">
-        <lc-header title="USM X" subtitle="Arbeitsbereich" userName="Johanna Apfelbaum" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" userName="Marlene Lindqvist" />
         <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Seiteninhalt unter dem Kopf.</p>
         <lc-modal [open]="open" (openChange)="open = $event" size="md" ariaLabelledBy="under-modal-title" closeAriaLabel="Schließen">
           <div slot="header"><h2 id="under-modal-title">Fenster öffnen</h2></div>
@@ -448,14 +459,14 @@ export const UnderAModal: Story = {
   }),
 };
 
-/** 3.27.1 (request 043, F-25): a themed header keeps its palette inside a page of the other theme. */
+/** Since 3.27.1: a themed header keeps its palette inside a page of the other theme. */
 export const ThemeScope: Story = {
   name: 'Theme Scope',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-25): a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page (primary 6.21:1, outline 17.12:1, link 6.21:1; the outline and link text were 1.05:1 and 1.59:1); in a light page the dark header matches a dark page (6.21 / 16.32 / 12.13:1, were 1.00 and 3.12:1; header ring 10.25:1). A root-level token override does not reach inside a themed header.',
+          'Since 3.27.1: a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page (primary 6.21:1, outline 17.12:1, link 6.21:1; the outline and link text were 1.05:1 and 1.59:1); in a light page the dark header matches a dark page (6.21 / 16.32 / 12.13:1, were 1.00 and 3.12:1; header ring 10.25:1). A root-level token override does not reach inside a themed header.',
       },
     },
   },
@@ -463,7 +474,7 @@ export const ThemeScope: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (theme of themes; track theme) {
-          <lc-header title="LifeCorner" [theme]="theme" [sticky]="false" [showUserMenu]="false" [showThemeButton]="true">
+          <lc-header ${SAMPLE_MARK} title="Farnholm" [theme]="theme" [sticky]="false" [showUserMenu]="false" [showThemeButton]="true">
             <lc-button slot="end" variant="primary">Anmelden</lc-button>
             <lc-button slot="end" variant="outline">Registrieren</lc-button>
             <a slot="end" lcButton variant="link" href="#hilfe">Hilfe</a>
@@ -478,11 +489,11 @@ export const ThemeScope: Story = {
 export const WithOrgInfo: Story = {
   name: 'With Context Info (Organization)',
   args: {
-    title: 'LifeCorner',
+    title: 'Farnholm',
     subtitle: 'Dashboard',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
-    contextName: 'Acme Corporation',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
+    contextName: 'Halmgrund Housing',
     contextLabel: 'Organization',
   },
 };
@@ -490,9 +501,9 @@ export const WithOrgInfo: Story = {
 export const WithTenantInfo: Story = {
   name: 'With Context Info (Tenant)',
   args: {
-    title: 'LifeCorner',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
+    title: 'Farnholm',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
     contextName: 'Production',
     contextLabel: 'Tenant',
     showThemeButton: true,
@@ -502,10 +513,10 @@ export const WithTenantInfo: Story = {
 export const WithOrgNameOnly: Story = {
   name: 'Context Name Without Label',
   args: {
-    title: 'LifeCorner',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
-    contextName: 'Acme Corp',
+    title: 'Farnholm',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
+    contextName: 'Halmgrund Housing',
   },
 };
 
@@ -525,12 +536,12 @@ export const LogoSizes: Story = {
         @for (size of sizes; track size) {
           <div>
             <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 24px 4px;">logoSize="{{ size }}"</div>
-            <lc-header
-              title="LifeCorner"
+            <lc-header ${SAMPLE_MARK}
+              title="Farnholm"
               subtitle="Design System"
               [logoSize]="size"
-              userName="Sarah Connor"
-              userEmail="sarah@example.com"
+              userName="Clara Bennett"
+              userEmail="clara.bennett@example.com"
             ></lc-header>
           </div>
         }
@@ -559,7 +570,7 @@ export const PublicSite: Story = {
   render: () => ({
     props: { navItems: publicNav },
     template: `
-      <lc-header
+      <lc-header ${SAMPLE_MARK}
         size="sm"
         [sticky]="false"
         [showUserMenu]="false"
@@ -598,14 +609,14 @@ export const PublicSitePhone: Story = {
   render: () => ({
     props: { navItems: [...publicNav, { label: 'Neuigkeiten', href: '#neuigkeiten' }] },
     template: `
-      <lc-header size="sm" [sticky]="false" [showUserMenu]="false" homeHref="#start"
+      <lc-header ${SAMPLE_MARK} size="sm" [sticky]="false" [showUserMenu]="false" homeHref="#start"
                  homeAriaLabel="Produkt – Startseite" navAriaLabel="Hauptnavigation" [navItems]="navItems">
         <a slot="end" lcButton variant="ghost" href="#en" hreflang="en" lang="en">English</a>
       </lc-header>`,
   }),
 };
 
-/** The one-pager's anchor nav (life-os, request 077), German and English. */
+/** The anchor nav of a landing page, German and English. */
 const onePagerNav = {
   de: [
     { label: 'Fragen', href: '#fragen' },
@@ -623,23 +634,23 @@ const onePagerNav = {
   ],
 };
 
-/** The DE and EN page texts of the one-pager header and hero (request 077). */
+/** The DE and EN page texts of a landing page's header and hero. */
 const onePagerPages = [
   {
-    lang: 'de', other: 'en', home: 'LifeCorner – Startseite', navLabel: 'Hauptnavigation', nav: onePagerNav.de,
+    lang: 'de', other: 'en', home: 'Farnholm – Startseite', navLabel: 'Hauptnavigation', nav: onePagerNav.de,
     langLabel: 'English', langShort: 'EN', langAria: 'Open this page in English, EN', langHref: '#en',
-    cta: 'Auf die Warteliste', ctaShort: 'Warteliste', how: "So funktioniert's",
-    title: 'Weniger Papierkram.', body: 'Du siehst, was wichtig ist, und warum.',
+    cta: 'Frühzugang anfragen', ctaShort: 'Frühzugang', how: "So funktioniert's",
+    title: 'Mehr Grün fürs Dach.', body: 'Du siehst, was wichtig ist, und warum.',
   },
   {
-    lang: 'en', other: 'de', home: 'LifeCorner – home', navLabel: 'Main navigation', nav: onePagerNav.en,
+    lang: 'en', other: 'de', home: 'Farnholm – home', navLabel: 'Main navigation', nav: onePagerNav.en,
     langLabel: 'Deutsch', langShort: 'DE', langAria: 'Diese Seite auf Deutsch öffnen, DE', langHref: '#de',
-    cta: 'Join the waitlist', ctaShort: 'Waitlist', how: 'How it works',
-    title: 'Less paperwork.', body: 'You see what matters, and why.',
+    cta: 'Request early access', ctaShort: 'Join early', how: 'How it works',
+    title: 'More green for the roof.', body: 'You see what matters, and why.',
   },
 ];
 
-/** 3.56 (request 077, G-OP17): logo, language link and CTA in one row at 360 px. */
+/** Since 3.56: logo, language link and CTA in one row at 360 px. */
 export const PublicSiteWithShortLabels: Story = {
   name: 'Public Site with Short Labels',
   parameters: {
@@ -647,7 +658,7 @@ export const PublicSiteWithShortLabels: Story = {
     docs: {
       description: {
         story:
-          '3.56 (request 077, life-os G-OP17): `size="sm"`, the logo lockup at `logoSize="xs"`, five anchor links and two `a[lcButton]` `size="lg"` in `[slot=\'end\']` with `shortLabel`: German first, English below. Below 768 px they read "EN" and "Warteliste" ("DE" and "Waitlist"); the names stay "Open this page in English, EN" and "Auf die Warteliste". Below 480 px the header uses 8 px gaps and the slot\'s buttons are 44 px touch buttons with a 16 px label, so at 360 px logo, "EN" and "Warteliste" share the first row at every density (21.19 px to spare at comfortable, 37.19 cosy, 45.19 compact) and the nav takes the second row. From 480 px nothing changes; at 320 px or 200 % text the buttons move to a row of their own (AS-31).',
+          'Since 3.56: `size="sm"`, the logo lockup at `logoSize="xs"`, five anchor links and two `a[lcButton]` `size="lg"` in `[slot=\'end\']` with `shortLabel`: German first, English below. Below 768 px they read "EN" and "Frühzugang" ("DE" and "Join early"); the names stay "Open this page in English, EN" and "Frühzugang anfragen". Below 480 px the header uses 8 px gaps and the slot\'s buttons are 44 px touch buttons with a 16 px label, so at 360 px logo, "EN" and "Frühzugang" share the first row at every density (7.58 px to spare at comfortable, 23.58 cosy, 31.58 compact) and the nav takes the second row. From 480 px nothing changes; at 320 px or 200 % text the buttons move to a row of their own.',
       },
     },
   },
@@ -656,11 +667,11 @@ export const PublicSiteWithShortLabels: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (page of pages; track page.lang) {
-          <lc-header [attr.lang]="page.lang" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+          <lc-header ${SAMPLE_LOGO} [attr.lang]="page.lang" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                      homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
             <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
                [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
-            <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+            <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
           </lc-header>
         }
       </div>`,
@@ -669,11 +680,11 @@ export const PublicSiteWithShortLabels: Story = {
     const canvas = within(canvasElement);
     const lang = canvas.getByRole('link', { name: 'Open this page in English, EN' });
     await expect(lang.querySelector('.btn__label-short')?.textContent).toBe('EN');
-    await expect(canvas.getByRole('link', { name: 'Auf die Warteliste' }).querySelector('.btn__label-short')?.getAttribute('aria-hidden')).toBe('true');
+    await expect(canvas.getByRole('link', { name: 'Frühzugang anfragen' }).querySelector('.btn__label-short')?.getAttribute('aria-hidden')).toBe('true');
   },
 };
 
-/** 3.56 (request 077, G-OP19): the header and the hero's second action as text links on the band. */
+/** Since 3.56: the header and the hero's second action as text links on the band. */
 export const OnADarkBand: Story = {
   name: 'On a Dark Band',
   decorators: [moduleMetadata({ imports: [HeroComponent] })],
@@ -682,7 +693,7 @@ export const OnADarkBand: Story = {
     docs: {
       description: {
         story:
-          '3.56 (request 077, life-os G-OP19): a `theme="dark"` header on the band colour (`--lc-header-bg: var(--color-primary-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="inverse-ghost"`: white text without fill or border, a tint and an underline on hover and press, the inverse focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. A header on an *auto* theme with a dark `--lc-header-bg` keeps light-surface colours for `ghost`: use `theme="dark"` or `inverse-ghost` there. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
+          'Since 3.56: a `theme="dark"` header on the band colour (`--lc-header-bg: var(--color-primary-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="inverse-ghost"`: white text without fill or border, a tint and an underline on hover and press, the inverse focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. A header on an *auto* theme with a dark `--lc-header-bg` keeps light-surface colours for `ghost`: use `theme="dark"` or `inverse-ghost` there. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
       },
     },
   },
@@ -692,17 +703,17 @@ export const OnADarkBand: Story = {
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (page of pages; track page.lang) {
           <div [attr.lang]="page.lang">
-            <lc-header theme="dark" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+            <lc-header ${SAMPLE_LOGO} theme="dark" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                        homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav"
                        style="--lc-header-bg: var(--color-primary-fill-active); --lc-header-border: transparent;">
               <a slot="end" lcButton variant="inverse-ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other"
                  [attr.lang]="page.other" [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
-              <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+              <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
             </lc-header>
             <lc-hero color="primary" borderRadius="none" contentWidth="lg" size="md" [title]="page.title" [headingLevel]="2">
               <p style="margin: 0;">{{ page.body }}</p>
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; --lc-btn-overflow-wrap: anywhere;">
-                <a lcButton variant="primary" size="lg" href="#warteliste">{{ page.cta }}</a>
+                <a lcButton variant="primary" size="lg" href="#fruehzugang">{{ page.cta }}</a>
                 <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
                   {{ page.how }}
                   <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
@@ -720,7 +731,7 @@ export const OnADarkBand: Story = {
   },
 };
 
-/** 3.56 (request 077, G-OP22): the German row at 1024 px, without and with the nav link padding hook. */
+/** Since 3.56: the German row at 1024 px, without and with the nav link padding hook. */
 export const OneRowAt1024De: Story = {
   name: 'One Row at 1024 (DE)',
   parameters: {
@@ -728,7 +739,7 @@ export const OneRowAt1024De: Story = {
     docs: {
       description: {
         story:
-          '3.56 (request 077, life-os G-OP22), `data-density="comfortable"`, `size="sm"`, logo `xs`, five anchors, "English" and "Auf die Warteliste" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 963.41 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--spacing-2)` (8 px instead of 12) on the header: the row needs 923.41 (DE) / 893.42 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 947.41). View it at 1024 px.',
+          'Since 3.56: `data-density="comfortable"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 995 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--spacing-2)` (8 px instead of 12) on the header: the row needs 955 (DE) / 940.11 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 979). View it at 1024 px.',
       },
     },
   },
@@ -745,12 +756,12 @@ export const OneRowAt1024De: Story = {
         @for (row of rows; track row.key) {
           <div [attr.lang]="row.page.lang">
             <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 32px 4px;">{{ row.caption }}</div>
-            <lc-header [attr.data-row]="row.key" [style]="row.style" size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false"
+            <lc-header ${SAMPLE_LOGO} [attr.data-row]="row.key" [style]="row.style" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false"
                        [showUserMenu]="false" homeHref="#start" [homeAriaLabel]="row.page.home" [navAriaLabel]="row.page.navLabel"
                        [navItems]="row.page.nav">
               <a slot="end" lcButton variant="ghost" size="lg" [href]="row.page.langHref" [attr.hreflang]="row.page.other"
                  [attr.lang]="row.page.other" [shortLabel]="row.page.langShort" [attr.aria-label]="row.page.langAria">{{ row.page.langLabel }}</a>
-              <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="row.page.ctaShort">{{ row.page.cta }}</a>
+              <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="row.page.ctaShort">{{ row.page.cta }}</a>
             </lc-header>
           </div>
         }
@@ -768,10 +779,10 @@ export const TranslatedLabels: Story = {
     },
   },
   args: {
-    title: 'LifeCorner',
+    title: 'Farnholm',
     titleTag: 'span',
-    userName: 'Sarah Connor',
-    userEmail: 'sarah@example.com',
+    userName: 'Clara Bennett',
+    userEmail: 'clara.bennett@example.com',
     showHamburger: true,
     showThemeButton: true,
     homeAriaLabel: 'Zur Startseite',
@@ -784,30 +795,30 @@ export const TranslatedLabels: Story = {
   },
 };
 
-/** Household frame on a phone ("Weite"): transparent header, long household name, the member's initials avatar. */
+/** The app frame on a phone ("Weite"): transparent header, long customer name, the user's initials avatar. */
 export const AppShellPhone: Story = {
   name: 'App Shell on a Phone (transparent, avatar)',
   parameters: {
     docs: {
       description: {
         story:
-          'The header on the page: no surface, no border, not sticky. The household name ends with "…" (hover shows it in full); the account button is the initials avatar in the member colour, named "Menü für …, JA" (the initials it shows). Open the menu: the 49-character name and the 42-character email wrap in a menu that stays inside the 360 px screen.',
+          'The header on the page: no surface, no border, not sticky. The long subtitle ends with "…" (hover shows it in full); the account button is the initials avatar in the member colour, named "Menü für …, ML" (the initials it shows). Open the menu: the 51-character name and the 42-character email wrap in a menu that stays inside the 360 px screen.',
       },
     },
   },
   args: {
     title: 'Produkt',
     titleTag: 'span',
-    subtitle: 'Familie Apfelbaum-Kieselbacher-Morgentau',
+    subtitle: 'Kanzlei Lindenthal-Sonnenberger-Abendroth',
     size: 'sm',
     logoSize: 'sm',
     variant: 'transparent',
     sticky: false,
     userMenuTrigger: 'avatar',
     userAvatarColor: 'member-1',
-    userName: 'Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau',
-    userEmail: 'johanna.apfelbaum-kieselbacher@example.org',
-    userMenuAriaLabel: 'Menü für Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau',
+    userName: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
+    userEmail: 'marlene.lindqvist-sonnenberger@example.org',
+    userMenuAriaLabel: 'Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
     menuSize: 'md',
     profileLabel: 'Einstellungen',
     logoutLabel: 'Abmelden',
@@ -817,7 +828,7 @@ export const AppShellPhone: Story = {
     props: args,
     template: `
       <div style="width: 360px; height: 420px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
-        <lc-header
+        <lc-header ${SAMPLE_MARK}
           [title]="title" [titleTag]="titleTag" [subtitle]="subtitle" [size]="size" [logoSize]="logoSize"
           [variant]="variant" [sticky]="sticky" [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor"
           [userName]="userName" [userEmail]="userEmail" [userMenuAriaLabel]="userMenuAriaLabel" [menuSize]="menuSize"
@@ -829,16 +840,16 @@ export const AppShellPhone: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /^Menü für/ });
     await userEvent.click(trigger);
-    // 3.55 (request 076): the menu is a lazy chunk; a click before it loaded opens it when it is there
+    // Since 3.55: the menu is a lazy chunk; a click before it loaded opens it when it is there
     await expect(await canvas.findByRole('menu')).toBeTruthy();
     const name = canvasElement.querySelector('.lc-header__menu-user-name') as HTMLElement;
-    await expect(name.textContent?.trim()).toBe('Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau');
+    await expect(name.textContent?.trim()).toBe('Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth');
   },
 };
 
 /**
- * 3.33 (request 052, finance-intelligence app-shell row 1): the context
- * button in a row of its own under the title up to 640 px.
+ * Since 3.33: the context button in a row of its own under the title up to 640
+ * px.
  */
 export const ContextBelow: Story = {
   name: 'Context Below',
@@ -849,7 +860,7 @@ export const ContextBelow: Story = {
     docs: {
       description: {
         story:
-          '3.33 (request 052, finance-intelligence app-shell row 1): `contextPlacement="below"`. Up to 640 px the context button is not hidden but takes a row of its own under the title, as wide as the header (its text lines up with the title, as the nav row does) and at least 44 px high: „Monatsstand“ over „September 2026 · Fassung 1“, named „Monatsstand wählen, Monatsstand September 2026 · Fassung 1“, emitting `contextClick`. Title and account menu stay in the first row; the DOM and focus order are unchanged (one button). A long name ends with "…" (its full text is the `title`), as inline. From 641 px both headers render exactly as `inline`: the button sits in the end group. Without `contextName` there is no second row. First the requester\'s header (`size="sm"`, transparent, no logo, avatar), then the default bar with a 60-character name.',
+          'Since 3.33: `contextPlacement="below"`. Up to 640 px the context button is not hidden but takes a row of its own under the title, as wide as the header (its text lines up with the title, as the nav row does) and at least 44 px high: „Monatsstand“ over „September 2026 · Fassung 1“, named „Monatsstand wählen, Monatsstand September 2026 · Fassung 1“, emitting `contextClick`. Title and account menu stay in the first row; the DOM and focus order are unchanged (one button). A long name ends with "…" (its full text is the `title`), as inline. From 641 px both headers render exactly as `inline`: the button sits in the end group. Without `contextName` there is no second row. First a compact header (`size="sm"`, transparent, no logo, avatar), then the default bar with a 60-character name.',
       },
     },
   },
@@ -858,20 +869,20 @@ export const ContextBelow: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
         <lc-header lang="de" size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
-                   title="Finance Intelligence" titleTag="span" contextPlacement="below"
+                   title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" contextName="September 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen"
-                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Johanna Müller"
+                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="contextClick()" />
-        <lc-header [sticky]="false" title="LifeCorner" titleTag="span" contextPlacement="below"
-                   contextLabel="Tenant" contextName="Acme Corporation Europe · Shared Services Centre, Fiscal 2026"
-                   userName="Sarah Connor" userEmail="sarah@example.com" (contextClick)="contextClick()" />
+        <lc-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm" titleTag="span" contextPlacement="below"
+                   contextLabel="Tenant" contextName="Halmgrund Housing North · Shared Services Centre, Year 2026"
+                   userName="Clara Bennett" userEmail="clara.bennett@example.com" (contextClick)="contextClick()" />
       </div>`,
   }),
 };
 
 /**
- * 3.36 (request 056, finance-intelligence app-shell row 1): the state of the
- * chosen snapshot as a badge inside the context button.
+ * Since 3.36: the state of the chosen snapshot as a badge inside the context
+ * button.
  */
 export const ContextBadge: Story = {
   name: 'Context Badge',
@@ -883,7 +894,7 @@ export const ContextBadge: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence app-shell row 1): `contextBadge` puts the state of the context into the context button, as an `lc-badge` (`sm`, rounded) after `contextName`. Its word ends the button\'s accessible name: „Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, so the visible text is part of the name (WCAG 2.5.3). One button, one tab stop, at least 44 px; `contextClick` and `focusContext()` as before. With a badge the button may grow to 340 px; a long name ends with "…" (full text in its `title`) and the badge stays whole. First the requester\'s header (`contextPlacement="below"`, `success`), then the default bar (`inline`, shown from 641 px, `default`), then a long German name (`below`, `warning`).',
+          'Since 3.36: `contextBadge` puts the state of the context into the context button, as an `lc-badge` (`sm`, rounded) after `contextName`. Its word ends the button\'s accessible name: „Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, so the visible text is part of the name (WCAG 2.5.3). One button, one tab stop, at least 44 px; `contextClick` and `focusContext()` as before. With a badge the button may grow to 340 px; a long name ends with "…" (full text in its `title`) and the badge stays whole. First a compact header (`contextPlacement="below"`, `success`), then the default bar (`inline`, shown from 641 px, `default`), then a long German name (`below`, `warning`).',
       },
     },
   },
@@ -897,29 +908,29 @@ export const ContextBadge: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
         <lc-header size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
-                   title="Finance Intelligence" titleTag="span" contextPlacement="below"
+                   title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" contextName="Oktober 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen"
                    [contextBadge]="released"
-                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Johanna Müller"
+                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="contextClick()" />
-        <lc-header [sticky]="false" title="Finance Intelligence" titleTag="span"
+        <lc-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Projektraum" titleTag="span"
                    contextLabel="Monatsstand" contextName="September 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen"
                    [contextBadge]="replaced"
-                   userName="Johanna Müller" userMenuAriaLabel="Menü für Johanna Müller"
+                   userName="Nora Castellan" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="contextClick()" />
         <lc-header size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
-                   title="Finance Intelligence" titleTag="span" contextPlacement="below"
+                   title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" contextName="Oktober 2026 · Fassung 2 · Kostenstellenrechnung Verwaltung" contextAriaLabel="Monatsstand wählen"
                    [contextBadge]="draft"
-                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Johanna Müller"
+                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="contextClick()" />
       </div>`,
   }),
 };
 
 /**
- * 3.36 (request 056, 055-n3): `hamburgerClick` carries the hamburger's
- * `<button>`, so the drawer hands the focus back to it.
+ * Since 3.36: `hamburgerClick` carries the hamburger's `<button>`, so the
+ * drawer hands the focus back to it.
  */
 export const HamburgerFocusReturn: Story = {
   name: 'Hamburger Focus Return',
@@ -929,10 +940,10 @@ export const HamburgerFocusReturn: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, 055-n3): `hamburgerClick` emits the hamburger\'s native `<button>`, the element that has the focus. The page passes it to `lc-sidenav` as `returnFocusTo`: `(hamburgerClick)="navTrigger = $event; navOpen = true"` and `[returnFocusTo]="navTrigger"`. After „Navigation schließen“, Escape or the backdrop the focus is on the hamburger again, also in WebKit, where a tap doesn\'t focus a button. Handlers without `$event` work as before.',
+          'Since 3.36: `hamburgerClick` emits the hamburger\'s native `<button>`, the element that has the focus. The page passes it to `lc-sidenav` as `returnFocusTo`: `(hamburgerClick)="navTrigger = $event; navOpen = true"` and `[returnFocusTo]="navTrigger"`. After „Navigation schließen“, Escape or the backdrop the focus is on the hamburger again, also in WebKit, where a tap doesn\'t focus a button. Handlers without `$event` work as before.',
       },
       source: {
-        code: `<lc-header title="Finance Intelligence" [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
+        code: `<lc-header title="Farnholm Projektraum" [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
            [sidenavOpen]="navOpen" sidenavId="app-nav"
            (hamburgerClick)="navTrigger = $event; navOpen = true" />
 <lc-sidenav id="app-nav" mode="drawer" [isOpen]="navOpen" [items]="items"
@@ -949,14 +960,14 @@ export const HamburgerFocusReturn: Story = {
       navOpen: false,
       navTrigger: null,
       items: [
-        { id: 'cockpit', icon: 'chart-bar', label: 'Cockpit', route: '/cockpit', displayOrder: 1 },
+        { id: 'overview', icon: 'chart-bar', label: 'Übersicht', route: '/uebersicht', displayOrder: 1 },
         { id: 'month', icon: 'calendar', label: 'Monatsstand', route: '/monatsstand', displayOrder: 2 },
-        { id: 'sources', icon: 'folder', label: 'Quellen', route: '/quellen', displayOrder: 3 },
+        { id: 'documents', icon: 'folder', label: 'Dokumente', route: '/dokumente', displayOrder: 3 },
       ],
     },
     template: `
       <div lang="de" style="min-height: 100vh; background: var(--color-background);">
-        <lc-header [sticky]="false" title="Finance Intelligence" titleTag="span" [showUserMenu]="false"
+        <lc-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Projektraum" titleTag="span" [showUserMenu]="false"
                    [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
                    [sidenavOpen]="navOpen" sidenavId="story-drawer-nav"
                    (hamburgerClick)="navTrigger = $event; navOpen = true" />
@@ -979,18 +990,17 @@ const snapshotChoicesFor = (month: string) =>
   ].map((row) => (row.label === month ? { ...row, selected: true, badge: 'Gewählt', badgeVariant: 'primary' as const } : row));
 
 /**
- * 3.34 (request 054, finance-intelligence monatsstand row 2): after a choice
- * in the sheet the context button opened, the focus goes back to it, with the
- * new name.
+ * Since 3.34: after a choice in the sheet the context button opened, the focus
+ * goes back to it, with the new name.
  */
 export const FocusContext: Story = {
-  name: 'Focus Context (3.34)',
+  name: 'Focus Context (since 3.34)',
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         story:
-          '3.34 (request 054, finance-intelligence monatsstand row 2): the context button opens the sheet „Monatsstand wählen“. A row sets the header\'s `contextName` and calls `focusContext()`; closing the sheet with Schließen, Escape or the backdrop calls it too. After the next render the focus is on the context button, and its name already holds the new `contextName`. First the requester\'s header (`contextPlacement="below"`, the button shown at every width), then the default bar (`inline`, the button shown from 641 px; up to 640 px it is hidden and `focusContext()` does nothing).',
+          'Since 3.34: the context button opens the sheet „Monatsstand wählen“. A row sets the header\'s `contextName` and calls `focusContext()`; closing the sheet with Schließen, Escape or the backdrop calls it too. After the next render the focus is on the context button, and its name already holds the new `contextName`. First a compact header (`contextPlacement="below"`, the button shown at every width), then the default bar (`inline`, the button shown from 641 px; up to 640 px it is hidden and `focusContext()` does nothing).',
       },
     },
   },
@@ -1005,13 +1015,13 @@ export const FocusContext: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
         <lc-header #h1 size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
-                   title="Finance Intelligence" titleTag="span" contextPlacement="below"
+                   title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" [contextName]="month" contextAriaLabel="Monatsstand wählen"
-                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Johanna Müller"
+                   userMenuTrigger="avatar" userAvatarFallback="person" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="opener = h1; sheetOpen = true" />
-        <lc-header #h2 [sticky]="false" title="Finance Intelligence" titleTag="span"
+        <lc-header ${SAMPLE_MARK} #h2 [sticky]="false" title="Farnholm Projektraum" titleTag="span"
                    contextLabel="Monatsstand" [contextName]="month" contextAriaLabel="Monatsstand wählen"
-                   userName="Johanna Müller" userMenuAriaLabel="Menü für Johanna Müller"
+                   userName="Nora Castellan" userMenuAriaLabel="Menü für Nora Castellan"
                    profileLabel="Einstellungen" logoutLabel="Abmelden" (contextClick)="opener = h2; sheetOpen = true" />
       </div>
       <lc-modal lang="de" [open]="sheetOpen" (openChange)="sheetOpen = $event; $event ? null : opener.focusContext()"
@@ -1047,7 +1057,7 @@ const largeText = (content = '', lang = 'en') => `
   </div>
   <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
-/** The signed-in frame of life-os (AS-31) on a phone at 200 % text: brand on the first row, the avatar at the end of the second. */
+/** The signed-in header on a phone at 200 % text: brand on the first row, the avatar at the end of the second. */
 export const SignedInLargeText: LargeTextStory = {
   name: 'Signed In at 200 % Text (phone)',
   args: { textSize: '200%' },
@@ -1057,20 +1067,20 @@ export const SignedInLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'AS-31: the header as life-os renders it signed in (`size="sm"`, transparent, avatar trigger) with the root text at 200 %. When brand and account button do not fit side by side, the header wraps: the brand keeps the first row and the avatar goes to the end of a second row, so the two never overlap and nothing scrolls sideways. At 100 % (`textSize`) it is one 56 px row, as before. Open it in the canvas at 360 or 320 px.',
+          'The header of a signed-in user (`size="sm"`, transparent, avatar trigger) with the root text at 200 %. When brand and account button do not fit side by side, the header wraps: the brand keeps the first row and the avatar goes to the end of a second row, so the two never overlap and nothing scrolls sideways. At 100 % (`textSize`) it is one 56 px row, as before. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: largeText(`
-      <lc-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="LifeCorner" titleTag="span"
-                 subtitle="The Miller household" userMenuTrigger="avatar" userAvatarColor="member-1"
-                 userName="Sarah Miller" userEmail="sarah.miller@example.com" userMenuAriaLabel="Menu for Sarah Miller" />`),
+      <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
+                 subtitle="Roof garden team" userMenuTrigger="avatar" userAvatarColor="member-1"
+                 userName="Clara Bennett" userEmail="clara.bennett@example.com" userMenuAriaLabel="Menu for Clara Bennett" />`),
   }),
 };
 
-/** The same in German, with a long household name: the subtitle ends with "…", the brand stays whole. */
+/** The same in German, with a long customer name: the subtitle ends with "…", the brand stays whole. */
 export const SignedInLargeTextGerman: LargeTextStory = {
   name: 'Signed In at 200 % Text, German (phone)',
   args: { textSize: '200%' },
@@ -1080,7 +1090,7 @@ export const SignedInLargeTextGerman: LargeTextStory = {
     docs: {
       description: {
         story:
-          'AS-31 in German: the household name is longer than the row, so it ends with "…" (its full text is the `title` attribute); the wordmark is never cut or covered. The avatar sits at the end of the second row.',
+          'In German: the customer name is longer than the row, so it ends with "…" (its full text is the `title` attribute); the wordmark is never cut or covered. The avatar sits at the end of the second row.',
       },
     },
   },
@@ -1088,17 +1098,17 @@ export const SignedInLargeTextGerman: LargeTextStory = {
     props: args,
     template: largeText(
       `
-      <lc-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="LifeCorner" titleTag="span"
-                 subtitle="Familie Apfelbaum-Kieselbacher-Morgentau" homeAriaLabel="LifeCorner – Startseite"
-                 userMenuTrigger="avatar" userAvatarColor="member-1" userName="Johanna Apfelbaum"
-                 userEmail="johanna.apfelbaum@example.org" userMenuAriaLabel="Menü für Johanna Apfelbaum"
+      <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
+                 subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth" homeAriaLabel="Farnholm – Startseite"
+                 userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
+                 userEmail="marlene.lindqvist@example.org" userMenuAriaLabel="Menü für Marlene Lindqvist"
                  menuSize="md" profileLabel="Einstellungen" logoutLabel="Abmelden" />`,
       'de',
     ),
   }),
 };
 
-/** The signed-out bar (AS-30 (1)) at 200 % text: the language link goes to the end of the second row. */
+/** The signed-out bar at 200 % text: the language link goes to the end of the second row. */
 export const SignedOutLargeText: LargeTextStory = {
   name: 'Signed Out at 200 % Text (phone, language link)',
   args: { textSize: '200%' },
@@ -1108,15 +1118,15 @@ export const SignedOutLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          "AS-30 (1): no account menu, a large ghost link in `[slot='end']`. At 200 % text the link does not fit next to the brand, so it takes the end of a second row (no row gap) instead of running past the screen edge.",
+          "No account menu, a large ghost link in `[slot='end']`. At 200 % text the link does not fit next to the brand, so it takes the end of a second row (no row gap) instead of running past the screen edge.",
       },
     },
   },
   render: (args) => ({
     props: args,
     template: largeText(`
-      <lc-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="LifeCorner" titleTag="span"
-                 [showUserMenu]="false" homeHref="#start" homeAriaLabel="LifeCorner – home">
+      <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
+                 [showUserMenu]="false" homeHref="#start" homeAriaLabel="Farnholm – home">
         <a slot="end" lcButton variant="ghost" size="lg" href="#de" hreflang="de" lang="de">Deutsch</a>
       </lc-header>`),
   }),
@@ -1128,15 +1138,15 @@ export const AppShellDesktop: Story = {
   args: {
     title: 'Produkt',
     titleTag: 'span',
-    subtitle: 'Unser Haushalt',
+    subtitle: 'Team Dachgärten',
     size: 'md',
     variant: 'transparent',
     sticky: false,
     userMenuTrigger: 'avatar',
     userAvatarColor: 'member-2',
-    userName: 'Tom Ek',
-    userEmail: 'tom@example.org',
-    userMenuAriaLabel: 'Menü für Tom Ek',
+    userName: 'Ben Ito',
+    userEmail: 'ben.ito@example.org',
+    userMenuAriaLabel: 'Menü für Ben Ito',
     menuSize: 'md',
     profileLabel: 'Einstellungen',
     logoutLabel: 'Abmelden',
@@ -1153,29 +1163,29 @@ interface AvatarTriggerNameRow {
 }
 
 const avatarTriggerNameRows: readonly AvatarTriggerNameRow[] = [
-  { caption: 'EN — named "Menu for Johanna Müller, JM"', lang: 'en', userName: 'Johanna Müller', userMenuAriaLabel: 'Menu for Johanna Müller', userAvatarSrc: '' },
-  { caption: 'DE — named "Menü für Johanna Müller, JM"', lang: 'de', userName: 'Johanna Müller', userMenuAriaLabel: 'Menü für Johanna Müller', userAvatarSrc: '' },
+  { caption: 'EN — named "Menu for Nora Castellan, NC"', lang: 'en', userName: 'Nora Castellan', userMenuAriaLabel: 'Menu for Nora Castellan', userAvatarSrc: '' },
+  { caption: 'DE — named "Menü für Nora Castellan, NC"', lang: 'de', userName: 'Nora Castellan', userMenuAriaLabel: 'Menü für Nora Castellan', userAvatarSrc: '' },
   {
-    caption: 'DE, long name — named "Menü für Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau, JA"',
+    caption: 'DE, long name — named "Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth, ML"',
     lang: 'de',
-    userName: 'Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau',
-    userMenuAriaLabel: 'Menü für Johanna-Friederike Apfelbaum-Kieselbacher-Morgentau',
+    userName: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
+    userMenuAriaLabel: 'Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
     userAvatarSrc: '',
   },
-  { caption: 'One word — named "Menü für Johanna, J"', lang: 'de', userName: 'Johanna', userMenuAriaLabel: 'Menü für Johanna', userAvatarSrc: '' },
+  { caption: 'One word — named "Menü für Marlene, M"', lang: 'de', userName: 'Marlene', userMenuAriaLabel: 'Menü für Marlene', userAvatarSrc: '' },
   { caption: 'No name (shows "?") — named "Benutzermenü öffnen", nothing added', lang: 'de', userName: '', userMenuAriaLabel: 'Benutzermenü öffnen', userAvatarSrc: '' },
-  { caption: 'Photo — named "Menü für Tom Ek, TE"', lang: 'de', userName: 'Tom Ek', userMenuAriaLabel: 'Menü für Tom Ek', userAvatarSrc: '/assets/lifecorner-emblem.svg' },
-  { caption: 'Broken photo, initials — named "Menü für Tom Ek, TE"', lang: 'de', userName: 'Tom Ek', userMenuAriaLabel: 'Menü für Tom Ek', userAvatarSrc: '/assets/no-such-photo.jpg' },
+  { caption: 'Photo — named "Menü für Ben Ito, BI"', lang: 'de', userName: 'Ben Ito', userMenuAriaLabel: 'Menü für Ben Ito', userAvatarSrc: '/sample/portrait.svg' },
+  { caption: 'Broken photo, initials — named "Menü für Ben Ito, BI"', lang: 'de', userName: 'Ben Ito', userMenuAriaLabel: 'Menü für Ben Ito', userAvatarSrc: '/assets/no-such-photo.jpg' },
 ];
 
-/** AS-33: the avatar trigger's accessible name holds the initials it shows (WCAG 2.5.3 Label in Name). */
+/** The avatar trigger's accessible name holds the initials it shows (WCAG 2.5.3 Label in Name). */
 export const AvatarTriggerNames: Story = {
   name: 'Avatar Trigger Names',
   parameters: {
     docs: {
       description: {
         story:
-          'AS-33 (WCAG 2.5.3 Label in Name): the avatar button is named `userMenuAriaLabel`, a comma and the initials it shows, so a voice-control user can say "JM" and a screen reader announces the name once ("Menü für Johanna Müller, JM"). Nothing is added for the "?" of a missing name, or when the label already holds the initials as a word. The photo does not change the name: the server cannot know whether it loads, and a broken photo shows the same initials again. The caption above each header gives the case and the name.',
+          'WCAG 2.5.3 Label in Name: the avatar button is named `userMenuAriaLabel`, a comma and the initials it shows, so a voice-control user can say "NC" and a screen reader announces the name once ("Menü für Nora Castellan, NC"). Nothing is added for the "?" of a missing name, or when the label already holds the initials as a word. The photo does not change the name: the server cannot know whether it loads, and a broken photo shows the same initials again. The caption above each header gives the case and the name.',
       },
     },
   },
@@ -1186,7 +1196,7 @@ export const AvatarTriggerNames: Story = {
         @for (row of rows; track row.caption) {
           <div>
             <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 24px 4px;">{{ row.caption }}</div>
-            <lc-header
+            <lc-header ${SAMPLE_MARK}
               [attr.lang]="row.lang"
               variant="transparent"
               size="sm"
@@ -1203,7 +1213,7 @@ export const AvatarTriggerNames: Story = {
   }),
 };
 
-/** 3.15 (finance-intelligence app-shell-prove 5): a signed-in user without a profile name. */
+/** Since 3.15: a signed-in user without a profile name. */
 export const AvatarPersonFallback: Story = {
   parameters: {
     docs: {
@@ -1214,7 +1224,7 @@ export const AvatarPersonFallback: Story = {
     },
   },
   args: {
-    title: 'Finance Intelligence',
+    title: 'Farnholm Projektraum',
     titleTag: 'span',
     size: 'md',
     showLogo: false,
@@ -1234,7 +1244,7 @@ export const AvatarPersonFallback: Story = {
     props: args,
     template: `
       <div lang="de" style="max-width: 640px; height: 320px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
-        <lc-header
+        <lc-header ${SAMPLE_MARK}
           [title]="title" [titleTag]="titleTag" [size]="size" [showLogo]="showLogo" [variant]="variant" [sticky]="sticky"
           [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor" [userAvatarFallback]="userAvatarFallback"
           [userName]="userName" [userEmail]="userEmail" [userMenuAriaLabel]="userMenuAriaLabel" [menuSize]="menuSize"
@@ -1244,16 +1254,16 @@ export const AvatarPersonFallback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Benutzermenü' }));
-    // 3.55 (request 076): the menu is a lazy chunk; a click before it loaded opens it when it is there
+    // Since 3.55: the menu is a lazy chunk; a click before it loaded opens it when it is there
     await expect(await canvas.findByRole('menu')).toBeTruthy();
     await expect(canvasElement.querySelectorAll('.lc-avatar--person').length).toBe(2);
   },
 };
 
 /**
- * 3.45 (backlog 064-n1): a search trigger in `[slot='middle']`, two caller
- * entries in the account menu (open), and below a header whose brand is not
- * a link (`homeLink=false`).
+ * Since 3.45: a search trigger in `[slot='middle']`, two caller entries in the
+ * account menu (open), and below a header whose brand is not a link
+ * (`homeLink=false`).
  */
 export const MiddleSlotAndMenuEntries: Story = {
   name: 'Middle Slot And Menu Entries',
@@ -1268,8 +1278,8 @@ export const MiddleSlotAndMenuEntries: Story = {
   },
   args: {
     title: 'Produkt',
-    userName: 'Johanna Apfelbaum',
-    userEmail: 'j.apfelbaum@example.org',
+    userName: 'Marlene Lindqvist',
+    userEmail: 'm.lindqvist@example.org',
     homeLink: true,
     userMenuItemClick: fn(),
     userMenuItems: [
@@ -1281,9 +1291,9 @@ export const MiddleSlotAndMenuEntries: Story = {
     props: args,
     template: `
       <div lang="de" style="display: grid; gap: 340px; height: 520px; align-content: start;">
-        <lc-header
+        <lc-header ${SAMPLE_MARK}
           [title]="title" titleTag="span" [sticky]="false" [userName]="userName" [userEmail]="userEmail" homeAriaLabel="Zur Startseite"
-          userMenuTrigger="avatar" userMenuAriaLabel="Menü für Johanna Apfelbaum" menuSize="md"
+          userMenuTrigger="avatar" userMenuAriaLabel="Menü für Marlene Lindqvist" menuSize="md"
           profileLabel="Profil" logoutLabel="Abmelden" [homeLink]="homeLink" [userMenuItems]="userMenuItems"
           (userMenuItemClick)="userMenuItemClick($event)">
           <button slot="middle" type="button" class="story-search-trigger"
@@ -1291,17 +1301,17 @@ export const MiddleSlotAndMenuEntries: Story = {
             Suchen <kbd style="font: inherit; font-size: 12px;">⌘K</kbd>
           </button>
         </lc-header>
-        <lc-header title="Produkt" titleTag="span" [sticky]="false" [homeLink]="false" logoAlt="Produkt" [showUserMenu]="false" />
+        <lc-header ${SAMPLE_MARK} title="Produkt" titleTag="span" [sticky]="false" [homeLink]="false" logoAlt="Produkt" [showUserMenu]="false" />
       </div>`,
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: /Menü für Johanna Apfelbaum/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /Menü für Marlene Lindqvist/ }));
     await expect(canvas.getByRole('menuitem', { name: 'Einstellungen' })).toBeTruthy();
   },
 };
 
-/** 3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 2): a decorative logo beside the title. */
+/** Since 3.53: a decorative logo beside the title. */
 export const DecorativeLogoDe: Story = {
   name: 'Decorative Logo (DE)',
   parameters: {
@@ -1309,36 +1319,20 @@ export const DecorativeLogoDe: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 2): the brand is not a link (`homeLink=false`) and the title „Finance Intelligence“ is shown. Without `logoDecorative` the logo\'s `alt` falls back to the title, so a screen reader reads „Finance Intelligence“ twice (first header). With `[logoDecorative]="true"` the logo gets `alt=""` and the name is read once, from the title (second header). Without a title the input is ignored and the logo keeps its name (`logoAlt`, else „Logo“). No pixel change.',
+          'Since 3.53: the brand is not a link (`homeLink=false`) and the title „Farnholm Projektraum“ is shown. Without `logoDecorative` the logo\'s `alt` falls back to the title, so a screen reader reads „Farnholm Projektraum“ twice (first header). With `[logoDecorative]="true"` the logo gets `alt=""` and the name is read once, from the title (second header). Without a title the input is ignored and the logo keeps its name (`logoAlt`, else „Logo“). No pixel change.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: grid; gap: 24px;">
-        <lc-header title="Finance Intelligence" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" />
-        <lc-header title="Finance Intelligence" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" [logoDecorative]="true" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" [logoDecorative]="true" />
       </div>`,
   }),
 };
 
-/** Story assets (request 078): a 5:1 lockup (400 × 80) and a 64 × 64 mark, light and dark. */
-const lockupSvg = (mark: string, glyph: string, bar: string, accent: string) =>
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80"><rect x="4" y="4" width="72" height="72" rx="18" fill="${mark}"/><circle cx="40" cy="40" r="16" fill="${glyph}"/><rect x="96" y="14" width="288" height="24" rx="12" fill="${bar}"/><rect x="96" y="48" width="184" height="18" rx="9" fill="${accent}"/></svg>`,
-  );
-const markSvg = (mark: string, glyph: string) =>
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${mark}"/><circle cx="32" cy="32" r="14" fill="${glyph}"/></svg>`,
-  );
-const ACME_LOCKUP = lockupSvg('#208497', '#ffffff', '#1f2937', '#7c5cc4');
-const ACME_LOCKUP_DARK = lockupSvg('#84c7d4', '#101c26', '#e5e7eb', '#b9a3f0');
-const ACME_MARK = markSvg('#208497', '#ffffff');
-const ACME_MARK_DARK = markSvg('#84c7d4', '#101c26');
-
-/** 3.57 (request 078, life-os website relaunch T026): your own logo files with their intrinsic size. */
+/** Since 3.57: your own logo files with their intrinsic size. */
 export const CustomLogoWithSizes: Story = {
   name: 'Custom Logo With Sizes',
   parameters: {
@@ -1347,27 +1341,26 @@ export const CustomLogoWithSizes: Story = {
     docs: {
       description: {
         story:
-          '3.57 (request 078, life-os T026): your own light and dark files with their intrinsic size, so the browser reserves the logo box before they load (no layout shift; without the pair the logo is 0 px wide until the file arrives and the title or nav jumps). A: `logo="full"`, `logoSize="xs"`, `logoSrc` / `logoDarkSrc` (a 5:1 lockup) with `logoSrcWidth="400"` and `logoSrcHeight="80"`: 120 × 24 px from the first paint, the end slot on the same row at 360 px. B: the emblem, `logoEmblemSrc` / `logoDarkEmblemSrc` with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`: 48 × 48, the title beside it. The files swap with the theme; both of a pair must have the same ratio. `logo` is only a flag: its value is never loaded.',
+          'Since 3.57: your own light and dark files with their intrinsic size, so the browser reserves the logo box before they load (no layout shift; without the pair the logo is 0 px wide until the file arrives and the title or nav jumps). A: `logo="full"`, `logoSize="xs"`, `logoSrc` / `logoDarkSrc` (a 4.85:1 lockup) with `logoSrcWidth="485"` and `logoSrcHeight="100"`: 116 × 24 px from the first paint, the end slot on the same row at 360 px. B: the emblem, `logoEmblemSrc` / `logoDarkEmblemSrc` with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`: 48 × 48, the title beside it. The files swap with the theme; both of a pair must have the same ratio. `logo` is only a flag: its value is never loaded.',
       },
     },
   },
   render: () => ({
-    props: { lockup: ACME_LOCKUP, lockupDark: ACME_LOCKUP_DARK, mark: ACME_MARK, markDark: ACME_MARK_DARK },
     template: `
       <div style="display: grid; gap: 24px;">
-        <lc-header size="sm" logo="full" logoSize="xs" [logoSrc]="lockup" [logoDarkSrc]="lockupDark" logoSrcWidth="400" logoSrcHeight="80"
-                   logoAlt="Acme" homeHref="#" homeAriaLabel="Acme – Home" [sticky]="false" [showUserMenu]="false">
-          <a slot="end" lcButton size="lg" href="#waitlist">Join the waitlist</a>
+        <lc-header size="sm" logo="full" logoSize="xs" ${SAMPLE_LOGO}
+                   logoAlt="Farnholm" homeHref="#" homeAriaLabel="Farnholm – home" [sticky]="false" [showUserMenu]="false">
+          <a slot="end" lcButton size="lg" href="#early-access">Request early access</a>
         </lc-header>
-        <lc-header title="Acme Family" subtitle="Household book" [logoDecorative]="true" [logoEmblemSrc]="mark" [logoDarkEmblemSrc]="markDark"
-                   logoEmblemSrcWidth="64" logoEmblemSrcHeight="64" userName="Sarah Connor" userEmail="sarah@example.com" [sticky]="false" />
+        <lc-header title="Farnholm" subtitle="Project book" [logoDecorative]="true" ${SAMPLE_MARK}
+                   userName="Clara Bennett" userEmail="clara.bennett@example.com" [sticky]="false" />
       </div>`,
   }),
 };
 
 /**
- * 3.59 (request 082 C, life-os UX review 2026-12-08, WCAG 2.4.3): the tab
- * order follows the rows when the nav takes a row of its own.
+ * Since 3.59 (WCAG 2.4.3): the tab order follows the rows when the nav takes a
+ * row of its own.
  */
 export const TabOrderOnTwoRows: Story = {
   name: 'Tab Order on Two Rows',
@@ -1377,7 +1370,7 @@ export const TabOrderOnTwoRows: Story = {
     docs: {
       description: {
         story:
-          '3.59 (request 082 C, WCAG 2.4.3): below 1024 px the nav is the second row, under the brand and the end group. The header renders the nav twice, once after the brand (shown from 1024 px) and once after the end group (shown below), and CSS shows one, so the tab and reading order follow the rows: logo, end slot, nav links below 1024 px; logo, nav, end slot from 1024 px (as before). The hidden copy is `display: none`: out of the tab order and the accessibility tree, one nav landmark at a time. First a header with nav and end slot (language link and CTA), then one with `[slot=middle]` (on row 1, before the end group below 1024 px), then `contextPlacement="below"` with a nav: up to 640 px the context row comes before the nav row, as in the DOM. German. Tab through at 360, 768 and 1280 px.',
+          'Since 3.59 (WCAG 2.4.3): below 1024 px the nav is the second row, under the brand and the end group. The header renders the nav twice, once after the brand (shown from 1024 px) and once after the end group (shown below), and CSS shows one, so the tab and reading order follow the rows: logo, end slot, nav links below 1024 px; logo, nav, end slot from 1024 px (as before). The hidden copy is `display: none`: out of the tab order and the accessibility tree, one nav landmark at a time. First a header with nav and end slot (language link and CTA), then one with `[slot=middle]` (on the first row, before the end group below 1024 px), then `contextPlacement="below"` with a nav: up to 640 px the context row comes before the nav row, as in the DOM. German. Tab through at 360, 768 and 1280 px.',
       },
     },
   },
@@ -1385,21 +1378,21 @@ export const TabOrderOnTwoRows: Story = {
     props: { page: onePagerPages[0] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
-        <lc-header size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+        <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                    homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
           <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
              [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
-          <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+          <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
         </lc-header>
-        <lc-header size="sm" logo="LifeCorner" logoSize="xs" [sticky]="false" [showUserMenu]="false"
+        <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                    homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
           <a slot="middle" lcButton variant="ghost" size="lg" href="#suche">Suchen</a>
-          <a slot="end" lcButton variant="primary" size="lg" href="#warteliste" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+          <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
         </lc-header>
-        <lc-header size="sm" [sticky]="false" title="LifeCorner" titleTag="span" contextPlacement="below"
-                   contextLabel="Haushalt" contextName="Familie Apfelbaum" contextAriaLabel="Haushalt wählen"
+        <lc-header ${SAMPLE_MARK} size="sm" [sticky]="false" title="Farnholm" titleTag="span" contextPlacement="below"
+                   contextLabel="Projektraum" contextName="Team Dachgärten" contextAriaLabel="Projektraum wählen"
                    [navItems]="page.nav" [navAriaLabel]="page.navLabel"
-                   userName="Johanna Müller" userMenuAriaLabel="Menü für Johanna Müller" profileLabel="Einstellungen" logoutLabel="Abmelden" />
+                   userName="Nora Castellan" userMenuAriaLabel="Menü für Nora Castellan" profileLabel="Einstellungen" logoutLabel="Abmelden" />
       </div>`,
   }),
 };

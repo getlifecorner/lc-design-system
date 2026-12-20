@@ -51,13 +51,13 @@ Use it for secondary navigation, detail panels, filters, and forms.
       control: 'inline-radio',
       options: ['gradient', 'plain'],
       description:
-        "3.63 (fragen-2026-12-15 row 17): the panel's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground. CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`, read on the header: set it on the drawer or any ancestor) sets the head's inline padding; the `[drawer-header-end]` end padding and the × offset follow it.",
+        "Since 3.63: the panel's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground. CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`, read on the header: set it on the drawer or any ancestor) sets the head's inline padding; the `[drawer-header-end]` end padding and the × offset follow it.",
       table: { defaultValue: { summary: "'gradient'" } },
     },
     returnFocusTo: {
       control: false,
       description:
-        '3.35: the element that gets the focus back after the drawer closed, instead of the one that had it at open. Set it to the trigger: WebKit (Safari, every iOS browser) does not focus a tapped button, so the captured element is `body`. Applied when the panel has left the DOM after its 250 ms slide-out, on every close (×, Escape, backdrop, `open` false) and when the drawer is destroyed while open. An `<lc-button>` host hands the focus to its `<button>`. Ignored when the element is gone; `null` keeps the 3.34 behaviour.',
+        'Since 3.35: the element that gets the focus back after the drawer closed, instead of the one that had it at open. Set it to the trigger: WebKit (Safari, every iOS browser) does not focus a tapped button, so the captured element is `body`. Applied when the panel has left the DOM after its 250 ms slide-out, on every close (×, Escape, backdrop, `open` false) and when the drawer is destroyed while open. An `<lc-button>` host hands the focus to its `<button>`. Ignored when the element is gone; `null` keeps the 3.34 behaviour.',
       table: { defaultValue: { summary: 'null' } },
     },
   },
@@ -79,8 +79,8 @@ const taskBody = `
           <div>
             <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Assignee</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-              <lc-avatar name="Alice Johnson" size="xs"></lc-avatar>
-              <span style="font-size: 14px;">Alice Johnson</span>
+              <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
+              <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
@@ -91,7 +91,7 @@ const taskBody = `
           </div>
         </div>`;
 
-/** `taskBody` in German, for the story that sets `lang="de"` on `lc-drawer` (3.19.2). */
+/** `taskBody` in German, for the story that sets `lang="de"` on `lc-drawer` (since 3.19.2). */
 const taskBodyDe = `
         <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
           <div>
@@ -101,8 +101,8 @@ const taskBodyDe = `
           <div>
             <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Zuständig</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-              <lc-avatar name="Alice Johnson" size="xs"></lc-avatar>
-              <span style="font-size: 14px;">Alice Johnson</span>
+              <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
+              <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
@@ -148,7 +148,7 @@ export const FilterPanel: Story = {
       description: {
         story:
           'Common pattern: a filter drawer for table/list views. `lc-select` has no visible label of its own: put one above it ' +
-          'and give the select the same word as `ariaLabel` (3.19.1).',
+          'and give the select the same word as `ariaLabel` (since 3.19.1).',
       },
     },
   },
@@ -183,7 +183,7 @@ export const WithoutHeading: Story = {
       description: {
         story:
           'Without `heading` the close button floats at the top end of the panel and `ariaLabel` names the dialog. ' +
-          'The × icon is decorative (3.19); `closeAriaLabel` names the button.',
+          'The × icon is decorative (since 3.19); `closeAriaLabel` names the button.',
       },
     },
   },
@@ -240,9 +240,9 @@ export const GermanHeading: Story = {
       description: {
         story:
           'A long German heading wraps and is hyphenated at a syllable (`hyphens: auto` needs the `lang`) instead of running under the ' +
-          'close button; the header grows from 65 to 73 px for the second line. The close button is a 44 × 44 px tap target (3.19.1) ' +
+          'close button; the header grows from 65 to 73 px for the second line. The close button is a 44 × 44 px tap target (since 3.19.1) ' +
           'in the old 32 px slot, 6 px from the heading. `closeAriaLabel` translates its name. The body is German too, so ' +
-          '`lang="de"` on `lc-drawer` marks only German text (3.19.2).',
+          '`lang="de"` on `lc-drawer` marks only German text (since 3.19.2).',
       },
     },
   },
@@ -250,7 +250,7 @@ export const GermanHeading: Story = {
     open: true,
     position: 'right',
     size: 'sm',
-    heading: 'Haushaltsmitgliederverwaltungseinstellungen bearbeiten',
+    heading: 'Projektteammitgliederverwaltungseinstellungen bearbeiten',
     closeAriaLabel: 'Schließen',
   },
   render: (args) => ({
@@ -262,18 +262,18 @@ export const GermanHeading: Story = {
 };
 
 /**
- * 3.35 (request 055, 054-n3): the trigger is passed as `returnFocusTo`, so the
- * focus returns to it after the drawer closed, also in WebKit, where a tap
- * doesn't focus a button.
+ * Since 3.35: the trigger is passed as `returnFocusTo`, so the focus returns to
+ * it after the drawer closed, also in WebKit, where a tap doesn't focus a
+ * button.
  */
 export const ReturnFocusTo: Story = {
-  name: 'Focus return (3.35)',
+  name: 'Focus return (since 3.35)',
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          '3.35 (request 055, 054-n3): the trigger „Filter“ is passed as `returnFocusTo`, so after „Filter schließen“, Escape, the backdrop or „Anwenden“ the focus is on the trigger\'s button again, once the panel has slid out (250 ms). Without it, a WebKit tap leaves `body` focused at open, and the focus falls to `body` on close. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the drawer hands the focus to the `<button>` inside it.',
+          'Since 3.35: the trigger „Filter“ is passed as `returnFocusTo`, so after „Filter schließen“, Escape, the backdrop or „Anwenden“ the focus is on the trigger\'s button again, once the panel has slid out (250 ms). Without it, a WebKit tap leaves `body` focused at open, and the focus falls to `body` on close. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the drawer hands the focus to the `<button>` inside it.',
       },
       story: { inline: false, height: '480px' },
     },
@@ -297,14 +297,14 @@ export const ReturnFocusTo: Story = {
   }),
 };
 
-/** 3.61 (request 085, fragen-2026-12-15 row 2): a link button and a quiet figure at the end of the header. */
+/** Since 3.61: a link button and a quiet figure at the end of the header. */
 export const HeaderEndDe: Story = {
   name: 'Header End DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 row 2, AC-19, AC-20): an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `heading` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
+          'Since 3.61: an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `heading` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
       },
     },
   },
@@ -327,18 +327,18 @@ export const HeaderEndDe: Story = {
 };
 
 const TOOL_CHAT_DE: ChatMessage[] = [
-  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
-  { id: 'a1', role: 'agent', content: 'Zwei: die Hausratversicherung (31.01.) und der Stromvertrag (15.01.). Beide verlängern sich um 12 Monate, wenn du nicht kündigst.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
+  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'a1', role: 'agent', content: 'Zwei: der Maschinenwartungsvertrag (31.01.) und der Pflegevertrag (15.01.). Beide verlängern sich um 12 Monate, wenn ihr nicht kündigt.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
 ];
 
-/** 3.63 (request 087, fragen-2026-12-15 row 17): a tool window with a chat that stands on the edge. */
+/** Since 3.63: a tool window with a chat that stands on the edge. */
 export const ToolDrawerWithChat: Story = {
   name: 'Tool Drawer With Chat',
   parameters: {
     docs: {
       description: {
         story:
-          '3.63 (request 087, fragen-2026-12-15 row 17, AC-32…AC-34): `surface="plain"` paints only `--color-surface`, and `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
+          'Since 3.63: `surface="plain"` paints only `--color-surface`, and `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
       },
     },
   },

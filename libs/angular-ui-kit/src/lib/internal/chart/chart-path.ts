@@ -8,17 +8,17 @@ export interface ChartPoint {
 }
 
 /**
- * Dash pattern of a dashed series (3.43, request 063): dashes 3 × and gaps
- * 2 × the stroke width, so `6 4` at the default 2 px.
+ * Dash pattern of a dashed series (since 3.43): dashes 3 × and gaps 2 × the
+ * stroke width, so `6 4` at the default 2 px.
  */
 export function chartDashArray(strokeWidth: number): string {
   return `${3 * strokeWidth} ${2 * strokeWidth}`;
 }
 
 /**
- * Dash pattern of a dotted series (3.45, request 065): zero-length dashes
- * every 2 × the stroke width; with round caps each is a dot of the stroke
- * width's diameter, so `0 4` at the default 2 px.
+ * Dash pattern of a dotted series (since 3.45): zero-length dashes every 2 ×
+ * the stroke width; with round caps each is a dot of the stroke width's
+ * diameter, so `0 4` at the default 2 px.
  */
 export function chartDotArray(strokeWidth: number): string {
   return `0 ${2 * strokeWidth}`;

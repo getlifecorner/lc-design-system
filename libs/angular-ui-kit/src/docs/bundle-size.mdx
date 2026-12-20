@@ -5,7 +5,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 # Bundle Size
 
 Two kit parts weigh on a phone's first load: the icon glyphs and the docked side navigation. Since 3.6
-an app bundles only the glyphs it renders (AS-17) and can load `lc-sidenav` only where it is shown (AS-18).
+an app bundles only the glyphs it renders and can load `lc-sidenav` only where it is shown.
 Both are opt-in: an app that changes nothing renders exactly as with 3.5.1.
 
 ## Icons: register the glyphs you render
@@ -36,10 +36,10 @@ export const appConfig: ApplicationConfig = {
 - **Which constant?** The story [Icon constants](?path=/story/components-icon--icon-constants) shows every
   constant with its glyph and name. `BUNDLED_ICONS` holds all 159 (for tests or Storybook; an app that imports it
   bundles all of them).
-- **App under a sub-path (3.42):** names outside the inline set are fetched from `LC_ICON_BASE_PATH`
+- **App under a sub-path (since 3.42):** names outside the inline set are fetched from `LC_ICON_BASE_PATH`
   (`@lifecorner/angular-ui-kit/icon`, default `'/tabler-icons'`): `${base}/outline/<name>.svg`, `filled/` for
-  `variant="solid"`; a trailing `/` is ignored. An app served under `<base href="/usmx/">` provides
-  `{ provide: LC_ICON_BASE_PATH, useValue: '/usmx/tabler-icons' }`, or the relative `'tabler-icons'`, which the
+  `variant="solid"`; a trailing `/` is ignored. An app served under `<base href="/portal/">` provides
+  `{ provide: LC_ICON_BASE_PATH, useValue: '/portal/tabler-icons' }`, or the relative `'tabler-icons'`, which the
   browser resolves against `<base href>`. Registered and inline names never touch the network.
 - **Trusted Types:** registered glyphs go through the same `lc-icon` policy as before and must pass the same
   allow-list as a fetched icon; markup you write yourself is not supported.
@@ -150,7 +150,7 @@ fetched as before.
 
 ## Header: the user menu loads on its own
 
-Since 3.55 (life-os kit-gap-header-menu) `lc-header` keeps its user menu out of the first load: `lc-menu`, the
+Since 3.55 `lc-header` keeps its user menu out of the first load: `lc-menu`, the
 CDK overlay and `lc-tooltip` (about 28 kB gzip) are a separate chunk of their own. An app that only imports
 `HeaderComponent` changes nothing and saves it: the kit's header-only fixture (`tools/compat/check-entries.mjs`,
 production) went from 148.1 kB to 125.0 kB gzip of initial JavaScript (510.2 kB to 407.5 kB raw).

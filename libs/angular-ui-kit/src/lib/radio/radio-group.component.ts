@@ -46,7 +46,7 @@ export class RadioGroupComponent implements RadioGroupContext, ControlValueAcces
   readonly helpText = input<string>('');
 
   /**
-   * One error for the whole group, below the options (3.45, as
+   * One error for the whole group, below the options (since 3.45, as
    * `lc-checkbox-group`; before, below the help text); marks every radio
    * invalid.
    * @default ''
@@ -60,8 +60,8 @@ export class RadioGroupComponent implements RadioGroupContext, ControlValueAcces
   readonly requiredIndicator = input<boolean>(true);
 
   /**
-   * Visually hidden text after the `*` of a required group, part of the
-   * legend (3.45: the `*` itself is hidden from assistive technology, as in
+   * Visually hidden text after the `*` of a required group, part of the legend
+   * (since 3.45: the `*` itself is hidden from assistive technology, as in
    * `lc-checkbox-group`). German: „Pflichtfeld“.
    * @default 'required'
    */

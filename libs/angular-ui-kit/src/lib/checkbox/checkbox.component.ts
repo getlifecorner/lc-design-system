@@ -44,9 +44,10 @@ let nextUniqueId = 0;
  * - Help text support
  * - Full accessibility with ARIA attributes
  * - ControlValueAccessor integration for reactive forms
- * - Inside an `lc-checkbox-group` (3.41): size, disabled and the invalid state
- *   come from the group, and `value` makes the checkbox part of the group's value
- * - Read-only (3.42): the value at full contrast, focusable, not changeable
+ * - Inside an `lc-checkbox-group` (since 3.41): size, disabled and the invalid
+ *   state come from the group, and `value` makes the checkbox part of the group's
+ *   value
+ * - Read-only (since 3.42): the value at full contrast, focusable, not changeable
  *
  * @example
  * ```html

@@ -26,7 +26,7 @@ const meta: Meta<SplitButtonComponent> = {
     docs: {
       description: {
         component: `
-A face that runs the default action and a caret that opens a menu of the other actions, in one outline (3.44, usm-x row 30).
+A face that runs the default action and a caret that opens a menu of the other actions, in one outline (since 3.44).
 
 **Key Features:**
 - Two real buttons in a \`role="group"\` (two tab stops): the face is an \`lc-button\` (label = default content, icon = \`[slot='icon-before']\`) and emits \`clicked\`; the caret opens an \`lc-menu\` of \`items\` and emits \`itemClick\`
@@ -55,7 +55,7 @@ A face that runs the default action and a caret that opens a menu of the other a
     },
     menuAriaLabel: {
       control: 'text',
-      description: 'Accessible name of the caret; 3.50 (usm-x row 79): it also names the open menu (`aria-label` on its `role="menu"`)',
+      description: 'Accessible name of the caret; since 3.50: it also names the open menu (`aria-label` on its `role="menu"`)',
       table: { defaultValue: { summary: 'More actions' } },
     },
     menuPosition: {
@@ -67,35 +67,35 @@ A face that runs the default action and a caret that opens a menu of the other a
     tone: {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
-      description: '3.48 (usm-x row 63): colour tone of the `outline` look, on the face and the caret (`primary`: primary text and border, as `lc-button` `tone`)',
+      description: 'Since 3.48: colour tone of the `outline` look, on the face and the caret (`primary`: primary text and border, as `lc-button` `tone`)',
       table: { defaultValue: { summary: 'neutral' } },
     },
     accessKey: {
       control: 'text',
-      description: '3.48 (usm-x row 63): the face’s `accesskey`; pair it with `ariaKeyShortcuts`. Empty renders none',
+      description: 'Since 3.48: the face’s `accesskey`; pair it with `ariaKeyShortcuts`. Empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     ariaKeyShortcuts: {
       control: 'text',
-      description: '3.48 (usm-x row 63): the face’s `aria-keyshortcuts` (e.g. `Alt+O`). Empty renders none',
+      description: 'Since 3.48: the face’s `aria-keyshortcuts` (e.g. `Alt+O`). Empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     menuSize: {
       control: 'inline-radio',
       options: ['sm', 'md', 'lg'],
-      description: '3.48 (usm-x row 63): `lc-menu` `size` of the menu',
+      description: 'Since 3.48: `lc-menu` `size` of the menu',
       table: { defaultValue: { summary: 'md' } },
     },
-    menuMinWidth: { control: 'text', description: '3.48: `lc-menu` `minWidth` of the menu', table: { defaultValue: { summary: '220px' } } },
+    menuMinWidth: { control: 'text', description: 'Since 3.48: `lc-menu` `minWidth` of the menu', table: { defaultValue: { summary: '220px' } } },
     menuMaxWidth: {
       control: 'text',
-      description: '3.48: `lc-menu` `maxWidth` of the menu; empty leaves it unbounded',
+      description: 'Since 3.48: `lc-menu` `maxWidth` of the menu; empty leaves it unbounded',
       table: { defaultValue: { summary: "''" } },
     },
     menuMaxHeight: {
       control: 'text',
       description:
-        "3.50 (usm-x row 79): `lc-menu` `maxHeight` of the menu: a CSS length or `'room'` (the room to the viewport edge picks side and height). Empty: the CSS hook `--lc-menu-max-height` on the split button or an ancestor, else no cap",
+        "Since 3.50: `lc-menu` `maxHeight` of the menu: a CSS length or `'room'` (the room to the viewport edge picks side and height). Empty: the CSS hook `--lc-menu-max-height` on the split button or an ancestor, else no cap",
       table: { defaultValue: { summary: "''" } },
     },
     clicked: { action: 'clicked', description: 'The face was activated' },
@@ -247,7 +247,7 @@ export const ToneAndMenuSize: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 63): a group beside brand-outline single buttons. `tone="primary"` gives the face and the caret the primary outline (as `lc-button` `tone`); `accessKey="o"` with `ariaKeyShortcuts="Alt+O"` sit on the face; `menuSize="sm"` opens an sm menu beside the page\'s other sm menus (`menuMinWidth`, `menuMaxWidth` pass through too). The menu is open for the shot.',
+          'Since 3.48: a group beside brand-outline single buttons. `tone="primary"` gives the face and the caret the primary outline (as `lc-button` `tone`); `accessKey="o"` with `ariaKeyShortcuts="Alt+O"` sit on the face; `menuSize="sm"` opens an sm menu beside the page\'s other sm menus (`menuMinWidth`, `menuMaxWidth` pass through too). The menu is open for the shot.',
       },
     },
   },
@@ -284,7 +284,7 @@ const LONG_ITEMS_DE: MenuItem[] = [
   'Löschen',
 ].map((label, i): MenuItem => ({ id: `a${i}`, label, variant: label === 'Löschen' ? 'danger' : 'default' }));
 
-/** 3.50 (request 071, usm-x row 79): the menu's height, by input or by the CSS hook. */
+/** Since 3.50: the menu's height, by input or by the CSS hook. */
 export const MenuMaxHeight: Story = {
   name: 'Menu Max Height',
   parameters: {
@@ -292,7 +292,7 @@ export const MenuMaxHeight: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 79): left, `--lc-menu-max-height: 200px` set on the split button (the menu reads the hook when it opens, also for an overlay): the panel is 200 px high and its items scroll. Right, `menuMaxHeight="room"`: the room between the group and the viewport edge picks the side and the height. Both menus are open for the shot. `menuAriaLabel` („Weitere Aktionen“) names the caret and, since 3.50, the open `role="menu"` too.',
+          'Since 3.50: left, `--lc-menu-max-height: 200px` set on the split button (the menu reads the hook when it opens, also for an overlay): the panel is 200 px high and its items scroll. Right, `menuMaxHeight="room"`: the room between the group and the viewport edge picks the side and the height. Both menus are open for the shot. `menuAriaLabel` („Weitere Aktionen“) names the caret and, since 3.50, the open `role="menu"` too.',
       },
     },
   },

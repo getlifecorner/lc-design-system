@@ -14,7 +14,7 @@
         <ng-container [ngTemplateOutlet]="content" />
       </div>
     } @else {
-      <!-- 3.45: a hover / focus-only panel is a tooltip that describes the trigger. -->
+      <!-- Since 3.45: a hover / focus-only panel is a tooltip that describes the trigger. -->
       <div [id]="panelId" [class]="panelClasses()" role="tooltip">
         <ng-container [ngTemplateOutlet]="content" />
       </div>

@@ -136,9 +136,9 @@ export const Compact: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// 3.63 (request 087, ki-prove 2026-12-19 row 1): German tick labels 3, 8, 13
-// and 16 characters wide in 400 px cards. The left band follows the widest
-// formatted tick, so no label leaves the chart box; the plot shrinks instead.
+// Since 3.63: German tick labels 3, 8, 13 and 16 characters wide in 400 px
+// cards. The left band follows the widest formatted tick, so no label leaves
+// the chart box; the plot shrinks instead.
 // ---------------------------------------------------------------------------
 
 const WIDE_MINUS = String.fromCharCode(0x2212);
@@ -154,14 +154,14 @@ const WIDE_TICKS: { axis: string; format: (v: number) => string }[] = [
   { axis: '„3.000.000 Tokens“', format: plainBelow1000((v) => `${v < 0 ? WIDE_MINUS : ''}${Math.abs(v).toLocaleString('de-DE')} Tokens`) },
 ];
 
-/** A card at most 400 px wide (padding md: 366 px for the chart), as on the „Verwaltung › KI“ page. */
+/** A card at most 400 px wide (padding md: 366 px for the chart). */
 const wideCard = (title: string, subtitle: string, chart: string) => `
     <lc-card variant="outlined" padding="md" [title]="${title}" [subtitle]="${subtitle}" style="max-width: 400px">
       ${chart}
     </lc-card>`;
 
 const WIDE_DOCS =
-  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (3.63, ki-prove row 1). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
+  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (since 3.63). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
 
 const TOKENS_BY_DAY = [
   {

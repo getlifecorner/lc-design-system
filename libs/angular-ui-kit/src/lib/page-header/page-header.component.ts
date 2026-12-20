@@ -13,9 +13,9 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 /**
  * Visual size of the page header.
  * - `compact`     — dense data-tool pages and section headings (18 px)
- * - `secondary`   — a second title under the page's main one, e.g. the other
- *                   language of a bilingual page (20 px, `--font-size-xl`;
- *                   the `compact` spacing; 3.9, AS-25)
+ * - `secondary` — a second title under the page's main one, e.g. the other
+ *                   language of a bilingual page (20 px, `--font-size-xl`; the
+ *                   `compact` spacing; since 3.9)
  * - `default`     — standard app pages (24 px)
  * - `comfortable` — landing-page hero feel (30 px)
  * - `title`       — the "Weite" page title: 32 px on phones, 40 / 44 / 48 px
@@ -28,7 +28,7 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable' | 'title' | 'display' | 'auth';
 
 /**
- * Space above the page header's content (3.15).
+ * Space above the page header's content (since 3.15).
  * - `default` — the size's block padding (24 px; `comfortable` 40, `compact`
  *               and `secondary` 12)
  * - `none` 0 · `sm` 8 px · `md` 16 px
@@ -47,14 +47,14 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  *  - `[slot="title-suffix"]`  — inline beside the title, after the optional `badge`
  *                               (for one or more status chips/badges); rendered
  *                               inside the heading, so it is part of its name
- *  - `[slot="title-aside"]`   — beside the heading and outside it (3.44): status
- *                               chips and live regions (`role="status"`) that must
- *                               not join the heading's accessible name. Hidden
- *                               when empty. `--lc-page-header-title-aside-below: 1`
- *                               puts it on its own line under the title row, so
- *                               the actions keep the title's line (visual order
- *                               title → actions → aside; keep it free of
- *                               focusable content)
+ *  - `[slot="title-aside"]` — beside the heading and outside it (since 3.44):
+ *                               status chips and live regions (`role="status"`)
+ *                               that must not join the heading's accessible name.
+ *                               Hidden when empty.
+ *                               `--lc-page-header-title-aside-below: 1` puts it on
+ *                               its own line under the title row, so the actions
+ *                               keep the title's line (visual order title → actions
+ *                               → aside; keep it free of focusable content)
  *  - `[slot="actions"]`       — right-aligned actions (buttons, menus)
  *  - `[slot="meta"]`          — secondary metadata under the title row (chips, tags)
  *  - default                  — short header-internal description text
@@ -63,13 +63,14 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  * title but **after** it in the DOM, so a screen reader that lands on the
  * heading reads the title first and the overline next.
  *
- * CSS hooks (3.44): `--lc-page-header-overline-color` (default
+ * CSS hooks (since 3.44): `--lc-page-header-overline-color` (default
  * `--color-overline`), `--lc-page-header-title-font-size` (default: the size's
  * value, 24 px for `default`), `--lc-page-header-title-aside-below` (`0`|`1`,
  * default `0`).
  *
- * `focusTitle()` (3.60) moves focus to the title's heading (`tabindex="-1"`,
- * out of the Tab order) after an action replaced the page's state (WCAG 2.4.3).
+ * `focusTitle()` (since 3.60) moves focus to the title's heading
+ * (`tabindex="-1"`, out of the Tab order) after an action replaced the page's
+ * state (WCAG 2.4.3).
  *
  * Full-blown navigation primitives like `lc-tabs` — which render both the tab
  * strip **and** their panel content — belong **below** the page header, never
@@ -100,15 +101,15 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
   encapsulation: ViewEncapsulation.None,
   host: {
     '[class]': 'hostClasses()',
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
 export class PageHeaderComponent {
   /**
-   * Main heading text. 3.55: the host keeps no `title` attribute, so a static
-   * `title="…"` shows no browser tooltip over the whole component.
+   * Main heading text. Since 3.55: the host keeps no `title` attribute, so a
+   * static `title="…"` shows no browser tooltip over the whole component.
    * @default undefined
    */
   title = input<string | undefined>(undefined);
@@ -205,17 +206,16 @@ export class PageHeaderComponent {
     return ['lc-page-header__title', scale[this.size()]].filter(Boolean).join(' ');
   });
 
-  /** The rendered title heading, any level (3.60); none without a `title`. */
+  /** The rendered title heading, any level (since 3.60); none without a `title`. */
   private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   /**
-   * Moves focus to the title's heading (3.60, finance-intelligence app-shell
-   * row 1), e.g. after „Erneut versuchen“ replaced a page's state (WCAG
-   * 2.4.3). The heading gets `tabindex="-1"` first: no Tab stop, and a screen
-   * reader reads it with its level (1, 2 or 3). Call it after the new content
-   * has rendered: `afterNextRender(() => this.header().focusTitle(), { injector })`
-   * with `header = viewChild.required(PageHeaderComponent)`. Does nothing
-   * without a `title`.
+   * Moves focus to the title's heading (since 3.60), e.g. after „Erneut versuchen“
+   * replaced a page's state (WCAG 2.4.3). The heading gets `tabindex="-1"` first:
+   * no Tab stop, and a screen reader reads it with its level (1, 2 or 3). Call it
+   * after the new content has rendered: `afterNextRender(() =>
+   * this.header().focusTitle(), { injector })` with `header =
+   * viewChild.required(PageHeaderComponent)`. Does nothing without a `title`.
    */
   focusTitle(): void {
     const heading = this.titleEl()?.nativeElement;

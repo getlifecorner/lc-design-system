@@ -12,13 +12,13 @@ import {
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 /**
- * State of one month in `lc-month-grid` (3.61): `covered` (there is data),
- * `missing` (a gap), `before` (before tracking started) or `neutral` (no
+ * State of one month in `lc-month-grid` (since 3.61): `covered` (there is
+ * data), `missing` (a gap), `before` (before tracking started) or `neutral` (no
  * statement about it, e.g. a future month).
  */
 export type MonthGridState = 'covered' | 'missing' | 'before' | 'neutral';
 
-/** One month of `lc-month-grid`: its state and an optional short detail shown under the month („2 Auszüge“). */
+/** One month of `lc-month-grid`: its state and an optional short detail shown under the month („2 Scheine“). */
 export interface MonthGridMonth {
   state: MonthGridState;
   label?: string;
@@ -45,10 +45,10 @@ const STATES: readonly MonthGridState[] = ['covered', 'missing', 'before', 'neut
 const MARKED: readonly (keyof MonthGridStateLabels)[] = ['covered', 'missing', 'before'];
 
 /**
- * The twelve months of one year at a glance (3.61, request 085, ST-2), for
- * example which months have a bank statement. Each month is a button; the
- * state is a shape and a word, not only a colour: covered a filled dot,
- * missing a ring with a dashed cell border, before a dash, neutral nothing.
+ * The twelve months of one year at a glance (since 3.61), for example which
+ * months have a document. Each month is a button; the state is a shape
+ * and a word, not only a colour: covered a filled dot, missing a ring with a
+ * dashed cell border, before a dash, neutral nothing.
  *
  * Layout: 3 columns in a narrow container (a phone), 6 from 30rem, 12 from
  * 60rem container width (container queries, so it holds in prerendered HTML;
@@ -68,7 +68,7 @@ const MARKED: readonly (keyof MonthGridStateLabels)[] = ['covered', 'missing', '
  * <lc-month-grid
  *   [year]="2026"
  *   [months]="months"
- *   [stateLabels]="{ covered: 'vorhanden', missing: 'fehlt', before: 'vor dem ersten Auszug' }"
+ *   [stateLabels]="{ covered: 'vorhanden', missing: 'fehlt', before: 'vor dem ersten Schein' }"
  *   (monthClick)="openMonth($event)"
  * />
  * ```
@@ -101,7 +101,7 @@ export class MonthGridComponent {
    * The state words for the cell names and the legend, over the English
    * defaults (`DEFAULT_MONTH_GRID_LABELS`: covered, missing, not tracked
    * yet). German: `{ covered: 'vorhanden', missing: 'fehlt', before: 'vor
-   * dem ersten Auszug' }`. A blank word keeps the English one.
+   * dem ersten Schein' }`. A blank word keeps the English one.
    * @default {}
    */
   readonly stateLabels = input<Partial<MonthGridStateLabels>>({});
@@ -148,11 +148,11 @@ export class MonthGridComponent {
 
   /**
    * The short month names, stand-alone (a label, not part of a date): „март“,
-   * „led“, „3月“, „març“. German takes its format form instead („Jan.“,
-   * „März“, „Sept.“ as in the design), because its stand-alone abbreviations
-   * are cut words („Mär“, „Sep“); the German format form is the nominative.
-   * The format form elsewhere would be genitive (ru „мар.“, ca „de març“) or a
-   * bare number (cs, fi, ja: „3“), so it is used for German only (085 N-3).
+   * „led“, „3月“, „març“. German takes its format form instead („Jan.“, „März“,
+   * „Sept.“ as in the design), because its stand-alone abbreviations are cut
+   * words („Mär“, „Sep“); the German format form is the nominative. The format
+   * form elsewhere would be genitive (ru „мар.“, ca „de març“) or a bare number
+   * (cs, fi, ja: „3“), so it is used for German only.
    */
   private readonly monthNames = computed(() => {
     const create = (options: Intl.DateTimeFormatOptions) => {

@@ -75,17 +75,17 @@ and the CSP notes.
 |-----------|----------|-------------|
 | Accordion | `lc-accordion` | Expandable/collapsible panels with optional rich header template (`lcAccordionHeader`) and lazy/deferred body (`lcAccordionContent` + `[lazy]`/`[destroyOnClose]`) |
 | Button | `lc-button` | Primary, secondary, and text buttons; `shortLabel` (a shorter visible label below 768 px, the name stays the full label) and `variant="inverse-ghost"` (a text link on dark bands) since 3.56; `fullWidth="mobile"` (full width below 481 px) and the flush-link height hook `--lc-btn-flush-min-height` since 3.60 |
-| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (3.56), `fullWidth="mobile"` (3.60) |
-| Disclosure | `lc-disclosure`, `lc-disclosure-group` | A question and its answer on a native `<details>` / `<summary>`: opens and closes without JavaScript (click, Enter, Space; prerendered HTML too), the question as a heading inside the summary, `open` for the initial state, the look of `lc-accordion`; the group draws one frame with dividers, items stay independent, e.g. a website FAQ (3.59) |
-| Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`); `focusTitle()` also focuses an untitled card that is the button (3.60) |
-| Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
+| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (since 3.56), `fullWidth="mobile"` (since 3.60) |
+| Disclosure | `lc-disclosure`, `lc-disclosure-group` | A question and its answer on a native `<details>` / `<summary>`: opens and closes without JavaScript (click, Enter, Space; prerendered HTML too), the question as a heading inside the summary, `open` for the initial state, the look of `lc-accordion`; the group draws one frame with dividers, items stay independent, e.g. a website FAQ (since 3.59) |
+| Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`); `focusTitle()` also focuses an untitled card that is the button (since 3.60) |
+| Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (since 3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
 | Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
 | Icon | `lc-icon` | Tabler SVG icons; fail-loud on unknown names (dev warning + visible placeholder, optional `[strict]` throw); exports `ICON_NAMES` / `isValidIconName` / `ICON_ALIASES` (+ `icon-names.json`) for static checking; tree-shakable glyphs: `provideLcIcons([ICON_HOME, …])` with the constants of `@lifecorner/angular-ui-kit/icons` |
 | Logo | `lc-logo` | LifeCorner logo: Edu, the emblem, and the LifeCorner lockup, with dark and small drawings |
 | Markdown | `lc-markdown` | GFM renderer (tables with alignment, task lists, autolinks, code/mermaid) with in-place change highlighting |
-| Note | `lc-note` | An example note: title, detail and an optional example chip on a card with a large shadow; a plain block for a `ul`, a white card in `lc-hero` in both themes (3.55) |
+| Note | `lc-note` | An example note: title, detail and an optional example chip on a card with a large shadow; a plain block for a `ul`, a white card in `lc-hero` in both themes (since 3.55) |
 | Menu | `lc-menu` | Dropdown menu |
-| Split button | `lc-split-button` | A face that runs the default action and a menu caret (`lc-menu`) in one outline; two real buttons, `aria-haspopup="menu"`, primary/secondary/outline, sm/md/lg (3.44) |
+| Split button | `lc-split-button` | A face that runs the default action and a menu caret (`lc-menu`) in one outline; two real buttons, `aria-haspopup="menu"`, primary/secondary/outline, sm/md/lg (since 3.44) |
 | Typography | `lc-typography` | Text with preset styles |
 
 ### Form
@@ -93,7 +93,7 @@ and the CSP notes.
 | Component | Selector | Description |
 |-----------|----------|-------------|
 | Checkbox | `lc-checkbox` | Checkbox input |
-| Checkbox Group | `lc-checkbox-group` | `<fieldset>` with a legend, one help text and one error around `lc-checkbox`es; `size` for all, 44 px `lg` rows; the checked values as an array via `[(value)]` or a form control (3.41) |
+| Checkbox Group | `lc-checkbox-group` | `<fieldset>` with a legend, one help text and one error around `lc-checkbox`es; `size` for all, 44 px `lg` rows; the checked values as an array via `[(value)]` or a form control (since 3.41) |
 | Combobox | `lc-combobox` | Async autocomplete with single/multiple selection |
 | Copy Field | `lc-copy-field` | A value to copy (link, token, command): wraps, 48.5 px copy button, one polite announcement |
 | Datepicker | `lc-datepicker` | Date selection |
@@ -116,7 +116,7 @@ and the CSP notes.
 | App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px |
 | Container | `lc-container` | Page container with max-width |
 | Drawer | `lc-drawer` | Slide-in side panel |
-| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `display` and `auth` sizes; `focusTitle()` (3.60) |
+| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `display` and `auth` sizes; `focusTitle()` (since 3.60) |
 | Section | `lc-section` | Content section |
 | Spacer | `lc-spacer` | Spacing utility |
 | Stack | `lc-stack` | Flex layout utility |
@@ -127,9 +127,9 @@ and the CSP notes.
 |-----------|----------|-------------|
 | Bottom Nav | `lc-bottom-nav` | Bottom navigation bar for phones and tablets (links, `aria-current`), docked or floating |
 | Breadcrumbs | `lc-breadcrumbs` | Breadcrumb navigation |
-| Command Palette | `lc-command-palette` | A search field over grouped results in a top-anchored dialog: keyboard across groups, async groups (loading, error with retry, empty), highlighted matches, an optional `mod+k` shortcut; shows what the app passes, fetches nothing (3.45) |
+| Command Palette | `lc-command-palette` | A search field over grouped results in a top-anchored dialog: keyboard across groups, async groups (loading, error with retry, empty), highlighted matches, an optional `mod+k` shortcut; shows what the app passes, fetches nothing (since 3.45) |
 | Footer | `lc-footer` | Site or app footer with labelled link sections |
-| Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels; below 480 px 44 px end-slot buttons and 8 px gaps, nav hooks `--lc-header-nav-gap` and `--lc-header-nav-link-padding-x` (3.56) |
+| Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels; below 480 px 44 px end-slot buttons and 8 px gaps, nav hooks `--lc-header-nav-gap` and `--lc-header-nav-link-padding-x` (since 3.56) |
 | Pagination | `lc-pagination` | Page navigation |
 | Sidenav | `lc-sidenav` | Side navigation; docked, drawer, or transparent with pill items |
 | Sidenav Placeholder | `lc-sidenav-placeholder` | Inert skeleton with the docked sidenav's boxes, the `@placeholder` of a deferred `lc-sidenav` (no layout shift; phones never load the sidenav) |
@@ -139,32 +139,32 @@ and the CSP notes.
 
 | Component | Selector | Description |
 |-----------|----------|-------------|
-| Area Map | `lc-area-map` | Status groups of areas (a badge and wrapping chips each) with CSS-only lines into one layer bar with a figure, title and line; quieter groups under a divider; for a hero's media slot, no JS, no inline style (3.40) |
+| Area Map | `lc-area-map` | Status groups of areas (a badge and wrapping chips each) with CSS-only lines into one layer bar with a figure, title and line; quieter groups under a divider; for a hero's media slot, no JS, no inline style (since 3.40) |
 | Avatar | `lc-avatar` | User avatar; six member colours and a ring |
-| Avatar Group | `lc-avatar-group` | Stacked avatars, e.g. a household's member row |
+| Avatar Group | `lc-avatar-group` | Stacked avatars, e.g. a project team's member row |
 | Badge | `lc-badge` | Status badge |
-| Chip | `lc-chip` | Tag/label chip; `wrap` for long labels, `emphasis` / `quiet` variants and an on-band palette in `lc-hero` (3.40) |
-| Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links; muted `termLines` under a term (3.60) |
-| Device Frame Notes | `lc-device-frame-notes` | Notes on the edge of an `lc-device-frame`: beside it over the bezel (never the screen) where there is room, stacked below on a phone; CSS only (3.55, entry `device-frame`) |
-| Device Frame | `lc-device-frame` | A phone bezel (3.39) or a laptop (3.40) around projected media (app screenshots): sizes, optional notch, a 3:1 rim in both themes, CSS hooks |
+| Chip | `lc-chip` | Tag/label chip; `wrap` for long labels, `emphasis` / `quiet` variants and an on-band palette in `lc-hero` (since 3.40) |
+| Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links; muted `termLines` under a term (since 3.60) |
+| Device Frame Notes | `lc-device-frame-notes` | Notes on the edge of an `lc-device-frame`: beside it over the bezel (never the screen) where there is room, stacked below on a phone; CSS only (since 3.55, entry `device-frame`) |
+| Device Frame | `lc-device-frame` | A phone bezel (since 3.39) or a laptop (since 3.40) around projected media (app screenshots): sizes, optional notch, a 3:1 rim in both themes, CSS hooks |
 | Empty State | `lc-empty-state` | Placeholder for empty content |
 | Field Group | `lc-field-group` | Grouped form fields |
 | Filter Bar | `lc-filter-bar` | Filter controls |
-| List | `lc-list` | List display; `reserveChevron` keeps the chevron's room on plain rows (3.60) |
+| List | `lc-list` | List display; `reserveChevron` keeps the chevron's room on plain rows (since 3.60) |
 | Log Viewer | `lc-log-viewer` | Streaming log/terminal viewer with virtualization |
 | Metric Card | `lc-metric-card` | KPI/metric display |
-| Money | `lc-money` | An amount in minor units: locale, ISO 4217 minor units, U+2212 minus, tabular figures, spoken text; `formatMoney()` for formatters (3.16) |
-| Picture | `lc-picture` | Responsive image: `<picture>` with AVIF/WebP sources, light/dark variants without JS, `srcset`/`sizes`, required `alt`, `width` and `height` (3.39) |
+| Money | `lc-money` | An amount in minor units: locale, ISO 4217 minor units, U+2212 minus, tabular figures, spoken text; `formatMoney()` for formatters (since 3.16) |
+| Picture | `lc-picture` | Responsive image: `<picture>` with AVIF/WebP sources, light/dark variants without JS, `srcset`/`sizes`, required `alt`, `width` and `height` (since 3.39) |
 | Pipeline | `lc-pipeline` | Status timeline of connected process nodes; per-node status (complete/current/pending/warning/error) with captions, horizontal/vertical |
 | Skeleton | `lc-skeleton` | Loading placeholder |
 | Spinner | `lc-spinner` | Loading indicator |
-| Steps | `lc-steps` | A static numbered list (`ol`) with 48 px circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it without JavaScript; nothing interactive (3.55) |
-| Month Grid | `lc-month-grid` | The twelve months of a year at a glance: covered, missing or before tracking, as a shape and a word, 3 / 6 / 12 columns, one Tab stop with arrow keys (3.61) |
-| State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (3.36) |
+| Steps | `lc-steps` | A static numbered list (`ol`) with 48 px circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it without JavaScript; nothing interactive (since 3.55) |
+| Month Grid | `lc-month-grid` | The twelve months of a year at a glance: covered, missing or before tracking, as a shape and a word, 3 / 6 / 12 columns, one Tab stop with arrow keys (since 3.61) |
+| State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (since 3.36) |
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates |
-| Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (3.45, entry `table`) |
-| Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`); `focusItem(idOrIndex)` (3.60) |
+| Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (since 3.45, entry `table`) |
+| Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`); `focusItem(idOrIndex)` (since 3.60) |
 | Toggle Group | `lc-toggle-group` | Segmented toggle |
 
 ### Feedback
@@ -258,7 +258,7 @@ import { ChatComponent, ChatMessage, DiffViewerComponent } from '@lifecorner/ang
 @Component({
   imports: [ChatComponent, DiffViewerComponent],
   template: `
-    <lc-chat [messages]="messages" title="Spec Author">
+    <lc-chat [messages]="messages" title="Assistant">
       <ng-template #messageTemplate let-msg>
         {{ msg.content }}
         @if (msg.data?.diff) {

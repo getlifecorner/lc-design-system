@@ -2,10 +2,10 @@
  * The intrinsic size of a consumer's image file, written as the `<img>`
  * `width`/`height` so the browser reserves the box before the file loads.
  *
- * One rule for every input that takes such a size (`lc-logo` `srcWidth` since
- * 3.11.2, G-38; `lc-header` and `lc-sidenav` `logoSrcWidth` … and
- * `brandLogoSrcWidth` since 3.57, request 078): moved here from
- * `logo.component.ts` unchanged.
+ * One rule for every input that takes such a size (`lc-logo` `srcWidth`
+ * since 3.11.2; `lc-header` and `lc-sidenav` `logoSrcWidth` … and
+ * `brandLogoSrcWidth` since 3.57): moved here from `logo.component.ts`
+ * unchanged.
  */
 
 /** The `width`/`height` pair written on one `<img>`; `null` writes no size attributes. */

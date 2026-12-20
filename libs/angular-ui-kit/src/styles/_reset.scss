@@ -171,8 +171,8 @@ button {
   font: inherit;
   cursor: pointer;
 
-  // Only mouse focus loses the ring (request 042, F-18): a keyboard-focused
-  // button with no `:focus-visible` rule of its own keeps the browser ring.
+  // Only mouse focus loses the ring: a keyboard-focused button with no
+  // `:focus-visible` rule of its own keeps the browser ring.
   &:focus:not(:focus-visible) {
     outline: none;
   }

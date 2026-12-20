@@ -69,10 +69,10 @@ export class ToggleGroupComponent {
   readonly ariaLabelledBy = input<string>();
 
   /**
-   * Each option gets a hit area of at least 44 × 44 px (3.50, WCAG 2.5.5):
-   * a transparent extension above and below the option (lg 2, md 5.5, sm
-   * 9 px at 100 % text; keep that space clear of other controls), and an
-   * option narrower than 44 px grows to 44 px with its label centred.
+   * Each option gets a hit area of at least 44 × 44 px (since 3.50,
+   * WCAG 2.5.5): a transparent extension above and below the option (lg 2, md
+   * 5.5, sm 9 px at 100 % text; keep that space clear of other controls), and
+   * an option narrower than 44 px grows to 44 px with its label centred.
    * Height, padding, type and colours of `sm`/`md`/`lg` stay as they are.
    * @default false
    */

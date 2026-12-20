@@ -1,6 +1,6 @@
 <div class="lc-select-wrapper">
   @if (label()) {
-    <!-- 3.52: the trigger is a div (role="combobox"), not labelable, so the label has no `for`: it names the
+    <!-- Since 3.52: the trigger is a div (role="combobox"), not labelable, so the label has no `for`: it names the
          trigger through aria-labelledby, and a click focuses the trigger. No whitespace before the * (its margin is the gap). -->
     <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control, @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pointer shortcut; the trigger is the keyboard target and is named by aria-labelledby -->
     <label class="lc-select__label" [id]="labelId" (click)="onLabelClick()">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-select__required" aria-hidden="true">*</span>}</label>
@@ -135,7 +135,7 @@
       >
         @if (filteredOptions().length === 0 || visibleGroups()) {
           @if (visibleGroups(); as groups) {
-            <!-- 3.42: option groups with headers (APG listbox with grouped options); the flat
+            <!-- Since 3.42: option groups with headers (APG listbox with grouped options); the flat
                  index of each option keeps ids, highlight and keyboard as in a flat list. -->
             @for (group of groups; track group.id) {
               <div class="lc-select__group" role="group" [attr.aria-labelledby]="group.id">

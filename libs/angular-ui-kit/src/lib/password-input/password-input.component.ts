@@ -40,7 +40,8 @@ const DEFAULT_MIN_LENGTH = 8;
 
 /**
  * How the strength meter scores a password:
- * - `composition` (default, 3.2): share of five rules met — length and four character classes.
+ * - `composition` (default, since 3.2): share of five rules met — length and four
+ *   character classes.
  * - `length`: the length only, as NIST SP 800-63B asks (no composition rules):
  *   below `minLength` Weak, from it Fair, from 1.5 × Good, from 2 × Strong.
  */
@@ -70,8 +71,8 @@ export type PasswordStrengthMode = 'composition' | 'length';
  * - At least one digit (0-9)
  * - At least one symbol (!@#$%^&*()_+-=[]{}|;:,.<>?)
  *
- * NIST-style use (3.3): `strengthMode="length"`, `minLength`, `helperText` for
- * the rule, or no meter and no checklist at all.
+ * NIST-style use (since 3.3): `strengthMode="length"`, `minLength`,
+ * `helperText` for the rule, or no meter and no checklist at all.
  *
  * Usage:
  * ```html
@@ -129,16 +130,16 @@ export class PasswordInputComponent implements ControlValueAccessor {
   readonly error = input<string | undefined>(undefined);
 
   /**
-   * Marks the field invalid without a message (3.42): error border and
+   * Marks the field invalid without a message (since 3.42): error border and
    * `aria-invalid="true"`; `aria-describedby` stays as it is. For a form that
-   * lists its errors once (an error summary that names and links the field),
-   * so the error is not shown by colour alone. A set `error` implies it; with
+   * lists its errors once (an error summary that names and links the field), so
+   * the error is not shown by colour alone. A set `error` implies it; with
    * both, the message shows once.
    * @default false
    */
   readonly invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (3.42): the error border and `aria-invalid`. */
+  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
   protected readonly isInvalid = computed(() => !!this.error() || this.invalid());
 
   /** Help below the field, e.g. the password rule; linked by `aria-describedby`. The error replaces it. */
@@ -146,11 +147,12 @@ export class PasswordInputComponent implements ControlValueAccessor {
 
   /**
    * Minimum length: the native `minlength` and the length rule of the
-   * requirement list and the meter. Unset = no attribute, rule of 8 (3.2).
+   * requirement list and the meter. Unset = no attribute, rule of 8
+   * (since 3.2).
    */
   readonly minLength = input<number>();
 
-  /** How the strength meter scores: `composition` (3.2) or `length` (NIST, no character-class rules). */
+  /** How the strength meter scores: `composition` (since 3.2) or `length` (NIST, no character-class rules). */
   readonly strengthMode = input<PasswordStrengthMode>('composition');
 
   /**

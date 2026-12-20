@@ -101,7 +101,7 @@ List the properties that change; never `all`: late CSS or a size change then ani
 
 ## Transitions on load
 
-A page built with the kit starts no CSS transition while it loads: measured 0 in Chromium, WebKit and Firefox, on prerendered HTML without JavaScript and in the client-rendered story *Layout › Hero › Settled on Load* (3.59, request 082). Kit styles arrive with their components (inlined in the JavaScript bundle or as `<style>` in prerendered HTML), so every element is styled once, with its final values.
+A page built with the kit starts no CSS transition while it loads: measured 0 in Chromium, WebKit and Firefox, on prerendered HTML without JavaScript and in the client-rendered story *Layout › Hero › Settled on Load* (since 3.59). Kit styles arrive with their components (inlined in the JavaScript bundle or as `<style>` in prerendered HTML), so every element is styled once, with its final values.
 
 Transitions run on load only when a component's CSS arrives *after* its elements were first styled. Angular's dev server does that with component-style hot reload (`ng serve`, on by default): it adds each component's CSS as a `<link rel="stylesheet">` when the component is created, and every declared transition then runs from the browser defaults to the styled values (colours on chips, buttons and fields).
 

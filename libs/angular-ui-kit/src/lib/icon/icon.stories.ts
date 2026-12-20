@@ -4,7 +4,7 @@ import { Component, signal, computed, ChangeDetectionStrategy } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { IconComponent, LC_ICON_BASE_PATH } from './icon.component';
 import { provideLcIcons } from './icon-registry';
-// 3.6 (AS-17): the 3.5.1 maps live in the lazy internal entry; the constants in `icons`.
+// Since 3.6: the 3.5.1 maps live in the lazy internal entry; the constants in `icons`.
 import { INLINE_ICON_SVGS, INLINE_TABLER_NAMES } from '@lifecorner/angular-ui-kit/internal/icon-set';
 import {
   BUNDLED_ICONS,
@@ -110,7 +110,7 @@ const meta: Meta<IconComponent> = {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description:
-        'Icon dimensions — xs: 16px, sm: 20px, md: 24px, lg: 32px, xl: 40px. Set by the `icon-<size>` class in the component stylesheet; no inline size (3.11.1). 3.43: the CSS hook `--lc-icon-size` on the `lc-icon` element (e.g. `18px`) sets another box size; it does not inherit from a container (see *Size Hook*)',
+        'Icon dimensions — xs: 16px, sm: 20px, md: 24px, lg: 32px, xl: 40px. Set by the `icon-<size>` class in the component stylesheet; no inline size (since 3.11.1). Since 3.43: the CSS hook `--lc-icon-size` on the `lc-icon` element (e.g. `18px`) sets another box size; it does not inherit from a container (see *Size Hook*)',
       table: { defaultValue: { summary: "'md'" } },
     },
     color: {
@@ -149,7 +149,7 @@ name like \`beaker\` / \`table-cells\`) no longer disappears silently: it always
 renders a **visible placeholder** (a dashed frame with a "?") and logs one warning
 per name. In development builds it is checked against the full name list, never
 requested, and logs \`[lc-icon] Unknown icon "…"\`. Production builds leave the
-~5,000 names out of the bundle (3.5) and check a name only by its form: a malformed
+~5,000 names out of the bundle (since 3.5) and check a name only by its form: a malformed
 name logs \`Unknown icon\` as in development, a well-formed unknown name is requested
 **once per page** and, when the answer is not an icon, logs
 \`[lc-icon] "…": … could not be loaded (404)\` or \`… returned non-SVG content\`. Set
@@ -188,7 +188,7 @@ refuses the policy, bundled icons show the placeholder (with their size, colour 
 label) and the console says so once. There is no sanitizer bypass and no HTML
 binding, so \`angular#unsafe-bypass\` is not needed for icons.
 
-**Register the glyphs you render (3.6)**
+**Register the glyphs you render (since 3.6)**
 
 The kit's inline glyphs are tree-shakable: register the ones your app renders and
 only those (plus the ones the kit's own components render) are bundled. Registered
@@ -203,8 +203,8 @@ providers: [provideLcIcons([ICON_HOME, ICON_MAIL, ICON_X_MARK], { unregistered: 
 \`\`\`
 
 An inline name nobody registered loads the kit's whole set once, as a lazy chunk
-(\`unregistered: 'load'\`, the default — an app that opts into nothing renders as in
-3.5.1), or shows the placeholder and warns once (\`'placeholder'\`). See the
+(\`unregistered: 'load'\`, the default — an app that opts into nothing renders as
+in 3.5.1), or shows the placeholder and warns once (\`'placeholder'\`). See the
 **Bundle Size** page for the constants, the warnings and the lazy side navigation.
 
 The canonical set of valid names is exported for static checking:
@@ -314,8 +314,8 @@ export const AllIcons: Story = {
 };
 
 /**
- * 3.42 (usm-x row 1): an app under a sub-path tells `lc-icon` where its Tabler
- * set is served.
+ * Since 3.42: an app under a sub-path tells `lc-icon` where its Tabler set is
+ * served.
  */
 export const BasePath: Story = {
   name: 'Base Path',
@@ -325,7 +325,7 @@ export const BasePath: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 1): names outside the inline set are fetched from `LC_ICON_BASE_PATH` (`@lifecorner/angular-ui-kit/icon`, default `\'/tabler-icons\'`) as `${base}/outline/<name>.svg` (`filled/` for solid); a trailing `/` is ignored. An app served under `<base href="/usmx/">` provides `{ provide: LC_ICON_BASE_PATH, useValue: \'/usmx/tabler-icons\' }`, or a relative value, which the browser resolves against `<base href>`. This story provides the relative `\'tabler-icons/\'` (with a trailing slash): the four glyphs below are not inline and load from it. Inline and registered names never touch the network.',
+          'Since 3.42: names outside the inline set are fetched from `LC_ICON_BASE_PATH` (`@lifecorner/angular-ui-kit/icon`, default `\'/tabler-icons\'`) as `${base}/outline/<name>.svg` (`filled/` for solid); a trailing `/` is ignored. An app served under `<base href="/portal/">` provides `{ provide: LC_ICON_BASE_PATH, useValue: \'/portal/tabler-icons\' }`, or a relative value, which the browser resolves against `<base href>`. This story provides the relative `\'tabler-icons/\'` (with a trailing slash): the four glyphs below are not inline and load from it. Inline and registered names never touch the network.',
       },
     },
   },
@@ -365,14 +365,14 @@ export const UnknownNameFallback: Story = {
 };
 
 /**
- * 3.3 (G-7): icons that render without a request — offline, at once and in
+ * Since 3.3: icons that render without a request — offline, at once and in
  * prerendered HTML. The hand-picked set (looked up by the name as written, so
- * `x-mark` and `check-circle` work) plus the Tabler icons inlined at build
- * time for websites, app shells and sign-in. `isInlineIconName(name)` tells an
- * app or a static site whether a name is in it.
+ * `x-mark` and `check-circle` work) plus the Tabler icons inlined at build time
+ * for websites, app shells and sign-in. `isInlineIconName(name)` tells an app
+ * or a static site whether a name is in it.
  */
 export const InlineSet: Story = {
-  name: 'Inline set (3.3)',
+  name: 'Inline set (since 3.3)',
   render: () => ({
     props: { names: [...Object.keys(INLINE_ICON_SVGS), ...INLINE_TABLER_NAMES] },
     template: `
@@ -387,7 +387,7 @@ export const InlineSet: Story = {
 };
 
 /**
- * 3.16 (TD-3): `wallet`, `building-bank` and `shield-lock` are in the inline
+ * Since 3.16: `wallet`, `building-bank` and `shield-lock` are in the inline
  * set, so a finance destination in the navigation renders without a request.
  */
 export const FinanceIcons: Story = {
@@ -396,7 +396,7 @@ export const FinanceIcons: Story = {
     docs: {
       description: {
         story:
-          '`wallet` (Finanzen), `building-bank` (Banken, Verbindungen) and `shield-lock` (Einwilligung) in the five sizes, from the inline set since 3.16. ' +
+          '`wallet` (Rechnungen), `building-bank` (Buchhaltung, Verbindungen) and `shield-lock` (Einwilligung) in the five sizes, from the inline set since 3.16. ' +
           'Only `shield-lock` has a filled glyph; `variant="solid"` on `wallet` or `building-bank` requests `filled/<name>.svg`, which Tabler does not have, and shows the placeholder, as for every name without a filled glyph.',
       },
     },
@@ -429,8 +429,8 @@ export const FinanceIcons: Story = {
 const caption = 'font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; font-family: monospace;';
 
 /**
- * 3.6 (AS-17): glyphs registered with `provideLcIcons` render synchronously —
- * in every size and both variants — and only they are bundled.
+ * Since 3.6: glyphs registered with `provideLcIcons` render synchronously — in
+ * every size and both variants — and only they are bundled.
  */
 export const RegisteredIcons: Story = {
   name: 'Registered icons',
@@ -472,7 +472,7 @@ export const RegisteredIcons: Story = {
 };
 
 /**
- * 3.6 (AS-17): with `unregistered: 'placeholder'` an inline name nobody
+ * Since 3.6: with `unregistered: 'placeholder'` an inline name nobody
  * registered shows the placeholder (and warns once) instead of loading the
  * kit's set; a name outside the inline set is fetched as before. Same box.
  */
@@ -499,7 +499,7 @@ export const UnregisteredName: Story = {
 };
 
 /**
- * 3.22 (BA-6, BA-7): `search` (alias `magnifying-glass`), `lock` (aliases
+ * Since 3.22: `search` (alias `magnifying-glass`), `lock` (aliases
  * `lock-closed`, `locked`) and `device-tablet` are in the inline set, with
  * their filled glyphs; so are the glyphs lc-log-viewer, lc-code-block,
  * lc-copy-field and lc-kanban-board draw, which those components now register.
@@ -556,7 +556,7 @@ export const SearchLockTabletIcons: Story = {
 };
 
 /**
- * 3.22 (BA-7, AC-5): the life-os setup. The app registers `ICON_LOCK` and
+ * Since 3.22: registered icons in placeholder mode. The app registers `ICON_LOCK` and
  * `ICON_DEVICE_TABLET` with `unregistered: 'placeholder'`; the alias
  * `lock-closed` finds `ICON_LOCK`. No placeholder.
  */
@@ -569,7 +569,7 @@ export const RegisteredWithPlaceholderMode: Story = {
     docs: {
       description: {
         story:
-          '`provideLcIcons([ICON_LOCK, ICON_DEVICE_TABLET], { unregistered: \'placeholder\' })`, as in life-os. A decorative `lock` beside the text „Nur für dich“, `lock-closed` (alias, finds `ICON_LOCK`) labelled "Gesperrt" and `device-tablet` labelled "Tablet": each draws its glyph. Decorative icons are `aria-hidden`; labelled ones are `role="img"` with their name. An app that draws `lock` without registering `ICON_LOCK` gets the placeholder and a console warning naming the constant.',
+          '`provideLcIcons([ICON_LOCK, ICON_DEVICE_TABLET], { unregistered: \'placeholder\' })`. A decorative `lock` beside the text „Nur für dich“, `lock-closed` (alias, finds `ICON_LOCK`) labelled "Gesperrt" and `device-tablet` labelled "Tablet": each draws its glyph. Decorative icons are `aria-hidden`; labelled ones are `role="img"` with their name. An app that draws `lock` without registering `ICON_LOCK` gets the placeholder and a console warning naming the constant.',
       },
     },
   },
@@ -587,9 +587,9 @@ export const RegisteredWithPlaceholderMode: Story = {
 };
 
 /**
- * 3.40 (request 060, life-os G-HV1): the glyphs of the life areas on a public
- * website, registered as constants, at 20 and 24 px, labelled; on the page
- * and on a hero band (the icon takes the text colour).
+ * Since 3.40: the glyphs of the areas on a public website, registered as
+ * constants, at 20 and 24 px, labelled; on the page and on a hero band (the
+ * icon takes the text colour).
  */
 export const AreaIcons: Story = {
   name: 'Area Icons',
@@ -604,7 +604,7 @@ export const AreaIcons: Story = {
     docs: {
       description: {
         story:
-          '`shopping-bag` (shopping), `target` (goals), `heart` (health) and `gift` (people who matter) are in the inline set since 3.40: no request, prerendered. Register them with `ICON_SHOPPING_BAG`, `ICON_TARGET`, `ICON_HEART` and `ICON_GIFT`; Tabler has filled `heart` and `gift`, so `ICON_HEART_SOLID` and `ICON_GIFT_SOLID` exist too. ' +
+          '`shopping-bag` (material), `target` (goals), `heart` (favourites) and `gift` (events) are in the inline set since 3.40: no request, prerendered. Register them with `ICON_SHOPPING_BAG`, `ICON_TARGET`, `ICON_HEART` and `ICON_GIFT`; Tabler has filled `heart` and `gift`, so `ICON_HEART_SOLID` and `ICON_GIFT_SOLID` exist too. ' +
           'Each glyph at `sm` (20 px) and `md` (24 px), labelled (`role="img"` with its name; without a label pass `decorative`). On the band the glyphs take the white text colour.',
       },
     },
@@ -613,12 +613,12 @@ export const AreaIcons: Story = {
     moduleMetadata: { imports: [HeroComponent] },
     props: {
       glyphs: [
-        { name: 'shopping-bag', variant: 'outline', label: 'Einkäufe', constant: 'ICON_SHOPPING_BAG' },
+        { name: 'shopping-bag', variant: 'outline', label: 'Material', constant: 'ICON_SHOPPING_BAG' },
         { name: 'target', variant: 'outline', label: 'Ziele', constant: 'ICON_TARGET' },
-        { name: 'heart', variant: 'outline', label: 'Gesundheit', constant: 'ICON_HEART' },
-        { name: 'gift', variant: 'outline', label: 'Wichtige Menschen', constant: 'ICON_GIFT' },
-        { name: 'heart', variant: 'solid', label: 'Gesundheit', constant: 'ICON_HEART_SOLID' },
-        { name: 'gift', variant: 'solid', label: 'Wichtige Menschen', constant: 'ICON_GIFT_SOLID' },
+        { name: 'heart', variant: 'outline', label: 'Favoriten', constant: 'ICON_HEART' },
+        { name: 'gift', variant: 'outline', label: 'Wichtige Kontakte', constant: 'ICON_GIFT' },
+        { name: 'heart', variant: 'solid', label: 'Favoriten', constant: 'ICON_HEART_SOLID' },
+        { name: 'gift', variant: 'solid', label: 'Wichtige Kontakte', constant: 'ICON_GIFT_SOLID' },
       ],
       caption,
     },
@@ -633,7 +633,7 @@ export const AreaIcons: Story = {
             </li>
           }
         </ul>
-        <lc-hero title="Lebensbereiche" size="sm" [headingLevel]="2">
+        <lc-hero title="Bereiche" size="sm" [headingLevel]="2">
           <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px;">
             @for (g of glyphs; track g.constant) {
               <li style="display: flex; align-items: center; gap: 6px;">
@@ -652,7 +652,7 @@ const constantOf = (name: string, variant: string) =>
   `ICON_${name.toUpperCase().replace(/-/g, '_')}${variant === 'solid' ? '_SOLID' : ''}`;
 
 /**
- * 3.6 (AS-17): every constant of `@lifecorner/angular-ui-kit/icons` with its
+ * Since 3.6: every constant of `@lifecorner/angular-ui-kit/icons` with its
  * glyph — "which constant do I need for this name?".
  */
 export const IconConstants: Story = {
@@ -681,19 +681,19 @@ export const IconConstants: Story = {
 };
 
 /**
- * 3.11.1 (G-37): with the default colour lc-icon renders no `style`
- * attribute. The box takes its size from the `icon-<size>` class and the
- * glyph its colour from the parent's text (`color: inherit` in the stylesheet),
- * so it renders under a `style-src 'self'` CSP. A custom `color` is the one
- * opt-in that writes an inline colour.
+ * Since 3.11.1: with the default colour lc-icon renders no `style` attribute.
+ * The box takes its size from the `icon-<size>` class and the glyph its colour
+ * from the parent's text (`color: inherit` in the stylesheet), so it renders
+ * under a `style-src 'self'` CSP. A custom `color` is the one opt-in that
+ * writes an inline colour.
  */
 export const InheritedColor: Story = {
-  name: 'Inherited color, no inline style (3.11.1)',
+  name: 'Inherited color, no inline style (since 3.11.1)',
   parameters: {
     docs: {
       description: {
         story:
-          "3.11.1 (G-37): every icon here but the last two has the default `color` and renders **no `style` attribute** on `lc-icon`, its box or its `<svg>`, so a website under `style-src 'self'` (no `unsafe-inline`, no hashes) shows it as designed, before and after hydration. The size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the svg's `width`/`height` attributes; the colour from the parent: the page ink, secondary text, a link (`--color-link`) and error ink set by a class on the row. In forced-colors mode the glyph follows CanvasText, or LinkText in a link. The last two pass `color` (`var(--color-primary-500)`, `#FF5733`): an inline colour on the svg, set through CSSOM, which that CSP allows in the browser; in prerendered HTML it is a `style` attribute, which it blocks until the app hydrates. Under a strict CSP, colour the icon from your stylesheet instead, as the rows above do.",
+          "Since 3.11.1: every icon here but the last two has the default `color` and renders **no `style` attribute** on `lc-icon`, its box or its `<svg>`, so a website under `style-src 'self'` (no `unsafe-inline`, no hashes) shows it as designed, before and after hydration. The size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the svg's `width`/`height` attributes; the colour from the parent: the page ink, secondary text, a link (`--color-link`) and error ink set by a class on the row. In forced-colors mode the glyph follows CanvasText, or LinkText in a link. The last two pass `color` (`var(--color-primary-500)`, `#FF5733`): an inline colour on the svg, set through CSSOM, which that CSP allows in the browser; in prerendered HTML it is a `style` attribute, which it blocks until the app hydrates. Under a strict CSP, colour the icon from your stylesheet instead, as the rows above do.",
       },
     },
   },
@@ -736,7 +736,7 @@ export const InheritedColor: Story = {
   }),
 };
 
-/** 3.43 (request 063, usm-x row 18): an 18 px icon through the size hook. */
+/** Since 3.43: an 18 px icon through the size hook. */
 export const SizeHook: Story = {
   name: 'Size Hook',
   parameters: {
@@ -744,7 +744,7 @@ export const SizeHook: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, usm-x row 18): `--lc-icon-size` set on the `lc-icon` element sizes its box, here `style="--lc-icon-size: 18px"` on `size="sm"` icons in a dense rail. The drawn icon is 18 × 18 px; the svg\'s `width`/`height` attributes keep the size (20px), `lc-icon` writes no style of its own, and nothing moves in the prerendered HTML (the size is CSS). Right: the references at `sm` (20) and `xs` (16), and a wrapper with `--lc-icon-size: 18px` whose icon stays at 20 px: the hook does not inherit (in Firefox before 128 it does). Without the hook every size is as before.',
+          'Since 3.43: `--lc-icon-size` set on the `lc-icon` element sizes its box, here `style="--lc-icon-size: 18px"` on `size="sm"` icons in a dense rail. The drawn icon is 18 × 18 px; the svg\'s `width`/`height` attributes keep the size (20px), `lc-icon` writes no style of its own, and nothing moves in the prerendered HTML (the size is CSS). Right: the references at `sm` (20) and `xs` (16), and a wrapper with `--lc-icon-size: 18px` whose icon stays at 20 px: the hook does not inherit (in Firefox before 128 it does). Without the hook every size is as before.',
       },
     },
   },

@@ -26,22 +26,25 @@ export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 /**
  * Where the dialog sits.
- * - `center`: centred on every screen (3.2)
+ * - `center`: centred on every screen (since 3.2)
  * - `auto`: a bottom sheet below 640 px viewport width (full width, top
  *   corners rounded, above the safe-area inset, in thumb reach), centred above
  * - `sheet`: a bottom sheet on every screen
- * - `top` (3.44): anchored at `--lc-modal-top-offset` from the top (default
- *   `10dvh`, never less than the safe-area inset + 16 px), centred
+ * - `top` (since 3.44): anchored at `--lc-modal-top-offset` from the top
+ *   (default `10dvh`, never less than the safe-area inset + 16 px), centred
  *   horizontally; it grows downward only, so a command palette whose results
- *   grow keeps its top edge. The body scrolls inside once it reaches the
- *   bottom margin (16 px).
+ *   grow keeps its top edge. The body scrolls inside once it reaches the bottom
+ *   margin (16 px).
  */
 export type ModalPlacement = 'center' | 'auto' | 'sheet' | 'top';
 
-/** The dialog's background (3.63): `gradient` (the surface gradient, as before) or `plain` (only `--color-surface`). */
+/**
+ * The dialog's background (since 3.63): `gradient` (the surface gradient, as
+ * before) or `plain` (only `--color-surface`).
+ */
 export type ModalSurface = 'gradient' | 'plain';
 
-/** The body's padding (3.63): `default` (`--lc-density-padding-md`, as before) or `none`. */
+/** The body's padding (since 3.63): `default` (`--lc-density-padding-md`, as before) or `none`. */
 export type ModalBodyPadding = 'default' | 'none';
 
 /**
@@ -52,17 +55,17 @@ export type ModalBodyPadding = 'default' | 'none';
  * - Placement: centred, or a bottom sheet on phones (`placement="auto"`)
  * - Header and footer stay visible while the body scrolls; the close button
  *   is a 44 px target
- * - Focus trap for keyboard accessibility; `returnFocusTo` (3.34) names the
- *   element that gets the focus back after the dialog closed (WebKit doesn't
- *   focus a tapped button, so the one captured at open is `body`)
+ * - Focus trap for keyboard accessibility; `returnFocusTo` (since 3.34) names
+ *   the element that gets the focus back after the dialog closed (WebKit
+ *   doesn't focus a tapped button, so the one captured at open is `body`)
  * - Backdrop click and Escape key to close
  * - Two-way open binding
  * - Header, body, and footer content slots
  * - Optional close button
  * - Accessible with ARIA dialog role
- * - 3.63: `bodyPadding="none"` and `surface="plain"` let a chat or a list
- *   fill the body edge to edge on `--color-surface` (a sheet with a chat:
- *   set the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
+ * - Since 3.63: `bodyPadding="none"` and `surface="plain"` let a chat or a list
+ *   fill the body edge to edge on `--color-surface` (a sheet with a chat: set
+ *   the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
  *   `var(--lc-density-padding-md)`, the head's inline edge)
  *
  * @example
@@ -100,13 +103,13 @@ export class ModalComponent implements OnDestroy {
   size = input<ModalSize>('md');
 
   /**
-   * Where the dialog sits: `center` (3.2), `auto` — a bottom sheet below
+   * Where the dialog sits: `center` (since 3.2), `auto` — a bottom sheet below
    * 640 px viewport width and centred above — or `sheet` (always a bottom
    * sheet). The sheet spans the width, rounds its top corners, keeps clear of
    * `env(safe-area-inset-bottom)` and is at most 90 % of the dynamic viewport
-   * high; header and footer stay visible while the body scrolls. `top` (3.44)
-   * anchors the dialog at `--lc-modal-top-offset` (default `10dvh`) and lets
-   * it grow downward only. `full` size ignores it.
+   * high; header and footer stay visible while the body scrolls. `top`
+   * (since 3.44) anchors the dialog at `--lc-modal-top-offset` (default
+   * `10dvh`) and lets it grow downward only. `full` size ignores it.
    * @default 'center'
    */
   placement = input<ModalPlacement>('center');
@@ -148,42 +151,39 @@ export class ModalComponent implements OnDestroy {
   closeAriaLabel = input('Close modal');
 
   /**
-   * The body's padding (3.63, fragen-2026-12-15 row 18): `'none'` removes it
-   * in every placement (the gap between body children stays), so a chat or
-   * a list fills the body edge to edge; `'default'` keeps
-   * `--lc-density-padding-md`.
+   * The body's padding (since 3.63): `'none'` removes it in every placement
+   * (the gap between body children stays), so a chat or a list fills the body
+   * edge to edge; `'default'` keeps `--lc-density-padding-md`.
    * @default 'default'
    */
   bodyPadding = input<ModalBodyPadding>('default');
 
   /**
-   * The dialog's background (3.63, fragen-2026-12-15 row 18): `'plain'`
-   * paints only `--color-surface` (`background-image: none`), so a chat
-   * inside stands on the same ground; `'gradient'` keeps the surface
-   * gradient.
+   * The dialog's background (since 3.63): `'plain'` paints only
+   * `--color-surface` (`background-image: none`), so a chat inside stands on
+   * the same ground; `'gradient'` keeps the surface gradient.
    * @default 'gradient'
    */
   surface = input<ModalSurface>('gradient');
 
   /**
-   * Element that gets the focus back after the dialog closed (3.34), instead
-   * of the one that had it at open. Set it to the trigger: WebKit (Safari,
-   * every iOS browser) doesn't focus a tapped button, so the captured element
-   * is `body`. Applied after the next render, once the dialog has left the DOM
-   * and the focus trap has restored its captured element. This holds on every
-   * close: ×, Escape, backdrop, `open` false, `closeModal()`, and destroying an
-   * open modal. A custom-element host that can't take focus (`<lc-button>`)
-   * hands it to its first focusable descendant. Ignored when the element is no
-   * longer in the document or can't take focus; the captured element then
-   * keeps it. `null`: as before.
+   * Element that gets the focus back after the dialog closed (since 3.34),
+   * instead of the one that had it at open. Set it to the trigger: WebKit
+   * (Safari, every iOS browser) doesn't focus a tapped button, so the captured
+   * element is `body`. Applied after the next render, once the dialog has left
+   * the DOM and the focus trap has restored its captured element. This holds on
+   * every close: ×, Escape, backdrop, `open` false, `closeModal()`, and
+   * destroying an open modal. A custom-element host that can't take focus
+   * (`<lc-button>`) hands it to its first focusable descendant. Ignored when
+   * the element is no longer in the document or can't take focus; the captured
+   * element then keeps it. `null`: as before.
    * @default null
    */
   returnFocusTo = input<HTMLElement | null>(null);
 
   /**
-   * Element that gets the focus when the dialog opens (3.53, finance-
-   * intelligence benutzer row 1), instead of the first focusable one: an
-   * element inside the dialog, or a CSS selector matched inside it. A
+   * Element that gets the focus when the dialog opens (since 3.53),
+   * instead of the first focusable one: an element inside the dialog, or a CSS selector matched inside it. A
    * custom-element host (`lc-button`) hands it to its first focusable
    * descendant. Ignored when nothing matches or it can't take focus. Read at
    * every opening. `null`: as before.
@@ -222,7 +222,7 @@ export class ModalComponent implements OnDestroy {
    */
   protected modalClasses = computed(() => {
     let cls = `lc-modal lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
-    // 3.63: classes only for non-default values, so the default DOM is as before.
+    // Since 3.63: classes only for non-default values, so the default DOM is as before.
     if (this.surface() === 'plain') cls += ' lc-modal--plain';
     if (this.bodyPadding() === 'none') cls += ' lc-modal--body-flush';
     return cls;
@@ -243,7 +243,7 @@ export class ModalComponent implements OnDestroy {
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
   /** Node injector: the initial focus is dropped when the modal goes before it renders. */
   private readonly injector = inject(Injector);
-  /** The element that carries `cdkFocusInitial` for this opening (3.53). */
+  /** The element that carries `cdkFocusInitial` for this opening (since 3.53). */
   private initialFocusTarget: HTMLElement | null = null;
 
   constructor() {
@@ -301,9 +301,9 @@ export class ModalComponent implements OnDestroy {
   }
 
   /**
-   * Enter and Space on the × (3.44, usm-x row 22): handled on keydown and
-   * marked handled (`preventDefault` + `stopPropagation`), so neither a page
-   * listener nor a form's default action behind the dialog sees the key.
+   * Enter and Space on the × (since 3.44): handled on keydown and marked
+   * handled (`preventDefault` + `stopPropagation`), so neither a page listener
+   * nor a form's default action behind the dialog sees the key.
    */
   protected onCloseKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -313,11 +313,11 @@ export class ModalComponent implements OnDestroy {
   }
 
   /**
-   * Escape closes the modal only while it is the top-most overlay; the event
-   * is consumed either way so overlays underneath stay open. 3.44 (usm-x row
-   * 22): it is also marked handled (`preventDefault`), also with
-   * `closeOnEscape` false, so a page listener can tell (`defaultPrevented`)
-   * and a search field inside doesn't clear itself first.
+   * Escape closes the modal only while it is the top-most overlay; the event is
+   * consumed either way so overlays underneath stay open. Since 3.44: it is
+   * also marked handled (`preventDefault`), also with `closeOnEscape` false, so
+   * a page listener can tell (`defaultPrevented`) and a search field inside
+   * doesn't clear itself first.
    */
   @HostListener('document:keydown', ['$event'])
   protected onDocumentKeydown(event: KeyboardEvent): void {
@@ -333,7 +333,7 @@ export class ModalComponent implements OnDestroy {
   /**
    * Show the modal. Focus is moved inside and restored on close by the
    * template's `cdkTrapFocus` / `cdkTrapFocusAutoCapture`, then given to
-   * `returnFocusTo` when set (3.34).
+   * `returnFocusTo` when set (since 3.34).
    */
   private showModal(): void {
     if (!this.shown && untracked(this.initialFocus) !== null) this.scheduleInitialFocus();
@@ -388,12 +388,12 @@ export class ModalComponent implements OnDestroy {
   }
 
   /**
-   * Moves the focus to `initialFocus` once the dialog has rendered (3.53).
-   * The target also gets `cdkFocusInitial` for this opening, so the focus
-   * trap's own initial focus (`cdkTrapFocusAutoCapture`, an after-render step
-   * as well) lands on it whichever runs first. A target that can't take the
-   * focus loses the attribute, and the trap focuses the first focusable
-   * element as before.
+   * Moves the focus to `initialFocus` once the dialog has rendered
+   * (since 3.53). The target also gets `cdkFocusInitial` for this opening, so
+   * the focus trap's own initial focus (`cdkTrapFocusAutoCapture`, an
+   * after-render step as well) lands on it whichever runs first. A target that
+   * can't take the focus loses the attribute, and the trap focuses the first
+   * focusable element as before.
    */
   private scheduleInitialFocus(): void {
     afterNextRender(

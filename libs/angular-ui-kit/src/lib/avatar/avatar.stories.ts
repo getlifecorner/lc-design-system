@@ -18,16 +18,16 @@ const meta: Meta<AvatarComponent> = {
       control: 'select',
       options: [undefined, 'online', 'offline', 'away', 'busy'],
       description:
-        'Shows a dot for user presence, a shape per status (3.59, request 082 X-1): online solid, away crescent, busy bar, offline hollow, each at least 3:1 against its ring. The status word is announced after the name (`statusLabels`, request 082 O13): „David Park, online“',
+        'Shows a dot for user presence, a shape per status (since 3.59): online solid, away crescent, busy bar, offline hollow, each at least 3:1 against its ring. The status word is announced after the name (`statusLabels`): „Jonas Weber, online“',
       table: { defaultValue: { summary: 'undefined' } },
     },
     statusLabels: {
       control: 'object',
       description:
-        "3.59 (request 082 O13): the status words after the name in the accessible name, over the English defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy). German: `{ online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' }`. Only read with a `status`",
+        "Since 3.59: the status words after the name in the accessible name, over the English defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy). German: `{ online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' }`. Only read with a `status`",
       table: { defaultValue: { summary: '{}' } },
     },
-    name: { description: 'Full name — initials are extracted automatically (e.g. "John Doe" → "JD")' },
+    name: { description: 'Full name — initials are extracted automatically (e.g. "Clara Bennett" → "CB")' },
     src: { description: 'URL for the avatar image. Falls back to initials if the image fails to load' },
     color: {
       control: 'select',
@@ -53,20 +53,20 @@ const meta: Meta<AvatarComponent> = {
       control: 'inline-radio',
       options: ['initials', 'person'],
       description:
-        "3.15: what shows without an image and without a `name`. `'initials'`: \"?\" (as before). `'person'`: a person glyph (60 % of the circle, `--color-neutral-700` on `--color-neutral-300`; 7.00:1 light, 6.10:1 dark), neutral whatever the `color`. A `name` still shows its initials; a failed image falls back to the person",
+        "Since 3.15: what shows without an image and without a `name`. `'initials'`: \"?\" (as before). `'person'`: a person glyph (60 % of the circle, `--color-neutral-700` on `--color-neutral-300`; 7.00:1 light, 6.10:1 dark), neutral whatever the `color`. A `name` still shows its initials; a failed image falls back to the person",
       table: { defaultValue: { summary: "'initials'" } },
     },
     shape: {
       control: 'inline-radio',
       options: ['circle', 'square'],
       description:
-        "3.48 (usm-x row 65): `'square'` draws a rounded square (`--lc-avatar-square-radius`, default 25 %: 6/8/10/12/16 px at xs…xl) for a thing (a ticket, a CI) beside round people; image, ring and person glyph follow it, colours are unchanged",
+        "Since 3.48: `'square'` draws a rounded square (`--lc-avatar-square-radius`, default 25 %: 6/8/10/12/16 px at xs…xl) for a thing (a ticket, a CI) beside round people; image, ring and person glyph follow it, colours are unchanged",
       table: { defaultValue: { summary: "'circle'" } },
     },
     letters: {
       control: 'text',
       description:
-        "3.50 (usm-x row 81): letters shown instead of the name's initials, e.g. `'IN'` or `'CRM'` (at most 3, three at 0.75 em); the accessible name stays `alt` / `name`. Empty: the initials of `name`",
+        "Since 3.50: letters shown instead of the name's initials, e.g. `'IN'` or `'CRM'` (at most 3, three at 0.75 em); the accessible name stays `alt` / `name`. Empty: the initials of `name`",
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -85,7 +85,7 @@ Avatar component for circular user representation.
 - Member colours (\`color\`: \`member-1\` … \`member-6\`) with white initials — colour is never the only cue, the initials and the name stay
 - \`ring\`: a gap in the page colour, for stacks and avatars on tints
 - Accessible with alt text support
-- The \`<img>\` carries the size's px as \`width\`/\`height\` (xs 24, sm 32, md 40, lg 48, xl 64; 3.11.2, G-40), and \`loading="lazy"\` defers an avatar below the fold
+- The \`<img>\` carries the size's px as \`width\`/\`height\` (xs 24, sm 32, md 40, lg 48, xl 64; since 3.11.2), and \`loading="lazy"\` defers an avatar below the fold
 `,
       },
     },
@@ -97,20 +97,20 @@ type Story = StoryObj<AvatarComponent>;
 
 export const WithInitials: Story = {
   name: 'Initials',
-  args: { name: 'Sarah Connor', size: 'md' },
+  args: { name: 'Clara Bennett', size: 'md' },
 };
 
 export const WithImage: Story = {
   name: 'Image',
-  args: { src: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', alt: 'Sarah Connor', name: 'Sarah Connor', size: 'md' },
+  args: { src: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', alt: 'Clara Bennett', name: 'Clara Bennett', size: 'md' },
 };
 
 export const OnlineStatus: Story = {
-  args: { name: 'David Park', size: 'md', status: 'online' },
+  args: { name: 'Jonas Weber', size: 'md', status: 'online' },
 };
 
 export const BusyStatus: Story = {
-  args: { name: 'Maria Garcia', size: 'md', status: 'busy' },
+  args: { name: 'Nora Castellan', size: 'md', status: 'busy' },
 };
 
 export const AllSizes: Story = {
@@ -119,23 +119,23 @@ export const AllSizes: Story = {
     template: `
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="text-align: center;">
-          <lc-avatar name="Anna Bell" size="xs"></lc-avatar>
+          <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xs</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar name="Ben Carter" size="sm"></lc-avatar>
+          <lc-avatar name="Ben Ito" size="sm"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">sm</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar name="Clara Davis" size="md"></lc-avatar>
+          <lc-avatar name="Clara Bennett" size="md"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">md</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar name="Daniel Evans" size="lg"></lc-avatar>
+          <lc-avatar name="Jonas Weber" size="lg"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">lg</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar name="Emma Fischer" size="xl"></lc-avatar>
+          <lc-avatar name="Nora Castellan" size="xl"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xl</div>
         </div>
       </div>`,
@@ -173,30 +173,30 @@ export const TeamList: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
-          <lc-avatar name="Alice Johnson" size="md" status="online"></lc-avatar>
+          <lc-avatar name="Marlene Lindqvist" size="md" status="online"></lc-avatar>
           <div>
-            <div style="font-weight: 500;">Alice Johnson</div>
+            <div style="font-weight: 500;">Marlene Lindqvist</div>
             <div style="font-size: 12px; color: var(--color-text-secondary);">Product Manager</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
-          <lc-avatar name="Bob Williams" size="md" status="busy"></lc-avatar>
+          <lc-avatar name="Ben Ito" size="md" status="busy"></lc-avatar>
           <div>
-            <div style="font-weight: 500;">Bob Williams</div>
+            <div style="font-weight: 500;">Ben Ito</div>
             <div style="font-size: 12px; color: var(--color-text-secondary);">Senior Engineer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
-          <lc-avatar name="Carol Martinez" size="md" status="away"></lc-avatar>
+          <lc-avatar name="Aylin Demir" size="md" status="away"></lc-avatar>
           <div>
-            <div style="font-weight: 500;">Carol Martinez</div>
+            <div style="font-weight: 500;">Aylin Demir</div>
             <div style="font-size: 12px; color: var(--color-text-secondary);">UX Designer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
-          <lc-avatar name="Dan Lee" size="md" status="offline"></lc-avatar>
+          <lc-avatar name="Jonas Weber" size="md" status="offline"></lc-avatar>
           <div>
-            <div style="font-weight: 500;">Dan Lee</div>
+            <div style="font-weight: 500;">Jonas Weber</div>
             <div style="font-size: 12px; color: var(--color-text-secondary);">QA Engineer</div>
           </div>
         </div>
@@ -217,29 +217,29 @@ export const AvatarStack: Story = {
   }),
 };
 
-/** The six member colours (LK-7) in join order, white initials on each. */
+/** The six member colours in join order, white initials on each. */
 export const MemberColors: Story = {
   render: () => ({
     template: `
       <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <lc-avatar name="Johanna Apfelbaum" color="member-1" />
-        <lc-avatar name="Tom Ek" color="member-2" />
-        <lc-avatar name="Lena Morgen" color="member-3" />
-        <lc-avatar name="Ole Sand" color="member-4" />
-        <lc-avatar name="Bea Kraus" color="member-5" />
-        <lc-avatar name="Kai Stein" color="member-6" />
+        <lc-avatar name="Marlene Lindqvist" color="member-1" />
+        <lc-avatar name="Ben Ito" color="member-2" />
+        <lc-avatar name="Aylin Demir" color="member-3" />
+        <lc-avatar name="Jonas Weber" color="member-4" />
+        <lc-avatar name="Nora Castellan" color="member-5" />
+        <lc-avatar name="Ravi Menon" color="member-6" />
       </div>`,
   }),
 };
 
 /** A member colour with the ring, as in a stack on the page. */
 export const MemberWithRing: Story = {
-  args: { name: 'Tom Ek', size: 'lg', color: 'member-2', ring: true },
+  args: { name: 'Ben Ito', size: 'lg', color: 'member-2', ring: true },
 };
 
 /**
- * The image at every size (3.11.2, G-40): the `<img>` carries the size's px
- * as `width`/`height`, equal to the box.
+ * The image at every size (since 3.11.2): the `<img>` carries the size's px as
+ * `width`/`height`, equal to the box.
  */
 export const ImageSizes: Story = {
   name: 'Image Size Comparison',
@@ -247,23 +247,23 @@ export const ImageSizes: Story = {
     template: `
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="text-align: center;">
-          <lc-avatar src="/assets/lifecorner-emblem.svg" alt="LifeCorner" size="xs"></lc-avatar>
+          <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="xs"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xs</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar src="/assets/lifecorner-emblem.svg" alt="LifeCorner" size="sm"></lc-avatar>
+          <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="sm"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">sm</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar src="/assets/lifecorner-emblem.svg" alt="LifeCorner" size="md"></lc-avatar>
+          <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="md"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">md</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar src="/assets/lifecorner-emblem.svg" alt="LifeCorner" size="lg"></lc-avatar>
+          <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="lg"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">lg</div>
         </div>
         <div style="text-align: center;">
-          <lc-avatar src="/assets/lifecorner-emblem.svg" alt="LifeCorner" size="xl"></lc-avatar>
+          <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="xl"></lc-avatar>
           <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xl</div>
         </div>
       </div>`,
@@ -278,10 +278,10 @@ export const ImageSizes: Story = {
   },
 };
 
-/** `loading="lazy"` for an avatar below the fold (3.11.2, G-40). */
+/** `loading="lazy"` for an avatar below the fold (since 3.11.2). */
 export const LazyImage: Story = {
   name: 'Lazy Image',
-  args: { src: '/assets/lifecorner-emblem.svg', alt: 'LifeCorner', name: 'Life Corner', size: 'lg', loading: 'lazy' },
+  args: { src: '/sample/portrait.svg', alt: 'Clara Bennett', name: 'Clara Bennett', size: 'lg', loading: 'lazy' },
   parameters: {
     docs: {
       description: {
@@ -292,7 +292,7 @@ export const LazyImage: Story = {
   },
 };
 
-/** 3.15 (finance-intelligence app-shell-prove 5): a person instead of "?" when there is no name. */
+/** Since 3.15: a person instead of "?" when there is no name. */
 export const PersonFallback: Story = {
   args: { fallback: 'person' },
   parameters: {
@@ -315,7 +315,7 @@ export const PersonFallback: Story = {
           <lc-avatar size="xl" [fallback]="fallback" />
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <lc-avatar size="lg" name="Rita Berger" [fallback]="fallback" />
+          <lc-avatar size="lg" name="Clara Bennett" [fallback]="fallback" />
           <lc-avatar size="lg" color="member-1" [fallback]="fallback" />
           <lc-avatar size="lg" src="/assets/avatar-does-not-exist.png" [fallback]="fallback" />
           <lc-avatar size="lg" [decorative]="true" [fallback]="fallback" />
@@ -325,7 +325,7 @@ export const PersonFallback: Story = {
 };
 
 /**
- * 3.45 (usm-x row 37): an app's identity colours through `--lc-avatar-bg` and
+ * Since 3.45: an app's identity colours through `--lc-avatar-bg` and
  * `--lc-avatar-color`, on the avatar itself or on any ancestor.
  */
 export const IdentityColours: Story = {
@@ -343,23 +343,23 @@ export const IdentityColours: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-          <lc-avatar size="lg" name="Johanna Apfelbaum" style="--lc-avatar-bg: var(--color-secondary-fill); --lc-avatar-color: var(--color-on-secondary);" />
-          <lc-avatar size="lg" name="Tom Ek" style="--lc-avatar-bg: var(--color-surface-selected); --lc-avatar-color: var(--color-on-surface-selected);" />
+          <lc-avatar size="lg" name="Marlene Lindqvist" style="--lc-avatar-bg: var(--color-secondary-fill); --lc-avatar-color: var(--color-on-secondary);" />
+          <lc-avatar size="lg" name="Ben Ito" style="--lc-avatar-bg: var(--color-surface-selected); --lc-avatar-color: var(--color-on-surface-selected);" />
         </div>
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; --lc-avatar-bg: var(--color-surface-selected); --lc-avatar-color: var(--color-on-surface-selected);">
-          <lc-avatar size="lg" name="Lena Morgen" />
-          <lc-avatar size="lg" name="Ole Sand" color="member-3" />
+          <lc-avatar size="lg" name="Aylin Demir" />
+          <lc-avatar size="lg" name="Jonas Weber" color="member-3" />
           <lc-avatar size="lg" fallback="person" />
         </div>
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-          <lc-avatar size="lg" name="Bea Kraus" />
-          <lc-avatar size="lg" name="Kai Stein" color="member-1" />
+          <lc-avatar size="lg" name="Nora Castellan" />
+          <lc-avatar size="lg" name="Ravi Menon" color="member-1" />
         </div>
       </div>`,
   }),
 };
 
-/** 3.45 (usm-x row 37): the one initials rule, `avatarInitials(name)`. */
+/** Since 3.45: the one initials rule, `avatarInitials(name)`. */
 export const InitialsRule: Story = {
   name: 'Initials Rule',
   parameters: {
@@ -373,7 +373,7 @@ export const InitialsRule: Story = {
   },
   render: () => ({
     props: {
-      rows: ['Lena Maria Brandt', 'tom ek', 'Administrator', '  Kai   von Stein  ', ''].map((name) => ({
+      rows: ['Aylin Maria Demir', 'ben ito', 'Administrator', '  Kai   von Stein  ', ''].map((name) => ({
         name,
         initials: avatarInitials(name),
       })),
@@ -390,14 +390,14 @@ export const InitialsRule: Story = {
   }),
 };
 
-/** 3.48 (request 068, usm-x row 65): things wear a rounded square beside round people. */
+/** Since 3.48: things wear a rounded square beside round people. */
 export const SquareShape: Story = {
   name: 'Square Shape',
   parameters: {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 65): `shape="square"` at every size with an image, initials (a ticket „T4“, a member colour) and the person fallback; the round person avatar on the left of each row for comparison. The radius is 25 % of the box (6/8/10/12/16 px at xs…xl, `--lc-avatar-square-radius`); the ring follows it; colours and the initials\' contrast are unchanged.',
+          'Since 3.48: `shape="square"` at every size with an image, initials (a ticket „T4“, a member colour) and the person fallback; the round person avatar on the left of each row for comparison. The radius is 25 % of the box (6/8/10/12/16 px at xs…xl, `--lc-avatar-square-radius`); the ring follows it; colours and the initials\' contrast are unchanged.',
       },
     },
     controls: { include: [] },
@@ -408,8 +408,8 @@ export const SquareShape: Story = {
       <div lang="de" style="display: grid; gap: 16px;">
         @for (size of sizes; track size) {
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-            <lc-avatar [size]="size" name="Lena Brandt" color="member-1" />
-            <lc-avatar [size]="size" shape="square" src="/assets/lifecorner-emblem.svg" alt="Server LC-01" />
+            <lc-avatar [size]="size" name="Aylin Demir" color="member-1" />
+            <lc-avatar [size]="size" shape="square" src="/sample/mark.svg" alt="Server FH-01" />
             <lc-avatar [size]="size" shape="square" name="T4" alt="Ticket 4711" />
             <lc-avatar [size]="size" shape="square" name="Change Request" color="member-4" [ring]="true" />
             <lc-avatar [size]="size" shape="square" fallback="person" />
@@ -419,14 +419,14 @@ export const SquareShape: Story = {
   }),
 };
 
-/** 3.50 (request 071, usm-x row 81): a key („IN“, „CI“, „CRM“) instead of the name's initials. */
+/** Since 3.50: a key („IN“, „CI“, „CRM“) instead of the name's initials. */
 export const SquareLetters: Story = {
   name: 'Square Letters',
   parameters: {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 81): `letters` shows a key instead of the initials of `name`: „IN“ (Incident), „CI“ (Configuration Item), „CRM“ (three letters at 0.75 em, so they fit every size). Square and circle, neutral and member colours, every size. The accessible name stays `alt` / `name` („Incident Nord“), not the letters.',
+          'Since 3.50: `letters` shows a key instead of the initials of `name`: „IN“ (Incident), „CI“ (Configuration Item), „CRM“ (three letters at 0.75 em, so they fit every size). Square and circle, neutral and member colours, every size. The accessible name stays `alt` / `name` („Incident Nord“), not the letters.',
       },
     },
     controls: { include: [] },
@@ -448,14 +448,14 @@ export const SquareLetters: Story = {
   }),
 };
 
-/** 3.59 (request 082 O13): the status word follows the name in the accessible name, in German. */
+/** Since 3.59: the status word follows the name in the accessible name, in German. */
 export const StatusLabelsDe: Story = {
   name: 'Status Labels (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.59 (request 082 O13): the status word follows the name in the avatar\'s accessible name („Jonas Weber, abwesend“). `statusLabels` gives the German words; the dot itself is hidden from assistive technology.',
+          'Since 3.59: the status word follows the name in the avatar\'s accessible name („Jonas Weber, abwesend“). `statusLabels` gives the German words; the dot itself is hidden from assistive technology.',
       },
     },
     controls: { include: [] },
@@ -464,10 +464,10 @@ export const StatusLabelsDe: Story = {
     props: {
       labels: { online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' },
       people: [
-        { name: 'Lena Brandt', status: 'online', role: 'Produktmanagerin' },
-        { name: 'Jonas Weber', status: 'away', role: 'Softwareentwickler' },
-        { name: 'Aylin Demir', status: 'busy', role: 'UX-Designerin' },
-        { name: 'Tom Ek', status: 'offline', role: 'Qualitätssicherung' },
+        { name: 'Aylin Demir', status: 'online', role: 'Landschaftsarchitektin' },
+        { name: 'Jonas Weber', status: 'away', role: 'Bauleiter' },
+        { name: 'Nora Castellan', status: 'busy', role: 'Buchhalterin' },
+        { name: 'Ben Ito', status: 'offline', role: 'Projektleiter' },
       ],
     },
     template: `
@@ -485,14 +485,14 @@ export const StatusLabelsDe: Story = {
   }),
 };
 
-/** 3.59 (request 082 X-1): the status dot at every size, square, on a member colour and on an image. */
+/** Since 3.59: the status dot at every size, square, on a member colour and on an image. */
 export const StatusSizes: Story = {
   name: 'Status Sizes',
   parameters: {
     docs: {
       description: {
         story:
-          '3.59 (request 082 X-1, WCAG 1.4.1 / 1.4.11): each status has its own shape (online solid, away crescent, busy bar, offline hollow) and holds 3:1 against its ring in both themes; in forced colours the shapes stay. The dot shows whole over the edge of the disc. Rows: xs–xl, a square lg, an lg on an identity colour (`--lc-avatar-bg`) and lg images.',
+          'Since 3.59 (WCAG 1.4.1 / 1.4.11): each status has its own shape (online solid, away crescent, busy bar, offline hollow) and holds 3:1 against its ring in both themes; in forced colours the shapes stay. The dot shows whole over the edge of the disc. Rows: xs–xl, a square lg, an lg on an identity colour (`--lc-avatar-bg`) and lg images.',
       },
     },
     controls: { include: [] },
@@ -501,7 +501,7 @@ export const StatusSizes: Story = {
     props: {
       statuses: ['online', 'away', 'busy', 'offline'],
       sizes: ['xs', 'sm', 'md', 'lg', 'xl'],
-      names: { online: 'Lena Brandt', away: 'Jonas Weber', busy: 'Aylin Demir', offline: 'Tom Ek' },
+      names: { online: 'Aylin Demir', away: 'Jonas Weber', busy: 'Nora Castellan', offline: 'Ben Ito' },
       headers: { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' },
     },
     template: `
@@ -521,7 +521,7 @@ export const StatusSizes: Story = {
           <lc-avatar size="lg" style="--lc-avatar-bg: var(--color-member-3); --lc-avatar-color: var(--color-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
         }
         @for (status of statuses; track status) {
-          <lc-avatar size="lg" src="/assets/lifecorner-emblem.svg" alt="LifeCorner" [name]="names[status]" [status]="status"></lc-avatar>
+          <lc-avatar size="lg" src="/sample/portrait.svg" alt="Clara Bennett" [name]="names[status]" [status]="status"></lc-avatar>
         }
       </div>`,
   }),

@@ -68,7 +68,7 @@ const panelContent = /* HTML */ `
       Layout rhythm cascades from the wrapper's <code>data-density</code>.
     </p>
 
-    <lc-input label="Full name" placeholder="Jane Doe"></lc-input>
+    <lc-input label="Full name" placeholder="Clara Bennett"></lc-input>
     <lc-input label="Email" placeholder="jane@example.com" style="margin-top:.75rem;display:block"></lc-input>
 
     <div style="margin-top:1rem;display:flex;gap:.5rem;justify-content:flex-end">
@@ -99,7 +99,7 @@ const panelContent = /* HTML */ `
   ></lc-pagination>
 `;
 
-// 3.60 (request 083, AC-3): the three densities keep their accent as a border, from theme tokens.
+// Since 3.60: the three densities keep their accent as a border, from theme tokens.
 const COMPACT = 'var(--color-border-strong)';
 const COSY = 'var(--color-info-default)';
 const COMFORTABLE = 'var(--color-success-default)';

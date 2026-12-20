@@ -4,8 +4,8 @@ export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type AvatarStatus = 'online' | 'offline' | 'away' | 'busy';
 
 /**
- * 3.59 (request 082 O13): the status words that follow the name in the
- * avatar's accessible name („David Park, online“).
+ * Since 3.59: the status words that follow the name in the avatar's accessible
+ * name („David Park, online“).
  */
 export type AvatarStatusLabels = Record<AvatarStatus, string>;
 
@@ -18,14 +18,14 @@ export const DEFAULT_AVATAR_STATUS_LABELS: Readonly<AvatarStatusLabels> = {
 };
 
 /**
- * How the browser loads the image (3.11.2, G-40). The same union as
+ * How the browser loads the image (since 3.11.2). The same union as
  * `CharacterLoading`, kept separate because entries don't import each other.
  * - `eager`: no attribute, the browser default.
  * - `lazy`: `loading="lazy"`, for an avatar below the fold.
  */
 export type AvatarLoading = 'eager' | 'lazy';
 
-/** The box of each size in px at 100 % text, written as the `<img>` `width`/`height` (G-40). */
+/** The box of each size in px at 100 % text, written as the `<img>` `width`/`height`. */
 const AVATAR_PX: Readonly<Record<AvatarSize, number>> = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 };
 
 /**
@@ -45,14 +45,14 @@ export type AvatarColor =
   | 'member-6';
 
 /**
- * What `lc-avatar` shows with no image and no name (3.15).
+ * What `lc-avatar` shows with no image and no name (since 3.15).
  * - `initials`: "?"
  * - `person`: a person symbol on a neutral disc (`--color-neutral-300`, glyph
  *   `--color-neutral-700`; `color` is ignored while it shows)
  */
 export type AvatarFallback = 'initials' | 'person';
 
-/** 3.48 (usm-x row 65): a round avatar (a person) or a rounded square (a thing). */
+/** Since 3.48: a round avatar (a person) or a rounded square (a thing). */
 export type AvatarShape = 'circle' | 'square';
 
 /** The six member colours in their order (`AvatarColor` without `default`). */
@@ -66,12 +66,11 @@ export const AVATAR_MEMBER_COLORS: readonly AvatarColor[] = [
 ];
 
 /**
- * The kit's initials rule (3.45, usm-x row 37), used by `lc-avatar`,
- * `lc-avatar-group` and `lc-header`: the first letter of the first and of the
- * last whitespace-separated word, upper case (`'Lena Maria Brandt'` → `'LB'`);
- * one word → its first letter (`'Admin'` → `'A'`); empty or only spaces →
- * `'?'`. Use it wherever the app shows initials next to the kit's, so they
- * match.
+ * The kit's initials rule (since 3.45), used by `lc-avatar`, `lc-avatar-group`
+ * and `lc-header`: the first letter of the first and of the last
+ * whitespace-separated word, upper case (`'Lena Maria Brandt'` → `'LB'`); one
+ * word → its first letter (`'Admin'` → `'A'`); empty or only spaces → `'?'`.
+ * Use it wherever the app shows initials next to the kit's, so they match.
  */
 export function avatarInitials(name: string | undefined): string {
   if (!name || name.trim() === '') {
@@ -102,7 +101,7 @@ export function avatarInitials(name: string | undefined): string {
 }
 
 /**
- * Kit-internal name of {@link avatarInitials} (AS-33).
+ * Kit-internal name of {@link avatarInitials}.
  * @deprecated Since 3.45: use `avatarInitials`.
  */
 export const ɵavatarInitials = avatarInitials;
@@ -119,14 +118,14 @@ export const ɵavatarInitials = avatarInitials;
  * - `ring`: a gap in the page colour around the avatar, for stacks and for
  *   avatars on images or tints
  * - Accessible with alt text support
- * - `fallback="person"`: a person symbol on a neutral disc instead of "?"
- *   when there is no name (3.15)
+ * - `fallback="person"`: a person symbol on a neutral disc instead of "?" when
+ *   there is no name (since 3.15)
  *
  * @example
  * ```html
  * <lc-avatar src="https://example.com/avatar.jpg" alt="John Doe" />
  * <lc-avatar name="John Doe" status="online" size="lg" />
- * <lc-avatar name="Tom Ek" color="member-2" [ring]="true" />
+ * <lc-avatar name="Ben Ito" color="member-2" [ring]="true" />
  * ```
  */
 @Component({
@@ -165,32 +164,31 @@ export class AvatarComponent {
 
   /**
    * Status indicator. Shown as a dot with its own shape: online solid, away
-   * crescent, busy bar, offline hollow. 3.59 (request 082 O13): the status
-   * word follows the name in the accessible name („David Park, online“; words
-   * from `statusLabels`). With `decorative`, put the status into the
-   * control's own name.
+   * crescent, busy bar, offline hollow. Since 3.59: the status word follows the
+   * name in the accessible name („David Park, online“; words from
+   * `statusLabels`). With `decorative`, put the status into the control's own
+   * name.
    * @default undefined
    */
   status = input<AvatarStatus>();
 
   /**
-   * 3.59 (request 082 O13): the status words that follow the name in the
-   * avatar's accessible name („David Park, online“), over the English
-   * defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy).
-   * German: `{ online: 'online', offline: 'offline', away: 'abwesend',
-   * busy: 'beschäftigt' }`. Only read with a `status`. A status left out, or
-   * given as `undefined`, `''` or only spaces, keeps its English word
-   * (request 082 N-6).
+   * Since 3.59: the status words that follow the name in the avatar's
+   * accessible name („David Park, online“), over the English defaults
+   * (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy). German: `{
+   * online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt'
+   * }`. Only read with a `status`. A status left out, or given as `undefined`,
+   * `''` or only spaces, keeps its English word.
    * @default {}
    */
   statusLabels = input<Partial<AvatarStatusLabels>>({});
 
   /**
    * Background of the initials: `default` (neutral) or a member colour
-   * `member-1` … `member-6` with white initials (LK-7). For an app's own
-   * identity colours (3.45) set `--lc-avatar-bg` and `--lc-avatar-color` on
-   * the avatar or an ancestor; they replace the disc and initials colour of
-   * any `color` (not of the `person` fallback). Defaults: neutral
+   * `member-1` … `member-6` with white initials. For an app's own identity
+   * colours (since 3.45) set `--lc-avatar-bg` and `--lc-avatar-color` on the
+   * avatar or an ancestor; they replace the disc and initials colour of any
+   * `color` (not of the `person` fallback). Defaults: neutral
    * `--color-surface-hover` / `--color-text-secondary`, member
    * `--color-member-N` / `--color-on-member`. Pick a pair at 4.5:1 or more.
    * @default 'default'
@@ -208,7 +206,7 @@ export class AvatarComponent {
   /**
    * Hide the avatar from assistive technology (no `img` role, no label), for
    * avatars inside a control that has its own accessible name — e.g. a menu
-   * button labelled "Menu for Tom Ek".
+   * button labelled "Menu for Ben Ito".
    */
   decorative = input<boolean>(false);
 
@@ -222,20 +220,19 @@ export class AvatarComponent {
   fallback = input<AvatarFallback>('initials');
 
   /**
-   * 3.48 (usm-x row 65): `'square'` draws a rounded square (radius
-   * `--lc-avatar-square-radius`, default `25%`: 6/8/10/12/16 px at xs…xl),
-   * for a thing (a ticket, a CI) beside round person avatars; the image, the
-   * ring and the person glyph's box follow it. Colours are unchanged.
+   * Since 3.48: `'square'` draws a rounded square (radius
+   * `--lc-avatar-square-radius`, default `25%`: 6/8/10/12/16 px at xs…xl), for
+   * a thing (a ticket, a CI) beside round person avatars; the image, the ring
+   * and the person glyph's box follow it. Colours are unchanged.
    * @default 'circle'
    */
   shape = input<AvatarShape>('circle');
 
   /**
-   * 3.50 (usm-x row 81): letters shown instead of the name's initials, e.g.
-   * `'IN'` for an incident or `'CRM'` on a square avatar; at most 3
-   * characters (more are cut), 3 at 0.75 em so they fit every size. The
-   * accessible name stays `alt`, then `name`, then "Avatar". `''`: the
-   * initials of `name` as before.
+   * Since 3.50: letters shown instead of the name's initials, e.g. `'IN'` for
+   * an incident or `'CRM'` on a square avatar; at most 3 characters (more are
+   * cut), 3 at 0.75 em so they fit every size. The accessible name stays `alt`,
+   * then `name`, then "Avatar". `''`: the initials of `name` as before.
    * @default ''
    */
   letters = input<string>('');
@@ -297,20 +294,20 @@ export class AvatarComponent {
 
   /**
    * The box's accessible name: `ariaLabel()`, then the status word after a
-   * comma when there is a `status` (request 082 O13; the dot is hidden).
+   * comma when there is a `status` (the dot is hidden).
    */
   protected readonly accessibleName = computed(() => {
     const status = this.status();
     if (!status) {
       return this.ariaLabel();
     }
-    // A missing or blank word keeps the English default (request 082 N-6).
+    // A missing or blank word keeps the English default.
     const given = this.statusLabels()?.[status];
     const word = typeof given === 'string' && given.trim() !== '' ? given : DEFAULT_AVATAR_STATUS_LABELS[status];
     return `${this.ariaLabel()}, ${word}`;
   });
 
-  /** The size's px, written as the `<img>` `width` and `height` (G-40). */
+  /** The size's px, written as the `<img>` `width` and `height`. */
   protected readonly imagePx = computed(() => AVATAR_PX[this.size()]);
 
   /**

@@ -4,8 +4,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type DeviceFrameNotesSide = 'start' | 'end';
 
 /**
- * One `lc-device-frame` with notes on its edge (3.55, request 076, G-OP11),
- * such as example notes beside the phone in a website hero.
+ * One `lc-device-frame` with notes on its edge (since 3.55), such as example
+ * notes beside the phone in a website hero.
  *
  * Features:
  * - Where there is room, the notes column sits beside the frame and overlaps
@@ -39,7 +39,7 @@ export type DeviceFrameNotesSide = 'start' | 'end';
  *     <lc-picture src="/shots/home.png" alt="Startseite" width="360" height="780" />
  *   </lc-device-frame>
  *   <ul frame-notes role="list" aria-label="Beispiele">
- *     <li><lc-note title="Kündigen bis 31. Januar" detail="Fitnessstudio-Vertrag" example exampleLabel="Beispiel" /></li>
+ *     <li><lc-note title="Kündigen bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
  *   </ul>
  * </lc-device-frame-notes>
  * ```

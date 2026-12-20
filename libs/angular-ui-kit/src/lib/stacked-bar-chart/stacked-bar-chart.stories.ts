@@ -20,7 +20,7 @@ Stacked bar chart component for comparing category compositions.
 - Configurable bar gap spacing
 - Color-coded segments with legend mapping
 - Responsive SVG rendering
-- 3.36: \`variant="band"\`, one horizontal distribution bar edge to edge without axes, grid or paddings (see *Band*)
+- Since 3.36: \`variant="band"\`, one horizontal distribution bar edge to edge without axes, grid or paddings (see *Band*)
 `,
       },
     },
@@ -30,14 +30,14 @@ Stacked bar chart component for comparing category compositions.
       control: 'inline-radio',
       options: ['chart', 'band'],
       description:
-        '3.36: `chart` (axes, grid, labels, paddings, as before) or `band`: one horizontal bar edge to edge, `height` px thick, scaled 0 … sum, parts split by a 2 px surface gap. One category only (else `chart`); `orientation` is ignored',
+        'Since 3.36: `chart` (axes, grid, labels, paddings, as before) or `band`: one horizontal bar edge to edge, `height` px thick, scaled 0 … sum, parts split by a 2 px surface gap. One category only (else `chart`); `orientation` is ignored',
       table: { defaultValue: { summary: 'chart' } },
     },
     legendAlign: {
       control: 'inline-radio',
       options: ['center', 'start'],
       description:
-        '3.53 (request 074, designsprache-2 row 4): `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
+        'Since 3.53: `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
       table: { defaultValue: { summary: "'center'" } },
     },
   },
@@ -118,7 +118,7 @@ export const NegativeValues: Story = {
   },
 };
 
-/** The five parts of the *Band* story, in token colours that keep 3:1 on the surface (design 056 §5). */
+/** The five parts of the *Band* story, in token colours that keep 3:1 on the surface. */
 const BAND_CATEGORIES = [{ label: 'Verteilung', values: [412, 230, 180, 110, 68] }];
 const BAND_LEGENDS = [
   { label: 'Personal', color: 'var(--color-primary-700)' },
@@ -128,7 +128,7 @@ const BAND_LEGENDS = [
   { label: 'Sonstiges', color: 'var(--color-neutral-500)' },
 ];
 
-/** 3.36 (request 056, cockpit row 2): „where the money goes“, one band of five parts. */
+/** Since 3.36: „where the money goes“, one band of five parts. */
 export const Band: Story = {
   name: 'Band',
   parameters: {
@@ -136,7 +136,7 @@ export const Band: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence cockpit row 2): `variant="band"` with one category. The parts fill the host\'s width edge to edge (0 px left and right) at `height` (24 px here), in proportion to their values, scaled from 0 to their sum; no axes, grid, labels or paddings. A 2 px gap in the surface colour splits the parts (`--lc-stacked-bar-chart-band-gap`, `--lc-stacked-bar-chart-band-gap-color`). The part widths are percentages, so the band is exact in prerendered HTML. `ariaLabel` names it; the legend sits below as in `chart`, and the rows below the band in the page carry names and amounts. The five parts use token colours that keep 3:1 against the surface in both themes (`--color-primary-700`, `--color-primary-500`, `--color-info-default`, `--color-secondary-700`, `--color-neutral-500`). First full width, then in a 928 px wrapper.',
+          'Since 3.36: `variant="band"` with one category. The parts fill the host\'s width edge to edge (0 px left and right) at `height` (24 px here), in proportion to their values, scaled from 0 to their sum; no axes, grid, labels or paddings. A 2 px gap in the surface colour splits the parts (`--lc-stacked-bar-chart-band-gap`, `--lc-stacked-bar-chart-band-gap-color`). The part widths are percentages, so the band is exact in prerendered HTML. `ariaLabel` names it; the legend sits below as in `chart`, and the rows below the band in the page carry names and amounts. The five parts use token colours that keep 3:1 against the surface in both themes (`--color-primary-700`, `--color-primary-500`, `--color-info-default`, `--color-secondary-700`, `--color-neutral-500`). First full width, then in a 928 px wrapper.',
       },
     },
   },
@@ -161,7 +161,7 @@ export const Band: Story = {
   }),
 };
 
-/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): the legend at the start. */
+/** Since 3.53: the legend at the start. */
 export const LegendAtTheStartDe: Story = {
   name: 'Legend at the Start (DE)',
   parameters: {
@@ -169,7 +169,7 @@ export const LegendAtTheStartDe: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, dots and gaps stay; the default `center` is unchanged.',
+          'Since 3.53: `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, dots and gaps stay; the default `center` is unchanged.',
       },
     },
   },
@@ -185,10 +185,10 @@ export const LegendAtTheStartDe: Story = {
         { label: 'Okt', values: [44, 32, 25, 14, 8] },
       ],
       legends: [
-        { label: 'Rechenzentrum' },
-        { label: 'Arbeitsplatzservice' },
+        { label: 'Dachbegrünung' },
+        { label: 'Gartenpflegeservice' },
         { label: 'Lizenzen Bürosoftware' },
-        { label: 'Telekommunikation' },
+        { label: 'Dachbewässerung' },
         { label: 'Sonstiges' },
       ],
     },
@@ -201,9 +201,9 @@ export const LegendAtTheStartDe: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// 3.63 (request 087, ki-prove 2026-12-19 row 1): German tick labels 3, 8, 13
-// and 16 characters wide in 400 px cards. The left band follows the widest
-// formatted tick, so no label leaves the chart box; the plot shrinks instead.
+// Since 3.63: German tick labels 3, 8, 13 and 16 characters wide in 400 px
+// cards. The left band follows the widest formatted tick, so no label leaves
+// the chart box; the plot shrinks instead.
 // ---------------------------------------------------------------------------
 
 const WIDE_MINUS = String.fromCharCode(0x2212);
@@ -219,14 +219,14 @@ const WIDE_TICKS: { axis: string; format: (v: number) => string }[] = [
   { axis: '„3.000.000 Tokens“', format: plainBelow1000((v) => `${v < 0 ? WIDE_MINUS : ''}${Math.abs(v).toLocaleString('de-DE')} Tokens`) },
 ];
 
-/** A card at most 400 px wide (padding md: 366 px for the chart), as on the „Verwaltung › KI“ page. */
+/** A card at most 400 px wide (padding md: 366 px for the chart). */
 const wideCard = (title: string, subtitle: string, chart: string) => `
     <lc-card variant="outlined" padding="md" [title]="${title}" [subtitle]="${subtitle}" style="max-width: 400px">
       ${chart}
     </lc-card>`;
 
 const WIDE_DOCS =
-  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (3.63, ki-prove row 1). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
+  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (since 3.63). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
 
 const TOKENS_IN_OUT = [
   { label: 'Mo', values: [800000, 400000] },

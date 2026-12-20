@@ -54,7 +54,7 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
 | \`background\` | \`'transparent' \\| 'surface' \\| 'muted'\` | \`'transparent'\` | Fill color from theme tokens |
 | \`border\` | \`'none' \\| 'bottom' \\| 'top' \\| 'around'\` | \`'none'\` | Divider placement |
 | \`align\` | \`'start' \\| 'center' \\| 'end' \\| 'stretch' \\| 'baseline'\` | \`'center'\` | Cross-axis alignment of children |
-| \`wrap\` | \`boolean\` | \`true\` | Allow children to wrap on narrow viewports; the start and end groups wrap inside too (3.60.1) |
+| \`wrap\` | \`boolean\` | \`true\` | Allow children to wrap on narrow viewports; the start and end groups wrap inside too (since 3.60.1) |
 | \`sticky\` | \`boolean\` | \`false\` | Pin to top of scroll container (\`position: sticky\`) |
 
 ---
@@ -109,7 +109,7 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
     },
     wrap: {
       control: 'boolean',
-      description: 'Allow children to wrap on narrow viewports. The start and end groups wrap inside too (3.60.1).',
+      description: 'Allow children to wrap on narrow viewports. The start and end groups wrap inside too (since 3.60.1).',
       table: { defaultValue: { summary: 'true' } },
     },
     sticky: {
@@ -120,7 +120,7 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
     inset: {
       control: 'boolean',
       description:
-        'Inline padding (3.61, fragen-2026-12-15 row 6). `false`: no inline padding at any density, so the first control lines up with a page title or cards. Only on an unpainted toolbar: with `background="surface"`/`"muted"` or `border="around"` the padding stays. Block padding is unchanged.',
+        'Inline padding (since 3.61). `false`: no inline padding at any density, so the first control lines up with a page title or cards. Only on an unpainted toolbar: with `background="surface"`/`"muted"` or `border="around"` the padding stays. Block padding is unchanged.',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -362,8 +362,8 @@ const actionBars = (lang: 'de' | 'en', count: string, tools: string[], cancel: s
   </div>`;
 
 /**
- * 3.60.1 (request 084, WCAG 1.4.4): a group of actions wider than the toolbar
- * wraps inside it, so no button leaves the toolbar or is cut by a card.
+ * Since 3.60.1 (WCAG 1.4.4): a group of actions wider than the toolbar wraps
+ * inside it, so no button leaves the toolbar or is cut by a card.
  */
 export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryTextSize }> = {
   name: 'Actions at 200 % Text (phone)',
@@ -383,7 +383,7 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
     docs: {
       description: {
         story:
-          '3.60.1 (request 084): a `compact` bar with three `[slot=end]` actions and a footer with two, at 200 % root text. With `wrap` (the default) the start and end groups now wrap inside the toolbar too, at the end edge, so every button stays in it. Before, the three actions scrolled a 360 px page by 51 px, and inside a card „Speichern“ was cut. A group that fits looks as before. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.60.1: a `compact` bar with three `[slot=end]` actions and a footer with two, at 200 % root text. With `wrap` (the default) the start and end groups now wrap inside the toolbar too, at the end edge, so every button stays in it. Before, the three actions scrolled a 360 px page by 51 px, and inside a card „Speichern“ was cut. A group that fits looks as before. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -398,7 +398,7 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
   }),
 };
 
-/** 3.61 (request 085, fragen-2026-12-15 row 6): a toolbar without inline padding under a page title, above cards. */
+/** Since 3.61: a toolbar without inline padding under a page title, above cards. */
 const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: string, card: string) => `
   <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--color-border);">
     <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--color-text-primary);">${title}</h2>
@@ -417,7 +417,7 @@ export const FlushWithPageTitle: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 row 6, AC-17): `[inset]="false"` on a transparent toolbar between a page title and cards: no inline padding at `compact`, `cosy` and `comfortable`, so the first button starts at the title\'s and the card\'s edge (14 px further out than before at `cosy`). The second block is `dir="rtl"`: the edges mirror. Block padding and gaps are unchanged; `inset` defaults to `true` (as before).',
+          'Since 3.61: `[inset]="false"` on a transparent toolbar between a page title and cards: no inline padding at `compact`, `cosy` and `comfortable`, so the first button starts at the title\'s and the card\'s edge (14 px further out than before at `cosy`). The second block is `dir="rtl"`: the edges mirror. Block padding and gaps are unchanged; `inset` defaults to `true` (as before).',
       },
     },
   },
@@ -439,7 +439,7 @@ export const FlushOnPaint: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085, AC-18): `[inset]="false"` on a painted toolbar has no effect: with `background="muted"` and with `border="around"` the inline padding stays, so the controls never touch a painted or bordered edge. The transparent toolbar at the top is flush, for comparison.',
+          'Since 3.61: `[inset]="false"` on a painted toolbar has no effect: with `background="muted"` and with `border="around"` the inline padding stays, so the controls never touch a painted or bordered edge. The transparent toolbar at the top is flush, for comparison.',
       },
     },
   },

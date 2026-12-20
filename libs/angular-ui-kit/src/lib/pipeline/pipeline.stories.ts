@@ -18,7 +18,7 @@ optional caption under each label.
 
 **Statuses:** \`complete\` · \`current\` · \`pending\` · \`warning\` · \`error\`
 
-**Progress line (3.63):** \`activeStep\` makes the chain a read-only progress line of a flow the system
+**Progress line (since 3.63):** \`activeStep\` makes the chain a read-only progress line of a flow the system
 advances: steps before it are done, it is current (\`aria-current="step"\`, semibold label), the rest
 pending. Nothing is focusable. Every step's state is read after its label (\`statusLabels\`).
 `,
@@ -32,13 +32,13 @@ pending. Nothing is focusable. Every step's state is read after its label (\`sta
     activeStep: {
       control: 'number',
       description:
-        '3.63 (ST-11): the current step of a flow the system advances. A number makes the chain a read-only progress line: steps before it are done (check), it is current (`aria-current="step"`, semibold label), the rest pending (medium labels); `status`, `icon` and `clickable` are ignored and nothing is focusable. Below 0 every step is pending, from `steps.length` every step is done (then none is current). Below a host width of 16rem the horizontal line stacks. `null`: the steps\' own statuses',
+        'Since 3.63: the current step of a flow the system advances. A number makes the chain a read-only progress line: steps before it are done (check), it is current (`aria-current="step"`, semibold label), the rest pending (medium labels); `status`, `icon` and `clickable` are ignored and nothing is focusable. Below 0 every step is pending, from `steps.length` every step is done (then none is current). Below a host width of 16rem the horizontal line stacks. `null`: the steps\' own statuses',
       table: { defaultValue: { summary: 'null' } },
     },
     statusLabels: {
       control: 'object',
       description:
-        '3.63: words read after a label by assistive technology, merged over `DEFAULT_PIPELINE_STATUS_LABELS` (`done`, `in progress`, none for pending, `needs attention`, `failed`); an empty word reads nothing. With `activeStep` the current step\'s word is not used (`aria-current` is announced). German: `erledigt`, `läuft`, `braucht Aufmerksamkeit`, `fehlgeschlagen`',
+        'Since 3.63: words read after a label by assistive technology, merged over `DEFAULT_PIPELINE_STATUS_LABELS` (`done`, `in progress`, none for pending, `needs attention`, `failed`); an empty word reads nothing. With `activeStep` the current step\'s word is not used (`aria-current` is announced). German: `erledigt`, `läuft`, `braucht Aufmerksamkeit`, `fehlgeschlagen`',
       table: { defaultValue: { summary: '{}' } },
     },
   },
@@ -100,7 +100,7 @@ export const AllStatuses: Story = {
   }),
 };
 
-// ── 3.63 (request 087, life-os ST-11): a read-only progress line ──────────
+// ── Since 3.63: a read-only progress line ──────────
 
 const PROGRESS_EN = [
   { label: 'Choose', status: 'pending' as const },
@@ -123,7 +123,7 @@ export const Progress: Story = {
     docs: {
       description: {
         story:
-          '3.63 (request 087, life-os ST-11, AC-20…AC-24): `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium, dashed node in `--color-field-border`). No button and no tab stop; the system moves `activeStep` on.',
+          'Since 3.63: `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium, dashed node in `--color-field-border`). No button and no tab stop; the system moves `activeStep` on.',
       },
     },
   },
@@ -140,7 +140,7 @@ export const ProgressDe: Story = {
     docs: {
       description: {
         story:
-          '3.63 (request 087, ST-11): the statement import\'s line „Wählen · Lesen · Prüfen · Fertig“ with German `statusLabels` (a screen reader hears „Wählen, erledigt“, „Lesen“ as the current step, „Prüfen“, „Fertig“), in `md` and in `size="sm"`. Four labels fit one row at 320 px; at 200 % text on a phone the line stacks vertically.',
+          'Since 3.63: a file import\'s line „Wählen · Lesen · Prüfen · Fertig“ with German `statusLabels` (a screen reader hears „Wählen, erledigt“, „Lesen“ as the current step, „Prüfen“, „Fertig“), in `md` and in `size="sm"`. Four labels fit one row at 320 px; at 200 % text on a phone the line stacks vertically.',
       },
     },
   },

@@ -1,6 +1,6 @@
 // The canonical `lc-icon` name list and its validator (public API). A separate
 // entry, `@lifecorner/angular-ui-kit/icon-names`, so that production bundles
-// leave the ~5,000 names out unless the app imports them itself (AS-15).
+// leave the ~5,000 names out unless the app imports them itself.
 import { ICON_NAMES } from './icon-names.data';
 
 export { ICON_NAMES } from './icon-names.data';

@@ -2,8 +2,8 @@
   <main class="lc-app-page__main" [id]="mainId()" [attr.aria-busy]="busy() ? 'true' : null">
     <div class="lc-app-page__content"><ng-content /></div>
   </main>
-  <!-- One outer block, so a page without a right column keeps 3.27.2's single
-       anchor (an @else branch adds one); the reserved column (AS-35) is empty,
+  <!-- One outer block, so a page without a right column keeps the single
+       anchor (an @else branch adds one); the reserved column is empty,
        aria-hidden and no landmark. -->
   @if (hasAside() || reserved()) {
     @if (hasAside()) {

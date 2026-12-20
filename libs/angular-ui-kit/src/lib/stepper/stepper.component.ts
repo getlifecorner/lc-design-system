@@ -107,10 +107,10 @@ export class StepperComponent {
   }
 
   /**
-   * Accessible name for the step button at `index` (AS-33, WCAG 2.5.3 Label
-   * in Name): the filled `stepAriaLabel`, then the visible description and
-   * `optionalLabel`, comma-separated, so the name contains the visible text.
-   * A template that doesn't end with `{label}` gets the label after it.
+   * Accessible name for the step button at `index` (WCAG 2.5.3 Label in Name):
+   * the filled `stepAriaLabel`, then the visible description and
+   * `optionalLabel`, comma-separated, so the name contains the visible text. A
+   * template that doesn't end with `{label}` gets the label after it.
    */
   getStepAriaLabel(index: number): string {
     const step = this.steps()[index];

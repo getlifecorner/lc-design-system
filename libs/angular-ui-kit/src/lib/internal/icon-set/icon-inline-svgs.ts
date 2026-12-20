@@ -5,9 +5,9 @@ import type { IconSetVariant as IconVariant } from './icon-set-types';
  * `scripts/generate-icon-names.mjs` derives the key index of `lc-icon` and the
  * `ICON_*` constants of `@lifecorner/angular-ui-kit/icons` from it.
  *
- * Since 3.6 (AS-17) this map lives in the lazy `internal/icon-set` entry:
- * `lc-icon` loads it only for a 3.5.1 inline name that nobody registered.
- * Keyed by the (alias-resolved) icon name, then variant.
+ * Since 3.6 this map lives in the lazy `internal/icon-set` entry: `lc-icon`
+ * loads it only for a 3.5.1 inline name that nobody registered. Keyed by the
+ * (alias-resolved) icon name, then variant.
  *
  * Every key is included in {@link ICON_NAMES} as a valid `lc-icon` name.
  *
@@ -238,8 +238,8 @@ export const INLINE_ICON_SVGS: Readonly<
     solid:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" /></svg>',
   },
-  // 3.42 (usm-x row 2): the plus's horizontal stroke, so lc-number-input's
-  // stepper pair matches (Tabler's minus is stroke 2, the plus 1.5).
+  // Since 3.42: the plus's horizontal stroke, so lc-number-input's stepper pair
+  // matches (Tabler's minus is stroke 2, the plus 1.5).
   minus: {
     outline:
       '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15" /></svg>',

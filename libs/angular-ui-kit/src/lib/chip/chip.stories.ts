@@ -15,7 +15,7 @@ const meta: Meta<ChipComponent> = {
       control: 'select',
       options: ['default', 'primary', 'success', 'warning', 'error', 'info', 'emphasis', 'quiet'],
       description:
-        "Color variant that communicates the chip's semantic meaning. 3.40: `emphasis` (solid primary fill, white ink; in `lc-hero` the band's dark stop) and `quiet` (transparent fill, thin border, secondary ink; in `lc-hero` the band's ink). In `lc-hero` the other variants take the light palette with opaque fills, in both themes",
+        "Color variant that communicates the chip's semantic meaning. Since 3.40: `emphasis` (solid primary fill, white ink; in `lc-hero` the band's dark stop) and `quiet` (transparent fill, thin border, secondary ink; in `lc-hero` the band's ink). In `lc-hero` the other variants take the light palette with opaque fills, in both themes",
       table: { defaultValue: { summary: "'default'" } },
     },
     size: {
@@ -31,7 +31,7 @@ const meta: Meta<ChipComponent> = {
     wrap: {
       control: 'boolean',
       description:
-        '3.40: a long label wraps onto centred lines instead of running out of its container (WCAG 1.4.10). The fixed height becomes a minimum height; the icon and the remove button stay on the first line. A label that fits looks as without `wrap`',
+        'Since 3.40: a long label wraps onto centred lines instead of running out of its container (WCAG 1.4.10). The fixed height becomes a minimum height; the icon and the remove button stay on the first line. A label that fits looks as without `wrap`',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -48,7 +48,7 @@ Chip component for displaying tags, filters, or selections.
 - Optional leading icon
 - Removable with close button and remove event
 - Disabled state support
-- 3.40: \`wrap\` for long labels; \`emphasis\` and \`quiet\` variants; an on-band palette in \`lc-hero\`; the hooks \`--lc-chip-bg\`, \`--lc-chip-fg\`, \`--lc-chip-border\` and \`--lc-chip-gap\` win from the chip or any ancestor
+- Since 3.40: \`wrap\` for long labels; \`emphasis\` and \`quiet\` variants; an on-band palette in \`lc-hero\`; the hooks \`--lc-chip-bg\`, \`--lc-chip-fg\`, \`--lc-chip-border\` and \`--lc-chip-gap\` win from the chip or any ancestor
 `,
       },
     },
@@ -87,7 +87,7 @@ export const Clickable: Story = {
     docs: {
       description: {
         story:
-          'A real `<button>` with hover, active and focus states. 3.42 (060-n4): a clickable `sm`/`md` chip keeps the chip font size (14 px; `lg` 16 px) instead of taking the parent’s 16 px.',
+          'A real `<button>` with hover, active and focus states. Since 3.42: a clickable `sm`/`md` chip keeps the chip font size (14 px; `lg` 16 px) instead of taking the parent’s 16 px.',
       },
     },
   },
@@ -218,9 +218,8 @@ const wrapColumn = (lang: string, size: string, long: string, short: string, rem
   </div>`;
 
 /**
- * 3.40 (request 060, life-os G-HV3, AC-11): `wrap` in 160 px columns, the
- * chip driven by the controls first, then every size and shell in English
- * and German.
+ * Since 3.40: `wrap` in 160 px columns, the chip driven by the controls first,
+ * then every size and shell in English and German.
  */
 export const Wrap: Story = {
   name: 'Wrap (long label)',
@@ -228,7 +227,7 @@ export const Wrap: Story = {
     docs: {
       description: {
         story:
-          '3.40 (G-HV3): `[wrap]="true"` (or the bare attribute `wrap`) lets a long label wrap onto centred lines instead of running out of its container, as `lc-badge` `wrap`. The fixed height becomes a minimum height (24 / 32 / 40 px), lines are 1.25 high, and the chip is never wider than its container; long German compounds hyphenate. The icon and the × stay on the first line, the pill radius stays the one-line radius. A label that fits (the last chip of each column) looks exactly as without `wrap`. Each column is 10rem (160 px): static with icon, removable, clickable, clickable + removable.',
+          'Since 3.40: `[wrap]="true"` (or the bare attribute `wrap`) lets a long label wrap onto centred lines instead of running out of its container, as `lc-badge` `wrap`. The fixed height becomes a minimum height (24 / 32 / 40 px), lines are 1.25 high, and the chip is never wider than its container; long German compounds hyphenate. The icon and the × stay on the first line, the pill radius stays the one-line radius. A label that fits (the last chip of each column) looks exactly as without `wrap`. Each column is 10rem (160 px): static with icon, removable, clickable, clickable + removable.',
       },
     },
   },
@@ -238,11 +237,11 @@ export const Wrap: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div lang="en" style="width: 10rem;">
-          <lc-chip [variant]="variant" [size]="size" [icon]="icon" [wrap]="wrap">Health, fitness, nutrition</lc-chip>
+          <lc-chip [variant]="variant" [size]="size" [icon]="icon" [wrap]="wrap">Irrigation, lighting, planting</lc-chip>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start;">
-          ${['sm', 'md', 'lg'].map((size) => wrapColumn('en', size, 'Health, fitness, nutrition', 'Accounts', 'Remove')).join('')}
-          ${['sm', 'md', 'lg'].map((size) => wrapColumn('de', size, 'Gesundheit, Fitness, Ernährung', 'Konten', 'Entfernen')).join('')}
+          ${['sm', 'md', 'lg'].map((size) => wrapColumn('en', size, 'Irrigation, lighting, planting', 'Customers', 'Remove')).join('')}
+          ${['sm', 'md', 'lg'].map((size) => wrapColumn('de', size, 'Bewässerung, Licht, Bepflanzung', 'Kunden', 'Entfernen')).join('')}
         </div>
       </div>`,
   }),
@@ -260,10 +259,10 @@ const textSizeArgType = {
   table: { defaultValue: { summary: "'200%'" } },
 } as const;
 
-/** The life areas of the website-home-vision concept, one language. */
+/** The areas of a website, one language. */
 const AREAS = {
-  de: ['Verträge und Versicherungen', 'Haushaltsbudget', 'Kalender und Erinnerungen', 'Ziele und große Pläne', 'Gesundheit, Fitness, Ernährung', 'Wichtige Menschen'],
-  en: ['Contracts and insurance', 'Household budget', 'Calendar and reminders', 'Goals and big plans', 'Health, fitness, nutrition', 'People who matter'],
+  de: ['Angebote und Pflegeverträge', 'Baustellenbudget', 'Kalender und Erinnerungen', 'Ziele und große Pläne', 'Bewässerung, Licht, Bepflanzung', 'Wichtige Kontakte'],
+  en: ['Proposals and contracts', 'Site budget', 'Calendar and reminders', 'Goals and big plans', 'Irrigation, lighting, planting', 'Key contacts'],
 };
 
 const largeTextColumn = (lang: 'de' | 'en', remove: string) => `
@@ -276,8 +275,7 @@ const largeTextColumn = (lang: 'de' | 'en', remove: string) => `
   </div>`;
 
 /**
- * G-HV3 on a phone at 200 % text: the area chips of the website-home-vision
- * concept wrap inside a 288 px column at 320 px. The root text size is raised
+ * On a phone at 200 % text: the area chips of a website wrap inside a 288 px column at 320 px. The root text size is raised
  * in the canvas only (`#storybook-root`), so the docs page keeps 100 %.
  */
 export const WrapLargeText: LargeTextStory = {
@@ -289,7 +287,7 @@ export const WrapLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          '3.40 (G-HV3): the life-area chips of the website (sm, with icon, `wrap`) and an md removable and lg clickable chip, with the root text at 200 % in a centred column, German then English. No chip runs out of the 288 px column at 320 px (WCAG 1.4.10); "Verträge und Versicherungen" wraps onto centred lines with the icon on the first. Open it in the canvas at 360 or 320 px.',
+          'Since 3.40: the area chips of a website (sm, with icon, `wrap`) and an md removable and lg clickable chip, with the root text at 200 % in a centred column, German then English. No chip runs out of the 288 px column at 320 px (WCAG 1.4.10); "Angebote und Pflegeverträge" wraps onto centred lines with the icon on the first. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -316,8 +314,7 @@ const variantRow = (variant: string, label: string) => `
   </div>`;
 
 /**
- * 3.40 (request 060, life-os G-HV4, design D-4): the two new variants off the
- * band, in every state.
+ * Since 3.40: the two new variants off the band, in every state.
  */
 export const EmphasisAndQuiet: Story = {
   name: 'Emphasis and Quiet',
@@ -325,14 +322,14 @@ export const EmphasisAndQuiet: Story = {
     docs: {
       description: {
         story:
-          '3.40 (G-HV4): `variant="emphasis"` is a solid primary fill with white ink (6.21:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (7.56:1 light, 12.17:1 dark) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (4.83:1 / 7.31:1, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
+          'Since 3.40: `variant="emphasis"` is a solid primary fill with white ink (6.21:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (7.56:1 light, 12.17:1 dark) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (4.83:1 / 7.31:1, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        ${variantRow('emphasis', 'Household budget')}
+        ${variantRow('emphasis', 'Courtyard budget')}
         ${variantRow('quiet', 'Shopping')}
         ${variantRow('default', 'Accounts')}
       </div>`,
@@ -358,8 +355,8 @@ const bandHeroes = (variant: string) =>
   ).join('');
 
 /**
- * 3.40 (request 060, life-os G-HV4, AC-13, AC-14): chips on all nine hero
- * bands. The palette follows the band; it is the same in both themes.
+ * Since 3.40: chips on all nine hero bands. The palette follows the band; it is
+ * the same in both themes.
  */
 export const OnHeroBands: Story = {
   name: 'On Hero Bands',
@@ -367,7 +364,7 @@ export const OnHeroBands: Story = {
     docs: {
       description: {
         story:
-          "3.40 (G-HV4): in `lc-hero` a chip takes an on-band palette, the same in the light and the dark theme. `emphasis` fills with the band's dark stop and white ink (8.10:1 on success to 17.74:1 on neutral); `default` and the status variants take the light palette with opaque fills (4.85:1 to 10.98:1); `quiet` is transparent with white ink (4.58:1 or more on both ends of every band) and a 32 % white border, a clickable one a full white border and a glass fill on hover. The focus ring is the hero's two-tone ring. No hook or class is needed.",
+          "Since 3.40: in `lc-hero` a chip takes an on-band palette, the same in the light and the dark theme. `emphasis` fills with the band's dark stop and white ink (8.10:1 on success to 17.74:1 on neutral); `default` and the status variants take the light palette with opaque fills (4.85:1 to 10.98:1); `quiet` is transparent with white ink (4.58:1 or more on both ends of every band) and a 32 % white border, a clickable one a full white border and a glass fill on hover. The focus ring is the hero's two-tone ring. No hook or class is needed.",
       },
     },
   },
@@ -377,14 +374,14 @@ export const OnHeroBands: Story = {
   }),
 };
 
-/** 3.40 (G-HV4): on the pastel bands of `variant="light"` the band's ink is neutral 800. */
+/** Since 3.40: on the pastel bands of `variant="light"` the band's ink is neutral 800. */
 export const OnLightHero: Story = {
   name: 'On Light Hero',
   parameters: {
     docs: {
       description: {
         story:
-          '3.40 (G-HV4): on a light hero (`variant="light"`) the ink is neutral 800: `quiet` reads 10.57:1 or more on every pastel band, its border is neutral 800 at 32 % (clickable: 100 %). `emphasis` keeps the dark stop of the band with white ink; the other variants keep the light palette.',
+          'Since 3.40: on a light hero (`variant="light"`) the ink is neutral 800: `quiet` reads 10.57:1 or more on every pastel band, its border is neutral 800 at 32 % (clickable: 100 %). `emphasis` keeps the dark stop of the band with white ink; the other variants keep the light palette.',
       },
     },
   },
@@ -395,8 +392,8 @@ export const OnLightHero: Story = {
 };
 
 /**
- * 3.40 (request 060, AC-15): the hooks set on an ancestor win over the variant
- * and over the on-band palette, as the life-os concept sets them on a group.
+ * Since 3.40: the hooks set on an ancestor win over the variant and over the
+ * on-band palette, for a whole group of chips.
  */
 export const HooksOnAnAncestor: Story = {
   name: 'Hooks on an Ancestor',
@@ -404,7 +401,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          '3.40 (AC-15): `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 10.16:1 light, 10.64:1 dark, off the band and on it). A translucent fill such as `--color-info-subtle` lets the band through (4.01:1 in dark, below 4.5:1). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. 3.42 (061-s2): a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero` (text 9.56:1 light, 11.09:1 dark or more on hover; before, the hero glass replaced it: 1.05–1.11:1).',
+          'Since 3.40: `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 10.16:1 light, 10.64:1 dark, off the band and on it). A translucent fill such as `--color-info-subtle` lets the band through (4.01:1 in dark, below 4.5:1). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. Since 3.42: a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero` (text 9.56:1 light, 11.09:1 dark or more on hover; before, the hero glass replaced it: 1.05–1.11:1).',
       },
     },
   },

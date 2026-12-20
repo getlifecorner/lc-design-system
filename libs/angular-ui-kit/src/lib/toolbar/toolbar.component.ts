@@ -121,8 +121,8 @@ export class ToolbarComponent {
   readonly border = input<'none' | 'bottom' | 'top' | 'around'>('none');
 
   /**
-   * Allow toolbar content to wrap onto multiple lines on small viewports.
-   * The start and end groups wrap inside too (3.60.1).
+   * Allow toolbar content to wrap onto multiple lines on small viewports. The
+   * start and end groups wrap inside too (since 3.60.1).
    * @default true
    */
   readonly wrap = input<boolean>(true);
@@ -140,12 +140,11 @@ export class ToolbarComponent {
   readonly sticky = input<boolean>(false);
 
   /**
-   * Inline padding (3.61, ADR-0047, fragen-2026-12-15 row 6). `false`: no
-   * inline padding at any density, so the first control stands on the edge
-   * of the content around it (a page title, cards). Only on an unpainted
-   * toolbar: with `background="surface"`/`"muted"` or `border="around"` the
-   * padding stays, so controls never touch a painted edge. Block padding is
-   * unchanged.
+   * Inline padding (since 3.61). `false`: no inline padding at any density, so
+   * the first control stands on the edge of the content around it (a page
+   * title, cards). Only on an unpainted toolbar: with
+   * `background="surface"`/`"muted"` or `border="around"` the padding stays, so
+   * controls never touch a painted edge. Block padding is unchanged.
    * @default true
    */
   readonly inset = input<boolean>(true);

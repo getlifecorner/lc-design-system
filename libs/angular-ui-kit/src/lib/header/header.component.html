@@ -30,7 +30,7 @@
   <div class="lc-header__brand">
     @if (showLogo()) {
       @if (!homeLink()) {
-        <!-- 3.45: a brand that is not a link, named by the logo's alt. -->
+        <!-- Since 3.45: a brand that is not a link, named by the logo's alt. -->
         <span class="lc-header__logo">
           <ng-container [ngTemplateOutlet]="brandLogo" />
         </span>
@@ -75,7 +75,7 @@
     }
   </div>
 
-  <!-- Main navigation, inline from 1024 px (hidden below; 3.59: the row copy
+  <!-- Main navigation, inline from 1024 px (hidden below; since 3.59: the row copy
        after the end group is shown there instead). -->
   @if (navItems().length > 0) {
     <nav class="lc-header__nav lc-header__nav--inline" [attr.aria-label]="navAriaLabel()">
@@ -83,17 +83,17 @@
     </nav>
   }
 
-  <!-- 3.45: caller content on the brand's row, after the inline nav in focus
+  <!-- Since 3.45: caller content on the brand's row, after the inline nav in focus
        order (from 1024 px; below, the nav row follows the end group). -->
   <ng-content select="[slot='middle']" />
 
-  <!-- Zero-width spacer on the brand's row: keeps 3.10's two gaps before the end
+  <!-- Zero-width spacer on the brand's row: keeps the two gaps before the end
        group and the first row's height; grows in a has-nav header from 1024 px. -->
   <div class="lc-header__spacer"></div>
 
   <!-- End of the bar: the end slot (e.g. a language link), theme toggle, context
        info and account menu as one group. It goes to the end of a second row
-       when it doesn't fit beside the brand (AS-31). No role. -->
+       when it doesn't fit beside the brand. No role. -->
   <div class="lc-header__end">
     <ng-content select="[slot='end']" />
 
@@ -125,7 +125,7 @@
       </button>
     }
 
-    <!-- User profile menu. 3.55 (request 076, D-15 … D-19): lc-menu (with the
+    <!-- User profile menu. Since 3.55: lc-menu (with the
          CDK overlay and lc-tooltip) is a lazy chunk, loaded when the browser is
          first idle or at the first use of the trigger. Until then, on the
          server and when the chunk fails, a look-alike trigger stands in. -->
@@ -204,7 +204,7 @@
     }
   </div>
 
-  <!-- 3.59 (request 082 C2, WCAG 2.4.3): with contextPlacement="below" the
+  <!-- Since 3.59 (WCAG 2.4.3): with contextPlacement="below" the
        context button takes a row of its own up to 640 px, under the end group's
        account menu, so its copy comes after the end group in the DOM. CSS shows
        the inline copy from 641 px and this one up to 640 px. -->
@@ -221,7 +221,7 @@
     </button>
   }
 
-  <!-- 3.59 (request 082 C, WCAG 2.4.3): below 1024 px the nav is its own row
+  <!-- Since 3.59 (WCAG 2.4.3): below 1024 px the nav is its own row
        under the brand and the end group, so its copy comes after the end
        group in the DOM and the focus order follows the rows. CSS shows one
        copy per width; `display: none` takes the other out of the focus order
@@ -247,7 +247,7 @@
   </ul>
 </ng-template>
 
-<!-- 3.55 (request 076, D-17): the user-menu trigger before lc-menu has loaded
+<!-- Since 3.55: the user-menu trigger before lc-menu has loaded
      (@placeholder, also in prerendered HTML) or when it can't load (@error,
      `unavailable`): lc-menu's three boxes rebuilt with header classes around
      the same button, so box, name and state match the loaded menu. -->
@@ -321,16 +321,16 @@
   />
 </ng-template>
 
-<!-- The context button's content, shared by the inline copy and the row copy (082 C2). -->
+<!-- The context button's content, shared by the inline copy and the row copy. -->
 <ng-template #contextContentTpl>
   <!-- A real space between label and name: the visible text reads
-       "Tenant Acme Corp", not "TenantAcme Corp" (WCAG 2.5.3). The
+       "Tenant Halmgrund Housing", not "TenantHalmgrund Housing" (WCAG 2.5.3). The
        tooltip sits on the name, so it is not a description of the button. -->
   @if (contextLabel()) {
     <span class="lc-header__context-label">{{ contextLabel() }}</span>&ngsp;
   }
   @if (contextBadge(); as badge) {
-    <!-- 3.36: name and state badge on one row; the name keeps its ellipsis. -->
+    <!-- Since 3.36: name and state badge on one row; the name keeps its ellipsis. -->
     <span class="lc-header__context-row">
       <span class="lc-header__context-name" [attr.title]="contextName()">{{ contextName() }}</span>&ngsp;
       <lc-badge class="lc-header__context-badge" size="sm" [rounded]="true" [variant]="badge.variant ?? 'default'">{{ badge.label }}</lc-badge>

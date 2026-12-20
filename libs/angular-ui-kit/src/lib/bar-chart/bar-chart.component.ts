@@ -84,7 +84,7 @@ export class BarChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -107,8 +107,8 @@ export class BarChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
-   * instead.
+   * tick (since 3.63): a tick label never leaves the chart box; the plot
+   * shrinks instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -174,9 +174,9 @@ export class BarChartComponent {
 
   /**
    * Formats the value labels and the axis ticks. For a bar it gets the bar's
-   * item as the second argument; for an axis tick it gets the tick only
-   * (`item` is `undefined`). An item's `valueText` takes precedence. The left
-   * band follows the widest formatted tick (3.63): a tick label never leaves
+   * item as the second argument; for an axis tick it gets the tick only (`item`
+   * is `undefined`). An item's `valueText` takes precedence. The left band
+   * follows the widest formatted tick (since 3.63): a tick label never leaves
    * the chart box; the plot shrinks instead (horizontal: the first and last
    * tick stay inside at both ends).
    * @default float-safe `String(value)`
@@ -236,9 +236,9 @@ export class BarChartComponent {
   });
 
   /**
-   * Start and end bands of the plot (3.63): vertical, the left band holds the
-   * widest tick (`text-anchor="end"`); horizontal, the first and last tick are
-   * centred on the plot's ends. 40 / 10 for every tick that fits.
+   * Start and end bands of the plot (since 3.63): vertical, the left band holds
+   * the widest tick (`text-anchor="end"`); horizontal, the first and last tick
+   * are centred on the plot's ends. 40 / 10 for every tick that fits.
    */
   private readonly bands = computed(() => {
     const labels = this.tickLabels();

@@ -8,7 +8,7 @@
 export type MoneySignDisplay = 'auto' | 'always' | 'exceptZero' | 'never';
 
 /**
- * How many digits an amount shows (3.53):
+ * How many digits an amount shows (since 3.53):
  * - `minor`: the currency's minor units (42,17 €)
  * - `whole`: whole units, rounded half away from zero (42 €)
  */
@@ -34,12 +34,11 @@ export interface MoneyFormatOptions {
    */
   showCurrency?: boolean;
   /**
-   * `whole` shows whole units (3.53, finance-intelligence designsprache-2
-   * row 1): rounded half away from zero on the exact minor-unit integer,
-   * never through a float („522.530 €“ for 52253040 cents, „−1 €“ for −50);
-   * an amount that rounds to zero shows „0 €“ without a sign under `auto`.
-   * `spoken` matches („522.530 Euro“). Currencies with 0 minor units (JPY)
-   * are unchanged; ranges use it for both amounts.
+   * `whole` shows whole units (since 3.53): rounded half away from zero on the
+   * exact minor-unit integer, never through a float („522.530 €“ for 52253040
+   * cents, „−1 €“ for −50); an amount that rounds to zero shows „0 €“ without a
+   * sign under `auto`. `spoken` matches („522.530 Euro“). Currencies with 0
+   * minor units (JPY) are unchanged; ranges use it for both amounts.
    * @default 'minor'
    */
   precision?: MoneyPrecision;
@@ -98,9 +97,9 @@ function decimalString(amountMinor: number, digits: number): string {
 }
 
 /**
- * An integer amount in minor units rounded to whole units, half away from
- * zero, in exact integer arithmetic (3.53): 5025, 2 → 50; 5050, 2 → 51;
- * −50, 2 → −1; −40, 2 → 0 (no negative zero).
+ * An integer amount in minor units rounded to whole units, half away from zero,
+ * in exact integer arithmetic (since 3.53): 5025, 2 → 50; 5050, 2 → 51; −50, 2
+ * → −1; −40, 2 → 0 (no negative zero).
  */
 function wholeUnits(amountMinor: number, digits: number): number {
   const unit = 10 ** digits;
@@ -154,7 +153,7 @@ export function formatMoney(amountMinor: number, currency: string, options: Mone
   if (!Number.isSafeInteger(amountMinor) || !/^[A-Za-z]{3}$/.test(currency ?? '')) return null;
   const { locale = 'en-US', signDisplay = 'auto', minusLabel = 'minus', plusLabel = 'plus', showCurrency = true, precision = 'minor' } = options;
   const minor = moneyMinorUnits(currency);
-  // 3.53: `whole` formats the rounded whole units with no fraction digits.
+  // Since 3.53: `whole` formats the rounded whole units with no fraction digits.
   const whole = precision === 'whole' && minor > 0;
   const digits = whole ? 0 : minor;
   const value = decimalString(whole ? wholeUnits(amountMinor, minor) : amountMinor, digits) as unknown as number; // exact decimal string (Intl.NumberFormat v3)

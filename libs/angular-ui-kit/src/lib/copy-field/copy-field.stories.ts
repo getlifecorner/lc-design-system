@@ -98,5 +98,5 @@ export const OnAPhone: Story = {
 };
 
 export const Inline: Story = {
-  args: { layout: 'inline', label: 'Command', value: 'claude mcp add lifecorner https://example.com/mcp' },
+  args: { layout: 'inline', label: 'Command', value: 'portal tool add farnholm https://example.com/api/tools' },
 };

@@ -6,7 +6,7 @@ import {
   computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
-// 3.57 (request 078, D-4): one coercion for lc-logo, lc-header and lc-sidenav.
+// Since 3.57: one coercion for lc-logo, lc-header and lc-sidenav.
 import { type IntrinsicSize, intrinsicPair, toIntrinsicSize } from '@lifecorner/angular-ui-kit/internal/image';
 
 /**
@@ -33,7 +33,7 @@ export const LC_LOGO_BASE_PATH = new InjectionToken<string>('LC_LOGO_BASE_PATH',
 /** Sizes at or below 32 px, which use the small emblem (heavier arms, filled points). */
 const SMALL_EMBLEM_SIZES: ReadonlySet<string> = new Set(['xs', 'sm']);
 
-/** The CSS height of each size in px, which is also the built-in emblem's square (3.11.2, G-38). */
+/** The CSS height of each size in px, which is also the built-in emblem's square (since 3.11.2). */
 const EMBLEM_PX: Readonly<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number>> = { xs: 24, sm: 32, md: 48, lg: 64, xl: 96 };
 
 /** The built-in lockup files' own size (viewBox and `width`/`height` of both SVGs). */
@@ -60,8 +60,8 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  *   recoloured by CSS. A custom logo without a dark partner stays as it is.
  * - The logo is flat and fixed: never animated, posed or distorted.
  * - Every built-in `<img>` carries its file's intrinsic `width`/`height`
- *   (3.11.2, G-38), so the browser reserves the box before the file loads;
- *   for your own files set `srcWidth`/`srcHeight` and
+ *   (since 3.11.2), so the browser reserves the box before the file loads; for
+ *   your own files set `srcWidth`/`srcHeight` and
  *   `emblemSrcWidth`/`emblemSrcHeight`.
  *
  * @example Default LifeCorner logo
@@ -261,12 +261,12 @@ export class LogoComponent {
       : intrinsicPair(this.srcWidth(), this.srcHeight()),
   );
 
-  /** `width`/`height` of the light `<img>`: follows the file it shows (G-38). */
+  /** `width`/`height` of the light `<img>`: follows the file it shows. */
   protected readonly lightSize = computed<IntrinsicSize>(() =>
     this.customSrc() ? this.customSize() : this.builtInSize(),
   );
 
-  /** `width`/`height` of the dark `<img>`: follows the file it shows (G-38). */
+  /** `width`/`height` of the dark `<img>`: follows the file it shows. */
   protected readonly darkSize = computed<IntrinsicSize>(() => {
     const customDark = this.variant() === 'emblem' ? this.darkEmblemSrc() : this.darkSrc();
     return customDark ? this.customSize() : this.builtInSize();

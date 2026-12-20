@@ -4,9 +4,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type DisclosureGroupVariant = 'outlined' | 'plain';
 
 /**
- * A group of `lc-disclosure` items (3.59, request 082 G, G-OP28), e.g. a FAQ
- * section: one frame with 1 px dividers between the items, the look of
- * `lc-accordion-group`, without JavaScript.
+ * A group of `lc-disclosure` items (since 3.59), e.g. a FAQ section: one frame
+ * with 1 px dividers between the items, the look of `lc-accordion-group`,
+ * without JavaScript.
  *
  * Features:
  * - Items stay independent: several can be open at once (no `name`, no

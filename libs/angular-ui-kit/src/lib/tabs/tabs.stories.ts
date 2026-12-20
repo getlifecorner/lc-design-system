@@ -33,9 +33,9 @@ Use it for settings pages, multi-section views, and content categorization.
 - Two-way selection binding via \`[(selectedIndex)]\`
 - Keyboard navigation (arrow keys, Home, End) moves focus and selection together
 - Tabs added or removed at runtime (e.g. via \`@for\`) are picked up automatically
-- 3.44: a horizontal tab list that doesn't fit scrolls on its own (WCAG 1.4.10) and keeps the selected tab in view
-- 3.44: \`mode="links"\`: a tab list of links (\`route\` + \`queryParams\`, or \`href\`) for a router outlet; the app marks the \`current\` tab
-- 3.45: \`showIcons\` renders the tabs' icons; an overflowing horizontal list fades out at the side(s) that hide tabs; vertical tabs stack (list above the panel) in a container narrower than 31rem
+- Since 3.44: a horizontal tab list that doesn't fit scrolls on its own (WCAG 1.4.10) and keeps the selected tab in view
+- Since 3.44: \`mode="links"\`: a tab list of links (\`route\` + \`queryParams\`, or \`href\`) for a router outlet; the app marks the \`current\` tab
+- Since 3.45: \`showIcons\` renders the tabs' icons; an overflowing horizontal list fades out at the side(s) that hide tabs; vertical tabs stack (list above the panel) in a container narrower than 31rem
         `,
       },
     },
@@ -51,18 +51,18 @@ Use it for settings pages, multi-section views, and content categorization.
       control: 'inline-radio',
       options: ['panels', 'links'],
       description:
-        '3.44 (usm-x row 11): `links` renders a tab list of links for content shown elsewhere (a router outlet), no panels. The `lc-tab` with `current` is `aria-selected`; clicks only navigate; arrows move the focus, Enter/Space follow the link. `lc-tab` inputs: `route`, `queryParams`, `queryParamsHandling`, `href`, `current`, `tabId`',
+        'Since 3.44: `links` renders a tab list of links for content shown elsewhere (a router outlet), no panels. The `lc-tab` with `current` is `aria-selected`; clicks only navigate; arrows move the focus, Enter/Space follow the link. `lc-tab` inputs: `route`, `queryParams`, `queryParamsHandling`, `href`, `current`, `tabId`',
       table: { defaultValue: { summary: 'panels' } },
     },
     showIcons: {
       control: 'boolean',
       description:
-        '3.45 (backlog 064-n3): renders each `lc-tab` `icon` (16 px, decorative) before its label; a tab grows by 24 px. Off: the `icon` input is not rendered (as before), so existing layouts don\'t move',
+        'Since 3.45: renders each `lc-tab` `icon` (16 px, decorative) before its label; a tab grows by 24 px. Off: the `icon` input is not rendered (as before), so existing layouts don\'t move',
       table: { defaultValue: { summary: 'false' } },
     },
     panelId: {
       control: 'text',
-      description: '3.44: `mode="links"`: `aria-controls` of every tab, the id of the element that shows the content. Empty renders none',
+      description: 'Since 3.44: `mode="links"`: `aria-controls` of every tab, the id of the element that shows the content. Empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     selectedIndex: {
@@ -73,13 +73,13 @@ Use it for settings pages, multi-section views, and content categorization.
     selectedIndexChange: { action: 'selectedIndexChange', description: 'Emitted when a tab is selected (index)' },
     ariaLabel: {
       control: 'text',
-      description: '3.48 (usm-x row 49): accessible name of the `role="tablist"` (both modes). Empty renders none',
+      description: 'Since 3.48: accessible name of the `role="tablist"` (both modes). Empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     replaceUrl: {
       control: 'boolean',
       description:
-        '3.48 (usm-x row 51): `mode="links"`: route tabs navigate with `replaceUrl`, so Back leaves the tool. Ctrl/Cmd/Shift or middle clicks stay the browser\'s; `href` tabs ignore it. `lc-tab` (3.48): `tooltip`, `disabledReason` (a disabled tab stays arrow-reachable with the reason as tooltip), `muted` (quiet ink), `hint` (a quiet second text before the badge). CSS hooks: `--lc-tabs-gap`, `--lc-tabs-panel-padding` (default 16 px each)',
+        'Since 3.48: `mode="links"`: route tabs navigate with `replaceUrl`, so Back leaves the tool. Ctrl/Cmd/Shift or middle clicks stay the browser\'s; `href` tabs ignore it. `lc-tab` (since 3.48): `tooltip`, `disabledReason` (a disabled tab stays arrow-reachable with the reason as tooltip), `muted` (quiet ink), `hint` (a quiet second text before the badge). CSS hooks: `--lc-tabs-gap`, `--lc-tabs-panel-padding` (default 16 px each)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -108,15 +108,15 @@ export const Default: Story = {
             <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">2h ago</span>
-                <span>Alice pushed 3 commits to <strong>feature/auth</strong></span>
+                <span>Marlene pushed 3 commits to <strong>feature/auth</strong></span>
               </div>
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">5h ago</span>
-                <span>Bob closed issue <strong>#142</strong></span>
+                <span>Ben closed issue <strong>#142</strong></span>
               </div>
               <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
                 <span style="color: var(--color-text-tertiary); min-width: 60px;">1d ago</span>
-                <span>Carol merged PR <strong>#89</strong></span>
+                <span>Aylin merged PR <strong>#89</strong></span>
               </div>
             </div>
           </div>
@@ -145,7 +145,7 @@ export const WithIcons: Story = {
     docs: {
       description: {
         story:
-          'Tabs with leading icons for visual context. 3.45 (backlog 064-n3): icons render only with `[showIcons]="true"` on `lc-tabs` (16 px, +24 px per tab); without it the `icon` inputs stay unrendered, as before.',
+          'Tabs with leading icons for visual context. Since 3.45: icons render only with `[showIcons]="true"` on `lc-tabs` (16 px, +24 px per tab); without it the `icon` inputs stay unrendered, as before.',
       },
     },
   },
@@ -218,7 +218,7 @@ export const Vertical: Story = {
           <div style="padding: 16px; max-width: 400px;">
             <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">General Settings</h3>
             <div style="display: flex; flex-direction: column; gap: 12px;">
-              <lc-input label="Display Name" placeholder="John Doe"></lc-input>
+              <lc-input label="Display Name" placeholder="Clara Bennett"></lc-input>
               <lc-input label="Email" type="email" placeholder="john@example.com"></lc-input>
             </div>
           </div>
@@ -275,7 +275,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--color-primary-500`, 2 px inset (4.36:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--color-primary-500`, 2 px inset (4.36:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -286,7 +286,7 @@ export const KeyboardFocus: Story = {
           <p style="margin: 0; color: var(--color-text-secondary);">This project is in the development phase: 12 of 15 tasks of this sprint are done.</p>
         </lc-tab>
         <lc-tab label="Activity">
-          <p style="margin: 0; color: var(--color-text-secondary);">Alice pushed 3 commits to feature/auth.</p>
+          <p style="margin: 0; color: var(--color-text-secondary);">Marlene pushed 3 commits to feature/auth.</p>
         </lc-tab>
       </lc-tabs>`,
   }),
@@ -296,7 +296,7 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** The tabs of the router-links stories (3.44, request 064, usm-x row 11). */
+/** The tabs of the router-links stories (since 3.44). */
 const LINK_TABS = {
   en: [
     { key: 'overview', label: 'Overview' },
@@ -351,9 +351,9 @@ class TabsRouterLinksDemoComponent {
   readonly lang = input<'en' | 'de'>('en');
   /** The tab shown when the URL has no `?tab=`. */
   readonly defaultKey = input('');
-  /** 3.48: the tabs replace the history entry. */
+  /** Since 3.48: the tabs replace the history entry. */
   readonly replaceUrl = input(false);
-  /** 3.48: the tab list's name. */
+  /** Since 3.48: the tab list's name. */
   readonly ariaLabel = input('');
   private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
   protected readonly tabs = computed(() => LINK_TABS[this.lang()]);
@@ -370,7 +370,7 @@ const routerLinksDecorators = [
   moduleMetadata({ imports: [TabsRouterLinksDemoComponent] }),
 ];
 
-/** 3.44 (request 064, usm-x row 11): the tab strip is the navigation for a router outlet. */
+/** Since 3.44: the tab strip is the navigation for a router outlet. */
 export const RouterLinks: Story = {
   name: 'Router Links',
   decorators: routerLinksDecorators,
@@ -379,14 +379,14 @@ export const RouterLinks: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 11): `mode="links"`. Each `lc-tab` is a link (`route="."`, `[queryParams]="{ tab: key }"`, `queryParamsHandling="merge"`), so the open tab lives in the URL (`?tab=`): a reload or a shared link shows the same tab, also in prerendered HTML (`aria-selected` and `href` are in it). The app reads `?tab=` and sets `current`; a click only navigates. The tab list is `role="tablist"` with `role="tab"` links; ←/→, Home and End move the focus, Enter or Space follow the link. The app’s outlet is `<div role="tabpanel" id="demo-tab-panel">`, the `panelId` of the tabs, labelled by the current tab’s `tabId`. The story has its own router on the hash.',
+          'Since 3.44: `mode="links"`. Each `lc-tab` is a link (`route="."`, `[queryParams]="{ tab: key }"`, `queryParamsHandling="merge"`), so the open tab lives in the URL (`?tab=`): a reload or a shared link shows the same tab, also in prerendered HTML (`aria-selected` and `href` are in it). The app reads `?tab=` and sets `current`; a click only navigates. The tab list is `role="tablist"` with `role="tab"` links; ←/→, Home and End move the focus, Enter or Space follow the link. The app’s outlet is `<div role="tabpanel" id="demo-tab-panel">`, the `panelId` of the tabs, labelled by the current tab’s `tabId`. The story has its own router on the hash.',
       },
     },
   },
   render: () => ({ template: `<lc-tabs-router-links-demo lang="en" />` }),
 };
 
-/** 3.44 (request 064, usm-x row 11, §1): German labels; the list scrolls at 360 px and keeps the current tab in view. */
+/** Since 3.44: German labels; the list scrolls at 360 px and keeps the current tab in view. */
 export const RouterLinksGerman: Story = {
   name: 'Router Links (German)',
   decorators: routerLinksDecorators,
@@ -395,14 +395,14 @@ export const RouterLinksGerman: Story = {
     docs: {
       description: {
         story:
-          '3.44: five German tabs; the current tab without `?tab=` is „Änderungsverlauf“. At 360 px the tabs don’t fit: the tab list scrolls on its own (the page doesn’t, WCAG 1.4.10), and the current tab is scrolled fully into view after the first render (`scrollLeft` only, no smooth scrolling). The focus ring is drawn inside the tab, so the scroller does not clip it.',
+          'Since 3.44: five German tabs; the current tab without `?tab=` is „Änderungsverlauf“. At 360 px the tabs don’t fit: the tab list scrolls on its own (the page doesn’t, WCAG 1.4.10), and the current tab is scrolled fully into view after the first render (`scrollLeft` only, no smooth scrolling). The focus ring is drawn inside the tab, so the scroller does not clip it.',
       },
     },
   },
   render: () => ({ template: `<lc-tabs-router-links-demo lang="de" defaultKey="aenderungsverlauf" />` }),
 };
 
-/** 3.48 (request 068, usm-x row 51): a tool's tabs replace the address. */
+/** Since 3.48: a tool's tabs replace the address. */
 export const RouterLinksReplaceUrl: Story = {
   name: 'Router Links Replace Url',
   decorators: routerLinksDecorators,
@@ -411,14 +411,14 @@ export const RouterLinksReplaceUrl: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 51): `[replaceUrl]="true"` on `lc-tabs mode="links"`: a plain click on a route tab navigates with `replaceUrl` (`RouterLink.replaceUrl`), so the browser\'s Back leaves the tool instead of walking back through its tabs. A Ctrl/Cmd/Shift or middle click stays the browser\'s (a new tab or window). The list is named „Bereiche“ (`ariaLabel`). Without `replaceUrl` every tab click pushes a history entry, as before.',
+          'Since 3.48: `[replaceUrl]="true"` on `lc-tabs mode="links"`: a plain click on a route tab navigates with `replaceUrl` (`RouterLink.replaceUrl`), so the browser\'s Back leaves the tool instead of walking back through its tabs. A Ctrl/Cmd/Shift or middle click stays the browser\'s (a new tab or window). The list is named „Bereiche“ (`ariaLabel`). Without `replaceUrl` every tab click pushes a history entry, as before.',
       },
     },
   },
   render: () => ({ template: `<lc-tabs-router-links-demo lang="de" [replaceUrl]="true" ariaLabel="Bereiche" />` }),
 };
 
-/** 3.48 (request 068, usm-x rows 49, 50, 69): the facet's part tabs. */
+/** Since 3.48: the facet's part tabs. */
 export const TabStatesGerman: Story = {
   name: 'Tab States (DE)',
   args: { ariaLabel: 'Facetten', selectedIndex: 0 },
@@ -427,7 +427,7 @@ export const TabStatesGerman: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x rows 49, 50, 69): the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; 5.84:1 light, 7.31:1 dark): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
+          'Since 3.48: the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; 5.84:1 light, 7.31:1 dark): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
       },
     },
   },
@@ -448,7 +448,7 @@ export const TabStatesGerman: Story = {
   }),
 };
 
-/** 3.48 (request 068, usm-x row 52): a pane that is a card of its own sits flush. */
+/** Since 3.48: a pane that is a card of its own sits flush. */
 export const FlushPanel: Story = {
   name: 'Flush Panel',
   parameters: {
@@ -456,7 +456,7 @@ export const FlushPanel: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 52): `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 16 px each (`--lc-density-gap-md`, `--lc-density-padding-md`), as before.',
+          'Since 3.48: `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 16 px each (`--lc-density-gap-md`, `--lc-density-padding-md`), as before.',
       },
     },
   },
@@ -480,7 +480,7 @@ export const FlushPanel: Story = {
   }),
 };
 
-/** 3.50 (request 071, usm-x row 85): a muted tab keeps its muted ink on hover. */
+/** Since 3.50: a muted tab keeps its muted ink on hover. */
 export const MutedTabs: Story = {
   name: 'Muted Tabs',
   parameters: {
@@ -488,7 +488,7 @@ export const MutedTabs: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 85): `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (5.84:1 light, 7.31:1 dark on the page). On hover they take the hover fill and keep the tertiary ink (5.30:1 light, 6.65:1 dark on the fill), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
+          'Since 3.50: `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (5.84:1 light, 7.31:1 dark on the page). On hover they take the hover fill and keep the tertiary ink (5.30:1 light, 6.65:1 dark on the fill), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
       },
     },
   },

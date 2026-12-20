@@ -12,8 +12,8 @@ export interface CheckboxGroupContext {
   readonly groupDisabled: Signal<boolean>;
   readonly groupInvalid: Signal<boolean>;
   /**
-   * Every checkbox in the group is read-only (3.42). Optional, so an outside
-   * implementation of this interface still compiles.
+   * Every checkbox in the group is read-only (since 3.42). Optional, so an
+   * outside implementation of this interface still compiles.
    */
   readonly groupReadonly?: Signal<boolean>;
   /** The `value`s of the checked checkboxes. */

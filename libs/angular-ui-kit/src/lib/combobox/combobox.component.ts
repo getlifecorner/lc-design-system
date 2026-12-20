@@ -44,17 +44,17 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
 /**
  * Combobox / async autocomplete component.
  *
- * Supports free-text input with sync/async option suggestions,
- * single/multiple selection, create new entries, and keyboard navigation.
- * The suggestion list is rendered in a CDK overlay so it is never clipped
- * by `overflow: hidden` ancestors (cards, modals, table cells). The dropdown
- * takes the `lang` of the host's closest `[lang]` (3.30.2).
+ * Supports free-text input with sync/async option suggestions, single/multiple
+ * selection, create new entries, and keyboard navigation. The suggestion list
+ * is rendered in a CDK overlay so it is never clipped by `overflow: hidden`
+ * ancestors (cards, modals, table cells). The dropdown takes the `lang` of the
+ * host's closest `[lang]` (since 3.30.2).
  *
  * The selection is two-way bindable by an option's `value` string
  * (`[(selectedValue)]`, single mode), next to the `valueChange` output with
  * the option object and the forms binding.
  *
- * `focus()` (3.35) moves the focus into the field's `<input>` when a form
+ * `focus()` (since 3.35) moves the focus into the field's `<input>` when a form
  * opens or after a rejected save (WCAG 2.4.3); it opens the list as a user's
  * focus does (`openOnFocus`).
  *
@@ -118,9 +118,9 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly label = input<string>();
 
   /**
-   * Whether a value is required (3.53): sets `aria-required="true"` on the
-   * input and, with `label` and `requiredIndicator`, a `*` after the label. No
-   * native `required`, because the field holds the query, not the value.
+   * Whether a value is required (since 3.53): sets `aria-required="true"` on
+   * the input and, with `label` and `requiredIndicator`, a `*` after the label.
+   * No native `required`, because the field holds the query, not the value.
    * @default false
    */
   readonly required = input<boolean>(false);
@@ -140,16 +140,16 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly error = input<string>();
 
   /**
-   * Marks the field invalid without a message (3.42): error border and
+   * Marks the field invalid without a message (since 3.42): error border and
    * `aria-invalid="true"`; `aria-describedby` stays as it is. For a form that
-   * lists its errors once (an error summary that names and links the field),
-   * so the error is not shown by colour alone. A set `error` implies it; with
+   * lists its errors once (an error summary that names and links the field), so
+   * the error is not shown by colour alone. A set `error` implies it; with
    * both, the message shows once.
    * @default false
    */
   readonly invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (3.42): the error border and `aria-invalid`. */
+  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
   protected readonly isInvalid = computed(() => !!this.error() || this.invalid());
 
   /**
@@ -179,12 +179,12 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly emptyMessage = input<string>('No results');
 
   /**
-   * Whether a selected single value shows the clear (×) button (3.52). `false`
-   * for required single choices such as a status: no button is rendered, the
-   * input reaches the frame's end padding, and the tab order loses that stop.
-   * Typing still filters, choosing another option replaces the value, and
-   * `clear()`, `writeValue(null)` and `[(selectedValue)]` still clear it. No
-   * effect with `multiple` (chips keep their ×).
+   * Whether a selected single value shows the clear (×) button (since 3.52).
+   * `false` for required single choices such as a status: no button is
+   * rendered, the input reaches the frame's end padding, and the tab order
+   * loses that stop. Typing still filters, choosing another option replaces the
+   * value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still
+   * clear it. No effect with `multiple` (chips keep their ×).
    * @default true
    */
   readonly clearable = input(true, { transform: booleanAttribute });
@@ -199,9 +199,9 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly size = input<ComboboxSize>('md');
 
   /**
-   * Whether the list opens when the field gets focus (3.32, request 051).
-   * With `false`, focus alone (`focus()` from the page, Tab) leaves the list
-   * closed and `aria-expanded="false"`; a click or tap on the field, typing or
+   * Whether the list opens when the field gets focus (since 3.32). With
+   * `false`, focus alone (`focus()` from the page, Tab) leaves the list closed
+   * and `aria-expanded="false"`; a click or tap on the field, typing or
    * ArrowDown opens it. Use it in forms that move focus into the field
    * themselves, on open or to the first invalid field after a rejected save.
    * Escape and choosing an option work as before.
@@ -210,15 +210,15 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly openOnFocus = input<boolean>(true);
 
   /**
-   * The `value` of the selected option, two-way (3.29, regeln row 2):
+   * The `value` of the selected option, two-way (since 3.29):
    * `[(selectedValue)]="month"`. Shows the matching option's label (from
-   * `options`, or the current selection); an unknown value shows an empty
-   * field and is filled in when `options` with it arrive. Page writes
-   * (including back to `null`) select or clear silently: no
-   * `selectedValueChange`, no `valueChange`, no forms `onChange`. Every user
-   * choice or clear emits `selectedValueChange`, next to the unchanged
-   * `valueChange` (the option object). Single mode only: ignored with
-   * `multiple` (a dev warning). Use it or a forms binding, not both.
+   * `options`, or the current selection); an unknown value shows an empty field
+   * and is filled in when `options` with it arrive. Page writes (including back
+   * to `null`) select or clear silently: no `selectedValueChange`, no
+   * `valueChange`, no forms `onChange`. Every user choice or clear emits
+   * `selectedValueChange`, next to the unchanged `valueChange` (the option
+   * object). Single mode only: ignored with `multiple` (a dev warning). Use it
+   * or a forms binding, not both.
    * @default null
    */
   readonly selectedValue = model<string | null>(null);
@@ -249,25 +249,24 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /**
-   * `lang` of the open dropdown (3.30.2, WCAG 3.1.2): the overlay renders under
-   * `<body>`, so it takes the host's closest `[lang]`, else none. Read at every
-   * opening and, since 3.33, again when a `lang` changes while the list is
-   * open; `null` while closed, so the server never reads the DOM.
+   * `lang` of the open dropdown (since 3.30.2, WCAG 3.1.2): the overlay renders
+   * under `<body>`, so it takes the host's closest `[lang]`, else none. Read at
+   * every opening and, since 3.33, again when a `lang` changes while the list
+   * is open; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = openPanelLang(this.isOpen);
 
   /**
-   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
-   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
-   * field does; the overlay renders outside the hero. `false` while closed.
+   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
+   * while the host sits on an `lc-hero` band, as the field does; the overlay
+   * renders outside the hero. `false` while closed.
    */
   protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
-   * The field's width in px while the list is open (3.33, request 052,
-   * 049-n2), read at every opening: the list's floor (`min-width`), so it is
-   * at least as wide as the field and wider content still grows it. `null`
-   * while closed.
+   * The field's width in px while the list is open (since 3.33), read at every
+   * opening: the list's floor (`min-width`), so it is at least as wide as the
+   * field and wider content still grows it. `null` while closed.
    */
   protected readonly fieldWidth = computed(() =>
     this.isOpen() ? (this.inputWrapper()?.nativeElement.getBoundingClientRect().width ?? null) : null,
@@ -275,9 +274,9 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   /**
    * Below the field, else above it, start- then end-aligned (the CDK's
-   * defaults), 4 px from the field on either side (3.33, 047-n1: the gap was
-   * a margin inside the pane, so it was 0 above). The list is never pushed,
-   * so the offset can't move it off the field.
+   * defaults), 4 px from the field on either side (since 3.33, the gap was a
+   * margin inside the pane, so it was 0 above). The list is never pushed, so
+   * the offset can't move it off the field.
    */
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
@@ -429,7 +428,7 @@ export class ComboboxComponent implements ControlValueAccessor {
       });
     });
 
-    // `selectedValue` (3.29): a page write selects or clears silently; an
+    // `selectedValue` (since 3.29): a page write selects or clears silently; an
     // unknown value waits for `options` that hold it. The component's own
     // writes (user choice, clear) are already applied, so they are skipped.
     effect(() => {
@@ -498,19 +497,19 @@ export class ComboboxComponent implements ControlValueAccessor {
   }
 
   /**
-   * Moves the focus into the field's `<input>` (3.35), e.g. when a form opens
-   * with this field first, or to the field with the error after a rejected
-   * save (422) (WCAG 2.4.3). `options` as for `HTMLElement.focus()`
+   * Moves the focus into the field's `<input>` (since 3.35), e.g. when a form
+   * opens with this field first, or to the field with the error after a
+   * rejected save (422) (WCAG 2.4.3). `options` as for `HTMLElement.focus()`
    * (`{ preventScroll: true }`). Shows the same focus ring as a user's focus.
    * Like a user's focus it opens the list when `openOnFocus` is `true` and
    * there is something to show; with `false` the list stays closed
    * (`aria-expanded="false"`). A disabled field takes no focus (it stays where
-   * it is). Call it once the field has rendered, e.g.
-   * `afterNextRender(() => this.month().focus(), { injector })` with
-   * `month = viewChild.required(ComboboxComponent)` and the page component's
-   * `injector = inject(Injector)`. In an `lc-modal` that opens with the field,
-   * that call runs after the dialog moved the focus to its first control.
-   * Does nothing before the component has rendered.
+   * it is). Call it once the field has rendered, e.g. `afterNextRender(() =>
+   * this.month().focus(), { injector })` with `month =
+   * viewChild.required(ComboboxComponent)` and the page component's `injector =
+   * inject(Injector)`. In an `lc-modal` that opens with the field, that call
+   * runs after the dialog moved the focus to its first control. Does nothing
+   * before the component has rendered.
    * @param options Passed to the native `focus()`.
    */
   focus(options?: FocusOptions): void {
@@ -551,8 +550,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   }
 
   /**
-   * 3.30 (request 047, regeln row 6): a press on the frame beside the input
-   * and its buttons keeps focus where it is (no blur, so the list stays open).
+   * Since 3.30: a press on the frame beside the input and its buttons keeps
+   * focus where it is (no blur, so the list stays open).
    */
   protected onFrameMousedown(event: MouseEvent): void {
     if (!this.hitsFrameControl(event)) event.preventDefault();
@@ -560,8 +559,8 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   /**
    * A click on the frame beside the input and its buttons focuses the input.
-   * With `openOnFocus` off (3.32, request 051), a click or tap on the input or
-   * the frame also opens the list, which focus alone no longer does.
+   * With `openOnFocus` off (since 3.32), a click or tap on the input or the
+   * frame also opens the list, which focus alone no longer does.
    */
   protected onFrameClick(event: MouseEvent): void {
     if (this.isDisabled()) return;

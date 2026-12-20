@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject
 import { MONEY_RANGE_GLUE, formatMoney, moneyDirection, moneyRangeParts, type MoneyPrecision, type MoneySignDisplay } from './money-format';
 
 /**
- * Displays an amount of money (3.16, BA-4): locale, currency, sign, tabular
+ * Displays an amount of money (since 3.16): locale, currency, sign, tabular
  * figures and a spoken text. Display only, no input parsing or conversion.
  *
  * - `amountMinor` is an integer in the currency's minor units (cents, yen,
@@ -20,10 +20,10 @@ import { MONEY_RANGE_GLUE, formatMoney, moneyDirection, moneyRangeParts, type Mo
  *   „Kosten in €“); the spoken text keeps the currency.
  * - `locale` empty: the app's `LOCALE_ID` (Angular's default `en-US`), the
  *   same on the server and in the browser.
- * - A range (3.29, CC-1): `rangeToMinor` adds an upper amount, „9,99 € bis
+ * - A range (since 3.29): `rangeToMinor` adds an upper amount, „9,99 € bis
  *   12,99 €“, read once („9,99 Euro bis 12,99 Euro“). It may wrap before the
  *   joining word, never inside an amount.
- * - `precision="whole"` (3.53): whole units („522.530 €“), rounded half
+ * - `precision="whole"` (since 3.53): whole units („522.530 €“), rounded half
  *   away from zero, also in the spoken text.
  * - For table `formatter`s and texts use {@link formatMoney} and
  *   {@link formatMoneyRange}.
@@ -104,8 +104,8 @@ export class MoneyComponent {
   readonly showCurrency = input<boolean>(true);
 
   /**
-   * Upper amount of a range, in minor units of the same `currency` (3.29,
-   * CC-1). Shows „9,99 € bis 12,99 €“ (`de-DE`) or "€9.99 to €12.99"
+   * Upper amount of a range, in minor units of the same `currency`
+   * (since 3.29). Shows „9,99 € bis 12,99 €“ (`de-DE`) or "€9.99 to €12.99"
    * (`en-US`) with the same `locale`, `signDisplay` and `showCurrency`, read
    * once („9,99 Euro bis 12,99 Euro“). Rendered as given: no sorting, equal
    * amounts show a range. The range may wrap before the joining word, never
@@ -123,12 +123,11 @@ export class MoneyComponent {
   readonly rangeSeparatorLabel = input<string>('');
 
   /**
-   * `whole` shows whole units (3.53, finance-intelligence designsprache-2
-   * row 1): „522.530 €“ instead of „522.530,00 €“, rounded half away from
-   * zero on the exact minor-unit integer; an amount that rounds to zero shows
-   * „0 €“ without a sign (`auto`). The spoken text matches („522.530 Euro“).
-   * Currencies with 0 minor units are unchanged; a range uses it for both
-   * amounts.
+   * `whole` shows whole units (since 3.53): „522.530 €“ instead of „522.530,00
+   * €“, rounded half away from zero on the exact minor-unit integer; an amount
+   * that rounds to zero shows „0 €“ without a sign (`auto`). The spoken text
+   * matches („522.530 Euro“). Currencies with 0 minor units are unchanged; a
+   * range uses it for both amounts.
    * @default 'minor'
    */
   readonly precision = input<MoneyPrecision>('minor');
@@ -148,9 +147,9 @@ export class MoneyComponent {
   );
 
   /**
-   * The range's parts (3.29): both visible amounts, the joining text between
-   * them (the word glued to the second amount by U+00A0, so a line breaks
-   * only before it) and the one spoken text. `null`: no range.
+   * The range's parts (since 3.29): both visible amounts, the joining text
+   * between them (the word glued to the second amount by U+00A0, so a line
+   * breaks only before it) and the one spoken text. `null`: no range.
    */
   protected readonly range = computed(() => {
     const to = this.rangeToMinor();

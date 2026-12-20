@@ -26,27 +26,27 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ButtonType = 'button' | 'submit' | 'reset';
 
 /**
- * Width of a button (3.60): `true` stretches it to its container, `false`
+ * Width of a button (since 3.60): `true` stretches it to its container, `false`
  * keeps its natural width, `'mobile'` stretches it below 481 px viewport width
- * only (life-os G-WP1, the mail rule).
+ * only (the mail rule).
  */
 export type ButtonFullWidth = boolean | 'mobile';
 
 /**
- * Colour tone of `variant="outline"` (3.15). `primary`: text and border in the
- * primary colour. Other variants ignore it.
+ * Colour tone of `variant="outline"` (since 3.15). `primary`: text and border
+ * in the primary colour. Other variants ignore it.
  */
 export type ButtonTone = 'neutral' | 'primary';
 
-/** Value of `aria-pressed` for a toggle button (3.42). */
+/** Value of `aria-pressed` for a toggle button (since 3.42). */
 export type ButtonAriaPressed = boolean | 'mixed';
 
-/** Value of `aria-haspopup` for a popup trigger (3.42). */
+/** Value of `aria-haspopup` for a popup trigger (since 3.42). */
 export type ButtonAriaHasPopup = boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
 
 /**
- * Shape of the button (3.44). `pill`: as before. `row`: a bare row body (no
- * fill, border or hover fill, small radius, inset focus ring).
+ * Shape of the button (since 3.44). `pill`: as before. `row`: a bare row body
+ * (no fill, border or hover fill, small radius, inset focus ring).
  */
 export type ButtonShape = 'pill' | 'row';
 
@@ -59,9 +59,9 @@ export type ButtonShape = 'pill' | 'row';
   encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a second tooltip over the whole component;
-    // the inner `<button>` keeps it (`effectiveTitle()`).
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a second tooltip over the whole component; the inner `<button>` keeps it
+    // (`effectiveTitle()`).
     '[attr.title]': 'null',
   },
 })
@@ -72,7 +72,7 @@ export type ButtonShape = 'pill' | 'row';
  * - Multiple variants (primary, secondary, outline, ghost, link, danger,
  *   warning, info, inverse, inverse-outline, inverse-ghost)
  * - Size options (xs, sm, md, lg)
- * - A shorter visible label below 768 px (`shortLabel`, 3.56)
+ * - A shorter visible label below 768 px (`shortLabel`, since 3.56)
  * - Loading state with spinner
  * - Icon-only mode
  * - Full-width layout option
@@ -86,14 +86,14 @@ export type ButtonShape = 'pill' | 'row';
  * ancestor that is a wrapping row or a column. In a non-wrapping row it lets a
  * one-word button shrink with its neighbours, which is why the default stays
  * `break-word`. The kit sets it in `lc-footer`'s link row, the page-header
- * actions, the next-step-card's narrow actions, the narrow alert's actions
- * and the `lc-hero` body and footer slot (3.56).
+ * actions, the next-step-card's narrow actions, the narrow alert's actions and
+ * the `lc-hero` body and footer slot (since 3.56).
  *
- * CSS hook `--lc-button-outline-bg` (3.44, default `var(--color-primary-wash)`,
- * 6 % of the light primary in both themes): the ground of `variant="outline"`,
- * both tones; the pressed tone is this ground under the `brightness(.92)`
- * filter. The wash follows a customer theme and a scoped accent that
- * re-points the semantic tokens.
+ * CSS hook `--lc-button-outline-bg` (since 3.44, default
+ * `var(--color-primary-wash)`, 6 % of the light primary in both themes): the
+ * ground of `variant="outline"`, both tones; the pressed tone is this ground
+ * under the `brightness(.92)` filter. The wash follows a customer theme and a
+ * scoped accent that re-points the semantic tokens.
  *
  * @example
  * ```html
@@ -107,14 +107,14 @@ export class ButtonComponent {
    * such as the default `lc-hero` bands (primary, neutral, info, accent-purple,
    * accent-violet). It looks the same in both themes. Not for light backgrounds
    * or `variant="light"` heroes. CSS hook `--lc-button-inverse-fg` (default
-   * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline` (3.36) is
-   * the quieter action beside it on the same bands: white text and keyline on
-   * a dark translucent fill, the same sizes, height, icon slots and states.
-   * `inverse-ghost` (3.56, G-OP19) is the text link on the same bands and on a
-   * dark header (`theme="dark"`): white label and icons, no fill or border at
-   * rest; hover and active add a 24 % / 36 % #111827 tint and an underline;
-   * the inverse focus ring. Same sizes and heights (lg 48.5 px). Not for light
-   * bands.
+   * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline`
+   * (since 3.36) is the quieter action beside it on the same bands: white text
+   * and keyline on a dark translucent fill, the same sizes, height, icon slots
+   * and states. `inverse-ghost` (since 3.56) is the text link on the same bands
+   * and on a dark header (`theme="dark"`): white label and icons, no fill or
+   * border at rest; hover and active add a 24 % / 36 % #111827 tint and an
+   * underline; the inverse focus ring. Same sizes and heights (lg 48.5 px). Not
+   * for light bands.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');
@@ -137,29 +137,28 @@ export class ButtonComponent {
   readonly disabled = input(false);
 
   /**
-   * Shows a spinner in place of the icon slots and makes the button
-   * unavailable without removing it from the focus order (3.17). The inner
-   * `<button>` gets `aria-disabled="true"` and `aria-busy="true"` instead of
-   * the native `disabled`, so a focused button keeps focus. While it is
-   * loading, click, Enter and Space are ignored: `clicked` is not emitted, the
-   * click event stops at the button (a `(click)` on the host doesn't fire),
-   * and a `type="submit"`/`"reset"` button doesn't submit or reset its form.
-   * The look is unchanged: spinner, 50 % opacity, no hover. Screen readers may
-   * announce the state change ("unavailable"/"dimmed"), but the button doesn't
-   * announce the outcome: the page does that, for example with a polite live
-   * region ("USM wird geladen.", then the result). `disabledReason` also
-   * applies while loading. If `disabled` is set too, the native `disabled`
-   * wins.
+   * Shows a spinner in place of the icon slots and makes the button unavailable
+   * without removing it from the focus order (since 3.17). The inner `<button>`
+   * gets `aria-disabled="true"` and `aria-busy="true"` instead of the native
+   * `disabled`, so a focused button keeps focus. While it is loading, click,
+   * Enter and Space are ignored: `clicked` is not emitted, the click event
+   * stops at the button (a `(click)` on the host doesn't fire), and a
+   * `type="submit"`/`"reset"` button doesn't submit or reset its form. The look
+   * is unchanged: spinner, 50 % opacity, no hover. Screen readers may announce
+   * the state change ("unavailable"/"dimmed"), but the button doesn't announce
+   * the outcome: the page does that, for example with a polite live region
+   * ("Projekt wird geladen.", then the result). `disabledReason` also applies while
+   * loading. If `disabled` is set too, the native `disabled` wins.
    * @default false
    */
   readonly loading = input(false);
   readonly iconOnly = input(false);
   /**
-   * Stretches the button to its container's width. `'mobile'` (3.60, life-os
-   * G-WP1): full width below 481 px viewport width, natural width from 481 px
-   * (the mail rule); CSS only (a media query), so prerendered HTML is right
-   * before JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its
-   * square size and `inline` its text flow, as with `true`.
+   * Stretches the button to its container's width. `'mobile'` (since 3.60):
+   * full width below 481 px viewport width, natural width from 481 px (the mail
+   * rule); CSS only (a media query), so prerendered HTML is right before
+   * JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its square
+   * size and `inline` its text flow, as with `true`.
    * @default false
    */
   readonly fullWidth = input<ButtonFullWidth>(false);
@@ -168,13 +167,13 @@ export class ButtonComponent {
   /**
    * Id, or space-separated ids, of elements that describe the button, set as
    * `aria-describedby` on the inner `<button>`: a screen reader reads the
-   * button's name and then their text, also while `disabled` or `loading`.
-   * Use it to tie a visible reason line ("Wählen Sie zuerst eine Datei.") to a
+   * button's name and then their text, also while `disabled` or `loading`. Use
+   * it to tie a visible reason line ("Wählen Sie zuerst eine Datei.") to a
    * disabled button; `disabledReason` stays a tooltip for pointers (with both
-   * set, the description comes from the ids, so the tooltip is not read
-   * twice). Empty renders no attribute. The kit does not check that the ids
-   * exist. Don't put `aria-describedby` on `<lc-button>` itself: it would stay
-   * on the host. (3.26)
+   * set, the description comes from the ids, so the tooltip is not read twice).
+   * Empty renders no attribute. The kit does not check that the ids exist.
+   * Don't put `aria-describedby` on `<lc-button>` itself: it would stay on the
+   * host. (since 3.26)
    * @default ''
    */
   readonly ariaDescribedBy = input('');
@@ -182,35 +181,36 @@ export class ButtonComponent {
   /**
    * `aria-pressed` on the inner `<button>`, for a toggle (`false` renders
    * `"false"`); `null` renders none. Style the pressed look yourself
-   * (`lc-button .btn[aria-pressed="true"]` or a bound `variant`). (3.42)
+   * (`lc-button .btn[aria-pressed="true"]` or a bound `variant`). (since 3.42)
    * @default null
    */
   readonly ariaPressed = input<ButtonAriaPressed | null>(null);
 
   /**
    * `aria-expanded` on the inner `<button>` (a disclosure or popup trigger);
-   * `null` renders none. Inside `lc-menu` leave it unset: the menu sets it. (3.42)
+   * `null` renders none. Inside `lc-menu` leave it unset: the menu sets it.
+   * (since 3.42)
    * @default null
    */
   readonly ariaExpanded = input<boolean | null>(null);
 
   /**
    * `aria-haspopup` on the inner `<button>`; `null` renders none. Not needed
-   * inside `lc-menu`. (3.42)
+   * inside `lc-menu`. (since 3.42)
    * @default null
    */
   readonly ariaHasPopup = input<ButtonAriaHasPopup | null>(null);
 
   /**
-   * Id(s) for `aria-controls` on the inner `<button>`; empty renders none. (3.42)
+   * Id(s) for `aria-controls` on the inner `<button>`; empty renders none. (since 3.42)
    * @default ''
    */
   readonly ariaControls = input('');
   readonly type = input<ButtonType>('button');
 
   /**
-   * Native tooltip (title attribute) on the button. 3.55: the host keeps no
-   * `title` attribute, so a static `title="…"` shows no browser tooltip over
+   * Native tooltip (title attribute) on the button. Since 3.55: the host keeps
+   * no `title` attribute, so a static `title="…"` shows no browser tooltip over
    * the whole component; the inner button keeps it as its native tooltip.
    * @default ''
    */
@@ -235,57 +235,57 @@ export class ButtonComponent {
   /**
    * Drop the inline padding so a `variant="link"` button sits flush with the
    * content edge: the label starts at the edge, and the button keeps its height
-   * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS
-   * hook `--lc-btn-flush-align: end` (default `start`) on the host or an
-   * ancestor: every line of the label then ends at the edge. 3.60 (finligence
-   * services-prove row 2): the CSS hook `--lc-btn-flush-min-height` (default
-   * `var(--size-min-touch-height, 2.75rem)`, 44 px) sets the minimum height;
-   * `0` makes it as high as its text and block padding (sm 33.5 px, md 40),
-   * 2 px lower than a bordered button of the same size; as high as that
-   * button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)`
-   * (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It
-   * never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the
-   * host or an ancestor, inside your own media query for desktop-only use.
-   * Ignored on other variants and with `iconOnly` (3.9, AS-26).
+   * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS hook
+   * `--lc-btn-flush-align: end` (default `start`) on the host or an ancestor:
+   * every line of the label then ends at the edge. Since 3.60: the CSS hook
+   * `--lc-btn-flush-min-height` (default `var(--size-min-touch-height,
+   * 2.75rem)`, 44 px) sets the minimum height; `0` makes it as high as its text
+   * and block padding (sm 33.5 px, md 40), 2 px lower than a bordered button of
+   * the same size; as high as that button: sm `calc(2.09375rem + 2px)` (35.5
+   * px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5),
+   * exact at any root font size. It never goes below 24 px (WCAG 2.5.8). It
+   * inherits: set it on the link, the host or an ancestor, inside your own
+   * media query for desktop-only use. Ignored on other variants and with
+   * `iconOnly` (since 3.9).
    * @default false
    */
   readonly flush = input(false);
 
   /**
-   * Shape (3.44, usm-x row 27). `'row'` makes the button the body of a row:
-   * full width, start-aligned, the font and ink of its container, no fill,
-   * border or hover/active fill in any variant, radius `--border-radius-sm`
-   * and an inset focus ring (2 px at −2 px, not clipped by a row's
-   * `overflow: hidden`). The row container paints rest, hover and selection.
-   * It overrides `size` (padding and font), `inline`, `flush`, `iconOnly` and
-   * `fullWidth`; `disabled` and `loading` look as before (50 %). CSS hooks:
-   * `--lc-button-row-padding` (default `var(--spacing-2) var(--spacing-3)`)
-   * and `--lc-button-row-min-height` (default `44px`); keep at least 24 px
+   * Shape (since 3.44). `'row'` makes the button the body of a row: full width,
+   * start-aligned, the font and ink of its container, no fill, border or
+   * hover/active fill in any variant, radius `--border-radius-sm` and an inset
+   * focus ring (2 px at −2 px, not clipped by a row's `overflow: hidden`). The
+   * row container paints rest, hover and selection. It overrides `size`
+   * (padding and font), `inline`, `flush`, `iconOnly` and `fullWidth`;
+   * `disabled` and `loading` look as before (50 %). CSS hooks:
+   * `--lc-button-row-padding` (default `var(--spacing-2) var(--spacing-3)`) and
+   * `--lc-button-row-min-height` (default `44px`); keep at least 24 px
    * (WCAG 2.5.8) and 4 px of padding where content touches the edge.
    * @default 'pill'
    */
   readonly shape = input<ButtonShape>('pill');
 
   /**
-   * `accesskey` on the inner `<button>` (3.44, usm-x row 29), e.g. a
-   * backend-defined letter. Avoid letters the browser or a screen reader
-   * takes, and pair it with `ariaKeyShortcuts` so it is announced. Empty
-   * renders no attribute. On `a[lcButton]` set `accesskey` on the link itself.
+   * `accesskey` on the inner `<button>` (since 3.44), e.g. a backend-defined
+   * letter. Avoid letters the browser or a screen reader takes, and pair it
+   * with `ariaKeyShortcuts` so it is announced. Empty renders no attribute. On
+   * `a[lcButton]` set `accesskey` on the link itself.
    * @default ''
    */
   readonly accessKey = input('');
 
   /**
-   * `aria-keyshortcuts` on the inner `<button>` (3.44), e.g.
+   * `aria-keyshortcuts` on the inner `<button>` (since 3.44), e.g.
    * `'Alt+Shift+S'`. Empty renders no attribute.
    * @default ''
    */
   readonly ariaKeyShortcuts = input('');
 
   /**
-   * Shorter visible label below 768 px (3.56, G-OP17), e.g. "Warteliste" for
-   * "Auf die Warteliste". CSS only (viewport query), so it holds in
-   * prerendered HTML. The accessible name stays the full label (or
+   * Shorter visible label below 768 px (since 3.56), e.g. "Frühzugang" for
+   * "Frühzugang anfragen". CSS only (viewport query), so it holds in prerendered
+   * HTML. The accessible name stays the full label (or
    * `aria-label`/`ariaLabel`) at every width: the short text is `aria-hidden`,
    * and below 768 px the full label is visually hidden but still read. Use a
    * word of the full label; for an abbreviation ("EN" for "English") set an
@@ -296,10 +296,10 @@ export class ButtonComponent {
    */
   readonly shortLabel = input('');
 
-  /** The row shape drops these modifiers (it overrides them, 3.44). */
+  /** The row shape drops these modifiers (it overrides them, since 3.44). */
   protected readonly isRow = computed(() => this.shape() === 'row');
 
-  /** A non-blank `shortLabel` on a button that is not icon-only (3.56). */
+  /** A non-blank `shortLabel` on a button that is not icon-only (since 3.56). */
   protected readonly hasShortLabel = computed(
     () => this.shortLabel().trim() !== '' && !(this.iconOnly() && !this.isRow()),
   );
@@ -323,7 +323,7 @@ export class ButtonComponent {
     return this.title() || null;
   });
 
-  /** An ARIA state value as attribute text; `null`/`undefined` renders no attribute (3.42). */
+  /** An ARIA state value as attribute text; `null`/`undefined` renders no attribute (since 3.42). */
   protected ariaState(value: boolean | string | null | undefined): string | null {
     return value === null || value === undefined ? null : String(value);
   }

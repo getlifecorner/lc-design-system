@@ -34,25 +34,25 @@ const meta: Meta<SelectComponent> = {
     clearable: {
       control: 'boolean',
       description:
-        'Whether a selected value shows the clear (×) button (3.39). `false` for selects that always have a value (sort, level, page size): no button is rendered, the value text gets its room and the tab order loses that stop',
+        'Whether a selected value shows the clear (×) button (since 3.39). `false` for selects that always have a value (sort, level, page size): no button is rendered, the value text gets its room and the tab order loses that stop',
       table: { defaultValue: { summary: 'true' } },
     },
     label: {
       control: 'text',
       description:
-        '3.52 (request 073): visible label above the trigger, styled like the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger (`aria-labelledby`) and the list, and a click on it focuses the trigger (not when disabled). If `ariaLabel` is set too, `ariaLabel` names the trigger; keep it equal to or starting with the label (WCAG 2.5.3).',
+        'Since 3.52: visible label above the trigger, styled like the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger (`aria-labelledby`) and the list, and a click on it focuses the trigger (not when disabled). If `ariaLabel` is set too, `ariaLabel` names the trigger; keep it equal to or starting with the label (WCAG 2.5.3).',
       table: { defaultValue: { summary: "''" } },
     },
     requiredIndicator: {
       control: 'boolean',
       description:
-        '3.52 (request 073): whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-input. No effect without `label`.',
+        'Since 3.52: whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-input. No effect without `label`.',
       table: { defaultValue: { summary: 'true' } },
     },
     selectedCountLabel: {
       control: 'text',
       description:
-        '3.53 (073-F1): text of a `multiple` trigger with 2 or more values, with `{n}` replaced by their number. German: „{n} ausgewählt“. One value shows its label and none the placeholder, as before.',
+        'Since 3.53: text of a `multiple` trigger with 2 or more values, with `{n}` replaced by their number. German: „{n} ausgewählt“. One value shows its label and none the placeholder, as before.',
       table: { defaultValue: { summary: "'{n} selected'" } },
     },
   },
@@ -72,11 +72,11 @@ Select component for dropdown option selection.
 - Keyboard navigation support
 - CDK overlay positioning
 - ControlValueAccessor integration for reactive forms
-- 3.39: \`clearable="false"\` leaves out the clear button for selects that always have a value; xs, sm and md
+- Since 3.39: \`clearable="false"\` leaves out the clear button for selects that always have a value; xs, sm and md
   reserve the button's room only while it is shown (see *Without Clear Button*)
-- 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
+- Since 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
   \`required\` adds a \`*\` (\`requiredIndicator\`). \`ariaLabel\` wins over \`label\` when both are set (see *With Label*)
-- 3.53: \`selectedCountLabel\` translates the "2 selected" text of a \`multiple\` trigger (\`{n}\` = the count, see *Multiple (DE)*)
+- Since 3.53: \`selectedCountLabel\` translates the "2 selected" text of a \`multiple\` trigger (\`{n}\` = the count, see *Multiple (DE)*)
 `,
       },
     },
@@ -132,7 +132,7 @@ export const WithGroups: Story = {
     docs: {
       description: {
         story:
-          '`SelectOptionGroup[]`: since 3.42 (finance-intelligence services-prove row 1) the open panel shows a header per group (not selectable, `role="group"` named by its header) with a divider between groups. Arrow keys move over the options only and scroll the highlighted one into view. With `searchable`, groups without hits are hidden. See *Grouped Options (DE)*.',
+          '`SelectOptionGroup[]`: since 3.42 the open panel shows a header per group (not selectable, `role="group"` named by its header) with a divider between groups. Arrow keys move over the options only and scroll the highlighted one into view. With `searchable`, groups without hits are hidden. See *Grouped Options (DE)*.',
       },
     },
   },
@@ -170,17 +170,17 @@ const customerGroups = [
   {
     label: 'Kunden',
     options: [
-      { value: 'allianz', label: 'Allianz Lebensversicherungs-AG' },
-      { value: 'bayernlb', label: 'Bayerische Landesbank' },
-      { value: 'swm', label: 'Stadtwerke Musterstadt Versorgungs- und Verkehrsgesellschaft mbH' },
-      { value: 'ukm', label: 'Universitätsklinikum Musterstadt' },
+      { value: 'ostkai', label: 'Kontorhaus Ostkai' },
+      { value: 'rotkessel', label: 'Rösterei Rotkessel' },
+      { value: 'lindenthal', label: 'Kanzlei Lindenthal-Sonnenberger-Abendroth und Partner' },
+      { value: 'talbrueck', label: 'Stadtbücherei Talbrück' },
     ],
   },
   {
     label: 'Kunden mit Leistungsverrechnungsvereinbarung',
     options: [
-      { value: 'ksk', label: 'Kreissparkasse Musterstadt' },
-      { value: 'db', label: 'Deutsche Bahn AG' },
+      { value: 'halmgrund', label: 'Wohnbau Halmgrund' },
+      { value: 'morgenbucht', label: 'Hotel Morgenbucht' },
     ],
   },
 ];
@@ -200,7 +200,7 @@ const customerSelect = `
     ></lc-select>
   </div>`;
 
-/** 3.42 (finance-intelligence services-prove row 1): the customer filter of the Services page. */
+/** Since 3.42: the customer filter of the Services page. */
 export const GroupedOptionsDe: Story = {
   name: 'Grouped Options (DE)',
   parameters: {
@@ -208,7 +208,7 @@ export const GroupedOptionsDe: Story = {
     docs: {
       description: {
         story:
-          'The customer filter of the Services page (3.42, services-prove row 1): three groups, each with a header (12 px, semibold, uppercase, `--color-text-tertiary`: 5.58:1 or more light, 5.65:1 dark) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
+          'The customer filter of the Services page (since 3.42): three groups, each with a header (12 px, semibold, uppercase, `--color-text-tertiary`: 5.58:1 or more light, 5.65:1 dark) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
       },
     },
   },
@@ -231,7 +231,7 @@ export const GroupedOptionsSearchDe: Story = {
     docs: {
       description: {
         story:
-          'The same filter searched for „stadt“ (3.42): groups without hits are hidden (Kundenart), the others keep their headers. The story opens the panel and types (in the story view).',
+          'The same filter searched for „stadt“ (since 3.42): groups without hits are hidden (Kundenart), the others keep their headers. The story opens the panel and types (in the story view).',
       },
     },
   },
@@ -273,7 +273,7 @@ export const SelectInForm: Story = {
   render: () => ({
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-input label="Company Name" placeholder="Acme Corp" [required]="true"></lc-input>
+        <lc-input label="Company Name" placeholder="Halmgrund Housing" [required]="true"></lc-input>
         <lc-select
           label="Industry"
           placeholder="Select your industry"
@@ -306,7 +306,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the field), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too (F-19).',
+          'Since 3.27: a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the field), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too.',
       },
     },
   },
@@ -323,14 +323,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** 3.27.1 (request 043, F-22): the clear button is 24 × 24 px in every size. */
+/** Since 3.27.1: the clear button is 24 × 24 px in every size. */
 export const TouchTargets: Story = {
   name: 'Touch Targets',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-22): every size with a value, so the clear button shows. The button is 24 × 24 px: a 2 px padding that its −2 px margin takes back, so the layout, the 20 px hover fill and the focus ring are as before, and WCAG 2.5.8 (and axe `target-size`) is met by size. A 44 px target would be taller than the md field (40 px), leave the xs and sm fields by 10 and 6 px and cover 8 px of the chevron, which opens the list; at 24 px it stays 2 px clear of the chevron and inside every field. 3.37 (request 057): at `lg` (a 44 px field) the button takes taps on a 44 × 44 px area; the 24 px button sits 8 px further from the chevron, so the area ends at the chevron\'s left edge, and the text ends where the area starts (see *Clear Tap Area*). xs, sm and md are unchanged.',
+          'Since 3.27.1: every size with a value, so the clear button shows. The button is 24 × 24 px: a 2 px padding that its −2 px margin takes back, so the layout, the 20 px hover fill and the focus ring are as before, and WCAG 2.5.8 (and axe `target-size`) is met by size. A 44 px target would be taller than the md field (40 px), leave the xs and sm fields by 10 and 6 px and cover 8 px of the chevron, which opens the list; at 24 px it stays 2 px clear of the chevron and inside every field. Since 3.37: at `lg` (a 44 px field) the button takes taps on a 44 × 44 px area; the 24 px button sits 8 px further from the chevron, so the area ends at the chevron\'s left edge, and the text ends where the area starts (see *Clear Tap Area*). xs, sm and md are unchanged.',
       },
     },
   },
@@ -348,20 +348,20 @@ export const TouchTargets: Story = {
 };
 
 const sourceOptions = [
-  { value: 'ist', label: 'SAP-Ist' },
-  { value: 'ist-lang', label: 'SAP-Ist (Kostenstellen-Einzelposten, Buchungskreis 1000)' },
-  { value: 'plan', label: 'SAP-Plan' },
-  { value: 'usm', label: 'USM-Leistungsverrechnung' },
+  { value: 'ist', label: 'Ist-Werte' },
+  { value: 'ist-lang', label: 'Ist-Werte (Kostenstellen-Einzelposten, Buchungskreis 1000)' },
+  { value: 'plan', label: 'Planwerte' },
+  { value: 'services', label: 'FH-Leistungsverrechnung' },
 ];
 
-/** 3.37 (request 057, services row 1): the lg clear button takes taps on 44 × 44 px. */
+/** Since 3.37: the lg clear button takes taps on 44 × 44 px. */
 export const ClearTapArea: Story = {
   name: 'Clear Tap Area',
   parameters: {
     docs: {
       description: {
         story:
-          '3.37 (request 057, finance-intelligence services row 1, WCAG 2.5.8 and the 44 px phone rule): `size="lg"` with a value. The clear button takes taps on a 44 × 44 px area centred on its 24 px box (an unpainted `::before`, the field\'s full height). The box sits 8 px further from the chevron (right margin 6 px instead of −2 px), so the area ends exactly at the chevron\'s left edge: a tap on the chevron still opens the list. The value text ends where the area starts (76 px before the field\'s right edge), also a long German value, with an ellipsis. The box, its 20 px hover fill and its focus ring are unchanged, and axe `target-size` reads the 24 px box. xs, sm, md and a select without a value are as before.',
+          'Since 3.37 (WCAG 2.5.8 and the 44 px phone rule): `size="lg"` with a value. The clear button takes taps on a 44 × 44 px area centred on its 24 px box (an unpainted `::before`, the field\'s full height). The box sits 8 px further from the chevron (right margin 6 px instead of −2 px), so the area ends exactly at the chevron\'s left edge: a tap on the chevron still opens the list. The value text ends where the area starts (76 px before the field\'s right edge), also a long German value, with an ellipsis. The box, its 20 px hover fill and its focus ring are unchanged, and axe `target-size` reads the 24 px box. xs, sm, md and a select without a value are as before.',
       },
     },
   },
@@ -377,14 +377,14 @@ export const ClearTapArea: Story = {
   }),
 };
 
-/** 3.37 (request 057, services row 2): a tap on an option hands the focus back to the trigger. */
+/** Since 3.37: a tap on an option hands the focus back to the trigger. */
 export const FocusAfterTap: Story = {
   name: 'Focus After Tap',
   parameters: {
     docs: {
       description: {
         story:
-          '3.37 (request 057, finance-intelligence services row 2): options have no `tabindex`, so a tap or click on one moves the focus to `<body>` before the choice. A single select now hands the focus back to the trigger after a choice, and `Escape` does so too when the focus is on `<body>`; keyboard choice and the search field behave as before. A click on the backdrop outside closes without moving the focus, and a multi-select keeps its panel open and the focus where it is. The play test (in the story view) opens the list, clicks an option without focusing it (as a WebKit tap does), and expects the trigger to have the focus; then it reopens, moves the focus to `<body>` and presses `Escape`.',
+          'Since 3.37: options have no `tabindex`, so a tap or click on one moves the focus to `<body>` before the choice. A single select now hands the focus back to the trigger after a choice, and `Escape` does so too when the focus is on `<body>`; keyboard choice and the search field behave as before. A click on the backdrop outside closes without moving the focus, and a multi-select keeps its panel open and the focus where it is. The play test (in the story view) opens the list, clicks an option without focusing it (as a WebKit tap does), and expects the trigger to have the focus; then it reopens, moves the focus to `<body>` and presses `Escape`.',
       },
     },
   },
@@ -428,14 +428,14 @@ export const FocusAfterTap: Story = {
   },
 };
 
-/** 3.27.2 (request 044, F-31): the filled field's boundary in every size and state, in German. */
+/** Since 3.27.2: the filled field's boundary in every size and state, in German. */
 export const FilledStates: Story = {
   name: 'Filled States (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.2 (request 044, F-31): `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. Error keeps `--color-error-600` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. Error keeps `--color-error-600` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
       },
     },
   },
@@ -463,14 +463,14 @@ export const FilledStates: Story = {
   }),
 };
 
-/** 3.31 (request 050, 049-f1): the dropdown takes the host's language. */
+/** Since 3.31: the dropdown takes the host's language. */
 export const PanelLanguage: Story = {
   name: 'Panel Language',
   parameters: {
     docs: {
       description: {
         story:
-          '3.31 (request 050, follow-up 049-f1, WCAG 3.1.2): the dropdown opens in an overlay under `<body>`, outside the field\'s `lang`, so it takes the `lang` of the field\'s closest `[lang]` at every opening: the German field inside `<div lang="de">` opens a panel with `lang="de"`, so screen readers read „Österreich“, the search field and „Keine Treffer“ as German. The English field opens with the page\'s `lang`. Without any `lang` above the field, the panel gets none. The story opens the German field (in the story view).',
+          'Since 3.31 (WCAG 3.1.2): the dropdown opens in an overlay under `<body>`, outside the field\'s `lang`, so it takes the `lang` of the field\'s closest `[lang]` at every opening: the German field inside `<div lang="de">` opens a panel with `lang="de"`, so screen readers read „Österreich“, the search field and „Keine Treffer“ as German. The English field opens with the page\'s `lang`. Without any `lang` above the field, the panel gets none. The story opens the German field (in the story view).',
       },
     },
   },
@@ -511,7 +511,7 @@ export const PanelLanguage: Story = {
   },
 };
 
-/** 3.39 (request 059, finance-intelligence services-prove row 1): selects that always have a value. */
+/** Since 3.39: selects that always have a value. */
 export const WithoutClearButton: Story = {
   name: 'Without Clear Button',
   args: { clearable: false },
@@ -520,7 +520,7 @@ export const WithoutClearButton: Story = {
     docs: {
       description: {
         story:
-          '3.39 (request 059, finance-intelligence services-prove row 1): `clearable` (default `true`). In each pair the first select keeps the default, the second takes the control (`false`): no clear button is rendered, so the value text runs to the chevron and the tab order loses that stop. In the 280 px `lg` field „Mit enthaltenen Services“ is whole instead of „Mit enthaltenen Se…“; in the 192 px `sm` field „Sortierung: Kosten“ no longer runs under the ×. The last three (xs, sm, md, 320 px, default) show the 057-n1 fix: with the × shown the text ends 4 px before it, with an ellipsis; without a value the field keeps its 3.36 padding. Escape and the name are unchanged.',
+          'Since 3.39: `clearable` (default `true`). In each pair the first select keeps the default, the second takes the control (`false`): no clear button is rendered, so the value text runs to the chevron and the tab order loses that stop. In the 280 px `lg` field „Mit enthaltenen Services“ is whole instead of „Mit enthaltenen Se…“; in the 192 px `sm` field „Sortierung: Kosten“ no longer runs under the ×. The last three (xs, sm, md, 320 px, default) show the text\'s end: with the × shown the text ends 4 px before it, with an ellipsis; without a value the field keeps its 3.36 padding. Escape and the name are unchanged.',
       },
     },
   },
@@ -537,8 +537,8 @@ export const WithoutClearButton: Story = {
         { value: 'name', label: 'Sortierung: Name' },
       ],
       centres: [
-        { value: '4711', label: 'Kostenstelle 4711 Rechenzentrum' },
-        { value: '4712', label: 'Kostenstelle 4712 Arbeitsplatz' },
+        { value: '4711', label: 'Kostenstelle Nr. 4711 Gartenpflege' },
+        { value: '4712', label: 'Kostenstelle Nr. 4712 Planung' },
       ],
       sizes: ['xs', 'sm', 'md'],
     },
@@ -562,7 +562,7 @@ export const WithoutClearButton: Story = {
   }),
 };
 
-/** 3.52 (request 073, finance-intelligence simulation row 1): a visible label (all controls live). */
+/** Since 3.52: a visible label (all controls live). */
 export const WithLabel: Story = {
   name: 'With Label',
   args: {
@@ -576,13 +576,13 @@ export const WithLabel: Story = {
     docs: {
       description: {
         story:
-          '3.52 (request 073, finance-intelligence simulation row 1): `label` shows a visible label above the trigger, with the tokens, size and spacing of the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger through `aria-labelledby` and the list through its `aria-label`, and a click on it focuses the trigger. `required` adds a `*` (hidden from screen readers, `aria-required` says it); `requiredIndicator: false` leaves it out. Set `ariaLabel` as well and it names the trigger instead.',
+          'Since 3.52: `label` shows a visible label above the trigger, with the tokens, size and spacing of the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger through `aria-labelledby` and the list through its `aria-label`, and a click on it focuses the trigger. `required` adds a `*` (hidden from screen readers, `aria-required` says it); `requiredIndicator: false` leaves it out. Set `ariaLabel` as well and it names the trigger instead.',
       },
     },
   },
 };
 
-/** Scenarios of the simulation page (request 073). */
+/** Scenarios of the simulation page. */
 const scenarioOptions = [
   { value: 'base', label: 'Basisszenario 2027' },
   { value: 'optimistic', label: 'Optimistisch' },
@@ -590,7 +590,7 @@ const scenarioOptions = [
   { value: 'infra', label: 'Kostensenkung IT-Infrastruktur' },
 ];
 
-/** Kinds of change of the simulation page (request 073). */
+/** Kinds of change in a cost simulation. */
 const changeKindOptions = [
   { value: 'price', label: 'Preisänderung' },
   { value: 'volume', label: 'Mengenänderung' },
@@ -598,10 +598,10 @@ const changeKindOptions = [
   { value: 'cancel', label: 'Kündigung' },
 ];
 
-/** Start months of the simulation page (request 073). */
+/** Start months of a cost simulation. */
 const monthOptions = ['Januar', 'Februar', 'März', 'April'].map((name, i) => ({ value: `2027-0${i + 1}`, label: `${name} 2027` }));
 
-/** 3.52 (request 073): the label in every size and state, in German. */
+/** Since 3.52: the label in every size and state, in German. */
 export const LabelStatesDe: Story = {
   name: 'Label States (DE)',
   parameters: {
@@ -609,7 +609,7 @@ export const LabelStatesDe: Story = {
     docs: {
       description: {
         story:
-          '3.52 (request 073, finance-intelligence simulation row 1): the visible `label` at xs, sm, md and lg, with `required` (`*`), an error and its message, a helper text, disabled, searchable (the search field keeps its `searchAriaLabel` „Szenario suchen“) and multiple. The label keeps its 14 px and its 6 px to the trigger in every size, stays `--color-text-primary` with an error and when disabled, and a long label such as „Simulationsszenario auswählen“ wraps at spaces (a single compound hyphenates under `lang="de"`) without clipping.',
+          'Since 3.52: the visible `label` at xs, sm, md and lg, with `required` (`*`), an error and its message, a helper text, disabled, searchable (the search field keeps its `searchAriaLabel` „Szenario suchen“) and multiple. The label keeps its 14 px and its 6 px to the trigger in every size, stays `--color-text-primary` with an error and when disabled, and a long label such as „Simulationsszenario auswählen“ wraps at spaces (a single compound hyphenates under `lang="de"`) without clipping.',
       },
     },
   },
@@ -641,7 +641,7 @@ export const LabelStatesDe: Story = {
   }),
 };
 
-/** 3.52 (request 073): select, combobox and number input labels side by side. */
+/** Since 3.52: select, combobox and number input labels side by side. */
 export const LabelsInAFormDe: Story = {
   name: 'Labels in a Form (DE)',
   parameters: {
@@ -649,7 +649,7 @@ export const LabelsInAFormDe: Story = {
     docs: {
       description: {
         story:
-          '3.52 (request 073, finance-intelligence simulation row 1): a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select is 40 px high, the combobox frame 42 px, as before). 3.53 (073-n2, 073-n3): the number-input label takes the same ink and top as the others, and the combobox is `required` with the same `*` as the select.',
+          'Since 3.52: a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select is 40 px high, the combobox frame 42 px, as before). Since 3.53: the number-input label takes the same ink and top as the others, and the combobox is `required` with the same `*` as the select.',
       },
     },
   },
@@ -659,8 +659,8 @@ export const LabelsInAFormDe: Story = {
       changeKindOptions,
       monthOptions,
       contracts: [
-        { value: 'v-100', label: 'Rechenzentrumsbetrieb (V-100)' },
-        { value: 'v-200', label: 'Arbeitsplatzservice (V-200)' },
+        { value: 'v-100', label: 'Dachbegrünungsbetrieb (V-100)' },
+        { value: 'v-200', label: 'Gartenpflegeservice (V-200)' },
         { value: 'l-310', label: 'Lizenzen Bürosoftware (L-310)' },
       ],
     },
@@ -675,15 +675,15 @@ export const LabelsInAFormDe: Story = {
   }),
 };
 
-/** Contract kinds (request 074, 073-F1): 12 options for the count text. */
+/** Contract kinds: 12 options for the count text. */
 const contractKindOptions = [
-  'Rechenzentrum',
-  'Arbeitsplatzservice',
+  'Dachbegrünung',
+  'Gartenpflege',
   'Lizenzen',
   'Wartung',
   'Beratung',
-  'Telekommunikation',
-  'Druckdienste',
+  'Bewässerung',
+  'Beleuchtung',
   'Cloud-Dienste',
   'Sicherheit',
   'Schulungen',
@@ -691,7 +691,7 @@ const contractKindOptions = [
   'Sonstiges',
 ].map((label, i) => ({ value: `k-${i + 1}`, label }));
 
-/** 3.53 (request 074, 073-F1): the count text of a multiple select, in German. */
+/** Since 3.53: the count text of a multiple select, in German. */
 export const MultipleDe: Story = {
   name: 'Multiple (DE)',
   parameters: {
@@ -699,7 +699,7 @@ export const MultipleDe: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, 073-F1): `selectedCountLabel="{n} ausgewählt"` translates the count text of a `multiple` trigger with 2 or more values (`{n}` = the count). Full width with 2 of 12 selected, and a 160 px select with all 12: the text stays on one line and ends in an ellipsis where it does not fit. The last select keeps the English default „2 selected“. One value still shows its label and none the placeholder.',
+          'Since 3.53: `selectedCountLabel="{n} ausgewählt"` translates the count text of a `multiple` trigger with 2 or more values (`{n}` = the count). Full width with 2 of 12 selected, and a 160 px select with all 12: the text stays on one line and ends in an ellipsis where it does not fit. The last select keeps the English default „2 selected“. One value still shows its label and none the placeholder.',
       },
     },
   },

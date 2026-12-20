@@ -13,7 +13,7 @@ const meta: Meta<DependencyViewerComponent> = {
     regionLabel: {
       control: 'text',
       description:
-        '3.27: accessible name of the canvas while it scrolls sideways (`fitMode="fit-width"` with a `minNodeSize` the frame can\'t hold). It is then a focusable `role="region"`, scrolled with the arrow keys. Set a short, localised name that is unique on the page. Not used otherwise.',
+        'Since 3.27: accessible name of the canvas while it scrolls sideways (`fitMode="fit-width"` with a `minNodeSize` the frame can\'t hold). It is then a focusable `role="region"`, scrolled with the arrow keys. Set a short, localised name that is unique on the page. Not used otherwise.',
       table: { defaultValue: { summary: "'Dependency graph'" } },
     },
     showToolbar: { control: 'boolean' },
@@ -458,9 +458,9 @@ const statusTree: DependencyNode = {
   ],
 };
 
-/** 3.25 (F-16): every node status and a collapse toggle in one frame. */
+/** Since 3.25: every node status and a collapse toggle in one frame. */
 export const NodeStatuses: Story = {
-  name: 'Node statuses (F-16)',
+  name: 'Node statuses',
   args: {
     root: statusTree,
     direction: 'horizontal',
@@ -472,7 +472,7 @@ export const NodeStatuses: Story = {
       description: {
         story:
           'Every node status and a collapse toggle (on "Standard" and "Gedämpft"). Node and toggle ' +
-          'borders are UI boundaries and reach 3:1 on the surface since 3.25 (F-16): `default` and ' +
+          'borders are UI boundaries and reach 3:1 on the surface since 3.25: `default` and ' +
           '`muted` nodes and the toggle ring use `--color-field-border`, 4.83:1 light and 6.70:1 dark ' +
           '(4.39 / 5.69 against their own fill; neutral-300 was 1.47 / 2.28). `active` uses ' +
           '`--color-primary-600`, 5.77:1 light and 10.80:1 dark (primary-400 was 1.89 / 3.95). ' +
@@ -726,7 +726,7 @@ export const AllRelationTypes: Story = {
   },
 };
 
-// ── Phone width (3.27, request 042, F-20) ────────────────────────────────────
+// ── Phone width (since 3.27) ────────────────────────────────────
 
 /**
  * An approval process of ten steps: a–c done, d–e running, h at risk.
@@ -768,7 +768,7 @@ export const PhoneWidth: Story = {
     docs: {
       description: {
         story:
-          '3.27 (F-20): the phone recipe, `fitMode="fit-width"` with `minNodeSize` 200 (and ' +
+          'Since 3.27: the phone recipe, `fitMode="fit-width"` with `minNodeSize` 200 (and ' +
           '`direction="vertical"` for a process). At 360 px the frame can\'t hold the widest layer at ' +
           'that size, so the fit stops there (223 px nodes drawn 200 px wide, scale 0.90: labels 10.8 px, ' +
           'borders 1.35 px; `autoFit` alone drew 5.7 px labels and 0.7 px borders), pins the graph to ' +
@@ -805,7 +805,7 @@ export const PhoneWidthDe: Story = {
     docs: {
       description: {
         story:
-          '3.27 (F-20): *Phone Width* in German, with `regionLabel` "Freigabeprozess" and every ' +
+          'Since 3.27: *Phone Width* in German, with `regionLabel` "Freigabeprozess" and every ' +
           'built-in text set in German. The long labels wrap to two lines inside their nodes (no ' +
           'ellipsis); the nodes are drawn 200 px wide at 360 px (scale 0.83: labels 10 px, borders ' +
           '1.25 px) and the canvas scrolls sideways, as in *Phone Width*.',

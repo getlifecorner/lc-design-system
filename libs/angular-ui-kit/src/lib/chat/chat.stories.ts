@@ -104,68 +104,68 @@ Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring insi
     maxLength: {
       control: 'number',
       description:
-        '3.53 (request 074, fragen row 1): maximum characters of a message. The field takes no more (a paste is cut at the limit), and a counter shows from 80 % (`characterCountLabel`). `null`: no limit and no counter.',
+        'Since 3.53: maximum characters of a message. The field takes no more (a paste is cut at the limit), and a counter shows from 80 % (`characterCountLabel`). `null`: no limit and no counter.',
       table: { defaultValue: { summary: 'null' } },
     },
     characterCountLabel: {
       control: 'text',
-      description: '3.53: counter text, `{n}` = the typed characters, `{max}` = `maxLength`. German: „{n} von {max} Zeichen“.',
+      description: 'Since 3.53: counter text, `{n}` = the typed characters, `{max}` = `maxLength`. German: „{n} von {max} Zeichen“.',
       table: { defaultValue: { summary: "'{n} of {max} characters'" } },
     },
     sendDisabled: {
       control: 'boolean',
       description:
-        '3.53 (request 074, fragen row 3): blocks sending while the field stays editable (e.g. while an answer is written): the send button is disabled, Enter sends nothing, and `sendDisabledLabel` tells assistive tech why. Turning it off sends nothing. `disabled` still locks everything.',
+        'Since 3.53: blocks sending while the field stays editable (e.g. while an answer is written): the send button is disabled, Enter sends nothing, and `sendDisabledLabel` tells assistive tech why. Turning it off sends nothing. `disabled` still locks everything.',
       table: { defaultValue: { summary: 'false' } },
     },
     sendDisabledLabel: {
       control: 'text',
-      description: '3.53: why sending is blocked (`sendDisabled`); read with the field and the send button, not shown. German: „Senden ist gerade nicht möglich“.',
+      description: 'Since 3.53: why sending is blocked (`sendDisabled`); read with the field and the send button, not shown. German: „Senden ist gerade nicht möglich“.',
       table: { defaultValue: { summary: "'Sending is not possible right now'" } },
     },
     regionLabel: {
       control: 'text',
       description:
-        '3.53 (review 074 S-1): accessible name of the scrollable message history. The history is a named region (`role="region"`) and a tab stop, so the keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is unique on the page if it holds several chats. `\'\'` falls back to the default. German: „Nachrichtenverlauf“.',
+        'Since 3.53: accessible name of the scrollable message history. The history is a named region (`role="region"`) and a tab stop, so the keyboard can scroll it (WCAG 2.1.1). Use a short, localised name that is unique on the page if it holds several chats. `\'\'` falls back to the default. German: „Nachrichtenverlauf“.',
       table: { defaultValue: { summary: "'Message history'" } },
     },
     stoppable: {
       control: 'boolean',
       description:
-        '3.61 (fragen-2026-12-15 row 4): while `isStreaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
+        'Since 3.61: while `isStreaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
       table: { defaultValue: { summary: 'false' } },
     },
     stopActive: {
       control: 'boolean',
       description:
-        '3.63 (fragen-2026-12-15 row 15): with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `isStreaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
+        'Since 3.63: with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `isStreaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
       table: { defaultValue: { summary: 'false' } },
     },
     stopLabel: {
       control: 'text',
-      description: '3.61: accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.',
+      description: 'Since 3.61: accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.',
       table: { defaultValue: { summary: "'Stop response'" } },
     },
     actionSize: {
       control: 'inline-radio',
       options: ['sm', 'touch', 'lg'],
       description:
-        "3.61 (fragen row 8): size of send, attach and stop. `'sm'` 32 px at every width, `'touch'` 44 px below 1024 px and 32 px from 1024 px, `'lg'` 44 px at every width; every size keeps a 44 px hit area.",
+        "Since 3.61: size of send, attach and stop. `'sm'` 32 px at every width, `'touch'` 44 px below 1024 px and 32 px from 1024 px, `'lg'` 44 px at every width; every size keeps a 44 px hit area.",
       table: { defaultValue: { summary: "'sm'" } },
     },
     characterCountFrom: {
       control: { type: 'number', min: 0, max: 1, step: 0.05 },
-      description: '3.61 (fragen row 9): share of `maxLength` from which the counter shows and is announced; `0.9` with 4,000 shows it from 3,600. Clamped to 0…1; `0` shows it always.',
+      description: 'Since 3.61: share of `maxLength` from which the counter shows and is announced; `0.9` with 4,000 shows it from 3,600. Clamped to 0…1; `0` shows it always.',
       table: { defaultValue: { summary: '0.8' } },
     },
     stopRequest: {
-      description: '3.61: the stop button was pressed (`stoppable`). Stop the stream and set `isStreaming` to false.',
+      description: 'Since 3.61: the stop button was pressed (`stoppable`). Stop the stream and set `isStreaming` to false.',
       table: { category: 'Outputs', defaultValue: { summary: '—' } },
     },
     showAvatars: {
       control: 'boolean',
       description:
-        'Avatars next to the messages (user image or monogram, agent dot). 3.62 (fragen row 12): `false` also hides the connector line of a status marker, since no rail column stands; the status icon, its halo, the screen-reader prefix and `role="alert"` / `aria-live` stay.',
+        'Avatars next to the messages (user image or monogram, agent dot). Since 3.62: `false` also hides the connector line of a status marker, since no rail column stands; the status icon, its halo, the screen-reader prefix and `role="alert"` / `aria-live` stay.',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -486,7 +486,7 @@ export const WithDiffViewer: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Agent-Nachrichten können einen eingebetteten Diff-Viewer enthalten, um Änderungen am Dokument direkt im Chat sichtbar zu machen. Nutze `data.diff`, `data.oldText` und `data.newText` auf der ChatMessage zusammen mit einem custom `#messageTemplate`. 3.53: `data.diffLabel` gibt jedem Diff über `regionLabel` einen eigenen Namen für seinen scrollbaren Bereich (Tab-Stopp).',
+        story: 'Agent-Nachrichten können einen eingebetteten Diff-Viewer enthalten, um Änderungen am Dokument direkt im Chat sichtbar zu machen. Nutze `data.diff`, `data.oldText` und `data.newText` auf der ChatMessage zusammen mit einem custom `#messageTemplate`. Since 3.53: `data.diffLabel` gibt jedem Diff über `regionLabel` einen eigenen Namen für seinen scrollbaren Bereich (Tab-Stopp).',
       },
     },
   },
@@ -544,13 +544,13 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--color-primary-500`, 2 px outside (3.70:1 light, 6.13:1 dark on a user bubble; 4.17:1 / 7.57:1 on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--color-primary-500`, 2 px outside (3.70:1 light, 6.13:1 dark on a user bubble; 4.17:1 / 7.57:1 on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
 };
 
-/** 3.27.1 (request 043, F-22, F-26): the composer's 44 px hit areas and the monogram ink. */
+/** Since 3.27.1: the composer's 44 px hit areas and the monogram ink. */
 export const TouchTargets: Story = {
   name: 'Touch Targets',
   render: () => ({
@@ -571,15 +571,15 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043). The send and attach buttons (32 px) have a 44 × 44 px hit area each (F-22, WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--color-on-primary-subtle` (F-26): 7.00:1 in light on its 18 % tint (was 3.34), 5.11:1 in dark (unchanged). Fixed message times, so the shot is stable.',
+          'Since 3.27.1: the send and attach buttons (32 px) have a 44 × 44 px hit area each (WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--color-on-primary-subtle`: 7.00:1 in light on its 18 % tint (was 3.34), 5.11:1 in dark (unchanged). Fixed message times, so the shot is stable.',
       },
     },
   },
 };
 
 /**
- * Selects four files through the hidden file input, as the attach button's
- * file dialog would: three PDFs with long names and a 56 × 56 PNG (request 044).
+ * Selects four files through the hidden file input, as the attach button's file
+ * dialog would: three PDFs with long names and a 56 × 56 PNG.
  */
 async function addPendingFiles(root: HTMLElement): Promise<void> {
   const input = root.querySelector<HTMLInputElement>('.lc-chat__file-input');
@@ -603,7 +603,7 @@ async function addPendingFiles(root: HTMLElement): Promise<void> {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** 3.27.2 (request 044, F-28): the remove buttons of pending attachments, in German. */
+/** Since 3.27.2: the remove buttons of pending attachments, in German. */
 export const PendingAttachments: Story = {
   name: 'Pending Attachments (DE)',
   render: () => ({
@@ -628,13 +628,13 @@ export const PendingAttachments: Story = {
     docs: {
       description: {
         story:
-          '3.33 (request 052, 044-n2): the wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 30 px high; the name gives way with "…"); the *EN* story keeps „240.0 KB“. 3.27.2 (request 044, F-28). Four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
+          'Since 3.33: the wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 30 px high; the name gives way with "…"); the *EN* story keeps „240.0 KB“. Since 3.27.2: four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
       },
     },
   },
 };
 
-/** 3.27.2 (request 044, F-28): the same pending attachments with English texts. */
+/** Since 3.27.2: the same pending attachments with English texts. */
 export const PendingAttachmentsEnglish: Story = {
   name: 'Pending Attachments (EN)',
   render: () => ({
@@ -669,21 +669,21 @@ export const PendingAttachmentsEnglish: Story = {
     docs: {
       description: {
         story:
-          '3.27.2 (request 044, F-28): *Pending Attachments (DE)* with English texts. Each remove button is named "Remove: <file name>" and has a 44 × 44 px hit area round its 20 px button; wrapped chip rows are 14 px apart, so the areas never overlap.',
+          'Since 3.27.2: *Pending Attachments (DE)* with English texts. Each remove button is named "Remove: <file name>" and has a 44 × 44 px hit area round its 20 px button; wrapped chip rows are 14 px apart, so the areas never overlap.',
       },
     },
   },
 };
 
-/** The question dialog of finance-intelligence „Fragen“ (request 074), with fixed times. */
+/** A question dialog „Support“, with fixed times. */
 const questionMessages: ChatMessage[] = [
-  { id: 'q1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'q1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 15) },
   { id: 'q2', role: 'agent', content: 'Im Oktober 2026 lagen die IT-Kosten bei 4,82 Mio. € und damit 3,1 % über dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
 ];
 
-/** German composer texts (request 074). */
+/** German composer texts. */
 const chatDe =
-  'title="Fragen" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
+  'title="Support" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
 
 /** Types `text` into the story's composer the way the browser reports it (one input event). */
 const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
@@ -696,14 +696,14 @@ const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
   await new Promise((resolve) => setTimeout(resolve, 100));
 };
 
-/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 1): a 500-character limit with its counter. */
+/** Since 3.53: a 500-character limit with its counter. */
 export const CharacterLimitDe: Story = {
   name: 'Character Limit (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 1): `[maxLength]="500"` sets `maxlength` on the field, so typing stops and a paste is cut at the limit, visibly, before sending (WCAG 3.3.1, 3.3.2). From 80 % (400 characters) a counter „420 von 500 Zeichen“ (`characterCountLabel="{n} von {max} Zeichen"`) shows before the send button, 12 px, tabular figures; at 500 it turns to the warning ink, 600. The field\'s `aria-describedby` points at it while it shows, and a separate polite live region speaks it only when it appears and when the limit is reached, never per keystroke. Sending works up to the limit. The story types 420 characters (in the story view).',
+          'Since 3.53: `[maxLength]="500"` sets `maxlength` on the field, so typing stops and a paste is cut at the limit, visibly, before sending (WCAG 3.3.1, 3.3.2). From 80 % (400 characters) a counter „420 von 500 Zeichen“ (`characterCountLabel="{n} von {max} Zeichen"`) shows before the send button, 12 px, tabular figures; at 500 it turns to the warning ink, 600. The field\'s `aria-describedby` points at it while it shows, and a separate polite live region speaks it only when it appears and when the limit is reached, never per keystroke. Sending works up to the limit. The story types 420 characters (in the story view).',
       },
     },
   },
@@ -718,19 +718,19 @@ export const CharacterLimitDe: Story = {
   }),
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
-    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    const sentence = 'Wie haben sich die Kosten für Dachbegrünung, Lizenzen und Gartenpflegeservice seit Januar entwickelt? ';
     await typeIntoComposer(canvasElement, sentence.repeat(5).slice(0, 420));
   },
 };
 
-/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 3): typing on while an answer is written. */
+/** Since 3.53: typing on while an answer is written. */
 export const SendDisabledDe: Story = {
   name: 'Send Disabled (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 3): while the answer is written (`isStreaming`), `[sendDisabled]="true"` blocks sending but leaves the field editable, so the next question can be typed („Und im Vorjahr?“). The send button is `disabled`; it and the field are described by the hidden reason „Senden ist gerade nicht möglich“ (`sendDisabledLabel`). Enter sends nothing (and adds no line break), Shift+Enter adds one. Turning `sendDisabled` off sends nothing by itself. `disabled` still locks the whole composer. The story types the question (in the story view).',
+          'Since 3.53: while the answer is written (`isStreaming`), `[sendDisabled]="true"` blocks sending but leaves the field editable, so the next question can be typed („Und im Vorjahr?“). The send button is `disabled`; it and the field are described by the hidden reason „Senden ist gerade nicht möglich“ (`sendDisabledLabel`). Enter sends nothing (and adds no line break), Shift+Enter adds one. Turning `sendDisabled` off sends nothing by itself. `disabled` still locks the whole composer. The story types the question (in the story view).',
       },
     },
   },
@@ -754,7 +754,7 @@ export const SendDisabledDe: Story = {
   },
 };
 
-/** 3.53 (request 074, fragen row 2): a button opens the chat in an lc-modal and calls `focusInput()`. */
+/** Since 3.53: a button opens the chat in an lc-modal and calls `focusInput()`. */
 @Component({
   selector: 'lc-chat-focus-from-outside-demo',
   standalone: true,
@@ -763,8 +763,8 @@ export const SendDisabledDe: Story = {
   template: `
     <div lang="de">
       <lc-button variant="primary" (click)="openChat($any($event.currentTarget))">Frage stellen</lc-button>
-      <lc-modal lang="de" [open]="open()" (openChange)="open.set($event)" size="lg" ariaLabelledBy="fragen-title" closeAriaLabel="Schließen" [returnFocusTo]="trigger()">
-        <div slot="header"><h2 id="fragen-title">Fragen</h2></div>
+      <lc-modal lang="de" [open]="open()" (openChange)="open.set($event)" size="lg" ariaLabelledBy="support-title" closeAriaLabel="Schließen" [returnFocusTo]="trigger()">
+        <div slot="header"><h2 id="support-title">Support</h2></div>
         <div slot="body" style="height: 360px;">
           <lc-chat ${chatDe} [showHeader]="false" [bordered]="false" [messages]="messages"></lc-chat>
         </div>
@@ -787,14 +787,14 @@ class ChatFocusFromOutsideDemoComponent {
   }
 }
 
-/** 3.53 (request 074, finance-intelligence fragen-2026-12-04 row 2): `focusInput()` from outside. */
+/** Since 3.53: `focusInput()` from outside. */
 export const FocusFromOutside: Story = {
   name: 'Focus From Outside',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence fragen-2026-12-04 row 2): „Frage stellen“ opens the chat in an `lc-modal` and then calls the public method `focusInput()` (`viewChild(ChatComponent)`, in an `afterNextRender` after setting `open`), so the cursor is in the message field, not on the dialog\'s ×. The method repeats once after the next render when a focus trap took the focus meanwhile, works the same in `lc-drawer`, and does nothing while `disabled`; without the call nothing is focused by the chat. The story presses the button (in the story view).',
+          'Since 3.53: „Frage stellen“ opens the chat in an `lc-modal` and then calls the public method `focusInput()` (`viewChild(ChatComponent)`, in an `afterNextRender` after setting `open`), so the cursor is in the message field, not on the dialog\'s ×. The method repeats once after the next render when a focus trap took the focus meanwhile, works the same in `lc-drawer`, and does nothing while `disabled`; without the call nothing is focused by the chat. The story presses the button (in the story view).',
       },
       story: { inline: false, height: '520px' },
     },
@@ -811,25 +811,25 @@ export const FocusFromOutside: Story = {
   },
 };
 
-/** The „Fragen“ dialog with eight turns, so the history overflows at 360 and 1280 px (review 074 S-1). */
+/** The „Support“ dialog with eight turns, so the history overflows at 360 and 1280 px. */
 const historyMessages: ChatMessage[] = [
   ...questionMessages,
-  { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
-  { id: 'q4', role: 'agent', content: 'Vor allem die Cloud-Lizenzen (+86.000 €) und externe Beratung im Projekt „Rechenzentrum 2027“ (+61.000 €). Der Arbeitsplatzservice lag 12.000 € unter dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) },
-  { id: 'q5', role: 'user', content: 'Wie sieht der Vergleich zum Vorjahresmonat aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 20) },
+  { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 18) },
+  { id: 'q4', role: 'agent', content: 'Vor allem die Cloud-Lizenzen (+86.000 €) und externe Beratung im Projekt „Dachgarten 2027“ (+61.000 €). Der Gartenpflegeservice lag 12.000 € unter dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) },
+  { id: 'q5', role: 'user', content: 'Wie sieht der Vergleich zum Vorjahresmonat aus?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 20) },
   { id: 'q6', role: 'agent', content: 'Im Oktober 2025 lagen die IT-Kosten bei 4,51 Mio. €. Das entspricht einem Anstieg um 6,9 %, getrieben vor allem durch die Lizenzpreise.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 21) },
-  { id: 'q7', role: 'user', content: 'Und die Prognose für Dezember?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 23) },
+  { id: 'q7', role: 'user', content: 'Und die Prognose für Dezember?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 23) },
   { id: 'q8', role: 'agent', content: 'Für Dezember erwarten wir 5,04 Mio. €. Damit läge das Gesamtjahr bei 57,3 Mio. € und 1,8 % über dem Budget.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 24) },
 ];
 
-/** 3.53 (review 074 S-1): the message history as a named tab stop, focused. */
+/** Since 3.53: the message history as a named tab stop, focused. */
 export const HistoryRegionDe: Story = {
   name: 'History Region (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (review 074 S-1, WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
+          'Since 3.53 (WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
       },
     },
   },
@@ -849,9 +849,8 @@ export const HistoryRegionDe: Story = {
 };
 
 /**
- * 3.61 (request 085, fragen-2026-12-15 row 4): an answer being written, with
- * the stop button in the send button's place. Stopping ends the stream; the
- * button below starts a new one.
+ * Since 3.61: an answer being written, with the stop button in the send
+ * button's place. Stopping ends the stream; the button below starts a new one.
  */
 @Component({
   selector: 'lc-chat-stop-demo',
@@ -885,7 +884,7 @@ class ChatStopDemoComponent {
   private withStream(streaming: boolean): ChatMessage[] {
     return [
       ...questionMessages,
-      { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+      { id: 'q3', role: 'user', content: 'Welche Positionen haben die Abweichung verursacht?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 18) },
       { id: 'q4', role: 'agent', content: 'Vor allem die Cloud-Lizenzen (+86.000 €) und externe Beratung im Projekt', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18), streaming },
     ];
   }
@@ -898,7 +897,7 @@ export const StopStreamingDe: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 row 4, AC-12, AC-13): `[stoppable]="true"` while `isStreaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
+          'Since 3.61: `[stoppable]="true"` while `isStreaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
       },
     },
   },
@@ -906,8 +905,8 @@ export const StopStreamingDe: Story = {
 };
 
 /**
- * 3.63 (request 087, fragen-2026-12-15 row 15): a run that shows its own
- * working message and locks the field; the stop button stays usable.
+ * Since 3.63: a run that shows its own working message and locks the field; the
+ * stop button stays usable.
  */
 @Component({
   selector: 'lc-chat-stop-active-demo',
@@ -941,9 +940,9 @@ class ChatStopActiveDemoComponent {
   private withRun(running: boolean): ChatMessage[] {
     return [
       ...questionMessages,
-      { id: 'q3', role: 'user', content: 'Lies bitte die drei Kontoauszüge vom November ein.', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+      { id: 'q3', role: 'user', content: 'Lies bitte die drei Lieferscheine vom November ein.', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 18) },
       running
-        ? { id: 'run', role: 'agent', status: 'info', content: 'Ich lese die Auszüge … (Schritt 2 von 4: Buchungen erkennen)', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) }
+        ? { id: 'run', role: 'agent', status: 'info', content: 'Ich lese die Lieferscheine … (Schritt 2 von 4: Buchungen erkennen)', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) }
         : { id: 'run', role: 'agent', status: 'warning', content: 'Abgebrochen. Bereits gelesene Buchungen sind verworfen.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
     ];
   }
@@ -956,7 +955,7 @@ export const StopActiveDe: Story = {
     docs: {
       description: {
         story:
-          '3.63 (request 087, fragen-2026-12-15 row 15, AC-26…AC-29): `[stoppable]="true"` with `[stopActive]="true"` and `[disabled]="true"`: the run shows its own working message (a status message), so there are no typing dots, no cursor and no streaming badge. The field and attach are locked; „Antwort stoppen“ stays enabled (44 px with `actionSize="touch"` below 1024 px) and emits `stopRequest` on click, Enter or Space. When the run ends with the focus on the stop button, the focus goes to the field once the page enables it again, and to the history region while it stays `disabled`, never to <body>.',
+          'Since 3.63: `[stoppable]="true"` with `[stopActive]="true"` and `[disabled]="true"`: the run shows its own working message (a status message), so there are no typing dots, no cursor and no streaming badge. The field and attach are locked; „Antwort stoppen“ stays enabled (44 px with `actionSize="touch"` below 1024 px) and emits `stopRequest` on click, Enter or Space. When the run ends with the focus on the stop button, the focus goes to the field once the page enables it again, and to the history region while it stays `disabled`, never to <body>.',
       },
     },
   },
@@ -972,23 +971,23 @@ const reportAnswer = [
   '',
   '- Cloud-Lizenzen: +86.000 €',
   '- Externe Beratung: +61.000 €',
-  '  - davon Rechenzentrum 2027: 48.000 €',
+  '  - davon Dachgarten 2027: 48.000 €',
   '',
   '| Position | Plan | Ist | Abweichung |',
   '|---|---:|---:|---:|',
   '| Cloud-Lizenzen | 1,20 Mio. € | 1,29 Mio. € | +7,2 % |',
   '| Beratung | 0,40 Mio. € | 0,46 Mio. € | +15,3 % |',
-  '| Arbeitsplatzservice | 0,90 Mio. € | 0,89 Mio. € | −1,3 % |',
+  '| Gartenpflegeservice | 0,90 Mio. € | 0,89 Mio. € | −1,3 % |',
 ].join('\n');
 
-/** 3.61 (fragen row 5 to 7): an answer with headings, lists and a table, its footer, and one answer still being written. */
+/** Since 3.61: an answer with headings, lists and a table, its footer, and one answer still being written. */
 export const MessageFooterDe: Story = {
   name: 'Message Footer DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 rows 5 to 7, AC-14 to AC-16): `<ng-template #messageFooter let-msg>` renders under each finished message inside its bubble (flex, wraps, 8 px apart), here „Herkunft“ and „Details“ on the agent\'s answers (the template decides per message; an empty footer takes no space); a message still being written (`streaming`) and status messages get none. The Markdown answer reads the chat hooks for its block gap, heading sizes, list indent and table cells (`--lc-chat-content-*`); without them it renders as before.',
+          'Since 3.61: `<ng-template #messageFooter let-msg>` renders under each finished message inside its bubble (flex, wraps, 8 px apart), here „Herkunft“ and „Details“ on the agent\'s answers (the template decides per message; an empty footer takes no space); a message still being written (`streaming`) and status messages get none. The Markdown answer reads the chat hooks for its block gap, heading sizes, list indent and table cells (`--lc-chat-content-*`); without them it renders as before.',
       },
     },
   },
@@ -1008,9 +1007,9 @@ export const MessageFooterDe: Story = {
     props: {
       messages: [
         ...questionMessages,
-        { id: 'f3', role: 'user', content: 'Bitte mit Tabelle.', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 18) },
+        { id: 'f3', role: 'user', content: 'Bitte mit Tabelle.', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 18) },
         { id: 'f4', role: 'agent', content: reportAnswer, name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
-        { id: 'f5', role: 'user', content: 'Und im Vorjahr?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 20) },
+        { id: 'f5', role: 'user', content: 'Und im Vorjahr?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 20) },
         { id: 'f6', role: 'agent', content: 'Im Oktober 2025 lagen die IT-Kosten', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 20), streaming: true },
       ] satisfies ChatMessage[],
     },
@@ -1018,14 +1017,14 @@ export const MessageFooterDe: Story = {
   }),
 };
 
-/** 3.61 (fragen row 8): 44 px actions on a phone, with attach and the counter. */
+/** Since 3.61: 44 px actions on a phone, with attach and the counter. */
 export const ActionSizeTouchDe: Story = {
   name: 'Action Size Touch DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 row 8, AC-21): `actionSize="touch"`: attach, send and stop are 44 × 44 px below 1024 px (32 px from 1024 px; `\'lg\'` keeps 44 px everywhere). At 360 px attach, the counter „3.612 von 4.000 Zeichen“ and send fit the 284 px actions row with 8 px gaps. The story types 3,612 characters (in the story view).',
+          'Since 3.61: `actionSize="touch"`: attach, send and stop are 44 × 44 px below 1024 px (32 px from 1024 px; `\'lg\'` keeps 44 px everywhere). At 360 px attach, the counter „3.612 von 4.000 Zeichen“ and send fit the 284 px actions row with 8 px gaps. The story types 3,612 characters (in the story view).',
       },
     },
   },
@@ -1040,19 +1039,19 @@ export const ActionSizeTouchDe: Story = {
   }),
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
-    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    const sentence = 'Wie haben sich die Kosten für Dachbegrünung, Lizenzen und Gartenpflegeservice seit Januar entwickelt? ';
     await typeIntoComposer(canvasElement, sentence.repeat(40).slice(0, 3612));
   },
 };
 
-/** 3.61 (fragen row 9): the counter from 90 % of 4,000 characters. */
+/** Since 3.61: the counter from 90 % of 4,000 characters. */
 export const CharacterCountFromDe: Story = {
   name: 'Character Count From DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.61 (request 085, fragen-2026-12-15 row 9, AC-22, AC-23): `[characterCountFrom]="0.9"` with `[maxLength]="4000"`: the counter shows and is announced from 3,600 characters (default 0.8 = 3,200), with the numbers in the locale („3.600 von 4.000 Zeichen“). The story types 3,600 characters (in the story view).',
+          'Since 3.61: `[characterCountFrom]="0.9"` with `[maxLength]="4000"`: the counter shows and is announced from 3,600 characters (default 0.8 = 3,200), with the numbers in the locale („3.600 von 4.000 Zeichen“). The story types 3,600 characters (in the story view).',
       },
     },
   },
@@ -1067,15 +1066,15 @@ export const CharacterCountFromDe: Story = {
   }),
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
-    const sentence = 'Wie haben sich die Kosten für Rechenzentrum, Lizenzen und Arbeitsplatzservice seit Januar entwickelt? ';
+    const sentence = 'Wie haben sich die Kosten für Dachbegrünung, Lizenzen und Gartenpflegeservice seit Januar entwickelt? ';
     await typeIntoComposer(canvasElement, sentence.repeat(40).slice(0, 3600));
   },
 };
 
-// ── 3.62 (request 086, finance-intelligence fragen rows 11 and 12) ──
+// ── 3.62 ──
 
 const noAvatarMessages: ChatMessage[] = [
-  { id: 'n1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Jana Berger', timestamp: new Date(2026, 11, 16, 9, 0) },
+  { id: 'n1', role: 'user', content: 'Wie hoch waren die IT-Kosten im Oktober?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 16, 9, 0) },
   {
     id: 'n2',
     role: 'agent',
@@ -1084,12 +1083,12 @@ const noAvatarMessages: ChatMessage[] = [
     status: 'info',
     timestamp: new Date(2026, 11, 16, 9, 1),
   },
-  { id: 'n3', role: 'user', content: 'Und wie viel davon entfällt auf das Rechenzentrum?', name: 'Jana Berger', timestamp: new Date(2026, 11, 16, 9, 2) },
+  { id: 'n3', role: 'user', content: 'Und wie viel davon entfällt auf die Dachbegrünung?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 16, 9, 2) },
   { id: 'n4', role: 'agent', content: 'Diese Antwort konnte ich nicht mit Zahlen belegen.', name: 'Assistent', status: 'info', timestamp: new Date(2026, 11, 16, 9, 3) },
   { id: 'n5', role: 'agent', content: 'Die Verbindung ist abgebrochen. Bitte fragen Sie erneut.', name: 'Assistent', status: 'error', timestamp: new Date(2026, 11, 16, 9, 4) },
 ];
 
-/** 3.62 (fragen row 12): status answers without avatars draw no connector line. */
+/** Since 3.62: status answers without avatars draw no connector line. */
 export const StatusWithoutAvatarsDe: Story = {
   name: 'Status Without Avatars DE',
   args: { showAvatars: false },
@@ -1098,7 +1097,7 @@ export const StatusWithoutAvatarsDe: Story = {
     docs: {
       description: {
         story:
-          '3.62 (request 086, finance-intelligence fragen row 12): with `showAvatars=false` agent turns have no dot, so a status message is the only marker and its line ran into the next turn. Now no connector is drawn; the status icon keeps its place and its 2 px halo, the screen-reader prefix („Info:“, „Fehler:“) and `role="alert"` (error) / `aria-live` stay. Switch `showAvatars` on to see the 3.61 rail with its line.',
+          'Since 3.62: with `showAvatars=false` agent turns have no dot, so a status message is the only marker and its line ran into the next turn. Now no connector is drawn; the status icon keeps its place and its 2 px halo, the screen-reader prefix („Info:“, „Fehler:“) and `role="alert"` (error) / `aria-live` stay. Switch `showAvatars` on to see the 3.61 rail with its line.',
       },
     },
   },
@@ -1112,7 +1111,7 @@ export const StatusWithoutAvatarsDe: Story = {
   }),
 };
 
-/** 3.62 (fragen row 11): the spacing hooks are read on lc-chat or any ancestor. */
+/** Since 3.62: the spacing hooks are read on lc-chat or any ancestor. */
 export const PaddingHooksDe: Story = {
   name: 'Padding Hooks DE',
   parameters: {
@@ -1120,7 +1119,7 @@ export const PaddingHooksDe: Story = {
     docs: {
       description: {
         story:
-          '3.62 (request 086, finance-intelligence fragen row 11): the spacing hooks `--lc-chat-thread-gap`, `-messages-pad-block`, `-messages-pad-inline`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-input-area-pad` and `-composer-pad` are read where they are used, so a value on `lc-chat` or on any ancestor wins (before 3.62 only a value on the inner `.lc-chat` did). Left: the defaults (messages 12 px inline, input area 12 px). Middle: `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. Right: the same on an ancestor `div`. Lengths need a unit (`0px`, not `0`).',
+          'Since 3.62: the spacing hooks `--lc-chat-thread-gap`, `-messages-pad-block`, `-messages-pad-inline`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-input-area-pad` and `-composer-pad` are read where they are used, so a value on `lc-chat` or on any ancestor wins (before 3.62 only a value on the inner `.lc-chat` did). Left: the defaults (messages 12 px inline, input area 12 px). Middle: `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. Right: the same on an ancestor `div`. Lengths need a unit (`0px`, not `0`).',
       },
     },
   },

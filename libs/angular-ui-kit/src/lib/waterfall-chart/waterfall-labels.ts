@@ -1,8 +1,8 @@
 /**
- * Category labels of `lc-waterfall-chart` that are wider than their bar's
- * room (3.47, kosten row 6): wrapped onto a second line or cut with „…“.
- * Pure, so it runs the same in prerendering (with the width estimate below)
- * and in the browser (with the measured widths).
+ * Category labels of `lc-waterfall-chart` that are wider than their bar's room
+ * (since 3.47): wrapped onto a second line or cut with „…“. Pure, so it runs
+ * the same in prerendering (with the width estimate below) and in the browser
+ * (with the measured widths).
  *
  * @internal
  */
@@ -26,7 +26,7 @@ export const WATERFALL_LABEL_FONT_PX = 11;
 
 /** The estimated width of `text` in px at `fontPx` (no DOM: prerendering, jsdom, first render). */
 export function estimateLabelWidth(text: string, fontPx = WATERFALL_LABEL_FONT_PX): number {
-  // The 067 em table moved to `internal/chart` (3.63), shared with the axis bands.
+  // The 067 em table moved to `internal/chart` (since 3.63), shared with the axis bands.
   return estimateTextWidth(text, fontPx);
 }
 
@@ -42,15 +42,15 @@ export interface WaterfallLabelLines {
 }
 
 /**
- * Lays out the category labels of a chart `width` px wide (one label per
- * bar, in order). A label keeps one line when it fits its room: twice the
- * smaller distance to its neighbours' text (each counted at most at the
- * slot's width) minus the gap, at least its slot minus the gap. Otherwise it
- * breaks after a space (dropped), after a „-“, or at a soft hyphen (drawn as
- * „-“): the longest first line that fits and whose rest fits; else the
- * longest first line that fits, with the rest cut; no first line fits → one
- * cut line. A cut keeps at least one character before „…“. `padLeft` is the
- * plot's start band (3.63: it follows the widest value tick; 50 when they fit).
+ * Lays out the category labels of a chart `width` px wide (one label per bar,
+ * in order). A label keeps one line when it fits its room: twice the smaller
+ * distance to its neighbours' text (each counted at most at the slot's width)
+ * minus the gap, at least its slot minus the gap. Otherwise it breaks after a
+ * space (dropped), after a „-“, or at a soft hyphen (drawn as „-“): the longest
+ * first line that fits and whose rest fits; else the longest first line that
+ * fits, with the rest cut; no first line fits → one cut line. A cut keeps at
+ * least one character before „…“. `padLeft` is the plot's start band
+ * (since 3.63: it follows the widest value tick; 50 when they fit).
  */
 export function layoutWaterfallLabels(
   labels: readonly string[],

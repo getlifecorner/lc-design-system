@@ -101,13 +101,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Narrow screens, large text (3.60.1, request 084, life-os G-WP6 and G-WP7)
-// Below 481 px (the `fullWidth="mobile"` breakpoint) every padding step stops
-// at its value at a 16 px root. At 200 % text the insets doubled with the text:
-// on a 360 px phone a comfortable card `lg` in lc-container kept 134 px for its
-// text, now 246 px. At 100 % text both sides of `min()` are equal; a smaller
-// root keeps the rem value. Gaps are no insets, so they follow the text. Same
-// selectors and order as above, so an override of the token still wins.
+// Narrow screens, large text (since 3.60.1) Below 481 px (the
+// `fullWidth="mobile"` breakpoint) every padding step stops at its value at a
+// 16 px root. At 200 % text the insets doubled with the text: on a 360 px phone
+// a comfortable card `lg` in lc-container kept 134 px for its text, now 246 px.
+// At 100 % text both sides of `min()` are equal; a smaller root keeps the rem
+// value. Gaps are no insets, so they follow the text. Same selectors and order
+// as above, so an override of the token still wins.
 // ─────────────────────────────────────────────────────────────────────────────
 
 @media (max-width: 480.98px) {
@@ -145,12 +145,12 @@
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Enlarged text (3.60.1, request 084, D-13). A private switch, read through the
-// mixin `enlarged-text`: 1px from a 20 px root (125 %, Chrome's "Large"), else
-// 0px, so a rule behind it can never change a layout at 100 % text (nor in an
-// app with a 17 or 18 px root). Registered, so it computes to a length that a
-// style query can compare. On `body`, not `:root`: there WebKit resolves `rem`
-// to 0 px in a registered property.
+// Enlarged text (since 3.60.1). A private switch, read through the mixin
+// `enlarged-text`: 1px from a 20 px root (125 %, Chrome's "Large"), else 0px,
+// so a rule behind it can never change a layout at 100 % text (nor in an app
+// with a 17 or 18 px root). Registered, so it computes to a length that a style
+// query can compare. On `body`, not `:root`: there WebKit resolves `rem` to 0
+// px in a registered property.
 // ─────────────────────────────────────────────────────────────────────────────
 
 @property --_lc-text-enlarged {

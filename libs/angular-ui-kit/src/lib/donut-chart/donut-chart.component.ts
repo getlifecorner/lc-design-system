@@ -15,7 +15,7 @@ export interface DonutSegment {
 }
 
 export type DonutChartSize = 'sm' | 'md' | 'lg';
-/** Where the legend sits (3.53): `center` (default) or `start`. */
+/** Where the legend sits (since 3.53): `center` (default) or `start`. */
 export type DonutChartLegendAlign = 'center' | 'start';
 
 @Component({
@@ -64,9 +64,9 @@ export class DonutChartComponent {
   showLegend = input<boolean>(false);
 
   /**
-   * Where the legend sits (3.53, finance-intelligence designsprache-2 row
-   * 4): `center` (as before) or `start`, at the chart's start edge (the left,
-   * the right in RTL), wrapping from there. Order, colours and dots stay.
+   * Where the legend sits (since 3.53): `center` (as before) or `start`, at the
+   * chart's start edge (the left, the right in RTL), wrapping from there.
+   * Order, colours and dots stay.
    * @default 'center'
    */
   readonly legendAlign = input<DonutChartLegendAlign>('center');

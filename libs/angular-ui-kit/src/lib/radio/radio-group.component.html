@@ -2,7 +2,7 @@
   <legend class="lc-radio-group__legend" [class.lc-radio-group__legend--hidden]="legendHidden()">
     {{ legend() }}
     @if (required() && requiredIndicator()) {
-      <!-- 3.45 (backlog 061-n3): as lc-checkbox-group, the * is hidden and the legend says "required". -->
+      <!-- Since 3.45: as lc-checkbox-group, the * is hidden and the legend says "required". -->
       <span class="lc-radio-group__required" aria-hidden="true">*</span>
       <span class="lc-radio-group__required-text">{{ requiredAriaLabel() }}</span>
     }
@@ -20,7 +20,7 @@
     <ng-content />
   </div>
 
-  <!-- 3.45 (backlog 061-n3): the one error below the options, as lc-checkbox-group. -->
+  <!-- Since 3.45: the one error below the options, as lc-checkbox-group. -->
   @if (error()) {
     <p [id]="errorId" class="lc-radio-group__error" role="alert">{{ error() }}</p>
   }

@@ -119,18 +119,18 @@ export class InputComponent implements ControlValueAccessor {
 
   /**
    * Error message to display (if validation fails). While it is set, the field
-   * container carries the class `input-invalid` and the message renders as
-   * `<p class="input-error">`. Before 3.13 the container also carried
-   * `input-error` (G-WL3).
+   * container carries the class `input-invalid` and the message renders as `<p
+   * class="input-error">`. Before 3.13 the container also carried
+   * `input-error`.
    * @default undefined
    */
   readonly error = input<string>();
 
   /**
-   * Marks the field invalid without a message (3.42): error border and
+   * Marks the field invalid without a message (since 3.42): error border and
    * `aria-invalid="true"`; `aria-describedby` stays as it is. For a form that
-   * lists its errors once (an error summary that names and links the field),
-   * so the error is not shown by colour alone. A set `error` implies it; with
+   * lists its errors once (an error summary that names and links the field), so
+   * the error is not shown by colour alone. A set `error` implies it; with
    * both, the message shows once.
    * @default false
    */
@@ -286,7 +286,7 @@ export class InputComponent implements ControlValueAccessor {
   private onChange: (value: string) => void = () => { /* set by registerOnChange */ };
   private onTouched: () => void = () => { /* set by registerOnTouched */ };
 
-  /** The read-only value is shown as wrapping text (SI-10). */
+  /** The read-only value is shown as wrapping text. */
   protected readonly wrapsReadonlyValue = computed(() => this.readonly() && this.readonlyWrap());
 
   /** `aria-describedby`: only the texts that are rendered (the error replaces the helper text). */

@@ -4,9 +4,9 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
 export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
- * An example note (3.55, request 076, G-OP11): a title, a detail line and an
- * optional example chip on a card with a large shadow, e.g. the notes beside
- * the phone in a website hero ("Kündigen bis 31. Januar · Fitnessstudio-Vertrag").
+ * An example note (since 3.55): a title, a detail line and an optional example
+ * chip on a card with a large shadow, e.g. the notes beside the phone in a website
+ * hero ("Kündigen bis 31. Januar · Gewächshaus-Mietvertrag").
  *
  * Features:
  * - A plain block (`div`), so a page can put several in a `ul role="list"`
@@ -27,7 +27,7 @@ export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * @example
  * ```html
  * <ul role="list" aria-label="Beispiele">
- *   <li><lc-note title="Kündigen bis 31. Januar" detail="Fitnessstudio-Vertrag" example exampleLabel="Beispiel" /></li>
+ *   <li><lc-note title="Kündigen bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
  * </ul>
  * ```
  */
@@ -39,7 +39,7 @@ export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     // `title` is an input: a static `title="…"` would stay on the host as a
-    // browser tooltip (design D-9).
+    // browser tooltip.
     '[attr.title]': 'null',
   },
 })

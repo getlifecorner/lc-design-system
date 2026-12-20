@@ -24,7 +24,7 @@ const meta: Meta<VerificationCodeInputComponent> = {
     invalid: {
       control: 'boolean',
       description:
-        '3.42 (usm-x row 9): marks the code invalid without a message (error borders, `aria-invalid="true"` on every digit, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
+        'Since 3.42: marks the code invalid without a message (error borders, `aria-invalid="true"` on every digit, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
     disabled: { description: 'Prevents all interaction' },
@@ -97,7 +97,7 @@ export const InvalidWithoutMessage: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 9): `invalid` gives every digit the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
+          'Since 3.42: `invalid` gives every digit the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
       },
     },
   },
@@ -169,7 +169,7 @@ export const EmailVerification: Story = {
 
 /** The sign-in code page on a 360 px phone: six 44 × 48 px boxes fit the 312 px column. */
 export const OnAPhone: Story = {
-  name: 'On a Phone (SI-4)',
+  name: 'On a Phone',
   args: { label: 'Code', length: 6, hint: 'The code is valid for 10 minutes.', requiredIndicator: false },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: (args) => ({

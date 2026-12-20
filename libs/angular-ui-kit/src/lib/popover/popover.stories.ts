@@ -6,7 +6,7 @@ const TRIGGER_STYLE =
   'min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-field-border); border-radius: var(--border-radius-md); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer;';
 const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-primary);';
 
-/** 3.45 (usm-x row 35): `align` and the viewport shift at the 360 px edges, opened at load. */
+/** Since 3.45: `align` and the viewport shift at the 360 px edges, opened at load. */
 @Component({
   selector: 'lc-popover-placement-demo',
   standalone: true,
@@ -50,7 +50,7 @@ class PopoverPlacementDemoComponent implements AfterViewInit {
   }
 }
 
-/** 3.48 (usm-x row 64): a relation chip opens the object; a long press only shows its card. */
+/** Since 3.48: a relation chip opens the object; a long press only shows its card. */
 @Component({
   selector: 'lc-popover-long-press-description-demo',
   standalone: true,
@@ -105,43 +105,43 @@ A floating panel for rich content triggered by click or hover.
     position: {
       control: 'select',
       options: ['top', 'bottom', 'left', 'right'],
-      description: 'Side of the trigger. 3.45: a panel that doesn’t fit flips (top ↔ bottom; left/right fall back to bottom, then top).',
+      description: 'Side of the trigger. Since 3.45: a panel that doesn’t fit flips (top ↔ bottom; left/right fall back to bottom, then top).',
       table: { defaultValue: { summary: 'bottom' } },
     },
     trigger: {
       control: 'select',
       options: ['click', 'hover', 'focus', 'longpress'],
       description:
-        '`click`, `hover`; 3.45: `focus` (keyboard focus), `longpress` (touch hold of `longPressMs`, right click, Shift+F10, Menu key), or an array of kinds. Hover/focus-only panels are tooltips; interactive content needs `click` or `longpress`.',
+        '`click`, `hover`; since 3.45: `focus` (keyboard focus), `longpress` (touch hold of `longPressMs`, right click, Shift+F10, Menu key), or an array of kinds. Hover/focus-only panels are tooltips; interactive content needs `click` or `longpress`.',
       table: { defaultValue: { summary: 'click' } },
     },
     showArrow: { control: 'boolean', description: 'Arrow pointing at the trigger.', table: { defaultValue: { summary: 'true' } } },
     openDelay: {
       control: { type: 'number', min: 0, max: 2000 },
-      description: '3.45: ms before a hover / focus opens the panel.',
+      description: 'Since 3.45: ms before a hover / focus opens the panel.',
       table: { defaultValue: { summary: '0' } },
     },
     closeDelay: {
       control: { type: 'number', min: 0, max: 2000 },
-      description: '3.45: ms before leaving trigger and panel closes a hover / focus panel.',
+      description: 'Since 3.45: ms before leaving trigger and panel closes a hover / focus panel.',
       table: { defaultValue: { summary: '0' } },
     },
     longPressMs: {
       control: { type: 'number', min: 200, max: 2000 },
-      description: '3.45: hold time of a `longpress` (a move of 10 px cancels it).',
+      description: 'Since 3.45: hold time of a `longpress` (a move of 10 px cancels it).',
       table: { defaultValue: { summary: '500' } },
     },
     align: {
       control: 'select',
       options: ['start', 'center', 'end'],
-      description: '3.45: the panel’s start / end edge on the trigger’s, or centred. The panel shifts to stay 8 px inside the viewport; the arrow follows the trigger.',
+      description: 'Since 3.45: the panel’s start / end edge on the trigger’s, or centred. The panel shifts to stay 8 px inside the viewport; the arrow follows the trigger.',
       table: { defaultValue: { summary: 'center' } },
     },
     panelRole: {
       control: 'inline-radio',
       options: ['auto', 'tooltip'],
       description:
-        '3.48 (usm-x row 64): `tooltip` keeps a `longpress` panel `role="tooltip"` (the trigger gets no `aria-haspopup`/`aria-expanded`/`aria-controls`, only `aria-describedby` while open; a tap outside or Escape closes it), for a card the long press only shows while the trigger’s own click does something else. Ignored with `click`.',
+        'Since 3.48: `tooltip` keeps a `longpress` panel `role="tooltip"` (the trigger gets no `aria-haspopup`/`aria-expanded`/`aria-controls`, only `aria-describedby` while open; a tap outside or Escape closes it), for a card the long press only shows while the trigger’s own click does something else. Ignored with `click`.',
       table: { defaultValue: { summary: 'auto' } },
     },
   },
@@ -247,7 +247,7 @@ export const Triggers: Story = {
     docs: {
       description: {
         story:
-          '3.45 (request 065, usm-x row 35). **Info card:** `[trigger]="[\'hover\', \'focus\', \'longpress\']"` with `openDelay` 300 and `closeDelay` 200: it opens after 300 ms of hover or on keyboard focus, on a 500 ms touch hold, right click, Shift+F10 or the Menu key; the pointer can move onto the panel (a bridge over the gap), Escape closes it and the same hover doesn’t reopen it until the pointer leaves. **Keyboard focus:** `trigger="focus"` only — a hover/focus-only panel is a `tooltip` the trigger is described by. **Long press:** `trigger="longpress"`; the click that ends the hold is cancelled. **Programmatic:** the outer buttons call `open()` and `close()`; `openChange` emits once per change.',
+          'Since 3.45: **Info card:** `[trigger]="[\'hover\', \'focus\', \'longpress\']"` with `openDelay` 300 and `closeDelay` 200: it opens after 300 ms of hover or on keyboard focus, on a 500 ms touch hold, right click, Shift+F10 or the Menu key; the pointer can move onto the panel (a bridge over the gap), Escape closes it and the same hover doesn’t reopen it until the pointer leaves. **Keyboard focus:** `trigger="focus"` only — a hover/focus-only panel is a `tooltip` the trigger is described by. **Long press:** `trigger="longpress"`; the click that ends the hold is cancelled. **Programmatic:** the outer buttons call `open()` and `close()`; `openChange` emits once per change.',
       },
     },
   },
@@ -257,7 +257,7 @@ export const Triggers: Story = {
         <lc-popover [trigger]="['hover', 'focus', 'longpress']" [openDelay]="300" [closeDelay]="200">
           <button popover-trigger type="button" style="${TRIGGER_STYLE}">Info card (hover, focus, long press)</button>
           <div popover-content style="width: 16rem;">
-            <p style="${NOTE_STYLE}"><strong>Cost centre 4711</strong><br />Facility management · owner M. Weber</p>
+            <p style="${NOTE_STYLE}"><strong>Cost centre 4711</strong><br />Garden care · owner J. Weber</p>
           </div>
         </lc-popover>
         <lc-popover trigger="focus">
@@ -285,7 +285,7 @@ export const Placement: Story = {
     docs: {
       description: {
         story:
-          '3.45 (request 065, usm-x row 35): `align="start"` and `align="end"` line the panel up with the trigger’s start / end edge; a centred panel at the edge shifts to stay 8 px inside the viewport with its arrow on the trigger’s centre; `position="right"` without room falls back to bottom. All four are opened by `open()` at load (demo).',
+          'Since 3.45: `align="start"` and `align="end"` line the panel up with the trigger’s start / end edge; a centred panel at the edge shifts to stay 8 px inside the viewport with its arrow on the trigger’s centre; `position="right"` without room falls back to bottom. All four are opened by `open()` at load (demo).',
       },
     },
   },
@@ -302,7 +302,7 @@ export const LongPressDescription: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 64): the relation chip „Ticket 4711“ is a link that opens the object; a long press (or a right click, Shift+F10, the Menu key) only shows its card. `trigger="longpress"` with `panelRole="tooltip"`: the panel stays `role="tooltip"`, the chip is not announced as „has popup dialog“ (no `aria-haspopup`, `aria-expanded` or `aria-controls`), it is described by the card (`aria-describedby`) while open, and a tap outside or Escape closes it. The chip’s own click is untouched. The card is open at load (demo).',
+          'Since 3.48: the relation chip „Ticket 4711“ is a link that opens the object; a long press (or a right click, Shift+F10, the Menu key) only shows its card. `trigger="longpress"` with `panelRole="tooltip"`: the panel stays `role="tooltip"`, the chip is not announced as „has popup dialog“ (no `aria-haspopup`, `aria-expanded` or `aria-controls`), it is described by the card (`aria-describedby`) while open, and a tap outside or Escape closes it. The chip’s own click is untouched. The card is open at load (demo).',
       },
     },
   },

@@ -1,18 +1,17 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** The device drawn around the media: `'phone'` (3.39) or `'laptop'` (3.40). */
+/** The device drawn around the media: `'phone'` (since 3.39) or `'laptop'` (since 3.40). */
 export type DeviceFrameDevice = 'phone' | 'laptop';
 
 /**
- * Width step of `lc-device-frame`: phone `sm` 200 px, `md` 248 px, `lg`
- * 320 px (3.39); laptop `sm` 320 px, `md` 480 px, `lg` 640 px (3.40).
+ * Width step of `lc-device-frame`: phone `sm` 200 px, `md` 248 px, `lg` 320 px
+ * (since 3.39); laptop `sm` 320 px, `md` 480 px, `lg` 640 px (since 3.40).
  */
 export type DeviceFrameSize = 'sm' | 'md' | 'lg';
 
 /**
- * A phone bezel (3.39, request 059, G-SS1) or a laptop (3.40, request 060,
- * G-SS1 extended) around projected media: app screenshots on a website, a
- * `<video>` of a flow, any element.
+ * A phone bezel (since 3.39) or a laptop (since 3.40) around projected media:
+ * app screenshots on a website, a `<video>` of a flow, any element.
  *
  * Features:
  * - The host is the frame: black glass (`$color-neutral-900` in both themes)
@@ -37,13 +36,13 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
  *   `--lc-device-frame-shadow` (`--elevation-2`; `none` turns it off) and
  *   `--lc-device-frame-screen-bg` (`--color-surface`, shows until the media
  *   has loaded).
- * - `device="laptop"` (3.40): a lid with the same rim, bezel and screen over
- *   a wider base with a hinge notch, drawn by the host's `::before`/`::after`
- *   (no extra DOM). Widths 320 / 480 / 640 px, lid radius 10 / 12 / 18 px.
- *   More hooks: `--lc-device-frame-base-color` (#374151, both themes),
- *   `--lc-device-frame-overhang` (the base's overhang per side: 12 / 16 /
- *   24 px) and `--lc-device-frame-base-height` (8 / 12 / 16 px); both lengths
- *   take a bare `0`. `notch` is phone only and ignored on a laptop.
+ * - `device="laptop"` (since 3.40): a lid with the same rim, bezel and screen
+ *   over a wider base with a hinge notch, drawn by the host's
+ *   `::before`/`::after` (no extra DOM). Widths 320 / 480 / 640 px, lid radius
+ *   10 / 12 / 18 px. More hooks: `--lc-device-frame-base-color` (#374151, both
+ *   themes), `--lc-device-frame-overhang` (the base's overhang per side: 12 /
+ *   16 / 24 px) and `--lc-device-frame-base-height` (8 / 12 / 16 px); both
+ *   lengths take a bare `0`. `notch` is phone only and ignored on a laptop.
  *
  * @example
  * ```html
@@ -71,8 +70,8 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
 })
 export class DeviceFrameComponent {
   /**
-   * The device drawn around the media. `'phone'`: a bezel with rounded
-   * corners. `'laptop'` (3.40): a lid with bezel over a wider base with a hinge
+   * The device drawn around the media. `'phone'`: a bezel with rounded corners.
+   * `'laptop'` (since 3.40): a lid with bezel over a wider base with a hinge
    * notch; the media fills the screen the same way.
    * @default 'phone'
    */

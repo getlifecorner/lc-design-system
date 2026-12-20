@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** One step of `lc-steps` (3.55, G-OP8): a short label and an optional sentence below it. */
+/** One step of `lc-steps` (since 3.55): a short label and an optional sentence below it. */
 export interface StepsItem {
-  /** The step's short label, e.g. "Waitlist". */
+  /** The step's short label, e.g. "Request". */
   readonly label: string;
   /** An optional sentence below the label. */
   readonly description?: string;
@@ -20,13 +20,13 @@ export type StepsOrientation = 'auto' | 'vertical' | 'horizontal';
 export type StepsHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
- * A static numbered list of steps (3.55, request 076, G-OP8): a semantic `ol`
- * with 48 px numbered circles and dashed connectors, such as "how it works" or
- * the start steps on a website.
+ * A static numbered list of steps (since 3.55): a semantic `ol` with 48 px
+ * numbered circles and dashed connectors, such as "how it works" or the start
+ * steps on a website.
  *
  * Features:
  * - `ol role="list"` with one `li` per step. The number is visible text, read
- *   once with its step ("1, Waitlist, …"); there is no list marker.
+ *   once with its step ("1, Request, …"); there is no list marker.
  * - No state, no buttons, nothing focusable, not in the Tab order. Use
  *   `lc-stepper` for navigation and `lc-pipeline` for statuses.
  * - `orientation="auto"` (default): vertical while the host is narrower than
@@ -42,7 +42,7 @@ export type StepsHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * @example
  * ```html
  * <lc-steps [steps]="[
- *   { label: 'Warteliste', description: 'Trag deine E-Mail ein und bestätige sie.' },
+ *   { label: 'Anfrage', description: 'Trag deine E-Mail ein und bestätige sie.' },
  *   { label: 'Einladung', description: 'Wir laden dich ein, sobald du dran bist.' },
  * ]" />
  * ```

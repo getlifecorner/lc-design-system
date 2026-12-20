@@ -174,7 +174,7 @@ export const FormLayout: Story = {
         <lc-stack direction="vertical" gap="lg">
           <lc-stack direction="vertical" gap="sm">
             <label style="font-size: 14px; font-weight: 500;">Full Name</label>
-            <input style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px;" placeholder="John Doe" />
+            <input style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px;" placeholder="Clara Bennett" />
           </lc-stack>
           <lc-stack direction="horizontal" gap="md" [fullWidth]="true">
             <lc-stack direction="vertical" gap="sm" style="flex: 1;">

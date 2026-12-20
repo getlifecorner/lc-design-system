@@ -4,25 +4,31 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { SidenavPlaceholderComponent } from './sidenav-placeholder.component';
 
+/** The sample company's mark (served for the stories only), for a header without `logo="full"`. */
+const SAMPLE_MARK =
+  'logoEmblemSrc="/sample/mark.svg" logoDarkEmblemSrc="/sample/mark-dark.svg" logoEmblemSrcWidth="64" logoEmblemSrcHeight="64"';
+/** The sample company's lockup (served for the stories only), for `logo="full"` and an expanded sidenav. */
+const SAMPLE_LOGO = 'logoSrc="/sample/logo.svg" logoDarkSrc="/sample/logo-dark.svg" logoSrcWidth="485" logoSrcHeight="100"';
+
 const items: NavigationItem[] = [
-  { id: 'today', icon: 'sun', label: 'Heute', route: '/', displayOrder: 1 },
-  { id: 'household', icon: 'home', label: 'Haushalt', route: '/household', displayOrder: 2 },
+  { id: 'overview', icon: 'home', label: 'Übersicht', route: '/', displayOrder: 1 },
+  { id: 'projects', icon: 'folder', label: 'Projekte', route: '/projects', displayOrder: 2 },
   { id: 'lists', icon: 'check', label: 'Listen', route: '/lists', displayOrder: 3 },
   { id: 'calendar', icon: 'calendar', label: 'Kalender', route: '/calendar', displayOrder: 4 },
   { id: 'settings', icon: 'settings', label: 'Einstellungen', route: '/settings', displayOrder: 5 },
 ];
 
 const sectioned: NavigationItem[] = [
-  { id: 'today', icon: 'sun', label: 'Heute', route: '/', displayOrder: 1 },
+  { id: 'overview', icon: 'home', label: 'Übersicht', route: '/', displayOrder: 1 },
   {
-    id: 'money', icon: 'banknotes', label: 'Finanzen', route: '', displayOrder: 2,
+    id: 'costs', icon: 'banknotes', label: 'Kosten', route: '', displayOrder: 2,
     children: [
-      { id: 'budget', icon: 'chart-bar', label: 'Budget', route: '/money/budget', displayOrder: 1 },
-      { id: 'accounts', icon: 'building-library', label: 'Konten', route: '/money/accounts', displayOrder: 2 },
+      { id: 'budget', icon: 'chart-bar', label: 'Budget', route: '/costs/budget', displayOrder: 1 },
+      { id: 'invoices', icon: 'building-library', label: 'Rechnungen', route: '/costs/invoices', displayOrder: 2 },
     ],
   },
   {
-    id: 'household', icon: '', label: 'Haushalt', route: '', displayOrder: 3, isSection: true,
+    id: 'workspace', icon: '', label: 'Projektraum', route: '', displayOrder: 3, isSection: true,
     children: [
       { id: 'members', icon: 'users', label: 'Mitglieder', route: '/members', displayOrder: 1 },
       { id: 'notifications', icon: 'bell-alert', label: 'Benachrichtigungen', route: '/notifications', displayOrder: 2 },
@@ -48,7 +54,7 @@ const pair = (column = 'auto') => `
     </figure>
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
-        <lc-sidenav mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
+        <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" />
       </div>
       <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">lc-sidenav</figcaption>
@@ -131,7 +137,7 @@ const meta: Meta<Args> = {
     docs: {
       description: {
         component: `
-\`lc-sidenav-placeholder\` stands in for a docked \`lc-sidenav\` while it loads (3.6, AS-18): an inert skeleton
+\`lc-sidenav-placeholder\` stands in for a docked \`lc-sidenav\` while it loads (since 3.6): an inert skeleton
 of the rail with exactly the sidenav's boxes — the same container, width, logo block, rows, sections and
 expanded groups, from the same classes and the same box rules — so swapping it for the sidenav moves
 nothing (CLS 0). Give it the sidenav's bindings.
@@ -163,7 +169,7 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
   Static: no shimmer, nothing for reduced motion to stop.
 - CSS hook: \`--lc-sidenav-placeholder-fill\` (default \`color-mix(in srgb, var(--lc-sidenav-fg) 16%, transparent)\`),
   \`GrayText\` in forced colours. The \`--lc-sidenav-*\` colour hooks apply as on \`lc-sidenav\`: set them on the element or
-  any ancestor (3.15), e.g. one rule on an ancestor of both; a value on the element wins, and both win over \`theme\`.
+  any ancestor (since 3.15), e.g. one rule on an ancestor of both; a value on the element wins, and both win over \`theme\`.
 `,
       },
     },
@@ -196,7 +202,7 @@ export const Collapsed: Story = {
 /** A section, a group expanded by `activeRoute` and the logo block. */
 export const SectionsGroupsAndLogo: Story = {
   name: 'Sections, groups and logo',
-  args: { items: sectioned, activeRoute: '/money/accounts', showLogo: true },
+  args: { items: sectioned, activeRoute: '/costs/invoices', showLogo: true },
   render: (args) => ({ props: args, template: pair() }),
 };
 
@@ -219,8 +225,8 @@ const hookPair = (theme: string, caption: string, elementStyle = '') => `
   </figure>`;
 
 /**
- * 3.15 (finance-intelligence app-shell-prove 7): the nine colour hooks set
- * once on an ancestor reach the placeholder and the sidenav, whatever their `theme`.
+ * Since 3.15: the nine colour hooks set once on an ancestor reach the placeholder
+ * and the sidenav, whatever their `theme`.
  */
 export const HooksOnAnAncestor: Story = {
   parameters: {

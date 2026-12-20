@@ -20,8 +20,8 @@ let nextUniqueId = 0;
  * - Size options (sm, md, lg)
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
- * - Help text below the label, linked by `aria-describedby` (`helpText`, 3.16)
- * - `describedBy`: ids of a reason outside the switch, after the help text (3.61)
+ * - Help text below the label, linked by `aria-describedby` (`helpText`, since 3.16)
+ * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
  * - Rows with a label or help text are at least 44 px high
  *   (`--lc-switch-min-height`, default `var(--size-min-touch-height)`; `0`
  *   restores the 3.15 rows of 21/24/28 px)
@@ -87,8 +87,8 @@ export class SwitchComponent implements ControlValueAccessor {
 
   /**
    * Side of the label: `'right'` after the track (inline end), `'left'` before
-   * it (inline start); RTL mirrors. 3.60: `'right'` draws the label on the
-   * right (3.59 drew it on the left; `'left'` keeps that look).
+   * it (inline start); RTL mirrors. Since 3.60: `'right'` draws the label on
+   * the right (3.59 drew it on the left; `'left'` keeps that look).
    * @default 'right'
    */
   readonly labelPosition = input<'left' | 'right'>('right');
@@ -102,17 +102,17 @@ export class SwitchComponent implements ControlValueAccessor {
    * Description below the label, linked to the switch by `aria-describedby`
    * (read after the name and state). Wraps; 14 px secondary text. A tap on it
    * toggles the switch like the label. Empty renders no element and no
-   * `aria-describedby` (3.15).
+   * `aria-describedby` (since 3.15).
    * @default ''
    */
   readonly helpText = input<string>('');
 
   /**
-   * Ids of elements outside the switch that describe it (space-separated),
-   * for a reason that stands elsewhere, e.g. a sentence below a list of
-   * switches („Mindestens eine Quelle muss eingeschaltet bleiben.“). The
-   * switch's `aria-describedby` lists the `helpText` id first, then these.
-   * Empty: no extra ids, `aria-describedby` as before (3.61).
+   * Ids of elements outside the switch that describe it (space-separated), for
+   * a reason that stands elsewhere, e.g. a sentence below a list of switches
+   * („Mindestens eine Quelle muss eingeschaltet bleiben.“). The switch's
+   * `aria-describedby` lists the `helpText` id first, then these. Empty: no
+   * extra ids, `aria-describedby` as before (since 3.61).
    * @default ''
    */
   readonly describedBy = input<string>('');

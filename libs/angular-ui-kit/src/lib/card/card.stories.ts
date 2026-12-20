@@ -15,17 +15,17 @@ import { TypographyComponent } from '../typography/typography.component';
 import { SelectComponent } from '../select/select.component';
 import { ProgressRingComponent } from '../progress-ring/progress-ring.component';
 
-/** 3.60 (request 083, finance-intelligence cockpit row 1): the quotas of the demo. */
+/** Since 3.60: sample quotas. */
 const QUOTAS = [
   { name: 'Belege', used: 2, of: 5 },
-  { name: 'Verträge', used: 3, of: 5 },
-  { name: 'Konten', used: 4, of: 5 },
+  { name: 'Projekte', used: 3, of: 5 },
+  { name: 'Kunden', used: 4, of: 5 },
 ];
 
 /**
- * 3.60 (request 083, AC-12): untitled clickable quota cards; one opens its
- * receipt, „Beleg schließen“ closes it and `focusTitle()` returns focus to
- * that card (the card is the button, so it is focused itself).
+ * Since 3.60: untitled clickable quota cards; one opens its receipt, „Beleg
+ * schließen“ closes it and `focusTitle()` returns focus to that card (the card
+ * is the button, so it is focused itself).
  */
 @Component({
   selector: 'lc-card-quota-focus-demo',
@@ -78,7 +78,7 @@ class CardQuotaFocusDemoComponent {
   }
 }
 
-/** The two states of the monthly snapshot card (request 075, design §7). */
+/** The two states of the monthly snapshot card. */
 const SNAPSHOT_STATES = [
   {
     title: 'Monatsstand Oktober 2026',
@@ -95,8 +95,8 @@ const SNAPSHOT_STATES = [
 ];
 
 /**
- * 3.54 (request 075): the action replaces the card's content, so the button
- * that had focus is gone; the page moves focus to the new title.
+ * Since 3.54: the action replaces the card's content, so the button that had
+ * focus is gone; the page moves focus to the new title.
  */
 @Component({
   selector: 'lc-card-focus-demo',
@@ -181,23 +181,23 @@ The Card component groups related content with visual hierarchy.
 Use it for content sections, dashboard widgets, and list items.
 
 **Key Features:**
-- 5 variants (elevated, outlined, flat; 3.3: raised — the sign-in card with the long
+- 5 variants (elevated, outlined, flat; since 3.3: raised — the sign-in card with the long
   auth shadow — and dashed — the muted "coming soon" tile, never clickable)
-- 3.3: \`borderRadius="xl"\` (24 px) — with \`outlined\` the content card on the "Weite" sky
-- 3.3: \`headingLevel\` (2–6) for the built-in title
+- Since 3.3: \`borderRadius="xl"\` (24 px) — with \`outlined\` the content card on the "Weite" sky
+- Since 3.3: \`headingLevel\` (2–6) for the built-in title
 - Configurable padding and border radius
 - Structured header: title + badge + right-side action slot
 - Subtitle/description below title
 - Clickable mode with hover effects
 - Content projection for headers, body, and footers
-- Link mode (3.24): \`href\` (plain URL) or \`route\` (+ \`queryParams\`, through the
+- Link mode (since 3.24): \`href\` (plain URL) or \`route\` (+ \`queryParams\`, through the
   Angular router) make the whole card a real link — click, Enter, middle click,
   "open in new tab", "copy link". The built-in title becomes \`<a>\` inside its
   heading (\`headingLevel\`), so screen readers list the heading and the link.
   Look, hover, press, focus ring and \`selected\` are those of \`clickable\`;
   \`cardClick\` is not emitted (the link navigates once, by itself). Controls
   projected into a link card stay clickable above the link. \`dashed\` never links.
-- 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
+- Since 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
   after an action replaced the card's content (WCAG 2.4.3); see *Focus Title After Action*
 
 **Header Structure:**
@@ -205,7 +205,7 @@ Use it for content sections, dashboard widgets, and list items.
 - \`badge\` + \`badgeVariant\` — Count/label pill next to title  
 - \`[card-header-action]\` — Projected content on the right (buttons, links)
 - \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-size\`
-  (3.53, default \`.8125rem\`; \`var(--typography-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
+  (since 3.53, default \`.8125rem\`; \`var(--typography-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
         `,
       },
     },
@@ -215,25 +215,25 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'select',
       options: ['elevated', 'outlined', 'flat', 'raised', 'dashed'],
       description:
-        'Visual style of the card. 3.3: `raised` — plain surface, hairline, the long soft `--shadow-auth-card`, no accent line (the sign-in card); `dashed` — the muted "coming soon" tile (`--color-muted-tile`, dashed `--color-muted-tile-border`, secondary ink), never clickable: `clickable` and `selected` are ignored.',
+        'Visual style of the card. Since 3.3: `raised` — plain surface, hairline, the long soft `--shadow-auth-card`, no accent line (the sign-in card); `dashed` — the muted "coming soon" tile (`--color-muted-tile`, dashed `--color-muted-tile-border`, secondary ink), never clickable: `clickable` and `selected` are ignored.',
       table: { defaultValue: { summary: 'elevated' } },
     },
     padding: {
       control: 'select',
       options: ['none', 'xs', 'sm', 'md', 'lg'],
-      description: 'Internal padding. Below 481 px viewport width the padding doesn\'t grow with the text size (3.60.1)',
+      description: 'Internal padding. Below 481 px viewport width the padding doesn\'t grow with the text size (since 3.60.1)',
       table: { defaultValue: { summary: 'md' } },
     },
     borderRadius: {
       control: 'select',
       options: ['none', 'sm', 'md', 'lg', 'xl', 'full'],
-      description: 'Corner rounding. 3.3: `xl` = 24 px (the "Weite" content card, with `variant="outlined"`).',
+      description: 'Corner rounding. Since 3.3: `xl` = 24 px (the "Weite" content card, with `variant="outlined"`).',
       table: { defaultValue: { summary: 'md' } },
     },
     headingLevel: {
       control: 'select',
       options: [2, 3, 4, 5, 6],
-      description: '3.3: heading level of the built-in `title` (`h2`–`h6`). Semantics only, the look stays the same.',
+      description: 'Since 3.3: heading level of the built-in `title` (`h2`–`h6`). Semantics only, the look stays the same.',
       table: { defaultValue: { summary: '3' } },
     },
     clickable: {
@@ -264,67 +264,67 @@ Use it for content sections, dashboard widgets, and list items.
     href: {
       control: 'text',
       description:
-        '3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `dashed`. `clickable` has no effect and `cardClick` is not emitted.',
+        'Since 3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `dashed`. `clickable` has no effect and `cardClick` is not emitted.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     route: {
       control: 'text',
       description:
-        "3.24: in-app route through the Angular router (`RouterLink` commands: `'/quellen/usm'` or `['/quellen', id]`), relative to the consumer's route, rendered as a real `<a href>`. Needs the app's router (`provideRouter`); without one, use `href`. `''` and `null` mean no link.",
+        "Since 3.24: in-app route through the Angular router (`RouterLink` commands: `'/sources/ledger'` or `['/sources', id]`), relative to the consumer's route, rendered as a real `<a href>`. Needs the app's router (`provideRouter`); without one, use `href`. `''` and `null` mean no link.",
       table: { defaultValue: { summary: 'undefined' } },
     },
     queryParams: {
       control: 'object',
-      description: "3.24: query parameters of `route`, as `RouterLink`'s `queryParams` (`{ ansicht: 'laeufe' }`). Ignored with `href`.",
+      description: "Since 3.24: query parameters of `route`, as `RouterLink`'s `queryParams` (`{ ansicht: 'laeufe' }`). Ignored with `href`.",
       table: { defaultValue: { summary: 'undefined' } },
     },
     footerLayout: {
       control: 'inline-radio',
       options: ['default', 'equal'],
       description:
-        '3.29: layout of the `[card-footer]` slot. `equal`: its children share the row at equal width once the card is at least 480 px (30rem) wide, and stack full width, 8 px apart, below that (the card\'s own width, at any viewport). Put `<lc-button variant="outline" size="lg" [fullWidth]="true">` in it, primary answer first; the card adds layout only. The card becomes a size container and takes its parent\'s full width.',
+        'Since 3.29: layout of the `[card-footer]` slot. `equal`: its children share the row at equal width once the card is at least 480 px (30rem) wide, and stack full width, 8 px apart, below that (the card\'s own width, at any viewport). Put `<lc-button variant="outline" size="lg" [fullWidth]="true">` in it, primary answer first; the card adds layout only. The card becomes a size container and takes its parent\'s full width.',
       table: { defaultValue: { summary: 'default' } },
     },
     collapsible: {
       control: 'boolean',
       description:
-        '3.36: the head (icon, title, subtitle) becomes one toggle, a button inside the heading with `aria-expanded` and `aria-controls`, its hit area the whole head (at least 44 px); body and footer hide when closed. `[card-header-action]` stays its own control. Needs `title`; wins over `clickable`, `href` and `route`; ignored on `dashed`',
+        'Since 3.36: the head (icon, title, subtitle) becomes one toggle, a button inside the heading with `aria-expanded` and `aria-controls`, its hit area the whole head (at least 44 px); body and footer hide when closed. `[card-header-action]` stays its own control. Needs `title`; wins over `clickable`, `href` and `route`; ignored on `dashed`',
       table: { defaultValue: { summary: 'false' } },
     },
     expanded: {
       control: 'boolean',
-      description: '3.36: open state of a `collapsible` card, two-way (`[(expanded)]`, `expandedChange`). Closed: only the head shows',
+      description: 'Since 3.36: open state of a `collapsible` card, two-way (`[(expanded)]`, `expandedChange`). Closed: only the head shows',
       table: { defaultValue: { summary: 'true' } },
     },
     clickTarget: {
       control: 'inline-radio',
       options: ['card', 'heading'],
       description:
-        '3.44 (usm-x row 24): where the button role of a `clickable` card with a `title` sits. `heading`: a `<button>` inside the heading, stretched over the card; the heading stays in the page outline, the card is one tab stop, click/Enter/Space emit `cardClick` once. `ariaLabel` then names the button (must contain the title)',
+        'Since 3.44: where the button role of a `clickable` card with a `title` sits. `heading`: a `<button>` inside the heading, stretched over the card; the heading stays in the page outline, the card is one tab stop, click/Enter/Space emit `cardClick` once. `ariaLabel` then names the button (must contain the title)',
       table: { defaultValue: { summary: 'card' } },
     },
     truncateTitle: {
       control: 'boolean',
-      description: '3.44 (usm-x row 24): the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks; at large text on a phone it moves under the title (3.60.1)',
+      description: 'Since 3.44: the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks; at large text on a phone it moves under the title (since 3.60.1)',
       table: { defaultValue: { summary: 'false' } },
     },
     headerSize: {
       control: 'inline-radio',
       options: ['md', 'sm'],
       description:
-        '3.44 (usm-x row 17): spacing of the built-in head. `sm`: padding-bottom 8 px, margin-bottom 12 px (md 12 / 16); a collapsible head is at least 32 px high and its toggle\'s hit area stays 44 px',
+        'Since 3.44: spacing of the built-in head. `sm`: padding-bottom 8 px, margin-bottom 12 px (md 12 / 16); a collapsible head is at least 32 px high and its toggle\'s hit area stays 44 px',
       table: { defaultValue: { summary: 'md' } },
     },
     headerActionWrap: {
       control: 'boolean',
       description:
-        '3.50 (usm-x row 86): the head may wrap: when the title would get less than `--lc-card-header-title-min` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (3.60.1)',
+        'Since 3.50: the head may wrap: when the title would get less than `--lc-card-header-title-min` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (since 3.60.1)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
 };
 
-/** The scoped accent of design 064 §5 (a subtree that re-points the scale and re-declares the derived tokens). */
+/** A scoped accent (a subtree that re-points the scale and re-declares the derived tokens). */
 const STORY_ACCENT = [
   '--color-primary-300: color-mix(in srgb, var(--color-accent-violet) 45%, white)',
   '--color-primary-400: color-mix(in srgb, var(--color-accent-violet) 65%, white)',
@@ -420,23 +420,23 @@ export const Outlined: Story = {
       <lc-card [title]="title" [variant]="variant" [padding]="padding">
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <lc-avatar name="Alice Johnson" size="sm"></lc-avatar>
+            <lc-avatar name="Marlene Lindqvist" size="sm"></lc-avatar>
             <div>
-              <p style="margin: 0; font-weight: 500; font-size: 14px;">Alice Johnson</p>
+              <p style="margin: 0; font-weight: 500; font-size: 14px;">Marlene Lindqvist</p>
               <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Product Designer</p>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <lc-avatar name="Bob Smith" size="sm"></lc-avatar>
+            <lc-avatar name="Ben Ito" size="sm"></lc-avatar>
             <div>
-              <p style="margin: 0; font-weight: 500; font-size: 14px;">Bob Smith</p>
+              <p style="margin: 0; font-weight: 500; font-size: 14px;">Ben Ito</p>
               <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Frontend Developer</p>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <lc-avatar name="Carol White" size="sm"></lc-avatar>
+            <lc-avatar name="Aylin Demir" size="sm"></lc-avatar>
             <div>
-              <p style="margin: 0; font-weight: 500; font-size: 14px;">Carol White</p>
+              <p style="margin: 0; font-weight: 500; font-size: 14px;">Aylin Demir</p>
               <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Backend Engineer</p>
             </div>
           </div>
@@ -587,10 +587,10 @@ export const WithBadge: Story = {
         <lc-card variant="outlined" title="Members" badge="3" subtitle="People with access to this organization." padding="lg">
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <lc-avatar name="Jane Doe" size="sm"></lc-avatar>
+              <lc-avatar name="Clara Bennett" size="sm"></lc-avatar>
               <div style="flex: 1;">
-                <p style="margin: 0; font-weight: 500; font-size: 14px;">Jane Doe</p>
-                <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">jane@example.com</p>
+                <p style="margin: 0; font-weight: 500; font-size: 14px;">Clara Bennett</p>
+                <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">clara.bennett@example.com</p>
               </div>
               <lc-chip variant="success" size="sm">owner</lc-chip>
             </div>
@@ -610,13 +610,13 @@ export const WithHeaderAction: Story = {
   },
   render: () => ({
     template: `
-      <lc-card variant="outlined" title="Projects" subtitle="Each project maps to a Git repository." padding="lg" style="max-width: 600px;">
+      <lc-card variant="outlined" title="Projects" subtitle="Each project has its own project folder." padding="lg" style="max-width: 600px;">
         <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />New project</lc-button>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 0;">
             <div>
               <p style="margin: 0; font-weight: 600; font-size: 15px;">Sample Project</p>
-              <p style="margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary);">Spec driven project</p>
+              <p style="margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary);">Roof garden project</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
               <lc-button variant="ghost" size="xs"><lc-icon slot="icon-before" name="pencil" size="xs" [decorative]="true" />Edit</lc-button>
@@ -639,20 +639,20 @@ export const SectionCards: Story = {
         <lc-card variant="outlined" title="Members" badge="1" badgeVariant="primary" subtitle="People with access to this organization." padding="lg">
           <lc-button card-header-action variant="ghost" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />Invite</lc-button>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-            <lc-avatar name="Jane Doe" size="sm"></lc-avatar>
+            <lc-avatar name="Clara Bennett" size="sm"></lc-avatar>
             <div style="flex: 1;">
-              <p style="margin: 0; font-weight: 500; font-size: 14px;">Jane Doe</p>
-              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">jane@example.com</p>
+              <p style="margin: 0; font-weight: 500; font-size: 14px;">Clara Bennett</p>
+              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">clara.bennett@example.com</p>
             </div>
             <lc-chip variant="success" size="sm">owner</lc-chip>
           </div>
         </lc-card>
-        <lc-card variant="outlined" title="Projects" badge="2" badgeVariant="primary" subtitle="Each project maps to a Git repository." padding="lg">
+        <lc-card variant="outlined" title="Projects" badge="2" badgeVariant="primary" subtitle="Each project has its own project folder." padding="lg">
           <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />New project</lc-button>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="padding: 10px 0; border-bottom: 1px solid var(--color-border);">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Sample Project</p>
-              <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary);">Spec driven project</p>
+              <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary);">Roof garden project</p>
             </div>
             <div style="padding: 10px 0;">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Design System</p>
@@ -668,14 +668,14 @@ export const SectionCards: Story = {
 
 /** The content card on the "Weite" sky: outlined, hairline, radius 24, no shadow. */
 export const WeiteContentCard: Story = {
-  name: 'Weite content card (3.3)',
+  name: 'Weite content card (since 3.3)',
   args: { title: 'Mitglieder', headingLevel: 2, variant: 'outlined', borderRadius: 'xl', padding: 'lg' },
   render: (args) => ({
     props: args,
     template: `
       <div style="max-width: 420px;">
         <lc-card [title]="title" [headingLevel]="headingLevel" [variant]="variant" [borderRadius]="borderRadius" [padding]="padding">
-          <p style="margin: 0;">Lena Brandt · Tom Ek</p>
+          <p style="margin: 0;">Aylin Demir · Ben Ito</p>
         </lc-card>
       </div>
     `,
@@ -684,7 +684,7 @@ export const WeiteContentCard: Story = {
 
 /** The sign-in card: plain surface, hairline and the long, soft auth shadow. */
 export const RaisedAuthCard: Story = {
-  name: 'Raised – sign-in card (3.3)',
+  name: 'Raised – sign-in card (since 3.3)',
   render: () => ({
     template: `
       <div style="max-width: 440px; padding: 2rem 0 4rem;">
@@ -698,7 +698,7 @@ export const RaisedAuthCard: Story = {
 
 /** Muted "coming soon" tiles: never clickable, no focus, icons decorative. */
 export const DashedComingSoon: Story = {
-  name: 'Dashed – coming soon tiles (3.3)',
+  name: 'Dashed – coming soon tiles (since 3.3)',
   render: () => ({
     template: `
       <ul style="list-style: none; margin: 0; padding: 0; display: flex; gap: 0.5rem; max-width: 360px;">
@@ -717,7 +717,7 @@ export const DashedComingSoon: Story = {
               <lc-icon name="document-text" size="sm" [decorative]="true" />
               <lc-badge size="sm" [rounded]="true">Bald</lc-badge>
             </span>
-            <span style="font-size: 0.875rem; font-weight: 600;">Verträge</span>
+            <span style="font-size: 0.875rem; font-weight: 600;">Aufgaben</span>
           </lc-card>
         </li>
       </ul>
@@ -725,7 +725,7 @@ export const DashedComingSoon: Story = {
   }),
 };
 
-// ── 3.24: link mode (request 037) ──────────────────────────────────────────
+// ── Since 3.24: link mode ──────────────────────────────────────────
 
 /** Three overview cards as links in a grid: 1 column at 360 px, 3 from 1024 px. */
 export const LinkCards: Story = {
@@ -734,22 +734,22 @@ export const LinkCards: Story = {
     docs: {
       description: {
         story:
-          '3.24: `href` makes each card a real link. The title is an `<a>` inside an `h2` (`headingLevel`), so a screen reader lists "Actuals" as a heading and as a link; the link covers the whole card (click, Enter, middle click, "open in new tab", "copy link"). Hover, press and focus ring are those of `clickable`; `cardClick` is not emitted. The grid gives one column on a phone and three from 1024 px; the cards of a row stretch to equal height.',
+          'Since 3.24: `href` makes each card a real link. The title is an `<a>` inside an `h2` (`headingLevel`), so a screen reader lists "Actuals" as a heading and as a link; the link covers the whole card (click, Enter, middle click, "open in new tab", "copy link"). Hover, press and focus ring are those of `clickable`; `cardClick` is not emitted. The grid gives one column on a phone and three from 1024 px; the cards of a row stretch to equal height.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-4);">
-        <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Service management" subtitle="USU Service Management" href="#/sources/usm">
+        <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Service management" subtitle="Farnholm service catalogue" href="#/sources/catalogue">
           <lc-badge variant="success" size="sm" [dot]="true">Loaded</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 09:14' }]" style="margin-top: var(--spacing-3);" />
         </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Actuals" subtitle="Ledger actuals from SAP" href="#/sources/sap-actuals">
+        <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Actuals" subtitle="Actuals from the ledger" href="#/sources/actuals">
           <lc-badge variant="success" size="sm" [dot]="true">Loaded</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 08:52' }]" style="margin-top: var(--spacing-3);" />
         </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Cost centres" subtitle="Allocation keys from SAP CO" href="#/sources/allocation-keys">
+        <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Cost centres" subtitle="Allocation keys from cost accounting" href="#/sources/allocation-keys">
           <lc-badge variant="primary" size="sm" [dot]="true">Running</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '01/11/2026, 18:30' }]" style="margin-top: var(--spacing-3);" />
         </lc-card>
@@ -765,27 +765,27 @@ export const LinkCardsGerman: Story = {
     docs: {
       description: {
         story:
-          '3.24: `route` links through the Angular router (`RouterLink`), with `queryParams`: *SAP-Ist* has `[route]="[\'/datenbasis/quellen\', \'sap-ist\']" [queryParams]="{ ansicht: \'laeufe\' }"` and renders `href="#/datenbasis/quellen/sap-ist?ansicht=laeufe"` (this story uses hash routing). A plain click or Enter navigates in the app; Ctrl/Cmd, Shift and middle clicks stay with the browser. With `lang="de"` the long title "Leistungsverrechnungsschlüssel" hyphenates inside the card instead of running past it.',
+          'Since 3.24: `route` links through the Angular router (`RouterLink`), with `queryParams`: *Ist-Werte* has `[route]="[\'/daten/quellen\', \'ist-werte\']" [queryParams]="{ ansicht: \'laeufe\' }"` and renders `href="#/daten/quellen/ist-werte?ansicht=laeufe"` (this story uses hash routing). A plain click or Enter navigates in the app; Ctrl/Cmd, Shift and middle clicks stay with the browser. With `lang="de"` the long title "Leistungsverrechnungsschlüssel" hyphenates inside the card instead of running past it.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-4);">
-        <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="USM" subtitle="USU Service Management" route="/datenbasis/quellen/usm">
+        <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Services" subtitle="Farnholm Servicekatalog" route="/daten/quellen/servicekatalog">
           <lc-badge variant="success" size="sm" [dot]="true">Geladen</lc-badge>
           <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--spacing-3);" />
         </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="SAP-Ist" subtitle="Ist aus dem SAP-Hauptbuch"
-                 [route]="['/datenbasis/quellen', 'sap-ist']" [queryParams]="{ ansicht: 'laeufe' }">
+        <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Ist-Werte" subtitle="Ist aus dem Hauptbuch"
+                 [route]="['/daten/quellen', 'ist-werte']" [queryParams]="{ ansicht: 'laeufe' }">
           <lc-badge variant="success" size="sm" [dot]="true">Geladen</lc-badge>
           <lc-description-list
             [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }, { term: 'Abdeckung bis Oktober 2026', value: '99,4 %' }]"
             style="margin-top: var(--spacing-3);"
           />
         </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Leistungsverrechnungsschlüssel" subtitle="Schlüssel aus SAP CO"
-                 route="/datenbasis/quellen/leistungsverrechnung">
+        <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Leistungsverrechnungsschlüssel" subtitle="Schlüssel aus der Kostenrechnung"
+                 route="/daten/quellen/leistungsverrechnung">
           <lc-badge variant="primary" size="sm" [dot]="true">Läuft</lc-badge>
           <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--spacing-3);" />
         </lc-card>
@@ -800,7 +800,7 @@ export const LinkAndClickable: Story = {
     docs: {
       description: {
         story:
-          '3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--color-primary-500`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. Row 1 outlined, row 2 elevated and selected.',
+          'Since 3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--color-primary-500`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. First row outlined, second row elevated and selected.',
       },
     },
   },
@@ -823,7 +823,7 @@ export const LinkAndClickable: Story = {
   }),
 };
 
-// ── 3.29: equal footer (request 046, life-os CC-2) ─────────────────────────
+// ── Since 3.29: equal footer ─────────────────────────
 
 /** Two answers of equal weight: stacked on a phone, side by side from a 480 px card. */
 export const EqualFooter: Story = {
@@ -832,15 +832,15 @@ export const EqualFooter: Story = {
     docs: {
       description: {
         story:
-          '3.29 (request 046, life-os contract discovery, CC-2): `footerLayout="equal"` gives the two answers in the `[card-footer]` slot the same width: stacked full width, 8 px apart, while the card is narrower than 480 px (30rem; a phone), side by side from 480 px. The card measures its own width (a size container), not the viewport, so it works in a page column, a dialog or a grid. The buttons are the app\'s: `lc-button variant="outline" size="lg" [fullWidth]="true"`, primary answer first, 48 px high; the card adds layout only, with the divider and spacing of the default footer.',
+          'Since 3.29: `footerLayout="equal"` gives the two answers in the `[card-footer]` slot the same width: stacked full width, 8 px apart, while the card is narrower than 480 px (30rem; a phone), side by side from 480 px. The card measures its own width (a size container), not the viewport, so it works in a page column, a dialog or a grid. The buttons are the app\'s: `lc-button variant="outline" size="lg" [fullWidth]="true"`, primary answer first, 48 px high; the card adds layout only, with the divider and spacing of the default footer.',
       },
     },
   },
   render: () => ({
     template: `
-      <lc-card variant="outlined" borderRadius="xl" title="Streaming subscription" subtitle="Monthly since March 2024" footerLayout="equal">
+      <lc-card variant="outlined" borderRadius="xl" title="Maintenance contract" subtitle="Monthly since March 2024" footerLayout="equal">
         <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
-          We found 14 monthly payments to the same recipient. Is this a contract?
+          We found 14 monthly visits to the same roof garden. Is this a contract?
         </p>
         <div card-footer>
           <lc-button variant="outline" size="lg" [fullWidth]="true">Looks right</lc-button>
@@ -857,16 +857,16 @@ export const EqualFooterGerman: Story = {
     docs: {
       description: {
         story:
-          '3.29 (request 046): the German answers „Stimmt“ / „Kein Vertrag“ in a full-width card (stacked at 360 px, side by side from 480 px), and „Ja, das stimmt“ / „Das ist kein Vertrag für mich“ in a card of exactly 480 px: side by side at equal width (219 px each); the long label wraps inside its button, and both buttons take the row\'s height.',
+          'Since 3.29: the German answers „Stimmt“ / „Kein Vertrag“ in a full-width card (stacked at 360 px, side by side from 480 px), and „Ja, das stimmt“ / „Das ist kein Vertrag für mich“ in a card of exactly 480 px: side by side at equal width (219 px each); the long label wraps inside its button, and both buttons take the row\'s height.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-card variant="outlined" borderRadius="xl" title="Streaming-Abo" subtitle="Monatlich seit März 2024" footerLayout="equal">
+        <lc-card variant="outlined" borderRadius="xl" title="Pflegevertrag" subtitle="Monatlich seit März 2024" footerLayout="equal">
           <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
-            Wir haben 14 monatliche Zahlungen an denselben Empfänger gefunden. Ist das ein Vertrag?
+            Wir haben 14 monatliche Termine für denselben Dachgarten gefunden. Ist das ein Vertrag?
           </p>
           <div card-footer>
             <lc-button variant="outline" size="lg" [fullWidth]="true">Stimmt</lc-button>
@@ -874,9 +874,9 @@ export const EqualFooterGerman: Story = {
           </div>
         </lc-card>
         <div style="max-width: 480px;">
-          <lc-card variant="outlined" borderRadius="xl" title="Fitnessstudio" subtitle="Monatlich seit Januar 2025" footerLayout="equal">
+          <lc-card variant="outlined" borderRadius="xl" title="Gewächshaus-Miete" subtitle="Monatlich seit Januar 2025" footerLayout="equal">
             <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
-              Zehn Lastschriften mit wechselnden Beträgen. Ist das ein Vertrag?
+              Zehn Rechnungen mit wechselnden Beträgen. Ist das ein Vertrag?
             </p>
             <div card-footer>
               <lc-button variant="outline" size="lg" [fullWidth]="true">Ja, das stimmt</lc-button>
@@ -895,16 +895,16 @@ export const EqualFooterLinkCard: Story = {
     docs: {
       description: {
         story:
-          '3.29 (request 046): an `href` card with `footerLayout="equal"`. The card is a link (the title, and a click anywhere else on it), while the two answers stay buttons above the link: a click on „Stimmt“ answers, it does not open the candidate. Divider and spacing as in the default footer.',
+          'Since 3.29: an `href` card with `footerLayout="equal"`. The card is a link (the title, and a click anywhere else on it), while the two answers stay buttons above the link: a click on „Stimmt“ answers, it does not open the candidate. Divider and spacing as in the default footer.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de">
-        <lc-card variant="outlined" borderRadius="xl" title="Streaming-Abo" subtitle="Monatlich seit März 2024" href="#/vertraege/kandidat-1" footerLayout="equal">
+        <lc-card variant="outlined" borderRadius="xl" title="Pflegevertrag" subtitle="Monatlich seit März 2024" href="#/vertraege/kandidat-1" footerLayout="equal">
           <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
-            Wir haben 14 monatliche Zahlungen an denselben Empfänger gefunden. Ist das ein Vertrag?
+            Wir haben 14 monatliche Termine für denselben Dachgarten gefunden. Ist das ein Vertrag?
           </p>
           <div card-footer>
             <lc-button variant="outline" size="lg" [fullWidth]="true">Stimmt</lc-button>
@@ -915,14 +915,14 @@ export const EqualFooterLinkCard: Story = {
   }),
 };
 
-/** The rules of the *Collapsible* story (request 056, regeln row 1). */
+/** The rules of the *Collapsible* story. */
 const allocationRules = [
   { term: 'Verwaltung', value: '38 %' },
   { term: 'Vertrieb', value: '27 %' },
   { term: 'Produktion', value: '35 %' },
 ];
 
-/** 3.36 (request 056, regeln row 1): rule cards whose rules close on a phone. */
+/** Since 3.36: rule cards whose rules close on a phone. */
 export const Collapsible: Story = {
   name: 'Collapsible',
   decorators: [moduleMetadata({ imports: [ButtonComponent] })],
@@ -930,7 +930,7 @@ export const Collapsible: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence regeln row 1): `collapsible` with `[(expanded)]`. The head (icon tile, title, subtitle) is one toggle: a button inside the title\'s heading (`aria-expanded`, `aria-controls` on the body, described by the subtitle) whose hit area is the whole head, at least 44 px high. Enter, Space or a tap open and close the body and the footer and emit `expandedChange`. The chevron at the end turns up while open (no motion with reduced motion). Closed, only the head shows: the body is `hidden`, the footer is not displayed. The `[card-header-action]` „Regel hinzufügen“ (third card) stays its own control beside the toggle. Tab: toggle, header action, then the body. The ring is drawn on the head. Default `expanded` is `true`; here the first card is open and the other two start closed, also in prerendered HTML. Long German titles hyphenate. 3.37 (056-n2): the second card has a `[card-footer]` („Regeln bearbeiten“): hidden while it is closed, shown when it opens.',
+          'Since 3.36: `collapsible` with `[(expanded)]`. The head (icon tile, title, subtitle) is one toggle: a button inside the title\'s heading (`aria-expanded`, `aria-controls` on the body, described by the subtitle) whose hit area is the whole head, at least 44 px high. Enter, Space or a tap open and close the body and the footer and emit `expandedChange`. The chevron at the end turns up while open (no motion with reduced motion). Closed, only the head shows: the body is `hidden`, the footer is not displayed. The `[card-header-action]` „Regel hinzufügen“ (third card) stays its own control beside the toggle. Tab: toggle, header action, then the body. The ring is drawn on the head. Default `expanded` is `true`; here the first card is open and the other two start closed, also in prerendered HTML. Long German titles hyphenate. Since 3.37: the second card has a `[card-footer]` („Regeln bearbeiten“): hidden while it is closed, shown when it opens.',
       },
     },
   },
@@ -958,20 +958,20 @@ export const Collapsible: Story = {
   }),
 };
 
-/** The rule sources of the *Clickable Named by Its Text* story (request 058, regeln row 1). */
+/** The rule sources of the *Clickable Named by Its Text* story. */
 const ruleSources = [
-  { term: 'aus USM übernommen', value: '1' },
+  { term: 'aus Vorlage übernommen', value: '1' },
   { term: 'im Modul gepflegt', value: '2' },
 ];
 
-/** 3.38 (request 058, 057-s1): clickable cards whose `ariaLabel` is their visible text. */
+/** Since 3.38: clickable cards whose `ariaLabel` is their visible text. */
 export const ClickableNamedByItsText: Story = {
   name: 'Clickable Named by Its Text',
   parameters: {
     docs: {
       description: {
         story:
-          '3.38 (request 058, finance-intelligence regeln row 1, WCAG 2.5.3): the card\'s text has a word break between each of its parts (title, badge, subtitle, header action, body, footer), so a clickable card can be named by exactly what it shows: `ariaLabel` „Regeln 3 aus USM übernommen 1 im Modul gepflegt 2“ contains the visible text, and axe `label-content-name-mismatch` passes (before, title and body ran together, „Regeln3aus USM …“). The breaks are spaces between flex items: nothing moves. The second card has a long German title with a badge, a subtitle, a body and a footer; at 360 px the title wraps and hyphenates.',
+          'Since 3.38 (WCAG 2.5.3): the card\'s text has a word break between each of its parts (title, badge, subtitle, header action, body, footer), so a clickable card can be named by exactly what it shows: `ariaLabel` „Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2“ contains the visible text, and axe `label-content-name-mismatch` passes (before, title and body ran together, „Regeln3aus Vorlage …“). The breaks are spaces between flex items: nothing moves. The second card has a long German title with a badge, a subtitle, a body and a footer; at 360 px the title wraps and hyphenates.',
       },
     },
   },
@@ -980,7 +980,7 @@ export const ClickableNamedByItsText: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 640px;">
         <lc-card variant="outlined" [clickable]="true" padding="md" title="Regeln" badge="3" badgeVariant="primary"
-                 ariaLabel="Regeln 3 aus USM übernommen 1 im Modul gepflegt 2">
+                 ariaLabel="Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2">
           <lc-description-list size="sm" [items]="rules" />
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" padding="md" title="Umlageschlüssel nach Kostenstellenverantwortung"
@@ -993,7 +993,7 @@ export const ClickableNamedByItsText: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 17): the icon tiles follow a customer theme or a scoped accent. */
+/** Since 3.44: the icon tiles follow a customer theme or a scoped accent. */
 export const ScopedAccentTiles: Story = {
   name: 'Scoped Accent Tiles',
   parameters: {
@@ -1001,7 +1001,7 @@ export const ScopedAccentTiles: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 17): the `brand` tile (`--gradient-brand-tile`, `--shadow-brand-glow`) and the `subtle` tile (`--color-brand-tile-subtle`) are theme tokens derived from the `--color-primary-*` scale; by default they render as before (#84c7d4 → #1a6a79, rgba(32, 132, 151, .14)). Row 1: default. Row 2: inside a scoped accent, a wrapper that re-points `--color-primary-300…600` to the violet accent and re-declares the four derived tokens (as usm-x’s customizing area): both tiles turn violet. Re-pointing only the scale on a subtree is not enough: the derived tokens resolve where they are declared.',
+          'Since 3.44: the `brand` tile (`--gradient-brand-tile`, `--shadow-brand-glow`) and the `subtle` tile (`--color-brand-tile-subtle`) are theme tokens derived from the `--color-primary-*` scale; by default they render as before (#84c7d4 → #1a6a79, rgba(32, 132, 151, .14)). Row 1: default. Row 2: inside a scoped accent, a wrapper that re-points `--color-primary-300…600` to the violet accent and re-declares the four derived tokens (as an area with its own accent does): both tiles turn violet. Re-pointing only the scale on a subtree is not enough: the derived tokens resolve where they are declared.',
       },
     },
   },
@@ -1014,14 +1014,14 @@ export const ScopedAccentTiles: Story = {
           <lc-card variant="outlined" title="Kostenstellen" subtitle="Arbeitsbereich" icon="building-bank" iconVariant="subtle"><p style="margin: 0;">12 offen</p></lc-card>
         </div>
         <div [attr.style]="accent + '; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;'">
-          <lc-card variant="outlined" title="Klassen" subtitle="Customizing" icon="building-bank"><p style="margin: 0;">4 geändert</p></lc-card>
-          <lc-card variant="outlined" title="Klassen" subtitle="Customizing" icon="building-bank" iconVariant="subtle"><p style="margin: 0;">4 geändert</p></lc-card>
+          <lc-card variant="outlined" title="Pflanzen" subtitle="Einstellungen" icon="building-bank"><p style="margin: 0;">4 geändert</p></lc-card>
+          <lc-card variant="outlined" title="Pflanzen" subtitle="Einstellungen" icon="building-bank" iconVariant="subtle"><p style="margin: 0;">4 geändert</p></lc-card>
         </div>
       </div>`,
   }),
 };
 
-/** 3.44 (request 064, usm-x row 17): one divider hook; no rule under a head without body. */
+/** Since 3.44: one divider hook; no rule under a head without body. */
 export const DividerHookAndNoBody: Story = {
   name: 'Divider Hook And No Body',
   parameters: {
@@ -1029,7 +1029,7 @@ export const DividerHookAndNoBody: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 17): `--lc-card-divider-color` colours every card rule: the built-in head (default `--color-border`), a projected `[card-header]` and the `[card-footer]` (default `--color-divider`); each default stays as it was. Left: the hook set to `--color-border-strong` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
+          'Since 3.44: `--lc-card-divider-color` colours every card rule: the built-in head (default `--color-border`), a projected `[card-header]` and the `[card-footer]` (default `--color-divider`); each default stays as it was. Left: the hook set to `--color-border-strong` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
       },
     },
   },
@@ -1051,7 +1051,7 @@ export const DividerHookAndNoBody: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 17): a dense collapsible head with a 44 px hit area. */
+/** Since 3.44: a dense collapsible head with a 44 px hit area. */
 export const DenseCollapsibleHead: Story = {
   name: 'Dense Collapsible Head',
   parameters: {
@@ -1059,7 +1059,7 @@ export const DenseCollapsibleHead: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 17): `headerSize="sm"` on collapsible cards, one open and one closed. The head is at least 32 px high (md: 44 px) with 8 px padding and 12 px margin below it; the toggle’s hit area reaches 6 px above and below the head, so it stays 44 px. Right: the same cards with the default `md` head for comparison.',
+          'Since 3.44: `headerSize="sm"` on collapsible cards, one open and one closed. The head is at least 32 px high (md: 44 px) with 8 px padding and 12 px margin below it; the toggle’s hit area reaches 6 px above and below the head, so it stays 44 px. Right: the same cards with the default `md` head for comparison.',
       },
     },
   },
@@ -1087,7 +1087,7 @@ export const DenseCollapsibleHead: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 24): the clickable card's heading stays a heading. */
+/** Since 3.44: the clickable card's heading stays a heading. */
 export const ClickableHeading: Story = {
   name: 'Clickable Heading',
   parameters: {
@@ -1095,7 +1095,7 @@ export const ClickableHeading: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 24): `clickable` with `clickTarget="heading"` and `truncateTitle`. The button role sits on a `<button>` inside the `h3`, stretched over the card: the page’s heading outline lists „Rechnungsübersicht Januar bis Dezember“, the card is one tab stop, a click anywhere, Enter or Space emit `cardClick` once, and the ring is drawn on the card. The title stays on one line with „…“ and the full title in the heading’s `title`; the badge „Neu“ never shrinks. The second card keeps the default `clickTarget="card"` for comparison.',
+          'Since 3.44: `clickable` with `clickTarget="heading"` and `truncateTitle`. The button role sits on a `<button>` inside the `h3`, stretched over the card: the page’s heading outline lists „Rechnungsübersicht Januar bis Dezember“, the card is one tab stop, a click anywhere, Enter or Space emit `cardClick` once, and the ring is drawn on the card. The title stays on one line with „…“ and the full title in the heading’s `title`; the badge „Neu“ never shrinks. The second card keeps the default `clickTarget="card"` for comparison.',
       },
     },
   },
@@ -1118,7 +1118,7 @@ export const ClickableHeading: Story = {
   }),
 };
 
-/** 3.50 (request 071, usm-x row 86): a search in the head takes its own line on a narrow card. */
+/** Since 3.50: a search in the head takes its own line on a narrow card. */
 export const HeaderActionWrap: Story = {
   name: 'Header Action Wrap',
   decorators: [moduleMetadata({ imports: [SearchInputComponent] })],
@@ -1127,7 +1127,7 @@ export const HeaderActionWrap: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 86): `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. The last card is the default (no wrap) for comparison. German title with a count badge.',
+          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. The last card is the default (no wrap) for comparison. German title with a count badge.',
       },
     },
   },
@@ -1150,7 +1150,7 @@ export const HeaderActionWrap: Story = {
   }),
 };
 
-/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 3): the subtitle size hook. */
+/** Since 3.53: the subtitle size hook. */
 export const SubtitleSizeHook: Story = {
   name: 'Subtitle Size Hook',
   parameters: {
@@ -1158,7 +1158,7 @@ export const SubtitleSizeHook: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 3): `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--typography-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
+          'Since 3.53: `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--typography-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
       },
     },
   },
@@ -1179,9 +1179,8 @@ export const SubtitleSizeHook: Story = {
 
 
 /**
- * 3.54 (request 075, finance-intelligence designsprache-2 row 1): after
- * „Freigeben“ the card shows its next content and the used button is gone;
- * `focusTitle()` moves focus to the new title.
+ * Since 3.54: after „Freigeben“ the card shows its next content and the used
+ * button is gone; `focusTitle()` moves focus to the new title.
  */
 export const FocusTitleAfterAction: Story = {
   name: 'Focus Title After Action',
@@ -1191,7 +1190,7 @@ export const FocusTitleAfterAction: Story = {
     docs: {
       description: {
         story:
-          '3.54 (request 075, finance-intelligence designsprache-2 row 1): „Freigeben“ replaces the card\'s content („Monatsstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px, radius `--border-radius-sm`; 4.37:1 light, 9.13:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
+          'Since 3.54: „Freigeben“ replaces the card\'s content („Monatsstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px, radius `--border-radius-sm`; 4.37:1 light, 9.13:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },
@@ -1217,9 +1216,8 @@ export const FocusTitleAfterAction: Story = {
 };
 
 /**
- * 3.60 (request 083, finligence datenlandkarte-prove row 1, AC-4, AC-5): on a
- * collapsible `headerActionWrap` card the action and the chevron wrap as one
- * unit, so the chevron never stands alone on a line.
+ * Since 3.60: on a collapsible `headerActionWrap` card the action and the
+ * chevron wrap as one unit, so the chevron never stands alone on a line.
  */
 export const HeaderActionWrapChevron: Story = {
   name: 'Header Action Wrap Chevron',
@@ -1229,7 +1227,7 @@ export const HeaderActionWrapChevron: Story = {
     docs: {
       description: {
         story:
-          "3.60 (request 083, finligence datenlandkarte-prove row 1): on a collapsible card with `headerActionWrap`, `[card-header-action]` and the chevron move as one unit. Either both stay on the title's line, or both move to the line under the title, the chevron 16 px after the action at the head's end. Before 3.60 the chevron could wrap alone (a 60 px action at 360 px, a 100 px one at 390 px). CSS only (margins), so it holds before JavaScript; the head stays one toggle, at least 44 px high, and the action stays its own control. Three German titles (11, 14, 21 characters) with a 60 px button, a 140 px select and a 220 px search.",
+          "Since 3.60: on a collapsible card with `headerActionWrap`, `[card-header-action]` and the chevron move as one unit. Either both stay on the title's line, or both move to the line under the title, the chevron 16 px after the action at the head's end. Before 3.60 the chevron could wrap alone (a 60 px action at 360 px, a 100 px one at 390 px). CSS only (margins), so it holds before JavaScript; the head stays one toggle, at least 44 px high, and the action stays its own control. Three German titles (11, 14, 21 characters) with a 60 px button, a 140 px select and a 220 px search.",
       },
     },
   },
@@ -1240,21 +1238,21 @@ export const HeaderActionWrapChevron: Story = {
           <lc-button card-header-action variant="outline" size="sm" [fullWidth]="true" style="display: block; width: 60px;">CSV</lc-button>
           <p style="margin: 0;">12 Kostenstellen.</p>
         </lc-card>
-        <lc-card variant="outlined" padding="lg" title="Datenlandkarte" [headerActionWrap]="true" [collapsible]="true">
-          <lc-select card-header-action size="sm" ariaLabel="Ansicht" placeholder="Ansicht" [options]="[{ value: 'quellen', label: 'Quellen' }, { value: 'felder', label: 'Felder' }]" style="display: block; width: 140px;" />
-          <p style="margin: 0;">8 Quellen, 214 Felder.</p>
+        <lc-card variant="outlined" padding="lg" title="Projektlandkarte" [headerActionWrap]="true" [collapsible]="true">
+          <lc-select card-header-action size="sm" ariaLabel="Ansicht" placeholder="Ansicht" [options]="[{ value: 'karte', label: 'Karte' }, { value: 'liste', label: 'Liste' }]" style="display: block; width: 140px;" />
+          <p style="margin: 0;">5 Projekte, 12 Aufgaben.</p>
         </lc-card>
-        <lc-card variant="outlined" padding="lg" title="Steuerbescheinigungen" [headerActionWrap]="true" [collapsible]="true">
-          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Steuerbescheinigungen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
-          <p style="margin: 0;">5 Bescheinigungen.</p>
+        <lc-card variant="outlined" padding="lg" title="Materialprüfberichte" [headerActionWrap]="true" [collapsible]="true">
+          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Materialprüfberichte durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
+          <p style="margin: 0;">5 Berichte.</p>
         </lc-card>
       </div>`,
   }),
 };
 
 /**
- * 3.60 (request 083, finance-intelligence cockpit row 1, AC-11, AC-12): a
- * clickable card without a title gets the focus back from `focusTitle()`.
+ * Since 3.60: a clickable card without a title gets the focus back from
+ * `focusTitle()`.
  */
 export const FocusClickableCardAfterClose: Story = {
   name: 'Focus Clickable Card After Close',
@@ -1264,7 +1262,7 @@ export const FocusClickableCardAfterClose: Story = {
     docs: {
       description: {
         story:
-          "3.60 (request 083, finance-intelligence cockpit row 1): three untitled `clickable` quota cards around an `lc-progress-ring`, each named by `ariaLabel`. A card opens its receipt; „Beleg schließen“ closes it, and the page calls `focusTitle()` on that card after the render: a card that is itself the button is focused itself, also without a `title` (before 3.60 the call did nothing), with its focus ring, and a screen reader reads its `ariaLabel` (WCAG 2.4.3). Nothing is activated (no `cardClick`). An untitled card that is not clickable still does nothing. The story opens the second card's receipt and closes it with the keyboard on load.",
+          "Since 3.60: three untitled `clickable` quota cards around an `lc-progress-ring`, each named by `ariaLabel`. A card opens its receipt; „Beleg schließen“ closes it, and the page calls `focusTitle()` on that card after the render: a card that is itself the button is focused itself, also without a `title` (before 3.60 the call did nothing), with its focus ring, and a screen reader reads its `ariaLabel` (WCAG 2.4.3). Nothing is activated (no `cardClick`). An untitled card that is not clickable still does nothing. The story opens the second card's receipt and closes it with the keyboard on load.",
       },
     },
   },
@@ -1291,7 +1289,7 @@ export const FocusClickableCardAfterClose: Story = {
     await waitFor(() => {
       const active = canvasElement.ownerDocument.activeElement as HTMLElement | null;
       expect(active?.getAttribute('role')).toBe('button');
-      expect(active?.getAttribute('aria-label')).toBe('Verträge: 3 von 5, Beleg öffnen');
+      expect(active?.getAttribute('aria-label')).toBe('Projekte: 3 von 5, Beleg öffnen');
     });
   },
 };
@@ -1312,14 +1310,14 @@ const densityArgType = {
   control: 'inline-radio',
   options: ['compact', 'cosy', 'comfortable'],
   description:
-    "`data-density` on the wrapper (the life-os website runs `comfortable`): gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
+    "`data-density` on the wrapper: gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
   table: { defaultValue: { summary: "'comfortable'" } },
 } as const;
 
 const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
-/** The two waitlist cards of the life-os website in one language: contact sent with its action, waitlist closed. */
-const waitlistCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: string, action: string, closed: string, closedText: string) => `
+/** Two page cards in one language: a message sent with its action, early access closed. */
+const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: string, action: string, closed: string, closedText: string) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 24px;">
     <lc-container size="sm">
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
@@ -1339,9 +1337,9 @@ const waitlistCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: 
   </div>`;
 
 /**
- * 3.60.1 (request 084, life-os G-WP6, G-WP7): a page card on a phone with
- * large text. Below 481 px the gutter and the card padding keep their px
- * value, so the column keeps its width and the titles stay in the card.
+ * Since 3.60.1: a page card on a phone with large text. Below 481 px the gutter
+ * and the card padding keep their px value, so the column keeps its width and
+ * the titles stay in the card.
  */
 export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSize; density: StoryDensity }> = {
   name: 'Page Card at 200 % Text (phone)',
@@ -1354,7 +1352,7 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
     docs: {
       description: {
         story:
-          "3.60.1 (request 084, life-os G-WP6 and G-WP7): the waitlist cards of the life-os website, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter (24 px) and the card padding (32 px) no longer grow with the text, so the text column is 246 px wide at 360 px (was 134) and 206 px at 320 px (was 94), and „Nachricht gesendet“ stays inside the card in WebKit too. At 100 % (`textSize`) and from 481 px nothing changes. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: two page cards after a form, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter (24 px) and the card padding (32 px) no longer grow with the text, so the text column is 246 px wide at 360 px (was 134) and 206 px at 320 px (was 94), and „Nachricht gesendet“ stays inside the card in WebKit too. At 100 % (`textSize`) and from 481 px nothing changes. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },
@@ -1362,14 +1360,14 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
-        ${waitlistCards('de', 1, 'Nachricht gesendet', 'Wir haben deine Nachricht bekommen und melden uns so bald wie möglich.', 'Zur Startseite', 'Warteliste geschlossen', 'Die Warteliste nimmt gerade keine neuen Anmeldungen an.')}
-        ${waitlistCards('en', 2, 'Message sent', 'We have received your message and will answer as soon as we can.', 'Back to the start page', 'The waitlist is closed', 'The waitlist takes no new sign-ups right now.')}
+        ${pageCards('de', 1, 'Nachricht gesendet', 'Wir haben deine Nachricht bekommen und melden uns so bald wie möglich.', 'Zur Startseite', 'Frühzugang geschlossen', 'Der Frühzugang nimmt gerade keine neuen Anmeldungen an.')}
+        ${pageCards('en', 2, 'Message sent', 'We have received your message and will answer as soon as we can.', 'Back to the start page', 'Early access is closed', 'Early access takes no new sign-ups right now.')}
       </div>
       ${LARGE_TEXT_STYLE}`,
   }),
 };
 
-/** Card padding below 481 px per density step and `padding` (3.60.1), in px. */
+/** Card padding below 481 px per density step and `padding` (since 3.60.1), in px. */
 const DENSITY_PADDINGS = [
   { density: 'compact', cards: [{ padding: 'lg', px: 16 }, { padding: 'md', px: 12 }, { padding: 'sm', px: 8 }, { padding: 'xs', px: 4 }] },
   { density: 'cosy', cards: [{ padding: 'lg', px: 24 }, { padding: 'md', px: 16 }, { padding: 'sm', px: 12 }, { padding: 'xs', px: 8 }] },
@@ -1377,8 +1375,8 @@ const DENSITY_PADDINGS = [
 ];
 
 /**
- * 3.60.1 (request 084, AC-6): every `padding` in the three densities. Below
- * 481 px each step stops at its px value, so the order holds at 200 % text.
+ * Since 3.60.1: every `padding` in the three densities. Below 481 px each step
+ * stops at its px value, so the order holds at 200 % text.
  */
 export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
   name: 'Paddings per Density at 200 % Text (phone)',
@@ -1391,7 +1389,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          '3.60.1 (request 084): `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
+          'Since 3.60.1: `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
       },
     },
   },
@@ -1420,7 +1418,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
 /** A link card and a collapsible card whose titles are wider than the title column at 200 % text. */
 const longTitleCards = (lang: 'de' | 'en', link: string, linkText: string, rules: string, rulesText: string) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
-    <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="${link}" href="#/sources/usm">
+    <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="${link}" href="#/sources/catalogue">
       <p style="margin: 0; font-size: var(--font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--color-text-secondary);">${linkText}</p>
     </lc-card>
     <lc-card variant="outlined" [headingLevel]="2" icon="file-text" iconSize="sm" title="${rules}" [collapsible]="true">
@@ -1429,9 +1427,9 @@ const longTitleCards = (lang: 'de' | 'en', link: string, linkText: string, rules
   </div>`;
 
 /**
- * 3.60.1 (request 084, WCAG 1.4.4): the card's own title on a phone with large
- * text. It takes a line of its own under the icon when it doesn't fit beside it;
- * only a word wider than that line breaks, inside the card.
+ * Since 3.60.1 (WCAG 1.4.4): the card's own title on a phone with large text. It
+ * takes a line of its own under the icon when it doesn't fit beside it; only a
+ * word wider than that line breaks, inside the card.
  */
 export const TitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
   name: 'Card Titles at 200 % Text (phone)',
@@ -1443,7 +1441,7 @@ export const TitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize
     docs: {
       description: {
         story:
-          '3.60.1 (request 084): `title` in a link card (`href`, `icon`) and in a `collapsible` card (`iconSize="sm"`) at 200 % root text. A title that doesn\'t fit beside its icon takes the line under it, so „Zuordnung“ and "management" stay whole at 360 px; a word wider than that line breaks inside the card, from 12 letters with a hyphen in the page\'s `lang`. Before, "Service management" ended 40 px past the card and „Zuordnung“ lay on the chevron. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.60.1: `title` in a link card (`href`, `icon`) and in a `collapsible` card (`iconSize="sm"`) at 200 % root text. A title that doesn\'t fit beside its icon takes the line under it, so „Zuordnung“ and "management" stay whole at 360 px; a word wider than that line breaks inside the card, from 12 letters with a hyphen in the page\'s `lang`. Before, "Service management" ended 40 px past the card and „Zuordnung“ lay on the chevron. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -1483,8 +1481,8 @@ const fullHeadCards = (
   </div>`;
 
 /**
- * 3.60.1 (request 084, Q-1, WCAG 1.4.4): the card head with a badge, an action
- * and the chevron at enlarged text. Its parts wrap inside the head.
+ * Since 3.60.1 (WCAG 1.4.4): the card head with a badge, an action and the
+ * chevron at enlarged text. Its parts wrap inside the head.
  */
 export const HeadsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
   name: 'Card Heads at 200 % Text (phone)',
@@ -1497,7 +1495,7 @@ export const HeadsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize 
     docs: {
       description: {
         story:
-          "3.60.1 (request 084): three heads at 200 % root text: an `icon` with an `lc-badge` in `[card-badge]`, a `badge` count with a `[card-header-action]` button, and a `collapsible` card with an icon-only action. From 125 % text size (a 20 px root), at every width, icon, title, action and chevron wrap inside the head where they don't fit on one line, and the badge wraps under the title; the chevron stays at the end of the action's line, or of the title's line without an action. Before, a badge ended up to 188 px past the card and an action lay on the title. At 100 % (`textSize`) nothing changes. CSS only, so it holds before JavaScript. German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: three heads at 200 % root text: an `icon` with an `lc-badge` in `[card-badge]`, a `badge` count with a `[card-header-action]` button, and a `collapsible` card with an icon-only action. From 125 % text size (a 20 px root), at every width, icon, title, action and chevron wrap inside the head where they don't fit on one line, and the badge wraps under the title; the chevron stays at the end of the action's line, or of the title's line without an action. Before, a badge ended up to 188 px past the card and an action lay on the title. At 100 % (`textSize`) nothing changes. CSS only, so it holds before JavaScript. German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

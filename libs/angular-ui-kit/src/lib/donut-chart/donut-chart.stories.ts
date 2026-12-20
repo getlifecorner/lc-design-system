@@ -14,7 +14,7 @@ const meta: Meta<DonutChartComponent> = {
       control: 'inline-radio',
       options: ['center', 'start'],
       description:
-        '3.53 (request 074, designsprache-2 row 4): `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
+        'Since 3.53: `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
       table: { defaultValue: { summary: "'center'" } },
     },
   },
@@ -142,23 +142,23 @@ export const ThickRing: Story = {
   },
 };
 
-/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): the legend at the start. */
+/** Since 3.53: the legend at the start. */
 export const LegendAtTheStartDe: Story = {
   name: 'Legend at the Start (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 4): `legendAlign="start"` stretches the legend to the chart\'s width and starts it at the start edge (the ring stays centred), so it lines up with card content that starts at the left; a wrapped line starts there too. In RTL it sits at the right edge. Order, colours, dots and percentages stay; the default `center` is unchanged.',
+          'Since 3.53: `legendAlign="start"` stretches the legend to the chart\'s width and starts it at the start edge (the ring stays centred), so it lines up with card content that starts at the left; a wrapped line starts there too. In RTL it sits at the right edge. Order, colours, dots and percentages stay; the default `center` is unchanged.',
       },
     },
   },
   args: {
     segments: [
-      { value: 46, label: 'Rechenzentrum' },
-      { value: 35, label: 'Arbeitsplatzservice' },
+      { value: 46, label: 'Dachbegrünung' },
+      { value: 35, label: 'Gartenpflegeservice' },
       { value: 26, label: 'Lizenzen Bürosoftware' },
-      { value: 15, label: 'Telekommunikation' },
+      { value: 15, label: 'Dachbewässerung' },
       { value: 9, label: 'Sonstiges' },
     ],
     centerValue: '131',

@@ -61,7 +61,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the native colour input is focused as Tab would focus it (in the story view). It shows the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the native colour input is focused as Tab would focus it (in the story view). It shows the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

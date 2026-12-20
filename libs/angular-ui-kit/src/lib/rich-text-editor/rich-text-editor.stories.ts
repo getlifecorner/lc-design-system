@@ -194,7 +194,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--color-primary-500` (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 4.36:1 / 9.12:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
+          'Since 3.27: the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--color-primary-500` (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 4.36:1 / 9.12:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
       },
     },
   },
@@ -210,14 +210,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** 3.27.1 (request 043, F-22, F-24, F-26): 44 px buttons, the field frame and the pressed mode, in German. */
+/** Since 3.27.1: 44 px buttons, the field frame and the pressed mode, in German. */
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043), every built-in text German. The 14 toolbar buttons are 44 × 44 px (were 32) and the mode buttons at least 44 px high (were 26), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The toolbar is 201 px high at 360 px (was 113) and 61 px from 1024 px (was 49); the German modes fit at 320 px. The frame is the field boundary `--color-field-border` (F-24): 4.83:1 in light and 7.31:1 in dark on the page (`--color-border` was 1.23 / 1.29). The pressed mode uses the fill pair (F-26): 6.21:1 in both themes (was 4.36 light, 1.89 dark).',
+          'Since 3.27.1: every built-in text German. The 14 toolbar buttons are 44 × 44 px (were 32) and the mode buttons at least 44 px high (were 26), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The toolbar is 201 px high at 360 px (was 113) and 61 px from 1024 px (was 49); the German modes fit at 320 px. The frame is the field boundary `--color-field-border`: 4.83:1 in light and 7.31:1 in dark on the page (`--color-border` was 1.23 / 1.29). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark).',
       },
     },
   },
@@ -254,14 +254,14 @@ export const TouchTargets: Story = {
   },
 };
 
-/** 3.27.2 (request 044, F-29): the pressed mode button in each mode, in German. */
+/** Since 3.27.2: the pressed mode button in each mode, in German. */
 export const PressedMode: Story = {
   name: 'Pressed Mode (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.2 (request 044, F-29), German labels. Three editors start in the rich mode; in the story view Space presses "Markdown" in the second and Enter presses "Geteilt" in the third, as a keyboard user would (focus stays on "Geteilt"). Each mode button has `aria-pressed`: "true" on the active mode, "false" on the other two, so a screen reader announces which mode is on. The look is unchanged (the fill pair, 6.21:1 in both themes). In forced colours, where the fill is removed, the pressed mode is underlined in `Highlight` (2 px, 4 px below the text): a different shape from the 2 px focus ring, so both read apart, and no layout change.',
+          'Since 3.27.2: German labels. Three editors start in the rich mode; in the story view Space presses "Markdown" in the second and Enter presses "Geteilt" in the third, as a keyboard user would (focus stays on "Geteilt"). Each mode button has `aria-pressed`: "true" on the active mode, "false" on the other two, so a screen reader announces which mode is on. The look is unchanged (the fill pair, 6.21:1 in both themes). In forced colours, where the fill is removed, the pressed mode is underlined in `Highlight` (2 px, 4 px below the text): a different shape from the 2 px focus ring, so both read apart, and no layout change.',
       },
     },
   },

@@ -1,13 +1,13 @@
 import { Directive, ElementRef, Renderer2, effect, inject, input, isDevMode } from '@angular/core';
 
-/** 3.50 (usm-x row 80): the attribute names `MenuItem.attrs` may set. */
+/** Since 3.50: the attribute names `MenuItem.attrs` may set. */
 const ALLOWED_ATTR = /^(id|data-[a-z0-9][a-z0-9._-]*)$/;
 
 /**
- * Kit-internal (3.50, usm-x row 80): writes `MenuItem.attrs` onto a menu item
- * element: `id` and `data-*` only; any other name is dropped (with a
- * `console.warn` in dev mode), so no event handler, `class`, `style` or link
- * target can be injected. Attributes of an earlier value are removed.
+ * Kit-internal (since 3.50): writes `MenuItem.attrs` onto a menu item element:
+ * `id` and `data-*` only; any other name is dropped (with a `console.warn` in
+ * dev mode), so no event handler, `class`, `style` or link target can be
+ * injected. Attributes of an earlier value are removed.
  */
 @Directive({
   selector: '[lcMenuItemAttrs]',

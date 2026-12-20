@@ -6,7 +6,7 @@ import { CardComponent } from '../card/card.component';
 
 /**
  * A labelled stand-in screenshot, 720 px wide (an SVG data URI): the kit ships
- * no binary assets, and the label says which file the browser chose (D-4).
+ * no binary assets, and the label says which file the browser chose.
  */
 function shot(label: string, theme: 'light' | 'dark' = 'light', title = 'Guten Abend', height = 1560): string {
   const c =
@@ -28,7 +28,7 @@ function shot(label: string, theme: 'light' | 'dark' = 'light', title = 'Guten A
 }
 
 const HOME = { light: shot('hell · 360 × 780'), dark: shot('dunkel · 360 × 780', 'dark') };
-const HOME_ALT = 'Startseite der App am Abend: Begrüßung „Guten Abend, Johanna“ und die Mitglieder der Familie.';
+const HOME_ALT = 'Startseite der App am Abend: Begrüßung „Guten Abend, Marlene“ und die Mitglieder des Teams.';
 
 const meta: Meta<DeviceFrameComponent> = {
   title: 'Data Display/Device Frame',
@@ -38,7 +38,7 @@ const meta: Meta<DeviceFrameComponent> = {
     docs: {
       description: {
         component: `
-A phone bezel around projected media (3.39, life-os website-screenshots G-SS1), for app screenshots on a website.
+A phone bezel around projected media (since 3.39), for app screenshots on a website.
 
 **Key Features:**
 - The host is the frame: black glass (#111827) in both themes inside a 1 px rim in \`--color-field-border\`,
@@ -51,7 +51,7 @@ A phone bezel around projected media (3.39, life-os website-screenshots G-SS1), 
 - CSS hooks: \`--lc-device-frame-width\`, \`-bezel\`, \`-radius\`, \`-bezel-color\`, \`-rim-color\`, \`-notch-color\`,
   \`-shadow\` (\`--elevation-2\`), \`-screen-bg\` (\`--color-surface\`); set them on the host or any ancestor
 - Forced colours: a \`CanvasText\` border, no shadow
-- \`device="laptop"\` (3.40, G-SS1 extended): a lid with the same rim, bezel and screen over a wider base with a hinge notch,
+- \`device="laptop"\` (since 3.40): a lid with the same rim, bezel and screen over a wider base with a hinge notch,
   drawn by the host's pseudo-elements (no extra DOM). \`sm\` 320, \`md\` 480, \`lg\` 640 px; more hooks
   \`--lc-device-frame-base-color\` (#374151), \`-overhang\` (12 / 16 / 24 px) and \`-base-height\` (8 / 12 / 16 px). \`notch\` is phone only
 `,
@@ -63,7 +63,7 @@ A phone bezel around projected media (3.39, life-os website-screenshots G-SS1), 
       control: 'select',
       options: ['phone', 'laptop'],
       description:
-        "The device drawn around the media. `'phone'`: a bezel with rounded corners. `'laptop'` (3.40): a lid with bezel over a wider base with a hinge notch; the media fills the screen the same way",
+        "The device drawn around the media. `'phone'`: a bezel with rounded corners. `'laptop'` (since 3.40): a lid with bezel over a wider base with a hinge notch; the media fills the screen the same way",
       table: { defaultValue: { summary: "'phone'" } },
     },
     size: {
@@ -152,13 +152,13 @@ export const Notch: Story = {
   }),
 };
 
-/** The four shots of the life-os home section (website-screenshots §6); the first one is shorter. */
+/** The four shots of a start page section; the first one is shorter. */
 const ROW = [
   {
     light: shot('hell · 360 × 560', 'light', 'Verbinden', 1120),
     dark: shot('dunkel · 360 × 560', 'dark', 'Verbinden', 1120),
     height: 560,
-    alt: 'Bank verbinden: die Liste der Banken mit Suchfeld, darüber der Hinweis, dass die Zugangsdaten nur bei der Bank bleiben.',
+    alt: 'Kalender verbinden: die Liste der Kalender mit Suchfeld, darüber der Hinweis, dass die Zugangsdaten nur beim Anbieter bleiben.',
     badge: 'in Erprobung',
     variant: 'info',
     caption: 'Einmal verbinden, nichts abtippen.',
@@ -173,26 +173,26 @@ const ROW = [
     caption: 'Jeden Tag sehen, was zählt.',
   },
   {
-    light: shot('hell · 360 × 780', 'light', 'Konten'),
-    dark: shot('dunkel · 360 × 780', 'dark', 'Konten'),
+    light: shot('hell · 360 × 780', 'light', 'Projekte'),
+    dark: shot('dunkel · 360 × 780', 'dark', 'Projekte'),
     height: 780,
-    alt: 'Kontenübersicht: Girokonto, Tagesgeld und Kreditkarte mit dem Stand von heute.',
+    alt: 'Projektübersicht: Dachgarten, Innenhof und Lesegarten mit dem Stand von heute.',
     badge: 'in Erprobung',
     variant: 'info',
-    caption: 'Alle Konten auf einen Blick: Girokonto, Tagesgeld und Kreditkarte mit Stand von heute, und eines davon bleibt nur für dich.',
+    caption: 'Alle Projekte auf einen Blick: Dachgarten, Innenhof und Terrasse mit Stand von heute, und eines davon bleibt nur für dich.',
   },
   {
-    light: shot('hell · 360 × 780', 'light', 'Verträge'),
-    dark: shot('dunkel · 360 × 780', 'dark', 'Verträge'),
+    light: shot('hell · 360 × 780', 'light', 'Rechnungen'),
+    dark: shot('dunkel · 360 × 780', 'dark', 'Rechnungen'),
     height: 780,
-    alt: 'Verträge: eine Zahlung an die Stadtwerke, darunter der Vorschlag, sie dem Stromvertrag zuzuordnen.',
+    alt: 'Rechnungen: eine Zahlung an die Baumschule, darunter der Vorschlag, sie dem Dachgarten zuzuordnen.',
     badge: 'als Nächstes, noch nicht gebaut',
     variant: 'primary',
-    caption: 'Welche Zahlung zu welchem Vertrag gehört.',
+    caption: 'Welche Zahlung zu welchem Projekt gehört.',
   },
 ];
 
-/** Layout of the story only (life-os website-screenshots §6, design §3). */
+/** Layout of the story only. */
 const ROW_STYLE = `
   <style>
     .shots__row { display: flex; gap: 16px; margin-inline: -16px; padding: 4px 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
@@ -216,7 +216,7 @@ export const ScreenshotRow: Story = {
     docs: {
       description: {
         story:
-          'The life-os home section (website-screenshots §6): four `md` frames with the notch, a badge and a caption each. At 360 px the row bleeds to the page edges and scrolls sideways with snap points (248 px figures, 80 px of the second one show); it is a named region with a Tab stop and the kit focus ring, drawn inside the region (`outline-offset: -2px`) because the row reaches the page edges; 3.45 (backlog 059-n1): the row has 4 px padding on top (`4px 16px 8px`), so the ring no longer covers the frames’ rim. From 1024 px the four figures share up to 928 px (220 px each) and nothing scrolls. The frames sit on one baseline (the first shot is 360 × 560). The third caption is about 120 characters long and wraps in its figure.',
+          'A start page section: four `md` frames with the notch, a badge and a caption each. At 360 px the row bleeds to the page edges and scrolls sideways with snap points (248 px figures, 80 px of the second one show); it is a named region with a Tab stop and the kit focus ring, drawn inside the region (`outline-offset: -2px`) because the row reaches the page edges; since 3.45: the row has 4 px padding on top (`4px 16px 8px`), so the ring no longer covers the frames’ rim. From 1024 px the four figures share up to 928 px (220 px each) and nothing scrolls. The frames sit on one baseline (the first shot is 360 × 560). The third caption is about 120 characters long and wraps in its figure.',
       },
     },
   },
@@ -224,7 +224,7 @@ export const ScreenshotRow: Story = {
     props: { shots: ROW },
     template: `${ROW_STYLE}
       <section lang="de" aria-labelledby="shots-title">
-        <h2 id="shots-title" style="margin: 0 0 16px;">So sieht LifeCorner aus</h2>
+        <h2 id="shots-title" style="margin: 0 0 16px;">So sieht Farnholm aus</h2>
         <div class="shots__row" role="region" aria-label="Bildschirmfotos der App" tabindex="0">
           @for (s of shots; track $index) {
             <figure class="shots__figure">
@@ -249,7 +249,7 @@ export const CardAndFrame: Story = {
     docs: {
       description: {
         story:
-          'Both compositions of a 360 × 780 shot at 248 px in a wrapping row: at 360 px the frame sits below the card, from a 512 px container (2 × 248 + 16, a 544 px page) the two sit side by side. First the transition the website ships today, an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with `--lc-picture-radius: calc(var(--border-radius-xl) - 1px)` on the picture, then the `md` frame. Without the hook `lc-picture` draws no radius or border.',
+          'Both compositions of a 360 × 780 shot at 248 px in a wrapping row: at 360 px the frame sits below the card, from a 512 px container (2 × 248 + 16, a 544 px page) the two sit side by side. First an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with `--lc-picture-radius: calc(var(--border-radius-xl) - 1px)` on the picture, then the `md` frame. Without the hook `lc-picture` draws no radius or border.',
       },
     },
   },
@@ -320,8 +320,8 @@ export const AnyMedia: Story = {
         </lc-device-frame>
         <lc-device-frame>
           <div style="padding: 16px; color: var(--color-text-primary);">
-            <h3 style="margin: 0 0 8px;">Heute</h3>
-            <p style="margin: 0;">Nichts zu tun. Alle Konten sind auf dem Stand von heute, 06:00.</p>
+            <h3 style="margin: 0 0 8px;">Übersicht</h3>
+            <p style="margin: 0;">Nichts zu tun. Alle Projekte sind auf dem Stand von heute, 06:00.</p>
           </div>
         </lc-device-frame>
       </div>`,
@@ -350,7 +350,7 @@ function desktopShot(label: string, theme: 'light' | 'dark' = 'light'): string {
 }
 
 const DESKTOP = { light: desktopShot('hell · 1280 × 800'), dark: desktopShot('dunkel · 1280 × 800', 'dark') };
-const DESKTOP_ALT = 'Übersicht der App am Laptop: links die Navigation, rechts drei Karten mit Konten, Verträgen und Terminen.';
+const DESKTOP_ALT = 'Übersicht der App am Laptop: links die Navigation, rechts drei Karten mit Projekten, Aufgaben und Terminen.';
 
 export const Laptop: Story = {
   args: { device: 'laptop', size: 'md' },
@@ -359,7 +359,7 @@ export const Laptop: Story = {
     docs: {
       description: {
         story:
-          '3.40 (G-SS1 extended): `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--color-field-border` (4.83:1 light, 7.31:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in #374151 in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
+          'Since 3.40: `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--color-field-border` (4.83:1 light, 7.31:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in #374151 in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
       },
     },
   },
@@ -405,7 +405,7 @@ export const LaptopAndPhone: Story = {
     docs: {
       description: {
         story:
-          'The laptop `md` and the phone `sm` with its notch, bottom-aligned in a wrapping row: the same rim, bezel colour and shadow, so the two read as one family. `notch` on the laptop is ignored (no span, no class).',
+          'The laptop `md` and the phone `sm` with its notch, bottom-aligned in a wrapping row: the same rim, bezel colour and shadow, so the two read as one set. `notch` on the laptop is ignored (no span, no class).',
       },
     },
   },

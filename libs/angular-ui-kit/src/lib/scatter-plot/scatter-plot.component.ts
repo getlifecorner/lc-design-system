@@ -64,7 +64,7 @@ const TOOLTIP_H = 18;
 export class ScatterPlotComponent {
   private readonly _el = inject(ElementRef);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -75,10 +75,10 @@ export class ScatterPlotComponent {
 
   readonly series = input.required<ScatterSeries[]>();
   /**
-   * Chart width in pixels (fixed; the SVG is not fluid). The left band
-   * follows the widest formatted y tick (3.63): a tick label never leaves the
-   * chart box; the plot shrinks instead (the first and last x tick stay
-   * inside at both ends).
+   * Chart width in pixels (fixed; the SVG is not fluid). The left band follows
+   * the widest formatted y tick (since 3.63): a tick label never leaves the
+   * chart box; the plot shrinks instead (the first and last x tick stay inside
+   * at both ends).
    * @default 400
    */
   readonly width = input(400);
@@ -92,8 +92,8 @@ export class ScatterPlotComponent {
   readonly dotRadius = input(4);
   readonly xAxisLabel = input('');
   /**
-   * Title of the y axis, drawn rotated in a 20 px column at the left edge.
-   * The left band follows the widest formatted y tick (3.63) and keeps this
+   * Title of the y axis, drawn rotated in a 20 px column at the left edge. The
+   * left band follows the widest formatted y tick (since 3.63) and keeps this
    * column clear of it.
    * @default ''
    */
@@ -106,8 +106,9 @@ export class ScatterPlotComponent {
   readonly interactive = input(true);
   /**
    * Formats axis ticks and the default point label. Defaults to a float-safe
-   * `String(value)`. The left band follows the widest formatted tick (3.63): a
-   * tick label never leaves the chart box; the plot shrinks instead.
+   * `String(value)`. The left band follows the widest formatted tick
+   * (since 3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead.
    * @default float-safe `String(value)`
    */
   readonly formatValue = input<ChartValueFormatter>(formatChartValue);
@@ -150,7 +151,7 @@ export class ScatterPlotComponent {
   private readonly xScale = computed(() => this.extent(this.allPoints().map(p => p.x)));
   private readonly yScale = computed(() => this.extent(this.allPoints().map(p => p.y)));
 
-  /** Width of the rotated y axis title's column at the left edge (3.63). */
+  /** Width of the rotated y axis title's column at the left edge (since 3.63). */
   private readonly TITLE_COLUMN = 20;
 
   /** The formatted ticks that are drawn (none with `showGrid` or the axis' labels off). */
@@ -164,8 +165,8 @@ export class ScatterPlotComponent {
   });
 
   /**
-   * Plot bands (3.63): left, the title column (with a `yAxisLabel`) plus the
-   * widest y tick and its 6 px gap, and half the first x tick; right, half
+   * Plot bands (since 3.63): left, the title column (with a `yAxisLabel`) plus
+   * the widest y tick and its 6 px gap, and half the first x tick; right, half
    * the last x tick. 48 / 16 for every tick that fits.
    */
   private readonly bands = computed(() => {

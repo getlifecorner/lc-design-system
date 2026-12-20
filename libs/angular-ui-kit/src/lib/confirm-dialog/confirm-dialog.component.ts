@@ -21,7 +21,7 @@ export type ConfirmDialogVariant = 'default' | 'destructive' | 'warning';
 /** Size of the confirm and cancel buttons (`lg` = 48.5 px, a 44 px target). */
 export type ConfirmDialogButtonSize = 'sm' | 'md' | 'lg';
 
-/** Where the focus starts when the dialog opens (3.53). */
+/** Where the focus starts when the dialog opens (since 3.53). */
 export type ConfirmDialogInitialFocus = 'first' | 'cancel' | 'confirm';
 
 export interface RequireTextConfig {
@@ -60,8 +60,8 @@ export interface RequireTextConfig {
   styleUrls: ['./confirm-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
@@ -75,8 +75,8 @@ export class ConfirmDialogComponent {
   readonly variant = input<ConfirmDialogVariant>('default');
 
   /**
-   * Dialog title (required). 3.55: the host keeps no `title` attribute, so a
-   * static `title="…"` shows no browser tooltip over the whole component.
+   * Dialog title (required). Since 3.55: the host keeps no `title` attribute,
+   * so a static `title="…"` shows no browser tooltip over the whole component.
    */
   readonly title = input.required<string>();
 
@@ -106,31 +106,31 @@ export class ConfirmDialogComponent {
   readonly confirmLoading = input<boolean>(false);
 
   /**
-   * Size of the confirm and cancel buttons: `md` (3.2) or `lg` (48.5 px, the
-   * 44 px touch target), or `sm`.
+   * Size of the confirm and cancel buttons: `md` (since 3.2) or `lg` (48.5 px,
+   * the 44 px touch target), or `sm`.
    * @default 'md'
    */
   readonly buttonSize = input<ConfirmDialogButtonSize>('md');
 
   /**
-   * Where the dialog sits (passed to `lc-modal`): `center` (3.2), `auto` (a
-   * bottom sheet below 640 px) or `sheet`.
+   * Where the dialog sits (passed to `lc-modal`): `center` (since 3.2), `auto`
+   * (a bottom sheet below 640 px) or `sheet`.
    * @default 'center'
    */
   readonly placement = input<ModalPlacement>('center');
 
   /**
-   * Passed to `lc-modal` (3.34). The focus returns after confirm, cancel,
+   * Passed to `lc-modal` (since 3.34). The focus returns after confirm, cancel,
    * Escape and ×. Set it to the trigger. `null`: as before.
    * @default null
    */
   readonly returnFocusTo = input<HTMLElement | null>(null);
 
   /**
-   * Where the focus starts at open (3.53, finance-intelligence benutzer row
-   * 1): `first` = the first focusable element (the ×, as before), `cancel` =
-   * the cancel button, `confirm` = the confirm button (`first` while it is
-   * disabled, as with `requireText`). Passed to `lc-modal` `initialFocus`.
+   * Where the focus starts at open (since 3.53): `first` = the first focusable
+   * element (the ×, as before), `cancel` = the cancel button, `confirm` = the
+   * confirm button (`first` while it is disabled, as with `requireText`).
+   * Passed to `lc-modal` `initialFocus`.
    * @default 'first'
    */
   readonly initialFocus = input<ConfirmDialogInitialFocus>('first');

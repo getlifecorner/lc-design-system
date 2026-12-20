@@ -1,12 +1,11 @@
 import { computed, ElementRef, inject, type Signal } from '@angular/core';
 
 /**
- * Fields on an `lc-hero` band (3.60, request 083, 082-n1, design D-1): the
- * hero gives a field on its band the light palette with CSS, but an overlay
- * panel renders in the CDK container under `<body>`, outside the hero. The
- * component sets the kit-internal class `lc-panel-on-band` on its open panel
- * when its host sits on a band, and `_theme-light.scss` gives that class the
- * light palette.
+ * Fields on an `lc-hero` band (since 3.60): the hero gives a field on its band
+ * the light palette with CSS, but an overlay panel renders in the CDK container
+ * under `<body>`, outside the hero. The component sets the kit-internal class
+ * `lc-panel-on-band` on its open panel when its host sits on a band, and
+ * `_theme-light.scss` gives that class the light palette.
  */
 
 /** The surfaces the hero knows, which paint their own ground (the hero's `N` exclusion). */

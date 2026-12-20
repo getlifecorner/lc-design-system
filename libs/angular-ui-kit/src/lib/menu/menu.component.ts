@@ -38,12 +38,12 @@ import { MenuControlDirective } from './menu-control.directive';
 import { MenuItemAttrsDirective } from './menu-item-attrs.directive';
 
 /**
- * Kind of a menu item (3.45, usm-x row 31): an action (`item`), or a
- * `checkbox` / `radio` that the app keeps `checked`.
+ * Kind of a menu item (since 3.45): an action (`item`), or a `checkbox` /
+ * `radio` that the app keeps `checked`.
  */
 export type MenuItemType = 'item' | 'checkbox' | 'radio';
 
-/** Payload of `itemToggle` (3.45): the item and its new state. */
+/** Payload of `itemToggle` (since 3.45): the item and its new state. */
 export interface MenuItemToggleEvent {
   item: MenuItem;
   checked: boolean;
@@ -64,143 +64,138 @@ export interface MenuItem {
     badge?: string;
   };
   /**
-   * Makes the item a section (3.43, usm-x row 12). Its `label` is a heading
-   * that cannot be focused or activated, and `children` are its items, in a
-   * group named by the heading. 3.50 (usm-x row 78): a member with
-   * `children` is a section again, to any depth: a `role="group"` named by
-   * its heading (12 px semibold, no capitals), heading and items indented one
-   * step per level (md 16, sm 12, lg 20 px: items at 16 / 32 / 48 px on
-   * levels 1 / 2 / 3). On a section, `icon`, `href`, `variant`, `disabled`
-   * and `metadata` are ignored, and `dividerAfter` draws the divider after
-   * the whole group.
+   * Makes the item a section (since 3.43). Its `label` is a heading that cannot
+   * be focused or activated, and `children` are its items, in a group named by
+   * the heading. Since 3.50: a member with `children` is a section again, to
+   * any depth: a `role="group"` named by its heading (12 px semibold, no
+   * capitals), heading and items indented one step per level (md 16, sm 12, lg
+   * 20 px: items at 16 / 32 / 48 px on levels 1 / 2 / 3). On a section, `icon`,
+   * `href`, `variant`, `disabled` and `metadata` are ignored, and
+   * `dividerAfter` draws the divider after the whole group.
    */
   children?: MenuItem[];
   /**
-   * Indents the section's items by one step (md 16, sm 12, lg 20 px). Only
-   * on a section (3.43).
+   * Indents the section's items by one step (md 16, sm 12, lg 20 px). Only on a
+   * section (since 3.43).
    * @default false
    */
   indentChildren?: boolean;
   /**
-   * 3.45 (usm-x row 31): `checkbox` or `radio` makes the item a
-   * `menuitemcheckbox` / `menuitemradio` with `aria-checked` and a check mark
-   * (or a dot) at its start; every item of such a menu gets that slot, so the
-   * labels share an edge. Activating it (click, Enter, Space) emits
-   * `itemToggle`, not `itemClick`, and the menu stays open with the focus on
-   * the item. Controlled: the app sets `checked`. An item with `href` is
-   * always a link.
+   * Since 3.45: `checkbox` or `radio` makes the item a `menuitemcheckbox` /
+   * `menuitemradio` with `aria-checked` and a check mark (or a dot) at its
+   * start; every item of such a menu gets that slot, so the labels share an
+   * edge. Activating it (click, Enter, Space) emits `itemToggle`, not
+   * `itemClick`, and the menu stays open with the focus on the item.
+   * Controlled: the app sets `checked`. An item with `href` is always a link.
    * @default 'item'
    */
   type?: MenuItemType;
   /**
-   * State of a `checkbox` / `radio` item (3.45).
+   * State of a `checkbox` / `radio` item (since 3.45).
    * @default false
    */
   checked?: boolean;
   /**
-   * Radio set of a `radio` item (3.45): items with the same name in one menu
-   * are exclusive. The menu emits only the item that becomes checked; the app
-   * sets it `checked` and the others of the set unchecked. Put a set in a
+   * Radio set of a `radio` item (since 3.45): items with the same name in one
+   * menu are exclusive. The menu emits only the item that becomes checked; the
+   * app sets it `checked` and the others of the set unchecked. Put a set in a
    * section, so it is a `role="group"` named by the heading.
    * @default ''
    */
   radioGroup?: string;
   /**
-   * 3.45: `true` makes the menu emit `closed` after the item acts. Unset:
-   * plain items as before (the app's `itemClick` closes the menu), toggles
-   * keep it open.
+   * Since 3.45: `true` makes the menu emit `closed` after the item acts. Unset:
+   * plain items as before (the app's `itemClick` closes the menu), toggles keep
+   * it open.
    */
   closeOnSelect?: boolean;
   /**
-   * 3.48 (usm-x row 56): a kit tooltip on hover and keyboard focus of the item
+   * Since 3.48: a kit tooltip on hover and keyboard focus of the item
    * (`aria-describedby` while it shows). A disabled item with a
    * `disabledReason` shows the reason instead.
    */
   tooltip?: string;
   /**
-   * 3.48 (usm-x row 56): why a `disabled` item can't be used ("Öffnet … im
-   * Rich Client"). The item then stays in the arrow-key order
+   * Since 3.48: why a `disabled` item can't be used ("Öffnet … im Rich
+   * Client"). The item then stays in the arrow-key order
    * (`aria-disabled="true"` instead of native `disabled`, activation is
-   * ignored) and shows the reason as its tooltip on hover and focus. Without
-   * it a disabled item is skipped as before.
+   * ignored) and shows the reason as its tooltip on hover and focus. Without it
+   * a disabled item is skipped as before.
    */
   disabledReason?: string;
   /**
-   * 3.48 (usm-x row 57): a bold label, for the default member of a group.
-   * Visual only: screen readers get no state for it, so put any meaning into
-   * the label.
+   * Since 3.48: a bold label, for the default member of a group. Visual only:
+   * screen readers get no state for it, so put any meaning into the label.
    */
   emphasis?: boolean;
   /**
-   * 3.48 (usm-x row 68): a 20 px colour sample before the label (sm 16, lg 24
-   * px), e.g. a theme in an appearance choice. Any CSS colour (or `var()`);
-   * two colours draw the left and right halves. Decorative (`aria-hidden`):
-   * the label carries the meaning.
+   * Since 3.48: a 20 px colour sample before the label (sm 16, lg 24 px), e.g.
+   * a theme in an appearance choice. Any CSS colour (or `var()`); two colours
+   * draw the left and right halves. Decorative (`aria-hidden`): the label
+   * carries the meaning.
    */
   swatch?: string | readonly [string, string];
   /**
-   * 3.50 (usm-x row 78): the item is the current place or choice:
-   * `aria-current="true"`, a 3 px bar at its start, the selected fill and a
-   * semibold label (not colour alone). A disabled item keeps
-   * `aria-current` but shows the disabled look only.
+   * Since 3.50: the item is the current place or choice: `aria-current="true"`,
+   * a 3 px bar at its start, the selected fill and a semibold label (not colour
+   * alone). A disabled item keeps `aria-current` but shows the disabled look
+   * only.
    */
   current?: boolean;
   /**
-   * 3.50 (usm-x row 78): the item's action is running: a 16 px spinner at
-   * the end (in the badge's place; the badge hides), `aria-busy="true"` and
+   * Since 3.50: the item's action is running: a 16 px spinner at the end (in
+   * the badge's place; the badge hides), `aria-busy="true"` and
    * `aria-disabled="true"`, and `busyLabel` read after the label. It stays in
    * the arrow-key order; click, Enter and Space are ignored.
    */
   busy?: boolean;
   /**
-   * 3.50 (usm-x row 78): the badge (`metadata.badge`) as an `lc-badge`
-   * (`xs`, rounded, 20 px high) in this variant (`default`, `primary`,
-   * `success`, `warning`, `error`, `info`; text 4.61:1 or more in both
-   * themes). Unset: the badge as before.
+   * Since 3.50: the badge (`metadata.badge`) as an `lc-badge` (`xs`, rounded,
+   * 20 px high) in this variant (`default`, `primary`, `success`, `warning`,
+   * `error`, `info`; text 4.61:1 or more in both themes). Unset: the badge as
+   * before.
    */
   badgeVariant?: BadgeVariant;
   /**
-   * 3.50 (usm-x row 80): attributes on the item element, for tests and app
-   * hooks: `id` and `data-*` names only (lower case,
-   * `/^(id|data-[a-z0-9][a-z0-9._-]*)$/`); any other name (event handlers,
-   * `class`, `style`, `href`, `aria-*`) is dropped, with a `console.warn` in
-   * dev mode. Not on sections.
+   * Since 3.50: attributes on the item element, for tests and app hooks: `id`
+   * and `data-*` names only (lower case, `/^(id|data-[a-z0-9][a-z0-9._-]*)$/`);
+   * any other name (event handlers, `class`, `style`, `href`, `aria-*`) is
+   * dropped, with a `console.warn` in dev mode. Not on sections.
    */
   attrs?: Readonly<Record<string, string>>;
   /**
-   * 3.50 (usm-x row 77): in an `inline` menu, on a top-level entry only: the
-   * entry is a control row (outside `role="menu"`, at least 44 px high)
-   * filled by the `ng-template[lcMenuControl]` of this name, e.g. a
-   * `lc-toggle-group` or an `lc-switch`; `label` is drawn before the control
-   * (give the control `aria-labelledby` = the template's `labelId`), `''`
-   * lets the template fill the row. The rows split the menu into several
-   * `role="menu"` parts: Tab moves from a part to the row's controls and on
-   * to the next part (one stop per part). Only a part with a checkbox or
-   * radio item reserves the check-mark slot; the labels of the other parts
-   * start on the rows' label line (md 16 px). Ignored in a popup menu (Tab
-   * would close it before the control is reached), unless the menu sets
-   * `popupControls` (3.51).
+   * Since 3.50: in an `inline` menu, on a top-level entry only: the entry is a
+   * control row (outside `role="menu"`, at least 44 px high) filled by the
+   * `ng-template[lcMenuControl]` of this name, e.g. a `lc-toggle-group` or an
+   * `lc-switch`; `label` is drawn before the control (give the control
+   * `aria-labelledby` = the template's `labelId`), `''` lets the template fill
+   * the row. The rows split the menu into several `role="menu"` parts: Tab
+   * moves from a part to the row's controls and on to the next part (one stop
+   * per part). Only a part with a checkbox or radio item reserves the
+   * check-mark slot; the labels of the other parts start on the rows' label
+   * line (md 16 px). Ignored in a popup menu (Tab would close it before the
+   * control is reached), unless the menu sets `popupControls` (since 3.51).
    */
   control?: string;
   /**
-   * 3.51 (request 072, backlog 071-n7): on the first top-level entry of a
-   * `role="menu"` part that follows a control row: the part's name
-   * (`aria-label`), e.g. „Konto“. The first part keeps `ariaLabel` when set.
-   * Elsewhere ignored. Unset: a part that starts with a section is named by
-   * its heading, any other later part by `partAriaLabel`.
+   * Since 3.51: on the first top-level entry of a `role="menu"` part that
+   * follows a control row: the part's name (`aria-label`), e.g. „Konto“. The
+   * first part keeps `ariaLabel` when set. Elsewhere ignored. Unset: a part
+   * that starts with a section is named by its heading, any other later part by
+   * `partAriaLabel`.
    */
   partLabel?: string;
 }
 
 /**
- * Where a popup menu opens (3.51, request 072, backlog 071-n3, adds
- * `right-start` and `left-start`): below or above the trigger or anchor at
- * its left or right edge, or beside it on the right or left with the top
- * edges aligned. `right` and `left` are physical in LTR and RTL.
+ * Where a popup menu opens (since 3.51 also `right-start` and `left-start`):
+ * below or above the trigger or anchor at its left or right edge, or beside it
+ * on the right or left with the top edges aligned. `right` and `left` are
+ * physical in LTR and RTL.
  */
 export type MenuPosition = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'right-start' | 'left-start';
 
-/** 3.50: one part of a menu between control rows (inline), or the whole menu. */
+/** Since 3.50: one part of a menu between control rows (inline), or the whole menu. */
 interface MenuSegment {
   /** The top-level entries of a `role="menu"` part (empty for a control row). */
   readonly items: readonly MenuItem[];
@@ -210,7 +205,7 @@ interface MenuSegment {
   readonly offset: number;
   /** Whether this is the first `role="menu"` part (it carries the id and `aria-label`). */
   readonly first: boolean;
-  /** 3.51: the number of this `role="menu"` part (1, 2 …; 0 for a control row), for `partAriaLabel`. */
+  /** Since 3.51: the number of this `role="menu"` part (1, 2 …; 0 for a control row), for `partAriaLabel`. */
   readonly part: number;
   /** The range of this part's acting items in `actions()`: [start, end). */
   readonly start: number;
@@ -219,7 +214,7 @@ interface MenuSegment {
   readonly toggles: boolean;
 }
 
-/** 3.50: the acting items of `items`, in visual order: sections are replaced by their members, to any depth. */
+/** Since 3.50: the acting items of `items`, in visual order: sections are replaced by their members, to any depth. */
 function flattenActions(items: readonly MenuItem[], skipControls: boolean): MenuItem[] {
   return items.flatMap((item) => {
     if (item.children) return flattenActions(item.children, false);
@@ -227,13 +222,13 @@ function flattenActions(items: readonly MenuItem[], skipControls: boolean): Menu
   });
 }
 
-/** 3.48 (usm-x row 53): a viewport point (`clientX` / `clientY`) the menu opens at. */
+/** Since 3.48: a viewport point (`clientX` / `clientY`) the menu opens at. */
 export interface MenuPoint {
   x: number;
   y: number;
 }
 
-/** 3.48 (usm-x row 53): where an overlay menu opens: at an element or at a viewport point. */
+/** Since 3.48: where an overlay menu opens: at an element or at a viewport point. */
 export type MenuAnchor = HTMLElement | MenuPoint;
 
 /** Natively focusable elements a projected trigger may be or contain. */
@@ -253,9 +248,8 @@ function besideElement(h: Horizontal, v: Vertical): ConnectedPosition {
 }
 
 /**
- * 3.48 (design §3A): the overlay positions of an element anchor per
- * `position`: the preferred pair, its vertical flip, then the other
- * horizontal alignment.
+ * Since 3.48: the overlay positions of an element anchor per `position`: the
+ * preferred pair, its vertical flip, then the other horizontal alignment.
  */
 const ELEMENT_POSITIONS: Record<'bottom-left' | 'bottom-right' | 'top-left' | 'top-right', ConnectedPosition[]> = {
   'bottom-left': [besideElement('start', 'bottom'), besideElement('start', 'top'), besideElement('end', 'bottom'), besideElement('end', 'top')],
@@ -264,19 +258,19 @@ const ELEMENT_POSITIONS: Record<'bottom-left' | 'bottom-right' | 'top-left' | 't
   'top-right': [besideElement('end', 'top'), besideElement('end', 'bottom'), besideElement('start', 'top'), besideElement('start', 'bottom')],
 };
 
-/** 3.51: the two side positions (071-n3). */
+/** Since 3.51: the two side positions. */
 type SidePosition = 'right-start' | 'left-start';
 
-/** 3.51: whether a position opens beside the anchor (right or left). */
+/** Since 3.51: whether a position opens beside the anchor (right or left). */
 function isSidePosition(position: MenuPosition): position is SidePosition {
   return position === 'right-start' || position === 'left-start';
 }
 
 /**
- * 3.51 (design §1, 071-n3): a side position of an element anchor: the panel
- * on the physical right or left, top edges aligned, then the other side. CDK
- * reads `start` / `end` in the overlay's direction, so in RTL the physical
- * sides are its `end` / `start`.
+ * Since 3.51: a side position of an element anchor: the panel on the physical
+ * right or left, top edges aligned, then the other side. CDK reads `start` /
+ * `end` in the overlay's direction, so in RTL the physical sides are its `end`
+ * / `start`.
  */
 function sidePositions(position: SidePosition, rtl: boolean): ConnectedPosition[] {
   const right: ConnectedPosition = { originX: rtl ? 'start' : 'end', originY: 'top', overlayX: rtl ? 'end' : 'start', overlayY: 'top' };
@@ -284,16 +278,19 @@ function sidePositions(position: SidePosition, rtl: boolean): ConnectedPosition[
   return position === 'right-start' ? [right, left] : [left, right];
 }
 
-/** 3.51: a side panel's height in `maxHeight="room"`: the viewport less this much, px (the overlay's own cap). */
+/**
+ * Since 3.51: a side panel's height in `maxHeight="room"`: the viewport less
+ * this much, px (the overlay's own cap).
+ */
 const SIDE_ROOM_INSET = 32;
 
 /**
- * 3.51 (071-n4): what Tab can reach in a popup with control rows (filtered
- * by `tabIndex`, `disabled`, `hidden` / `inert` and, in a browser, visibility).
+ * Since 3.51: what Tab can reach in a popup with control rows (filtered by
+ * `tabIndex`, `disabled`, `hidden` / `inert` and, in a browser, visibility).
  */
 const TABBABLE_SELECTOR = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex], [contenteditable="true"]';
 
-/** 3.48: at a point the panel opens below and after it, else flips like a native context menu. */
+/** Since 3.48: at a point the panel opens below and after it, else flips like a native context menu. */
 const POINT_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top' },
   { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
@@ -301,24 +298,24 @@ const POINT_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
 ];
 
-/** 3.49 (design §3D): at a point whose room is above, the panel above it first. */
+/** Since 3.49: at a point whose room is above, the panel above it first. */
 const POINT_POSITIONS_ABOVE: ConnectedPosition[] = [POINT_POSITIONS[2], POINT_POSITIONS[3], POINT_POSITIONS[0], POINT_POSITIONS[1]];
 
-/** 3.49: the side a `maxHeight="room"` panel opens to. */
+/** Since 3.49: the side a `maxHeight="room"` panel opens to. */
 type RoomSide = 'below' | 'above';
 
-/** 3.49: the gap between an element (or the trigger) and the panel, px. */
+/** Since 3.49: the gap between an element (or the trigger) and the panel, px. */
 const ROOM_GAP = 8;
-/** 3.49: the panel's distance to the viewport edge, px (CDK's viewport margin). */
+/** Since 3.49: the panel's distance to the viewport edge, px (CDK's viewport margin). */
 const ROOM_MARGIN = 8;
 /**
- * 3.49: CDK's fit test ends the viewport at its height less both margins (it
- * compares the pane's viewport y with the narrowed height), so an overlay
+ * Since 3.49: CDK's fit test ends the viewport at its height less both margins
+ * (it compares the pane's viewport y with the narrowed height), so an overlay
  * pane that reaches lower is pushed up into the gap. Below an overlay origin
  * the room keeps this much more.
  */
 const CDK_BOTTOM_EXTRA = ROOM_MARGIN;
-/** 3.49: the preferred side is kept while its room holds this much, px (or the whole panel). */
+/** Since 3.49: the preferred side is kept while its room holds this much, px (or the whole panel). */
 const ROOM_KEEP = 240;
 
 /**
@@ -328,7 +325,7 @@ const ROOM_KEEP = 240;
  * - Customizable menu items with icons
  * - Support for links and buttons
  * - Dividers between menu sections
- * - 3.43: sections with a heading (`MenuItem.children`), a `role="group"`
+ * - Since 3.43: sections with a heading (`MenuItem.children`), a `role="group"`
  *   named by the heading; the arrow keys run over the items of every section
  * - Optional subtitle/metadata for items
  * - Danger variant for destructive actions
@@ -339,25 +336,23 @@ const ROOM_KEEP = 240;
  * - ARIA menu semantics (`aria-haspopup` / `aria-expanded` / `aria-controls`
  *   on the projected trigger, `role="menu"` / `role="menuitem"` on the panel)
  * - OnPush change detection for performance
- * - 3.48 (usm-x rows 53–59, 68): `anchor` opens the panel in an overlay at an
- *   element or a point (a context menu), `maxHeight` caps it, `loading` shows
- *   a busy row, `ariaLabel` names it; items take `tooltip`, `disabledReason`,
- *   `emphasis` and `swatch`; every handled key is `preventDefault`ed and
- *   stopped
- * - 3.49 (usm-x row 73): `maxHeight="room"` sizes the panel to the room on
- *   the side it opens to, and that room picks the side
- * - 3.50 (usm-x rows 77, 78, 80, 84): `inline` puts the menu in the page (an
- *   account panel) with control rows (`MenuItem.control` +
- *   `ng-template[lcMenuControl]`); items take `current`, `busy`,
- *   `badgeVariant` and `attrs`; sections nest to any depth; Enter and Space
- *   on an item are `preventDefault`ed (a form behind the menu is not
- *   submitted) and activate it once; `returnFocusTo` names the focus target
- *   after closing (068-n3); the CSS hook `--lc-menu-max-height` caps the
+ * - Since 3.48: `anchor` opens the panel in an overlay at an element or a point
+ *   (a context menu), `maxHeight` caps it, `loading` shows a busy row,
+ *   `ariaLabel` names it; items take `tooltip`, `disabledReason`, `emphasis`
+ *   and `swatch`; every handled key is `preventDefault`ed and stopped
+ * - Since 3.49: `maxHeight="room"` sizes the panel to the room on the side it
+ *   opens to, and that room picks the side
+ * - Since 3.50: `inline` puts the menu in the page (an account panel) with
+ *   control rows (`MenuItem.control` + `ng-template[lcMenuControl]`); items
+ *   take `current`, `busy`, `badgeVariant` and `attrs`; sections nest to any
+ *   depth; Enter and Space on an item are `preventDefault`ed (a form behind the
+ *   menu is not submitted) and activate it once; `returnFocusTo` names the
+ *   focus target after closing; the CSS hook `--lc-menu-max-height` caps the
  *   panel when `maxHeight` is empty
- * - 3.51 (request 072, backlog 071-n3, -n4, -n7): `position` `right-start` /
- *   `left-start` open the panel beside the trigger or anchor; `popupControls`
- *   draws control rows in a popup (Tab walks parts and controls);
- *   `MenuItem.partLabel` and `partAriaLabel` name the later `role="menu"` parts
+ * - Since 3.51: `position` `right-start` / `left-start` open the panel beside
+ *   the trigger or anchor; `popupControls` draws control rows in a popup (Tab
+ *   walks parts and controls); `MenuItem.partLabel` and `partAriaLabel` name
+ *   the later `role="menu"` parts
  *
  * @example
  * ```html
@@ -392,18 +387,17 @@ export class MenuComponent implements OnDestroy {
   readonly items = input<MenuItem[]>([]);
   readonly isOpen = input(false);
   /**
-   * Where the panel opens: below (`bottom-*`) or above (`top-*`) the trigger
-   * or anchor, aligned at its left or right edge, 8 px apart. 3.51 (request
-   * 072, backlog 071-n3): `right-start` / `left-start` open it beside the
-   * anchor or trigger, 8 px apart, top edges aligned; `right` and `left` are
-   * physical in LTR and RTL. With `anchor` (an element) it flips to the other
-   * side when there is no room and shifts inside the 8 px viewport margin (at
-   * the projected trigger it does not flip, as the other values). With
-   * `maxHeight="room"` a side panel is the viewport less 32 px high and never
-   * flips the side. At a point `anchor`, the point's positions apply.
-   * At 360 px a side position needs 16 px of room beside the anchor (the two
-   * 8 px viewport margins); with less, the panel is pushed to a gap of about 0
-   * and may cover a centred anchor.
+   * Where the panel opens: below (`bottom-*`) or above (`top-*`) the trigger or
+   * anchor, aligned at its left or right edge, 8 px apart. Since 3.51:
+   * `right-start` / `left-start` open it beside the anchor or trigger, 8 px
+   * apart, top edges aligned; `right` and `left` are physical in LTR and RTL.
+   * With `anchor` (an element) it flips to the other side when there is no room
+   * and shifts inside the 8 px viewport margin (at the projected trigger it
+   * does not flip, as the other values). With `maxHeight="room"` a side panel
+   * is the viewport less 32 px high and never flips the side. At a point
+   * `anchor`, the point's positions apply. At 360 px a side position needs 16
+   * px of room beside the anchor (the two 8 px viewport margins); with less,
+   * the panel is pushed to a gap of about 0 and may cover a centred anchor.
    * @default 'bottom-right'
    */
   readonly position = input<MenuPosition>('bottom-right');
@@ -416,121 +410,118 @@ export class MenuComponent implements OnDestroy {
   readonly maxWidth = input('');
 
   /**
-   * 3.48 (usm-x row 53): opens the panel in an overlay (rendered under
-   * `<body>`, so a scrolling or `overflow: hidden` container can't clip it) at
-   * an element (below or above it as `position` says, 8 px apart) or at a
-   * viewport point (`{ x: clientX, y: clientY }`, a context menu). The panel
-   * flips and shifts to stay 8 px inside the viewport, and closes on Escape,
-   * Tab, a click outside the panel and the anchor element, and any scroll
-   * outside the panel (the app's `closed` handler sets `isOpen` false). Focus
-   * returns to the projected trigger, else the anchor element, else the
-   * element focused before; Tab moves on from there (Shift+Tab before it).
-   * The kit writes no ARIA onto an anchor element.
-   * `isOpen` stays the app's. Limits: the overlay follows the page theme, not
-   * a theme scope around the menu, and it sits below `lc-drawer` and a modal
-   * sidenav drawer (use the default mode in those).
-   * `null`: the panel opens at the projected trigger, as before.
+   * Since 3.48: opens the panel in an overlay (rendered under `<body>`, so a
+   * scrolling or `overflow: hidden` container can't clip it) at an element
+   * (below or above it as `position` says, 8 px apart) or at a viewport point
+   * (`{ x: clientX, y: clientY }`, a context menu). The panel flips and shifts
+   * to stay 8 px inside the viewport, and closes on Escape, Tab, a click
+   * outside the panel and the anchor element, and any scroll outside the panel
+   * (the app's `closed` handler sets `isOpen` false). Focus returns to the
+   * projected trigger, else the anchor element, else the element focused
+   * before; Tab moves on from there (Shift+Tab before it). The kit writes no
+   * ARIA onto an anchor element. `isOpen` stays the app's. Limits: the overlay
+   * follows the page theme, not a theme scope around the menu, and it sits
+   * below `lc-drawer` and a modal sidenav drawer (use the default mode in
+   * those). `null`: the panel opens at the projected trigger, as before.
    * @default null
    */
   readonly anchor = input<MenuAnchor | null>(null);
 
   /**
-   * 3.48 (usm-x row 54): caps the panel's height (any CSS length, e.g.
-   * `min(56vh, 420px)`, border-box); the items scroll inside, the header and
-   * footer stay, and the item focused by keyboard is scrolled into view.
-   * Empty: no cap (with `anchor`: the viewport height less 16 px).
-   * 3.49 (usm-x row 73): the keyword `'room'` sizes the panel to the room
-   * between its origin (the anchor element, the point, or the projected
-   * trigger) and the viewport edge on the side it opens to, less the 8 px gap
-   * and the 8 px viewport margin (16 px at the bottom with `anchor`, where
+   * Since 3.48: caps the panel's height (any CSS length, e.g. `min(56vh, 420px)`,
+   * border-box); the items scroll inside, the header and footer stay, and the item
+   * focused by keyboard is scrolled into view. Empty: no cap (with `anchor`: the
+   * viewport height less 16 px). Since 3.49: the keyword `'room'` sizes the panel
+   * to the room between its origin (the anchor element, the point, or the
+   * projected trigger) and the viewport edge on the side it opens to, less the 8
+   * px gap and the 8 px viewport margin (16 px at the bottom with `anchor`, where
    * CDK's overlay keeps both margins), but at least 3 items plus header and footer
-   * (a shorter window scrolls). The room also picks the side: `position`'s
-   * side is kept while its room holds min(240 px, the whole panel), else the
-   * side with more room opens. Measured on open, on window resize and when
-   * `items` or `loading` change; at the projected trigger the height also
-   * follows a scroll (the side stays). Any other value is a CSS length as
-   * before. 3.50 (usm-x row 79): empty reads the CSS hook
-   * `--lc-menu-max-height` (a length or `room`) from the menu or an ancestor
-   * when the menu opens, also for an `anchor` overlay; unset: no cap.
+   * (a shorter window scrolls). The room also picks the side: `position`'s side is
+   * kept while its room holds min(240 px, the whole panel), else the side with
+   * more room opens. Measured on open, on window resize and when `items` or
+   * `loading` change; at the projected trigger the height also follows a scroll
+   * (the side stays). Any other value is a CSS length as before. Since 3.50: empty
+   * reads the CSS hook `--lc-menu-max-height` (a length or `room`) from the menu
+   * or an ancestor when the menu opens, also for an `anchor` overlay; unset: no
+   * cap.
    * @default ''
    */
   readonly maxHeight = input('');
 
   /**
-   * 3.48 (usm-x row 55): a busy row after the items (spinner and
-   * `loadingLabel`, announced politely) and `aria-busy="true"` on the menu.
-   * Items that arrive while the menu is open take the focus (the first
-   * enabled one) unless the focus is already inside the panel.
+   * Since 3.48: a busy row after the items (spinner and `loadingLabel`,
+   * announced politely) and `aria-busy="true"` on the menu. Items that arrive
+   * while the menu is open take the focus (the first enabled one) unless the
+   * focus is already inside the panel.
    * @default false
    */
   readonly loading = input(false);
 
   /**
-   * 3.48: text of the busy row (`loading`). German: „Wird geladen …“.
+   * Since 3.48: text of the busy row (`loading`). German: „Wird geladen …“.
    * @default 'Loading…'
    */
   readonly loadingLabel = input('Loading…');
 
   /**
-   * 3.48 (usm-x row 58): accessible name of the `role="menu"` element ("Was
-   * diese Liste anbietet"). Empty renders no `aria-label`.
+   * Since 3.48: accessible name of the `role="menu"` element ("Was diese Liste
+   * anbietet"). Empty renders no `aria-label`.
    * @default ''
    */
   readonly ariaLabel = input('');
 
   /**
-   * 3.50 (usm-x row 77): the menu in the page, e.g. an account panel. The
-   * panel always renders (also in prerendered HTML), with no trigger slot, no
-   * overlay, no border and no shadow, at the width of its container; `isOpen`,
-   * `position`, `anchor`, `maxHeight`, `minWidth`, `maxWidth` and
-   * `closeOnSelect` are ignored, and Tab, Escape, outside clicks and scrolling
-   * never close it (`closed` is not emitted). `role="menu"`, the roving
-   * tabindex and Arrow / Home / End stay; the focus is not moved on render.
-   * Top-level entries with `control` become control rows between the menu
-   * parts (each part one Tab stop). Escape is left to the surrounding panel.
+   * Since 3.50: the menu in the page, e.g. an account panel. The panel always
+   * renders (also in prerendered HTML), with no trigger slot, no overlay, no
+   * border and no shadow, at the width of its container; `isOpen`, `position`,
+   * `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are
+   * ignored, and Tab, Escape, outside clicks and scrolling never close it
+   * (`closed` is not emitted). `role="menu"`, the roving tabindex and Arrow /
+   * Home / End stay; the focus is not moved on render. Top-level entries with
+   * `control` become control rows between the menu parts (each part one Tab
+   * stop). Escape is left to the surrounding panel.
    * @default false
    */
   readonly inline = input(false);
 
   /**
-   * 3.50: hidden text read after the label of a `busy` item. German:
+   * Since 3.50: hidden text read after the label of a `busy` item. German:
    * „Wird geladen“.
    * @default 'Loading'
    */
   readonly busyLabel = input('Loading');
 
   /**
-   * 3.50 (backlog 068-n3): the element that gets the focus when the menu
-   * closes from inside (Escape, Tab, an activated item), before the projected
-   * trigger, the anchor element and the element focused at open (the value
-   * given at open is kept if the app clears it while closing). Use it with a
-   * point `anchor` when nothing was focused (a `contextmenu` on a row), or for
-   * a menu opened beside a rail item; it must be focusable. `null`: as before.
+   * Since 3.50: the element that gets the focus when the menu closes from
+   * inside (Escape, Tab, an activated item), before the projected trigger, the
+   * anchor element and the element focused at open (the value given at open is
+   * kept if the app clears it while closing). Use it with a point `anchor` when
+   * nothing was focused (a `contextmenu` on a row), or for a menu opened beside
+   * a rail item; it must be focusable. `null`: as before.
    * @default null
    */
   readonly returnFocusTo = input<HTMLElement | null>(null);
 
   /**
-   * 3.51 (request 072, backlog 071-n4): a popup menu draws `MenuItem.control`
-   * entries as control rows (as `inline` does), which split it into
-   * `role="menu"` parts. The arrows stay inside a part; Tab and Shift+Tab walk
-   * the panel's stops (one per part, each control, controls in the header
-   * and footer), and Tab past the last stop or Shift+Tab before the first
-   * closes the menu as Tab does without control rows. A click in a control
-   * keeps the menu open; Escape closes it and returns the focus. On open the
-   * focus goes to the first part's item (or the first control of a leading
-   * row). Inline: ignored. `false`: a `control` entry is a plain item in a
-   * popup, as before.
+   * Since 3.51: a popup menu draws `MenuItem.control` entries as control rows
+   * (as `inline` does), which split it into `role="menu"` parts. The arrows
+   * stay inside a part; Tab and Shift+Tab walk the panel's stops (one per part,
+   * each control, controls in the header and footer), and Tab past the last
+   * stop or Shift+Tab before the first closes the menu as Tab does without
+   * control rows. A click in a control keeps the menu open; Escape closes it
+   * and returns the focus. On open the focus goes to the first part's item (or
+   * the first control of a leading row). Inline: ignored. `false`: a `control`
+   * entry is a plain item in a popup, as before.
    * @default false
    */
   readonly popupControls = input(false);
 
   /**
-   * 3.51 (request 072, backlog 071-n7): the name of a later `role="menu"`
-   * part (after a control row) that has no `MenuItem.partLabel` and does not
-   * start with a section, while `ariaLabel` is set: `{label}` is replaced by
-   * `ariaLabel`, `{n}` by the part's number (2, 3 …). German:
-   * „{label}, Teil {n}“. `''`: such a part stays unnamed, as in 3.50.
+   * Since 3.51: the name of a later `role="menu"` part (after a control row)
+   * that has no `MenuItem.partLabel` and does not start with a section, while
+   * `ariaLabel` is set: `{label}` is replaced by `ariaLabel`, `{n}` by the
+   * part's number (2, 3 …). German: „{label}, Teil {n}“. `''`: such a part
+   * stays unnamed, as in 3.50.
    * @default '{label}, part {n}'
    */
   readonly partAriaLabel = input('{label}, part {n}');
@@ -538,8 +529,8 @@ export class MenuComponent implements OnDestroy {
   readonly itemClick = output<MenuItem>();
   readonly closed = output<void>();
   /**
-   * A `checkbox` / `radio` item was activated (3.45, usm-x row 31): the item
-   * and its new `checked` state. A radio emits only when it becomes checked.
+   * A `checkbox` / `radio` item was activated (since 3.45): the item and its
+   * new `checked` state. A radio emits only when it becomes checked.
    * `itemClick` is not emitted for these items.
    */
   readonly itemToggle = output<MenuItemToggleEvent>();
@@ -548,30 +539,30 @@ export class MenuComponent implements OnDestroy {
   protected readonly panelId = `${this.menuId}-panel`;
 
   /**
-   * The items that act, in visual order (3.43): top-level items, and in place
-   * of a section its members (3.50: to any depth). Section headings are not
-   * in it, nor (inline) control rows.
+   * The items that act, in visual order (since 3.43): top-level items, and in
+   * place of a section its members (since 3.50: to any depth). Section headings
+   * are not in it, nor (inline) control rows.
    */
   protected readonly actions = computed(() => flattenActions(this.items(), this.controlsOn()));
 
-  /** 3.51: control entries are control rows (inline, or a popup with `popupControls`). */
+  /** Since 3.51: control entries are control rows (inline, or a popup with `popupControls`). */
   private readonly controlsOn = computed(() => this.inline() || this.popupControls());
 
-  /** 3.51 (071-n4): a popup split into parts by control rows. */
+  /** Since 3.51: a popup split into parts by control rows. */
   protected readonly segmentedPopup = computed(
     () => !this.inline() && this.popupControls() && this.items().some((item) => item.control),
   );
 
-  /** 3.51: one roving stop per part and the indicator slot per part (inline, or a segmented popup). */
+  /** Since 3.51: one roving stop per part and the indicator slot per part (inline, or a segmented popup). */
   private readonly perPart = computed(() => this.inline() || this.segmentedPopup());
 
   /** Position of each acting item in {@link actions}. */
   private readonly actionIndex = computed(() => new Map(this.actions().map((item, i) => [item, i])));
 
   /**
-   * Whether any item is a checkbox or radio (3.45): every item then gets the
-   * indicator slot. 3.50 (inline): the slot is reserved per `role="menu"`
-   * part instead (`MenuSegment.toggles`).
+   * Whether any item is a checkbox or radio (since 3.45): every item then gets
+   * the indicator slot. Since 3.50 (inline): the slot is reserved per
+   * `role="menu"` part instead (`MenuSegment.toggles`).
    */
   protected readonly hasToggles = computed(() => this.actions().some((item) => this.isToggle(item)));
 
@@ -579,7 +570,7 @@ export class MenuComponent implements OnDestroy {
   protected readonly activeIndex = signal(-1);
 
   /**
-   * 3.50: the menu parts. One part with every item, unless an inline menu
+   * Since 3.50: the menu parts. One part with every item, unless an inline menu
    * has control rows: then the parts between them and the rows themselves.
    */
   protected readonly segments = computed<MenuSegment[]>(() => {
@@ -616,98 +607,99 @@ export class MenuComponent implements OnDestroy {
     return segments;
   });
 
-  /** 3.50 (inline): the roving tab stop of each menu part (by `start`), once the arrows moved it. */
+  /** Since 3.50 (inline): the roving tab stop of each menu part (by `start`), once the arrows moved it. */
   private readonly partStops = signal<ReadonlyMap<number, number>>(new Map());
 
-  /** 3.50: the `lcMenuControl` templates for control rows. */
+  /** Since 3.50: the `lcMenuControl` templates for control rows. */
   private readonly controlTemplates = contentChildren(MenuControlDirective);
 
-  /** 3.50: `--lc-menu-max-height`, read from the host when the menu opens. */
+  /** Since 3.50: `--lc-menu-max-height`, read from the host when the menu opens. */
   private readonly hookMaxHeight = signal('');
 
-  /** 3.50: `maxHeight`, else the CSS hook; nothing in an inline menu. */
+  /** Since 3.50: `maxHeight`, else the CSS hook; nothing in an inline menu. */
   protected readonly effectiveMaxHeight = computed(() => {
     if (this.inline()) return '';
     return this.maxHeight().trim() ? this.maxHeight() : this.hookMaxHeight();
   });
 
-  /** 3.50: `anchor`, except in an inline menu (no overlay). */
+  /** Since 3.50: `anchor`, except in an inline menu (no overlay). */
   protected readonly activeAnchor = computed(() => (this.inline() ? null : this.anchor()));
 
-  /** 3.50: open as a popup (an inline menu is never "open"). */
+  /** Since 3.50: open as a popup (an inline menu is never "open"). */
   protected readonly popupOpen = computed(() => this.isOpen() && !this.inline());
 
-  /** 3.48: the overlay origin while `anchor` is set (an element, or a point of size 0). */
+  /** Since 3.48: the overlay origin while `anchor` is set (an element, or a point of size 0). */
   protected readonly overlayOrigin = computed(() => {
     const anchor = this.activeAnchor();
     if (!anchor) return null;
     return isAnchorElement(anchor) ? anchor : { x: anchor.x, y: anchor.y };
   });
 
-  /** 3.48: whether the panel opens at a point (no gap to the anchor). */
+  /** Since 3.48: whether the panel opens at a point (no gap to the anchor). */
   protected readonly atPoint = computed(() => {
     const anchor = this.activeAnchor();
     return !!anchor && !isAnchorElement(anchor);
   });
 
-  /** 3.49: `maxHeight="room"` (design §3D). */
+  /** Since 3.49: `maxHeight="room"`. */
   protected readonly roomMode = computed(() => this.effectiveMaxHeight().trim() === 'room');
 
-  /** 3.49: the side and height the room gives, once measured in an open room panel. */
+  /** Since 3.49: the side and height the room gives, once measured in an open room panel. */
   protected readonly room = signal<{ side: RoomSide; height: number } | null>(null);
 
-  /** 3.49: `position` with the vertical side the room chose; `position` itself without `'room'`. */
+  /** Since 3.49: `position` with the vertical side the room chose; `position` itself without `'room'`. */
   protected readonly effectivePosition = computed<MenuPosition>(() => {
     const position = this.position();
     const room = this.roomMode() ? this.room() : null;
-    // 3.51: a side panel keeps its side (the room sets its height only)
+    // Since 3.51: a side panel keeps its side (the room sets its height only)
     if (!room || isSidePosition(position)) return position;
     const vertical = room.side === 'above' ? 'top' : 'bottom';
     return position.endsWith('-left') ? (`${vertical}-left` as const) : (`${vertical}-right` as const);
   });
 
-  /** 3.49: the inline max-height: the room's height in room mode, else `maxHeight` as before. */
+  /** Since 3.49: the inline max-height: the room's height in room mode, else `maxHeight` as before. */
   protected readonly panelMaxHeight = computed(() => {
     if (!this.roomMode()) return this.effectiveMaxHeight() || null;
     const room = this.room();
     return room ? `${room.height}px` : null;
   });
 
-  /** 3.49: an overlay room panel at an element keeps its 8 px gap on the anchor's side only. */
+  /** Since 3.49: an overlay room panel at an element keeps its 8 px gap on the anchor's side only. */
   protected readonly roomEdge = computed(() => {
     const anchor = this.activeAnchor();
     if (this.sidePosition()) return null;
     return this.roomMode() && !!anchor && isAnchorElement(anchor) ? (this.room()?.side ?? null) : null;
   });
 
-  /** 3.51 (071-n3): the side position while the panel opens beside an element or the trigger (not at a point). */
+  /** Since 3.51: the side position while the panel opens beside an element or the trigger (not at a point). */
   protected readonly sidePosition = computed<SidePosition | null>(() => {
     const position = this.position();
     return !this.inline() && !this.atPoint() && isSidePosition(position) ? position : null;
   });
 
-  /** 3.48: overlay positions, preferred first (design §3A); 3.49: the room's side first. */
+  /** Since 3.48: overlay positions, preferred first; since 3.49: the room's side first. */
   protected readonly overlayPositions = computed(() => {
     if (this.atPoint()) return this.roomMode() && this.room()?.side === 'above' ? POINT_POSITIONS_ABOVE : POINT_POSITIONS;
-    // 3.51: beside the anchor, physical in LTR and RTL (CDK's direction is the menu's `Directionality`)
+    // Since 3.51: beside the anchor, physical in LTR and RTL (CDK's direction is
+    // the menu's `Directionality`)
     const side = this.sidePosition();
     if (side) return sidePositions(side, this.directionality?.value === 'rtl');
     const position = this.effectivePosition();
     return (isSidePosition(position) ? null : ELEMENT_POSITIONS[position]) ?? ELEMENT_POSITIONS['bottom-right'];
   });
 
-  /** 3.48: the panel is a column whose items scroll (capped or in the overlay). */
+  /** Since 3.48: the panel is a column whose items scroll (capped or in the overlay). */
   protected readonly scrolls = computed(() => !!this.effectiveMaxHeight() || !!this.activeAnchor());
 
-  /** 3.48: `lang` of the overlay panel (the host's closest `[lang]`; WCAG 3.1.2). */
+  /** Since 3.48: `lang` of the overlay panel (the host's closest `[lang]`; WCAG 3.1.2). */
   protected readonly panelLang = openPanelLang(computed(() => this.popupOpen() && !!this.activeAnchor()));
 
-  /** 3.48: text of the polite status, set one frame after the busy row renders (so it is announced). */
+  /** Since 3.48: text of the polite status, set one frame after the busy row renders (so it is announced). */
   protected readonly statusText = signal('');
 
   private readonly panelElement = viewChild<ElementRef<HTMLElement>>('dropdown');
   private readonly listElement = viewChild<ElementRef<HTMLElement>>('list');
-  /** 3.51: the body of a segmented popup (parts and control rows), its scroller. */
+  /** Since 3.51: the body of a segmented popup (parts and control rows), its scroller. */
   private readonly bodyElement = viewChild<ElementRef<HTMLElement>>('body');
   private readonly directionality = inject(Directionality, { optional: true });
   private readonly connectedOverlay = viewChild(CdkConnectedOverlay);
@@ -717,21 +709,21 @@ export class MenuComponent implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly overlayStack = inject(OverlayStackService);
 
-  /** 3.48: the element focused when the menu opened (the last focus-return target). */
+  /** Since 3.48: the element focused when the menu opened (the last focus-return target). */
   private openedFrom: HTMLElement | null = null;
   /**
-   * 3.48 (review r1, F-2): the element anchor given at open. An app that
-   * clears `anchor` in its `closed` handler still gets the focus back on it.
+   * Since 3.48: the element anchor given at open. An app that clears `anchor`
+   * in its `closed` handler still gets the focus back on it.
    */
   private openedAnchor: HTMLElement | null = null;
-  /** 3.50: `returnFocusTo` given at open (kept if the app clears it while closing). */
+  /** Since 3.50: `returnFocusTo` given at open (kept if the app clears it while closing). */
   private openedReturnTo: HTMLElement | null = null;
-  /** 3.48: the document listeners added while the menu is open. */
+  /** Since 3.48: the document listeners added while the menu is open. */
   private listening = false;
 
   /**
-   * 3.48 (usm-x row 59): Escape is taken in the capture phase on `document`,
-   * so the menu sees it before any handler of the page, and is consumed with
+   * Since 3.48: Escape is taken in the capture phase on `document`, so the menu
+   * sees it before any handler of the page, and is consumed with
    * `preventDefault()` and `stopPropagation()`.
    */
   private readonly escapeListener = (event: KeyboardEvent): void => {
@@ -739,9 +731,9 @@ export class MenuComponent implements OnDestroy {
   };
 
   /**
-   * 3.48: in overlay mode any scroll outside the panel closes the menu (the
-   * anchor moved). 3.49: a room panel at the projected trigger follows it
-   * instead (its height; the side stays).
+   * Since 3.48: in overlay mode any scroll outside the panel closes the menu
+   * (the anchor moved). Since 3.49: a room panel at the projected trigger
+   * follows it instead (its height; the side stays).
    */
   private readonly scrollListener = (event: Event): void => {
     if (!this.popupOpen()) return;
@@ -761,9 +753,10 @@ export class MenuComponent implements OnDestroy {
     let wasOpen = false;
     let hadItems = false;
     effect(() => {
-      // 3.50: an inline menu is never open (no overlay stack, no listeners, no focus moves)
+      // Since 3.50: an inline menu is never open (no overlay stack, no listeners,
+      // no focus moves)
       const open = this.popupOpen();
-      // 3.48 (usm-x row 55): tracked so items that arrive while open take the focus
+      // Since 3.48: tracked so items that arrive while open take the focus
       const hasItems = this.firstEnabledIndex() >= 0;
       untracked(() => {
         if (open && !wasOpen) {
@@ -774,7 +767,7 @@ export class MenuComponent implements OnDestroy {
           this.hookMaxHeight.set(this.readMaxHeightHook());
           this.listen(true);
           this.activeIndex.set(this.firstEnabledIndex());
-          // 3.51: a segmented popup starts with the first item of every part
+          // Since 3.51: a segmented popup starts with the first item of every part
           this.partStops.set(new Map());
           // Move focus into the menu once the panel has rendered
           if (initialized) {
@@ -788,7 +781,7 @@ export class MenuComponent implements OnDestroy {
           this.openedReturnTo = null;
           this.activeIndex.set(-1);
         } else if (open && hasItems && !hadItems) {
-          // 3.48: the first items arrived while open (after `loading`)
+          // Since 3.48: the first items arrived while open (after `loading`)
           this.activeIndex.set(this.firstEnabledIndex());
           if (!this.focusInPanel()) {
             afterNextRender(() => this.focusActiveItem(), { injector: this.injector });
@@ -800,8 +793,8 @@ export class MenuComponent implements OnDestroy {
       });
     });
 
-    // 3.48: the polite status gets its text one frame after the busy row has
-    // rendered (a region that arrives with its text is often not announced)
+    // Since 3.48: the polite status gets its text one frame after the busy row
+    // has rendered (a region that arrives with its text is often not announced)
     effect((onCleanup) => {
       const busy = this.loading() && (this.isOpen() || this.inline());
       const label = this.loadingLabel();
@@ -836,9 +829,9 @@ export class MenuComponent implements OnDestroy {
       }
     });
 
-    // 3.49 (usm-x row 73, design §3D): a room panel is measured once it has
-    // rendered in the open tick (its height and side apply before the first
-    // paint), and again when its items, `loading` or the anchor change.
+    // Since 3.49: a room panel is measured once it has rendered in the open
+    // tick (its height and side apply before the first paint), and again when
+    // its items, `loading` or the anchor change.
     afterRenderEffect(() => {
       const measure = this.popupOpen() && this.roomMode();
       this.items();
@@ -850,7 +843,7 @@ export class MenuComponent implements OnDestroy {
       });
     });
 
-    // 3.49: and on window resize while it is open (CDK's throttled resize).
+    // Since 3.49: and on window resize while it is open (CDK's throttled resize).
     effect((onCleanup) => {
       if (!this.popupOpen() || !this.roomMode()) return;
       const subscription = this.viewportRuler.change().subscribe(() => this.measureRoom(false));
@@ -867,7 +860,7 @@ export class MenuComponent implements OnDestroy {
    * Handle menu item click
    */
   onItemClick(item: MenuItem, event: Event): void {
-    // 3.50: a busy item ignores activation, as a disabled one
+    // Since 3.50: a busy item ignores activation, as a disabled one
     if (item.disabled || item.busy) {
       event.preventDefault();
       return;
@@ -882,14 +875,14 @@ export class MenuComponent implements OnDestroy {
     if (item.closeOnSelect === true) this.close();
   }
 
-  /** Whether an item renders as a `menuitemcheckbox` / `menuitemradio` (3.45; links never do). */
+  /** Whether an item renders as a `menuitemcheckbox` / `menuitemradio` (since 3.45; links never do). */
   protected isToggle(item: MenuItem): boolean {
     return !item.href && !item.children && (item.type === 'checkbox' || item.type === 'radio');
   }
 
   /**
-   * A checkbox / radio item was activated (3.45): emit its new state, keep the
-   * focus on it (the app re-renders it by `id`), and close only with
+   * A checkbox / radio item was activated (since 3.45): emit its new state,
+   * keep the focus on it (the app re-renders it by `id`), and close only with
    * `closeOnSelect: true`.
    */
   protected onToggleClick(item: MenuItem, event: Event): void {
@@ -906,7 +899,7 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * Close the menu (3.50: an inline menu never closes, so nothing is emitted)
+   * Close the menu (since 3.50: an inline menu never closes, so nothing is emitted)
    */
   close(): void {
     if (this.inline()) return;
@@ -927,8 +920,8 @@ export class MenuComponent implements OnDestroy {
     const target = event.target;
     if (target instanceof Node) {
       if (this.elementRef.nativeElement.contains(target)) return;
-      // 3.48: the overlay panel is outside the host; the opening click on an
-      // anchor element is not "outside" either
+      // Since 3.48: the overlay panel is outside the host; the opening click on
+      // an anchor element is not "outside" either
       if (this.panelElement()?.nativeElement.contains(target)) return;
       const anchor = this.activeAnchor();
       if (anchor && isAnchorElement(anchor) && anchor.contains(target)) return;
@@ -939,10 +932,9 @@ export class MenuComponent implements OnDestroy {
 
   /**
    * Escape closes the menu (top-most overlay only) and returns focus to the
-   * trigger; the event is consumed so overlays underneath stay open. 3.48
-   * (usm-x row 59): called from a capture-phase listener on `document`, and
-   * the key is also `preventDefault`ed, so a page listener can tell it was
-   * used.
+   * trigger; the event is consumed so overlays underneath stay open.
+   * Since 3.48: called from a capture-phase listener on `document`, and the key
+   * is also `preventDefault`ed, so a page listener can tell it was used.
    */
   onEscapeKey(event: Event): void {
     if (!this.popupOpen()) return;
@@ -954,13 +946,12 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * Keyboard navigation inside the `role="menu"` panel. 3.48 (usm-x row 59):
-   * every handled key is `preventDefault`ed and stopped; Tab is not prevented
-   * (in overlay mode the focus returns to the anchor first, so Tab moves on
-   * from there).
+   * Keyboard navigation inside the `role="menu"` panel. 3.48: every handled key
+   * is `preventDefault`ed and stopped; Tab is not prevented (in overlay mode
+   * the focus returns to the anchor first, so Tab moves on from there).
    */
   protected onPanelKeydown(event: KeyboardEvent, segment?: MenuSegment): void {
-    // 3.50: an inline menu moves within the part that holds the focus
+    // Since 3.50: an inline menu moves within the part that holds the focus
     const part = segment ?? this.segments()[0];
     const start = part?.start ?? 0;
     const end = part?.end ?? this.actions().length;
@@ -984,9 +975,9 @@ export class MenuComponent implements OnDestroy {
         break;
       case 'Enter':
       case ' ': {
-        // 3.50 (usm-x row 84): Enter and Space on an item are consumed (a form
-        // behind the menu is not submitted, no page handler sees them) and
-        // activate the item once, by click(): buttons and links alike.
+        // Since 3.50: Enter and Space on an item are consumed (a form behind
+        // the menu is not submitted, no page handler sees them) and activate
+        // the item once, by click(): buttons and links alike.
         const target = event.target as HTMLElement | null;
         if (target?.matches('.lc-menu__item')) {
           this.consume(event);
@@ -996,11 +987,11 @@ export class MenuComponent implements OnDestroy {
       }
       case 'Tab':
         // Focus leaves the menu — let it move on naturally, but close the menu.
-        // 3.48 (review r2, F-4): the overlay panel is the last node of <body>,
-        // so the browser's Tab would leave the document (CD runs after it).
-        // Return the focus first, without preventDefault: Tab then moves on
-        // from the anchor (Shift+Tab before it). 3.50: from `returnFocusTo`
-        // too. An inline menu stays: Tab moves on to the next stop. 3.51: a
+        // Since 3.48: the overlay panel is the last node of <body>, so the
+        // browser's Tab would leave the document (CD runs after it). Return the
+        // focus first, without preventDefault: Tab then moves on from the
+        // anchor (Shift+Tab before it). Since 3.50: from `returnFocusTo` too.
+        // An inline menu stays: Tab moves on to the next stop. Since 3.51: a
         // segmented popup decides on the panel (`onDropdownKeydown`).
         if (this.perPart()) break;
         this.tabOut();
@@ -1009,10 +1000,10 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * 3.51 (request 072, backlog 071-n4, design §1): in a popup with control
-   * rows Tab and Shift+Tab move natively between the panel's stops (parts,
-   * controls, header and footer controls); Tab on the last stop and
-   * Shift+Tab on the first close the menu as Tab does without control rows.
+   * Since 3.51: in a popup with control rows Tab and Shift+Tab move natively
+   * between the panel's stops (parts, controls, header and footer controls);
+   * Tab on the last stop and Shift+Tab on the first close the menu as Tab does
+   * without control rows.
    */
   protected onDropdownKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab' || !this.segmentedPopup() || !this.popupOpen()) return;
@@ -1024,19 +1015,19 @@ export class MenuComponent implements OnDestroy {
 
   /** Tab leaves a popup: the focus returns first (overlay, `returnFocusTo`), then the menu closes; Tab is not prevented. */
   private tabOut(): void {
-    // 3.48 (review r2, F-4): the overlay panel is the last node of <body>, so
-    // the browser's Tab would leave the document (CD runs after it).
+    // Since 3.48: the overlay panel is the last node of <body>, so the
+    // browser's Tab would leave the document (CD runs after it).
     if (this.activeAnchor() || this.returnFocusTarget()) this.returnFocus();
     this.close();
   }
 
-  /** 3.51: a control in a scrolling segmented popup is revealed when it takes the focus (no page scroll). */
+  /** Since 3.51: a control in a scrolling segmented popup is revealed when it takes the focus (no page scroll). */
   protected onBodyFocusIn(event: FocusEvent): void {
     const target = event.target;
     if (this.scrolls() && target instanceof HTMLElement) this.revealItem(target);
   }
 
-  /** 3.51: the panel's Tab stops in DOM order (a segmented popup). */
+  /** Since 3.51: the panel's Tab stops in DOM order (a segmented popup). */
   private tabStops(): HTMLElement[] {
     const panel = this.panelElement()?.nativeElement;
     if (!panel) return [];
@@ -1053,7 +1044,7 @@ export class MenuComponent implements OnDestroy {
     });
   }
 
-  /** 3.51: on open, the first stop: the first part's item, or the first control of a leading control row. */
+  /** Since 3.51: on open, the first stop: the first part's item, or the first control of a leading control row. */
   private focusOnOpen(): void {
     if (this.segmentedPopup() && this.segments()[0]?.control) {
       const row = this.panelElement()?.nativeElement.querySelector<HTMLElement>('.lc-menu__control');
@@ -1069,26 +1060,26 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * Roving tabindex: only the active item is in the tab sequence. 3.50: in an
-   * inline menu, one item per part: the first reachable one until the arrows
-   * move the stop.
+   * Roving tabindex: only the active item is in the tab sequence. Since 3.50:
+   * in an inline menu, one item per part: the first reachable one until the
+   * arrows move the stop.
    */
   protected tabindexFor(index: number, item: MenuItem): number {
     if (!this.isReachable(item)) return -1;
-    // 3.51: a segmented popup has one stop per part, as an inline menu
+    // Since 3.51: a segmented popup has one stop per part, as an inline menu
     if (!this.perPart()) return index === this.activeIndex() ? 0 : -1;
     const part = this.segments().find((s) => !s.control && index >= s.start && index < s.end);
     return part && index === this.stopOf(part) ? 0 : -1;
   }
 
-  /** 3.50 (inline): the tab stop of a part: the one the arrows set, else its first reachable item. */
+  /** Since 3.50 (inline): the tab stop of a part: the one the arrows set, else its first reachable item. */
   private stopOf(part: MenuSegment): number {
     const stop = this.partStops().get(part.start);
     if (stop !== undefined && stop >= part.start && stop < part.end && this.isReachable(this.actions()[stop])) return stop;
     return this.nextEnabledIndex(part.start - 1, 1, part.start, part.end);
   }
 
-  /** 3.50: the item at `index` becomes the roving stop (of its part, inline). */
+  /** Since 3.50: the item at `index` becomes the roving stop (of its part, inline). */
   private setStop(index: number): void {
     this.activeIndex.set(index);
     if (!this.perPart()) return;
@@ -1096,17 +1087,17 @@ export class MenuComponent implements OnDestroy {
     if (part) this.partStops.update((stops) => new Map(stops).set(part.start, index));
   }
 
-  /** 3.50: the template that fills a control row, by `MenuItem.control`. */
+  /** Since 3.50: the template that fills a control row, by `MenuItem.control`. */
   protected controlTemplate(item: MenuItem): MenuControlDirective['template'] | null {
     return this.controlTemplates().find((t) => t.lcMenuControl() === item.control)?.template ?? null;
   }
 
   /**
-   * 3.51 (request 072, backlog 071-n7, design §4): the `aria-label` of a
-   * `role="menu"` part. The first part: `ariaLabel`, else the `partLabel` of
-   * its first entry when a control row comes before it. A later part: its
-   * `partLabel`; none when it starts with a section (named by the heading,
-   * 3.50); else `partAriaLabel` with `ariaLabel` and the part's number.
+   * Since 3.51: the `aria-label` of a `role="menu"` part. The first part:
+   * `ariaLabel`, else the `partLabel` of its first entry when a control row
+   * comes before it. A later part: its `partLabel`; none when it starts with a
+   * section (named by the heading, since 3.50); else `partAriaLabel` with
+   * `ariaLabel` and the part's number.
    */
   protected partName(segment: MenuSegment): string | null {
     const own = segment.offset > 0 ? (segment.items[0]?.partLabel ?? '') : '';
@@ -1119,52 +1110,55 @@ export class MenuComponent implements OnDestroy {
     return pattern.replace(/\{label\}/g, () => label).replace(/\{n\}/g, () => String(segment.part));
   }
 
-  /** 3.50: a later part that starts with a section is named by its heading (3.51: unless it has a `partLabel`). */
+  /**
+   * Since 3.50: a later part that starts with a section is named by its heading
+   * (since 3.51: unless it has a `partLabel`).
+   */
   protected partLabelledBy(segment: MenuSegment): string | null {
     if (segment.first || !segment.items[0]?.children || segment.items[0].partLabel) return null;
     return this.headingId(segment.offset);
   }
 
-  /** 3.51: the scrolling list: the body of a segmented popup, else the (first) `role="menu"` part. */
+  /** Since 3.51: the scrolling list: the body of a segmented popup, else the (first) `role="menu"` part. */
   private scroller(): HTMLElement | undefined {
     return (this.bodyElement() ?? this.listElement())?.nativeElement;
   }
 
-  /** 3.50: id of a control row's label (`labelId` of its template). */
+  /** Since 3.50: id of a control row's label (`labelId` of its template). */
   protected controlLabelId(index: number): string {
     return `${this.panelId}-control-${index}`;
   }
 
-  /** 3.50: id of the heading of a nested section (level 2 and deeper), by its path. */
+  /** Since 3.50: id of the heading of a nested section (level 2 and deeper), by its path. */
   protected nestedHeadingId(parentId: string, index: number): string {
     return `${parentId}-${index}`;
   }
 
   /**
-   * 3.48 (usm-x row 56): a disabled item with a reason keeps its focus
-   * (`aria-disabled`) so the reason can be read; one without stays natively
-   * `disabled`, as before.
+   * Since 3.48: a disabled item with a reason keeps its focus (`aria-disabled`)
+   * so the reason can be read; one without stays natively `disabled`, as
+   * before.
    */
   protected hasReason(item: MenuItem): boolean {
     return !!item.disabled && !!item.disabledReason;
   }
 
-  /** Native `disabled` of a button item: only without a reason (3.48). */
+  /** Native `disabled` of a button item: only without a reason (since 3.48). */
   protected nativeDisabled(item: MenuItem): boolean | undefined {
     return this.hasReason(item) ? false : item.disabled;
   }
 
-  /** The item's tooltip (3.48): the reason while disabled, else `tooltip`. */
+  /** The item's tooltip (since 3.48): the reason while disabled, else `tooltip`. */
   protected tooltipOf(item: MenuItem): string {
     return (item.disabled ? item.disabledReason : item.tooltip) ?? '';
   }
 
-  /** Background of a swatch (3.48): one colour, or two halves. */
+  /** Background of a swatch (since 3.48): one colour, or two halves. */
   protected swatchBackground(swatch: string | readonly [string, string]): string {
     return typeof swatch === 'string' ? swatch : `linear-gradient(90deg, ${swatch[0]} 50%, ${swatch[1]} 50%)`;
   }
 
-  /** 3.48 (design §3A): the overlay detached on its own (navigation): tell the app. */
+  /** Since 3.48: the overlay detached on its own (navigation): tell the app. */
   protected onOverlayDetach(): void {
     if (this.isOpen()) this.close();
   }
@@ -1174,7 +1168,7 @@ export class MenuComponent implements OnDestroy {
     return this.actionIndex().get(item) ?? -1;
   }
 
-  /** Id of the heading of the section at `index` in `items()` (3.43). */
+  /** Id of the heading of the section at `index` in `items()` (since 3.43). */
   protected headingId(index: number): string {
     return `${this.panelId}-section-${index}`;
   }
@@ -1188,16 +1182,16 @@ export class MenuComponent implements OnDestroy {
   private focusActiveItem(): void {
     const item = this.itemNodes()[this.activeIndex()];
     if (!item) return;
-    // 3.48: in the overlay the page must not scroll (a scroll closes the menu)
+    // Since 3.48: in the overlay the page must not scroll (a scroll closes the menu)
     if (this.activeAnchor()) item.focus({ preventScroll: true });
     else item.focus();
     if (this.scrolls()) this.revealItem(item);
   }
 
   /**
-   * 3.50: the panel's item elements in DOM order (= `actions()` order). Read
-   * from the DOM: items render from one template at any section depth, and a
-   * view query lists template instances in creation order, not DOM order.
+   * Since 3.50: the panel's item elements in DOM order (= `actions()` order).
+   * Read from the DOM: items render from one template at any section depth, and
+   * a view query lists template instances in creation order, not DOM order.
    * Items of a menu inside a control row are not this menu's.
    */
   private itemNodes(): HTMLElement[] {
@@ -1208,14 +1202,14 @@ export class MenuComponent implements OnDestroy {
     );
   }
 
-  /** 3.50: index (into `actions()`) of an item element; -1 for anything else. */
+  /** Since 3.50: index (into `actions()`) of an item element; -1 for anything else. */
   private indexOfNode(target: EventTarget | null): number {
     return target instanceof HTMLElement ? this.itemNodes().indexOf(target) : -1;
   }
 
   /**
-   * 3.48 (usm-x row 54): scrolls the capped item list so the focused item is
-   * fully visible (`focus()` leaves a partly visible one where it is), without
+   * Since 3.48: scrolls the capped item list so the focused item is fully
+   * visible (`focus()` leaves a partly visible one where it is), without
    * scrolling the page.
    */
   private revealItem(item: HTMLElement): void {
@@ -1228,12 +1222,12 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * 3.49 (design §3D): the panel's height and side from the room around its
-   * origin. `chrome` is everything but the item list (padding, border,
-   * header, footer, busy row); the minimum is 3 items plus the chrome (or the
-   * whole panel). The preferred side stays while its room holds
-   * min(240 px, the whole panel), else the larger room wins (a tie keeps the
-   * preferred side). `keepSide`: a scroll changes the height only.
+   * Since 3.49: the panel's height and side from the room around its origin.
+   * `chrome` is everything but the item list (padding, border, header, footer,
+   * busy row); the minimum is 3 items plus the chrome (or the whole panel). The
+   * preferred side stays while its room holds min(240 px, the whole panel),
+   * else the larger room wins (a tie keeps the preferred side). `keepSide`: a
+   * scroll changes the height only.
    */
   private measureRoom(keepSide: boolean): void {
     const panel = this.panelElement()?.nativeElement;
@@ -1251,7 +1245,7 @@ export class MenuComponent implements OnDestroy {
     const previous = this.room();
     const side =
       keepSide && previous ? previous.side : rooms[preferred] >= keep || rooms[preferred] >= rooms[other] ? preferred : other;
-    // 3.51 (071-n3): a side panel is the viewport less 32 px high; its side never changes
+    // Since 3.51: a side panel is the viewport less 32 px high; its side never changes
     const height = this.sidePosition()
       ? Math.max(min, Math.floor(viewportHeight - SIDE_ROOM_INSET))
       : Math.max(min, Math.floor(rooms[side]));
@@ -1274,8 +1268,8 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * 3.49: the room below and above the origin, px: an element anchor or the
-   * projected trigger's `.lc-menu` box less the 8 px gap and the 8 px
+   * Since 3.49: the room below and above the origin, px: an element anchor or
+   * the projected trigger's `.lc-menu` box less the 8 px gap and the 8 px
    * viewport margin; a point less the margin only. Below an overlay origin
    * (anchor element or point) 8 px more, so CDK's fit test accepts the pane
    * where it is instead of pushing it into the gap.
@@ -1297,14 +1291,14 @@ export class MenuComponent implements OnDestroy {
     return this.actions().findIndex((item) => !item.disabled);
   }
 
-  /** 3.48: an item the arrow keys reach: enabled, or disabled with a reason. */
+  /** Since 3.48: an item the arrow keys reach: enabled, or disabled with a reason. */
   private isReachable(item: MenuItem): boolean {
     return !item.disabled || !!item.disabledReason;
   }
 
   /**
    * Index of the next reachable item in `direction`, wrapping around; -1 if
-   * none. 3.50: within [start, end) (one part of an inline menu).
+   * none. Since 3.50: within [start, end) (one part of an inline menu).
    */
   private nextEnabledIndex(from: number, direction: 1 | -1, start = 0, end = this.actions().length): number {
     const items = this.actions();
@@ -1317,25 +1311,25 @@ export class MenuComponent implements OnDestroy {
     return -1;
   }
 
-  /** 3.50: `--lc-menu-max-height` on the host or an ancestor ('' when unset or on the server). */
+  /** Since 3.50: `--lc-menu-max-height` on the host or an ancestor ('' when unset or on the server). */
   private readMaxHeightHook(): string {
     if (typeof getComputedStyle !== 'function') return '';
     return getComputedStyle(this.elementRef.nativeElement).getPropertyValue('--lc-menu-max-height').trim();
   }
 
-  /** 3.50: `returnFocusTo`, else the one given at open, when it is still in the page. */
+  /** Since 3.50: `returnFocusTo`, else the one given at open, when it is still in the page. */
   private returnFocusTarget(): HTMLElement | null {
     const target = this.returnFocusTo() ?? this.openedReturnTo;
     return target?.isConnected ? target : null;
   }
 
-  /** `preventDefault()` and `stopPropagation()` for a key the menu handles (3.48, usm-x row 59). */
+  /** `preventDefault()` and `stopPropagation()` for a key the menu handles (since 3.48). */
   private consume(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
   }
 
-  /** 3.48: adds (or removes) the Escape and scroll listeners on `document` while open. */
+  /** Since 3.48: adds (or removes) the Escape and scroll listeners on `document` while open. */
   private listen(on: boolean): void {
     if (typeof document === 'undefined' || on === this.listening) return;
     this.listening = on;
@@ -1360,11 +1354,11 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
-   * Where the focus goes when the menu closes from inside (3.48, design §3A):
-   * 3.50: `returnFocusTo` when it takes the focus; else the projected
-   * trigger, else an anchor element that takes focus (the current one, else
-   * the one given at open: review r1, F-2), else the element focused when
-   * the menu opened.
+   * Where the focus goes when the menu closes from inside (since 3.48):
+   * Since 3.50: `returnFocusTo` when it takes the focus; else the projected
+   * trigger, else an anchor element that takes focus (the current one, else the
+   * one given at open), else the element focused when the menu
+   * opened.
    */
   private returnFocus(): void {
     const target = this.returnFocusTarget();
@@ -1385,7 +1379,7 @@ export class MenuComponent implements OnDestroy {
     if (this.openedFrom?.isConnected) this.openedFrom.focus();
   }
 
-  /** 3.48: the `anchor` input when it is an element (not a point), else `null`. */
+  /** Since 3.48: the `anchor` input when it is an element (not a point), else `null`. */
   private anchorElement(): HTMLElement | null {
     const anchor = this.activeAnchor();
     return anchor && isAnchorElement(anchor) ? anchor : null;

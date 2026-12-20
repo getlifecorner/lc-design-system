@@ -29,7 +29,7 @@ const meta: Meta<CodeBlockComponent> = {
     regionLabel: {
       control: 'text',
       description:
-        'Accessible name of the scrollable code region (`role="region"`). When it is unset or empty, the `filename` is used, then the `language`. Set a short, localised name that is unique on the page, such as "Befehl für Claude Code". Not used when `wrap` is set.',
+        'Accessible name of the scrollable code region (`role="region"`). When it is unset or empty, the `filename` is used, then the `language`. Set a short, localised name that is unique on the page, such as "Befehl für das Terminal". Not used when `wrap` is set.',
       table: { defaultValue: { summary: 'filename, then language' } },
     },
     wrap: {
@@ -62,12 +62,12 @@ Code block component for displaying syntax-highlighted source code.
 export default meta;
 type Story = StoryObj<CodeBlockComponent>;
 
-/** 240 characters: wider than the body at 360, 1024 and 1280 px (3.7, AS-21). */
+/** 240 characters: wider than the body at 360, 1024 and 1280 px (since 3.7). */
 const LONG_COMMAND =
-  'claude mcp add --transport http --scope user --client-id 3f9c2a7e-5b1d-4e8a-9c0f-2d6b8a1e7f43 --callback-port 33418 --header X-LifeCorner-Locale:de-DE lifecorner https://mcp.life-cockpit.de/v1/mcp/households/wohngemeinschaft-mueller-schmidt';
+  'portal tool add --transport http --scope team --client-id 3f9c2a7e-5b1d-4e8a-9c0f-2d6b8a1e7f43 --callback-port 33418 --header X-Farnholm-Locale:de-DE farnholm https://api.farnholm.example/v1/customers/stadtbuecherei-talbrueck-lesegarten-ost';
 
 /** 400 characters, for the wrapped story. */
-const WRAP_COMMAND = `${LONG_COMMAND}/features/einkaufsliste,aufgaben,kalender,notizen,dokumente,kontakte,essensplanung,haushaltsbuch,geburtstage,erinnerungen,vertragsverwaltung,reinigungsplan,post`;
+const WRAP_COMMAND = `${LONG_COMMAND}/features/projektlisten,aufgaben,kalender,notizen,dokumente,kontakte,bepflanzungsplan,bewaesserung,rechnungen,erinnerungen,vertragsverwaltung,lieferscheine,post`;
 
 export const TypeScript: Story = {
   args: {
@@ -204,7 +204,7 @@ export const LongCommand: Story = {
     language: 'bash',
     filename: 'Terminal',
     showLineNumbers: false,
-    regionLabel: 'Command for Claude Code',
+    regionLabel: 'Command for the terminal',
     copyLabel: 'Copy',
     copyAriaLabel: 'Copy command',
     copiedLabel: 'Copied',
@@ -223,7 +223,7 @@ export const LongCommand: Story = {
 export const LongCommandGerman: Story = {
   args: {
     ...LongCommand.args,
-    regionLabel: 'Befehl für Claude Code',
+    regionLabel: 'Befehl für das Terminal',
     copyLabel: 'Kopieren',
     copyAriaLabel: 'Befehl kopieren',
     copiedLabel: 'Kopiert',
@@ -240,7 +240,7 @@ export const LongCommandGerman: Story = {
 
 export const Wrapped: Story = {
   args: {
-    code: `claude mcp list\n${WRAP_COMMAND}\nclaude mcp get lifecorner`,
+    code: `portal tool list\n${WRAP_COMMAND}\nportal tool get farnholm`,
     language: 'bash',
     filename: 'Terminal',
     showLineNumbers: true,

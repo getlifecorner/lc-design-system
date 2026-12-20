@@ -9,7 +9,7 @@ const meta: Meta<ProgressRingComponent> = {
     color: {
       control: 'select',
       options: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'],
-      description: 'Colour of the arc. 3.53 (request 074, designsprache-2 row 6): `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
+      description: 'Colour of the arc. Since 3.53: `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
@@ -62,7 +62,7 @@ export const AllColors: Story = {
     docs: {
       description: {
         story:
-          'All six colours at 60 %. Since 3.22.4 the status arcs use the status inks (`--color-on-<variant>-subtle`) and every arc reaches 3:1 against its track in both themes (light success was 2.47, warning 2.05). Since 3.23.1 secondary reads `--color-secondary-graphic` (#5a798c light, #7097af dark): in dark it is 1.92:1 apart from info (was 1.07 with the inverted `--color-secondary-600`) and 4.05:1 against the track; light is unchanged (4.19:1). 3.53 (request 074, finance-intelligence designsprache-2 row 6): `neutral` reads `--color-neutral-graphic` (#6b7280 light, #93a4ad dark), 3:1 or more against the track and the surface in both themes, for a share that is neither good nor bad.',
+          'All six colours at 60 %. Since 3.22.4 the status arcs use the status inks (`--color-on-<variant>-subtle`) and every arc reaches 3:1 against its track in both themes (light success was 2.47, warning 2.05). Since 3.23.1 secondary reads `--color-secondary-graphic` (#5a798c light, #7097af dark): in dark it is 1.92:1 apart from info (was 1.07 with the inverted `--color-secondary-600`) and 4.05:1 against the track; light is unchanged (4.19:1). Since 3.53: `neutral` reads `--color-neutral-graphic` (#6b7280 light, #93a4ad dark), 3:1 or more against the track and the surface in both themes, for a share that is neither good nor bad.',
       },
     },
   },

@@ -30,9 +30,9 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
 })
 export class SpinnerComponent {
   /**
-   * Size of the spinner. `xs` (3.42): 16 px, inline (`display: inline-flex`,
-   * `vertical-align: middle`), no padding, for a list row, a tab or a
-   * button-sized slot; a `message` sits beside it.
+   * Size of the spinner. `xs` (since 3.42): 16 px, inline (`display:
+   * inline-flex`, `vertical-align: middle`), no padding, for a list row, a tab
+   * or a button-sized slot; a `message` sits beside it.
    * @default 'md'
    */
   readonly size = input<SpinnerSize>('md');

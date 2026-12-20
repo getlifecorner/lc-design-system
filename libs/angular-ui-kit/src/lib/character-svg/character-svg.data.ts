@@ -4,8 +4,8 @@
 import type { CharacterSvgPair } from './character-svg.types';
 
 /**
- * Edu's poses (3.8, gap G-4), in the order of the docs. `calm` is the neutral
- * Edu; the post-only pose amazed is not shipped.
+ * Edu's poses (since 3.8), in the order of the docs. `calm` is the neutral Edu;
+ * the post-only pose amazed is not shipped.
  */
 export type CharacterPose =
   | 'hello'

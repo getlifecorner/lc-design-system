@@ -29,27 +29,26 @@ const POSITIONS: readonly ToastPosition[] = [
  * `assertive` for error/warning toasts. Dismissing a toast (close button,
  * action, auto-dismiss) removes it from the service.
  *
- * Offsets (3.28, AS-34): with `lc-app-shell` in the app (the outlet may sit
+ * Offsets (since 3.28): with `lc-app-shell` in the app (the outlet may sit
  * before or after it), the `top-*` stacks start below the shell's header and
  * the `bottom-*` stacks end above its bottom bar, each with the stack's 16 px
  * padding as the gap. The shell measures both in the browser (the header's
- * bottom edge with the top inset; the shown bar's top edge, from the
- * viewport's bottom, with the bottom inset). From 1024 px, where the bar is
- * hidden, the bottom offset is the safe-area inset. Without a shell, and in
- * prerendered HTML, both are `0px`, as before. Every stack is at most as high
- * as the space between the offsets and scrolls when its toasts need more
- * (200 % text), so each toast stays reachable.
+ * bottom edge with the top inset; the shown bar's top edge, from the viewport's
+ * bottom, with the bottom inset). From 1024 px, where the bar is hidden, the
+ * bottom offset is the safe-area inset. Without a shell, and in prerendered
+ * HTML, both are `0px`, as before. Every stack is at most as high as the space
+ * between the offsets and scrolls when its toasts need more (200 % text), so
+ * each toast stays reachable.
  *
- * Bottom stacks show the newest toast nearest the edge (3.33). A top stack
- * shows its assertive region (error, warning) above its polite one (success,
- * info), each oldest first, so a newer error sits above an older success
- * (3.35, 053-n2). The toasts of a stack are 8 px (`--spacing-2`) apart
- * (3.33.1), within a live region and across the two; an empty region and the
- * last toast add no space, and the stack keeps its 16 px padding. A `top-*`
- * stack lies over the page on purpose (a toast stays visible wherever the
- * page is scrolled), so in the shell it can cover a title right under the
- * header (at 360 px a toast at y 72 over an h1 at y 80): prefer `bottom-*`
- * there.
+ * Bottom stacks show the newest toast nearest the edge (since 3.33). A top
+ * stack shows its assertive region (error, warning) above its polite one
+ * (success, info), each oldest first, so a newer error sits above an older
+ * success (since 3.35). The toasts of a stack are 8 px (`--spacing-2`) apart
+ * (since 3.33.1), within a live region and across the two; an empty region and
+ * the last toast add no space, and the stack keeps its 16 px padding. A `top-*`
+ * stack lies over the page on purpose (a toast stays visible wherever the page
+ * is scrolled), so in the shell it can cover a title right under the header (at
+ * 360 px a toast at y 72 over an h1 at y 80): prefer `bottom-*` there.
  *
  * CSS hooks (set them on `lc-toast-outlet` or any ancestor, e.g. `:root`;
  * each wins over the shell's value; write lengths, `0px` rather than `0`):
@@ -69,8 +68,8 @@ const POSITIONS: readonly ToastPosition[] = [
   styleUrls: ['./toast-outlet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // The shell's measured offsets (AS-34), private; `null` without a shell,
-    // so the host gets no style attribute. The public hooks win in the CSS.
+    // The shell's measured offsets, private; `null` without a shell, so the
+    // host gets no style attribute. The public hooks win in the CSS.
     '[style.--_lc-toast-outlet-frame-top]': 'insets.top()',
     '[style.--_lc-toast-outlet-frame-bottom]': 'insets.bottom()',
   },
@@ -101,10 +100,10 @@ export class ToastOutletComponent {
   });
 
   /**
-   * 3.33 (request 052, 045-n2): per `bottom-*` stack, the live level of its
-   * newest toast. That region gets `lc-toast-outlet__region--latest` and is
-   * laid out at the edge, so the newest toast sits nearest the edge (and, in
-   * a scrolling stack, in view at rest). DOM and announcement order stay.
+   * Since 3.33: per `bottom-*` stack, the live level of its newest toast. That
+   * region gets `lc-toast-outlet__region--latest` and is laid out at the edge,
+   * so the newest toast sits nearest the edge (and, in a scrolling stack, in
+   * view at rest). DOM and announcement order stay.
    */
   protected readonly latestLive = computed(() => {
     const latest = new Map<ToastPosition, ToastLive>();

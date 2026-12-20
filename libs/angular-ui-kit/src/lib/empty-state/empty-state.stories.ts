@@ -14,7 +14,7 @@ const meta: Meta<EmptyStateComponent> = {
     headingLevel: {
       control: 'select',
       options: [2, 3, 4, 5, 6],
-      description: '3.3: heading level of `heading` (`h2`–`h6`). Semantics only, the look stays the same.',
+      description: 'Since 3.3: heading level of `heading` (`h2`–`h6`). Semantics only, the look stays the same.',
       table: { defaultValue: { summary: '3' } },
     },
     message: { description: 'Supporting text explaining what the user can do' },
@@ -28,14 +28,14 @@ const meta: Meta<EmptyStateComponent> = {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
       description:
-        "3.15: how the icon is drawn. `'neutral'`: the bare icon (40 px, `--color-text-tertiary`). `'primary'`: a 24 px icon in a 48 px circle (`--color-primary-100`, icon `--color-primary-700`; 7.85:1 light, 9.68:1 dark). Decorative in both",
+        "Since 3.15: how the icon is drawn. `'neutral'`: the bare icon (40 px, `--color-text-tertiary`). `'primary'`: a 24 px icon in a 48 px circle (`--color-primary-100`, icon `--color-primary-700`; 7.85:1 light, 9.68:1 dark). Decorative in both",
       table: { defaultValue: { summary: "'neutral'" } },
     },
     messageSize: {
       control: 'inline-radio',
       options: ['sm', 'md'],
       description:
-        "3.15: the text scale, independent of `size` (the padding). `'sm'`: as before (14 px message). `'md'`: the state-page scale: 16/24 message up to 32rem wide, 20 px heading, 16 px below the icon, 24 px before the action",
+        "Since 3.15: the text scale, independent of `size` (the padding). `'sm'`: as before (14 px message). `'md'`: the state-page scale: 16/24 message up to 32rem wide, 20 px heading, 16 px below the icon, 24 px before the action",
       table: { defaultValue: { summary: "'sm'" } },
     },
   },
@@ -138,8 +138,8 @@ export const InCard: Story = {
 };
 
 /**
- * 3.15 (finance-intelligence app-shell-prove 3): the neutral icon (left)
- * next to the primary circle (right) at every size.
+ * Since 3.15: the neutral icon (left) next to the primary circle (right) at
+ * every size.
  */
 export const PrimaryTone: Story = {
   args: { iconTone: 'primary', messageSize: 'sm' },
@@ -166,8 +166,8 @@ export const PrimaryTone: Story = {
 };
 
 /**
- * 3.15 (finance-intelligence app-shell-prove 3–4): the state page's empty
- * state, without a heading (the page's `h1` names it) and with one.
+ * Since 3.15: the state page's empty state, without a heading (the page's `h1`
+ * names it) and with one.
  */
 export const StatePage: Story = {
   args: { iconTone: 'primary', messageSize: 'md' },
@@ -216,8 +216,8 @@ const largeTextState = (lang: 'de' | 'en', heading: string, message: string, act
   </lc-empty-state>`;
 
 /**
- * 3.60.1 (request 084, WCAG 1.4.4): the state page on a phone with the text
- * size doubled, with a long compound heading and an e-mail address.
+ * Since 3.60.1 (WCAG 1.4.4): the state page on a phone with the text size
+ * doubled, with a long compound heading and an e-mail address.
  */
 export const StatePageLargeText: StoryObj<EmptyStateComponent & { textSize: StoryTextSize }> = {
   name: 'State Page at 200 % Text (phone)',
@@ -237,7 +237,7 @@ export const StatePageLargeText: StoryObj<EmptyStateComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          "3.60.1 (request 084): the state page at 200 % root text. A word wider than the component breaks inside it, and from 125 % text size (a 20 px root) a long `heading` hyphenates in the page's `lang`. Before, the German heading ended 155 px past the component at 360 px and scrolled the page. The `message` never gets a hyphen, because browsers would also put one into the e-mail address; the address breaks without one. German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: the state page at 200 % root text. A word wider than the component breaks inside it, and from 125 % text size (a 20 px root) a long `heading` hyphenates in the page's `lang`. Before, the German heading ended 155 px past the component at 360 px and scrolled the page. The `message` never gets a hyphen, because browsers would also put one into the e-mail address; the address breaks without one. German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

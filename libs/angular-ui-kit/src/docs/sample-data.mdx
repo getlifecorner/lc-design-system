@@ -1,0 +1,225 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Sample Company" />
+
+<style>{`
+  .sample-rule { margin: 16px 0 24px; padding: 12px 16px; border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); }
+  .sample-rule p { margin: 0; }
+  .sample-drawings { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .sample-drawings li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+  .sample-tile { display: flex; align-items: center; justify-content: center; height: 100px; box-sizing: border-box; padding: 16px; border-radius: var(--border-radius-md); background: #ffffff; }
+  .sample-tile img { display: block; width: auto; height: 48px; max-width: 100%; }
+  .sample-table { overflow-x: auto; margin: 0 0 24px; }
+  .sample-table table { display: table; width: 100%; min-width: 560px; margin: 0; }
+  .sample-person { font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .sample-dot { display: inline-block; width: 24px; height: 24px; border-radius: 9999px; }
+`}</style>
+
+# Sample Company
+
+The stories, the docs and the code samples of this kit take their content from
+one fictional company, **Farnholm**. It plans, builds and looks after roof
+gardens and green courtyards, and it has an app with projects, tasks,
+customers, invoices and support tickets. Everything on this page is invented.
+
+<div className="sample-rule">
+
+**Take names from here.** A new one: add it here first, in German and in
+English, then use it in the story.
+
+</div>
+
+<ul className="sample-drawings">
+  <li><span className="sample-tile"><img src="/sample/logo.svg" alt="Farnholm logo" width="233" height="48" /></span><code>/sample/logo.svg</code></li>
+  <li><span className="sample-tile"><img src="/sample/mark.svg" alt="Farnholm mark" width="48" height="48" /></span><code>/sample/mark.svg</code></li>
+  <li><span className="sample-tile"><img src="/sample/figure.svg" alt="" width="48" height="48" /></span><code>/sample/figure.svg</code></li>
+</ul>
+
+## Company
+
+<div role="region" aria-label="Company" tabIndex={0} className="sample-table">
+
+| | DE | EN |
+|---|---|---|
+| Name | Farnholm | Farnholm |
+| In one line | Farnholm plant, baut und pflegt Dachgärten und grüne Innenhöfe. | Farnholm plans, builds and looks after roof gardens and green courtyards. |
+| Product (the app) | Farnholm Projektraum (short: Projektraum) | Farnholm Workspace (short: workspace) |
+| The product in one line | Das Team und seine Kundschaft verfolgen dort Projekte, Aufgaben, Rechnungen und Supportanfragen. | The team and its customers follow projects, tasks, invoices and support tickets there. |
+| Start page headline | Alles, was eure Projekte am Laufen hält. | Everything that keeps your projects running. |
+| Start page line | Mehr Grün fürs Dach. | More green for the roof. |
+| Main action (short label) | Frühzugang anfragen (Frühzugang) | Request early access (Join early) |
+| Services | Planung · Dachbegrünung · Innenhöfe · Bewässerung · Beleuchtung · Gartenpflege | Planning · Green roofs · Courtyards · Irrigation · Lighting · Garden care |
+| Cost centres | 4711 Gartenpflege · 4712 Planung · 4713 Bau · 4714 Lager und Fuhrpark | 4711 Garden care · 4712 Planning · 4713 Construction · 4714 Yard and vehicles |
+
+</div>
+
+- **Reference date:** Tuesday, 17 November 2026 (DE: Dienstag, 17. November 2026). "Today" in a story is this day.
+- **Currency:** EUR, DE `1.234,56 €`, EN `€1,234.56`. Dates: DE `17.11.2026`, EN `17 Nov 2026`.
+- **Addresses:** web `farnholm.example`, API `api.farnholm.example`, email `first.last@example.com`. No phone numbers, no street addresses, no bank details.
+
+## People
+
+<div role="region" aria-label="People" tabIndex={0} className="sample-table">
+
+| | Name | Role DE | Role EN | Colour |
+|---|---|---|---|---|
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-1)' }}></span>ML</span> | Marlene Lindqvist | Gründerin und Geschäftsführerin | Founder and managing director | `member-1` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-2)' }}></span>BI</span> | Ben Ito | Projektleiter | Project lead | `member-2` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-3)' }}></span>AD</span> | Aylin Demir | Landschaftsarchitektin | Landscape architect | `member-3` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-4)' }}></span>JW</span> | Jonas Weber | Bauleiter | Site manager | `member-4` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-5)' }}></span>NC</span> | Nora Castellan | Buchhalterin | Accountant | `member-5` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-6)' }}></span>RM</span> | Ravi Menon | Kundendienst | Customer support | `member-6` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-1)' }}></span>CB</span> | Clara Bennett | Gärtnerin | Gardener | `member-1` |
+| <span className="sample-person"><span aria-hidden="true" className="sample-dot" style={{ background: 'var(--color-member-2)' }}></span>ES</span> | Emil Sandoval | Bewässerungstechniker | Irrigation engineer | `member-2` |
+
+</div>
+
+Two pairs share a colour on purpose: with more than six people the colours repeat, so initials and names carry the meaning. Signed-in user: Marlene Lindqvist. In a story with one person in English: Clara Bennett.
+
+## Customers
+
+<div role="region" aria-label="Customers" tabIndex={0} className="sample-table">
+
+| DE | EN | Sector DE / EN | Contact |
+|---|---|---|---|
+| Hotel Morgenbucht | Hotel Morgenbucht | Hotel / Hotel | Ida Falk |
+| Kontorhaus Ostkai | Ostkai Offices | Bürogebäude / Office building | Samuel Okoye |
+| Stadtbücherei Talbrück | Talbrück City Library | Bibliothek / Library | Greta Sund |
+| Wohnbau Halmgrund | Halmgrund Housing | Wohnungsgenossenschaft / Housing cooperative | Paul Adeyemi |
+| Rösterei Rotkessel | Rotkessel Coffee Roasters | Café und Rösterei / Café and roastery | Lucia Ferrer |
+| Tannlicht Lichtspiele | Tannlicht Cinema | Kino / Cinema | Theo Brandvold |
+
+</div>
+
+## Projects
+
+<div role="region" aria-label="Projects" tabIndex={0} className="sample-table">
+
+| DE | EN | Customer | Lead | Status DE / EN | Progress | Budget | Due |
+|---|---|---|---|---|---|---|---|
+| Dachgarten Morgenbucht | Morgenbucht roof garden | Hotel Morgenbucht | Ben Ito | In Umsetzung / In progress | 72 % | 84.000,00 € | 18.12.2026 |
+| Innenhof Ostkai | Ostkai courtyard | Kontorhaus Ostkai | Aylin Demir | In Planung / Planning | 25 % | 46.500,00 € | 31.03.2027 |
+| Lesegarten Talbrück | Talbrück reading garden | Stadtbücherei Talbrück | Jonas Weber | Abgeschlossen / Completed | 100 % | 31.200,00 € | 30.09.2026 |
+| Gründach Halmgrund | Halmgrund green roof | Wohnbau Halmgrund | Jonas Weber | Verzögert / Delayed | 48 % | 128.000,00 € | 11.12.2026 |
+| Terrasse Rotkessel | Rotkessel terrace | Rösterei Rotkessel | Aylin Demir | Angebot / Proposal | 0 % | 18.900,00 € | 15.04.2027 |
+
+</div>
+
+Budget total: 308.600,00 €.
+
+## Tasks
+
+<div role="region" aria-label="Tasks" tabIndex={0} className="sample-table">
+
+| DE | EN | Project | Assignee | Status DE / EN |
+|---|---|---|---|---|
+| Traglast des Dachs prüfen lassen | Have the roof load checked | Dachgarten Morgenbucht | Jonas Weber | Erledigt / Done |
+| Pflanzplan abstimmen | Agree the planting plan | Dachgarten Morgenbucht | Aylin Demir | Erledigt / Done |
+| Hochbeete bestellen | Order the raised beds | Dachgarten Morgenbucht | Ben Ito | In Arbeit / In progress |
+| Beleuchtung auswählen | Choose the lighting | Dachgarten Morgenbucht | Ben Ito | Offen / To do |
+| Bestand aufmessen | Survey the courtyard | Innenhof Ostkai | Aylin Demir | Erledigt / Done |
+| Bewässerung planen | Plan the irrigation | Innenhof Ostkai | Emil Sandoval | In Prüfung / In review |
+| Abschlagsrechnung senden | Send the interim invoice | Innenhof Ostkai | Nora Castellan | Offen / To do |
+| Pflegevertrag anbieten | Offer a maintenance contract | Lesegarten Talbrück | Ravi Menon | In Arbeit / In progress |
+| Substrat liefern lassen | Have the substrate delivered | Gründach Halmgrund | Jonas Weber | In Arbeit / In progress |
+| Kran für Montag buchen | Book the crane for Monday | Gründach Halmgrund | Jonas Weber | Offen / To do |
+| Abdichtung abnehmen | Sign off the waterproofing | Gründach Halmgrund | Emil Sandoval | In Prüfung / In review |
+| Angebot für die Terrasse schreiben | Write the terrace proposal | Terrasse Rotkessel | Aylin Demir | Offen / To do |
+
+</div>
+
+## Invoices
+
+The number is the same in both languages with the prefix `RE` (DE) or `INV` (EN). Payment is due after 30 days.
+
+<div role="region" aria-label="Invoices" tabIndex={0} className="sample-table">
+
+| Number | Customer | Amount | Date | Status DE / EN |
+|---|---|---|---|---|
+| RE-2026-0405 | Stadtbücherei Talbrück | 12.480,00 € | 01.09.2026 | Bezahlt / Paid |
+| RE-2026-0406 | Stadtbücherei Talbrück | 18.720,00 € | 02.10.2026 | Bezahlt / Paid |
+| RE-2026-0407 | Hotel Morgenbucht | 25.200,00 € | 05.10.2026 | Bezahlt / Paid |
+| RE-2026-0408 | Wohnbau Halmgrund | 38.400,00 € | 12.10.2026 | Überfällig / Overdue |
+| RE-2026-0409 | Tannlicht Lichtspiele | 1.240,50 € | 19.10.2026 | Offen / Open |
+| RE-2026-0410 | Hotel Morgenbucht | 29.400,00 € | 02.11.2026 | Offen / Open |
+| RE-2026-0411 | Rösterei Rotkessel | 890,00 € | 09.11.2026 | Offen / Open |
+| RE-2026-0412 | Kontorhaus Ostkai | 11.625,00 € | 16.11.2026 | Entwurf / Draft |
+
+</div>
+
+Totals: paid 56.400,00 €, open 31.530,50 €, overdue 38.400,00 €, draft 11.625,00 €.
+
+## Support tickets
+
+<div role="region" aria-label="Support tickets" tabIndex={0} className="sample-table">
+
+| ID | DE | EN | Customer | Priority DE / EN | Status DE / EN |
+|---|---|---|---|---|---|
+| #2041 | Bewässerung läuft nachts zweimal | Irrigation runs twice at night | Hotel Morgenbucht | Hoch / High | In Arbeit / In progress |
+| #2042 | Wegplatte am Eingang locker | Loose paving slab at the entrance | Stadtbücherei Talbrück | Hoch / High | Offen / Open |
+| #2043 | Zugang zum Projektraum fehlt | No access to the workspace | Kontorhaus Ostkai | Mittel / Medium | Gelöst / Solved |
+| #2044 | Rechnung bitte an die neue Anschrift | Please send the invoice to our new address | Wohnbau Halmgrund | Niedrig / Low | Gelöst / Solved |
+| #2045 | Hochbeet 3 entwässert nicht | Raised bed 3 does not drain | Stadtbücherei Talbrück | Mittel / Medium | In Arbeit / In progress |
+| #2046 | Außenleuchte flackert | Outdoor light flickers | Tannlicht Lichtspiele | Mittel / Medium | Offen / Open |
+| #2047 | Wie kommen die Gräser durch den Winter? | How do the grasses get through the winter? | Rösterei Rotkessel | Niedrig / Low | Offen / Open |
+| #2048 | Pflegetermin verschieben | Move the maintenance visit | Hotel Morgenbucht | Niedrig / Low | Wartet auf Antwort / Waiting for a reply |
+
+</div>
+
+## App destinations
+
+<div role="region" aria-label="App destinations" tabIndex={0} className="sample-table">
+
+| DE | EN | Icon | Route | Shows |
+|---|---|---|---|---|
+| Übersicht | Overview | `home` | `/` | greeting, what is due, figures, latest activity |
+| Projekte | Projects | `folder` | `/projects` | project list, then a detail page with tasks, files and people |
+| Aufgaben | Tasks | `check-circle` | `/tasks` | board and list |
+| Kunden | Customers | `users` | `/customers` | customers, contacts, maintenance contracts |
+| Dokumente | Documents | `file-text` | `/documents` | plans, delivery notes, contracts |
+
+</div>
+
+Under "Mehr" / "More": Rechnungen / Invoices (`wallet`, `/invoices`), Support (`/support`), Einstellungen / Settings (`/settings`). "Rechnungen" is not one of the five because it is 66.7 px wide at 11 px and a five-item bar at 360 px holds 61 px per label; "Dokumente" (61.3 px) is the widest label that fits.
+
+## Other content
+
+<div role="region" aria-label="Other content" tabIndex={0} className="sample-table">
+
+| Topic | DE | EN |
+|---|---|---|
+| File import | Lieferscheine importieren; `lieferschein-2026-11.pdf` | Import delivery notes; `delivery-note-2026-11.pdf` |
+| Contracts | Pflegevertrag, Maschinenwartungsvertrag, Gewächshaus-Mietvertrag | maintenance contract, machine service contract, greenhouse lease |
+| Suppliers | Baustoffgroßhandels-AG, Baumschule Immergrund | Immergrund Nursery |
+| Monthly close | Monatsstand Oktober 2026 (project costs, frozen once a month) | October 2026 closing |
+| Invitation | Aylin Demir möchte beitreten | Aylin Demir would like to join |
+
+</div>
+
+## Extreme lengths
+
+<div role="region" aria-label="Extreme lengths" tabIndex={0} className="sample-table">
+
+| Use for | Text | Characters |
+|---|---|---|
+| Longest person | Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth | 51 |
+| Long greeting | Hallo, Marlene-Wilhelmine / Hello, Marlene-Wilhelmine | 25 |
+| Long customer | Kanzlei Lindenthal-Sonnenberger-Abendroth | 41 |
+| Longest customer | Kanzlei Lindenthal-Sonnenberger-Abendroth und Partner | 53 |
+| One word, long | Projektteammitgliederverwaltung | 31 |
+| One word, longer | Dachgartenpflegedienstleistungsvereinbarung | 43 |
+| One word, longest | Dachbegrünungskategorienverwaltungseinstellungen | 48 |
+| Shortest person | Ben Ito | 7 |
+
+</div>
+
+## Rules for contributors
+
+- Names, customers, projects and figures come from this page. A new one is added here first.
+- Every text has a German and an English form. A German text is at least as long as the one it replaces, and a story that tests a long text takes it from *Extreme lengths*.
+- A text that says where a feature comes from gives the version only: `since X.Y`.
+- No real company, product or person, no bank details, no phone numbers, no street addresses.
+- An ID never looks like a reference to a request: two capital letters, a hyphen and one to three digits are not allowed. Invoice and ticket numbers have the forms above.
+- Two or more people in one story come from the team. A single generic name (Alex Example, John Doe) may stay in a form value.
+- The logo, the mark and the figures are served by this Storybook only. They are not in the package. On dark surfaces use `logo-dark.svg`, `mark-dark.svg` and `figure-on-dark.svg`; `portrait.svg` is a person's photo.
+- The figure is decoration: `alt=""`. The logo is named `Farnholm`.

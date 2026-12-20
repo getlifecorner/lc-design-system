@@ -29,10 +29,10 @@ export type AlertVariant = 'success' | 'error' | 'warning' | 'info';
 
 /**
  * Layout of the projected actions (`slot="action"`).
- * - `inline`: one action right of the body, vertically centred (3.2); from
- *   16rem to 30rem inside the border (alerts of 258–481 px at 100 % text,
+ * - `inline`: one action right of the body, vertically centred (since 3.2);
+ *   from 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text,
  *   514–961 px at 200 %) a button action takes its own row below the text,
- *   lined up with it, at its natural width (3.35)
+ *   lined up with it, at its natural width (since 3.35)
  * - `stacked`: the actions in their own row below the title and message;
  *   below 576 px of alert width one per line at full width, 8 px apart,
  *   from 576 px side by side at their natural width
@@ -43,16 +43,16 @@ export type AlertVariant = 'success' | 'error' | 'warning' | 'info';
 export type AlertActionsLayout = 'inline' | 'stacked';
 
 /**
- * Role of the alert (3.43): `alert` (assertive), `status` (polite), or
+ * Role of the alert (since 3.43): `alert` (assertive), `status` (polite), or
  * `alertdialog` for a blocking question with focus handling.
  */
 export type AlertRole = 'alert' | 'status' | 'alertdialog';
 
 /**
- * Fill of an `lc-alert` (3.62): `tint` lets the page show through the
+ * Fill of an `lc-alert` (since 3.62): `tint` lets the page show through the
  * variant's translucent tint; `solid` lays that tint over the opaque
- * `--color-floating-bar-surface`, with the floating bar's shadow, for an
- * alert that floats over scrolling content.
+ * `--color-floating-bar-surface`, with the floating bar's shadow, for an alert
+ * that floats over scrolling content.
  */
 export type AlertSurface = 'tint' | 'solid';
 
@@ -70,29 +70,29 @@ let nextAlertId = 0;
  *   dismissed alert can be shown again
  * - Content projection for custom body
  * - Action slot for a button rendered right of the body (e.g. retry), or
- *   several actions stacked below it (`actionsLayout="stacked"`); 3.12: a text
- *   link (`<a slot="action" href="…">`) as the one way forward gets a
- *   44 × 44 px target, link colour, an underline and a focus ring
- * - 3.35: from 16rem to 30rem inside the border (alerts of 258–481 px at
- *   100 % text, 514–961 px at 200 %) an inline button action takes its own
- *   row below the text, lined up with it, at its natural width, so the
- *   message keeps about 200 px beside the ×
- * - 3.13.1: narrow layout below 16rem inside the border (alerts under 258 px
- *   at 100 % text, 514 px at 200 %): the icon shares the first row with the
+ *   several actions stacked below it (`actionsLayout="stacked"`); since 3.12: a
+ *   text link (`<a slot="action" href="…">`) as the one way forward gets a 44 ×
+ *   44 px target, link colour, an underline and a focus ring
+ * - Since 3.35: from 16rem to 30rem inside the border (alerts of 258–481 px at
+ *   100 % text, 514–961 px at 200 %) an inline button action takes its own row
+ *   below the text, lined up with it, at its natural width, so the message
+ *   keeps about 200 px beside the ×
+ * - Since 3.13.1: narrow layout below 16rem inside the border (alerts under 258
+ *   px at 100 % text, 514 px at 200 %): the icon shares the first row with the
  *   title, message and actions take the full width below, the padding is one
- *   density step smaller (`--lc-density-padding-sm`), and long words
- *   hyphenate (`hyphens: auto`, needs the page's `lang`) or break instead of
- *   leaving the box
+ *   density step smaller (`--lc-density-padding-sm`), and long words hyphenate
+ *   (`hyphens: auto`, needs the page's `lang`) or break instead of leaving the
+ *   box
  * - The variant icon is decorative unless `iconAriaLabel` names it (the
  *   title and the colour carry the tone; no built-in English word)
  * - Accessible: `role="alert"` for error / warning, `role="status"` otherwise
- * - 3.43: `role="alertdialog"` for a blocking question (named by the title,
- *   described by the message, focused when it shows, focus returned when it
- *   hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
+ * - Since 3.43: `role="alertdialog"` for a blocking question (named by the
+ *   title, described by the message, focused when it shows, focus returned when
+ *   it hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
  *   `--lc-alert-fg` and `--lc-alert-icon` (on the alert or any ancestor)
- * - 3.62: `surface="solid"` for an alert that floats over scrolling content
- *   (a bar above the bottom nav): opaque, with the floating bar's shadow
- *   (hook `--lc-alert-shadow`, read only with `solid`; `none` drops it)
+ * - Since 3.62: `surface="solid"` for an alert that floats over scrolling
+ *   content (a bar above the bottom nav): opaque, with the floating bar's
+ *   shadow (hook `--lc-alert-shadow`, read only with `solid`; `none` drops it)
  *
  * @example
  * ```html
@@ -130,8 +130,8 @@ let nextAlertId = 0;
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.tabindex]': 'isDialog() ? -1 : null',
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
@@ -153,8 +153,8 @@ export class AlertComponent {
   protected readonly contentId = `${this.idBase}-content`;
 
   constructor() {
-    // 3.43: focus moves into a shown alertdialog and back to the opener when
-    // it hides. Browser only; nothing runs in prerendering.
+    // Since 3.43: focus moves into a shown alertdialog and back to the opener
+    // when it hides. Browser only; nothing runs in prerendering.
     effect(() => {
       const shown = this.visible() && this.isDialog();
       untracked(() => this.onDialogShown(shown));
@@ -170,8 +170,8 @@ export class AlertComponent {
   variant = input<AlertVariant>('info');
 
   /**
-   * Alert title (optional). 3.55: the host keeps no `title` attribute, so a
-   * static `title="…"` shows no browser tooltip over the whole component.
+   * Alert title (optional). Since 3.55: the host keeps no `title` attribute, so
+   * a static `title="…"` shows no browser tooltip over the whole component.
    * @default undefined
    */
   title = input<string>();
@@ -202,12 +202,12 @@ export class AlertComponent {
 
   /**
    * Layout of the projected actions (`slot="action"`): `inline` — one action
-   * right of the body (3.2); from 16rem to 30rem inside the border (alerts of
-   * 258–481 px at 100 % text, 514–961 px at 200 %) a button action takes its
-   * own row below the text, lined up with it, at its natural width (3.35);
-   * `stacked` — the actions in their own row below
-   * the title and message, one per line at full width and 8 px apart below
-   * 576 px of alert width, side by side at their natural width from there.
+   * right of the body (since 3.2); from 16rem to 30rem inside the border
+   * (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button action
+   * takes its own row below the text, lined up with it, at its natural width
+   * (since 3.35); `stacked` — the actions in their own row below the title and
+   * message, one per line at full width and 8 px apart below 576 px of alert
+   * width, side by side at their natural width from there.
    * @default 'inline'
    */
   actionsLayout = input<AlertActionsLayout>('inline');
@@ -227,25 +227,25 @@ export class AlertComponent {
   closeAriaLabel = input('Close alert');
 
   /**
-   * Role of the alert (3.43, usm-x row 7). Unset: `alert` for error and
-   * warning, `status` otherwise (as before). `alertdialog` is a blocking
-   * question. It is named by the title (`aria-labelledby`; without a title by
-   * `ariaLabel`) and described by the message (`aria-describedby`), it is not
-   * a live region, focus moves to it when it shows, and focus returns to the
-   * element that had it when the alert hides or is destroyed. Put the
-   * decisions in `slot="action"`.
+   * Role of the alert (since 3.43). Unset: `alert` for error and warning,
+   * `status` otherwise (as before). `alertdialog` is a blocking question. It is
+   * named by the title (`aria-labelledby`; without a title by `ariaLabel`) and
+   * described by the message (`aria-describedby`), it is not a live region,
+   * focus moves to it when it shows, and focus returns to the element that had
+   * it when the alert hides or is destroyed. Put the decisions in
+   * `slot="action"`.
    * @default undefined
    */
   role = input<AlertRole | undefined>(undefined);
 
   /**
-   * Fill (3.62, finance-intelligence fragen row 10). `tint`: the variant's
-   * translucent tint, as before. `solid`: the same tint laid over the opaque
-   * `--color-floating-bar-surface`, with the floating bar's shadow
-   * (`--shadow-floating-bar`, hook `--lc-alert-shadow`), for an alert that
-   * floats over scrolling content, e.g. a bar above the bottom nav. Nothing of
-   * the page shows through; contrast stays AA in every variant and theme.
-   * `--lc-alert-bg` is laid over the surface too.
+   * Fill (since 3.62). `tint`: the variant's translucent tint, as before.
+   * `solid`: the same tint laid over the opaque `--color-floating-bar-surface`,
+   * with the floating bar's shadow (`--shadow-floating-bar`, hook
+   * `--lc-alert-shadow`), for an alert that floats over scrolling content, e.g.
+   * a bar above the bottom nav. Nothing of the page shows through; contrast
+   * stays AA in every variant and theme. `--lc-alert-bg` is laid over the
+   * surface too.
    * @default 'tint'
    */
   surface = input<AlertSurface>('tint');
@@ -300,7 +300,7 @@ export class AlertComponent {
    */
   protected effectiveRole = computed(() => this.role() ?? (this.isUrgent() ? 'alert' : 'status'));
 
-  /** Whether the alert is a blocking question (`role="alertdialog"`, 3.43). */
+  /** Whether the alert is a blocking question (`role="alertdialog"`, since 3.43). */
   protected readonly isDialog = computed(() => this.role() === 'alertdialog');
 
   /**

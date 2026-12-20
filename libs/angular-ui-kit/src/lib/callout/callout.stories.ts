@@ -9,12 +9,12 @@ const meta: Meta<CalloutComponent> = {
     dismissible: { control: 'boolean' },
     icon: {
       control: 'text',
-      description: "3.3: icon name instead of the variant's default icon.",
+      description: "Since 3.3: icon name instead of the variant's default icon.",
     },
     iconAriaLabel: {
       control: 'text',
       description:
-        '3.3: accessible name of the icon (e.g. „Hinweis“). Unset = decorative icon (`aria-hidden`); the title and text carry the tone. The kit sets no default text.',
+        'Since 3.3: accessible name of the icon (e.g. „Hinweis“). Unset = decorative icon (`aria-hidden`); the title and text carry the tone. The kit sets no default text.',
     },
   },
 
@@ -26,7 +26,7 @@ Callout component for contextual information banners.
 
 **Key Features:**
 - Semantic variants (info, success, warning, error, neutral)
-- Auto-mapped variant icons; 3.3: \`icon\` overrides it, and it is decorative unless
+- Auto-mapped variant icons; since 3.3: \`icon\` overrides it, and it is decorative unless
   \`iconAriaLabel\` names it (no built-in English word)
 - Optional title text
 - Dismissible with close button (\`visible\` is two-way bindable to show it again)
@@ -89,22 +89,22 @@ export const NoTitle: Story = {
   }),
 };
 
-/** 3.3 (G-24): an own icon with a translated name. */
+/** Since 3.3: an own icon with a translated name. */
 export const NamedIcon: Story = {
-  name: 'Named icon (3.3)',
+  name: 'Named icon (since 3.3)',
   render: () => ({
-    template: `<lc-callout variant="neutral" icon="light-bulb" iconAriaLabel="Tipp" title="Gut zu wissen">Verträge werden aus Lastschriften erkannt.</lc-callout>`,
+    template: `<lc-callout variant="neutral" icon="light-bulb" iconAriaLabel="Tipp" title="Gut zu wissen">Pflegeverträge werden aus den Projekten übernommen.</lc-callout>`,
   }),
 };
 
-/** 3.27 (request 042): the dismiss button's ring, focused by the story. */
+/** Since 3.27: the dismiss button's ring, focused by the story. */
 export const KeyboardFocus: Story = {
   name: 'Keyboard Focus',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the dismiss button of an error callout is focused as Tab would focus it (in the story view). It shows the kit ring at full opacity: 2 px `--color-primary-500`, 2 px outside, 3.23:1 light and 9.54:1 dark on the error tint (the lowest of the tints; info 3.47 / 8.80), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the dismiss button of an error callout is focused as Tab would focus it (in the story view). It shows the kit ring at full opacity: 2 px `--color-primary-500`, 2 px outside, 3.23:1 light and 9.54:1 dark on the error tint (the lowest of the tints; info 3.47 / 8.80), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -117,14 +117,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** 3.27.1 (request 043, F-22): the dismiss button's 44 px hit area. */
+/** Since 3.27.1: the dismiss button's 44 px hit area. */
 export const TouchTargets: Story = {
   name: 'Touch Targets',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-22): the 24 px dismiss button has a 44 × 44 px hit area (WCAG 2.5.8), centred on it and without paint, so the button looks as before. The area stays inside the callout, 4 px from its top and 6 px from its end, with or without a title. Its ring is still drawn round the visible button.',
+          'Since 3.27.1: the 24 px dismiss button has a 44 × 44 px hit area (WCAG 2.5.8), centred on it and without paint, so the button looks as before. The area stays inside the callout, 4 px from its top and 6 px from its end, with or without a title. Its ring is still drawn round the visible button.',
       },
     },
   },

@@ -4,8 +4,8 @@ import { CardComponent } from '../card/card.component';
 
 /**
  * A labelled stand-in screenshot, 720 px wide (an SVG data URI): the kit ships
- * no binary assets, and the label says which file the browser chose (D-4).
- * Behind `type: 'image/avif'` the browser still picks and decodes it.
+ * no binary assets, and the label says which file the browser chose. Behind
+ * `type: 'image/avif'` the browser still picks and decodes it.
  */
 function shot(label: string, theme: 'light' | 'dark' = 'light', width = 720): string {
   // Every candidate keeps the 6 : 13 ratio of the 720 × 1560 shot.
@@ -27,7 +27,7 @@ function shot(label: string, theme: 'light' | 'dark' = 'light', width = 720): st
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const ALT = 'Startseite der App am Abend: Begrüßung „Guten Abend, Johanna“ und die Mitglieder der Familie.';
+const ALT = 'Startseite der App am Abend: Begrüßung „Guten Abend, Marlene“ und die Mitglieder des Teams.';
 
 const meta: Meta<PictureComponent> = {
   title: 'Data Display/Picture',
@@ -37,7 +37,7 @@ const meta: Meta<PictureComponent> = {
     docs: {
       description: {
         component: `
-A responsive image (3.39, life-os website-screenshots G-SS2): a native \`<picture>\` with sources, theme variants and
+A responsive image (since 3.39): a native \`<picture>\` with sources, theme variants and
 the intrinsic size that reserves the box before the image loads.
 
 **Key Features:**
@@ -252,7 +252,7 @@ export const LoadError: Story = {
   },
   render: () => ({
     props: {
-      alt: 'Startseite der App am Abend: Begrüßung ‚Guten Abend, Johanna‘, darunter die Mitglieder und der Hinweis, dass nichts zu tun ist.',
+      alt: 'Startseite der App am Abend: Begrüßung ‚Guten Abend, Marlene‘, darunter die Mitglieder und der Hinweis, dass nichts zu tun ist.',
     },
     template: `
       <div lang="de" style="max-width: 248px;">

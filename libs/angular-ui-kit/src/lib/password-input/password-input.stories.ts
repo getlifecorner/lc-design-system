@@ -24,7 +24,7 @@ const meta: Meta<PasswordInputComponent> = {
     invalid: {
       control: 'boolean',
       description:
-        '3.42 (usm-x row 9): marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
+        'Since 3.42: marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
     requiredIndicator: {
@@ -41,7 +41,7 @@ const meta: Meta<PasswordInputComponent> = {
       control: 'select',
       options: ['composition', 'length'],
       description:
-        'Meter scoring: `composition` (length + four character classes, 3.2) or `length` (NIST SP 800-63B: below minLength Weak, from it Fair, 1.5× Good, 2× Strong)',
+        'Meter scoring: `composition` (length + four character classes, since 3.2) or `length` (NIST SP 800-63B: below minLength Weak, from it Fair, 1.5× Good, 2× Strong)',
       table: { defaultValue: { summary: 'composition' } },
     },
     autocomplete: {
@@ -105,7 +105,7 @@ export const InvalidWithoutMessage: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 9): `invalid` gives the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
+          'Since 3.42: `invalid` gives the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
       },
     },
   },
@@ -175,7 +175,7 @@ export const SignupForm: Story = {
 
 /** Registration by NIST SP 800-63B: a length rule as helper text, no composition rules, a password manager saves it. */
 export const NewPasswordNist: Story = {
-  name: 'New Password, NIST Rule (SI-3)',
+  name: 'New Password, NIST Rule',
   args: {
     label: 'Password',
     placeholder: '',
@@ -188,7 +188,7 @@ export const NewPasswordNist: Story = {
 
 /** The meter scores length only (no character classes): Weak below 8, Fair from 8, Good from 12, Strong from 16. */
 export const LengthOnlyMeter: Story = {
-  name: 'Length-only Meter (SI-3)',
+  name: 'Length-only Meter',
   args: {
     label: 'New password',
     placeholder: '',
@@ -202,6 +202,6 @@ export const LengthOnlyMeter: Story = {
 
 /** Sign-in: the current password, filled by the password manager. */
 export const CurrentPassword: Story = {
-  name: 'Sign-in Password (SI-2)',
+  name: 'Sign-in Password',
   args: { label: 'Password', placeholder: '', autocomplete: 'current-password', name: 'password', enterkeyhint: 'go' },
 };

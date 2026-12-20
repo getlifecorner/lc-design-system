@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
-// Types only: a value import would load lc-sidenav eagerly (AS-18).
+// Types only: a value import would load lc-sidenav eagerly.
 import type { SidenavPosition, SidenavVariant } from '@lifecorner/angular-ui-kit/sidenav';
 import {
   currentItemParents,
@@ -13,15 +13,15 @@ import {
   sortNavigationItems,
 } from '@lifecorner/angular-ui-kit/internal/navigation';
 
-/** Label bar widths, cycled per row (design 002 §3). */
+/** Label bar widths, cycled per row. */
 const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
 
 /**
- * Stand-in for a docked `lc-sidenav` while it loads (3.6, AS-18): an inert
+ * Stand-in for a docked `lc-sidenav` while it loads (since 3.6): an inert
  * skeleton of the rail with exactly the sidenav's boxes — the same container,
  * width, logo block, rows, sections and expanded groups, built from the same
- * classes and the same box rules — so swapping it for the sidenav moves
- * nothing (CLS 0). Give it the sidenav's bindings.
+ * classes and the same box rules — so swapping it for the sidenav moves nothing
+ * (CLS 0). Give it the sidenav's bindings.
  *
  * Use it as the `@placeholder` of a `@defer (on viewport)` block. In the app
  * shell the navigation column is hidden below 1024 px, so on a phone the
@@ -44,15 +44,14 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * the block a container of definite width (the app shell's column is one):
  * in a shrink-to-fit container the sidenav's width follows its label text.
  *
- * Accessibility: the whole placeholder is `aria-hidden="true"` and `inert` —
- * no landmark, no tab stop, nothing announced, so focus can never be inside
- * it when it is swapped. The navigation landmark, the current item
+ * Accessibility: the whole placeholder is `aria-hidden="true"` and `inert` — no
+ * landmark, no tab stop, nothing announced, so focus can never be inside it
+ * when it is swapped. The navigation landmark, the current item
  * (`aria-current`) and the tab order arrive with `lc-sidenav`. Static, no
- * shimmer. The skeleton shapes are filled with
- * `--lc-sidenav-placeholder-fill`; the `--lc-sidenav-*` colour hooks apply as
- * on `lc-sidenav`: set them on the element or any ancestor (3.15), e.g. one
- * rule on an ancestor of both. A value on the element wins over an
- * ancestor's, and both win over `theme`.
+ * shimmer. The skeleton shapes are filled with `--lc-sidenav-placeholder-fill`;
+ * the `--lc-sidenav-*` colour hooks apply as on `lc-sidenav`: set them on the
+ * element or any ancestor (since 3.15), e.g. one rule on an ancestor of both. A
+ * value on the element wins over an ancestor's, and both win over `theme`.
  */
 @Component({
   selector: 'lc-sidenav-placeholder',
@@ -63,7 +62,7 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
   host: {
     class: 'lc-sidenav-container lc-sidenav-container--docked',
     '[class.lc-sidenav-container--open]': 'isOpen()',
-    // The theme's values sit on the host, as on lc-sidenav (019).
+    // The theme's values sit on the host, as on lc-sidenav.
     '[class.lc-sidenav-container--light]': "theme() === 'light'",
     '[class.lc-sidenav-container--dark]': "theme() === 'dark'",
     'aria-hidden': 'true',

@@ -15,12 +15,12 @@
 @use './tokens/size' as *;
 
 // Every colour token of the light theme: --color-*, --gradient-*, --shadow-*,
-// --elevation-*, --accent-line and --app-background-image (request 043, F-25).
-// The root rule below emits them, and `.lc-header--light` emits them a second
-// time: derived tokens (`--color-primary: var(--color-primary-500)`) resolve
-// where they are declared, so only the full set on the header gives its slot
-// content (buttons, links, the theme toggle, the account menu) the light
-// values inside a dark page.
+// --elevation-*, --accent-line and --app-background-image. The root rule below
+// emits them, and `.lc-header--light` emits them a second time: derived tokens
+// (`--color-primary: var(--color-primary-500)`) resolve where they are
+// declared, so only the full set on the header gives its slot content (buttons,
+// links, the theme toggle, the account menu) the light values inside a dark
+// page.
 @mixin -light-theme-colors {
   // ============================================================================
   // Colors - Primary
@@ -49,13 +49,13 @@
   --color-secondary-700: #{$color-secondary-700};
   --color-secondary-800: #{$color-secondary-800};
   --color-secondary-900: #{$color-secondary-900};
-  // Secondary data marks (progress fill, ring arc), not a text colour: at
-  // least 3:1 against the --color-surface-hover track and the page in both
-  // themes (request 036, F-11: the bar fill was secondary-500, 2.83:1).
+  // Secondary data marks (progress fill, ring arc), not a text colour: at least
+  // 3:1 against the --color-surface-hover track and the page in both themes
+  // (the bar fill was secondary-500, 2.83:1).
   --color-secondary-graphic: #{$color-secondary-600};
-  // 3.53 (request 074, designsprache-2 row 6): a neutral data mark (progress
-  // `color="neutral"`, a share that is neither good nor bad), not a text
-  // colour: 4.39:1 on the --color-surface-hover track, 4.83:1 on the surface.
+  // Since 3.53: a neutral data mark (progress `color="neutral"`, a share that
+  // is neither good nor bad), not a text colour: 4.39:1 on the
+  // --color-surface-hover track, 4.83:1 on the surface.
   --color-neutral-graphic: #{$color-neutral-500};
 
   // ============================================================================
@@ -99,9 +99,9 @@
   --color-accent-red: #{$color-accent-red};
   --color-accent-rust: #{$color-accent-rust};
   --color-accent-violet: #{$color-accent-violet};
-  // 3.43 (usm-x row 8): a yellow between warning and neutral for severity
-  // scales; an ink, border or mark (4.75:1 on white), its tint 16 %
-  // (`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`).
+  // Since 3.43: a yellow between warning and neutral for severity scales; an
+  // ink, border or mark (4.75:1 on white), its tint 16 % (`color-mix(in srgb,
+  // var(--color-accent-yellow) 16%, transparent)`).
   --color-accent-yellow: #{$color-accent-yellow};
 
   // ============================================================================
@@ -128,10 +128,10 @@
   //   surface-raised   menus, popovers (white + elevation in light)
   //   surface-sunken   recessed strips inside a card: table heads, meta, code
   //
-  // 3.3 ("Weite", LK-1/LK-11): the light page is a white SKY (was neutral-100
+  // Since 3.3 ("Weite"): the light page is a white SKY (was neutral-100
   // #f3f4f6). Cards on it carry the teal hairline border instead of relying on
-  // a darker page; the sky fades into --color-background-low towards the
-  // bottom of the page through --app-background-image.
+  // a darker page; the sky fades into --color-background-low towards the bottom
+  // of the page through --app-background-image.
   --color-background: #ffffff;
   --color-background-low: #f6fafb;
   // The sky. Apply on the app shell / <body> with `background-color:
@@ -147,7 +147,7 @@
   --color-sidebar: #{$color-neutral-50};
   --color-surface-hover: #{$color-neutral-100};
   // Selected item (nav pill, active row) and the ink that goes on it
-  // (3.3, LK-11: was primary-50 #f0f8fa; #144f5b on #e0f1f4 is 7.85:1).
+  // (since 3.3, was primary-50 #f0f8fa; #144f5b on #e0f1f4 is 7.85:1).
   --color-surface-selected: #{$color-primary-100};
   --color-on-surface-selected: #{$color-primary-700};
   --color-surface-muted: #{$color-neutral-50};
@@ -156,7 +156,7 @@
   // Text
   --color-text-primary: #{$color-neutral-900};
   --color-text-secondary: #{$color-neutral-600};
-  // 3.3 (LK-11): #5c6672, was neutral-500 #6b7280. The old value measured
+  // Since 3.3: #5c6672, was neutral-500 #6b7280. The old value measured
   // 4.16–4.44:1 on the tinted "Weite" surfaces (soft cards, muted tiles, land,
   // the old #f3f4f6 page); #5c6672 holds 4.5:1 on every light surface.
   --color-text-tertiary: #5c6672;
@@ -171,18 +171,18 @@
   --color-link-hover: #{$color-primary-700};
 
   // Borders — three weights: border (outer edge) > divider (between rows) >
-  // subtle (inner hairlines that should barely register).
-  // 3.3 (LK-11): the outer edge is the teal hairline #d7ebef (was
-  // neutral-300 #d1d5db). It is decorative; a boundary a user must find to
-  // operate a control (a form field) uses --color-field-border (≥ 3:1).
+  // subtle (inner hairlines that should barely register). Since 3.3: the outer
+  // edge is the teal hairline #d7ebef (was neutral-300 #d1d5db). It is
+  // decorative; a boundary a user must find to operate a control (a form field)
+  // uses --color-field-border (≥ 3:1).
   --color-border: #d7ebef;
   --color-border-strong: #{$color-primary-300};
   --color-divider: #{$color-neutral-200};
   --color-border-subtle: #{$color-neutral-100};
   // Hairlines between list rows and along a docked panel's edge.
   --color-hairline: #d7ebef;
-  // Form field boundary (SI-8, WCAG 1.4.11): #6b7280 is 4.83:1 on white,
-  // 4.39:1 on neutral-100. --color-border is 1.2:1 and decorative only.
+  // Form field boundary (WCAG 1.4.11): #6b7280 is 4.83:1 on white, 4.39:1 on
+  // neutral-100. --color-border is 1.2:1 and decorative only.
   --color-field-border: #{$color-neutral-500};
 
   // Brand alias (some components reference bare --color-primary)
@@ -231,7 +231,7 @@
   // that renders a semantic as *text* must use these instead.
   --color-on-primary-subtle: #{$color-primary-700};
   --color-on-success-subtle: #{$color-success-dark};
-  // 3.3 (HS-5): #855a22, was warning-dark #9b6b2b, which measured 4.25:1 on
+  // Since 3.3: #855a22, was warning-dark #9b6b2b, which measured 4.25:1 on
   // --color-warning-subtle (a warning badge failed 1.4.3); now 5.52:1.
   --color-on-warning-subtle: #855a22;
   --color-on-error-subtle: #{$color-error-dark};
@@ -250,13 +250,13 @@
   // DS2.0 Visual Primitives (light-tuned values of the dark primitives)
   // ============================================================================
   --accent-line: linear-gradient(90deg, #{$color-primary-500}, transparent);
-  // 3.44 (request 064, usm-x rows 17 and 26): the brand tile, its glow, the
-  // subtle tile and the outline wash derive from the --color-primary-* scale,
-  // so a customer theme written on <html> or a `.lc-theme-*` scope recolours
-  // them. They resolve where they are declared: a subtree that re-points only
-  // the scale must re-declare these four too. Same render as before:
-  // rgba(32, 132, 151, .18) glow, #84c7d4 → #1a6a79 tile,
-  // rgba(32, 132, 151, .14) subtle tile, rgba(132, 199, 212, .06) wash.
+  // Since 3.44: the brand tile, its glow, the subtle tile and the outline wash
+  // derive from the --color-primary-* scale, so a customer theme written on
+  // <html> or a `.lc-theme-*` scope recolours them. They resolve where they are
+  // declared: a subtree that re-points only the scale must re-declare these
+  // four too. Same render as before: rgba(32, 132, 151, .18) glow, #84c7d4 →
+  // #1a6a79 tile, rgba(32, 132, 151, .14) subtle tile, rgba(132, 199, 212, .06)
+  // wash.
   --shadow-brand-glow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 18%, transparent);
   --shadow-glow: 0 0 24px rgba(32, 132, 151, 0.10);
   --gradient-text: linear-gradient(100deg, #{$color-primary-500}, #{$color-primary-600} 55%, #{$color-accent-violet});
@@ -266,14 +266,14 @@
   --color-primary-wash: color-mix(in srgb, var(--color-primary-400) 6%, transparent);
 
   // ============================================================================
-  // "Weite" look (3.3: LK-1, LK-4, LK-5, LK-7, LK-10, LK-11)
+  // "Weite" look (since 3.3)
   // ============================================================================
-  // Overline text above a page title (the date on Today, section labels):
-  // 7.85:1 on the sky, 7.27:1 on the soft fills.
+  // Overline text above a page title (the date on an overview page, section labels): 7.85:1
+  // on the sky, 7.27:1 on the soft fills.
   --color-overline: #{$color-primary-700};
 
-  // Soft next-step card fills (lc-next-step-card, LK-4). No border, no rail;
-  // text on them stays primary / secondary / tertiary ink.
+  // Soft next-step card fills (lc-next-step-card). No border, no rail; text on
+  // them stays primary / secondary / tertiary ink.
   --color-next-step-soft-neutral: #f2f6f7;
   --color-next-step-soft-primary: #e6f3f6;
   --color-next-step-soft-success: #eef4ea;
@@ -284,15 +284,15 @@
   --color-bubble-ring: #{$color-primary-200};
   --color-bubble-icon: #{$color-primary-600};
 
-  // Muted "coming soon" tile (LK-10): fill, dashed border, decorative icon.
-  // Its text uses --color-text-secondary (7.14:1).
+  // Muted "coming soon" tile: fill, dashed border, decorative icon. Its text
+  // uses --color-text-secondary (7.14:1).
   --color-muted-tile: #f6f9fa;
   --color-muted-tile-border: #e3eef1;
   --color-muted-tile-icon: #{$color-neutral-500};
 
-  // Horizon block (.lc-horizon, LK-1): the line, the land (top to bottom),
-  // the sun (centre to rim), its ring and halo. Decorative; never behind text
-  // except the compact footer on the land (link 5.50:1 on --color-land-1).
+  // Horizon block (.lc-horizon): the line, the land (top to bottom), the sun
+  // (centre to rim), its ring and halo. Decorative; never behind text except
+  // the compact footer on the land (link 5.50:1 on --color-land-1).
   --color-horizon-line: #{$color-primary-400};
   --color-land-1: #e9f3f5;
   --color-land-2: #f4f8f9;
@@ -303,8 +303,8 @@
   --color-sun-ring: #{$color-primary-100};
   --color-sun-halo: rgba(163, 213, 223, 0.3);
 
-  // Member colours (LK-7): one per household member in join order, with
-  // white initials (--color-on-member, 4.62–8.87:1). The same in both themes.
+  // Member colours: one per team member in join order, with white initials
+  // (--color-on-member, 4.62–8.87:1). The same in both themes.
   --color-member-1: #{$color-member-1};
   --color-member-2: #{$color-member-2};
   --color-member-3: #{$color-member-3};
@@ -313,7 +313,7 @@
   --color-member-6: #{$color-member-6};
   --color-on-member: #ffffff;
 
-  // Floating bottom bar (lc-bottom-nav variant="floating", LK-5).
+  // Floating bottom bar (lc-bottom-nav variant="floating").
   --color-floating-bar-surface: #ffffff;
   --color-floating-bar-border: #{$color-neutral-200};
   --shadow-floating-bar: 0 10px 30px -10px rgba(13, 53, 61, 0.28);
@@ -322,8 +322,8 @@
   // teal-tinted drop.
   --shadow-auth-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 30px 60px -30px rgba(13, 53, 61, 0.25);
 
-  // Skeleton fill and its shimmer highlight (AS-7): visible on the white sky
-  // and on white cards (the surface tokens are 1.04:1 there).
+  // Skeleton fill and its shimmer highlight: visible on the white sky and on
+  // white cards (the surface tokens are 1.04:1 there).
   --color-skeleton: #e6eff1;
   --color-skeleton-highlight: #f2f7f8;
 
@@ -353,9 +353,9 @@
 }
 
 // Every light token: the colours above plus spacing, type, radius, motion and
-// sizes. Public since 3.43 (request 063, usm-x row 19), the counterpart of
-// `dark-theme-tokens`: include it in a selector of your own for a light
-// subtree. `:root` and `:root.light` emit it, unchanged.
+// sizes. Public since 3.43, the counterpart of `dark-theme-tokens`: include it
+// in a selector of your own for a light subtree. `:root` and `:root.light` emit
+// it, unchanged.
 @mixin light-theme-tokens {
   @include -light-theme-colors;
 
@@ -494,8 +494,8 @@
   --font-weight-bold: var(--typography-font-weight-bold);
   --line-height-tight: var(--typography-line-height-tight);
   --line-height-normal: var(--typography-line-height-normal);
-  // 3.48 (request 068, usm-x row 61): read by lc-textarea and lc-list, defined
-  // nowhere before (they inherited body's 1.5); now the same 1.5.
+  // Since 3.48: read by lc-textarea and lc-list, defined nowhere before (they
+  // inherited body's 1.5); now the same 1.5.
   --line-height-base: var(--line-height-normal);
   --line-height-relaxed: var(--typography-line-height-relaxed);
   --animation-timing-ease: var(--animation-easing-ease-in-out);
@@ -507,16 +507,15 @@
   @include light-theme-tokens;
 }
 
-// `<lc-header theme="light">` keeps the light palette inside a dark page
-// (request 043, F-25): its slot buttons and primary inks measured 1.05:1
-// (outline) and 1.59:1 (link) there; with the tokens re-declared they match a
-// light page (17.12:1, 6.21:1). A root-level token override does not reach
-// inside a themed header.
+// `<lc-header theme="light">` keeps the light palette inside a dark page: its
+// slot buttons and primary inks measured 1.05:1 (outline) and 1.59:1 (link)
+// there; with the tokens re-declared they match a light page (17.12:1, 6.21:1).
+// A root-level token override does not reach inside a themed header.
 //
-// `.lc-theme-light` (3.43, request 063, usm-x row 19): the same full colour
-// set on any element and its subtree, e.g. a light menu inside a dark rail.
-// Scopes nest (`.lc-theme-dark` inside it switches back). It paints no
-// background: the components inside paint their own.
+// `.lc-theme-light` (since 3.43): the same full colour set on any element and
+// its subtree, e.g. a light menu inside a dark rail. Scopes nest
+// (`.lc-theme-dark` inside it switches back). It paints no background: the
+// components inside paint their own.
 .lc-theme-light,
 .lc-header--light {
   @include -light-theme-colors;
@@ -527,57 +526,56 @@
   color-scheme: light;
 }
 
-// `<lc-sidenav theme="light">` on a dark page: the rail is light, but its
-// badges took the page's dark palette and measured 1.11–1.96:1 (request 051,
-// 050-f2). Re-declared on the badge host they match a light page (4.85–10.97:1).
-// Only the badge: the collapsed rail's label tooltip floats over the page and
-// keeps the page palette. A root-level token override does not reach inside.
+// `<lc-sidenav theme="light">` on a dark page: the rail is light, but its badges
+// took the page's dark palette and measured 1.11–1.96:1. Re-declared on the
+// badge host they match a light page (4.85–10.97:1). Only the badge: the
+// collapsed rail's label tooltip floats over the page and keeps the page
+// palette. A root-level token override does not reach inside.
 //
-// `lc-badge` in any slot of `lc-hero` (3.37, request 057, monatsstand row 1):
-// the hero's bands are fixed colours that don't follow the theme, so in dark
-// its badges' translucent dark fills measured 1.00–5.18:1 over them. With the
-// light tokens (opaque fills) every variant reaches 4.85:1 or more on every
-// band, in both themes. A no-op in light.
+// `lc-badge` in any slot of `lc-hero` (since 3.37): the hero's bands are fixed
+// colours that don't follow the theme, so in dark its badges' translucent dark
+// fills measured 1.00–5.18:1 over them. With the light tokens (opaque fills)
+// every variant reaches 4.85:1 or more on every band, in both themes. A no-op
+// in light.
 //
-// `lc-chip` in `lc-hero` (3.40, request 060, G-HV4): the same, for the same
-// reason (1.78–10.29:1 in dark before). `emphasis` and `quiet` follow the
-// band itself (chip styles).
+// `lc-chip` in `lc-hero` (since 3.40): the same, for the same reason
+// (1.78–10.29:1 in dark before). `emphasis` and `quiet` follow the band itself
+// (chip styles).
 .lc-sidenav-container--light .lc-sidenav__nav-badge,
 lc-hero lc-badge,
 lc-hero lc-chip {
   @include -light-theme-colors;
 }
 
-// `lc-note` in `lc-hero` (3.55, request 076, G-OP11, design D-8): a white card
-// on every band, in both themes (title 17.73:1, detail 7.55:1, chip 8.48:1 on
-// it). Its own block, not part of the list above, whose selectors are pinned
-// (theme-modes.spec). A no-op in light.
+// `lc-note` in `lc-hero` (since 3.55): a white card on every band, in both
+// themes (title 17.73:1, detail 7.55:1, chip 8.48:1 on it). Its own block, not
+// part of the list above, whose selectors are pinned (theme-modes.spec). A
+// no-op in light.
 lc-hero lc-note {
   @include -light-theme-colors;
 }
 
-// Fields on an `lc-hero` band (3.59, request 082 O2 and O2a): the dark field
-// (#1a2c3a) measured 1.08:1 on the bands and its border 1.77, a dark box
-// 1.05. The light field holds 4.38:1 or more on the dark bands (#fff of
-// lc-textarea and the boxes 4.58), its border #6b7280 3.48 or more on the
-// pastels. Texts, `*`, checked borders and box rings take the band's ink
-// (hero styles); the groups need no block (their texts are hero rules, their
-// boxes are lc-checkbox / lc-radio). Not inside a surface the hero knows (as
-// its rings). Its own block, not part of the list above (theme-modes.spec).
-// A no-op in light. 3.60 (request 083, 082-n1, D-1): lc-switch,
-// lc-datepicker, lc-combobox, lc-number-input and lc-search-input join it.
+// Fields on an `lc-hero` band (since 3.59): the dark field (#1a2c3a) measured
+// 1.08:1 on the bands and its border 1.77, a dark box 1.05. The light field
+// holds 4.38:1 or more on the dark bands (#fff of lc-textarea and the boxes
+// 4.58), its border #6b7280 3.48 or more on the pastels. Texts, `*`, checked
+// borders and box rings take the band's ink (hero styles); the groups need no
+// block (their texts are hero rules, their boxes are lc-checkbox / lc-radio).
+// Not inside a surface the hero knows (as its rings). Its own block, not part
+// of the list above (theme-modes.spec). A no-op in light. Since 3.60:
+// lc-switch, lc-datepicker, lc-combobox, lc-number-input and lc-search-input
+// join it.
 lc-hero :is(lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio, lc-switch, lc-datepicker, lc-combobox, lc-number-input, lc-search-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
   @include -light-theme-colors;
 }
 
-// Overlay panels of fields on an `lc-hero` band (3.60, request 083, 082-n1,
-// D-1): the select, combobox and datepicker panels live in the CDK overlay
-// container outside the hero, so the rule above can't reach them. The
-// component sets `lc-panel-on-band` on its open panel while its host sits on
-// a band (not in a surface): light field and light panel are one surface; a
-// dark panel under the light field measured as broken (082-n1). Kit-internal
-// class. Its own block (theme-modes.spec pins the lists above). A no-op in
-// light.
+// Overlay panels of fields on an `lc-hero` band (since 3.60): the select,
+// combobox and datepicker panels live in the CDK overlay container outside the
+// hero, so the rule above can't reach them. The component sets
+// `lc-panel-on-band` on its open panel while its host sits on a band (not in a
+// surface): light field and light panel are one surface; a dark panel under the
+// light field measured as broken. Kit-internal class. Its own block
+// (theme-modes.spec pins the lists above). A no-op in light.
 .lc-panel-on-band {
   @include -light-theme-colors;
 }

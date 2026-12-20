@@ -17,7 +17,7 @@
       <div class="lc-diff__headers">
         <span class="lc-diff__file-label">{{ oldLabel() }} → {{ newLabel() }}</span>
       </div>
-      <!-- A named tab stop, so the keyboard can scroll long lines (3.53, X-7). -->
+      <!-- A named tab stop, so the keyboard can scroll long lines (since 3.53). -->
       <div class="lc-diff__body" tabindex="0" role="region" [attr.aria-label]="inlineRegionName()">
         @for (line of filteredLines(); track $index) {
           <div
@@ -37,7 +37,7 @@
     </div>
   } @else {
     <!-- Side-by-side mode -->
-    <!-- Two named tab stops, old then new (3.53, X-7). -->
+    <!-- Two named tab stops, old then new (since 3.53). -->
     <div class="lc-diff__side-by-side">
       <div class="lc-diff__pane lc-diff__pane--left" tabindex="0" role="region" [attr.aria-label]="oldRegionName()">
         <div class="lc-diff__pane-header">{{ oldLabel() }}</div>

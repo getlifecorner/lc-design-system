@@ -75,10 +75,10 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   `fullWidth` button gets its own row at every width.
  * - `variant="soft"`: the tinted card of the "Weite" look; `actionsLayout`
  *   `stacked` for several equal-width actions; `titleTag` for a heading
- * - `actionsStyle="equal"` (3.16, BA-5): a question with two answers of the
+ * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
  *   same weight, both outline buttons in the primary tone, primary first
- * - `focusTitle()` (3.33): moves focus to the title (`tabindex="-1"`, out of
- *   the Tab order) after an action replaced the card's state, so focus
+ * - `focusTitle()` (since 3.33): moves focus to the title (`tabindex="-1"`, out
+ *   of the Tab order) after an action replaced the card's state, so focus
  *   doesn't fall back to the page (WCAG 2.4.3)
  *
  * The host is a size container (`container-type: inline-size`) and takes the
@@ -207,16 +207,16 @@ export class NextStepCardComponent implements AfterViewChecked {
   secondaryLabel = input<string>();
 
   /**
-   * Disables the secondary action (3.61, ST-9), like `primaryDisabled`: no
-   * `secondaryClick`, and it REQUIRES `secondaryDisabledReason` (a dev
-   * warning without one).
+   * Disables the secondary action (since 3.61), like `primaryDisabled`: no
+   * `secondaryClick`, and it REQUIRES `secondaryDisabledReason` (a dev warning
+   * without one).
    * @default false
    */
   secondaryDisabled = input<boolean>(false);
 
   /**
-   * Why the secondary action is disabled (3.61), reachable on the button as
-   * the primary's reason is (`lc-button` `disabledReason`).
+   * Why the secondary action is disabled (since 3.61), reachable on the button
+   * as the primary's reason is (`lc-button` `disabledReason`).
    * @default ''
    */
   secondaryDisabledReason = input<string>('');
@@ -258,13 +258,13 @@ export class NextStepCardComponent implements AfterViewChecked {
   private titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   /**
-   * Moves focus to the card's title (3.33), e.g. after an action replaced the
-   * card's state, so focus doesn't fall back to the page (WCAG 2.4.3). Gives
-   * the title `tabindex="-1"` first: it stays out of the Tab order. Call it
-   * after the new state has rendered, e.g.
-   * `afterNextRender(() => this.card().focusTitle(), { injector })` with
-   * `card = viewChild.required(NextStepCardComponent)`. Does nothing while no
-   * title is rendered.
+   * Moves focus to the card's title (since 3.33), e.g. after an action replaced
+   * the card's state, so focus doesn't fall back to the page (WCAG 2.4.3).
+   * Gives the title `tabindex="-1"` first: it stays out of the Tab order. Call
+   * it after the new state has rendered, e.g. `afterNextRender(() =>
+   * this.card().focusTitle(), { injector })` with `card =
+   * viewChild.required(NextStepCardComponent)`. Does nothing while no title is
+   * rendered.
    */
   focusTitle(): void {
     const title = this.titleEl()?.nativeElement;

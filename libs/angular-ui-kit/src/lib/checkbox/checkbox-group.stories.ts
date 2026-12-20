@@ -90,7 +90,7 @@ a checkbox wins over the group's.
     readonly: {
       control: 'boolean',
       description:
-        'Every checkbox in the group is read-only (3.42): full contrast, focusable, `aria-readonly="true"`; the value can’t change',
+        'Every checkbox in the group is read-only (since 3.42): full contrast, focusable, `aria-readonly="true"`; the value can’t change',
       table: { defaultValue: { summary: 'false' } },
     },
     orientation: {
@@ -184,7 +184,7 @@ export const Readonly: Story = {
     docs: {
       description: {
         story:
-          'A read-only group (3.42, usm-x row 10): `readonly` on the group makes every checkbox read-only, at full contrast and focusable; the value can’t change. Below, an editable group with one read-only item (`readonly` on the checkbox).',
+          'A read-only group (since 3.42): `readonly` on the group makes every checkbox read-only, at full contrast and focusable; the value can’t change. Below, an editable group with one read-only item (`readonly` on the checkbox).',
       },
     },
   },

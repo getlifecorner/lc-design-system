@@ -25,15 +25,15 @@ import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 
 let nextUniqueId = 0;
 
-/** Width of the overflow fade, and the room a focused tab keeps from it (3.45). */
+/** Width of the overflow fade, and the room a focused tab keeps from it (since 3.45). */
 const TAB_FADE_PX = 24;
 
 export type TabOrientation = 'horizontal' | 'vertical';
 
 /**
- * What `lc-tabs` renders (3.44). `panels`: tabs and their panels (as
- * before). `links`: a tab list of links for content shown elsewhere (a
- * router outlet); the kit renders no panels.
+ * What `lc-tabs` renders (since 3.44). `panels`: tabs and their panels (as
+ * before). `links`: a tab list of links for content shown elsewhere (a router
+ * outlet); the kit renders no panels.
  */
 export type TabsMode = 'panels' | 'links';
 
@@ -65,8 +65,8 @@ export class TabComponent {
 
   /**
    * Optional icon name (an `lc-icon` name), drawn 16 px before the label only
-   * when the parent `lc-tabs` has `showIcons` (3.45, backlog 064-n3); without
-   * it the icon is not rendered (as before), so existing layouts don't move.
+   * when the parent `lc-tabs` has `showIcons` (since 3.45); without it the icon
+   * is not rendered (as before), so existing layouts don't move.
    * @default undefined
    */
   readonly icon = input<string | undefined>();
@@ -84,8 +84,8 @@ export class TabComponent {
   readonly badgeVariant = input<BadgeVariant>('default');
 
   /**
-   * `mode="links"` (3.44, usm-x row 11): the tab's router link (`RouterLink`
-   * commands), e.g. `route="."` with `[queryParams]="{ tab: 'kosten' }"` and
+   * `mode="links"` (since 3.44): the tab's router link (`RouterLink` commands),
+   * e.g. `route="."` with `[queryParams]="{ tab: 'kosten' }"` and
    * `queryParamsHandling="merge"`, so a reload or a shared link lands on the
    * same tab. Needs the app's router. Wins over `href`. Ignored in `panels`.
    * @default null
@@ -106,29 +106,29 @@ export class TabComponent {
   readonly queryParamsHandling = input<QueryParamsHandling | null>(null);
 
   /**
-   * `mode="links"` without the router (3.44): a plain link. `route` wins.
+   * `mode="links"` without the router (since 3.44): a plain link. `route` wins.
    * @default ''
    */
   readonly href = input('');
 
   /**
-   * `mode="links"` (3.44): the app's current tab, `aria-selected="true"` and
-   * the selected look. Clicks don't change it: the app sets it from its URL
+   * `mode="links"` (since 3.44): the app's current tab, `aria-selected="true"`
+   * and the selected look. Clicks don't change it: the app sets it from its URL
    * (`?tab=`). If several tabs have it, the first wins.
    * @default false
    */
   readonly current = input(false);
 
   /**
-   * Id of the tab element (3.44), so an app panel can point at it with
-   * `aria-labelledby`. In `panels` mode the kit's own panel follows it.
-   * Empty: the generated `lc-tab-N`.
+   * Id of the tab element (since 3.44), so an app panel can point at it with
+   * `aria-labelledby`. In `panels` mode the kit's own panel follows it. Empty:
+   * the generated `lc-tab-N`.
    * @default ''
    */
   readonly tabId = input('');
 
   /**
-   * 3.48 (usm-x row 50): a kit tooltip on hover and keyboard focus of the tab
+   * Since 3.48: a kit tooltip on hover and keyboard focus of the tab
    * (`aria-describedby` while it shows). Not a native `title`, which never
    * shows on focus.
    * @default ''
@@ -136,35 +136,35 @@ export class TabComponent {
   readonly tooltip = input('');
 
   /**
-   * 3.48 (usm-x row 50): why a `disabled` tab can't be opened ("Wird im Rich
-   * Client bearbeitet"). It is the tab's tooltip, and the tab stays reachable
-   * by the arrow keys (`aria-disabled`, never selected or followed). Without
-   * it a disabled tab is skipped as before.
+   * Since 3.48: why a `disabled` tab can't be opened ("Wird im Rich Client
+   * bearbeitet"). It is the tab's tooltip, and the tab stays reachable by the
+   * arrow keys (`aria-disabled`, never selected or followed). Without it a
+   * disabled tab is skipped as before.
    * @default ''
    */
   readonly disabledReason = input('');
 
   /**
-   * 3.48 (usm-x row 50): quiet ink (tertiary, weight 400; 5.84:1 light, 7.31:1
-   * dark on the page) for a tab that names a place edited elsewhere. It is
-   * still selectable; the selected look wins. Since 3.50 hover keeps the
-   * muted ink (5.30:1 light, 6.65:1 dark on the hover fill); focus is as before.
+   * Since 3.48: quiet ink (tertiary, weight 400; 5.84:1 light, 7.31:1 dark on
+   * the page) for a tab that names a place edited elsewhere. It is still
+   * selectable; the selected look wins. Since 3.50 hover keeps the muted ink
+   * (5.30:1 light, 6.65:1 dark on the hover fill); focus is as before.
    * @default false
    */
   readonly muted = input(false);
 
   /**
-   * 3.48 (usm-x row 69): a quiet second text after the label, before the badge
-   * (12 px, tertiary ink), e.g. label "Ticket", hint "12 Status", badge
-   * "3 Treffer". Part of the tab's accessible name.
+   * Since 3.48: a quiet second text after the label, before the badge (12 px,
+   * tertiary ink), e.g. label "Ticket", hint "12 Status", badge "3 Treffer".
+   * Part of the tab's accessible name.
    * @default ''
    */
   readonly hint = input('');
 
-  /** 3.48: the arrow keys reach the tab: enabled, or disabled with a reason. */
+  /** Since 3.48: the arrow keys reach the tab: enabled, or disabled with a reason. */
   readonly reachable = computed(() => !this.disabled() || !!this.disabledReason());
 
-  /** 3.48: the tab's tooltip: the reason while disabled, else `tooltip`. */
+  /** Since 3.48: the tab's tooltip: the reason while disabled, else `tooltip`. */
   readonly tooltipText = computed(() => (this.disabled() ? this.disabledReason() : this.tooltip()));
 
   /**
@@ -185,7 +185,7 @@ export class TabComponent {
    */
   readonly panelId = `lc-tabpanel-${this.id}`;
 
-  /** Id of the tab element: `tabId`, or the generated id (3.44). */
+  /** Id of the tab element: `tabId`, or the generated id (since 3.44). */
   readonly elementId = computed(() => this.tabId() || this.id);
 
   /**
@@ -206,13 +206,13 @@ export class TabComponent {
  *   selection and DOM focus
  * - Lazy content rendering per tab
  * - Optional badge per tab (counts or status labels)
- * - 3.44: a horizontal tab list scrolls on its own when the tabs don't fit
- *   (WCAG 1.4.10), the selected tab is scrolled into view, and the focus ring
- *   is drawn inside the tab
- * - 3.44 (usm-x row 11): `mode="links"`, a tab list of links (`route` +
- *   `queryParams`, or `href`) for content rendered elsewhere, such as a router
- *   outlet; the app marks the `current` tab and wraps its outlet in
- *   `<div role="tabpanel" [id]="panelId" [attr.aria-labelledby]="currentTabId">`
+ * - Since 3.44: a horizontal tab list scrolls on its own when the tabs don't
+ *   fit (WCAG 1.4.10), the selected tab is scrolled into view, and the focus
+ *   ring is drawn inside the tab
+ * - Since 3.44: `mode="links"`, a tab list of links (`route` + `queryParams`, or
+ *   `href`) for content rendered elsewhere, such as a router outlet; the app
+ *   marks the `current` tab and wraps its outlet in `<div role="tabpanel"
+ *   [id]="panelId" [attr.aria-labelledby]="currentTabId">`
  *
  * @example
  * ```html
@@ -257,46 +257,46 @@ export class TabsComponent {
   readonly selectedIndexInput = input<number | undefined>(undefined);
 
   /**
-   * What the tabs render (3.44, usm-x row 11). `'links'`: a tab list of links
-   * for content shown elsewhere (a router outlet), with `role="tablist"` and
+   * What the tabs render (since 3.44). `'links'`: a tab list of links for
+   * content shown elsewhere (a router outlet), with `role="tablist"` and
    * `role="tab"` links; each `lc-tab` takes `route` (+ `queryParams`,
    * `queryParamsHandling`) or `href`. The kit renders no panels, the `lc-tab`
-   * with `current` is the current tab (`aria-selected`), clicks only
-   * navigate, and `selectedIndex` is ignored. Arrow keys, Home and End move
-   * the focus (manual activation: a route load has latency); Enter or Space
-   * follows the link. Wrap the outlet in `<div role="tabpanel" [id]="panelId">`
-   * labelled by the current tab's `tabId`.
+   * with `current` is the current tab (`aria-selected`), clicks only navigate,
+   * and `selectedIndex` is ignored. Arrow keys, Home and End move the focus
+   * (manual activation: a route load has latency); Enter or Space follows the
+   * link. Wrap the outlet in `<div role="tabpanel" [id]="panelId">` labelled by
+   * the current tab's `tabId`.
    * @default 'panels'
    */
   readonly mode = input<TabsMode>('panels');
 
   /**
-   * `mode="links"` (3.44): the `aria-controls` of every tab, the id of the
-   * element that shows the tab content. Empty renders no attribute.
+   * `mode="links"` (since 3.44): the `aria-controls` of every tab, the id of
+   * the element that shows the tab content. Empty renders no attribute.
    * @default ''
    */
   readonly panelId = input('');
 
   /**
-   * Renders each `lc-tab` `icon` (16 px, decorative) before its label (3.45,
-   * backlog 064-n3); a tab grows by 24 px (icon and gap). Off: icons are not
+   * Renders each `lc-tab` `icon` (16 px, decorative) before its label
+   * (since 3.45); a tab grows by 24 px (icon and gap). Off: icons are not
    * rendered, as before.
    * @default false
    */
   readonly showIcons = input(false);
 
   /**
-   * 3.48 (usm-x row 49): accessible name of the `role="tablist"` ("Facetten"),
-   * in both modes. Empty renders no `aria-label`.
+   * Since 3.48: accessible name of the `role="tablist"` ("Facetten"), in both
+   * modes. Empty renders no `aria-label`.
    * @default ''
    */
   readonly ariaLabel = input('');
 
   /**
-   * 3.48 (usm-x row 51): `mode="links"`: route tabs navigate with
-   * `replaceUrl` (`RouterLink.replaceUrl`), so the browser's Back leaves the
-   * tool instead of walking back through its tabs. A Ctrl/Cmd/Shift or middle
-   * click stays the browser's. `href` tabs ignore it.
+   * Since 3.48: `mode="links"`: route tabs navigate with `replaceUrl`
+   * (`RouterLink.replaceUrl`), so the browser's Back leaves the tool instead of
+   * walking back through its tabs. A Ctrl/Cmd/Shift or middle click stays the
+   * browser's. `href` tabs ignore it.
    * @default false
    */
   readonly replaceUrl = input(false);
@@ -317,10 +317,10 @@ export class TabsComponent {
    */
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 
-  /** The `role="tablist"` element of either mode (3.44: scrolls the selected tab into view). */
+  /** The `role="tablist"` element of either mode (since 3.44: scrolls the selected tab into view). */
   private readonly listElement = viewChild<ElementRef<HTMLElement>>('tabListEl');
 
-  /** `mode="links"` (3.44): index of the current tab, the first with `current`; -1 if none. */
+  /** `mode="links"` (since 3.44): index of the current tab, the first with `current`; -1 if none. */
   protected readonly currentIndex = computed(() => this.tabs().findIndex((tab) => tab.current()));
 
   /** `mode="links"`: index of the focused link while the focus is in the list, else `null`. */
@@ -341,12 +341,12 @@ export class TabsComponent {
     'lc-tabs__list': true,
     'lc-tabs--horizontal': this.orientation() === 'horizontal',
     'lc-tabs--vertical': this.orientation() === 'vertical',
-    // 3.45 (backlog 064-n6): an overflowing horizontal list fades the side(s) that hide tabs.
+    // Since 3.45: an overflowing horizontal list fades the side(s) that hide tabs.
     'lc-tabs__list--fade-start': this.fadeStart(),
     'lc-tabs__list--fade-end': this.fadeEnd(),
   }));
 
-  /** 3.45: tabs hidden before the list's start / after its end (horizontal, overflowing). */
+  /** Since 3.45: tabs hidden before the list's start / after its end (horizontal, overflowing). */
   private readonly fadeStart = signal(false);
   private readonly fadeEnd = signal(false);
 
@@ -372,7 +372,7 @@ export class TabsComponent {
       }
     });
 
-    // 3.44 (WCAG 1.4.10): a horizontal list scrolls; keep the selected (or,
+    // Since 3.44 (WCAG 1.4.10): a horizontal list scrolls; keep the selected (or,
     // in links mode, the current) tab fully in view after the first render and
     // when it changes. Only `scrollLeft`: `scrollIntoView` would scroll the page.
     afterRenderEffect(() => {
@@ -395,10 +395,10 @@ export class TabsComponent {
     });
   }
 
-  /** Re-scrolls when the list or a tab changes size (3.44). */
+  /** Re-scrolls when the list or a tab changes size (since 3.44). */
   private resizeObserver?: ResizeObserver;
 
-  /** The list that has the scroll and focus listeners (3.45). */
+  /** The list that has the scroll and focus listeners (since 3.45). */
   private listenedList?: HTMLElement;
 
   private observeSizes(list: HTMLElement | undefined): void {
@@ -416,9 +416,9 @@ export class TabsComponent {
   }
 
   /**
-   * 3.45 (backlog 064-n6): scroll updates the fades; a focused tab scrolls
-   * fully in, clear of the fade. In code, not in the template: no listener
-   * markup in prerendered HTML.
+   * Since 3.45: scroll updates the fades; a focused tab scrolls fully in, clear
+   * of the fade. In code, not in the template: no listener markup in
+   * prerendered HTML.
    */
   private listen(list: HTMLElement | undefined): void {
     if (list === this.listenedList) return;
@@ -436,7 +436,7 @@ export class TabsComponent {
     if (tab instanceof HTMLElement) this.scrollTabIntoView(tab);
   };
 
-  /** Sets the fade classes from the horizontal list's scroll position (3.45). */
+  /** Sets the fade classes from the horizontal list's scroll position (since 3.45). */
   private updateFade(): void {
     const list = this.listenedList;
     let start = false;
@@ -463,7 +463,8 @@ export class TabsComponent {
 
   /**
    * Scrolls `tab` fully into the horizontal list, plus the fade's 24 px when
-   * the list overflows (3.45), so no tab ends under a fade; `scrollLeft` only.
+   * the list overflows (since 3.45), so no tab ends under a fade; `scrollLeft`
+   * only.
    */
   private scrollTabIntoView(tab: HTMLElement): void {
     const list = this.listElement()?.nativeElement;
@@ -489,7 +490,7 @@ export class TabsComponent {
    * get no tabindex: an `<a>` without `href` is not focusable.
    */
   protected linkTabIndex(index: number): number | null {
-    // 3.48: a disabled tab with a reason is in the roving order (tabindex -1)
+    // Since 3.48: a disabled tab with a reason is in the roving order (tabindex -1)
     if (!this.tabs()[index]?.reachable()) return null;
     return index === (this.focusedLink() ?? this.linkStop()) ? 0 : -1;
   }
@@ -522,7 +523,7 @@ export class TabsComponent {
     const from = links.indexOf(event.target as HTMLElement);
     if (from < 0) return;
     const horizontal = this.orientation() === 'horizontal';
-    // 3.48: disabled tabs with a reason are reached too (focus only)
+    // Since 3.48: disabled tabs with a reason are reached too (focus only)
     const enabled = (i: number) => !!this.tabs()[i]?.reachable();
     const step = (start: number, direction: 1 | -1): number => {
       for (let n = 1; n <= links.length; n++) {
@@ -578,10 +579,10 @@ export class TabsComponent {
   }
 
   /**
-   * Handle keyboard navigation (automatic activation: focus and selection
-   * move together). 3.48 (usm-x row 50): a disabled tab with a
-   * `disabledReason` takes the focus (its tooltip shows) but not the
-   * selection; the next key moves on from the focused tab.
+   * Handle keyboard navigation (automatic activation: focus and selection move
+   * together). Since 3.48: a disabled tab with a `disabledReason` takes the
+   * focus (its tooltip shows) but not the selection; the next key moves on from
+   * the focused tab.
    */
   handleKeyDown(event: KeyboardEvent): void {
     const tabs = this.tabList();

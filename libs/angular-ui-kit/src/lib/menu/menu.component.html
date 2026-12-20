@@ -1,5 +1,5 @@
 <div class="lc-menu">
-  <!-- Trigger slot (3.50: none in an inline menu) -->
+  <!-- Trigger slot (since 3.50: none in an inline menu) -->
   @if (!inline()) {
     <div class="lc-menu__trigger">
       <ng-content select="[trigger]" />
@@ -8,7 +8,7 @@
 
   <!-- Dropdown menu -->
   @if (overlayOrigin(); as origin) {
-    <!-- 3.48 (usm-x row 53): the panel in an overlay at an element or a point -->
+    <!-- Since 3.48: the panel in an overlay at an element or a point -->
     <ng-template
       cdkConnectedOverlay
       [cdkConnectedOverlayOrigin]="origin"
@@ -27,7 +27,7 @@
   }
 
   <ng-template #panel>
-    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- 3.51: Tab bubbles from the focused items and controls (popupControls) -->
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- since 3.51 Tab bubbles from the focused items and controls (popupControls) -->
     <div
       #dropdown
       class="lc-menu__dropdown"
@@ -57,7 +57,7 @@
       <!-- Optional header slot (outside the menu role: it is not an item) -->
       <ng-content select="[header]" />
 
-      <!-- 3.51 (071-n4): a popup with control rows wraps its parts and rows in
+      <!-- Since 3.51: a popup with control rows wraps its parts and rows in
            a body (the scroller of a capped or overlay panel). -->
       @if (segmentedPopup()) {
         <div #body class="lc-menu__body" (focusin)="onBodyFocusIn($event)">
@@ -67,7 +67,7 @@
         <ng-container [ngTemplateOutlet]="parts" />
       }
 
-      <!-- 3.48 (usm-x row 55): the busy row, outside role="menu"; its status
+      <!-- Since 3.48: the busy row, outside role="menu"; its status
            text arrives one frame after the row, so it is announced -->
       @if (loading()) {
         <div class="lc-menu__loading">
@@ -81,7 +81,7 @@
     </div>
   </ng-template>
 
-  <!-- Menu items. 3.50: one part, or (inline with control rows; 3.51: or a
+  <!-- Menu items. Since 3.50: one part, or (inline with control rows; since 3.51: or a
        popup with `popupControls`) the parts between the rows and the rows
        themselves, outside role="menu". -->
   <ng-template #parts>
@@ -113,7 +113,7 @@
         >
           @for (item of segment.items; track item.id; let i = $index) {
             @if (item.children) {
-              <!-- Section (3.43): a heading and its items. The heading names the
+              <!-- Section (since 3.43): a heading and its items. The heading names the
                    group and is hidden itself, so it is not read twice. -->
               <div
                 class="lc-menu__section"
@@ -124,7 +124,7 @@
                 <div class="lc-menu__section-heading" [id]="headingId(segment.offset + i)" aria-hidden="true">{{ item.label }}</div>
                 @for (member of item.children; track member.id) {
                   @if (member.children) {
-                    <!-- 3.50 (usm-x row 78): a section inside a section -->
+                    <!-- Since 3.50: a section inside a section -->
                     <ng-container
                       [ngTemplateOutlet]="nestedSection"
                       [ngTemplateOutletContext]="{ $implicit: member, depth: 1, id: nestedHeadingId(headingId(segment.offset + i), $index) }"
@@ -132,7 +132,7 @@
                   } @else {
                     <ng-container [ngTemplateOutlet]="menuItem" [ngTemplateOutletContext]="{ $implicit: member }" />
                   }
-                  <!-- 3.48 (usm-x row 57): a divider between members of one section -->
+                  <!-- Since 3.48: a divider between members of one section -->
                   @if (member.dividerAfter && !$last) {
                     <hr class="lc-menu__divider" />
                   }
@@ -151,7 +151,7 @@
     }
   </ng-template>
 
-  <!-- 3.50 (usm-x row 78): a nested section (level 2 and deeper): a group named
+  <!-- Since 3.50: a nested section (level 2 and deeper): a group named
        by its heading, heading and items indented one step per level. -->
   <ng-template #nestedSection let-section let-depth="depth" let-id="id">
     <div
@@ -177,7 +177,7 @@
     </div>
   </ng-template>
 
-  <!-- One item: a link, a checkbox / radio (3.45) or a button. 3.50: `current`,
+  <!-- One item: a link, a checkbox / radio (since 3.45) or a button. Since 3.50: `current`,
        `busy`, `badgeVariant` and `attrs` (new bindings after the old ones). -->
   <ng-template #menuItem let-item>
     @if (item.href) {
@@ -205,7 +205,7 @@
         <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item }" />
       </a>
     } @else if (isToggle(item)) {
-      <!-- Checkbox / radio item (3.45) -->
+      <!-- Checkbox / radio item (since 3.45) -->
       <button
         type="button"
         [attr.role]="item.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
@@ -263,7 +263,7 @@
     }
   </ng-template>
 
-  <!-- The item's swatch, icon, label, subtitle and badge (3.50: or spinner). -->
+  <!-- The item's swatch, icon, label, subtitle and badge (since 3.50: or spinner). -->
   <ng-template #itemContent let-item>
     @if (item.swatch; as swatch) {
       <span class="lc-menu__item-swatch" aria-hidden="true" [style.background]="swatchBackground(swatch)"></span>

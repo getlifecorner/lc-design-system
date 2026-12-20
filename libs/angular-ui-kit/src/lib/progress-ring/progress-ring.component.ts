@@ -7,7 +7,7 @@ import {
 
 export type ProgressRingColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
 /**
- * The values of `color` (3.53): `ProgressRingColor` plus `neutral`, a share
+ * The values of `color` (since 3.53): `ProgressRingColor` plus `neutral`, a share
  * that is neither good nor bad. A separate type, so `Record<ProgressRingColor, …>`
  * maps in apps keep compiling.
  */
@@ -42,9 +42,9 @@ export class ProgressRingComponent {
   value = input<number>(0);
 
   /**
-   * Color theme. 3.53 (finance-intelligence designsprache-2 row 6): `neutral`
-   * draws a share that is neither good nor bad (`--color-neutral-graphic`,
-   * 3:1 or more against the track and the surface in both themes).
+   * Color theme. Since 3.53: `neutral` draws a share that is neither good nor
+   * bad (`--color-neutral-graphic`, 3:1 or more against the track and the
+   * surface in both themes).
    * @default 'primary'
    */
   color = input<ProgressRingFillColor>('primary');

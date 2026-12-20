@@ -64,15 +64,15 @@ const BLOCK_PLACEHOLDER = /\u0000LCBLOCK(\d+)\u0000/g;
 let markdownInstances = 0;
 
 /**
- * Stand-in for a task id until the lists are built (085 F-5): nested lists are
- * built before step 7 and parked, so the ids are numbered in one pass after
- * step 9, in document order. NUL-bracketed like the block placeholder.
+ * Stand-in for a task id until the lists are built: nested lists are built
+ * before step 7 and parked, so the ids are numbered in one pass after step 9,
+ * in document order. NUL-bracketed like the block placeholder.
  */
 const TASK_ID_MARK = `${BLOCK_MARK}LCTASK${BLOCK_MARK}`;
 // eslint-disable-next-line no-control-regex -- the NUL bracket is the point: unforgeable
 const TASK_ID_PAIR = /aria-labelledby="\u0000LCTASK\u0000"><\/span><span class="lc-markdown__task-label" id="\u0000LCTASK\u0000"/g;
 
-/** Stand-in for a run of nested lists (085 F-5) while steps 7–9 run. */
+/** Stand-in for a run of nested lists while steps 7–9 run. */
 const listPlaceholder = (idx: number): string => `${BLOCK_MARK}LCLIST${idx}${BLOCK_MARK}`;
 // eslint-disable-next-line no-control-regex -- the NUL bracket is the point: unforgeable
 const LIST_PLACEHOLDER = /\u0000LCLIST(\d+)\u0000/g;
@@ -93,7 +93,7 @@ const taskItemOpen = (checked: boolean, label: string): string =>
  * break behind its last item inside the list (the HTML as before 3.62); when
  * that break began a blank line (`next` is a line break and then text), it is
  * put back after the list, so step 15 still sees the blank line and the text
- * after it becomes a paragraph (086, AC-3).
+ * after it becomes a paragraph.
  */
 const wrapListRun = (tag: 'ul' | 'ol', run: string, next: string): string =>
   `<${tag}>${run}</${tag}>` + (run.endsWith('\n') && next.length === 2 && next[0] === '\n' && next[1] !== '\n' ? '\n' : '');
@@ -292,12 +292,12 @@ export class MarkdownComponent implements OnDestroy {
    * The HTML as it may go into the DOM. With `sanitize` on (the default) that is
    * Angular's HTML sanitizer's output — which drops every `id`, since `id` isn't
    * on its attribute allow-list. The heading ids are put back afterwards: they
-   * are what anchors and the `rendered` TOC point at, and each is a `[\w-]`
-   * slug this parser produced itself, so re-adding them reopens nothing. The
-   * cursor walks the parsed headings in document order across the parts. The
-   * task-label ids (F-4) come back the same way, each from its checkbox's
-   * `aria-labelledby` right before it; the source is escaped in step 2, so only
-   * the parser can produce that pair.
+   * are what anchors and the `rendered` TOC point at, and each is a `[\w-]` slug
+   * this parser produced itself, so re-adding them reopens nothing. The cursor
+   * walks the parsed headings in document order across the parts. The task-label
+   * ids come back the same way, each from its checkbox's `aria-labelledby` right
+   * before it; the source is escaped in step 2, so only the parser can produce
+   * that pair.
    */
   private sanitizeHtml(html: string, cursor: { next: number }): string {
     const headings = this.headings();
@@ -354,9 +354,9 @@ export class MarkdownComponent implements OnDestroy {
       void this.renderMermaidParts(this.renderParts());
     });
 
-    // 3.61 (085, WCAG 2.1.1): a table wider than its wrapper scrolls; while
-    // it does, the wrapper is a tab stop, so the keyboard can scroll it too.
-    // A table that fits keeps the DOM as before (no tabindex).
+    // Since 3.61 (WCAG 2.1.1): a table wider than its wrapper scrolls;
+    // while it does, the wrapper is a tab stop, so the keyboard can scroll it
+    // too. A table that fits keeps the DOM as before (no tabindex).
     afterRenderEffect(() => {
       this.renderParts();
       untracked(() => this.watchTableScroll());
@@ -380,7 +380,7 @@ export class MarkdownComponent implements OnDestroy {
   private tableScroll?: ResizeObserver;
 
   /**
-   * Observes every table wrapper and its table (085 N-6: a table can widen
+   * Observes every table wrapper and its table (a table can widen
    * while its wrapper keeps its size, e.g. after a web font swap or an image
    * load); either one re-marks the wrapper. See `markScrollable`.
    */
@@ -654,20 +654,20 @@ export class MarkdownComponent implements OnDestroy {
     // 6. Tables (GFM)
     processed = this.parseTables(processed);
 
-    // 6b. Nested lists (3.61, 085 F-5): a run of list lines that starts at
-    //     column 0 and holds an indented one is built here and parked until
-    //     step 9 is done (the column-0 steps 7–9 can't nest). Runs without an
-    //     indented line are left to steps 7–9: their HTML stays as before.
+    // 6b. Nested lists (since 3.61): a run of list lines that starts at column
+    //     0 and holds an indented one is built here and parked until step 9 is
+    //     done (the column-0 steps 7–9 can't nest). Runs without an indented
+    //     line are left to steps 7–9: their HTML stays as before.
     const lists: string[] = [];
     processed = this.nestLists(processed, lists);
 
     // 7. Task lists. Angular's HTML sanitizer strips <input>, so the checkbox is
     // rendered as a styled <span role="checkbox"> (which survives sanitization and
     // carries accessible checked/disabled state) rather than a form control.
-    // 3.61 (085 F-4, WCAG 4.1.2): the checkbox is named by its label span
+    // Since 3.61 (WCAG 4.1.2): the checkbox is named by its label span
     // (`aria-labelledby`), not `aria-label` (read twice) and not by nesting the
-    // label (a checkbox's children are presentational: links would be lost).
-    // The id is the parser's own `[\w-]` token, unique per instance and render;
+    // label (a checkbox's children are presentational: links would be lost). The
+    // id is the parser's own `[\w-]` token, unique per instance and render;
     // `sanitizeHtml` puts it back after the sanitizer (which drops `id`).
     processed = processed.replace(
       /^[-*]\s+\[([xX ])\]\s+(.*)$/gm,
@@ -679,8 +679,8 @@ export class MarkdownComponent implements OnDestroy {
       /^[-*]\s+(.*)$/gm,
       '<li>$1</li>'
     );
-    // Wrap consecutive <li> in <ul>. 3.62 (086, 085-s1): the line break before
-    // an ordered item stays outside, so step 9 finds „1. b“ at a line start.
+    // Wrap consecutive <li> in <ul>. Since 3.62: the line break before an
+    // ordered item stays outside, so step 9 finds „1. b“ at a line start.
     processed = processed.replace(
       /(?:<li[^>]*>.*<\/li>(?:\n(?!\d+\.\s))?)+/g,
       (run: string, offset: number, whole: string) =>
@@ -774,9 +774,9 @@ export class MarkdownComponent implements OnDestroy {
         ) {
           return trimmed;
         }
-        // 3.62 (086, 085-s2): a list right after paragraph lines (no blank
-        // line) ends the paragraph; the list and what follows stay as a block
-        // that starts with a list does (no <br> inside it).
+        // Since 3.62: a list right after paragraph lines (no blank line)
+        // ends the paragraph; the list and what follows stay as a block that
+        // starts with a list does (no <br> inside it).
         const list = trimmed.search(/\n<(?:ul|ol)>/);
         if (list > 0) {
           return `<p>${trimmed.slice(0, list).replace(/\n/g, '<br>')}</p>${trimmed.slice(list)}`;
@@ -804,10 +804,10 @@ export class MarkdownComponent implements OnDestroy {
   }
 
   /**
-   * Step 6b (085 F-5). Finds each run of consecutive list lines that starts at
-   * column 0; a run with an indented line becomes nested lists (stored in
-   * `lists`, a placeholder line in its place). Everything else is returned
-   * untouched, so markdown without indented list lines is byte-identical.
+   * Step 6b. Finds each run of consecutive list lines that starts at column 0;
+   * a run with an indented line becomes nested lists (stored in `lists`, a
+   * placeholder line in its place). Everything else is returned untouched, so
+   * markdown without indented list lines is byte-identical.
    */
   private nestLists(text: string, lists: string[]): string {
     const lines = text.split('\n');

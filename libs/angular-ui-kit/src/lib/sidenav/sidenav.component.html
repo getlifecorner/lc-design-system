@@ -35,7 +35,7 @@
     [cdkTrapFocus]="effectiveMode() === 'drawer'"
     [cdkTrapFocusAutoCapture]="effectiveMode() === 'drawer'">
 
-    <!-- Text brand (019): one link to home, never a toggle. Replaces the image logo. -->
+    <!-- Text brand: one link to home, never a toggle. Replaces the image logo. -->
     @if (brandName()) {
       <div
         class="lc-sidenav__logo lc-sidenav__logo--brand"
@@ -46,7 +46,7 @@
         [class.lc-sidenav__logo--size-xl]="logoSize() === 'xl'"
       >
         @if (brandIsToggle()) {
-          <!-- 3.50 (usm-x row 74): the brand collapses and expands the docked rail; one button, the same element in both states. -->
+          <!-- Since 3.50: the brand collapses and expands the docked rail; one button, the same element in both states. -->
           <!-- Named by its content and a hidden „, {what a press does}“ (so the visible name stays in it, WCAG 2.5.3); with `brandAriaLabel` by that. -->
           <button
             type="button"
@@ -60,7 +60,7 @@
             }
           </button>
         } @else if (!brandLink()) {
-          <!-- 3.47 (usm-x row 39): a plain block, no link, no tab stop; the rail tooltip stays. -->
+          <!-- Since 3.47: a plain block, no link, no tab stop; the rail tooltip stays. -->
           <div class="lc-sidenav__brand lc-sidenav__brand--static" [attr.data-tooltip]="brandName()">
             <ng-container [ngTemplateOutlet]="brandContent" />
           </div>
@@ -84,7 +84,7 @@
             <ng-container [ngTemplateOutlet]="brandContent" />
           </a>
         } @else {
-          <!-- 3.47 (usm-x row 39): `brandRoute`. -->
+          <!-- Since 3.47: `brandRoute`. -->
           <a
             [routerLink]="brandRoute()"
             class="lc-sidenav__brand"
@@ -163,30 +163,30 @@
       </button>
     }
 
-    <!-- 3.47 (usm-x row 38): content between the brand and the items (an area picker, a search). One line: `:empty` hides the box without content. -->
+    <!-- Since 3.47: content between the brand and the items (an area picker, a search). One line: `:empty` hides the box without content. -->
     <div class="lc-sidenav__top"><ng-content select="[sidenav-top]"></ng-content></div>
 
-    <!-- 3.50 (usm-x row 74): content on the collapsed rail only (an area picker as a 44 px icon button). One line: `:empty` hides the box without content. -->
+    <!-- Since 3.50: content on the collapsed rail only (an area picker as a 44 px icon button). One line: `:empty` hides the box without content. -->
     @if (dockedRail()) {
       <div class="lc-sidenav__rail-top"><ng-content select="[sidenav-rail-top]"></ng-content></div>
     }
 
     @if (railTemplateOn(); as rail) {
-      <!-- 3.51 (request 072, backlog 071-n5): the app's `lcSidenavRail` template draws the collapsed rail's navigation. -->
+      <!-- Since 3.51: the app's `lcSidenavRail` template draws the collapsed rail's navigation. -->
       <nav
         class="lc-sidenav__nav lc-sidenav__nav--docked lc-sidenav__nav--rail-template"
         [attr.aria-label]="ariaLabel()">
         <ng-container [ngTemplateOutlet]="rail.template" [ngTemplateOutletContext]="railContext()" />
       </nav>
     } @else if (showRailItems()) {
-      <!-- 3.50 (usm-x row 74): the collapsed rail draws `railItems` instead of `items`: one icon each, in the rail's look. -->
+      <!-- Since 3.50: the collapsed rail draws `railItems` instead of `items`: one icon each, in the rail's look. -->
       <nav
         class="lc-sidenav__nav lc-sidenav__nav--docked lc-sidenav__nav--rail-items"
         [attr.aria-label]="ariaLabel()">
         @for (item of sortedRailItems(); track item.id) {
           <div class="lc-sidenav__nav-item-row">
             @if (railGroupMenu() && isGroup(item)) {
-              <!-- 3.51 (request 072, backlog 071-n1, `railGroupMenu`): a group opens its children in the rail's menu. -->
+              <!-- Since 3.51 (`railGroupMenu`): a group opens its children in the rail's menu. -->
               <button
                 #railGroup
                 type="button"
@@ -257,7 +257,7 @@
         }
       </nav>
       @if (railGroupMenuOn()) {
-        <!-- 3.51 (071-n1): the group menu (an overlay), anchored to a hidden box over the rail's border box at the item's height. -->
+        <!-- Since 3.51: the group menu (an overlay), anchored to a hidden box over the rail's border box at the item's height. -->
         <div #railAnchor class="lc-sidenav__rail-anchor"></div>
         <lc-menu
           class="lc-sidenav__rail-menu"
@@ -287,7 +287,7 @@
             <div class="lc-sidenav__section">
               <div class="lc-sidenav__section-header">
                 @if (item.collapsible) {
-                  <!-- 3.45: a foldable section; the heading holds its disclosure button. -->
+                  <!-- Since 3.45: a foldable section; the heading holds its disclosure button. -->
                   <h2 class="lc-sidenav__section-title lc-sidenav__section-title--foldable">
                     <button
                       type="button"
@@ -323,7 +323,7 @@
                   @for (child of item.children; track child.id) {
                     <li>
                       @if (isGroup(child)) {
-                        <!-- Section child with nested children (collapsible); 3.47: groups nest to any depth -->
+                        <!-- Section child with nested children (collapsible); since 3.47: groups nest to any depth -->
                         <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: 2, optionalIcon: true }" />
                       } @else {
                         <!-- Section child (simple link) -->
@@ -396,7 +396,7 @@
               }
             </div>
           } @else if (isGroup(item)) {
-            <!-- Parent item with children (collapsible group); 3.47: groups nest to any depth -->
+            <!-- Parent item with children (collapsible group); since 3.47: groups nest to any depth -->
             <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: item, level: 1, optionalIcon: false }" />
           } @else {
             <!-- Simple item without children -->
@@ -472,7 +472,7 @@
       <ng-content></ng-content>
     </div>
 
-    <!-- Collapse button at the bottom of the rail (019, docked only): on the icon column in both states. -->
+    <!-- Collapse button at the bottom of the rail (docked only): on the icon column in both states. -->
     @if (showCollapseToggle() && effectiveMode() === 'docked') {
       <div class="lc-sidenav__collapse-row">
         <button
@@ -490,7 +490,7 @@
   </aside>
 </ng-template>
 
-<!-- A group at any level (3.47, usm-x row 40), one recursive template: its
+<!-- A group at any level (since 3.47), one recursive template: its
      row (the disclosure button and the action) and, while open, its
      children. A child with children or `hasChildren` is a group again; a
      child with an `action` sits in a row with its action button; any other
@@ -541,7 +541,7 @@
         @if (isGroup(child)) {
           <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon }" />
         } @else if (child.action) {
-          <!-- 3.47 (usm-x row 42): the action at every level. -->
+          <!-- Since 3.47: the action at every level. -->
           <div class="lc-sidenav__nav-item-row">
             <ng-container [ngTemplateOutlet]="childItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon }" />
             <button
@@ -614,14 +614,14 @@
   }
 </ng-template>
 
-<!-- The brand link's content: the tile (decorative) and the name. 3.51
-     (request 072, backlog 071-n2): the `[sidenav-brand-mark]` box first, on
-     one line (`:empty` hides it without content); a mark hides the tile and
-     the natural logo. -->
+<!-- The brand link's content: the tile (decorative) and the name.
+     Since 3.51: the `[sidenav-brand-mark]` box first, on one line
+     (`:empty` hides it without content); a mark hides the tile and the
+     natural logo. -->
 <ng-template #brandContent>
   <span class="lc-sidenav__brand-mark" aria-hidden="true"><ng-content select="[sidenav-brand-mark]"></ng-content></span>
   @if (naturalLogo()) {
-    <!-- 3.50 (usm-x row 75): `brandLogoFit="natural"`: the logo at its own ratio, no tile (the rail shows the tile). -->
+    <!-- Since 3.50: `brandLogoFit="natural"`: the logo at its own ratio, no tile (the rail shows the tile). -->
     <img
       class="lc-sidenav__brand-logo"
       [src]="brandLogoSrc()"
@@ -641,7 +641,7 @@
     </span>
   }
   @if (brandSubtitle()) {
-    <!-- 3.44: name and subtitle, one line each; the subtitle joins the link name. -->
+    <!-- Since 3.44: name and subtitle, one line each; the subtitle joins the link name. -->
     <span class="lc-sidenav__brand-text" [class.lc-sidenav__sr-only]="isRail()"
       ><span class="lc-sidenav__brand-name lc-sidenav__brand-name--one-line">{{ brandName() }}</span>&ngsp;<span class="lc-sidenav__brand-subtitle">{{
         brandSubtitle()
@@ -652,11 +652,11 @@
   }
 </ng-template>
 
-<!-- An item's content (3.44), shared by every item site: the leading slot
+<!-- An item's content (since 3.44), shared by every item site: the leading slot
      (spinner while busy, an image, or the icon), the label, the hint, the
      badge with its hidden text, and the busy text. `optionalIcon`: section
      children draw no icon without one. Keep `</lc-badge>&ngsp;<span …sr-only>`
-     together (check-angular-majors.mjs reads it). 3.47 (usm-x row 46): the
+     together (check-angular-majors.mjs reads it). Since 3.47: the
      label is the `lcSidenavLabel` template, the label with `highlight`
      marked, or the plain label (one text node, as before); a cut label gets
      its full text as `title` (`labelTitle`). `level`: the template's. -->
@@ -680,7 +680,7 @@
   }
 </ng-template>
 
-<!-- The loading row of an open group whose children load (3.44). -->
+<!-- The loading row of an open group whose children load (since 3.44). -->
 <ng-template #childrenLoadingRow>
   <div class="lc-sidenav__nav-loading">
     <span class="lc-sidenav__nav-icon lc-sidenav__nav-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>

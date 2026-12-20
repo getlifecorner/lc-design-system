@@ -15,10 +15,10 @@
 @use './tokens/size' as *;
 
 // Every colour token of the dark theme: --color-*, --gradient-*, --shadow-*,
-// --elevation-*, --accent-line and --app-background-image (request 043, F-25).
-// `dark-theme-tokens` below includes them for the root, and `.lc-header--dark`
-// emits them a second time, so a dark header inside a light page gives its
-// slot content the dark values (see `.lc-header--light` in _theme-light.scss).
+// --elevation-*, --accent-line and --app-background-image. `dark-theme-tokens`
+// below includes them for the root, and `.lc-header--dark` emits them a second
+// time, so a dark header inside a light page gives its slot content the dark
+// values (see `.lc-header--light` in _theme-light.scss).
 @mixin -dark-theme-colors {
   // ============================================================================
   // Colors - Primary (Inverted for dark mode)
@@ -49,11 +49,11 @@
   --color-secondary-900: #{$color-secondary-50};
   // Secondary data marks (progress fill, ring arc), not a text colour: the raw
   // 500 step, at least 3:1 against the track and the page and 1.92:1 apart from
-  // --color-info (request 036: the ring's inverted secondary-600 was 1.07:1).
+  // --color-info (the ring's inverted secondary-600 was 1.07:1).
   --color-secondary-graphic: #{$color-secondary-500};
-  // 3.53 (request 074, designsprache-2 row 6): a neutral data mark (progress
-  // `color="neutral"`), the field-border grey: 4.92:1 on the track over a
-  // raised card, 5.56:1 on the raised surface.
+  // Since 3.53: a neutral data mark (progress `color="neutral"`), the
+  // field-border grey: 4.92:1 on the track over a raised card, 5.56:1 on the
+  // raised surface.
   --color-neutral-graphic: #93a4ad;
 
   // ============================================================================
@@ -97,8 +97,8 @@
   --color-accent-red: #{$color-accent-red};
   --color-accent-rust: #{$color-accent-rust};
   --color-accent-violet: #{$color-accent-violet};
-  // 3.43 (usm-x row 8): the dark value of the yellow accent (10.29:1 on the
-  // surface); its tint 16 % as in light.
+  // Since 3.43: the dark value of the yellow accent (10.29:1 on the surface);
+  // its tint 16 % as in light.
   --color-accent-yellow: #{$color-accent-yellow-bright};
 
   // ============================================================================
@@ -114,11 +114,11 @@
   // ============================================================================
   // Surfaces
   --color-background: #{$color-background-dark};
-  // The night sky at the horizon (3.3, LK-1).
+  // The night sky at the horizon (since 3.3).
   --color-background-low: #0f1c26;
   // Two teal+violet radial glows over the base background. Apply on the app
-  // shell via `background-image: var(--app-background-image)`.
-  // 3.3 ("Weite"): the violet glow is calmer, 0.14 (was 0.18).
+  // shell via `background-image: var(--app-background-image)`. Since 3.3
+  // ("Weite"): the violet glow is calmer, 0.14 (was 0.18).
   --app-background-image:
     radial-gradient(1200px 800px at 12% -10%, rgba(32, 132, 151, 0.20), transparent 60%),
     radial-gradient(900px 700px at 110% 120%, rgba(78, 63, 132, 0.14), transparent 55%);
@@ -131,7 +131,7 @@
   // giving the two-tone shell (dark sidebar, slightly lighter content area).
   --color-sidebar: #{$color-sidebar-dark};
   --color-surface-hover: rgba(132, 199, 212, 0.06);
-  // Selected item (nav pill, active row) and its ink (3.3, LK-11: was 0.12;
+  // Selected item (nav pill, active row) and its ink (since 3.3, was 0.12;
   // #a3d5df on it measures 9.03:1 on the page).
   --color-surface-selected: rgba(32, 132, 151, 0.24);
   --color-on-surface-selected: #{$color-primary-300};
@@ -152,15 +152,14 @@
   --color-link: #{$color-primary-300};
   --color-link-hover: #{$color-primary-200};
 
-  // Borders
-  // 3.3 (LK-11): a teal-tinted hairline, was rgba(255, 255, 255, 0.08).
+  // Borders Since 3.3: a teal-tinted hairline, was rgba(255, 255, 255, 0.08).
   --color-border: rgba(132, 199, 212, 0.14);
   --color-border-strong: rgba(132, 199, 212, 0.28);
   --color-divider: rgba(255, 255, 255, 0.06);
   --color-border-subtle: rgba(255, 255, 255, 0.035);
   // Hairlines between list rows and along a docked panel's edge.
   --color-hairline: rgba(132, 199, 212, 0.14);
-  // Form field boundary (SI-8, WCAG 1.4.11): #93a4ad is 6.71:1 on a card.
+  // Form field boundary (WCAG 1.4.11): #93a4ad is 6.71:1 on a card.
   --color-field-border: #93a4ad;
 
   // Brand alias (some components reference bare --color-primary)
@@ -211,9 +210,9 @@
   // text on a dark surface measure ~1.9:1 and ~2.4:1. These use the light end
   // of each ramp instead and clear 4.5:1 comfortably.
   --color-on-primary-subtle: var(--color-primary-500);
-  // 3.3 (HS-5): #a9bb93, was success-default #8ea475, which measured about
-  // 4.4:1 on --color-success-subtle over a card (a success badge failed
-  // 1.4.3); now at least 5.17:1 over every dark surface.
+  // Since 3.3: #a9bb93, was success-default #8ea475, which measured about 4.4:1
+  // on --color-success-subtle over a card (a success badge failed 1.4.3); now
+  // at least 5.17:1 over every dark surface.
   --color-on-success-subtle: #a9bb93;
   --color-on-warning-subtle: #{$color-warning-default};
   --color-on-error-subtle: #{$color-error-light};
@@ -235,12 +234,12 @@
   // bright-on-dark exactly like the pitch regardless of dark-mode inversion.
   // 3px top accent bar for cards/panels (use on a ::after as background)
   --accent-line: linear-gradient(90deg, #{$color-primary-500}, transparent);
-  // 3.44 (request 064, usm-x rows 17 and 26): the brand tile, its glow, the
-  // subtle tile and the outline wash derive from the (inverted) scale instead,
-  // picking the steps that hold the same raw colours (-500 = raw 400, -300 =
-  // raw 600, -400 = raw 500), so they render as before and a customer theme
-  // recolours them. See _theme-light.scss for the scope rule.
-  // 1px teal ring used on brand tiles / focus glow: rgba(132, 199, 212, .3)
+  // Since 3.44: the brand tile, its glow, the subtle tile and the outline wash
+  // derive from the (inverted) scale instead, picking the steps that hold the
+  // same raw colours (-500 = raw 400, -300 = raw 600, -400 = raw 500), so they
+  // render as before and a customer theme recolours them. See _theme-light.scss
+  // for the scope rule. 1px teal ring used on brand tiles / focus glow:
+  // rgba(132, 199, 212, .3)
   --shadow-brand-glow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 30%, transparent);
   // Soft teal hover/focus glow
   --shadow-glow: 0 0 24px rgba(132, 199, 212, 0.12);
@@ -254,7 +253,7 @@
   --color-primary-wash: color-mix(in srgb, var(--color-primary-500) 6%, transparent);
 
   // ============================================================================
-  // "Weite" look, night values (3.3: LK-1, LK-4, LK-5, LK-7, LK-10, LK-11)
+  // "Weite" look, night values (since 3.3)
   // ============================================================================
   // Literal raw-scale values: the --color-primary-* custom properties invert.
   --color-overline: #{$color-primary-400};
@@ -291,7 +290,7 @@
   --color-member-6: #{$color-member-6};
   --color-on-member: #ffffff;
 
-  // A step above the cards (#101c26), so the bar stands off the page (3.3).
+  // A step above the cards (#101c26), so the bar stands off the page (since 3.3).
   --color-floating-bar-surface: #{$color-surface-dark-floating};
   --color-floating-bar-border: rgba(255, 255, 255, 0.08);
   --shadow-floating-bar: 0 14px 36px -12px rgba(0, 0, 0, 0.6);
@@ -330,11 +329,11 @@
 // apply before any theme class is set (no first-paint white flash); `.light` is
 // the explicit opt-in escape hatch defined in _theme-light.scss.
 //
-// 3.3 (G-6): `:root.system` follows the OS without a script. A root with the
+// Since 3.3: `:root.system` follows the OS without a script. A root with the
 // `system` class gets the light tokens from _theme-light.scss (`:root`) and
 // these dark tokens only under `prefers-color-scheme: dark`, so the page
-// switches with the OS setting, also before (or without) any JavaScript.
-// The declarations live in one mixin and are emitted twice (identical values).
+// switches with the OS setting, also before (or without) any JavaScript. The
+// declarations live in one mixin and are emitted twice (identical values).
 @mixin dark-theme-tokens {
   @include -dark-theme-colors;
 
@@ -462,8 +461,8 @@
   --font-weight-bold: var(--typography-font-weight-bold);
   --line-height-tight: var(--typography-line-height-tight);
   --line-height-normal: var(--typography-line-height-normal);
-  // 3.48 (request 068, usm-x row 61): read by lc-textarea and lc-list, defined
-  // nowhere before (they inherited body's 1.5); now the same 1.5.
+  // Since 3.48: read by lc-textarea and lc-list, defined nowhere before (they
+  // inherited body's 1.5); now the same 1.5.
   --line-height-base: var(--line-height-normal);
   --line-height-relaxed: var(--typography-line-height-relaxed);
   --animation-timing-ease: var(--animation-easing-ease-in-out);
@@ -486,15 +485,15 @@
   color-scheme: light dark;
 }
 
-// `<lc-header theme="dark">` keeps the dark palette inside a light page
-// (request 043, F-25): its slot buttons measured 1.00:1 (outline) and 3.12:1
-// (link) there; with the tokens re-declared they match a dark page (16.32:1,
-// 12.13:1). A root-level token override does not reach inside a themed header.
+// `<lc-header theme="dark">` keeps the dark palette inside a light page: its
+// slot buttons measured 1.00:1 (outline) and 3.12:1 (link) there; with the
+// tokens re-declared they match a dark page (16.32:1, 12.13:1). A root-level
+// token override does not reach inside a themed header.
 //
-// `.lc-theme-dark` (3.43, request 063, usm-x row 19): the same full colour set
-// on any element and its subtree, the class form of `dark-theme-tokens`.
-// Scopes nest (`.lc-theme-light` inside it switches back). It paints no
-// background: the components inside paint their own.
+// `.lc-theme-dark` (since 3.43): the same full colour set on any element and
+// its subtree, the class form of `dark-theme-tokens`. Scopes nest
+// (`.lc-theme-light` inside it switches back). It paints no background: the
+// components inside paint their own.
 .lc-theme-dark,
 .lc-header--dark {
   @include -dark-theme-colors;
@@ -505,11 +504,11 @@
   color-scheme: dark;
 }
 
-// `<lc-sidenav theme="dark">` on a light page: its badges took the page's
-// light palette, light chips on the dark rail (request 051, 050-f2).
-// Re-declared on the badge host they match a dark page (min 5.63:1). Only the
-// badge: the collapsed rail's label tooltip floats over the page and keeps the
-// page palette. A root-level token override does not reach inside.
+// `<lc-sidenav theme="dark">` on a light page: its badges took the page's light
+// palette, light chips on the dark rail. Re-declared on the badge host they
+// match a dark page (min 5.63:1). Only the badge: the collapsed rail's label
+// tooltip floats over the page and keeps the page palette. A root-level token
+// override does not reach inside.
 .lc-sidenav-container--dark .lc-sidenav__nav-badge {
   @include -dark-theme-colors;
 }

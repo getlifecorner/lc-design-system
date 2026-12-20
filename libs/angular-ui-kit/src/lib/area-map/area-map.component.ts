@@ -55,12 +55,11 @@ interface RenderedGroup {
 const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : '');
 
 /**
- * An area map (3.40, request 060, life-os G-HV2): status groups stacked top
- * to bottom, each a badge and its areas as wrapping, centred chips; thin
- * straight lines from the chips of the `above` groups into one translucent
- * layer bar with a figure, a title and a line; quieter `below` groups under a
- * divider, without lines. Made for the `[hero-media]` slot of `lc-hero`, works
- * on a page too.
+ * An area map (since 3.40): status groups stacked top to bottom, each a badge
+ * and its areas as wrapping, centred chips; thin straight lines from the chips
+ * of the `above` groups into one translucent layer bar with a figure, a title
+ * and a line; quieter `below` groups under a divider, without lines. Made for
+ * the `[hero-media]` slot of `lc-hero`, works on a page too.
  *
  * Features:
  * - No JavaScript for the layout: every class is in the prerendered HTML; the
@@ -87,7 +86,7 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
  * ```html
  * <!-- In your stylesheet: .home-hero { --lc-hero-media-width: 34rem; } -->
  * <lc-hero class="home-hero" title="Alles an einem Ort">
- *   <lc-area-map hero-media [groups]="groups" layerTitle="Verbunden, für dich und KI nutzbar"
+ *   <lc-area-map hero-media [groups]="groups" layerTitle="Verbunden, für dich und dein Team nutzbar"
  *     layerText="Jede Angabe mit Quelle." ariaLabel="Bereiche und ihr Stand">
  *     <lc-character area-map-figure pose="connects" colorMode="dark" size="48" />
  *   </lc-area-map>

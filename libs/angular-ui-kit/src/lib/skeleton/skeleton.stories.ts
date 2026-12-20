@@ -48,14 +48,14 @@ Skeleton loader component for placeholder loading states.
 (both visible on the white light page and on cards). Override per use with the hooks
 \`--lc-skeleton-bg\` and \`--lc-skeleton-highlight\` on the element or an ancestor.
 
-**Height from CSS (3.9, AS-27):** \`--lc-skeleton-height\` sets the fill's height from a
+**Height from CSS (since 3.9):** \`--lc-skeleton-height\` sets the fill's height from a
 stylesheet, e.g. in a container query or in \`cqi\`, so a placeholder follows the tiles it
 stands for. It wins over the \`height\` input (which stays the default) and works for every
 variant; it changes only the height, so a circle becomes an oval unless its width follows.
 Set it on the \`lc-skeleton\` element (a class): set on a wrapper, it reaches every skeleton
 inside. See *Height from container*.
 
-**Width (3.22.2):** \`width\` (CSS value) is applied once, to the host: a percentage is a share of
+**Width (since 3.22.2):** \`width\` (CSS value) is applied once, to the host: a percentage is a share of
 the containing block and the fill always spans the host (since 3.22.2; before, a percentage applied
 twice, so \`30%\` drew 9 %). See *Percentage widths*.
 `,
@@ -181,9 +181,9 @@ export const DashboardGrid: Story = {
 };
 
 /**
- * 3.22.2 (request 032, finance-intelligence cockpit row 3): a percentage
- * `width` is applied once, on the host, so `60%` / `30%` in a `space-between`
- * row are 60 % and 30 % of the row, and the second ends at its right edge.
+ * Since 3.22.2: a percentage `width` is applied once, on the host, so `60%` /
+ * `30%` in a `space-between` row are 60 % and 30 % of the row, and the second
+ * ends at its right edge.
  */
 export const PercentageWidths: Story = {
   name: 'Percentage widths',
@@ -191,7 +191,7 @@ export const PercentageWidths: Story = {
     docs: {
       description: {
         story:
-          'Since 3.22.2 a percentage `width` is applied once, on the host, and the fill spans it: in this 294 px row (360 px) `60%` is 176.4 px and `30%` is 88.2 px and ends at the card\'s content edge (3.22.1: 105.8 / 26.5 px).',
+          'Since 3.22.2 a percentage `width` is applied once, on the host, and the fill spans it: in this 294 px row (360 px) `60%` is 176.4 px and `30%` is 88.2 px and ends at the card\'s content edge (since 3.22.1: 105.8 / 26.5 px).',
       },
     },
   },
@@ -246,9 +246,9 @@ export const PercentageWidths: Story = {
 };
 
 /**
- * 3.9 (AS-27): `--lc-skeleton-height` from a container query. The tiles are
- * 88 px across and 59 px once the list is narrower than 21.5rem and they stack;
- * the heading line is 14 px, 20 px from a 40rem container.
+ * Since 3.9: `--lc-skeleton-height` from a container query. The tiles are 88 px
+ * across and 59 px once the list is narrower than 21.5rem and they stack; the
+ * heading line is 14 px, 20 px from a 40rem container.
  */
 export const HeightFromContainer: StoryObj<SkeletonComponent & { '--lc-skeleton-height': string }> = {
   name: 'Height from container',

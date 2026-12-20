@@ -26,16 +26,16 @@ export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 export type CardFooterLayout = 'default' | 'equal';
 
 /**
- * Where the button role of a `clickable` card sits (3.44): `card` (the card
- * itself, as before) or `heading` (a button inside the title's heading,
+ * Where the button role of a `clickable` card sits (since 3.44): `card` (the
+ * card itself, as before) or `heading` (a button inside the title's heading,
  * stretched over the card).
  */
 export type CardClickTarget = 'card' | 'heading';
 
-/** Spacing of `lc-card`'s built-in head (3.44): `md` (as before) or the denser `sm`. */
+/** Spacing of `lc-card`'s built-in head (since 3.44): `md` (as before) or the denser `sm`. */
 export type CardHeaderSize = 'md' | 'sm';
 
-/** Counter for generated ids (3.36): creation order, so prerendered HTML is the same in every build. */
+/** Counter for generated ids (since 3.36): creation order, so prerendered HTML is the same in every build. */
 let nextCardId = 0;
 
 /** Whether a `route` value is a link: `''`, `null` and `undefined` are not. */
@@ -52,20 +52,20 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * - Border radius options (none, sm, md, lg, xl, full)
  * - Optional title display, with an optional leading icon tile
  * - Content projection for flexible body content
- * - Link mode (3.24): `href` or `route` make the whole card a real link,
+ * - Link mode (since 3.24): `href` or `route` make the whole card a real link,
  *   the title stays a heading
- * - Equal footer (3.29): `footerLayout="equal"` gives two answers of equal
- *   weight in the `[card-footer]` slot the same width
- * - Collapsible (3.36): `collapsible` with `[(expanded)]` turns the head into
- *   one toggle that opens and closes the body and footer
- * - Subtitle size hook (3.53): `--lc-card-subtitle-size` (default `.8125rem`,
- *   13 px); `var(--typography-font-size-xs)` sets the 12 px step of the type
- *   scale
- * - `focusTitle()` (3.54): moves focus to the title's heading
- *   (`tabindex="-1"`, out of the Tab order) after an action replaced the
- *   card's content, so focus doesn't fall back to the page (WCAG 2.4.3); 3.60: a
- *   `clickable` card that is itself the button is focused itself, also
- *   without a `title`
+ * - Equal footer (since 3.29): `footerLayout="equal"` gives two answers of
+ *   equal weight in the `[card-footer]` slot the same width
+ * - Collapsible (since 3.36): `collapsible` with `[(expanded)]` turns the head
+ *   into one toggle that opens and closes the body and footer
+ * - Subtitle size hook (since 3.53):
+ *   `--lc-card-subtitle-size` (default `.8125rem`, 13 px);
+ *   `var(--typography-font-size-xs)` sets the 12 px step of the type scale
+ * - `focusTitle()` (since 3.54): moves focus to the title's heading
+ *   (`tabindex="-1"`, out of the Tab order) after an action replaced the card's
+ *   content, so focus doesn't fall back to the page (WCAG 2.4.3); since 3.60: a
+ *   `clickable` card that is itself the button is focused itself, also without a
+ *   `title`
  *
  * @example
  * ```html
@@ -79,13 +79,13 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * </lc-card>
  *
  * <!-- An overview card that opens a page: heading h2 with a link inside -->
- * <lc-card title="SAP-Ist" variant="outlined" [headingLevel]="2"
- *          [route]="['/quellen', 'sap-ist']" [queryParams]="{ ansicht: 'laeufe' }">
+ * <lc-card title="Innenhof Ostkai" variant="outlined" [headingLevel]="2"
+ *          [route]="['/projekte', 'innenhof-ostkai']" [queryParams]="{ ansicht: 'aufgaben' }">
  *   ...
  * </lc-card>
  *
- * <!-- Two answers of equal weight (3.29): primary answer first -->
- * <lc-card title="Netflix" variant="outlined" footerLayout="equal">
+ * <!-- Two answers of equal weight (since 3.29): primary answer first -->
+ * <lc-card title="Pflegevertrag" variant="outlined" footerLayout="equal">
  *   ...
  *   <div card-footer>
  *     <lc-button variant="outline" size="lg" [fullWidth]="true">Stimmt</lc-button>
@@ -104,25 +104,25 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
   host: {
     '[class.lc-card--footer-equal]': "footerLayout() === 'equal'",
     '[class.lc-card--collapsed]': 'isCollapsible() && !expanded()',
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_DOWN])],
 })
 export class CardComponent {
   /**
-   * Optional title rendered as a styled header.
-   * For complex headers (e.g. title + action button), use content projection instead.
-   * 3.55: the host keeps no `title` attribute, so a static `title="…"` shows
-   * no browser tooltip over the whole component.
+   * Optional title rendered as a styled header. For complex headers (e.g. title +
+   * action button), use content projection instead. Since 3.55: the host keeps no
+   * `title` attribute, so a static `title="…"` shows no browser tooltip over the
+   * whole component.
    * @default undefined
    */
   title = input<string | undefined>(undefined);
 
   /**
    * Optional subtitle rendered below the title. Its size is the public hook
-   * `--lc-card-subtitle-size` (3.53, default `.8125rem`).
+   * `--lc-card-subtitle-size` (since 3.53, default `.8125rem`).
    * @default undefined
    */
   subtitle = input<string | undefined>(undefined);
@@ -180,7 +180,7 @@ export class CardComponent {
 
   /**
    * Padding inside the card. Below 481 px viewport width the padding doesn't
-   * grow with the text size (3.60.1).
+   * grow with the text size (since 3.60.1).
    * @default 'md'
    */
   padding = input<'none' | 'xs' | 'sm' | 'md' | 'lg'>('md');
@@ -223,19 +223,19 @@ export class CardComponent {
   ariaLabel = input<string | undefined>(undefined);
 
   /**
-   * URL the card links to (3.24, quellen row 1). The card becomes a real
-   * link: the built-in `title` is an `<a href>` inside its heading, and the
-   * link covers the whole card (click, Enter, middle click, "open in new
-   * tab", "copy link"). No router needed; works in prerendered HTML. Wins
-   * over `route`. Ignored by `dashed`. On a link card `clickable` has no
-   * effect and `cardClick` is not emitted.
+   * URL the card links to (since 3.24). The card becomes a real link: the
+   * built-in `title` is an `<a href>` inside its heading, and the link covers
+   * the whole card (click, Enter, middle click, "open in new tab", "copy
+   * link"). No router needed; works in prerendered HTML. Wins over `route`.
+   * Ignored by `dashed`. On a link card `clickable` has no effect and
+   * `cardClick` is not emitted.
    * @default undefined
    */
   href = input<string | undefined>(undefined);
 
   /**
    * In-app route the card links to through the Angular router (`RouterLink`
-   * commands: `'/quellen/usm'` or `['/quellen', id]`), relative to the
+   * commands: `'/projekte/neu'` or `['/projekte', id]`), relative to the
    * consumer's route, rendered as a real `<a href>` like `href`. Needs the
    * app's router (`provideRouter`); without one, use `href`. `''` and `null`
    * mean no link.
@@ -252,83 +252,82 @@ export class CardComponent {
   queryParams = input<Params | null | undefined>(undefined);
 
   /**
-   * Layout of the `[card-footer]` slot (3.29, CC-2). `equal`: its children
-   * share the row at equal width once the card is at least 480 px (30rem)
-   * wide, and stack full width, 8 px apart, below that (the card's own width,
-   * at any viewport; long labels wrap inside the buttons, which get the
-   * row's height). For two answers of equal weight, put
-   * `<lc-button variant="outline" size="lg" [fullWidth]="true">` in it,
-   * primary answer first; the card adds layout only (gap, divider and
-   * spacing as `default`) and never restyles the buttons. The card becomes a
-   * size container and takes its parent's full width. Keep the default
-   * `padding` (with `none` the buttons' focus ring is clipped). Works in link
-   * cards (the buttons stay clickable above the link) and in prerendered
-   * HTML (CSS only).
+   * Layout of the `[card-footer]` slot (since 3.29). `equal`: its children
+   * share the row at equal width once the card is at least 480 px (30rem) wide,
+   * and stack full width, 8 px apart, below that (the card's own width, at any
+   * viewport; long labels wrap inside the buttons, which get the row's height).
+   * For two answers of equal weight, put `<lc-button variant="outline"
+   * size="lg" [fullWidth]="true">` in it, primary answer first; the card adds
+   * layout only (divider and spacing as `default`) and never restyles the
+   * buttons. The card becomes a size container and takes its parent's full
+   * width. Keep the default `padding` (with `none` the buttons' focus ring is
+   * clipped). Works in link cards (the buttons stay clickable above the link)
+   * and in prerendered HTML (CSS only).
    * @default 'default'
    */
   footerLayout = input<CardFooterLayout>('default');
 
   /**
-   * The card can close (3.36, regeln row 1): the head (icon, title, subtitle)
-   * becomes one toggle, a button inside the title's heading with
-   * `aria-expanded` and `aria-controls`, whose hit area is the whole head (at
-   * least 44 px high); Enter, Space or a click open and close the body and the
-   * `[card-footer]`. A chevron at the end of the head shows the state.
-   * `[card-header-action]` stays a separate control beside it. Needs the
-   * built-in `title` (otherwise ignored); wins over `clickable`, `href` and
-   * `route`, which are then ignored; ignored on `dashed`. Bind `[(expanded)]`.
+   * The card can close (since 3.36): the head (icon, title, subtitle) becomes
+   * one toggle, a button inside the title's heading with `aria-expanded` and
+   * `aria-controls`, whose hit area is the whole head (at least 44 px high);
+   * Enter, Space or a click open and close the body and the `[card-footer]`. A
+   * chevron at the end of the head shows the state. `[card-header-action]`
+   * stays a separate control beside it. Needs the built-in `title` (otherwise
+   * ignored); wins over `clickable`, `href` and `route`, which are then
+   * ignored; ignored on `dashed`. Bind `[(expanded)]`.
    * @default false
    */
   collapsible = input<boolean>(false);
 
   /**
-   * Open state of a `collapsible` card (3.36), two-way: `[(expanded)]`. Open
-   * by default, so a plain `collapsible` hides nothing; set `false` for a card
-   * that starts closed (also in prerendered HTML). Closed, only the head
+   * Open state of a `collapsible` card (since 3.36), two-way: `[(expanded)]`.
+   * Open by default, so a plain `collapsible` hides nothing; set `false` for a
+   * card that starts closed (also in prerendered HTML). Closed, only the head
    * shows: the body is `hidden` and the footer is not displayed.
    * @default true
    */
   readonly expanded = model<boolean>(true);
 
   /**
-   * Where the button role of a `clickable` card with a `title` sits (3.44,
-   * usm-x row 24). `'card'`: the card is the button (as before), so its heading
+   * Where the button role of a `clickable` card with a `title` sits
+   * (since 3.44). `'card'`: the card is the button (as before), so its heading
    * is lost inside `role="button"`. `'heading'`: a `<button>` inside the
    * title's heading, stretched over the card (the link card's pattern): the
    * heading stays in the page outline, the card is still one tab stop, and a
    * click anywhere, Enter or Space emit `cardClick` once. `ariaLabel` then
-   * names that button and must contain the title (WCAG 2.5.3). Without a
-   * title, `'card'` applies.
+   * names that button and must contain the title (WCAG 2.5.3). Without a title,
+   * `'card'` applies.
    * @default 'card'
    */
   clickTarget = input<CardClickTarget>('card');
 
   /**
-   * Keep the title on one line with an ellipsis (3.44, usm-x row 24); the full
-   * title is the heading's `title` attribute. A badge beside it never shrinks.
-   * At large text on a phone the badge moves under the title (3.60.1).
+   * Keep the title on one line with an ellipsis (since 3.44); the full title is
+   * the heading's `title` attribute. A badge beside it never shrinks. At large
+   * text on a phone the badge moves under the title (since 3.60.1).
    * @default false
    */
   truncateTitle = input<boolean>(false);
 
   /**
-   * Spacing of the built-in head (3.44, usm-x row 17). `'sm'`: padding-bottom
-   * 8 px and margin-bottom 12 px (`md`: 12 / 16), and a collapsible head is at
-   * least 32 px high instead of 44 px, while its toggle's hit area stays 44 px
-   * (it reaches 6 px above and below the head).
+   * Spacing of the built-in head (since 3.44). `'sm'`: padding-bottom 8 px and
+   * margin-bottom 12 px (`md`: 12 / 16), and a collapsible head is at least 32
+   * px high instead of 44 px, while its toggle's hit area stays 44 px (it
+   * reaches 6 px above and below the head).
    * @default 'md'
    */
   headerSize = input<CardHeaderSize>('md');
 
   /**
-   * Let the built-in head wrap (3.50, usm-x row 86): when the title would get
-   * less than `--lc-card-header-title-min` (default `12rem`) beside
-   * `[card-header-action]`, the action takes a line of its own under the
-   * title at the head's full width (12 px below), so a search on a phone card
-   * never covers the title. On a collapsible card the chevron follows the
-   * action onto that line. Wide cards look as before. CSS only, so it holds
-   * in prerendered HTML. From 125 % text size every head wraps like this where
-   * its parts don't fit (3.60.1).
+   * Let the built-in head wrap (since 3.50): when the title would get less than
+   * `--lc-card-header-title-min` (default `12rem`) beside
+   * `[card-header-action]`, the action takes a line of its own under the title
+   * at the head's full width (12 px below), so a search on a phone card never
+   * covers the title. On a collapsible card the chevron follows the action onto
+   * that line. Wide cards look as before. CSS only, so it holds in prerendered
+   * HTML. From 125 % text size every head wraps like this where its parts don't
+   * fit (since 3.60.1).
    * @default false
    */
   headerActionWrap = input<boolean>(false);
@@ -340,7 +339,7 @@ export class CardComponent {
    */
   readonly cardClick = output<MouseEvent>();
 
-  /** Generated id prefix (3.36): creation order, so prerendered HTML is the same in every build. */
+  /** Generated id prefix (since 3.36): creation order, so prerendered HTML is the same in every build. */
   private readonly uid = `lc-card-${nextCardId++}`;
 
   /** Id of the body a collapsible card's toggle controls. */
@@ -350,17 +349,17 @@ export class CardComponent {
   protected readonly subtitleId = `${this.uid}-subtitle`;
 
   /**
-   * Whether the card collapses (3.36): `collapsible` with a built-in title,
-   * except for the dashed tile.
+   * Whether the card collapses (since 3.36): `collapsible` with a built-in
+   * title, except for the dashed tile.
    */
   protected readonly isCollapsible = computed(
     () => this.collapsible() && !!this.title() && this.variant() !== 'dashed',
   );
 
   /**
-   * How the card links (3.24): `href` wins over `route`; `''`/`null` routes
-   * are no link, and the dashed "coming soon" tile never links. A
-   * collapsible card (3.36) never links.
+   * How the card links (since 3.24): `href` wins over `route`; `''`/`null`
+   * routes are no link, and the dashed "coming soon" tile never links. A
+   * collapsible card (since 3.36) never links.
    */
   protected readonly linkMode = computed<'href' | 'route' | null>(() => {
     if (this.variant() === 'dashed' || this.isCollapsible()) return null;
@@ -370,23 +369,23 @@ export class CardComponent {
 
   /**
    * Whether the card acts as a button: `clickable`, except for the dashed
-   * "coming soon" tile, which is never interactive, a link card, whose
-   * anchor is the only interactive element, and a collapsible card (3.36),
-   * whose toggle is.
+   * "coming soon" tile, which is never interactive, a link card, whose anchor
+   * is the only interactive element, and a collapsible card (since 3.36), whose
+   * toggle is.
    */
   protected isClickable = computed(
     () => this.clickable() && this.variant() !== 'dashed' && !this.linkMode() && !this.isCollapsible(),
   );
 
   /**
-   * Whether the button role sits in the heading (3.44): a clickable card with
-   * a built-in title and `clickTarget="heading"`.
+   * Whether the button role sits in the heading (since 3.44): a clickable card
+   * with a built-in title and `clickTarget="heading"`.
    */
   protected readonly headingTarget = computed(
     () => this.isClickable() && this.clickTarget() === 'heading' && !!this.title(),
   );
 
-  /** The heading's `title` attribute while `truncateTitle` is on (3.44). */
+  /** The heading's `title` attribute while `truncateTitle` is on (since 3.44). */
   protected readonly headingTitle = computed(() => (this.truncateTitle() ? this.title() ?? null : null));
 
   /** Opens or closes a collapsible card; `expandedChange` emits the new state. */
@@ -394,32 +393,30 @@ export class CardComponent {
     this.expanded.set(!this.expanded());
   }
 
-  /** The card element (3.54): focused by `focusTitle()` when the card is the button. */
+  /** The card element (since 3.54): focused by `focusTitle()` when the card is the button. */
   private readonly cardEl = viewChild.required<ElementRef<HTMLElement>>('cardEl');
 
-  /** The rendered title heading, any level and branch (3.54); none without a `title`. */
+  /** The rendered title heading, any level and branch (since 3.54); none without a `title`. */
   private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   /**
-   * Moves focus to the card's title (3.54, finance-intelligence designsprache-2
-   * row 1), e.g. after an action replaced the card's content, so focus doesn't
-   * fall back to the page (WCAG 2.4.3). It gives the title's heading
-   * `tabindex="-1"` first, so the heading stays out of the Tab order and a
-   * screen reader reads it with its level. A link, heading-button or toggle
-   * title keeps its control: the heading gets focus, nothing is activated, and
-   * Tab reaches the control next. A `clickable` card that is itself the button
-   * (`clickTarget="card"`) is focused itself. Call it after the new content
-   * has rendered, e.g. `afterNextRender(() => this.card().focusTitle(), { injector })`
-   * with `card = viewChild.required(CardComponent)`. A `clickable` card that
-   * is itself the button is focused itself, also without a `title` (3.60,
-   * finance-intelligence cockpit row 1: its `ariaLabel` is read). Otherwise it
-   * does nothing without a `title`.
+   * Moves focus to the card's title (since 3.54), e.g. after an action replaced the
+   * card's content, so focus doesn't fall back to the page (WCAG 2.4.3). It gives
+   * the title's heading `tabindex="-1"` first, so the heading stays out of the Tab
+   * order and a screen reader reads it with its level. A link, heading-button or
+   * toggle title keeps its control: the heading gets focus, nothing is activated,
+   * and Tab reaches the control next. A `clickable` card that is itself the button
+   * (`clickTarget="card"`) is focused itself. Call it after the new content has
+   * rendered, e.g. `afterNextRender(() => this.card().focusTitle(), { injector })`
+   * with `card = viewChild.required(CardComponent)`. A `clickable` card that is
+   * itself the button is focused itself, also without a `title` (since 3.60).
+   * Otherwise it does nothing without a `title`.
    */
   focusTitle(): void {
-    // 3.60 (request 083, D-7): the rendered role="button" card, titled or not;
-    // nothing is activated (no click, no cardClick).
+    // Since 3.60: the rendered role="button" card, titled or not; nothing is
+    // activated (no click, no cardClick).
     if (this.isClickable() && !this.headingTarget()) {
-      // D-2: a focusable heading inside role="button" would be a nested control.
+      // A focusable heading inside role="button" would be a nested control.
       this.cardEl().nativeElement.focus();
       return;
     }
@@ -432,7 +429,7 @@ export class CardComponent {
 
   /**
    * `ariaLabel` on the card; on a link card it names the anchor instead, and
-   * with `clickTarget="heading"` the heading's button (3.44).
+   * with `clickTarget="heading"` the heading's button (since 3.44).
    */
   protected readonly cardAriaLabel = computed(() =>
     this.linkMode() || this.headingTarget() ? undefined : this.ariaLabel(),
@@ -471,18 +468,19 @@ export class CardComponent {
       `card-radius-${this.borderRadius()}`,
     ];
 
-    // 3.44: with the button in the heading, the card looks and reacts like a
-    // link card (stretched control, ring on the card, nested controls lifted).
+    // Since 3.44: with the button in the heading, the card looks and reacts
+    // like a link card (stretched control, ring on the card, nested controls
+    // lifted).
     if (this.isClickable() && !this.headingTarget()) {
       classes.push('card-clickable');
     }
 
-    // A link card looks and reacts like a clickable one (3.24).
+    // A link card looks and reacts like a clickable one (since 3.24).
     if (this.linkMode() || this.headingTarget()) {
       classes.push('card-linked');
     }
 
-    // 3.44: one-line title, dense head.
+    // Since 3.44: one-line title, dense head.
     if (this.truncateTitle()) {
       classes.push('card-truncate-title');
     }
@@ -495,13 +493,13 @@ export class CardComponent {
       classes.push('card-selected');
     }
 
-    // A collapsible card (3.36), and its closed state.
+    // A collapsible card (since 3.36), and its closed state.
     if (this.isCollapsible()) {
       classes.push('card-collapsible');
       if (!this.expanded()) classes.push('card-collapsed');
     }
 
-    // 3.50: the head may wrap its action onto a line of its own.
+    // Since 3.50: the head may wrap its action onto a line of its own.
     if (this.headerActionWrap()) {
       classes.push('card-header-wrap');
     }
@@ -531,8 +529,8 @@ export class CardComponent {
    */
   @HostListener('keydown', ['$event'])
   protected handleKeydown(event: KeyboardEvent): void {
-    // 3.44: the heading's native button turns Enter/Space into its own click,
-    // which reaches handleClick once.
+    // Since 3.44: the heading's native button turns Enter/Space into its own
+    // click, which reaches handleClick once.
     if (this.headingTarget()) return;
     if (this.isClickable() && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();

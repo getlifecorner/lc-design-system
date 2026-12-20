@@ -19,15 +19,15 @@ Use it for confirmations, forms, and important user interactions that require at
 - Backdrop click to close
 - Keyboard escape support
 - Focus trapping for accessibility
-- 3.3: \`placement="auto"\` — a bottom sheet below 640 px (full width, top corners rounded,
+- Since 3.3: \`placement="auto"\` — a bottom sheet below 640 px (full width, top corners rounded,
   clear of the safe area, at most 90 dvh), centred above; \`placement="sheet"\` always a sheet.
   Header and footer stay visible while the body scrolls; the close button is a 44 px target.
-- 3.34: \`returnFocusTo\` names the element that gets the focus back after the dialog closed (the trigger),
+- Since 3.34: \`returnFocusTo\` names the element that gets the focus back after the dialog closed (the trigger),
   on every close path; WebKit does not focus a tapped button, so without it the focus falls to \`body\`.
-- 3.44: \`placement="top"\` anchors the dialog at \`--lc-modal-top-offset\` (default \`10dvh\`), so a palette
+- Since 3.44: \`placement="top"\` anchors the dialog at \`--lc-modal-top-offset\` (default \`10dvh\`), so a palette
   whose results grow keeps its top edge. Escape and Enter/Space on the × are marked handled
   (\`preventDefault\`): page listeners can tell, and the keys never reach a form behind the dialog.
-- 3.53: \`initialFocus\` (an element or a selector inside the dialog) gets the focus at open instead of the ×,
+- Since 3.53: \`initialFocus\` (an element or a selector inside the dialog) gets the focus at open instead of the ×,
   e.g. „Abbrechen“ in a confirmation (see *Initial Focus*).
 
 Click the **Open Modal** button in each story to see the modal in action.
@@ -48,33 +48,33 @@ Click the **Open Modal** button in each story to see the modal in action.
       control: 'inline-radio',
       options: ['center', 'auto', 'sheet', 'top'],
       description:
-        '3.3: `center` (3.2); `auto` — a bottom sheet below 640 px viewport width, centred above; `sheet` — always a bottom sheet. The sheet spans the width, rounds its top corners, keeps clear of `env(safe-area-inset-bottom)` and is at most 90 dvh high. 3.44: `top` — anchored at `--lc-modal-top-offset` (default `10dvh`, at least safe area + 16 px) and centred horizontally; it grows downward only and the body scrolls 16 px above the bottom edge. `full` size ignores it.',
+        'Since 3.3: `center` (since 3.2); `auto` — a bottom sheet below 640 px viewport width, centred above; `sheet` — always a bottom sheet. The sheet spans the width, rounds its top corners, keeps clear of `env(safe-area-inset-bottom)` and is at most 90 dvh high. Since 3.44: `top` — anchored at `--lc-modal-top-offset` (default `10dvh`, at least safe area + 16 px) and centred horizontally; it grows downward only and the body scrolls 16 px above the bottom edge. `full` size ignores it.',
       table: { defaultValue: { summary: 'center' } },
     },
     bodyPadding: {
       control: 'inline-radio',
       options: ['default', 'none'],
       description:
-        "3.63 (fragen-2026-12-15 row 18): `'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-density-padding-md`.",
+        "Since 3.63: `'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-density-padding-md`.",
       table: { defaultValue: { summary: "'default'" } },
     },
     surface: {
       control: 'inline-radio',
       options: ['gradient', 'plain'],
       description:
-        "3.63 (fragen-2026-12-15 row 18): the dialog's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground.",
+        "Since 3.63: the dialog's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground.",
       table: { defaultValue: { summary: "'gradient'" } },
     },
     returnFocusTo: {
       control: false,
       description:
-        '3.34: the element that gets the focus back after the dialog closed, instead of the one that had it at open. Set it to the trigger: WebKit (Safari, every iOS browser) does not focus a tapped button, so the captured element is `body`. Applied after the render that removes the dialog, on every close (×, Escape, backdrop, `open` false). An `<lc-button>` host hands the focus to its `<button>`. Ignored when the element is gone; `null` keeps the 3.33 behaviour.',
+        'Since 3.34: the element that gets the focus back after the dialog closed, instead of the one that had it at open. Set it to the trigger: WebKit (Safari, every iOS browser) does not focus a tapped button, so the captured element is `body`. Applied after the render that removes the dialog, on every close (×, Escape, backdrop, `open` false). An `<lc-button>` host hands the focus to its `<button>`. Ignored when the element is gone; `null` keeps the 3.33 behaviour.',
       table: { defaultValue: { summary: 'null' } },
     },
     initialFocus: {
       control: false,
       description:
-        '3.53 (request 074, benutzer row 1): the element that gets the focus when the dialog opens, instead of the first focusable one (the ×): an element inside the dialog, or a CSS selector matched inside it (`[data-autofocus]`). An `<lc-button>` host hands it to its `<button>`. Read at every opening; ignored when nothing matches or it can\'t take focus. `null`: as before.',
+        'Since 3.53: the element that gets the focus when the dialog opens, instead of the first focusable one (the ×): an element inside the dialog, or a CSS selector matched inside it (`[data-autofocus]`). An `<lc-button>` host hands it to its `<button>`. Read at every opening; ignored when nothing matches or it can\'t take focus. `null`: as before.',
       table: { defaultValue: { summary: 'null' } },
     },
   },
@@ -190,11 +190,11 @@ export const DestructiveConfirmation: Story = {
 };
 
 /**
- * 3.3 (AC-4): a bottom sheet on phones, centred from 640 px. With a long body
+ * Since 3.3: a bottom sheet on phones, centred from 640 px. With a long body
  * the header and the footer stay in place while the body scrolls.
  */
 export const BottomSheetOnPhones: Story = {
-  name: 'Bottom sheet on phones (3.3)',
+  name: 'Bottom sheet on phones (since 3.3)',
   args: { open: false, size: 'sm', placement: 'auto' },
   render: (args) => ({
     props: { ...args, isOpen: false },
@@ -219,9 +219,9 @@ export const BottomSheetOnPhones: Story = {
 };
 
 /**
- * 3.44 (request 064, usm-x row 22): a command palette anchored at the top.
- * "Add results" grows the body; the top edge stays where it is and the bottom
- * moves down until the body scrolls 16 px above the viewport edge.
+ * Since 3.44: a command palette anchored at the top. "Add results" grows the
+ * body; the top edge stays where it is and the bottom moves down until the body
+ * scrolls 16 px above the viewport edge.
  */
 export const TopPlacement: Story = {
   name: 'Top Placement',
@@ -262,16 +262,16 @@ export const TopPlacement: Story = {
 };
 
 /**
- * 3.34 (request 054, finance-intelligence monatsstand row 1): the focus goes
- * back to the trigger, also in WebKit, where a tap doesn't focus a button.
+ * Since 3.34: the focus goes back to the trigger, also in WebKit, where a tap
+ * doesn't focus a button.
  */
 export const ReturnFocusTo: Story = {
-  name: 'Focus return (3.34)',
+  name: 'Focus return (since 3.34)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.34 (request 054, finance-intelligence monatsstand row 1): each trigger is passed as `returnFocusTo`, so after Schließen, Escape, the backdrop, „Abbrechen“, „Speichern“ or „Übernehmen“ the focus is on the trigger\'s button again. Without it, a WebKit tap leaves `body` focused at open, and the focus falls to `body` on close. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the modal hands the focus to the `<button>` inside it. „Fassung umbenennen“ opens a centred dialog, „Monatsstand wählen“ a bottom sheet below 640 px (`placement="auto"`).',
+          'Since 3.34: each trigger is passed as `returnFocusTo`, so after Schließen, Escape, the backdrop, „Abbrechen“, „Speichern“ or „Übernehmen“ the focus is on the trigger\'s button again. Without it, a WebKit tap leaves `body` focused at open, and the focus falls to `body` on close. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the modal hands the focus to the `<button>` inside it. „Fassung umbenennen“ opens a centred dialog, „Monatsstand wählen“ a bottom sheet below 640 px (`placement="auto"`).',
       },
       story: { inline: false, height: '360px' },
     },
@@ -308,14 +308,14 @@ export const ReturnFocusTo: Story = {
   }),
 };
 
-/** 3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): the focus starts on „Abbrechen“. */
+/** Since 3.53: the focus starts on „Abbrechen“. */
 export const InitialFocus: Story = {
   name: 'Initial Focus',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1): `initialFocus="[data-autofocus]"` names the element that gets the focus when the dialog opens, instead of the first focusable one (the ×). Here it is the „Abbrechen“ `<lc-button>` (marked `data-autofocus`); the host hands the focus to its `<button>`. A selector is matched inside the dialog at every opening; an element works too. If nothing matches, or the element can\'t take focus, the × gets it as before. `returnFocusTo` still returns the focus to the trigger on close. The story opens the dialog with the keyboard (in the story view).',
+          'Since 3.53: `initialFocus="[data-autofocus]"` names the element that gets the focus when the dialog opens, instead of the first focusable one (the ×). Here it is the „Abbrechen“ `<lc-button>` (marked `data-autofocus`); the host hands the focus to its `<button>`. A selector is matched inside the dialog at every opening; an element works too. If nothing matches, or the element can\'t take focus, the × gets it as before. `returnFocusTo` still returns the focus to the trigger on close. The story opens the dialog with the keyboard (in the story view).',
       },
       story: { inline: false, height: '360px' },
     },
@@ -330,7 +330,7 @@ export const InitialFocus: Story = {
         ariaLabelledBy="revoke-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="revoke-title">Zugriff entziehen?</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">Jana Berger verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
+          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">Marlene Lindqvist verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button data-autofocus variant="ghost" (click)="open = false">Abbrechen</lc-button>
@@ -348,18 +348,18 @@ export const InitialFocus: Story = {
 };
 
 const TOOL_CHAT_DE: ChatMessage[] = [
-  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Jana Berger', timestamp: new Date(2026, 11, 4, 9, 15) },
-  { id: 'a1', role: 'agent', content: 'Zwei: die Hausratversicherung (31.01.) und der Stromvertrag (15.01.). Beide verlängern sich um 12 Monate, wenn du nicht kündigst.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
+  { id: 'u1', role: 'user', content: 'Welche Verträge laufen im Januar aus?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 15) },
+  { id: 'a1', role: 'agent', content: 'Zwei: der Maschinenwartungsvertrag (31.01.) und der Pflegevertrag (15.01.). Beide verlängern sich um 12 Monate, wenn ihr nicht kündigt.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
 ];
 
-/** 3.63 (request 087, fragen-2026-12-15 row 18): a sheet that is a chat, edge to edge. */
+/** Since 3.63: a sheet that is a chat, edge to edge. */
 export const SheetWithChatDe: Story = {
   name: 'Sheet With Chat DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.63 (request 087, fragen-2026-12-15 row 18, AC-35, AC-36): `placement="sheet"` with `bodyPadding="none"` and `surface="plain"`: the chat (no border, no own header) fills the body edge to edge on `--color-surface`, without a gradient frame. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-density-padding-md)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
+          'Since 3.63: `placement="sheet"` with `bodyPadding="none"` and `surface="plain"`: the chat (no border, no own header) fills the body edge to edge on `--color-surface`, without a gradient frame. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-density-padding-md)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
       },
     },
   },

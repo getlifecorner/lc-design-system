@@ -11,13 +11,12 @@ import {
 import type { ListItem } from './list.component';
 
 /**
- * Kit-internal (3.54, request 075, finance-intelligence designsprache-2
- * row 2): renders a row's `lcListItem` template and, while `chevron` is set,
- * its own host element after it: `lc-list`'s chevron, written as
- * `<lc-icon *lcListRowTemplate="tpl; item: item; chevron: on" …>`. It holds
- * one anchor, as the `ngTemplateOutlet` it replaces, so a template row
- * without the chevron keeps the nodes of 3.53 (an `@if` would add one per
- * branch to every row).
+ * Kit-internal (since 3.54): renders a row's `lcListItem` template and, while
+ * `chevron` is set, its own host element after it: `lc-list`'s chevron, written
+ * as `<lc-icon *lcListRowTemplate="tpl; item: item; chevron: on" …>`. It holds
+ * one anchor, as the `ngTemplateOutlet` it replaces, so a template row without
+ * the chevron keeps the nodes of 3.53 (an `@if` would add one per branch to
+ * every row).
  */
 @Directive({
   selector: '[lcListRowTemplate]',

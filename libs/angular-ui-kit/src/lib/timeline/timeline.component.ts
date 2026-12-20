@@ -31,23 +31,23 @@ import {
  */
 export type TimelineItemState = 'success' | 'running' | 'failed' | 'pending';
 
-/** Heading level of the item titles (3.3, G-11). */
+/** Heading level of the item titles (since 3.3). */
 export type TimelineHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 export interface TimelineItem {
   /**
    * Optional stable identity for rendering (falls back to the list index).
-   * 3.45: a `selectable` timeline needs it to show the item as selected.
+   * Since 3.45: a `selectable` timeline needs it to show the item as selected.
    */
   id?: string;
   /**
-   * Title of the event. 3.45 (usm-x row 36): `''` renders no title element
-   * (before, an empty one); name a selectable untitled item with `ariaLabel`.
+   * Title of the event. Since 3.45: `''` renders no title element (before, an
+   * empty one); name a selectable untitled item with `ariaLabel`.
    */
   title: string;
   /**
-   * Accessible name of the item's button in a `selectable` timeline (3.45).
-   * Default: the title, else the description, else the timestamp.
+   * Accessible name of the item's button in a `selectable` timeline
+   * (since 3.45). Default: the title, else the description, else the timestamp.
    */
   ariaLabel?: string;
   /** Optional monospace suffix after the title (e.g. a tool id like `gate_test`). */
@@ -65,7 +65,7 @@ export interface TimelineItem {
   /**
    * Machine-readable moment of the timestamp (ISO 8601, e.g.
    * `2026-10-12T18:05:00+02:00`), set as the `<time datetime>` attribute so
-   * „heute 18:05“ carries its exact date (3.3, G-11).
+   * „heute 18:05“ carries its exact date (since 3.3).
    */
   datetime?: string;
   /** Optional icon name (heroicon) */
@@ -81,7 +81,7 @@ export interface TimelineItem {
 
 export type TimelineOrientation = 'vertical' | 'horizontal';
 
-/** Payload of `itemClick` (3.45): the item and its position in `items`. */
+/** Payload of `itemClick` (since 3.45): the item and its position in `items`. */
 export interface TimelineItemClickEvent {
   item: TimelineItem;
   index: number;
@@ -112,10 +112,10 @@ const STATE_COLORS: Record<TimelineItemState, string> = {
  * - Date and description display per item
  * - Icon support for timeline markers
  * - Dark mode support
- * - 3.46: a horizontal timeline that overflows becomes a named tab stop
+ * - Since 3.46: a horizontal timeline that overflows becomes a named tab stop
  *   (`scrollLabel`) that the arrow keys scroll; titles centre over their markers
- * - `focusItem(idOrIndex)` (3.60): moves the focus to an item's title (or its
- *   button in a `selectable` timeline) after the next render
+ * - `focusItem(idOrIndex)` (since 3.60): moves the focus to an item's title (or
+ *   its button in a `selectable` timeline) after the next render
  *
  * @example
  * ```html
@@ -149,19 +149,19 @@ export class TimelineComponent {
   compact = input<boolean>(false);
 
   /**
-   * Heading level of the item titles (`h2`–`h6`), so each event is reachable
-   * by heading navigation. Unset: a plain paragraph (3.2). Semantics only,
+   * Heading level of the item titles (`h2`–`h6`), so each event is reachable by
+   * heading navigation. Unset: a plain paragraph (since 3.2). Semantics only,
    * the look stays the same.
    */
   headingLevel = input<TimelineHeadingLevel | undefined>(undefined);
 
   /**
-   * Makes the items selectable (3.45, usm-x row 36): each item's title
-   * becomes a button over the whole entry (inside the heading, when
-   * `headingLevel` is set). One tab stop (the selected item, else the first);
-   * the arrow keys, Home and End move between the items, Enter, Space or a
-   * click emit `itemClick` and select the item (`aria-current`). Links in the
-   * `lcTimelineContent` body stay clickable. Off: the DOM is as before.
+   * Makes the items selectable (since 3.45): each item's title becomes a button
+   * over the whole entry (inside the heading, when `headingLevel` is set). One
+   * tab stop (the selected item, else the first); the arrow keys, Home and End
+   * move between the items, Enter, Space or a click emit `itemClick` and select
+   * the item (`aria-current`). Links in the `lcTimelineContent` body stay
+   * clickable. Off: the DOM is as before.
    * @default false
    */
   selectable = input<boolean>(false);
@@ -175,10 +175,10 @@ export class TimelineComponent {
 
   /**
    * Accessible name of the list while a horizontal timeline without
-   * `selectable` is wider than its box (3.46, 065-s1, WCAG 2.1.1). The list
-   * then becomes a tab stop with this name, the arrow keys scroll it, and it
-   * shows the kit's focus ring. Set a short, localised name that is unique on
-   * the page („Zeitleiste“). `''` omits the name. Not used otherwise.
+   * `selectable` is wider than its box (since 3.46, WCAG 2.1.1). The list then
+   * becomes a tab stop with this name, the arrow keys scroll it, and it shows
+   * the kit's focus ring. Set a short, localised name that is unique on the
+   * page („Zeitleiste“). `''` omits the name. Not used otherwise.
    * @default 'Timeline'
    */
   readonly scrollLabel = input<string>('Timeline');
@@ -198,9 +198,9 @@ export class TimelineComponent {
   private readonly overflowing = signal(false);
 
   /**
-   * A horizontal, non-selectable timeline that overflows (3.46, 065-s1): the
-   * list becomes a named tab stop that the arrow keys scroll. A selectable
-   * one has its buttons as tab stops, a vertical one doesn't scroll.
+   * A horizontal, non-selectable timeline that overflows (since 3.46): the list
+   * becomes a named tab stop that the arrow keys scroll. A selectable one has
+   * its buttons as tab stops, a vertical one doesn't scroll.
    */
   protected readonly scrollable = computed(
     () => this.orientation() === 'horizontal' && !this.selectable() && this.overflowing(),
@@ -225,17 +225,17 @@ export class TimelineComponent {
   }
 
   /**
-   * Moves the focus to an item after the next render (3.60, finance-intelligence
-   * regeln row 1), e.g. to the first new entry after „Mehr anzeigen“ (WCAG
-   * 2.4.3). A string is an item `id`, a number its index (items without `id`
-   * are found by index, as rendering tracks them). The title gets
-   * `tabindex="-1"` and the focus, so it stays out of the Tab order and a
-   * screen reader reads it with its heading level (set `headingLevel`; without
-   * it the title is a `<p>`). In a `selectable` timeline the item's button
-   * gets the focus and the Tab stop. Does nothing for an unknown id, an index
-   * out of range, an untitled item of a non-selectable timeline, or when the
-   * timeline is destroyed first; a second call before that render replaces the
-   * first. Call it right after changing `items`:
+   * Moves the focus to an item after the next render (since 3.60), e.g. to the
+   * first new entry after „Mehr anzeigen“ (WCAG 2.4.3). A string is an item
+   * `id`, a number its index (items without `id` are found by index, as
+   * rendering tracks them). The title gets `tabindex="-1"` and the focus, so it
+   * stays out of the Tab order and a screen reader reads it with its heading
+   * level (set `headingLevel`; without it the title is a `<p>`). In a
+   * `selectable` timeline the item's button gets the focus and the Tab stop.
+   * Does nothing for an unknown id, an index out of range, an untitled item of a
+   * non-selectable timeline, or when the timeline is destroyed first; a second
+   * call before that render replaces the first. Call it right after changing
+   * `items`:
    *
    * ```ts
    * this.events.update((list) => [...list, ...more]);
@@ -361,7 +361,7 @@ export class TimelineComponent {
   /**
    * Brings the focused item fully into view, its box outset included
    * (`scroll-margin`): Chromium's `focus()` leaves a partly visible button
-   * where it is, cut off in the horizontal scroller (review r3 M6).
+   * where it is, cut off in the horizontal scroller.
    * `?.()`: jsdom has no `scrollIntoView`.
    */
   protected onItemFocus(event: FocusEvent): void {

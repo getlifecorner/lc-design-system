@@ -126,7 +126,7 @@ const preview: Preview = {
       providers: [
         provideHttpClient(withXhr()),
         provideAnimations(),
-        // 3.55 (request 076, D-22): the initial navigation to `/iframe.html` (and a
+        // Since 3.55: the initial navigation to `/iframe.html` (and a
         // `routerLink` to a path no story routes) finds no route. Without this
         // option its rejected promise reaches the application error handler,
         // which logs `NG04002` on every story; with it the navigation resolves
@@ -178,6 +178,7 @@ const preview: Preview = {
           'Changelog',
           'Design Tokens',
           ['Colors', 'Spacing', 'Typography', 'Elevation', 'Sizes & Animation'],
+          'Sample Company',
           'Components',
           'Editors',
           'Form',

@@ -23,22 +23,22 @@ export type PopoverPosition = 'top' | 'bottom' | 'left' | 'right';
 export type PopoverTrigger = 'click' | 'hover';
 
 /**
- * One way to open `lc-popover` (3.45, usm-x row 35): `click`, `hover`,
- * `focus` (keyboard focus on the trigger) or `longpress` (a touch hold, right
- * click, Shift+F10 or the Menu key).
+ * One way to open `lc-popover` (since 3.45): `click`, `hover`, `focus`
+ * (keyboard focus on the trigger) or `longpress` (a touch hold, right click,
+ * Shift+F10 or the Menu key).
  */
 export type PopoverTriggerKind = 'click' | 'hover' | 'focus' | 'longpress';
 
 /**
- * Edge of the panel that lines up with the trigger (3.45): `start` / `end`
- * put the panel's start / end edge on the trigger's; `center` centres it.
+ * Edge of the panel that lines up with the trigger (since 3.45): `start` /
+ * `end` put the panel's start / end edge on the trigger's; `center` centres it.
  */
 export type PopoverAlign = 'start' | 'center' | 'end';
 
 /**
- * Role of the `lc-popover` panel (3.48, usm-x row 64): `auto` (a dialog with
- * `click` or `longpress`, else a tooltip) or `tooltip` (a long press only
- * shows a description).
+ * Role of the `lc-popover` panel (since 3.48): `auto` (a dialog with `click` or
+ * `longpress`, else a tooltip) or `tooltip` (a long press only shows a
+ * description).
  */
 export type PopoverPanelRole = 'auto' | 'tooltip';
 
@@ -57,24 +57,24 @@ const LONG_PRESS_SLOP = 10;
  * Popover component for displaying rich floating content.
  *
  * Features:
- * - Position options (top, bottom, left, right); 3.45: `align` (start,
- *   center, end), and the panel flips to the other side and shifts along it
- *   to stay 8 px inside the viewport, the arrow following the trigger
- * - Trigger kinds: click, hover; 3.45: `focus` (keyboard focus), `longpress`
- *   (touch hold, right click, Shift+F10, Menu key), several at once as an
- *   array; `openDelay` / `closeDelay` for hover and focus
- * - 3.45: public `open()`, `close()` and `toggle()`; `openChange` emits once
- *   per real change
+ * - Position options (top, bottom, left, right); since 3.45: `align` (start,
+ *   center, end), and the panel flips to the other side and shifts along it to
+ *   stay 8 px inside the viewport, the arrow following the trigger
+ * - Trigger kinds: click, hover; since 3.45: `focus` (keyboard focus),
+ *   `longpress` (touch hold, right click, Shift+F10, Menu key), several at once
+ *   as an array; `openDelay` / `closeDelay` for hover and focus
+ * - Since 3.45: public `open()`, `close()` and `toggle()`; `openChange` emits
+ *   once per real change
  * - Optional arrow indicator
  * - Click-outside and Escape to close (top-most overlay only)
  * - Content projection for trigger and body
  *
  * Accessibility: with `click` or `longpress` the trigger gets
  * `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`, and the panel
- * is a non-modal `dialog`. With only `hover` / `focus` (3.45) the panel is a
- * `tooltip` the trigger is described by while it is open; it stays open while
- * the pointer moves onto it and closes with Escape (WCAG 1.4.13). Interactive
- * content needs `click` or `longpress`.
+ * is a non-modal `dialog`. With only `hover` / `focus` (since 3.45) the panel
+ * is a `tooltip` the trigger is described by while it is open; it stays open
+ * while the pointer moves onto it and closes with Escape (WCAG 1.4.13).
+ * Interactive content needs `click` or `longpress`.
  *
  * @example
  * ```html
@@ -98,9 +98,9 @@ export class PopoverComponent implements OnDestroy {
   private readonly overlayId = `lc-popover-${++PopoverComponent.nextId}`;
 
   /**
-   * Position relative to the trigger element. 3.45: when the panel doesn't
-   * fit there, it flips (top ↔ bottom; left and right fall back to bottom,
-   * then top).
+   * Position relative to the trigger element. Since 3.45: when the panel
+   * doesn't fit there, it flips (top ↔ bottom; left and right fall back to
+   * bottom, then top).
    * @default 'bottom'
    */
   position = input<PopoverPosition>('bottom');
@@ -123,47 +123,47 @@ export class PopoverComponent implements OnDestroy {
   showArrow = input<boolean>(true);
 
   /**
-   * Delay in ms before a `hover` / `focus` opens the panel (3.45).
+   * Delay in ms before a `hover` / `focus` opens the panel (since 3.45).
    * @default 0
    */
   openDelay = input<number>(0);
 
   /**
    * Delay in ms before leaving the trigger and the panel closes a `hover` /
-   * `focus` panel (3.45).
+   * `focus` panel (since 3.45).
    * @default 0
    */
   closeDelay = input<number>(0);
 
   /**
-   * Hold time in ms of a `longpress` (3.45).
+   * Hold time in ms of a `longpress` (since 3.45).
    * @default 500
    */
   longPressMs = input<number>(500);
 
   /**
-   * Edge of the panel on the trigger's edge (3.45): `start` / `end` line up
-   * the start / end edges (top and bottom panels; left and right panels line
+   * Edge of the panel on the trigger's edge (since 3.45): `start` / `end` line
+   * up the start / end edges (top and bottom panels; left and right panels line
    * up their top / bottom edges), `center` centres the panel as before.
    * @default 'center'
    */
   align = input<PopoverAlign>('center');
 
   /**
-   * Role of the panel (3.48, usm-x row 64). `'auto'`: a dialog with `click`
-   * or `longpress`, else a tooltip (as before). `'tooltip'`: a `longpress`
-   * (with or without `hover` / `focus`) keeps the panel `role="tooltip"`, for
-   * a card the long press only shows while the trigger's own click does
-   * something else (a relation chip opens the object): the trigger gets no
-   * `aria-haspopup` / `aria-expanded` / `aria-controls`, only
-   * `aria-describedby` while open, and a tap outside or Escape closes it.
-   * Ignored with `click` (its panel is a dialog).
+   * Role of the panel (since 3.48). `'auto'`: a dialog with `click` or
+   * `longpress`, else a tooltip (as before). `'tooltip'`: a `longpress` (with
+   * or without `hover` / `focus`) keeps the panel `role="tooltip"`, for a card
+   * the long press only shows while the trigger's own click does something else
+   * (a relation chip opens the object): the trigger gets no `aria-haspopup` /
+   * `aria-expanded` / `aria-controls`, only `aria-describedby` while open, and
+   * a tap outside or Escape closes it. Ignored with `click` (its panel is a
+   * dialog).
    * @default 'auto'
    */
   panelRole = input<PopoverPanelRole>('auto');
 
   /**
-   * Emitted when the popover opens or closes (3.45: once per real change).
+   * Emitted when the popover opens or closes (since 3.45: once per real change).
    */
   readonly openChange = output<boolean>();
 
@@ -180,7 +180,7 @@ export class PopoverComponent implements OnDestroy {
 
   /**
    * A dialog (click / longpress) rather than a tooltip (hover / focus only).
-   * 3.48: `panelRole="tooltip"` keeps a long-press panel a tooltip.
+   * Since 3.48: `panelRole="tooltip"` keeps a long-press panel a tooltip.
    */
   protected readonly interactive = computed(
     () => this.kinds().has('click') || (this.kinds().has('longpress') && this.panelRole() !== 'tooltip'),
@@ -240,8 +240,8 @@ export class PopoverComponent implements OnDestroy {
 
     // Mirror the open state onto the projected trigger so assistive tech knows
     // it controls a popup (the trigger is caller-supplied, so we set the
-    // attributes rather than bind them). 3.45: a hover / focus-only panel is a
-    // tooltip that describes the trigger while it is open.
+    // attributes rather than bind them). Since 3.45: a hover / focus-only panel
+    // is a tooltip that describes the trigger while it is open.
     afterRenderEffect(() => {
       const open = this.isOpen();
       const interactive = this.interactive();
@@ -276,7 +276,7 @@ export class PopoverComponent implements OnDestroy {
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    // 3.48: a long-press tooltip (`panelRole="tooltip"`) closes on a tap outside too
+    // Since 3.48: a long-press tooltip (`panelRole="tooltip"`) closes on a tap outside too
     if (!this.isOpen() || !(this.interactive() || this.kinds().has('longpress'))) return;
     const el = this.elementRef.nativeElement;
     if (el.contains(event.target as Node)) return;
@@ -335,7 +335,7 @@ export class PopoverComponent implements OnDestroy {
     );
   }
 
-  /** Opens the panel (3.45: public). Emits `openChange` only when it was closed. */
+  /** Opens the panel (since 3.45: public). Emits `openChange` only when it was closed. */
   open(): void {
     clearTimeout(this.closeTimer);
     if (this.isOpen()) return;
@@ -343,7 +343,7 @@ export class PopoverComponent implements OnDestroy {
     this.openChange.emit(true);
   }
 
-  /** Closes the panel (3.45: public). Emits `openChange` only when it was open. */
+  /** Closes the panel (since 3.45: public). Emits `openChange` only when it was open. */
   close(): void {
     clearTimeout(this.openTimer);
     if (!this.isOpen()) return;
@@ -352,7 +352,7 @@ export class PopoverComponent implements OnDestroy {
     this.openChange.emit(false);
   }
 
-  /** Opens a closed panel and closes an open one (3.45: public). */
+  /** Opens a closed panel and closes an open one (since 3.45: public). */
   toggle(): void {
     if (this.isOpen()) {
       this.close();

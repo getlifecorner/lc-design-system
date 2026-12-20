@@ -32,13 +32,13 @@ let nextUniqueId = 0;
  * - ControlValueAccessor integration for reactive forms
  * - Plain form posts without JavaScript: `name`, and a `value` that is
  *   prerendered into the native `<textarea>`
- * - `focus()` (3.35): moves the focus into the native `<textarea>` when a
+ * - `focus()` (since 3.35): moves the focus into the native `<textarea>` when a
  *   form opens or after a rejected save (WCAG 2.4.3)
- * - 3.48 (usm-x row 61): CSS hooks `--lc-textarea-padding` (default per
- *   size: xs 8/12, sm 10/14, md 12/16, lg 14/20 px) and
- *   `--lc-textarea-min-height` (4/5/6/7 rem; one line 0). A one-line md field
- *   at 36 px beside a button: `--lc-textarea-padding: 5px 12px`. The line is
- *   `--line-height-base` (1.5, defined by the theme since 3.48)
+ * - Since 3.48: CSS hooks `--lc-textarea-padding` (default per size: xs 8/12,
+ *   sm 10/14, md 12/16, lg 14/20 px) and `--lc-textarea-min-height` (4/5/6/7
+ *   rem; one line 0). A one-line md field at 36 px beside a button:
+ *   `--lc-textarea-padding: 5px 12px`. The line is `--line-height-base` (1.5,
+ *   defined by the theme since 3.48)
  *
  * @example
  * ```html
@@ -183,8 +183,8 @@ export class TextareaComponent implements ControlValueAccessor {
   readonly name = input<string>();
 
   /**
-   * Number of visible text rows. `1` is the one-line mode (3.43, e.g. a chat
-   * composer beside a send button): the field is one line plus padding (md
+   * Number of visible text rows. `1` is the one-line mode (since 3.43, e.g. a
+   * chat composer beside a send button): the field is one line plus padding (md
    * 50 px), with no 4–7 rem floor; with `autoResize` it grows to `maxRows`,
    * then scrolls, and the prerendered `<textarea>` already has `rows="1"`.
    * @default 3
@@ -211,15 +211,15 @@ export class TextareaComponent implements ControlValueAccessor {
 
   /**
    * Minimum number of rows for auto-resize. `1` with `autoResize` is the
-   * one-line mode (3.43): one line plus padding, no 4–7 rem floor, growing to
-   * `maxRows`.
+   * one-line mode (since 3.43): one line plus padding, no 4–7 rem floor,
+   * growing to `maxRows`.
    * @default 3
    */
   readonly minRows = input<number>(3);
 
   /**
    * Maximum number of rows for auto-resize. A field at this height scrolls
-   * (3.43; it used to clip the rest).
+   * (since 3.43; it used to clip the rest).
    * @default undefined
    */
   readonly maxRows = input<number | undefined>(undefined);
@@ -309,15 +309,15 @@ export class TextareaComponent implements ControlValueAccessor {
   });
 
   /**
-   * Whether the footer row is rendered (3.43): only for a visible error, a
-   * helper text or the character counter, so a field without them reserves
-   * no space below it.
+   * Whether the footer row is rendered (since 3.43): only for a visible error,
+   * a helper text or the character counter, so a field without them reserves no
+   * space below it.
    */
   protected readonly showsFooter = computed(
     () => this.showsError() || this.showsHelper() || this.showCharacterCount()
   );
 
-  /** One-line mode (3.43): `rows` 1, or `minRows` 1 with `autoResize`. */
+  /** One-line mode (since 3.43): `rows` 1, or `minRows` 1 with `autoResize`. */
   protected readonly oneLine = computed(
     () => this.rows() === 1 || (this.autoResize() && this.minRows() === 1)
   );
@@ -402,17 +402,17 @@ export class TextareaComponent implements ControlValueAccessor {
   }
 
   /**
-   * Moves the focus into the native `<textarea>` (3.35), e.g. when a form
+   * Moves the focus into the native `<textarea>` (since 3.35), e.g. when a form
    * opens with this field first, or to the field with the error after a
    * rejected save (422) (WCAG 2.4.3). `options` as for `HTMLElement.focus()`
-   * (`{ preventScroll: true }`). Shows the same focus ring as a user's focus.
-   * A disabled field takes no focus (it stays where it is); a read-only one
-   * does. Call it once the field has rendered, e.g.
-   * `afterNextRender(() => this.note().focus(), { injector })` with
-   * `note = viewChild.required(TextareaComponent)` and the page component's
-   * `injector = inject(Injector)`. In an `lc-modal` that opens with the field,
-   * that call runs after the dialog moved the focus to its first control.
-   * Does nothing before the component has rendered.
+   * (`{ preventScroll: true }`). Shows the same focus ring as a user's focus. A
+   * disabled field takes no focus (it stays where it is); a read-only one does.
+   * Call it once the field has rendered, e.g. `afterNextRender(() =>
+   * this.note().focus(), { injector })` with `note =
+   * viewChild.required(TextareaComponent)` and the page component's `injector =
+   * inject(Injector)`. In an `lc-modal` that opens with the field, that call
+   * runs after the dialog moved the focus to its first control. Does nothing
+   * before the component has rendered.
    * @param options Passed to the native `focus()`.
    */
   focus(options?: FocusOptions): void {
@@ -446,10 +446,11 @@ export class TextareaComponent implements ControlValueAccessor {
     // Reset height to get accurate scrollHeight
     textarea.style.height = 'auto';
 
-    // 3.43: the field is `border-box` and `scrollHeight` excludes the border,
-    // so the content height and the `maxRows` cap add it (a one-line field is
-    // 24 + 24 + 2 = 50 px at md, capped at 5 rows 146 px). The `minRows` floor
-    // keeps its 3.42 value, so fields at rest keep their height.
+    // Since 3.43: the field is `border-box` and `scrollHeight` excludes the
+    // border, so the content height and the `maxRows` cap add it (a one-line
+    // field is 24 + 24 + 2 = 50 px at md, capped at 146 px with 5 rows). The
+    // `minRows` floor keeps its 3.42 value, so fields at rest keep their
+    // height.
     const style = getComputedStyle(textarea);
     const border = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
     const minHeight = this.rowsToHeight(textarea, this.oneLine() ? 1 : this.minRows());

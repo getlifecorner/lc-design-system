@@ -1,10 +1,9 @@
 /**
- * Accessible names that contain the visible text (WCAG 2.5.3 Label in Name,
- * AS-33). The containment test follows axe-core 4.14's
- * `label-content-name-mismatch`: both strings are compatibility-decomposed,
- * parentheticals are dropped, the rest is lower-cased and split into words of
- * letters and digits, and the visible text's words must occur as one
- * contiguous run in the name's words.
+ * Accessible names that contain the visible text (WCAG 2.5.3 Label in Name).
+ * The containment test follows axe-core 4.14's `label-content-name-mismatch`:
+ * both strings are compatibility-decomposed, parentheticals are dropped, the
+ * rest is lower-cased and split into words of letters and digits, and the
+ * visible text's words must occur as one contiguous run in the name's words.
  */
 
 /**

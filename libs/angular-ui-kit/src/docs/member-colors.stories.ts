@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 
 /**
- * Member colours (3.3, gap LK-7): one colour per household member, as theme
- * tokens. Shown here as plain swatches; the avatar components take them as an
- * input.
+ * Member colours (since 3.3): one colour per member of a workspace, as theme tokens.
+ * Shown here as plain swatches; the avatar components take them as an input.
  */
 const meta: Meta = {
   title: 'Design Tokens/Member Colours',
@@ -11,7 +10,7 @@ const meta: Meta = {
     docs: {
       description: {
         component: `
-Six **member colours** for the people in a household, \`--color-member-1\` …
+Six **member colours** for the people in a team, \`--color-member-1\` …
 \`--color-member-6\`: teal \`#1A6A79\`, rust-600 \`#B04A22\`, violet \`#4E3F84\`,
 sage \`#5F7150\`, berry \`#9E3846\`, slate \`#5A798C\`. The same in light and dark,
 each with **white initials** (\`--color-on-member\`) at 6.21 · 5.46 · 8.87 · 5.30 ·
@@ -31,12 +30,12 @@ export default meta;
 type Story = StoryObj;
 
 const members = [
-  ['JA', 'Johanna', 1],
-  ['TE', 'Tom', 2],
-  ['LB', 'Lena', 3],
-  ['RE', 'Ruth', 4],
-  ['KW', 'Kai', 5],
-  ['NU', 'Nora', 6],
+  ['ML', 'Marlene', 1],
+  ['BI', 'Ben', 2],
+  ['AD', 'Aylin', 3],
+  ['JW', 'Jonas', 4],
+  ['NC', 'Nora', 5],
+  ['RM', 'Ravi', 6],
 ] as const;
 
 const avatar = (initials: string, n: number, size = 48, ring = 0) =>

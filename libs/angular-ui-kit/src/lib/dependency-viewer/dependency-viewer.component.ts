@@ -375,9 +375,9 @@ function measureNodes(nodes: Iterable<DependencyNode>, measure: TextMeasure): No
 
 // Every relation ink reads 3:1 as a line and 4.5:1 as a label in both themes.
 // `depends` (also the layered layout's structural edges) uses the secondary
-// text ink: neutral-400 measured 2.53:1 in light (request 036, F-9). Status
-// relations use the status inks, `extends` the primary ink and `uses` the
-// tertiary text, for the same reason.
+// text ink: neutral-400 measured 2.53:1 in light. Status relations use the
+// status inks, `extends` the primary ink and `uses` the tertiary text, for the
+// same reason.
 const RELATION_STYLES: Record<DependencyRelation, { color: string; dashed: boolean; label: string }> = {
   depends:    { color: 'var(--color-text-secondary)', dashed: false, label: 'depends on' },
   blocks:     { color: 'var(--color-on-error-subtle)', dashed: false, label: 'blocks' },
@@ -497,7 +497,7 @@ function layoutTreeH(
       id: `${parentId}→${measure.node.id}`, sourceId: parentId, targetId: measure.node.id,
       path: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`,
       labelX: mx, labelY: (sy + ty) / 2,
-      // Tree lines stay quieter than `depends` but reach 3:1 (F-9: neutral-300 was 1.47:1 light).
+      // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
       color: 'var(--color-field-border)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
@@ -531,7 +531,7 @@ function layoutTreeV(
       id: `${parentId}→${measure.node.id}`, sourceId: parentId, targetId: measure.node.id,
       path: `M ${sx} ${sy} C ${sx} ${my}, ${tx} ${my}, ${tx} ${ty}`,
       labelX: (sx + tx) / 2, labelY: my,
-      // Tree lines stay quieter than `depends` but reach 3:1 (F-9: neutral-300 was 1.47:1 light).
+      // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
       color: 'var(--color-field-border)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
@@ -1376,12 +1376,12 @@ function layoutLayered(
 // Those resolve to dark ink in both themes (error-700 is #6b0909), which on the
 // dark theme's translucent tint over #14222e is dark-on-dark. The status is
 // carried by the border and tint; the label just has to be readable, and
-// --color-text-* is the one pair that flips with the theme.
-// Borders are UI boundaries and reach 3:1 on the surface (request 039, F-16):
-// default and muted read the field border, as the tree edges do (neutral-300
-// was 1.47:1 light, neutral-200 1.23:1; now 4.83 light, 6.70 dark), active
-// reads primary-600 (primary-400 was 1.89:1 light; now 5.77, 10.80 dark).
-// Muted stays apart by its fill and tertiary label.
+// --color-text-* is the one pair that flips with the theme. Borders are UI
+// boundaries and reach 3:1 on the surface: default and muted read the field
+// border, as the tree edges do (neutral-300 was 1.47:1 light, neutral-200
+// 1.23:1; now 4.83 light, 6.70 dark), active reads primary-600 (primary-400 was
+// 1.89:1 light; now 5.77, 10.80 dark). Muted stays apart by its fill and
+// tertiary label.
 const STATUS_COLORS: Record<DependencyNodeStatus, { bg: string; border: string; text: string }> = {
   default: { bg: 'var(--color-neutral-50)', border: 'var(--color-field-border)', text: 'var(--color-text-primary)' },
   active:  { bg: 'var(--color-primary-50)', border: 'var(--color-primary-600)', text: 'var(--color-text-primary)' },

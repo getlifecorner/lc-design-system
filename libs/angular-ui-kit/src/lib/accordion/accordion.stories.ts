@@ -76,7 +76,7 @@ Accordion component for collapsible content sections.
 - Configurable chevron side (\`chevronPosition\`) so right-aligned header elements stay pinned
 - Plain: \`variant="plain"\` drops the border, background and inline inset, so title, chevron and body line up with the content edge of a sheet or card; the hover background and focus ring reach 8 px into the gutter (\`--lc-accordion-header-bleed\`, a length; \`0px\` puts them on the edge), so keep 8 px of room before a clipping or scrolling edge (an \`overflow: hidden\` or \`overflow-x: auto\` box without inline padding)
 - Accessible: real \`<button>\` header with \`aria-expanded\` / \`aria-controls\`, keyboard support and focus ring
-- 3.46 (066): an accordion in the body of another one keeps its own variant, size, chevron and open state (see *Verschachtelt*, *Nested Variants*)
+- Since 3.46: an accordion in the body of another one keeps its own variant, size, chevron and open state (see *Verschachtelt*, *Nested Variants*)
 
 **Rich header + lazy body**
 
@@ -112,11 +112,11 @@ export default meta;
 type Story = StoryObj<AccordionComponent>;
 
 export const Default: Story = {
-  args: { title: 'What is LifeCorner?', variant: 'outlined', size: 'md', disabled: false, expanded: true },
+  args: { title: 'What is Farnholm?', variant: 'outlined', size: 'md', disabled: false, expanded: true },
   render: (args) => ({
     props: args,
     template: `<lc-accordion [title]="title" [variant]="variant" [size]="size" [disabled]="disabled" [expanded]="expanded">
-      <p style="margin: 0; color: var(--lc-color-neutral-600);">LifeCorner is the cockpit for family life. It brings contracts, money and documents together in one place.</p>
+      <p style="margin: 0; color: var(--lc-color-neutral-600);">Farnholm plans, builds and cares for roof gardens and courtyards. It keeps projects, costs and documents together in one place.</p>
     </lc-accordion>`,
   }),
 };
@@ -295,16 +295,16 @@ export const PlainVariant: Story = {
     docs: {
       description: {
         story:
-          'BA-9: `variant="plain"` has no border, background or inline inset, so the title, the chevron and the body line up with the text above. The header keeps its block padding and at least 44 px of height; its hover background and focus ring reach 8 px past the text (`--lc-accordion-header-bleed`, a length; `0px` puts them on the text), so leave that much room before a clipping or scrolling edge: an `overflow-x: auto` box without inline padding would scroll 8 px sideways.',
+          '`variant="plain"` has no border, background or inline inset, so the title, the chevron and the body line up with the text above. The header keeps its block padding and at least 44 px of height; its hover background and focus ring reach 8 px past the text (`--lc-accordion-header-bleed`, a length; `0px` puts them on the text), so leave that much room before a clipping or scrolling edge: an `overflow-x: auto` box without inline padding would scroll 8 px sideways.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: `<div style="max-width: 560px;">
-      <p style="margin: 0 0 4px; font-size: 14px; color: var(--color-text-secondary);">Booked on 2 Nov 2026 from the household account.</p>
+      <p style="margin: 0 0 4px; font-size: 14px; color: var(--color-text-secondary);">Booked on 2 Nov 2026 to the Ostkai courtyard project.</p>
       <lc-accordion [title]="title" [variant]="variant" [size]="size" [disabled]="disabled" [expanded]="expanded" [chevronPosition]="chevronPosition">
-        <p style="margin: 0;">LifeCorner keeps the bank's raw data for 90 days, then only the booking itself.</p>
+        <p style="margin: 0;">Farnholm keeps the imported raw data for 90 days, then only the booking itself.</p>
       </lc-accordion>
     </div>`,
   }),
@@ -346,7 +346,7 @@ export const PlainInCard: Story = {
     docs: {
       description: {
         story:
-          'BA-9 (life-os booking sheet "Quelle ansehen"): plain accordions inside `lc-card padding="lg"`, in German. The description list, the header titles, the body text and the flush link all start at the content edge of the card; the long title wraps inside the header and keeps the chevron at the end edge.',
+          'Plain accordions inside `lc-card padding="lg"`, in German. The description list, the header titles, the body text and the flush link all start at the content edge of the card; the long title wraps inside the header and keeps the chevron at the end edge.',
       },
     },
   },
@@ -355,7 +355,7 @@ export const PlainInCard: Story = {
       items: [
         { term: 'Betrag', value: '−42,90 €' },
         { term: 'Datum', value: '2. Nov. 2026' },
-        { term: 'Konto', value: 'Gemeinsames Girokonto' },
+        { term: 'Projekt', value: 'Dachgarten Morgenbucht' },
       ],
     },
     template: `
@@ -363,19 +363,19 @@ export const PlainInCard: Story = {
         <lc-card padding="lg">
           <lc-description-list [items]="items" />
           <lc-accordion title="Quelle ansehen" variant="plain" [expanded]="true">
-            <p style="margin: 0;">Quelle: Sparkasse KölnBonn (FinTS)</p>
+            <p style="margin: 0;">Quelle: Baumschule Immergrund (CSV)</p>
             <p style="margin: 0;">Abgerufen am 2.11.2026, 08:15</p>
             <lc-button variant="link" [flush]="true">Abrufprotokoll öffnen</lc-button>
           </lc-accordion>
           <lc-accordion title="Herkunft und Abrufzeitpunkt der Buchung" variant="plain">
-            <p style="margin: 0;">Die Bank hat diese Buchung beim täglichen Abruf geliefert.</p>
+            <p style="margin: 0;">Das Lager hat diese Buchung beim täglichen Abruf geliefert.</p>
           </lc-accordion>
         </lc-card>
       </div>`,
   }),
 };
 
-/** 3.46 (request 066, finance-intelligence kosten row 4): budgets inside their cost centre. */
+/** Since 3.46: budgets inside their cost centre. */
 export const Nested: Story = {
   name: 'Verschachtelt',
   parameters: {
@@ -383,14 +383,14 @@ export const Nested: Story = {
     docs: {
       description: {
         story:
-          '3.46 (request 066, finance-intelligence kosten row 4): budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="leading"`, in German. Before 3.46 a closed child in an open parent took the parent\'s open state: a 36 px body, a chevron pointing up, and a body that stayed after closing. Now each accordion reads only its own state: a closed child is as high as its head with its chevron pointing down, the open child („Budget Cloud-Dienste“) shows its own body, and the closed parent „Kostenstelle 4712“ hides its open child. The children are indented 32 px, so their chevrons line up with the parent\'s title. Each head is a tab stop in DOM order while its parent is open, and its `aria-expanded` follows its own state.',
+          'Since 3.46: budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="leading"`, in German. Before 3.46 a closed child in an open parent took the parent\'s open state: a 36 px body, a chevron pointing up, and a body that stayed after closing. Now each accordion reads only its own state: a closed child is as high as its head with its chevron pointing down, the open child („Budget Cloud-Dienste“) shows its own body, and the closed parent „Kostenstelle 4712“ hides its open child. The children are indented 32 px, so their chevrons line up with the parent\'s title. Each head is a tab stop in DOM order while its parent is open, and its `aria-expanded` follows its own state.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="max-width: 560px;">
-        <lc-accordion title="Kostenstelle 4711 · IT-Betrieb" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
+        <lc-accordion title="Kostenstelle 4711 · Gartenpflege" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
           <p style="margin: 0;">3 Budgets, eines über Plan.</p>
           <div style="padding-inline-start: 32px;">
             <lc-accordion title="Budget Software-Lizenzen" variant="plain" size="lg" chevronPosition="leading">
@@ -404,7 +404,7 @@ export const Nested: Story = {
             </lc-accordion>
           </div>
         </lc-accordion>
-        <lc-accordion title="Kostenstelle 4712 · Netze" variant="plain" size="lg" chevronPosition="leading">
+        <lc-accordion title="Kostenstelle 4712 · Planung" variant="plain" size="lg" chevronPosition="leading">
           <p style="margin: 0;">1 Budget, im Plan.</p>
           <div style="padding-inline-start: 32px;">
             <lc-accordion title="Budget Leitungen" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
@@ -416,7 +416,7 @@ export const Nested: Story = {
   }),
 };
 
-/** 3.46 (request 066, AC-7): a nested accordion with another variant, size and chevron side than its parent. */
+/** Since 3.46: a nested accordion with another variant, size and chevron side than its parent. */
 export const NestedVariants: Story = {
   name: 'Nested Variants',
   parameters: {
@@ -424,7 +424,7 @@ export const NestedVariants: Story = {
     docs: {
       description: {
         story:
-          '3.46 (request 066, AC-7): three open parents, each holding children of another variant, size and chevron side. Every title names its configuration. A closed child keeps its own head padding (sm 10, md 14, lg 18 px), its own chevron side and a chevron pointing down, and no body; the open `outlined · sm` child shows its own body padding. Nothing of the parent reaches into the child.',
+          'Since 3.46: three open parents, each holding children of another variant, size and chevron side. Every title names its configuration. A closed child keeps its own head padding (sm 10, md 14, lg 18 px), its own chevron side and a chevron pointing down, and no body; the open `outlined · sm` child shows its own body padding. Nothing of the parent reaches into the child.',
       },
     },
   },

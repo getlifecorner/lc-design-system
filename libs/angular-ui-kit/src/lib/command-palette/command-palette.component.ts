@@ -26,7 +26,7 @@ import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
 
-/** One result of `lc-command-palette` (3.45, usm-x row 34). */
+/** One result of `lc-command-palette` (since 3.45). */
 export interface CommandPaletteItem<T = unknown> {
   /** Unique in its group; the keyboard cursor is tracked by it. */
   id: string;
@@ -50,13 +50,13 @@ export interface CommandPaletteItem<T = unknown> {
   /** Keeps the palette open after the item is selected. */
   keepOpen?: boolean;
   /**
-   * 3.48 (usm-x row 48): a count at the line's end („56/60“), an `lc-badge`
-   * xs after the hint and before the shortcut. It never shrinks or wraps (the
-   * hint ellipsises first) and is part of the option's name.
+   * Since 3.48: a count at the line's end („56/60“), an `lc-badge` xs after the
+   * hint and before the shortcut. It never shrinks or wraps (the hint
+   * ellipsises first) and is part of the option's name.
    */
   badge?: string;
   /**
-   * 3.48: variant of `badge`.
+   * Since 3.48: variant of `badge`.
    * @default 'default'
    */
   badgeVariant?: BadgeVariant;
@@ -64,7 +64,7 @@ export interface CommandPaletteItem<T = unknown> {
   data?: T;
 }
 
-/** A group of results with its heading (3.45). */
+/** A group of results with its heading (since 3.45). */
 export interface CommandPaletteGroup<T = unknown> {
   /** Unique among the groups. */
   id: string;
@@ -190,11 +190,11 @@ const PAGE_STEP = 10;
 let nextId = 0;
 
 /**
- * Command palette (3.45, usm-x row 34): a search field over grouped results in
- * a top-anchored dialog. It shows what the app passes and fetches nothing:
- * filter local groups on `queryChange`, start a server search on the debounced
- * `searchChange`, and pass a group with `loading`, `error` or `emptyText`
- * while it is on its way.
+ * Command palette (since 3.45): a search field over grouped results in a
+ * top-anchored dialog. It shows what the app passes and fetches nothing: filter
+ * local groups on `queryChange`, start a server search on the debounced
+ * `searchChange`, and pass a group with `loading`, `error` or `emptyText` while
+ * it is on its way.
  *
  * Layout: below 640 px a sheet from the top edge (full width, a Cancel
  * button); from 640 px a centred panel `--lc-command-palette-width` wide
@@ -297,14 +297,14 @@ export class CommandPaletteComponent implements OnDestroy {
   readonly returnFocusTo = input<HTMLElement | null>(null);
 
   /**
-   * 3.48 (usm-x row 47): id of the item under the keyboard cursor (two-way).
-   * Setting it moves the cursor to the first enabled option with that item id
-   * (visual order), sets `aria-activedescendant` and scrolls it into view; an
-   * unknown or disabled id falls back to the first enabled option and writes
-   * its id back. The palette writes it on every cursor move (arrows, a new
-   * query, arriving groups), `null` on a retry option or none. After a
-   * `keepOpen` item, set it in the same change as the groups that hold the
-   * line that took the chosen one's place.
+   * Since 3.48: id of the item under the keyboard cursor (two-way). Setting it
+   * moves the cursor to the first enabled option with that item id (visual
+   * order), sets `aria-activedescendant` and scrolls it into view; an unknown
+   * or disabled id falls back to the first enabled option and writes its id
+   * back. The palette writes it on every cursor move (arrows, a new query,
+   * arriving groups), `null` on a retry option or none. After a `keepOpen`
+   * item, set it in the same change as the groups that hold the line that took
+   * the chosen one's place.
    * @default null
    */
   readonly activeId = model<string | null>(null);
@@ -391,14 +391,17 @@ export class CommandPaletteComponent implements OnDestroy {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private statusTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly onDocumentKeydown = (event: KeyboardEvent): void => this.handleShortcut(event);
-  /** 3.48: the `activeId` the palette wrote last (`undefined`: none yet), so its own writes don't move the cursor. */
+  /**
+   * Since 3.48: the `activeId` the palette wrote last (`undefined`: none yet),
+   * so its own writes don't move the cursor.
+   */
   private writtenId: string | null | undefined;
 
   constructor() {
-    // 3.48 (usm-x row 47): the app set `activeId`: the cursor moves to that
-    // item (first enabled option with the id), else to the first enabled one.
-    // Created before the cursor effect below, so an id set together with new
-    // groups wins over the "cursor's option is gone" fallback.
+    // Since 3.48: the app set `activeId`: the cursor moves to that item (first
+    // enabled option with the id), else to the first enabled one. Created
+    // before the cursor effect below, so an id set together with new groups
+    // wins over the "cursor's option is gone" fallback.
     effect(() => {
       const id = this.activeId();
       untracked(() => {
@@ -488,7 +491,7 @@ export class CommandPaletteComponent implements OnDestroy {
     // The global shortcut, added in code (no listener in prerendered HTML).
     afterNextRender(() => document.addEventListener('keydown', this.onDocumentKeydown));
 
-    // 3.48 (usm-x row 47): while open, every cursor move is written to `activeId`.
+    // Since 3.48: while open, every cursor move is written to `activeId`.
     effect(() => {
       const open = this.open();
       const id = this.active()?.item?.id ?? null;

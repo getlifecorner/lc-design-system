@@ -69,8 +69,9 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
 
   it('documents the label budget in the JSDoc', () => {
     const src = readFileSync(resolve(__dirname, 'bottom-nav.component.ts'), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
+    // 3.63.1: neutral sample compound in the JSDoc, so the example changed.
     expect(src).toContain(
-      'Label budget: labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Haushalts\\u00ADübersicht\'`).',
+      'Label budget: labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`).',
     );
   });
 });

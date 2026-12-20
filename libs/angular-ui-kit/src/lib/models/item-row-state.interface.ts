@@ -1,6 +1,6 @@
 /**
  * The row states `lc-sidenav` items (`NavigationItem`) and `lc-list` items
- * (`ListItem`) share (3.44, usm-x rows 14 and 20). One behaviour contract:
+ * (`ListItem`) share (since 3.44). One behaviour contract:
  *
  * - `busy`: a spinner in the row's leading slot, `aria-busy="true"` and
  *   `aria-disabled="true"`; click, Enter and Space are ignored (no output, no

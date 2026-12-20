@@ -4,9 +4,9 @@
  * Public API for the design system library: the primary entry
  * `@lifecorner/angular-ui-kit` re-exports every public secondary entry
  * (`@lifecorner/angular-ui-kit/<entry>`, one per folder of `src/lib/`). Import
- * from the secondary entries to keep unused parts out of an app and to let
- * lazy routes take kit parts with them (3.5, gap AS-15); this entry keeps
- * working unchanged.
+ * from the secondary entries to keep unused parts out of an app and to let lazy
+ * routes take kit parts with them (since 3.5); this entry keeps working
+ * unchanged.
  *
  * To use global styles, import in your Angular application's styles.scss:
  * @import '@lifecorner/angular-ui-kit/styles/index.scss';
@@ -55,23 +55,23 @@ export * from '@lifecorner/angular-ui-kit/icons';
 // Logo Component
 export * from '@lifecorner/angular-ui-kit/logo';
 
-// Character Component (Edu's poses, 3.8, G-4) and the poses as SVG strings
+// Character Component (`lc-character`, the poses since 3.8) and the poses as SVG strings
 export * from '@lifecorner/angular-ui-kit/character';
 export * from '@lifecorner/angular-ui-kit/character-svg';
 
-// Picture Component (responsive image with sources and theme variants, 3.39)
+// Picture Component (responsive image with sources and theme variants, since 3.39)
 export * from '@lifecorner/angular-ui-kit/picture';
 
-// Device Frame Component (a phone bezel around media, 3.39)
+// Device Frame Component (a phone bezel around media, since 3.39)
 export * from '@lifecorner/angular-ui-kit/device-frame';
 
-// Area Map Component (status groups with lines into one layer, 3.40)
+// Area Map Component (status groups with lines into one layer, since 3.40)
 export * from '@lifecorner/angular-ui-kit/area-map';
 
 // Menu Component
 export * from '@lifecorner/angular-ui-kit/menu';
 
-// Split Button Component (a face plus a menu caret in one outline, 3.44)
+// Split Button Component (a face plus a menu caret in one outline, since 3.44)
 export * from '@lifecorner/angular-ui-kit/split-button';
 
 // Input Component
@@ -116,13 +116,13 @@ export * from '@lifecorner/angular-ui-kit/progress-bar';
 // Divider Component
 export * from '@lifecorner/angular-ui-kit/divider';
 
-// Disclosure Component (3.59, request 082 G, G-OP28): native details/summary, no JavaScript
+// Disclosure Component (since 3.59): native details/summary, no JavaScript
 export * from '@lifecorner/angular-ui-kit/disclosure';
 
 // Search Input Component
 export * from '@lifecorner/angular-ui-kit/search-input';
 
-// Command Palette Component (a search field over grouped results, 3.45)
+// Command Palette Component (a search field over grouped results, since 3.45)
 export * from '@lifecorner/angular-ui-kit/command-palette';
 
 // File Upload Component
@@ -131,8 +131,7 @@ export * from '@lifecorner/angular-ui-kit/file-upload';
 // Popover Component
 export * from '@lifecorner/angular-ui-kit/popover';
 
-// 3.3: forms & sign-in
-// Provider Button Component (Sign in with Google)
+// Since 3.3: forms & sign-in Provider Button Component (Sign in with Google)
 export * from '@lifecorner/angular-ui-kit/provider-button';
 // Copy Field Component (read-only value + copy button)
 export * from '@lifecorner/angular-ui-kit/copy-field';
@@ -202,8 +201,8 @@ export * from '@lifecorner/angular-ui-kit/sidenav-placeholder';
 // Tabs Component
 export * from '@lifecorner/angular-ui-kit/tabs';
 
-// 3.3: navigation & layout
-// Bottom Nav Component (phone and tablet navigation bar)
+// Since 3.3: navigation & layout Bottom Nav Component (phone and tablet
+// navigation bar)
 export * from '@lifecorner/angular-ui-kit/bottom-nav';
 // App Shell and App Page Components (the app frame; the page with its right column)
 export * from '@lifecorner/angular-ui-kit/app-shell';
@@ -220,10 +219,10 @@ export * from '@lifecorner/angular-ui-kit/badge';
 // Status Dot Component
 export * from '@lifecorner/angular-ui-kit/status-dot';
 
-// State Strip Component (the states of the last runs, 3.36)
+// State Strip Component (the states of the last runs, since 3.36)
 export * from '@lifecorner/angular-ui-kit/state-strip';
 
-// Month Grid Component (the twelve months of a year with their state, 3.61)
+// Month Grid Component (the twelve months of a year with their state, since 3.61)
 export * from '@lifecorner/angular-ui-kit/month-grid';
 
 // ToggleGroup Component
@@ -238,7 +237,7 @@ export * from '@lifecorner/angular-ui-kit/chip';
 // Table Component
 export * from '@lifecorner/angular-ui-kit/table';
 
-// Money Component and formatMoney (3.16, BA-4)
+// Money Component and formatMoney (since 3.16)
 export * from '@lifecorner/angular-ui-kit/money';
 
 // Field Group Component
@@ -406,10 +405,10 @@ export * from '@lifecorner/angular-ui-kit/description-list';
 // Pipeline Component
 export * from '@lifecorner/angular-ui-kit/pipeline';
 
-// Steps Component (a static numbered list of steps, 3.55)
+// Steps Component (a static numbered list of steps, since 3.55)
 export * from '@lifecorner/angular-ui-kit/steps';
 
-// Note Component (an example note on a card, 3.55)
+// Note Component (an example note on a card, since 3.55)
 export * from '@lifecorner/angular-ui-kit/note';
 
 // ============================================================================

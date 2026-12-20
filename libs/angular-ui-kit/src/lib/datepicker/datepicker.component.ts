@@ -31,19 +31,19 @@ export type DateValue = Date | string | null;
 export type DatepickerGranularity = 'day' | 'month';
 
 /**
- * What `lc-datepicker` edits (3.48, usm-x row 67): a date (as before), a time
- * of day (24 h), or a date and a time in one value.
+ * What `lc-datepicker` edits (since 3.48): a date (as before), a time of day
+ * (24 h), or a date and a time in one value.
  */
 export type DatepickerMode = 'date' | 'time' | 'datetime';
 
 /**
- * The form value of `lc-datepicker` (3.48, usm-x row 67): a `Date` (as
- * before) or ISO 8601 local text without a zone (`YYYY-MM-DD`, `HH:mm`,
- * `YYYY-MM-DDTHH:mm`), the text a backend validates.
+ * The form value of `lc-datepicker` (since 3.48): a `Date` (as before) or ISO
+ * 8601 local text without a zone (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`),
+ * the text a backend validates.
  */
 export type DatepickerValueType = 'date' | 'string';
 
-/** One option of the time list (3.48). */
+/** One option of the time list (since 3.48). */
 interface TimeOption {
   /** `HH:mm`. */
   value: string;
@@ -57,8 +57,8 @@ function timeOf(minutes: number): string {
 }
 
 /**
- * A typed time as `HH:mm` (3.48): `9`, `09`, `930`, `0930`, `9:30`, `9.30`
- * and `09:30` give `09:30` / `09:00`; anything else (`24:00`, `12:61`,
+ * A typed time as `HH:mm` (since 3.48): `9`, `09`, `930`, `0930`, `9:30`,
+ * `9.30` and `09:30` give `09:30` / `09:00`; anything else (`24:00`, `12:61`,
  * letters) is `null`.
  */
 export function parseDatepickerTime(text: string): string | null {
@@ -119,7 +119,7 @@ interface MonthCell {
  *
  * Features:
  * - Calendar popup with month and year navigation
- * - Month granularity (3.29): `granularity="month"` picks a month in a
+ * - Month granularity (since 3.29): `granularity="month"` picks a month in a
  *   12-month grid with year navigation and emits its first day
  * - Manual date entry in the configured format
  * - Min/max date constraints
@@ -149,7 +149,7 @@ interface MonthCell {
       useExisting: forwardRef(() => DatepickerComponent),
       multi: true,
     },
-    // 3.48 (usm-x row 67): validation in the string value mode; always `null` otherwise
+    // Since 3.48: validation in the string value mode; always `null` otherwise
     {
       provide: NG_VALIDATORS,
       useExisting: forwardRef(() => DatepickerComponent),
@@ -163,10 +163,10 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** Per-instance id for the input; helper/error text ids derive from it. */
   readonly inputId = `lc-datepicker-${++DatepickerComponent.nextId}`;
 
-  /** 3.48: id of the time field (`mode` `time` / `datetime`). */
+  /** Since 3.48: id of the time field (`mode` `time` / `datetime`). */
   readonly timeInputId = `${this.inputId}-time`;
 
-  /** 3.48: id of the visible label (`mode` `time` / `datetime`). */
+  /** Since 3.48: id of the visible label (`mode` `time` / `datetime`). */
   protected readonly labelId = `${this.inputId}-label`;
 
   private readonly datepickerInput = viewChild<ElementRef<HTMLInputElement>>('datepickerInput');
@@ -226,9 +226,9 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly ariaLabel = input<string | undefined>(undefined);
 
   /**
-   * Visible label above the field (3.30, regeln row 7): a `<label for>` in
-   * day and month mode that names the field, so `ariaLabel` is not used
-   * while it is set. Empty: no label element, as before.
+   * Visible label above the field (since 3.30): a `<label for>` in day and
+   * month mode that names the field, so `ariaLabel` is not used while it is
+   * set. Empty: no label element, as before.
    * @default ''
    */
   readonly label = input<string>('');
@@ -262,7 +262,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * BCP 47 locale for month and weekday names and the day buttons' accessible
    * names (e.g. `'de-DE'`). Empty keeps the built-in English names; the days
    * are then named in `en-US` ("Wednesday, July 1, 2026"). Also the open
-   * panel's `lang` when the host has no `[lang]` ancestor (3.30.2).
+   * panel's `lang` when the host has no `[lang]` ancestor (since 3.30.2).
    * @default ''
    */
   readonly locale = input('');
@@ -289,16 +289,15 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly selectedAriaLabel = input('selected');
 
   /**
-   * Pick a day (`'day'`) or a month (`'month'`, 3.29, regeln row 1). Month:
-   * a 12-month grid with year navigation; `dateChange` and the forms value
-   * are the 1st of the month (local midnight, as day mode); `format` should
-   * be a month format (`'YYYY-MM'`; a `DD` token shows `01`), and typing
-   * „2026-07“ commits like a day. `minDate`/`maxDate` keep a month
-   * selectable when any of its days is in range; a `disabledDates` entry
-   * disables its whole month; `disableWeekends` is ignored. Set
-   * `placeholder` (e.g. "Select a month"). Keys in the grid: arrows move by
-   * month and row, PageUp/PageDown by year, Home/End to the first/last month
-   * of the year, Enter/Space select, Escape closes.
+   * Pick a day (`'day'`) or a month (`'month'`, since 3.29). Month: a 12-month
+   * grid with year navigation; `dateChange` and the forms value are the 1st of
+   * the month (local midnight, as day mode); `format` should be a month format
+   * (`'YYYY-MM'`; a `DD` token shows `01`), and typing „2026-07“ commits like a
+   * day. `minDate`/`maxDate` keep a month selectable when any of its days is in
+   * range; a `disabledDates` entry disables its whole month; `disableWeekends`
+   * is ignored. Set `placeholder` (e.g. "Select a month"). Keys in the grid:
+   * arrows move by month and row, PageUp/PageDown by year, Home/End to the
+   * first/last month of the year, Enter/Space select, Escape closes.
    * @default 'day'
    */
   readonly granularity = input<DatepickerGranularity>('day');
@@ -345,83 +344,83 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly closed = output<void>();
 
   /**
-   * 3.48 (usm-x row 67): what the field edits. `'time'`: one time field (24 h,
-   * a list of `timeStep` options, typed times like `930` or `9.30`).
-   * `'datetime'`: a date field and a time field in one host and one value (a
-   * `role="group"` named by the label; each field is named „<label> Datum“ /
-   * „<label> Uhrzeit“ from `dateAriaLabel` / `timeAriaLabel`). `'date'`: as
-   * before (`granularity` applies).
+   * Since 3.48: what the field edits. `'time'`: one time field (24 h, a list of
+   * `timeStep` options, typed times like `930` or `9.30`). `'datetime'`: a date
+   * field and a time field in one host and one value (a `role="group"` named by
+   * the label; each field is named „<label> Datum“ / „<label> Uhrzeit“ from
+   * `dateAriaLabel` / `timeAriaLabel`). `'date'`: as before (`granularity`
+   * applies).
    * @default 'date'
    */
   readonly mode = input<DatepickerMode>('date');
 
   /**
-   * 3.48 (usm-x row 67): `'string'`: the form value and `stringValueChange`
-   * are ISO 8601 local text without a zone (`YYYY-MM-DD`, `HH:mm`,
-   * `YYYY-MM-DDTHH:mm`), no `Date`; `dateChange` does not emit, and the field
-   * validates: `lcDatepickerParse` (text that is not a complete valid value,
-   * kept in the field), `lcDatepickerMin` / `lcDatepickerMax` (out of
-   * `minDate` / `maxDate` / `minTime` / `maxTime`), `lcDatepickerIncomplete`
-   * (datetime with one part). `mode="time"` always uses strings. The shown
-   * date still follows `format`. `'date'`: as before (no validation).
+   * Since 3.48: `'string'`: the form value and `stringValueChange` are ISO 8601
+   * local text without a zone (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no
+   * `Date`; `dateChange` does not emit, and the field validates:
+   * `lcDatepickerParse` (text that is not a complete valid value, kept in the
+   * field), `lcDatepickerMin` / `lcDatepickerMax` (out of `minDate` / `maxDate`
+   * / `minTime` / `maxTime`), `lcDatepickerIncomplete` (datetime with one
+   * part). `mode="time"` always uses strings. The shown date still follows
+   * `format`. `'date'`: as before (no validation).
    * @default 'date'
    */
   readonly valueType = input<DatepickerValueType>('date');
 
   /**
-   * 3.48: minutes between the options of the time list. Typed times need not
-   * match it.
+   * Since 3.48: minutes between the options of the time list. Typed times need
+   * not match it.
    * @default 15
    */
   readonly timeStep = input(15);
 
   /**
-   * 3.48: earliest time (`HH:mm`, inclusive). In `datetime` it bounds the time
-   * of every day; earlier options are disabled. Empty: none.
+   * Since 3.48: earliest time (`HH:mm`, inclusive). In `datetime` it bounds the
+   * time of every day; earlier options are disabled. Empty: none.
    * @default ''
    */
   readonly minTime = input('');
 
   /**
-   * 3.48: latest time (`HH:mm`, inclusive). Empty: none.
+   * Since 3.48: latest time (`HH:mm`, inclusive). Empty: none.
    * @default ''
    */
   readonly maxTime = input('');
 
   /**
-   * 3.48: placeholder of the time field.
+   * Since 3.48: placeholder of the time field.
    * @default 'HH:MM'
    */
   readonly timePlaceholder = input('HH:MM');
 
   /**
-   * 3.48: the date part's name in `datetime` (German „Datum“), after the label.
+   * Since 3.48: the date part's name in `datetime` (German „Datum“), after the label.
    * @default 'Date'
    */
   readonly dateAriaLabel = input('Date');
 
   /**
-   * 3.48: the time part's name in `datetime` (German „Uhrzeit“), after the
-   * label; the time field's name without a label.
+   * Since 3.48: the time part's name in `datetime` (German „Uhrzeit“), after
+   * the label; the time field's name without a label.
    * @default 'Time'
    */
   readonly timeAriaLabel = input('Time');
 
   /**
-   * 3.48: accessible name of the time list (German „Uhrzeit wählen“).
+   * Since 3.48: accessible name of the time list (German „Uhrzeit wählen“).
    * @default 'Choose time'
    */
   readonly timeListAriaLabel = input('Choose time');
 
   /**
-   * 3.48: accessible name of the time field's clear button (German „Uhrzeit
-   * löschen“).
+   * Since 3.48: accessible name of the time field's clear button (German
+   * „Uhrzeit löschen“).
    * @default 'Clear time'
    */
   readonly clearTimeAriaLabel = input('Clear time');
 
   /**
-   * 3.48 (usm-x row 67): every model change in the string value mode
+   * Since 3.48: every model change in the string value mode
    * (`valueType="string"` or `mode="time"`): the ISO text, or `null`.
    */
   readonly stringValueChange = output<string | null>();
@@ -429,29 +428,29 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   // Internal state
   readonly selectedDate = signal<Date | null>(null);
 
-  /** 3.48: the time part (`HH:mm`), or `null`. */
+  /** Since 3.48: the time part (`HH:mm`), or `null`. */
   readonly selectedTime = signal<string | null>(null);
 
-  /** 3.48: the time field's text; typed text is committed on Enter or blur. */
+  /** Since 3.48: the time field's text; typed text is committed on Enter or blur. */
   protected readonly timeText = linkedSignal(() => this.selectedTime() ?? '');
 
-  /** 3.48: whether the time list is open. */
+  /** Since 3.48: whether the time list is open. */
   readonly timeOpen = signal<boolean>(false);
 
-  /** 3.48: the option under the keyboard cursor of the time list. */
+  /** Since 3.48: the option under the keyboard cursor of the time list. */
   protected readonly activeTime = signal<string | null>(null);
 
-  /** 3.48: width of the time list: the field's, 8–16 rem. */
+  /** Since 3.48: width of the time list: the field's, 8–16 rem. */
   protected readonly timePanelWidth = signal(128);
 
-  /** 3.48: typed text that is not a valid date / time (string mode), else `''`. */
+  /** Since 3.48: typed text that is not a valid date / time (string mode), else `''`. */
   private readonly dateParseText = signal('');
   private readonly timeParseText = signal('');
 
-  /** 3.48: the form value is text (`valueType="string"`, or always in `mode="time"`). */
+  /** Since 3.48: the form value is text (`valueType="string"`, or always in `mode="time"`). */
   protected readonly stringMode = computed(() => this.valueType() === 'string' || this.mode() === 'time');
 
-  /** 3.48: the time list's options (`timeStep` apart; out of `minTime`/`maxTime` disabled). */
+  /** Since 3.48: the time list's options (`timeStep` apart; out of `minTime`/`maxTime` disabled). */
   protected readonly timeOptions = computed<TimeOption[]>(() => {
     const step = Math.max(1, Math.round(Number(this.timeStep())) || 15);
     const min = this.minTime();
@@ -464,37 +463,37 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
     return options;
   });
 
-  /** 3.48: id of the active option (`aria-activedescendant`). */
+  /** Since 3.48: id of the active option (`aria-activedescendant`). */
   protected readonly activeTimeId = computed(() => {
     const active = this.activeTime();
     return this.timeOpen() && active ? (this.timeOptions().find((o) => o.value === active)?.id ?? null) : null;
   });
 
-  /** 3.48: `aria-labelledby` of the date field in `datetime` (label + „Datum“). */
+  /** Since 3.48: `aria-labelledby` of the date field in `datetime` (label + „Datum“). */
   protected readonly dateLabelledBy = computed(() =>
     this.mode() === 'datetime' && this.label() ? `${this.labelId} ${this.inputId}-part` : null,
   );
 
-  /** 3.48: `aria-label` of the date field: as before; in `datetime` without a label, „<ariaLabel> Datum“. */
+  /** Since 3.48: `aria-label` of the date field: as before; in `datetime` without a label, „<ariaLabel> Datum“. */
   protected readonly dateAriaLabelAttr = computed(() => {
     if (this.label()) return null;
     if (this.mode() !== 'datetime') return this.ariaLabel() || null;
     return [this.ariaLabel(), this.dateAriaLabel()].filter(Boolean).join(' ');
   });
 
-  /** 3.48: `aria-labelledby` of the time field in `datetime` (label + „Uhrzeit“). */
+  /** Since 3.48: `aria-labelledby` of the time field in `datetime` (label + „Uhrzeit“). */
   protected readonly timeLabelledBy = computed(() =>
     this.mode() === 'datetime' && this.label() ? `${this.labelId} ${this.timeInputId}-part` : null,
   );
 
-  /** 3.48: `aria-label` of the time field without a label. */
+  /** Since 3.48: `aria-label` of the time field without a label. */
   protected readonly timeAriaLabelAttr = computed(() => {
     if (this.label()) return null;
     if (this.mode() !== 'datetime') return this.ariaLabel() || this.timeAriaLabel();
     return [this.ariaLabel(), this.timeAriaLabel()].filter(Boolean).join(' ');
   });
 
-  /** 3.48: classes of the time field (the date field's look). */
+  /** Since 3.48: classes of the time field (the date field's look). */
   protected readonly timeClasses = computed(() => {
     const classes = ['lc-datepicker', `lc-datepicker--${this.variant()}`, `lc-datepicker--${this.size()}`, 'lc-datepicker--time'];
     if (this.isDisabled()) classes.push('lc-datepicker--disabled');
@@ -513,34 +512,35 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** Effective disabled state: the `disabled` input OR the form control's disabled state. */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
-  /** Month granularity (3.29). */
+  /** Month granularity (since 3.29). */
   protected readonly isMonthMode = computed(() => this.granularity() === 'month');
 
-  /** The host's closest `[lang]` while the panel is open, kept live (3.33, 049-n3). */
+  /** The host's closest `[lang]` while the panel is open, kept live (since 3.33). */
   private readonly hostLang = openPanelLang(this.isOpen);
 
   /**
-   * `lang` of the open panel (3.30.2, WCAG 3.1.2): the overlay renders under
-   * `<body>`, so it takes the host's closest `[lang]`, else `locale`, else none.
-   * Read at every opening and, since 3.33, again when a `lang` changes while
-   * the panel is open; `null` while closed, so the server never reads the DOM.
+   * `lang` of the open panel (since 3.30.2, WCAG 3.1.2): the overlay renders
+   * under `<body>`, so it takes the host's closest `[lang]`, else `locale`, else
+   * none. Read at every opening and, since 3.33, again when a `lang` changes
+   * while the panel is open; `null` while closed, so the server never reads the
+   * DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? (this.hostLang() ?? (this.locale() || null)) : null));
 
   /**
-   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
-   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
-   * field does; the overlay renders outside the hero. `false` while closed.
+   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
+   * while the host sits on an `lc-hero` band, as the field does; the overlay
+   * renders outside the hero. `false` while closed.
    */
   protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
-  /** 3.60: the same for the time list. */
+  /** Since 3.60: the same for the time list. */
   protected readonly timePanelOnBand = openPanelOnBand(this.timeOpen);
 
-  /** 3.48: the host's closest `[lang]` while the time list is open. */
+  /** Since 3.48: the host's closest `[lang]` while the time list is open. */
   private readonly timeHostLang = openPanelLang(this.timeOpen);
 
-  /** 3.48: `lang` of the time list, as `panelLang`. */
+  /** Since 3.48: `lang` of the time list, as `panelLang`. */
   protected readonly timePanelLang = computed(() =>
     this.timeOpen() ? (this.timeHostLang() ?? (this.locale() || null)) : null,
   );
@@ -686,7 +686,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   private onValidatorChange: () => void = () => {};
 
-  /** 3.48: the value is a `Date` of a date-only field (the behaviour before 3.48). */
+  /** Since 3.48: the value is a `Date` of a date-only field (the behaviour before 3.48). */
   private readonly plainDate = computed(() => this.mode() === 'date' && this.valueType() === 'date');
 
   // Public methods
@@ -764,14 +764,14 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
       this.dateChange.emit(null);
       return;
     }
-    // 3.48: the other modes emit their combined value (the time part stays)
+    // Since 3.48: the other modes emit their combined value (the time part stays)
     this.dateParseText.set('');
     this.emitValue();
   }
 
   /**
-   * The clear button (3.30, request 047): clears and moves focus to the
-   * field, since the button leaves the DOM (focus dropped to `<body>`).
+   * The clear button (since 3.30): clears and moves focus to the field, since
+   * the button leaves the DOM (focus dropped to `<body>`).
    */
   protected onClearClick(event: Event): void {
     event.stopPropagation();
@@ -823,8 +823,8 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /**
    * Accessible name of a day button: the long `Intl` date in `locale`, else
-   * `en-US` (3.30.1, 047-f2: contains the visible day number, WCAG 2.5.3),
-   * plus `selectedAriaLabel` when selected.
+   * `en-US` (since 3.30.1, contains the visible day number, WCAG 2.5.3), plus
+   * `selectedAriaLabel` when selected.
    */
   protected dayAriaLabel(date: Date): string {
     const name = date.toLocaleDateString(this.locale() || 'en-US', {
@@ -1101,8 +1101,8 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    */
   onBlur(): void {
     this.onTouched();
-    // 3.48 (string mode): text that never became a date stays, the model is
-    // `null` and the field reports `lcDatepickerParse`
+    // Since 3.48 (string mode): text that never became a date stays, the model
+    // is `null` and the field reports `lcDatepickerParse`
     if (this.stringMode()) {
       const text = this.inputValue().trim();
       if (text && text !== this.formattedDate()) {
@@ -1152,9 +1152,9 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   /**
-   * 3.48 (usm-x row 67): the errors of the string value mode (see
-   * `valueType`); always `null` for a date field with a `Date` value, so
-   * existing forms are unchanged.
+   * Since 3.48: the errors of the string value mode (see `valueType`); always
+   * `null` for a date field with a `Date` value, so existing forms are
+   * unchanged.
    */
   validate(): ValidationErrors | null {
     if (!this.stringMode()) return null;
@@ -1183,7 +1183,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
     this.onValidatorChange = fn;
   }
 
-  // ── 3.48 (usm-x row 67): the time field ──────────────────────────────
+  // ── Since 3.48: the time field ──────────────────────────────
 
   /** Opens or closes the time list (a click on the time field). */
   protected toggleTimeList(): void {
@@ -1441,10 +1441,10 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   /**
-   * Keys in the field while the month panel is open: ArrowDown moves focus
-   * into the grid, Escape closes, Enter closes when a month is selected and
-   * shows its text again over half-typed text (3.30, 046-n4, as day mode);
-   * the other keys stay with the text (caret, typing „2026-07“).
+   * Keys in the field while the month panel is open: ArrowDown moves focus into
+   * the grid, Escape closes, Enter closes when a month is selected and shows
+   * its text again over half-typed text (since 3.30, as day mode); the other
+   * keys stay with the text (caret, typing „2026-07“).
    */
   private onMonthFieldKeyDown(event: KeyboardEvent): void {
     switch (event.key) {
@@ -1556,7 +1556,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
       this.dateChange.emit(date);
       return;
     }
-    // 3.48: the other modes emit their combined value
+    // Since 3.48: the other modes emit their combined value
     this.dateParseText.set('');
     this.emitValue();
   }

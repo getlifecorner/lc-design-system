@@ -1,7 +1,7 @@
 import { Directive, TemplateRef, inject } from '@angular/core';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 
-/** Context of an `lcSidenavLabel` template (3.47, usm-x row 46). */
+/** Context of an `lcSidenavLabel` template (since 3.47). */
 export interface SidenavLabelContext {
   /** The item whose label is drawn. */
   $implicit: NavigationItem;
@@ -12,11 +12,11 @@ export interface SidenavLabelContext {
 }
 
 /**
- * Replaces an `lc-sidenav` item's label text at every level (3.47, usm-x
- * row 46), inside `.lc-sidenav__nav-label` (one line, ellipsis kept). The
- * template must show the label text: it is the link's accessible name. Put
- * nothing interactive in it. The sidenav's `highlight` is not applied; the
- * template gets it in its context.
+ * Replaces an `lc-sidenav` item's label text at every level (since 3.47),
+ * inside `.lc-sidenav__nav-label` (one line, ellipsis kept). The template must
+ * show the label text: it is the link's accessible name. Put nothing
+ * interactive in it. The sidenav's `highlight` is not applied; the template
+ * gets it in its context.
  *
  * @example
  * ```html

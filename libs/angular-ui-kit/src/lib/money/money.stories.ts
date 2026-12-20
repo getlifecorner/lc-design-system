@@ -11,7 +11,7 @@ const meta: Meta<MoneyComponent> = {
     docs: {
       description: {
         component: `
-Displays an amount of money (3.16, BA-4). Display only: no input parsing and
+Displays an amount of money (since 3.16). Display only: no input parsing and
 no currency conversion.
 
 **Key Features:**
@@ -83,19 +83,19 @@ formatMoney(52253040, 'EUR', { locale: 'de-DE', precision: 'whole' }); // 3.53
     rangeToMinor: {
       control: 'number',
       description:
-        '3.29: upper amount of a range in minor units of the same currency, with the same locale, signDisplay and showCurrency: „9,99 € bis 12,99 €“, read once. Rendered as given (no sorting); not a safe integer: the single amount and a dev warning',
+        'Since 3.29: upper amount of a range in minor units of the same currency, with the same locale, signDisplay and showCurrency: „9,99 € bis 12,99 €“, read once. Rendered as given (no sorting); not a safe integer: the single amount and a dev warning',
       table: { defaultValue: { summary: 'undefined' } },
     },
     rangeSeparatorLabel: {
       control: 'text',
-      description: "3.29: word between the amounts of a range, shown and spoken; empty: „bis“ for German (de), 'to' for every other locale",
+      description: "Since 3.29: word between the amounts of a range, shown and spoken; empty: „bis“ for German (de), 'to' for every other locale",
       table: { defaultValue: { summary: "''" } },
     },
     precision: {
       control: 'inline-radio',
       options: ['minor', 'whole'],
       description:
-        '3.53 (request 074, designsprache-2 row 1): `whole` shows whole units („522.530 €“), rounded half away from zero on the exact minor-unit integer; a rounded zero shows „0 €“ without a sign (`auto`); the spoken text matches. Currencies with 0 minor units are unchanged; a range uses it for both amounts. `formatMoney` and `formatMoneyRange` take the same option',
+        'Since 3.53: `whole` shows whole units („522.530 €“), rounded half away from zero on the exact minor-unit integer; a rounded zero shows „0 €“ without a sign (`auto`); the spoken text matches. Currencies with 0 minor units are unchanged; a range uses it for both amounts. `formatMoney` and `formatMoneyRange` take the same option',
       table: { defaultValue: { summary: "'minor'" } },
     },
   },
@@ -223,26 +223,26 @@ export const InTextAndRtl: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px; max-width: 328px; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">
         <p lang="de" style="margin: 0;">
-          Der Kontostand der Familienkasse liegt heute bei <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" />, nach der Abbuchung der Stromrechnung über <lc-money [amountMinor]="123456" currency="EUR" locale="de-DE" />.
+          Der Stand der Baustellenkasse liegt heute bei <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" />, nach der Zahlung der Substratrechnung über <lc-money [amountMinor]="123456" currency="EUR" locale="de-DE" />.
         </p>
         <p lang="en" style="margin: 0; color: var(--color-text-secondary); font-size: 14px;">
-          Your balance today is <lc-money [amountMinor]="-4217" currency="EUR" locale="en-GB" /> after the electricity bill of <lc-money [amountMinor]="123456" currency="EUR" locale="en-GB" />.
+          The petty cash today is at <lc-money [amountMinor]="-4217" currency="EUR" locale="en-GB" /> after the substrate invoice of <lc-money [amountMinor]="123456" currency="EUR" locale="en-GB" />.
         </p>
         <p dir="rtl" lang="he" style="margin: 0;">
-          היתרה היום היא <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" /> לאחר חשבון החשמל.
+          היתרה היום היא <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" /> לאחר חשבונית המצע.
         </p>
       </div>`,
   }),
 };
 
-/** 3.29 (request 046, life-os CC-1): an amount range in one element, read once. */
+/** Since 3.29: an amount range in one element, read once. */
 export const Range: Story = {
   name: 'Range',
   parameters: {
     docs: {
       description: {
         story:
-          '3.29 (request 046, life-os contract candidates, CC-1): `rangeToMinor` adds the upper amount of a varying series amount, with the same currency, locale, `signDisplay` and `showCurrency`. One element, one spoken reading („9,99 Euro bis 12,99 Euro“; the visible text stays `aria-hidden`), tabular figures on both amounts. The joining word comes from the locale („bis“ for German, "to" for every other locale, here fr-FR) or from `rangeSeparatorLabel`, the same word shown and spoken. It is glued to the second amount, so a narrow column (the 160 px box) wraps only before it, never inside an amount. In RTL text each amount stays a `dir` isolate. Amounts are shown as given. For a table `formatter` use `formatMoneyRange(999, 1299, \'EUR\', { locale: \'de-DE\' }).text`.',
+          'Since 3.29: `rangeToMinor` adds the upper amount of a varying series amount, with the same currency, locale, `signDisplay` and `showCurrency`. One element, one spoken reading („9,99 Euro bis 12,99 Euro“; the visible text stays `aria-hidden`), tabular figures on both amounts. The joining word comes from the locale („bis“ for German, "to" for every other locale, here fr-FR) or from `rangeSeparatorLabel`, the same word shown and spoken. It is glued to the second amount, so a narrow column (the 160 px box) wraps only before it, never inside an amount. In RTL text each amount stays a `dir` isolate. Amounts are shown as given. For a table `formatter` use `formatMoneyRange(999, 1299, \'EUR\', { locale: \'de-DE\' }).text`.',
       },
     },
   },
@@ -261,8 +261,8 @@ export const Range: Story = {
   }),
 };
 
-// 3.20 (request 027, finance-intelligence services page): a number column whose
-// header names the unit, so the amounts leave the symbol out.
+// Since 3.20: a number column whose header names the unit, so the amounts leave
+// the symbol out.
 const COSTS = [111111, 888888, 12345678, 0, -4217];
 
 const costTable = (lang: string, locale: string, caption: string, serviceLabel: string, costLabel: string, services: string[]) => ({
@@ -278,16 +278,16 @@ const costTable = (lang: string, locale: string, caption: string, serviceLabel: 
 
 const COST_TABLES = [
   costTable('de', 'de-DE', 'Kosten je Service, Oktober 2026', 'Service', 'Kosten in €', [
-    'Arbeitsplatz und Endgeräte',
-    'Rechenzentrum und Hosting',
-    'Netzwerk und Telefonie',
+    'Gartenpflege und Geräte',
+    'Dachbegrünung und Substrat',
+    'Bewässerung und Beleuchtung',
     'Kollaboration und E-Mail',
     'Gutschrift Lizenzrückgabe',
   ]),
   costTable('en', 'en-US', 'Cost per service, October 2026', 'Service', 'Cost in €', [
-    'Workplace and devices',
-    'Data centre and hosting',
-    'Network and telephony',
+    'Garden care and tools',
+    'Green roofs and substrate',
+    'Irrigation and lighting',
     'Collaboration and email',
     'Licence return credit',
   ]),
@@ -324,7 +324,7 @@ export const NumberColumn: Story = {
   }),
 };
 
-/** The amounts of AC-23 (request 074, designsprache-2 row 1), each with its minor-unit form beside it. */
+/** Whole amounts, each with its minor-unit form beside it. */
 const WHOLE_ROWS: { label: string; amount: number; currency: string; sign?: 'auto' | 'always'; to?: number }[] = [
   { label: 'Ist', amount: 52253040, currency: 'EUR' },
   { label: 'Abweichung', amount: 123747050, currency: 'EUR', sign: 'always' },
@@ -335,7 +335,7 @@ const WHOLE_ROWS: { label: string; amount: number; currency: string; sign?: 'aut
   { label: 'Dinar', amount: 1234567, currency: 'KWD' },
 ];
 
-/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 1): whole units. */
+/** Since 3.53: whole units. */
 export const WholeUnitsDe: Story = {
   name: 'Whole Units (DE)',
   parameters: {
@@ -343,7 +343,7 @@ export const WholeUnitsDe: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 1): `precision="whole"` (right column) next to the default `minor` (left), `de-DE`. 52253040 cents read „522.530 €“ instead of „522.530,00 €“, „+1.237.471 €“ (half away from zero, `signDisplay="always"`) no longer breaks at 360 px, −50 cents give „−1 €“ („minus 1 Euro“) and −40 cents „0 €“ without a sign. The range uses it for both amounts; JPY (0 minor units) is unchanged and KWD rounds to whole dinars. The rounding works on the exact integer, never through a float; the spoken text matches.',
+          'Since 3.53: `precision="whole"` (right column) next to the default `minor` (left), `de-DE`. 52253040 cents read „522.530 €“ instead of „522.530,00 €“, „+1.237.471 €“ (half away from zero, `signDisplay="always"`) no longer breaks at 360 px, −50 cents give „−1 €“ („minus 1 Euro“) and −40 cents „0 €“ without a sign. The range uses it for both amounts; JPY (0 minor units) is unchanged and KWD rounds to whole dinars. The rounding works on the exact integer, never through a float; the spoken text matches.',
       },
     },
   },

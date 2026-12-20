@@ -26,8 +26,8 @@ const DE: Record<CharacterPose, string> = {
 const caption = 'font-family: var(--font-family-base); font-size: var(--font-size-xs); color: var(--color-text-secondary)';
 
 /**
- * Edu, the LifeCorner character (3.8, gap G-4): 16 poses (3.55: +2, G-OP12)
- * as files, as SVG strings, and as `lc-character` in its own entry.
+ * Edu, the LifeCorner character (since 3.8): 16 poses (since 3.55: +2) as
+ * files, as SVG strings, and as `lc-character` in its own entry.
  */
 const meta: Meta<CharacterComponent> = {
   title: 'Components/Character',
@@ -101,10 +101,10 @@ const meta: Meta<CharacterComponent> = {
 | \`thinking\` | Denkt nach | by the rule |
 | \`connection-paused\` | Verbindung pausiert | by the rule |
 | \`see-you\` | Bis bald | by the rule |
-| \`looks-ahead\` | Blickt nach vorn (3.55, website vision band, up to 168 px) | drawn |
-| \`peeks-around-corner\` | Schaut um die Ecke (3.55, website waitlist band, up to 120 px) | drawn |
+| \`looks-ahead\` | Blickt nach vorn (since 3.55, for a hero band, up to 168 px) | drawn |
+| \`peeks-around-corner\` | Schaut um die Ecke (since 3.55, for a sign-up band, up to 120 px) | drawn |
 
-The dark rule: body, arms and rings \`#1a6a79\` → \`#84c7d4\`; head highlight 0.14 → 0.22; cheeks \`#84c7d4\` → \`#1a6a79\`; open points \`#ffffff\` → \`#0a121b\`; accent lines, dots and arrow heads \`#84c7d4\` → \`#4f9aaa\`; walls \`#cfe0e4\`/\`#d3e2e6\` → \`#2a4250\`, \`#e9f1f3\` → \`#13222e\`; the horizon dome (3.55) \`#d5ecf0\` → \`#173845\`, its rim \`#bfe0e7\` → \`#24505e\`; eyes, mouth and gold unchanged.
+The dark rule: body, arms and rings \`#1a6a79\` → \`#84c7d4\`; head highlight 0.14 → 0.22; cheeks \`#84c7d4\` → \`#1a6a79\`; open points \`#ffffff\` → \`#0a121b\`; accent lines, dots and arrow heads \`#84c7d4\` → \`#4f9aaa\`; walls \`#cfe0e4\`/\`#d3e2e6\` → \`#2a4250\`, \`#e9f1f3\` → \`#13222e\`; the horizon dome (since 3.55) \`#d5ecf0\` → \`#173845\`, its rim \`#bfe0e7\` → \`#24505e\`; eyes, mouth and gold unchanged.
 
 **Sizes:** \`size\` 48, 64 (default), 80, 96 or 128 px. Set \`--lc-character-size\` (a length; it inherits) on the element or a wrapper to change it per breakpoint in CSS, for example 64 px on the phone, 96 px from 1024 px and 128 px from 1920 px. The box is square and sized before JavaScript runs, so nothing shifts when the file arrives.
 
@@ -178,14 +178,14 @@ export const SeeYou = poseStory('see-you');
 export const LooksAhead = poseStory('looks-ahead');
 export const PeeksAroundCorner = poseStory('peeks-around-corner');
 
-/** The two website poses (3.55, G-OP12) at their one-pager sizes, through the existing hook. */
+/** The two website poses (since 3.55) at the sizes of a website band, through the existing hook. */
 export const WebsitePoses: Story = {
   decorators: [moduleMetadata({ imports: [HeroComponent] })],
   parameters: {
     docs: {
       description: {
         story:
-          'The website poses of 3.55 (G-OP12): Blickt nach vorn (`looks-ahead`) at 168 px for the vision band and Schaut um die Ecke (`peeks-around-corner`) at 120 px for the waitlist band, both `colorMode="dark"` on an aurora band. The sizes come from `--lc-character-size`, no input. Below the band, the light pair at 120 px follows the theme.',
+          'The poses for website bands, since 3.55: Blickt nach vorn (`looks-ahead`) at 168 px for a hero band and Schaut um die Ecke (`peeks-around-corner`) at 120 px for a sign-up band, both `colorMode="dark"` on an aurora band. The sizes come from `--lc-character-size`, no input. Below the band, the light pair at 120 px follows the theme.',
       },
     },
   },
@@ -222,7 +222,7 @@ export const Brows: Story = {
     docs: {
       description: {
         story:
-          'The three poses that draw brows, at 48 and 96 px. No pose frowns: brows never slope down toward the centre unless they arch. Tröstet (`comforts`) is worried, inner ends raised (3.11.3, G-42); Hat etwas entdeckt (`discovered`) raises both; Verbindung pausiert (`connection-paused`) arches one.',
+          'The three poses that draw brows, at 48 and 96 px. No pose frowns: brows never slope down toward the centre unless they arch. Tröstet (`comforts`) is worried, inner ends raised (since 3.11.3); Hat etwas entdeckt (`discovered`) raises both; Verbindung pausiert (`connection-paused`) arches one.',
       },
     },
   },
@@ -297,7 +297,7 @@ export const OnDarkSurface: Story = {
     props: args,
     template: `
       <lc-hero title="Welcome to LifeCorner" size="sm" borderRadius="none">
-        <p style="margin: 0">Everything your household needs, in one place.</p>
+        <p style="margin: 0">Everything your team needs, in one place.</p>
         <div hero-media style="position: relative; padding-top: 24px">
           <lc-character [pose]="pose" [colorMode]="colorMode" [size]="64" style="position: absolute; left: 16px; top: calc(24px - 0.875 * 64px)" />
           <div style="padding: var(--spacing-4); border-radius: var(--border-radius-lg); background: var(--color-surface); color: var(--color-text-primary); font-family: var(--font-family-base)">
@@ -319,7 +319,7 @@ export const WithLabel: Story = {
   },
 };
 
-/** `loading="lazy"` for a figure below the fold (3.11.2, G-39). */
+/** `loading="lazy"` for a figure below the fold (since 3.11.2). */
 export const LazyLoading: Story = {
   name: 'Lazy Loading (below the fold)',
   args: { pose: 'hello', size: 96, colorMode: 'auto', loading: 'lazy' },

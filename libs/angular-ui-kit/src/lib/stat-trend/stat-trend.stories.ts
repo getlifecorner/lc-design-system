@@ -38,13 +38,13 @@ const meta: Meta<StatTrendComponent> = {
       control: 'select',
       options: ['end', 'after-label'],
       description:
-        "3.52: where the header `icon` sits. `'end'` at the end of the header, before a `[stat-trend-end]` element (as before); `'after-label'` 8 px after the label, also in a wide (`fullWidth`) header.",
+        "Since 3.52: where the header `icon` sits. `'end'` at the end of the header, before a `[stat-trend-end]` element (as before); `'after-label'` 8 px after the label, also in a wide (`fullWidth`) header.",
       table: { defaultValue: { summary: 'end' } },
     },
     fullWidth: {
       control: 'boolean',
       description:
-        '3.52: the tile takes the full width of its container (`display: block; inline-size: 100%`), so the header reaches the container\'s end edge. The value row, the change and the 120 px sparkline keep their size and start position.',
+        'Since 3.52: the tile takes the full width of its container (`display: block; inline-size: 100%`), so the header reaches the container\'s end edge. The value row, the change and the 120 px sparkline keep their size and start position.',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -62,10 +62,10 @@ Stat trend component for displaying KPI values with change indicators.
 - \`sentiment\` colours by good or bad instead (costs rising = negative); the arrow keeps the direction and a screen-reader text names both
 - Optional embedded sparkline chart
 - Configurable sparkline color theme
-- 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
-- 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPlacement="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
+- Since 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
+- Since 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPlacement="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
 
-**Header slot \`[stat-trend-end]\` (3.52):**
+**Header slot \`[stat-trend-end]\` (since 3.52):**
 - Order is always label, icon, slot: the slot is the last item at the end edge, \`iconPlacement\` moves only the icon (\`end\` = just before the slot, \`after-label\` = after the label). Reading and focus order equal the visual order.
 - The slot renders only with a \`label\` or \`icon\`: the header needs one, and a state badge without a label has no context.
 - When label, icon and slot don't fit on one row, the slot moves to a second header row at the start; the label hyphenates only when it alone is wider than its row (set \`lang\`). A long badge text needs \`lc-badge [wrap]="true"\`.
@@ -122,8 +122,8 @@ export const ValueOnly: Story = {
 };
 
 /**
- * 3.44 (request 064, usm-x row 23): with neither `label` nor `icon` there is no
- * header row: no element and no 4 px gap, so the value row starts at the top.
+ * Since 3.44: with neither `label` nor `icon` there is no header row: no
+ * element and no 4 px gap, so the value row starts at the top.
  */
 export const WithoutHeader: Story = {
   name: 'Without Header',
@@ -279,7 +279,7 @@ export const CardDashboard: Story = {
   }),
 };
 
-/** German words of the screen-reader text (design 019 §7). */
+/** German words of the screen-reader text. */
 const DE_LABELS: StatTrendLabels = {
   up: 'gestiegen',
   down: 'gesunken',
@@ -290,9 +290,9 @@ const DE_LABELS: StatTrendLabels = {
 };
 
 /**
- * Costs (request 019, G4): a rise in costs is bad, so `sentiment="negative"`
- * colours "+3,1 %" in the error colours while the arrow still points up. A
- * screen reader hears "+3,1 %, gestiegen, ungünstig" (German `labels`).
+ * Costs: a rise in costs is bad, so `sentiment="negative"` colours "+3,1 %" in
+ * the error colours while the arrow still points up. A screen reader hears
+ * "+3,1 %, gestiegen, ungünstig" (German `labels`).
  */
 export const Costs: Story = {
   args: {
@@ -326,17 +326,17 @@ export const Costs: Story = {
 };
 
 /**
- * Inside a clickable card (request 031, WCAG 2.5.3 Label in Name): a KPI tile
- * as `lc-card [clickable]="true"` (`role="button"`) named by `ariaLabel`. Since
- * 3.22.1 the stat trend keeps a space between label, value and change in its
- * text, so the name can contain the visible text: "Gesamtkosten Plan 2026:
- * 571.000,00 €. Herkunft anzeigen" passes axe `label-content-name-mismatch`.
- * Rule: the name holds the tile's visible text in order (label, value, change,
- * then the sparkline's name if there is one); other words ("Herkunft
- * anzeigen", the sentiment words) go before or after that run. A sparkline's
- * name ("Sparkline: 10 points, …") counts as content of the card and has to
- * be repeated in the name. Bind `[clickable]="true"`: a bare `clickable`
- * attribute is an empty string and leaves the card static.
+ * Inside a clickable card (WCAG 2.5.3 Label in Name): a KPI tile as `lc-card
+ * [clickable]="true"` (`role="button"`) named by `ariaLabel`. Since 3.22.1 the
+ * stat trend keeps a space between label, value and change in its text, so the
+ * name can contain the visible text: "Gesamtkosten Plan 2026: 571.000,00 €.
+ * Herkunft anzeigen" passes axe `label-content-name-mismatch`. Rule: the name
+ * holds the tile's visible text in order (label, value, change, then the
+ * sparkline's name if there is one); other words ("Herkunft anzeigen", the
+ * sentiment words) go before or after that run. A sparkline's name ("Sparkline:
+ * 10 points, …") counts as content of the card and has to be repeated in the
+ * name. Bind `[clickable]="true"`: a bare `clickable` attribute is an empty
+ * string and leaves the card static.
  */
 export const InsideAClickableCard: Story = {
   name: 'Inside a clickable card',
@@ -344,7 +344,7 @@ export const InsideAClickableCard: Story = {
     docs: {
       description: {
         story: `
-A KPI tile as a clickable card (\`role="button"\`, named by \`ariaLabel\`). The stat trend keeps a space between label, value and change in its text (3.22.1), so a name such as "Gesamtkosten Plan 2026: 571.000,00 €. Herkunft anzeigen" contains the visible text and passes WCAG 2.5.3 (axe \`label-content-name-mismatch\`).
+A KPI tile as a clickable card (\`role="button"\`, named by \`ariaLabel\`). The stat trend keeps a space between label, value and change in its text (since 3.22.1), so a name such as "Gesamtkosten Plan 2026: 571.000,00 €. Herkunft anzeigen" contains the visible text and passes WCAG 2.5.3 (axe \`label-content-name-mismatch\`).
 
 **Naming rule:** the \`ariaLabel\` holds the tile's visible text in order: label, value, change, then the sparkline's name if there is one. Other words, such as "Herkunft anzeigen" or the sentiment words ("gestiegen, ungünstig"), go before or after that run, not inside it.
 
@@ -406,9 +406,9 @@ Bind \`[clickable]="true"\`: a bare \`clickable\` attribute is an empty string a
 };
 
 /**
- * Sentiment (request 019, G4): the same arrows, coloured by what the change
- * means. Costs +3.1% is negative, churn -0.8% positive, a budget variance of
- * +0.4% neutral. Each pill carries a hidden ", up, unfavourable" text.
+ * Sentiment: the same arrows, coloured by what the change means. Costs +3.1% is
+ * negative, churn -0.8% positive, a budget variance of +0.4% neutral. Each pill
+ * carries a hidden ", up, unfavourable" text.
  */
 export const Sentiment: Story = {
   render: () => ({
@@ -460,9 +460,9 @@ export const Sentiment: Story = {
 const REVENUE_DATA = [20, 25, 22, 30, 28, 35, 32, 40, 38, 42];
 
 /**
- * KPI tiles (3.52, request 073, finance-intelligence cockpit-prove-2026-11-22):
- * `fullWidth` tiles with a state badge in `[stat-trend-end]`. Tile A is a
- * clickable card whose name holds the badge text in order.
+ * KPI tiles (since 3.52): `fullWidth` tiles with a state badge in
+ * `[stat-trend-end]`. Tile A is a clickable card whose name holds the badge
+ * text in order.
  */
 export const KpiTile: Story = {
   name: 'KPI Tile (DE)',
@@ -471,7 +471,7 @@ export const KpiTile: Story = {
     docs: {
       description: {
         story: `
-3.52 (request 073, finance-intelligence cockpit-prove-2026-11-22): KPI tiles with \`fullWidth\`, so the header reaches the card's end edge, and a state \`lc-badge\` in the \`[stat-trend-end]\` slot. Tiles A and C put the icon after the label (\`iconPlacement="after-label"\`), tile B keeps it at the end, just before the badge.
+Since 3.52: KPI tiles with \`fullWidth\`, so the header reaches the card's end edge, and a state \`lc-badge\` in the \`[stat-trend-end]\` slot. Tiles A and C put the icon after the label (\`iconPlacement="after-label"\`), tile B keeps it at the end, just before the badge.
 
 At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and "Teilweise umgesetzt" don't fit on one row, so the badge moves to a second header row at the start (header 48 px); at 1280 px each header is one row with the badge at the card's end edge, centred on the label. Tile A is a clickable card named "Offene Maßnahmen: Teilweise umgesetzt, 27": the badge text is part of the name, in order, and its text starts with a space (\`&ngsp;\`), so axe's WCAG 2.5.3 check reads two words.
 `,
@@ -532,7 +532,7 @@ const arrangementCard = (attrs: string, slot: boolean) => `
         </lc-card>`;
 
 /**
- * Header arrangement (3.52, request 073): the combinations of `fullWidth`,
+ * Header arrangement (since 3.52): the combinations of `fullWidth`,
  * `iconPlacement` and the `[stat-trend-end]` slot in a 400 px column.
  */
 export const HeaderArrangement: Story = {
@@ -542,7 +542,7 @@ export const HeaderArrangement: Story = {
     docs: {
       description: {
         story: `
-3.52 (request 073): six cards in a 400 px column, top to bottom.
+Since 3.52: six cards in a 400 px column, top to bottom.
 
 1. Default: the header is as wide as the tile's content (unchanged).
 2. \`fullWidth\`: the icon sits at the card's end edge.
@@ -575,7 +575,7 @@ The order is always label, icon, slot. The value row, the change and the 120 px 
   }),
 };
 
-/** Header arrangement in a right-to-left page (3.52, request 073): cards 4 and 5 mirrored. */
+/** Header arrangement in a right-to-left page (since 3.52): cards 4 and 5 mirrored. */
 export const HeaderRtl: Story = {
   name: 'Header RTL',
   parameters: {
@@ -583,7 +583,7 @@ export const HeaderRtl: Story = {
     docs: {
       description: {
         story:
-          '3.52 (request 073): cards 4 and 5 of *Header Arrangement* in `dir="rtl"`. The header mirrors: the label starts at the right edge, the badge sits at the left edge, and with `iconPlacement="after-label"` the icon follows the label to its left. All new rules use logical properties.',
+          'Since 3.52: cards 4 and 5 of *Header Arrangement* in `dir="rtl"`. The header mirrors: the label starts at the right edge, the badge sits at the left edge, and with `iconPlacement="after-label"` the icon follows the label to its left. All new rules use logical properties.',
       },
     },
   },
@@ -623,8 +623,8 @@ const largeTextTiles = (
   </div>`;
 
 /**
- * 3.60.1 (request 084, Q-2, WCAG 1.4.4): KPI tiles in cards at enlarged text.
- * The change moves under the value where both don't fit.
+ * Since 3.60.1 (WCAG 1.4.4): KPI tiles in cards at enlarged text. The change
+ * moves under the value where both don't fit.
  */
 export const LargeText: StoryObj<StatTrendComponent & { textSize: StoryTextSize }> = {
   name: 'KPI Cards at 200 % Text (phone)',
@@ -644,7 +644,7 @@ export const LargeText: StoryObj<StatTrendComponent & { textSize: StoryTextSize 
     docs: {
       description: {
         story:
-          "3.60.1 (request 084): tiles with an `icon` and a sparkline in cards at 200 % root text. From 125 % text size (a 20 px root), at every width, the change moves under the value where both don't fit, a long change wraps inside its pill, and a long `label` hyphenates in the page's `lang`. Before, value or change ended up to 143 px past the card. At 100 % (`textSize`) nothing changes. A value wider than its tile breaks between two digits, so use a compact value („48,2 Mio. €“) for long numbers. German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: tiles with an `icon` and a sparkline in cards at 200 % root text. From 125 % text size (a 20 px root), at every width, the change moves under the value where both don't fit, a long change wraps inside its pill, and a long `label` hyphenates in the page's `lang`. Before, value or change ended up to 143 px past the card. At 100 % (`textSize`) nothing changes. A value wider than its tile breaks between two digits, so use a compact value („48,2 Mio. €“) for long numbers. German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

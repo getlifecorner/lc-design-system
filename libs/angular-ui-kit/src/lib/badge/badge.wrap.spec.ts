@@ -86,7 +86,8 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
 
     it('documents the input with @default false', () => {
       const source = readFileSync(resolve(__dirname, 'badge.component.ts'), 'utf8');
-      expect(source).toMatch(/Use it for sentence-like status labels \(SI-15\), not for counts\.\s*\n\s*\* @default false\s*\n\s*\*\/\s*\n\s*wrap = input<boolean>\(false\);/);
+      // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
+      expect(source).toMatch(/Use it for sentence-like status labels, not for counts\.\s*\n\s*\* @default false\s*\n\s*\*\/\s*\n\s*wrap = input<boolean>\(false\);/);
     });
   });
 

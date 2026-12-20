@@ -75,7 +75,7 @@ export class RadioGroupRegistry {
  * - Full accessibility with ARIA attributes
  * - ControlValueAccessor integration for reactive forms
  * - Inside an `lc-radio-group`: name, selection, required, disabled and the
- *   invalid state come from the group (3.3)
+ *   invalid state come from the group (since 3.3)
  * - Size `lg` rows are 44 px high (touch target)
  *
  * @example

@@ -1,9 +1,9 @@
 /**
- * Text widths for the chart family (3.63, ki-prove row 1): a width estimate
- * of the kit font stack and the axis bands that follow the formatted tick
- * labels. Pure (no DOM), so the server-rendered SVG already has the band the
- * browser keeps; only the tick font size is read in the browser
- * ({@link readSvgTextFontPx}), so 200 % text widens the band.
+ * Text widths for the chart family (since 3.63): a width estimate of the kit
+ * font stack and the axis bands that follow the formatted tick labels. Pure (no
+ * DOM), so the server-rendered SVG already has the band the browser keeps; only
+ * the tick font size is read in the browser ({@link readSvgTextFontPx}), so 200
+ * % text widens the band.
  *
  * Every chart used to keep a constant start band (40 px; waterfall 50,
  * scatter 48): a formatted tick wider than about 34 px („3 Mio. Tokens“) ran
@@ -22,16 +22,15 @@ export const CHART_TICK_GAP = 6;
 
 /**
  * Safety factor over the estimate: the real ink measured headless is
- * 1.009–1.022 × the table (request 087 design §1), so the band never ends
- * smaller than the drawn label.
+ * 1.009–1.022 × the table, so the band never ends smaller than the drawn label.
  */
 const SAFETY = 1.04;
 
 /**
  * Advance widths in em of the kit font stack (headless Chromium on macOS,
  * SF Pro, weight 400; the widest of SF, Helvetica and Arial, so the estimate
- * is at least the real width on Windows and Android). Request 067 design §3;
- * 3.63 adds U+00A0 and U+202F (as a space) and U+2212 (as „+“).
+ * is at least the real width on Windows and Android), since 3.63 also with
+ * U+00A0 and U+202F (as a space) and U+2212 (as „+“).
  */
 const CHAR_EM: Readonly<Record<string, number>> = {
   '0': 0.636, '1': 0.47, '2': 0.609, '3': 0.633, '4': 0.649, '5': 0.624, '6': 0.643, '7': 0.594, '8': 0.645, '9': 0.643,

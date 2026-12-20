@@ -36,7 +36,7 @@ Supports validation, help text, and indeterminate state.
     readonly: {
       control: 'boolean',
       description:
-        'Read-only (3.42): the value at full contrast, focusable, `aria-readonly="true"`; click and Space change nothing. `disabled` wins',
+        'Read-only (since 3.42): the value at full contrast, focusable, `aria-readonly="true"`; click and Space change nothing. `disabled` wins',
       table: { defaultValue: { summary: 'false' } },
     },
     required: { control: 'boolean', description: 'Marks as required' },
@@ -86,7 +86,7 @@ export const Readonly: Story = {
     docs: {
       description: {
         story:
-          'A value the person may see but not change (3.42, usm-x row 10): the box keeps full contrast (muted box, field border 4.63:1, check in the text colour), stays in the tab order and has `aria-readonly="true"`; click and Space change nothing.',
+          'A value the person may see but not change (since 3.42): the box keeps full contrast (muted box, field border 4.63:1, check in the text colour), stays in the tab order and has `aria-readonly="true"`; click and Space change nothing.',
       },
     },
   },
@@ -100,7 +100,7 @@ export const ReadonlyAndDisabled: Story = {
     docs: {
       description: {
         story:
-          'Editable, read-only and disabled side by side, each off, on and partially checked (3.42). A disabled checked box keeps its fill (061-s1: the check is 3.63:1 in light, was 1.02:1); read-only is not dimmed.',
+          'Editable, read-only and disabled side by side, each off, on and partially checked (since 3.42). A disabled checked box keeps its fill (the check is 3.63:1 in light, was 1.02:1); read-only is not dimmed.',
       },
     },
   },
@@ -136,7 +136,7 @@ export const SizesWithHelpText: Story = {
     docs: {
       description: {
         story:
-          'Help and error text start under the label text in every size (3.42, 061-n1: x = box + gap, 24 / 26 / 28 / 32 px). An `lg` row is a 44 px touch target, alone as in a group (061-n2); xs, sm and md are dense rows.',
+          'Help and error text start under the label text in every size (since 3.42, x = box + gap, 24 / 26 / 28 / 32 px). An `lg` row is a 44 px touch target, alone as in a group; xs, sm and md are dense rows.',
       },
     },
   },
@@ -164,7 +164,7 @@ export const CheckboxGroup: Story = {
     docs: {
       description: {
         story:
-          'Multiple checkboxes for a multi-select, in an `lc-checkbox-group` (3.41): a `<fieldset>` named by its legend. Each checkbox keeps its own help text. See Form/Checkbox Group for errors, `required`, sizes and the array value.',
+          'Multiple checkboxes for a multi-select, in an `lc-checkbox-group` (since 3.41): a `<fieldset>` named by its legend. Each checkbox keeps its own help text. See Form/Checkbox Group for errors, `required`, sizes and the array value.',
       },
     },
   },

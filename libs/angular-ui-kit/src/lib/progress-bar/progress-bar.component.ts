@@ -7,7 +7,7 @@ import {
 
 export type ProgressBarColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
 /**
- * The values of `color` (3.53): `ProgressBarColor` plus `neutral`, a share
+ * The values of `color` (since 3.53): `ProgressBarColor` plus `neutral`, a share
  * that is neither good nor bad. A separate type, so `Record<ProgressBarColor, …>`
  * maps in apps keep compiling.
  */
@@ -26,11 +26,11 @@ export type ProgressBarVariant = 'linear' | 'circular';
  * - Accessible with ARIA progressbar role
  *
  * The bar is a visual aid; the text next to it carries the meaning. Write the
- * status as text ('USM wird geladen …') and announce changes from a live
- * region (`role="status"`). Screen readers don't announce a progress bar's
- * changes by themselves. Give `ariaLabel` the same words as the status. Under
- * `forced-colors: active` the fill is `Highlight`, the linear track gets a
- * 1 px `CanvasText` outline and the circle's track is `GrayText` (3.17).
+ * status as text ('Projekt wird geladen …') and announce changes from a live region
+ * (`role="status"`). Screen readers don't announce a progress bar's changes by
+ * themselves. Give `ariaLabel` the same words as the status. Under
+ * `forced-colors: active` the fill is `Highlight`, the linear track gets a 1 px
+ * `CanvasText` outline and the circle's track is `GrayText` (since 3.17).
  *
  * @example
  * ```html
@@ -60,9 +60,9 @@ export class ProgressBarComponent {
   value = input<number>(0);
 
   /**
-   * Color theme. 3.53 (finance-intelligence designsprache-2 row 6): `neutral`
-   * fills a share that is neither good nor bad (`--color-neutral-graphic`,
-   * 3:1 or more against the track and the surface in both themes).
+   * Color theme. Since 3.53: `neutral` fills a share that is neither good nor
+   * bad (`--color-neutral-graphic`, 3:1 or more against the track and the
+   * surface in both themes).
    * @default 'primary'
    */
   color = input<ProgressBarFillColor>('primary');
@@ -96,10 +96,10 @@ export class ProgressBarComponent {
 
   /**
    * Progress of unknown length: no value (`aria-valuenow` is absent) and no
-   * label. The linear bar moves a 40 % segment across the track, and the
-   * circle spins. Under `prefers-reduced-motion: reduce` nothing moves: the
-   * linear bar shows a full-width striped fill and the circle a dashed ring,
-   * so it still reads as busy, not as a value (3.17).
+   * label. The linear bar moves a 40 % segment across the track, and the circle
+   * spins. Under `prefers-reduced-motion: reduce` nothing moves: the linear bar
+   * shows a full-width striped fill and the circle a dashed ring, so it still
+   * reads as busy, not as a value (since 3.17).
    * @default false
    */
   indeterminate = input<boolean>(false);

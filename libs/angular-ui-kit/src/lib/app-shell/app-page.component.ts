@@ -11,11 +11,14 @@ import {
   untracked,
 } from '@angular/core';
 
-/** The shell's header height var (3.61); `lc-app-page` overrides it on its host with the visible bottom (3.63). */
+/**
+ * The shell's header height var (since 3.61); `lc-app-page` overrides it on its
+ * host with the visible bottom (since 3.63).
+ */
 const HEADER_VAR = '--_lc-app-shell-header';
 
 /**
- * Horizontal padding of `lc-app-page` (3.15).
+ * Horizontal padding of `lc-app-page` (since 3.15).
  * - `default`: 24 · 32 · 48 · 56 · 72 · 96 px from 0 · 640 · 1024 · 1280 · 1440 · 1920 px.
  * - `header`: `lc-header`'s padding (16 px up to 768 px, 24 px above), so the
  *   content lines up with the header title and the user menu.
@@ -23,14 +26,14 @@ const HEADER_VAR = '--_lc-app-shell-header';
 export type AppPagePaddingX = 'default' | 'header';
 
 /**
- * Space above `lc-app-page`'s content (3.15).
+ * Space above `lc-app-page`'s content (since 3.15).
  * - `default`: 24 · 32 · 48 · 56 · 72 · 112 px by width.
  * - `none` 0, `sm` 8 px, `md` 16 px at every width.
  */
 export type AppPagePaddingTop = 'default' | 'none' | 'sm' | 'md';
 
 /**
- * Width of `lc-app-page`'s content from 1280 px (3.28, AS-36).
+ * Width of `lc-app-page`'s content from 1280 px (since 3.28).
  * - `default`: the content column, centred, capped at `contentMaxWidth`.
  * - `wide`: the standard column of a page with a right column, the right
  *   column left empty, and `[page-wide]` children running over it, up to
@@ -41,7 +44,7 @@ export type AppPageContentWidth = 'default' | 'wide';
 /**
  * A page inside `lc-app-shell`: the `<main>` landmark with the page's content
  * centred at a reading width, and an optional right column docked to the
- * window's right edge (LK-6).
+ * window's right edge.
  *
  * - `<main [id]="mainId">` holds the default slot as a column (24 px apart,
  *   40 px from 1024 px), centred and capped at `contentMaxWidth` (880 px of
@@ -57,29 +60,29 @@ export type AppPageContentWidth = 'default' | 'wide';
  *   `asideAriaLabel`.
  * - `reserveAside` keeps that column from 1280 px — width, tint and hairline —
  *   with no content and no landmark (`aria-hidden="true"`), so a page without
- *   right-column content keeps the same column as a page with one (3.28,
- *   AS-35). A named aside wins.
- * - `contentWidth="wide"` (3.28, AS-36) lays the page out like a page with a
+ *   right-column content keeps the same column as a page with one (since 3.28).
+ *   A named aside wins.
+ * - `contentWidth="wide"` (since 3.28) lays the page out like a page with a
  *   right column, leaves the column empty and untinted, and lets children
  *   marked `[page-wide]` (e.g. a table's wrapper) run over it, up to 928 px;
- *   the other children (the page header, the next-step card) keep the
- *   standard column, so the title doesn't move between pages. Next to a named
- *   aside, and below 1280 px, it renders like `'default'`.
- * - `asideFill` (3.61) keeps the named right column in view from 1280 px,
+ *   the other children (the page header, the next-step card) keep the standard
+ *   column, so the title doesn't move between pages. Next to a named aside, and
+ *   below 1280 px, it renders like `'default'`.
+ * - `asideFill` (since 3.61) keeps the named right column in view from 1280 px,
  *   below the shell header and as high as the rest of the viewport, with its
  *   own scroll; its last child takes the free height (an agent `lc-chat`).
- *   3.63: under a header that scrolls away (`lc-header [sticky]="false"`, and
- *   every header inside `lc-app-shell`, whose slot scrolls), the column
+ *   Since 3.63: under a header that scrolls away (`lc-header [sticky]="false"`,
+ *   and every header inside `lc-app-shell`, whose slot scrolls), the column
  *   follows the header's visible bottom: directly below it at the top, at 0
  *   once it is gone, always reaching the viewport's bottom.
  * - `busy` marks the page as loading: `aria-busy="true"` on `<main>` while a
- *   skeleton stands in for the content (AS-12). No visual change.
- * - `paddingX="header"` lines the content up with `lc-header` (3.15): its
+ *   skeleton stands in for the content. No visual change.
+ * - `paddingX="header"` lines the content up with `lc-header` (since 3.15): its
  *   title and its user menu. Combine it with `contentMaxWidth="none"` (or a
- *   page narrower than the cap); centred content doesn't align.
- *   `paddingTop` sets the space above the content (`none`, `sm` 8 px, `md`
- *   16 px), e.g. `md` with `lc-page-header paddingTop="none"` puts the `h1`
- *   16 px below the header.
+ *   page narrower than the cap); centred content doesn't align. `paddingTop`
+ *   sets the space above the content (`none`, `sm` 8 px, `md` 16 px), e.g. `md`
+ *   with `lc-page-header paddingTop="none"` puts the `h1` 16 px below the
+ *   header.
  *
  * CSS hooks (set them on `lc-app-page` or any ancestor; each wins over the
  * inputs and holds one value at every width):
@@ -92,20 +95,20 @@ export type AppPageContentWidth = 'default' | 'wide';
  * - `--lc-app-page-aside-width`: the right column (360 px, 400 from 1440, 460 from 1920).
  * - `--lc-app-page-aside-top`: where the right column sticks with `asideFill`
  *   (default: the `lc-app-shell` header's measured height, else `0px`). Set it
- *   for a prerendered page with a fixed header (3.61).
+ *   for a prerendered page with a fixed header (since 3.61).
  * - `--lc-app-page-aside-padding-inline`: both inline paddings of the right
  *   column from 1280 px, also with `asideFill` (default 40 px; the block
  *   padding stays). With `asideFill` the column is a scroll box that clips at
  *   its padding edge: keep at least 4 px (the kit's 2 px focus ring + 2 px
  *   offset) when a focusable element sits on the column's edge, or let that
  *   element pad itself, e.g. `0px` for a docked tool window whose head, chat
- *   and composer set their own 16 px (3.62).
+ *   and composer set their own 16 px (since 3.62).
  * - `--lc-app-page-aside-padding-block`: both block paddings of the right
- *   column from 1280 px (3.63; unset: `max(16px, padding-top − 32px)` above,
- *   40 px below). A length with a unit (`0px`). With `asideFill` the column
- *   is a scroll box that clips at its padding edge, as for the inline hook:
- *   with `0px` a focus ring on its top or bottom edge needs its element's own
- *   padding (4 px). `0px` lets a docked tool window reach the viewport's
+ *   column from 1280 px (since 3.63; unset: `max(16px, padding-top − 32px)`
+ *   above, 40 px below). A length with a unit (`0px`). With `asideFill` the
+ *   column is a scroll box that clips at its padding edge, as for the inline
+ *   hook: with `0px` a focus ring on its top or bottom edge needs its element's
+ *   own padding (4 px). `0px` lets a docked tool window reach the viewport's
  *   bottom edge.
  *
  * @example
@@ -196,19 +199,19 @@ export class AppPageComponent {
   readonly contentWidth = input<AppPageContentWidth>('default');
 
   /**
-   * From 1280 px: the named right column stays in view while the page
-   * scrolls. It sticks below the shell's header (`--lc-app-page-aside-top`,
-   * default: the measured `lc-app-shell` header height, `0px` before
-   * JavaScript or outside the shell), is as high as the rest of the viewport
-   * and scrolls on its own; its last child takes the free height, e.g. an
-   * `lc-chat` projected as `<lc-chat page-aside …>` after an `<h2 page-aside>`,
-   * so the chat's input stays at the bottom. Name, tint and hairline stay.
-   * Below 1280 px the column is hidden as before. 3.63: when the shell's
-   * header scrolls away, the column follows its visible bottom (`max(0,
-   * header bottom)`), so no empty band stays above it; the page writes that
-   * value on its host while it scrolls (browser only, from 1280 px, not when
-   * `--lc-app-page-aside-top` is set). Before JavaScript the column starts in
-   * flow directly below the header.
+   * From 1280 px: the named right column stays in view while the page scrolls.
+   * It sticks below the shell's header (`--lc-app-page-aside-top`, default: the
+   * measured `lc-app-shell` header height, `0px` before JavaScript or outside
+   * the shell), is as high as the rest of the viewport and scrolls on its own;
+   * its last child takes the free height, e.g. an `lc-chat` projected as
+   * `<lc-chat page-aside …>` after an `<h2 page-aside>`, so the chat's input
+   * stays at the bottom. Name, tint and hairline stay. Below 1280 px the column
+   * is hidden as before. Since 3.63: when the shell's header scrolls away, the
+   * column follows its visible bottom (`max(0, header bottom)`), so no empty
+   * band stays above it; the page writes that value on its host while it
+   * scrolls (browser only, from 1280 px, not when `--lc-app-page-aside-top` is
+   * set). Before JavaScript the column starts in flow directly below the
+   * header.
    * @default false
    */
   readonly asideFill = input(false);
@@ -218,7 +221,7 @@ export class AppPageComponent {
   /** True after the first render in the browser (never on the server). */
   private readonly rendered = signal(false);
 
-  /** The column follows the header's visible bottom (3.63): a named aside with `asideFill`, in the browser. */
+  /** The column follows the header's visible bottom (since 3.63): a named aside with `asideFill`, in the browser. */
   private readonly followsHeader = computed(() => this.rendered() && this.asideFill() && this.hasAside());
 
   constructor() {
@@ -230,10 +233,10 @@ export class AppPageComponent {
   }
 
   /**
-   * Writes the shell header's visible bottom (`max(0, bottom)`) on the host
-   * as `--_lc-app-shell-header` while the window scrolls or resizes, once per
-   * frame and only when it moved by 0.5 px or more (3.63, request 087 AC-37).
-   * Only inside `lc-app-shell` with a header, from 1280 px, and when
+   * Writes the shell header's visible bottom (`max(0, bottom)`) on the host as
+   * `--_lc-app-shell-header` while the window scrolls or resizes, once per
+   * frame and only when it moved by 0.5 px or more (since 3.63). Only inside
+   * `lc-app-shell` with a header, from 1280 px, and when
    * `--lc-app-page-aside-top` is unset; removed again below 1280 px, for an
    * empty header and on cleanup. Returns the cleanup.
    */

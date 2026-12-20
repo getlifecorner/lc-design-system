@@ -1,5 +1,5 @@
 /**
- * The sink-free SVG builder of `lc-icon` (3.5, gap AS-14).
+ * The sink-free SVG builder of `lc-icon` (since 3.5).
  *
  * Fetched icon files are not the kit's own strings, so they never go through
  * the `lc-icon` Trusted Types policy. Instead this strict tokenizer reads the

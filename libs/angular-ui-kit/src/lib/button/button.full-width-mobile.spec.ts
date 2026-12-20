@@ -101,7 +101,8 @@ describe('fullWidth="mobile" (3.60, request 083)', () => {
       const at = ts.indexOf('readonly fullWidth = input<ButtonFullWidth>(false);');
       expect([file, at > -1]).toEqual([file, true]);
       const doc = ts.slice(ts.lastIndexOf('/**', at), at).replace(/\s*\n\s*\*\s?/g, ' ');
-      expect(doc).toContain("`'mobile'` (3.60, life-os G-WP1): full width below 481 px viewport width, natural width from 481 px");
+      // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
+      expect(doc).toContain("`'mobile'` (since 3.60): full width below 481 px viewport width, natural width from 481 px");
       expect(doc).toContain('@default false');
     }
     expect(readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8')).toContain("export type ButtonFullWidth = boolean | 'mobile';");

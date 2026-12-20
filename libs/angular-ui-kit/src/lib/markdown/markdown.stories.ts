@@ -163,7 +163,7 @@ export const ReadableProse: Story = {
     props: {
       content: `## Deine Daten. Deine Entscheidung.
 
-Wir lesen Daten aus den Diensten, die du verbindest – Verträge, Konten und
+Wir lesen Daten aus den Diensten, die du verbindest – Verträge, Termine und
 Dokumente – und zeigen dir **Vermittlungsprämien**, Kündigungsfristen und die
 **Zwei-Faktor-Anmeldung** an einem Ort. Mehr dazu auf der Seite
 [So bauen wir](#so-bauen-wir) oder unter
@@ -289,13 +289,13 @@ export const NestedLists: Story = {
     - Both from April
   - Salary increase 3 %
 - External consulting: +61,000 €
-  - Of which data centre 2027: 48,000 €
+  - Of which roof garden 2027: 48,000 €
 - Back at level 1
 
-## Statement import
+## Delivery note import
 
-1. Prepare the statement
-   - Export the bank CSV
+1. Prepare the delivery note
+   - Export the CSV file
    - Check the date range
 2. Import it
 
@@ -345,17 +345,17 @@ flowchart TD
   },
 };
 
-/** 3.62 (request 086): the same text with and without blank lines, default and chat variant. */
+/** Since 3.62: the same text with and without blank lines, default and chat variant. */
 const listPairs = (lang: 'en' | 'de') => {
   const t =
     lang === 'de'
       ? {
           intro: 'Offene Punkte:',
-          a: 'Kontoauszug für März hochladen',
+          a: 'Lieferschein für März hochladen',
           b: 'Zeitraum prüfen',
-          c: 'Auszug importieren',
+          c: 'Lieferschein importieren',
           d: 'Summen bestätigen',
-          e: 'Rechenzentrumsdienstleistungsvereinbarung prüfen',
+          e: 'Dachgartenpflegedienstleistungsvereinbarung prüfen',
           after: 'Ein Absatz nach der Liste.',
           tasks: 'Aufgaben:',
           nested: 'Details:',
@@ -363,11 +363,11 @@ const listPairs = (lang: 'en' | 'de') => {
         }
       : {
           intro: 'Next steps:',
-          a: 'Export the bank CSV',
+          a: 'Export the delivery note CSV',
           b: 'Check the date range',
-          c: 'Import the statement',
+          c: 'Import the delivery note',
           d: 'Confirm the totals',
-          e: 'Check the data centre services agreement',
+          e: 'Check the roof garden services agreement',
           after: 'A paragraph after the list.',
           tasks: 'Tasks:',
           nested: 'Details:',
@@ -405,7 +405,7 @@ export const ListsWithoutBlankLines: Story = {
     docs: {
       description: {
         story:
-          '3.62 (request 086, 085-s1, 085-s2): a list needs no blank line before or after it. A list ' +
+          'Since 3.62: a list needs no blank line before or after it. A list ' +
           'right after a paragraph line ends the paragraph (no line break inside the list), `- a` ' +
           'directly followed by `1. b` starts a numbered list, and text after a list and a blank line ' +
           'is a paragraph. Each pair renders the same, in the default and the `chat` variant: the ' +

@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, isDevMode } from '@angular/core';
 
-/** The theme a `PictureSource` serves (3.39). */
+/** The theme a `PictureSource` serves (since 3.39). */
 export type PictureTheme = 'light' | 'dark';
 
-/** The `<img>` `loading` of `lc-picture` (3.39). */
+/** The `<img>` `loading` of `lc-picture` (since 3.39). */
 export type PictureLoading = 'lazy' | 'eager';
 
-/** The `<img>` `decoding` of `lc-picture` (3.39). */
+/** The `<img>` `decoding` of `lc-picture` (since 3.39). */
 export type PictureDecoding = 'async' | 'sync' | 'auto';
 
-/** The `<img>` `fetchpriority` of `lc-picture` (3.39); `auto` writes no attribute. */
+/** The `<img>` `fetchpriority` of `lc-picture` (since 3.39); `auto` writes no attribute. */
 export type PictureFetchPriority = 'auto' | 'high' | 'low';
 
 /**
- * One `<source>` of `lc-picture` (3.39). A source without `theme` serves both
- * themes. Every source must have the ratio of `width` × `height`.
+ * One `<source>` of `lc-picture` (since 3.39). A source without `theme` serves
+ * both themes. Every source must have the ratio of `width` × `height`.
  */
 export interface PictureSource {
   /** Candidates, e.g. `'/shots/home-280.avif 280w, /shots/home-560.avif 560w'`. */
@@ -50,9 +50,9 @@ function toIntrinsicPx(value: number | string): number | undefined {
 }
 
 /**
- * A responsive image (3.39, request 059, G-SS2): a native `<picture>` with
- * AVIF/WebP `<source>`s, light and dark variants, `srcset`/`sizes`, and the
- * required `width`/`height` that reserve the box before the image loads.
+ * A responsive image (since 3.39): a native `<picture>` with AVIF/WebP
+ * `<source>`s, light and dark variants, `srcset`/`sizes`, and the required
+ * `width`/`height` that reserve the box before the image loads.
  *
  * Features:
  * - `sources` become `<source>` elements in their order, before the fallback

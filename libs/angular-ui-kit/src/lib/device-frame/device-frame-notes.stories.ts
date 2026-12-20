@@ -5,7 +5,6 @@ import { PictureComponent } from '../picture/picture.component';
 import { NoteComponent } from '../note/note.component';
 import { HeroComponent } from '../hero/hero.component';
 import { ButtonComponent } from '../button/button.component';
-import { CharacterComponent } from '../character/character.component';
 
 /** A labelled stand-in screenshot (an SVG data URI): the kit ships no binary assets. */
 function shot(label: string, theme: 'light' | 'dark', width: number, height: number): string {
@@ -14,23 +13,23 @@ function shot(label: string, theme: 'light' | 'dark', width: number, height: num
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<rect width="${width}" height="${height}" fill="${c.bg}"/>` +
     `<rect x="40" y="40" width="${width - 80}" height="112" rx="28" fill="${c.card}"/>` +
-    `<text x="48" y="300" font-family="sans-serif" font-size="64" font-weight="700" fill="${c.fg}">Heute</text>` +
+    `<text x="48" y="300" font-family="sans-serif" font-size="64" font-weight="700" fill="${c.fg}">Übersicht</text>` +
     `<rect x="40" y="380" width="${width - 80}" height="360" rx="36" fill="${c.card}"/>` +
     `<text x="48" y="${height - 60}" font-family="sans-serif" font-size="40" fill="${c.fg}">${label}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 const PHONE = { light: shot('hell · 360 × 780', 'light', 720, 1560), dark: shot('dunkel · 360 × 780', 'dark', 720, 1560) };
-const PHONE_ALT = 'Die App am Morgen: „Heute“ mit den Fristen und Abbuchungen der Woche.';
+const PHONE_ALT = 'Die App am Morgen: „Übersicht“ mit den Fristen und Terminen der Woche.';
 const LAPTOP = { light: shot('hell · 1280 × 800', 'light', 1280, 800), dark: shot('dunkel · 1280 × 800', 'dark', 1280, 800) };
-const LAPTOP_ALT = 'Die App am Laptop: „Heute“ mit den Fristen und Abbuchungen der Woche.';
+const LAPTOP_ALT = 'Die App am Laptop: „Übersicht“ mit den Fristen und Terminen der Woche.';
 
-/** The three example notes of the one-pager (life-os G-OP11 table). */
+/** Three example notes. */
 const NOTES = `
   <ul frame-notes role="list" aria-label="Beispiele">
-    <li><lc-note title="Kündigen bis 31. Januar" detail="Fitnessstudio-Vertrag" example exampleLabel="Beispiel" /></li>
-    <li><lc-note title="Strom: höhere Abbuchung" detail="89 € statt 74 € im Monat" example exampleLabel="Beispiel" /></li>
-    <li><lc-note title="Fixkosten: 1.312 € im Monat" detail="18 Verträge, jeder mit Quelle" example exampleLabel="Beispiel" /></li>
+    <li><lc-note title="Angebot gilt bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
+    <li><lc-note title="Substrat: höherer Preis" detail="89 € statt 74 € je Palette" example exampleLabel="Beispiel" /></li>
+    <li><lc-note title="Pflege: 1.312 € im Monat" detail="18 Verträge, jeder mit Plan" example exampleLabel="Beispiel" /></li>
   </ul>`;
 
 const meta: Meta<DeviceFrameNotesComponent> = {
@@ -41,7 +40,7 @@ const meta: Meta<DeviceFrameNotesComponent> = {
     docs: {
       description: {
         component: `
-One \`lc-device-frame\` with notes on its edge (3.55, life-os website one-pager, G-OP11), in the \`device-frame\` entry.
+One \`lc-device-frame\` with notes on its edge (since 3.55), in the \`device-frame\` entry.
 
 **Key Features:**
 - Where there is room, the notes column (16rem) sits beside the frame, centred on it and painted above it, and overlaps the frame's side bezel (and a laptop's base overhang) but never its screen: 2 px of bezel stay free
@@ -154,13 +153,13 @@ export const Laptop: Story = {
 export const InTheHero: Story = {
   name: 'In The Hero',
   args: { side: 'end' },
-  decorators: [moduleMetadata({ imports: [HeroComponent, ButtonComponent, CharacterComponent] })],
+  decorators: [moduleMetadata({ imports: [HeroComponent, ButtonComponent] })],
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         story:
-          'The one-pager hero (G-OP1, G-OP4, G-OP11): `lc-hero` aurora with grid and curved edge, `size="lg"`, `--lc-hero-media-width: 34rem`, a phone `sm` with notch and three example notes in the media slot, Edu `hello` (dark) at 80 px at the end. From 1024 px the notes overlap the phone\'s right bezel beside the text; below, they stack under the phone. The notes stay white cards on the band in both themes.',
+          'A start page hero: `lc-hero` aurora with grid and curved edge, `size="lg"`, `--lc-hero-media-width: 34rem`, a phone `sm` with notch and three example notes in the media slot, a decorative figure at 80 px at the end. From 1024 px the notes overlap the phone\'s right bezel beside the text; below, they stack under the phone. The notes stay white cards on the band in both themes.',
       },
     },
   },
@@ -168,11 +167,11 @@ export const InTheHero: Story = {
     props: { ...args, phone: PHONE, alt: PHONE_ALT },
     template: `
       <div lang="de">
-        <lc-hero label="LIFECORNER" title="Alles, was deine Familie am Laufen hält." color="aurora" size="lg" borderRadius="none"
+        <lc-hero label="FARNHOLM" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="lg" borderRadius="none"
           contentWidth="lg" grid edge="curve" style="--lc-hero-media-width: 34rem">
-          <p style="margin: 0;">Du siehst, was wichtig ist. Verträge, Fristen und Kosten an einem Ort, mit Quelle.</p>
+          <p style="margin: 0;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
-            <lc-button variant="inverse" size="lg">Auf die Warteliste</lc-button>
+            <lc-button variant="inverse" size="lg">Frühzugang anfragen</lc-button>
           </div>
           <lc-device-frame-notes hero-media [side]="side">
             <lc-device-frame size="sm" notch>
@@ -181,7 +180,7 @@ export const InTheHero: Story = {
             ${NOTES}
           </lc-device-frame-notes>
           <div hero-footer style="display: flex; justify-content: flex-end;">
-            <lc-character pose="hello" colorMode="dark" [size]="80" />
+            <img src="/sample/figure-on-dark.svg" alt="" width="80" height="80" />
           </div>
         </lc-hero>
       </div>`,

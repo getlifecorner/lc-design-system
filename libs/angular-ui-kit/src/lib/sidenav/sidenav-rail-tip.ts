@@ -1,6 +1,5 @@
 /**
- * The collapsed rail's label in the top layer (3.53, request 074,
- * finance-intelligence app-shell-prove-2026-11-29 row 1).
+ * The collapsed rail's label in the top layer (since 3.53).
  *
  * The rail labels were `::after` boxes at `left: 100%` of the item, so a
  * scrolling ancestor (the app shell's nav column, `overflow-y: auto`) clipped

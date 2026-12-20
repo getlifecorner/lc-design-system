@@ -27,10 +27,10 @@ import {
 
 export interface WaterfallItem {
   /**
-   * The category under the bar. A label wider than its room wraps onto a
-   * second line or ends in „…“ (`wrapLabels`, 3.47). Give long single words
-   * a soft hyphen (U+00AD) where they may break; it is drawn as „-“ only
-   * there, and the accessible name and the `<title>` drop it.
+   * The category under the bar. A label wider than its room wraps onto a second
+   * line or ends in „…“ (`wrapLabels`, since 3.47). Give long single words a
+   * soft hyphen (U+00AD) where they may break; it is drawn as „-“ only there,
+   * and the accessible name and the `<title>` drop it.
    */
   label: string;
   /**
@@ -52,7 +52,7 @@ const DEFAULT_WIDTH = 500;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** A category label drawn on two lines or cut (3.47); `null` in `labelLayout` = drawn as before. */
+/** A category label drawn on two lines or cut (since 3.47); `null` in `labelLayout` = drawn as before. */
 interface WaterfallLabelView {
   lines: string[];
   /** The full label as the `<text>`'s `<title>` when a line was cut, else `''`. */
@@ -79,13 +79,13 @@ interface WaterfallLabelView {
  * - Optional value labels and grid on a nice tick scale
  * - Adjustable bar gap spacing
  * - Responsive SVG rendering
- * - 3.47: category labels wider than their room wrap onto two lines or end
- *   in „…“ with the full text as `<title>` (`wrapLabels`), also prerendered
+ * - Since 3.47: category labels wider than their room wrap onto two lines or
+ *   end in „…“ with the full text as `<title>` (`wrapLabels`), also prerendered
  *
- * Narrow screens (3.48, backlog 067-n2): below about 480 px show at most five
- * bars (the *Five Causes* story): with nine bars at 360 px each column is
- * about 30 px, so value labels overlap and categories keep 2–3 letters.
- * Group the small causes into one bar, or show a table there.
+ * Narrow screens (since 3.48): below about 480 px show at most five bars (the
+ * *Five Causes* story): with nine bars at 360 px each column is about 30 px, so
+ * value labels overlap and categories keep 2–3 letters. Group the small causes
+ * into one bar, or show a table there.
  *
  * @example
  * ```html
@@ -98,15 +98,15 @@ export class WaterfallChartComponent {
   private readonly _containerWidth = signal<number>(0);
 
   /**
-   * Measures a label's width in the browser (3.47): `null` until the first
-   * render (and in prerendering and jsdom), where the width is estimated.
+   * Measures a label's width in the browser (since 3.47): `null` until the
+   * first render (and in prerendering and jsdom), where the width is estimated.
    */
   private readonly _measure = signal<((text: string) => number) | null>(null);
 
-  /** The label font size in px (3.47): computed in the browser, 11 before. */
+  /** The label font size in px (since 3.47): computed in the browser, 11 before. */
   private readonly _labelFontPx = signal<number>(WATERFALL_LABEL_FONT_PX);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -121,7 +121,7 @@ export class WaterfallChartComponent {
         obs.disconnect();
       });
       this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-waterfall-chart__grid-label'));
-      // 3.47: real label widths, again once the web fonts are in.
+      // Since 3.47: real label widths, again once the web fonts are in.
       this.installMeasure();
       (this._el.nativeElement as HTMLElement).ownerDocument?.fonts?.ready?.then(() => {
         if (!destroyed) this.installMeasure();
@@ -130,9 +130,9 @@ export class WaterfallChartComponent {
   }
 
   /**
-   * A browser measure of the label text (3.47): a temporary label `<text>`
-   * in the chart's SVG (with its encapsulation attribute, so it gets the
-   * label font), `getComputedTextLength()`, removed again; cached by text.
+   * A browser measure of the label text (since 3.47): a temporary label
+   * `<text>` in the chart's SVG (with its encapsulation attribute, so it gets
+   * the label font), `getComputedTextLength()`, removed again; cached by text.
    * Without the method (jsdom) the estimate stays.
    */
   private installMeasure(): void {
@@ -171,8 +171,8 @@ export class WaterfallChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
-   * instead.
+   * tick (since 3.63): a tick label never leaves the chart box; the plot
+   * shrinks instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -187,8 +187,8 @@ export class WaterfallChartComponent {
   /**
    * Formats value labels and axis ticks. Defaults to a float-safe
    * `String(value)`; incremental steps are additionally prefixed with their sign.
-   * The left band follows the widest formatted tick (3.63): a tick label never
-   * leaves the chart box; the plot shrinks instead.
+   * The left band follows the widest formatted tick (since 3.63): a tick label
+   * never leaves the chart box; the plot shrinks instead.
    * @default float-safe `String(value)`
    */
   formatValue = input<ChartValueFormatter>(formatChartValue);
@@ -198,13 +198,13 @@ export class WaterfallChartComponent {
    */
   ariaLabel = input<string>('');
   /**
-   * A category label that would run into a neighbour wraps onto a second
-   * line at a space, after a hyphen or at a soft hyphen (U+00AD, drawn as
-   * „-“); a line still too wide, or a single word, ends in „…“ and gets an
-   * SVG `<title>` with the full label (3.47, kosten row 6). The chart grows by
-   * one line (14 px at 11 px text) only when a label wraps. Labels that fit
-   * draw as before. Prerendered with estimated widths, measured in the
-   * browser. `false`: one line each, as before 3.47.
+   * A category label that would run into a neighbour wraps onto a second line
+   * at a space, after a hyphen or at a soft hyphen (U+00AD, drawn as „-“); a
+   * line still too wide, or a single word, ends in „…“ and gets an SVG
+   * `<title>` with the full label (since 3.47). The chart grows by one line (14
+   * px at 11 px text) only when a label wraps. Labels that fit draw as before.
+   * Prerendered with estimated widths, measured in the browser. `false`: one
+   * line each, as before 3.47.
    * @default true
    */
   wrapLabels = input<boolean>(true);
@@ -225,12 +225,12 @@ export class WaterfallChartComponent {
     return this.scale().ticks.map((tick) => fmt(tick));
   });
 
-  /** The left band (3.63): the widest value tick plus its 6 px gap, at least 50. */
+  /** The left band (since 3.63): the widest value tick plus its 6 px gap, at least 50. */
   private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
 
   /**
-   * Per bar: the wrapped or cut label (3.47), or `null` when it is drawn as
-   * before (it fits, or `wrapLabels` is off).
+   * Per bar: the wrapped or cut label (since 3.47), or `null` when it is drawn
+   * as before (it fits, or `wrapLabels` is off).
    */
   protected readonly labelLayout = computed<(WaterfallLabelView | null)[]>(() => {
     const labels = this.entries().map((e) => e.label);
@@ -242,12 +242,12 @@ export class WaterfallChartComponent {
     );
   });
 
-  /** Extra height for a second label line (3.47): one line of label text when any label wraps, else 0. */
+  /** Extra height for a second label line (since 3.47): one line of label text when any label wraps, else 0. */
   private readonly labelGrowth = computed(() =>
     this.labelLayout().some((l) => l !== null && l.lines.length > 1) ? Math.ceil(1.2 * this._labelFontPx()) : 0,
   );
 
-  /** The SVG's height: `height` plus a second label line when one wraps (3.47). */
+  /** The SVG's height: `height` plus a second label line when one wraps (since 3.47). */
   protected readonly svgHeight = computed(() => this.height() + this.labelGrowth());
 
   protected readonly viewBox = computed(() => `0 0 ${this.effectiveWidth()} ${this.svgHeight()}`);
@@ -370,7 +370,7 @@ export class WaterfallChartComponent {
     if (explicit) return explicit;
     const entries = this.entries();
     if (!entries.length) return 'Waterfall chart: no data';
-    // 3.47: soft hyphens (break hints for wrapping) are not read.
+    // Since 3.47: soft hyphens (break hints for wrapping) are not read.
     return `Waterfall chart: ${entries
       .map((e, i) => `${plainLabel(e.label) || `Bar ${i + 1}`} ${this.valueLabel(e)}`)
       .join(', ')}`;

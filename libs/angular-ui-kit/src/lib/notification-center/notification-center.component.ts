@@ -55,15 +55,15 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
   styleUrls: ['./notification-center.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
 export class NotificationCenterComponent {
   readonly notifications = input.required<Notification[]>();
   /**
-   * Heading of the panel. 3.55: the host keeps no `title` attribute, so a
+   * Heading of the panel. Since 3.55: the host keeps no `title` attribute, so a
    * static `title="…"` shows no browser tooltip over the whole component.
    * @default 'Notifications'
    */

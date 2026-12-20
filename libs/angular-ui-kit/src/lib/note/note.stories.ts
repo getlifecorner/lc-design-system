@@ -9,7 +9,7 @@ const meta: Meta<NoteComponent> = {
     docs: {
       description: {
         component: `
-An example note (3.55, life-os website one-pager, G-OP11): a title, a detail line and an optional example chip on a card with a large shadow, such as the notes beside the phone in the website hero.
+An example note (since 3.55): a title, a detail line and an optional example chip on a card with a large shadow, such as the notes beside the phone in a website hero.
 
 **Key Features:**
 - A plain block (\`div\`): put several in a \`ul role="list"\` with an \`aria-label\`, one \`li\` each. The title is a paragraph unless \`headingLevel\` is set (\`h2\`–\`h6\`, the same look)
@@ -58,7 +58,7 @@ export default meta;
 type Story = StoryObj<NoteComponent>;
 
 export const Default: Story = {
-  args: { title: 'Cancel by 31 January', detail: 'Gym contract', example: false, exampleLabel: 'Example', headingLevel: undefined },
+  args: { title: 'Offer ends 31 January', detail: 'Greenhouse lease', example: false, exampleLabel: 'Example', headingLevel: undefined },
   parameters: {
     docs: { description: { story: 'Title and detail on the card: 14 px semibold over 12 px secondary text, 12 / 16 px padding, 12 px radius, `--elevation-4`.' } },
   },
@@ -77,20 +77,20 @@ export const Example: Story = {
     docs: {
       description: {
         story:
-          'With the example chip: English default „Example“; German „Beispiel“ with long German words; a projected detail (an amount in `<strong>`) and `headingLevel="3"`. Several notes sit in a `ul role="list" aria-label`, as on the one-pager.',
+          'With the example chip: English default „Example“; German „Beispiel“ with long German words; a projected detail (an amount in `<strong>`) and `headingLevel="3"`. Several notes sit in a `ul role="list" aria-label`, as on a landing page.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px; max-width: 20rem;">
-        <lc-note title="Electricity debit is higher" detail="€89 instead of €74 a month" example />
+        <lc-note title="Substrate price is higher" detail="€89 instead of €74 a pallet" example />
         <ul role="list" aria-label="Beispiele" lang="de" style="display: flex; flex-direction: column; gap: 12px;">
-          <li><lc-note title="Kündigen bis 31. Januar" detail="Fitnessstudio-Vertrag" example exampleLabel="Beispiel" /></li>
-          <li><lc-note title="Datenschutzerklärung aktualisiert" detail="Versicherungsbedingungen der Hausratversicherung" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Datenschutzerklärung aktualisiert" detail="Wartungsbedingungen im Maschinenwartungsvertrag" example exampleLabel="Beispiel" /></li>
           <li>
-            <lc-note title="Fixkosten im Monat" example exampleLabel="Beispiel" [headingLevel]="3">
-              <strong>1.312 €</strong> · 18 Verträge, jeder mit Quelle
+            <lc-note title="Pflegekosten im Monat" example exampleLabel="Beispiel" [headingLevel]="3">
+              <strong>1.312 €</strong> · 18 Verträge, jeder mit Plan
             </lc-note>
           </li>
         </ul>
@@ -113,12 +113,12 @@ export const OnABand: Story = {
   },
   render: () => ({
     template: `
-      <lc-hero lang="de" title="Alles, was deine Familie am Laufen hält." color="aurora" size="md" borderRadius="none" [headingLevel]="2">
+      <lc-hero lang="de" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="md" borderRadius="none" [headingLevel]="2">
         <p style="margin: 0 0 16px;">Du siehst, was wichtig ist.</p>
         <ul role="list" aria-label="Beispiele" style="display: flex; flex-direction: column; gap: 12px; max-width: 20rem;">
-          <li><lc-note title="Kündigen bis 31. Januar" detail="Fitnessstudio-Vertrag" example exampleLabel="Beispiel" /></li>
-          <li><lc-note title="Strom: höhere Abbuchung" detail="89 € statt 74 € im Monat" example exampleLabel="Beispiel" /></li>
-          <li><lc-note title="Fixkosten: 1.312 € im Monat" detail="18 Verträge, jeder mit Quelle" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Substrat: höherer Preis" detail="89 € statt 74 € je Palette" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Pflege: 1.312 € im Monat" detail="18 Verträge, jeder mit Plan" example exampleLabel="Beispiel" /></li>
         </ul>
       </lc-hero>`,
   }),

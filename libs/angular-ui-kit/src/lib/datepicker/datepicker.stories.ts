@@ -44,58 +44,58 @@ const meta: Meta<DatepickerComponent> = {
       control: 'inline-radio',
       options: ['day', 'month'],
       description:
-        "3.29: pick a day or a month. `month`: a 12-month grid with year navigation; `dateChange` and the forms value are the 1st of the month (local midnight); use a month `format` (`'YYYY-MM'`). `minDate`/`maxDate` keep a month selectable when any of its days is in range, a `disabledDates` entry disables its whole month, `disableWeekends` is ignored.",
+        "Since 3.29: pick a day or a month. `month`: a 12-month grid with year navigation; `dateChange` and the forms value are the 1st of the month (local midnight); use a month `format` (`'YYYY-MM'`). `minDate`/`maxDate` keep a month selectable when any of its days is in range, a `disabledDates` entry disables its whole month, `disableWeekends` is ignored.",
       table: { defaultValue: { summary: 'day' } },
     },
     previousYearAriaLabel: {
       control: 'text',
-      description: '3.29: accessible name of the previous-year button (month mode)',
+      description: 'Since 3.29: accessible name of the previous-year button (month mode)',
       table: { defaultValue: { summary: 'Previous year' } },
     },
     nextYearAriaLabel: {
       control: 'text',
-      description: '3.29: accessible name of the next-year button (month mode)',
+      description: 'Since 3.29: accessible name of the next-year button (month mode)',
       table: { defaultValue: { summary: 'Next year' } },
     },
     monthDialogAriaLabel: {
       control: 'text',
-      description: "3.29: accessible name of the month dialog (month mode; `dialogAriaLabel` stays the day dialog's)",
+      description: "Since 3.29: accessible name of the month dialog (month mode; `dialogAriaLabel` stays the day dialog's)",
       table: { defaultValue: { summary: 'Choose month' } },
     },
     currentMonthLabel: {
       control: 'text',
-      description: '3.29: label of the quick action that shows the current year (month mode; day mode keeps `todayLabel`)',
+      description: 'Since 3.29: label of the quick action that shows the current year (month mode; day mode keeps `todayLabel`)',
       table: { defaultValue: { summary: 'This month' } },
     },
     label: {
       control: 'text',
       description:
-        '3.30 (regeln row 7): visible label above the field: a `<label for>` in day and month mode that names the field, so `ariaLabel` is not used while it is set. Empty: no label element, as before.',
+        'Since 3.30: visible label above the field: a `<label for>` in day and month mode that names the field, so `ariaLabel` is not used while it is set. Empty: no label element, as before.',
       table: { defaultValue: { summary: "''" } },
     },
     mode: {
       control: 'inline-radio',
       options: ['date', 'time', 'datetime'],
       description:
-        '3.48 (usm-x row 67): `time`: one time field (24 h, a list of `timeStep` options, typed `930`, `9.30` → 09:30 on Enter or blur). `datetime`: a date and a time field in one value, a `role="group"` named by the label, each field named „<label> Datum / Uhrzeit“; they wrap below 19.5rem. `date`: as before',
+        'Since 3.48: `time`: one time field (24 h, a list of `timeStep` options, typed `930`, `9.30` → 09:30 on Enter or blur). `datetime`: a date and a time field in one value, a `role="group"` named by the label, each field named „<label> Datum / Uhrzeit“; they wrap below 19.5rem. `date`: as before',
       table: { defaultValue: { summary: "'date'" } },
     },
     valueType: {
       control: 'inline-radio',
       options: ['date', 'string'],
       description:
-        '3.48 (usm-x row 67): `string`: the forms value and `stringValueChange` are ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no `Date`, no zone; `dateChange` is silent; validators `lcDatepickerParse` (invalid text, kept in the field), `lcDatepickerMin` / `lcDatepickerMax`, `lcDatepickerIncomplete`. `mode="time"` always uses strings',
+        'Since 3.48: `string`: the forms value and `stringValueChange` are ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no `Date`, no zone; `dateChange` is silent; validators `lcDatepickerParse` (invalid text, kept in the field), `lcDatepickerMin` / `lcDatepickerMax`, `lcDatepickerIncomplete`. `mode="time"` always uses strings',
       table: { defaultValue: { summary: "'date'" } },
     },
-    timeStep: { control: 'number', description: '3.48: minutes between the time list\'s options', table: { defaultValue: { summary: '15' } } },
-    minTime: { control: 'text', description: '3.48: earliest time `HH:mm` (inclusive; options before it are disabled)', table: { defaultValue: { summary: "''" } } },
-    maxTime: { control: 'text', description: '3.48: latest time `HH:mm` (inclusive)', table: { defaultValue: { summary: "''" } } },
-    timePlaceholder: { control: 'text', description: '3.48: placeholder of the time field', table: { defaultValue: { summary: 'HH:MM' } } },
-    dateAriaLabel: { control: 'text', description: '3.48: the date part\'s name after the label in `datetime` (German „Datum“)', table: { defaultValue: { summary: 'Date' } } },
-    timeAriaLabel: { control: 'text', description: '3.48: the time part\'s name after the label (German „Uhrzeit“)', table: { defaultValue: { summary: 'Time' } } },
-    timeListAriaLabel: { control: 'text', description: '3.48: name of the time list (German „Uhrzeit wählen“)', table: { defaultValue: { summary: 'Choose time' } } },
-    clearTimeAriaLabel: { control: 'text', description: '3.48: name of the time field\'s clear button (German „Uhrzeit löschen“)', table: { defaultValue: { summary: 'Clear time' } } },
-    stringValueChange: { action: 'stringValueChange', description: '3.48: every model change in the string value mode (ISO text or null)' },
+    timeStep: { control: 'number', description: 'Since 3.48: minutes between the time list\'s options', table: { defaultValue: { summary: '15' } } },
+    minTime: { control: 'text', description: 'Since 3.48: earliest time `HH:mm` (inclusive; options before it are disabled)', table: { defaultValue: { summary: "''" } } },
+    maxTime: { control: 'text', description: 'Since 3.48: latest time `HH:mm` (inclusive)', table: { defaultValue: { summary: "''" } } },
+    timePlaceholder: { control: 'text', description: 'Since 3.48: placeholder of the time field', table: { defaultValue: { summary: 'HH:MM' } } },
+    dateAriaLabel: { control: 'text', description: 'Since 3.48: the date part\'s name after the label in `datetime` (German „Datum“)', table: { defaultValue: { summary: 'Date' } } },
+    timeAriaLabel: { control: 'text', description: 'Since 3.48: the time part\'s name after the label (German „Uhrzeit“)', table: { defaultValue: { summary: 'Time' } } },
+    timeListAriaLabel: { control: 'text', description: 'Since 3.48: name of the time list (German „Uhrzeit wählen“)', table: { defaultValue: { summary: 'Choose time' } } },
+    clearTimeAriaLabel: { control: 'text', description: 'Since 3.48: name of the time field\'s clear button (German „Uhrzeit löschen“)', table: { defaultValue: { summary: 'Clear time' } } },
+    stringValueChange: { action: 'stringValueChange', description: 'Since 3.48: every model change in the string value mode (ISO text or null)' },
   },
   parameters: {
     docs: {
@@ -166,14 +166,14 @@ export const Sizes: Story = {
   }),
 };
 
-/** 3.27.2 (request 044, F-31): the filled field's boundary in every size and state, in German. */
+/** Since 3.27.2: the filled field's boundary in every size and state, in German. */
 export const FilledStates: Story = {
   name: 'Filled States (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.2 (request 044, F-31): `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. A filled error field now shows its `--color-error-600` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--color-border` of the outline variant; read-only keeps the boundary with no hover change.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. A filled error field now shows its `--color-error-600` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--color-border` of the outline variant; read-only keeps the boundary with no hover change.',
       },
     },
   },
@@ -198,13 +198,13 @@ const openByClick: Story['play'] = async ({ canvasElement, viewMode }) => {
   canvasElement.querySelector<HTMLInputElement>('lc-datepicker input')?.click();
 };
 
-/** 3.29 (request 046, regeln row 1): month granularity. */
+/** Since 3.29: month granularity. */
 export const Month: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          '3.29 (request 046, finance-intelligence rules page, "Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 310 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `dateChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
+          'Since 3.29 ("Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 310 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `dateChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
       },
     },
   },
@@ -218,14 +218,14 @@ export const Month: Story = {
   play: openByClick,
 };
 
-/** 3.29 (request 046, regeln row 1): month granularity in German, with a range. */
+/** Since 3.29: month granularity in German, with a range. */
 export const MonthDe: Story = {
   name: 'Month DE',
   parameters: {
     docs: {
       description: {
         story:
-          '3.29 (request 046): `locale="de-DE"` names the months („Juli“, read „Juli 2026“), and the story sets every built-in string in German: `previousYearAriaLabel` „Vorheriges Jahr“, `nextYearAriaLabel` „Nächstes Jahr“, `monthDialogAriaLabel` „Monat wählen“, `currentMonthLabel` „Dieser Monat“, `clearAriaLabel` and `placeholder`. `minDate` 1 March 2026 and `maxDate` 28 February 2027 keep a month selectable when any of its days is in range: January and February 2026 are disabled (`aria-disabled`, skipped by the keys), and so is every month after February 2027 behind the next-year button.',
+          'Since 3.29: `locale="de-DE"` names the months („Juli“, read „Juli 2026“), and the story sets every built-in string in German: `previousYearAriaLabel` „Vorheriges Jahr“, `nextYearAriaLabel` „Nächstes Jahr“, `monthDialogAriaLabel` „Monat wählen“, `currentMonthLabel` „Dieser Monat“, `clearAriaLabel` and `placeholder`. `minDate` 1 March 2026 and `maxDate` 28 February 2027 keep a month selectable when any of its days is in range: January and February 2026 are disabled (`aria-disabled`, skipped by the keys), and so is every month after February 2027 behind the next-year button.',
       },
     },
   },
@@ -254,14 +254,14 @@ export const MonthDe: Story = {
   play: openByClick,
 };
 
-/** 3.30 (request 047, regeln row 7): a visible label. */
+/** Since 3.30: a visible label. */
 export const WithLabel: Story = {
   name: 'With Label',
   parameters: {
     docs: {
       description: {
         story:
-          '3.30 (request 047, finance-intelligence rules page, row 7): `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (14 px, medium, `--color-text-primary`: 17.74:1 light, 17.29:1 dark; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
+          'Since 3.30: `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (14 px, medium, `--color-text-primary`: 17.74:1 light, 17.29:1 dark; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
       },
     },
   },
@@ -274,14 +274,14 @@ export const WithLabel: Story = {
   },
 };
 
-/** 3.30 (request 047, regeln row 7): German labels, month and day mode, a long compound in a narrow column. */
+/** Since 3.30: German labels, month and day mode, a long compound in a narrow column. */
 export const LabelDe: Story = {
   name: 'Label (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.30 (request 047, finance-intelligence rules page, row 7): the field „Gilt ab“ (`granularity="month"`) and „Buchungsdatum“ (day mode) with visible German labels; at 360 px „Gilt ab“ is one 21 px line over a 328 px field. In the two-column row of `size="sm"` fields (158 px each at 360 px), „Leistungsverrechnungsschlüssel ab“ breaks with a hyphen over two lines (42 px) instead of overflowing. The clear buttons are named „Monat löschen“ and „Datum löschen“. The open panel of „Buchungsdatum“ has German texts only (3.30.1): „Heute“, the dialog „Datum wählen“, „Vorheriger Monat“ and „Nächster Monat“, and the selected day is named „Mittwoch, 4. November 2026, ausgewählt“. The open panel is marked `lang="de"` (3.30.2). Since 3.33 (048-n2) the other panels are German too: „Gilt ab“ passes „Monat wählen“, „Vorheriges Jahr“, „Nächstes Jahr“, „Dieser Monat“ and „ausgewählt“, and both sm fields „Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“ and „ausgewählt“.',
+          'Since 3.30: the field „Gilt ab“ (`granularity="month"`) and „Buchungsdatum“ (day mode) with visible German labels; at 360 px „Gilt ab“ is one 21 px line over a 328 px field. In the two-column row of `size="sm"` fields (158 px each at 360 px), „Leistungsverrechnungsschlüssel ab“ breaks with a hyphen over two lines (42 px) instead of overflowing. The clear buttons are named „Monat löschen“ and „Datum löschen“. The open panel of „Buchungsdatum“ has German texts only (since 3.30.1): „Heute“, the dialog „Datum wählen“, „Vorheriger Monat“ and „Nächster Monat“, and the selected day is named „Mittwoch, 4. November 2026, ausgewählt“. The open panel is marked `lang="de"` (since 3.30.2). Since 3.33 the other panels are German too: „Gilt ab“ passes „Monat wählen“, „Vorheriges Jahr“, „Nächstes Jahr“, „Dieser Monat“ and „ausgewählt“, and both sm fields „Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“ and „ausgewählt“.',
       },
     },
   },
@@ -324,14 +324,14 @@ export const LabelDe: Story = {
   }),
 };
 
-/** 3.30.2 (request 049, 048-f1): the panel takes the host's language context. */
+/** Since 3.30.2: the panel takes the host's language context. */
 export const PanelLanguage: Story = {
   name: 'Panel Language',
   parameters: {
     docs: {
       description: {
         story:
-          '3.30.2 (request 049, 048-f1): the panel renders under `<body>`, outside the page\'s `lang` wrapper; it now takes the host\'s closest `[lang]` (else `locale`), so screen readers read the German panel with German rules. Layout unchanged.',
+          'Since 3.30.2: the panel renders under `<body>`, outside the page\'s `lang` wrapper; it now takes the host\'s closest `[lang]` (else `locale`), so screen readers read the German panel with German rules. Layout unchanged.',
       },
     },
   },
@@ -363,14 +363,14 @@ export const PanelLanguage: Story = {
   },
 };
 
-/** 3.30 (request 047, 046-f1): the clear button's hit area in every size, day and month mode. */
+/** Since 3.30: the clear button's hit area in every size, day and month mode. */
 export const ClearTargets: Story = {
   name: 'Clear Targets',
   parameters: {
     docs: {
       description: {
         story:
-          '3.30 (request 047, follow-up 046-f1, WCAG 2.5.8): the clear button is a 24 × 24 px box in every size (it was 20 × 20); the glyph (16 px), the 20 px hover fill and the focus ring stay where they were, and the field heights stay 24/32/40/44 px. In md and lg a transparent hit area makes it 44 × 44 px: it reaches 18 px towards the text and ends at the calendar icon (at md 2 px past the 40 px frame). After a clear, focus returns to the field. Day fields xs to lg, month fields md and lg.',
+          'Since 3.30 (WCAG 2.5.8): the clear button is a 24 × 24 px box in every size (it was 20 × 20); the glyph (16 px), the 20 px hover fill and the focus ring stay where they were, and the field heights stay 24/32/40/44 px. In md and lg a transparent hit area makes it 44 × 44 px: it reaches 18 px towards the text and ends at the calendar icon (at md 2 px past the 40 px frame). After a clear, focus returns to the field. Day fields xs to lg, month fields md and lg.',
       },
     },
   },
@@ -388,14 +388,14 @@ export const ClearTargets: Story = {
   }),
 };
 
-/** 3.30 (request 047, 046-f2, 046-n3): the open day panel: selected-day ring, 44 px targets below 1024 px. */
+/** Since 3.30: the open day panel: selected-day ring, 44 px targets below 1024 px. */
 export const DayPanel: Story = {
   name: 'Day Panel',
   parameters: {
     docs: {
       description: {
         story:
-          '3.30 (request 047): the selected day has the inset 2 px `--color-primary-500` ring of the month cells (follow-up 046-f2): 4.37:1 on the light panel, 9.13:1 on the dark one, where the fill alone is 2.78:1; its text stays 6.21:1 on the fill. Below 1024 px (follow-up 046-n3) every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 342 × 448 px at 360 px and is pushed into the viewport, at x 10 with its right edge 8 px from the viewport edge (3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 310 × 395 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
+          'Since 3.30: the selected day has the inset 2 px `--color-primary-500` ring of the month cells: 4.37:1 on the light panel, 9.13:1 on the dark one, where the fill alone is 2.78:1; its text stays 6.21:1 on the fill. Below 1024 px every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 342 × 448 px at 360 px and is pushed into the viewport, at x 10 with its right edge 8 px from the viewport edge (since 3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 310 × 395 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
       },
     },
   },
@@ -409,14 +409,14 @@ export const DayPanel: Story = {
   play: openByClick,
 };
 
-/** 3.33 (request 052, 047-n1/n2/n3): a field at the bottom of the viewport opens its panel above. */
+/** Since 3.33: a field at the bottom of the viewport opens its panel above. */
 export const OpensAbove: Story = {
   name: 'Opens Above',
   parameters: {
     docs: {
       description: {
         story:
-          '3.33 (request 052, 047-n1): the field sits at the bottom of the viewport, so the panel opens above it, with the same 4 px gap as below (it was 0). The panel keeps 8 px from every viewport edge after a push (047-n2: at 360 px it was end-aligned at x 2), is at most the viewport minus 16 px wide and high, and scrolls inside when it needs more (047-n3, 200 % text). Start and end edges stay aligned with the field when it fits.',
+          'Since 3.33: the field sits at the bottom of the viewport, so the panel opens above it, with the same 4 px gap as below (it was 0). The panel keeps 8 px from every viewport edge after a push (at 360 px it was end-aligned at x 2), is at most the viewport minus 16 px wide and high, and scrolls inside when it needs more (200 % text). Start and end edges stay aligned with the field when it fits.',
       },
       story: { inline: false, height: '560px' },
     },
@@ -459,7 +459,7 @@ export const BookingForm: Story = {
   }),
 };
 
-// ── 3.48 (request 068, usm-x row 67): time, date-time and the string value ──
+// ── Since 3.48: time, date-time and the string value ──
 
 export const Time: Story = {
   args: { mode: 'time', label: 'Start', timeStep: 15, minTime: '07:00', maxTime: '19:00' },
@@ -467,7 +467,7 @@ export const Time: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 67): `mode="time"`: one 24 h time field with the date field\'s look and a clock icon. ArrowDown (or a click) opens a list of `timeStep` options (44 px rows, at most six, it scrolls itself), at the selected time or the next step from now; arrows, PageUp/Down (± 1 h), Home and End move, Enter picks, Escape closes. Typed `930`, `9.30` or `0930` become 09:30 on Enter or blur. Options outside `minTime`/`maxTime` (07:00–19:00 here) are disabled and skipped. The value is always text (`HH:mm`).',
+          'Since 3.48: `mode="time"`: one 24 h time field with the date field\'s look and a clock icon. ArrowDown (or a click) opens a list of `timeStep` options (44 px rows, at most six, it scrolls itself), at the selected time or the next step from now; arrows, PageUp/Down (± 1 h), Home and End move, Enter picks, Escape closes. Typed `930`, `9.30` or `0930` become 09:30 on Enter or blur. Options outside `minTime`/`maxTime` (07:00–19:00 here) are disabled and skipped. The value is always text (`HH:mm`).',
       },
     },
   },
@@ -476,16 +476,17 @@ export const Time: Story = {
 export const TimeDe: Story = {
   name: 'Time (DE)',
   parameters: {
-    // 3.60 (request 083 review r1 F-3): the play opens the list as soon as the story renders. In
-    // some loads the canvas' 16 px layout padding was not applied yet at that moment (story root at
-    // 0,0), so the list took the CDK's end-aligned position and kept it when the padding arrived:
-    // it covered the field's edge and the helper. The story brings its own padding instead.
+    // Since 3.60: the play opens the list as soon as the story renders. In some
+    // loads the canvas' 16 px layout padding was not applied yet at that moment
+    // (story root at 0,0), so the list took the CDK's end-aligned position and kept
+    // it when the padding arrived: it covered the field's edge and the helper. The
+    // story brings its own padding instead.
     layout: 'fullscreen',
     controls: { disable: true },
     docs: {
       description: {
         story:
-          '3.48: the German texts (`timeAriaLabel`, `timeListAriaLabel`, `clearTimeAriaLabel`) on a field with a value, the list open on 14:30. The list takes the host\'s `lang`.',
+          'Since 3.48: the German texts (`timeAriaLabel`, `timeListAriaLabel`, `clearTimeAriaLabel`) on a field with a value, the list open on 14:30. The list takes the host\'s `lang`.',
       },
     },
   },
@@ -515,7 +516,7 @@ export const DateAndTimeDe: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 67): `mode="datetime"`: „Termin“ names a `role="group"` with a date field („Termin Datum“) and a time field („Termin Uhrzeit“) in one row (date 11rem and growing, time 8rem); below 19.5rem they wrap and both take the full width. Each field opens its own panel. The value is one: here `valueType="string"`, `2026-11-18T14:30`; with one part only it is `null` and the field reports `lcDatepickerIncomplete`.',
+          'Since 3.48: `mode="datetime"`: „Termin“ names a `role="group"` with a date field („Termin Datum“) and a time field („Termin Uhrzeit“) in one row (date 11rem and growing, time 8rem); below 19.5rem they wrap and both take the full width. Each field opens its own panel. The value is one: here `valueType="string"`, `2026-11-18T14:30`; with one part only it is `null` and the field reports `lcDatepickerIncomplete`.',
       },
     },
   },
@@ -539,7 +540,7 @@ export const StringValue: Story = {
     docs: {
       description: {
         story:
-          '3.48 (usm-x row 67): `valueType="string"` keeps the text the backend validates: the model under each field is ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`), no `Date` and no zone; the shown date still follows `format`. Type an invalid date and leave the field: the text stays, the model is `null`, and the control reports `lcDatepickerParse` (the visible error is the app\'s, `error` / `errorMessage`).',
+          'Since 3.48: `valueType="string"` keeps the text the backend validates: the model under each field is ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`), no `Date` and no zone; the shown date still follows `format`. Type an invalid date and leave the field: the text stays, the model is `null`, and the control reports `lcDatepickerParse` (the visible error is the app\'s, `error` / `errorMessage`).',
       },
     },
   },

@@ -60,7 +60,7 @@ export class AreaChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -82,8 +82,8 @@ export class AreaChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
-   * instead.
+   * tick (since 3.63): a tick label never leaves the chart box; the plot
+   * shrinks instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -100,8 +100,8 @@ export class AreaChartComponent {
   /** Stack areas on top of each other. */
   stacked = input<boolean>(false);
   /**
-   * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`.
-   * The left band follows the widest formatted tick (3.63): a tick label
+   * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`. The
+   * left band follows the widest formatted tick (since 3.63): a tick label
    * never leaves the chart box; the plot shrinks instead.
    * @default float-safe `String(value)`
    */
@@ -130,7 +130,7 @@ export class AreaChartComponent {
     return this.scale().ticks.map((tick) => fmt(tick));
   });
 
-  /** The left band (3.63): the widest y tick plus its 6 px gap, at least 40. */
+  /** The left band (since 3.63): the widest y tick plus its 6 px gap, at least 40. */
   private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
 
   protected readonly plotArea = computed(() => {

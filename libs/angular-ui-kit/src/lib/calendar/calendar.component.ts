@@ -187,8 +187,8 @@ export class CalendarComponent {
       return {
         date: day,
         label,
-        // The visible text, then the day's own month and year (AS-33, WCAG
-        // 2.5.3 Label in Name): "Mo., 19. Oktober 2026".
+        // The visible text, then the day's own month and year (WCAG 2.5.3 Label
+        // in Name): "Mo., 19. Oktober 2026".
         ariaLabel: `${label} ${day.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}`,
         isToday: this.isSameDay(day, today),
         events: evts.filter(e => this.isEventOnDate(e, day)),

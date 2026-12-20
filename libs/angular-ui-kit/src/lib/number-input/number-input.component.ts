@@ -44,9 +44,9 @@ function sanitizeNumericText(raw: string, separator: '.' | ','): string {
 }
 
 /**
- * 3.48 (request 068, 067-s2): the group separator of `locale` when it is `.`
- * or `,` and the decimal separator is the other one (`de-DE` `.`, `en-US`
- * `,`); `''` otherwise (no locale, `fr-FR`, `de-CH`, an invalid locale).
+ * Since 3.48: the group separator of `locale` when it is `.` or `,` and the
+ * decimal separator is the other one (`de-DE` `.`, `en-US` `,`); `''` otherwise
+ * (no locale, `fr-FR`, `de-CH`, an invalid locale).
  */
 function groupSeparatorOf(locale: string): '.' | ',' | '' {
   if (!locale) return '';
@@ -63,8 +63,8 @@ function groupSeparatorOf(locale: string): '.' | ',' | '' {
 }
 
 /**
- * 3.48 (067-s2): keeps digits, one leading minus and every `.` and `,` as
- * typed (a locale with a `.` / `,` group separator reads them as a whole).
+ * Since 3.48: keeps digits, one leading minus and every `.` and `,` as typed (a
+ * locale with a `.` / `,` group separator reads them as a whole).
  */
 function keepNumericText(raw: string): string {
   let out = '';
@@ -75,10 +75,10 @@ function keepNumericText(raw: string): string {
 }
 
 /**
- * 3.48 (067-s2): typed text of a locale whose group separator is `group` as a
+ * Since 3.48: typed text of a locale whose group separator is `group` as a
  * decimal with `.` and no grouping. Both separators present: the last one is
- * the decimal, the others are dropped („2.960,00“ → `2960.00` in `de-DE`).
- * Only the group character, in whole groups after a first group of 1–3 digits
+ * the decimal, the others are dropped („2.960,00“ → `2960.00` in `de-DE`). Only
+ * the group character, in whole groups after a first group of 1–3 digits
  * („1.234“, „12.345.678“): grouping, dropped. Otherwise the first separator is
  * the decimal (as before: „7.5“, „1.23“, „0.500“).
  */
@@ -110,7 +110,7 @@ function decimalSeparatorOf(locale: string): '.' | ',' {
 export type NumberInputSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
- * What the model of `lc-number-input` carries (3.43): a `number`, or the
+ * What the model of `lc-number-input` carries (since 3.43): a `number`, or the
  * typed decimal as a `string` (`"1.50"`, a 20-digit id), never through a double.
  */
 export type NumberInputValueType = 'number' | 'string';
@@ -185,17 +185,17 @@ function compareDecimal(a: Decimal, b: Decimal): number {
  * - The value is shown in `locale` („7,5“ in `de-DE`), with an optional unit
  *   after it (`suffix`, „7,5 %“), read once (`suffixAriaLabel`)
  * - Sizes `xs`, `sm`, `md` (default), `lg` (44 px touch targets)
- * - 3.47: `[showSteppers]="false"` hides the − and + buttons (a typed amount)
+ * - Since 3.47: `[showSteppers]="false"` hides the − and + buttons (a typed amount)
  * - Disabled state support
  * - ControlValueAccessor integration for reactive forms; the model is a
  *   `number`, clamped to `min`/`max` on blur
- * - 3.43: `valueType="string"` keeps the typed decimal as text (`"1.50"`, a
- *   20-digit id), steps in decimal and emits `stringValueChange`
- * - 3.43: CSS hook `--lc-number-input-value-width` (on the element or any
- *   ancestor) sets the width of the value box between the steppers. Default:
- *   the size's width (xs 3rem, sm 3.5rem, md 4rem, lg 4.5rem). Size it for
- *   the longest value: `calc(7ch + 0.5rem)` for „1250,00“, `calc(20ch + 0.5rem)`
- *   for a 20-digit id (the digits are tabular, so 1ch is one digit).
+ * - Since 3.43: `valueType="string"` keeps the typed decimal as text (`"1.50"`,
+ *   a 20-digit id), steps in decimal and emits `stringValueChange`
+ * - Since 3.43: CSS hook `--lc-number-input-value-width` (on the element or any
+ *   ancestor) sets the width of the value box between the steppers. Default: the
+ *   size's width (xs 3rem, sm 3.5rem, md 4rem, lg 4.5rem). Size it for the
+ *   longest value: `calc(7ch + 0.5rem)` for „1250,00“, `calc(20ch + 0.5rem)` for
+ *   a 20-digit id (the digits are tabular, so 1ch is one digit).
  *
  * @example
  * ```html
@@ -232,16 +232,16 @@ export class NumberInputComponent implements ControlValueAccessor {
   error = input<string>();
 
   /**
-   * Marks the field invalid without a message (3.42): error border and
+   * Marks the field invalid without a message (since 3.42): error border and
    * `aria-invalid="true"`; `aria-describedby` stays as it is. For a form that
-   * lists its errors once (an error summary that names and links the field),
-   * so the error is not shown by colour alone. A set `error` implies it; with
+   * lists its errors once (an error summary that names and links the field), so
+   * the error is not shown by colour alone. A set `error` implies it; with
    * both, the message shows once.
    * @default false
    */
   invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (3.42): the error border and `aria-invalid`. */
+  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
   protected isInvalid = computed(() => !!this.error() || this.invalid());
 
   /** Disabled state */
@@ -254,25 +254,25 @@ export class NumberInputComponent implements ControlValueAccessor {
   incrementAriaLabel = input('Increase value');
 
   /**
-   * BCP 47 locale of the shown number (3.29, regeln row 3). Only the decimal
-   * separator follows it: `de-DE` shows „7,5“, `en-US` "7.5"; a locale whose
-   * separator is neither `,` nor `.` shows a point. No grouping. `''`: a
-   * point, as before. Typing accepts `,` and `.` in every locale and shows
-   * the locale's separator; the model stays a `number`; blur clamps to
-   * `min`/`max`. 3.48 (067-s2): in a locale whose group separator is `.` or
-   * `,` (`de-DE`, `en-US`) the typed separators show as typed until blur and
-   * are read as a whole: both present, the last is the decimal („2.960,00“ →
-   * 2960); only the group character in whole groups is grouping („1.234“ →
-   * 1234 in `de-DE`, „1,234“ in `en-US`); otherwise the first is the decimal
-   * („7.5“, „0.500“). Blur shows the canonical text (the locale's decimal,
-   * no grouping). Pasted text is read the same way.
+   * BCP 47 locale of the shown number (since 3.29). Only the decimal separator
+   * follows it: `de-DE` shows „7,5“, `en-US` "7.5"; a locale whose separator is
+   * neither `,` nor `.` shows a point. No grouping. `''`: a point, as before.
+   * Typing accepts `,` and `.` in every locale and shows the locale's
+   * separator; the model stays a `number`; blur clamps to `min`/`max`.
+   * Since 3.48: in a locale whose group separator is `.` or `,` (`de-DE`,
+   * `en-US`) the typed separators show as typed until blur and are read as a
+   * whole: both present, the last is the decimal („2.960,00“ → 2960); only the
+   * group character in whole groups is grouping („1.234“ → 1234 in `de-DE`,
+   * „1,234“ in `en-US`); otherwise the first is the decimal („7.5“, „0.500“).
+   * Blur shows the canonical text (the locale's decimal, no grouping). Pasted
+   * text is read the same way.
    * @default ''
    */
   locale = input<string>('');
 
   /**
-   * Unit shown after the value inside the field („7,5 %“, 3.29). Not typed
-   * and not part of the model; with a suffix the value aligns to the end.
+   * Unit shown after the value inside the field („7,5 %“, since 3.29). Not
+   * typed and not part of the model; with a suffix the value aligns to the end.
    * Screen readers read `suffixAriaLabel` (or the suffix) once after the value.
    * @default ''
    */
@@ -286,34 +286,34 @@ export class NumberInputComponent implements ControlValueAccessor {
   suffixAriaLabel = input<string>('');
 
   /**
-   * Height of the field and the steppers (3.29, regeln row 4): `xs` 24,
-   * `sm` 32, `md` 40 (as before), `lg` 44 px (touch: field and both
-   * steppers at least 44 × 44 px). The value box is xs 3, sm 3.5, md 4 and
-   * lg 4.5 rem wide; a longer value needs the CSS hook
-   * `--lc-number-input-value-width` (3.43), e.g. `calc(20ch + 0.5rem)`.
+   * Height of the field and the steppers (since 3.29): `xs` 24, `sm` 32, `md`
+   * 40 (as before), `lg` 44 px (touch: field and both steppers at least 44 × 44
+   * px). The value box is xs 3, sm 3.5, md 4 and lg 4.5 rem wide; a longer
+   * value needs the CSS hook `--lc-number-input-value-width` (since 3.43), e.g.
+   * `calc(20ch + 0.5rem)`.
    * @default 'md'
    */
   size = input<NumberInputSize>('md');
 
   /**
-   * `'string'` keeps the typed decimal as text (3.43, usm-x row 13). The model
-   * (forms) and `stringValueChange` carry a string with `.` as the separator
-   * (`"1.50"`, a 20-digit id), and `null` when the field has no digit. No
-   * value passes through a double. The steppers add `step` in decimal and
-   * keep the larger scale (`"1.50"` + 0.5 → `"2.00"`). Blur clamps an
-   * out-of-range value to `min`/`max` at the value's scale and never rewrites
-   * a value in range. `locale` only changes the shown separator („1,50“).
-   * `valueChange` (number) does not emit in this mode.
+   * `'string'` keeps the typed decimal as text (since 3.43). The model (forms)
+   * and `stringValueChange` carry a string with `.` as the separator (`"1.50"`,
+   * a 20-digit id), and `null` when the field has no digit. No value passes
+   * through a double. The steppers add `step` in decimal and keep the larger
+   * scale (`"1.50"` + 0.5 → `"2.00"`). Blur clamps an out-of-range value to
+   * `min`/`max` at the value's scale and never rewrites a value in range.
+   * `locale` only changes the shown separator („1,50“). `valueChange` (number)
+   * does not emit in this mode.
    * @default 'number'
    */
   valueType = input<NumberInputValueType>('number');
 
   /**
-   * Draws the − and + buttons (3.47, kosten row 5). `false`: only the value
-   * box (and the `suffix`) in the field, as high as with steppers (xs 24,
-   * sm 32, md 40, lg 44 px inside the border), for a typed amount where a
-   * step of 1 means nothing. ArrowUp/ArrowDown still step by `step`. Size
-   * the box for the longest value with `--lc-number-input-value-width`.
+   * Draws the − and + buttons (since 3.47). `false`: only the value box (and
+   * the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 40,
+   * lg 44 px inside the border), for a typed amount where a step of 1 means
+   * nothing. ArrowUp/ArrowDown still step by `step`. Size the box for the
+   * longest value with `--lc-number-input-value-width`.
    * @default true
    */
   showSteppers = input<boolean>(true);
@@ -321,7 +321,7 @@ export class NumberInputComponent implements ControlValueAccessor {
   /** Emits value on change */
   valueChange = output<number>();
 
-  /** The value in `valueType="string"` mode, on every change (3.43). */
+  /** The value in `valueType="string"` mode, on every change (since 3.43). */
   stringValueChange = output<string | null>();
 
   /** Per-instance id wiring the label, hint and error to the field. */
@@ -329,10 +329,10 @@ export class NumberInputComponent implements ControlValueAccessor {
 
   protected value = signal<number | null>(null);
 
-  /** The model in `valueType="string"` mode (3.43): the typed decimal, `.` as separator. */
+  /** The model in `valueType="string"` mode (since 3.43): the typed decimal, `.` as separator. */
   protected readonly stringValue = signal<string | null>(null);
 
-  /** Whether the model is a string (3.43). */
+  /** Whether the model is a string (since 3.43). */
   private readonly isStringMode = computed(() => this.valueType() === 'string');
 
   /**
@@ -359,7 +359,7 @@ export class NumberInputComponent implements ControlValueAccessor {
   /** The decimal separator shown in the field: the `locale`'s `,` or `.`. */
   private readonly separator = computed(() => decimalSeparatorOf(this.locale()));
 
-  /** 3.48 (067-s2): the locale's group separator when it is `.` or `,`; else `''`. */
+  /** Since 3.48: the locale's group separator when it is `.` or `,`; else `''`. */
   private readonly groupSeparator = computed(() => groupSeparatorOf(this.locale()));
 
   /** The spoken unit: `suffixAriaLabel`, else the `suffix`; `''` = none. */
@@ -383,7 +383,7 @@ export class NumberInputComponent implements ControlValueAccessor {
     if (size === 'xs' || size === 'sm' || size === 'lg') classes.push(`number-input--${size}`);
     if (this.isDisabled()) classes.push('number-input--disabled');
     if (this.isInvalid()) classes.push('number-input--error');
-    // 3.47: a class only without steppers, so the default keeps its classes.
+    // Since 3.47: a class only without steppers, so the default keeps its classes.
     if (!this.showSteppers()) classes.push('number-input--no-steppers');
     return classes.join(' ');
   });
@@ -452,7 +452,7 @@ export class NumberInputComponent implements ControlValueAccessor {
   onInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     const raw = target.value;
-    // 3.48 (067-s2): a locale with a `.` / `,` group separator keeps the typed
+    // Since 3.48: a locale with a `.` / `,` group separator keeps the typed
     // separators until blur and reads them as a whole („2.960,00“ → 2960);
     // rewriting them live is what turned „2.960“ into 2,96.
     const group = this.groupSeparator();
@@ -468,8 +468,8 @@ export class NumberInputComponent implements ControlValueAccessor {
     this.text.set(text);
     const decimalText = group ? normalizeGroupedText(text, group) : text.replace(',', '.');
     if (this.isStringMode()) {
-      // 3.43: the typed text is the model, with `.` as the separator; without
-      // a digit ("", "-", ",") there is no value yet.
+      // Since 3.43: the typed text is the model, with `.` as the separator;
+      // without a digit ("", "-", ",") there is no value yet.
       this.setStringValue(/\d/.test(text) ? decimalText : null);
       return;
     }
@@ -489,16 +489,16 @@ export class NumberInputComponent implements ControlValueAccessor {
   onBlur(): void {
     this.onTouched();
     if (this.isStringMode()) {
-      // 3.43: only a value out of range is rewritten (to the bound, at its
-      // scale); the text of a value in range stays as typed.
+      // Since 3.43: only a value out of range is rewritten (to the bound, at
+      // its scale); the text of a value in range stays as typed.
       const val = this.stringValue();
       const clamped = val === null ? null : this.clampString(val);
       if (clamped !== null && clamped !== val) {
         this.setStringValue(clamped);
         this.showString(clamped);
       } else if (this.groupSeparator() && val !== null) {
-        // 3.48 (067-s2): the typed separators give way to the canonical text
-        // (the locale's decimal, no grouping): „2.960,00“ → „2960,00“.
+        // Since 3.48: the typed separators give way to the canonical text (the
+        // locale's decimal, no grouping): „2.960,00“ → „2960,00“.
         this.showString(val);
       }
       return;
@@ -546,7 +546,7 @@ export class NumberInputComponent implements ControlValueAccessor {
     this.onChange(val);
   }
 
-  // -- String mode (3.43) -----------------------------------------------------
+  // -- String mode (since 3.43) -----------------------------------------------------
 
   /** Adds `direction` × `step` in decimal, at the larger of the two scales, then clamps. */
   private stepString(direction: 1 | -1): void {

@@ -4,8 +4,8 @@ import type { SortEvent, TableColumnAlign, TableSize, TableSortDirection } from 
 
 /**
  * A header cell outside `lc-table` with its look, arrow, `aria-sort` and keys
- * (3.45, usm-x row 33): for a table the app draws itself. Put it on a `<th>`;
- * the cell's content is the label.
+ * (since 3.45): for a table the app draws itself. Put it on a `<th>`; the
+ * cell's content is the label.
  *
  * The app owns the state: bind `sortDirection` of this column (`null` when
  * another column is sorted). A click, Enter or Space emits `sortChange` with
@@ -18,12 +18,12 @@ import type { SortEvent, TableColumnAlign, TableSize, TableSortDirection } from 
  * visually hidden text after the label („Name, sorted ascending“), from
  * `sortedAscendingLabel` / `sortedDescendingLabel`.
  *
- * Arrow space (3.50, usm-x row 82): a sortable head keeps 32 px at its inline
- * end (the start for `align="end"`) for the arrow. `--lc-sortable-head-unsorted-reserve`
- * (default `32px`, `--spacing-8`) sets that space while the head is neither
- * sorted nor busy, e.g. `var(--spacing-4)` to reserve the full space only
- * while sorted; sorted and busy heads keep 32 px. The reserve, the arrow and
- * the busy ring follow `dir` (logical properties; RTL since 3.50).
+ * Arrow space (since 3.50): a sortable head keeps 32 px at its inline end (the
+ * start for `align="end"`) for the arrow. `--lc-sortable-head-unsorted-reserve`
+ * (default `32px`, `--spacing-8`) sets that space while the head is neither sorted
+ * nor busy, e.g. `var(--spacing-4)` to reserve the full space only while sorted;
+ * sorted and busy heads keep 32 px. The reserve, the arrow and the busy ring follow
+ * `dir` (logical properties; RTL since 3.50).
  *
  * @example
  * ```html
@@ -96,15 +96,15 @@ export class SortableHeadComponent {
   readonly sortedDescendingLabel = input<string>('sorted descending');
 
   /**
-   * 3.48 (usm-x row 60): a sort is asking the server. `aria-busy="true"`, a
-   * quiet 12 px ring in the arrow's slot (static under reduced motion) and
-   * `cursor: progress`; the arrow hides meanwhile. Clicks, Enter and Space
-   * still emit `sortChange`. Only on a `sortable` head. CSS hooks (3.48):
+   * Since 3.48: a sort is asking the server. `aria-busy="true"`, a quiet 12 px
+   * ring in the arrow's slot (static under reduced motion) and `cursor:
+   * progress`; the arrow hides meanwhile. Clicks, Enter and Space still emit
+   * `sortChange`. Only on a `sortable` head. CSS hooks (since 3.48):
    * `--lc-sortable-head-padding-block` and `--lc-sortable-head-padding-inline`
-   * (default: the size's padding, md 12 / 16 px; the 32 px arrow reserve
-   * stays) and `--lc-sortable-head-border-bottom` (default
-   * `2px solid var(--color-border-strong)`; `none` drops the rule, e.g. for a
-   * table that draws its own sticky head shadow).
+   * (default: the size's padding, md 12 / 16 px; the 32 px arrow reserve stays)
+   * and `--lc-sortable-head-border-bottom` (default `2px solid
+   * var(--color-border-strong)`; `none` drops the rule, e.g. for a table that
+   * draws its own sticky head shadow).
    * @default false
    */
   readonly busy = input<boolean>(false);
@@ -112,7 +112,7 @@ export class SortableHeadComponent {
   /** The column key and the next direction, on click, Enter or Space. */
   readonly sortChange = output<SortEvent>();
 
-  /** 3.48: the busy state shows on a sortable head only. */
+  /** Since 3.48: the busy state shows on a sortable head only. */
   protected readonly isBusy = computed(() => this.sortable() && this.busy());
 
   /** Whether the arrow and the state show. */

@@ -26,6 +26,8 @@ const config: StorybookConfig = {
   staticDirs: [
     { from: '../../../node_modules/@tabler/icons/icons', to: '/tabler-icons' },
     { from: '../src/assets', to: '/assets' },
+    // The sample company's logo and figures: for the stories only, not in the package.
+    { from: './sample', to: '/sample' },
   ],
 }
 

@@ -77,7 +77,7 @@ The LifeCorner logo: **Edu**, the emblem (a head, two eyes, four arms ending in 
 
 **Theme:** with \`colorMode="auto"\` both drawings are in the DOM and the root theme picks one, with the selectors of the theme stylesheets: dark under \`:root.dark\`, a root without a theme class, and \`:root.system\` while the OS is dark; light under \`:root.light\` and \`:root.system\` while the OS is light. No script, right on the first paint.
 
-**Intrinsic size** (3.11.2, G-38): every \`<img>\` carries the \`width\` and \`height\` of the file it shows, so the browser reserves the logo's box before the file loads. CSS still sets the rendered height (\`size\`) with \`width: auto\`, so the loaded logo is the same size as before.
+**Intrinsic size** (since 3.11.2): every \`<img>\` carries the \`width\` and \`height\` of the file it shows, so the browser reserves the logo's box before the file loads. CSS still sets the rendered height (\`size\`) with \`width: auto\`, so the loaded logo is the same size as before.
 
 | The \`<img>\` shows | \`width\` / \`height\` |
 |---|---|
@@ -219,7 +219,7 @@ export const InHeader: Story = {
           <span style="font-size: 13px; color: var(--color-text-secondary);">Design System</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 13px;">Sarah Connor</span>
+          <span style="font-size: 13px;">Clara Bennett</span>
         </div>
       </div>`,
   }),
@@ -277,7 +277,7 @@ swaps with the **app theme** (\`:root.dark\`, the dark-first default, or
 };
 
 /**
- * A custom lockup with `srcWidth` / `srcHeight` (3.11.2, G-38): both `<img>`
+ * A custom lockup with `srcWidth` / `srcHeight` (since 3.11.2): both `<img>`
  * carry the pair, so the box is reserved before the file loads.
  */
 export const CustomLockupWithSize: Story = {
@@ -313,7 +313,7 @@ The kit's own lockup files stand in for a brand file here, so the story works of
 };
 
 /**
- * A custom emblem with `emblemSrcWidth` / `emblemSrcHeight` (3.11.2, G-38):
+ * A custom emblem with `emblemSrcWidth` / `emblemSrcHeight` (since 3.11.2):
  * rendered 64 × 64 at `lg`, attributes 100 × 100 from the file.
  */
 export const CustomEmblemWithSize: Story = {

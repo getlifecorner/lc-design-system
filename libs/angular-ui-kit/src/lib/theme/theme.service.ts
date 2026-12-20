@@ -16,11 +16,11 @@ import type { ThemeMode, ThemeState } from './theme.types';
  * dark-first default. `setTheme` persists the choice; `useSystemPreference`
  * follows the OS setting live until the next explicit `setTheme`.
  *
- * Following the OS without a script (3.3, G-6): with `<html class="system">`
- * the stylesheets themselves switch with `prefers-color-scheme`, from the
- * first paint on. The service then only mirrors the OS (`currentTheme`,
- * `isDark`, the meta theme-color) and adds no `light` / `dark` class, until an
- * explicit `setTheme` replaces `system` with the chosen class.
+ * Following the OS without a script (since 3.3): with `<html class="system">`
+ * the stylesheets themselves switch with `prefers-color-scheme`, from the first
+ * paint on. The service then only mirrors the OS (`currentTheme`, `isDark`, the
+ * meta theme-color) and adds no `light` / `dark` class, until an explicit
+ * `setTheme` replaces `system` with the chosen class.
  */
 @Injectable({
   providedIn: 'root',
@@ -29,7 +29,7 @@ export class ThemeService {
   /** localStorage key under which the chosen mode is persisted. */
   public static readonly STORAGE_KEY = 'lc-theme';
 
-  /** Root class that lets the stylesheets follow the OS color scheme (G-6). */
+  /** Root class that lets the stylesheets follow the OS color scheme. */
   public static readonly SYSTEM_CLASS = 'system';
 
   private readonly platformId = inject(PLATFORM_ID);

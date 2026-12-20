@@ -21,7 +21,7 @@ const meta: Meta<TooltipDirective> = {
     tooltipDescription: {
       control: 'text',
       description:
-        '3.51 (request 072, backlog 071-n8): the described element\'s accessible description while the tooltip shows, instead of the visible text, for a visible text that repeats the element\'s name (`aria-describedby` points at a hidden element inside the tooltip with this text). `\'\'`: the visible text describes, as before',
+        'Since 3.51: the described element\'s accessible description while the tooltip shows, instead of the visible text, for a visible text that repeats the element\'s name (`aria-describedby` points at a hidden element inside the tooltip with this text). `\'\'`: the visible text describes, as before',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -100,13 +100,13 @@ export const Toolbar: Story = {
   }),
 };
 
-/** 3.31 (request 050, 049-f1): the tooltip takes the host's language. */
+/** Since 3.31: the tooltip takes the host's language. */
 export const Language: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          '3.31 (request 050, follow-up 049-f1, WCAG 3.1.2): the tooltip opens in an overlay under `<body>`, outside its host\'s `lang`, so the tooltip element (the one `aria-describedby` points at) takes the `lang` of the host\'s closest `[lang]` at every show: the German button inside `<div lang="de">` shows its tooltip with `lang="de"`. The English one takes the page\'s `lang`. Without any `lang` above the host, the tooltip gets none. The story shows the German tooltip (in the story view).',
+          'Since 3.31 (WCAG 3.1.2): the tooltip opens in an overlay under `<body>`, outside its host\'s `lang`, so the tooltip element (the one `aria-describedby` points at) takes the `lang` of the host\'s closest `[lang]` at every show: the German button inside `<div lang="de">` shows its tooltip with `lang="de"`. The English one takes the page\'s `lang`. Without any `lang` above the host, the tooltip gets none. The story shows the German tooltip (in the story view).',
       },
     },
   },
@@ -126,14 +126,14 @@ export const Language: Story = {
   },
 };
 
-/** 3.32 (request 051, 050-f3): on `lc-button` the tooltip shows on keyboard focus and describes the inner button. */
+/** Since 3.32: on `lc-button` the tooltip shows on keyboard focus and describes the inner button. */
 export const KeyboardFocus: Story = {
   name: 'Keyboard Focus',
   parameters: {
     docs: {
       description: {
         story:
-          '3.32 (request 051, follow-up 050-f3, WCAG 1.4.13 and 1.3.1): Tab to an `lc-button` with `lcTooltip` and the tooltip shows (after `tooltipShowDelay`); Escape or moving focus away hides it. While shown, `aria-describedby` with the tooltip id sits on the focused inner `<button>`, not on the `lc-button` host, and the tooltip anchors to that button: 8 px above it (top) or below it (bottom), also when the button sits in a line of text, whose host box is only 18 px high. Long texts wrap at 300 px and stay inside the screen at 360 px. The story focuses the German button (in the story view).',
+          'Since 3.32 (WCAG 1.4.13 and 1.3.1): Tab to an `lc-button` with `lcTooltip` and the tooltip shows (after `tooltipShowDelay`); Escape or moving focus away hides it. While shown, `aria-describedby` with the tooltip id sits on the focused inner `<button>`, not on the `lc-button` host, and the tooltip anchors to that button: 8 px above it (top) or below it (bottom), also when the button sits in a line of text, whose host box is only 18 px high. Long texts wrap at 300 px and stay inside the screen at 360 px. The story focuses the German button (in the story view).',
       },
     },
   },
@@ -155,14 +155,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** 3.33 (request 052, 051-n1): a host with two controls describes the one that has focus. */
+/** Since 3.33: a host with two controls describes the one that has focus. */
 export const HostWithTwoControls: Story = {
   name: 'Host with Two Controls',
   parameters: {
     docs: {
       description: {
         story:
-          '3.33 (request 052, 051-n1): `lcTooltip` on a group with two buttons. Tab to „Fett“ and the tooltip describes „Fett“; Tab on to „Kursiv“ and `aria-describedby` moves to „Kursiv“ (it stayed on the first button), while the tooltip stays shown. On hover it describes the first button. Hosts with one control and `lc-button` behave as before. The story focuses „Fett“, then „Kursiv“ (in the story view).',
+          'Since 3.33: `lcTooltip` on a group with two buttons. Tab to „Fett“ and the tooltip describes „Fett“; Tab on to „Kursiv“ and `aria-describedby` moves to „Kursiv“ (it stayed on the first button), while the tooltip stays shown. On hover it describes the first button. Hosts with one control and `lc-button` behave as before. The story focuses „Fett“, then „Kursiv“ (in the story view).',
       },
     },
   },
@@ -184,14 +184,14 @@ export const HostWithTwoControls: Story = {
   },
 };
 
-/** 3.51 (request 072, backlog 071-n8): a description that does not repeat the name. */
+/** Since 3.51: a description that does not repeat the name. */
 export const Description: Story = {
   name: 'Description',
   parameters: {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n8): the icon button is named „Fett“ (`ariaLabel`); its tooltip shows „Fett (Strg+B)“, which repeats the name. `tooltipDescription="Strg+B"` makes the description „Strg+B“: while the tooltip shows, the button\'s `aria-describedby` points at a hidden element inside the tooltip that holds this text, so a screen reader says „Fett, Schalter, Strg+B“ instead of „Fett, Schalter, Fett (Strg+B)“. The visible tooltip is unchanged. `lc-sidenav` uses it for a cut label (the tooltip shows „{label} · {tooltip}“, the description is the tooltip text). The story focuses the button (in the story view). 3.53 (request 074, backlog 072-n5): 64 px of inline padding give the bottom tooltip its room, so it opens below the button at 360 and 1280 px instead of flipping.',
+          'Since 3.51: the icon button is named „Fett“ (`ariaLabel`); its tooltip shows „Fett (Strg+B)“, which repeats the name. `tooltipDescription="Strg+B"` makes the description „Strg+B“: while the tooltip shows, the button\'s `aria-describedby` points at a hidden element inside the tooltip that holds this text, so a screen reader says „Fett, Schalter, Strg+B“ instead of „Fett, Schalter, Fett (Strg+B)“. The visible tooltip is unchanged. `lc-sidenav` uses it for a cut label (the tooltip shows „{label} · {tooltip}“, the description is the tooltip text). The story focuses the button (in the story view). Since 3.53: 64 px of inline padding give the bottom tooltip its room, so it opens below the button at 360 and 1280 px instead of flipping.',
       },
     },
   },

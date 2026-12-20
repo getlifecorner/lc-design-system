@@ -4,11 +4,11 @@
 import type { IconSetVariant as IconVariant } from './icon-set-types';
 
 /**
- * Tabler icons inlined at build time (3.3, G-7), keyed by Tabler name, then
+ * Tabler icons inlined at build time (since 3.3), keyed by Tabler name, then
  * variant (`solid` only where Tabler has a filled icon). `lc-icon` uses them
  * after the hand-picked {@link INLINE_ICON_SVGS} and before any request, so
- * they render offline and in prerendered HTML. Since 3.6 (AS-17) they load
- * lazily with the rest of the kit's set, unless an app registers them.
+ * they render offline and in prerendered HTML. Since 3.6 they load lazily with
+ * the rest of the kit's set, unless an app registers them.
  */
 export const INLINE_TABLER_SVGS: Readonly<Record<string, Partial<Record<IconVariant, string>>>> = {
   'mail': {

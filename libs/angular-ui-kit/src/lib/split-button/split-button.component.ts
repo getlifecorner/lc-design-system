@@ -14,8 +14,8 @@ export type SplitButtonSize = 'sm' | 'md' | 'lg';
 export type SplitButtonMenuPosition = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
 
 /**
- * Split button (3.44, usm-x row 30): a face that runs the default action and
- * a caret that opens a menu of the other actions, in one outline.
+ * Split button (since 3.44): a face that runs the default action and a caret
+ * that opens a menu of the other actions, in one outline.
  *
  * - Two real buttons in a `role="group"`, two tab stops. The face is an
  *   `lc-button` (its label is the default content, its icon
@@ -87,8 +87,8 @@ export class SplitButtonComponent {
   readonly loading = input(false);
 
   /**
-   * Accessible name of the caret (German: „Weitere Aktionen“). 3.50 (usm-x
-   * row 79): it also names the open menu (`aria-label` on its `role="menu"`).
+   * Accessible name of the caret (German: „Weitere Aktionen“). Since 3.50: it
+   * also names the open menu (`aria-label` on its `role="menu"`).
    * @default 'More actions'
    */
   readonly menuAriaLabel = input('More actions');
@@ -101,51 +101,50 @@ export class SplitButtonComponent {
   readonly menuPosition = input<SplitButtonMenuPosition>('bottom-right');
 
   /**
-   * 3.48 (usm-x row 63): colour tone of the `outline` look, passed to the face
-   * and the caret (`'primary'`: primary text and border, as `lc-button`
-   * `tone`). Other variants ignore it.
+   * Since 3.48: colour tone of the `outline` look, passed to the face and the
+   * caret (`'primary'`: primary text and border, as `lc-button` `tone`). Other
+   * variants ignore it.
    * @default 'neutral'
    */
   readonly tone = input<ButtonTone>('neutral');
 
   /**
-   * 3.48 (usm-x row 63): the face's `accesskey` (as `lc-button`
-   * `accessKey`); pair it with `ariaKeyShortcuts`. Empty renders none.
+   * Since 3.48: the face's `accesskey` (as `lc-button` `accessKey`); pair it
+   * with `ariaKeyShortcuts`. Empty renders none.
    * @default ''
    */
   readonly accessKey = input('');
 
   /**
-   * 3.48 (usm-x row 63): the face's `aria-keyshortcuts` (e.g. `Alt+O`).
-   * Empty renders none.
+   * Since 3.48: the face's `aria-keyshortcuts` (e.g. `Alt+O`). Empty renders
+   * none.
    * @default ''
    */
   readonly ariaKeyShortcuts = input('');
 
   /**
-   * 3.48 (usm-x row 63): `lc-menu` `size` of the menu (sm beside sm menus).
+   * Since 3.48: `lc-menu` `size` of the menu (sm beside sm menus).
    * @default 'md'
    */
   readonly menuSize = input<SplitButtonSize>('md');
 
   /**
-   * 3.48 (usm-x row 63): `lc-menu` `minWidth` of the menu.
+   * Since 3.48: `lc-menu` `minWidth` of the menu.
    * @default '220px'
    */
   readonly menuMinWidth = input('220px');
 
   /**
-   * 3.48 (usm-x row 63): `lc-menu` `maxWidth` of the menu; empty leaves it
-   * unbounded.
+   * Since 3.48: `lc-menu` `maxWidth` of the menu; empty leaves it unbounded.
    * @default ''
    */
   readonly menuMaxWidth = input('');
 
   /**
-   * 3.50 (usm-x row 79): `lc-menu` `maxHeight` of the menu: a CSS length, or
-   * `'room'` (the room between the group and the viewport edge picks the side
-   * and the height). Empty: the menu's CSS hook `--lc-menu-max-height` (set
-   * on the split button or an ancestor), else no cap.
+   * Since 3.50: `lc-menu` `maxHeight` of the menu: a CSS length, or `'room'`
+   * (the room between the group and the viewport edge picks the side and the
+   * height). Empty: the menu's CSS hook `--lc-menu-max-height` (set on the
+   * split button or an ancestor), else no cap.
    * @default ''
    */
   readonly menuMaxHeight = input('');

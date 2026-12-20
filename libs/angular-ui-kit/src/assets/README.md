@@ -17,7 +17,7 @@ The LifeCorner logo: Edu, the emblem, and the LifeCorner lockup. `lc-logo` loads
 
 - The logo is flat and fixed: never animate, rotate, pose, recolour or distort it. Scale it only proportionally.
 - The lockup always uses the filled emblem. In running text the name is plain text.
-- Source: the LifeCorner brand files (`life-os/docs/brand/logo/`, ADR-0035). The `-small-on-dark` emblem and the dark lockup are derived from them in the brand-core colours.
+- Source: the LifeCorner brand files. The `-small-on-dark` emblem and the dark lockup are derived from them in the brand-core colours.
 
 ## Font in the lockup
 
@@ -32,6 +32,6 @@ The words "Life" and "Corner" are **outlined to paths**, so the lockup looks the
 
 The font file itself is not shipped. Outlined glyphs in a logo are artwork made with the font, which the OFL allows.
 
-## Character (`character/`, 3.8)
+## Character (`character/`, since 3.8)
 
-Edu's 14 poses, `<pose>-light.svg` and `<pose>-dark.svg` (100 × 100, about 1.5 KB each), for `lc-character` (`@lifecorner/angular-ui-kit/character`, loaded from `LC_CHARACTER_BASE_PATH`, default `LC_LOGO_BASE_PATH` + `/character`), `<img>` or `<picture>`. They resolve as `@lifecorner/angular-ui-kit/assets/character/<file>`; the same drawings are strings in `@lifecorner/angular-ui-kit/character-svg`. Source: the approved drawings in life-os `docs/brand/character/`, copied unchanged; the dark files of welcomes-member, resting, in-his-corner, comforts, all-done, connects, discovered, thinking, connection-paused and see-you are made by its dark rule (`scripts/generate-character-assets.mjs`).
+Edu's 14 poses, `<pose>-light.svg` and `<pose>-dark.svg` (100 × 100, about 1.5 KB each), for `lc-character` (`@lifecorner/angular-ui-kit/character`, loaded from `LC_CHARACTER_BASE_PATH`, default `LC_LOGO_BASE_PATH` + `/character`), `<img>` or `<picture>`. They resolve as `@lifecorner/angular-ui-kit/assets/character/<file>`; the same drawings are strings in `@lifecorner/angular-ui-kit/character-svg`. Source: the approved brand drawings, copied unchanged; the dark files of welcomes-member, resting, in-his-corner, comforts, all-done, connects, discovered, thinking, connection-paused and see-you are made by its dark rule (`scripts/generate-character-assets.mjs`).

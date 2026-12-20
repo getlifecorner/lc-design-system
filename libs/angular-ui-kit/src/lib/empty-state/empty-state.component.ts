@@ -3,11 +3,11 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 
 export type EmptyStateSize = 'sm' | 'md' | 'lg';
 
-/** Heading level of `lc-empty-state`'s heading (3.3, G-9). */
+/** Heading level of `lc-empty-state`'s heading (since 3.3). */
 export type EmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
- * Look of `lc-empty-state`'s icon (3.15).
+ * Look of `lc-empty-state`'s icon (since 3.15).
  * - `neutral`: the bare 40 px icon in `--color-text-tertiary`
  * - `primary`: a 24 px icon in `--color-primary-700` on a 48 px
  *   `--color-primary-100` circle
@@ -15,7 +15,7 @@ export type EmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
 export type EmptyStateIconTone = 'neutral' | 'primary';
 
 /**
- * Text scale of `lc-empty-state` (3.15), beside `size` (the padding).
+ * Text scale of `lc-empty-state` (since 3.15), beside `size` (the padding).
  * - `sm`: 14 px message
  * - `md`: the state-page scale — 16/24 px message, 20 px heading, 16 px below
  *   the icon and 24 px before the projected action
@@ -33,7 +33,7 @@ export type EmptyStateMessageSize = 'sm' | 'md';
  * - Centered layout with visual hierarchy
  *
  * A word wider than the component breaks inside it; from 125 % text size a long
- * heading hyphenates in the page's `lang` (3.60.1).
+ * heading hyphenates in the page's `lang` (since 3.60.1).
  *
  * @example
  * ```html

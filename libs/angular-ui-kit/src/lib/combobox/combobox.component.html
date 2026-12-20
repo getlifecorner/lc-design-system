@@ -1,6 +1,6 @@
 <div [class]="containerClasses()">
   @if (label()) {
-    <!-- 3.53: two branches, so the anchors stay outside the label and its content is byte-equal without `required` (compat probe-330). No whitespace before the * (its margin is the gap). -->
+    <!-- Since 3.53: two branches, so the anchors stay outside the label and its content is byte-equal without `required` (compat probe-330). No whitespace before the * (its margin is the gap). -->
     @if (required() && requiredIndicator()) {
       <label class="lc-combobox__label" [for]="inputId">{{ label() }}<span class="lc-combobox__required" aria-hidden="true">*</span></label>
     } @else {
@@ -147,7 +147,7 @@
     @if (announceError()) {
       <span class="lc-combobox__error" [id]="inputId + '-error'" role="alert">{{ error() }}</span>
     } @else {
-      <!-- 3.36 (announceError=false): read with the field through aria-describedby, not announced. -->
+      <!-- Since 3.36 (announceError=false): read with the field through aria-describedby, not announced. -->
       <span class="lc-combobox__error" [id]="inputId + '-error'">{{ error() }}</span>
     }
   }

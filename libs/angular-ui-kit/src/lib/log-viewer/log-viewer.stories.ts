@@ -204,9 +204,9 @@ const hierarchyLogs = (count: number): LogLine[] =>
   generateLogs(count).map((line, i) => ({ ...line, timestamp: new Date(2026, 10, 2, 9, 0, i) }));
 
 /**
- * 3.22.4: the log and the terminal variant with line numbers, timestamps and
- * German labels, for the text steps that replaced the opacities and the pill
- * hit areas.
+ * Since 3.22.4: the log and the terminal variant with line numbers, timestamps
+ * and German labels, for the text steps that replaced the opacities and the
+ * pill hit areas.
  */
 export const TextHierarchy: Story = {
   render: () => ({
@@ -247,17 +247,17 @@ export const TextHierarchy: Story = {
     docs: {
       description: {
         story:
-          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--color-text-secondary`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--color-text-tertiary`; the terminal uses Subtext0 `#a6adc8` and Overlay2 `#9399b2`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. 3.25 (F-15): every built-in string is German here; Tab shows a 2 px `--color-primary-500` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 4.36 / 9.12:1 on the toolbar and 4.02 / 9.28:1 on the terminal toolbar (light / dark), at least 3.49 / 7.47 on the line tints; `Highlight` in forced colours (the 20 % halo measured 1.28 / 1.50).',
+          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--color-text-secondary`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--color-text-tertiary`; the terminal uses Subtext0 `#a6adc8` and Overlay2 `#9399b2`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. Since 3.25: every built-in string is German here; Tab shows a 2 px `--color-primary-500` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 4.36 / 9.12:1 on the toolbar and 4.02 / 9.28:1 on the terminal toolbar (light / dark), at least 3.49 / 7.47 on the line tints; `Highlight` in forced colours (the 20 % halo measured 1.28 / 1.50).',
       },
     },
   },
 };
 
 /**
- * 3.22 (BA-6): with an app that registers no icons and sets
- * `unregistered: 'placeholder'`, every glyph lc-log-viewer draws is its own
- * registration — pause/play, trash, clipboard, the magnifier (toolbar and
- * search row) and jump-to-bottom.
+ * Since 3.22: with an app that registers no icons and sets `unregistered:
+ * 'placeholder'`, every glyph lc-log-viewer draws is its own registration —
+ * pause/play, trash, clipboard, the magnifier (toolbar and search row) and
+ * jump-to-bottom.
  */
 export const AppRegistersNoIcons: Story = {
   name: 'App Registers No Icons',
@@ -296,8 +296,8 @@ const ansiGrayLines: Pick<LogLine, 'text' | 'level'>[] = [
 const ansiGrayLogs: LogLine[] = ansiGrayLines.map((line, i) => ({ ...line, timestamp: new Date(2026, 10, 2, 9, 0, i) }));
 
 /**
- * 3.23.1 (F-13): gray ANSI text (`\x1b[90m`) on every line tint, in the log
- * and the terminal variant.
+ * Since 3.23.1: gray ANSI text (`\x1b[90m`) on every line tint, in the log and
+ * the terminal variant.
  */
 export const AnsiGrayOnEveryLine: Story = {
   name: 'ANSI gray on every line',
@@ -321,7 +321,7 @@ export const AnsiGrayOnEveryLine: Story = {
     docs: {
       description: {
         story:
-          'Since 3.23.1 (F-13) gray ANSI text reaches 4.5:1 on every line. Light log (Catppuccin Latte): Subtext1 `#5c5f77`, 6.25:1 on the surface and 4.63:1 on the worst line tint (was Overlay0 `#9ca0b0`, 2.60 / 1.92); it now matches bright white. Terminal and dark log (Mocha): Overlay2 `#9399b2`, 5.81:1 on the terminal and 4.61:1 on its worst line, 4.55:1 on the worst dark log line (was Overlay0 `#6c7086`, 3.35 / 2.66 / 2.63). The other ANSI colours are unchanged. A search match is an opaque marker with its own ink (7.85:1, terminal 12.90:1), over any ANSI colour.',
+          'Since 3.23.1 gray ANSI text reaches 4.5:1 on every line. Light log (Catppuccin Latte): Subtext1 `#5c5f77`, 6.25:1 on the surface and 4.63:1 on the worst line tint (was Overlay0 `#9ca0b0`, 2.60 / 1.92); it now matches bright white. Terminal and dark log (Mocha): Overlay2 `#9399b2`, 5.81:1 on the terminal and 4.61:1 on its worst line, 4.55:1 on the worst dark log line (was Overlay0 `#6c7086`, 3.35 / 2.66 / 2.63). The other ANSI colours are unchanged. A search match is an opaque marker with its own ink (7.85:1, terminal 12.90:1), over any ANSI colour.',
       },
     },
   },
@@ -340,7 +340,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.02:1 light, 9.12:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
+          'Since 3.27: the error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.02:1 light, 9.12:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
       },
     },
   },
@@ -386,7 +386,7 @@ const germanLogLabels = {
   jumpToBottomLabel: 'Zum Ende springen',
 };
 
-/** 3.27.1 (request 043, F-22): the level pills' 44 px hit areas, in German. */
+/** Since 3.27.1: the level pills' 44 px hit areas, in German. */
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   args: {
@@ -401,13 +401,13 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-22), every built-in text German. The level pills ("3 Fehler", "5 Warnungen", 15 px high, 26 when the label wraps) have a 44 × 44 px hit area each, without paint: half of each 4 px gap, so neighbouring pills touch without overlapping, and at least 44 px wide. The pill looks as before; the 2.5.8 spacing exception of 3.23 is no longer needed. The toolbar is 45 px high (was 41): 8 px padding holds the hit areas. The line count is not a target. Fixed times, so the shot is stable.',
+          'Since 3.27.1: every built-in text German. The level pills ("3 Fehler", "5 Warnungen", 15 px high, 26 when the label wraps) have a 44 × 44 px hit area each, without paint: half of each 4 px gap, so neighbouring pills touch without overlapping, and at least 44 px wide. The pill looks as before; the 2.5.8 spacing exception of 3.23 is no longer needed. The toolbar is 45 px high (was 41): 8 px padding holds the hit areas. The line count is not a target. Fixed times, so the shot is stable.',
       },
     },
   },
 };
 
-/** 3.27.1 (request 043, F-26): the scrolling output is a keyboard stop with the kit ring. */
+/** Since 3.27.1: the scrolling output is a keyboard stop with the kit ring. */
 export const OutputRegionFocus: Story = {
   name: 'Output Region Focus',
   args: {
@@ -421,7 +421,7 @@ export const OutputRegionFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-26): the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--color-primary-500` (4.36:1 light, 9.12:1 dark on the surface; 3.75:1 on the terminal), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
+          'Since 3.27.1: the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--color-primary-500` (4.36:1 light, 9.12:1 dark on the surface; 3.75:1 on the terminal), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
       },
     },
   },

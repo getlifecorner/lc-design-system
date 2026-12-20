@@ -22,7 +22,7 @@ validation, accessibility, and customization features.
   \`autocomplete\`, \`name\`, \`autocapitalize\`, \`spellcheck\`, \`enterkeyhint\`
 - Read-only values that wrap instead of being clipped (\`readonlyWrap\`)
 - \`required\` without the asterisk (\`requiredIndicator\`); the \`*\` is decorative, the native required state is announced
-- 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and errors without
+- Since 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and errors without
   \`role="alert"\` under an \`lc-alert\` summary (\`announceError\`)
 - ControlValueAccessor for Angular forms integration
 
@@ -54,7 +54,7 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     invalid: {
       control: 'boolean',
       description:
-        '3.42 (usm-x row 9): marks the field invalid without a message: error border and `aria-invalid="true"`, `aria-describedby` unchanged. For a form that lists its errors once (a summary that names and links the field). A set `error` implies it; with both, the message shows once',
+        'Since 3.42: marks the field invalid without a message: error border and `aria-invalid="true"`, `aria-describedby` unchanged. For a form that lists its errors once (a summary that names and links the field). A set `error` implies it; with both, the message shows once',
       table: { defaultValue: { summary: 'false' } },
     },
     disabled: { control: 'boolean', description: 'Disables the input' },
@@ -106,19 +106,19 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     requiredAriaLabel: {
       control: 'text',
       description:
-        'Deprecated, no effect (3.12): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` said "required" twice, G-CF6)',
+        'Deprecated, no effect (since 3.12): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` said "required" twice)',
       table: { defaultValue: { summary: 'required' } },
     },
     controlId: {
       control: 'text',
       description:
-        '3.12: id of the native input; the label `for`, `<id>-error`, `<id>-helper`, `<id>-label` and `aria-describedby` derive from it, so an error summary can link to the field and prerendered HTML is the same in every build (G-CF4). Unset = a generated `lc-input-<n>` in creation order',
+        'Since 3.12: id of the native input; the label `for`, `<id>-error`, `<id>-helper`, `<id>-label` and `aria-describedby` derive from it, so an error summary can link to the field and prerendered HTML is the same in every build. Unset = a generated `lc-input-<n>` in creation order',
       table: { defaultValue: { summary: 'generated (lc-input-<n>)' } },
     },
     announceError: {
       control: 'boolean',
       description:
-        '3.12: announce the error the moment it appears (`role="alert"`). `false` under an `lc-alert` error summary, so errors aren’t read twice; the message stays visible and in `aria-describedby`, the control keeps `aria-invalid` (G-CF7)',
+        'Since 3.12: announce the error the moment it appears (`role="alert"`). `false` under an `lc-alert` error summary, so errors aren’t read twice; the message stays visible and in `aria-describedby`, the control keeps `aria-invalid`',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -165,7 +165,7 @@ export const WithCharCount: Story = {
 };
 
 export const Required: Story = {
-  args: { label: 'Company Name', placeholder: 'Acme Inc.', required: true },
+  args: { label: 'Company Name', placeholder: 'Halmgrund Housing', required: true },
 };
 
 export const Disabled: Story = {
@@ -229,7 +229,7 @@ export const ContactForm: Story = {
 
 /** A person's name: autofill, capital letters for words, no spell check, the keyboard's Enter says "next". */
 export const NameWithAutofill: Story = {
-  name: 'Name with Autofill (SI-2)',
+  name: 'Name with Autofill',
   args: {
     label: 'Name',
     size: 'lg',
@@ -239,32 +239,32 @@ export const NameWithAutofill: Story = {
     autocapitalize: 'words',
     spellcheck: false,
     enterkeyhint: 'next',
-    value: 'Lena Brandt',
+    value: 'Aylin Demir',
   },
 };
 
 /** Read-only values wrap instead of being clipped; the hidden native input still tells password managers the user name. */
 export const ReadonlyWrap: Story = {
-  name: 'Read-only Value that Wraps (SI-10)',
+  name: 'Read-only Value that Wraps',
   render: () => ({
     template: `
       <div style="max-width: 312px">
         <lc-input label="Email address" size="lg" type="email" [readonly]="true" [readonlyWrap]="true"
                   autocomplete="username" name="username"
-                  value="johanna-friederike.brandt-oberhausen@example.com"></lc-input>
+                  value="marlene-wilhelmine.lindqvist-abendroth@example.com"></lc-input>
       </div>`,
   }),
 };
 
 /** Every field is required, so none shows the asterisk; an empty submit shows the field's error. */
 export const RequiredWithoutIndicator: Story = {
-  name: 'Required without Asterisk (SI-9)',
+  name: 'Required without Asterisk',
   args: { label: 'Name', required: true, requiredIndicator: false },
 };
 
 /**
- * 3.42 (usm-x row 9): a form that lists its missing mandatory fields once,
- * below the form; the fields are marked invalid without a message each.
+ * Since 3.42: a form that lists its missing mandatory fields once, below the
+ * form; the fields are marked invalid without a message each.
  */
 export const InvalidWithoutMessage: Story = {
   name: 'Invalid Without Message (DE)',
@@ -273,7 +273,7 @@ export const InvalidWithoutMessage: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 9): `invalid` marks a field invalid without printing a message: the error border (`--color-error-600`) and `aria-invalid="true"`, with `aria-describedby` unchanged. Here two empty mandatory fields and one summary below the form that names and links them, so the error is not shown by colour alone (WCAG 1.4.1, 3.3.1). A set `error` still implies `invalid`; with both, the message shows once. The same input is on `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input`.',
+          'Since 3.42: `invalid` marks a field invalid without printing a message: the error border (`--color-error-600`) and `aria-invalid="true"`, with `aria-describedby` unchanged. Here two empty mandatory fields and one summary below the form that names and links them, so the error is not shown by colour alone (WCAG 1.4.1, 3.3.1). A set `error` still implies `invalid`; with both, the message shows once. The same input is on `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input`.',
       },
     },
   },
@@ -295,13 +295,13 @@ export const InvalidWithoutMessage: Story = {
 };
 
 /**
- * 3.12 (G-CF4, G-CF7): a 422 page. The `lc-alert` summary is the only alert;
- * the field errors are quiet (`announceError=false`) but stay visible and in
- * `aria-describedby`. The summary's links go to the fields by their
- * `controlId` (`#contact-email`, `#contact-message`) and focus them.
+ * Since 3.12: a 422 page. The `lc-alert` summary is the only alert; the field
+ * errors are quiet (`announceError=false`) but stay visible and in
+ * `aria-describedby`. The summary's links go to the fields by their `controlId`
+ * (`#contact-email`, `#contact-message`) and focus them.
  */
 export const ErrorSummary: Story = {
-  name: 'Error Summary (G-CF4, G-CF7)',
+  name: 'Error Summary',
   render: () => ({
     template: `
       <div style="max-width: 560px; display: flex; flex-direction: column; gap: 16px;">
@@ -311,9 +311,9 @@ export const ErrorSummary: Story = {
             <li><a lcButton variant="link" size="sm" [flush]="true" href="#contact-message">Nachricht</a></li>
           </ul>
         </lc-alert>
-        <lc-input label="Name" controlId="contact-name" name="name" autocomplete="name" [required]="true" value="Jana Müller"></lc-input>
+        <lc-input label="Name" controlId="contact-name" name="name" autocomplete="name" [required]="true" value="Clara Bennett"></lc-input>
         <lc-input label="E-Mail-Adresse" controlId="contact-email" type="email" name="email" autocomplete="email" [required]="true"
-                  value="jana.mueller@" error="Geben Sie eine E-Mail-Adresse wie name@beispiel.de ein" [announceError]="false"></lc-input>
+                  value="jonas.weber@" error="Geben Sie eine E-Mail-Adresse wie name@beispiel.de ein" [announceError]="false"></lc-input>
         <lc-textarea label="Nachricht" controlId="contact-message" name="message" [required]="true" value="Hallo!"
                      [error]="true" errorMessage="Schreiben Sie uns mindestens 20 Zeichen" [announceError]="false"></lc-textarea>
       </div>`,
@@ -321,38 +321,38 @@ export const ErrorSummary: Story = {
 };
 
 /**
- * 3.13 (G-WL3): a field keeps its height when it shows an error. The container's
+ * Since 3.13: a field keeps its height when it shows an error. The container's
  * error state is the class `input-invalid`; the message keeps `p.input-error`.
  * Until 3.12 both had `input-error`, so the field grew (lg 44 → 49 px).
  */
 export const ErrorKeepsHeight: Story = {
-  name: 'Error Keeps the Height (G-WL3)',
+  name: 'Error Keeps the Height',
   parameters: {
     docs: {
       description: {
         story:
-          '3.13 (G-WL3): idle on the left, with an error on the right, in every size. The fields line up because the error state no longer changes the box: xs 24, sm 32, md 40 and lg 44 px in both columns, also when focused. The field container carries `input-invalid` in the error state; the message is `<p class="input-error">` as before. Until 3.12 the container also had `input-error` and took the message\'s `flex: 1`, which grew it to 28, 35, 42 and 49 px.',
+          'Since 3.13: idle on the left, with an error on the right, in every size. The fields line up because the error state no longer changes the box: xs 24, sm 32, md 40 and lg 44 px in both columns, also when focused. The field container carries `input-invalid` in the error state; the message is `<p class="input-error">` as before. Until 3.12 the container also had `input-error` and took the message\'s `flex: 1`, which grew it to 28, 35, 42 and 49 px.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;">
-        <lc-input data-cell="xs-idle" size="xs" label="E-Mail (xs)" type="email" value="jana.mueller@beispiel.de"></lc-input>
-        <lc-input data-cell="xs-error" size="xs" label="E-Mail (xs)" type="email" value="jana.mueller@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
-        <lc-input data-cell="sm-idle" size="sm" label="E-Mail (sm)" type="email" value="jana.mueller@beispiel.de"></lc-input>
-        <lc-input data-cell="sm-error" size="sm" label="E-Mail (sm)" type="email" value="jana.mueller@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
-        <lc-input data-cell="md-idle" size="md" label="E-Mail (md)" type="email" value="jana.mueller@beispiel.de"></lc-input>
-        <lc-input data-cell="md-error" size="md" label="E-Mail (md)" type="email" value="jana.mueller@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
-        <lc-input data-cell="lg-idle" size="lg" label="E-Mail (lg)" type="email" value="jana.mueller@beispiel.de"></lc-input>
-        <lc-input data-cell="lg-error" size="lg" label="E-Mail (lg)" type="email" value="jana.mueller@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
+        <lc-input data-cell="xs-idle" size="xs" label="E-Mail (xs)" type="email" value="jonas.weber@beispiel.de"></lc-input>
+        <lc-input data-cell="xs-error" size="xs" label="E-Mail (xs)" type="email" value="jonas.weber@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
+        <lc-input data-cell="sm-idle" size="sm" label="E-Mail (sm)" type="email" value="jonas.weber@beispiel.de"></lc-input>
+        <lc-input data-cell="sm-error" size="sm" label="E-Mail (sm)" type="email" value="jonas.weber@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
+        <lc-input data-cell="md-idle" size="md" label="E-Mail (md)" type="email" value="jonas.weber@beispiel.de"></lc-input>
+        <lc-input data-cell="md-error" size="md" label="E-Mail (md)" type="email" value="jonas.weber@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
+        <lc-input data-cell="lg-idle" size="lg" label="E-Mail (lg)" type="email" value="jonas.weber@beispiel.de"></lc-input>
+        <lc-input data-cell="lg-error" size="lg" label="E-Mail (lg)" type="email" value="jonas.weber@" error="Bitte gib eine gültige E-Mail-Adresse ein"></lc-input>
       </div>`,
   }),
 };
 
 /**
- * 3.27.1 (request 043, F-23): the four fields in their error state. Under the
- * pointer they keep the error border and message colour.
+ * Since 3.27.1: the four fields in their error state. Under the pointer they
+ * keep the error border and message colour.
  */
 export const ErrorStateOnHover: Story = {
   name: 'Error State on Hover',
@@ -360,14 +360,14 @@ export const ErrorStateOnHover: Story = {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-23): lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (8.39:1 light, 9.47:1 dark on the page); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--color-text-secondary` (7.55:1 light, 12.16:1 dark): textarea and datepicker used `--color-primary-400`, 1.89:1 in light, below the 3:1 a field boundary needs. Focus still wins over hover.',
+          'Since 3.27.1: lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (8.39:1 light, 9.47:1 dark on the page); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--color-text-secondary` (7.55:1 light, 12.16:1 dark): textarea and datepicker used `--color-primary-400`, 1.89:1 in light, below the 3:1 a field boundary needs. Focus still wins over hover.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-input label="Email" type="email" value="jana.mueller@" error="Enter a valid email address"></lc-input>
+        <lc-input label="Email" type="email" value="jonas.weber@" error="Enter a valid email address"></lc-input>
         <lc-select ariaLabel="Country" placeholder="Select a country" [options]="options" [error]="true" errorMessage="Select a country to continue"></lc-select>
         <lc-textarea label="Message" [rows]="3" [error]="true" errorMessage="Enter a message"></lc-textarea>
         <lc-datepicker ariaLabel="Start date" placeholder="Select a date" [error]="true" errorMessage="Select a start date"></lc-datepicker>
@@ -382,12 +382,12 @@ export const ErrorStateOnHover: Story = {
 };
 
 /**
- * 3.12 (G-CF6): the `*` sits 4 px after the label in every size of both
- * fields, is hidden from assistive technology (the native required state says
- * it once) and never wraps onto a line by itself.
+ * Since 3.12: the `*` sits 4 px after the label in every size of both fields,
+ * is hidden from assistive technology (the native required state says it once)
+ * and never wraps onto a line by itself.
  */
 export const RequiredAsterisk: Story = {
-  name: 'Required Asterisk (G-CF6)',
+  name: 'Required Asterisk',
   render: () => ({
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">

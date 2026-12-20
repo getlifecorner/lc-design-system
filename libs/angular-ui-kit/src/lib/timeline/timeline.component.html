@@ -1,5 +1,5 @@
-<!-- An ordered list (3.3, G-11): the events have an order and a count. -->
-<!-- 3.46 (065-s1, D-4): while a horizontal, non-selectable list overflows, it keeps its list role and becomes a named tab stop. -->
+<!-- An ordered list (since 3.3): the events have an order and a count. -->
+<!-- Since 3.46: while a horizontal, non-selectable list overflows, it keeps its list role and becomes a named tab stop. -->
 <ol
   #list
   [class]="timelineClasses()"
@@ -22,7 +22,7 @@
         <div class="timeline__header">
           <ng-template #titleContent>
             @if (selectable()) {
-              <!-- 3.45: the item's button; its ::before draws the box, its ::after is the hit area over the entry. -->
+              <!-- Since 3.45: the item's button; its ::before draws the box, its ::after is the hit area over the entry. -->
               <button
                 type="button"
                 class="timeline__button"
@@ -46,7 +46,7 @@
               }
             }
           </ng-template>
-          <!-- 3.45: an untitled item ('') renders no title element; a selectable one keeps its button. -->
+          <!-- Since 3.45: an untitled item ('') renders no title element; a selectable one keeps its button. -->
           @switch (item.title ? headingLevel() : 'untitled') {
             @case ('untitled') {
               @if (selectable()) {

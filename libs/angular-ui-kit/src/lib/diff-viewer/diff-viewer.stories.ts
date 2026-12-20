@@ -20,7 +20,7 @@ const meta: Meta<DiffViewerComponent> = {
     regionLabel: {
       control: 'text',
       description:
-        '3.53 (review 074 X-7): accessible name of the scrollable diff. The inline body and each side-by-side pane are named regions (`role="region"`) and tab stops, so the keyboard can scroll long lines sideways (WCAG 2.1.1). Unset or `\'\'`: the inline body is named „{oldLabel} → {newLabel}“ and each pane by its own label. When set, the inline body is named `regionLabel` and each pane „{regionLabel}: {label}“. Use a short, localised name that is unique on the page, such as „Änderung an greet.ts“.',
+        'Since 3.53: accessible name of the scrollable diff. The inline body and each side-by-side pane are named regions (`role="region"`) and tab stops, so the keyboard can scroll long lines sideways (WCAG 2.1.1). Unset or `\'\'`: the inline body is named „{oldLabel} → {newLabel}“ and each pane by its own label. When set, the inline body is named `regionLabel` and each pane „{regionLabel}: {label}“. Use a short, localised name that is unique on the page, such as „Änderung an greet.ts“.',
       table: { defaultValue: { summary: 'undefined' } },
     },
   },
@@ -139,14 +139,14 @@ export const Identical: Story = {
   },
 };
 
-/** 3.53 (review 074 X-7): both side-by-side panes as named tab stops, the new one focused. */
+/** Since 3.53: both side-by-side panes as named tab stops, the new one focused. */
 export const KeyboardRegionDe: Story = {
   name: 'Keyboard Region (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.53 (review 074 X-7, WCAG 2.1.1): each pane is a tab stop and a region, named „Änderung an greet.ts: Vorher“ and „Änderung an greet.ts: Nachher“ (`regionLabel="Änderung an greet.ts"`; unset, each pane is named by its own label), so a keyboard user can scroll long lines sideways with Left/Right, Home/End and Space: first the old pane, then the new one. An inline diff has one stop. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground it touches), with rounded corners where it meets the frame; `Highlight` in forced colours. A mouse click focuses a pane without a ring. The line tints and the pane header span the whole scroll width. The new pane is focused as Tab would focus it (in the story view).',
+          'Since 3.53 (WCAG 2.1.1): each pane is a tab stop and a region, named „Änderung an greet.ts: Vorher“ and „Änderung an greet.ts: Nachher“ (`regionLabel="Änderung an greet.ts"`; unset, each pane is named by its own label), so a keyboard user can scroll long lines sideways with Left/Right, Home/End and Space: first the old pane, then the new one. An inline diff has one stop. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground it touches), with rounded corners where it meets the frame; `Highlight` in forced colours. A mouse click focuses a pane without a ring. The line tints and the pane header span the whole scroll width. The new pane is focused as Tab would focus it (in the story view).',
       },
     },
   },

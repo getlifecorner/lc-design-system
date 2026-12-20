@@ -37,12 +37,12 @@ export interface StackedBarLegend {
 export type StackedBarOrientation = 'vertical' | 'horizontal';
 
 /**
- * Form of `lc-stacked-bar-chart` (3.36): `chart` (axes, grid, labels and
+ * Form of `lc-stacked-bar-chart` (since 3.36): `chart` (axes, grid, labels and
  * paddings, as before) or `band` (one horizontal bar edge to edge).
  */
 export type StackedBarVariant = 'chart' | 'band';
 
-/** Where the legend sits (3.53): `center` (default) or `start`. */
+/** Where the legend sits (since 3.53): `center` (default) or `start`. */
 export type StackedBarChartLegendAlign = 'center' | 'start';
 
 /** Percentages are rounded so the prerendered markup is the same everywhere. */
@@ -75,8 +75,8 @@ const MIN_SEGMENT_LABEL_PX = 14;
  * - Configurable bar gap spacing
  * - Color-coded segments with legend mapping
  * - Responsive SVG rendering
- * - `variant="band"` (3.36): one horizontal distribution bar edge to edge,
- *   without axes, grid or paddings
+ * - `variant="band"` (since 3.36): one horizontal distribution bar edge to
+ *   edge, without axes, grid or paddings
  *
  * @example
  * ```html
@@ -88,7 +88,7 @@ export class StackedBarChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -122,8 +122,8 @@ export class StackedBarChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
-   * instead.
+   * tick (since 3.63): a tick label never leaves the chart box; the plot
+   * shrinks instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -134,9 +134,9 @@ export class StackedBarChartComponent {
   showValues = input<boolean>(false);
   showLegend = input<boolean>(true);
   /**
-   * Where the legend sits (3.53, finance-intelligence designsprache-2 row
-   * 4): `center` (as before) or `start`, at the chart's start edge (the left,
-   * the right in RTL), wrapping from there. Order, colours and dots stay.
+   * Where the legend sits (since 3.53): `center` (as before) or `start`, at the
+   * chart's start edge (the left, the right in RTL), wrapping from there.
+   * Order, colours and dots stay.
    * @default 'center'
    */
   readonly legendAlign = input<StackedBarChartLegendAlign>('center');
@@ -144,9 +144,9 @@ export class StackedBarChartComponent {
   barGap = input<number>(0.3);
 
   /**
-   * Formats segment/total value labels and axis ticks. Defaults to a
-   * float-safe `String(value)`. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
+   * Formats segment/total value labels and axis ticks. Defaults to a float-safe
+   * `String(value)`. The left band follows the widest formatted tick
+   * (since 3.63): a tick label never leaves the chart box; the plot shrinks
    * instead (horizontal: the first and last tick stay inside at both ends).
    * @default float-safe `String(value)`
    */
@@ -159,23 +159,23 @@ export class StackedBarChartComponent {
   ariaLabel = input<string>('');
 
   /**
-   * Form of the chart (3.36, cockpit row 2). `chart`: axes, grid, labels and
-   * paddings, as before. `band`: one horizontal bar that fills the host's
-   * width edge to edge, `height` px thick, scaled from 0 to the sum of the
-   * values, without axes, grid, labels, values or paddings; the parts are
-   * split by a 2 px gap in the surface colour (CSS hooks
-   * `--lc-stacked-bar-chart-band-gap`, default `2px`, and
-   * `--lc-stacked-bar-chart-band-gap-color`, default `var(--color-surface)`:
-   * set it to the band's background off a card). `ariaLabel`, `legends` and
-   * the legend work as in `chart`. Needs exactly one category (otherwise it
-   * renders as `chart`, with a warning in dev mode); `orientation` is
-   * ignored; negative values draw nothing, and a sum of 0 draws no parts.
-   * Part widths are percentages, so the band is exact in prerendered HTML.
+   * Form of the chart (since 3.36). `chart`: axes, grid, labels and paddings,
+   * as before. `band`: one horizontal bar that fills the host's width edge to
+   * edge, `height` px thick, scaled from 0 to the sum of the values, without
+   * axes, grid, labels, values or paddings; the parts are split by a 2 px gap
+   * in the surface colour (CSS hooks `--lc-stacked-bar-chart-band-gap`, default
+   * `2px`, and `--lc-stacked-bar-chart-band-gap-color`, default
+   * `var(--color-surface)`: set it to the band's background off a card).
+   * `ariaLabel`, `legends` and the legend work as in `chart`. Needs exactly one
+   * category (otherwise it renders as `chart`, with a warning in dev mode);
+   * `orientation` is ignored; negative values draw nothing, and a sum of 0
+   * draws no parts. Part widths are percentages, so the band is exact in
+   * prerendered HTML.
    * @default 'chart'
    */
   variant = input<StackedBarVariant>('chart');
 
-  /** `band` with exactly one category (3.36); otherwise the chart renders. */
+  /** `band` with exactly one category (since 3.36); otherwise the chart renders. */
   protected readonly isBand = computed(() => this.variant() === 'band' && (this.categories() ?? []).length === 1);
 
   /** The band's parts as percentages of the width: 0 … sum of the positive values. */
@@ -220,8 +220,8 @@ export class StackedBarChartComponent {
   });
 
   /**
-   * Start and end bands of the plot (3.63): vertical, the left band holds the
-   * widest tick; horizontal, the first and last tick are centred on the
+   * Start and end bands of the plot (since 3.63): vertical, the left band holds
+   * the widest tick; horizontal, the first and last tick are centred on the
    * plot's ends. 40 / 10 for every tick that fits.
    */
   private readonly bands = computed(() => {

@@ -63,8 +63,8 @@ export type ErrorSeverity = 'error' | 'warning' | 'info';
   styleUrl: './error-display.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
@@ -86,8 +86,9 @@ export class ErrorDisplayComponent {
   readonly severity = input<ErrorSeverity>('error');
 
   /**
-   * Title for the error display. 3.55: the host keeps no `title` attribute,
-   * so a static `title="…"` shows no browser tooltip over the whole component.
+   * Title for the error display. Since 3.55: the host keeps no `title`
+   * attribute, so a static `title="…"` shows no browser tooltip over the whole
+   * component.
    * @default undefined
    */
   readonly title = input<string>();

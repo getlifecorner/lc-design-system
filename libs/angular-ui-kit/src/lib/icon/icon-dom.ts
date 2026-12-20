@@ -3,9 +3,9 @@ import { ICON_FALLBACK_SVG } from './icon-placeholder';
 import { iconPolicy, isAdmittedIconSvg, resetIconPolicy } from './icon-trusted-types';
 
 /**
- * How `lc-icon` turns markup into DOM (3.5, gap AS-14). Every `<svg>` is a
- * fresh element that the component appends to its container; there is no
- * HTML binding and no sanitizer bypass.
+ * How `lc-icon` turns markup into DOM (since 3.5). Every `<svg>` is a fresh
+ * element that the component appends to its container; there is no HTML binding
+ * and no sanitizer bypass.
  *
  * | Source            | Server  | Browser without Trusted Types | Browser with the policy        | Policy refused |
  * |-------------------|---------|-------------------------------|--------------------------------|----------------|
@@ -20,9 +20,9 @@ let parsed = new WeakMap<Document, Map<string, SVGElement>>();
 
 /**
  * A bundled SVG constant as a fresh `<svg>` of `doc`, for the browser. `null`
- * when the page refused the `lc-icon` policy (the caller shows the
- * placeholder through the builder), the constant would not parse, or it was
- * not handed to the kit as a glyph or fails the allow-list (3.6, AS-17).
+ * when the page refused the `lc-icon` policy (the caller shows the placeholder
+ * through the builder), the constant would not parse, or it was not handed to
+ * the kit as a glyph or fails the allow-list (since 3.6).
  */
 export function parseBundledSvg(doc: Document, markup: string): SVGElement | null {
   const state = iconPolicy(doc.defaultView);
@@ -68,7 +68,7 @@ export function isDefaultIconColor(color: string): boolean {
 
 /**
  * Sets size, colour and accessibility on the element in place (the order 3.4
- * used). The default colour writes no `style` (3.11.1, G-37: a `style-src
+ * used). The default colour writes no `style` (since 3.11.1, a `style-src
  * 'self'` CSP blocks every `style` attribute in prerendered HTML) and takes
  * back a custom colour of an earlier decoration. A custom colour goes through
  * CSSOM (`style.color`), which such a CSP allows in the browser; never

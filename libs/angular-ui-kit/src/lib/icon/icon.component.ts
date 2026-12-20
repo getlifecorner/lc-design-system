@@ -31,7 +31,7 @@ export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * The form every icon name has (all 5,161 do): lower-case words joined by `-`
  * or `_`, at most 64 characters. Production builds check names by this form
- * only; the full list is for development builds (3.5, AS-15).
+ * only; the full list is for development builds (since 3.5).
  */
 const ICON_NAME_FORM = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 const MAX_ICON_NAME_LENGTH = 64;
@@ -45,18 +45,18 @@ const MAX_ICON_NAME_LENGTH = 64;
 const warnedIconNames = new Set<string>();
 
 /**
- * Base URL of the served Tabler set, for names outside the inline set (3.42,
- * usm-x row 1): `lc-icon` fetches `${base}/outline/<name>.svg` (or
+ * Base URL of the served Tabler set, for names outside the inline set
+ * (since 3.42): `lc-icon` fetches `${base}/outline/<name>.svg` (or
  * `${base}/filled/…` for `variant="solid"`); a trailing `/` is ignored.
  * Defaults to `'/tabler-icons'`. An app under a sub-path either names it
- * (`'/usmx/tabler-icons'`) or gives a relative value (`'tabler-icons'`), which
- * the browser resolves against the document's `<base href>`. Names you
- * register with `provideLcIcons()` and the inline set are never fetched.
+ * (`'/portal/tabler-icons'`) or gives a relative value (`'tabler-icons'`), which
+ * the browser resolves against the document's `<base href>`. Names you register
+ * with `provideLcIcons()` and the inline set are never fetched.
  *
  * @example
  * ```ts
  * providers: [
- *   { provide: LC_ICON_BASE_PATH, useValue: '/usmx/tabler-icons' },
+ *   { provide: LC_ICON_BASE_PATH, useValue: '/portal/tabler-icons' },
  * ]
  * ```
  */
@@ -83,7 +83,7 @@ export function resetIconWarnings(): void {
 const unknownIconMessage = (name: string) =>
   `[lc-icon] Unknown icon "${name}". Use a Tabler name or a documented alias (see ICON_NAMES / ICON_ALIASES). Rendering a placeholder instead.`;
 
-/** 3.6 (AS-17): a kit glyph that nobody registered with provideLcIcons(). */
+/** Since 3.6: a kit glyph that nobody registered with provideLcIcons(). */
 const unregisteredMessage = (name: string, constant: string, outcome: string) =>
   `[lc-icon] "${name}" is not registered. Add ${constant} from @lifecorner/angular-ui-kit/icons to provideLcIcons(). ${outcome}`;
 
@@ -155,8 +155,8 @@ export function resetIconCache(): void {
 
 /**
  * What the container shows: nothing, a bundled constant, a fetched (built)
- * icon, or the placeholder. `pending` waits for the kit's lazy set (3.6): the
- * container stays as it is, so a prerendered `<svg>` survives hydration.
+ * icon, or the placeholder. `pending` waits for the kit's lazy set (since 3.6):
+ * the container stays as it is, so a prerendered `<svg>` survives hydration.
  */
 type IconSource =
   | { kind: 'none' }
@@ -182,7 +182,7 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  *   inlined at build time, see {@link isInlineIconName}): no request, they
  *   render offline and in prerendered HTML; looked up by the name as written,
  *   then by its alias target
- * - Tree-shakable glyphs (3.6, AS-17): register the ones an app renders with
+ * - Tree-shakable glyphs (since 3.6): register the ones an app renders with
  *   `provideLcIcons([ICON_HOME, …])` (constants from
  *   `@lifecorner/angular-ui-kit/icons`); only those, and the glyphs the kit's
  *   own components render, are bundled. A registered glyph renders
@@ -195,11 +195,11 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  *   prod) + a visible placeholder (never a silent empty space). Development
  *   builds check every name against {@link ICON_NAMES} / {@link isValidIconName}
  *   and request **no** unknown name, because in SPA deployments the server
- *   answers missing asset paths with the index.html fallback. Production
- *   builds leave the ~5,000 names out of the bundle (3.5, AS-15): they check
- *   a name only by its form, request a well-formed unknown name once per
- *   page, and show the placeholder when the answer is not an icon. See
- *   {@link ICON_ALIASES} for the supported Heroicon/Material aliases.
+ *   answers missing asset paths with the index.html fallback. Production builds
+ *   leave the ~5,000 names out of the bundle (since 3.5): they check a name only
+ *   by its form, request a well-formed unknown name once per page, and show the
+ *   placeholder when the answer is not an icon. See {@link ICON_ALIASES} for the
+ *   supported Heroicon/Material aliases.
  * - Fetched responses are validated before anything reaches the page: a
  *   `text/html` or non-SVG response (e.g. the SPA index.html fallback) is
  *   dropped, and an SVG is rebuilt from an allow-list — basic shapes (`g`,
@@ -212,14 +212,14 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  *   never overwrites the newer icon; `size` / `color` / `decorative` /
  *   `ariaLabel` re-decorate the rendered `<svg>` in place, without refetching.
  *
- * **Trusted Types** (3.5, AS-14): bundled icons go through one policy,
+ * **Trusted Types** (since 3.5): bundled icons go through one policy,
  * `lc-icon`, created on the first icon render; it accepts only the kit's own
  * SVG strings. If your Content Security Policy enforces Trusted Types, add
- * `lc-icon` to its `trusted-types` directive (with two copies of the kit on
- * one page, the second needs `'allow-duplicates'`). Fetched icons need no
- * policy: they are rebuilt node by node from the allow-list above. When the
- * page refuses the policy, bundled icons show the placeholder and the console
- * says so once. No sanitizer bypass, no HTML binding.
+ * `lc-icon` to its `trusted-types` directive (with two copies of the kit on one
+ * page, the second needs `'allow-duplicates'`). Fetched icons need no policy:
+ * they are rebuilt node by node from the allow-list above. When the page
+ * refuses the policy, bundled icons show the placeholder and the console says
+ * so once. No sanitizer bypass, no HTML binding.
  *
  * @example
  * ```html
@@ -262,11 +262,11 @@ export class IconComponent {
    * empty — the client takes over on hydration.
    */
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  /** The registered glyphs above this icon (3.6, AS-17): kit components' own, then the app's. */
+  /** The registered glyphs above this icon (since 3.6): kit components' own, then the app's. */
   private readonly scope = inject(LC_ICON_SCOPE, { optional: true });
   /** Keeps the server (and `whenStable()`) waiting while the kit's set loads. */
   private readonly pendingTasks = inject(PendingTasks);
-  /** Base URL of the served Tabler set, without a trailing `/` (3.42). */
+  /** Base URL of the served Tabler set, without a trailing `/` (since 3.42). */
   private readonly basePath = inject(LC_ICON_BASE_PATH).replace(/\/+$/, '');
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   /** Whether the container was written once; until then a pending icon leaves a prerendered `<svg>` alone. */
@@ -293,10 +293,10 @@ export class IconComponent {
    * - xl: 40px
    *
    * Set by the `icon-<size>` class in the component stylesheet; `lc-icon`
-   * writes no inline size (3.11.1). Another box size (3.43, e.g. 18 px in a
-   * dense rail): set the CSS hook `--lc-icon-size: 18px` on the `lc-icon`
-   * element (a class or a selector). It does not inherit, so a value on a
-   * container does not reach the icons inside; the svg's `width`/`height`
+   * writes no inline size (since 3.11.1). Another box size (since 3.43, e.g. 18
+   * px in a dense rail): set the CSS hook `--lc-icon-size: 18px` on the
+   * `lc-icon` element (a class or a selector). It does not inherit, so a value
+   * on a container does not reach the icons inside; the svg's `width`/`height`
    * attributes keep the `size`, and the drawn box follows the hook.
    * @default "md"
    */
@@ -304,8 +304,8 @@ export class IconComponent {
 
   /**
    * Icon colour. By default the icon takes the text colour of its parent
-   * (`currentColor`, through the stylesheet) and `lc-icon` renders **no
-   * `style` attribute**, so it works under a `style-src 'self'` CSP (3.11.1).
+   * (`currentColor`, through the stylesheet) and `lc-icon` renders **no `style`
+   * attribute**, so it works under a `style-src 'self'` CSP (since 3.11.1).
    *
    * Any other value, a CSS colour (`#FF5733`, `rgb(…)`) or a variable
    * (`var(--color-primary-500)`), becomes the `<svg>`'s inline `color`, set
@@ -332,11 +332,11 @@ export class IconComponent {
   readonly decorative = input<boolean>(false);
 
   /**
-   * Strict mode. When `true` and the name is not a valid icon (see
-   * {@link isValidIconName}), the component **throws** in development mode
-   * instead of only warning — useful as a CI guard to catch typos/unknown
-   * names. With `provideLcIcons(…, { unregistered: 'placeholder' })` (3.6), a
-   * kit glyph that is not registered also throws in development. No effect in
+   * Strict mode. When `true` and the name is not a valid icon (see {@link
+   * isValidIconName}), the component **throws** in development mode instead of
+   * only warning — useful as a CI guard to catch typos/unknown names. With
+   * `provideLcIcons(…, { unregistered: 'placeholder' })` (since 3.6), a kit
+   * glyph that is not registered also throws in development. No effect in
    * production builds.
    * @default false
    */
@@ -455,7 +455,7 @@ export class IconComponent {
 
       // A registered glyph first (no request; renders synchronously, offline
       // and in prerendered HTML): by the name as written, then by its alias
-      // target (G-7), nearest scope first (3.6, AS-17).
+      // target, nearest scope first (since 3.6).
       const aliasTarget = ICON_ALIASES[rawName] ?? rawName;
       const registered =
         findRegisteredGlyph(this.scope, rawName, iconVariant) ??
@@ -548,10 +548,10 @@ export class IconComponent {
   }
 
   /**
-   * A 3.5.1 inline name that no scope registered (3.6, AS-17). `'load'`
-   * renders it from the kit's lazily loaded set: synchronously once the set
-   * is there, otherwise after the chunk, with the server and `whenStable()`
-   * waiting through `PendingTasks`. `'placeholder'` never loads the set.
+   * A 3.5.1 inline name that no scope registered (since 3.6). `'load'` renders
+   * it from the kit's lazily loaded set: synchronously once the set is there,
+   * otherwise after the chunk, with the server and `whenStable()` waiting
+   * through `PendingTasks`. `'placeholder'` never loads the set.
    */
   private resolveUnregistered(
     name: string,

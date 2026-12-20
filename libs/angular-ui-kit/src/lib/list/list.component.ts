@@ -28,7 +28,7 @@ import type { AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
 /** Counter for generated row ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextListId = 0;
 
-/** Items of a `multiColumn` list cut at its headings (3.45); kit-internal. */
+/** Items of a `multiColumn` list cut at its headings (since 3.45); kit-internal. */
 interface ListColumnSegment {
   /** A heading and its rows, rendered in one `lc-list__group` wrapper. */
   grouped: boolean;
@@ -47,13 +47,13 @@ export type ListOrientation = 'vertical' | 'horizontal';
  */
 export type ListVariant = 'default' | 'card';
 
-/** Heading level of `lc-list`'s heading items (3.44). */
+/** Heading level of `lc-list`'s heading items (since 3.44). */
 export type ListHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
- * List item interface. 3.44 (usm-x row 20): the shared row states of
- * `ItemRowState` (`busy`, `disabled` with a `disabledReason`, `tooltip`),
- * `badgeTooltip`, heading items and an `indent` level.
+ * List item interface. Since 3.44: the shared row states of `ItemRowState`
+ * (`busy`, `disabled` with a `disabledReason`, `tooltip`), `badgeTooltip`,
+ * heading items and an `indent` level.
  */
 export interface ListItem extends ItemRowState {
   /** Item label text (primary line) */
@@ -86,23 +86,23 @@ export interface ListItem extends ItemRowState {
    */
   actionAriaLabel?: string;
   /**
-   * Accessible name of the row's control (3.39): the `<a>` of an `href` row,
-   * the `role="button"` row, or the split row's native button (a `clickable`
-   * row with an `action`). Include all the row's visible text in order (WCAG
-   * 2.5.3; axe `label-content-name-mismatch`), e.g. „Zu Lücken, 3 offen“ for
-   * a row that shows „Lücken“ and „3 offen“. Ignored on rows that are neither
-   * `href` nor `clickable` (a dev warning). Unset, the row's text names it;
-   * a split row then reads its parts joined by „, “ (label, subtitle,
+   * Accessible name of the row's control (since 3.39): the `<a>` of an `href`
+   * row, the `role="button"` row, or the split row's native button (a
+   * `clickable` row with an `action`). Include all the row's visible text in
+   * order (WCAG 2.5.3; axe `label-content-name-mismatch`), e.g. „Zu Lücken, 3
+   * offen“ for a row that shows „Lücken“ and „3 offen“. Ignored on rows that
+   * are neither `href` nor `clickable` (a dev warning). Unset, the row's text
+   * names it; a split row then reads its parts joined by „, “ (label, subtitle,
    * description, badge, metadata), without the action's name.
    */
   ariaLabel?: string;
   /**
-   * URL of the row link (3.16, TD-4). The row renders as an `<a>` over its
-   * full area (at least 44 px high) with real link semantics (middle click,
-   * "open in new tab"). Not rendered with `href`: `action` (no control inside
-   * a link; a dev warning). Not emitted: `itemClick` (see `linkClick`). With
-   * `disabled` the row is the plain disabled row, no link. A custom
-   * `lcListItem` template must not hold controls in `href` rows.
+   * URL of the row link (since 3.16). The row renders as an `<a>` over its full
+   * area (at least 44 px high) with real link semantics (middle click, "open in
+   * new tab"). Not rendered with `href`: `action` (no control inside a link; a
+   * dev warning). Not emitted: `itemClick` (see `linkClick`). With `disabled`
+   * the row is the plain disabled row, no link. A custom `lcListItem` template
+   * must not hold controls in `href` rows.
    */
   href?: string;
   /** Item identifier */
@@ -116,17 +116,17 @@ export interface ListItem extends ItemRowState {
    * as a badge; the tint alone is colour.
    */
   selected?: boolean;
-  /** The badge's text in the row tooltip, after the tooltip or reason and " · " (3.44). */
+  /** The badge's text in the row tooltip, after the tooltip or reason and " · " (since 3.44). */
   badgeTooltip?: string;
   /**
-   * The row is a sub-heading (3.44): its `label` as an `h2`–`h6`
-   * (`headingLevel`) inside a `role="listitem"`, no control, hover or
-   * divider; every other field but `indent` is ignored. In `multiColumn` a
-   * heading stays with its first row.
+   * The row is a sub-heading (since 3.44): its `label` as an `h2`–`h6`
+   * (`headingLevel`) inside a `role="listitem"`, no control, hover or divider;
+   * every other field but `indent` is ignored. In `multiColumn` a heading stays
+   * with its first row.
    */
   heading?: boolean;
   /**
-   * Indent level 0–4 (3.44), floored and clamped: the row starts one
+   * Indent level 0–4 (since 3.44), floored and clamped: the row starts one
    * `--lc-list-indent-step` further in per level (sm 28, md 32, lg 36 px, so a
    * child's icon lands at its parent's label). Hover, divider and focus ring
    * stay full width.
@@ -143,9 +143,9 @@ export interface ListItem extends ItemRowState {
 export type ListSize = 'sm' | 'md' | 'lg';
 
 /**
- * A plain click (or Enter) on an `href` row (3.16, TD-4): `item` is the row,
- * `event` the click. Call `event.preventDefault()` to navigate with your
- * router instead of a full page load.
+ * A plain click (or Enter) on an `href` row (since 3.16): `item` is the row,
+ * `event` the click. Call `event.preventDefault()` to navigate with your router
+ * instead of a full page load.
  */
 export interface ListLinkClickEvent {
   item: ListItem;
@@ -153,7 +153,7 @@ export interface ListLinkClickEvent {
 }
 
 /**
- * The part of a row that `focusItem()` focuses (3.34): `row`, the row's
+ * The part of a row that `focusItem()` focuses (since 3.34): `row`, the row's
  * button (`clickable`) or link (`href`), or `action`, its built-in action
  * button.
  */
@@ -169,27 +169,27 @@ export type ListItemPart = 'row' | 'action';
  * - Icon and avatar support per item
  * - Action buttons with click events
  * - Accessible with ARIA list role; `clickable` rows are keyboard-operable
- * - `ListItem.href` rows are real links over the full row (3.16, TD-4);
+ * - `ListItem.href` rows are real links over the full row (since 3.16);
  *   `linkClick` hands plain clicks to your router
- * - `focusItem(id, part)` (3.34): moves the focus to a row's button or link,
- *   or to its action, e.g. when the sheet that action opened closes
+ * - `focusItem(id, part)` (since 3.34): moves the focus to a row's button or
+ *   link, or to its action, e.g. when the sheet that action opened closes
  *   (WCAG 2.4.3)
- * - `showChevron` (3.36): a decorative chevron at the end of every
- *   `clickable` or `href` row; 3.54 (request 075): also after the content of
- *   an `lcListItem` template
- * - `reserveChevron` (3.60): rows without a chevron keep its room, hidden, so
- *   mixed `href` and plain rows end at one edge
- * - 3.37: a `clickable` row with an `action` holds a native button stretched
- *   over the row (named by the row) beside its action, so no control sits
- *   inside another (WCAG 4.1.2); one Tab stop for the row, then the action
- * - 3.44 (usm-x row 20): per-row `busy` (spinner, `aria-busy`, no
- *   activation; the built-in action shows `loading`), a `tooltip` and a
- *   `badgeTooltip` on the row's focus target, `disabledReason` (the disabled
- *   row stays focusable and its reason is the tooltip), heading items
- *   (`heading`, `headingLevel`), an `indent` level, and `multiColumn` (one
- *   list flows into columns; rows never split, a heading stays with its first
- *   row). CSS hooks: `--lc-list-column-width` (18rem), `--lc-list-column-gap`
- *   (`--spacing-6`), `--lc-list-indent-step` (sm 28 / md 32 / lg 36 px)
+ * - `showChevron` (since 3.36): a decorative chevron at the end of every
+ *   `clickable` or `href` row; since 3.54: also after the content of an
+ *   `lcListItem` template
+ * - `reserveChevron` (since 3.60): rows without a chevron keep its room,
+ *   hidden, so mixed `href` and plain rows end at one edge
+ * - Since 3.37: a `clickable` row with an `action` holds a native button
+ *   stretched over the row (named by the row) beside its action, so no control
+ *   sits inside another (WCAG 4.1.2); one Tab stop for the row, then the action
+ * - Since 3.44: per-row `busy` (spinner, `aria-busy`, no activation; the
+ *   built-in action shows `loading`), a `tooltip` and a `badgeTooltip` on the
+ *   row's focus target, `disabledReason` (the disabled row stays focusable and
+ *   its reason is the tooltip), heading items (`heading`, `headingLevel`), an
+ *   `indent` level, and `multiColumn` (one list flows into columns; rows never
+ *   split, a heading stays with its first row). CSS hooks:
+ *   `--lc-list-column-width` (18rem), `--lc-list-column-gap` (`--spacing-6`),
+ *   `--lc-list-indent-step` (sm 28 / md 32 / lg 36 px)
  *
  * @example
  * ```html
@@ -237,8 +237,8 @@ export class ListComponent {
   clickable = input<boolean>(false);
 
   /**
-   * Clamp each item's `description` to two lines (3.2). Set `false` for
-   * reading text that must show in full (3.3, G-11).
+   * Clamp each item's `description` to two lines (since 3.2). Set `false` for
+   * reading text that must show in full (since 3.3).
    * @default true
    */
   clampDescription = input<boolean>(true);
@@ -250,69 +250,68 @@ export class ListComponent {
   actionVariant = input<ButtonVariant>('ghost');
 
   /**
-   * Size of the built-in row action: `xs` (3.2, about 25 px) … `lg` (48.5 px,
-   * the 44 px touch target).
+   * Size of the built-in row action: `xs` (since 3.2, about 25 px) … `lg` (48.5
+   * px, the 44 px touch target).
    * @default 'xs'
    */
   actionSize = input<ButtonSize>('xs');
 
   /**
    * Ends every row that opens something, a `clickable` row or an `href` row,
-   * with the kit's `chevron-right` (20 px, `--color-text-tertiary`) (3.36,
-   * quellen row 3). The chevron sits at the row's end, after its badge,
-   * metadata and action, or after the content of an `lcListItem` template
-   * (3.54). It is centred on the row, at the row's end padding (`sm` 12,
-   * `md` 16, `lg` 20 px). Decorative: hidden from screen readers. Plain rows
-   * get none. A template that draws its own chevron must drop it when it sets
-   * `showChevron`, or the row shows two. Row height, target size, focus
-   * ring, badge and `actionClick` don't change.
+   * with the kit's `chevron-right` (20 px, `--color-text-tertiary`)
+   * (since 3.36). The chevron sits at the row's end, after its badge, metadata
+   * and action, or after the content of an `lcListItem` template (since 3.54).
+   * It is centred on the row, at the row's end padding (`sm` 12, `md` 16, `lg`
+   * 20 px). Decorative: hidden from screen readers. Plain rows get none. A
+   * template that draws its own chevron must drop it when it sets
+   * `showChevron`, or the row shows two. Row height, target size, focus ring,
+   * badge and `actionClick` don't change.
    * @default false
    */
   showChevron = input<boolean>(false);
 
   /**
-   * Keeps the chevron's room empty at the end of rows that show none (3.60,
-   * finance-intelligence services row 1), so in a list that mixes `href` and
-   * plain rows every row, and the amount an `lcListItem` template ends with,
-   * ends at one edge. Only with `showChevron`. The room is the same 20 px icon
-   * and row gap, hidden (`visibility: hidden`): no text, no focus, nothing
-   * read, no pointer target.
+   * Keeps the chevron's room empty at the end of rows that show none
+   * (since 3.60), so in a list that mixes `href` and plain rows every row, and
+   * the amount an `lcListItem` template ends with, ends at one edge. Only with
+   * `showChevron`. The room is the same 20 px icon and row gap, hidden
+   * (`visibility: hidden`): no text, no focus, nothing read, no pointer target.
    * @default false
    */
   reserveChevron = input<boolean>(false);
 
   /**
-   * Read after the text of a row whose `ListItem.busy` is true (3.44); rows
-   * with an `aria-label` get ", <busyLabel>" appended to it. German: „Wird
+   * Read after the text of a row whose `ListItem.busy` is true (since 3.44);
+   * rows with an `aria-label` get ", <busyLabel>" appended to it. German: „Wird
    * geladen“.
    * @default 'Loading'
    */
   busyLabel = input<string>('Loading');
 
   /**
-   * Level of the heading items (`ListItem.heading`, 3.44): `h2`–`h6`, so the
-   * list fits the page's outline.
+   * Level of the heading items (`ListItem.heading`, since 3.44): `h2`–`h6`, so
+   * the list fits the page's outline.
    * @default 3
    */
   headingLevel = input<ListHeadingLevel>(3);
 
   /**
-   * A vertical list flows into as many columns as fit (3.44), each at least
-   * `--lc-list-column-width` (default 18rem) wide, `--lc-list-column-gap`
+   * A vertical list flows into as many columns as fit (since 3.44), each at
+   * least `--lc-list-column-width` (default 18rem) wide, `--lc-list-column-gap`
    * (default `--spacing-6`) apart. Rows never split, and a heading item stays
-   * with its first row. 3.45: a heading and its rows stay together in one
-   * column (a plain wrapper without a role), no column ends with a divider,
-   * and the corners are not clipped. Reading order is the DOM order, down
-   * each column. Ignored in `horizontal`.
+   * with its first row. Since 3.45: a heading and its rows stay together in one
+   * column (a plain wrapper without a role), no column ends with a divider, and
+   * the corners are not clipped. Reading order is the DOM order, down each
+   * column. Ignored in `horizontal`.
    * @default false
    */
   multiColumn = input<boolean>(false);
 
   /**
-   * 3.45 (backlog 064-n4): in columns with heading items, the items cut at
-   * each heading: a heading and its rows form one group (`grouped`); rows
-   * before the first heading stay list children. `null`: no columns or no
-   * heading, the rows render as before.
+   * Since 3.45: in columns with heading items, the items cut at each heading: a
+   * heading and its rows form one group (`grouped`); rows before the first
+   * heading stay list children. `null`: no columns or no heading, the rows
+   * render as before.
    */
   protected readonly columnSegments = computed<readonly ListColumnSegment[] | null>(() => {
     if (!this.multiColumn() || this.orientation() !== 'vertical') return null;
@@ -334,7 +333,7 @@ export class ListComponent {
 
   /**
    * A plain click (or Enter) on an `href` row: primary button, no
-   * Ctrl/Cmd/Shift/Alt (3.16, TD-4). Emitted before the browser follows the
+   * Ctrl/Cmd/Shift/Alt (since 3.16). Emitted before the browser follows the
    * link; call `event.preventDefault()` and navigate with your router for an
    * in-app route (`router.navigateByUrl(item.href)`). The kit never prevents
    * the default; modifier and middle clicks are never emitted, so "open in new
@@ -358,7 +357,7 @@ export class ListComponent {
         if (this.isLinkRow(item) && item.action) {
           console.warn(`[lc-list] item "${item.label}" has href and action: the action is not rendered inside a link`);
         }
-        // 3.39 (request 059, AC-16): a plain row has no control to name.
+        // Since 3.39: a plain row has no control to name.
         if (this.ariaLabelOf(item) && !item.href && !this.clickable()) {
           console.warn(`lc-list: ariaLabel names only href or clickable rows; "${item.label}" is neither.`);
         }
@@ -368,11 +367,11 @@ export class ListComponent {
 
   /**
    * Moves the focus into the row of the first item with this `id` after the
-   * next render (3.34). `'row'`: the row's button (`clickable`) or link
+   * next render (since 3.34). `'row'`: the row's button (`clickable`) or link
    * (`href`). `'action'`: its built-in action button. Does nothing for an
    * unknown `id`, for a row without that part (a plain row, a disabled row for
-   * `'row'`, no `action`, an `lcListItem` template's own controls), or when
-   * the list is destroyed first. A second call before that render replaces the
+   * `'row'`, no `action`, an `lcListItem` template's own controls), or when the
+   * list is destroyed first. A second call before that render replaces the
    * first.
    * @param id The `ListItem.id` of the row.
    * @param part Which part of the row gets the focus.
@@ -383,8 +382,8 @@ export class ListComponent {
       () => {
         this.pendingItemFocus = undefined;
         const index = (this.items() ?? []).findIndex((item) => item.id === id);
-        // One `role="listitem"` element per item, a list child or (3.45, in
-        // columns) a child of a heading's group wrapper.
+        // One `role="listitem"` element per item, a list child or (since 3.45,
+        // in columns) a child of a heading's group wrapper.
         const rows = this.listEl()?.nativeElement.querySelectorAll(':scope > [role=listitem], :scope > .lc-list__group > [role=listitem]');
         const row = index < 0 ? null : rows?.item(index);
         // querySelector skips the row element itself, so a plain row matches nothing.
@@ -403,22 +402,22 @@ export class ListComponent {
   private readonly uid = `lc-list-${nextListId++}`;
 
   /**
-   * Id of row `index` of a `clickable` row with an `action` (3.37). Since
-   * 3.39 the row's button is named by `aria-label` (`splitRowName`), not by
-   * this id; the id stays on the row.
+   * Id of row `index` of a `clickable` row with an `action` (since 3.37).
+   * Since 3.39 the row's button is named by `aria-label` (`splitRowName`), not
+   * by this id; the id stays on the row.
    */
   protected rowId(index: number): string {
     return `${this.uid}-row-${index}`;
   }
 
-  /** The item's `ariaLabel`, trimmed; null (no attribute) when unset or blank (3.39). */
+  /** The item's `ariaLabel`, trimmed; null (no attribute) when unset or blank (since 3.39). */
   protected ariaLabelOf(item: ListItem): string | null {
     return typeof item.ariaLabel === 'string' ? item.ariaLabel.trim() || null : null;
   }
 
   /**
    * The space each text part of a row starts with when the row has an
-   * `ariaLabel` (3.39, AC-14): it gives the row's visible text word breaks
+   * `ariaLabel` (since 3.39): it gives the row's visible text word breaks
    * („Lücken 3 offen“), so a name that holds that text passes axe
    * `label-content-name-mismatch` (WCAG 2.5.3). It starts a flex item's line
    * and renders nothing. `''` without `ariaLabel`: the text is that of 3.38.
@@ -428,9 +427,9 @@ export class ListComponent {
   }
 
   /**
-   * Name of a split row's button (3.39, AC-14, folds 057-n5): `ariaLabel`, or
-   * the row's text parts joined by „, “, so they don't run together and the
-   * action (its own control) is not part of it.
+   * Name of a split row's button (since 3.39): `ariaLabel`, or the row's text
+   * parts joined by „, “, so they don't run together and the action (its own
+   * control) is not part of it.
    */
   protected splitRowName(item: ListItem): string {
     return (
@@ -448,14 +447,14 @@ export class ListComponent {
   }
 
   /**
-   * Whether a row ends with the chevron (3.36): `showChevron` on a
-   * `clickable` or `href` row; 3.54 (request 075): also a template row.
+   * Whether a row ends with the chevron (since 3.36): `showChevron` on a
+   * `clickable` or `href` row; since 3.54: also a template row.
    */
   protected hasChevron(item: ListItem): boolean {
     return this.showChevron() && (this.clickable() || !!item.href);
   }
 
-  /** Whether a row without a chevron keeps its room, hidden (3.60, `reserveChevron`). */
+  /** Whether a row without a chevron keeps its room, hidden (since 3.60, `reserveChevron`). */
   protected reservesChevron(item: ListItem): boolean {
     return this.reserveChevron() && this.showChevron() && !this.hasChevron(item);
   }
@@ -497,7 +496,7 @@ export class ListComponent {
 
     if (item.disabled) {
       classes.push('lc-list__item--disabled');
-      // 3.44: a disabled row with a reason stays hoverable and focusable.
+      // Since 3.44: a disabled row with a reason stays hoverable and focusable.
       if (item.disabledReason) classes.push('lc-list__item--has-reason');
     }
 
@@ -517,49 +516,49 @@ export class ListComponent {
     return classes.join(' ');
   }
 
-  /** The indent level 0–4, floored and clamped (3.44). */
+  /** The indent level 0–4, floored and clamped (since 3.44). */
   protected indentOf(item: ListItem): number {
     const n = Math.floor(Number(item.indent) || 0);
     return Math.max(0, Math.min(4, n));
   }
 
-  /** Classes of a heading item (3.44). */
+  /** Classes of a heading item (since 3.44). */
   protected headingClasses(item: ListItem): string {
     const indent = this.indentOf(item);
     return indent ? `lc-list__heading-item lc-list__indent-${indent}` : 'lc-list__heading-item';
   }
 
-  /** Busy or disabled (3.44): `aria-disabled`, activation ignored. */
+  /** Busy or disabled (since 3.44): `aria-disabled`, activation ignored. */
   protected isBlocked(item: ListItem): boolean {
     return !!item.busy || !!item.disabled;
   }
 
-  /** A disabled row leaves the tab order unless it has a reason (3.44). */
+  /** A disabled row leaves the tab order unless it has a reason (since 3.44). */
   protected isUnreachable(item: ListItem): boolean {
     return !!item.disabled && !item.disabledReason;
   }
 
   /**
-   * The row tooltip (3.44): `disabledReason` while disabled, else `tooltip`,
-   * then `badgeTooltip` after " · ". Empty: no tooltip.
+   * The row tooltip (since 3.44): `disabledReason` while disabled, else
+   * `tooltip`, then `badgeTooltip` after " · ". Empty: no tooltip.
    */
   protected rowTooltip(item: ListItem): string {
     const main = item.disabled ? (item.disabledReason ?? '') : (item.tooltip ?? '');
     return [main, item.badgeTooltip ?? ''].filter(Boolean).join(' · ');
   }
 
-  /** A plain row with a tooltip or a reason is a tab stop, so the tooltip is reachable by keyboard (3.44). */
+  /** A plain row with a tooltip or a reason is a tab stop, so the tooltip is reachable by keyboard (since 3.44). */
   protected plainRowTabindex(item: ListItem): number | null {
     return this.rowTooltip(item) ? 0 : null;
   }
 
-  /** The row's `aria-label` (3.44): `ariaLabel`, with ", <busyLabel>" while busy. */
+  /** The row's `aria-label` (since 3.44): `ariaLabel`, with ", <busyLabel>" while busy. */
   protected rowAriaLabel(item: ListItem): string | null {
     const label = this.ariaLabelOf(item);
     return label && item.busy ? `${label}, ${this.busyLabel()}` : label;
   }
 
-  /** The split row button's name (3.44): its parts, with ", <busyLabel>" while busy. */
+  /** The split row button's name (since 3.44): its parts, with ", <busyLabel>" while busy. */
   protected splitRowLabel(item: ListItem): string {
     const name = this.splitRowName(item);
     return item.busy ? `${name}, ${this.busyLabel()}` : name;
@@ -570,13 +569,13 @@ export class ListComponent {
     return !!item.busy && !this.ariaLabelOf(item) && !(this.clickable() && item.action && !this.isLinkRow(item));
   }
 
-  /** Classes of the busy spinner's slot: the avatar's box, the icon's box, or the spinner alone (3.44). */
+  /** Classes of the busy spinner's slot: the avatar's box, the icon's box, or the spinner alone (since 3.44). */
   protected busyClasses(item: ListItem): string {
     if (item.avatar) return 'lc-list__busy lc-list__busy--avatar';
     return item.icon ? 'lc-list__busy lc-list__busy--icon' : 'lc-list__busy';
   }
 
-  /** CSS classes of an item's avatar (member colour, LK-7). */
+  /** CSS classes of an item's avatar (member colour). */
   protected avatarClasses(item: ListItem): string {
     const color = item.avatarColor;
     return color && color !== 'default'
@@ -588,7 +587,7 @@ export class ListComponent {
    * Handle item click
    */
   onItemClick(item: ListItem): void {
-    // 3.44: a busy row ignores activation too.
+    // Since 3.44: a busy row ignores activation too.
     if (!item.disabled && !item.busy) {
       this.itemClick.emit(item);
     }
@@ -618,7 +617,7 @@ export class ListComponent {
    * The default (following the link) is left to the browser and the consumer.
    */
   protected onLinkClick(event: MouseEvent, item: ListItem): void {
-    // 3.44: a busy link row doesn't navigate and emits nothing.
+    // Since 3.44: a busy link row doesn't navigate and emits nothing.
     if (item.busy) {
       event.preventDefault();
       return;

@@ -2,9 +2,9 @@ import { Directive, TemplateRef, inject, input } from '@angular/core';
 import type { MenuItem } from './menu.component';
 
 /**
- * Context of an `ng-template[lcMenuControl]` (3.50, usm-x row 77): the entry
- * (`let-item`) and the id of the row's label (`let-labelId="labelId"`), for
- * the control's `aria-labelledby`.
+ * Context of an `ng-template[lcMenuControl]` (since 3.50): the entry
+ * (`let-item`) and the id of the row's label (`let-labelId="labelId"`), for the
+ * control's `aria-labelledby`.
  */
 export interface MenuControlContext {
   $implicit: MenuItem;
@@ -12,10 +12,10 @@ export interface MenuControlContext {
 }
 
 /**
- * Fills a control row of an `inline` `lc-menu` (3.50, usm-x row 77): put it
- * inside the `lc-menu` and name it like the entry's `MenuItem.control`. The
- * row sits outside `role="menu"` (a radio group, a switch or a toggle group
- * may not be a menu item), with the entry's `label` before the control.
+ * Fills a control row of an `inline` `lc-menu` (since 3.50): put it inside the
+ * `lc-menu` and name it like the entry's `MenuItem.control`. The row sits
+ * outside `role="menu"` (a radio group, a switch or a toggle group may not be a
+ * menu item), with the entry's `label` before the control.
  *
  * @example
  * ```html

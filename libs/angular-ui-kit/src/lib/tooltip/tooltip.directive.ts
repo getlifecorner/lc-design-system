@@ -57,7 +57,7 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 })
 export class TooltipContentComponent {
   content = '';
-  /** 3.51 (request 072, backlog 071-n8): the hidden description text; `''`: no element. */
+  /** Since 3.51: the hidden description text; `''`: no element. */
   description = '';
   /** Id of the hidden description element. */
   descriptionId = '';
@@ -109,8 +109,8 @@ const FALLBACKS: Record<TooltipPosition, TooltipPosition[]> = {
 };
 
 /**
- * What the tooltip describes (3.32, request 051): the host when it matches,
- * else the first element inside it that does (`lc-button`'s `<button>`).
+ * What the tooltip describes (since 3.32): the host when it matches, else the
+ * first element inside it that does (`lc-button`'s `<button>`).
  */
 const CONTROL =
   'a[href], button, input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -121,12 +121,12 @@ const CONTROL =
  * the preferred one does not fit the viewport, and can be dismissed with
  * Escape (WCAG 1.4.13).
  *
- * The tooltip takes the `lang` of the host's closest `[lang]` (3.31).
+ * The tooltip takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
  * Shows on hover and on keyboard focus of the host or of an element inside it
- * (3.32). On a wrapper such as `lc-button`, the tooltip describes and anchors
- * to the wrapped `<button>`. On a host with several controls, the one that
- * has focus is described (3.33); on hover, the first.
+ * (since 3.32). On a wrapper such as `lc-button`, the tooltip describes and
+ * anchors to the wrapped `<button>`. On a host with several controls, the one
+ * that has focus is described (since 3.33); on hover, the first.
  *
  * @example
  * ```html
@@ -172,13 +172,13 @@ export class TooltipDirective implements OnDestroy {
   tooltipDisabled = input<boolean>(false);
 
   /**
-   * 3.51 (request 072, backlog 071-n8): the described element's accessible
-   * description while the tooltip shows, instead of the visible text. Use it
-   * when the visible text repeats the element's name (a cut label shown in
-   * full before the hint), so the name is not heard twice. The visible text
-   * stays `lcTooltip`; `aria-describedby` points at a hidden element inside
-   * the tooltip (`{tooltipId}-description`) that holds this text.
-   * `''`: the visible text describes, as before.
+   * Since 3.51: the described element's accessible description while the
+   * tooltip shows, instead of the visible text. Use it when the visible text
+   * repeats the element's name (a cut label shown in full before the hint), so
+   * the name is not heard twice. The visible text stays `lcTooltip`;
+   * `aria-describedby` points at a hidden element inside the tooltip
+   * (`{tooltipId}-description`) that holds this text. `''`: the visible text
+   * describes, as before.
    * @default ''
    */
   tooltipDescription = input<string>('');
@@ -190,7 +190,7 @@ export class TooltipDirective implements OnDestroy {
    */
   readonly tooltipId = `lc-tooltip-${++TooltipDirective.nextId}`;
 
-  /** 3.51: id of the hidden description element (with `tooltipDescription`). */
+  /** Since 3.51: id of the hidden description element (with `tooltipDescription`). */
   private readonly descriptionId = `${this.tooltipId}-description`;
 
   /** The id `aria-describedby` points at while shown: the tooltip, or its hidden description. */
@@ -238,15 +238,15 @@ export class TooltipDirective implements OnDestroy {
   }
 
   /**
-   * 3.32 (request 051, 050-f3): `focus` does not bubble, so focus on an
-   * element inside the host (`lc-button`'s `<button>`) arrives as `focusin`.
-   * The host's own focus is handled by `onFocus`, so it is skipped here.
+   * Since 3.32: `focus` does not bubble, so focus on an element inside the host
+   * (`lc-button`'s `<button>`) arrives as `focusin`. The host's own focus is
+   * handled by `onFocus`, so it is skipped here.
    */
   @HostListener('focusin', ['$event'])
   onFocusIn(event: FocusEvent): void {
     if (event.target === this.elementRef.nativeElement) return;
-    // 3.33 (request 052, 051-n1): focus moved to another control inside the
-    // host while the tooltip shows: that control is described now.
+    // Since 3.33: focus moved to another control inside the host while the
+    // tooltip shows: that control is described now.
     const target = event.target as HTMLElement | null;
     if (this.tooltipRef && target?.matches?.(CONTROL) && target !== this.describedEl) {
       this.removeDescribedBy();
@@ -280,15 +280,15 @@ export class TooltipDirective implements OnDestroy {
     }
 
     if (!this.tooltipRef && this.overlayRef) {
-      // Resolved at every show: the wrapped control is described, and it is
-      // the anchor when it is the host's only child (3.32, request 051)
+      // Resolved at every show: the wrapped control is described, and it is the
+      // anchor when it is the host's only child (since 3.32)
       const control = this.resolveControl();
       this.positionStrategy?.setOrigin(this.resolveAnchor(control));
 
       const portal = new ComponentPortal(TooltipContentComponent, this.viewContainerRef);
       this.tooltipRef = this.overlayRef.attach(portal) as ComponentRef<TooltipContentComponent>;
       this.tooltipRef.instance.content = this.lcTooltip();
-      // 3.51 (071-n8): a separate description, read once per show as the text
+      // Since 3.51: a separate description, read once per show as the text
       const description = this.tooltipDescription();
       this.tooltipRef.instance.description = description;
       this.tooltipRef.instance.descriptionId = this.descriptionId;
@@ -382,9 +382,9 @@ export class TooltipDirective implements OnDestroy {
       .withPositions(this.getPositions());
     this.positionStrategy = positionStrategy;
 
-    // 3.61 (request 085, 084-B1): after every placement (open, flip, scroll,
-    // resize) keep the panel inside the viewport. The CDK's push can leave a
-    // panel past the edge (large text on a phone); its own transform stays.
+    // Since 3.61: after every placement (open, flip, scroll, resize)
+    // keep the panel inside the viewport. The CDK's push can leave a panel past
+    // the edge (large text on a phone); its own transform stays.
     const apply = positionStrategy.apply.bind(positionStrategy);
     positionStrategy.apply = () => {
       // The CDK measures the pane without the last clamp
@@ -408,9 +408,9 @@ export class TooltipDirective implements OnDestroy {
 
   /**
    * Moves the pane back inside the viewport when the panel ends past an edge,
-   * with the CSS `translate` property on top of the CDK's placement (rounded
-   * up to 0.5 px, never past the opposite edge). A panel that fits leaves the
-   * pane's style exactly as the CDK set it (3.61, request 085, 084-B1).
+   * with the CSS `translate` property on top of the CDK's placement (rounded up
+   * to 0.5 px, never past the opposite edge). A panel that fits leaves the
+   * pane's style exactly as the CDK set it (since 3.61).
    */
   private clampToViewport(): void {
     const pane = this.overlayRef?.overlayElement;
@@ -441,9 +441,9 @@ export class TooltipDirective implements OnDestroy {
   }
 
   /**
-   * The described element: the host if it is a control, else the control
-   * inside it that has focus (3.33, request 052, 051-n1: a host with several
-   * controls), else the first control inside it, else the host.
+   * The described element: the host if it is a control, else the control inside
+   * it that has focus (since 3.33, a host with several controls), else the
+   * first control inside it, else the host.
    */
   private resolveControl(): HTMLElement {
     const host = this.elementRef.nativeElement;

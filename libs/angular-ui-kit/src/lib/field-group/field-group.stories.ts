@@ -43,11 +43,11 @@ export default meta;
 type Story = StoryObj<FieldGroupComponent>;
 
 export const Default: Story = {
-  args: { label: 'Full Name', value: 'Sarah Connor' },
+  args: { label: 'Full Name', value: 'Clara Bennett' },
 };
 
 export const WithIcon: Story = {
-  args: { label: 'Email', value: 'sarah.connor@example.com', icon: 'envelope' },
+  args: { label: 'Email', value: 'clara.bennett@example.com', icon: 'envelope' },
 };
 
 export const Compact: Story = {
@@ -60,8 +60,8 @@ export const UserProfile: Story = {
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
         <h4 style="margin: 0; font-weight: 600;">Account Details</h4>
-        <lc-field-group label="Full Name" value="Sarah Connor" icon="user"></lc-field-group>
-        <lc-field-group label="Email" value="sarah.connor@example.com" icon="envelope"></lc-field-group>
+        <lc-field-group label="Full Name" value="Clara Bennett" icon="user"></lc-field-group>
+        <lc-field-group label="Email" value="clara.bennett@example.com" icon="envelope"></lc-field-group>
         <lc-field-group label="Phone" value="+1 (555) 123-4567" icon="phone"></lc-field-group>
         <lc-field-group label="Location" value="Los Angeles, CA" icon="map-pin"></lc-field-group>
         <lc-field-group label="Member Since" value="January 2023" icon="calendar"></lc-field-group>

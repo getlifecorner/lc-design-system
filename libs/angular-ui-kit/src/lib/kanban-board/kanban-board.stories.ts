@@ -52,27 +52,27 @@ export const Default: Story = {
       {
         id: 'todo', title: 'To Do', color: '#3b82f6', limit: 5,
         cards: [
-          { id: '4', title: 'Implement auth flow', priority: 'critical', labels: [{ text: 'Backend', color: '#fef3c7' }], assignee: 'Alice' },
-          { id: '5', title: 'Setup CI/CD', priority: 'medium', assignee: 'Bob' },
+          { id: '4', title: 'Implement auth flow', priority: 'critical', labels: [{ text: 'Backend', color: '#fef3c7' }], assignee: 'Marlene' },
+          { id: '5', title: 'Setup CI/CD', priority: 'medium', assignee: 'Ben' },
         ],
       },
       {
         id: 'progress', title: 'In Progress', color: '#f59e0b', limit: 3,
         cards: [
-          { id: '6', title: 'API endpoints', description: 'REST API for user management', priority: 'high', assignee: 'Charlie' },
+          { id: '6', title: 'API endpoints', description: 'REST API for user management', priority: 'high', assignee: 'Aylin' },
         ],
       },
       {
         id: 'review', title: 'Review', color: '#8b5cf6', limit: 2,
         cards: [
-          { id: '7', title: 'Landing page', priority: 'medium', assignee: 'Diana', labels: [{ text: 'Frontend', color: '#d1fae5' }] },
+          { id: '7', title: 'Landing page', priority: 'medium', assignee: 'Jonas', labels: [{ text: 'Frontend', color: '#d1fae5' }] },
         ],
       },
       {
         id: 'done', title: 'Done', color: '#22c55e',
         cards: [
-          { id: '8', title: 'Project setup', assignee: 'Alice' },
-          { id: '9', title: 'Database schema', assignee: 'Bob' },
+          { id: '8', title: 'Project setup', assignee: 'Marlene' },
+          { id: '9', title: 'Database schema', assignee: 'Ben' },
         ],
       },
     ],
@@ -146,7 +146,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--color-primary-500`, 2 px inside the card edge (4.36:1 light, 9.12:1 dark on the card, in any column; the 20 % halo it replaces measured 1.28:1), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--color-primary-500`, 2 px inside the card edge (4.36:1 light, 9.12:1 dark on the card, in any column; the 20 % halo it replaces measured 1.28:1), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

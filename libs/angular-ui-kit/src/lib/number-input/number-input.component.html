@@ -33,7 +33,7 @@
       (blur)="onBlur()"
     />
     @if (suffix()) {
-      <!-- The visible unit (3.29): not read; the field's description says it once. A press focuses the field. -->
+      <!-- The visible unit (since 3.29): not read; the field's description says it once. A press focuses the field. -->
       <span class="number-input__suffix" aria-hidden="true" (mousedown)="focusField($event)">{{ suffix() }}</span>
     }
     @if (showSteppers()) {

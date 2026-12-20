@@ -44,7 +44,7 @@
       <ng-content select="[slot='actions']" />
     </div>
     @if (!hasProjectedActions() && actionsStyle() === 'equal') {
-      <!-- Two answers of the same weight (3.16, BA-5): the primary first, both outline in the primary tone. -->
+      <!-- Two answers of the same weight (since 3.16): the primary first, both outline in the primary tone. -->
       @if (showLink()) {
         <a
           class="btn btn-secondary btn-{{ actionSize() }} lc-next-step-card__link"
@@ -84,7 +84,7 @@
         </lc-button>
       }
     } @else if (!hasProjectedActions()) {
-      <!-- 3.61 (ST-8): inline puts the secondary before the primary; stacked after it (primary first). -->
+      <!-- Since 3.61: inline puts the secondary before the primary; stacked after it (primary first). -->
       @if (secondaryLabel() && actionsLayout() !== 'stacked') {
         <ng-container *ngTemplateOutlet="secondaryButton" />
       }

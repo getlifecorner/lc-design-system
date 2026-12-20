@@ -25,10 +25,10 @@ export interface DescriptionListItem {
   /** Label shown on the term side of the row. */
   term: string;
   /**
-   * Muted lines under the term, inside the term (3.60, finance-intelligence
-   * datenlandkarte-build row 1), e.g. the role of a source under its name. The
-   * value stays on the term's first line; a line wraps inside the term's
-   * share. Read after the term, before the value. Empty or missing: as before.
+   * Muted lines under the term, inside the term (since 3.60), e.g. the role of
+   * a source under its name. The value stays on the term's first line; a line
+   * wraps inside the term's share. Read after the term, before the value. Empty
+   * or missing: as before.
    * @default undefined
    */
   termLines?: readonly string[];
@@ -43,13 +43,12 @@ export interface DescriptionListItem {
   /** Optional link — renders the value as an anchor. */
   href?: string;
   /**
-   * Opens `href` in a new tab (3.49, finance-intelligence vertraege row 1):
-   * `target="_blank"`, `rel="noopener noreferrer"`, a decorative
-   * `external-link` icon 4 px after the value's last word (1em, the link's
-   * colour, registered by the kit, never alone on a line) and the list's
-   * `externalLinkHint` read after the value. Ignored without `href`. In a
-   * `clickable` row the row button's name (term and value) includes the hint
-   * too.
+   * Opens `href` in a new tab (since 3.49): `target="_blank"`, `rel="noopener
+   * noreferrer"`, a decorative `external-link` icon 4 px after the value's last
+   * word (1em, the link's colour, registered by the kit, never alone on a line)
+   * and the list's `externalLinkHint` read after the value.
+   * Ignored without `href`. In a `clickable` row the row button's name (term
+   * and value) includes the hint too.
    * @default false
    */
   external?: boolean;
@@ -63,72 +62,69 @@ export interface DescriptionListItem {
   /** Optional visual emphasis for the value. @default 'default' */
   emphasis?: DescriptionListEmphasis;
   /**
-   * Shows the value as an `lc-badge` (3.36, quellen row 2): rounded, `sm` in
-   * an md list, `xs` in an sm list. A `value` that is empty or the same word
-   * (trimmed, any case) is not shown; another value stays as text before the
-   * badge („1“ [Freigegeben]), and `href` or `datetime` wrap that text only.
-   * Term and value stay one `dt`/`dd` pair, read as „term, badge“.
+   * Shows the value as an `lc-badge` (since 3.36): rounded, `sm` in an md list,
+   * `xs` in an sm list. A `value` that is empty or the same word (trimmed, any
+   * case) is not shown; another value stays as text before the badge („1“
+   * [Freigegeben]), and `href` or `datetime` wrap that text only. Term and
+   * value stay one `dt`/`dd` pair, read as „term, badge“.
    */
   badge?: string;
   /** Variant of the `badge`, as `lc-badge`. @default 'default' */
   badgeVariant?: BadgeVariant;
   /**
    * Kit icon name (`lc-icon`'s `name`), drawn before the `badge`'s word as
-   * `lc-badge`'s `icon` (3.54, finance-intelligence designsprache-2 row 3):
-   * 1em square in the badge's ink, with `--lc-badge-gap` (0.4em) before the
-   * word, in every layout and size. Decorative, so the word must name the
-   * state (read „Herkunft, Freigegeben“). Ignored without `badge`. Register
-   * it as for any `lc-icon`.
+   * `lc-badge`'s `icon` (since 3.54): 1em square in the badge's ink, with
+   * `--lc-badge-gap` (0.4em) before the word, in every layout and size.
+   * Decorative, so the word must name the state (read „Herkunft, Freigegeben“).
+   * Ignored without `badge`. Register it as for any `lc-icon`.
    * @default undefined
    */
   badgeIcon?: string;
   /**
    * Kit icon name (`lc-icon`'s `name`), drawn before the value on its first
-   * line, in the value's colour and at the size of its text (1em) (3.46,
-   * finance-intelligence kosten row 3). Always decorative (`aria-hidden`), so
-   * the value's text must say what the icon shows („6,7 % über Budget“ with
-   * `arrow-up`). It is not part of a link and comes before a badge. Register
-   * it as for any `lc-icon`. 3.62: `iconLabel` names it instead.
+   * line, in the value's colour and at the size of its text (1em) (since 3.46).
+   * Always decorative (`aria-hidden`), so the value's text must say what the
+   * icon shows („6,7 % über Budget“ with `arrow-up`). It is not part of a link
+   * and comes before a badge. Register it as for any `lc-icon`. Since 3.62:
+   * `iconLabel` names it instead.
    * @default undefined
    */
   icon?: string;
   /**
-   * Accessible name of `icon` (3.62, finance-intelligence fragen row 14),
-   * e.g. „von der KI berechnet“: the icon is then announced before the value
-   * (`role="img"` with this `aria-label` on the `lc-icon`, in the prerendered
-   * HTML) and in a clickable row's name. Unset, empty or whitespace: decorative
-   * as before. Ignored without `icon`, with `statusTone` (which replaces the
-   * icon) and on a `total` with `values`. The look doesn't change.
+   * Accessible name of `icon` (since 3.62), e.g. „von der KI berechnet“: the
+   * icon is then announced before the value (`role="img"` with this
+   * `aria-label` on the `lc-icon`, in the prerendered HTML) and in a clickable
+   * row's name. Unset, empty or whitespace: decorative as before. Ignored
+   * without `icon`, with `statusTone` (which replaces the icon) and on a
+   * `total` with `values`. The look doesn't change.
    * @default undefined
    */
   iconLabel?: string;
   /**
-   * The sum item (3.36, app-shell row 2): a rule above and a double rule
-   * below (`--color-field-border`), term and value semibold with tabular
-   * figures; its `emphasis` is ignored. `totalAriaLabel` is read before its
-   * term. Usually the last item.
+   * The sum item (since 3.36): a rule above and a double rule below
+   * (`--color-field-border`), term and value semibold with tabular figures; its
+   * `emphasis` is ignored. `totalAriaLabel` is read before its term. Usually
+   * the last item.
    * @default false
    */
   total?: boolean;
   /**
    * Lines of a `total` item, one per sum (Plan, Ist), each its own small term
-   * and value, end-aligned under the item's rules (3.53, finance-intelligence
-   * investitionen-prove row 1). They replace `value` on screen (with its
-   * `valueSuffix`, `badge`, `icon`, `href`); a line breaks only between its
-   * term and its value. Read as „Plan 395.000,00 € Ist 302.500,00 €“, after
-   * `totalAriaLabel` and the term. Ignored without `total`; empty: as a plain
-   * total.
+   * and value, end-aligned under the item's rules (since 3.53). They replace
+   * `value` on screen (with its `valueSuffix`, `badge`, `icon`, `href`); a line
+   * breaks only between its term and its value. Read as „Plan 395.000,00 € Ist
+   * 302.500,00 €“, after `totalAriaLabel` and the term. Ignored without
+   * `total`; empty: as a plain total.
    * @default undefined
    */
   values?: readonly DescriptionListValueLine[];
   /**
-   * An 8 px decorative status dot before the value's first line, with the
-   * value in the tone's text ink at 600 (3.53, finance-intelligence
-   * designsprache-2 row 5): `done` success, `wait` warning, `blocked` error,
-   * `open` tertiary, `run` the link ink, each 4.5:1 or more in both themes.
-   * The value stays the read text, so it must name the state („In Prüfung“).
-   * `badge` wins over it, and so does `total`. It replaces `icon` when both
-   * are set. A link keeps its ink, a `valueSuffix` its muted look.
+   * An 8 px decorative status dot before the value's first line, with the value
+   * in the tone's text ink at 600 (since 3.53): `done` success, `wait` warning,
+   * `blocked` error, `open` tertiary, `run` the link ink, each 4.5:1 or more in
+   * both themes. The value stays the read text, so it must name the state („In
+   * Prüfung“). `badge` wins over it, and so does `total`. It replaces `icon`
+   * when both are set. A link keeps its ink, a `valueSuffix` its muted look.
    * @default undefined
    */
   statusTone?: StatusDotTone;
@@ -136,7 +132,7 @@ export interface DescriptionListItem {
   id?: string;
 }
 
-/** One line of a `total` item's `values` (3.53): a small term and its amount. */
+/** One line of a `total` item's `values` (since 3.53): a small term and its amount. */
 export interface DescriptionListValueLine {
   /** The line's term („Plan“), small and muted before the value. */
   term: string;
@@ -166,29 +162,29 @@ let nextUniqueId = 0;
  * Features:
  * - `rows` layout: term on the left, value on the right, with an optional
  *   dotted leader line connecting them (the DS2.0 "spec sheet" look).
- * - `rows`: a row that is too narrow is shared — term and value each keep
- *   their width up to half of the free width (row − 32 px); the longer one
- *   wraps in the rest: the term at spaces, the value at spaces or inside an
- *   unbroken string (3.26).
- * - `rows` (3.39): when term and value can't each keep `min(100%, 6em)` (or
- *   their whole text) side by side, the value moves onto its own line,
- *   right-aligned, so an amount like „214.300,00 €“ doesn't break inside.
- *   Terms hyphenate compounds of 12 letters or more (set `lang`).
+ * - `rows`: a row that is too narrow is shared — term and value each keep their
+ *   width up to half of the free width (row − 32 px); the longer one wraps in
+ *   the rest: the term at spaces, the value at spaces or inside an unbroken
+ *   string (since 3.26).
+ * - `rows` (since 3.39): when term and value can't each keep `min(100%, 6em)`
+ *   (or their whole text) side by side, the value moves onto its own line,
+ *   right-aligned, so an amount like „214.300,00 €“ doesn't break inside. Terms
+ *   hyphenate compounds of 12 letters or more (set `lang`).
  * - `stacked` layout: term above value, for narrow columns.
  * - Per-row value emphasis and optional links.
  * - Semantic markup (`<dl>`/`<dt>`/`<dd>`) for accessibility; `clickable`
  *   rows hold a native button (named by term and value) that the keyboard
  *   reaches, and the `dl` keeps its term and value pairs.
- * - 3.36: an item's value as a badge (`badge`, `badgeVariant`), and a sum
+ * - Since 3.36: an item's value as a badge (`badge`, `badgeVariant`), and a sum
  *   item (`total`) with ledger rules, announced with `totalAriaLabel`.
- * - 3.46: a decorative kit icon before an item's value (`icon`), in the
+ * - Since 3.46: a decorative kit icon before an item's value (`icon`), in the
  *   value's colour and size.
- * - 3.49: links that open in a new tab (`external`), with an icon and the
+ * - Since 3.49: links that open in a new tab (`external`), with an icon and the
  *   hidden `externalLinkHint`.
- * - 3.53: value lines on a sum item (`values`: Plan and Ist under each other)
- *   and a status dot with the value in the tone's ink (`statusTone`).
- * - 3.54: a decorative icon in an item's badge (`badgeIcon`).
- * - 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
+ * - Since 3.53: value lines on a sum item (`values`: Plan and Ist under each
+ *   other) and a status dot with the value in the tone's ink (`statusTone`).
+ * - Since 3.54: a decorative icon in an item's badge (`badgeIcon`).
+ * - Since 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
  *
  * @example
  * ```html
@@ -205,7 +201,7 @@ let nextUniqueId = 0;
   selector: 'lc-description-list',
   standalone: true,
   imports: [BadgeComponent, IconComponent, StatusDotComponent],
-  // 3.49: the external link's glyph renders without the app registering it.
+  // Since 3.49: the external link's glyph renders without the app registering it.
   viewProviders: [ɵprovideKitIcons([ICON_EXTERNAL_LINK])],
   templateUrl: './description-list.component.html',
   styleUrls: ['./description-list.component.scss'],
@@ -250,17 +246,17 @@ export class DescriptionListComponent {
   readonly clickable = input<boolean>(false);
 
   /**
-   * Read before the term of a `total` item and not shown (3.36, app-shell
-   * row 2): „Summe“ makes a screen reader read „Summe, Gesamtkosten Ist,
-   * 522.530,00 €“. Empty adds nothing.
+   * Read before the term of a `total` item and not shown (since 3.36): „Summe“
+   * makes a screen reader read „Summe, Gesamtkosten Ist, 522.530,00 €“. Empty
+   * adds nothing.
    * @default ''
    */
   readonly totalAriaLabel = input<string>('');
 
   /**
-   * Visually hidden text read after the value of an `external` link (3.49,
-   * as `lc-footer`): „Rahmenvertrag 2026 (öffnet in neuem Tab)“. German:
-   * „(öffnet in neuem Tab)“. Empty adds none.
+   * Visually hidden text read after the value of an `external` link
+   * (since 3.49, as `lc-footer`): „Rahmenvertrag 2026 (öffnet in neuem Tab)“.
+   * German: „(öffnet in neuem Tab)“. Empty adds none.
    * @default '(opens in a new tab)'
    */
   readonly externalLinkHint = input<string>('(opens in a new tab)');
@@ -269,8 +265,8 @@ export class DescriptionListComponent {
   readonly itemClick = output<DescriptionListItem>();
 
   /**
-   * The visually hidden start of a total's term: „Summe,“ (3.36). The space
-   * after it is the template's (3.39, AC-17: one space, not two).
+   * The visually hidden start of a total's term: „Summe,“ (since 3.36). The
+   * space after it is the template's (since 3.39, one space, not two).
    */
   protected readonly totalPrefix = computed(() => {
     const label = this.totalAriaLabel().trim();
@@ -278,8 +274,8 @@ export class DescriptionListComponent {
   });
 
   /**
-   * A plain value's text (3.39, AC-17): with no space at the dd's edges, and
-   * one before a suffix (the space the suffix always had).
+   * A plain value's text (since 3.39): with no space at the dd's edges, and one
+   * before a suffix (the space the suffix always had).
    */
   protected plainValue(item: DescriptionListItem): string {
     const value = item.value ?? '';
@@ -287,7 +283,7 @@ export class DescriptionListComponent {
   }
 
   /**
-   * Whether a badge item also shows its `value` as text (3.36, D-2): not when
+   * Whether a badge item also shows its `value` as text (since 3.36): not when
    * it is empty or the badge's word.
    */
   protected badgeShowsValue(item: DescriptionListItem): boolean {
@@ -295,17 +291,17 @@ export class DescriptionListComponent {
     return value !== '' && value.toLowerCase() !== (item.badge ?? '').trim().toLowerCase();
   }
 
-  /** 3.62: the item's `iconLabel`, trimmed; `null` when it is unset or blank. */
+  /** Since 3.62: the item's `iconLabel`, trimmed; `null` when it is unset or blank. */
   protected iconLabelOf(item: DescriptionListItem): string | null {
     return item.iconLabel?.trim() || null;
   }
 
-  /** 3.53: a `total` item with at least one value line (`values`). */
+  /** Since 3.53: a `total` item with at least one value line (`values`). */
   protected hasLines(item: DescriptionListItem): boolean {
     return !!item.total && !!item.values?.length;
   }
 
-  /** 3.53: the item's `statusTone`, unless a `badge` or `total` wins over it. */
+  /** Since 3.53: the item's `statusTone`, unless a `badge` or `total` wins over it. */
   protected toneOf(item: DescriptionListItem): StatusDotTone | null {
     return item.statusTone && !item.badge && !item.total ? item.statusTone : null;
   }
@@ -336,17 +332,17 @@ export class DescriptionListComponent {
   );
 
   protected valueClass(item: DescriptionListItem): string {
-    // A total is always strong (3.36): its `emphasis` is ignored. 3.46 (D-7):
+    // A total is always strong (since 3.36): its `emphasis` is ignored. 3.46:
     // an icon widens the value's `rows` basis; without one the string is as
-    // before. 3.49 (D-3): so does an external link's icon.
-    // 3.53: a status dot widens it like an icon; value lines take their
-    // widest line as the basis (`lc-dl__value--lines`).
+    // before. Since 3.49: so does an external link's icon. Since 3.53: a status
+    // dot widens it like an icon; value lines take their widest line as the
+    // basis (`lc-dl__value--lines`).
     const base = `lc-dl__value lc-dl__value--${item.total ? 'strong' : (item.emphasis ?? 'default')}${this.hasLines(item) ? ' lc-dl__value--lines' : ''}`;
     const icon = item.icon || this.toneOf(item) ? `${base} lc-dl__value--icon` : base;
     return this.isExternal(item) ? `${icon} lc-dl__value--external` : icon;
   }
 
-  /** 3.49: an `external` item with an `href` (without one, `external` is ignored). */
+  /** Since 3.49: an `external` item with an `href` (without one, `external` is ignored). */
   protected isExternal(item: DescriptionListItem): boolean {
     return !!item.external && !!item.href;
   }

@@ -30,7 +30,7 @@ const meta: Meta<SwitchComponent> = {
       control: 'select',
       options: ['left', 'right'],
       description:
-        "Side of the label: `'left'` before the track (inline start), `'right'` after it (inline end). 3.60: `'right'` really draws the label on the right (3.59 drew it on the left); RTL mirrors both",
+        "Side of the label: `'left'` before the track (inline start), `'right'` after it (inline end). Since 3.60: `'right'` really draws the label on the right (3.59 drew it on the left); RTL mirrors both",
       table: { defaultValue: { summary: "'right'" } },
     },
     checked: { description: 'Whether the switch is currently on' },
@@ -46,7 +46,7 @@ const meta: Meta<SwitchComponent> = {
     describedBy: {
       control: 'text',
       description:
-        'Ids of elements outside the switch that describe it (space-separated), e.g. the reason a switch is locked, below a list. `aria-describedby` lists the help id first, then these. Empty adds nothing (3.61).',
+        'Ids of elements outside the switch that describe it (space-separated), e.g. the reason a switch is locked, below a list. `aria-describedby` lists the help id first, then these. Empty adds nothing (since 3.61).',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -200,13 +200,12 @@ export const FeatureFlags: Story = {
   }),
 };
 
-const MANAGE_LABEL = 'Andere Erwachsene dürfen verwalten';
-const MANAGE_HELP = 'Andere Erwachsene dürfen Verbindungen und Konten verwalten';
+const MANAGE_LABEL = 'Andere Mitglieder dürfen verwalten';
+const MANAGE_HELP = 'Andere Mitglieder dürfen Verbindungen und Projekte verwalten';
 
 /**
- * 3.16 (BA-1): a description under the label, linked to the switch by
+ * Since 3.16: a description under the label, linked to the switch by
  * `aria-describedby`, so a screen reader reads name, state, then the help.
- * The connection page's managing switch in life-os (boards 16, 22).
  */
 export const WithHelpText: Story = {
   name: 'With Help Text',
@@ -219,9 +218,9 @@ const sizeRow = (size: string, position: string, label: string, help: string) =>
   <lc-switch size="${size}" labelPosition="${position}" label="${label}"${help ? ` helpText="${help}"` : ''} />`;
 
 /**
- * 3.16 (BA-2): every row with a label is at least 44 px high, with or without
- * help text, in `sm`, `md` and `lg` and both label positions. The track sits
- * on the label's first line.
+ * Since 3.16: every row with a label is at least 44 px high, with or without
+ * help text, in `sm`, `md` and `lg` and both label positions. The track sits on
+ * the label's first line.
  */
 export const HelpTextSizesAndPositions: Story = {
   name: 'Help Text Sizes and Positions',
@@ -233,7 +232,7 @@ export const HelpTextSizesAndPositions: Story = {
           ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${MANAGE_LABEL} (${s}, rechts)`, MANAGE_HELP)).join('')}
         </div>
         <div lang="en" style="display: flex; flex-direction: column; gap: 8px;">
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `Share health bookings (${s})`, 'Your household sees health bookings in the shared overview')).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `Share project bookings (${s})`, 'Your workspace sees project bookings in the shared overview')).join('')}
           ${sizeRow('sm', 'right', 'Without help text (sm)', '')}
         </div>
       </div>`,
@@ -243,7 +242,7 @@ export const HelpTextSizesAndPositions: Story = {
 type LargeTextStory = StoryObj<SwitchComponent & { textSize: '200%' | '100%' }>;
 
 /**
- * 3.16 (BA-1): at 200 % text (a phone's large-text setting) the label and the
+ * Since 3.16: at 200 % text (a phone's large-text setting) the label and the
  * help text wrap beside the switch, with no truncation and no horizontal
  * scroll. The root text size is raised in the canvas only.
  */
@@ -265,7 +264,7 @@ export const HelpTextAt200Text: LargeTextStory = {
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 16px;">
         <div lang="de"><lc-switch label="${MANAGE_LABEL}" helpText="${MANAGE_HELP}" /></div>
-        <div lang="en"><lc-switch size="lg" label="Share health bookings" helpText="Your household sees health bookings in the shared overview" [checked]="true" /></div>
+        <div lang="en"><lc-switch size="lg" label="Share project bookings" helpText="Your workspace sees project bookings in the shared overview" [checked]="true" /></div>
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
@@ -281,9 +280,8 @@ const sideRows = (prefix: string) => (['right', 'left'] as const)
   .join('');
 
 /**
- * 3.60 (request 083, finligence services-prove row 1, AC-6): `labelPosition`
- * puts the label on its side in LTR and RTL; the checked thumb sits at the
- * track's inline end in RTL too.
+ * Since 3.60: `labelPosition` puts the label on its side in LTR and RTL; the
+ * checked thumb sits at the track's inline end in RTL too.
  */
 export const LabelSide: Story = {
   name: 'Label Side',
@@ -292,7 +290,7 @@ export const LabelSide: Story = {
     docs: {
       description: {
         story:
-          "3.60 (request 083, finligence services-prove row 1): `labelPosition=\"right\"` (the default) draws the label after the track, at its inline end; `\"left\"` before it. The DOM order is the side (right: button, then label; left: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"left\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (3.59: invisible).",
+          "Since 3.60: `labelPosition=\"right\"` (the default) draws the label after the track, at its inline end; `\"left\"` before it. The DOM order is the side (right: button, then label; left: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"left\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (since 3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (since 3.59: invisible).",
       },
     },
   },
@@ -306,9 +304,8 @@ export const LabelSide: Story = {
 };
 
 /**
- * 3.61 (request 085 AC-3, finligence datenlandkarte-prove-2026-12-12 row 2):
- * the last switch that is on is locked; the sentence below the list says why,
- * and `describedBy` ties it to the switch.
+ * Since 3.61: the last switch that is on is locked; the sentence below the list says
+ * why, and `describedBy` ties it to the switch.
  */
 export const DescribedByReasonDe: Story = {
   name: 'Described By Reason DE',
@@ -317,7 +314,7 @@ export const DescribedByReasonDe: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085, finligence „Quellen ordnen“): the last source that is on can’t be turned off, so its switch is disabled. The reason stands once below the list, not in every row; `describedBy="quellen-grund"` ties it to the locked switch, so a screen reader reads „Kontoauszüge, Schalter, ein, gedimmt, Mindestens eine Quelle muss eingeschaltet bleiben.“ With `helpText` as well, the help text is read first, then the reason.',
+          'Since 3.61: the last source that is on can’t be turned off, so its switch is disabled. The reason stands once below the list, not in every row; `describedBy="quellen-grund"` ties it to the locked switch, so a screen reader reads „Lieferscheine, Schalter, ein, gedimmt, Mindestens eine Quelle muss eingeschaltet bleiben.“ With `helpText` as well, the help text is read first, then the reason.',
       },
     },
   },
@@ -326,7 +323,7 @@ export const DescribedByReasonDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 8px; max-width: 480px;">
         <h3 id="quellen-titel" style="margin: 0; font-size: var(--font-size-base); font-weight: var(--font-weight-semibold);">Quellen</h3>
         <ul aria-labelledby="quellen-titel" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
-          <li><lc-switch label="Kontoauszüge" [checked]="true" [disabled]="true" describedBy="quellen-grund" /></li>
+          <li><lc-switch label="Lieferscheine" [checked]="true" [disabled]="true" describedBy="quellen-grund" /></li>
           <li><lc-switch label="Belege aus dem Postfach" /></li>
           <li><lc-switch label="Verträge" helpText="Nur Verträge mit Laufzeit." /></li>
         </ul>

@@ -52,9 +52,10 @@ const LANGUAGE_RULES: Record<string, TokenRule[]> = {
     { pattern: /\b(?:import|export|from|const|let|var|function|return|if|else|for|while|class|extends|new|this|super|async|await|yield|of|in|typeof|instanceof|delete|throw|try|catch|finally|switch|case|default|break|continue|do)\b/g, className: 'token-keyword' },
     { pattern: /\b(?:true|false|null|undefined|NaN|Infinity)\b/g, className: 'token-constant' },
   ],
-  // The tokenizer reads the raw source (3.6.1): `<` and `>` instead of the
-  // `&lt;`/`&gt;` the escaped text had. Up to 3.6.0 an html comment rule ran on
-  // that escaped text and never matched; it is gone, so comments stay plain.
+  // The tokenizer reads the raw source (since 3.6.1): `<` and `>` instead of
+  // the `&lt;`/`&gt;` the escaped text had. Up to 3.6.0 an html comment rule
+  // ran on that escaped text and never matched; it is gone, so comments stay
+  // plain.
   html: [
     ...SHARED_RULES,
     { pattern: /<\/?[\w-]+/g, className: 'token-tag' },
@@ -250,7 +251,7 @@ export class CodeBlockComponent {
    * Accessible name of the scrollable code region (`role="region"`). When it
    * is unset or empty, the `filename` is used, then the `language`. Set a
    * short, localised name that is unique on the page, such as "Befehl für
-   * Claude Code". Not used when `wrap` is set.
+   * das Terminal". Not used when `wrap` is set.
    * @default undefined
    */
   regionLabel = input<string | undefined>(undefined);

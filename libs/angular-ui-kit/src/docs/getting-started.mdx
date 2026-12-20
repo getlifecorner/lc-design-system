@@ -64,7 +64,7 @@ export class MyPageComponent {
 }
 ```
 
-**Why secondary entries (3.5).** Each entry is its own module in the package, so
+**Why secondary entries (since 3.5).** Each entry is its own module in the package, so
 your bundler keeps only the entries you use, and a lazy route takes the entries
 only it uses into its own chunk instead of the initial one. The entry is the
 component's folder name: `lc-icon` → `/icon`, `lc-sidenav` → `/sidenav`, the
@@ -119,7 +119,7 @@ export const appConfig = {
 
 ## 5. Content Security Policy
 
-`lc-icon` works under Trusted Types (3.5). If your CSP enforces them
+`lc-icon` works under Trusted Types (since 3.5). If your CSP enforces them
 (`require-trusted-types-for 'script'`), add `lc-icon` to the `trusted-types`
 directive:
 
@@ -182,10 +182,10 @@ The header reads these CSS hooks, which you can set without touching global neut
 | `--lc-header-hover-bg` | Hover background |
 | `--lc-header-trigger-border` | Profile button border |
 | `--lc-header-trigger-fg` | Profile button icon color |
-| `--lc-header-z` | Stack level of the sticky header (3.44, default `900`): below `lc-modal` (999/1000), the drawer (1100) and toasts (1200) |
+| `--lc-header-z` | Stack level of the sticky header (since 3.44, default `900`): below `lc-modal` (999/1000), the drawer (1100) and toasts (1200) |
 
 ```css
-/* 3.44: a petrol gradient bar set on the app shell */
+/* since 3.44: a petrol gradient bar set on the app shell */
 .app-shell {
   --lc-header-bg: linear-gradient(90deg, var(--color-primary-fill-active), var(--color-primary-fill));
   --lc-header-fg: var(--color-on-primary);
@@ -202,7 +202,7 @@ The header reads these CSS hooks, which you can set without touching global neut
 <lc-sidenav [theme]="'dark'" [isOpen]="true" mode="docked"></lc-sidenav>
 ```
 
-Colour hooks. Set them on `lc-sidenav` or any ancestor (3.15): a value on the element wins over an ancestor's, and both win over `theme`. `lc-sidenav-placeholder` reads the same hooks, so one rule on an ancestor of both recolours the rail and its placeholder alike.
+Colour hooks. Set them on `lc-sidenav` or any ancestor (since 3.15): a value on the element wins over an ancestor's, and both win over `theme`. `lc-sidenav-placeholder` reads the same hooks, so one rule on an ancestor of both recolours the rail and its placeholder alike.
 
 | Token | Purpose |
 |---|---|

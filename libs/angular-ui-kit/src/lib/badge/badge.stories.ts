@@ -17,15 +17,15 @@ Use it for statuses, categories, notifications, and metadata.
 - 6 semantic variants
 - 4 sizes (xs, sm, md, lg)
 - Rounded pill mode
-- Optional wrapping for long, sentence-like labels (\`wrap\`, 3.11)
+- Optional wrapping for long, sentence-like labels (\`wrap\`, since 3.11)
 - Content projection for custom content: since 3.49 it sits in one inline label (\`.lc-badge__label\`),
   so mixed content keeps its spaces; a projected \`lc-icon\` stays before the label (see *Mixed Label*)
-- A width cap with an ellipsis and a \`title\` (\`maxWidth\`, 3.49, see *Max Width*)
+- A width cap with an ellipsis and a \`title\` (\`maxWidth\`, since 3.49, see *Max Width*)
 
 **Contrast:** the ink of every variant reaches 4.5:1 on its own fill in both palettes, on the
 page and on a card (\`badge-contrast.spec.ts\`). The tinted variants take their ink from
 \`--color-on-*-subtle\`; since 3.3 the light warning and the dark success inks are darker /
-lighter so they pass (HS-5). Apps can still restyle a badge through \`--lc-badge-bg\`,
+lighter so they pass. Apps can still restyle a badge through \`--lc-badge-bg\`,
 \`--lc-badge-fg\` and \`--lc-badge-border\`; since 3.42 they win when set on the badge, the
 \`lc-badge\` host, any ancestor or \`:root\` (see *Hooks on an Ancestor*).
         `,
@@ -55,13 +55,13 @@ lighter so they pass (HS-5). Apps can still restyle a badge through \`--lc-badge
     icon: {
       control: 'text',
       description:
-        '3.44: a leading decorative `lc-icon` (1em square, label ink) after the dot. The gap is `--lc-badge-gap` (default `0.4em` with an icon, `0` without), settable on the badge or any ancestor.',
+        'Since 3.44: a leading decorative `lc-icon` (1em square, label ink) after the dot. The gap is `--lc-badge-gap` (default `0.4em` with an icon, `0` without), settable on the badge or any ancestor.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     maxWidth: {
       control: 'text',
       description:
-        '3.49 (usm-x row 72): caps the badge (any CSS length, `16rem`, `22ch`): the label is cut on one line with an ellipsis, dot and icon stay, and the badge\'s `title` is the whole label text (not when the host has its own `title`); the text stays in the DOM. Ignored with `wrap`. Empty: no cap.',
+        'Since 3.49: caps the badge (any CSS length, `16rem`, `22ch`): the label is cut on one line with an ellipsis, dot and icon stay, and the badge\'s `title` is the whole label text (not when the host has its own `title`); the text stays in the DOM. Ignored with `wrap`. Empty: no cap.',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -191,7 +191,7 @@ export const AllVariants: Story = {
   }),
 };
 
-/** 3.42 (usm-x row 15): the colour hooks win from the host, an ancestor or `:root`, as on lc-chip. */
+/** Since 3.42: the colour hooks win from the host, an ancestor or `:root`, as on lc-chip. */
 export const HooksOnAnAncestor: Story = {
   name: 'Hooks on an Ancestor',
   parameters: {
@@ -199,7 +199,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 15): `--lc-badge-bg`, `--lc-badge-fg` and `--lc-badge-border` set on a wrapper reach every badge inside and win over all six variants (the variants keep their colours in private properties and only read the hooks, as `lc-chip` since 3.40). Row 1: the wrapper sets an opaque surface fill with the info ink and border (text 10.16:1 light, 10.64:1 dark). Row 2: the same pair on one `lc-badge` host only; its neighbour keeps the variant. Before 3.42 a variant class redeclared the hooks, so a value on the host or an ancestor lost.',
+          'Since 3.42: `--lc-badge-bg`, `--lc-badge-fg` and `--lc-badge-border` set on a wrapper reach every badge inside and win over all six variants (the variants keep their colours in private properties and only read the hooks, as `lc-chip` since 3.40). Row 1: the wrapper sets an opaque surface fill with the info ink and border (text 10.16:1 light, 10.64:1 dark). Row 2: the same pair on one `lc-badge` host only; its neighbour keeps the variant. Before 3.42 a variant class redeclared the hooks, so a value on the host or an ancestor lost.',
       },
     },
   },
@@ -222,7 +222,7 @@ export const HooksOnAnAncestor: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 28): `icon` and the `--lc-badge-gap` hook. */
+/** Since 3.44: `icon` and the `--lc-badge-gap` hook. */
 export const WithIcon: Story = {
   name: 'With Icon',
   parameters: {
@@ -230,7 +230,7 @@ export const WithIcon: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 28): `icon` draws a decorative `lc-icon` 1em square in the label ink, 0.4em from the label (xs 12 / 4.8 px, sm and md 14 / 5.6 px, lg 16 / 6.4 px). Row 1: the four sizes. Row 2: with `dot` (dot, icon, label, one gap each) and with `wrap` (the icon stays on the first line). Row 3: `--lc-badge-gap: 2px` on a wrapper reaches every badge inside, as `--lc-chip-gap` does. German labels.',
+          'Since 3.44: `icon` draws a decorative `lc-icon` 1em square in the label ink, 0.4em from the label (xs 12 / 4.8 px, sm and md 14 / 5.6 px, lg 16 / 6.4 px). Row 1: the four sizes. Row 2: with `dot` (dot, icon, label, one gap each) and with `wrap` (the icon stays on the first line). Row 3: `--lc-badge-gap: 2px` on a wrapper reaches every badge inside, as `--lc-chip-gap` does. German labels.',
       },
     },
   },
@@ -283,9 +283,9 @@ export const InContext: Story = {
 };
 
 /**
- * 3.11 (SI-15): `wrap` lets a sentence-like label wrap onto centred lines. At
- * 100 % text in 12rem (192 px) boxes: the badge driven by the controls, then
- * the SI-15 label at every size, wrapped and rounded.
+ * Since 3.11: `wrap` lets a sentence-like label wrap onto centred lines. At 100
+ * % text in 12rem (192 px) boxes: the badge driven by the controls, then the
+ * German label at every size, wrapped and rounded.
  */
 export const Wrap: Story = {
   name: 'Wrap (long label)',
@@ -293,7 +293,7 @@ export const Wrap: Story = {
     docs: {
       description: {
         story:
-          '3.11 (SI-15): `[wrap]="true"` lets a long label wrap onto centred lines instead of running out of its container. The fixed height becomes a minimum height, lines are 1.25 high, and the badge is never wider than its container. With `rounded`, the corners keep the one-line pill radius (half the one-line height), so a second line is not clipped by half-circle ends. A label that fits looks exactly like a badge without `wrap`. Each box is 12rem wide; the md badge in German is two lines, 45.5 px high. Use it for status sentences, not for counts.',
+          'Since 3.11: `[wrap]="true"` lets a long label wrap onto centred lines instead of running out of its container. The fixed height becomes a minimum height, lines are 1.25 high, and the badge is never wider than its container. With `rounded`, the corners keep the one-line pill radius (half the one-line height), so a second line is not clipped by half-circle ends. A label that fits looks exactly like a badge without `wrap`. Each box is 12rem wide; the md badge in German is two lines, 45.5 px high. Use it for status sentences, not for counts.',
       },
     },
   },
@@ -333,7 +333,7 @@ const textSizeArgType = {
   table: { defaultValue: { summary: "'200%'" } },
 } as const;
 
-/** One language block of the large-text story: a centred column like the sign-in title of life-os. */
+/** One language block of the large-text story: a centred column like a sign-in title. */
 const wrapColumn = (lang = 'en', label = '', short = '', dotLabel = '') => `
   <div lang="${lang}" style="display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2, 0.5rem); text-align: center;">
     <lc-badge variant="info" size="md" [rounded]="true" [wrap]="true">${label}</lc-badge>
@@ -345,8 +345,8 @@ const wrapColumn = (lang = 'en', label = '', short = '', dotLabel = '') => `
   </div>`;
 
 /**
- * SI-15 on a phone at 200 % text: the closed-beta badge of the life-os sign-in
- * page wraps inside a 288 px column at 320 px. The root text size is raised in
+ * On a phone at 200 % text: the closed-beta badge of a sign-in page
+ * wraps inside a 288 px column at 320 px. The root text size is raised in
  * the canvas only (`#storybook-root`), so the docs page keeps 100 %.
  */
 export const WrapLargeText: LargeTextStory = {
@@ -358,7 +358,7 @@ export const WrapLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          '3.11 (SI-15): a centred column like the life-os sign-in title, with the root text at 200 %. "Geschlossene Beta, nur mit Einladung" wraps onto two or three centred lines and stays inside the 288 px column at 320 px; with `rounded` its radius is 28 px, not a half circle. "Beta" with and without `wrap` side by side look the same. The dot badge keeps its dot on the first line. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a centred column like a sign-in title, with the root text at 200 %. "Geschlossene Beta, nur mit Einladung" wraps onto two or three centred lines and stays inside the 288 px column at 320 px; with `rounded` its radius is 28 px, not a half circle. "Beta" with and without `wrap` side by side look the same. The dot badge keeps its dot on the first line. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -366,14 +366,14 @@ export const WrapLargeText: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 16px; display: flex; flex-direction: column; gap: 32px;">
-        ${wrapColumn('de', 'Geschlossene Beta, nur mit Einladung', 'Beta', 'Wartet auf die Freigabe durch den Haushalt')}
-        ${wrapColumn('en', 'Closed beta, invitation only', 'Beta', 'Waiting for the household to approve')}
+        ${wrapColumn('de', 'Geschlossene Beta, nur mit Einladung', 'Beta', 'Wartet auf die Freigabe durch die Kundschaft')}
+        ${wrapColumn('en', 'Closed beta, invitation only', 'Beta', 'Waiting for the customer to approve')}
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
 };
 
-/** 3.49 (request 069, usm-x row 72): mixed content keeps its spaces; a projected icon keeps its slot. */
+/** Since 3.49: mixed content keeps its spaces; a projected icon keeps its slot. */
 export const MixedLabel: Story = {
   name: 'Mixed Label',
   decorators: [moduleMetadata({ imports: [IconComponent] })],
@@ -382,7 +382,7 @@ export const MixedLabel: Story = {
     docs: {
       description: {
         story:
-          '3.49 (request 069, usm-x row 72, the recording bar): the projected content sits in one inline label (`.lc-badge__label`), so „Aufnahme läuft in **USM-1209 Zeitbuchung**“ keeps the space between its runs (before, each run was a flex item with no gap: „inUSM-1209“). Second row: an `lc-icon` projected before a word (also as the single root of an `@if`, as finance-intelligence\'s state badge does) keeps its own flex slot before the label, so its layout and width stay as before; prefer `icon`. Badges with text only, `icon`, `dot`, `wrap` or counts render at the same size.',
+          'Since 3.49: the projected content sits in one inline label (`.lc-badge__label`), so „Aufnahme läuft in **FH-1209 Zeiterfassung**“ keeps the space between its runs (before, each run was a flex item with no gap: „inFH-1209“). Second row: an `lc-icon` projected before a word (also as the single root of an `@if`, as a state badge does) keeps its own flex slot before the label, so its layout and width stay as before; prefer `icon`. Badges with text only, `icon`, `dot`, `wrap` or counts render at the same size.',
       },
     },
   },
@@ -390,7 +390,7 @@ export const MixedLabel: Story = {
     props: { seal: 'check' },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
-        <lc-badge variant="info" size="md" [rounded]="true" [dot]="true">Aufnahme läuft in <strong>USM-1209 Zeitbuchung</strong></lc-badge>
+        <lc-badge variant="info" size="md" [rounded]="true" [dot]="true">Aufnahme läuft in <strong>FH-1209 Zeiterfassung</strong></lc-badge>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <lc-badge variant="success" size="sm" [rounded]="true">
             @if (seal) {
@@ -404,10 +404,10 @@ export const MixedLabel: Story = {
   }),
 };
 
-/** The 60-character change set name of usm-x row 72. */
-const CHANGE_SET = 'USM-1209 Zeitbuchung: Quartalsabschluss Kostenstellenplanung';
+/** A change set name with 61 characters. */
+const CHANGE_SET = 'FH-1209 Zeiterfassung: Quartalsabschluss Kostenstellenplanung';
 
-/** 3.49 (request 069, usm-x row 72): a long, user-typed name cut with an ellipsis. */
+/** Since 3.49: a long, user-typed name cut with an ellipsis. */
 export const MaxWidth: Story = {
   name: 'Max Width',
   args: { maxWidth: '16rem' },
@@ -416,7 +416,7 @@ export const MaxWidth: Story = {
     docs: {
       description: {
         story:
-          '3.49 (request 069, usm-x row 72): `maxWidth="16rem"` caps the badge at 256 px, so a user-typed change set name (60 characters) no longer widens it until the row breaks. The label is cut on one line with an ellipsis; dot and icon stay; the badge\'s `title` holds the whole text, which also stays in the DOM for screen readers. Rows: with `dot` and „Aufnahme läuft in“, with `icon`; the four sizes at `12rem`; a short label that fits (no cut, same look); `wrap` with `maxWidth`: `wrap` wins, no ellipsis.',
+          'Since 3.49: `maxWidth="16rem"` caps the badge at 256 px, so a user-typed change set name (61 characters) no longer widens it until the row breaks. The label is cut on one line with an ellipsis; dot and icon stay; the badge\'s `title` holds the whole text, which also stays in the DOM for screen readers. Rows: with `dot` and „Aufnahme läuft in“, with `icon`; the four sizes at `12rem`; a short label that fits (no cut, same look); `wrap` with `maxWidth`: `wrap` wins, no ellipsis.',
       },
     },
   },
@@ -440,7 +440,7 @@ export const MaxWidth: Story = {
   }),
 };
 
-/** 3.50 (request 071, usm-x row 83): only the marked run is cut; the end of the label stays. */
+/** Since 3.50: only the marked run is cut; the end of the label stays. */
 export const CutRun: Story = {
   name: 'Cut Run',
   parameters: {
@@ -448,7 +448,7 @@ export const CutRun: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 83): with `maxWidth` a projected element with the class `lc-badge__cut` is the only run that is cut (with its own ellipsis, at least 2em stay); the text before and after it („Recording in“, „· 3 objects“) stays whole. `maxWidth="min(22rem, 100%)"`: 352 px on a wide page, the row on a phone. The badge\'s `title` holds the whole label. A run that fits shows no ellipsis (the gap between the runs is 0.3em, about a space). Without `maxWidth` the class does nothing. EN and DE.',
+          'Since 3.50: with `maxWidth` a projected element with the class `lc-badge__cut` is the only run that is cut (with its own ellipsis, at least 2em stay); the text before and after it („Recording in“, „· 3 objects“) stays whole. `maxWidth="min(22rem, 100%)"`: 352 px on a wide page, the row on a phone. The badge\'s `title` holds the whole label. A run that fits shows no ellipsis (the gap between the runs is 0.3em, about a space). Without `maxWidth` the class does nothing. EN and DE.',
       },
     },
   },

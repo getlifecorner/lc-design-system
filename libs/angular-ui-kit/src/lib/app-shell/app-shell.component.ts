@@ -18,18 +18,18 @@ import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overla
 const BAR_VAR = '--_lc-app-shell-bar';
 
 /**
- * Private custom properties of `[shell-bottom-bar]` (3.61): its border-box
- * height, where it stands (8 px above the shown bottom nav, else 16 px above
- * the inset), and the clearance's base when no nav is shown.
+ * Private custom properties of `[shell-bottom-bar]` (since 3.61): its
+ * border-box height, where it stands (8 px above the shown bottom nav, else 16
+ * px above the inset), and the clearance's base when no nav is shown.
  */
 const BOTTOM_BAR_VAR = '--_lc-app-shell-bottom-bar';
 const BOTTOM_BAR_BOTTOM_VAR = '--_lc-app-shell-bottom-bar-bottom';
 const BOTTOM_BASE_VAR = '--_lc-app-shell-bottom-base';
 
-/** The header slot's border-box height (3.61), read by `lc-app-page asideFill`. */
+/** The header slot's border-box height (since 3.61), read by `lc-app-page asideFill`. */
 const HEADER_VAR = '--_lc-app-shell-header';
 
-/** What a fixed overlay keeps free without a header or without a shown bar (AS-34). */
+/** What a fixed overlay keeps free without a header or without a shown bar. */
 const TOP_INSET = 'env(safe-area-inset-top, 0px)';
 const BOTTOM_INSET = 'env(safe-area-inset-bottom, 0px)';
 
@@ -62,49 +62,49 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *   whose pages use one). It spans to the window's right edge, so a page's
  *   right column docks there.
  * - `[shell-bottom-nav]` — the `lc-bottom-nav`, shown below 1024 px. The shell
- *   reserves its real height at the end of the page: at least 112 px (16 + 72
- *   + 24) plus the safe-area inset, more when the bar grows with the text size
+ *   reserves its real height at the end of the page: at least 112 px (16 + 72 +
+ *   24) plus the safe-area inset, more when the bar grows with the text size
  *   (measured in the browser; `--lc-app-shell-bottom-clearance` overrides it),
  *   so it never covers content. With the horizon, the bar rests on the land
- *   instead, and the land grows with a taller bar (3.10.1, AS-31).
- * - `[shell-bottom-bar]` (3.61) — a bar above `lc-bottom-nav` below 1024 px,
- *   e.g. an `lc-alert` with the actions of a running task. It stands 8 px
+ *   instead, and the land grows with a taller bar (since 3.10.1).
+ * - `[shell-bottom-bar]` (since 3.61) — a bar above `lc-bottom-nav` below 1024
+ *   px, e.g. an `lc-alert` with the actions of a running task. It stands 8 px
  *   above the shown bottom nav (16 px above the safe-area inset without one),
  *   16 px from the side edges (or the side insets), on
- *   `--lc-app-shell-bottom-bar-bg` with `--lc-app-shell-bottom-bar-radius`.
- *   The shell adds its measured height + 8 px to the bottom clearance (the
- *   hook still wins) and keeps toasts above it. Hidden from 1024 px and in
- *   print, like the bottom nav; an empty element takes no space. Focus order:
- *   the bar before the nav.
+ *   `--lc-app-shell-bottom-bar-bg` with `--lc-app-shell-bottom-bar-radius`. The
+ *   shell adds its measured height + 8 px to the bottom clearance (the hook
+ *   still wins) and keeps toasts above it. Hidden from 1024 px and in print,
+ *   like the bottom nav; an empty element takes no space. Focus order: the bar
+ *   before the nav.
  * - `[shell-footer]` — e.g. a compact `lc-footer`; after the page, or with
  *   `horizon` in a row of its own below the horizon, painted in the land's
  *   colour (`--color-land-3`): the land grows by the footer's height, so
  *   `--lc-horizon-land` stays the land above the footer and no page overrides
- *   it (3.9, LK-12).
- * - `[shell-horizon-figure]` — Edu (or any decorative figure) on the horizon
+ *   it (since 3.9).
+ * - `[shell-horizon-figure]` — a decorative figure on the horizon
  *   line, left of the sun: `lc-character`, `<img>`, `<picture>` or an element
  *   holding an inline `<svg>`. Projected as a direct child of `.lc-horizon`,
  *   sized and placed by the horizon (`--lc-horizon-figure-size` / `-gap`).
  *   Decorative: the horizon is `aria-hidden`, so give an `<img>` `alt=""` and
- *   nothing focusable. Shown only when `horizon` is on (3.9, AS-29).
+ *   nothing focusable. Shown only when `horizon` is on (since 3.9).
  *
  * `horizon` closes the page with the "Weite" horizon (`.lc-horizon` from the
  * kit's styles): full-bleed, below the side navigation and the page, filling
- * the rest of the screen — on Today, the sign-in pages and the shell pages.
+ * the rest of the screen — on an overview page or a sign-in page.
  *
- * `navPlacement="full-height"` (3.14) runs the nav column from the top to the
- * bottom of the viewport (sticky, 100dvh) with the header beside it, from
+ * `navPlacement="full-height"` (since 3.14) runs the nav column from the top to
+ * the bottom of the viewport (sticky, 100dvh) with the header beside it, from
  * 1024 px; below 1024 px it renders like the default. The DOM and tab order
  * stay header → nav → page → footer, so in full-height the header's controls
  * come before a brand at the top of the nav (banner, then navigation, then
  * content). The land and the footer run under the nav; the footer's content
  * starts at the nav width.
  *
- * Toasts (3.28, AS-34): in the browser the shell tells `lc-toast-outlet` —
+ * Toasts (since 3.28): in the browser the shell tells `lc-toast-outlet` —
  * wherever the app puts it, also after `</lc-app-shell>` — where its header
  * ends and where the shown bar starts, so top toasts sit below the header and
- * bottom toasts 16 px above the bar (from 1024 px: above the safe-area
- * inset). `--lc-toast-outlet-offset-top` / `-bottom` override both.
+ * bottom toasts 16 px above the bar (from 1024 px: above the safe-area inset).
+ * `--lc-toast-outlet-offset-top` / `-bottom` override both.
  *
  * CSS hooks (set them on `lc-app-shell` or any ancestor):
  * - `--lc-app-shell-nav-width` — the nav column from 1024 px. Default
@@ -112,8 +112,8 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * - `--lc-app-shell-bottom-clearance` — the space kept free for the bottom
  *   bar below 1024 px. Default: the bar's height + 40 px + the inset, at
  *   least `112px` + the inset.
- * - `--lc-app-shell-bottom-bar-bg` / `--lc-app-shell-bottom-bar-radius` —
- *   the ground and corner radius under `[shell-bottom-bar]` (3.61). Default
+ * - `--lc-app-shell-bottom-bar-bg` / `--lc-app-shell-bottom-bar-radius` — the
+ *   ground and corner radius under `[shell-bottom-bar]` (since 3.61). Default
  *   `var(--color-surface)` / `var(--border-radius-md)`.
  * - `--lc-app-shell-bg` — the page colour behind everything (the sky).
  *   Default `var(--color-background)`.
@@ -122,13 +122,13 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *   `linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))`.
  *   The horizon's land still paints over it.
  *
- * Print (3.50): the page prints as content only. `lc-header`, `lc-sidenav`
- * and `lc-bottom-nav` are not printed, and in `@media print` the shell keeps
- * no bottom clearance (`--lc-app-shell-bottom-clearance` falls back to 0),
- * no sky image (`--lc-app-shell-bg-image` falls back to none) and no screen
- * height (`min-height: 0`). From 1024 px it keeps no nav column either (also
- * with `navPlacement="full-height"`): one column, the page at the full width.
- * A hook an app sets still wins in print. On screen nothing changes.
+ * Print (since 3.50): the page prints as content only. `lc-header`,
+ * `lc-sidenav` and `lc-bottom-nav` are not printed, and in `@media print` the
+ * shell keeps no bottom clearance (`--lc-app-shell-bottom-clearance` falls back
+ * to 0), no sky image (`--lc-app-shell-bg-image` falls back to none) and no
+ * screen height (`min-height: 0`). From 1024 px it keeps no nav column either
+ * (also with `navPlacement="full-height"`): one column, the page at the full
+ * width. A hook an app sets still wins in print. On screen nothing changes.
  *
  * Needs `<meta name="viewport" content="width=device-width, initial-scale=1,
  * viewport-fit=cover">` for the safe-area insets. Breakpoints are fixed
@@ -190,12 +190,12 @@ export class AppShellComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     const insets = inject(OverlayInsetsService);
-    // Browser only (afterNextRender never runs on the server): follow the
-    // bar's content height, so the clearance and the land grow with a bar
-    // that grows with the text size (AS-31). Without ResizeObserver, and
-    // before this runs, the CSS fallback (72 px → 112 px clearance) holds.
-    // The same measurements tell a fixed overlay (lc-toast-outlet, AS-34)
-    // what to keep free: the header's bottom edge and the bar's top edge.
+    // Browser only (afterNextRender never runs on the server): follow the bar's
+    // content height, so the clearance and the land grow with a bar that grows
+    // with the text size. Without ResizeObserver, and before this runs, the CSS
+    // fallback (72 px → 112 px clearance) holds. The same measurements tell a
+    // fixed overlay (lc-toast-outlet) what to keep free: the header's bottom
+    // edge and the bar's top edge.
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const shell = this.shell().nativeElement;
@@ -206,7 +206,7 @@ export class AppShellComponent {
       insets.top.set(TOP_INSET);
       insets.bottom.set(BOTTOM_INSET);
       let bar: Element | null = null;
-      // [shell-bottom-bar] (3.61) and the measured edges it stands on.
+      // [shell-bottom-bar] (since 3.61) and the measured edges it stands on.
       let extra: Element | null = null;
       let extraHeight = 0;
       // The shown bar's top edge from the viewport's bottom; null while none is shown.
@@ -221,8 +221,8 @@ export class AppShellComponent {
           setVar(BOTTOM_BAR_VAR, `${extraHeight}px`);
           setVar(BOTTOM_BAR_BOTTOM_VAR, navTop !== null ? `${navTop + 8}px` : `calc(16px + ${BOTTOM_INSET})`);
           setVar(BOTTOM_BASE_VAR, navTop !== null ? null : `calc(32px + ${BOTTOM_INSET})`);
-          // Its top edge, from the same values that place it (085 F-2): a
-          // computed `bottom` read here can still be the previous one.
+          // Its top edge, from the same values that place it: a computed
+          // `bottom` read here can still be the previous one.
           insets.bottom.set(navTop !== null ? `${navTop + 8 + extraHeight}px` : `calc(${16 + extraHeight}px + ${BOTTOM_INSET})`);
         } else {
           for (const name of [BOTTOM_BAR_VAR, BOTTOM_BAR_BOTTOM_VAR, BOTTOM_BASE_VAR]) setVar(name, null);

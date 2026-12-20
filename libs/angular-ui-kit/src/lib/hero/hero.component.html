@@ -4,7 +4,7 @@
       @if (label()) {
         <span #labelEl class="hero__label">{{ label() }}</span>
       }
-      <!-- 3.36: the element follows `headingLevel`; the look is the same at every level. -->
+      <!-- Since 3.36: the element follows `headingLevel`; the look is the same at every level. -->
       @switch (headingLevel()) {
         @case (2) {
           <h2 #titleEl class="hero__title">{{ title() }}</h2>

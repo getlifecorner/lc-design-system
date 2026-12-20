@@ -23,7 +23,7 @@ const meta: Meta<EmailInputComponent> = {
     invalid: {
       control: 'boolean',
       description:
-        '3.42 (usm-x row 9): marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
+        'Since 3.42: marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
     helperText: { description: 'Help text shown below the input' },
@@ -111,7 +111,7 @@ export const InvalidWithoutMessage: Story = {
     docs: {
       description: {
         story:
-          '3.42 (usm-x row 9): `invalid` gives the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
+          'Since 3.42: `invalid` gives the error border and `aria-invalid="true"` without a message; a summary elsewhere on the form names the field (see Form/Input *Invalid Without Message (DE)*).',
       },
     },
   },
@@ -179,7 +179,7 @@ export const InviteForm: Story = {
 
 /** Sign-in: password managers fill the address, the browser offers passkeys in the field (conditional UI). */
 export const SignInWithPasskeyAutofill: Story = {
-  name: 'Sign-in with Passkey Autofill (SI-2)',
+  name: 'Sign-in with Passkey Autofill',
   args: {
     label: 'Email address',
     placeholder: '',
@@ -195,10 +195,10 @@ export const SignInWithPasskeyAutofill: Story = {
 
 /** Password page: the address typed earlier, read-only, wrapping, and named `username` for password managers. */
 export const ReadonlyAddressThatWraps: Story = {
-  name: 'Read-only Address that Wraps (SI-10)',
+  name: 'Read-only Address that Wraps',
   render: () => ({
     moduleMetadata: { imports: [EmailInputComponent, ReactiveFormsModule] },
-    props: { address: new FormControl('johanna-friederike.brandt-oberhausen@example.com') },
+    props: { address: new FormControl('marlene-wilhelmine.lindqvist-abendroth@example.com') },
     template: `
       <div style="max-width: 312px">
         <lc-email-input label="Email address" size="lg" [readonly]="true" [readonlyWrap]="true" [showIcon]="false"

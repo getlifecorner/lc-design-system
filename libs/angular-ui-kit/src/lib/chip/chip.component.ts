@@ -3,10 +3,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 
 /**
- * Colour of a chip. 3.40 (G-HV4) adds `emphasis` (solid fill, white ink) and
- * `quiet` (transparent fill, thin border); inside `lc-hero` they follow the
- * band (emphasis: the band's dark stop; quiet: the band's ink), and every
- * other variant takes the light, opaque palette.
+ * Colour of a chip. 3.40 adds `emphasis` (solid fill, white ink) and `quiet`
+ * (transparent fill, thin border); inside `lc-hero` they follow the band
+ * (emphasis: the band's dark stop; quiet: the band's ink), and every other
+ * variant takes the light, opaque palette.
  */
 export type ChipVariant = 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info' | 'emphasis' | 'quiet';
 export type ChipSize = 'sm' | 'md' | 'lg';
@@ -23,8 +23,8 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  *   clickable + removable renders two sibling buttons (activate / remove) so
  *   no interactive control is ever nested in another
  * - Disabled state support
- * - `wrap` (3.40): a long label wraps onto centred lines (WCAG 1.4.10)
- * - In `lc-hero` (3.40): an on-band palette, opaque fills in both themes
+ * - `wrap` (since 3.40): a long label wraps onto centred lines (WCAG 1.4.10)
+ * - In `lc-hero` (since 3.40): an on-band palette, opaque fills in both themes
  * - CSS hooks `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and
  *   `--lc-chip-gap`, set on the chip or any ancestor (since 3.40 an ancestor
  *   wins over the variant too)
@@ -73,8 +73,8 @@ export class ChipComponent {
 
   /**
    * Whether the chip can be removed. The remove × has a 24 × 24 px hit area
-   * (3.45, WCAG 2.5.8) without changing the chip's size. Target size: chips
-   * stay 24 / 32 / 40 px high (sm / md / lg) and meet WCAG 2.5.8 (24 px);
+   * (since 3.45, WCAG 2.5.8) without changing the chip's size. Target size:
+   * chips stay 24 / 32 / 40 px high (sm / md / lg) and meet WCAG 2.5.8 (24 px);
    * a 44 px area would overlap the next row in a wrapping group. For
    * touch-first rows use `size="lg"` and a row gap of at least 4 px.
    * @default false

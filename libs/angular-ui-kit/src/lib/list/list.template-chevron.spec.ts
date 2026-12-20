@@ -99,7 +99,8 @@ describe('ListComponent — showChevron on lcListItem template rows (3.54, reque
       const doc = ts
         .slice(ts.lastIndexOf('/**', ts.indexOf('showChevron = input')), ts.indexOf('showChevron = input'))
         .replace(/\n\s*\* ?/g, ' ');
-      expect(doc).toContain('or after the content of an `lcListItem` template (3.54)');
+      // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
+      expect(doc).toContain('or after the content of an `lcListItem` template (since 3.54)');
       expect(doc).toContain('A template that draws its own chevron must drop it when it sets `showChevron`, or the row shows two.');
       expect(doc).not.toContain('neither do rows drawn by an');
       expect(doc).toContain('@default false');

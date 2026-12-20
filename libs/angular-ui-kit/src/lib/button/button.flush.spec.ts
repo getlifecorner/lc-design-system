@@ -65,7 +65,8 @@ describe('flush link buttons (AS-26)', () => {
       // The JSDoc right above the input, as one line of text (wrapping-independent).
       const jsdoc = /\/\*\*((?:(?!\*\/)[^])*)\*\/\s*readonly flush = input\(false\);/.exec(source)?.[1] ?? '';
       const text = jsdoc.replace(/\s*\n\s*\*\s?/g, ' ').trim();
-      expect(text).toMatch(/Ignored on other variants and with `iconOnly` \(3\.9, AS-26\)\. @default false$/);
+      // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
+      expect(text).toMatch(/Ignored on other variants and with `iconOnly` \(since 3\.9\)\. @default false$/);
       // Rev. 1 (review 006 finding 1): the end-edge hook is documented on the input.
       expect(text).toContain('`--lc-btn-flush-align: end` (default `start`)');
     });

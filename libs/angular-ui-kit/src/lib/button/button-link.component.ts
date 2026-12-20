@@ -11,15 +11,15 @@ import type { ButtonFullWidth, ButtonSize, ButtonTone, ButtonVariant } from './b
 /**
  * `lc-button` styling on a native link: `<a lcButton href="…">`.
  *
- * Use it for navigation that looks like a button — calls to action, "read
- * more" links, a language switch. The host *is* the anchor, so every native
- * link attribute (`href`, `hreflang`, `lang`, `rel`, `target`, `download`,
- * `title`, `aria-*`) passes through untouched, and the component adds no event
+ * Use it for navigation that looks like a button — calls to action, "read more"
+ * links, a language switch. The host *is* the anchor, so every native link
+ * attribute (`href`, `hreflang`, `lang`, `rel`, `target`, `download`, `title`,
+ * `aria-*`) passes through untouched, and the component adds no event
  * listeners: after server-side rendering or prerendering the markup is a plain
  * `<a class="btn btn-primary btn-md" href="…">` that works without JavaScript.
  * For a description, set `aria-describedby` on the anchor itself; unlike
- * `lc-button` there is no `ariaDescribedBy` input (3.26).
- * `routerLink` can sit on the same anchor for in-app navigation.
+ * `lc-button` there is no `ariaDescribedBy` input (since 3.26). `routerLink`
+ * can sit on the same anchor for in-app navigation.
  *
  * Same variants, sizes and modifiers as `lc-button` (it shares its stylesheet).
  * Use `size="lg"` (48.5 px) where the link must meet the 44 px touch target. A link
@@ -33,8 +33,8 @@ import type { ButtonFullWidth, ButtonSize, ButtonTone, ButtonVariant } from './b
  * ancestor that is a wrapping row or a column. In a non-wrapping row it lets a
  * one-word button shrink with its neighbours, which is why the default stays
  * `break-word`. The kit sets it in `lc-footer`'s link row, the page-header
- * actions, the next-step-card's narrow actions, the narrow alert's actions
- * and the `lc-hero` body and footer slot (3.56).
+ * actions, the next-step-card's narrow actions, the narrow alert's actions and
+ * the `lc-hero` body and footer slot (since 3.56).
  *
  * @example
  * ```html
@@ -50,7 +50,7 @@ import type { ButtonFullWidth, ButtonSize, ButtonTone, ButtonVariant } from './b
   // An attribute selector on purpose: the anchor must stay the element in the
   // DOM so native link behaviour and attributes are untouched.
   selector: 'a[lcButton]',
-  // 3.56 (G-OP17): with a short label the label is wrapped, so CSS can swap the
+  // Since 3.56: with a short label the label is wrapped, so CSS can swap the
   // two below 768 px; the default content is projected once, through #label.
   // Whitespace-only text between the tags is dropped by the compiler.
   imports: [NgTemplateOutlet],
@@ -81,13 +81,14 @@ export class ButtonLinkComponent {
    * such as the default `lc-hero` bands (primary, neutral, info, accent-purple,
    * accent-violet). It looks the same in both themes. Not for light backgrounds
    * or `variant="light"` heroes. CSS hook `--lc-button-inverse-fg` (default
-   * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline` (3.36) is
-   * the quieter link beside it on the same bands: white text and keyline on a
-   * dark translucent fill, the same sizes and height. `inverse-ghost` (3.56,
-   * G-OP19) is the text link on the same bands and on a dark header
-   * (`theme="dark"`): white label and icons, no fill or border at rest; hover
-   * and active add a 24 % / 36 % #111827 tint and an underline; the inverse
-   * focus ring. Same sizes and heights (lg 48.5 px). Not for light bands.
+   * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline`
+   * (since 3.36) is the quieter link beside it on the same bands: white text
+   * and keyline on a dark translucent fill, the same sizes and height.
+   * `inverse-ghost` (since 3.56) is the text link on the same bands and on a
+   * dark header (`theme="dark"`): white label and icons, no fill or border at
+   * rest; hover and active add a 24 % / 36 % #111827 tint and an underline; the
+   * inverse focus ring. Same sizes and heights (lg 48.5 px). Not for light
+   * bands.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');
@@ -102,11 +103,11 @@ export class ButtonLinkComponent {
   /** Size, as on `lc-button`. `lg` (48.5 px high) meets the 44 px touch target. */
   readonly size = input<ButtonSize>('md');
   /**
-   * Stretches the link to its container's width. `'mobile'` (3.60, life-os
-   * G-WP1): full width below 481 px viewport width, natural width from 481 px
-   * (the mail rule); CSS only (a media query), so prerendered HTML is right
-   * before JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its
-   * square size and `inline` its text flow, as with `true`.
+   * Stretches the link to its container's width. `'mobile'` (since 3.60): full
+   * width below 481 px viewport width, natural width from 481 px (the mail
+   * rule); CSS only (a media query), so prerendered HTML is right before
+   * JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its square
+   * size and `inline` its text flow, as with `true`.
    * @default false
    */
   readonly fullWidth = input<ButtonFullWidth>(false);
@@ -120,36 +121,36 @@ export class ButtonLinkComponent {
   /**
    * Drop the inline padding so a `variant="link"` link sits flush with the
    * content edge: the label starts at the edge, and the link keeps its height
-   * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS
-   * hook `--lc-btn-flush-align: end` (default `start`) on the link or an
-   * ancestor: every line of the label then ends at the edge. 3.60 (finligence
-   * services-prove row 2): the CSS hook `--lc-btn-flush-min-height` (default
-   * `var(--size-min-touch-height, 2.75rem)`, 44 px) sets the minimum height;
-   * `0` makes it as high as its text and block padding (sm 33.5 px, md 40),
-   * 2 px lower than a bordered button of the same size; as high as that
-   * button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)`
-   * (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It
-   * never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link or
-   * an ancestor, inside your own media query for desktop-only use. Ignored on
-   * other variants and with `iconOnly` (3.9, AS-26).
+   * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS hook
+   * `--lc-btn-flush-align: end` (default `start`) on the link or an ancestor:
+   * every line of the label then ends at the edge. Since 3.60: the CSS hook
+   * `--lc-btn-flush-min-height` (default `var(--size-min-touch-height,
+   * 2.75rem)`, 44 px) sets the minimum height; `0` makes it as high as its text
+   * and block padding (sm 33.5 px, md 40), 2 px lower than a bordered button of
+   * the same size; as high as that button: sm `calc(2.09375rem + 2px)` (35.5
+   * px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5),
+   * exact at any root font size. It never goes below 24 px (WCAG 2.5.8). It
+   * inherits: set it on the link or an ancestor, inside your own media query
+   * for desktop-only use. Ignored on other variants and with `iconOnly`
+   * (since 3.9).
    * @default false
    */
   readonly flush = input(false);
   /**
-   * Shorter visible label below 768 px (3.56, G-OP17), e.g. "Warteliste" for
-   * "Auf die Warteliste". CSS only (viewport query), so it holds in
-   * prerendered HTML. The accessible name stays the full label (or
-   * `aria-label`) at every width: the short text is `aria-hidden`, and below
-   * 768 px the full label is visually hidden but still read. Use a word of the
-   * full label; for an abbreviation ("EN" for "English") set an `aria-label`
-   * that contains both, e.g. "Open this page in English, EN" (WCAG 2.5.3; not
-   * in parentheses, which label-in-name checks such as axe drop). Ignored with
-   * `iconOnly`; blank = no short label.
+   * Shorter visible label below 768 px (since 3.56), e.g. "Frühzugang" for
+   * "Frühzugang anfragen". CSS only (viewport query), so it holds in prerendered
+   * HTML. The accessible name stays the full label (or `aria-label`) at every
+   * width: the short text is `aria-hidden`, and below 768 px the full label is
+   * visually hidden but still read. Use a word of the full label; for an
+   * abbreviation ("EN" for "English") set an `aria-label` that contains both,
+   * e.g. "Open this page in English, EN" (WCAG 2.5.3; not in parentheses, which
+   * label-in-name checks such as axe drop). Ignored with `iconOnly`; blank = no
+   * short label.
    * @default ''
    */
   readonly shortLabel = input('');
 
-  /** A non-blank `shortLabel` on a link that is not icon-only (3.56). */
+  /** A non-blank `shortLabel` on a link that is not icon-only (since 3.56). */
   protected readonly hasShortLabel = computed(() => this.shortLabel().trim() !== '' && !this.iconOnly());
 
   /** Classes on the anchor; merged with the consumer's own `class`. */

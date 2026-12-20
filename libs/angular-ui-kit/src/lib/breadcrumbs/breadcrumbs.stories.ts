@@ -87,7 +87,7 @@ export const ChevronSeparator: Story = {
     items: [
       { label: 'Home', url: '/' },
       { label: 'Projects', url: '/projects' },
-      { label: 'LifeCorner' },
+      { label: 'Farnholm' },
     ],
     size: 'md',
     separator: '›',
@@ -151,7 +151,7 @@ export const InPageHeader: Story = {
       items: [
         { label: 'Home', url: '/' },
         { label: 'Projects', url: '/projects' },
-        { label: 'LifeCorner', url: '/projects/lc' },
+        { label: 'Farnholm', url: '/projects/lc' },
         { label: 'Settings' },
       ],
     },

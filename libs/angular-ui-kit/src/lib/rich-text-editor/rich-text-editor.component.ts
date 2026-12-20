@@ -508,9 +508,9 @@ export class RichTextEditorComponent implements ControlValueAccessor {
   }
 
   /**
-   * Tooltip and accessible name of a toolbar button (AS-33, WCAG 2.5.3 Label
-   * in Name): the title, then the visible label when it has letters or digits
-   * the title doesn't contain (`Heading 1, H1`). Symbol labels keep the title.
+   * Tooltip and accessible name of a toolbar button (WCAG 2.5.3 Label in Name):
+   * the title, then the visible label when it has letters or digits the title
+   * doesn't contain (`Heading 1, H1`). Symbol labels keep the title.
    */
   protected getActionName(action: ToolbarAction): string {
     return nameWithText(this.getActionTitle(action), this.getActionLabel(action));

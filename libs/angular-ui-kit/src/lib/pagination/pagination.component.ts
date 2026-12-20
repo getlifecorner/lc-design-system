@@ -78,12 +78,12 @@ export class PaginationComponent {
 
   readonly pageChange = output<number>();
 
-  /** Name of the previous button: its label, then the visible text unless contained (AS-33). */
+  /** Name of the previous button: its label, then the visible text unless contained. */
   protected readonly previousButtonAriaLabel = computed(() =>
     nameWithText(this.previousAriaLabel(), this.previousLabel()),
   );
 
-  /** Name of the next button: its label, then the visible text unless contained (AS-33). */
+  /** Name of the next button: its label, then the visible text unless contained. */
   protected readonly nextButtonAriaLabel = computed(() => nameWithText(this.nextAriaLabel(), this.nextLabel()));
 
   // Computed properties

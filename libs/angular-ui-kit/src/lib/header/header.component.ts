@@ -24,10 +24,10 @@ import { LogoComponent } from '@lifecorner/angular-ui-kit/logo';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_BARS_3, ICON_CHEVRON_DOWN, ICON_LOGOUT, ICON_MOON, ICON_SUN, ICON_USER } from '@lifecorner/angular-ui-kit/icons';
 import { AvatarColor, AvatarComponent, AvatarFallback, avatarInitials } from '@lifecorner/angular-ui-kit/avatar';
-// 3.55 (request 076, D-20): MenuComponent is used only in `imports` and inside
-// the user menu's `@defer` block, so the compiler loads it with a dynamic
-// import (with the CDK overlay and lc-tooltip). Keep the type import separate
-// and add no other value use of MenuComponent, or it becomes static again
+// Since 3.55: MenuComponent is used only in `imports` and inside the user
+// menu's `@defer` block, so the compiler loads it with a dynamic import (with
+// the CDK overlay and lc-tooltip). Keep the type import separate and add no
+// other value use of MenuComponent, or it becomes static again
 // (header.lazy-menu.spec.ts and check-entries.mjs fail).
 import { MenuComponent } from '@lifecorner/angular-ui-kit/menu';
 import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
@@ -64,17 +64,16 @@ export type HeaderVariant = 'default' | 'transparent';
 export type HeaderUserMenuTrigger = 'icon' | 'avatar';
 
 /**
- * Where the context button sits up to 640 px (3.33): `inline` in the end
+ * Where the context button sits up to 640 px (since 3.33): `inline` in the end
  * group, hidden up to 640 px (as before), or `below`, a row of its own under
  * the title. From 641 px both render it inline.
  */
 export type HeaderContextPlacement = 'inline' | 'below';
 
 /**
- * State of the header's context (3.36, `contextBadge`): an `lc-badge`
- * (`sm`, rounded) inside the context button after `contextName`, e.g.
- * `{ label: 'Freigegeben', variant: 'success' }`. Keep the label to one or two
- * words.
+ * State of the header's context (since 3.36, `contextBadge`): an `lc-badge`
+ * (`sm`, rounded) inside the context button after `contextName`, e.g. `{ label:
+ * 'Freigegeben', variant: 'success' }`. Keep the label to one or two words.
  */
 export interface HeaderContextBadge {
   /** Visible badge text; it ends the button's accessible name. */
@@ -84,13 +83,13 @@ export interface HeaderContextBadge {
 }
 
 /**
- * AppHeaderComponent - Global application header for the LifeCorner shell
+ * AppHeaderComponent - Global application header for the app shell
  *
  * Features:
  * - Clickable logo for home navigation
  * - Your own brand: `logo="full"` + `logoSrc` / `logoDarkSrc` with
- *   `logoSrcWidth` / `logoSrcHeight` (emblem: `logoEmblemSrc…`), both files
- *   the same ratio, so the box is reserved before they load (3.57, T026)
+ *   `logoSrcWidth` / `logoSrcHeight` (emblem: `logoEmblemSrc…`), both files the
+ *   same ratio, so the box is reserved before they load (since 3.57)
  * - Optional title and subtitle display
  * - User profile dropdown with avatar, name, email, optional Profile link, and Logout
  * - Optional theme toggle button in header. By default the button toggles the
@@ -108,37 +107,37 @@ export interface HeaderContextBadge {
  *   `aria-current="page"` on the current item); below 1024 px it moves to a
  *   second row and wraps.
  * - `[slot='end']` takes content at the end of the first row (e.g. a language
- *   link); `[slot='middle']` (3.45) takes content between the brand (and nav)
- *   and the end group, on the brand's row, e.g. a search trigger;
- *   `showUserMenu` hides the account menu, `titleTag` picks the title
- *   element (the page keeps its own `<h1>`), `sticky` can be switched off.
+ *   link); `[slot='middle']` (since 3.45) takes content between the brand (and
+ *   nav) and the end group, on the brand's row, e.g. a search trigger;
+ *   `showUserMenu` hides the account menu, `titleTag` picks the title element
+ *   (the page keeps its own `<h1>`), `sticky` can be switched off.
  * - The end content (slot, theme button, context, account menu) is one group:
  *   when it doesn't fit beside the logo and the title's longest word (200 %
  *   text on a phone), it takes the end of a second row instead of covering the
- *   brand or widening the page (3.10.1, AS-31). The subtitle ends with "…".
- * - Phone end slot (3.56, G-OP17): below a 480 px viewport a header with
+ *   brand or widening the page (since 3.10.1). The subtitle ends with "…".
+ * - Phone end slot (since 3.56): below a 480 px viewport a header with
  *   `[slot='end']` content narrows its row gaps to 8 px, and `lc-button` and
- *   `a[lcButton]` in the slot become 44 px touch buttons (16 px label,
- *   padding 10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the
- *   row shape). With `shortLabel` on both buttons (e.g. "EN" and "Warteliste",
+ *   `a[lcButton]` in the slot become 44 px touch buttons (16 px label, padding
+ *   10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the row
+ *   shape). With `shortLabel` on both buttons (e.g. "EN" and "Frühzugang",
  *   shown below 768 px), logo `xs` and the two buttons share one row at 360 px
- *   at every density (21.19 px spare at comfortable, 37.19 cosy, 45.19
+ *   at every density (7.58 px spare at comfortable, 23.58 cosy, 31.58
  *   compact); the header padding stays. At 320 px or 200 % text the end group
- *   still takes a second row (AS-31). From 480 px nothing changes.
- * - Nav spacing hooks (3.56, G-OP22): `--lc-header-nav-gap` (default
+ *   still takes a second row. From 480 px nothing changes.
+ * - Nav spacing hooks (since 3.56): `--lc-header-nav-gap` (default
  *   `var(--spacing-1)`, 4 px) between the nav links and
- *   `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px)
- *   inside each, set on `lc-header` or an ancestor. With
+ *   `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px) inside
+ *   each, set on `lc-header` or an ancestor. With
  *   `--lc-header-nav-link-padding-x: var(--spacing-2)` a German row (logo xs,
- *   five links, "English" and "Auf die Warteliste" lg) needs 923 instead of
- *   963 px of 960 at 1024 px (comfortable) and stays one 57 px row. Every link
+ *   five links, "English" and "Frühzugang anfragen" lg) needs 955 instead of 995
+ *   px of 960 at 1024 px (comfortable) and stays one 57 px row. Every link
  *   keeps at least 44 × 44 px; below 1024 px the nav row's offset follows the
  *   padding, so the first label still lines up with the brand.
- * - On a dark band (3.56, G-OP19): use `theme="dark"` (the header re-declares
- *   the dark palette, so ghost links read 12.53:1) or, on a band colour set
- *   through `--lc-header-bg`, `a[lcButton] variant="inverse-ghost"`: white
- *   text without fill or border, the inverse focus ring.
- * App shell ("Weite", kit 3.3):
+ * - On a dark band (since 3.56): use `theme="dark"` (the header re-declares the
+ *   dark palette, so ghost links read 12.53:1) or, on a band colour set through
+ *   `--lc-header-bg`, `a[lcButton] variant="inverse-ghost"`: white text without
+ *   fill or border, the inverse focus ring.
+ * App shell ("Weite", since 3.3):
  * - `variant="transparent"`: no background and no border, the header sits on
  *   the page (pair it with `[sticky]="false"`, a header without a surface
  *   cannot stay over scrolling text).
@@ -147,20 +146,20 @@ export interface HeaderContextBadge {
  *   photo, `userAvatarFallback="person"` for a person symbol while there is
  *   no name) in a 48 px round button; the icon trigger is 44 px high in every
  *   density.
- * - The subtitle (e.g. a household name) stays on one line and ends with "…";
+ * - The subtitle (e.g. a team name) stays on one line and ends with "…";
  *   the full text is its `title` and stays in the accessible text. It is shown
  *   as typed (no uppercase).
  * - The account menu is at most `min(18rem, 100vw − 2rem)` wide; the name and
  *   email in its header wrap instead of being cut.
- * - `contextPlacement="below"` (3.33): up to 640 px the context button
+ * - `contextPlacement="below"` (since 3.33): up to 640 px the context button
  *   (`contextName`) takes a full-width row of its own under the title instead
- *   of being hidden; from 641 px it sits in the end group as before. Since
- *   3.59 the button is rendered twice (the row copy after the end group) and
- *   CSS shows one, so the focus follows the rows (WCAG 2.4.3).
- * - `focusContext()` (3.34): moves the focus to the context button after the
- *   next render, e.g. after a choice in the sheet it opened (WCAG 2.4.3).
- * - `contextBadge` (3.36): the context's state as a badge inside the context
- *   button, part of its accessible name; `hamburgerClick` emits the
+ *   of being hidden; from 641 px it sits in the end group as before. Since 3.59
+ *   the button is rendered twice (the row copy after the end group) and CSS
+ *   shows one, so the focus follows the rows (WCAG 2.4.3).
+ * - `focusContext()` (since 3.34): moves the focus to the context button after
+ *   the next render, e.g. after a choice in the sheet it opened (WCAG 2.4.3).
+ * - `contextBadge` (since 3.36): the context's state as a badge inside the
+ *   context button, part of its accessible name; `hamburgerClick` emits the
  *   hamburger's `<button>`, e.g. for `lc-sidenav [returnFocusTo]`.
  * - Every built-in label is an input (`homeAriaLabel`, `hamburgerAriaLabel`,
  *   `userMenuAriaLabel`, `navAriaLabel`, `profileLabel`, `logoutLabel`,
@@ -168,26 +167,24 @@ export interface HeaderContextBadge {
  *   the defaults stay English.
  * - The `ThemeService` (which persists to localStorage) is only created when
  *   the theme button is shown.
- * - Print (3.50): the header is not printed (`display: none` in
- *   `@media print`), like `lc-sidenav` and `lc-bottom-nav`; on screen nothing
- *   changes.
- * - Lazy user menu (3.55, life-os kit-gap-header-menu): the user menu
- *   (`lc-menu` with the CDK overlay and `lc-tooltip`, about 28 kB gzip, see
- *   the changelog) is a separate chunk. It loads when the browser is first
- *   idle after the header renders (not while offline: then on the next
- *   `online` event), or at once when the trigger is used first. Until then a
- *   look-alike trigger with the same box, name and state is shown, also in
- *   prerendered HTML; its first activation opens the menu as soon as it is
- *   there and moves the focus to the first item. Tab, Shift+Tab, Escape or a
- *   press outside before then cancels it; a switch to another window doesn't.
- *   If the chunk can't load, the trigger stays with `aria-disabled` until the
- *   page is reloaded.
+ * - Print (since 3.50): the header is not printed (`display: none` in `@media
+ *   print`), like `lc-sidenav` and `lc-bottom-nav`; on screen nothing changes.
+ * - Lazy user menu (since 3.55): the user menu (`lc-menu` with the CDK overlay
+ *   and `lc-tooltip`, about 28 kB gzip, see the changelog) is a separate chunk.
+ *   It loads when the browser is first idle after the header renders (not while
+ *   offline: then on the next `online` event), or at once when the trigger is
+ *   used first. Until then a look-alike trigger with the same box, name and
+ *   state is shown, also in prerendered HTML; its first activation opens the
+ *   menu as soon as it is there and moves the focus to the first item. Tab,
+ *   Shift+Tab, Escape or a press outside before then cancels it; a switch to
+ *   another window doesn't. If the chunk can't load, the trigger stays with
+ *   `aria-disabled` until the page is reloaded.
  *
  * @example
  * ```html
  * <lc-header
  *   logo="full"
- *   [title]="'LifeCorner'"
+ *   [title]="'Farnholm'"
  *   [subtitle]="'User Profile'"
  *   [userName]="'John Doe'"
  *   [userEmail]="'user@example.com'"
@@ -257,8 +254,8 @@ export interface HeaderContextBadge {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-header-host',
-    // 3.55 (request 076, D-14, owner 2026-12-07): `title` is an input, so a static
-    // `title="…"` stayed on the host as a browser tooltip over the whole component.
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
   },
 })
@@ -267,7 +264,7 @@ export class HeaderComponent {
   /**
    * Shows the full lockup instead of the emblem: any non-empty value, e.g.
    * `logo="full"`. The value is not loaded as an image: the lockup is the
-   * built-in LifeCorner one, or your `logoSrc` / `logoDarkSrc` (with
+   * built-in one (`lc-logo`), or your `logoSrc` / `logoDarkSrc` (with
    * `logoSrcWidth` / `logoSrcHeight`).
    * @default ''
    */
@@ -288,14 +285,13 @@ export class HeaderComponent {
   /** Optional dark-theme URL for the emblem-only brand logo. */
   readonly logoDarkEmblemSrc = input('');
   /**
-   * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`),
-   * forwarded to `<lc-logo>` `srcWidth` and written as the `<img>` `width`.
-   * Set it together with `logoSrcHeight` so the box is reserved before the
-   * file loads (no layout shift); `logoSize` still sets the rendered height.
-   * The dark file must have the same ratio. For an SVG without
-   * `width`/`height`, give its `viewBox` size. Without both values no size
-   * attributes are written; the built-in lockup always carries its own
-   * 485 × 100 (3.57, T026).
+   * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded
+   * to `<lc-logo>` `srcWidth` and written as the `<img>` `width`. Set it
+   * together with `logoSrcHeight` so the box is reserved before the file loads
+   * (no layout shift); `logoSize` still sets the rendered height. The dark file
+   * must have the same ratio. For an SVG without `width`/`height`, give its
+   * `viewBox` size. Without both values no size attributes are written; the
+   * built-in lockup always carries its own 485 × 100 (since 3.57).
    * @default undefined
    */
   readonly logoSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
@@ -313,7 +309,7 @@ export class HeaderComponent {
    * Intrinsic width in px of your `logoEmblemSrc` file (and
    * `logoDarkEmblemSrc`), forwarded to `<lc-logo>` `emblemSrcWidth`; set it
    * together with `logoEmblemSrcHeight`. Same rules as `logoSrcWidth`; the
-   * built-in emblem keeps the size's px square (3.57, T026).
+   * built-in emblem keeps the size's px square (since 3.57).
    * @default undefined
    */
   readonly logoEmblemSrcWidth = input<number | undefined, number | string | null | undefined>(undefined, {
@@ -331,9 +327,8 @@ export class HeaderComponent {
   readonly logoAlt = input('');
   /**
    * While `title` is shown, the logo's `alt` is empty, so the brand is read
-   * once (3.53, finance-intelligence app-shell-prove row 2). Ignored without a
-   * title (then `logoAlt`, else `'Logo'`, so the header keeps a name). In a
-   * home link the link keeps `homeAriaLabel`.
+   * once (since 3.53). Ignored without a title (then `logoAlt`, else `'Logo'`,
+   * so the header keeps a name). In a home link the link keeps `homeAriaLabel`.
    * @default false
    */
   readonly logoDecorative = input(false);
@@ -350,7 +345,7 @@ export class HeaderComponent {
    */
   readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
   /**
-   * Title beside the logo (`titleTag` element). 3.55: the host keeps no
+   * Title beside the logo (`titleTag` element). Since 3.55: the host keeps no
    * `title` attribute, so a static `title="…"` shows no browser tooltip over
    * the whole component.
    * @default ''
@@ -367,7 +362,7 @@ export class HeaderComponent {
    */
   readonly titleTag = input<HeaderTitleTag>('h1');
   /**
-   * Second line under the title (e.g. the household name). One line, cut
+   * Second line under the title (e.g. the team name). One line, cut
    * with "…" when it does not fit; the full text is its `title` attribute.
    * Shown as typed.
    */
@@ -386,9 +381,9 @@ export class HeaderComponent {
   /** Colour of the account avatar's initials: `default` or a member colour `member-1` … `member-6`. */
   readonly userAvatarColor = input<AvatarColor>('default');
   /**
-   * Passed to the trigger avatar and the menu avatar as `fallback` (3.15):
-   * `person` shows a person symbol on a neutral disc instead of "?" while
-   * `userName` is empty.
+   * Passed to the trigger avatar and the menu avatar as `fallback`
+   * (since 3.15): `person` shows a person symbol on a neutral disc instead of
+   * "?" while `userName` is empty.
    * @default 'initials'
    */
   readonly userAvatarFallback = input<AvatarFallback>('initials');
@@ -412,33 +407,32 @@ export class HeaderComponent {
   readonly contextName = input('');
   readonly contextLabel = input('');
   /**
-   * Where the context button sits up to 640 px (3.33, app-shell row 1).
-   * `'inline'`: in the end group, hidden up to 640 px (as before). `'below'`:
-   * up to 640 px a row of its own under the title, as wide as the header and
-   * at least 44 px high; title, `end` slot and account menu stay in the first
-   * row. From 641 px both render the button inline. No second row without
-   * `contextName`.
+   * Where the context button sits up to 640 px (since 3.33). `'inline'`: in the
+   * end group, hidden up to 640 px (as before). `'below'`: up to 640 px a row
+   * of its own under the title, as wide as the header and at least 44 px high;
+   * title, `end` slot and account menu stay in the first row. From 641 px both
+   * render the button inline. No second row without `contextName`.
    * @default 'inline'
    */
   readonly contextPlacement = input<HeaderContextPlacement>('inline');
   /**
-   * State of the context (3.36, app-shell row 1): an `lc-badge` (`sm`,
-   * rounded) inside the context button after `contextName`, e.g.
-   * `{ label: 'Freigegeben', variant: 'success' }`, wherever the button shows
-   * (`inline` and `below`, every size). Its label ends the button's accessible
-   * name („Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1,
-   * Freigegeben“, WCAG 2.5.3) unless `contextAriaLabel` already holds it. With
-   * a badge the button may grow to 340 px (220 without); a long name ends with
-   * "…" and the badge stays whole. Keep the label to one or two words. Target
-   * size, focus ring, `contextClick` and `focusContext()` don't change.
+   * State of the context (since 3.36): an `lc-badge` (`sm`, rounded) inside the
+   * context button after `contextName`, e.g. `{ label: 'Freigegeben', variant:
+   * 'success' }`, wherever the button shows (`inline` and `below`, every size).
+   * Its label ends the button's accessible name („Monatsstand wählen,
+   * Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, WCAG 2.5.3) unless
+   * `contextAriaLabel` already holds it. With a badge the button may grow to
+   * 340 px (220 without); a long name ends with "…" and the badge stays whole.
+   * Keep the label to one or two words. Target size, focus ring, `contextClick`
+   * and `focusContext()` don't change.
    * @default undefined
    */
   readonly contextBadge = input<HeaderContextBadge | undefined>(undefined);
   readonly menuSize = input<'sm' | 'md' | 'lg'>('sm');
   readonly showProfileMenuItem = input(true);
   /**
-   * Render the account menu (avatar trigger with Profile/Logout). 3.55: the
-   * menu itself (`lc-menu`, the CDK overlay, `lc-tooltip`) is a lazy chunk
+   * Render the account menu (avatar trigger with Profile/Logout). Since 3.55:
+   * the menu itself (`lc-menu`, the CDK overlay, `lc-tooltip`) is a lazy chunk
    * that loads when the browser is first idle or at the first use of the
    * trigger; until then a look-alike trigger stands in (see the class notes).
    * @default true
@@ -451,19 +445,19 @@ export class HeaderComponent {
    */
   readonly homeHref = input('');
   /**
-   * Whether the brand (logo) is a link home (3.45, backlog 064-n1). `false`:
-   * the logo is a plain `<span>`, named by its `alt` (`logoAlt`, else the
-   * title), and not a tab stop; `homeHref` and `homeAriaLabel` are unused.
+   * Whether the brand (logo) is a link home (since 3.45). `false`: the logo is
+   * a plain `<span>`, named by its `alt` (`logoAlt`, else the title), and not a
+   * tab stop; `homeHref` and `homeAriaLabel` are unused.
    * @default true
    */
   readonly homeLink = input(true);
   /**
-   * Caller entries in the account menu (3.45, backlog 064-n1), between Profile
-   * and Logout. Plain items (`lc-menu` `MenuItem`: label, icon, `href`,
+   * Caller entries in the account menu (since 3.45), between Profile and
+   * Logout. Plain items (`lc-menu` `MenuItem`: label, icon, `href`,
    * `dividerAfter`, …); a click emits `userMenuItemClick` and closes the menu.
    * The ids `profile` and `logout` are reserved for the header's own entries.
-   * 3.55: the menu renders from a lazy chunk (see `showUserMenu`); the items
-   * are read when it opens.
+   * Since 3.55: the menu renders from a lazy chunk (see `showUserMenu`); the
+   * items are read when it opens.
    * @default []
    */
   readonly userMenuItems = input<readonly MenuItem[]>([]);
@@ -484,7 +478,7 @@ export class HeaderComponent {
   /**
    * Accessible name of the account menu trigger. With `userMenuTrigger="avatar"`
    * the button is named this text, a comma and the initials it shows
-   * (`Menü für Johanna Müller, JM`), so a voice-control user can say what they
+   * (`Menü für Nora Castellan, NC`), so a voice-control user can say what they
    * see (WCAG 2.5.3). Nothing is added when `userName` gives no initials, or
    * when the text already contains them as a word. The name is the same with a
    * photo.
@@ -500,7 +494,7 @@ export class HeaderComponent {
   /**
    * Start of the context button's accessible name. The visible `contextLabel`
    * and `contextName` follow it (WCAG 2.5.3 Label in Name), unless the label
-   * already contains them: `Context info, Tenant Acme Corp`.
+   * already contains them: `Context info, Tenant Halmgrund Housing`.
    * @default 'Context info'
    */
   readonly contextAriaLabel = input('Context info');
@@ -520,7 +514,7 @@ export class HeaderComponent {
   readonly logoutClick = output<void>();
   readonly profileClick = output<void>();
   readonly contextClick = output<void>();
-  /** A `userMenuItems` entry was clicked (3.45); the menu closes. */
+  /** A `userMenuItems` entry was clicked (since 3.45); the menu closes. */
   readonly userMenuItemClick = output<MenuItem>();
 
   private readonly injector = inject(Injector);
@@ -541,7 +535,7 @@ export class HeaderComponent {
   /** The context button (`contextName`), while it is rendered. */
   private readonly contextButton = viewChild<ElementRef<HTMLButtonElement>>('contextButton');
 
-  /** The row copy of the context button (`contextPlacement="below"`, 3.59), while it is rendered. */
+  /** The row copy of the context button (`contextPlacement="below"`, since 3.59), while it is rendered. */
   private readonly contextButtonRow = viewChild<ElementRef<HTMLButtonElement>>('contextButtonRow');
 
   /** The `focusContext()` hook waiting for the next render. */
@@ -551,15 +545,15 @@ export class HeaderComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   /**
-   * 3.55 (D-16): the user menu's `@defer` condition. Set in the browser's
-   * first idle callback after the header rendered (not while offline: then on
-   * the next `online` event, since a load that fails marks the block failed
-   * for the session), or by the first `toggleDropdown()`.
+   * Since 3.55: the user menu's `@defer` condition. Set in the browser's first
+   * idle callback after the header rendered (not while offline: then on the
+   * next `online` event, since a load that fails marks the block failed for the
+   * session), or by the first `toggleDropdown()`.
    */
   protected readonly userMenuWanted = signal(false);
 
   /**
-   * 3.55 (D-18): true from the first render pass in which the real trigger
+   * Since 3.55: true from the first render pass in which the real trigger
    * (inside `lc-menu`) exists; gates `lc-menu`'s `isOpen` by one pass, so the
    * first open takes the same path as a click on the loaded menu.
    */
@@ -575,12 +569,12 @@ export class HeaderComponent {
   private focusedLookAlike: HTMLElement | null = null;
 
   constructor() {
-    // 3.55 (D-16): load the user menu when the browser is first idle.
+    // Since 3.55: load the user menu when the browser is first idle.
     afterNextRender(() => this.wantUserMenuWhenIdle());
 
-    // 3.55 (D-18, D-19): after each render, hand the focus from a look-alike
-    // that was removed to its successor (the real trigger, or the `@error`
-    // look-alike), then mark the menu ready; `@error` cancels a pending open.
+    // Since 3.55: after each render, hand the focus from a look-alike that was
+    // removed to its successor (the real trigger, or the `@error` look-alike),
+    // then mark the menu ready; `@error` cancels a pending open.
     afterRenderEffect(() => {
       const trigger = this.userMenuButton()?.nativeElement ?? null;
       const lookAlike = this.userMenuLookAlike()?.nativeElement ?? null;
@@ -597,13 +591,13 @@ export class HeaderComponent {
       });
     });
 
-    // 3.55 (D-19, D-21): while an open waits for the chunk, a press outside
-    // the look-alike, Tab, Shift+Tab or Escape anywhere in the document
-    // cancels it (the listeners exist only while pending). Tab is not
-    // prevented and moves on as usual. Tab counts with Shift and Alt
-    // (macOS Option+Tab moves the focus in Safari and Chrome); Ctrl/Cmd+Tab
-    // move no focus and keep the open, and a window switch (Alt+Tab on
-    // Windows/Linux, Cmd+Tab) never reaches the page.
+    // Since 3.55: while an open waits for the chunk, a press outside the
+    // look-alike, Tab, Shift+Tab or Escape anywhere in the document cancels it
+    // (the listeners exist only while pending). Tab is not prevented and moves
+    // on as usual. Tab counts with Shift and Alt (macOS Option+Tab moves the
+    // focus in Safari and Chrome); Ctrl/Cmd+Tab move no focus and keep the
+    // open, and a window switch (Alt+Tab on Windows/Linux, Cmd+Tab) never
+    // reaches the page.
     effect((onCleanup) => {
       if (!this.dropdownOpen() || this.menuReady()) return;
       const doc = this.document;
@@ -647,13 +641,13 @@ export class HeaderComponent {
   }
 
   /**
-   * Name of the avatar trigger (AS-33, WCAG 2.5.3 Label in Name):
-   * `userMenuAriaLabel`, a comma and the initials the avatar shows, so the
-   * visible text is a word of the name. Built from the same function as the
-   * avatar's initials and independent of the photo, so the prerendered name
-   * and the page's agree. Nothing is added for the `?` placeholder or when
-   * the label already holds the initials as a word (parentheticals dropped,
-   * as axe-core 4.14 does); an empty label becomes the initials alone.
+   * Name of the avatar trigger (WCAG 2.5.3 Label in Name): `userMenuAriaLabel`,
+   * a comma and the initials the avatar shows, so the visible text is a word of
+   * the name. Built from the same function as the avatar's initials and
+   * independent of the photo, so the prerendered name and the page's agree.
+   * Nothing is added for the `?` placeholder or when the label already holds
+   * the initials as a word (parentheticals dropped, as axe-core 4.14 does); an
+   * empty label becomes the initials alone.
    */
   protected readonly avatarTriggerAriaLabel = computed(() => {
     const initials = avatarInitials(this.userName());
@@ -670,19 +664,19 @@ export class HeaderComponent {
   });
 
   /**
-   * Name of the context button (AS-33, WCAG 2.5.3 Label in Name):
-   * `contextAriaLabel`, a comma and the visible `contextLabel` and
-   * `contextName`, so a voice-control user can say what they see.
+   * Name of the context button (WCAG 2.5.3 Label in Name): `contextAriaLabel`,
+   * a comma and the visible `contextLabel` and `contextName`, so a
+   * voice-control user can say what they see.
    */
   protected readonly contextButtonAriaLabel = computed(() => {
     const name = nameWithText(this.contextAriaLabel(), [this.contextLabel(), this.contextName()].filter(Boolean).join(' '));
-    // 3.36: the badge's word ends the name, unless the name already holds it.
+    // Since 3.36: the badge's word ends the name, unless the name already holds it.
     const badge = this.contextBadge()?.label.replace(/\s+/g, ' ').trim() ?? '';
     if (!badge || containsWords(labelWords(name), labelWords(badge))) return name;
     return name ? `${name}, ${badge}` : badge;
   });
 
-  /** `contextPlacement="below"` with a context button to place (3.33). */
+  /** `contextPlacement="below"` with a context button to place (since 3.33). */
   protected readonly contextBelow = computed(() => this.contextPlacement() === 'below' && !!this.contextName());
 
   /**
@@ -701,7 +695,7 @@ export class HeaderComponent {
       });
     }
 
-    // 3.45: the caller's entries between Profile and Logout.
+    // Since 3.45: the caller's entries between Profile and Logout.
     items.push(...this.userMenuItems());
 
     // Add logout
@@ -728,15 +722,15 @@ export class HeaderComponent {
   }
 
   /**
-   * Toggle profile dropdown visibility. 3.55: also loads the lazy user menu
-   * at once if it isn't there yet; the menu opens as soon as it is.
+   * Toggle profile dropdown visibility. Since 3.55: also loads the lazy user
+   * menu at once if it isn't there yet; the menu opens as soon as it is.
    */
   toggleDropdown(): void {
     this.dropdownOpen.set(!this.dropdownOpen());
     this.userMenuWanted.set(true);
   }
 
-  /** 3.55 (D-16): sets `userMenuWanted` in the first idle callback (`setTimeout(0)` without one). */
+  /** Since 3.55: sets `userMenuWanted` in the first idle callback (`setTimeout(0)` without one). */
   private wantUserMenuWhenIdle(): void {
     const win = this.document.defaultView;
     if (!win) return;
@@ -761,22 +755,22 @@ export class HeaderComponent {
     });
   }
 
-  /** 3.55 (D-18): the look-alike trigger was activated (click, Enter, Space, tap). */
+  /** Since 3.55: the look-alike trigger was activated (click, Enter, Space, tap). */
   protected onLookAlikeClick(unavailable: boolean): void {
     if (unavailable) return;
     this.toggleDropdown();
   }
 
-  /** 3.55 (D-18): remembers the focused look-alike, so the focus can follow the swap. */
+  /** Since 3.55: remembers the focused look-alike, so the focus can follow the swap. */
   protected onLookAlikeFocus(event: FocusEvent): void {
     this.focusedLookAlike = event.target as HTMLElement;
   }
 
   /**
-   * 3.55 (D-19): the focus left the look-alike. To another element: forget it
+   * Since 3.55: the focus left the look-alike. To another element: forget it
    * and cancel a pending open. To nowhere: forget it only if the look-alike is
-   * still in the page and not focused (a click on the page, not its removal
-   * by the swap or a switch to another window).
+   * still in the page and not focused (a click on the page, not its removal by
+   * the swap or a switch to another window).
    */
   protected onLookAlikeFocusOut(event: FocusEvent): void {
     const target = event.target as HTMLElement;
@@ -800,21 +794,21 @@ export class HeaderComponent {
   }
 
   /**
-   * Moves the focus to the visible context button after the next render (3.34), so a
-   * `contextName` set just before is already in its name. Call it right after
-   * the choice, or when the sheet that changes the context closes. Does
-   * nothing while the button isn't shown (no `contextName`, or up to 640 px
-   * with `contextPlacement="inline"`). A second call before that render
-   * replaces the first.
+   * Moves the focus to the visible context button after the next render
+   * (since 3.34), so a `contextName` set just before is already in its name. Call
+   * it right after the choice, or when the sheet that changes the context closes.
+   * Does nothing while the button isn't shown (no `contextName`, or up to 640 px
+   * with `contextPlacement="inline"`). A second call before that render replaces
+   * the first.
    */
   focusContext(): void {
     this.pendingContextFocus?.destroy();
     this.pendingContextFocus = afterNextRender(
       () => {
         this.pendingContextFocus = undefined;
-        // 3.59 (082 C2): with `contextPlacement="below"` the button exists
-        // twice and CSS hides one. The inline copy first; if it didn't take
-        // the focus (hidden up to 640 px), the row copy.
+        // Since 3.59: with `contextPlacement="below"` the button exists twice
+        // and CSS hides one. The inline copy first; if it didn't take the focus
+        // (hidden up to 640 px), the row copy.
         const inline = this.contextButton()?.nativeElement;
         inline?.focus();
         if (inline?.matches(':focus')) return;
@@ -825,8 +819,9 @@ export class HeaderComponent {
   }
 
   /**
-   * Handle hamburger click: emits the hamburger's native `<button>` (3.36).
-   * Called without a rendered hamburger, it emits the header's host element.
+   * Handle hamburger click: emits the hamburger's native `<button>`
+   * (since 3.36). Called without a rendered hamburger, it emits the header's
+   * host element.
    */
   onHamburgerClick(): void {
     const host = this.hamburger()?.nativeElement;

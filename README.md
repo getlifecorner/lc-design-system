@@ -143,7 +143,7 @@ cd libs/angular-ui-kit && npx style-dictionary build
 A consuming project hands a requirement or gap to four Claude Code agents in this repository: spec, UI/UX design, development, release. They take it all the way to a staged npm release:
 
 ```sh
-../lc-design-system/scripts/lc-request.sh "lc-hero needs a media slot beside the text (G-13)"
+../lc-design-system/scripts/lc-request.sh "lc-hero needs a media slot beside the text"
 ```
 
 In this repository: `/lc-request <requirement>`. How it works: [CLAUDE.md](CLAUDE.md#agent-pipeline) and [requests/](requests/README.md).

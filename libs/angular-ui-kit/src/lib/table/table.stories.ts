@@ -13,7 +13,7 @@ import { MoneyComponent } from '../money/money.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { CardComponent } from '../card/card.component';
 
-/** Texts of the lazy-tree page (request 063), English and German. */
+/** Texts of the lazy-tree page, English and German. */
 const LAZY_TEXTS = {
   en: {
     columns: [
@@ -23,7 +23,7 @@ const LAZY_TEXTS = {
     ] as TableColumn[],
     caption: 'Budgets with plan items',
     rows: [
-      { id: 'b1', parentId: '', name: 'IT operations', plan: '120,000', actual: '98,400', hasPlanItems: true },
+      { id: 'b1', parentId: '', name: 'Garden care', plan: '120,000', actual: '98,400', hasPlanItems: true },
       { id: 'b2', parentId: '', name: 'Licences', plan: '80,000', actual: '81,200', hasPlanItems: true },
       { id: 'b3', parentId: '', name: 'Hardware', plan: '45,000', actual: '39,900', hasPlanItems: true },
       { id: 'b4', parentId: '', name: 'Consulting', plan: '20,000', actual: '15,000', hasPlanItems: false },
@@ -46,7 +46,7 @@ const LAZY_TEXTS = {
     ] as TableColumn[],
     caption: 'Budgets mit Planposten',
     rows: [
-      { id: 'b1', parentId: '', name: 'IT-Betrieb', plan: '120.000', actual: '98.400', hasPlanItems: true },
+      { id: 'b1', parentId: '', name: 'Gartenpflege', plan: '120.000', actual: '98.400', hasPlanItems: true },
       { id: 'b2', parentId: '', name: 'Lizenzen', plan: '80.000', actual: '81.200', hasPlanItems: true },
       { id: 'b3', parentId: '', name: 'Hardware', plan: '45.000', actual: '39.900', hasPlanItems: true },
       { id: 'b4', parentId: '', name: 'Beratung', plan: '20.000', actual: '15.000', hasPlanItems: false },
@@ -64,9 +64,9 @@ const LAZY_TEXTS = {
 };
 
 /**
- * The page side of a lazy tree (request 063): on the first open of a budget it
- * "loads" three plan items (500 ms) and adds them to `data`, and it announces
- * the loading in its own `role="status"`. The table only shows the chevron.
+ * The page side of a lazy tree: on the first open of a budget it "loads" three
+ * plan items (500 ms) and adds them to `data`, and it announces the loading in
+ * its own `role="status"`. The table only shows the chevron.
  */
 @Component({
   selector: 'lc-table-lazy-tree-demo',
@@ -159,11 +159,11 @@ The Table component displays structured data in rows and columns with advanced d
 - Row selection with select-all checkbox
 - Per-column text filtering
 - Inline cell editing via double-click
-- Clickable rows (\`clickable\`, 3.16): every flat row is a tab stop, Enter and Space emit \`rowClick\`; clicks and keys from a link, button or switch inside a row emit nothing. A focused row is announced by its cells, so let the row action open something that announces itself (a dialog, a page)
-- A caption (\`caption\`, 3.16) names the table; \`showCaption=false\` keeps it for screen readers only
-- Number columns (\`TableColumn.align: 'end'\`, 3.17): header and cells at the end edge with tabular figures; a sort arrow sits before the label
-- 3.36: \`footerRow\`, a sum row in \`<tfoot>\` outside sorting, filtering, paging and the tree (see *Footer Row*), and \`TableAction.ariaLabel\`, a name per row for a row action (see *Row Action Names*)
-- 3.37: \`TableAction.size\`, the kit size of a row action (default \`xs\`; see *Action Sizes*)
+- Clickable rows (\`clickable\`, since 3.16): every flat row is a tab stop, Enter and Space emit \`rowClick\`; clicks and keys from a link, button or switch inside a row emit nothing. A focused row is announced by its cells, so let the row action open something that announces itself (a dialog, a page)
+- A caption (\`caption\`, since 3.16) names the table; \`showCaption=false\` keeps it for screen readers only
+- Number columns (\`TableColumn.align: 'end'\`, since 3.17): header and cells at the end edge with tabular figures; a sort arrow sits before the label
+- Since 3.36: \`footerRow\`, a sum row in \`<tfoot>\` outside sorting, filtering, paging and the tree (see *Footer Row*), and \`TableAction.ariaLabel\`, a name per row for a row action (see *Row Action Names*)
+- Since 3.37: \`TableAction.size\`, the kit size of a row action (default \`xs\`; see *Action Sizes*)
         `,
       },
     },
@@ -185,7 +185,7 @@ The Table component displays structured data in rows and columns with advanced d
       control: 'inline-radio',
       options: ['caps', 'sentence'],
       description:
-        '3.53 (request 074, designsprache-2 row 2): `sentence` sets the head in sentence case with normal letter spacing, and a label wraps instead of widening its column; padding, sort arrow, `align: \'end\'` and inks stay those of `caps`',
+        'Since 3.53: `sentence` sets the head in sentence case with normal letter spacing, and a label wraps instead of widening its column; padding, sort arrow, `align: \'end\'` and inks stay those of `caps`',
       table: { defaultValue: { summary: "'caps'" } },
     },
     hoverable: { control: 'boolean', description: 'Highlight rows on hover' },
@@ -193,7 +193,7 @@ The Table component displays structured data in rows and columns with advanced d
     pageSize: { control: 'number', description: 'Rows per page' },
     pageSizeLabel: {
       control: 'text',
-      description: "Pagination: the text after the number in each page-size option (`10 / page`); German '/ Seite' (3.19)",
+      description: "Pagination: the text after the number in each page-size option (`10 / page`); German '/ Seite' (since 3.19)",
       table: { defaultValue: { summary: "'/ page'" } },
     },
     selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
@@ -202,41 +202,41 @@ The Table component displays structured data in rows and columns with advanced d
     clickable: {
       control: 'boolean',
       description:
-        'Rows are keyboard-operable (3.16): tabindex 0, Enter and Space emit rowClick; events from controls inside a row emit nothing',
+        'Rows are keyboard-operable (since 3.16): tabindex 0, Enter and Space emit rowClick; events from controls inside a row emit nothing',
       table: { defaultValue: { summary: 'false' } },
     },
     caption: {
       control: 'text',
-      description: 'Caption that names the table, rendered as its first child (3.16); empty renders none',
+      description: 'Caption that names the table, rendered as its first child (since 3.16); empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     showCaption: {
       control: 'boolean',
-      description: 'false keeps the caption for screen readers only (3.16)',
+      description: 'false keeps the caption for screen readers only (since 3.16)',
       table: { defaultValue: { summary: 'true' } },
     },
     showActionsLabel: {
       control: 'boolean',
       description:
-        '3.48 (finance-intelligence kosten-prove row 7): `false` keeps `actionsLabel` as the actions head\'s name in visually hidden text and shows none; the column keeps `actionsWidth`. `th[lcSortableHead]` (3.48, usm-x row 60): `busy` (aria-busy, a 12 px ring instead of the arrow, clicks still emit) and the hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom`',
+        'Since 3.48: `false` keeps `actionsLabel` as the actions head\'s name in visually hidden text and shows none; the column keeps `actionsWidth`. `th[lcSortableHead]` (since 3.48): `busy` (aria-busy, a 12 px ring instead of the arrow, clicks still emit) and the hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom`',
       table: { defaultValue: { summary: 'true' } },
     },
     footerRow: {
       control: 'object',
       description:
-        '3.36: one `<tfoot>` row below all data rows (a record of the data shape, e.g. a sum), with the columns, formatters and `lcTableCell` templates (`footer: true`); never sorted, filtered, paged, selected or counted; first cell is the row header',
+        'Since 3.36: one `<tfoot>` row below all data rows (a record of the data shape, e.g. a sum), with the columns, formatters and `lcTableCell` templates (`footer: true`); never sorted, filtered, paged, selected or counted; first cell is the row header',
       table: { defaultValue: { summary: 'undefined' } },
     },
     currentRowKey: {
       control: 'text',
       description:
-        '3.61 (request 085, finance-intelligence kosten-prove-2026-12-14 row 1): the row whose `idKey` value equals it (as text) is the current one: `aria-current="true"` and a 3 px `--color-primary-600` bar at its inline-start edge (right in RTL; `Highlight` in forced colours). Not selection; it never pages, filters or scrolls. Needs `idKey`; unset, empty or unknown marks nothing',
+        'Since 3.61: the row whose `idKey` value equals it (as text) is the current one: `aria-current="true"` and a 3 px `--color-primary-600` bar at its inline-start edge (right in RTL; `Highlight` in forced colours). Not selection; it never pages, filters or scrolls. Needs `idKey`; unset, empty or unknown marks nothing',
       table: { defaultValue: { summary: 'undefined' } },
     },
     hasChildrenKey: {
       control: 'text',
       description:
-        '3.43 (kosten-2026-11-17 row 1): tree mode, a row field that marks a row as expandable before its children are loaded. A truthy field shows the chevron (`aria-expanded="false"`, collapsed whatever `defaultExpanded` says); the first open emits `rowToggle` and the page adds the children to `data`. No loading state in the table: announce it in the page (`role="status"`)',
+        'Since 3.43: tree mode, a row field that marks a row as expandable before its children are loaded. A truthy field shows the chevron (`aria-expanded="false"`, collapsed whatever `defaultExpanded` says); the first open emits `rowToggle` and the page adds the children to `data`. No loading state in the table: announce it in the page (`role="status"`)',
       table: { defaultValue: { summary: 'undefined' } },
     },
   },
@@ -253,11 +253,11 @@ const userColumns = [
 ];
 
 const userData = [
-  { name: 'Alice Johnson', email: 'alice@company.com', role: 'Admin', status: 'Active' },
-  { name: 'Bob Smith', email: 'bob@company.com', role: 'Editor', status: 'Active' },
-  { name: 'Carol White', email: 'carol@company.com', role: 'Viewer', status: 'Inactive' },
-  { name: 'David Brown', email: 'david@company.com', role: 'Editor', status: 'Active' },
-  { name: 'Eva Martinez', email: 'eva@company.com', role: 'Admin', status: 'Active' },
+  { name: 'Marlene Lindqvist', email: 'marlene.lindqvist@example.com', role: 'Admin', status: 'Active' },
+  { name: 'Ben Ito', email: 'ben.ito@example.com', role: 'Editor', status: 'Active' },
+  { name: 'Aylin Demir', email: 'aylin.demir@example.com', role: 'Viewer', status: 'Inactive' },
+  { name: 'Jonas Weber', email: 'jonas.weber@example.com', role: 'Editor', status: 'Active' },
+  { name: 'Nora Castellan', email: 'nora.castellan@example.com', role: 'Admin', status: 'Active' },
 ];
 
 export const Default: Story = {
@@ -310,11 +310,11 @@ export const ProjectTable: Story = {
       { key: 'deadline', label: 'Deadline', sortable: true },
     ],
     data: [
-      { name: 'Website Redesign', owner: 'Alice Johnson', progress: '75%', deadline: '2026-05-15' },
-      { name: 'Mobile App v2', owner: 'Bob Smith', progress: '40%', deadline: '2026-06-30' },
-      { name: 'API Migration', owner: 'Carol White', progress: '90%', deadline: '2026-04-30' },
-      { name: 'Analytics Dashboard', owner: 'David Brown', progress: '20%', deadline: '2026-07-15' },
-      { name: 'Security Audit', owner: 'Eva Martinez', progress: '100%', deadline: '2026-04-01' },
+      { name: 'Website Redesign', owner: 'Marlene Lindqvist', progress: '75%', deadline: '2026-05-15' },
+      { name: 'Mobile App v2', owner: 'Ben Ito', progress: '40%', deadline: '2026-06-30' },
+      { name: 'API Migration', owner: 'Aylin Demir', progress: '90%', deadline: '2026-04-30' },
+      { name: 'Analytics Dashboard', owner: 'Jonas Weber', progress: '20%', deadline: '2026-07-15' },
+      { name: 'Security Audit', owner: 'Nora Castellan', progress: '100%', deadline: '2026-04-01' },
     ],
     variant: 'default',
     size: 'md',
@@ -327,7 +327,7 @@ export const ProjectTable: Story = {
 const largeDataset = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
   name: `User ${i + 1}`,
-  email: `user${i + 1}@company.com`,
+  email: `user${i + 1}@example.com`,
   department: ['Engineering', 'Marketing', 'Sales', 'HR', 'Finance'][i % 5],
   salary: 50000 + Math.floor(Math.random() * 60000),
 }));
@@ -355,10 +355,10 @@ export const WithPagination: Story = {
   },
 };
 
-// 3.19 (request 024): the pager follows the table size, beside a select of the same height.
+// Since 3.19: the pager follows the table size, beside a select of the same height.
 const pagedRows = Array.from({ length: 12 }, (_, i) => ({
   name: `User ${i + 1}`,
-  email: `user${i + 1}@company.com`,
+  email: `user${i + 1}@example.com`,
   role: ['Admin', 'Editor', 'Viewer'][i % 3],
   status: i % 4 === 3 ? 'Inactive' : 'Active',
 }));
@@ -369,7 +369,7 @@ export const PaginationSizes: Story = {
     docs: {
       description: {
         story:
-          'The pagination follows `size` (3.19): previous and next are 32, 40 or 44 px squares beside a page-size select of the same height, ' +
+          'The pagination follows `size` (since 3.19): previous and next are 32, 40 or 44 px squares beside a page-size select of the same height, ' +
           'each with a 44 px tap area and a focus ring. The page-size select has no clear (×) control, because a page size cannot be empty. ' +
           'The option text comes from `pageSizeLabel` (default `/ page`).',
       },
@@ -406,7 +406,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.36:1 light, 9.12:1 dark on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.36:1 light, 9.12:1 dark on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -423,14 +423,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** 3.27.1 (request 043, F-22): the selection cell is the checkbox's hit area. */
+/** Since 3.27.1: the selection cell is the checkbox's hit area. */
 export const TouchTargets: Story = {
   name: 'Touch Targets',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-22): the selection column is 44 px wide at every width (was 40, squeezed to 32 at 360 px), and the whole cell is the checkbox\'s hit area: 44 × 45.5 px in `md`. `size="sm"` rows are 37–38 px, so the cell area is 44 × 37 px there: below 44 px high, WCAG 2.5.8 met by size (at least 24 px), because the row height is the density the consumer chose. The box stays 16 px and keeps its name and ring; a click anywhere in the cell toggles it and never reaches a clickable row.',
+          'Since 3.27.1: the selection column is 44 px wide at every width (was 40, squeezed to 32 at 360 px), and the whole cell is the checkbox\'s hit area: 44 × 45.5 px in `md`. `size="sm"` rows are 37–38 px, so the cell area is 44 × 37 px there: below 44 px high, WCAG 2.5.8 met by size (at least 24 px), because the row height is the density the consumer chose. The box stays 16 px and keeps its name and ring; a click anywhere in the cell toggles it and never reaches a clickable row.',
       },
     },
   },
@@ -465,10 +465,10 @@ export const WithRowActions: Story = {
         { key: 'status', label: 'Status', sortable: true },
       ],
       data: [
-        { name: 'Alice Schmidt', email: 'alice@example.com', status: 'Ausstehend' },
-        { name: 'Bob Müller', email: 'bob@example.com', status: 'Ausstehend' },
-        { name: 'Carla Weber', email: 'carla@example.com', status: 'Freigegeben' },
-        { name: 'David Klein', email: 'david@example.com', status: 'Ausstehend' },
+        { name: 'Marlene Lindqvist', email: 'marlene.lindqvist@example.com', status: 'Ausstehend' },
+        { name: 'Ben Ito', email: 'ben.ito@example.com', status: 'Ausstehend' },
+        { name: 'Aylin Demir', email: 'aylin.demir@example.com', status: 'Freigegeben' },
+        { name: 'Jonas Weber', email: 'jonas.weber@example.com', status: 'Ausstehend' },
       ],
       actions: [
         { key: 'approve', label: 'Freigeben', icon: 'check', variant: 'primary' as const, hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
@@ -520,9 +520,9 @@ export const WithIconOnlyActions: Story = {
         { key: 'status', label: 'Status', sortable: true },
       ],
       data: [
-        { name: 'Alice Schmidt', email: 'alice@example.com', status: 'Ausstehend' },
-        { name: 'Bob Müller', email: 'bob@example.com', status: 'Ausstehend' },
-        { name: 'David Klein', email: 'david@example.com', status: 'Ausstehend' },
+        { name: 'Marlene Lindqvist', email: 'marlene.lindqvist@example.com', status: 'Ausstehend' },
+        { name: 'Ben Ito', email: 'ben.ito@example.com', status: 'Ausstehend' },
+        { name: 'Jonas Weber', email: 'jonas.weber@example.com', status: 'Ausstehend' },
       ],
       actions: [
         { key: 'approve', icon: 'check', variant: 'ghost' as const, tooltip: 'Freigeben' },
@@ -615,9 +615,9 @@ export const WithCellFormatting: Story = {
       },
     ],
     data: [
-      { invoice: 'INV-2026-001', total: 1250.5, dueDate: '2026-07-01', status: 'open' },
-      { invoice: 'INV-2026-002', total: 990, dueDate: '2026-07-15', status: 'paid' },
-      { invoice: 'INV-2026-003', total: 4020.75, dueDate: '2026-08-01', status: 'overdue' },
+      { invoice: 'INV-2026-0409', total: 1240.5, dueDate: '2026-11-18', status: 'open' },
+      { invoice: 'INV-2026-0405', total: 12480, dueDate: '2026-10-01', status: 'paid' },
+      { invoice: 'INV-2026-0408', total: 38400, dueDate: '2026-11-11', status: 'overdue' },
     ],
     variant: 'striped',
     hoverable: true,
@@ -634,7 +634,7 @@ export const WithCellFormattingAndStyling: Story = {
           '(`--color-text-success`, `-warning`, `-error`) and Account is 16 px through `lc-table-story__cell--account`. ' +
           '`cellStyle` (inline) still wins over a class: Margin is bold, SLA under 99 % fades. ' +
           "The classes are global CSS (here `::ng-deep` in the story's `<style>`), because the cells are inside the table's view. " +
-          "ARR and SLA are `align: 'end'` columns (3.17): header and figures end at the same edge, with tabular figures.",
+          "ARR and SLA are `align: 'end'` columns (since 3.17): header and figures end at the same edge, with tabular figures.",
       },
     },
   },
@@ -677,9 +677,9 @@ export const WithCellFormattingAndStyling: Story = {
         },
       ],
       data: [
-        { account: 'Acme GmbH', arr: 185000, margin: 23.4, sla: 99.82 },
-        { account: 'Nova Health', arr: 123500, margin: 14.2, sla: 99.12 },
-        { account: 'Orbit Labs', arr: 87000, margin: 7.8, sla: 98.74 },
+        { account: 'Halmgrund', arr: 185000, margin: 23.4, sla: 99.82 },
+        { account: 'Tannlicht', arr: 123500, margin: 14.2, sla: 99.12 },
+        { account: 'Ostkai', arr: 87000, margin: 7.8, sla: 98.74 },
       ],
     },
     template: `
@@ -744,8 +744,8 @@ export const WithBadgesAndAvatars: Story = {
       ],
       data: [
         {
-          user: 'Alice Johnson',
-          email: 'alice@company.com',
+          user: 'Marlene Lindqvist',
+          email: 'marlene.lindqvist@example.com',
           avatar: '',
           avatarStatus: 'online',
           team: 'Platform',
@@ -754,8 +754,8 @@ export const WithBadgesAndAvatars: Story = {
           lastSeen: '2026-06-17',
         },
         {
-          user: 'Bob Smith',
-          email: 'bob@company.com',
+          user: 'Ben Ito',
+          email: 'ben.ito@example.com',
           avatar: '',
           avatarStatus: 'away',
           team: 'Sales',
@@ -764,8 +764,8 @@ export const WithBadgesAndAvatars: Story = {
           lastSeen: '2026-06-16',
         },
         {
-          user: 'Carol White',
-          email: 'carol@company.com',
+          user: 'Aylin Demir',
+          email: 'aylin.demir@example.com',
           avatar: '',
           avatarStatus: 'busy',
           team: 'Support',
@@ -774,8 +774,8 @@ export const WithBadgesAndAvatars: Story = {
           lastSeen: '2026-06-14',
         },
         {
-          user: 'David Brown',
-          email: 'david@company.com',
+          user: 'Jonas Weber',
+          email: 'jonas.weber@example.com',
           avatar: '',
           avatarStatus: 'offline',
           team: 'Engineering',
@@ -871,8 +871,8 @@ export const EnterpriseUsers: Story = {
       ],
       data: [
         {
-          user: 'Alice Johnson',
-          email: 'alice@company.com',
+          user: 'Marlene Lindqvist',
+          email: 'marlene.lindqvist@example.com',
           avatarStatus: 'online',
           team: 'Platform',
           arr: 182400,
@@ -881,8 +881,8 @@ export const EnterpriseUsers: Story = {
           renewal: '2026-11-30',
         },
         {
-          user: 'Ben Carter',
-          email: 'ben@company.com',
+          user: 'Ben Ito',
+          email: 'ben.ito@example.com',
           avatarStatus: 'away',
           team: 'Sales',
           arr: 141600,
@@ -891,8 +891,8 @@ export const EnterpriseUsers: Story = {
           renewal: '2026-09-15',
         },
         {
-          user: 'Carla Mendes',
-          email: 'carla@company.com',
+          user: 'Aylin Demir',
+          email: 'aylin.demir@example.com',
           avatarStatus: 'busy',
           team: 'Support',
           arr: 97800,
@@ -1073,7 +1073,7 @@ export const FullFeatured: Story = {
   },
 };
 
-// 3.16 (BA-3, request 022): clickable rows and the caption.
+// Since 3.16: clickable rows and the caption.
 const transactionColumns = [
   { key: 'date', label: 'Datum' },
   { key: 'payee', label: 'Empfänger' },
@@ -1084,10 +1084,10 @@ const transactionColumns = [
 ];
 
 const transactionData = [
-  { id: 't1', date: '02.10.2026', payee: 'Stadtwerke München', category: 'Strom', status: 'Gebucht', amount: -8450, shared: false },
-  { id: 't2', date: '05.10.2026', payee: 'Muster GmbH (Gehalt)', category: 'Einkommen', status: 'Gebucht', amount: 342500, shared: true },
-  { id: 't3', date: '12.10.2026', payee: 'Apotheke am Markt', category: 'Gesundheit', status: 'Vorgemerkt', amount: -2389, shared: false },
-  { id: 't4', date: '18.10.2026', payee: 'REWE Markt', category: 'Lebensmittel', status: 'Gebucht', amount: -6712, shared: true },
+  { id: 't1', date: '02.10.2026', payee: 'Baumschule Immergrund', category: 'Pflanzen', status: 'Gebucht', amount: -8450, shared: false },
+  { id: 't2', date: '05.10.2026', payee: 'Hotel Morgenbucht', category: 'Abschlagszahlung', status: 'Gebucht', amount: 342500, shared: true },
+  { id: 't3', date: '12.10.2026', payee: 'Rösterei Rotkessel', category: 'Bewirtung', status: 'Vorgemerkt', amount: -2389, shared: false },
+  { id: 't4', date: '18.10.2026', payee: 'Baustoffgroßhandels-AG', category: 'Material', status: 'Gebucht', amount: -6712, shared: true },
 ];
 
 const transactionActions = [{ key: 'more', icon: 'dots', variant: 'ghost' as const, tooltip: 'Mehr zu dieser Buchung' }];
@@ -1100,7 +1100,7 @@ const transactionTemplate = (extra: string) => `
       [actions]="actions"
       actionsLabel="Aktionen"
       actionsAlign="end"
-      caption="Umsätze Oktober 2026"
+      caption="Buchungen Oktober 2026"
       ${extra}
       (rowClick)="rowClick($event)"
       (actionClick)="actionClick($event)"
@@ -1112,7 +1112,7 @@ const transactionTemplate = (extra: string) => `
         <lc-money [amountMinor]="row.amount" currency="EUR" locale="de-DE" />
       </ng-template>
       <ng-template lcTableCell="shared" let-row>
-        <lc-switch size="sm" [checked]="row.shared" [ariaLabel]="'Mit dem Haushalt teilen: ' + row.payee" />
+        <lc-switch size="sm" [checked]="row.shared" [ariaLabel]="'Mit dem Projektraum teilen: ' + row.payee" />
       </ng-template>
     </lc-table>
   </div>
@@ -1126,7 +1126,7 @@ export const ClickableRows: Story = {
         story:
           '`clickable` makes each row a tab stop: Enter and Space on the row emit `rowClick` (Space does not scroll). ' +
           'Clicks and keys from the switch and the action button inside a row emit nothing. ' +
-          'The caption „Umsätze Oktober 2026“ names the table. The amounts are `lc-money` in an end-aligned column.',
+          'The caption „Buchungen Oktober 2026“ names the table. The amounts are `lc-money` in an end-aligned column.',
       },
     },
   },
@@ -1154,7 +1154,7 @@ export const HiddenCaption: Story = {
   }),
 };
 
-// 3.17 (request 021, finance-intelligence sources page): end-aligned number columns.
+// Since 3.17: end-aligned number columns.
 const deCount = new Intl.NumberFormat('de-DE');
 const deEuro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const dePercent = new Intl.NumberFormat('de-DE', {
@@ -1185,12 +1185,12 @@ const sourceColumns = [
 ];
 
 const sourceData = [
-  { source: 'Bankkonto', bookings: 1111, amount: 1111.11, change: -0.125 },
-  { source: 'Kreditkarte', bookings: 8888, amount: 8888.88, change: 0.042 },
-  { source: 'USM', bookings: 342, amount: 87000, change: 0.318 },
+  { source: 'Lieferscheine', bookings: 1111, amount: 1111.11, change: -0.125 },
+  { source: 'Rechnungen', bookings: 8888, amount: 8888.88, change: 0.042 },
+  { source: 'Zeiterfassung', bookings: 342, amount: 87000, change: 0.318 },
   { source: 'Lohnabrechnung', bookings: 24, amount: 45210.5, change: -0.031 },
-  { source: 'Depot', bookings: 57, amount: 12.4, change: 0 },
-  { source: 'PayPal', bookings: 1203, amount: 734.9, change: -0.27 },
+  { source: 'Lager', bookings: 57, amount: 12.4, change: 0 },
+  { source: 'Webshop', bookings: 1203, amount: 734.9, change: -0.27 },
   { source: 'Barkasse', bookings: 9, amount: 120, change: 1.5 },
 ];
 
@@ -1202,13 +1202,13 @@ export const NumberColumns: Story = {
     docs: {
       description: {
         story:
-          "`align: 'end'` on a column (3.17) aligns its header and cells at the end edge and sets tabular figures, so " +
+          "`align: 'end'` on a column (since 3.17) aligns its header and cells at the end edge and sets tabular figures, so " +
           '„1.111“ and „8.888“ are equally wide and amounts line up digit by digit. Sorting puts the arrow before the label ' +
           '(sort „Betrag“), so the label stays flush with the figures. It works with `paginate`, `actions`, `cellClass` and ' +
           '`cellStyle` (here `cellStyle` colours the negative changes in `--color-text-error`); ' +
           'the „Aktionen“ header follows `actionsAlign="end"`. ' +
           'A long header widens its column, and the table scrolls inside its wrapper on a phone. ' +
-          'The pagination is German too (`pageSizeLabel="/ Seite"`, 3.19); on a phone or at 200 % text it wraps: ' +
+          'The pagination is German too (`pageSizeLabel="/ Seite"`, since 3.19); on a phone or at 200 % text it wraps: ' +
           'the range first, the page-size select and the pager at the end of the next lines.',
       },
     },
@@ -1242,7 +1242,7 @@ export const NumberColumns: Story = {
   }),
 };
 
-// 3.36 (request 056, finance-intelligence services rows 1–2): costs per service.
+// Since 3.36: costs per service.
 const serviceColumns = [
   { key: 'name', label: 'Service', sortable: true },
   { key: 'actual', label: 'Ist', sortable: true, align: 'end' as const, formatter: (value: unknown) => deEuro.format(Number(value ?? 0)) },
@@ -1250,12 +1250,12 @@ const serviceColumns = [
 ];
 
 const serviceData = [
-  { id: 'net', parentId: '', name: 'Demo Netz', actual: 214300, plan: 230000 },
-  { id: 'wan', parentId: 'net', name: 'WAN-Anbindung', actual: 128900, plan: 135000 },
-  { id: 'lan', parentId: 'net', name: 'LAN und WLAN', actual: 85400, plan: 95000 },
-  { id: 'work', parentId: '', name: 'Arbeitsplatz', actual: 175730, plan: 210000 },
-  { id: 'mail', parentId: 'work', name: 'E-Mail und Kalender', actual: 61230, plan: 70000 },
-  { id: 'client', parentId: 'work', name: 'Client-Betrieb', actual: 114500, plan: 140000 },
+  { id: 'net', parentId: '', name: 'Bewässerung', actual: 214300, plan: 230000 },
+  { id: 'wan', parentId: 'net', name: 'Rohre und Ventile', actual: 128900, plan: 135000 },
+  { id: 'lan', parentId: 'net', name: 'Tank und Pumpe', actual: 85400, plan: 95000 },
+  { id: 'work', parentId: '', name: 'Gartenpflege', actual: 175730, plan: 210000 },
+  { id: 'mail', parentId: 'work', name: 'Schnitt und Düngung', actual: 61230, plan: 70000 },
+  { id: 'client', parentId: 'work', name: 'Laub und Schnee', actual: 114500, plan: 140000 },
   { id: 'none', parentId: '', name: 'Keinem Service zugeordnet', actual: 132500, plan: 160000 },
 ];
 
@@ -1265,14 +1265,14 @@ const serviceActions = [
   { key: 'origin', label: 'Herkunft', variant: 'ghost' as const, ariaLabel: (row: Record<string, unknown>) => `Herkunft von ${row['name']}` },
 ];
 
-/** 3.36 (request 056, services row 1): a sum row below a tree table, outside sorting and the tree. */
+/** Since 3.36: a sum row below a tree table, outside sorting and the tree. */
 export const FooterRow: Story = {
   name: 'Footer Row',
   parameters: {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence services row 1): `footerRow` renders one row in `<tfoot>` below all data rows, with the table\'s columns, formatters and alignment (`align: \'end\'` amounts in tabular figures). Sort „Ist“ or „Plan“, or collapse a group: the sum stays last and unchanged. It is never sorted, filtered, paged, selected or counted. Its first cell is the row header (`<th scope="row">`), in tree mode a `rowheader` in a `row` of the treegrid, not in its keyboard model; its label lines up with the level-0 labels. A 1 px rule above and a 3 px double rule below in `--color-field-border` (4.39:1 light, 5.56:1 dark) separate it; its cells are semibold. Callbacks get `rowIndex` −1 and `lcTableCell` templates `footer: true`. On a phone the table scrolls, and the footer with it.',
+          'Since 3.36: `footerRow` renders one row in `<tfoot>` below all data rows, with the table\'s columns, formatters and alignment (`align: \'end\'` amounts in tabular figures). Sort „Ist“ or „Plan“, or collapse a group: the sum stays last and unchanged. It is never sorted, filtered, paged, selected or counted. Its first cell is the row header (`<th scope="row">`), in tree mode a `rowheader` in a `row` of the treegrid, not in its keyboard model; its label lines up with the level-0 labels. A 1 px rule above and a 3 px double rule below in `--color-field-border` (4.39:1 light, 5.56:1 dark) separate it; its cells are semibold. Callbacks get `rowIndex` −1 and `lcTableCell` templates `footer: true`. On a phone the table scrolls, and the footer with it.',
       },
     },
   },
@@ -1301,14 +1301,14 @@ export const FooterRow: Story = {
   }),
 };
 
-/** 3.36 (request 056, services row 2): each row's action names its object. */
+/** Since 3.36: each row's action names its object. */
 export const RowActionNames: Story = {
   name: 'Row Action Names',
   parameters: {
     docs: {
       description: {
         story:
-          '3.36 (request 056, finance-intelligence services row 2): `TableAction.ariaLabel` as a function of the row, `(row) => \'Herkunft von \' + row.name`. Every row shows the same „Herkunft“ button, but each one is named after its object: „Herkunft von Demo Netz“, „Herkunft von WAN-Anbindung“ … (WCAG 4.1.2), and the visible label stays part of the name (2.5.3). It wins over `tooltip`, `label` and `key`; an empty result falls back to them, and without it the name is as before. A string works too.',
+          'Since 3.36: `TableAction.ariaLabel` as a function of the row, `(row) => \'Herkunft von \' + row.name`. Every row shows the same „Herkunft“ button, but each one is named after its object: „Herkunft von Bewässerung“, „Herkunft von Gartenpflege“ … (WCAG 4.1.2), and the visible label stays part of the name (2.5.3). It wins over `tooltip`, `label` and `key`; an empty result falls back to them, and without it the name is as before. A string works too.',
       },
     },
   },
@@ -1342,14 +1342,14 @@ const sizedActions = (size: 'sm' | 'lg') => [
   { key: 'details', icon: 'chevron-right', tooltip: 'Details', size },
 ];
 
-/** 3.37 (request 057, services row 3): the row action in another kit size. */
+/** Since 3.37: the row action in another kit size. */
 export const ActionSizes: Story = {
   name: 'Action Sizes',
   parameters: {
     docs: {
       description: {
         story:
-          '3.37 (request 057, finance-intelligence services row 3): `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (30 px with a label, 20 px icon-only). `sm` is 38 / 30 px, `lg` 48.5 / 45.6 px, a 44 px touch target. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (3.45, backlog 057-n4; a wider table scrolls inside its wrapper as before).',
+          'Since 3.37: `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (30 px with a label, 20 px icon-only). `sm` is 38 / 30 px, `lg` 48.5 / 45.6 px, a 44 px touch target. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (since 3.45; a wider table scrolls inside its wrapper as before).',
       },
     },
   },
@@ -1388,7 +1388,7 @@ export const ActionSizes: Story = {
   }),
 };
 
-/** 3.45 (request 065, usm-x row 33): an app-drawn table with `th[lcSortableHead]`. */
+/** Since 3.45: an app-drawn table with `th[lcSortableHead]`. */
 @Component({
   selector: 'lc-table-sortable-head-demo',
   standalone: true,
@@ -1462,7 +1462,7 @@ export const SortableHeadOutsideTheTable: Story = {
     docs: {
       description: {
         story:
-          '3.45 (request 065, usm-x row 33): `th[lcSortableHead]` gives a table the app draws itself the header cell of `lc-table`: the same padding, capitals, colours, hover and sorted fill, the arrow 12 px from the end (before the label in an `align="end"` column), `aria-sort`, a tab stop and Enter/Space. The app owns the state: `[sortDirection]` of the column and `(sortChange)` with the next direction. The state is read as hidden text after the label („Service aufsteigend sortiert“). Above: the app table sorted by „Service“; below: an `lc-table` with the same columns, sorted the same way at load, for comparison.',
+          'Since 3.45: `th[lcSortableHead]` gives a table the app draws itself the header cell of `lc-table`: the same padding, capitals, colours, hover and sorted fill, the arrow 12 px from the end (before the label in an `align="end"` column), `aria-sort`, a tab stop and Enter/Space. The app owns the state: `[sortDirection]` of the column and `(sortChange)` with the next direction. The state is read as hidden text after the label („Service aufsteigend sortiert“). Above: the app table sorted by „Service“; below: an `lc-table` with the same columns, sorted the same way at load, for comparison.',
       },
     },
   },
@@ -1483,7 +1483,7 @@ export const TreeLazyRows: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, finance-intelligence kosten-2026-11-17 row 1): `hasChildrenKey="hasPlanItems"` gives the budgets a chevron before their plan items are loaded. Opening one emits `rowToggle` once; the row is `aria-expanded="true"` and stays one row high while it has no children. The page then adds three plan items to `data` (here after 500 ms), and they render indented under it with no second `rowToggle`. The table shows no loading state: the page announces "Loading plan items…" and "3 plan items loaded" in its own `role="status"`. *Consulting* has no plan items, so it has no chevron. The chevron has a 32 × 44 px hit area (32 × 36 at `sm`) that never covers the cell content.',
+          'Since 3.43: `hasChildrenKey="hasPlanItems"` gives the budgets a chevron before their plan items are loaded. Opening one emits `rowToggle` once; the row is `aria-expanded="true"` and stays one row high while it has no children. The page then adds three plan items to `data` (here after 500 ms), and they render indented under it with no second `rowToggle`. The table shows no loading state: the page announces "Loading plan items…" and "3 plan items loaded" in its own `role="status"`. *Consulting* has no plan items, so it has no chevron. The chevron has a 32 × 44 px hit area (32 × 36 at `sm`) that never covers the cell content.',
       },
     },
   },
@@ -1500,7 +1500,7 @@ export const TreeLazyRowsDe: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, AC-6): the same page in German at `sm`: „Budgets mit Planposten“, IT-Betrieb, Lizenzen and Hardware open lazily, Beratung has no Planposten. The page writes „Planposten werden geladen …“ and „3 Planposten geladen“ to its `role="status"`.',
+          'Since 3.43: the same page in German at `sm`: „Budgets mit Planposten“, Gartenpflege, Lizenzen and Hardware open lazily, Beratung has no Planposten. The page writes „Planposten werden geladen …“ and „3 Planposten geladen“ to its `role="status"`.',
       },
     },
   },
@@ -1509,7 +1509,7 @@ export const TreeLazyRowsDe: Story = {
   }),
 };
 
-/** 3.48 (request 068, finance-intelligence kosten-prove row 7): open rows whose buttons say what they do. */
+/** Since 3.48: open rows whose buttons say what they do. */
 const HIDDEN_HEAD_FIXTURE = {
   caption: 'Offene Positionen',
   columns: [
@@ -1518,7 +1518,7 @@ const HIDDEN_HEAD_FIXTURE = {
     { key: 'betrag', label: 'Betrag', align: 'end', sortable: true },
   ] as TableColumn[],
   data: [
-    { id: 1, position: 'Lizenzverlängerung', kostenstelle: '4711 IT-Betrieb', betrag: '1.200,00 €' },
+    { id: 1, position: 'Lizenzverlängerung', kostenstelle: '4711 Gartenpflege', betrag: '1.200,00 €' },
     { id: 2, position: 'Wartungsvertrag Drucker', kostenstelle: '4712 Büro', betrag: '480,00 €' },
     { id: 3, position: 'Einmalige Beratung', kostenstelle: '4720 Projekte', betrag: '2.960,00 €' },
   ],
@@ -1542,7 +1542,7 @@ export const HiddenActionsHead: Story = {
     docs: {
       description: {
         story:
-          '3.48 (finance-intelligence kosten-prove row 7): each row carries buttons that say what they do („Erklären“, „Als einmalig kennzeichnen“, „Zurückziehen“), so a visible „Aktionen“ repeats them. `actionsLabel="Aktionen"` with `[showActionsLabel]="false"`: the head shows no text, keeps the name „Aktionen“ as visually hidden text in the `th` (axe `empty-table-header` passes) and keeps its width from `actionsWidth`. Sorting, the other heads and the row actions are unchanged.',
+          'Since 3.48: each row carries buttons that say what they do („Erklären“, „Als einmalig kennzeichnen“, „Zurückziehen“), so a visible „Aktionen“ repeats them. `actionsLabel="Aktionen"` with `[showActionsLabel]="false"`: the head shows no text, keeps the name „Aktionen“ as visually hidden text in the `th` (axe `empty-table-header` passes) and keeps its width from `actionsWidth`. Sorting, the other heads and the row actions are unchanged.',
       },
     },
   },
@@ -1575,7 +1575,7 @@ export const HiddenActionsHead: Story = {
   }),
 };
 
-/** 3.48 (request 068, usm-x row 60): an app table with its own sticky head shadow and a sort that asks the server. */
+/** Since 3.48: an app table with its own sticky head shadow and a sort that asks the server. */
 @Component({
   selector: 'lc-table-sortable-head-busy-demo',
   standalone: true,
@@ -1656,7 +1656,7 @@ export const SortableHeadHooksAndBusy: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 60): the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 2 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[busy]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
+          'Since 3.48: the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 2 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[busy]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
       },
     },
   },
@@ -1669,7 +1669,7 @@ const RESERVE_FRAME = 'overflow-x: auto; border: 1px solid var(--color-border); 
 const RESERVE_CAPTION = 'text-align: start; padding: 8px 0; font-weight: 600; font-size: var(--typography-font-size-sm);';
 const RESERVE_CELL = 'padding: 12px 16px; font-size: var(--typography-font-size-sm);';
 
-/** 3.50 (request 071, usm-x row 82; backlog 068-n1): the arrow reserve while unsorted, and RTL. */
+/** Since 3.50: the arrow reserve while unsorted, and RTL. */
 export const SortableHeadReserveAndRtl: Story = {
   name: 'Sortable Head Reserve And RTL',
   decorators: [moduleMetadata({ imports: [SortableHeadComponent] })],
@@ -1678,7 +1678,7 @@ export const SortableHeadReserveAndRtl: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 82): a sortable head keeps 32 px at its inline end for the arrow. `--lc-sortable-head-unsorted-reserve` sets that space while the head is neither sorted nor busy: the second table sets `var(--spacing-4)`, so its unsorted heads are 16 px narrower, while the sorted head („Titel“) and the busy head („Status“) keep 32 px for the arrow and the ring. The first table is the default. Backlog 068-n1: reserve, arrow and busy ring use logical properties, so in the third table (`dir="rtl"`) the ring and the arrow sit over the reserve on the left, 12 px from the inline end; LTR is unchanged. An `align="end"` head keeps its reserve on the start side.',
+          'Since 3.50: a sortable head keeps 32 px at its inline end for the arrow. `--lc-sortable-head-unsorted-reserve` sets that space while the head is neither sorted nor busy: the second table sets `var(--spacing-4)`, so its unsorted heads are 16 px narrower, while the sorted head („Titel“) and the busy head („Status“) keep 32 px for the arrow and the ring. The first table is the default. Reserve, arrow and busy ring use logical properties, so in the third table (`dir="rtl"`) the ring and the arrow sit over the reserve on the left, 12 px from the inline end; LTR is unchanged. An `align="end"` head keeps its reserve on the start side.',
       },
     },
   },
@@ -1714,7 +1714,7 @@ export const SortableHeadReserveAndRtl: Story = {
   }),
 };
 
-/** The RTL head story's table (3.51, backlog 071-n6), in Arabic. */
+/** The RTL head story's table (since 3.51), in Arabic. */
 const RTL_HEAD_FIXTURE = {
   caption: 'الفواتير المفتوحة',
   columns: [
@@ -1733,7 +1733,7 @@ const RTL_HEAD_FIXTURE = {
   ] as TableAction[],
 };
 
-/** 3.51 (request 072, backlog 071-n6): `lc-table` and `th[lcSortableHead]` heads in RTL. */
+/** Since 3.51: `lc-table` and `th[lcSortableHead]` heads in RTL. */
 export const RtlHead: Story = {
   name: 'RTL Head',
   decorators: [moduleMetadata({ imports: [SortableHeadComponent] })],
@@ -1742,7 +1742,7 @@ export const RtlHead: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n6): under `dir="rtl"` the head cells of `lc-table` and of `th[lcSortableHead]` align to the inline start (right), as the body cells do. A sortable head keeps its 32 px arrow reserve and the arrow at its inline end (left; „الاسم“ in the first table), the sorted end column („المبلغ“, ascending) keeps the arrow before its label, and `actionsAlign="end"` puts the actions head and the buttons on the left. Explicit `align`, `cellClass` and `cellStyle` still win; LTR is unchanged (`left`). The second table is an app table with `th[lcSortableHead]`. At 360 px the table scrolls in its wrapper, starting at the right.',
+          'Since 3.51: under `dir="rtl"` the head cells of `lc-table` and of `th[lcSortableHead]` align to the inline start (right), as the body cells do. A sortable head keeps its 32 px arrow reserve and the arrow at its inline end (left; „الاسم“ in the first table), the sorted end column („المبلغ“, ascending) keeps the arrow before its label, and `actionsAlign="end"` puts the actions head and the buttons on the left. Explicit `align`, `cellClass` and `cellStyle` still win; LTR is unchanged (`left`). The second table is an app table with `th[lcSortableHead]`. At 360 px the table scrolls in its wrapper, starting at the right.',
       },
     },
   },
@@ -1788,7 +1788,7 @@ export const RtlHead: Story = {
   },
 };
 
-/** Ten columns of a cost-centre report (request 074, designsprache-2 row 2), whole euros. */
+/** Ten columns of a cost-centre report, whole euros. */
 const sentenceColumns: TableColumn[] = [
   { key: 'centre', label: 'Kostenstelle', sortable: true },
   { key: 'plan', label: 'Plan in €', sortable: true, align: 'end' },
@@ -1803,12 +1803,12 @@ const sentenceColumns: TableColumn[] = [
 ];
 
 const sentenceData = [
-  { centre: '4711 Verwaltung', plan: '395.000', actual: '302.500', variance: '−92.500', forecast: '388.200', lastYear: '371.900', change: '+4,4', owner: 'J. Berger', state: 'Offen', booked: '03.12.2026' },
-  { centre: '4712 Vertrieb', plan: '1.240.000', actual: '1.237.471', variance: '−2.529', forecast: '1.251.000', lastYear: '1.180.300', change: '+6,0', owner: 'T. Ek', state: 'Geprüft', booked: '04.12.2026' },
-  { centre: '4713 Produktion', plan: '522.530', actual: '548.100', variance: '+25.570', forecast: '561.000', lastYear: '530.000', change: '+5,8', owner: 'M. Kaya', state: 'Offen', booked: '02.12.2026' },
+  { centre: '4711 Gartenpflege', plan: '395.000', actual: '302.500', variance: '−92.500', forecast: '388.200', lastYear: '371.900', change: '+4,4', owner: 'J. Weber', state: 'Offen', booked: '03.12.2026' },
+  { centre: '4712 Planung', plan: '1.240.000', actual: '1.237.471', variance: '−2.529', forecast: '1.251.000', lastYear: '1.180.300', change: '+6,0', owner: 'B. Ito', state: 'Geprüft', booked: '04.12.2026' },
+  { centre: '4713 Bau', plan: '522.530', actual: '548.100', variance: '+25.570', forecast: '561.000', lastYear: '530.000', change: '+5,8', owner: 'A. Demir', state: 'Offen', booked: '02.12.2026' },
 ];
 
-/** 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 2): the head in sentence case. */
+/** Since 3.53: the head in sentence case. */
 export const SentenceHeadDe: Story = {
   name: 'Sentence Head (DE)',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
@@ -1817,7 +1817,7 @@ export const SentenceHeadDe: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 2): `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks (7.23:1 light, 9.26:1 dark) stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
+          'Since 3.53: `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks (7.23:1 light, 9.26:1 dark) stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
       },
     },
   },
@@ -1833,11 +1833,10 @@ export const SentenceHeadDe: Story = {
 };
 
 /**
- * The page side of a row action's load run (request 079, finance-intelligence
- * quellen-2026-12-08 row 1): `busy` holds the ids of the rows whose run is
- * going, the action's `loading` reads it, and the page announces the run in its
- * own `role="status"`. „Fokus auf …“ stands in for a dialog that returns the
- * focus to the row's action when it closes.
+ * The page side of a row action's load run: `busy` holds the ids of the rows
+ * whose run is going, the action's `loading` reads it, and the page announces
+ * the run in its own `role="status"`. „Fokus auf …“ stands in for a dialog that
+ * returns the focus to the row's action when it closes.
  */
 @Component({
   selector: 'lc-table-row-action-loading-demo',
@@ -1898,7 +1897,7 @@ class TableRowActionLoadingDemoComponent {
   }
 }
 
-/** 3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1): a row action's busy state. */
+/** Since 3.58: a row action's busy state. */
 export const RowActionLoading: Story = {
   name: 'Row Action Loading',
   decorators: [moduleMetadata({ imports: [TableRowActionLoadingDemoComponent] })],
@@ -1907,7 +1906,7 @@ export const RowActionLoading: Story = {
     docs: {
       description: {
         story:
-          '3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1): `TableAction.loading`, `true` or a function of the row like `disabled`, gives that row\'s action `lc-button`\'s loading state. „Hochladen“ in the row *Plan* shows the kit spinner in place of its icon and label and keeps its width (109.31 px, like *Ist*), so the column does not jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus while the run starts and ends, and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Its name stays the row\'s `ariaLabel` („Hochladen: Plan“). The table announces nothing: the page announces the run in its own `role="status"`. `focusAction(\'plan\', \'upload\')` moves the focus to that button after the next render, e.g. when the upload dialog closes (WCAG 2.4.3); it needs `idKey` and does nothing for a row that isn\'t rendered.',
+          'Since 3.58: `TableAction.loading`, `true` or a function of the row like `disabled`, gives that row\'s action `lc-button`\'s loading state. „Hochladen“ in the row *Plan* shows the kit spinner in place of its icon and label and keeps its width (109.31 px, like *Ist*), so the column does not jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus while the run starts and ends, and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Its name stays the row\'s `ariaLabel` („Hochladen: Plan“). The table announces nothing: the page announces the run in its own `role="status"`. `focusAction(\'plan\', \'upload\')` moves the focus to that button after the next render, e.g. when the upload dialog closes (WCAG 2.4.3); it needs `idKey` and does nothing for a row that isn\'t rendered.',
       },
     },
   },
@@ -1918,7 +1917,7 @@ export const RowActionLoading: Story = {
   }),
 };
 
-/** 3.58 (request 079): a label-only and an icon-only action while loading keep their size. */
+/** Since 3.58: a label-only and an icon-only action while loading keep their size. */
 export const RowActionLoadingIconOnly: Story = {
   name: 'Row Action Loading Icon Only',
   parameters: {
@@ -1926,7 +1925,7 @@ export const RowActionLoadingIconOnly: Story = {
     docs: {
       description: {
         story:
-          '3.58 (request 079): `loading` on a label-only action („Upload“) and an icon-only action („Refresh“, named „Refresh: Plan“) in the row *Plan*. Both keep their size: the label-only button is as wide as the one in *Actuals* (59.94 × 25 px), the icon-only box stays 20 × 20 px with the spinner centred in it (before 3.58, lc-button\'s own spinner was squeezed in beside the icon).',
+          'Since 3.58: `loading` on a label-only action („Upload“) and an icon-only action („Refresh“, named „Refresh: Plan“) in the row *Plan*. Both keep their size: the label-only button is as wide as the one in *Actuals* (59.94 × 25 px), the icon-only box stays 20 × 20 px with the spinner centred in it (before 3.58, lc-button\'s own spinner was squeezed in beside the icon).',
       },
     },
   },
@@ -1977,16 +1976,16 @@ const supplierColumns: TableColumn[] = [
 ];
 const supplierData = [
   { key: '100610', name: 'Bürobedarf Nord GmbH', contracts: 2, plan: '18.400', actual: '17.950' },
-  { key: '100620', name: 'Stadtwerke Beispielstadt', contracts: 3, plan: '42.000', actual: '44.310' },
+  { key: '100620', name: 'Baumschule Immergrund', contracts: 3, plan: '42.000', actual: '44.310' },
   { key: '100630', name: 'Cloud Hosting Rhein-Main AG', contracts: 1, plan: '36.000', actual: '35.880' },
   { key: '100640', name: 'Druckerei Süd KG', contracts: 4, plan: '9.600', actual: '11.240' },
   { key: '100650', name: 'Reinigungsdienst Sauber & Co.', contracts: 1, plan: '14.400', actual: '14.400' },
 ];
 
 /**
- * 3.61 (request 085 AC-4…AC-7, finance-intelligence „Kosten“, card „Ist je
- * Lieferant“): a jump from „Verträge“ lands on one supplier; `currentRowKey`
- * marks that row. The buttons move the mark like a new jump would.
+ * Since 3.61: a jump from „Verträge“ lands on one
+ * supplier; `currentRowKey` marks that row. The buttons move the mark like a
+ * new jump would.
  */
 @Component({
   selector: 'lc-table-current-row-demo',
@@ -2008,7 +2007,7 @@ const supplierData = [
         selectRowAriaLabel="Zeile auswählen"
       />
       <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-        <lc-button variant="secondary" size="sm" (clicked)="current.set('100620')">Stadtwerke markieren</lc-button>
+        <lc-button variant="secondary" size="sm" (clicked)="current.set('100620')">Baumschule markieren</lc-button>
         <lc-button variant="secondary" size="sm" (clicked)="current.set('100640')">Druckerei markieren</lc-button>
         <lc-button variant="outline" size="sm" (clicked)="current.set(undefined)">Markierung entfernen</lc-button>
       </div>
@@ -2029,7 +2028,7 @@ export const CurrentRowDe: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085, finance-intelligence kosten-prove-2026-12-14 row 1): a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--color-primary-600` (dark: primary-300), at least 5.34:1 (light) and 8.14:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
+          'Since 3.61: a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--color-primary-600` (dark: primary-300), at least 5.34:1 (light) and 8.14:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
       },
     },
   },
@@ -2043,7 +2042,7 @@ export const CurrentRowRtlTree: Story = {
     docs: {
       description: {
         story:
-          '3.61 (request 085 AC-5): in `dir="rtl"` the bar sits on the physical right, at the row\'s start edge; in tree mode the current row is a child row (`role="row"`), with `size="sm"`. In forced colours the bar is a `Highlight` border.',
+          'Since 3.61: in `dir="rtl"` the bar sits on the physical right, at the row\'s start edge; in tree mode the current row is a child row (`role="row"`), with `size="sm"`. In forced colours the bar is a `Highlight` border.',
       },
     },
   },
@@ -2054,8 +2053,8 @@ export const CurrentRowRtlTree: Story = {
         { key: 'actual', label: 'Ist in €', align: 'end' },
       ],
       data: [
-        { key: 'energie', parent: '', name: 'Energie', actual: '44.310' },
-        { key: '100620', parent: 'energie', name: 'Stadtwerke Beispielstadt', actual: '44.310' },
+        { key: 'pflanzen', parent: '', name: 'Pflanzen', actual: '44.310' },
+        { key: '100620', parent: 'pflanzen', name: 'Baumschule Immergrund', actual: '44.310' },
         { key: 'it', parent: '', name: 'IT', actual: '35.880' },
         { key: '100630', parent: 'it', name: 'Cloud Hosting Rhein-Main AG', actual: '35.880' },
       ],

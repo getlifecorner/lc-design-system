@@ -4,7 +4,7 @@ import { StateStripComponent, type StateStripLabels, type StateStripSegment, typ
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 
-/** The German state words of the requester's source cards. */
+/** German state words for a card of a data source. */
 const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' };
 
 /** Runs on consecutive days at 06:00, oldest first. */
@@ -25,7 +25,7 @@ const meta: Meta<StateStripComponent> = {
     docs: {
       description: {
         component: `
-The states of the last runs at a glance (3.36, finance-intelligence quellen row 1): one segment per run, oldest first.
+The states of the last runs at a glance (since 3.36): one segment per run, oldest first.
 
 **Key Features:**
 - The state is a shape, not only a colour: success a block in the upper half, error one in the lower half,
@@ -38,7 +38,7 @@ The states of the last runs at a glance (3.36, finance-intelligence quellen row 
 - Ten runs are 240 px wide; more runs share a narrower strip and never overflow. Without segments nothing renders
 - The segments are in the prerendered HTML. CSS hooks \`--lc-state-strip-height\` (2rem),
   \`--lc-state-strip-segment-max-width\` (1.5rem)
-- 3.37: the pointer uses the whole strip (one layer picks the run under it, a finger slides along it), so dense
+- Since 3.37: the pointer uses the whole strip (one layer picks the run under it, a finger slides along it), so dense
   strips with cells under 24 px keep a pointer path (see *Many Segments*)
 `,
       },
@@ -102,7 +102,7 @@ export const German: Story = {
     docs: {
       description: {
         story:
-          'In a source card at 360 px (328 px card), with `stateLabels` in German: named „Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“, the cells „09.10., 06:00, fehlgeschlagen“. Beside it the fact „Zustand“ as a badge (`lc-description-list`, 3.36).',
+          'In a source card at 360 px (328 px card), with `stateLabels` in German: named „Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“, the cells „09.10., 06:00, fehlgeschlagen“. Beside it the fact „Zustand“ as a badge (`lc-description-list`, since 3.36).',
       },
     },
   },
@@ -116,7 +116,7 @@ export const German: Story = {
     },
     template: `
       <div lang="de" style="max-width: 328px;">
-        <lc-card variant="outlined" title="SAP-Ist" subtitle="Kostenstellen-Einzelposten" [headingLevel]="2">
+        <lc-card variant="outlined" title="Ist-Werte" subtitle="Kostenstellen-Einzelposten" [headingLevel]="2">
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <lc-state-strip [segments]="segments" [ariaLabel]="ariaLabel" [stateLabels]="stateLabels" />
             <lc-description-list [items]="facts" />
@@ -159,7 +159,7 @@ export const ManySegments: Story = {
     docs: {
       description: {
         story:
-          'More runs than fit at 24 px share the strip: 30 and 60 runs at 360 px make narrower cells (marks inset by at most a quarter of a cell), and nothing overflows the 328 px column. 3.37 (request 057, 056 S-1): from 13 runs in 328 px the cells are narrower than the 24 px target of WCAG 2.5.8 (10.92 and 5.45 px here), so they are no pointer targets. The pointer uses the whole strip (328 × 32 px), like a slider track: one transparent layer over the row, hidden from screen readers, picks the run under the pointer and shows it in the caption with the hover fill; a pressed finger slides along the strip (vertical scrolling and zoom stay), and lifting it, or a click, focuses that run. The keyboard keeps the grid: one Tab stop, the arrows, Home and End.',
+          'More runs than fit at 24 px share the strip: 30 and 60 runs at 360 px make narrower cells (marks inset by at most a quarter of a cell), and nothing overflows the 328 px column. Since 3.37: from 13 runs in 328 px the cells are narrower than the 24 px target of WCAG 2.5.8 (10.92 and 5.45 px here), so they are no pointer targets. The pointer uses the whole strip (328 × 32 px), like a slider track: one transparent layer over the row, hidden from screen readers, picks the run under the pointer and shows it in the caption with the hover fill; a pressed finger slides along the strip (vertical scrolling and zoom stay), and lifting it, or a click, focuses that run. The keyboard keeps the grid: one Tab stop, the arrows, Home and End.',
       },
     },
   },

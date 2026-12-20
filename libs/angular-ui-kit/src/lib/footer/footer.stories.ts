@@ -5,6 +5,9 @@ import { FooterComponent, type FooterSection } from './footer.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
 import { HeaderComponent } from '../header/header.component';
 
+/** The sample company's lockup (served for the stories only), for `logo="full"` and an expanded sidenav. */
+const SAMPLE_LOGO = 'logoSrc="/sample/logo.svg" logoDarkSrc="/sample/logo-dark.svg" logoSrcWidth="485" logoSrcHeight="100"';
+
 const meta: Meta<FooterComponent> = {
   title: 'Layout/Footer',
   component: FooterComponent,
@@ -115,7 +118,7 @@ export const Default: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 LifeCorner. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [showBorder]="showBorder" [compact]="compact" [variant]="variant" />`,
   }),
@@ -129,7 +132,7 @@ export const Compact: Story = {
   render: (args) => ({
     props: {
       ...args,
-      copyright: '© 2026 LifeCorner. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
     },
     template: `<lc-footer [copyright]="copyright" [compact]="compact" [variant]="variant" />`,
   }),
@@ -144,7 +147,7 @@ export const NoBorder: Story = {
     props: {
       ...args,
       sections: sampleSections.slice(0, 2),
-      copyright: '© 2026 LifeCorner',
+      copyright: '© 2026 Farnholm',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [showBorder]="showBorder" [variant]="variant" />`,
   }),
@@ -158,7 +161,7 @@ export const CopyrightOnly: Story = {
   render: (args) => ({
     props: {
       ...args,
-      copyright: '© 2026 LifeCorner',
+      copyright: '© 2026 Farnholm',
     },
     template: `<lc-footer [copyright]="copyright" [compact]="compact" [variant]="variant" />`,
   }),
@@ -172,7 +175,7 @@ export const Primary: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 LifeCorner. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [variant]="variant" />`,
   }),
@@ -186,7 +189,7 @@ export const Dark: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 LifeCorner. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [variant]="variant" />`,
   }),
@@ -200,7 +203,7 @@ export const Neutral: Story = {
     props: {
       ...args,
       sections: sampleSections.slice(0, 3),
-      copyright: '© 2026 LifeCorner',
+      copyright: '© 2026 Farnholm',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [variant]="variant" />`,
   }),
@@ -274,17 +277,17 @@ const textSizeArgType = {
   table: { defaultValue: { summary: "'200%'" } },
 } as const;
 
-/** One language block: the life-os shell footer with two `link`/`lg` links and the copyright. */
+/** One language block: a shell footer with two `link`/`lg` links and the copyright. */
 const shellFooter = (lang = 'en', privacy = '', legal = '') => `
-  <lc-footer lang="${lang}" variant="default" [compact]="true" [showBorder]="false" copyright="© 2026 LifeCorner">
+  <lc-footer lang="${lang}" variant="default" [compact]="true" [showBorder]="false" copyright="© 2026 Farnholm">
     <a lcButton variant="link" size="lg" href="#privacy">${privacy}</a>
     <a lcButton variant="link" size="lg" href="#legal">${legal}</a>
   </lc-footer>`;
 
 /**
- * 3.11 (AS-30): the life-os shell footer on a phone at 200 % text. The root
- * text size is raised in the canvas only (`#storybook-root`), so the docs page
- * keeps 100 %.
+ * Since 3.11: a shell footer on a phone at 200 % text. The root text
+ * size is raised in the canvas only (`#storybook-root`), so the docs page keeps
+ * 100 %.
  */
 export const LinksLargeText: LargeTextStory = {
   name: 'Links at 200 % Text (phone)',
@@ -296,7 +299,7 @@ export const LinksLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          '3.11 (AS-30): the footer of the life-os shell (`compact`, no border) with two `a[lcButton]` links (`link`, `lg`) and the copyright, with the root text at 200 %. The bottom row sets `--lc-btn-overflow-wrap: anywhere`, so "Datenschutz" (with its padding wider than the 224 px line at 320 px) breaks inside the word and stays inside the footer, on two lines. Links that fit render as before. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: an app shell\'s footer (`compact`, no border) with two `a[lcButton]` links (`link`, `lg`) and the copyright, with the root text at 200 %. The bottom row sets `--lc-btn-overflow-wrap: anywhere`, so "Datenschutz" (with its padding wider than the 224 px line at 320 px) breaks inside the word and stays inside the footer, on two lines. Links that fit render as before. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -304,8 +307,8 @@ export const LinksLargeText: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
-        ${shellFooter('de', 'Datenschutz', 'LifeCorner')}
-        ${shellFooter('en', 'Privacy policy', 'LifeCorner')}
+        ${shellFooter('de', 'Datenschutz', 'Farnholm')}
+        ${shellFooter('en', 'Privacy policy', 'Farnholm')}
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
@@ -384,9 +387,8 @@ const sectionsEn: FooterSection[] = [
 ];
 
 /**
- * 3.11.1 (G-36): four sections on a phone at 200 % text. The root text size
- * is raised in the canvas only (`#storybook-root`), so the docs page keeps
- * 100 %.
+ * Since 3.11.1: four sections on a phone at 200 % text. The root text size is
+ * raised in the canvas only (`#storybook-root`), so the docs page keeps 100 %.
  */
 export const SectionsLargeText: LargeTextStory = {
   name: 'Sections at 200 % Text (phone)',
@@ -397,7 +399,7 @@ export const SectionsLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          "3.11.1 (G-36, WCAG 1.4.10): four sections with the root text at 200 %. The column minimum is `min(10rem, 100%)`: at 320 px, 10rem (320 px at 200 %) is wider than the 224 px content box, so the sections stack in one full-width column instead of scrolling the page sideways; from 10rem up the columns are as in 3.11.0. A word wider than the column breaks inside the word (`overflow-wrap: anywhere` on the sections), here \"Datenschutzerklärung\", with no hyphen. To choose the break, put a soft hyphen (U+00AD) into a compound, as \"Unter­nehmen\" has: the browser hyphenates there only when it has to. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 320 or 360 px.",
+          "Since 3.11.1 (WCAG 1.4.10): four sections with the root text at 200 %. The column minimum is `min(10rem, 100%)`: at 320 px, 10rem (320 px at 200 %) is wider than the 224 px content box, so the sections stack in one full-width column instead of scrolling the page sideways; from 10rem up the columns are as in 3.11.0. A word wider than the column breaks inside the word (`overflow-wrap: anywhere` on the sections), here \"Datenschutzerklärung\", with no hyphen. To choose the break, put a soft hyphen (U+00AD) into a compound, as \"Unter­nehmen\" has: the browser hyphenates there only when it has to. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 320 or 360 px.",
       },
     },
   },
@@ -405,14 +407,14 @@ export const SectionsLargeText: LargeTextStory = {
     props: { ...args, sectionsDe, sectionsEn },
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
-        <lc-footer lang="de" [sections]="sectionsDe" navAriaLabel="Fußzeile" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
-        <lc-footer lang="en" [sections]="sectionsEn" copyright="© 2026 LifeCorner" />
+        <lc-footer lang="de" [sections]="sectionsDe" navAriaLabel="Fußzeile" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
+        <lc-footer lang="en" [sections]="sectionsEn" copyright="© 2026 Farnholm" />
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
 };
 
-/** The life-os legal footer (kit-gap-footer-row): one section, four German links. */
+/** A legal footer: one section, four German links. */
 const legalDe: FooterSection[] = [
   {
     title: 'Rechtliches',
@@ -439,8 +441,7 @@ const legalEn: FooterSection[] = [
 ];
 
 /**
- * 3.59 (request 082 A, life-os kit-gap-footer-row): the links in one row with
- * the copyright, no section title.
+ * Since 3.59: the links in one row with the copyright, no section title.
  */
 export const Row: Story = {
   name: 'Row',
@@ -450,7 +451,7 @@ export const Row: Story = {
     docs: {
       description: {
         story:
-          '3.59 (request 082 A, life-os kit-gap-footer-row): `layout="row"` shows the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`. The copyright sits at the end of the row from 768 px (one 77 px footer) and below the links on narrower screens (at 360 px: three links, then LinkedIn, then the copyright). Links stay 44 px targets with `rel`, `current` and the external hint as in the columns. `compact` is ignored for the row (set here on purpose). German, `variant="dark"`.',
+          'Since 3.59: `layout="row"` shows the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`. The copyright sits at the end of the row from 768 px (one 77 px footer) and below the links on narrower screens (at 360 px: three links, then LinkedIn, then the copyright). Links stay 44 px targets with `rel`, `current` and the external hint as in the columns. `compact` is ignored for the row (set here on purpose). German, `variant="dark"`.',
       },
     },
   },
@@ -466,7 +467,7 @@ export const Row: Story = {
         [showBorder]="showBorder"
         navAriaLabel="Rechtliches und Kontakt"
         externalLinkHint="(öffnet in neuem Tab)"
-        copyright="© 2026 LifeCorner"
+        copyright="© 2026 Farnholm"
       />`,
   }),
   play: async ({ canvasElement }) => {
@@ -484,7 +485,7 @@ export const RowVariants: Story = {
     docs: {
       description: {
         story:
-          '3.59 (request 082 A): `layout="row"` in the four variants (`default`, `primary`, `dark`, `neutral`), English, "Contact" marked as the current page. Inks and the 2 px focus ring (`--color-primary-500`, at least 3.96:1 on every variant ground) are the columns ones.',
+          'Since 3.59: `layout="row"` in the four variants (`default`, `primary`, `dark`, `neutral`), English, "Contact" marked as the current page. Inks and the 2 px focus ring (`--color-primary-500`, at least 3.96:1 on every variant ground) are the columns ones.',
       },
     },
   },
@@ -493,7 +494,7 @@ export const RowVariants: Story = {
     template: `
       <div lang="en" style="display: flex; flex-direction: column; gap: 24px;">
         @for (variant of variants; track variant) {
-          <lc-footer [sections]="legalEn" layout="row" [variant]="variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 LifeCorner · ' + variant" />
+          <lc-footer [sections]="legalEn" layout="row" [variant]="variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 Farnholm · ' + variant" />
         }
       </div>`,
   }),
@@ -508,7 +509,7 @@ export const RowGutter: Story = {
     docs: {
       description: {
         story:
-          "3.59 (request 082 A, AC-5): the row's inline padding is the header's gutter: `--lc-density-padding-md` up to 768 px and `--lc-density-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, which is how life-os lines its footer up with its header.",
+          "Since 3.59: the row's inline padding is the header's gutter: `--lc-density-padding-md` up to 768 px and `--lc-density-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
       },
     },
   },
@@ -516,8 +517,8 @@ export const RowGutter: Story = {
     props: { legalDe },
     template: `
       <div lang="de" style="--lc-density-padding-md: 20px; --lc-density-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
-        <lc-header size="sm" logo="full" homeHref="#start" homeAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
-        <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
+        <lc-header ${SAMPLE_LOGO} size="sm" logo="full" homeHref="#start" homeAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
+        <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
       </div>`,
   }),
 };
@@ -531,7 +532,7 @@ export const RowLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          '3.59 (request 082 A, AC-7): the row footer with the root text at 200 % (German, then English). Links wrap link by link and a word wider than the line breaks inside the word (`overflow-wrap: anywhere` on the nav), so the page never scrolls sideways at 320 or 360 px. At 100 % (`textSize`) the row is as in *Row*.',
+          'Since 3.59: the row footer with the root text at 200 % (German, then English). Links wrap link by link and a word wider than the line breaks inside the word (`overflow-wrap: anywhere` on the nav), so the page never scrolls sideways at 320 or 360 px. At 100 % (`textSize`) the row is as in *Row*.',
       },
     },
   },
@@ -539,8 +540,8 @@ export const RowLargeText: LargeTextStory = {
     props: { ...args, legalDe, legalEn },
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
-        <lc-footer lang="de" [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 LifeCorner" />
-        <lc-footer lang="en" [sections]="legalEn" layout="row" navAriaLabel="Legal and contact" copyright="© 2026 LifeCorner" />
+        <lc-footer lang="de" [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
+        <lc-footer lang="en" [sections]="legalEn" layout="row" navAriaLabel="Legal and contact" copyright="© 2026 Farnholm" />
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),

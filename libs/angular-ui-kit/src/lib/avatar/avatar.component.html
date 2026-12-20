@@ -7,7 +7,7 @@
   @if (showImage()) {
     <!-- `loading` before `src`: attribute bindings run in template order, after
          every property binding, so `[attr.src]` keeps the source behind
-         `loading` (G-40; an engine may start the request when src is set). -->
+         `loading` (an engine may start the request when src is set). -->
     <img
       [alt]="alt() || name() || 'Avatar'"
       class="lc-avatar__image"
@@ -31,7 +31,7 @@
   }
 
   @if (status()) {
-    <!-- Visual only: the status word is part of the box's name (request 082 O13). -->
+    <!-- Visual only: the status word is part of the box's name. -->
     <span class="lc-avatar__status lc-avatar__status--{{ status() }}" aria-hidden="true"></span>
   }
 </div>

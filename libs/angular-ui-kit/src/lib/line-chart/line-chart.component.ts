@@ -30,31 +30,31 @@ import {
 export interface LineChartSeries {
   label: string;
   /**
-   * One value per label. `null` means no value (3.43): no point, and the line
-   * breaks there. A lone value between two gaps is drawn as a dot, also with
-   * `showDots` false. `NaN` and `undefined` are drawn as 0, as before.
+   * One value per label. `null` means no value (since 3.43): no point, and the
+   * line breaks there. A lone value between two gaps is drawn as a dot, also
+   * with `showDots` false. `NaN` and `undefined` are drawn as 0, as before.
    */
   data: (number | null)[];
   color?: string;
   /**
-   * Draws the series dashed, in its colour (3.43): dashes 3 × and gaps 2 ×
-   * `strokeWidth` (6/4 px at the default 2), in the plot and in the legend
+   * Draws the series dashed, in its colour (since 3.43): dashes 3 × and gaps 2
+   * × `strokeWidth` (6/4 px at the default 2), in the plot and in the legend
    * swatch. To join a forecast to the actuals, repeat the last actual value at
    * the forecast's first index.
    * @default false
    */
   dashed?: boolean;
   /**
-   * Draws the series as round dots, in its colour (3.45, request 065): each
-   * dot `strokeWidth` wide, one every 2 × `strokeWidth`, in the plot and in
-   * the legend swatch. A non-colour cue next to solid and `dashed` series (a
-   * plan beside actuals and a forecast). Wins over `dashed`.
+   * Draws the series as round dots, in its colour (since 3.45): each dot
+   * `strokeWidth` wide, one every 2 × `strokeWidth`, in the plot and in the
+   * legend swatch. A non-colour cue next to solid and `dashed` series (a plan
+   * beside actuals and a forecast). Wins over `dashed`.
    * @default false
    */
   dotted?: boolean;
 }
 
-/** Where the legend sits (3.53): `center` (default) or `start`. */
+/** Where the legend sits (since 3.53): `center` (default) or `start`. */
 export type LineChartLegendAlign = 'center' | 'start';
 
 /** viewBox width used until the container has been measured. */
@@ -92,7 +92,7 @@ export class LineChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -118,8 +118,8 @@ export class LineChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart. The left band follows the widest formatted
-   * tick (3.63): a tick label never leaves the chart box; the plot shrinks
-   * instead.
+   * tick (since 3.63): a tick label never leaves the chart box; the plot
+   * shrinks instead.
    * @default undefined
    */
   width = input<number | undefined>(undefined);
@@ -149,9 +149,9 @@ export class LineChartComponent {
   showLegend = input<boolean>(false);
 
   /**
-   * Where the legend sits (3.53, finance-intelligence designsprache-2 row
-   * 4): `center` (as before) or `start`, at the chart's start edge (the left,
-   * the right in RTL), wrapping from there. Order, colours and markers stay.
+   * Where the legend sits (since 3.53): `center` (as before) or `start`, at the
+   * chart's start edge (the left, the right in RTL), wrapping from there.
+   * Order, colours and markers stay.
    * @default 'center'
    */
   readonly legendAlign = input<LineChartLegendAlign>('center');
@@ -163,8 +163,8 @@ export class LineChartComponent {
   yMin = input<number | null>(null);
 
   /**
-   * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`.
-   * The left band follows the widest formatted tick (3.63): a tick label
+   * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`. The
+   * left band follows the widest formatted tick (since 3.63): a tick label
    * never leaves the chart box; the plot shrinks instead.
    * @default float-safe `String(value)`
    */
@@ -189,7 +189,7 @@ export class LineChartComponent {
     () => `0 0 ${this.effectiveWidth()} ${this.height()}`
   );
 
-  /** `null` stays a gap (3.43); every other value is coerced as before. */
+  /** `null` stays a gap (since 3.43); every other value is coerced as before. */
   private readonly cleanSeries = computed(() =>
     (this.series() ?? []).map((ser) => ({
       ...ser,
@@ -226,7 +226,7 @@ export class LineChartComponent {
     return this.scale().ticks.map((tick) => fmt(tick));
   });
 
-  /** The left band (3.63): the widest y tick plus its 6 px gap, at least 40. */
+  /** The left band (since 3.63): the widest y tick plus its 6 px gap, at least 40. */
   private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
 
   protected readonly plotArea = computed(() => {
@@ -273,7 +273,7 @@ export class LineChartComponent {
     return this.cleanSeries().map((ser, si) => {
       const color = ser.color || chartColor(si);
       const n = ser.data.length;
-      // A `null` ends a segment (3.43); without one the series is one segment.
+      // A `null` ends a segment (since 3.43); without one the series is one segment.
       const segments: ChartPoint[][] = [];
       let current: ChartPoint[] = [];
       ser.data.forEach((v, i) => {
@@ -346,7 +346,8 @@ export class LineChartComponent {
       color: s.color,
       dashed: s.dashed,
       dotted: s.dotted,
-      // 3.45: a patterned swatch takes its colour as `color` (the pattern's currentColor).
+      // Since 3.45: a patterned swatch takes its colour as `color` (the pattern's
+      // currentColor).
       patterned: s.dashed || s.dotted,
     }));
   });
@@ -367,7 +368,7 @@ export class LineChartComponent {
       const total = s.data.length;
       const n = values.length;
       const k = total - n;
-      // 3.43: gaps are named and left out of the range.
+      // Since 3.43: gaps are named and left out of the range.
       if (!n) return `${name} (${total} ${total === 1 ? 'point' : 'points'} with no value)`;
       const gaps = k ? `, ${k} with no value` : '';
       return `${name} (${n} ${n === 1 ? 'point' : 'points'}${gaps}, ${fmt(Math.min(...values))} to ${fmt(Math.max(...values))})`;

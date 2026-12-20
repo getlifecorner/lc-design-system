@@ -28,7 +28,7 @@
   </span>
   <span class="lc-pipeline__text">
     <span class="lc-pipeline__label">{{ step.label }}</span>
-    <!-- 3.63: the state in words for assistive technology („Wählen, erledigt“). -->
+    <!-- Since 3.63: the state in words for assistive technology („Wählen, erledigt“). -->
     @if (wordFor(status); as word) {
       <span class="lc-pipeline__sr-only">, {{ word }}</span>
     }

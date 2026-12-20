@@ -8,9 +8,8 @@ import { ModalComponent } from '../modal/modal.component';
 import { IconComponent } from '../icon/icon.component';
 
 /**
- * 3.35 (request 055, monatsstand-prove row 1): "Oktober 2026 freigeben" opens
- * a form with the focus in its note; a release without a note puts the focus
- * back into it.
+ * Since 3.35: "Oktober 2026 freigeben" opens a form with the focus in its note;
+ * a release without a note puts the focus back into it.
  */
 @Component({
   selector: 'lc-textarea-focus-on-open-demo',
@@ -86,10 +85,10 @@ class TextareaFocusOnOpenDemoComponent {
   }
 }
 
-/** A visitor's message as the server keeps it on a 422/429/503 page (G-CF1). */
+/** A visitor's message as the server keeps it on a 422/429/503 page. */
 const GERMAN_MESSAGE =
-  'Guten Tag,\n\nich möchte die Haushaltsmitgliederverwaltung meiner Datenschutzeinstellungsübersicht auf ein neues ' +
-  'Konto übertragen. Geht das auch für „Müller & Söhne“ mit "Zimmer <2>"?\n\nViele Grüße\nJürgen';
+  'Guten Tag,\n\nich möchte die Projektteammitgliederverwaltung meiner Datenschutzeinstellungsübersicht auf ein neues ' +
+  'Konto übertragen. Geht das auch für „Falk & Söhne“ mit "Zimmer <2>"?\n\nViele Grüße\nJürgen';
 
 /**
  * A multi-line text input for longer form content like descriptions, comments,
@@ -116,7 +115,7 @@ const meta: Meta<TextareaComponent> = {
     },
     rows: {
       description:
-        'Number of visible text lines (default height). 3.43: `1` is the one-line mode (one line plus padding, no 4–7 rem floor; with `autoResize` it grows to `maxRows`)',
+        'Number of visible text lines (default height). Since 3.43: `1` is the one-line mode (one line plus padding, no 4–7 rem floor; with `autoResize` it grows to `maxRows`)',
       table: { defaultValue: { summary: '3' } },
     },
     maxLength: { description: 'Maximum number of characters allowed', table: { defaultValue: { summary: 'undefined' } } },
@@ -126,11 +125,11 @@ const meta: Meta<TextareaComponent> = {
     },
     autoResize: { description: 'Automatically grows/shrinks based on content', table: { defaultValue: { summary: 'false' } } },
     minRows: {
-      description: 'Minimum rows when auto-resize is enabled. 3.43: `1` with `autoResize` is the one-line mode',
+      description: 'Minimum rows when auto-resize is enabled. Since 3.43: `1` with `autoResize` is the one-line mode',
       table: { defaultValue: { summary: '3' } },
     },
     maxRows: {
-      description: 'Maximum rows when auto-resize is enabled; 3.43: a field at this height scrolls',
+      description: 'Maximum rows when auto-resize is enabled; since 3.43: a field at this height scrolls',
       table: { defaultValue: { summary: 'undefined' } },
     },
     helperText: { description: 'Helpful hint shown below the textarea', table: { defaultValue: { summary: "''" } } },
@@ -141,13 +140,13 @@ const meta: Meta<TextareaComponent> = {
     name: {
       control: 'text',
       description:
-        '3.10: native `name` of the inner textarea, so a form posts the text without JavaScript (G-CF1). Unset = no attribute',
+        'Since 3.10: native `name` of the inner textarea, so a form posts the text without JavaScript. Unset = no attribute',
       table: { defaultValue: { summary: 'undefined' } },
     },
     value: {
       control: 'text',
       description:
-        '3.10: current text, two-way bindable via `[(value)]`; pre-fills the textarea, in prerendered HTML too (G-CF1)',
+        'Since 3.10: current text, two-way bindable via `[(value)]`; pre-fills the textarea, in prerendered HTML too',
       table: { defaultValue: { summary: "''" } },
     },
     required: {
@@ -158,25 +157,25 @@ const meta: Meta<TextareaComponent> = {
     requiredIndicator: {
       control: 'boolean',
       description:
-        '3.10: shows the `*` after the label of a required field; `false` keeps `required` / `aria-required` without it (G-CF3)',
+        'Since 3.10: shows the `*` after the label of a required field; `false` keeps `required` / `aria-required` without it',
       table: { defaultValue: { summary: 'true' } },
     },
     requiredAriaLabel: {
       control: 'text',
       description:
-        'Deprecated, no effect (3.12; it never had one here): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` would say "required" twice, G-CF3)',
+        'Deprecated, no effect (since 3.12; it never had one here): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` would say "required" twice)',
       table: { defaultValue: { summary: 'required' } },
     },
     controlId: {
       control: 'text',
       description:
-        '3.12: id of the native textarea; the label `for`, `<id>-error`, `<id>-helper` and `aria-describedby` derive from it, so an error summary can link to the field and prerendered HTML is the same in every build (G-CF4). Unset = a generated `lc-textarea-<n>` in creation order',
+        'Since 3.12: id of the native textarea; the label `for`, `<id>-error`, `<id>-helper` and `aria-describedby` derive from it, so an error summary can link to the field and prerendered HTML is the same in every build. Unset = a generated `lc-textarea-<n>` in creation order',
       table: { defaultValue: { summary: 'generated (lc-textarea-<n>)' } },
     },
     announceError: {
       control: 'boolean',
       description:
-        '3.12: announce the error the moment it appears (`role="alert"`). `false` under an `lc-alert` error summary, so errors aren’t read twice; the message stays visible and in `aria-describedby`, the control keeps `aria-invalid` (G-CF7)',
+        'Since 3.12: announce the error the moment it appears (`role="alert"`). `false` under an `lc-alert` error summary, so errors aren’t read twice; the message stays visible and in `aria-describedby`, the control keeps `aria-invalid`',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -194,8 +193,8 @@ Textarea component for multi-line text input.
 - Validation error message and helper text
 - Disabled and readonly states
 - ControlValueAccessor integration for reactive forms
-- Plain form posts without JavaScript: \`name\`, and a \`value\` that is prerendered into the native textarea (3.10)
-- 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and an error without
+- Plain form posts without JavaScript: \`name\`, and a \`value\` that is prerendered into the native textarea (since 3.10)
+- Since 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and an error without
   \`role="alert"\` under an \`lc-alert\` summary (\`announceError\`)
 `,
       },
@@ -292,28 +291,28 @@ export const FeedbackForm: Story = {
 };
 
 /**
- * 3.10 (G-CF1): `name` and a multi-line `value`. The text is in the native
+ * Since 3.10: `name` and a multi-line `value`. The text is in the native
  * textarea from the first paint, also in prerendered HTML, so a form posts it
  * without JavaScript and a server page can keep it.
  */
 export const PrefilledValue: Story = {
-  name: 'Pre-filled Value (G-CF1)',
+  name: 'Pre-filled Value',
   args: {
     label: 'Message',
     name: 'message',
     rows: 6,
     required: true,
-    value: 'Hello,\n\nI would like to move my household to a new account.\n\nBest regards\nLena',
+    value: 'Hello,\n\nI would like to move my workspace to a new account.\n\nBest regards\nClara',
   },
 };
 
 /**
- * 3.10 (G-CF1, G-CF3): German text with long words and `& < > "`, shown
- * literally. `requiredAriaLabel="Pflichtfeld"` is not announced: the `*` stays
- * hidden, the native required state says it once.
+ * Since 3.10: German text with long words and `& < > "`, shown literally.
+ * `requiredAriaLabel="Pflichtfeld"` is not announced: the `*` stays hidden, the
+ * native required state says it once.
  */
 export const PrefilledGerman: Story = {
-  name: 'Pre-filled, German (G-CF1, G-CF3)',
+  name: 'Pre-filled, German',
   args: {
     label: 'Nachricht',
     name: 'message',
@@ -324,26 +323,26 @@ export const PrefilledGerman: Story = {
   },
 };
 
-/** 3.10 (G-CF3): every field is required, so none shows the asterisk; the field is still `required`. */
+/** Since 3.10: every field is required, so none shows the asterisk; the field is still `required`. */
 export const RequiredWithoutIndicator: Story = {
-  name: 'Required without Asterisk (G-CF3)',
+  name: 'Required without Asterisk',
   args: { label: 'Message', required: true, requiredIndicator: false, rows: 3, placeholder: 'Your message' },
 };
 
 /**
- * 3.10 (G-CF1, G-CF2): the life-os contact form as a plain HTML post. Without
- * JavaScript the browser posts `email` and `message`; the server's 422/429/503
- * pages render the same form with the visitor's values. (Submitting is
- * prevented here.)
+ * Since 3.10: a contact form as a plain HTML post. Without JavaScript
+ * the browser posts `email` and `message`; the server's 422/429/503 pages
+ * render the same form with the visitor's values. (Submitting is prevented
+ * here.)
  */
 export const NoScriptContactForm: Story = {
-  name: 'Contact Form without Script (G-CF1, G-CF2)',
+  name: 'Contact Form without Script',
   decorators: [moduleMetadata({ imports: [InputComponent, ButtonComponent] })],
   render: () => ({
     props: { message: GERMAN_MESSAGE },
     template: `
       <form method="post" action="/kontakt" (submit)="$event.preventDefault()" style="max-width:560px;display:flex;flex-direction:column;gap:16px">
-        <lc-input label="E-Mail" type="email" size="lg" name="email" [required]="true" requiredAriaLabel="Pflichtfeld" value="jana@example.de"></lc-input>
+        <lc-input label="E-Mail" type="email" size="lg" name="email" [required]="true" requiredAriaLabel="Pflichtfeld" value="clara.bennett@example.com"></lc-input>
         <lc-textarea label="Nachricht" name="message" [rows]="6" [required]="true" requiredAriaLabel="Pflichtfeld" [value]="message"></lc-textarea>
         <lc-button type="submit" variant="primary" size="lg" [fullWidth]="true">Senden</lc-button>
       </form>`,
@@ -351,13 +350,13 @@ export const NoScriptContactForm: Story = {
 };
 
 /**
- * 3.12 (G-CF4, G-CF7): the message field of a 422 page whose `lc-alert`
- * summary already announced the errors. The error has no `role="alert"`, but
- * stays visible, keeps its id (`contact-message-error`) in `aria-describedby`,
- * and the textarea keeps `aria-invalid`.
+ * Since 3.12: the message field of a 422 page whose `lc-alert` summary already
+ * announced the errors. The error has no `role="alert"`, but stays visible,
+ * keeps its id (`contact-message-error`) in `aria-describedby`, and the
+ * textarea keeps `aria-invalid`.
  */
 export const ErrorWithoutAlertRole: Story = {
-  name: 'Error without Alert Role (G-CF7)',
+  name: 'Error without Alert Role',
   args: {
     label: 'Nachricht',
     controlId: 'contact-message',
@@ -369,14 +368,14 @@ export const ErrorWithoutAlertRole: Story = {
   },
 };
 
-/** 3.27.2 (request 044, F-31): the filled field's boundary in every size and state, in German. */
+/** Since 3.27.2: the filled field's boundary in every size and state, in German. */
 export const FilledStates: Story = {
   name: 'Filled States (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.2 (request 044, F-31): `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--color-error-600`, also under the pointer.',
+          'Since 3.27.2: `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--color-error-600`, also under the pointer.',
       },
     },
   },
@@ -397,15 +396,15 @@ export const FilledStates: Story = {
   }),
 };
 
-/** 3.35 (request 055, monatsstand-prove row 1): a form that opens with the focus in its note. */
+/** Since 3.35: a form that opens with the focus in its note. */
 export const FocusOnOpen: Story = {
-  name: 'Focus on Open (3.35)',
+  name: 'Focus on Open (since 3.35)',
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          '3.35 (request 055, finance-intelligence „Freigeben“): `focus()` moves the focus into the native `<textarea>`. „Oktober 2026 freigeben“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Vermerk“. „Freigeben“ without a note sets the error and puts the focus back into the field (WCAG 2.4.3); the error is read once through `aria-describedby` (`[announceError]="false"`). The field shows the same 2 px ring as after Tab. `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
+          'Since 3.35: `focus()` moves the focus into the native `<textarea>`. „Oktober 2026 freigeben“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Vermerk“. „Freigeben“ without a note sets the error and puts the focus back into the field (WCAG 2.4.3); the error is read once through `aria-describedby` (`[announceError]="false"`). The field shows the same 2 px ring as after Tab. `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
       },
       story: { inline: false, height: '520px' },
     },
@@ -421,10 +420,10 @@ export const FocusOnOpen: Story = {
   },
 };
 
-/** Seven lines, more than the one-line field's `maxRows` 5 (request 063). */
+/** Seven lines, more than the one-line field's `maxRows` 5. */
 const SEVEN_LINES = ['First line', 'Second line', 'Third line', 'Fourth line', 'Fifth line', 'Sixth line', 'Seventh line'].join('\n');
 
-/** 3.43 (request 063, usm-x row 6): one line plus padding at every size. */
+/** Since 3.43: one line plus padding at every size. */
 export const OneLine: Story = {
   name: 'One Line',
   parameters: {
@@ -432,7 +431,7 @@ export const OneLine: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, usm-x row 6): `rows` 1, or `minRows` 1 with `autoResize`, is the one-line mode. The field is one line plus padding (xs 36, sm 43, md 50, lg 57 px), with no 4–7 rem floor, and the prerendered `<textarea>` has `rows="1"`. With `autoResize` it grows one line at a time up to `maxRows`, then scrolls: the last field holds seven lines and stops at five (146 px at md). Without a helper text, a counter or a visible error there is no footer row below the field, and the host ends at the field (no line gap).',
+          'Since 3.43: `rows` 1, or `minRows` 1 with `autoResize`, is the one-line mode. The field is one line plus padding (xs 36, sm 43, md 50, lg 57 px), with no 4–7 rem floor, and the prerendered `<textarea>` has `rows="1"`. With `autoResize` it grows one line at a time up to `maxRows`, then scrolls: the last field holds seven lines and stops at five (146 px at md). Without a helper text, a counter or a visible error there is no footer row below the field, and the host ends at the field (no line gap).',
       },
     },
   },
@@ -449,7 +448,7 @@ export const OneLine: Story = {
   }),
 };
 
-/** 3.43 (request 063, usm-x row 6): a chat composer beside a send button. */
+/** Since 3.43: a chat composer beside a send button. */
 export const OneLineChatDe: Story = {
   name: 'One Line Chat (DE)',
   decorators: [moduleMetadata({ imports: [ButtonComponent, IconComponent] })],
@@ -458,7 +457,7 @@ export const OneLineChatDe: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, usm-x row 6): the composer of a chat. `rows` 1 with `autoResize` and `maxRows` 5: one line (50 px at md) beside an icon-only `lg` „Senden“ button (45.6 px, a 44 px touch target), both aligned at the end; it grows with the text to five lines and then scrolls. No footer row and no line gap below the field (the one-line field is a block), so the button bottom stays at the field bottom.',
+          'Since 3.43: the composer of a chat. `rows` 1 with `autoResize` and `maxRows` 5: one line (50 px at md) beside an icon-only `lg` „Senden“ button (45.6 px, a 44 px touch target), both aligned at the end; it grows with the text to five lines and then scrolls. No footer row and no line gap below the field (the one-line field is a block), so the button bottom stays at the field bottom.',
       },
     },
   },
@@ -481,7 +480,7 @@ export const OneLineBesideAButton: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 61): the assistant\'s one-row field matches a 36 px button beside it. `--lc-textarea-padding: 5px 12px` on a one-line md field gives 24 (one line at `--line-height-base`, now defined: 1.5) + 2 × 5 + 2 border = 36 px, the height of the icon-only md button; the bottoms align. `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule (defaults: xs 8/12 … lg 14/20 px; 4–7 rem, one-line 0) and never declared, so they can be set on the field or an ancestor.',
+          'Since 3.48: the assistant\'s one-row field matches a 36 px button beside it. `--lc-textarea-padding: 5px 12px` on a one-line md field gives 24 (one line at `--line-height-base`, now defined: 1.5) + 2 × 5 + 2 border = 36 px, the height of the icon-only md button; the bottoms align. `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule (defaults: xs 8/12 … lg 14/20 px; 4–7 rem, one-line 0) and never declared, so they can be set on the field or an ancestor.',
       },
     },
   },
@@ -496,7 +495,7 @@ export const OneLineBesideAButton: Story = {
   }),
 };
 
-/** 3.59 (request 082 N-3, obs. 9): helper text or error beside the character counter and without it, on the page. */
+/** Since 3.59: helper text or error beside the character counter and without it, on the page. */
 export const HelperAndCounterDe: Story = {
   name: 'Helper and Counter (DE)',
   parameters: {
@@ -504,7 +503,7 @@ export const HelperAndCounterDe: Story = {
     docs: {
       description: {
         story:
-          '3.59 (request 082 N-3, obs. 9): the helper text or the error sits 1 px below the footer top in every `lc-textarea`, as in `lc-input`: beside the character counter it starts on the counter\'s top, on the page and on an `lc-hero` band (*Layout/Hero › Fields on the Band*). The message column takes the counter\'s font size; before, the line box of the inherited size pushed the text 5 px below the counter on a 16 px page (2 px at 360 and 6 px at 1280 px inside an `lc-hero`) and, without a counter (last field), 6 px below the footer top. A wrapped helper keeps the counter\'s line height.',
+          'Since 3.59: the helper text or the error sits 1 px below the footer top in every `lc-textarea`, as in `lc-input`: beside the character counter it starts on the counter\'s top, on the page and on an `lc-hero` band (*Layout/Hero › Fields on the Band*). The message column takes the counter\'s font size; before, the line box of the inherited size pushed the text 5 px below the counter on a 16 px page (2 px at 360 and 6 px at 1280 px inside an `lc-hero`) and, without a counter (last field), 6 px below the footer top. A wrapped helper keeps the counter\'s line height.',
       },
     },
   },
@@ -512,7 +511,7 @@ export const HelperAndCounterDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;">
         <lc-textarea label="Nachricht" [required]="true" helperText="Höchstens 200 Zeichen." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
-        <lc-textarea label="Begründung" helperText="Beschreiben Sie kurz, warum die Haushaltsbuchkategorie geändert werden soll." [maxLength]="500" [showCharacterCount]="true" [rows]="3"></lc-textarea>
+        <lc-textarea label="Begründung" helperText="Beschreiben Sie kurz, warum die Pflanzenschutzkategorie geändert werden soll." [maxLength]="500" [showCharacterCount]="true" [rows]="3"></lc-textarea>
         <lc-textarea label="Kommentar" [error]="true" errorMessage="Bitte mindestens 20 Zeichen schreiben." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
         <lc-textarea label="Notiz" helperText="Nur für Sie sichtbar." [rows]="3"></lc-textarea>
       </div>`,

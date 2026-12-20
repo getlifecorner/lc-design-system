@@ -22,7 +22,7 @@ function inlineIndex(): InlineIndex {
 
 /**
  * The key of the kit glyph a name and variant rendered from in 3.5.1, or
- * `undefined` when the icon has to be fetched. Order (3.3, gap G-7):
+ * `undefined` when the icon has to be fetched. Order (since 3.3):
  *
  * 1. the hand-picked set by the name as written — many of its keys are
  *    aliases themselves (`x-mark`, `check-circle`, `information-circle`);
@@ -30,8 +30,8 @@ function inlineIndex(): InlineIndex {
  * 3. the Tabler icons inlined at build time by the alias target.
  *
  * The two sets share no key, so the key names the glyph (and its `ICON_*`
- * constant). Since 3.6 (AS-17) this knows the keys only; the markup comes
- * from a registered constant or the lazy `internal/icon-set` entry.
+ * constant). Since 3.6 this knows the keys only; the markup comes from a
+ * registered constant or the lazy `internal/icon-set` entry.
  *
  * @internal
  */

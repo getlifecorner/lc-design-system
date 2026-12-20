@@ -112,9 +112,9 @@ export const AboveTable: Story = {
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Alice</td><td style="padding: 8px 12px; font-size: 13px;">alice&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
-            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Bob</td><td style="padding: 8px 12px; font-size: 13px;">bob&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
-            <tr><td style="padding: 8px 12px; font-size: 13px;">Carol</td><td style="padding: 8px 12px; font-size: 13px;">carol&#64;co.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Marlene</td><td style="padding: 8px 12px; font-size: 13px;">marlene&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
+            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Ben</td><td style="padding: 8px 12px; font-size: 13px;">ben&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr><td style="padding: 8px 12px; font-size: 13px;">Aylin</td><td style="padding: 8px 12px; font-size: 13px;">aylin&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
           </tbody>
         </table>
       </div>`,
@@ -127,7 +127,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the active toggle is focused as Tab would focus it (in the story view). Toggle buttons show the kit ring inside their edge (2 px `--color-primary-500`, 2 px inset, because the group clips): 3.96:1 light, 9.04:1 dark on the group, 4.17:1 / 7.57:1 on the active button; `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the active toggle is focused as Tab would focus it (in the story view). Toggle buttons show the kit ring inside their edge (2 px `--color-primary-500`, 2 px inset, because the group clips): 3.96:1 light, 9.04:1 dark on the group, 4.17:1 / 7.57:1 on the active button; `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

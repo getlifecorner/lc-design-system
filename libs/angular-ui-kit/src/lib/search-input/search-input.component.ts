@@ -17,13 +17,13 @@ import { Subject, debounce, distinctUntilChanged, filter, of, timer } from 'rxjs
 
 export type SearchInputSize = 'sm' | 'md' | 'lg';
 
-/** `role` of the inner `<input>` (3.44): `'combobox'` for a command palette or an autocomplete. */
+/** `role` of the inner `<input>` (since 3.44): `'combobox'` for a command palette or an autocomplete. */
 export type SearchInputRole = 'combobox';
 
-/** `aria-autocomplete` of the inner `<input>` (3.44). */
+/** `aria-autocomplete` of the inner `<input>` (since 3.44). */
 export type SearchInputAriaAutocomplete = 'list' | 'inline' | 'both' | 'none';
 
-/** `aria-haspopup` of the inner `<input>` (3.44). */
+/** `aria-haspopup` of the inner `<input>` (since 3.44). */
 export type SearchInputAriaHasPopup = 'listbox' | 'grid' | 'tree' | 'dialog';
 
 /** A value travelling through the debounce pipe. */
@@ -34,8 +34,8 @@ interface SearchEmission {
   /** Only update the dedupe baseline, never reach `searchChange` (external writes). */
   readonly silent: boolean;
   /**
-   * 3.48 (usm-x row 62): emit even when the last emitted value is the same.
-   * A clear always reaches `searchChange`: after Enter applied the typed text
+   * Since 3.48: emit even when the last emitted value is the same. A clear
+   * always reaches `searchChange`: after Enter applied the typed text
    * (`searchSubmit`) inside the debounce, the last emitted value can still be
    * `''`, and the deduped `''` left the search applied.
    */
@@ -119,13 +119,13 @@ export class SearchInputComponent {
   readonly clearAriaLabel = input('Clear search');
 
   /**
-   * `role` of the inner `<input>` (3.44, usm-x row 21). `'combobox'` makes the
-   * field the input of a command palette or an autocomplete; pair it with
-   * `ariaExpanded`, `ariaControls` and `ariaActiveDescendant`. Not named `role`:
-   * a static `role` attribute would also stay on the host. ArrowUp/Down, Enter
-   * and Escape on an empty field stay the page's: listen to the host's
-   * bubbling `keydown` (Escape with text clears the field, see
-   * `clearOnEscape`). `null` renders no attribute.
+   * `role` of the inner `<input>` (since 3.44). `'combobox'` makes the field the
+   * input of a command palette or an autocomplete; pair it with `ariaExpanded`,
+   * `ariaControls` and `ariaActiveDescendant`. Not named `role`: a static `role`
+   * attribute would also stay on the host. ArrowUp/Down, Enter and Escape on an
+   * empty field stay the page's: listen to the host's bubbling `keydown` (Escape
+   * with text clears the field, see `clearOnEscape`). `null` renders no
+   * attribute.
    * @default null
    */
   readonly inputRole = input<SearchInputRole | null>(null);
@@ -165,18 +165,18 @@ export class SearchInputComponent {
   readonly ariaHasPopup = input<SearchInputAriaHasPopup | null>(null);
 
   /**
-   * Escape with text in the field clears it (3.45, usm-x row 32): one `''` on
+   * Escape with text in the field clears it (since 3.45): one `''` on
    * `valueChange` and `searchChange`, the focus stays, and the key is consumed
-   * (`preventDefault` + `stopPropagation`). On an empty field Escape passes
-   * on, so a modal or command palette around it closes. `false`: Escape is
-   * left to the browser and the page (as before 3.45).
+   * (`preventDefault` + `stopPropagation`). On an empty field Escape passes on,
+   * so a modal or command palette around it closes. `false`: Escape is left to
+   * the browser and the page (as before 3.45).
    * @default true
    */
   readonly clearOnEscape = input<boolean>(true);
 
   /**
    * What the field searches („Searches names, numbers and cost centres.“),
-   * 3.45: visually hidden text linked to the input by `aria-describedby`.
+   * Since 3.45: visually hidden text linked to the input by `aria-describedby`.
    * Empty renders nothing.
    * @default ''
    */
@@ -190,10 +190,10 @@ export class SearchInputComponent {
   readonly value = model<string>('');
 
   /**
-   * Emitted when the search value changes (debounced). 3.48 (usm-x row 62): a
-   * clear (× or Escape) emits `''` at once, also when `''` was the last
-   * emitted value (Enter applied the text through `searchSubmit` inside the
-   * debounce), and drops the pending debounced value.
+   * Emitted when the search value changes (debounced). Since 3.48: a clear (×
+   * or Escape) emits `''` at once, also when `''` was the last emitted value
+   * (Enter applied the text through `searchSubmit` inside the debounce), and
+   * drops the pending debounced value.
    */
   readonly searchChange = output<string>();
 
@@ -270,8 +270,8 @@ export class SearchInputComponent {
   protected clear(): void {
     this.value.set('');
     // immediate: emits '' synchronously through the pipe, exactly once, and
-    // drops a pending debounced value; force (3.48, usm-x row 62): also when
-    // '' was the last emitted value
+    // drops a pending debounced value; force (since 3.48): also when '' was the
+    // last emitted value
     this.push('', { immediate: true, silent: false, force: true });
     this.inputRef()?.nativeElement.focus();
   }

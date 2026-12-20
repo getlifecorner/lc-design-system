@@ -210,7 +210,7 @@ Additional colors for data visualization and categorization.
 </div>
 
 Since 3.43, `--color-accent-yellow` is a yellow between warning and neutral for
-severity scales (usm-x). It is the only accent with a value per theme: light
+severity scales. It is the only accent with a value per theme: light
 `#867200` (4.75:1 on white), dark `#e8c547` (10.28:1 on the surface). Use it as an
 ink, border or mark; its tint is 16 %
 (`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`), on which
@@ -291,7 +291,7 @@ chosen class. For the browser bar without JavaScript, give the page two meta
 tags: `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`
 and `content="#0a121b"` for `dark`.
 
-### Theme scopes (3.43)
+### Theme scopes (since 3.43)
 
 A part of the page can take the other theme, for example a light menu inside a
 dark rail:
@@ -309,7 +309,7 @@ components inside paint their own (a menu panel, a card). Derived tokens such as
 `--color-primary` resolve where they are declared, so use a scope class or mixin
 rather than overriding single tokens.
 
-### Tokens derived from the primary scale (3.44)
+### Tokens derived from the primary scale (since 3.44)
 
 Four tokens are derived from the `--color-primary-*` scale, so a customer theme
 written on `<html>` or a `.lc-theme-*` scope recolours what reads them. They
@@ -325,7 +325,7 @@ so each theme picks the step that holds the same raw colour):
 
 Text on the wash keeps its contrast: text-primary 17.12:1 light, 15.71:1 (page)
 / 14.17:1 (card) dark (`theme-contrast.spec.ts`). A **subtree** accent (a
-customizing area in violet) re-points `--color-primary-300…600` **and**
+settings area in violet) re-points `--color-primary-300…600` **and**
 re-declares these four tokens on the same element, because they resolve where
 they are declared; re-pointing only the scale on a subtree changes nothing.
 
@@ -343,7 +343,7 @@ they are declared; re-pointing only the scale on a subtree changes nothing.
 | `--lc-modal-top-offset` | `10dvh` (at least safe area + 16 px) | `lc-modal placement="top"` |
 | `--lc-list-column-width` · `--lc-list-column-gap` · `--lc-list-indent-step` | `18rem` · `var(--spacing-6)` · sm 28 / md 32 / lg 36 px | `lc-list` `multiColumn` and `indent` |
 
-## "Weite": the app look (3.3)
+## "Weite": the app look (since 3.3)
 
 A white sky, cards on it with a teal hairline, soft tinted cards for the next
 step, and one decorative horizon closing a page. Teal is the only action
@@ -361,7 +361,7 @@ body {
 }
 ```
 
-`lc-app-shell` paints the sky itself through two public hooks (3.14). Set them
+`lc-app-shell` paints the sky itself through two public hooks (since 3.14). Set them
 on `lc-app-shell` or any ancestor:
 
 | Hook | Default | What |
@@ -431,7 +431,7 @@ decorative: no text sits on the sun, only a compact footer on the land
 
 ## Member colours
 
-One colour per household member, assigned in join order and stable while the
+One colour per team member, assigned in join order and stable while the
 person is a member: `--color-member-1` … `--color-member-6`, the same in both
 themes, with **white initials** (`--color-on-member`). Colour is never the only
 cue: the initials and the name always sit beside it. Use them only on avatars.

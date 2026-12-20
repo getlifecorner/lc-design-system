@@ -181,10 +181,9 @@ export const Wide: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// labelLayout="wrap", valueText and formatValue(value, item) (3.21, request 028:
-// finance-intelligence cockpit, card "Teuerste Services"). Each chart sits in
-// an outlined lc-card with padding md, as on the cockpit page; `lang` on the
-// card lets long German words hyphenate.
+// labelLayout="wrap", valueText and formatValue(value, item) (since 3.21, card
+// "Teuerste Services"). Each chart sits in an outlined lc-card with padding md,
+// as on an overview page; `lang` on the card lets long German words hyphenate.
 // ---------------------------------------------------------------------------
 
 /** An outlined card (padding md, at most 46rem) with a title and subtitle around a chart. */
@@ -197,9 +196,9 @@ const NBSP = ' ';
 const MINUS = '−';
 
 const RANKING_DE: BarChartItem[] = [
-  { value: 313000, label: 'Demo Applikation', valueText: `313.000,00 · 54,8${NBSP}%` },
-  { value: 180000, label: 'Demo Arbeitsplatz', valueText: `180.000,00 · 31,5${NBSP}%` },
-  { value: 78000, label: 'Demo Netz', valueText: `78.000,00 · 13,7${NBSP}%` },
+  { value: 313000, label: 'Dachbegrünung', valueText: `313.000,00 · 54,8${NBSP}%` },
+  { value: 180000, label: 'Gartenpflege', valueText: `180.000,00 · 31,5${NBSP}%` },
+  { value: 78000, label: 'Bewässerung', valueText: `78.000,00 · 13,7${NBSP}%` },
 ];
 
 /** An item that carries its share from the API; the page never computes it. */
@@ -291,8 +290,8 @@ export const RankingLongLabels: Story = {
   args: {
     data: [
       { value: 1234567.89, label: 'Betriebsmittelverwaltung Standort Nord', valueText: `1.234.567,89 · 61,2${NBSP}%` },
-      { value: 512000, label: 'Rechenzentrumsinfrastruktur Süd', valueText: `512.000,00 · 25,4${NBSP}%` },
-      { value: 271000, label: 'Demo Netz', valueText: `271.000,00 · 13,4${NBSP}%` },
+      { value: 512000, label: 'Dachbewässerungsinfrastruktur Süd', valueText: `512.000,00 · 25,4${NBSP}%` },
+      { value: 271000, label: 'Bewässerung', valueText: `271.000,00 · 13,4${NBSP}%` },
     ],
     orientation: 'horizontal',
     labelLayout: 'wrap',
@@ -322,9 +321,9 @@ export const RankingNegativeValues: Story = {
   },
   args: {
     data: [
-      { value: 120000, label: 'Demo Applikation', valueText: '120.000,00' },
-      { value: -45000, label: 'Demo Arbeitsplatz', valueText: `${MINUS}45.000,00` },
-      { value: 30000, label: 'Demo Netz', valueText: '30.000,00' },
+      { value: 120000, label: 'Dachbegrünung', valueText: '120.000,00' },
+      { value: -45000, label: 'Gartenpflege', valueText: `${MINUS}45.000,00` },
+      { value: 30000, label: 'Bewässerung', valueText: '30.000,00' },
     ],
     orientation: 'horizontal',
     labelLayout: 'wrap',
@@ -354,9 +353,9 @@ export const WrappedColumnLabels: Story = {
   },
   args: {
     data: [
-      { value: 313, label: 'Demo Applikation' },
-      { value: 180, label: 'Demo Arbeitsplatz' },
-      { value: 78, label: 'Demo Netz' },
+      { value: 313, label: 'Dachbegrünung' },
+      { value: 180, label: 'Gartenpflege' },
+      { value: 78, label: 'Bewässerung' },
     ],
     orientation: 'vertical',
     labelLayout: 'wrap',
@@ -374,9 +373,9 @@ export const WrappedColumnLabels: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// 3.63 (request 087, ki-prove 2026-12-19 row 1): German tick labels 3, 8, 13
-// and 16 characters wide in 400 px cards. The left band follows the widest
-// formatted tick, so no label leaves the chart box; the plot shrinks instead.
+// Since 3.63: German tick labels 3, 8, 13 and 16 characters wide in 400 px
+// cards. The left band follows the widest formatted tick, so no label leaves
+// the chart box; the plot shrinks instead.
 // ---------------------------------------------------------------------------
 
 const WIDE_MINUS = String.fromCharCode(0x2212);
@@ -392,14 +391,14 @@ const WIDE_TICKS: { axis: string; format: (v: number) => string }[] = [
   { axis: '„3.000.000 Tokens“', format: plainBelow1000((v) => `${v < 0 ? WIDE_MINUS : ''}${Math.abs(v).toLocaleString('de-DE')} Tokens`) },
 ];
 
-/** A card at most 400 px wide (padding md: 366 px for the chart), as on the „Verwaltung › KI“ page. */
+/** A card at most 400 px wide (padding md: 366 px for the chart). */
 const wideCard = (title: string, subtitle: string, chart: string) => `
     <lc-card variant="outlined" padding="md" [title]="${title}" [subtitle]="${subtitle}" style="max-width: 400px">
       ${chart}
     </lc-card>`;
 
 const WIDE_DOCS =
-  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (3.63, ki-prove row 1). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
+  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (since 3.63). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
 
 const TOKENS_PER_DAY: BarChartItem[] = [
   { value: 1200000, label: 'Mo' },

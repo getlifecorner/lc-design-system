@@ -36,10 +36,10 @@ Chronological event display for activity feeds, changelogs, and process tracking
   (code blocks, prose, collapsible text, diffs)
 - Optional description and timestamp
 - Compact mode for dense layouts
-- 3.46 (066): a horizontal timeline that is wider than its box (and not \`selectable\`) becomes a tab stop
+- Since 3.46: a horizontal timeline that is wider than its box (and not \`selectable\`) becomes a tab stop
   named \`scrollLabel\` that the arrow keys scroll, with the kit's focus ring; titles centre over their
   markers (see *Horizontal, German*)
-- 3.60 (083): \`focusItem(idOrIndex)\` moves the focus to an item's title (\`tabindex="-1"\`) or, in a
+- Since 3.60: \`focusItem(idOrIndex)\` moves the focus to an item's title (\`tabindex="-1"\`) or, in a
   \`selectable\` timeline, its button after the next render, e.g. after „Mehr anzeigen“ (see
   *Focus Item After Show More*)
         `,
@@ -53,28 +53,28 @@ Chronological event display for activity feeds, changelogs, and process tracking
       control: 'select',
       options: [undefined, 2, 3, 4, 5, 6],
       description:
-        '3.3: heading level of the item titles (`h2`–`h6`) for heading navigation; unset = paragraph (3.2). The timeline is an `<ol>`; an item’s `datetime` (ISO 8601) goes on its `<time datetime>`.',
+        'Since 3.3: heading level of the item titles (`h2`–`h6`) for heading navigation; unset = paragraph (since 3.2). The timeline is an `<ol>`; an item’s `datetime` (ISO 8601) goes on its `<time datetime>`.',
     },
     selectable: {
       control: 'boolean',
       description:
-        '3.45 (usm-x row 36): items become buttons over the whole entry. One tab stop (the selected item, else the first); the arrow keys, Home and End move, Enter, Space or a click emit `itemClick` and set `selectedId` (`aria-current="true"`). An item with `title: \'\'` renders no title element; name it with `ariaLabel`. Off: the DOM is as before.',
+        'Since 3.45: items become buttons over the whole entry. One tab stop (the selected item, else the first); the arrow keys, Home and End move, Enter, Space or a click emit `itemClick` and set `selectedId` (`aria-current="true"`). An item with `title: \'\'` renders no title element; name it with `ariaLabel`. Off: the DOM is as before.',
       table: { defaultValue: { summary: 'false' } },
     },
     selectedId: {
       control: 'text',
-      description: '3.45: `id` of the selected item in a `selectable` timeline (two-way); `null` = none.',
+      description: 'Since 3.45: `id` of the selected item in a `selectable` timeline (two-way); `null` = none.',
       table: { defaultValue: { summary: 'null' } },
     },
     itemClick: {
       action: 'itemClick',
-      description: '3.45: `{ item, index }` when an item of a `selectable` timeline is activated.',
+      description: 'Since 3.45: `{ item, index }` when an item of a `selectable` timeline is activated.',
       table: { defaultValue: { summary: '—' } },
     },
     scrollLabel: {
       control: 'text',
       description:
-        '3.46 (065-s1, WCAG 2.1.1): accessible name of the list while a horizontal timeline without `selectable` is wider than its box. The list then becomes a tab stop with this name, the arrow keys scroll it, and it shows the kit\'s focus ring. Set a short, localised name that is unique on the page („Zeitleiste“). `\'\'` omits the name. Not used otherwise.',
+        'Since 3.46 (WCAG 2.1.1): accessible name of the list while a horizontal timeline without `selectable` is wider than its box. The list then becomes a tab stop with this name, the arrow keys scroll it, and it shows the kit\'s focus ring. Set a short, localised name that is unique on the page („Zeitleiste“). `\'\'` omits the name. Not used otherwise.',
       table: { defaultValue: { summary: "'Timeline'" } },
     },
   },
@@ -197,21 +197,21 @@ export const Transcript: Story = {
   }),
 };
 
-/** 3.3 (G-11): an ordered list with headed events and machine-readable times. */
+/** Since 3.3: an ordered list with headed events and machine-readable times. */
 export const HeadingsAndTimes: Story = {
-  name: 'Headings and times (3.3)',
+  name: 'Headings and times (since 3.3)',
   args: {
     headingLevel: 3,
     items: [
-      { title: 'Lena Brandt ist beigetreten', timestamp: 'heute 18:05', datetime: '2026-10-12T18:05:00+02:00', color: 'success' as const },
+      { title: 'Aylin Demir ist beigetreten', timestamp: 'heute 18:05', datetime: '2026-10-12T18:05:00+02:00', color: 'success' as const },
       { title: 'Einladung verschickt', timestamp: 'gestern, 20:30', datetime: '2026-10-11T20:30:00+02:00', color: 'primary' as const },
     ],
   },
 };
 
 /**
- * 3.45 (usm-x row 36): a history the user picks entries from. German, with a
- * long compound title and one untitled entry named by `ariaLabel`.
+ * Since 3.45: a history the user picks entries from. German, with a long
+ * compound title and one untitled entry named by `ariaLabel`.
  */
 export const Selectable: Story = {
   args: {
@@ -221,7 +221,7 @@ export const Selectable: Story = {
     compact: false,
     headingLevel: 3,
     items: [
-      { id: 'h-1', title: 'Antrag eingereicht', description: 'Von Lena Brandt über das Kundenportal.', timestamp: '09:12', datetime: '2026-11-17T09:12:00+01:00', color: 'primary' as const },
+      { id: 'h-1', title: 'Antrag eingereicht', description: 'Von Aylin Demir über das Kundenportal.', timestamp: '09:12', datetime: '2026-11-17T09:12:00+01:00', color: 'primary' as const },
       { id: 'h-2', title: 'Leistungsverrechnungsschlüssel geändert', description: 'Kostenstelle 4711 von 30 % auf 45 % angehoben.', timestamp: '10:40', datetime: '2026-11-17T10:40:00+01:00', color: 'success' as const, icon: 'check' },
       { id: 'h-3', title: '', ariaLabel: 'Automatische Prüfung', description: 'Keine Auffälligkeiten gefunden.', timestamp: '11:05', datetime: '2026-11-17T11:05:00+01:00', color: 'neutral' as const },
       { id: 'h-4', title: 'Freigabe angefordert', timestamp: '14:30', datetime: '2026-11-17T14:30:00+01:00', color: 'warning' as const },
@@ -230,27 +230,27 @@ export const Selectable: Story = {
 };
 
 const selectableItemsEn = [
-  { id: 's-1', title: 'Request submitted', description: 'By Lena Brandt via the portal.', timestamp: '09:12' },
+  { id: 's-1', title: 'Request submitted', description: 'By Aylin Demir via the portal.', timestamp: '09:12' },
   { id: 's-2', title: 'Allocation key changed', description: 'Cost centre 4711 from 30 % to 45 %.', timestamp: '10:40', color: 'success' as const },
   { id: 's-3', title: 'Approval requested', timestamp: '14:30', color: 'warning' as const },
 ];
 
-/** 3.45: a compact selectable timeline (gap 12, the box still ≥ 44 px). */
+/** Since 3.45: a compact selectable timeline (the box still ≥ 44 px). */
 export const SelectableCompact: Story = {
   name: 'Selectable Compact',
   args: { selectable: true, selectedId: 's-2', orientation: 'vertical', compact: true, items: selectableItemsEn },
 };
 
-/** 3.45: a horizontal selectable timeline; the selected bar sits at the block end. */
+/** Since 3.45: a horizontal selectable timeline; the selected bar sits at the block end. */
 export const SelectableHorizontal: Story = {
   name: 'Selectable Horizontal',
   args: { selectable: true, selectedId: 's-2', orientation: 'horizontal', compact: false, items: selectableItemsEn },
 };
 
 /**
- * 3.46 (request 066, 065-s1, WCAG 2.1.1): a German horizontal timeline. At
- * 360 px it overflows and is a named tab stop (focused here); from 1024 px it
- * fits and adds nothing.
+ * Since 3.46 (WCAG 2.1.1): a German horizontal timeline. At 360 px it overflows
+ * and is a named tab stop (focused here); from 1024 px it fits and adds
+ * nothing.
  */
 export const HorizontalGerman: Story = {
   name: 'Horizontal, German',
@@ -265,12 +265,12 @@ export const HorizontalGerman: Story = {
     ],
   },
   parameters: {
-    // Only what the render binds (review 066 F-5).
+    // Only what the render binds.
     controls: { include: ['items', 'orientation', 'scrollLabel'] },
     docs: {
       description: {
         story:
-          '3.46 (request 066, follow-up 065-s1, WCAG 2.1.1): four items of at least 128 px need 512 px. At 360 px the list is 328 px wide, so it scrolls: it becomes a tab stop named „Zeitleiste“ (`scrollLabel`), keeps its list role („Zeitleiste, Liste, 4 Einträge“), the arrow keys scroll it, and it shows a 2 px focus ring 2 px outside (Highlight in forced colours). The story focuses it. From 1024 px the items fit: no tab stop, no name, no ring. A ResizeObserver keeps this live when the box or the items change size; prerendered HTML has neither. Titles centre over their markers (backlog 065-n1).',
+          'Since 3.46 (WCAG 2.1.1): four items of at least 128 px need 512 px. At 360 px the list is 328 px wide, so it scrolls: it becomes a tab stop named „Zeitleiste“ (`scrollLabel`), keeps its list role („Zeitleiste, Liste, 4 Einträge“), the arrow keys scroll it, and it shows a 2 px focus ring 2 px outside (Highlight in forced colours). The story focuses it. From 1024 px the items fit: no tab stop, no name, no ring. A ResizeObserver keeps this live when the box or the items change size; prerendered HTML has neither. Titles centre over their markers.',
       },
     },
   },
@@ -297,19 +297,19 @@ export const HorizontalGerman: Story = {
 };
 
 
-/** 3.60 (request 083, finance-intelligence regeln row 1): the rule history of the demo. */
+/** Since 3.60: the history of a rule. */
 const RULE_HISTORY: TimelineItem[] = [
-  { id: 'r-1', title: 'Regel „Miete“ angelegt', description: 'Von Lena Brandt.', timestamp: '1. Dezember 2026', datetime: '2026-12-01' },
+  { id: 'r-1', title: 'Regel „Pflege“ angelegt', description: 'Von Aylin Demir.', timestamp: '1. Dezember 2026', datetime: '2026-12-01' },
   { id: 'r-2', title: 'Betrag angepasst', description: 'Von 1.150,00 € auf 1.180,00 €.', timestamp: '3. Dezember 2026', datetime: '2026-12-03' },
-  { id: 'r-3', title: 'Konto geändert', description: 'Girokonto statt Tagesgeld.', timestamp: '5. Dezember 2026', datetime: '2026-12-05' },
+  { id: 'r-3', title: 'Projekt geändert', description: 'Innenhof Ostkai statt Terrasse Rotkessel.', timestamp: '5. Dezember 2026', datetime: '2026-12-05' },
   { id: 'r-4', title: 'Regel pausiert', timestamp: '7. Dezember 2026', datetime: '2026-12-07' },
   { id: 'r-5', title: 'Regel fortgesetzt', timestamp: '8. Dezember 2026', datetime: '2026-12-08' },
-  { id: 'r-6', title: 'Kategorie „Wohnen“ gesetzt', timestamp: '10. Dezember 2026', datetime: '2026-12-10' },
+  { id: 'r-6', title: 'Kategorie „Material“ gesetzt', timestamp: '10. Dezember 2026', datetime: '2026-12-10' },
 ];
 
 /**
- * 3.60 (request 083, AC-8): „Mehr anzeigen“ appends three entries and moves the
- * focus to the first new entry's title with `focusItem()`.
+ * Since 3.60: „Mehr anzeigen“ appends three entries and moves the focus to the
+ * first new entry's title with `focusItem()`.
  */
 @Component({
   selector: 'lc-timeline-show-more-demo',
@@ -355,7 +355,7 @@ export const FocusItemAfterShowMore: Story = {
     docs: {
       description: {
         story:
-          "3.60 (request 083, finance-intelligence regeln row 1): „Mehr anzeigen“ appends three entries; the page calls `focusItem(id)` right after changing `items`, and after the next render the first new entry's title (`h3` here, `headingLevel` 3) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3): no own Tab stop, read with its heading level, the 2 px `--color-primary-500` ring after a keyboard action. A number is an index; in a `selectable` timeline the item's button gets the focus and the Tab stop. An unknown id, an index out of range or an untitled plain item: nothing happens. The story presses „Mehr anzeigen“ with the keyboard on load.",
+          "Since 3.60: „Mehr anzeigen“ appends three entries; the page calls `focusItem(id)` right after changing `items`, and after the next render the first new entry's title (`h3` here, `headingLevel` 3) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3): no own Tab stop, read with its heading level, the 2 px `--color-primary-500` ring after a keyboard action. A number is an index; in a `selectable` timeline the item's button gets the focus and the Tab stop. An unknown id, an index out of range or an untitled plain item: nothing happens. The story presses „Mehr anzeigen“ with the keyboard on load.",
       },
       source: { code: FOCUS_ITEM_SNIPPET, language: 'typescript' },
     },

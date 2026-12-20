@@ -54,7 +54,7 @@ interface VisibleSelectGroup {
  * - CDK overlay positioning
  * - ControlValueAccessor integration for reactive forms
  *
- * The dropdown takes the `lang` of the host's closest `[lang]` (3.31).
+ * The dropdown takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
  * @example
  * ```html
@@ -148,7 +148,7 @@ export class SelectComponent implements ControlValueAccessor {
   readonly ariaLabel = input<string | undefined>(undefined);
 
   /**
-   * Visible label above the trigger (3.52), styled like the `lc-combobox`
+   * Visible label above the trigger (since 3.52), styled like the `lc-combobox`
    * label (14 px, weight 500, 6 px above the field). It names the trigger and
    * the list, and a click on it focuses the trigger (not when disabled). If
    * `ariaLabel` is set too, `ariaLabel` names the trigger; keep it equal to or
@@ -167,14 +167,14 @@ export class SelectComponent implements ControlValueAccessor {
 
   /**
    * Select options (flat list or groups). Groups render a header each (not
-   * selectable, 3.42); with `searchable`, groups without hits are hidden.
+   * selectable, since 3.42); with `searchable`, groups without hits are hidden.
    * @default []
    */
   readonly options = input<SelectOption[] | SelectOptionGroup[]>([]);
 
   /**
-   * Whether a selected value shows the clear (×) button (3.39). `false` for
-   * selects that always have a value (sort, level, page size): no button is
+   * Whether a selected value shows the clear (×) button (since 3.39). `false`
+   * for selects that always have a value (sort, level, page size): no button is
    * rendered, the value text gets its room and the tab order loses that stop.
    * @default true
    */
@@ -194,8 +194,8 @@ export class SelectComponent implements ControlValueAccessor {
 
   /**
    * Text of a `multiple` trigger with 2 or more values, with `{n}` replaced by
-   * their number (3.53, 073-F1). German: „{n} ausgewählt“. One value shows its
-   * label and none the placeholder, as before.
+   * their number (since 3.53). German: „{n} ausgewählt“. One value
+   * shows its label and none the placeholder, as before.
    * @default '{n} selected'
    */
   readonly selectedCountLabel = input('{n} selected');
@@ -229,24 +229,24 @@ export class SelectComponent implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /**
-   * `lang` of the open dropdown (3.31, request 050, WCAG 3.1.2): the overlay
-   * renders under `<body>`, so it takes the host's closest `[lang]`, else none.
-   * Read at every opening; `null` while closed, so the server never reads the DOM.
+   * `lang` of the open dropdown (since 3.31, WCAG 3.1.2): the overlay renders
+   * under `<body>`, so it takes the host's closest `[lang]`, else none. Read at
+   * every opening; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? closestLang(this.host.nativeElement) : null));
 
   /**
-   * 3.60 (request 083, 082-n1, D-1): the open panel takes the light palette
-   * (`lc-panel-on-band`) while the host sits on an `lc-hero` band, as the
-   * field does; the overlay renders outside the hero. `false` while closed.
+   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
+   * while the host sits on an `lc-hero` band, as the field does; the overlay
+   * renders outside the hero. `false` while closed.
    */
   protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
-   * The trigger's width in px while the dropdown is open (3.33, request 052,
-   * 050-n4), read at every opening: the panel's floor next to its 200 px
-   * (`min-width`), so it is at least as wide as the field and wider content
-   * still grows it. `null` while closed.
+   * The trigger's width in px while the dropdown is open (since 3.33), read at
+   * every opening: the panel's floor next to its 200 px (`min-width`), so it is
+   * at least as wide as the field and wider content still grows it. `null`
+   * while closed.
    */
   protected readonly fieldWidth = computed(() =>
     this.isOpen() ? (this.selectTrigger()?.nativeElement.getBoundingClientRect().width ?? null) : null,
@@ -265,10 +265,10 @@ export class SelectComponent implements ControlValueAccessor {
   });
 
   /**
-   * The groups to render (3.42, services-prove row 1): each group with at
-   * least one option in `filteredOptions`, with the flat index of each option,
-   * so ids, highlight and keyboard work on the flat list as before. `null` for
-   * flat options and when nothing matches (the flat template branch renders).
+   * The groups to render (since 3.42): each group with at least one option in
+   * `filteredOptions`, with the flat index of each option, so ids, highlight
+   * and keyboard work on the flat list as before. `null` for flat options and
+   * when nothing matches (the flat template branch renders).
    */
   readonly visibleGroups = computed<readonly VisibleSelectGroup[] | null>(() => {
     const opts = this.options();
@@ -331,16 +331,16 @@ export class SelectComponent implements ControlValueAccessor {
     return this.placeholder();
   });
 
-  /** id of the visible `label` (3.52). */
+  /** id of the visible `label` (since 3.52). */
   readonly labelId = `${this.selectId}-label`;
 
   /**
-   * 3.52: the trigger is named by the visible `label` (`aria-labelledby`)
+   * Since 3.52: the trigger is named by the visible `label` (`aria-labelledby`)
    * unless `ariaLabel` is set, which wins (`aria-label` as before).
    */
   protected readonly triggerLabelledBy = computed(() => (this.label() && !this.ariaLabel() ? this.labelId : null));
 
-  /** 3.52: the text that names the list and the search fallback: `ariaLabel`, else `label`. */
+  /** Since 3.52: the text that names the list and the search fallback: `ariaLabel`, else `label`. */
   protected readonly nameText = computed(() => this.ariaLabel() || this.label());
 
   /** id of the helper/error text the trigger is described by (aria-describedby) */
@@ -392,9 +392,9 @@ export class SelectComponent implements ControlValueAccessor {
   }
 
   /**
-   * 3.52: a click on the visible `label` focuses the trigger (a `div` with
-   * `role="combobox"` is not labelable, so the label has no `for`). Nothing
-   * when disabled.
+   * Since 3.52: a click on the visible `label` focuses the trigger (a `div`
+   * with `role="combobox"` is not labelable, so the label has no `for`).
+   * Nothing when disabled.
    */
   protected onLabelClick(): void {
     if (this.isDisabled()) return;
@@ -430,10 +430,10 @@ export class SelectComponent implements ControlValueAccessor {
    * Close dropdown. Idempotent: the overlay's `detach` re-enters here after
    * `isOpen` flips, and that second call must not emit `closed` again.
    *
-   * `returnFocus` (3.37, request 057, services row 2): a single-select choice
-   * and `Escape` also hand the focus back to the trigger when it is on `<body>`
-   * (a tap on an option, which has no `tabindex`, moves it there). Without it
-   * (backdrop click, detach) only focus inside the panel returns, as before.
+   * `returnFocus` (since 3.37): a single-select choice and `Escape` also hand
+   * the focus back to the trigger when it is on `<body>` (a tap on an option,
+   * which has no `tabindex`, moves it there). Without it (backdrop click,
+   * detach) only focus inside the panel returns, as before.
    */
   close(returnFocus = false): void {
     if (!this.isOpen()) {
@@ -599,9 +599,9 @@ export class SelectComponent implements ControlValueAccessor {
 
   /**
    * Keys that reach the open overlay while the focus is outside the field and
-   * the panel, e.g. on `<body>` after a tap (3.37, request 057): `Escape`
-   * closes and returns the focus. It runs before the overlay's own `Escape`
-   * detach, which then finds the select closed.
+   * the panel, e.g. on `<body>` after a tap (since 3.37): `Escape` closes and
+   * returns the focus. It runs before the overlay's own `Escape` detach, which
+   * then finds the select closed.
    */
   onOverlayKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -629,9 +629,9 @@ export class SelectComponent implements ControlValueAccessor {
   // Private helper methods
   /**
    * Scrolls the panel by the least amount that shows the highlighted option
-   * inside its padding box (3.42, WCAG 2.4.11); for the first option of a group
-   * its header is shown too. Instant, the panel only (never the page), and
-   * only for keyboard moves, never on hover.
+   * inside its padding box (since 3.42, WCAG 2.4.11); for the first option of a
+   * group its header is shown too. Instant, the panel only (never the page),
+   * and only for keyboard moves, never on hover.
    */
   private revealHighlighted(): void {
     const panel = this.dropdownPanel()?.nativeElement;

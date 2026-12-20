@@ -72,20 +72,20 @@ export interface TableColumn {
   /** Options for select edit type */
   editOptions?: string[];
   /**
-   * Horizontal alignment of the column's header and cells. `end` aligns both
-   * at the end edge (right in LTR) and sets `font-variant-numeric:
-   * tabular-nums`, for amounts, counts and percentages. A sort arrow then sits
-   * before the label, so the label stays flush with the figures. Adds
+   * Horizontal alignment of the column's header and cells. `end` aligns both at
+   * the end edge (right in LTR) and sets `font-variant-numeric: tabular-nums`,
+   * for amounts, counts and percentages. A sort arrow then sits before the
+   * label, so the label stays flush with the figures. Adds
    * `lc-table__cell--end` to the `th` and every `td`. It wins over a
    * `cellClass` that sets `text-align`; use `cellStyle` to override it. A
    * custom `lcTableCell` template inherits the alignment, but a flex or block
-   * child needs its own `justify-content: flex-end`. (3.17)
+   * child needs its own `justify-content: flex-end`. (since 3.17)
    * @default 'start'
    */
   align?: TableColumnAlign;
 }
 
-/** Horizontal alignment of a table column (3.17). */
+/** Horizontal alignment of a table column (since 3.17). */
 export type TableColumnAlign = 'start' | 'end';
 
 /**
@@ -102,9 +102,9 @@ export interface TableAction {
   /** Button variant (default: 'ghost') */
   variant?: ButtonVariant;
   /**
-   * Size of the action's `lc-button` (3.37, services row 3). `'lg'` is
-   * 48.5 px high with a label and 45.6 px icon-only, for touch rows; the icon
-   * stays 20 px. Pass another size per breakpoint yourself.
+   * Size of the action's `lc-button` (since 3.37). `'lg'` is 48.5 px high with
+   * a label and 45.6 px icon-only, for touch rows; the icon stays 20 px. Pass
+   * another size per breakpoint yourself.
    *
    * @default 'xs'
    */
@@ -112,12 +112,12 @@ export interface TableAction {
   /** Optional tooltip / aria-label, useful for icon-only actions */
   tooltip?: string;
   /**
-   * Accessible name of the action's button (3.36, services row 2): a string,
-   * or a function of the row, so each row's button names its object
-   * (`(row) => 'Herkunft von ' + row.name` → „Herkunft von Demo Netz“) while
-   * the visible label, icon and look stay the same. Wins over `tooltip`,
-   * `label` and `key`; an empty result falls back to them. Keep the visible
-   * label in it (WCAG 2.5.3).
+   * Accessible name of the action's button (since 3.36): a string, or a
+   * function of the row, so each row's button names its object (`(row) =>
+   * 'Herkunft von ' + row.name` → „Herkunft von Demo Netz“) while the visible
+   * label, icon and look stay the same. Wins over `tooltip`, `label` and `key`;
+   * an empty result falls back to them. Keep the visible label in it
+   * (WCAG 2.5.3).
    */
   ariaLabel?: string | ((row: Record<string, unknown>, rowIndex: number) => string);
   /** Hide this action for specific rows */
@@ -125,17 +125,17 @@ export interface TableAction {
   /** Disable this action for specific rows */
   disabled?: (row: Record<string, unknown>, rowIndex: number) => boolean;
   /**
-   * Busy state of this action's button (3.58, finance-intelligence quellen
-   * row 1): `true`, or a function of the row like `disabled`. The button
-   * shows the kit spinner in place of its icon and label and keeps its width;
-   * it stays in the Tab order with `aria-disabled="true"` and
-   * `aria-busy="true"` (a focused button keeps the focus, also when a dialog
-   * returns it) and ignores click, Enter and Space: no `actionClick`, no
-   * `rowClick`. Its name stays `ariaLabel`. The table announces nothing;
-   * announce the run in your own live region. A function that reads signals
-   * updates by itself; set `idKey` so a row keeps its button (and the focus)
-   * when `data` gets new objects. `hidden` wins over it; if `disabled` is
-   * true too, the native `disabled` wins and the button leaves the Tab order.
+   * Busy state of this action's button (since 3.58): `true`, or a function of
+   * the row like `disabled`. The button shows the kit spinner in place of its
+   * icon and label and keeps its width; it stays in the Tab order with
+   * `aria-disabled="true"` and `aria-busy="true"` (a focused button keeps the
+   * focus, also when a dialog returns it) and ignores click, Enter and Space:
+   * no `actionClick`, no `rowClick`. Its name stays `ariaLabel`. The table
+   * announces nothing; announce the run in your own live region. A function
+   * that reads signals updates by itself; set `idKey` so a row keeps its button
+   * (and the focus) when `data` gets new objects. `hidden` wins over it; if
+   * `disabled` is true too,
+   * the native `disabled` wins and the button leaves the Tab order.
    *
    * @default false
    */
@@ -155,7 +155,7 @@ export interface SortEvent {
   direction: 'asc' | 'desc';
 }
 
-/** Direction of a sorted column (3.45; `th[lcSortableHead]`'s `sortDirection`). */
+/** Direction of a sorted column (since 3.45; `th[lcSortableHead]`'s `sortDirection`). */
 export type TableSortDirection = 'asc' | 'desc';
 
 export interface CellEditEvent {
@@ -192,7 +192,7 @@ export interface TableTreeConfig {
 
 export type TableVariant = 'default' | 'striped' | 'bordered';
 export type TableSize = 'sm' | 'md' | 'lg';
-/** Look of the table head (3.53): `caps` (uppercase, as before) or `sentence`. */
+/** Look of the table head (since 3.53): `caps` (uppercase, as before) or `sentence`. */
 export type TableHeadStyle = 'caps' | 'sentence';
 
 /**
@@ -235,8 +235,8 @@ interface DisplayRow {
 }
 
 /**
- * Controls inside a clickable row whose clicks are their own (3.16, BA-3).
- * The role values are unquoted identifiers, so the kit's icon-name scan
+ * Controls inside a clickable row whose clicks are their own (since 3.16). The
+ * role values are unquoted identifiers, so the kit's icon-name scan
  * (`kit-icons.spec.ts`) does not read `link` as a glyph.
  */
 const NESTED_CONTROL =
@@ -267,14 +267,15 @@ function isFromNestedControl(event: Event): boolean {
  * - Composed cells (e.g. avatar + badge + actions)
  * - Hierarchical "tree" rows (grouped / expandable) via `idKey` + `parentKey`
  * - Responsive horizontal scrolling
- * - `clickable` rows: tab stops, Enter/Space emit `rowClick` (3.16)
+ * - `clickable` rows: tab stops, Enter/Space emit `rowClick` (since 3.16)
  * - `caption` as the table's `<caption>`, visible or for screen readers only
- *   (`showCaption`, 3.16)
+ *   (`showCaption`, since 3.16)
  * - Empty state text for no data
- * - `footerRow` (3.36): a sum row in `<tfoot>`, outside sorting, filtering,
- *   paging and the tree; `TableAction.ariaLabel` names each row's action
- * - 3.58: `TableAction.loading` (spinner, keeps width and focus, no events)
- *   and `focusAction(rowId, actionKey)`
+ * - `footerRow` (since 3.36): a sum row in `<tfoot>`, outside sorting,
+ *   filtering, paging and the tree; `TableAction.ariaLabel` names each row's
+ *   action
+ * - Since 3.58: `TableAction.loading` (spinner, keeps width and focus, no
+ *   events) and `focusAction(rowId, actionKey)`
  * - Accessible with proper table semantics
  *
  * @example
@@ -323,10 +324,10 @@ export class TableComponent {
   size = input<TableSize>('md');
 
   /**
-   * Look of the head (3.53, finance-intelligence designsprache-2 row 2):
-   * `caps` (uppercase, letter-spaced, one line) or `sentence`, the head in
-   * sentence case with normal letter spacing, where a label wraps instead of
-   * widening its column. Sort arrow, `align: 'end'` and the inks stay.
+   * Look of the head (since 3.53): `caps` (uppercase, letter-spaced, one line)
+   * or `sentence`, the head in sentence case with normal letter spacing, where
+   * a label wraps instead of widening its column. Sort arrow, `align: 'end'`
+   * and the inks stay.
    * @default 'caps'
    */
   readonly headStyle = input<TableHeadStyle>('caps');
@@ -335,7 +336,7 @@ export class TableComponent {
   hoverable = input<boolean>(false);
 
   /**
-   * Rows are interactive (3.16, BA-3): each data row is a tab stop, Enter and
+   * Rows are interactive (since 3.16): each data row is a tab stop, Enter and
    * Space emit `rowClick` (Space does not scroll the page), pointer and hover
    * as `hoverable`. Clicks and keys on controls inside a row (buttons, links,
    * inputs, switches) stay theirs and emit no `rowClick`. Set it whenever you
@@ -347,7 +348,7 @@ export class TableComponent {
   clickable = input<boolean>(false);
 
   /**
-   * Title of the table, rendered as its `<caption>` (3.16, BA-3), so it also
+   * Title of the table, rendered as its `<caption>` (since 3.16), so it also
    * names the table for screen readers. Empty renders no caption.
    * @default ''
    */
@@ -410,8 +411,8 @@ export class TableComponent {
   pageSizeOptions = input<number[]>([5, 10, 25, 50]);
 
   /**
-   * Pagination: the text after the number in each page-size option
-   * (`10 / page`). German: `'/ Seite'`. (3.19)
+   * Pagination: the text after the number in each page-size option (`10 /
+   * page`). German: `'/ Seite'`. (since 3.19)
    * @default '/ page'
    */
   pageSizeLabel = input('/ page');
@@ -439,10 +440,10 @@ export class TableComponent {
   actionsLabel = input<string>('');
 
   /**
-   * 3.48 (finance-intelligence kosten-prove row 7): `false` keeps
-   * `actionsLabel` as the actions head's name in visually hidden text and
-   * shows none, like `showCaption`; the column keeps `actionsWidth`. For rows
-   * whose buttons say what they do („Erklären“, „Zurückziehen“).
+   * Since 3.48: `false` keeps `actionsLabel` as the actions head's name in
+   * visually hidden text and shows none, like `showCaption`; the column keeps
+   * `actionsWidth`. For rows whose buttons say what they do („Erklären“,
+   * „Zurückziehen“).
    * @default true
    */
   showActionsLabel = input<boolean>(true);
@@ -454,15 +455,15 @@ export class TableComponent {
   actionsAlign = input<TableActionsAlign>('start');
 
   /**
-   * One footer row below all data rows (3.36, services row 1), e.g. a sum:
-   * a record of the data's shape, rendered as a `<tfoot>` row with the
-   * table's columns, `lcTableCell` templates (their context has
-   * `footer: true`), `cellClass`, `cellStyle` and `formatter` (`rowIndex`
-   * −1). It is never sorted, filtered, searched, paged, selected or counted,
-   * stays last in every tree state, and its first cell is the row header
-   * (`<th scope="row">`). A 1 px rule above and a 3 px double rule below
-   * (`--color-field-border`) separate it; its cells are semibold with tabular
-   * figures. The table scrolls on small screens, and the footer with it.
+   * One footer row below all data rows (since 3.36), e.g. a sum: a record of
+   * the data's shape, rendered as a `<tfoot>` row with the table's columns,
+   * `lcTableCell` templates (their context has `footer: true`), `cellClass`,
+   * `cellStyle` and `formatter` (`rowIndex` −1). It is never sorted, filtered,
+   * searched, paged, selected or counted, stays last in every tree state, and
+   * its first cell is the row header (`<th scope="row">`). A 1 px rule above
+   * and a 3 px double rule below (`--color-field-border`) separate it; its
+   * cells are semibold with tabular figures. The table scrolls on small
+   * screens, and the footer with it.
    * @default undefined
    */
   footerRow = input<Record<string, unknown> | undefined>(undefined);
@@ -482,13 +483,13 @@ export class TableComponent {
   parentKey = input<string | undefined>(undefined);
 
   /**
-   * The current row (3.61): the row whose `idKey` value equals it (compared as
-   * text, like selection) gets `aria-current="true"` and a 3 px bar at its
-   * inline-start edge (`--color-primary-600`; the right edge in RTL), e.g. the
-   * supplier a link from another page jumped to. Not selection: it never
-   * selects, pages, filters or scrolls. Needs `idKey`; `undefined`, `null`,
-   * `''` or an unknown key marks nothing. Moving it keeps rows, focus and
-   * selection; the mark follows its row through sort, filter and paging.
+   * The current row (since 3.61): the row whose `idKey` value equals it
+   * (compared as text, like selection) gets `aria-current="true"` and a 3 px
+   * bar at its inline-start edge (`--color-primary-600`; the right edge in
+   * RTL), e.g. the supplier a link from another page jumped to. Not selection:
+   * it never selects, pages, filters or scrolls. Needs `idKey`; `undefined`,
+   * `null`, `''` or an unknown key marks nothing. Moving it keeps rows, focus
+   * and selection; the mark follows its row through sort, filter and paging.
    * @default undefined
    */
   currentRowKey = input<string | number | null | undefined>(undefined);
@@ -518,13 +519,12 @@ export class TableComponent {
 
   /**
    * Row field that marks a tree row as expandable before its children are
-   * loaded (3.43, kosten-2026-11-17 row 1). When the field is truthy, the row
-   * shows the chevron with `aria-expanded="false"` and opens without children.
-   * The first open emits {@link rowToggle}, and the page then adds the
-   * children to `data`. The row starts collapsed whatever
-   * {@link defaultExpanded} says. A row whose loaded children are removed
-   * returns to this state. Announce the loading in the page
-   * (`role="status"`); the table shows no loading state.
+   * loaded (since 3.43). When the field is truthy, the row shows the chevron
+   * with `aria-expanded="false"` and opens without children. The first open
+   * emits {@link rowToggle}, and the page then adds the children to `data`. The
+   * row starts collapsed whatever {@link defaultExpanded} says. A row whose
+   * loaded children are removed returns to this state. Announce the loading in
+   * the page (`role="status"`); the table shows no loading state.
    * @default undefined
    */
   hasChildrenKey = input<string | undefined>(undefined);
@@ -911,7 +911,7 @@ export class TableComponent {
     const column = this.columns().find((col) => col.key === columnKey);
     if (!column || !column.sortable) return;
 
-    // 3.45: the rule is shared with `th[lcSortableHead]`.
+    // Since 3.45: the rule is shared with `th[lcSortableHead]`.
     const direction = nextSortDirection(this.getSortState(columnKey));
 
     this.currentSort.set({ column: columnKey, direction });
@@ -1020,8 +1020,9 @@ export class TableComponent {
   }
 
   onRowClick(row: Record<string, unknown>, event?: Event): void {
-    // Clickable rows (3.16): a click on a control inside the row is the
-    // control's own. Without `clickable` every click reaches `rowClick` (3.15).
+    // Clickable rows (since 3.16): a click on a control inside the row is the
+    // control's own. Without `clickable` every click reaches `rowClick`
+    // (since 3.15).
     if (this.clickable() && event && isFromNestedControl(event)) return;
     this.rowClick.emit(row);
   }
@@ -1046,7 +1047,7 @@ export class TableComponent {
     return action.disabled ? action.disabled(row, rowIndex) : false;
   }
 
-  /** Whether the action's button is busy (3.58): `loading` or its result for the row. */
+  /** Whether the action's button is busy (since 3.58): `loading` or its result for the row. */
   protected isActionLoading(
     action: TableAction,
     row: Record<string, unknown>,
@@ -1062,15 +1063,15 @@ export class TableComponent {
 
   /**
    * Moves the focus to the button of the action `actionKey` in the row whose
-   * `idKey` value is `rowId` (compared as text, like selection), after the
-   * next render (3.58), e.g. when the dialog that action opened closes
+   * `idKey` value is `rowId` (compared as text, like selection), after the next
+   * render (since 3.58), e.g. when the dialog that action opened closes
    * (WCAG 2.4.3). Flat and tree mode, for a row that is rendered now (current
    * page, passes the filters, not inside a collapsed group); it never changes
-   * the page, a filter or an expanded state. A loading action is focused.
-   * Does nothing, and doesn't throw, without `idKey`, for an empty or unknown
-   * `rowId`, a row that isn't rendered, an unknown action key, an action
-   * hidden in that row or natively disabled, or when the table is destroyed
-   * first. A second call before that render replaces the first.
+   * the page, a filter or an expanded state. A loading action is focused. Does
+   * nothing, and doesn't throw, without `idKey`, for an empty or unknown
+   * `rowId`, a row that isn't rendered, an unknown action key, an action hidden
+   * in that row or natively disabled, or when the table is destroyed first. A
+   * second call before that render replaces the first.
    * @param rowId The row's `idKey` value.
    * @param actionKey The `TableAction.key`.
    */
@@ -1100,8 +1101,8 @@ export class TableComponent {
   }
 
   /**
-   * Accessible name of an action button (3.36): `ariaLabel` (a string or the
-   * row's result) over `tooltip`, `label` and `key`; without it, as before.
+   * Accessible name of an action button (since 3.36): `ariaLabel` (a string or
+   * the row's result) over `tooltip`, `label` and `key`; without it, as before.
    */
   protected actionAriaLabel(
     action: TableAction,
@@ -1146,7 +1147,7 @@ export class TableComponent {
   });
 
   protected rowTabindex(dr: DisplayRow): number | null {
-    // Flat mode: a tab stop per data row only with `clickable` (3.16).
+    // Flat mode: a tab stop per data row only with `clickable` (since 3.16).
     if (!this.treeMode()) return this.clickable() ? 0 : null;
     return dr.key === this.effectiveFocusedKey() ? 0 : -1;
   }
@@ -1157,8 +1158,9 @@ export class TableComponent {
 
   protected onRowKeydown(event: KeyboardEvent, dr: DisplayRow): void {
     if (!this.treeMode()) {
-      // Clickable flat rows (3.16): Enter and Space on the row itself. Keys of
-      // a nested control (a button, a link, a switch) stay the control's.
+      // Clickable flat rows (since 3.16): Enter and Space on the row itself.
+      // Keys of a nested control (a button, a link, a switch) stay the
+      // control's.
       if (!this.clickable() || event.target !== event.currentTarget) return;
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault(); // Space would scroll the page
@@ -1167,7 +1169,7 @@ export class TableComponent {
     }
     // Keys typed into an inline editor or the row's own controls are theirs.
     if ((event.target as HTMLElement).tagName === 'INPUT') return;
-    // 3.58 (K-1): Enter and Space on a nested control (a row action, the
+    // Since 3.58: Enter and Space on a nested control (a row action, the
     // chevron) are that control's: no `rowClick`, no selection toggle, and no
     // `preventDefault()` that would cancel its click. Arrows still move rows.
     const rowEl = event.currentTarget as Element | null;
@@ -1192,7 +1194,7 @@ export class TableComponent {
       case 'ArrowRight':
         if (!dr.hasChildren) return;
         if (dr.expanded) {
-          // First child; an open lazy row without children has none (3.43).
+          // First child; an open lazy row without children has none (since 3.43).
           if (!(rows[index + 1]?.depth > dr.depth)) return;
           this.focusRow(index + 1);
         } else if (dr.id) this.toggleRow(dr);
@@ -1236,7 +1238,7 @@ export class TableComponent {
 
   /**
    * Whether the parent row with the given id is currently expanded. A row
-   * without loaded children (a lazy row, 3.43) is not seeded by
+   * without loaded children (a lazy row, since 3.43) is not seeded by
    * `defaultExpanded`: it starts collapsed.
    */
   protected isExpanded(id: string, loaded = true): boolean {
@@ -1247,7 +1249,7 @@ export class TableComponent {
     return loaded && this.defaultExpanded();
   }
 
-  /** Whether `hasChildrenKey` marks the row as expandable (3.43). */
+  /** Whether `hasChildrenKey` marks the row as expandable (since 3.43). */
   private isLazyParent(row: Record<string, unknown>): boolean {
     const key = this.hasChildrenKey();
     return !!key && !!row[key];
@@ -1281,7 +1283,7 @@ export class TableComponent {
     const overrides = this.expandOverrides();
     const { childrenOf } = this.treeBuild();
     const parentIds = Array.from(childrenOf.keys());
-    // Lazy rows (3.43) join the list after the rows with loaded children.
+    // Lazy rows (since 3.43) join the list after the rows with loaded children.
     const idKey = this.idKey();
     if (this.hasChildrenKey() && idKey) {
       for (const row of this.data()) {

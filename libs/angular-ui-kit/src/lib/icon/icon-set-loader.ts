@@ -1,7 +1,7 @@
 import type { IconVariant } from './icon.component';
 
 /**
- * The kit's whole 3.5.1 inline set, loaded lazily (3.6, AS-17).
+ * The kit's whole 3.5.1 inline set, loaded lazily (since 3.6).
  *
  * `lc-icon` asks for it only when a 3.5.1 inline name renders that nobody
  * registered and the app keeps `unregistered: 'load'` (the default). The

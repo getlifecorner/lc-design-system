@@ -1,5 +1,5 @@
 /**
- * Horizon block (3.3, LK-1)
+ * Horizon block (since 3.3)
  *
  * The "Weite" page ending: a sky that fades towards the horizon, a 2 px
  * horizon line fading out at both ends, a half sun with one ring and a soft
@@ -7,10 +7,10 @@
  * block, so it fits any height; no image, no markup inside. In the dark theme
  * the same geometry draws the night horizon (the colour tokens switch).
  *
- * Use it as the LAST block of a page that is a flex column: it takes the
- * remaining height (flex: 1) and never shrinks below land + sun + 47 px (3.60,
- * life-os G-WP3: the sun's outer ring reaches r + 46 px; + 22 px cut it by
- * 24 px). With more content above it moves below the fold by itself. Never put text on it,
+ * Use it as the LAST block of a page that is a flex column: it takes the remaining
+ * height (flex: 1) and never shrinks below land + sun + 47 px (since 3.60: the
+ * sun's outer ring reaches r + 46 px; + 22 px cut it by 24 px). With
+ * more content above it moves below the fold by itself. Never put text on it,
  * except a compact footer (or a floating bar) on the land:
  *
  *   <div class="page" style="display: flex; flex-direction: column; min-height: 100dvh">
@@ -25,20 +25,18 @@
  * Mark an empty block `aria-hidden="true"`; with a footer inside, leave it
  * out (the footer must stay reachable).
  *
- * Inputs (custom properties, set on the block or any ancestor):
- *   --lc-horizon-land        height of the land below the line
- *                            (default Today's: 112 px phone, 72 · 80 · 96 · 128 px
- *                            from 1024 · 1280 · 1440 · 1920 (3.9, LK-12); with the
- *                            compact footer on the land add its height, e.g. 136 px
- *                            on the phone. Inside lc-app-shell with a [shell-footer]
- *                            the footer's height is added below it by the shell.)
- *   --lc-horizon-sun-radius  the sun's radius (58 px phone, 70 · 90 · 120 · 166 px)
- *   --lc-horizon-sun-x       the sun's centre from the block's left edge (72%)
- *   --lc-horizon-figure-size the figure's size in .lc-horizon__figure
- *                            (64 px phone, 96 px from 1024, 128 px from 1920)
- *   --lc-horizon-figure-gap  its right edge to the sun's left edge (16 px; 24 px from 1024)
+ * Inputs (custom properties, set on the block or any ancestor): --lc-horizon-land
+ *   height of the land below the line (default the app shell's: 112 px phone, 72 · 80 · 96
+ *   · 128 px from 1024 · 1280 · 1440 · 1920 (since 3.9); with the compact footer on
+ *   the land add its height, e.g. 136 px on the phone. Inside lc-app-shell with a
+ *   [shell-footer] the footer's height is added below it by the shell.)
+ *   --lc-horizon-sun-radius the sun's radius (58 px phone, 70 · 90 · 120 · 166 px)
+ *   --lc-horizon-sun-x the sun's centre from the block's left edge (72%)
+ *   --lc-horizon-figure-size the figure's size in .lc-horizon__figure (64 px phone,
+ *   96 px from 1024, 128 px from 1920) --lc-horizon-figure-gap its right edge to
+ *   the sun's left edge (16 px; 24 px from 1024)
  *
- * Figure (3.8, G-4): Edu on the line, left of the sun, in a DIRECT child with
+ * Figure (since 3.8): a figure on the line, left of the sun, in a DIRECT child with
  * .lc-horizon__figure (lc-character, <img>, <picture>, or an element holding an
  * inline <svg>), placed BEFORE .lc-horizon__land. His feet stand on the line
  * (the box bottom 12.5 % of its size below it); the block's height above the
@@ -48,7 +46,7 @@
  *     <lc-character class="lc-horizon__figure" pose="comforts" />
  *   </div>
  *
- * In lc-app-shell (3.9, AS-29) the attribute `shell-horizon-figure` alone does
+ * In lc-app-shell (since 3.9) the attribute `shell-horizon-figure` alone does
  * the same: the shell projects the element as a direct child of its horizon.
  *
  * Colours: --color-background-low, --color-horizon-line, --color-land-1…3,
@@ -64,8 +62,8 @@
 
   position: relative;
   flex: 1 0 auto;
-  // 3.60 (request 083, life-os G-WP3, D-12): + 47 px = the ring's transparent
-  // edge (r + 46 px) + 1 px, so the outer ring shows whole at the minimum.
+  // Since 3.60: + 47 px = the ring's transparent edge (r + 46 px) + 1 px, so
+  // the outer ring shows whole at the minimum.
   min-height: calc(var(--_lc-horizon-land) + var(--_lc-horizon-r) + 47px);
 
   // Layers, top first: line · sun · ring · halo · land · sky fade. Everything
@@ -102,9 +100,9 @@
     linear-gradient(180deg, transparent, var(--color-background-low))
       0 0 / 100% calc(100% - var(--_lc-horizon-land)) no-repeat;
 
-  // Desktop steps of Today's horizon (app-shell 12.2; the land 72 · 80 · 96 ·
-  // 128 px since 3.9, LK-12). A page sets its own geometry through
-  // --lc-horizon-land / --lc-horizon-sun-radius.
+  // Desktop steps of the app shell's horizon (the land 72 · 80 · 96 ·
+  // 128 px since 3.9). A page sets its own geometry through --lc-horizon-land /
+  // --lc-horizon-sun-radius.
   @media (min-width: 1024px) {
     --_lc-horizon-land: var(--lc-horizon-land, 72px);
     --_lc-horizon-r: var(--lc-horizon-sun-radius, 70px);
@@ -141,7 +139,7 @@
   inset: auto 0 0;
 }
 
-// Edu on the horizon line (3.8, G-4): left of the sun, the feet on the line.
+// A figure on the horizon line (since 3.8): left of the sun, the feet on the line.
 // Only a block WITH the figure gets the taller minimum; without it the block
 // renders exactly as before.
 @mixin figure-min-height {
@@ -187,7 +185,7 @@
   @include figure-fill;
 }
 
-// lc-app-shell's figure slot (3.9, AS-29): the attribute alone places the
+// lc-app-shell's figure slot (since 3.9): the attribute alone places the
 // figure, with the same rules and the same specificity as .lc-horizon__figure
 // (`:where` adds none). Here, not in the shell's own stylesheet: the slot's
 // element belongs to the page's view, and `:has()` must see it.

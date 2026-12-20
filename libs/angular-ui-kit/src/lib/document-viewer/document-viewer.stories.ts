@@ -3,7 +3,7 @@ import { DocumentViewerComponent } from './document-viewer.component';
 
 const SAMPLE_MARKDOWN = `# Getting Started
 
-Welcome to the **LifeCorner** documentation. This guide covers the basics.
+Welcome to the **Farnholm** documentation. This guide covers the basics.
 
 ## Installation
 
@@ -190,7 +190,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          '3.27 (request 042): the first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -230,14 +230,14 @@ const TOUCH_TARGETS_IMAGE =
       )
     : '';
 
-/** 3.27.1 (request 043, F-22): 44 px tools and the wrapping toolbar, in German. */
+/** Since 3.27.1: 44 px tools and the wrapping toolbar, in German. */
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          '3.27.1 (request 043, F-22), every built-in text German. The five image tools are 44 × 44 px (were 32), WCAG 2.5.8: they sit 2 to 4 px apart, so a hit area alone would overlap the neighbour. The toolbar wraps instead of overflowing: below about 470 px the tools take a second row at the end and the file name keeps row 1 (it was squeezed to 0 px at 360 px); at 320 px the fullscreen button wraps inside the tool group. From 1024 px it is one row, 61 px high (was 49). The image is a local SVG (a `blob:` URL), so the shot is stable.',
+          'Since 3.27.1: every built-in text German. The five image tools are 44 × 44 px (were 32), WCAG 2.5.8: they sit 2 to 4 px apart, so a hit area alone would overlap the neighbour. The toolbar wraps instead of overflowing: below about 470 px the tools take a second row at the end and the file name keeps the first row (it was squeezed to 0 px at 360 px); at 320 px the fullscreen button wraps inside the tool group. From 1024 px it is one row, 61 px high (was 49). The image is a local SVG (a `blob:` URL), so the shot is stable.',
       },
     },
   },

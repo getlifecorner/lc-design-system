@@ -8,7 +8,7 @@
   (click)="handleClick($event)"
 >
   @if (linkMode() && !title()) {
-    <!-- Link card without a title (3.24): an empty anchor, named by ariaLabel, covers the card. -->
+    <!-- Link card without a title (since 3.24): an empty anchor, named by ariaLabel, covers the card. -->
     <ng-container [ngTemplateOutlet]="cardLink" [ngTemplateOutletContext]="{ bare: true }" />
   }
   @if (title()) {
@@ -23,7 +23,7 @@
       }
       <div class="card__header-left">
         <div class="card__title-row">
-          <!-- 3.38 (request 058, 057-s1): the &ngsp; spaces of this template put
+          <!-- Since 3.38: the &ngsp; spaces of this template put
                word breaks between the card's parts in its text (textContent,
                accessible name, copy), so title, badge, subtitle, body and footer
                don't run together. Each sits between flex items, where a
@@ -31,10 +31,10 @@
                the toggle, the link or the :empty badge slot. The one after the
                title ends each branch: right after an @if chain Angular drops a
                whitespace-only text while it looks for @else.
-               3.54 (request 075, D-1): focusTitle() reads `#titleEl` on every
+               Since 3.54: focusTitle() reads `#titleEl` on every
                heading; a template ref renders nothing. -->
           @if (isCollapsible()) {
-            <!-- Collapsible card (3.36): the heading stays a heading and holds the toggle. -->
+            <!-- Collapsible card (since 3.36): the heading stays a heading and holds the toggle. -->
             @switch (headingLevel()) {
               @case (2) {
                 <h2 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardToggle" /></h2>
@@ -53,8 +53,8 @@
               }
             }&ngsp;
           } @else if (linkMode() || headingTarget()) {
-            <!-- Link card (3.24): the heading stays a heading and holds the link.
-                 3.44 (clickTarget="heading"): or the clickable card's button. -->
+            <!-- Link card (since 3.24): the heading stays a heading and holds the link.
+                 Since 3.44 (clickTarget="heading"): or the clickable card's button. -->
             @switch (headingLevel()) {
               @case (2) {
                 <h2 #titleEl class="card__title" [attr.title]="headingTitle()"><ng-container [ngTemplateOutlet]="cardLink" /></h2>
@@ -121,7 +121,7 @@
   <ng-content select="[card-footer]"></ng-content>
 </div>
 
-<!-- The toggle of a collapsible card (3.36): a button inside the heading,
+<!-- The toggle of a collapsible card (since 3.36): a button inside the heading,
      named by the title and described by the subtitle. Its ::after covers the
      head, so the icon tile, subtitle and chevron toggle too. -->
 <ng-template #cardToggle>
@@ -135,12 +135,12 @@
   >{{ title() }}</button>
 </ng-template>
 
-<!-- The link of a link card (3.24): `href` (plain, no router) or `route`
+<!-- The link of a link card (since 3.24): `href` (plain, no router) or `route`
      (RouterLink, created only here, so other cards never need a router).
      Its ::after covers the card. -->
 <ng-template #cardLink let-bare="bare">
   @if (headingTarget()) {
-    <!-- 3.44 (usm-x row 24): the clickable card's button, inside the heading
+    <!-- Since 3.44: the clickable card's button, inside the heading
          and stretched over the card; its click bubbles to the card's handler. -->
     <button type="button" class="card__link card__link--button" [attr.aria-label]="ariaLabel()">{{ title() }}</button>
   } @else if (linkMode() === 'href') {

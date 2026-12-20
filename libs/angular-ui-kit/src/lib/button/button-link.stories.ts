@@ -25,7 +25,7 @@ links to social profiles.
   link attribute — \`href\`, \`hreflang\`, \`lang\`, \`rel\`, \`target\`, \`download\`,
   \`title\`, \`aria-*\` — passes through untouched (they are not inputs). For a
   description, set \`aria-describedby\` on the anchor itself; unlike \`lc-button\` there
-  is no \`ariaDescribedBy\` input (3.26).
+  is no \`ariaDescribedBy\` input (since 3.26).
 - No event listeners: navigation is the browser's. After SSR or prerendering the
   markup is a plain \`<a class="btn btn-primary btn-lg" href="…">\`, so it works with
   JavaScript disabled. \`routerLink\` may sit on the same anchor for in-app navigation.
@@ -33,7 +33,7 @@ links to social profiles.
   sizes (\`xs | sm | md | lg\`) and modifiers (\`fullWidth\`, \`iconOnly\`, \`inline\`, \`flush\`, \`tone\` since 3.15) as
   \`lc-button\`, from the same stylesheet. Icon slots: \`[slot='icon-before']\`,
   \`[slot='icon-after']\`.
-- 3.56: \`shortLabel\` shows a shorter text below a 768 px viewport (CSS only); the accessible name stays the full label or the \`aria-label\`.
+- Since 3.56: \`shortLabel\` shows a shorter text below a 768 px viewport (CSS only); the accessible name stays the full label or the \`aria-label\`.
 - Labels wrap instead of overflowing the viewport (WCAG 1.4.10 reflow).
 - A link cannot be disabled or busy — render plain text or an \`lc-button\` for those
   states. \`iconOnly\` links need an \`aria-label\`.
@@ -49,14 +49,14 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline', 'inverse-ghost'],
       description:
-        'Visual style variant (same as lc-button). `inverse` (3.13, G-WL1): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (3.36): the quieter link beside it on the same bands. `inverse-ghost` (3.56, G-OP19): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
+        'Visual style variant (same as lc-button). `inverse` (since 3.13): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (since 3.36): the quieter link beside it on the same bands. `inverse-ghost` (since 3.56): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
       description:
-        "3.15 (same as lc-button): the colour of `variant=\"outline\"`. `'neutral'`: as before. `'primary'`: border `--color-primary-600`, text `--color-primary-700`, hover `--color-surface-selected`, pressed `--color-primary-200`. Ignored on the other variants",
+        "Since 3.15 (same as lc-button): the colour of `variant=\"outline\"`. `'neutral'`: as before. `'primary'`: border `--color-primary-600`, text `--color-primary-700`, hover `--color-surface-selected`, pressed `--color-primary-200`. Ignored on the other variants",
       table: { defaultValue: { summary: "'neutral'" } },
     },
     size: {
@@ -69,7 +69,7 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
       control: 'select',
       options: [false, true, 'mobile'],
       description:
-        "Stretches the link to its container's width. `'mobile'` (3.60, life-os G-WP1): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
+        "Stretches the link to its container's width. `'mobile'` (since 3.60): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
       table: { type: { summary: "boolean | 'mobile'" }, defaultValue: { summary: 'false' } },
     },
     iconOnly: { control: 'boolean', description: 'Square icon-only link (needs aria-label)' },
@@ -77,13 +77,13 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
     flush: {
       control: 'boolean',
       description:
-        '3.9 (AS-26): drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
+        'Since 3.9: drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
       table: { defaultValue: { summary: 'false' } },
     },
     shortLabel: {
       control: 'text',
       description:
-        '3.56 (G-OP17, same as lc-button): a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Warteliste" for "Auf die Warteliste". The accessible name stays the full label or the `aria-label` at every width; for an abbreviation ("EN") set an `aria-label` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
+        'Since 3.56 (same as lc-button): a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Frühzugang" for "Frühzugang anfragen". The accessible name stays the full label or the `aria-label` at every width; for an abbreviation ("EN") set an `aria-label` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -184,23 +184,24 @@ export const WithIcons: Story = {
 };
 
 /**
- * 3.13 (G-WL1): `variant="inverse"` on a link in an `lc-hero` band — the white pill with dark
- * ink and a white focus ring that stays visible on the teal band (on every band the label reads
- * 13.17:1 on the pill, the pill and the two-tone ring at least 4.58:1). Use `lg` for the 44 px target.
+ * Since 3.13: `variant="inverse"` on a link in an `lc-hero` band — the white pill
+ * with dark ink and a white focus ring that stays visible on the teal band (on
+ * every band the label reads 13.17:1 on the pill, the pill and the two-tone ring at
+ * least 4.58:1). Use `lg` for the 44 px target.
  */
 export const Inverse: Story = {
-  name: 'Inverse (G-WL1)',
+  name: 'Inverse',
   render: () => ({
     moduleMetadata: { imports: [HeroComponent, IconComponent] },
     template: `
-      <lc-hero title="Lightweight, private, yours" color="primary" size="sm">
+      <lc-hero title="Planned, built, cared for" color="primary" size="sm">
         <p style="margin: 0;">Inverse links on the teal band: sm, md, lg and one with an icon after the label.</p>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <a lcButton variant="inverse" size="sm" href="#warteliste-sm">Small</a>
-          <a lcButton variant="inverse" size="md" href="#warteliste-md">Medium</a>
-          <a lcButton variant="inverse" size="lg" href="#warteliste">Zur Warteliste</a>
+          <a lcButton variant="inverse" size="sm" href="#fruehzugang-sm">Small</a>
+          <a lcButton variant="inverse" size="md" href="#fruehzugang-md">Medium</a>
+          <a lcButton variant="inverse" size="lg" href="#fruehzugang">Frühzugang anfragen</a>
           <a lcButton variant="inverse" size="lg" href="#weiter">
-            To the waitlist
+            Request early access
             <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
           </a>
         </div>
@@ -208,15 +209,15 @@ export const Inverse: Story = {
     `,
   }),
   play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole('link', { name: 'Zur Warteliste' });
-    await expect(link.getAttribute('href')).toBe('#warteliste');
+    const link = within(canvasElement).getByRole('link', { name: 'Frühzugang anfragen' });
+    await expect(link.getAttribute('href')).toBe('#fruehzugang');
     await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse', 'btn-lg']);
   },
 };
 
 /**
- * 3.36 (request 056, monatsstand row 2): `variant="inverse-outline"` on a link, the quieter
- * link beside an `inverse` one on an `lc-hero` band.
+ * Since 3.36: `variant="inverse-outline"` on a link, the quieter link beside an
+ * `inverse` one on an `lc-hero` band.
  */
 export const InverseOutline: Story = {
   name: 'Inverse Outline',
@@ -224,7 +225,7 @@ export const InverseOutline: Story = {
     docs: {
       description: {
         story:
-          '3.36 (request 056): `variant="inverse-outline"` on a link, beside an `inverse` link on the teal band. White text and border on a 50 % `#111827` scrim with a 1 px `#111827` line outside the border: text at least 9.30:1, border and two-tone ring at least 4.58:1 on all nine `lc-hero` bands. sm, md, lg, one with an icon after the label and an icon-only link; the same height as `inverse` at every size. A link cannot be disabled or busy: use `lc-button` for those states.',
+          'Since 3.36: `variant="inverse-outline"` on a link, beside an `inverse` link on the teal band. White text and border on a 50 % `#111827` scrim with a 1 px `#111827` line outside the border: text at least 9.30:1, border and two-tone ring at least 4.58:1 on all nine `lc-hero` bands. sm, md, lg, one with an icon after the label and an icon-only link; the same height as `inverse` at every size. A link cannot be disabled or busy: use `lc-button` for those states.',
       },
     },
   },
@@ -255,31 +256,31 @@ export const InverseOutline: Story = {
   },
 };
 
-/** 3.56 (request 077, G-OP19): the hero's second action as a text link on the band. */
+/** Since 3.56: the hero's second action as a text link on the band. */
 export const InverseGhost: Story = {
   name: 'Inverse Ghost',
   parameters: {
     docs: {
       description: {
         story:
-          '3.56 (request 077, life-os G-OP19): `variant="inverse-ghost"` on a link, the borderless text link on a dark band, here "So funktioniert\'s →" beside the primary CTA, and beside an `inverse` link below. White text and icon, no fill or border at rest; hover and active add a 24 % / 36 % `#111827` tint and an underline. Text at least 4.58:1 at rest on all nine `lc-hero` bands, the inverse two-tone focus ring at least 4.58:1. `lg` is 48.5 px high, as `inverse`. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (3.56).',
+          'Since 3.56: `variant="inverse-ghost"` on a link, the borderless text link on a dark band, here "So funktioniert\'s →" beside the primary CTA, and beside an `inverse` link below. White text and icon, no fill or border at rest; hover and active add a 24 % / 36 % `#111827` tint and an underline. Text at least 4.58:1 at rest on all nine `lc-hero` bands, the inverse two-tone focus ring at least 4.58:1. `lg` is 48.5 px high, as `inverse`. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (since 3.56).',
       },
     },
   },
   render: () => ({
     moduleMetadata: { imports: [HeroComponent, IconComponent] },
     template: `
-      <lc-hero title="Weniger Papierkram." color="primary" size="sm" lang="de">
+      <lc-hero title="Mehr Grün fürs Dach." color="primary" size="sm" lang="de">
         <p style="margin: 0;">Du siehst, was wichtig ist.</p>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <a lcButton variant="primary" size="lg" href="#warteliste">Auf die Warteliste</a>
+          <a lcButton variant="primary" size="lg" href="#fruehzugang">Frühzugang anfragen</a>
           <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
             So funktioniert's
             <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
           </a>
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px;">
-          <a lcButton variant="inverse" size="lg" href="#warteliste-2">Auf die Warteliste</a>
+          <a lcButton variant="inverse" size="lg" href="#fruehzugang-2">Frühzugang anfragen</a>
           <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts-2">
             So funktioniert's
             <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
@@ -294,25 +295,25 @@ export const InverseGhost: Story = {
   },
 };
 
-/** 3.56 (request 077, G-OP17): the four life-os header links with their short labels. */
+/** Since 3.56: four header links with their short labels. */
 export const ShortLabel: Story = {
   name: 'Short Label',
   parameters: {
     docs: {
       description: {
         story:
-          '3.56 (request 077, life-os G-OP17): `shortLabel` on a link. Below a 768 px viewport the CTA reads "Warteliste" / "Waitlist" and the language link "EN" / "DE"; from 768 px the full labels show. CSS only, so the prerendered page is right before JavaScript. The accessible name is the full label or the `aria-label` at every width ("Open this page in English, EN" contains both texts, WCAG 2.5.3). The last link has an arrow after its label.',
+          'Since 3.56: `shortLabel` on a link. Below a 768 px viewport the CTA reads "Frühzugang" / "Join early" and the language link "EN" / "DE"; from 768 px the full labels show. CSS only, so the prerendered page is right before JavaScript. The accessible name is the full label or the `aria-label` at every width ("Open this page in English, EN" contains both texts, WCAG 2.5.3). The last link has an arrow after its label.',
       },
     },
   },
-  args: { variant: 'primary', size: 'lg', shortLabel: 'Warteliste' },
+  args: { variant: 'primary', size: 'lg', shortLabel: 'Frühzugang' },
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [IconComponent] },
     template: `
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-        <a lcButton [variant]="variant" [size]="size" [shortLabel]="shortLabel" href="#warteliste" lang="de">Auf die Warteliste</a>
-        <a lcButton variant="primary" size="lg" shortLabel="Waitlist" href="#waitlist" lang="en">Join the waitlist</a>
+        <a lcButton [variant]="variant" [size]="size" [shortLabel]="shortLabel" href="#fruehzugang" lang="de">Frühzugang anfragen</a>
+        <a lcButton variant="primary" size="lg" shortLabel="Join early" href="#early-access" lang="en">Request early access</a>
         <a lcButton variant="ghost" size="lg" shortLabel="EN" href="#en" hreflang="en" lang="en"
            aria-label="Open this page in English, EN">English</a>
         <a lcButton variant="ghost" size="lg" shortLabel="DE" href="#de" hreflang="de" lang="de"
@@ -326,12 +327,12 @@ export const ShortLabel: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('link', { name: 'Auf die Warteliste' }).querySelector('.btn__label-short')?.textContent).toBe('Warteliste');
+    await expect(canvas.getByRole('link', { name: 'Frühzugang anfragen' }).querySelector('.btn__label-short')?.textContent).toBe('Frühzugang');
     await expect(canvas.getByRole('link', { name: 'Open this page in English, EN' }).querySelector('.btn__label')?.textContent).toBe('English');
   },
 };
 
-/** `variant="link"` with `inline` reads as a link inside running text — underlined at rest since 3.6 (AS-19). */
+/** `variant="link"` with `inline` reads as a link inside running text — underlined at rest since 3.6. */
 export const InlineInText: Story = {
   render: () => ({
     template: `
@@ -345,14 +346,14 @@ export const InlineInText: Story = {
 };
 
 const wrapCopy = {
-  en: { before: 'By signing in you accept the', link: 'privacy policy and the terms of use of the household app', after: 'for everyone in it.' },
-  de: { before: 'Mit der Anmeldung stimmst du der', link: 'Datenschutzerklärung und den Nutzungsbedingungen der Haushalts-App', after: 'für alle Mitglieder zu.' },
+  en: { before: 'By signing in you accept the', link: 'privacy policy and the terms of use of the workspace app', after: 'for everyone in it.' },
+  de: { before: 'Mit der Anmeldung stimmst du der', link: 'Datenschutzerklärung und den Nutzungsbedingungen der Projektraum-App', after: 'für alle Mitglieder zu.' },
 };
 
 /**
- * 3.6 (AS-19): the underline is decoration — it takes no space, so a link
- * that wraps over two lines keeps the paragraph's line boxes. Each paragraph
- * twice: with the default underline and with `--lc-btn-inline-text-decoration: none`.
+ * Since 3.6: the underline is decoration — it takes no space, so a link that wraps
+ * over two lines keeps the paragraph's line boxes. Each paragraph twice: with the
+ * default underline and with `--lc-btn-inline-text-decoration: none`.
  */
 export const InlineLinkWrapping: Story = {
   name: 'Inline link wrapping',
@@ -392,7 +393,7 @@ export const InlineLinkWrapping: Story = {
 };
 
 /**
- * 3.9 (AS-26): `flush` on a `variant="link"` link drops the inline padding, so
+ * Since 3.9: `flush` on a `variant="link"` link drops the inline padding, so
  * the label starts at the content edge, like the paragraph above it. The link
  * keeps its height (46.5 px at `lg`) and a 44 × 44 px minimum target. At the
  * end edge of a row, `--lc-btn-flush-align: end` puts every line at that edge.
@@ -461,9 +462,9 @@ const overlongWordBlock = (lang = 'en', label = '') => `
   </div>`;
 
 /**
- * 3.11 (AS-30): `--lc-btn-overflow-wrap: anywhere` on a block that holds a
- * link whose one word is wider than the line at 320 px and 200 % text. The
- * root text size is raised in the canvas only (`#storybook-root`).
+ * Since 3.11: `--lc-btn-overflow-wrap: anywhere` on a block that holds a link
+ * whose one word is wider than the line at 320 px and 200 % text. The root text
+ * size is raised in the canvas only (`#storybook-root`).
  */
 export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextSize }> = {
   name: 'Overlong Word at 200 % Text (phone)',
@@ -483,7 +484,7 @@ export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextS
     docs: {
       description: {
         story:
-          '3.11 (AS-30): a secondary `lg` link alone in a block with `--lc-btn-overflow-wrap: anywhere`, with the root text at 200 %. "Datenschutzerklärung" is wider than the 272 px line at 320 px, so it breaks inside the word and stays on screen. Why the default stays `break-word`: `anywhere` drops the minimum width of every button to one character, so in a row that does not wrap a one-word button shrinks with its neighbours. Measured at 312 px next to an `<h3>` "Haushaltsmitglieder verwalten": "Bearbeiten" (`md`) is 116.7 × 42 px with `break-word` and 93.8 × 62 px ("Bearbeit/en") with `anywhere`. Set it on wrapping rows and columns only. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a secondary `lg` link alone in a block with `--lc-btn-overflow-wrap: anywhere`, with the root text at 200 %. "Datenschutzerklärung" is wider than the 272 px line at 320 px, so it breaks inside the word and stays on screen. Why the default stays `break-word`: `anywhere` drops the minimum width of every button to one character, so in a row that does not wrap a one-word button shrinks with its neighbours. Measured at 312 px next to a long German `<h3>`: "Bearbeiten" (`md`) is 116.7 × 42 px with `break-word` and 93.8 × 62 px ("Bearbeit/en") with `anywhere`. Set it on wrapping rows and columns only. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -498,7 +499,7 @@ export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextS
   }),
 };
 
-/** 3.15 (finance-intelligence app-shell-prove 6): `tone="primary"` on an outline link. */
+/** Since 3.15: `tone="primary"` on an outline link. */
 export const OutlinePrimaryTone: Story = {
   args: { tone: 'primary' },
   parameters: {

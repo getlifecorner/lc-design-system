@@ -145,9 +145,9 @@ export const InTableContext: Story = {
             </tr>
           </thead>
           <tbody>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Alice Johnson</td><td style="padding: 10px 16px; font-size: 13px;">Engineer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Bob Smith</td><td style="padding: 10px 16px; font-size: 13px;">Designer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Carol White</td><td style="padding: 10px 16px; font-size: 13px;">PM</td><td style="padding: 10px 16px; font-size: 13px;">Away</td></tr>
+            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Marlene Lindqvist</td><td style="padding: 10px 16px; font-size: 13px;">Engineer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
+            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Ben Ito</td><td style="padding: 10px 16px; font-size: 13px;">Designer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
+            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Aylin Demir</td><td style="padding: 10px 16px; font-size: 13px;">PM</td><td style="padding: 10px 16px; font-size: 13px;">Away</td></tr>
           </tbody>
         </table>
         <div style="padding: 12px 16px; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">

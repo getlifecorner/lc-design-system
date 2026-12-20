@@ -1,5 +1,5 @@
 @if (mode() === 'links') {
-  <!-- 3.44 (usm-x row 11): a tab list of links for content rendered elsewhere
+  <!-- Since 3.44: a tab list of links for content rendered elsewhere
        (a router outlet). The app sets the current tab; the kit renders no panels. -->
   <div
     class="lc-tabs__container"
@@ -19,7 +19,7 @@
     >
       @for (tab of tabList(); track tab.id; let i = $index) {
         @if (tab.disabled()) {
-          <!-- 3.48 (usm-x row 50): with a disabledReason it is in the roving order (tabindex -1) -->
+          <!-- Since 3.48: with a disabledReason it is in the roving order (tabindex -1) -->
           <a
             class="lc-tabs__tab lc-tabs__tab--link lc-tabs__tab--disabled"
             [class.lc-tabs__tab--selected]="isCurrent(i)"
@@ -84,7 +84,7 @@
       (keydown)="handleKeyDown($event)"
     >
       @for (tab of tabList(); track tab.id; let i = $index) {
-        <!-- 3.48 (usm-x row 50): a disabled tab with a disabledReason is not
+        <!-- Since 3.48: a disabled tab with a disabledReason is not
              natively disabled, so it takes the focus for its tooltip -->
         <button
           #tabButton
@@ -141,7 +141,7 @@
   </div>
 }
 
-<!-- The label and badge of a link tab (3.44), as in the panels tabs. -->
+<!-- The label and badge of a link tab (since 3.44), as in the panels tabs. -->
 <ng-template #linkContent let-tab>
   @if (showIcons() && tab.icon()) {
     <lc-icon class="lc-tabs__icon" [name]="tab.icon()" size="xs" [decorative]="true" />

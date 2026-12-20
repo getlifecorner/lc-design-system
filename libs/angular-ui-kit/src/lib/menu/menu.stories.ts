@@ -33,7 +33,7 @@ const meta: Meta<MenuComponent> = {
     itemToggle: {
       action: 'itemToggle',
       description:
-        '3.45: `{ item, checked }` when a `checkbox` / `radio` item is activated (click, Enter, Space); a radio emits only when it becomes checked. `itemClick` is not emitted for these items',
+        'Since 3.45: `{ item, checked }` when a `checkbox` / `radio` item is activated (click, Enter, Space); a radio emits only when it becomes checked. `itemClick` is not emitted for these items',
     },
     closed: { action: 'closed', description: 'Emitted when the menu is closed' },
     isOpen: { description: 'Whether the menu is currently visible' },
@@ -41,7 +41,7 @@ const meta: Meta<MenuComponent> = {
       control: 'select',
       options: ['bottom-left', 'bottom-right', 'top-left', 'top-right', 'right-start', 'left-start'],
       description:
-        'Anchor position relative to the trigger element (`MenuPosition`). 3.51 (request 072, backlog 071-n3): `right-start` / `left-start` open the panel beside the anchor or trigger, 8 px apart, top edges aligned; `right` and `left` are physical in LTR and RTL. With an element `anchor` the panel flips to the other side when there is no room and shifts inside the 8 px viewport margin; with `maxHeight="room"` it is the viewport less 32 px high',
+        'Anchor position relative to the trigger element (`MenuPosition`). Since 3.51: `right-start` / `left-start` open the panel beside the anchor or trigger, 8 px apart, top edges aligned; `right` and `left` are physical in LTR and RTL. With an element `anchor` the panel flips to the other side when there is no room and shifts inside the 8 px viewport margin; with `maxHeight="room"` it is the viewport less 32 px high',
       table: { defaultValue: { summary: "'bottom-right'" } },
     },
     minWidth: { description: 'Minimum width of the menu panel (CSS value)' },
@@ -59,64 +59,64 @@ const meta: Meta<MenuComponent> = {
     items: {
       control: 'object',
       description:
-        '`MenuItem[]`. 3.43 (usm-x row 12): an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. 3.45 (usm-x row 31): `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). 3.48 (usm-x rows 56, 57, 68): `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. 3.50 (usm-x rows 77, 78, 80): `current` (`aria-current`, a 3 px bar, semibold), `busy` (spinner, `aria-busy`, not activatable), `badgeVariant` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. 3.51 (request 072, backlog 071-n7): `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
+        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `busy` (spinner, `aria-busy`, not activatable), `badgeVariant` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
       table: { defaultValue: { summary: '[]' } },
     },
     anchor: {
       control: false,
       description:
-        '3.48 (usm-x row 53): `HTMLElement | { x, y }`. Opens the panel in an overlay under `<body>` at an element (below or above it as `position` says, 8 px apart) or at a viewport point (a context menu). It escapes scrolling and `overflow: hidden` containers, flips and shifts to stay 8 px inside the viewport, and closes on Escape, Tab, a click outside the panel and the anchor, and any scroll outside the panel. Focus returns to the trigger, else the anchor element, else the element focused before. `null`: the panel opens at the projected trigger',
+        'Since 3.48: `HTMLElement | { x, y }`. Opens the panel in an overlay under `<body>` at an element (below or above it as `position` says, 8 px apart) or at a viewport point (a context menu). It escapes scrolling and `overflow: hidden` containers, flips and shifts to stay 8 px inside the viewport, and closes on Escape, Tab, a click outside the panel and the anchor, and any scroll outside the panel. Focus returns to the trigger, else the anchor element, else the element focused before. `null`: the panel opens at the projected trigger',
       table: { defaultValue: { summary: 'null' } },
     },
     maxHeight: {
       control: 'text',
       description:
-        '3.48 (usm-x row 54): caps the panel height (CSS length, e.g. `min(56vh, 420px)`); the items scroll inside, header and footer stay, the keyboard-focused item is scrolled into view. Empty: no cap (overlay: the viewport less 16 px). 3.49 (usm-x row 73): `room` sizes the panel to the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin), at least 3 items plus header and footer; `position`\'s side is kept while its room holds min(240 px, the whole panel), else the side with more room opens',
+        'Since 3.48: caps the panel height (CSS length, e.g. `min(56vh, 420px)`); the items scroll inside, header and footer stay, the keyboard-focused item is scrolled into view. Empty: no cap (overlay: the viewport less 16 px). Since 3.49: `room` sizes the panel to the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin), at least 3 items plus header and footer; `position`\'s side is kept while its room holds min(240 px, the whole panel), else the side with more room opens',
       table: { defaultValue: { summary: "''" } },
     },
     loading: {
       control: 'boolean',
       description:
-        '3.48 (usm-x row 55): a busy row after the items (spinner and `loadingLabel`, polite status) and `aria-busy="true"` on the menu. Items that arrive while open take the focus unless it is already inside the panel',
+        'Since 3.48: a busy row after the items (spinner and `loadingLabel`, polite status) and `aria-busy="true"` on the menu. Items that arrive while open take the focus unless it is already inside the panel',
       table: { defaultValue: { summary: 'false' } },
     },
     loadingLabel: {
       control: 'text',
-      description: '3.48: text of the busy row. German: „Wird geladen …“',
+      description: 'Since 3.48: text of the busy row. German: „Wird geladen …“',
       table: { defaultValue: { summary: "'Loading…'" } },
     },
     ariaLabel: {
       control: 'text',
-      description: '3.48 (usm-x row 58): accessible name of the `role="menu"` element; empty renders none',
+      description: 'Since 3.48: accessible name of the `role="menu"` element; empty renders none',
       table: { defaultValue: { summary: "''" } },
     },
     inline: {
       control: 'boolean',
       description:
-        '3.50 (usm-x row 77): the menu in the page (an account panel): the panel always renders (also prerendered), no trigger slot, no overlay, no frame, the container\'s width; `isOpen`, `position`, `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are ignored and nothing closes it (`closed` is not emitted). `role="menu"`, roving tabindex and Arrow/Home/End stay. Top-level entries with `control` become control rows (`ng-template[lcMenuControl]`) between the menu parts, one Tab stop per part',
+        'Since 3.50: the menu in the page (an account panel): the panel always renders (also prerendered), no trigger slot, no overlay, no frame, the container\'s width; `isOpen`, `position`, `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are ignored and nothing closes it (`closed` is not emitted). `role="menu"`, roving tabindex and Arrow/Home/End stay. Top-level entries with `control` become control rows (`ng-template[lcMenuControl]`) between the menu parts, one Tab stop per part',
       table: { defaultValue: { summary: 'false' } },
     },
     busyLabel: {
       control: 'text',
-      description: '3.50: hidden text read after the label of a `busy` item. German: „Wird geladen“',
+      description: 'Since 3.50: hidden text read after the label of a `busy` item. German: „Wird geladen“',
       table: { defaultValue: { summary: "'Loading'" } },
     },
     returnFocusTo: {
       control: false,
       description:
-        '3.50 (backlog 068-n3): `HTMLElement | null`, the element that gets the focus when the menu closes from inside (Escape, Tab, an item), before the trigger, the anchor element and the element focused at open. Use it with a point `anchor` when nothing was focused, or for a menu beside a rail item. `null`: as before',
+        'Since 3.50: `HTMLElement | null`, the element that gets the focus when the menu closes from inside (Escape, Tab, an item), before the trigger, the anchor element and the element focused at open. Use it with a point `anchor` when nothing was focused, or for a menu beside a rail item. `null`: as before',
       table: { defaultValue: { summary: 'null' } },
     },
     popupControls: {
       control: 'boolean',
       description:
-        '3.51 (request 072, backlog 071-n4): a popup menu draws `control` entries as control rows (as `inline`), split into `role="menu"` parts. The arrows stay inside a part; Tab and Shift+Tab walk the parts, the controls and header/footer controls, and Tab past the last stop (Shift+Tab before the first) closes the menu as Tab does without control rows. A click in a control keeps it open; Escape closes and returns the focus. Inline: ignored. `false`: a `control` entry is a plain item in a popup, as before',
+        'Since 3.51: a popup menu draws `control` entries as control rows (as `inline`), split into `role="menu"` parts. The arrows stay inside a part; Tab and Shift+Tab walk the parts, the controls and header/footer controls, and Tab past the last stop (Shift+Tab before the first) closes the menu as Tab does without control rows. A click in a control keeps it open; Escape closes and returns the focus. Inline: ignored. `false`: a `control` entry is a plain item in a popup, as before',
       table: { defaultValue: { summary: 'false' } },
     },
     partAriaLabel: {
       control: 'text',
       description:
-        '3.51 (request 072, backlog 071-n7): the name of a later `role="menu"` part without `partLabel` that does not start with a section, while `ariaLabel` is set: `{label}` is `ariaLabel`, `{n}` the part\'s number (2, 3 …). German „{label}, Teil {n}“. `\'\'`: such a part stays unnamed, as in 3.50',
+        'Since 3.51: the name of a later `role="menu"` part without `partLabel` that does not start with a section, while `ariaLabel` is set: `{label}` is `ariaLabel`, `{n}` the part\'s number (2, 3 …). German „{label}, Teil {n}“. `\'\'`: such a part stays unnamed, as in 3.50',
       table: { defaultValue: { summary: "'{label}, part {n}'" } },
     },
   },
@@ -263,7 +263,7 @@ export const CompactSize: Story = {
   }),
 };
 
-/** The sections of a view menu in usm-x (request 063, row 12). */
+/** The sections of a view menu. */
 const VIEW_SECTIONS = [
   {
     id: 'view',
@@ -296,7 +296,7 @@ export const SectionsDe: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, usm-x row 12): `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (12 px semibold capitals in the secondary ink, 30 px tall at md), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep 44 px; a label wider than the panel wraps.',
+          'Since 3.43: `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (12 px semibold capitals in the secondary ink, 30 px tall at md), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep 44 px; a label wider than the panel wraps.',
       },
     },
   },
@@ -318,7 +318,7 @@ export const LightPanelInDarkScope: Story = {
     position: 'bottom-left',
     items: [
       { id: 'work', label: 'Arbeitsbereich', icon: 'briefcase' },
-      { id: 'customizing', label: 'Customizing', icon: 'adjustments', dividerAfter: true },
+      { id: 'settings', label: 'Einstellungen', icon: 'adjustments', dividerAfter: true },
       { id: 'search', label: 'Bereich suchen …', icon: 'search' },
     ],
   },
@@ -326,7 +326,7 @@ export const LightPanelInDarkScope: Story = {
     docs: {
       description: {
         story:
-          '3.43 (request 063, usm-x row 19): theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (items `#111827` on `#fff`, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background. In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
+          'Since 3.43: theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (items `#111827` on `#fff`, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background. In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
       },
     },
   },
@@ -341,7 +341,7 @@ export const LightPanelInDarkScope: Story = {
   }),
 };
 
-/** 3.45 (usm-x row 31): the column choice of a table, as checkbox items and a radio set. */
+/** Since 3.45: the column choice of a table, as checkbox items and a radio set. */
 const COLUMN_CHOICE: MenuItem[] = [
   { id: 'name', label: 'Name', type: 'checkbox', checked: true },
   { id: 'status', label: 'Status', type: 'checkbox' },
@@ -404,7 +404,7 @@ export const ColumnChoice: Story = {
     docs: {
       description: {
         story:
-          '3.45 (request 065, usm-x row 31): `type: \'checkbox\'` items are `menuitemcheckbox`es with `aria-checked` and a check mark; the „Zeilenhöhe“ section is a radio set (`type: \'radio\'`, `radioGroup`), a `role="group"` named by its heading, with a dot. Click, Enter or Space emits `itemToggle` with the new state (not `itemClick`); the menu stays open and the focus stays on the item. The app owns `checked` (and unchecks the rest of a radio set). Every item gets the 20 px indicator slot, so the labels share an edge; the long German label hyphenates. md rows are 44 px.',
+          'Since 3.45: `type: \'checkbox\'` items are `menuitemcheckbox`es with `aria-checked` and a check mark; the „Zeilenhöhe“ section is a radio set (`type: \'radio\'`, `radioGroup`), a `role="group"` named by its heading, with a dot. Click, Enter or Space emits `itemToggle` with the new state (not `itemClick`); the menu stays open and the focus stays on the item. The app owns `checked` (and unchecks the rest of a radio set). Every item gets the 20 px indicator slot, so the labels share an edge; the long German label hyphenates. md rows are 44 px.',
       },
     },
   },
@@ -414,7 +414,7 @@ export const ColumnChoice: Story = {
   }),
 };
 
-// ── 3.48 (request 068, usm-x rows 53–58, 68) ──
+// ── 3.48 ──
 
 const ROW_ACTIONS: MenuItem[] = [
   { id: 'open', label: 'Öffnen', icon: 'external-link' },
@@ -431,7 +431,7 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
   imports: [MenuComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- the menu inside the lang="de" wrapper: its overlay panel takes the host's lang (review r1, F-3) -->
+    <!-- the menu inside the lang="de" wrapper: its overlay panel takes the host's lang -->
     <div lang="de">
       <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
         <ul
@@ -532,7 +532,7 @@ export const AnchoredOverlay: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 53): `[anchor]` opens the panel in an overlay under `<body>`, so the 240 × 300 scrolling rail does not clip it. The rail is scrolled and the menu is open at the „⋯“ of „Rechnungen 2026“ (an element anchor: below it, 8 px apart, flipped above near the bottom). A right-click on a row opens it at the pointer (`{ x: clientX, y: clientY }`: below and after the point, flipped to stay 8 px inside the viewport); Shift+F10 or the Menu key on a focused row opens it at the row. The app owns `isOpen` and the anchor\'s `aria-expanded`; scrolling the rail, Escape or a click outside closes the menu, and the focus returns to the „⋯“ button (or the row). Tab closes it too and moves on from the „⋯“ button (or the row); Shift+Tab goes before it.',
+          'Since 3.48: `[anchor]` opens the panel in an overlay under `<body>`, so the 240 × 300 scrolling rail does not clip it. The rail is scrolled and the menu is open at the „⋯“ of „Rechnungen 2026“ (an element anchor: below it, 8 px apart, flipped above near the bottom). A right-click on a row opens it at the pointer (`{ x: clientX, y: clientY }`: below and after the point, flipped to stay 8 px inside the viewport); Shift+F10 or the Menu key on a focused row opens it at the row. The app owns `isOpen` and the anchor\'s `aria-expanded`; scrolling the rail, Escape or a click outside closes the menu, and the focus returns to the „⋯“ button (or the row). Tab closes it too and moves on from the „⋯“ button (or the row); Shift+Tab goes before it.',
       },
     },
   },
@@ -579,7 +579,7 @@ export const LongMenuCapped: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 54): „Weitere“ on a ticket has 26 entries. `maxHeight="min(56vh, 420px)"` caps the panel (358.4 px at 360 × 640) and its items scroll inside (`overscroll-behavior: contain`); the arrow keys scroll the focused item fully into view, its 2 px ring stays inside the list. No cap by default.',
+          'Since 3.48: „Weitere“ on a ticket has 26 entries. `maxHeight="min(56vh, 420px)"` caps the panel (358.4 px at 360 × 640) and its items scroll inside (`overscroll-behavior: contain`); the arrow keys scroll the focused item fully into view, its 2 px ring stays inside the list. No cap by default.',
       },
     },
   },
@@ -595,10 +595,10 @@ export const LongMenuCapped: Story = {
 };
 
 /**
- * 3.49 (request 069, usm-x row 73): the 26 entries at an anchor button whose
- * top sits at `top` of the viewport height (less the 16 px canvas padding).
- * The menu opens once the canvas has its padding (the room is measured on
- * open, as when a user clicks „Weitere“); the button toggles it.
+ * Since 3.49: the 26 entries at an anchor button whose top sits at `top` of the
+ * viewport height (less the 16 px canvas padding). The menu opens once the
+ * canvas has its padding (the room is measured on open, as when a user clicks
+ * „Weitere“); the button toggles it.
  */
 @Component({
   selector: 'lc-menu-room-demo',
@@ -632,7 +632,7 @@ export const LongMenuRoom: Story = {
     docs: {
       description: {
         story:
-          '3.49 (request 069, usm-x row 73, the catalog row menu): `maxHeight="room"` sizes the panel to the room between the anchor and the viewport edge on the side it opens to, less the 8 px gap and the viewport margin (16 px at the bottom of an overlay, 8 px elsewhere). The „Weitere“ button sits at a third of the viewport; at 1280 × 1150 the 26 entries (`size="sm"`) get 702 px, 20 visible instead of 10 behind a 420 px cap, and the rest scroll inside (`overscroll-behavior: contain`, the focused item is scrolled into view). At least 3 items plus header and footer, so a short window scrolls. Measured on open, on resize and when the items change. The button toggles the menu.',
+          'Since 3.49 (the catalog row menu): `maxHeight="room"` sizes the panel to the room between the anchor and the viewport edge on the side it opens to, less the 8 px gap and the viewport margin (16 px at the bottom of an overlay, 8 px elsewhere). The „Weitere“ button sits at a third of the viewport; at 1280 × 1150 the 26 entries (`size="sm"`) get 702 px, 20 visible instead of 10 behind a 420 px cap, and the rest scroll inside (`overscroll-behavior: contain`, the focused item is scrolled into view). At least 3 items plus header and footer, so a short window scrolls. Measured on open, on resize and when the items change. The button toggles the menu.',
       },
     },
   },
@@ -651,7 +651,7 @@ export const LongMenuRoomFlipsUp: Story = {
     docs: {
       description: {
         story:
-          '3.49 (request 069, usm-x row 73): the room also picks the side. `position="bottom-left"` asks for below; the button sits at three quarters of the viewport, so at 1280 × 1150 the room below is 219.5 px, under min(240 px, the whole panel), and the panel opens above with the larger room (846 px, 24 of 26 entries visible), its bottom 8 px over the button. While the preferred side holds 240 px (or the whole panel) it is kept.',
+          'Since 3.49: the room also picks the side. `position="bottom-left"` asks for below; the button sits at three quarters of the viewport, so at 1280 × 1150 the room below is 219.5 px, under min(240 px, the whole panel), and the panel opens above with the larger room (846 px, 24 of 26 entries visible), its bottom 8 px over the button. While the preferred side holds 240 px (or the whole panel) it is kept.',
       },
     },
   },
@@ -735,7 +735,7 @@ export const LoadingItems: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 55): a row\'s actions are asked from the server. `[loading]` shows a busy row after the items (spinner and „Wird geladen …“ in a polite status, set one frame after the row so it is announced) and `aria-busy="true"` on the menu. 1.5 s later the items arrive and the first enabled one takes the focus, unless the focus is already inside the panel („Erneut laden“ keeps it). The shot shows the busy state.',
+          'Since 3.48: a row\'s actions are asked from the server. `[loading]` shows a busy row after the items (spinner and „Wird geladen …“ in a polite status, set one frame after the row so it is announced) and `aria-busy="true"` on the menu. 1.5 s later the items arrive and the first enabled one takes the focus, unless the focus is already inside the panel („Erneut laden“ keeps it). The shot shows the busy state.',
       },
     },
   },
@@ -771,7 +771,7 @@ export const ReasonsAndEmphasisDe: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x rows 56–58): `ariaLabel` names the `role="menu"` („Was diese Liste anbietet“). „Öffnen“ and „In Arbeit“ have `emphasis` (bold: the default member; visual only, the label carries the meaning). „Bearbeiten“ has a `tooltip`; „Im Rich Client bearbeiten“ is `disabled` with a `disabledReason`: it stays in the arrow order (`aria-disabled`), its content is dimmed (the focus ring is not), and the reason shows on hover and keyboard focus (`aria-describedby`); activating it does nothing. „Exportieren“ is disabled without a reason and is skipped, as before. `dividerAfter` on „In Arbeit“ draws the break inside the „Status setzen“ section.',
+          'Since 3.48: `ariaLabel` names the `role="menu"` („Was diese Liste anbietet“). „Öffnen“ and „In Arbeit“ have `emphasis` (bold: the default member; visual only, the label carries the meaning). „Bearbeiten“ has a `tooltip`; „Im Rich Client bearbeiten“ is `disabled` with a `disabledReason`: it stays in the arrow order (`aria-disabled`), its content is dimmed (the focus ring is not), and the reason shows on hover and keyboard focus (`aria-describedby`); activating it does nothing. „Exportieren“ is disabled without a reason and is skipped, as before. `dividerAfter` on „In Arbeit“ draws the break inside the „Status setzen“ section.',
       },
     },
   },
@@ -786,7 +786,7 @@ export const ReasonsAndEmphasisDe: Story = {
   }),
 };
 
-/** The account menu's fixture (usm-x row 68): theme radios with swatches, density radios, switches. */
+/** The account menu's fixture: theme radios with swatches, density radios, switches. */
 const ACCOUNT: MenuItem[] = [
   {
     id: 'theme',
@@ -828,9 +828,9 @@ const ACCOUNT: MenuItem[] = [
         (itemToggle)="items.set(apply(items(), $event))"
         (closed)="open.set(false)"
       >
-        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Erika Mustermann ▾</button>
+        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Marlene Lindqvist ▾</button>
         <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--color-divider); margin-bottom: 8px;">
-          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Erika Mustermann</div>
+          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Marlene Lindqvist</div>
           <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">erika.mustermann&#64;example.de</div>
         </div>
       </lc-menu>
@@ -850,7 +850,7 @@ export const AccountMenuSwatches: Story = {
     docs: {
       description: {
         story:
-          '3.48 (request 068, usm-x row 68): the account menu in `lc-menu`. The identity is the `[header]`; „Darstellung“ is a radio section whose items lead with a `swatch` (20 px, a 1 px rim; two colours draw the halves of „Wie das System“), after the radio dot; „Dichte“ is a radio section of three (the segmented look stays out: a toolbar inside `role="menu"` would break its arrow keys); „Töne“ and „Tastenkürzel anzeigen“ are checkbox items. Swatches are decorative (`aria-hidden`), the labels name the choice, and forced colours draw them as given with a CanvasText rim.',
+          'Since 3.48: the account menu in `lc-menu`. The identity is the `[header]`; „Darstellung“ is a radio section whose items lead with a `swatch` (20 px, a 1 px rim; two colours draw the halves of „Wie das System“), after the radio dot; „Dichte“ is a radio section of three (the segmented look stays out: a toolbar inside `role="menu"` would break its arrow keys); „Töne“ and „Tastenkürzel anzeigen“ are checkbox items. Swatches are decorative (`aria-hidden`), the labels name the choice, and forced colours draw them as given with a CanvasText rim.',
       },
     },
   },
@@ -879,7 +879,7 @@ const INLINE_ITEMS: MenuItem[] = [
   { id: 'logout', label: 'Sign out', icon: 'arrow-right-on-rectangle', variant: 'danger' },
 ];
 
-/** 3.50 (request 071, usm-x row 77): the menu in the page. */
+/** Since 3.50: the menu in the page. */
 export const Inline: Story = {
   name: 'Inline',
   parameters: {
@@ -887,7 +887,7 @@ export const Inline: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 77): `inline` renders the menu in the page, here in a panel box: no trigger slot, no overlay, no border, shadow or slide-in of its own, the container\'s width. It is always rendered (also in prerendered HTML) and never closes: Tab moves on, Escape is left to the page, outside clicks and scrolling do nothing (`closed` is not emitted). `role="menu"` stays, named by `ariaLabel`; one Tab stop (the first item until the arrows move it), Arrow/Home/End wrap, Enter and Space activate. Items, the section and the divider look as in a popup.',
+          'Since 3.50: `inline` renders the menu in the page, here in a panel box: no trigger slot, no overlay, no border, shadow or slide-in of its own, the container\'s width. It is always rendered (also in prerendered HTML) and never closes: Tab moves on, Escape is left to the page, outside clicks and scrolling do nothing (`closed` is not emitted). `role="menu"` stays, named by `ariaLabel`; one Tab stop (the first item until the arrows move it), Arrow/Home/End wrap, Enter and Space activate. Items, the section and the divider look as in a popup.',
       },
     },
   },
@@ -900,14 +900,14 @@ export const Inline: Story = {
   }),
 };
 
-/** The account panel's entries (usm-x row 77): two parts around three control rows. */
+/** The account panel's entries: two parts around three control rows. */
 const ACCOUNT_PANEL: MenuItem[] = [
   { id: 'light', label: 'Hell', type: 'radio', radioGroup: 'theme', checked: true, swatch: '#ffffff' },
   { id: 'dark', label: 'Dunkel', type: 'radio', radioGroup: 'theme', swatch: '#111827' },
   { id: 'density', label: 'Dichte', control: 'density' },
   { id: 'sounds', label: 'Töne', control: 'sounds' },
   { id: 'shortcuts', label: 'Tastenkürzel anzeigen', control: 'shortcuts' },
-  // 3.51 (backlog 071-n7): the second part is named „Konto“
+  // Since 3.51: the second part is named „Konto“
   { id: 'profile', label: 'Profil', current: true, partLabel: 'Konto' },
   { id: 'logout', label: 'Abmelden', variant: 'danger' },
 ];
@@ -921,7 +921,7 @@ const ACCOUNT_PANEL: MenuItem[] = [
     <div lang="de" style="${PANEL_BOX}">
       <lc-menu [inline]="true" [items]="items()" ariaLabel="Darstellung" (itemToggle)="items.set(apply(items(), $event))">
         <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--color-divider); margin-bottom: 8px;">
-          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Erika Mustermann</div>
+          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Marlene Lindqvist</div>
           <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">erika.mustermann&#64;example.de</div>
         </div>
         <ng-template lcMenuControl="density" let-labelId="labelId">
@@ -950,7 +950,7 @@ class MenuAccountPanelDemoComponent {
   protected readonly shortcuts = signal(false);
 }
 
-/** 3.50 (request 071, usm-x row 77): an account panel: identity, theme radios, control rows, links. */
+/** Since 3.50: an account panel: identity, theme radios, control rows, links. */
 export const AccountPanel: Story = {
   name: 'Account Panel',
   parameters: {
@@ -958,7 +958,7 @@ export const AccountPanel: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 77): the account panel as one inline menu. The identity is the `[header]`; „Hell“ and „Dunkel“ are radio items with a swatch (a `role="menu"` named „Darstellung“); „Dichte“, „Töne“ and „Tastenkürzel anzeigen“ are control rows (`MenuItem.control` + `ng-template[lcMenuControl]`): an `lc-toggle-group` with `touchTarget` and two `lc-switch`, outside `role="menu"`, at least 44 px high, the label before the control (the toggle group is named by the row label through `labelId`); „Profil“ (`current`: bar and semibold) and „Abmelden“ are the second menu part, named „Konto“ by `partLabel` on „Profil“ (3.51, backlog 071-n7). Tab: radio part → toggle group → switch → switch → second part (one stop per part); the arrows stay inside a part. At 360 px the toggle group fits beside „Dichte“; a longer label would put it on the next line (8 px below).',
+          'Since 3.50: the account panel as one inline menu. The identity is the `[header]`; „Hell“ and „Dunkel“ are radio items with a swatch (a `role="menu"` named „Darstellung“); „Dichte“, „Töne“ and „Tastenkürzel anzeigen“ are control rows (`MenuItem.control` + `ng-template[lcMenuControl]`): an `lc-toggle-group` with `touchTarget` and two `lc-switch`, outside `role="menu"`, at least 44 px high, the label before the control (the toggle group is named by the row label through `labelId`); „Profil“ (`current`: bar and semibold) and „Abmelden“ are the second menu part, named „Konto“ by `partLabel` on „Profil“ (since 3.51). Tab: radio part → toggle group → switch → switch → second part (one stop per part); the arrows stay inside a part. At 360 px the toggle group fits beside „Dichte“; a longer label would put it on the next line (8 px below).',
       },
     },
   },
@@ -968,7 +968,7 @@ export const AccountPanel: Story = {
   }),
 };
 
-/** The item states of 3.50 (usm-x rows 78, 80): current, busy, the six badge variants, attrs. */
+/** The item states of 3.50: current, busy, the six badge variants, attrs. */
 const STATES: MenuItem[] = [
   { id: 'objekttypen', label: 'Objekttypen', current: true, attrs: { id: 'menu-objekttypen', 'data-testid': 'objekttypen' } },
   { id: 'zaehler', label: 'Zähler', busy: true, metadata: { badge: '4' } },
@@ -981,7 +981,7 @@ const STATES: MenuItem[] = [
   { id: 'plain', label: 'Ohne Variante', metadata: { badge: '9' } },
 ];
 
-/** 3.50 (request 071, usm-x rows 78, 80): current, busy and coloured badges in an open menu. */
+/** Since 3.50: current, busy and coloured badges in an open menu. */
 export const CurrentBusyAndBadges: Story = {
   name: 'Current, Busy And Badges',
   args: { isOpen: true, position: 'bottom-left', ariaLabel: 'Stammdaten', items: STATES, busyLabel: 'Wird geladen' },
@@ -990,7 +990,7 @@ export const CurrentBusyAndBadges: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x rows 78, 80): „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 3.75:1 light, 5.77:1 dark on the fill). „Zähler“ is `busy`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeVariant` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
+          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 3.75:1 light, 5.77:1 dark on the fill). „Zähler“ is `busy`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeVariant` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
       },
     },
   },
@@ -1005,7 +1005,7 @@ export const CurrentBusyAndBadges: Story = {
   }),
 };
 
-/** Sections to any depth (usm-x row 78): three levels. */
+/** Sections to any depth: three levels. */
 const NESTED: MenuItem[] = [
   {
     id: 'stamm',
@@ -1034,7 +1034,7 @@ const NESTED: MenuItem[] = [
   { id: 'export', label: 'Exportieren' },
 ];
 
-/** 3.50 (request 071, usm-x row 78): sections nested three levels, in sm, md and lg. */
+/** Since 3.50: sections nested three levels, in sm, md and lg. */
 export const NestedSections: Story = {
   name: 'Nested Sections',
   parameters: {
@@ -1042,7 +1042,7 @@ export const NestedSections: Story = {
     docs: {
       description: {
         story:
-          '3.50 (usm-x row 78): a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1 (12 px semibold capitals, as before); „Objekte“ (level 2) and „Felder“ (level 3) are 12 px semibold without capitals, and heading and items move one step per level: items at 16 / 32 / 48 px in md, 12 / 24 / 36 in sm, 20 / 40 / 60 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
+          'Since 3.50: a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1 (12 px semibold capitals, as before); „Objekte“ (level 2) and „Felder“ (level 3) are 12 px semibold without capitals, and heading and items move one step per level: items at 16 / 32 / 48 px in md, 12 / 24 / 36 in sm, 20 / 40 / 60 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
       },
     },
   },
@@ -1067,9 +1067,8 @@ const SIDE_ITEMS: MenuItem[] = [
 ];
 
 /**
- * 3.51 (request 072, backlog 071-n3): three overlay menus beside their
- * anchors, opened once the canvas has its padding. They stay open (the
- * demo ignores `closed`).
+ * Since 3.51: three overlay menus beside their anchors, opened once the canvas
+ * has its padding. They stay open (the demo ignores `closed`).
  */
 @Component({
   selector: 'lc-menu-side-positions-demo',
@@ -1102,7 +1101,7 @@ class MenuSidePositionsDemoComponent {
   }
 }
 
-/** 3.51 (request 072, backlog 071-n3): `right-start` and `left-start`. */
+/** Since 3.51: `right-start` and `left-start`. */
 export const SidePositions: Story = {
   name: 'Side Positions',
   parameters: {
@@ -1110,7 +1109,7 @@ export const SidePositions: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n3): `position="right-start"` opens the panel beside its anchor on the right, `left-start` on the left: 8 px apart (the panel\'s inline margin, so a flipped panel keeps it), top edges aligned. `right` and `left` are physical, also in RTL. The third anchor sits at the right edge: there is no room on the right, so its panel flips to the left. A panel taller than the room below shifts up inside the 8 px viewport margin. At a point `anchor` the point\'s positions apply. Three menus are open at once here (the demo keeps them open).',
+          'Since 3.51: `position="right-start"` opens the panel beside its anchor on the right, `left-start` on the left: 8 px apart (the panel\'s inline margin, so a flipped panel keeps it), top edges aligned. `right` and `left` are physical, also in RTL. The third anchor sits at the right edge: there is no room on the right, so its panel flips to the left. A panel taller than the room below shifts up inside the 8 px viewport margin. At a point `anchor` the point\'s positions apply. Three menus are open at once here (the demo keeps them open).',
       },
     },
   },
@@ -1120,7 +1119,7 @@ export const SidePositions: Story = {
   }),
 };
 
-/** The popup with control rows (3.51, backlog 071-n4): radios, two control rows, a named second part. */
+/** The popup with control rows (since 3.51): radios, two control rows, a named second part. */
 const POPUP_CONTROLS: MenuItem[] = [
   { id: 'light', label: 'Hell', type: 'radio', radioGroup: 'theme', checked: true, swatch: '#ffffff' },
   { id: 'dark', label: 'Dunkel', type: 'radio', radioGroup: 'theme', swatch: '#111827' },
@@ -1173,7 +1172,7 @@ class MenuPopupControlsDemoComponent {
   protected readonly sounds = signal(true);
 }
 
-/** 3.51 (request 072, backlog 071-n4): control rows in a popup menu. */
+/** Since 3.51: control rows in a popup menu. */
 export const PopupControlRows: Story = {
   name: 'Popup Control Rows',
   parameters: {
@@ -1181,7 +1180,7 @@ export const PopupControlRows: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n4): `popupControls` draws the `control` entries of a popup menu as control rows, as `inline` does: „Dichte“ (an `lc-toggle-group` sm with `touchTarget`, named by the row label) and „Töne“ (an `lc-switch`) sit between two `role="menu"` parts, outside them, at least 44 px high. The first part („Hell“, „Dunkel“, named „Darstellung“ by `ariaLabel`) keeps the radio slot; the second („Profil“, „Abmelden“) is named „Konto“ by `partLabel`. Keyboard: the arrows stay inside a part; Tab walks radio part → toggle group → switch → second part, and Tab on „Profil“ (Shift+Tab on the first part) closes the menu as Tab always did. A click in a control keeps the menu open; Escape closes it and returns the focus to „Ansicht“. `minWidth="280px"`; at 360 px the panel (at most 320 px) holds „Dichte“ and the 172 px toggle group on one line.',
+          'Since 3.51: `popupControls` draws the `control` entries of a popup menu as control rows, as `inline` does: „Dichte“ (an `lc-toggle-group` sm with `touchTarget`, named by the row label) and „Töne“ (an `lc-switch`) sit between two `role="menu"` parts, outside them, at least 44 px high. The first part („Hell“, „Dunkel“, named „Darstellung“ by `ariaLabel`) keeps the radio slot; the second („Profil“, „Abmelden“) is named „Konto“ by `partLabel`. Keyboard: the arrows stay inside a part; Tab walks radio part → toggle group → switch → second part, and Tab on „Profil“ (Shift+Tab on the first part) closes the menu as Tab always did. A click in a control keeps the menu open; Escape closes it and returns the focus to „Ansicht“. `minWidth="280px"`; at 360 px the panel (at most 320 px) holds „Dichte“ and the 172 px toggle group on one line.',
       },
     },
   },
@@ -1208,7 +1207,7 @@ const PART_NAMES_DE: MenuItem[] = [
   { id: 'logout', label: 'Abmelden' },
 ];
 
-/** 3.51 (request 072, backlog 071-n7): every `role="menu"` part has a name. */
+/** Since 3.51: every `role="menu"` part has a name. */
 export const PartNames: Story = {
   name: 'Part Names',
   parameters: {
@@ -1216,7 +1215,7 @@ export const PartNames: Story = {
     docs: {
       description: {
         story:
-          '3.51 (request 072, backlog 071-n7): a control row splits an inline menu into `role="menu"` parts. The first part is named by `ariaLabel` („Account“); a later part without `partLabel` that does not start with a section is named by `partAriaLabel` (default „{label}, part {n}“): „Account, part 2“. The German copy sets `partAriaLabel="{label}, Teil {n}"`: „Konto, Teil 2“. `MenuItem.partLabel` on the part\'s first entry names it instead (see *Account Panel*, *Popup Control Rows*); a part that starts with a section keeps the heading as its name, as in 3.50. No pixel changes: the names are for screen readers.',
+          'Since 3.51: a control row splits an inline menu into `role="menu"` parts. The first part is named by `ariaLabel` („Account“); a later part without `partLabel` that does not start with a section is named by `partAriaLabel` (default „{label}, part {n}“): „Account, part 2“. The German copy sets `partAriaLabel="{label}, Teil {n}"`: „Konto, Teil 2“. `MenuItem.partLabel` on the part\'s first entry names it instead (see *Account Panel*, *Popup Control Rows*); a part that starts with a section keeps the heading as its name, as in 3.50. No pixel changes: the names are for screen readers.',
       },
     },
   },
@@ -1239,7 +1238,7 @@ export const PartNames: Story = {
   }),
 };
 
-/** 3.53 (request 074, backlog 072-n3): one over-long word in a 320 px panel. */
+/** Since 3.53: one over-long word in a 320 px panel. */
 export const LongWordLabel: Story = {
   name: 'Long Word Label',
   parameters: {
@@ -1247,7 +1246,7 @@ export const LongWordLabel: Story = {
     docs: {
       description: {
         story:
-          '3.53 (request 074, backlog 072-n3): a single 44-letter word („Grundstücksverkehrsgenehmigungszuständigkeit“) in a 320 px panel wraps inside its label (`overflow-wrap: anywhere` on `.lc-menu__item-label`) instead of running past the panel edge, where it was clipped without an ellipsis. Short, multi-word and German labels render as before.',
+          'Since 3.53: a single 44-letter word („Grundstücksverkehrsgenehmigungszuständigkeit“) in a 320 px panel wraps inside its label (`overflow-wrap: anywhere` on `.lc-menu__item-label`) instead of running past the panel edge, where it was clipped without an ellipsis. Short, multi-word and German labels render as before.',
       },
     },
   },

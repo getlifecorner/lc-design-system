@@ -2,7 +2,7 @@ import { ICON_FALLBACK_SVG } from './icon-placeholder';
 import { buildSvg } from './icon-svg-builder';
 
 /**
- * The `lc-icon` Trusted Types policy (3.5, gap AS-14).
+ * The `lc-icon` Trusted Types policy (since 3.5).
  *
  * Bundled icons are the kit's own SVG strings. In a browser with
  * `window.trustedTypes` they are parsed through exactly one policy, named
@@ -12,11 +12,11 @@ import { buildSvg } from './icon-svg-builder';
  * at most once per page: when the page's CSP refuses it, the kit says so once
  * and never asks again. Not exported from the entry.
  *
- * Since 3.6 (AS-17) the kit's strings are no longer all in the bundle. "The
- * kit's own strings" are those it was handed as glyphs — registered
- * `ICON_*` constants and the lazily loaded set — plus the placeholder, and
- * each of them must also pass the allow-list builder that fetched icons go
- * through. A registered string that fails it is never parsed.
+ * Since 3.6 the kit's strings are no longer all in the bundle. "The kit's own
+ * strings" are those it was handed as glyphs — registered `ICON_*` constants
+ * and the lazily loaded set — plus the placeholder, and each of them must also
+ * pass the allow-list builder that fetched icons go through. A registered
+ * string that fails it is never parsed.
  *
  * @internal
  */

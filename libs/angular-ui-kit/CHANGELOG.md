@@ -4,27 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [3.63.0] - 2026-12-20
 
-Chart tick labels that stay inside their card, a file picker without a drop zone, a read-only step line, a stop button for runs the page controls, a plain drawer and sheet for a chat, and a right column that follows a header which scrolls away. Gap IDs: ki-prove-2026-12-19 row 1, life-os ST-10 and ST-11, fragen-2026-12-15 rows 15–19, 086-s1, 086-n1…n4. No API breaks; what changes by default is named under *Changed* and *Migration*.
+Chart tick labels that stay inside their card, a file picker without a drop zone, a read-only step line, a stop button for runs the page controls, a plain drawer and sheet for a chat, and a right column that follows a header which scrolls away. No API breaks; what changes by default is named under *Changed* and *Migration*.
 
 ### Added
 
-- **`lc-file-upload variant="picker"`** (life-os ST-10, „Auszüge wählen“ on Today and Finances): draws nothing (the host is `display: contents`, no drop zone, no tab stop, no live region); your own button calls `open()` in its click handler, so the native picker opens in the same tap. `accept`, `maxSizeBytes`, `maxFiles` (per pick) and `rejectEmptyFiles` check as in the zone, and `filesSelected` carries only this pick's accepted files (not the accumulated selection). New **`FileUploadRejection.message`**, in every variant: the localized sentence from `rejectionLabels` („Diese Datei ist zu groß.“), so a page no longer copies the defaults. A `change` after destroy is ignored.
-- **`lc-pipeline activeStep` and `statusLabels`** (life-os ST-11, the import's „Wählen · Lesen · Prüfen · Fertig“; read-only progress): the steps before `activeStep` are done, that one is current, the rest pending. The current step has `aria-current="step"` (also in the prerendered HTML), a done step has a check and the word „done“ / „erledigt“ for screen readers (`statusLabels`, `PipelineStatusLabels`; empty reads nothing), and there are no buttons or tab stops. Current labels are semibold, the others medium. Four German labels fit one row at 320, 360, 1024 and 1280 px; below 16 rem (200 % text on a phone) the steps stack, 4 rows in 1 column, with no page scroll. Contrast light / dark: label ink 17.74 / 17.29 (pending 7.56 / 12.17), node borders ≥ 4.37.
-- **`lc-chat stopActive`** (fragen row 15): with `stoppable`, the send button is the stop button while your own run works, with its own working message (a status message), without typing dots or cursor, and it stays enabled when `disabled` locks the field (44 px at 360 px with `actionSize="touch"`, 32 px at 1024 and 1280 px; „Antwort stoppen“). Enter sends nothing and keeps the text. When the run ends with the focus on the stop button, the focus goes to the field, or to the history region while the page keeps it `disabled`, never to the body.
-- **`lc-drawer surface="plain"` and `--lc-drawer-header-padding-inline`** (fragen row 17, ADR-0047): the panel paints only `--color-surface` (`background-image: none`). With `16px` the heading, the × and a chat inside stand on one 16 px edge at 360 and 1024 px (the hook also moves the end figure and the × offset; default `1.25rem` as before). **`lc-modal surface="plain"` and `bodyPadding="none"`** (row 18): a chat fills the sheet's body edge to edge, heading, messages and composer 16 px from the panel's edge. Defaults (`gradient`, `default`) render as before.
-- **`--lc-app-page-aside-padding-block`** (fragen row 16): both block paddings of the right column from 1280 px (`0px` lets a docked chat end at the viewport's bottom: 900 of 900 px). Unset: the 3.62 values (24–80 px top, 40 px bottom).
+- **`lc-file-upload variant="picker"`** (a button such as „Lieferscheine wählen“ on any page): draws nothing (the host is `display: contents`, no drop zone, no tab stop, no live region); your own button calls `open()` in its click handler, so the native picker opens in the same tap. `accept`, `maxSizeBytes`, `maxFiles` (per pick) and `rejectEmptyFiles` check as in the zone, and `filesSelected` carries only this pick's accepted files (not the accumulated selection). New **`FileUploadRejection.message`**, in every variant: the localized sentence from `rejectionLabels` („Diese Datei ist zu groß.“), so a page no longer copies the defaults. A `change` after destroy is ignored.
+- **`lc-pipeline activeStep` and `statusLabels`** (the import's „Wählen · Lesen · Prüfen · Fertig“; read-only progress): the steps before `activeStep` are done, that one is current, the rest pending. The current step has `aria-current="step"` (also in the prerendered HTML), a done step has a check and the word „done“ / „erledigt“ for screen readers (`statusLabels`, `PipelineStatusLabels`; empty reads nothing), and there are no buttons or tab stops. Current labels are semibold, the others medium. Four German labels fit one row at 320, 360, 1024 and 1280 px; below 16 rem (200 % text on a phone) the steps stack, 4 rows in 1 column, with no page scroll. Contrast light / dark: label ink 17.74 / 17.29 (pending 7.56 / 12.17), node borders ≥ 4.37.
+- **`lc-chat stopActive`**: with `stoppable`, the send button is the stop button while your own run works, with its own working message (a status message), without typing dots or cursor, and it stays enabled when `disabled` locks the field (44 px at 360 px with `actionSize="touch"`, 32 px at 1024 and 1280 px; „Antwort stoppen“). Enter sends nothing and keeps the text. When the run ends with the focus on the stop button, the focus goes to the field, or to the history region while the page keeps it `disabled`, never to the body.
+- **`lc-drawer surface="plain"` and `--lc-drawer-header-padding-inline`**: the panel paints only `--color-surface` (`background-image: none`). With `16px` the heading, the × and a chat inside stand on one 16 px edge at 360 and 1024 px (the hook also moves the end figure and the × offset; default `1.25rem` as before). **`lc-modal surface="plain"` and `bodyPadding="none"`**: a chat fills the sheet's body edge to edge, heading, messages and composer 16 px from the panel's edge. Defaults (`gradient`, `default`) render as before.
+- **`--lc-app-page-aside-padding-block`**: both block paddings of the right column from 1280 px (`0px` lets a docked chat end at the viewport's bottom: 900 of 900 px). Unset: the 3.62 values (24–80 px top, 40 px bottom).
 
 ### Changed
 
-- **Chart tick bands follow the labels** (ki-prove row 1; `lc-bar-chart`, `-stacked-bar-chart`, `-line-chart`, `-area-chart`, `-waterfall-chart`, `-scatter-plot`): the left band is the widest formatted tick plus 6 px (40 / 47 / 76 / 98 px for „3 M“ / „3,0 Mio.“ / „3 Mio. Tokens“ / „3.000.000 Tokens“; waterfall keeps its 50 px minimum, scatter 48 px plus 20 px with `yAxisLabel`), estimated from the strings, so prerendered HTML and the hydrated chart agree. A tick no longer leaves the chart box (at least 2.5 px inside at 360 and 1280 px, light and dark); the plot narrows, the host and the viewBox keep their size (294 / 328 px and 366 / 400 px). Horizontal bar charts keep their first and last value tick inside. Labels that fitted before render byte-identical to 3.62 (24 SVGs compared). The category labels of `labelLayout="axis"` keep their 40 px band; `labelLayout="wrap"` is the remedy for long ones.
-- **`lc-app-page asideFill` under a header that scrolls away** (fragen row 19): the column starts at the header's visible bottom (64, 34, 32, 0 px while scrolling) instead of leaving a header-high band above it (64, 34, 32, 0 px at scroll 0, 30, 32, 600; the column's bottom stays at the viewport's, 900 of 900 px at 1280, 1440 and 1920 px). Sticky header, no header and `--lc-app-page-aside-top` as before.
-- **`lc-bottom-nav` in forced colours**: the current label is underlined (2 px) instead of bold, so selecting an item no longer changes the bar's height (086-n4; 0 jumps at 320, 360 and 768 px).
+- **Chart tick bands follow the labels** (`lc-bar-chart`, `-stacked-bar-chart`, `-line-chart`, `-area-chart`, `-waterfall-chart`, `-scatter-plot`): the left band is the widest formatted tick plus 6 px (40 / 47 / 76 / 98 px for „3 M“ / „3,0 Mio.“ / „3 Mio. Tokens“ / „3.000.000 Tokens“; waterfall keeps its 50 px minimum, scatter 48 px plus 20 px with `yAxisLabel`), estimated from the strings, so prerendered HTML and the hydrated chart agree. A tick no longer leaves the chart box (at least 2.5 px inside at 360 and 1280 px, light and dark); the plot narrows, the host and the viewBox keep their size (294 / 328 px and 366 / 400 px). Horizontal bar charts keep their first and last value tick inside. Labels that fitted before render byte-identical to 3.62 (24 SVGs compared). The category labels of `labelLayout="axis"` keep their 40 px band; `labelLayout="wrap"` is the remedy for long ones.
+- **`lc-app-page asideFill` under a header that scrolls away**: the column starts at the header's visible bottom (64, 34, 32, 0 px while scrolling) instead of leaving a header-high band above it (64, 34, 32, 0 px at scroll 0, 30, 32, 600; the column's bottom stays at the viewport's, 900 of 900 px at 1280, 1440 and 1920 px). Sticky header, no header and `--lc-app-page-aside-top` as before.
+- **`lc-bottom-nav` in forced colours**: the current label is underlined (2 px) instead of bold, so selecting an item no longer changes the bar's height (0 jumps at 320, 360 and 768 px).
 - **`lc-pipeline`**: the pending node's dashed border is `--color-field-border` (3:1 and more on the surface; it was 1.60:1 light and 1.86:1 dark).
-- Docs: the *Five Destinations* story states the five-item label limits measured in 3.62 (086-n1…n3). The recipe *Docked Agent Window DE* gives the window's head `--color-background-low`, the colour of the header's column part, so the two meet in one colour (pixel rows 63 and 64 equal at 1280 and 1440 px, light and dark; fragen row 19), and *Docked Agent Window Scrolled DE* shows the same window after scrolling 600 px.
+- Docs: the *Five Destinations* story states the five-item label limits measured in 3.62. The recipe *Docked Agent Window DE* gives the window's head `--color-background-low`, the colour of the header's column part, so the two meet in one colour (the pixels on both sides of the edge equal at 1280 and 1440 px, light and dark), and *Docked Agent Window Scrolled DE* shows the same window after scrolling 600 px.
 
 ### Fixed
 
-- **Bottom-nav stories**: the phone frame no longer overhangs by 14 px at 320–375 px (086-s1); the stories' frame is `min(360px, 100%)` wide. The component was not affected.
+- **Bottom-nav stories**: the phone frame no longer overhangs by 14 px at 320–375 px; the stories' frame is `min(360px, 100%)` wide. The component was not affected.
 - **`lc-pipeline`: a pending step's label sat 6 px lower** (2 px at `size="sm"`) than the others, because its empty node grew the line. Every label now starts 8 px (sm 12 px) below its node, in every state; complete, current, warning and error steps are unchanged.
 - **`lc-pipeline` in forced colours**: the connector lines vanished (they were fills); they now draw in the system text colour (2 px, 1 px at `sm`).
 - **`lc-chat` stays at the latest message when the history or a turn resizes**: when the history narrows or gets shorter after the first render (late page padding, a drawer, a turned phone) or a turn grows on its own (an image or a Markdown block loads), a reader at the bottom stays at the bottom; at 360 px the stories ended 21–41 px short of the last turn, and a last turn growing 120 px left the reader 120 px short. A reader who scrolled up is never moved.
@@ -44,25 +44,25 @@ Chart tick labels that stay inside their card, a file picker without a drop zone
 
 ## [3.62.0] - 2026-12-18
 
-A floating alert that nothing shows through, spacing hooks that work on `lc-chat` itself, a right column whose padding you set, a named icon in `lc-description-list`, and the Markdown list faults left open in 3.61. Gap IDs: 085-s1, 085-s2, finance-intelligence fragen-2026-12-15 rows 10–14, and three bottom-nav and chat faults found in the review. No API breaks; what changes by default is named under *Changed* and *Migration*.
+A floating alert that nothing shows through, spacing hooks that work on `lc-chat` itself, a right column whose padding you set, a named icon in `lc-description-list`, and the Markdown list faults left open in 3.61. No API breaks; what changes by default is named under *Changed* and *Migration*.
 
 ### Added
 
-- **`lc-alert surface="solid"`** (`AlertSurface` = `'tint' | 'solid'`, default `'tint'`; fragen row 10, ADR-0047): for an alert that floats over scrolling content, for example the bar above the bottom nav. The variant tint is laid over the opaque `--color-floating-bar-surface` with the floating bar's shadow (hook `--lc-alert-shadow`, `none` drops it), so nothing of the page shows through: the pixels are equal over a black, a white and a striped page and at any scroll offset. A translucent `--lc-alert-bg` is laid over the surface too. Contrast on the composite, all variants, light / dark: text ≥ 11.63:1, link ≥ 4.78:1, icon ≥ 4.78:1, × on hover ≥ 8.08:1, focus ring ≥ 3.36:1. Forced colours: Canvas with the system border. Same geometry as `tint`; the default renders as before.
-- **`lc-chat` spacing hooks on the host** (fragen row 11): `--lc-chat-messages-pad-inline`, `--lc-chat-input-area-pad` and the eight other spacing hooks (`-thread-gap`, `-messages-pad-block`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-composer-pad`) now work when set on `lc-chat` or any ancestor; before, only the inner `.lc-chat` read them. `16px` gives messages 16 px inline and the input area 16 px on all sides (360 and 1280 px). Unset: 12 px as before. Use lengths with a unit (`0px`).
-- **`--lc-app-page-aside-padding-inline`** (fragen row 13): both inline paddings of the right column from 1280 px, also with `asideFill`. Default 40 px; the block padding is unchanged. At `16px` a docked tool window's head, messages and composer stand 16 px from the column's edge at 1280, 1440 and 1920 px (story *Docked Agent Window DE*; give the head the chat's surface, `--color-surface`, so the window reads as one layer). A focus ring on an element at the column's edge needs 4 px: a full-width button's ring ends 12 px inside the column at 16 px.
-- **`DescriptionListItem.iconLabel`** (fragen row 14): names the item's `icon` („von der KI berechnet“). The `lc-icon` gets `role="img"` with that `aria-label`, in the prerendered HTML, and is read before the value: „Abweichung zum Plan von der KI berechnet +12.345,00 €“ for a clickable row. Unset, empty or blank: decorative as before, the DOM unchanged. Nothing visible changes (full-page hashes with and without the label are equal, also in forced colours).
+- **`lc-alert surface="solid"`** (`AlertSurface` = `'tint' | 'solid'`, default `'tint'`): for an alert that floats over scrolling content, for example the bar above the bottom nav. The variant tint is laid over the opaque `--color-floating-bar-surface` with the floating bar's shadow (hook `--lc-alert-shadow`, `none` drops it), so nothing of the page shows through: the pixels are equal over a black, a white and a striped page and at any scroll offset. A translucent `--lc-alert-bg` is laid over the surface too. Contrast on the composite, all variants, light / dark: text ≥ 11.63:1, link ≥ 4.78:1, icon ≥ 4.78:1, × on hover ≥ 8.08:1, focus ring ≥ 3.36:1. Forced colours: Canvas with the system border. Same geometry as `tint`; the default renders as before.
+- **`lc-chat` spacing hooks on the host**: `--lc-chat-messages-pad-inline`, `--lc-chat-input-area-pad` and the eight other spacing hooks (`-thread-gap`, `-messages-pad-block`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-composer-pad`) now work when set on `lc-chat` or any ancestor; before, only the inner `.lc-chat` read them. `16px` gives messages 16 px inline and the input area 16 px on all sides (360 and 1280 px). Unset: 12 px as before. Use lengths with a unit (`0px`).
+- **`--lc-app-page-aside-padding-inline`**: both inline paddings of the right column from 1280 px, also with `asideFill`. Default 40 px; the block padding is unchanged. At `16px` a docked tool window's head, messages and composer stand 16 px from the column's edge at 1280, 1440 and 1920 px (story *Docked Agent Window DE*; give the head the chat's surface, `--color-surface`, so the window reads as one layer). A focus ring on an element at the column's edge needs 4 px: a full-width button's ring ends 12 px inside the column at 16 px.
+- **`DescriptionListItem.iconLabel`**: names the item's `icon` („von der KI berechnet“). The `lc-icon` gets `role="img"` with that `aria-label`, in the prerendered HTML, and is read before the value: „Abweichung zum Plan von der KI berechnet +12.345,00 €“ for a clickable row. Unset, empty or blank: decorative as before, the DOM unchanged. Nothing visible changes (full-page hashes with and without the label are equal, also in forced colours).
 
 ### Changed
 
-- **`lc-chat showAvatars="false"`**: a status message no longer draws a connector line (fragen row 12; no avatar column stands to connect). Icon, halo, the screen-reader prefix and `role="alert"`/`aria-live` stay. With avatars (the default) as before.
-- **`lc-bottom-nav`: the current label is emphasised by paint, not by a bold weight** (review of request 086): bold made „Dokumente“ / „Documents“ 2.7 px wider (64.0 against 61.3 px at 11 px) than its 61.6 px item, so selecting it wrapped the label and the bar jumped from 74 to 86 px. The current label now keeps the medium weight and gets a 0.03 em shadow in its own colour (about semibold, same ink, same contrast), so selecting any item no longer changes the bar's height (0 of 200 measured bars). Forced colours, which drop shadows, keep the bold label. Visible on every current bottom-nav label; no API change.
+- **`lc-chat showAvatars="false"`**: a status message no longer draws a connector line (no avatar column stands to connect). Icon, halo, the screen-reader prefix and `role="alert"`/`aria-live` stay. With avatars (the default) as before.
+- **`lc-bottom-nav`: the current label is emphasised by paint, not by a bold weight**: bold made „Dokumente“ / „Documents“ 2.7 px wider (64.0 against 61.3 px at 11 px) than its 61.6 px item, so selecting it wrapped the label and the bar jumped from 74 to 86 px. The current label now keeps the medium weight and gets a 0.03 em shadow in its own colour (about semibold, same ink, same contrast), so selecting any item no longer changes the bar's height (0 of 200 measured bars). Forced colours, which drop shadows, keep the bold label. Visible on every current bottom-nav label; no API change.
 
 ### Fixed
 
-- **`lc-markdown` lists without blank lines** (085-s1, 085-s2; chat answers and legal pages): `- a` directly followed by `1. b` opens a numbered list (it was the text „1. b“); a list right after a paragraph line ends the paragraph (it was `<br>` inside a `<ul>` inside the `<p>`), also nested and task lists; text after a list and a blank line is a paragraph (it was bare text), so it gets the `p` margins: 16 px, in a chat 6 px. The result equals the blank-line version at 360 and 1280 px. Markdown without these cases renders byte-identical (41,370 generated texts compared with 3.61: every difference is one of these cases). Closes the 3.61 *Known* entry.
-- **`lc-chat` plain-text messages start at the content edge** (review of request 086; older than 3.61): the template's whitespace around the text showed under `white-space: pre-wrap`, so the first line of every user message, agent message without Markdown and status message sat 3.8 px in from the following lines, a space stood before the streaming cursor, and one-line bubbles were 7.6 px too wide. The text is now exactly `content`, its own spaces and line breaks kept. Markdown answers are unchanged. A `#messageTemplate` has the same trap: write `<ng-container>{{ msg.content }}</ng-container>`.
-- **`lc-bottom-nav` labels no longer overlap** (review of request 086; five floating items at 320–375 px, long German labels in three-item bars): a label stays inside its item (it used to reach 4 px into each neighbour: „Documents“ overlapped „Household“ by 1.9 px at 360 px, two wrapped German compounds by 4.0–5.4 px at 320–375 px). In an item narrower than 67 px the label is 11 px. Measured over 48 stories at 320–768 px: at least 2.8 px of ink between labels (5.4 px at 150 and 200 % text), the English five-item bar at 360 px on one line, 74 px high. Items 67 px or wider with short labels render as before. Label budget: in items under 67 px one line holds about 61 px (about 9 characters, „Dokumente“ is 61.3 px); a longer label wraps, hyphenated by the page `lang`, and every item grows from 74 to 86 px. Keep labels to one short word and give a long compound a soft hyphen at the joint (`'Haushalts­übersicht'`).
+- **`lc-markdown` lists without blank lines** (chat answers and legal pages): `- a` directly followed by `1. b` opens a numbered list (it was the text „1. b“); a list right after a paragraph line ends the paragraph (it was `<br>` inside a `<ul>` inside the `<p>`), also nested and task lists; text after a list and a blank line is a paragraph (it was bare text), so it gets the `p` margins: 16 px, in a chat 6 px. The result equals the blank-line version at 360 and 1280 px. Markdown without these cases renders byte-identical (41,370 generated texts compared with 3.61: every difference is one of these cases). Closes the 3.61 *Known* entry.
+- **`lc-chat` plain-text messages start at the content edge** (older than 3.61): the template's whitespace around the text showed under `white-space: pre-wrap`, so the first line of every user message, agent message without Markdown and status message sat 3.8 px in from the following lines, a space stood before the streaming cursor, and one-line bubbles were 7.6 px too wide. The text is now exactly `content`, its own spaces and line breaks kept. Markdown answers are unchanged. A `#messageTemplate` has the same trap: write `<ng-container>{{ msg.content }}</ng-container>`.
+- **`lc-bottom-nav` labels no longer overlap** (five floating items at 320–375 px, long German labels in three-item bars): a label stays inside its item (it used to reach 4 px into each neighbour: „Documents“ overlapped its neighbour by 1.9 px at 360 px, two wrapped German compounds by 4.0–5.4 px at 320–375 px). In an item narrower than 67 px the label is 11 px. Measured over 48 stories at 320–768 px: at least 2.8 px of ink between labels (5.4 px at 150 and 200 % text), the English five-item bar at 360 px on one line, 74 px high. Items 67 px or wider with short labels render as before. Label budget: in items under 67 px one line holds about 61 px (about 9 characters, „Dokumente“ is 61.3 px); a longer label wraps, hyphenated by the page `lang`, and every item grows from 74 to 86 px. Keep labels to one short word and give a long compound a soft hyphen at the joint (`'Bauprojekt­übersicht'`).
 
 ### Compatibility
 
@@ -74,38 +74,38 @@ A floating alert that nothing shows through, spacing hooks that work on `lc-chat
 
 ### Known
 
-- `lc-bottom-nav`, five items at 360 px: „Household“ and „Documents“ sit 2.8 px apart (about one word space at 11 px; icons and pills separate the items). At 320 px an English label without a hyphenation dictionary breaks „Househol|d“ (legible, no overlap), and a long raw compound without a soft hyphen breaks wherever the browser's dictionary lacks it, two such neighbours 2–4 px apart. Shorten five-item labels or add soft hyphens (label budget above).
+- `lc-bottom-nav`, five items at 360 px: „Documents“ and its nine-letter neighbour sit 2.8 px apart (about one word space at 11 px; icons and pills separate the items). At 320 px an English label without a hyphenation dictionary breaks before its last letter (legible, no overlap), and a long raw compound without a soft hyphen breaks wherever the browser's dictionary lacks it, two such neighbours 2–4 px apart. Shorten five-item labels or add soft hyphens (label budget above).
 
 ## [3.61.0] - 2026-12-16
 
-The pieces for finance-intelligence's agent window and supplier costs and for life-os's statement import: a stop button and a footer per message in `lc-chat`, a right column that fills the viewport and a bar above the bottom nav in the shell, a current row in `lc-table`, per-file states in `lc-file-upload`, the new `lc-month-grid`, nested Markdown lists, and three fixes from the 084 backlog. Gap IDs: datenlandkarte-prove-2026-12-12 rows 1–2, kosten-prove-2026-12-14 row 1, fragen-2026-12-15 rows 2–9, ST-1…ST-9, 084-B1…B3. No API breaks; three deliberate default changes are named under *Changed* and *Migration*.
+The pieces for a chat with an assistant, a page of supplier costs and a file import: a stop button and a footer per message in `lc-chat`, a right column that fills the viewport and a bar above the bottom nav in the shell, a current row in `lc-table`, per-file states in `lc-file-upload`, the new `lc-month-grid`, nested Markdown lists, and three fixes. No API breaks; three deliberate default changes are named under *Changed* and *Migration*.
 
 ### Added
 
-- **`lc-month-grid`** (ST-2, entry `@lifecorner/angular-ui-kit/month-grid`): the twelve months of a year as buttons, each with a state as a shape and a word (covered: dot, missing: ring on a dashed cell, before tracking: dash, neutral). Names read „März 2026, fehlt“ (short stand-alone month names per `locale`; German „März“, „Sept.“). 3, 6 or 12 columns by the container's width (360 px: 3 × 104 px, cells at least 45 px high; 200 % text: still 3 × 88 px, no overflow; 1024 px: 12 × 75 px), one Tab stop with arrow keys, `monthClick`, `stateLabels`, `locale`. All 12 cells are prerendered; forced colours keep the shapes in system colours.
-- **`lc-chat`** (fragen rows 4–5, 8–9): `stoppable` + `stopLabel` + `stopRequest` (while a reply streams, the send button turns into a stop button in its place and size, a 12 px square, enabled also with an empty field; Enter then sends nothing and keeps the text), the template `#messageFooter` under every finished message (never under a status or an empty message, not read by the live region), `actionSize` (`'touch'`: send, attach and stop are 44 px below 1024 px and 32 px from there, `'lg'`: 44 px everywhere; default `'sm'`, 32 px), `characterCountFrom` (default 0.8 as before; `0.9` with 4,000 characters shows the counter from 3.600), and the hooks `--lc-chat-content-*` for headings, lists and tables in a message.
-- **`lc-app-page asideFill`** + `--lc-app-page-aside-top` (fragen): from 1280 px the named right column sticks below the header and fills the viewport (from 64 px to the viewport's bottom, also after scrolling the page by 1000 px), its last child (a chat) takes the free height; below 1280 px nothing changes.
-- **`lc-app-shell [shell-bottom-bar]`** + `--lc-app-shell-bottom-bar-bg` and `-radius` (ST-6, fragen): a bar 8 px above the bottom nav, added to the clearance (the content ends above it), also without a nav; bottom toasts end 16 px above it (360 px: the bar's top 299.5 px from the bottom, at 200 % text 581 px; 768 px: 180.5 / 420 px).
-- **`lc-table currentRowKey`** (kosten-prove row 1): with an `idKey`, the row with that key gets `aria-current="true"` and a 3 px `--color-primary-600` bar at its start (right in RTL, `Highlight` in forced colours); one row at a time, it follows sorting, filtering and paging, and an unknown key marks nothing. Without the input the DOM is as before.
-- **`lc-file-upload`** (ST-1, ST-3, ST-5, ST-6, ST-7): `fileStates` (per file a `state` of waiting, uploading, reading, done or failed, an optional `progress` and a `message`, shown as a word, a bar and a count line „1 von 5 fertig, 1 fehlgeschlagen“) with `stateLabels`, a retry button per failed file (`fileRetry`, 44 px hit area), `showRejections` + `rejectionLabels` (a rejected file names itself and its reason in the zone), `maxFiles`, `rejectEmptyFiles`, `showRestrictions` (`false` drops the accept and size lines and leaves them out of the zone's name), a public `open()` for your own button, and `{name}` in `removeFileAriaLabel`.
-- `lc-switch describedBy` (datenlandkarte row 2: the switch's `aria-describedby` points at your sentence, after the help text), `lc-toolbar inset` (fragen, ADR-0047: `false` aligns the toolbar's title with the page title and the cards), `lc-drawer [drawer-header-end]` (fragen: an action in the header beside the ×, wrapping under the heading at 360 px), `lc-next-step-card secondaryDisabled` + `secondaryDisabledReason` (ST-9: the reason is the button's tooltip; a disabled secondary emits nothing), `ICON_ARROW_UP` (datenlandkarte row 1; `provideLcIcons` no longer loads the whole set for `arrow-up`; 159 constants).
+- **`lc-month-grid`** (entry `@lifecorner/angular-ui-kit/month-grid`): the twelve months of a year as buttons, each with a state as a shape and a word (covered: dot, missing: ring on a dashed cell, before tracking: dash, neutral). Names read „März 2026, fehlt“ (short stand-alone month names per `locale`; German „März“, „Sept.“). 3, 6 or 12 columns by the container's width (360 px: 3 × 104 px, cells at least 45 px high; 200 % text: still 3 × 88 px, no overflow; 1024 px: 12 × 75 px), one Tab stop with arrow keys, `monthClick`, `stateLabels`, `locale`. All 12 cells are prerendered; forced colours keep the shapes in system colours.
+- **`lc-chat`**: `stoppable` + `stopLabel` + `stopRequest` (while a reply streams, the send button turns into a stop button in its place and size, a 12 px square, enabled also with an empty field; Enter then sends nothing and keeps the text), the template `#messageFooter` under every finished message (never under a status or an empty message, not read by the live region), `actionSize` (`'touch'`: send, attach and stop are 44 px below 1024 px and 32 px from there, `'lg'`: 44 px everywhere; default `'sm'`, 32 px), `characterCountFrom` (default 0.8 as before; `0.9` with 4,000 characters shows the counter from 3.600), and the hooks `--lc-chat-content-*` for headings, lists and tables in a message.
+- **`lc-app-page asideFill`** + `--lc-app-page-aside-top`: from 1280 px the named right column sticks below the header and fills the viewport (from 64 px to the viewport's bottom, also after scrolling the page by 1000 px), its last child (a chat) takes the free height; below 1280 px nothing changes.
+- **`lc-app-shell [shell-bottom-bar]`** + `--lc-app-shell-bottom-bar-bg` and `-radius`: a bar 8 px above the bottom nav, added to the clearance (the content ends above it), also without a nav; bottom toasts end 16 px above it (360 px: the bar's top 299.5 px from the bottom, at 200 % text 581 px; 768 px: 180.5 / 420 px).
+- **`lc-table currentRowKey`**: with an `idKey`, the row with that key gets `aria-current="true"` and a 3 px `--color-primary-600` bar at its start (right in RTL, `Highlight` in forced colours); one row at a time, it follows sorting, filtering and paging, and an unknown key marks nothing. Without the input the DOM is as before.
+- **`lc-file-upload`**: `fileStates` (per file a `state` of waiting, uploading, reading, done or failed, an optional `progress` and a `message`, shown as a word, a bar and a count line „1 von 5 fertig, 1 fehlgeschlagen“) with `stateLabels`, a retry button per failed file (`fileRetry`, 44 px hit area), `showRejections` + `rejectionLabels` (a rejected file names itself and its reason in the zone), `maxFiles`, `rejectEmptyFiles`, `showRestrictions` (`false` drops the accept and size lines and leaves them out of the zone's name), a public `open()` for your own button, and `{name}` in `removeFileAriaLabel`.
+- `lc-switch describedBy` (the switch's `aria-describedby` points at your sentence, after the help text), `lc-toolbar inset` (`false` aligns the toolbar's title with the page title and the cards), `lc-drawer [drawer-header-end]` (an action in the header beside the ×, wrapping under the heading at 360 px), `lc-next-step-card secondaryDisabled` + `secondaryDisabledReason` (the reason is the button's tooltip; a disabled secondary emits nothing), `ICON_ARROW_UP` (`provideLcIcons` no longer loads the whole set for `arrow-up`; 159 constants).
 
 ### Changed
 
 - `lc-chat`: counter numbers follow `locale` (default `de-DE`): „3.612 von 4.000 Zeichen“ (was „3612 von 4000“).
-- `lc-next-step-card actionsLayout="stacked"` with the built-in actions: the primary (or link) action comes first and the secondary below it (ST-8), as `actionsStyle="equal"` already did. Both are 291 × 48.5 px at 360 px.
+- `lc-next-step-card actionsLayout="stacked"` with the built-in actions: the primary (or link) action comes first and the secondary below it, as `actionsStyle="equal"` already did. Both are 291 × 48.5 px at 360 px.
 - `FileUploadRejectionCode` gains `'empty'` and `'count'`; they are only emitted with `rejectEmptyFiles` and `maxFiles`.
-- Docs: the MCP shows `ListItem`'s inherited `busy`, `disabledReason` and `tooltip` (ST-4); the `lc-next-step-card` input docs say that `[slot='actions']` replaces the built-in actions.
+- Docs: the MCP shows `ListItem`'s inherited `busy`, `disabledReason` and `tooltip`; the `lc-next-step-card` input docs say that `[slot='actions']` replaces the built-in actions.
 
 ### Fixed
 
-- **`lcTooltip` stays inside the viewport** (084-B1): at 360 px and 200 % text the first tooltip of *On Icon Buttons* ended 3.1 px past the right edge, now 0.4 px inside; a tooltip that fits is not moved (hash-identical at 100 %).
-- **`lc-empty-state iconTone="primary"`** (084-B2): the circle is 48 px at every text size (it was 96 px at 200 % around a 24 px icon); identical at 100 %.
-- **The package no longer ships the style specs** (084-B3): 462 → 451 files before the new entry (454 with it); `./styles` and `./styles/*` stay exported.
+- **`lcTooltip` stays inside the viewport**: at 360 px and 200 % text the first tooltip of *On Icon Buttons* ended 3.1 px past the right edge, now 0.4 px inside; a tooltip that fits is not moved (hash-identical at 100 %).
+- **`lc-empty-state iconTone="primary"`**: the circle is 48 px at every text size (it was 96 px at 200 % around a 24 px icon); identical at 100 %.
+- **The package no longer ships the style specs**: 462 → 451 files before the new entry (454 with it); `./styles` and `./styles/*` stay exported.
 - **`lc-chat`**: sending with the button no longer leaves the focus on `<body>`; it moves to the field.
-- **`lc-chat` and `lc-markdown` tables** (fragen row 6): a Markdown table in a message keeps its columns and scrolls inside the bubble (the bubble's `word-break` had squeezed it to 276 px and cut words: „Beratun-g“); now 367 px in a 276 px column at 360 px. A wrapper that scrolls is a tab stop with a 2 px inset ring (WCAG 2.1.1; 4.37:1 light, 9.13:1 dark); a table that fits is unchanged. A table that widens on its own (a font swap, an image) turns its wrapper into a tab stop too. In chat, figures in right-aligned columns stay on one line („1,20 Mio. €“ was three lines at 360 px).
+- **`lc-chat` and `lc-markdown` tables**: a Markdown table in a message keeps its columns and scrolls inside the bubble (the bubble's `word-break` had squeezed it to 276 px and cut words: „Beratun-g“); now 367 px in a 276 px column at 360 px. A wrapper that scrolls is a tab stop with a 2 px inset ring (WCAG 2.1.1; 4.37:1 light, 9.13:1 dark); a table that fits is unchanged. A table that widens on its own (a font swap, an image) turns its wrapper into a tab stop too. In chat, figures in right-aligned columns stay on one line („1,20 Mio. €“ was three lines at 360 px).
 - **`lc-markdown` task lists** (WCAG 4.1.2): each checkbox is named by its item's text through `aria-labelledby` („Write documentation“, „Completed item“); it was nameless (axe `aria-toggle-field-name` on 4 + 3 + 4 checkboxes in *Default*, *GFM Features*, *Compact*). State and disabled as before, links in the label stay links, ids are unique per instance, with `sanitize=false` too.
-- **`lc-markdown` nested lists** (fragen AC-16, the agent window's model output): a list line indented two or more spaces under an item (a tab counts four) is now a list inside that item, `ul` or `ol` by its own marker, task items included; markers disc › circle › square, indent 24 px (chat 17.5 px). It rendered as literal „- davon …“ text after the list. Markdown without an indented list line renders byte-identical.
+- **`lc-markdown` nested lists** (for example in a model's answer): a list line indented two or more spaces under an item (a tab counts four) is now a list inside that item, `ul` or `ol` by its own marker, task items included; markers disc › circle › square, indent 24 px (chat 17.5 px). It rendered as literal „- davon …“ text after the list. Markdown without an indented list line renders byte-identical.
 - **`lc-chat` live region**: a Markdown message is read without its syntax („IT-Kosten“, not „## IT-Kosten“; no `**`, `|` or link URLs); plain messages as before.
 
 ### Compatibility
@@ -124,11 +124,11 @@ The pieces for finance-intelligence's agent window and supplier costs and for li
 
 ## [3.60.1] - 2026-12-12
 
-Cards, gutters, page headers and buttons keep their width for the text on a phone with large text, and toolbar actions, card titles, badges, header actions, KPI changes and the text of empty states stay inside their component. Gap IDs: life-os G-WP6, G-WP7. No API breaks; nothing changes at 100 % text except where something ran out of its component.
+Cards, gutters, page headers and buttons keep their width for the text on a phone with large text, and toolbar actions, card titles, badges, header actions, KPI changes and the text of empty states stay inside their component. No API breaks; nothing changes at 100 % text except where something ran out of its component.
 
 ### Fixed
 
-- **Padding at large text on a phone** (life-os G-WP6 and G-WP7, website waitlist pages): below 481 px the `--lc-density-padding-*` steps stop at their px value (`min(1.5rem, 24px)`), so `lc-card` padding, the `lc-container` gutter and every other inset on these tokens no longer double at 200 % text. Gaps keep following the text. Text column of an `lc-card padding="lg"` in an `lc-container` at 200 % text:
+- **Padding at large text on a phone**: below 481 px the `--lc-density-padding-*` steps stop at their px value (`min(1.5rem, 24px)`), so `lc-card` padding, the `lc-container` gutter and every other inset on these tokens no longer double at 200 % text. Gaps keep following the text. Text column of an `lc-card padding="lg"` in an `lc-container` at 200 % text:
 
   | Density | 360 px | 320 px |
   |---|---|---|
@@ -137,7 +137,7 @@ Cards, gutters, page headers and buttons keep their width for the text on a phon
 
   An `lc-page-header size="title"` heading such as „Nachricht gesendet“ now stays inside the card in WebKit at 320 px (it ended 13 px past it), and a field in an `lc-next-step-card` is 259 px wide at 360 px (was 163). `lc-page-header` `compact`, `secondary` and `comfortable`, the `lc-toolbar` `density` steps and the soft `lc-next-step-card` stop at their px value too. CSS only, so it holds in prerendered HTML.
 - **`lc-card truncateTitle` with a badge** (WCAG 1.4.4): at 200 % text on a phone the badge left the title 24 px, or nothing in `comfortable`. The title now takes its own line under the icon and keeps 176 / 160 px beside the badge at 360 px; a badge that doesn't fit wraps under it.
-- **Side padding of `lc-button` and `a[lcButton]`** (G-WP7): below 481 px it stops at 8 / 12 / 16 / 24 px (`xs` to `lg`). At 200 % text an `lg` button had 96 px of padding and broke „Startseit / e“; „Zur Startseite“ now takes two lines at 360 px (was three) and „Eintragen“ one at 320 px. The height keeps following the text; `iconOnly`, `inline`, `flush`, `row` and the split button are unchanged.
+- **Side padding of `lc-button` and `a[lcButton]`**: below 481 px it stops at 8 / 12 / 16 / 24 px (`xs` to `lg`). At 200 % text an `lg` button had 96 px of padding and broke „Startseit / e“; „Zur Startseite“ now takes two lines at 360 px (was three) and „Eintragen“ one at 320 px. The height keeps following the text; `iconOnly`, `inline`, `flush`, `row` and the split button are unchanged.
 - **`lc-toolbar` with `wrap`** (the default; WCAG 1.4.4): the start and end groups wrap inside the toolbar too. At 200 % text on a 360 px phone two actions ended up to 123 px past it and scrolled the page by 91 px, and a footer inside a card cut "Save" by 41 px; now every control stays inside.
 - **`lc-card` title** (WCAG 1.4.4): at large text a word wider than its line breaks inside the card, from 12 letters with a hyphen in the page's `lang`. At 200 % text on a 360 px phone "Service management" ended 40 px past a link card, and „Zuordnung“ lay on the chevron of a collapsible one; both words now stay whole there, because the title takes the line under the icon.
 - **`lc-card` head with a badge, a header action or the chevron** (WCAG 1.4.4): from 125 % text size (a 20 px root) and at every width, icon, title, action and chevron wrap inside the head where they don't fit on one line, and the badge wraps under the title. At 200 % text on a 360 px phone a badge ended up to 188 px past the card and an action lay up to 52 px over the title; on a 1280 px page a badge still ended 75 px past it. The chevron stays at the end of the title's line, or of the action's line if there is one. No input needed; `headerActionWrap` keeps doing this at every text size.
@@ -157,15 +157,15 @@ Cards, gutters, page headers and buttons keep their width for the text on a phon
 
 ## [3.60.0] - 2026-12-11
 
-Focus methods for the timeline and the page header, a list that keeps its chevron room, a responsive full-width button, a switch label on the side it says, a card head whose chevron stays on its line, a taller horizon so the sun's ring shows whole, and readable controls on `lc-hero` bands. Gap IDs: life-os G-WP1, G-WP3; finance-intelligence services row 1; finligence services-prove rows 1 and 2, datenlandkarte-prove row 1, datenlandkarte-build row 1; 082-n1, 082-n2, form-datepicker--time-de placement. No API breaks; one visual change to check (the switch label side, see Compatibility).
+Focus methods for the timeline and the page header, a list that keeps its chevron room, a responsive full-width button, a switch label on the side it says, a card head whose chevron stays on its line, a taller horizon so the sun's ring shows whole, and readable controls on `lc-hero` bands. No API breaks; one visual change to check (the switch label side, see Compatibility).
 
 ### Added
 
-- **`lc-timeline.focusItem(idOrIndex)`**, **`lc-page-header.focusTitle()`** (ADR-0009): move the focus to an item's or the page's title heading (`tabindex="-1"`, no tab stop) after the next render, e.g. after „Mehr anzeigen“ or „Erneut versuchen“; in a `selectable` timeline to the item's button.
-- **`lc-list` input `reserveChevron`** (finance-intelligence services row 1): with `showChevron`, plain rows keep the chevron's room, so mixed link and plain rows end their amounts on one edge (measured Δ 0 at 360 and 1280 px; was 32 px). Default `false`.
-- **`DescriptionListItem.termLines`** (finligence datenlandkarte-build row 1): muted 12/16 px lines under the term inside the `dt` (5.84:1 light, 7.31:1 dark); value and `<time>` unchanged.
-- **`fullWidth="mobile"`** on `lc-button` and `a[lcButton]` (`ButtonFullWidth`; life-os G-WP1): full width below 481 px (328 of 328 px at 360, 448 of 448 at 480), natural from 481 px; CSS only, so it holds in prerendered HTML.
-- **Hook `--lc-btn-flush-min-height`** (finligence services-prove row 2): the flush link's minimum height (default 44 px, floor 24 px). `0` → as high as its text and block padding (sm 33.5 px, md 40), 2 px below a bordered button; as high as that button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size.
+- **`lc-timeline.focusItem(idOrIndex)`**, **`lc-page-header.focusTitle()`**: move the focus to an item's or the page's title heading (`tabindex="-1"`, no tab stop) after the next render, e.g. after „Mehr anzeigen“ or „Erneut versuchen“; in a `selectable` timeline to the item's button.
+- **`lc-list` input `reserveChevron`**: with `showChevron`, plain rows keep the chevron's room, so mixed link and plain rows end their amounts on one edge (measured Δ 0 at 360 and 1280 px; was 32 px). Default `false`.
+- **`DescriptionListItem.termLines`**: muted 12/16 px lines under the term inside the `dt` (5.84:1 light, 7.31:1 dark); value and `<time>` unchanged.
+- **`fullWidth="mobile"`** on `lc-button` and `a[lcButton]` (`ButtonFullWidth`): full width below 481 px (328 of 328 px at 360, 448 of 448 at 480), natural from 481 px; CSS only, so it holds in prerendered HTML.
+- **Hook `--lc-btn-flush-min-height`**: the flush link's minimum height (default 44 px, floor 24 px). `0` → as high as its text and block padding (sm 33.5 px, md 40), 2 px below a bordered button; as high as that button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size.
 
 ### Changed
 
@@ -173,11 +173,11 @@ Focus methods for the timeline and the page header, a list that keeps its chevro
 
 ### Fixed
 
-- **`lc-switch` label side** (finligence services-prove row 1): `labelPosition="right"` (default) now draws the label after the track (it was before it; `"left"` keeps the 3.59 look), `"left"` before; RTL mirrors, the checked thumb stays in the track in RTL; forced colours show a `CanvasText` track and `Highlight` when checked.
-- **Card head with `headerActionWrap` + `collapsible`** (finligence datenlandkarte-prove row 1): the chevron stays on the action's line at the inline end (never alone on a line); head 45–86 px at 360–1280.
-- **`.lc-horizon` minimum height** (life-os G-WP3): land + r + 47 px (was + 22), so the sun's outer ring shows whole (ring top at least 1 px on five stories at 360, 1024, 1280 and 1920 px); blocks at the minimum grow 25 px.
-- **Controls on `lc-hero` bands** (082-n1, WCAG 1.4.3 / 1.4.11): `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the select, combobox and datepicker panels take the band ink and light palette as the 3.59 fields (texts at least 4.58:1 on dark bands, 10.57:1 on pastels; switch track with a 1 px ink ring).
-- Docs (stories): raw colours use tokens, except where a story shows a user-supplied colour (082-n2); the `form-datepicker--time-de` story no longer places its time list differently on each load (it ran in a padded canvas that arrived late; the story now sets its own padding). The component was not affected.
+- **`lc-switch` label side**: `labelPosition="right"` (default) now draws the label after the track (it was before it; `"left"` keeps the 3.59 look), `"left"` before; RTL mirrors, the checked thumb stays in the track in RTL; forced colours show a `CanvasText` track and `Highlight` when checked.
+- **Card head with `headerActionWrap` + `collapsible`**: the chevron stays on the action's line at the inline end (never alone on a line); head 45–86 px at 360–1280.
+- **`.lc-horizon` minimum height**: land + r + 47 px (was + 22), so the sun's outer ring shows whole (ring top at least 1 px on five stories at 360, 1024, 1280 and 1920 px); blocks at the minimum grow 25 px.
+- **Controls on `lc-hero` bands** (WCAG 1.4.3 / 1.4.11): `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the select, combobox and datepicker panels take the band ink and light palette as the 3.59 fields (texts at least 4.58:1 on dark bands, 10.57:1 on pastels; switch track with a 1 px ink ring).
+- Docs (stories): raw colours use tokens, except where a story shows a user-supplied colour; the `form-datepicker--time-de` story no longer places its time list differently on each load (it ran in a padded canvas that arrived late; the story now sets its own padding). The component was not affected.
 
 ### Compatibility
 
@@ -187,33 +187,33 @@ Focus methods for the timeline and the page header, a list that keeps its chevro
 
 ## [3.59.0] - 2026-12-09
 
-A legal footer in one row, a FAQ disclosure that works without JavaScript, readable text and focus rings on `lc-hero` bands, a header tab order that follows its rows, avatars that announce and show their status, and property lists instead of `transition: all`. Gap IDs: life-os kit-gap-footer-row, G-OP28, life-os UX review 2026-12-08 (header), 080-s1…s3, 054-n2, 080-n1, review 082 O-2, O2a, N-2, N-3, N-4, N-5, N-6, X-1, observations 9 and 13, T-1. No API breaks.
+A legal footer in one row, a FAQ disclosure that works without JavaScript, readable text and focus rings on `lc-hero` bands, a header tab order that follows its rows, avatars that announce and show their status, and property lists instead of `transition: all`. No API breaks.
 
-**What life-os gets:** the footer row (`lc-footer layout="row"`), `lc-disclosure` for the FAQ, readable text and visible focus rings on the one-pager hero, the header tab order. **What every consumer gets:** no `transition: all`, status avatars with an accessible name and a visible status shape, a shorter and aligned `lc-textarea` footer. Check the visual baselines of forms with a textarea and of screens with status avatars (see Compatibility).
+**For a website:** the footer row (`lc-footer layout="row"`), `lc-disclosure` for the FAQ, readable text and visible focus rings on the hero, the header tab order. **For every app:** no `transition: all`, status avatars with an accessible name and a visible status shape, a shorter and aligned `lc-textarea` footer. Check the visual baselines of forms with a textarea and of screens with status avatars (see Compatibility).
 
 ### Added
 
-- **`lc-footer layout="row"`** (`FooterLayout`; life-os kit-gap-footer-row, one-pager footer): the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`; the copyright at the end of the row from 768 px, below the links on narrower screens. Four German links: 77 px high from 768 to 1600 px, at 360 px three links + LinkedIn + copyright (147 px); 44 px targets, `rel`, `current` and the external hint as in the columns; inline padding is the header's gutter (`--lc-density-padding-md` up to 768 px, `--lc-density-padding-lg` from 769 px), so the first link and the copyright start at the logo's x at every width (16 / 24 px; with the hooks at 20 / 40 px: 20 at 360 and 768, 40 at 769 and 1280). CSS only, so prerendered HTML is final; no sideways scroll at 320 / 360 px and 200 % text. `compact` doesn't apply to the row.
-- **`lc-disclosure` and `lc-disclosure-group`** (`@lifecorner/angular-ui-kit/disclosure`; life-os G-OP28, website FAQ): a question and its answer on a native `<details>` / `<summary>` that open and close without JavaScript, also in prerendered HTML (click, Enter and Space in WebKit 27.2 and Chromium 156 with JavaScript off). Inputs `summary` (required), `headingLevel` (`3`: the question is an `h1`–`h6` inside the summary, its accessible name), `open` (`false`, renders `<details open>`), `variant` (`'outlined'` | `'plain'`), `size` (`'sm'` | `'md'` | `'lg'`); the group (`variant`) draws one card with 1 px dividers, items stay independent. The look of `lc-accordion`: summary 45.5 / 50.5 / 61.5 px high (at least 44), question 17.73:1 light / 15.85 dark, answer and chevron 7.55 / 11.15, focus ring 4.36 / 9.12, forced colours `Highlight`; the chevron turns in CSS, no transition on load or with reduced motion; long German words wrap at 360 px and hyphenate with `lang` (question and answer). Hook `--lc-disclosure-border`. `lc-accordion` is unchanged.
+- **`lc-footer layout="row"`** (`FooterLayout`, the footer of a landing page): the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`; the copyright at the end of the row from 768 px, below the links on narrower screens. Four German links: 77 px high from 768 to 1600 px, at 360 px three links + LinkedIn + copyright (147 px); 44 px targets, `rel`, `current` and the external hint as in the columns; inline padding is the header's gutter (`--lc-density-padding-md` up to 768 px, `--lc-density-padding-lg` from 769 px), so the first link and the copyright start at the logo's x at every width (16 / 24 px; with the hooks at 20 / 40 px: 20 at 360 and 768, 40 at 769 and 1280). CSS only, so prerendered HTML is final; no sideways scroll at 320 / 360 px and 200 % text. `compact` doesn't apply to the row.
+- **`lc-disclosure` and `lc-disclosure-group`** (`@lifecorner/angular-ui-kit/disclosure`, website FAQ): a question and its answer on a native `<details>` / `<summary>` that open and close without JavaScript, also in prerendered HTML (click, Enter and Space in WebKit 27.2 and Chromium 156 with JavaScript off). Inputs `summary` (required), `headingLevel` (`3`: the question is an `h1`–`h6` inside the summary, its accessible name), `open` (`false`, renders `<details open>`), `variant` (`'outlined'` | `'plain'`), `size` (`'sm'` | `'md'` | `'lg'`); the group (`variant`) draws one card with 1 px dividers, items stay independent. The look of `lc-accordion`: summary 45.5 / 50.5 / 61.5 px high (at least 44), question 17.73:1 light / 15.85 dark, answer and chevron 7.55 / 11.15, focus ring 4.36 / 9.12, forced colours `Highlight`; the chevron turns in CSS, no transition on load or with reduced motion; long German words wrap at 360 px and hyphenate with `lang` (question and answer). Hook `--lc-disclosure-border`. `lc-accordion` is unchanged.
 - **`[hero-surface]`** on an element in `lc-hero` that paints its own surface: its buttons get the surface ring (below).
 - **`lc-avatar` input `statusLabels`** (`Partial<AvatarStatusLabels>`, default `{}` over `DEFAULT_AVATAR_STATUS_LABELS`): the words announced after the name; German `{ online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' }`.
-- Repository only: `tools/agents/webkit-check.mjs` (focus and load checks in WebKit and Chromium) and `tools/agents/story-shots.mjs --full` (review 082 T-1: the viewport grows to the content height before a plain capture; full-page shots are identical between runs, 30 of 30).
+- Repository only: `tools/agents/webkit-check.mjs` (focus and load checks in WebKit and Chromium) and `tools/agents/story-shots.mjs --full` (the viewport grows to the content height before a plain capture; full-page shots are identical between runs, 30 of 30).
 
 ### Fixed
 
-- **Focus rings in `lc-hero`** (080-s1…s3, WCAG 2.4.7 / 1.4.11): on the band (body, `[hero-footer]`) every non-inverse variant now gets the 3.58.1 band ring (band ink over a 3 px white gap: white at least 4.58:1 on the dark bands, neutral-800 at least 10.57 on the pastels, gap at least 4.61 on the fills); `warning` a white outline over #111827 (7.85 on the fill); in `[hero-media]`, `lc-card`, `lc-next-step-card` and `[hero-surface]` a two-tone ring #111827 over white (17.73 on a white card, white at least 15 on the dark card, at least 4.58 on the band). Before: 1.05–2.03:1, and 1:1 for a primary button on a white card. Forced colours: `Highlight`.
-- **Text and fields on `lc-hero` bands** (review 082 O-2 and O2a, WCAG 1.4.3 / 1.4.11): outline, ghost and link buttons and the label, helper, error and counter of `lc-input` take the band's ink (white on the dark bands, neutral-800 on `variant="light"`), in both themes: on aurora outline 8.17:1 (on the band's glass), ghost, link and texts 6.21, at least 4.58 on the dark bands and 12.03 on the pastels; hover: outline as an inverted pill (17.73 / 14.67), ghost on the glass, link underlined; pressed outline and ghost take the light pressed look (7.85); an `lc-input` on a band takes the light field (fill at least 4.38 on the dark bands, border at least 3.48 on the pastels). Before: 1.00–2.85:1. `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` too: labels, legends, help, errors, the counter and the required `*` in the ink (6.21 on aurora, at least 4.58 on the dark bands, 12.03 on the pastels), the fields and boxes in the light palette (white fill 6.21 on aurora, `lc-select` 5.94; border 3.96 on the pastel band), a checked box or radio with an ink border, also with an error, and its focus ring in the ink (6.21 / 12.03; forced colours `Highlight`). Before: 1.00–1.08:1 on the dark bands in the light theme, up to 4.22 in the dark theme. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` nothing changes; `--lc-button-*` hooks still win.
-- **`lc-header` tab order with `navItems` below 1024 px** (life-os UX review, WCAG 2.4.3): logo, end slot, then the nav row, as shown (was logo, nav, end). The nav is rendered twice and CSS shows one per width; the hidden copy is out of the tab order and the accessibility tree. From 1024 px unchanged; `[slot=middle]` stays on row 1 before the end group below 1024 px.
+- **Focus rings in `lc-hero`** (WCAG 2.4.7 / 1.4.11): on the band (body, `[hero-footer]`) every non-inverse variant now gets the 3.58.1 band ring (band ink over a 3 px white gap: white at least 4.58:1 on the dark bands, neutral-800 at least 10.57 on the pastels, gap at least 4.61 on the fills); `warning` a white outline over #111827 (7.85 on the fill); in `[hero-media]`, `lc-card`, `lc-next-step-card` and `[hero-surface]` a two-tone ring #111827 over white (17.73 on a white card, white at least 15 on the dark card, at least 4.58 on the band). Before: 1.05–2.03:1, and 1:1 for a primary button on a white card. Forced colours: `Highlight`.
+- **Text and fields on `lc-hero` bands** (WCAG 1.4.3 / 1.4.11): outline, ghost and link buttons and the label, helper, error and counter of `lc-input` take the band's ink (white on the dark bands, neutral-800 on `variant="light"`), in both themes: on aurora outline 8.17:1 (on the band's glass), ghost, link and texts 6.21, at least 4.58 on the dark bands and 12.03 on the pastels; hover: outline as an inverted pill (17.73 / 14.67), ghost on the glass, link underlined; pressed outline and ghost take the light pressed look (7.85); an `lc-input` on a band takes the light field (fill at least 4.38 on the dark bands, border at least 3.48 on the pastels). Before: 1.00–2.85:1. `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` too: labels, legends, help, errors, the counter and the required `*` in the ink (6.21 on aurora, at least 4.58 on the dark bands, 12.03 on the pastels), the fields and boxes in the light palette (white fill 6.21 on aurora, `lc-select` 5.94; border 3.96 on the pastel band), a checked box or radio with an ink border, also with an error, and its focus ring in the ink (6.21 / 12.03; forced colours `Highlight`). Before: 1.00–1.08:1 on the dark bands in the light theme, up to 4.22 in the dark theme. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` nothing changes; `--lc-button-*` hooks still win.
+- **`lc-header` tab order with `navItems` below 1024 px** (WCAG 2.4.3): logo, end slot, then the nav row, as shown (was logo, nav, end). The nav is rendered twice and CSS shows one per width; the hidden copy is out of the tab order and the accessibility tree. From 1024 px unchanged; `[slot=middle]` stays on the first row before the end group below 1024 px.
 - **`lc-header contextPlacement="below"` focus order up to 640 px** (pre-existing since 3.33, WCAG 2.4.3): title, account menu, then the context row, as shown (was title, context, account menu). The context button is rendered twice and CSS shows one; `focusContext()` focuses the visible one. From 641 px unchanged.
-- **`lc-avatar` status in the accessible name** (review 082 observation 13, WCAG 1.3.1 / 4.1.2): an avatar with a `status` is now named „David Park, online“. The dot carried its own label inside the `role="img"` box, so the status was never announced (axe `aria-prohibited-attr`); the dot is now `aria-hidden`. With `decorative` the avatar stays hidden: put the status into the control's own name. `ariaLabel()` still returns the name alone. A word left out of `statusLabels` or given as `undefined`, `''` or only spaces keeps the English default; the same now holds for `lc-state-strip` `stateLabels` (review 082 N-6; before, „…, undefined“ or „…, “ was announced).
-- **`lc-avatar` status dot** (review 082 X-1, WCAG 1.4.1 / 1.4.11): the dot now shows whole (the disc clipped it, at lg to a 4.5 px sliver), is a little larger (xs–xl 8 / 10 / 12 / 14 / 18 px, was 6 / 8 / 10 / 12 / 16) and has a shape per status: online solid, away crescent, busy a bar, offline hollow, also in forced colours. Against its ring (`--color-surface`): light online 5.29:1 (was 2.72), away 6.02 (was 2.25), busy 8.39, offline 5.83; dark 8.40 / 7.65 / 8.68 / 6.70.
-- **`lc-textarea` helper text and error** (review 082 N-3, N-4 and observation 9, pre-existing): the text now sits 1 px below the footer top in every `lc-textarea`, as in `lc-input`. Beside the character counter it starts on the counter's top (it sat 5 px lower on a 16 px page and 2 / 6 px lower inside an `lc-hero` at 360 / 1280 px); without a counter it sat 6 px below the footer top. The footer row is as high as the counter's line, 18 px on the page and 19.19 in a hero (was 24, 22.39 and 28.8), so a textarea with a helper or error is 6 px shorter on a 16 px page (up to 9.6 px in a hero). The footer (helper, error, counter) now sits 4 px below the field, as in `lc-input` (was 8); the label keeps its 8 px. Colours, ids, `role="alert"` and `aria-describedby` are unchanged; no new class.
+- **`lc-avatar` status in the accessible name** (WCAG 1.3.1 / 4.1.2): an avatar with a `status` is now named „David Park, online“. The dot carried its own label inside the `role="img"` box, so the status was never announced (axe `aria-prohibited-attr`); the dot is now `aria-hidden`. With `decorative` the avatar stays hidden: put the status into the control's own name. `ariaLabel()` still returns the name alone. A word left out of `statusLabels` or given as `undefined`, `''` or only spaces keeps the English default; the same now holds for `lc-state-strip` `stateLabels` (before, „…, undefined“ or „…, “ was announced).
+- **`lc-avatar` status dot** (WCAG 1.4.1 / 1.4.11): the dot now shows whole (the disc clipped it, at lg to a 4.5 px sliver), is a little larger (xs–xl 8 / 10 / 12 / 14 / 18 px, was 6 / 8 / 10 / 12 / 16) and has a shape per status: online solid, away crescent, busy a bar, offline hollow, also in forced colours. Against its ring (`--color-surface`): light online 5.29:1 (was 2.72), away 6.02 (was 2.25), busy 8.39, offline 5.83; dark 8.40 / 7.65 / 8.68 / 6.70.
+- **`lc-textarea` helper text and error** (pre-existing): the text now sits 1 px below the footer top in every `lc-textarea`, as in `lc-input`. Beside the character counter it starts on the counter's top (it sat 5 px lower on a 16 px page and 2 / 6 px lower inside an `lc-hero` at 360 / 1280 px); without a counter it sat 6 px below the footer top. The footer row is as high as the counter's line, 18 px on the page and 19.19 in a hero (was 24, 22.39 and 28.8), so a textarea with a helper or error is 6 px shorter on a 16 px page (up to 9.6 px in a hero). The footer (helper, error, counter) now sits 4 px below the field, as in `lc-input` (was 8); the label keeps its 8 px. Colours, ids, `role="alert"` and `aria-describedby` are unchanged; no new class.
 
 ### Changed
 
 - **No `transition: all` in the kit** (27 rules: input, textarea, password, verification code, select, datepicker, date-range picker, checkbox, radio, gallery filters, stepper, notification-center filters): colours, borders, shadows (and the check mark / panel fade and slide) keep their durations; focus outlines, size switches, font weight and `autoResize` height are now instant, as on `.btn` since 3.11.2. CSS that arrives late can no longer animate sizes and spacing.
-- Docs: *Sizes & Animation › Transitions on load*: 0 transitions on load measured in WebKit and Chromium (story and life-os prerendered page); a dev server with component-style HMR or a theme class set after the first render causes them.
-- Docs (stories): 76 story borders in raw greys (`#eee`, `#ddd`, `#ccc` …) use `--color-border` (review 082 N-5) and about 90 raw grey text colours (`#666`, `#555`, `#999`, `#111`) use the text tokens, so the dark previews show no near-white lines and pass axe.
+- Docs: *Sizes & Animation › Transitions on load*: 0 transitions on load measured in WebKit and Chromium (a story and a prerendered page); a dev server with component-style HMR or a theme class set after the first render causes them.
+- Docs (stories): 76 story borders in raw greys (`#eee`, `#ddd`, `#ccc` …) use `--color-border` and about 90 raw grey text colours (`#666`, `#555`, `#999`, `#111`) use the text tokens, so the dark previews show no near-white lines and pass axe.
 
 ### Compatibility
 
@@ -221,7 +221,7 @@ A legal footer in one row, a FAQ disclosure that works without JavaScript, reada
 - DOM changes: a header with `navItems` now holds two `<nav>` elements (one hidden by CSS); tests that query `nav.lc-header__nav` should take the visible one (`--inline` from 1024 px, `--row` below). With `contextPlacement="below"` there are two `.lc-header__context-info` buttons (the row copy `--row` shows up to 640 px).
 - Layout change: every `lc-textarea` with a footer is 4 px shorter (field → footer 8 → 4 px), and one with a helper text or an error 6 px more on a 16 px page, 10 px in all (md, 3 rows: 153 → 149 with a counter, 159 → 149 with a helper); a textarea without helper, error or counter is unchanged. Check visual baselines of forms that use one.
 - `lc-avatar` with a `status`: a visual change, no API break. The dot is larger, whole over the disc's edge (`.lc-avatar--with-status` no longer clips), darker in light for online and away, and shaped per status; the box's `aria-label` ends in ", <status word>" and the dot has `aria-hidden="true"` instead of an `aria-label`. Tests that read the name of a status avatar should expect the word. Avatars without a `status` render as in 3.58.1 (68 of 84 avatar, avatar-group, list and header shots identical; the 16 others are the status stories). Check visual baselines of screens with status avatars.
-- WebKit (054-n2): focus return and initial focus of `lc-modal` / `lc-confirm-dialog` pass in WebKit 2370, click and tap.
+- WebKit: focus return and initial focus of `lc-modal` / `lc-confirm-dialog` pass in WebKit 2370, click and tap.
 
 ### Known
 
@@ -229,11 +229,11 @@ A legal footer in one row, a FAQ disclosure that works without JavaScript, reada
 
 ## [3.58.1] - 2026-12-08
 
-A visible focus ring for a primary button on an `lc-hero` band. Gap ID: life-os kit-gap-hero-focus-ring (website one-pager, UX review P1). No API breaks.
+A visible focus ring for a primary button on an `lc-hero` band. No API breaks.
 
 ### Fixed
 
-- **Focus ring of a primary button on an `lc-hero` band** (life-os kit-gap-hero-focus-ring, one-pager hero `/de/`, `/en/`; WCAG 2.4.7 / 1.4.11): a focused `variant="primary"` `lc-button` or `a[lcButton]` inside `lc-hero` showed the teal primary-500 ring, 1.05–2.03:1 against the bands (aurora 1.42; life-os measured 1.8 / 2.3 / 2.9) and 1.42:1 against the fill. The ring now takes the band's ink (white; `neutral-800` on `variant="light"`) over a white 2 px gap next to the pill, at the same 2 + 2 px geometry: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), `neutral-800` at least 10.57 on the pastels, the gap 6.21:1 on the fill (9.13 hover, 13.17 active), the same in light and dark. A focused loading primary button in a hero is opaque, as `inverse`. Forced colours: `Highlight`. Pure CSS, right in prerendered HTML. The 4 px ring stays inside the band and 4 px above a curved edge; a 2-line German label keeps it. life-os can drop the `variant="inverse"` fallback on the hero CTA.
+- **Focus ring of a primary button on an `lc-hero` band** (WCAG 2.4.7 / 1.4.11): a focused `variant="primary"` `lc-button` or `a[lcButton]` inside `lc-hero` showed the teal primary-500 ring, 1.05–2.03:1 against the bands (aurora 1.42) and 1.42:1 against the fill. The ring now takes the band's ink (white; `neutral-800` on `variant="light"`) over a white 2 px gap next to the pill, at the same 2 + 2 px geometry: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), `neutral-800` at least 10.57 on the pastels, the gap 6.21:1 on the fill (9.13 hover, 13.17 active), the same in light and dark. A focused loading primary button in a hero is opaque, as `inverse`. Forced colours: `Highlight`. Pure CSS, right in prerendered HTML. The 4 px ring stays inside the band and 4 px above a curved edge; a 2-line German label keeps it. A `variant="inverse"` fallback on a hero CTA can go.
 
 ### Compatibility
 
@@ -242,12 +242,12 @@ A visible focus ring for a primary button on an `lc-hero` band. Gap ID: life-os 
 
 ## [3.58.0] - 2026-12-08
 
-A busy state for `lc-table` row actions that keeps the focus, and a public way to focus a row's action. Gap ID: finance-intelligence quellen-2026-12-08 row 1 (page „Quellen“, V9-1). No API breaks.
+A busy state for `lc-table` row actions that keeps the focus, and a public way to focus a row's action. No API breaks.
 
 ### Added
 
-- **`TableAction.loading`** (quellen row 1): `true` or a function of the row, like `disabled`. That row's action shows the kit spinner in place of its icon and label and keeps its size (xs „Hochladen“ 109.31 × 30 px loading and at rest; `lc-button`'s own loading would have grown it to 129.31; icon-only stays 20 × 20 with the spinner centred), so the column doesn't jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus when the run starts and ends (also when a dialog returns it), and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Name, colours (spinner = the button's ink at 50 %), focus ring, forced colours and reduced motion are `lc-button`'s. The table announces nothing: announce the run in your own live region. With `disabled` the native `disabled` wins; `hidden` wins over both. Busy in prerendered HTML before JavaScript.
-- **`lc-table.focusAction(rowId, actionKey)`** (quellen row 1, WCAG 2.4.3): moves the focus to that action of the row whose `idKey` value is `rowId`, after the next render, e.g. when the upload dialog closes. Flat and tree mode, rows rendered now (current page, filters, expanded groups); never changes page, filter or expansion. A loading action is focused; nothing happens (no error) without `idKey`, for an unknown or not rendered row, an unknown, hidden or natively disabled action, or after destroy. A second call before the render replaces the first.
+- **`TableAction.loading`**: `true` or a function of the row, like `disabled`. That row's action shows the kit spinner in place of its icon and label and keeps its size (xs „Hochladen“ 109.31 × 30 px loading and at rest; `lc-button`'s own loading would have grown it to 129.31; icon-only stays 20 × 20 with the spinner centred), so the column doesn't jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus when the run starts and ends (also when a dialog returns it), and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Name, colours (spinner = the button's ink at 50 %), focus ring, forced colours and reduced motion are `lc-button`'s. The table announces nothing: announce the run in your own live region. With `disabled` the native `disabled` wins; `hidden` wins over both. Busy in prerendered HTML before JavaScript.
+- **`lc-table.focusAction(rowId, actionKey)`** (WCAG 2.4.3): moves the focus to that action of the row whose `idKey` value is `rowId`, after the next render, e.g. when the upload dialog closes. Flat and tree mode, rows rendered now (current page, filters, expanded groups); never changes page, filter or expansion. A loading action is focused; nothing happens (no error) without `idKey`, for an unknown or not rendered row, an unknown, hidden or natively disabled action, or after destroy. A second call before the render replaces the first.
 
 ### Fixed
 
@@ -259,11 +259,11 @@ A busy state for `lc-table` row actions that keeps the focus, and a public way t
 
 ## [3.57.0] - 2026-12-08
 
-Your own logo files in `lc-header` and `lc-sidenav` without layout shift, and a sidenav lockup that fits its brand row. Gap IDs: life-os T026 (logo sizes for custom logo sources). No API breaks.
+Your own logo files in `lc-header` and `lc-sidenav` without layout shift, and a sidenav lockup that fits its brand row. No API breaks.
 
 ### Added
 
-- **Logo sizes for your own logo files on `lc-header` and `lc-sidenav`** (life-os website relaunch T026): `logoSrcWidth` / `logoSrcHeight` (full lockup, light and dark) and `logoEmblemSrcWidth` / `logoEmblemSrcHeight` (emblem) on both, forwarded to `lc-logo` and written as the `<img>` `width`/`height`, also in prerendered HTML; `lc-sidenav` also `brandLogoSrcWidth` / `brandLogoSrcHeight` for `brandLogoFit="natural"`. The browser reserves the box before the file loads: no layout shift (was: the logo 0 px wide until load, then 116.39 px for an xs lockup, the nav moving 40 → 156.39 px at 1280 px; the natural brand name +96 px). `logoSize` still sets the height. A dark file must have the same ratio as its light partner; give an SVG without `width`/`height` its `viewBox` size. Numbers or numeric strings; one value alone writes nothing; the built-in logo keeps 485 × 100 / the emblem's px square.
+- **Logo sizes for your own logo files on `lc-header` and `lc-sidenav`**: `logoSrcWidth` / `logoSrcHeight` (full lockup, light and dark) and `logoEmblemSrcWidth` / `logoEmblemSrcHeight` (emblem) on both, forwarded to `lc-logo` and written as the `<img>` `width`/`height`, also in prerendered HTML; `lc-sidenav` also `brandLogoSrcWidth` / `brandLogoSrcHeight` for `brandLogoFit="natural"`. The browser reserves the box before the file loads: no layout shift (was: the logo 0 px wide until load, then 116.39 px for an xs lockup, the nav moving 40 → 156.39 px at 1280 px; the natural brand name +96 px). `logoSize` still sets the height. A dark file must have the same ratio as its light partner; give an SVG without `width`/`height` its `viewBox` size. Numbers or numeric strings; one value alone writes nothing; the built-in logo keeps 485 × 100 / the emblem's px square.
 
 ### Fixed
 
@@ -272,29 +272,29 @@ Your own logo files in `lc-header` and `lc-sidenav` without layout shift, and a 
 
 ### Migration
 
-- life-os: set `logo="full"` with `logoSrc` / `logoDarkSrc` and `logoSrcWidth` / `logoSrcHeight` instead of the built-in dark lockup workaround.
+- With your own brand, set `logo="full"` with `logoSrc` / `logoDarkSrc` and `logoSrcWidth` / `logoSrcHeight` instead of the built-in dark lockup workaround.
 
 ### Compatibility
 
-- No API breaks; new inputs optional, defaults render byte-identical (header and sidenav DOM); of 364 header, sidenav and logo shots only the 8 with an oversized lockup change (F-1), the rest are identical or raster noise. New internal entry `internal/image` (no semver guarantee).
+- No API breaks; new inputs optional, defaults render byte-identical (header and sidenav DOM); of 364 header, sidenav and logo shots only the 8 with an oversized lockup change, the rest are identical or raster noise. New internal entry `internal/image` (no semver guarantee).
 
 ## [3.56.0] - 2026-12-08
 
-The life-os one-pager header on phones and on its dark band: short button labels, a header end slot that fits a 360 px row, a text-link button for dark bands and documented nav spacing for the German row at 1024 px; `lc-hero` keeps its buttons inside the band at 200 % text. Gap IDs: life-os G-OP17, G-OP19, G-OP22 (`website-one-pager.md` §7). No API breaks.
+A landing page's header on phones and on its dark band: short button labels, a header end slot that fits a 360 px row, a text-link button for dark bands and documented nav spacing for the German row at 1024 px; `lc-hero` keeps its buttons inside the band at 200 % text. No API breaks.
 
 ### Added
 
-- **`shortLabel` on `lc-button` and `a[lcButton]`** (G-OP17): a shorter visible label below a 768 px viewport, e.g. "Warteliste" for "Auf die Warteliste", "EN" for "English". CSS only, so prerendered HTML is right before JavaScript. The accessible name stays the full label (or the `aria-label`) at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but read once. For an abbreviation set an `aria-label` that contains both, e.g. "Open this page in English, EN" (not in parentheses, which axe drops). Ignored with `iconOnly`.
-- **`variant="inverse-ghost"`** (G-OP19, the hero's "So funktioniert's →" and the language link on the band): white text and icons without fill or border on the `lc-hero` bands and on a dark header; hover and active add a 24 % / 36 % `#111827` tint and an underline; the inverse two-tone focus ring. Text ≥ 4.58:1 at rest, 6.41 hover, 7.62 active on all nine bands (6.21 on aurora, 13.17 or more on dark headers); ring ≥ 4.58. Same box as `inverse` (lg 48.5 px), same in both themes; forced colours: system text, `Highlight` ring.
-- **`lc-header` nav spacing hooks** (G-OP22): `--lc-header-nav-gap` (default `var(--spacing-1)`, 4 px, now documented) and `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px). With `var(--spacing-2)` the German row (logo xs, five links, "English" and "Auf die Warteliste" lg) needs 923.41 instead of 963.41 of 960 px at 1024 px (comfortable) and stays one 57 px row (EN 893.42). Links keep at least 44 × 44 px; below 1024 px the nav row's offset follows the padding.
+- **`shortLabel` on `lc-button` and `a[lcButton]`**: a shorter visible label below a 768 px viewport, e.g. "Frühzugang" for "Frühzugang anfragen", "EN" for "English". CSS only, so prerendered HTML is right before JavaScript. The accessible name stays the full label (or the `aria-label`) at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but read once. For an abbreviation set an `aria-label` that contains both, e.g. "Open this page in English, EN" (not in parentheses, which axe drops). Ignored with `iconOnly`.
+- **`variant="inverse-ghost"`** (the hero's "So funktioniert's →" and the language link on the band): white text and icons without fill or border on the `lc-hero` bands and on a dark header; hover and active add a 24 % / 36 % `#111827` tint and an underline; the inverse two-tone focus ring. Text ≥ 4.58:1 at rest, 6.41 hover, 7.62 active on all nine bands (6.21 on aurora, 13.17 or more on dark headers); ring ≥ 4.58. Same box as `inverse` (lg 48.5 px), same in both themes; forced colours: system text, `Highlight` ring.
+- **`lc-header` nav spacing hooks**: `--lc-header-nav-gap` (default `var(--spacing-1)`, 4 px, now documented) and `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px). With `var(--spacing-2)` the German row (logo xs, five links, "English" and a long lg button) needs 923.41 instead of 963.41 of 960 px at 1024 px (comfortable) and stays one 57 px row (EN 893.42). Links keep at least 44 × 44 px; below 1024 px the nav row's offset follows the padding.
 
 ### Changed
 
-- **`lc-header` end slot on phones** (G-OP17): below a 480 px viewport a header with `[slot='end']` content uses 8 px gaps (instead of the density gap, 24 / 16 / 8) and turns `lc-button` and `a[lcButton]` in the slot into 44 px touch buttons (16 px label, padding 10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the row shape). With short labels, logo xs, "EN" and "Warteliste" share one row at 360 px at every density: 21.19 px to spare at comfortable, 37.19 cosy, 45.19 compact (3.55: wrapped, 85.55 px too wide at comfortable with lg buttons). From 480 px nothing changes; at 320 px or 200 % text the end group still takes a second row (AS-31). Headers without end-slot content are unchanged.
+- **`lc-header` end slot on phones**: below a 480 px viewport a header with `[slot='end']` content uses 8 px gaps (instead of the density gap, 24 / 16 / 8) and turns `lc-button` and `a[lcButton]` in the slot into 44 px touch buttons (16 px label, padding 10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the row shape). With short labels, logo xs, "EN" and a ten-letter button share one row at 360 px at every density: 21.19 px to spare at comfortable, 37.19 cosy, 45.19 compact (3.55: wrapped, 85.55 px too wide at comfortable with lg buttons). From 480 px nothing changes; at 320 px or 200 % text the end group still takes a second row. Headers without end-slot content are unchanged.
 
 ### Fixed
 
-- **`lc-hero`**: buttons in the body and in `[hero-footer]` break inside a long word at 200 % text on a phone instead of being cut at the band's edge (WCAG 1.4.4, 1.4.10; e.g. *Stage Actions* "Freigeben", "Herkunft"): the hero sets `--lc-btn-overflow-wrap: anywhere` there. 0 of 166 hero buttons cut at 320 and 360 px (was 116); at 100 % text 65 shots of 13 hero stories at 320–1280 px are unchanged. To opt out, set `--lc-btn-overflow-wrap: break-word` on the action row. At 100 % text this also acts in an action row that doesn't wrap (`display: flex` without `flex-wrap: wrap`, `lc-stack` without `wrap`) and is too narrow for its labels: a one-word button shrinks with its neighbours and can break inside the word (e.g. "Warteliste" beside "Mehr über das Projekt erfahren" at 360 px), where before such rows often ran past the band. Give action rows `flex-wrap: wrap`, or opt out as above.
+- **`lc-hero`**: buttons in the body and in `[hero-footer]` break inside a long word at 200 % text on a phone instead of being cut at the band's edge (WCAG 1.4.4, 1.4.10; e.g. *Stage Actions* "Freigeben", "Herkunft"): the hero sets `--lc-btn-overflow-wrap: anywhere` there. 0 of 166 hero buttons cut at 320 and 360 px (was 116); at 100 % text 65 shots of 13 hero stories at 320–1280 px are unchanged. To opt out, set `--lc-btn-overflow-wrap: break-word` on the action row. At 100 % text this also acts in an action row that doesn't wrap (`display: flex` without `flex-wrap: wrap`, `lc-stack` without `wrap`) and is too narrow for its labels: a one-word button shrinks with its neighbours and can break inside the word (e.g. "Frühzugang" beside "Mehr über das Projekt erfahren" at 360 px), where before such rows often ran past the band. Give action rows `flex-wrap: wrap`, or opt out as above.
 
 ### Compatibility
 
@@ -302,24 +302,24 @@ The life-os one-pager header on phones and on its dark band: short button labels
 
 ## [3.55.0] - 2026-12-08
 
-The life-os website one-pager (concept `website-one-pager.md` §7) built from the kit, and the cockpit's header back under its bundle budget. Gap IDs: life-os G-OP1, G-OP4, G-OP8, G-OP11, G-OP12, kit-gap-header-menu; P-1, P-2 of request 076. No API breaks.
+The building blocks of a landing page, and an app's header back under its bundle budget. No API breaks.
 
 ### Added
 
-- **`lc-hero color="aurora"` and `grid`** (G-OP1): two radial glows over #0f3e47 → #082328, pure CSS, no images or animation. White text ≥ 6.21:1 at the brightest point, 5.20 over a grid line; with `variant="light"` a pastel aurora (10.78 / 5.40 / 4.72). `grid` adds a decorative 56 px line grid faded towards the top end, behind the content, hidden in forced colours.
-- **`lc-hero edge="curve"`** (G-OP4): the bottom edge becomes a wide arc in `--lc-hero-edge-color` (default `--color-background`; set it to the next section's colour). It is cut from the bottom padding, so the hero keeps its height (DE story: 446.84 px at 360, 464.48 at 1024/1280) and 8 px stay between content and arc. Depth below 640 / from 640 / from 1024 px: sm 16/24/32, md 24/32/40, lg 32/40/56, slim 8/12/16.
-- **`lc-steps`** (`@lifecorner/angular-ui-kit/steps`, G-OP8): a static numbered `ol` from `steps: StepsItem[]`, vertical below `--lc-steps-breakpoint` (48rem of its own width) and horizontal above, already in prerendered HTML; `orientation` forces one, `headingLevel` makes labels headings. No buttons or Tab stops. Contrast (worst of 5 surfaces): number 8.48 / dark 6.35, circle 4.15 / 7.57, label 16.88 / 13.15, description 7.19 / 9.25.
-- **`lc-note`** (`@lifecorner/angular-ui-kit/note`, G-OP11): title, optional `detail`, optional „Example“ chip (`example`, `exampleLabel`), `headingLevel`, content slot; white inside `lc-hero` in both themes (17.73 / 7.55 / 8.48). Hooks `--lc-note-radius`, `--lc-note-bg`, `--lc-note-shadow`.
-- **`lc-device-frame-notes`** (G-OP11 placement, in `/device-frame`): puts `[frame-notes]` beside an `lc-device-frame`, over the bezel only (0 px over the screen, 2 px gap), or under the frame at full width when there is no room (360 px: no horizontal scroll); `side="start"`. Pure CSS.
-- **`lc-character` poses `looks-ahead` and `peeks-around-corner`** (G-OP12), light and dark, as component, string entry and files: 16 poses.
+- **`lc-hero color="aurora"` and `grid`**: two radial glows over #0f3e47 → #082328, pure CSS, no images or animation. White text ≥ 6.21:1 at the brightest point, 5.20 over a grid line; with `variant="light"` a pastel aurora (10.78 / 5.40 / 4.72). `grid` adds a decorative 56 px line grid faded towards the top end, behind the content, hidden in forced colours.
+- **`lc-hero edge="curve"`**: the bottom edge becomes a wide arc in `--lc-hero-edge-color` (default `--color-background`; set it to the next section's colour). It is cut from the bottom padding, so the hero keeps its height (DE story: 446.84 px at 360, 464.48 at 1024/1280) and 8 px stay between content and arc. Depth below 640 / from 640 / from 1024 px: sm 16/24/32, md 24/32/40, lg 32/40/56, slim 8/12/16.
+- **`lc-steps`** (`@lifecorner/angular-ui-kit/steps`): a static numbered `ol` from `steps: StepsItem[]`, vertical below `--lc-steps-breakpoint` (48rem of its own width) and horizontal above, already in prerendered HTML; `orientation` forces one, `headingLevel` makes labels headings. No buttons or Tab stops. Contrast (worst of 5 surfaces): number 8.48 / dark 6.35, circle 4.15 / 7.57, label 16.88 / 13.15, description 7.19 / 9.25.
+- **`lc-note`** (`@lifecorner/angular-ui-kit/note`): title, optional `detail`, optional „Example“ chip (`example`, `exampleLabel`), `headingLevel`, content slot; white inside `lc-hero` in both themes (17.73 / 7.55 / 8.48). Hooks `--lc-note-radius`, `--lc-note-bg`, `--lc-note-shadow`.
+- **`lc-device-frame-notes`** (in `/device-frame`): puts `[frame-notes]` beside an `lc-device-frame`, over the bezel only (0 px over the screen, 2 px gap), or under the frame at full width when there is no room (360 px: no horizontal scroll); `side="start"`. Pure CSS.
+- **`lc-character` poses `looks-ahead` and `peeks-around-corner`**, light and dark, as component, string entry and files: 16 poses.
 
 ### Changed
 
-- **`lc-header` loads its user menu lazily** (kit-gap-header-menu, life-os cockpit 195 kB gzip > 180 kB budget): `lc-menu`, the CDK overlay and `lc-tooltip` are a chunk of their own (about 28 kB gzip), loaded when the browser is first idle after the header renders (offline: at the next `online` event) or at once on the first use of the trigger. A header-only app: initial JS 510.2 → 407.5 kB raw, 148.1 → 125.0 kB gzip (CLI estimate 127.57 → 110.25 kB). Until then, and in prerendered HTML, a look-alike trigger with the same box, name, `aria-haspopup="menu"` and `aria-expanded="false"` stands in (trigger and header rects unchanged in 342 shots); its first click, tap, Enter or Space opens the menu when it arrived and focuses the first item. Tab, Shift+Tab (also with Alt), Escape or a press outside before then cancels it (Ctrl/Cmd+Tab and a switch to another window don't). A failed load leaves the trigger with `aria-disabled="true"` until a reload, without an error.
+- **`lc-header` loads its user menu lazily** (one app stood at 195 kB gzip against a budget of 180 kB): `lc-menu`, the CDK overlay and `lc-tooltip` are a chunk of their own (about 28 kB gzip), loaded when the browser is first idle after the header renders (offline: at the next `online` event) or at once on the first use of the trigger. A header-only app: initial JS 510.2 → 407.5 kB raw, 148.1 → 125.0 kB gzip (CLI estimate 127.57 → 110.25 kB). Until then, and in prerendered HTML, a look-alike trigger with the same box, name, `aria-haspopup="menu"` and `aria-expanded="false"` stands in (trigger and header rects unchanged in 342 shots); its first click, tap, Enter or Space opens the menu when it arrived and focuses the first item. Tab, Shift+Tab (also with Alt), Escape or a press outside before then cancels it (Ctrl/Cmd+Tab and a switch to another window don't). A failed load leaves the trigger with `aria-disabled="true"` until a reload, without an error.
 
 ### Fixed
 
-- **No static `title` attribute on the host** of `lc-accordion`, `lc-alert`, `lc-button`, `lc-callout`, `lc-card`, `lc-chat`, `lc-confirm-dialog`, `lc-error-display`, `lc-header`, `lc-notification-center`, `lc-page-header` (P-2) and `lc-hero` (P-1): `title="…"` showed a browser tooltip over the whole component (288 + 65 hosts in the kit's stories, now 0). Visible titles unchanged; `lc-button`'s inner button keeps `title` as its tooltip.
+- **No static `title` attribute on the host** of `lc-accordion`, `lc-alert`, `lc-button`, `lc-callout`, `lc-card`, `lc-chat`, `lc-confirm-dialog`, `lc-error-display`, `lc-header`, `lc-notification-center`, `lc-page-header` and `lc-hero`: `title="…"` showed a browser tooltip over the whole component (288 + 65 hosts in the kit's stories, now 0). Visible titles unchanged; `lc-button`'s inner button keeps `title` as its tooltip.
 
 ### Compatibility
 
@@ -327,17 +327,17 @@ The life-os website one-pager (concept `website-one-pager.md` §7) built from th
 
 ## [3.54.0] - 2026-12-07
 
-Three finance-intelligence rows and one review fix in one version: focus on a card's title after its content changed, the kit chevron on `lcListItem` template rows, a symbol in a description-list badge, and a wrapped badge that starts flush with its value. Gap IDs: finance-intelligence designsprache-2-prove-2026-12-07 rows 1–3; review F-1 of request 075. No API breaks; one migration for lists that draw their own chevron.
+Three additions and one fix in one version: focus on a card's title after its content changed, the kit chevron on `lcListItem` template rows, a symbol in a description-list badge, and a wrapped badge that starts flush with its value. No API breaks; one migration for lists that draw their own chevron.
 
 ### Added
 
-- **`lc-card focusTitle()`** (designsprache-2-prove-2026-12-07 row 1, snapshot and gap cards): after an action replaced a card's content, `afterNextRender(() => card().focusTitle(), { injector })` moves focus to the title's heading (`tabindex="-1"`, no Tab stop; WCAG 2.4.3), so pages no longer query kit markup. A link, heading-button or toggle title keeps its control (nothing is activated, Tab reaches it next); a `clickable` card that is the button is focused itself; without a `title` nothing happens. Keyboard focus shows a 2 px `--color-primary-500` ring (offset 2 px; 4.36:1 light, 9.12:1 dark; `Highlight` in forced colours); a mouse click shows none.
-- **`lc-list showChevron` on `lcListItem` template rows** (row 2): `clickable` and `href` rows drawn by a template now end with the kit chevron after the template content (20 px, `--color-text-tertiary` 5.83:1 light, 6.70:1 dark, decorative), at the row's end padding (16 px `md`, 12 px `sm`) and centred, also when the template doesn't fill the row. Plain template rows get none.
-- **`DescriptionListItem.badgeIcon`** (row 3, receipt „Herkunft“): a kit icon before the badge's word, as `lc-badge`'s `icon` (14 px in `md`, 12 px in `sm`, `--lc-badge-gap`), in every layout; decorative, the row is still read „Herkunft, Freigegeben“; ignored without `badge`. Rows stay as high as without the icon (38 px `md`, 27 px `sm`). Register the icon as for any `lc-icon`.
+- **`lc-card focusTitle()`** (cards whose content an action replaces): after an action replaced a card's content, `afterNextRender(() => card().focusTitle(), { injector })` moves focus to the title's heading (`tabindex="-1"`, no Tab stop; WCAG 2.4.3), so pages no longer query kit markup. A link, heading-button or toggle title keeps its control (nothing is activated, Tab reaches it next); a `clickable` card that is the button is focused itself; without a `title` nothing happens. Keyboard focus shows a 2 px `--color-primary-500` ring (offset 2 px; 4.36:1 light, 9.12:1 dark; `Highlight` in forced colours); a mouse click shows none.
+- **`lc-list showChevron` on `lcListItem` template rows**: `clickable` and `href` rows drawn by a template now end with the kit chevron after the template content (20 px, `--color-text-tertiary` 5.83:1 light, 6.70:1 dark, decorative), at the row's end padding (16 px `md`, 12 px `sm`) and centred, also when the template doesn't fill the row. Plain template rows get none.
+- **`DescriptionListItem.badgeIcon`** (receipt „Herkunft“): a kit icon before the badge's word, as `lc-badge`'s `icon` (14 px in `md`, 12 px in `sm`, `--lc-badge-gap`), in every layout; decorative, the row is still read „Herkunft, Freigegeben“; ignored without `badge`. Rows stay as high as without the icon (38 px `md`, 27 px `sm`). Register the icon as for any `lc-icon`.
 
 ### Fixed
 
-- **`lc-description-list`: a badge after a value that wraps onto its own line starts flush with the value's lines** (review F-1 of request 075, present since 3.36; seen in the receipt's „Herkunft“ row). The 6 px before the badge are now a space at the end of the value's line instead of the badge's margin, so a wrapped badge no longer starts 6 px in: offset 0 (was 6) in `stacked`, and in `rows` in RTL. On the value's line the gap stays 6 px; row heights, value lines and every badge that doesn't wrap are unchanged (80/80 description-list story shots identical). The DOM gains one empty `span.lc-dl__badge-space` before such a badge; text, names and the `lc-dl__badge--after-value` class are unchanged.
+- **`lc-description-list`: a badge after a value that wraps onto its own line starts flush with the value's lines** (present since 3.36). The 6 px before the badge are now a space at the end of the value's line instead of the badge's margin, so a wrapped badge no longer starts 6 px in: offset 0 (was 6) in `stacked`, and in `rows` in RTL. On the value's line the gap stays 6 px; row heights, value lines and every badge that doesn't wrap are unchanged (80/80 description-list story shots identical). The DOM gains one empty `span.lc-dl__badge-space` before such a badge; text, names and the `lc-dl__badge--after-value` class are unchanged.
 
 ### Migration
 
@@ -349,43 +349,43 @@ Three finance-intelligence rows and one review fix in one version: focus on a ca
 
 ## [3.53.0] - 2026-12-06
 
-The `lc-select` count text, the ten open backlog rows and six finance-intelligence gap files closed in one version. Gap IDs: 073-F1; backlog 072-n1 … 072-n5, 073-n1 … 073-n4; finance-intelligence investitionen-prove-2026-11-28 row 1, app-shell-prove-2026-11-29 rows 1–2, fragen-2026-12-04 rows 1–3, benutzer-2026-12-04 row 1, massnahmen-2026-12-04 row 1, designsprache-2-2026-12-05 rows 1–6; review follow-ups 074-s1 and X-7. No API breaks.
+The `lc-select` count text and a round of additions to the chat, dialogs, fact lists and progress in one version. No API breaks.
 
 ### Added
 
-- **`lc-select selectedCountLabel`** (073-F1): the text of a `multiple` trigger with 2 or more values, `{n}` = the count (default „{n} selected“, German „{n} ausgewählt“). One line with an ellipsis in a 160 px select.
-- **`lc-combobox required` and `requiredIndicator`** (073-n3, massnahmen-2026-12-04 row 1, „Kostenstelle“): `aria-required="true"` and the kit's `*` after the label, as `lc-select`.
-- **`lc-chat maxLength`, `characterCountLabel`, `sendDisabled`, `sendDisabledLabel` and `focusInput()`** (fragen-2026-12-04 rows 1–3): the field takes at most `maxLength` characters (a paste is cut), a counter „420 von 500 Zeichen“ shows from 80 % (12 px, 8 px before send, warning ink at the limit) and a polite live region speaks it only at 80 % and at the limit; `sendDisabled` blocks sending while the field stays editable, with a hidden reason; `focusInput()` puts the cursor into the field from outside, also in `lc-modal`/`lc-drawer`. **`regionLabel`** (074-s1): the accessible name of the message history (default „Message history“, German „Nachrichtenverlauf“); give each chat on a page its own.
-- **`lc-modal initialFocus`, `lc-confirm-dialog initialFocus` and `ConfirmOptions.initialFocus`** (benutzer-2026-12-04 row 1): start on an element or selector inside the dialog, or on `'cancel'` / `'confirm'` instead of the ×; centred and as the sheet.
-- **`lc-header logoDecorative`** (app-shell-prove-2026-11-29 row 2): the logo's `alt` is empty while the title is shown, so the brand is read once.
-- **`DescriptionListItem.values`** (investitionen-prove-2026-11-28 row 1): Plan and Ist as lines of a `total` item, each one line box at 360 px, read once after `totalAriaLabel`. **`DescriptionListItem.statusTone`** (designsprache-2 row 5): an 8 px status dot before the value, the value in the tone's ink at 600 (5.30–12.59:1 light, 6.71–10.81:1 dark).
-- **`lc-money precision` and `formatMoney`/`formatMoneyRange` `precision: 'whole'`** (designsprache-2 row 1): „522.530 €“, half away from zero on the exact integer, a rounded zero unsigned, spoken text alike.
-- **`color="neutral"` on `lc-progress-bar` and `lc-progress-ring`** (designsprache-2 row 6), token `--color-neutral-graphic` (4.39:1 on the track light, 4.91:1 dark). Types `ProgressBarFillColor`, `ProgressRingFillColor`.
-- Opt-in looks (designsprache-2 rows 2–4): **`lc-table headStyle="sentence"`** (ten columns fit a 976 px card; long heads wrap to two or three balanced lines and keep the unit with its word, „Plan / in €“, „Abweichung / vom / Budget in €“), **`--lc-card-subtitle-size`** (default 13 px), **`legendAlign="start"`** on the line, donut and stacked-bar charts.
-- **`lc-diff-viewer regionLabel`** (X-7): the accessible name of the scrollable diff. Unset, the inline body is named „{oldLabel} → {newLabel}“ and each side-by-side pane by its own label; set, the inline body takes `regionLabel` and each pane „{regionLabel}: {label}“ (e.g. „Änderung an greet.ts: Vorher“). Give each diff on a page its own.
+- **`lc-select selectedCountLabel`**: the text of a `multiple` trigger with 2 or more values, `{n}` = the count (default „{n} selected“, German „{n} ausgewählt“). One line with an ellipsis in a 160 px select.
+- **`lc-combobox required` and `requiredIndicator`** („Kostenstelle“): `aria-required="true"` and the kit's `*` after the label, as `lc-select`.
+- **`lc-chat maxLength`, `characterCountLabel`, `sendDisabled`, `sendDisabledLabel` and `focusInput()`**: the field takes at most `maxLength` characters (a paste is cut), a counter „420 von 500 Zeichen“ shows from 80 % (12 px, 8 px before send, warning ink at the limit) and a polite live region speaks it only at 80 % and at the limit; `sendDisabled` blocks sending while the field stays editable, with a hidden reason; `focusInput()` puts the cursor into the field from outside, also in `lc-modal`/`lc-drawer`. **`regionLabel`**: the accessible name of the message history (default „Message history“, German „Nachrichtenverlauf“); give each chat on a page its own.
+- **`lc-modal initialFocus`, `lc-confirm-dialog initialFocus` and `ConfirmOptions.initialFocus`**: start on an element or selector inside the dialog, or on `'cancel'` / `'confirm'` instead of the ×; centred and as the sheet.
+- **`lc-header logoDecorative`**: the logo's `alt` is empty while the title is shown, so the brand is read once.
+- **`DescriptionListItem.values`**: Plan and Ist as lines of a `total` item, each one line box at 360 px, read once after `totalAriaLabel`. **`DescriptionListItem.statusTone`**: an 8 px status dot before the value, the value in the tone's ink at 600 (5.30–12.59:1 light, 6.71–10.81:1 dark).
+- **`lc-money precision` and `formatMoney`/`formatMoneyRange` `precision: 'whole'`**: „522.530 €“, half away from zero on the exact integer, a rounded zero unsigned, spoken text alike.
+- **`color="neutral"` on `lc-progress-bar` and `lc-progress-ring`**, token `--color-neutral-graphic` (4.39:1 on the track light, 4.91:1 dark). Types `ProgressBarFillColor`, `ProgressRingFillColor`.
+- Opt-in looks: **`lc-table headStyle="sentence"`** (ten columns fit a 976 px card; long heads wrap to two or three balanced lines and keep the unit with its word, „Plan / in €“, „Abweichung / vom / Budget in €“), **`--lc-card-subtitle-size`** (default 13 px), **`legendAlign="start"`** on the line, donut and stacked-bar charts.
+- **`lc-diff-viewer regionLabel`**: the accessible name of the scrollable diff. Unset, the inline body is named „{oldLabel} → {newLabel}“ and each side-by-side pane by its own label; set, the inline body takes `regionLabel` and each pane „{regionLabel}: {label}“ (e.g. „Änderung an greet.ts: Vorher“). Give each diff on a page its own.
 
 ### Fixed
 
-- `lc-sidenav`: collapsed-rail labels are in the top layer, so `lc-app-shell`'s scrolling nav column no longer clips them (app-shell-prove-2026-11-29 row 1; 8 px beside the item at 1024–1440 px, also at a 400 px high viewport); Escape dismisses them. In RTL the focus-trap anchors no longer widen the page by 1 px (072-n2).
-- `lc-menu`: a single over-long word in an item label wraps instead of being clipped (072-n3); the `position` docs name the 360 px side-position limit (072-n1).
-- `lc-stat-trend`: in RTL the change pill keeps its sign first („+12.5%“) with the arrow at the start, by `direction` and `order`, which hold in every engine (073-n1). The RTL value row is 29 px high (LTR stays 31.4 px): the pill text now sits on the value's baseline. `lc-number-input`: the label takes the select/combobox ink and top (073-n2, 17.74:1).
-- `lc-chat`: the streaming badge („Streaming…“) meets AA: its text uses `--color-on-surface-selected` (7.57:1 light, 7.91:1 dark, was 3.62:1 light) and the pulse fades the tint instead of the whole badge (8.48:1 / 9.66:1 at the trough, was 2.04:1 light). The message history can be scrolled with the keyboard (074-s1, WCAG 2.1.1): it is a named region and a tab stop before the composer, so arrow keys, Page Up/Down, Home/End and Space scroll it; keyboard focus shows a 2 px ring inside its edge (4.37:1 light, 9.13:1 dark; `Highlight` in forced colours) that scrolled messages pass under, a mouse click shows none.
-- `lc-diff-viewer`: long lines can be scrolled sideways with the keyboard (X-7, WCAG 2.1.1; also inside `lc-chat`): the inline body and each side-by-side pane are named regions and tab stops (old, then new), so Left/Right, Home/End and Space scroll them; keyboard focus shows a 2 px ring inside the edge with the frame's rounded corners (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground; `Highlight` in forced colours), a mouse click shows none. The line tints and the pane header now span the whole scroll width (they stopped at the visible width: 326 of 458 px in an inline diff at 360 px).
-- Stories: rail group menu status „Letztes Ereignis“ (072-n4); *Tooltip Description* opens below (072-n5). 073-n4 closed without a kit change (the slot JSDoc already asks for `&ngsp;`).
+- `lc-sidenav`: collapsed-rail labels are in the top layer, so `lc-app-shell`'s scrolling nav column no longer clips them (8 px beside the item at 1024–1440 px, also at a 400 px high viewport); Escape dismisses them. In RTL the focus-trap anchors no longer widen the page by 1 px.
+- `lc-menu`: a single over-long word in an item label wraps instead of being clipped; the `position` docs name the 360 px side-position limit.
+- `lc-stat-trend`: in RTL the change pill keeps its sign first („+12.5%“) with the arrow at the start, by `direction` and `order`, which hold in every engine. The RTL value row is 29 px high (LTR stays 31.4 px): the pill text now sits on the value's baseline. `lc-number-input`: the label takes the select/combobox ink and top (17.74:1).
+- `lc-chat`: the streaming badge („Streaming…“) meets AA: its text uses `--color-on-surface-selected` (7.57:1 light, 7.91:1 dark, was 3.62:1 light) and the pulse fades the tint instead of the whole badge (8.48:1 / 9.66:1 at the trough, was 2.04:1 light). The message history can be scrolled with the keyboard (WCAG 2.1.1): it is a named region and a tab stop before the composer, so arrow keys, Page Up/Down, Home/End and Space scroll it; keyboard focus shows a 2 px ring inside its edge (4.37:1 light, 9.13:1 dark; `Highlight` in forced colours) that scrolled messages pass under, a mouse click shows none.
+- `lc-diff-viewer`: long lines can be scrolled sideways with the keyboard (WCAG 2.1.1; also inside `lc-chat`): the inline body and each side-by-side pane are named regions and tab stops (old, then new), so Left/Right, Home/End and Space scroll them; keyboard focus shows a 2 px ring inside the edge with the frame's rounded corners (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground; `Highlight` in forced colours), a mouse click shows none. The line tints and the pane header now span the whole scroll width (they stopped at the visible width: 326 of 458 px in an inline diff at 360 px).
+- Stories: rail group menu status „Letztes Ereignis“; *Tooltip Description* opens below. The slot's JSDoc already asks for `&ngsp;`.
 
 ### Compatibility
 
-- No API breaks; every new input defaults to the 3.52 rendering (DOM identical apart from comment anchors); the look rows are opt-ins. The streaming badge's colours change for everyone (an AA fix). `lc-chat` (074-s1): no visual change at rest, but one more Tab stop before the composer, `tabindex="0" role="region" aria-label` on `.lc-chat__messages`, and `.lc-chat__thread` now at `z-index: -1` inside the isolated history, so a `z-index` inside a custom `messageTemplate` now stacks within the history. `lc-diff-viewer` (X-7): no visual change at rest, but one Tab stop per inline diff and two per side-by-side diff, `tabindex="0" role="region" aria-label` on `.lc-diff__body` and `.lc-diff__pane`, and `display: grid` on both. Known limits: the `lc-diff-viewer` pane header scrolls with its pane (at `scrollLeft` 40 the label „After“ is partly out of view; it was like this before); the Safari/iOS focus checks (054-n2) are not verified. Tested: 7786 unit tests, 1464 + 88 + 20 story shots compared, Angular 22 consumer check (Node 24).
+- No API breaks; every new input defaults to the 3.52 rendering (DOM identical apart from comment anchors); the look rows are opt-ins. The streaming badge's colours change for everyone (an AA fix). `lc-chat`: no visual change at rest, but one more Tab stop before the composer, `tabindex="0" role="region" aria-label` on `.lc-chat__messages`, and `.lc-chat__thread` now at `z-index: -1` inside the isolated history, so a `z-index` inside a custom `messageTemplate` now stacks within the history. `lc-diff-viewer`: no visual change at rest, but one Tab stop per inline diff and two per side-by-side diff, `tabindex="0" role="region" aria-label` on `.lc-diff__body` and `.lc-diff__pane`, and `display: grid` on both. Known limits: the `lc-diff-viewer` pane header scrolls with its pane (at `scrollLeft` 40 the label „After“ is partly out of view; it was like this before); the Safari/iOS focus checks are not verified. Tested: 7786 unit tests, 1464 + 88 + 20 story shots compared, Angular 22 consumer check (Node 24).
 
 ## [3.52.0] - 2026-11-24
 
-Three consumer gaps closed in one version: a required combobox that can't be cleared with a click, KPI tile headers that fill their card and carry a state badge, and a visible label on `lc-select`. Gap IDs: finance-intelligence massnahmen-prove-2026-11-22 row 5, cockpit-prove-2026-11-22, simulation-2026-11-24 row 1. No API breaks.
+Three consumer gaps closed in one version: a required combobox that can't be cleared with a click, KPI tile headers that fill their card and carry a state badge, and a visible label on `lc-select`. No API breaks.
 
 ### Added
 
-- **`lc-combobox clearable`** (finance-intelligence massnahmen-prove-2026-11-22 row 5, form „Maßnahme anlegen“): `false` leaves out the × of a selected single value, so a required status can't be emptied by a click and Tab goes from the input to the next control. The input then reaches the frame's end padding (9 px from the edge at sm, md and lg, as an empty field). Typing still filters, another option replaces the value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still clear it; `multiple` chips keep their ×.
-- **`lc-stat-trend fullWidth`, `iconPlacement` and the slot `[stat-trend-end]`** (cockpit-prove-2026-11-22, cockpit KPI tiles): `fullWidth` lets the tile fill its container (header end = card content end); `iconPlacement="after-label"` (type `StatTrendIconPlacement`) puts the icon 8 px after the label; `[stat-trend-end]` takes one element, such as a state `lc-badge`, at the end of the header, centred on the label. Order is always label, icon, slot, and RTL mirrors. When they don't fit on one row (at 360 px „OFFENE MASSNAHMEN“, icon and „Teilweise umgesetzt“ need 336 of 294 px), the badge moves to a second header row at the start (header 48 px). Start the slot's text with a space (`&ngsp;`), also inside an `lc-badge`, so axe's WCAG 2.5.3 check reads two words.
-- **`lc-select label` and `requiredIndicator`** (simulation-2026-11-24 row 1): a visible label above the trigger with the `lc-combobox` label's tokens (14 px, weight 500, 6 px to the field), so label and field tops line up beside a combobox. It names the trigger (`aria-labelledby`), the list and the search fallback („Search {label}“), and a click focuses the trigger. `required` adds a `*` hidden from screen readers unless `requiredIndicator` is false. `ariaLabel` wins when both are set.
+- **`lc-combobox clearable`** (form „Maßnahme anlegen“): `false` leaves out the × of a selected single value, so a required status can't be emptied by a click and Tab goes from the input to the next control. The input then reaches the frame's end padding (9 px from the edge at sm, md and lg, as an empty field). Typing still filters, another option replaces the value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still clear it; `multiple` chips keep their ×.
+- **`lc-stat-trend fullWidth`, `iconPlacement` and the slot `[stat-trend-end]`** (KPI tiles of an overview): `fullWidth` lets the tile fill its container (header end = card content end); `iconPlacement="after-label"` (type `StatTrendIconPlacement`) puts the icon 8 px after the label; `[stat-trend-end]` takes one element, such as a state `lc-badge`, at the end of the header, centred on the label. Order is always label, icon, slot, and RTL mirrors. When they don't fit on one row (at 360 px „OFFENE MASSNAHMEN“, icon and „Teilweise umgesetzt“ need 336 of 294 px), the badge moves to a second header row at the start (header 48 px). Start the slot's text with a space (`&ngsp;`), also inside an `lc-badge`, so axe's WCAG 2.5.3 check reads two words.
+- **`lc-select label` and `requiredIndicator`**: a visible label above the trigger with the `lc-combobox` label's tokens (14 px, weight 500, 6 px to the field), so label and field tops line up beside a combobox. It names the trigger (`aria-labelledby`), the list and the search fallback („Search {label}“), and a click focuses the trigger. `required` adds a `*` hidden from screen readers unless `requiredIndicator` is false. `ariaLabel` wins when both are set.
 
 ### Compatibility
 
@@ -393,16 +393,16 @@ Three consumer gaps closed in one version: a required combobox that can't be cle
 
 ## [3.51.0] - 2026-11-21
 
-The backlog of the USM X rail and menus, closed in one version: a built-in group menu on the collapsed rail, your own brand mark and rail template, menus beside an element, control rows in popups, named menu parts and an RTL table head. Gap IDs: backlog 071-n1 … 071-n8. No API breaks: every new input is optional and its default renders the 3.50 DOM (comment anchors and the empty brand-mark box aside).
+More for the side navigation's rail and for menus: a built-in group menu on the collapsed rail, your own brand mark and rail template, menus beside an element, control rows in popups, named menu parts and an RTL table head. No API breaks: every new input is optional and its default renders the 3.50 DOM (comment anchors and the empty brand-mark box aside).
 
 ### Added
 
-- **`lc-sidenav railGroupMenu`** (071-n1): a `railItems` group opens its children in an `lc-menu` beside the collapsed rail (8 px outside its edge, top aligned with the item, on the side the rail sits), named by the group. Label, icon, disabled reason, tooltip, busy, hint, badge, current and nested groups are kept; a link entry navigates with the router and `itemClicked` fires; Escape returns the focus to the rail item. Hook `--lc-sidenav-rail-menu-max-width` (20rem; the panel is 220 px for the Master data example).
-- **`[sidenav-brand-mark]`** (071-n2): the app's own mark instead of the brand tile (32 × 32 at the tile's place, decorative, also in prerendered HTML). **`ng-template[lcSidenavRail]`** with `SidenavRailContext` and the class `lc-sidenav__rail-item` (071-n5): your own collapsed rail in the rail's look (items 44 × 44, 2 px apart, rail width 56), winning over `railItems`.
-- **`lc-menu position="right-start" | "left-start"`** (071-n3, type `MenuPosition`): beside the anchor with an 8 px gap and aligned tops; flips at the viewport edge; physical in RTL (`right-start` stays on the right).
-- **`lc-menu popupControls`** (071-n4): control rows (`MenuItem.control`) in a popup. Tab walks part, control, part and leaves the menu after the last part; arrows stay in their part; Escape returns to the trigger; a click in a control keeps the menu open.
-- **`MenuItem.partLabel` and `lc-menu partAriaLabel`** (071-n7): later `role="menu"` parts of an inline or popup menu are named, by default „{label}, part {n}“ (German „{label}, Teil {n}“); `''` names none.
-- **`lcTooltip tooltipDescription`** (071-n8): a description for the trigger that does not repeat its name.
+- **`lc-sidenav railGroupMenu`**: a `railItems` group opens its children in an `lc-menu` beside the collapsed rail (8 px outside its edge, top aligned with the item, on the side the rail sits), named by the group. Label, icon, disabled reason, tooltip, busy, hint, badge, current and nested groups are kept; a link entry navigates with the router and `itemClicked` fires; Escape returns the focus to the rail item. Hook `--lc-sidenav-rail-menu-max-width` (20rem; the panel is 220 px for the Master data example).
+- **`[sidenav-brand-mark]`**: the app's own mark instead of the brand tile (32 × 32 at the tile's place, decorative, also in prerendered HTML). **`ng-template[lcSidenavRail]`** with `SidenavRailContext` and the class `lc-sidenav__rail-item`: your own collapsed rail in the rail's look (items 44 × 44, 2 px apart, rail width 56), winning over `railItems`.
+- **`lc-menu position="right-start" | "left-start"`** (type `MenuPosition`): beside the anchor with an 8 px gap and aligned tops; flips at the viewport edge; physical in RTL (`right-start` stays on the right).
+- **`lc-menu popupControls`**: control rows (`MenuItem.control`) in a popup. Tab walks part, control, part and leaves the menu after the last part; arrows stay in their part; Escape returns to the trigger; a click in a control keeps the menu open.
+- **`MenuItem.partLabel` and `lc-menu partAriaLabel`**: later `role="menu"` parts of an inline or popup menu are named, by default „{label}, part {n}“ (German „{label}, Teil {n}“); `''` names none.
+- **`lcTooltip tooltipDescription`**: a description for the trigger that does not repeat its name.
 
 ### Changed
 
@@ -411,35 +411,35 @@ The backlog of the USM X rail and menus, closed in one version: a built-in group
 
 ### Fixed
 
-- `lc-table` and `th[lcSortableHead]` heads align to the inline start in RTL; the sortable arrow and its reserve sit at the inline end, and `actionsAlign` start/end follow (071-n6). LTR is unchanged (computed values compared on all table stories).
+- `lc-table` and `th[lcSortableHead]` heads align to the inline start in RTL; the sortable arrow and its reserve sit at the inline end, and `actionsAlign` start/end follow. LTR is unchanged (computed values compared on all table stories).
 
 ### Compatibility
 
-- Known limits: at 360 px a side-positioned menu with less than 16 px to spare is pushed against the edge (CDK counts both 8 px margins); a single word wider than the menu's label room is clipped; 054-n2 (Safari focus return) is still open, WebKit cannot be run here. Tested: 7573 unit tests, compat check on Angular 22 (144 checks), axe 0 violations on 84 story shots.
+- Known limits: at 360 px a side-positioned menu with less than 16 px to spare is pushed against the edge (CDK counts both 8 px margins); a single word wider than the menu's label room is clipped; the focus return in Safari is not tested, WebKit cannot be run here. Tested: 7573 unit tests, compat check on Angular 22 (144 checks), axe 0 violations on 84 story shots.
 
 ## [3.50.0] - 2026-11-20
 
-The USM X shell and menus, a few component gaps and print rules for the app shell. Gap IDs: usm-x 2026-11-17 rows 74–86, finance-intelligence vertraege-prove-2026-11-19 row 2 and app-shell-2026-11-20 row 1, backlog 068-n1, 068-n3, 069-n1, 069-n2. No API breaks; printing a page with `lc-header` or `lc-app-shell` changes (see Changed).
+The rail of the side navigation, menus, a few component additions and print rules for the app shell. No API breaks; printing a page with `lc-header` or `lc-app-shell` changes (see Changed).
 
 ### Added
 
-- **`lc-sidenav` collapsed rail** (usm-x row 74, the USM X shell): `[sidenav-rail-top]` shows content on the docked, collapsed rail only (e.g. the area picker as a 44 px icon button, x 5.5–49.5 on the 56 px rail); `railItems` is what the rail draws instead of `items` (one icon per entry, the rail's tooltip, badge dot and current bar; an action entry is current only by `current`) and `railItemClick` gives `{ item, event, element }` to open a menu 8 px beside the rail (the rail's right edge + 8); `NavigationItem.hasPopup` puts `aria-haspopup`/`aria-expanded` on an action item; `brandToggle` makes the brand the rail toggle (44 × 44 on the rail, named „USM X Customizing, Collapse navigation to the left“, focus kept).
-- **`lc-sidenav brandLogoFit="natural"`** (row 75): a wordmark at its own ratio (4:1 → 96 × 24, `--lc-sidenav-brand-logo-height`), no tile; the rail shows the letter tile.
-- **`lc-menu inline`** (row 77, the account panel): the menu in the page, never closing, with control rows (`MenuItem.control` + `ng-template[lcMenuControl]`, `MenuControlDirective`) for a toggle group or switches between the menu parts, one Tab stop per part; only a part with checkbox or radio items reserves the check-mark slot, so „Profil“ and „Abmelden“ start on the „Dichte“ line (16 px).
-- **`MenuItem.current`, `busy`, `badgeVariant`, `attrs`, nested sections** (rows 78, 80): a 3 px bar + semibold (3.75:1 / 5.77:1), a spinner with `aria-busy` and `busyLabel`, `lc-badge` variants (text ≥ 4.60:1), `id`/`data-*` attributes only, sections to any depth (items at 16/32/48 px).
-- **`lc-menu returnFocusTo`** (backlog 068-n3) and the CSS hook **`--lc-menu-max-height`**; **`lc-split-button menuMaxHeight`** (row 79, `'room'` too).
-- **`lc-card headerActionWrap`** (row 86): at 390 px a 220 px search takes its own line under the title (title column 308 px instead of 72); hook `--lc-card-header-title-min` (12rem).
-- **`lc-badge` `.lc-badge__cut`** (row 83: with `maxWidth` only the marked run is cut, „· 3 Objekte“ stays visible); **`lc-avatar letters`** (row 81: „IN“, „CRM“; the name stays the accessible name); **`th[lcSortableHead]` `--lc-sortable-head-unsorted-reserve`** (row 82: `var(--spacing-4)` makes unsorted heads 16 px narrower; sorted and busy heads keep 32 px); **`lc-toggle-group touchTarget`** (finance-intelligence vertraege row 2, „Verträge“: every option ≥ 44 × 44 px, lg 40 → 44, without a new look).
+- **`lc-sidenav` collapsed rail**: `[sidenav-rail-top]` shows content on the docked, collapsed rail only (e.g. the area picker as a 44 px icon button, x 5.5–49.5 on the 56 px rail); `railItems` is what the rail draws instead of `items` (one icon per entry, the rail's tooltip, badge dot and current bar; an action entry is current only by `current`) and `railItemClick` gives `{ item, event, element }` to open a menu 8 px beside the rail (the rail's right edge + 8); `NavigationItem.hasPopup` puts `aria-haspopup`/`aria-expanded` on an action item; `brandToggle` makes the brand the rail toggle (44 × 44 on the rail, named „Farnholm Einstellungen, Collapse navigation to the left“, focus kept).
+- **`lc-sidenav brandLogoFit="natural"`**: a wordmark at its own ratio (4:1 → 96 × 24, `--lc-sidenav-brand-logo-height`), no tile; the rail shows the letter tile.
+- **`lc-menu inline`** (the account panel): the menu in the page, never closing, with control rows (`MenuItem.control` + `ng-template[lcMenuControl]`, `MenuControlDirective`) for a toggle group or switches between the menu parts, one Tab stop per part; only a part with checkbox or radio items reserves the check-mark slot, so „Profil“ and „Abmelden“ start on the „Dichte“ line (16 px).
+- **`MenuItem.current`, `busy`, `badgeVariant`, `attrs`, nested sections**: a 3 px bar + semibold (3.75:1 / 5.77:1), a spinner with `aria-busy` and `busyLabel`, `lc-badge` variants (text ≥ 4.60:1), `id`/`data-*` attributes only, sections to any depth (items at 16/32/48 px).
+- **`lc-menu returnFocusTo`** and the CSS hook **`--lc-menu-max-height`**; **`lc-split-button menuMaxHeight`** (`'room'` too).
+- **`lc-card headerActionWrap`**: at 390 px a 220 px search takes its own line under the title (title column 308 px instead of 72); hook `--lc-card-header-title-min` (12rem).
+- **`lc-badge` `.lc-badge__cut`** (with `maxWidth` only the marked run is cut, „· 3 Objekte“ stays visible); **`lc-avatar letters`** („IN“, „CRM“; the name stays the accessible name); **`th[lcSortableHead]` `--lc-sortable-head-unsorted-reserve`** (`var(--spacing-4)` makes unsorted heads 16 px narrower; sorted and busy heads keep 32 px); **`lc-toggle-group touchTarget`** („Verträge“: every option ≥ 44 × 44 px, lg 40 → 44, without a new look).
 
 ### Changed
 
-- `lc-menu`: Enter and Space on an item are `preventDefault`ed and stopped and activate it once (row 84). `lc-split-button`: `menuAriaLabel` also names the open menu.
-- Print (finance-intelligence app-shell-2026-11-20 row 1): `lc-header` is not printed; `lc-app-shell` drops the bottom clearance (112 → 0 px), the sky image and the screen height, and from 1024 px the nav column (one column, the page at x 0 and full width: 1040 → 1280 px at 1280, also with `navPlacement="full-height"`). The screen is unchanged.
-- `lc-sidenav`: a cut label with a kit tooltip shows its full text in the tooltip (row 76). `lc-tabs`: a muted tab keeps its muted ink on hover (row 85; 5.30:1 / 6.64:1).
+- `lc-menu`: Enter and Space on an item are `preventDefault`ed and stopped and activate it once. `lc-split-button`: `menuAriaLabel` also names the open menu.
+- Print: `lc-header` is not printed; `lc-app-shell` drops the bottom clearance (112 → 0 px), the sky image and the screen height, and from 1024 px the nav column (one column, the page at x 0 and full width: 1040 → 1280 px at 1280, also with `navPlacement="full-height"`). The screen is unchanged.
+- `lc-sidenav`: a cut label with a kit tooltip shows its full text in the tooltip. `lc-tabs`: a muted tab keeps its muted ink on hover (5.30:1 / 6.64:1).
 
 ### Fixed
 
-- `th[lcSortableHead]` in RTL: reserve, arrow and busy ring sit at the inline end (068-n1). `lc-file-upload variant="image"`: no 8 px gap under the field without a rejection (069-n1); the German hints name what the logo is used for (069-n2).
+- `th[lcSortableHead]` in RTL: reserve, arrow and busy ring sit at the inline end. `lc-file-upload variant="image"`: no 8 px gap under the field without a rejection; the German hints name what the logo is used for.
 
 ### Compatibility
 
@@ -451,11 +451,11 @@ The USM X shell and menus, a few component gaps and print rules for the app shel
 
 ## [3.49.1] - 2026-11-19
 
-Image grounds of `lc-file-upload` in forced colours (069-s1, found in the review of request 069). No API breaks.
+Image grounds of `lc-file-upload` in forced colours. No API breaks.
 
 ### Fixed
 
-- **`lc-file-upload variant="image"` in forced colours** (Windows high contrast; 069-s1, usm-x row 71, the logo in the settings): a tile with the `light`, `dark` or `checkered` ground keeps that ground once it shows an image, so a logo can still be judged on it. Before, all three were painted Canvas and a white logo on `dark` measured 1.00:1 in a light palette; now it measures 19.4:1 against #070e15. The tile's edge stays CanvasText and its drag ring Highlight; `surface` tiles and empty tiles (the hint is CanvasText, 21:1) keep the system colours. The buttons and lines beside the tile are not affected.
+- **`lc-file-upload variant="image"` in forced colours** (Windows high contrast, the logo in the settings): a tile with the `light`, `dark` or `checkered` ground keeps that ground once it shows an image, so a logo can still be judged on it. Before, all three were painted Canvas and a white logo on `dark` measured 1.00:1 in a light palette; now it measures 19.4:1 against #070e15. The tile's edge stays CanvasText and its drag ring Highlight; `surface` tiles and empty tiles (the hint is CanvasText, 21:1) keep the system colours. The buttons and lines beside the tile are not affected.
 
 ### Compatibility
 
@@ -463,22 +463,22 @@ Image grounds of `lc-file-upload` in forced colours (069-s1, found in the review
 
 ## [3.49.0] - 2026-11-19
 
-External links in `lc-description-list`, a single-image field for `lc-file-upload`, spaces and truncation in `lc-badge`, and a menu height that follows the room on screen. Gap IDs: finance-intelligence vertraege-2026-11-18 row 1, usm-x 2026-11-17 rows 71–73, backlog 068-n2. No API breaks; badges have one more inner element (see Compatibility).
+External links in `lc-description-list`, a single-image field for `lc-file-upload`, spaces and truncation in `lc-badge`, and a menu height that follows the room on screen. No API breaks; badges have one more inner element (see Compatibility).
 
 ### Added
 
-- **`lc-description-list` external links** (finance-intelligence vertraege row 1, the contract „Details“ dialog): `DescriptionListItem.external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), draws a decorative `external-link` icon 4 px after the value's last word (1em, the link's colour, LinkText in forced colours, registered by the kit, never alone on a line) and reads `externalLinkHint` after the value (default „(opens in a new tab)“, as `lc-footer`; German „(öffnet in neuem Tab)“). Ignored without `href`; in `rows` the icon counts toward the value's share.
-- **`lc-file-upload variant="image"`** (usm-x row 71, the logo in the settings): one image field with the current image (`imageSrc`, `imageAlt`) in a 160 × 96 tile (`--lc-file-upload-image-width`, `-height`, `-radius`, `-filter`) on a ground to judge it on (`imageBackground`: `surface`, `light`, `dark` = the dark rail, `checkered`), „Choose/Replace image“ and „Remove image“ buttons (48.5 px high, `imageRemoved`, focus returns to choose) and an announced in-place rejection (`typeRejectedLabel`, `sizeRejectedLabel` + the maximum). An empty `accept` means `image/*`; one file, `filesSelected` emits `[file]`. Every text is an input; German fits at 360 px.
-- **`lc-badge maxWidth`** (usm-x row 72, the recording bar): cuts the label on one line with an ellipsis (dot and icon stay), sets the whole text as `title` and keeps it in the DOM; `wrap` wins.
-- **`lc-menu maxHeight="room"`** (usm-x row 73, the catalog row menu): the panel's height follows the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin, 16 px below an overlay), at least 3 items plus header and footer. That room picks the side: the `position` side wins while it holds min(240 px, the whole panel). 26 entries on a 1150 px screen: 20 visible instead of 10 (702 px; 535 px at 900 px high).
+- **`lc-description-list` external links** (documents beside the facts): `DescriptionListItem.external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), draws a decorative `external-link` icon 4 px after the value's last word (1em, the link's colour, LinkText in forced colours, registered by the kit, never alone on a line) and reads `externalLinkHint` after the value (default „(opens in a new tab)“, as `lc-footer`; German „(öffnet in neuem Tab)“). Ignored without `href`; in `rows` the icon counts toward the value's share.
+- **`lc-file-upload variant="image"`** (the logo in the settings): one image field with the current image (`imageSrc`, `imageAlt`) in a 160 × 96 tile (`--lc-file-upload-image-width`, `-height`, `-radius`, `-filter`) on a ground to judge it on (`imageBackground`: `surface`, `light`, `dark` = the dark rail, `checkered`), „Choose/Replace image“ and „Remove image“ buttons (48.5 px high, `imageRemoved`, focus returns to choose) and an announced in-place rejection (`typeRejectedLabel`, `sizeRejectedLabel` + the maximum). An empty `accept` means `image/*`; one file, `filesSelected` emits `[file]`. Every text is an input; German fits at 360 px.
+- **`lc-badge maxWidth`** (the recording bar): cuts the label on one line with an ellipsis (dot and icon stay), sets the whole text as `title` and keeps it in the DOM; `wrap` wins.
+- **`lc-menu maxHeight="room"`** (the catalog row menu): the panel's height follows the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin, 16 px below an overlay), at least 3 items plus header and footer. That room picks the side: the `position` side wins while it holds min(240 px, the whole panel). 26 entries on a 1150 px screen: 20 visible instead of 10 (702 px; 535 px at 900 px high).
 
 ### Changed
 
-- `lc-badge`: the projected content sits in one inline `.lc-badge__label`, so mixed content keeps its spaces („Aufnahme läuft in **USM-1209**“: 3.7 px between „in“ and „USM“ instead of 0). Badge boxes and glyphs measure the same (0.01 px); a projected `lc-icon` keeps its slot before the label, also inside an `@if`.
+- `lc-badge`: the projected content sits in one inline `.lc-badge__label`, so mixed content keeps its spaces („Aufnahme läuft in **FH-1209**“: 3.7 px between „in“ and the number instead of 0). Badge boxes and glyphs measure the same (0.01 px); a projected `lc-icon` keeps its slot before the label, also inside an `@if`.
 
 ### Fixed
 
-- `lc-description-list`: the separators of clickable rows stay straight at their rounded corners (068-n2).
+- `lc-description-list`: the separators of clickable rows stay straight at their rounded corners.
 
 ### Compatibility
 
@@ -486,29 +486,29 @@ External links in `lc-description-list`, a single-image field for `lc-file-uploa
 
 ## [3.48.0] - 2026-11-18
 
-USM X's menu, tabs, palette and form gaps, a screen-reader-only actions head for lc-table, the 067 follow-ups and the backlog. Gap IDs: usm-x 2026-11-17 rows 47–70, finance-intelligence kosten-prove-2026-11-18 row 7, 067-s1…s3, backlog 066-n1, 067-n1…n5. No API breaks.
+Additions to the menu, tabs, command palette and forms, a screen-reader-only actions head for lc-table, and a round of fixes. No API breaks.
 
 ### Added
 
-- **`lc-menu`** (usm-x rows 53–58, 68): `anchor` (an element or `{ x, y }`) opens the panel in an overlay under `<body>`: it escapes scrolling and `overflow: hidden` containers, flips and shifts to stay 8 px inside the viewport (a context menu at the pointer), and closes on Escape, Tab, a click outside or any scroll outside it; focus returns to the trigger, else the anchor element given at open (also when the app clears `anchor` in `closed`), else where it was, and Tab moves on from there (Shift+Tab before it) instead of leaving the page. `maxHeight` caps the panel (26 items at 360 × 640 with `min(56vh, 420px)`: 358.4 px), the items scroll inside and the keyboard-focused item is scrolled fully in. `loading` + `loadingLabel` („Wird geladen …“): a busy row, `aria-busy`, a polite status; items that arrive take the focus. `ariaLabel` names `role="menu"`. `MenuItem`: `tooltip`, `disabledReason` (the item stays in the arrow order as `aria-disabled` and shows the reason on hover and focus), `emphasis` (bold, visual only), `swatch` (a 20 px colour sample or two halves, rim 4.62:1+). `dividerAfter` now also draws between members of a section. New types `MenuAnchor`, `MenuPoint`.
-- **`lc-tabs`** (rows 49, 51, 52): `ariaLabel` (the tablist's name), `replaceUrl` (links mode: Back leaves the tool; modified and middle clicks stay the browser's), CSS hooks `--lc-tabs-gap` and `--lc-tabs-panel-padding` (16 px each by default). **`lc-tab`** (rows 50, 69): `tooltip`, `disabledReason` (arrow-reachable, never selected), `muted` (tertiary ink, 5.84:1 light / 7.31:1 dark), `hint` (12 px quiet text before the badge: „Ticket 12 Status 3 Treffer“).
-- **`lc-command-palette`** (rows 47, 48): `[(activeId)]` (set the cursor, e.g. on the line that replaced a `keepOpen` item; unknown ids fall back to the first enabled line); `CommandPaletteItem.badge` / `badgeVariant` („56/60“ at the line's end, never shrinks, in the option's name).
-- **`lc-table` `showActionsLabel`** (finance-intelligence kosten-prove row 7): `false` keeps „Aktionen“ as the actions head's name for screen readers only, with its `actionsWidth`; the hidden text stays inside the scrolling table (no page overflow at 360 px). **`th[lcSortableHead]`** (row 60): `busy` (`aria-busy`, a static-under-reduced-motion 12 px ring instead of the arrow, clicks still emit) and hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom` (`none` for an own sticky head shadow).
-- **`lc-datepicker`** (row 67): `mode="time"` (24 h combobox with a list of `timeStep` options, typed `930` / `9.30` → 09:30, `minTime` / `maxTime`) and `mode="datetime"` (a date and a time field in one value and one `role="group"`, wrapping below 19.5 rem); `valueType="string"` with ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), `stringValueChange` and validators `lcDatepickerParse`, `lcDatepickerMin`, `lcDatepickerMax`, `lcDatepickerIncomplete`; `parseDatepickerTime`. Texts: `timePlaceholder`, `dateAriaLabel`, `timeAriaLabel`, `timeListAriaLabel`, `clearTimeAriaLabel`.
-- **`lc-button` pressed look** (row 70): `ariaPressed` `true` on `outline` / `ghost` draws the selected tint, a 2 px primary border and primary ink (7.85:1 light, 10.56:1 dark; border 6.21 / 11.78 on the page; Highlight in forced colours); hooks `--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`.
-- `lc-split-button` `tone`, `accessKey`, `ariaKeyShortcuts`, `menuSize`, `menuMinWidth`, `menuMaxWidth` (row 63); `lc-popover` `panelRole="tooltip"` for a long press that only shows a card (row 64); `lc-avatar` `shape="square"` (25 %: 6–16 px, row 65); `AvatarGroupItem.bg` / `fg` (row 66); `lc-textarea` hooks `--lc-textarea-padding`, `--lc-textarea-min-height` (one line at 36 px: `5px 12px`, row 61); `NavigationItem.action.hasPopup` and `lc-sidenav` `expandedActionId` (`aria-haspopup` / `aria-expanded`, prerendered; 067-n4).
+- **`lc-menu`**: `anchor` (an element or `{ x, y }`) opens the panel in an overlay under `<body>`: it escapes scrolling and `overflow: hidden` containers, flips and shifts to stay 8 px inside the viewport (a context menu at the pointer), and closes on Escape, Tab, a click outside or any scroll outside it; focus returns to the trigger, else the anchor element given at open (also when the app clears `anchor` in `closed`), else where it was, and Tab moves on from there (Shift+Tab before it) instead of leaving the page. `maxHeight` caps the panel (26 items at 360 × 640 with `min(56vh, 420px)`: 358.4 px), the items scroll inside and the keyboard-focused item is scrolled fully in. `loading` + `loadingLabel` („Wird geladen …“): a busy row, `aria-busy`, a polite status; items that arrive take the focus. `ariaLabel` names `role="menu"`. `MenuItem`: `tooltip`, `disabledReason` (the item stays in the arrow order as `aria-disabled` and shows the reason on hover and focus), `emphasis` (bold, visual only), `swatch` (a 20 px colour sample or two halves, rim 4.62:1+). `dividerAfter` now also draws between members of a section. New types `MenuAnchor`, `MenuPoint`.
+- **`lc-tabs`**: `ariaLabel` (the tablist's name), `replaceUrl` (links mode: Back leaves the tool; modified and middle clicks stay the browser's), CSS hooks `--lc-tabs-gap` and `--lc-tabs-panel-padding` (16 px each by default). **`lc-tab`**: `tooltip`, `disabledReason` (arrow-reachable, never selected), `muted` (tertiary ink, 5.84:1 light / 7.31:1 dark), `hint` (12 px quiet text before the badge: „Ticket 12 Status 3 Treffer“).
+- **`lc-command-palette`**: `[(activeId)]` (set the cursor, e.g. on the line that replaced a `keepOpen` item; unknown ids fall back to the first enabled line); `CommandPaletteItem.badge` / `badgeVariant` („56/60“ at the line's end, never shrinks, in the option's name).
+- **`lc-table` `showActionsLabel`**: `false` keeps „Aktionen“ as the actions head's name for screen readers only, with its `actionsWidth`; the hidden text stays inside the scrolling table (no page overflow at 360 px). **`th[lcSortableHead]`**: `busy` (`aria-busy`, a static-under-reduced-motion 12 px ring instead of the arrow, clicks still emit) and hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom` (`none` for an own sticky head shadow).
+- **`lc-datepicker`**: `mode="time"` (24 h combobox with a list of `timeStep` options, typed `930` / `9.30` → 09:30, `minTime` / `maxTime`) and `mode="datetime"` (a date and a time field in one value and one `role="group"`, wrapping below 19.5 rem); `valueType="string"` with ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), `stringValueChange` and validators `lcDatepickerParse`, `lcDatepickerMin`, `lcDatepickerMax`, `lcDatepickerIncomplete`; `parseDatepickerTime`. Texts: `timePlaceholder`, `dateAriaLabel`, `timeAriaLabel`, `timeListAriaLabel`, `clearTimeAriaLabel`.
+- **`lc-button` pressed look**: `ariaPressed` `true` on `outline` / `ghost` draws the selected tint, a 2 px primary border and primary ink (7.85:1 light, 10.56:1 dark; border 6.21 / 11.78 on the page; Highlight in forced colours); hooks `--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`.
+- `lc-split-button` `tone`, `accessKey`, `ariaKeyShortcuts`, `menuSize`, `menuMinWidth`, `menuMaxWidth`; `lc-popover` `panelRole="tooltip"` for a long press that only shows a card; `lc-avatar` `shape="square"` (25 %: 6–16 px); `AvatarGroupItem.bg` / `fg`; `lc-textarea` hooks `--lc-textarea-padding`, `--lc-textarea-min-height` (one line at 36 px: `5px 12px`); `NavigationItem.action.hasPopup` and `lc-sidenav` `expandedActionId` (`aria-haspopup` / `aria-expanded`, prerendered).
 
 ### Changed
 
-- `--line-height-base` is defined in both themes as `var(--line-height-normal)` (1.5): the value lc-textarea and lc-list inherited from `body` (row 61; 12/18 … 18/27 px unchanged).
-- `lc-menu`: every key it handles is `preventDefault`ed as well as stopped; Escape is taken in the capture phase while the menu is open (row 59, as `lc-modal` in row 22).
-- `lc-number-input` with `de-DE` / `en-US`: the typed separators stay as typed until blur and are read as a whole: „2.960,00“ → 2960, „1.234“ → 1234, „7.5“ → 7.5; blur shows the canonical text (067-s2).
+- `--line-height-base` is defined in both themes as `var(--line-height-normal)` (1.5): the value lc-textarea and lc-list inherited from `body` (12/18 … 18/27 px unchanged).
+- `lc-menu`: every key it handles is `preventDefault`ed as well as stopped; Escape is taken in the capture phase while the menu is open (as `lc-modal`).
+- `lc-number-input` with `de-DE` / `en-US`: the typed separators stay as typed until blur and are read as a whole: „2.960,00“ → 2960, „1.234“ → 1234, „7.5“ → 7.5; blur shows the canonical text.
 
 ### Fixed
 
-- `lc-search-input`: Escape or × inside the 300 ms debounce after Enter emits `''` again and no stale value follows (row 62).
-- `lc-sidenav` row actions are visible on touch screens (`hover: none`), at every level (067-s1). Sidenav stories use theme tokens (dark *With Groups And Actions* heading now ≥ 4.5:1; 067-s3); *Deep Tree*'s status line shows at 360 px (067-n1).
-- `lc-number-input`: a focused field shows a 2 px Highlight outline in forced colours (067-n3). `lc-description-list`: a clickable total row's rules stay straight at its rounded corners (066-n1). `lc-waterfall-chart` docs: at most five bars below about 480 px (067-n2).
+- `lc-search-input`: Escape or × inside the 300 ms debounce after Enter emits `''` again and no stale value follows.
+- `lc-sidenav` row actions are visible on touch screens (`hover: none`), at every level. Sidenav stories use theme tokens (dark *With Groups And Actions* heading now ≥ 4.5:1); *Deep Tree*'s status line shows at 360 px.
+- `lc-number-input`: a focused field shows a 2 px Highlight outline in forced colours. `lc-description-list`: a clickable total row's rules stay straight at its rounded corners. `lc-waterfall-chart` docs: at most five bars below about 480 px.
 
 ### Compatibility
 
@@ -519,23 +519,23 @@ USM X's menu, tabs, palette and form gaps, a screen-reader-only actions head for
 
 ### Known
 
-- `lc-menu` opened at a point (`anchor` `{ x, y }`) with nothing focused has no focus target to return to after Tab or Escape; let the context-menu target take focus (`tabindex`, as Shift+F10 needs anyway) (068-n3).
-- The sortable head's busy ring sits at the physical right in RTL (068-n1); clickable `lc-description-list` rows that are not totals keep slightly bent separators at their rounded ends, as before (068-n2).
+- `lc-menu` opened at a point (`anchor` `{ x, y }`) with nothing focused has no focus target to return to after Tab or Escape; let the context-menu target take focus (`tabindex`, as Shift+F10 needs anyway).
+- The sortable head's busy ring sits at the physical right in RTL; clickable `lc-description-list` rows that are not totals keep slightly bent separators at their rounded ends, as before.
 
 ## [3.47.0] - 2026-11-18
 
-A typed amount without steppers, waterfall labels that wrap instead of overlapping, and the USM X fifth batch for `lc-sidenav`. Gap IDs: finance-intelligence kosten-2026-11-18 rows 5 and 6, usm-x 2026-11-18 rows 38–46. No API breaks.
+A typed amount without steppers, waterfall labels that wrap instead of overlapping, and nine additions to `lc-sidenav`. No API breaks.
 
 ### Added
 
-- **`lc-number-input` `showSteppers`** (`true`; kosten row 5, variance sheet): `false` draws only the value box and the unit, as high as with steppers (xs 24 · sm 32 · md 40 · lg 44 px inside the border); ArrowUp/ArrowDown still step. „2960,00 €“ in `lg` with `--lc-number-input-value-width: calc(7ch + 0.5rem)`: 112.6 × 46 px, no clipping.
-- **`lc-waterfall-chart` `wrapLabels`** (`true`; kosten row 6, nine causes at 564 px): a label that would run into a neighbour wraps at a space, after „-“ or at a soft hyphen (U+00AD, drawn „-“); a line still too wide ends in „…“ with the full label as SVG `<title>`. The chart grows by one line (250 → 264 px) only when a label wraps; at 564 px the closest labels stay 9.9 px apart. Widths are estimated on the server (no hydration change) and measured in the browser. Labels that fit draw as before; `false` restores the one-line drawing.
-- **`lc-sidenav`** (usm-x rows 38–46): a `[sidenav-top]` slot between the brand and the items (docked and in the drawer, hidden on the rail, no box when empty); `brandRoute`, `brandLink` (`false`: a plain block, no tab stop), `brandLogoSrc` (24 px in the tile); groups nested to any depth (12 px more indent per level; a level-5 label keeps 131 px with an action in a 280 px rail); `[(expandedGroups)]` (open groups seeded by the backend, toggles reported, also prerendered); the `action` button at every level, 44 × 44 px to hit, and `itemActionClick` `{ item, event, element }` (`NavigationItemActionEvent`) to anchor a menu (set `aria-haspopup="menu"` and `aria-expanded` on `element` while it is open: the button stays visible); `lcSidenavLabel` (`SidenavLabelDirective`, context `{ $implicit, level, highlight }`) and `highlight` (bold, underlined `<mark>`, every match); a label cut by its ellipsis shows its full text as `title`. CSS hooks, read on any ancestor, defaults = 3.46: `--lc-sidenav-focus-ring` (all 9 rings), `--lc-sidenav-muted-fg`, `--lc-sidenav-icon-size` (20px), `--lc-sidenav-backdrop` (`rgba(0, 0, 0, 0.5)`), `--lc-sidenav-brand-height` (56 · 56 · 64 · 80 · 112 px by `logoSize`), `--lc-sidenav-brand-logo-filter` (`none`).
+- **`lc-number-input` `showSteppers`** (`true`, variance sheet): `false` draws only the value box and the unit, as high as with steppers (xs 24 · sm 32 · md 40 · lg 44 px inside the border); ArrowUp/ArrowDown still step. „2960,00 €“ in `lg` with `--lc-number-input-value-width: calc(7ch + 0.5rem)`: 112.6 × 46 px, no clipping.
+- **`lc-waterfall-chart` `wrapLabels`** (`true`, nine causes at 564 px): a label that would run into a neighbour wraps at a space, after „-“ or at a soft hyphen (U+00AD, drawn „-“); a line still too wide ends in „…“ with the full label as SVG `<title>`. The chart grows by one line (250 → 264 px) only when a label wraps; at 564 px the closest labels stay 9.9 px apart. Widths are estimated on the server (no hydration change) and measured in the browser. Labels that fit draw as before; `false` restores the one-line drawing.
+- **`lc-sidenav`**: a `[sidenav-top]` slot between the brand and the items (docked and in the drawer, hidden on the rail, no box when empty); `brandRoute`, `brandLink` (`false`: a plain block, no tab stop), `brandLogoSrc` (24 px in the tile); groups nested to any depth (12 px more indent per level; a level-5 label keeps 131 px with an action in a 280 px rail); `[(expandedGroups)]` (open groups seeded by the backend, toggles reported, also prerendered); the `action` button at every level, 44 × 44 px to hit, and `itemActionClick` `{ item, event, element }` (`NavigationItemActionEvent`) to anchor a menu (set `aria-haspopup="menu"` and `aria-expanded` on `element` while it is open: the button stays visible); `lcSidenavLabel` (`SidenavLabelDirective`, context `{ $implicit, level, highlight }`) and `highlight` (bold, underlined `<mark>`, every match); a label cut by its ellipsis shows its full text as `title`. CSS hooks, read on any ancestor, defaults = 3.46: `--lc-sidenav-focus-ring` (all 9 rings), `--lc-sidenav-muted-fg`, `--lc-sidenav-icon-size` (20px), `--lc-sidenav-backdrop` (`rgba(0, 0, 0, 0.5)`), `--lc-sidenav-brand-height` (56 · 56 · 64 · 80 · 112 px by `logoSize`), `--lc-sidenav-brand-logo-filter` (`none`).
 
 ### Changed
 
-- `lc-sidenav`: the current item's groups re-open only when the current item changes, not on every `items` update, so a group the user folded stays folded while children load (row 41). Every group above the current item is marked, at any depth.
-- `lc-sidenav` drawer: Escape is ignored when another handler prevented it or when a modal, `lc-command-palette`, menu, popover or tooltip stands above the drawer; with nothing above, it closes as before and now prevents the default (row 44).
+- `lc-sidenav`: the current item's groups re-open only when the current item changes, not on every `items` update, so a group the user folded stays folded while children load. Every group above the current item is marked, at any depth.
+- `lc-sidenav` drawer: Escape is ignored when another handler prevented it or when a modal, `lc-command-palette`, menu, popover or tooltip stands above the drawer; with nothing above, it closes as before and now prevents the default.
 
 ### Fixed
 
@@ -548,20 +548,20 @@ A typed amount without steppers, waterfall labels that wrap instead of overlappi
 
 ## [3.46.0] - 2026-11-18
 
-An icon before a description-list value, a nested `lc-accordion` that keeps its own state, and a horizontal `lc-timeline` that can be scrolled by keyboard at 360 px. Gap IDs: finance-intelligence kosten-2026-11-17 rows 3 and 4, follow-ups 065-s1 and 065-n1. No API breaks.
+An icon before a description-list value, a nested `lc-accordion` that keeps its own state, and a horizontal `lc-timeline` that can be scrolled by keyboard at 360 px. No API breaks.
 
 ### Added
 
-- **`DescriptionListItem.icon`** (kosten-2026-11-17 row 3, budget page): a kit icon before an item's value, decorative (`aria-hidden`), in the value's colour and at its text size (14 px in `md`, 12 px in `sm`), centred on the first line within 0.9 px and 4 px before its first glyph, never alone on a line. In `rows` a wrapped value stays right-aligned with the icon before line 1, and the icon counts toward the value's share (`min(100%, 7em + 4 px)` instead of 6em), so „+12.400,00 €“ stays on one line at 1280 px; in `stacked` the lines hang after the icon. The icon stays outside a link and before a badge, and works with `datetime`, `valueSuffix`, `total` and `clickable` (the row's accessible name is unchanged). Forced colours draw it in the text colour. Without `icon` the list renders exactly as before.
-- **`lc-timeline` `scrollLabel`** (`'Timeline'`; follow-up 065-s1, WCAG 2.1.1): a horizontal timeline without `selectable` that is wider than its box becomes a tab stop named `scrollLabel`, which the arrow keys scroll, with a 2 px focus ring 2 px outside (`Highlight` in forced colours). At 360 px with four items the list is 512 px in 328 px, and axe `scrollable-region-focusable` reports 0 violations. The check is live (ResizeObserver); while the list fits, on the server, when vertical and with `selectable`, nothing is added.
+- **`DescriptionListItem.icon`** (budget page): a kit icon before an item's value, decorative (`aria-hidden`), in the value's colour and at its text size (14 px in `md`, 12 px in `sm`), centred on the first line within 0.9 px and 4 px before its first glyph, never alone on a line. In `rows` a wrapped value stays right-aligned with the icon before line 1, and the icon counts toward the value's share (`min(100%, 7em + 4 px)` instead of 6em), so „+12.400,00 €“ stays on one line at 1280 px; in `stacked` the lines hang after the icon. The icon stays outside a link and before a badge, and works with `datetime`, `valueSuffix`, `total` and `clickable` (the row's accessible name is unchanged). Forced colours draw it in the text colour. Without `icon` the list renders exactly as before.
+- **`lc-timeline` `scrollLabel`** (`'Timeline'`, WCAG 2.1.1): a horizontal timeline without `selectable` that is wider than its box becomes a tab stop named `scrollLabel`, which the arrow keys scroll, with a 2 px focus ring 2 px outside (`Highlight` in forced colours). At 360 px with four items the list is 512 px in 328 px, and axe `scrollable-region-focusable` reports 0 violations. The check is live (ResizeObserver); while the list fits, on the server, when vertical and with `selectable`, nothing is added.
 
 ### Fixed
 
-- `lc-accordion` in the body of another one (kosten-2026-11-17 row 4, since 3.41.0) took the parent's open state, size and chevron side: a closed child showed a 36 px body and an upturned chevron. Each accordion now styles only its own parts (child selectors; specificity weights unchanged). Non-nested accordions are pixel-identical (108/108 story shots).
+- `lc-accordion` in the body of another one (since 3.41.0) took the parent's open state, size and chevron side: a closed child showed a 36 px body and an upturned chevron. Each accordion now styles only its own parts (child selectors; specificity weights unchanged). Non-nested accordions are pixel-identical (108/108 story shots).
 
 ### Changed
 
-- Horizontal `lc-timeline`: each title is centred over its marker (065-n1; was 173.7 px against 192 px on item 2 at 1280 px). A header with `meta` still spreads.
+- Horizontal `lc-timeline`: each title is centred over its marker (was 173.7 px against 192 px on item 2 at 1280 px). A header with `meta` still spreads.
 
 ### Compatibility
 
@@ -570,34 +570,34 @@ An icon before a description-list value, a nested `lc-accordion` that keeps its 
 
 ## [3.45.0] - 2026-11-18
 
-The USM X fourth batch and the whole backlog: the new `lc-command-palette`, checkbox and radio items in `lc-menu`, Escape and a description on `lc-search-input`, the sortable header on your own `<th>`, popover triggers and placement, selectable timeline items, avatar colour hooks and one initials rule, plus 24 backlog rows (foldable sidenav sections, a middle slot in the header, tab icons and overflow fade, contrast and layout fixes). Gap IDs: usm-x 2026-11-17 rows 31–37, backlog 054-n2 … 064-n9 (all but 054-n2, which needs a manual Safari check). No API breaks.
+A large batch: the new `lc-command-palette`, checkbox and radio items in `lc-menu`, Escape and a description on `lc-search-input`, the sortable header on your own `<th>`, popover triggers and placement, selectable timeline items, avatar colour hooks and one initials rule, plus 24 smaller changes (foldable sidenav sections, a middle slot in the header, tab icons and overflow fade, contrast and layout fixes). No API breaks.
 
 ### Added
 
-- **`lc-command-palette`** (`@lifecorner/angular-ui-kit/command-palette`, usm-x row 34): a search field over grouped results in a top-anchored dialog (a full-width sheet below 640 px, a 640 px panel above; `--lc-command-palette-width`, `--lc-command-palette-max-height`). `groups` (heading; items with label, icon, description, hint, shortcut, `disabled` + `disabledReason`, `keepOpen`), `[(open)]`, `[(query)]`, debounced `searchChange` (`debounceMs` 300) for a server search, `itemSelect`, async groups (`loading` with `aria-busy` and a polite status, `error` with a „Try again“ option → `groupRetry`, `emptyText`). The results list scrolls; the keyboard cursor stays on its option, in place, while results arrive; ↑/↓ across groups (a group's first option brings its heading into view), Home/End, PageUp/Down, Enter; Escape clears, then closes. Each option is named by all its visible text (WCAG 2.5.3); hints keep up to a third of the row, a disabled reason wraps. Optional `shortcut` (`'mod+k'`), `highlightMatches`, `labels` (EN, `COMMAND_PALETTE_LABELS_DE`). Fetches nothing; closed, it renders only its host (also prerendered).
-- **`lc-menu` checkbox and radio items** (usm-x row 31): `MenuItem.type`, `checked`, `radioGroup`, `closeOnSelect`; `menuitemcheckbox`/`menuitemradio` with `aria-checked` and a check or dot; `itemToggle` emits `{ item, checked }`, the menu stays open and the focus stays on the item.
-- **`th[lcSortableHead]`** (entry `table`, usm-x row 33): `lc-table`'s sortable header on your own `<th>`: same look and arrows, `aria-sort`, Enter/Space, `sortChange`, `sortedAscendingLabel`/`sortedDescendingLabel`; type `TableSortDirection`. `lc-table`'s own head is unchanged (its CSS is byte-identical).
-- **`lc-search-input`** (usm-x row 32): `description` (help linked by `aria-describedby`) and `clearOnEscape`.
-- **`lc-popover`** (usm-x row 35): `trigger` takes `focus`, `longpress` (`longPressMs` 500; right click, Shift+F10, Menu key) or an array of kinds; `openDelay`/`closeDelay`; `open()`, `close()`, `toggle()`; `align` start/center/end; the panel flips and shifts to stay 8 px inside the viewport, its arrow on the trigger (measured at 360 and 1280 px: 4 of 4 panels inside).
-- **`lc-timeline`** (usm-x row 36): `selectable` (one tab stop, arrows/Home/End, Enter/Space), `[(selectedId)]` with `aria-current`, `itemClick` `{ item, index }`, `TimelineItem.ariaLabel`; `title: ''` renders no title element. A selectable list pads by its item boxes (4/8 px, horizontal 4 px), so the selected bar and the focus ring stay whole, also in a horizontal timeline that scrolls; there, the keyboard-focused item scrolls fully into view (360 px, three items: → → scrolls 64 px, item 3 whole; the page doesn't move).
-- **`lc-avatar`** (usm-x row 37): `--lc-avatar-bg`/`--lc-avatar-color` on the avatar or any ancestor; `avatarInitials(name)`, the one rule of avatar, avatar group and header (`ɵavatarInitials` stays as a deprecated alias).
-- **`lc-header`** (064-n1): `[slot='middle']`, `userMenuItems` + `userMenuItemClick`, `homeLink`. **`lc-sidenav`** (064-n2): `NavigationItem.collapsible` + `[(collapsedSections)]`, `contextMenuOnLongPress` (iOS). **`lc-tabs` `showIcons`** (064-n3). **`LineChartSeries.dotted`** (063-n1).
+- **`lc-command-palette`** (`@lifecorner/angular-ui-kit/command-palette`): a search field over grouped results in a top-anchored dialog (a full-width sheet below 640 px, a 640 px panel above; `--lc-command-palette-width`, `--lc-command-palette-max-height`). `groups` (heading; items with label, icon, description, hint, shortcut, `disabled` + `disabledReason`, `keepOpen`), `[(open)]`, `[(query)]`, debounced `searchChange` (`debounceMs` 300) for a server search, `itemSelect`, async groups (`loading` with `aria-busy` and a polite status, `error` with a „Try again“ option → `groupRetry`, `emptyText`). The results list scrolls; the keyboard cursor stays on its option, in place, while results arrive; ↑/↓ across groups (a group's first option brings its heading into view), Home/End, PageUp/Down, Enter; Escape clears, then closes. Each option is named by all its visible text (WCAG 2.5.3); hints keep up to a third of the row, a disabled reason wraps. Optional `shortcut` (`'mod+k'`), `highlightMatches`, `labels` (EN, `COMMAND_PALETTE_LABELS_DE`). Fetches nothing; closed, it renders only its host (also prerendered).
+- **`lc-menu` checkbox and radio items**: `MenuItem.type`, `checked`, `radioGroup`, `closeOnSelect`; `menuitemcheckbox`/`menuitemradio` with `aria-checked` and a check or dot; `itemToggle` emits `{ item, checked }`, the menu stays open and the focus stays on the item.
+- **`th[lcSortableHead]`** (entry `table`): `lc-table`'s sortable header on your own `<th>`: same look and arrows, `aria-sort`, Enter/Space, `sortChange`, `sortedAscendingLabel`/`sortedDescendingLabel`; type `TableSortDirection`. `lc-table`'s own head is unchanged (its CSS is byte-identical).
+- **`lc-search-input`**: `description` (help linked by `aria-describedby`) and `clearOnEscape`.
+- **`lc-popover`**: `trigger` takes `focus`, `longpress` (`longPressMs` 500; right click, Shift+F10, Menu key) or an array of kinds; `openDelay`/`closeDelay`; `open()`, `close()`, `toggle()`; `align` start/center/end; the panel flips and shifts to stay 8 px inside the viewport, its arrow on the trigger (measured at 360 and 1280 px: 4 of 4 panels inside).
+- **`lc-timeline`**: `selectable` (one tab stop, arrows/Home/End, Enter/Space), `[(selectedId)]` with `aria-current`, `itemClick` `{ item, index }`, `TimelineItem.ariaLabel`; `title: ''` renders no title element. A selectable list pads by its item boxes (4/8 px, horizontal 4 px), so the selected bar and the focus ring stay whole, also in a horizontal timeline that scrolls; there, the keyboard-focused item scrolls fully into view (360 px, three items: → → scrolls 64 px, item 3 whole; the page doesn't move).
+- **`lc-avatar`**: `--lc-avatar-bg`/`--lc-avatar-color` on the avatar or any ancestor; `avatarInitials(name)`, the one rule of avatar, avatar group and header (`ɵavatarInitials` stays as a deprecated alias).
+- **`lc-header`**: `[slot='middle']`, `userMenuItems` + `userMenuItemClick`, `homeLink`. **`lc-sidenav`**: `NavigationItem.collapsible` + `[(collapsedSections)]`, `contextMenuOnLongPress` (iOS). **`lc-tabs` `showIcons`**. **`LineChartSeries.dotted`**.
 
 ### Changed
 
 - `lc-search-input`: Escape with text clears it (one `''`, focus stays, the key is consumed); on an empty field it passes on. Opt out: `[clearOnEscape]="false"`.
 - `lc-popover`: hover/focus-only panels are `role="tooltip"` and describe the trigger (no `aria-haspopup`/`aria-expanded`); panels flip/shift into the viewport; panel text always starts (`text-align: start`), also inside a centred or end-aligned parent.
 - `lc-timeline`: `success` and `warning` markers use the text inks (light 2.72 → 5.30:1 and 2.26 → 6.03:1 on the page; WCAG 1.4.11).
-- Chart palette entry 2 is `--color-secondary-graphic` (057-n2): light 2.98 → 4.41:1 on `--color-surface-2`, 2.83 → 4.19:1 on sunken.
-- `lc-textarea` multi-line: the host ends at the field (−6 px, 133 → 127 at md; 063-n2). `lc-radio-group`: the error moves below the options, the `*` is hidden and the legend reads „required“ (061-n3). `lc-select`: group headers at most 2 lines, full text in `title` (062-n1).
-- `lc-tabs`: an overflowing list fades 24 px at the hidden side(s) (064-n6); vertical tabs stack in a container below 31rem (064-n8). `lc-sidenav` rail: badge values over 2 characters become an 8 px dot (064-n7); busy items lose the `title` (064-n9).
-- `lc-list` `multiColumn` with headings: a heading and its rows stay in one column (wrapper `div.lc-list__group`), no divider at a group's foot, corners not clipped (064-n4/n5). `lc-hero`: media column at most 62 % of the row (at 200 % text on 1024 px: 496 of 800 px instead of running past the band), the title hyphenates (060-n1/n2). `lc-device-frame` laptop: base height 0 hides the base (060-n3). `lc-chip`: the × has a 24 × 24 hit area (060-n5).
+- Chart palette entry 2 is `--color-secondary-graphic`: light 2.98 → 4.41:1 on `--color-surface-2`, 2.83 → 4.19:1 on sunken.
+- `lc-textarea` multi-line: the host ends at the field (−6 px, 133 → 127 at md). `lc-radio-group`: the error moves below the options, the `*` is hidden and the legend reads „required“. `lc-select`: group headers at most 2 lines, full text in `title`.
+- `lc-tabs`: an overflowing list fades 24 px at the hidden side(s); vertical tabs stack in a container below 31rem. `lc-sidenav` rail: badge values over 2 characters become an 8 px dot; busy items lose the `title`.
+- `lc-list` `multiColumn` with headings: a heading and its rows stay in one column (wrapper `div.lc-list__group`), no divider at a group's foot, corners not clipped. `lc-hero`: media column at most 62 % of the row (at 200 % text on 1024 px: 496 of 800 px instead of running past the band), the title hyphenates. `lc-device-frame` laptop: base height 0 hides the base. `lc-chip`: the × has a 24 × 24 hit area.
 
 ### Known
 
 - `lc-timeline` horizontal, not selectable: an overflowing list (four 128 px items in 328 px) scrolls only by pointer; it has no focusable element (axe `scrollable-region-focusable`, pre-existing). Use `selectable` for keyboard access.
 - `lc-timeline` horizontal: with a description wider than the title, the title sits at the start, not centred over its marker (pre-existing).
-- 054-n2: the focus return of `lc-modal` and `lc-confirm-dialog` in WebKit is not checked by an automated test.
+- The focus return of `lc-modal` and `lc-confirm-dialog` in WebKit is not checked by an automated test.
 
 ### Compatibility
 
@@ -605,25 +605,25 @@ No API breaks: every new input is optional with an unchanged default (default DO
 
 ## [3.44.0] - 2026-11-17
 
-The USM X frame and control gaps: header hooks from any ancestor and a header below the modal, a slot beside the page title, card tiles that follow a theme, combobox attributes on the search field, handled keys and a top placement in the modal, a row shape and access keys on the button, an icon in the badge, a tab list for the router outlet, action entries and row states in the side navigation and the list, and the new `lc-split-button`. Gap IDs: usm-x 2026-11-17 rows 4, 11, 14, 16, 17, 20–30, backlog 064-n2. No API breaks.
+Additions to the app frame and the controls: header hooks from any ancestor and a header below the modal, a slot beside the page title, card tiles that follow a theme, combobox attributes on the search field, handled keys and a top placement in the modal, a row shape and access keys on the button, an icon in the badge, a tab list for the router outlet, action entries and row states in the side navigation and the list, and the new `lc-split-button`. No API breaks.
 
 ### Added
 
-- **`lc-split-button`** (`@lifecorner/angular-ui-kit/split-button`, usm-x row 30): a face (`lc-button`, emits `clicked`) and a caret that opens an `lc-menu` of `items` (emits `itemClick`), in one outline; two tab stops, `aria-haspopup="menu"` and `aria-expanded` on the caret (also in prerendered HTML), `menuAriaLabel` (default "More actions"). `variant` outline (default), primary, secondary; `size` sm, md, lg (caret at least 36, 44, 48 px wide, as high as the face; in a stretching flex row it keeps its own height, md 42 px, like `lc-button`); `disabled`, `loading`.
-- **`lc-tabs` `mode="links"`** and `panelId` (usm-x row 11): a tab list of links for a router outlet; `lc-tab` takes `route`, `queryParams`, `queryParamsHandling` or `href`, `current` (`aria-selected`) and `tabId`. A reload or a shared `?tab=` link shows the same tab, also before JS. Arrows, Home and End move the focus; Enter or Space follow the link.
-- **`lc-sidenav`** (usm-x row 14): action items (`kind: 'action'`, a button that emits `itemClicked`; the app sets `current`); `busy` (spinner, `aria-busy`, no activation, `busyLabel`; on the rail the item reads „Berichte Wird geladen“); `disabled` with a `disabledReason` (stays focusable, the reason is its tooltip); `tooltip`; groups that load on demand (`hasChildren`, `childrenLoading`, `expandRequested`, `childrenLoadingLabel`); a right-aligned `hint` (hidden on the rail). Backlog 064-n2: `matchRoutes`, `iconUrl`, `muted`, `badge.ariaLabel` (e.g. „56 von 60 geladen“) and `badge.tooltip`, `itemContextMenu`, `brandSubtitle`, `brandLetter`.
-- **`lc-list`** (usm-x row 20): `busy` rows (spinner, `aria-busy`, no `itemClick`/`linkClick`, the action shows `loading`), `tooltip` and `badgeTooltip`, `disabledReason`, heading items (`heading`, `headingLevel`), `indent` 0–4 (sm 28 / md 32 / lg 36 px a step, `--lc-list-indent-step`), `multiColumn` (`--lc-list-column-width` 18rem, `--lc-list-column-gap`; at 1280 px four columns, a heading stays with its first row). `ItemRowState` (`@lifecorner/angular-ui-kit/models`) is the shared row model.
-- **`lc-page-header`** (usm-x rows 16, 25): `[slot='title-aside']` beside the heading but outside it (chips and `role="status"` are no longer part of the heading's name); `--lc-page-header-overline-color`, `--lc-page-header-title-font-size` (24 px default), `--lc-page-header-title-aside-below` (`1`: the aside wraps under the title before the actions).
-- **`lc-card`** (usm-x rows 17, 24): `clickTarget="heading"` (the button sits in the heading, which stays in the page outline; one tab stop), `truncateTitle` (one line, full title in `title`), `headerSize="sm"` (8/12 px; collapsible head 32 px, hit area 44 px), `--lc-card-divider-color`.
-- **`lc-search-input`** (usm-x row 21): `inputRole="combobox"`, `ariaExpanded`, `ariaControls`, `ariaActiveDescendant`, `ariaAutocomplete`, `ariaHasPopup` on the inner input.
-- **`lc-modal` `placement="top"`** (usm-x row 22): anchored at `--lc-modal-top-offset` (10dvh: 90 px on a 900 px screen), grows downward, the body scrolls 16 px above the edge.
-- **`lc-button`**: `shape="row"` (usm-x row 27; full width, start-aligned, no fill or pill ring, radius 10 px, inset ring; `--lc-button-row-padding`, `--lc-button-row-min-height` 44 px), `accessKey` and `ariaKeyShortcuts` (row 29), `--lc-button-outline-bg` (row 26).
-- **`lc-badge` `icon`** and **`--lc-badge-gap`** (usm-x row 28): icon 1em, 0.4em from the label (md 14 / 5.6 px); with `wrap`, the icon stays on the first line and the label's lines start 5.6 px after it.
-- **Tokens** `--color-primary-wash` and `--color-brand-tile-subtle` (usm-x rows 17, 26); `--gradient-brand-tile` and `--shadow-brand-glow` now derive from `--color-primary-*`, so a customer theme recolours tiles and the outline ground. Same colours as before in both themes; text on the wash 17.12:1 light, 15.71:1 dark.
+- **`lc-split-button`** (`@lifecorner/angular-ui-kit/split-button`): a face (`lc-button`, emits `clicked`) and a caret that opens an `lc-menu` of `items` (emits `itemClick`), in one outline; two tab stops, `aria-haspopup="menu"` and `aria-expanded` on the caret (also in prerendered HTML), `menuAriaLabel` (default "More actions"). `variant` outline (default), primary, secondary; `size` sm, md, lg (caret at least 36, 44, 48 px wide, as high as the face; in a stretching flex row it keeps its own height, md 42 px, like `lc-button`); `disabled`, `loading`.
+- **`lc-tabs` `mode="links"`** and `panelId`: a tab list of links for a router outlet; `lc-tab` takes `route`, `queryParams`, `queryParamsHandling` or `href`, `current` (`aria-selected`) and `tabId`. A reload or a shared `?tab=` link shows the same tab, also before JS. Arrows, Home and End move the focus; Enter or Space follow the link.
+- **`lc-sidenav`**: action items (`kind: 'action'`, a button that emits `itemClicked`; the app sets `current`); `busy` (spinner, `aria-busy`, no activation, `busyLabel`; on the rail the item reads „Berichte Wird geladen“); `disabled` with a `disabledReason` (stays focusable, the reason is its tooltip); `tooltip`; groups that load on demand (`hasChildren`, `childrenLoading`, `expandRequested`, `childrenLoadingLabel`); a right-aligned `hint` (hidden on the rail). Also `matchRoutes`, `iconUrl`, `muted`, `badge.ariaLabel` (e.g. „56 von 60 geladen“) and `badge.tooltip`, `itemContextMenu`, `brandSubtitle`, `brandLetter`.
+- **`lc-list`**: `busy` rows (spinner, `aria-busy`, no `itemClick`/`linkClick`, the action shows `loading`), `tooltip` and `badgeTooltip`, `disabledReason`, heading items (`heading`, `headingLevel`), `indent` 0–4 (sm 28 / md 32 / lg 36 px a step, `--lc-list-indent-step`), `multiColumn` (`--lc-list-column-width` 18rem, `--lc-list-column-gap`; at 1280 px four columns, a heading stays with its first row). `ItemRowState` (`@lifecorner/angular-ui-kit/models`) is the shared row model.
+- **`lc-page-header`**: `[slot='title-aside']` beside the heading but outside it (chips and `role="status"` are no longer part of the heading's name); `--lc-page-header-overline-color`, `--lc-page-header-title-font-size` (24 px default), `--lc-page-header-title-aside-below` (`1`: the aside wraps under the title before the actions).
+- **`lc-card`**: `clickTarget="heading"` (the button sits in the heading, which stays in the page outline; one tab stop), `truncateTitle` (one line, full title in `title`), `headerSize="sm"` (8/12 px; collapsible head 32 px, hit area 44 px), `--lc-card-divider-color`.
+- **`lc-search-input`**: `inputRole="combobox"`, `ariaExpanded`, `ariaControls`, `ariaActiveDescendant`, `ariaAutocomplete`, `ariaHasPopup` on the inner input.
+- **`lc-modal` `placement="top"`**: anchored at `--lc-modal-top-offset` (10dvh: 90 px on a 900 px screen), grows downward, the body scrolls 16 px above the edge.
+- **`lc-button`**: `shape="row"` (full width, start-aligned, no fill or pill ring, radius 10 px, inset ring; `--lc-button-row-padding`, `--lc-button-row-min-height` 44 px), `accessKey` and `ariaKeyShortcuts`, `--lc-button-outline-bg`.
+- **`lc-badge` `icon`** and **`--lc-badge-gap`**: icon 1em, 0.4em from the label (md 14 / 5.6 px); with `wrap`, the icon stays on the first line and the label's lines start 5.6 px after it.
+- **Tokens** `--color-primary-wash` and `--color-brand-tile-subtle`; `--gradient-brand-tile` and `--shadow-brand-glow` now derive from `--color-primary-*`, so a customer theme recolours tiles and the outline ground. Same colours as before in both themes; text on the wash 17.12:1 light, 15.71:1 dark.
 
 ### Changed
 
-- **`lc-header`** (usm-x row 4): `--lc-header-*` set on any ancestor (`:root`, the app shell) now win over the defaults; the bar paints `background` (a gradient works). Its sticky layer is `--lc-header-z` (900, was 1000): an open `lc-modal` now covers it.
+- **`lc-header`**: `--lc-header-*` set on any ancestor (`:root`, the app shell) now win over the defaults; the bar paints `background` (a gradient works). Its sticky layer is `--lc-header-z` (900, was 1000): an open `lc-modal` now covers it.
 - **`lc-modal`**: Escape is marked handled (`defaultPrevented`), also with `closeOnEscape` false; Enter and Space on the × no longer reach page listeners.
 - **`lc-stat-trend`** without a label and an icon renders no empty header (and its 4 px gap).
 - **`lc-card`**: a titled card with neither body nor footer draws no rule and no space under its head.
@@ -636,9 +636,9 @@ The USM X frame and control gaps: header hooks from any ancestor and a header be
 
 ### Known
 
-- `lc-list` `multiColumn`: a group that continues in the next column does not repeat its heading, and the rows at the foot of a column draw a divider (backlog 064-n4, 064-n5).
-- `lc-tabs` at 360 px: no cue on the list edge that more tabs follow (064-n6). A vertical list keeps its 200 px minimum width, so the panel beside it is narrow on a phone (064-n8).
-- `lc-sidenav` rail: a long badge value („56/60“) covers the icon (064-n7); a busy item is named by its label and „Wird geladen“, and the `title` repeats the label as the description (064-n9).
+- `lc-list` `multiColumn`: a group that continues in the next column does not repeat its heading, and the rows at the foot of a column draw a divider.
+- `lc-tabs` at 360 px: no cue on the list edge that more tabs follow. A vertical list keeps its 200 px minimum width, so the panel beside it is narrow on a phone.
+- `lc-sidenav` rail: a long badge value („56/60“) covers the icon; a busy item is named by its label and „Wird geladen“, and the `title` repeats the label as the description.
 
 ### Compatibility
 
@@ -646,19 +646,19 @@ The USM X frame and control gaps: header hooks from any ancestor and a header be
 
 ## [3.43.0] - 2026-11-17
 
-Lazy tree rows and gaps and dashes in the line chart for the finance-intelligence page "Kosten", and the next USM X gaps: a one-line `lc-textarea`, an `alertdialog` role and colour hooks on `lc-alert`, grouped `lc-menu` items, a string value in `lc-number-input`, an icon size hook and light and dark theme scopes. Gap IDs: kosten-2026-11-17 rows 1, 2; usm-x 2026-11-17 rows 6, 7, 8, 12, 13, 18, 19. No API breaks.
+Lazy tree rows and gaps and dashes in the line chart for a page of costs, and more: a one-line `lc-textarea`, an `alertdialog` role and colour hooks on `lc-alert`, grouped `lc-menu` items, a string value in `lc-number-input`, an icon size hook and light and dark theme scopes. No API breaks.
 
 ### Added
 
-- **`lc-table` `hasChildrenKey`** (kosten row 1): a tree row whose field is truthy shows the chevron (`aria-expanded="false"`) before its children are loaded. The first open emits `rowToggle` once, and the row stays one row high until the page adds the children (then indented, no second event). The table shows no loading state.
-- **`LineChartSeries.data` takes `null`** (kosten row 2): no value, so the line breaks, a lone value is a dot, and the scale and the summary skip it („8 points, 4 with no value, 38 to 52“). **`LineChartSeries.dashed`**: 6/4 px at the default stroke, in the series colour, also in the legend.
-- **`lc-textarea` one-line mode** (usm-x row 6): `rows` 1, or `minRows` 1 with `autoResize`, is one line plus padding (xs 36, sm 43, md 50, lg 57 px), grows to `maxRows`, then scrolls. The host ends at the field, so a send button aligned at the end lines up with the field, also as it grows.
-- **`lc-alert` `role`** (`AlertRole`, usm-x row 7): `alertdialog` for a blocking question, named by the title, focused when shown, focus back to the opener when hidden. **Hooks** `--lc-alert-bg`, `-border`, `-fg`, `-icon` (row 8), on the alert or any ancestor.
-- **`--color-accent-yellow`** (usm-x row 8): light `#867200` (4.75:1 on white), dark `#e8c547`; tint 16 %.
-- **`MenuItem.children`** (sections with a heading, `role="group"`) and **`indentChildren`** (usm-x row 12). Heading contrast 7.55:1 light / 9.25:1 dark.
-- **`lc-number-input` `valueType="string"`** and `stringValueChange` (usm-x row 13): `"1.50"` stays `"1.50"`, a 20-digit id is not rounded; steppers and clamps work in decimal. **`--lc-number-input-value-width`** (on the element or any ancestor) widens the value box for a longer value (default xs 3, sm 3.5, md 4, lg 4.5 rem): `calc(20ch + 0.5rem)` shows all 20 digits of an id, `calc(7ch + 0.5rem)` fits „1250,00“.
-- **`--lc-icon-size`** (usm-x row 18): e.g. 18 px on an `lc-icon`; not inherited.
-- **Theme scopes** `.lc-theme-light` / `.lc-theme-dark` and the mixin `light-theme-tokens` (usm-x row 19): a light panel inside a dark page keeps its colours (items 17.73:1).
+- **`lc-table` `hasChildrenKey`**: a tree row whose field is truthy shows the chevron (`aria-expanded="false"`) before its children are loaded. The first open emits `rowToggle` once, and the row stays one row high until the page adds the children (then indented, no second event). The table shows no loading state.
+- **`LineChartSeries.data` takes `null`**: no value, so the line breaks, a lone value is a dot, and the scale and the summary skip it („8 points, 4 with no value, 38 to 52“). **`LineChartSeries.dashed`**: 6/4 px at the default stroke, in the series colour, also in the legend.
+- **`lc-textarea` one-line mode**: `rows` 1, or `minRows` 1 with `autoResize`, is one line plus padding (xs 36, sm 43, md 50, lg 57 px), grows to `maxRows`, then scrolls. The host ends at the field, so a send button aligned at the end lines up with the field, also as it grows.
+- **`lc-alert` `role`** (`AlertRole`): `alertdialog` for a blocking question, named by the title, focused when shown, focus back to the opener when hidden. **Hooks** `--lc-alert-bg`, `-border`, `-fg`, `-icon`, on the alert or any ancestor.
+- **`--color-accent-yellow`**: light `#867200` (4.75:1 on white), dark `#e8c547`; tint 16 %.
+- **`MenuItem.children`** (sections with a heading, `role="group"`) and **`indentChildren`**. Heading contrast 7.55:1 light / 9.25:1 dark.
+- **`lc-number-input` `valueType="string"`** and `stringValueChange`: `"1.50"` stays `"1.50"`, a 20-digit id is not rounded; steppers and clamps work in decimal. **`--lc-number-input-value-width`** (on the element or any ancestor) widens the value box for a longer value (default xs 3, sm 3.5, md 4, lg 4.5 rem): `calc(20ch + 0.5rem)` shows all 20 digits of an id, `calc(7ch + 0.5rem)` fits „1250,00“.
+- **`--lc-icon-size`**: e.g. 18 px on an `lc-icon`; not inherited.
+- **Theme scopes** `.lc-theme-light` / `.lc-theme-dark` and the mixin `light-theme-tokens`: a light panel inside a dark page keeps its colours (items 17.73:1).
 
 ### Changed
 
@@ -676,25 +676,25 @@ Lazy tree rows and gaps and dashes in the line chart for the finance-intelligenc
 
 ## [3.42.0] - 2026-11-17
 
-Option-group headers in `lc-select`, a read-only `lc-checkbox`, contrast fixes for the checkbox, radio and chip, and the first kit gaps from USM X (`LC_ICON_BASE_PATH`, `ICON_MINUS`, ARIA state on `lc-button`, `invalid` on the text fields, `lc-spinner` `xs`, badge hooks). Gap IDs: services-prove-2026-11-15 row 1, usm-x 2026-11-17 rows 1, 2, 3, 5, 9, 10, 15, and the follow-ups 061-s1, 061-s2, 061-s3. No API breaks.
+Option-group headers in `lc-select`, a read-only `lc-checkbox`, contrast fixes for the checkbox, radio and chip, and additions for dense apps (`LC_ICON_BASE_PATH`, `ICON_MINUS`, ARIA state on `lc-button`, `invalid` on the text fields, `lc-spinner` `xs`, badge hooks). No API breaks.
 
 ### Added
 
-- **`lc-select` option-group headers** (services-prove row 1): one `role="group"` per group, named by its header (12 px uppercase, 5.84:1 light / 6.71:1 dark), a divider between groups, and a group is hidden while a search has no hit in it. Arrow keys skip headers, and the highlighted option scrolls into view (also in flat lists). Flat panels render the same DOM as before.
-- **`lc-checkbox` and `lc-checkbox-group` `readonly`** (usm-x row 10): full contrast (check 16.98:1 light / 16.6:1 dark), focusable, `aria-readonly`; click and Space change nothing.
-- **`LC_ICON_BASE_PATH`** (`@lifecorner/angular-ui-kit/icon`; usm-x row 1): where `lc-icon` fetches its files, default `/tabler-icons`; a trailing `/` is ignored and relative values follow `<base href>`.
-- **`ICON_MINUS`, `ICON_MINUS_SOLID`** (usm-x row 2): 158 inline glyphs now.
-- **`lc-button` `ariaPressed`, `ariaExpanded`, `ariaHasPopup`, `ariaControls`** (usm-x row 3), set on the inner `<button>`.
-- **`invalid`** on `lc-input`, `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input` (usm-x row 9): error border and `aria-invalid`, no message of its own.
-- **`lc-spinner` `size="xs"`** (usm-x row 5): 16 px, inline, no padding.
+- **`lc-select` option-group headers**: one `role="group"` per group, named by its header (12 px uppercase, 5.84:1 light / 6.71:1 dark), a divider between groups, and a group is hidden while a search has no hit in it. Arrow keys skip headers, and the highlighted option scrolls into view (also in flat lists). Flat panels render the same DOM as before.
+- **`lc-checkbox` and `lc-checkbox-group` `readonly`**: full contrast (check 16.98:1 light / 16.6:1 dark), focusable, `aria-readonly`; click and Space change nothing.
+- **`LC_ICON_BASE_PATH`** (`@lifecorner/angular-ui-kit/icon`): where `lc-icon` fetches its files, default `/tabler-icons`; a trailing `/` is ignored and relative values follow `<base href>`.
+- **`ICON_MINUS`, `ICON_MINUS_SOLID`**: 158 inline glyphs now.
+- **`lc-button` `ariaPressed`, `ariaExpanded`, `ariaHasPopup`, `ariaControls`**, set on the inner `<button>`.
+- **`invalid`** on `lc-input`, `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input`: error border and `aria-invalid`, no message of its own.
+- **`lc-spinner` `size="xs"`**: 16 px, inline, no padding.
 
 ### Changed
 
-- **Disabled checked or indeterminate `lc-checkbox`** keeps its fill: check 3.63:1 light / 4.84:1 dark (was 1.02:1; 061-s1).
-- **Checkbox box border** is `--color-field-border`: 4.83:1 light / 7.31:1 dark on the page (was 2.54:1 light). The error border is `--color-error-600` in dark (was 1.71–2.24:1; 061-s3), and `lc-radio` uses the same error colour.
-- **Help and error text** of checkbox and radio start under the label text; a standalone `lg` checkbox row is 44 px (061-n1, 061-n2).
-- **`lc-chip`:** the hover fill keeps `--lc-chip-bg` (061-s2; was 1.05–1.11:1 with a custom ink in `lc-hero`), and clickable sm and md chips are 14 px, not the parent's font size (060-n4).
-- **`--lc-badge-bg`, `-fg`, `-border`** win from the host, an ancestor or `:root` (usm-x row 15).
+- **Disabled checked or indeterminate `lc-checkbox`** keeps its fill: check 3.63:1 light / 4.84:1 dark (was 1.02:1).
+- **Checkbox box border** is `--color-field-border`: 4.83:1 light / 7.31:1 dark on the page (was 2.54:1 light). The error border is `--color-error-600` in dark (was 1.71–2.24:1), and `lc-radio` uses the same error colour.
+- **Help and error text** of checkbox and radio start under the label text; a standalone `lg` checkbox row is 44 px.
+- **`lc-chip`:** the hover fill keeps `--lc-chip-bg` (was 1.05–1.11:1 with a custom ink in `lc-hero`), and clickable sm and md chips are 14 px, not the parent's font size.
+- **`--lc-badge-bg`, `-fg`, `-border`** win from the host, an ancestor or `:root`.
 - **`lc-number-input`, `lc-gallery`, `lc-document-viewer` and `lc-kanban-board`** draw `minus` inline (stroke 1.5, no request).
 - The `lc-spinner` arc is visible in forced colours.
 
@@ -712,17 +712,17 @@ Option-group headers in `lc-select`, a read-only `lc-checkbox`, contrast fixes f
 
 ## [3.41.0] - 2026-11-13
 
-`lc-checkbox-group`, the group that `lc-checkbox` was missing for a multiple choice such as the roles in finance-intelligence „Benutzer anlegen“ and „Rollen ändern“, and a corrected chip story. Gap IDs: benutzer-2026-11-12 row 1, 060-s1. No API breaks.
+`lc-checkbox-group`, the group that `lc-checkbox` was missing for a multiple choice such as the roles of a user, and a corrected chip story. No API breaks.
 
 ### Added
 
-- **`lc-checkbox-group`** (`@lifecorner/angular-ui-kit/checkbox`; benutzer-2026-11-12 row 1): a native `<fieldset>` named by its `<legend>` (`legend`, `legendHidden`), `helpText` below the legend and one `error` below the checkboxes: shown and announced once (`role="alert"`), linked by `aria-describedby`; every checkbox is `aria-invalid` with the error border and no message of its own. `required` puts `*` after the legend and adds `requiredAriaLabel` (default `required`) to the group's name, e.g. „Rollen Pflichtfeld“; the checkboxes stay optional, so validate the value (`Validators.required`) and set `error`. `disabled` disables the fieldset and every checkbox, `orientation` is `vertical` or `horizontal` (wraps), and `size` applies to every checkbox (a `size` bound on a checkbox wins). In a group, `lg` rows are 44 px touch targets, 8 px apart. `[(value)]` or a form control on the group holds the `value`s of the checked checkboxes as `string[]`, in the order of the checkboxes; written values that match no checkbox are kept. Same spacing and type as `lc-radio-group`. Legend 17.74:1 (light) / 17.29:1 (dark), help 7.56 / 12.17, error and `*` 12.59 / 9.48; no overflow at 320 px.
+- **`lc-checkbox-group`** (`@lifecorner/angular-ui-kit/checkbox`): a native `<fieldset>` named by its `<legend>` (`legend`, `legendHidden`), `helpText` below the legend and one `error` below the checkboxes: shown and announced once (`role="alert"`), linked by `aria-describedby`; every checkbox is `aria-invalid` with the error border and no message of its own. `required` puts `*` after the legend and adds `requiredAriaLabel` (default `required`) to the group's name, e.g. „Rollen Pflichtfeld“; the checkboxes stay optional, so validate the value (`Validators.required`) and set `error`. `disabled` disables the fieldset and every checkbox, `orientation` is `vertical` or `horizontal` (wraps), and `size` applies to every checkbox (a `size` bound on a checkbox wins). In a group, `lg` rows are 44 px touch targets, 8 px apart. `[(value)]` or a form control on the group holds the `value`s of the checked checkboxes as `string[]`, in the order of the checkboxes; written values that match no checkbox are kept. Same spacing and type as `lc-radio-group`. Legend 17.74:1 (light) / 17.29:1 (dark), help 7.56 / 12.17, error and `*` 12.59 / 9.48; no overflow at 320 px.
 - **`lc-checkbox` `value`**: the value a checkbox adds to its group's value while checked; no effect without a group.
 
 ### Changed
 
 - **`lc-checkbox` in an `lc-checkbox-group`** takes the group's size, disabled and invalid state. Outside a group nothing changes: same DOM, 96 of 96 checkbox and chip screenshots identical.
-- **Docs, chip story „Hooks on an Ancestor“** (060-s1): an opaque pair (`--color-surface` fill, `--color-on-info-subtle` ink, `--color-info-default` border) gives chip text 10.16:1 (light) and 10.64:1 (dark), off a hero band and on it (before: 4.01:1 in dark). Theme tokens set in an ancestor hook resolve in the page theme, also inside `lc-hero`: pick an opaque fill. The component is unchanged.
+- **Docs, chip story „Hooks on an Ancestor“**: an opaque pair (`--color-surface` fill, `--color-on-info-subtle` ink, `--color-info-default` border) gives chip text 10.16:1 (light) and 10.64:1 (dark), off a hero band and on it (before: 4.01:1 in dark). Theme tokens set in an ancestor hook resolve in the page theme, also inside `lc-hero`: pick an opaque fill. The component is unchanged.
 
 ### Known
 
@@ -736,19 +736,19 @@ Option-group headers in `lc-select`, a read-only `lc-checkbox`, contrast fixes f
 
 ## [3.40.0] - 2026-11-12
 
-The pieces of the life-os home-page vision band: `lc-area-map` (status groups with lines into one layer bar), a laptop for `lc-device-frame`, wrapping chips with an on-band palette in `lc-hero`, and four area icons. Gap IDs: G-HV1, G-HV2, G-HV3, G-HV4, G-SS1 (extended). No API breaks; chips inside `lc-hero` look different (see Changed).
+The pieces of a website's vision band: `lc-area-map` (status groups with lines into one layer bar), a laptop for `lc-device-frame`, wrapping chips with an on-band palette in `lc-hero`, and four area icons. No API breaks; chips inside `lc-hero` look different (see Changed).
 
 ### Added
 
-- **`lc-area-map`** (`@lifecorner/angular-ui-kit/area-map`; G-HV2): status groups (badge plus wrapping, centred chips), straight lines from the upper groups' chips into one layer bar (`[area-map-figure]`, `layerTitle`, `layerText`, free content), quieter groups under a divider. CSS anchor positioning only: no JS, no inline `style`, all in prerendered HTML. Lines are `aria-hidden`; the map is one named `<ul role="list">` (`ariaLabel`, default „Areas and their status“). Several maps per page work (`anchor-scope`). German reference at 360 px: 320 × 581 px; the lines meet chip centre and layer edge within 0.01 px at 320 to 1280 px. On the nine hero bands the layer is a dark glass with white text at 6.91:1 or more; on a light hero a white glass at 13.63:1. `lines="false"`, browsers without anchor positioning and forced colours hide the lines and keep the layout. Hooks `--lc-area-map-line-color`, `-layer-bg`, `-layer-border`, `-divider-color`.
-- **`lc-device-frame` `device="laptop"`** (G-SS1 extended): a lid with bezel over a wider base, `sm`/`md`/`lg` = 320/480/640 px, never wider than the container (`md` in a 328 px column: screen 280 × 175). Rims 4.83:1 (light) and 7.31:1 (dark) or more; forced colours draw `CanvasText`. Hooks `--lc-device-frame-base-color`, `-overhang`, `-base-height`; `notch` stays phone only.
-- **`lc-chip` `wrap`** (G-HV3, WCAG 1.4.10): a long label wraps onto centred lines. One-line chips keep 24/32/40 px; no chip overflows at 320 px and 200 % text.
-- **`lc-chip` `variant="emphasis"` and `"quiet"`** (G-HV4): emphasis is a solid fill with white ink; quiet is transparent with a thin border.
-- **Icons** `ICON_SHOPPING_BAG`, `ICON_TARGET`, `ICON_HEART`, `ICON_GIFT`, `ICON_HEART_SOLID`, `ICON_GIFT_SOLID` (G-HV1; 156 glyphs). Apps with `unregistered: 'placeholder'` now get the four outline glyphs.
+- **`lc-area-map`** (`@lifecorner/angular-ui-kit/area-map`): status groups (badge plus wrapping, centred chips), straight lines from the upper groups' chips into one layer bar (`[area-map-figure]`, `layerTitle`, `layerText`, free content), quieter groups under a divider. CSS anchor positioning only: no JS, no inline `style`, all in prerendered HTML. Lines are `aria-hidden`; the map is one named `<ul role="list">` (`ariaLabel`, default „Areas and their status“). Several maps per page work (`anchor-scope`). German reference at 360 px: 320 × 581 px; the lines meet chip centre and layer edge within 0.01 px at 320 to 1280 px. On the nine hero bands the layer is a dark glass with white text at 6.91:1 or more; on a light hero a white glass at 13.63:1. `lines="false"`, browsers without anchor positioning and forced colours hide the lines and keep the layout. Hooks `--lc-area-map-line-color`, `-layer-bg`, `-layer-border`, `-divider-color`.
+- **`lc-device-frame` `device="laptop"`**: a lid with bezel over a wider base, `sm`/`md`/`lg` = 320/480/640 px, never wider than the container (`md` in a 328 px column: screen 280 × 175). Rims 4.83:1 (light) and 7.31:1 (dark) or more; forced colours draw `CanvasText`. Hooks `--lc-device-frame-base-color`, `-overhang`, `-base-height`; `notch` stays phone only.
+- **`lc-chip` `wrap`** (WCAG 1.4.10): a long label wraps onto centred lines. One-line chips keep 24/32/40 px; no chip overflows at 320 px and 200 % text.
+- **`lc-chip` `variant="emphasis"` and `"quiet"`**: emphasis is a solid fill with white ink; quiet is transparent with a thin border.
+- **Icons** `ICON_SHOPPING_BAG`, `ICON_TARGET`, `ICON_HEART`, `ICON_GIFT`, `ICON_HEART_SOLID`, `ICON_GIFT_SOLID` (156 glyphs). Apps with `unregistered: 'placeholder'` now get the four outline glyphs.
 
 ### Changed
 
-- **Chips in `lc-hero`** take an on-band palette in both themes (G-HV4): emphasis the band's dark stop (text 8.10:1 or more), status variants the light palette (4.85:1 or more), quiet white ink (4.86:1 or more). Before, they measured 1.78 to 10.29:1 in the dark theme.
+- **Chips in `lc-hero`** take an on-band palette in both themes: emphasis the band's dark stop (text 8.10:1 or more), status variants the light palette (4.85:1 or more), quiet white ink (4.86:1 or more). Before, they measured 1.78 to 10.29:1 in the dark theme.
 - **`--lc-chip-bg/-fg/-border` set on an ancestor** now apply, as the chip's style comment always promised (before, the variant class won).
 
 ### Known
@@ -762,21 +762,21 @@ The pieces of the life-os home-page vision band: `lc-area-map` (status groups wi
 
 ## [3.39.0] - 2026-11-11
 
-Two new components for website screenshots, `lc-device-frame` and `lc-picture` (life-os home page, G-SS1, G-SS2), a `clearable` switch for `lc-select` and an `ariaLabel` for `ListItem` (finance-intelligence services page, stammdaten page), and two fixes in `lc-description-list` (double spaces in the total row, values breaking inside a number in narrow columns). Gap IDs: G-SS1, G-SS2, 057-n1, 057-n3, 057-n5. No API breaks; the exact `textContent` of description lists changes (see Compatibility).
+Two new components for website screenshots, `lc-device-frame` and `lc-picture`, a `clearable` switch for `lc-select` and an `ariaLabel` for `ListItem`, and two fixes in `lc-description-list` (double spaces in the total row, values breaking inside a number in narrow columns). No API breaks; the exact `textContent` of description lists changes (see Compatibility).
 
 ### Added
 
-- **`lc-device-frame`** (`@lifecorner/angular-ui-kit/device-frame`; life-os website screenshots, G-SS1): a phone bezel around any projected media. `size` `sm`/`md`/`lg` = 200/248/320 px (never wider than the container; bezel 6/8/10, radius 24/32/42), `notch` (a decorative camera pill in a deeper top bezel, never over the media), `device` (`'phone'`). Black glass in both themes inside a 1 px `--color-field-border` rim (3:1 or more on every page and surface: light 4.39–4.83, dark 5.56–7.31); forced colours draw a `CanvasText` border. The media keeps its ratio (a 360 × 780 image: screen 232 × 502.67 at `md`); markup and size are in prerendered HTML. Hooks `--lc-device-frame-width`, `-bezel` (a bare `0` works), `-radius`, `-bezel-color`, `-rim-color`, `-notch-color`, `-shadow`, `-screen-bg`. No role, no Tab stop.
-- **`lc-picture`** (`@lifecorner/angular-ui-kit/picture`; G-SS2): a native `<picture>` with `sources` (`{ srcset, type?, sizes?, media?, theme? }`) before the `<img>`, required `src`, `alt` (`''` = decorative), `width`, `height`; `loading` (`lazy`), `decoding` (`async`), `fetchpriority`, `srcset`, `sizes`. `darkSrc`, `darkSrcset` or a `theme: 'dark'` source render a second picture that the root theme shows (as `lc-logo`): no flash in prerendered HTML, and with `lazy` only the visible one is fetched. The box is reserved before load (248 × 537.33 in a 248 px column, loaded or failed). Hooks `--lc-picture-radius`, `--lc-picture-min-width`.
-- **`lc-select` `clearable`** (finance-intelligence services-prove-2026-11-10 row 1): `false` renders no clear button for selects that always have a value: one Tab stop fewer, and the text gets the room (280 px `lg` field: „Mit enthaltenen Services“ whole instead of „Mit enthaltenen Se…“; 192 px `sm`: „Sortierung: Kosten“ no longer under the ×). Default `true` renders as 3.38.
-- **`ListItem.ariaLabel`** (stammdaten-prove-2026-11-10 row 1): the accessible name of an `href` row's link, a `clickable` row, or a row action's row button, for jump marks („Zu Lücken, 3 offen“). The row's text parts then get word breaks, so a name holding the visible text passes axe `label-content-name-mismatch`. Ignored on plain rows (dev warning).
+- **`lc-device-frame`** (`@lifecorner/angular-ui-kit/device-frame`): a phone bezel around any projected media. `size` `sm`/`md`/`lg` = 200/248/320 px (never wider than the container; bezel 6/8/10, radius 24/32/42), `notch` (a decorative camera pill in a deeper top bezel, never over the media), `device` (`'phone'`). Black glass in both themes inside a 1 px `--color-field-border` rim (3:1 or more on every page and surface: light 4.39–4.83, dark 5.56–7.31); forced colours draw a `CanvasText` border. The media keeps its ratio (a 360 × 780 image: screen 232 × 502.67 at `md`); markup and size are in prerendered HTML. Hooks `--lc-device-frame-width`, `-bezel` (a bare `0` works), `-radius`, `-bezel-color`, `-rim-color`, `-notch-color`, `-shadow`, `-screen-bg`. No role, no Tab stop.
+- **`lc-picture`** (`@lifecorner/angular-ui-kit/picture`): a native `<picture>` with `sources` (`{ srcset, type?, sizes?, media?, theme? }`) before the `<img>`, required `src`, `alt` (`''` = decorative), `width`, `height`; `loading` (`lazy`), `decoding` (`async`), `fetchpriority`, `srcset`, `sizes`. `darkSrc`, `darkSrcset` or a `theme: 'dark'` source render a second picture that the root theme shows (as `lc-logo`): no flash in prerendered HTML, and with `lazy` only the visible one is fetched. The box is reserved before load (248 × 537.33 in a 248 px column, loaded or failed). Hooks `--lc-picture-radius`, `--lc-picture-min-width`.
+- **`lc-select` `clearable`**: `false` renders no clear button for selects that always have a value: one Tab stop fewer, and the text gets the room (280 px `lg` field: „Mit enthaltenen Services“ whole instead of „Mit enthaltenen Se…“; 192 px `sm`: „Sortierung: Kosten“ no longer under the ×). Default `true` renders as 3.38.
+- **`ListItem.ariaLabel`**: the accessible name of an `href` row's link, a `clickable` row, or a row action's row button, for jump marks („Zu Lücken, 3 offen“). The row's text parts then get word breaks, so a name holding the visible text passes axe `label-content-name-mismatch`. Ignored on plain rows (dev warning).
 
 ### Fixed
 
-- **`lc-description-list` spaces** (services-prove bug, 3.37/3.38): one space per break in `textContent` and names: „Summe, Gesamtkosten Ist 522.530,00 €“ (was two spaces after the comma and three before the amount); compare it without normalising.
-- **`lc-description-list` narrow columns** (057-n3): in `rows`, a value that can't keep 6em beside its term moves onto its own line, right-aligned; „214.300,00 €“ no longer breaks inside the number in a 156 px card. Long terms hyphenate (12+ letters). Rows that fit are unchanged (1280 px identical).
-- **`lc-select` xs/sm/md** (057-n1): a long value ends 4 px before the × (it ran under it).
-- **`lc-list` row with an action** (057-n5): its row button is named by the parts joined by commas, without the action („SAP-Ist, Heute, 06:00, Geladen“).
+- **`lc-description-list` spaces** (3.37/3.38): one space per break in `textContent` and names: „Summe, Gesamtkosten Ist 522.530,00 €“ (was two spaces after the comma and three before the amount); compare it without normalising.
+- **`lc-description-list` narrow columns**: in `rows`, a value that can't keep 6em beside its term moves onto its own line, right-aligned; „214.300,00 €“ no longer breaks inside the number in a 156 px card. Long terms hyphenate (12+ letters). Rows that fit are unchanged (1280 px identical).
+- **`lc-select` xs/sm/md**: a long value ends 4 px before the × (it ran under it).
+- **`lc-list` row with an action**: its row button is named by the parts joined by commas, without the action („Ist-Werte, Heute, 06:00, Geladen“).
 - **`lc-table` page size**: no clear button in the DOM any more (`clearable="false"`).
 
 ### Compatibility
@@ -785,12 +785,12 @@ Two new components for website screenshots, `lc-device-frame` and `lc-picture` (
 
 ## [3.38.0] - 2026-11-10
 
-The two accessibility limits listed as Known in 3.37.0 are closed: a clickable `lc-card` with a `title` can be named by its visible text (regeln page, WCAG 2.5.3), and the text of `lc-hero` reaches 4.5:1 on every default band (monatsstand page, WCAG 1.4.3). Gap IDs: 057-s1, 057-s2. No API breaks. Two hero bands, success and warning, look visibly darker.
+The two accessibility limits listed as Known in 3.37.0 are closed: a clickable `lc-card` with a `title` can be named by its visible text (WCAG 2.5.3), and the text of `lc-hero` reaches 4.5:1 on every default band (monatsstand page, WCAG 1.4.3). No API breaks. Two hero bands, success and warning, look visibly darker.
 
 ### Fixed
 
-- **`lc-card` with a `title`: word breaks** (3.37 Known, 057-s1, regeln row 1, WCAG 2.5.3): the text reads „Regeln 3 aus USM übernommen 1 im Modul gepflegt 2“ (was „Regeln3aus USM …“) in `textContent`, accessible names and copied text; one space separates title, badge, subtitle, header action, `[card-header]`, body and footer. A clickable card with a `title` whose `ariaLabel` is its visible text passes axe `label-content-name-mismatch` (Chromium, 360 and 1280 px, light and dark). Nothing visible changes (140 card shots identical); toggle and link names are as before.
-- **`lc-hero` text contrast** (3.37 Known, 057-s2, monatsstand row 1, WCAG 1.4.3): label, title and body are white at full strength on every default band (were 80 % and 85 %), and five bands are darker at their light end: primary `#1f8092` (was primary-500), secondary `secondary-600` (was 500), accent-orange `#b06024`; success (`#46543b → #697957`) and warning (`#68481d → warning-dark`) at both ends, so these two look visibly darker. Minimum over each band: primary 4.60, secondary 4.61, success 4.69, warning 4.63, orange 4.62, purple 4.58:1 (body before 3.63, 2.69, 2.38, 2.01, 2.60, 3.82; title on success and warning 2.72 and 2.25). Neutral, info and violet bands and the `light` variant (4.68:1 or more) are unchanged. White content on a band gains too: the `inverse` pill stands out at 4.58:1 or more (was 2.25), `inverse-outline` text reaches 9.3:1 or more, the title's focus ring 4.58 (was 4.23). Sizes and positions are unchanged.
+- **`lc-card` with a `title`: word breaks** (3.37 Known, WCAG 2.5.3): the text reads „Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2“ (was „Regeln3aus Vorlage …“) in `textContent`, accessible names and copied text; one space separates title, badge, subtitle, header action, `[card-header]`, body and footer. A clickable card with a `title` whose `ariaLabel` is its visible text passes axe `label-content-name-mismatch` (Chromium, 360 and 1280 px, light and dark). Nothing visible changes (140 card shots identical); toggle and link names are as before.
+- **`lc-hero` text contrast** (3.37 Known, WCAG 1.4.3): label, title and body are white at full strength on every default band (were 80 % and 85 %), and five bands are darker at their light end: primary `#1f8092` (was primary-500), secondary `secondary-600` (was 500), accent-orange `#b06024`; success (`#46543b → #697957`) and warning (`#68481d → warning-dark`) at both ends, so these two look visibly darker. Minimum over each band: primary 4.60, secondary 4.61, success 4.69, warning 4.63, orange 4.62, purple 4.58:1 (body before 3.63, 2.69, 2.38, 2.01, 2.60, 3.82; title on success and warning 2.72 and 2.25). Neutral, info and violet bands and the `light` variant (4.68:1 or more) are unchanged. White content on a band gains too: the `inverse` pill stands out at 4.58:1 or more (was 2.25), `inverse-outline` text reaches 9.3:1 or more, the title's focus ring 4.58 (was 4.23). Sizes and positions are unchanged.
 
 ### Compatibility
 
@@ -798,19 +798,19 @@ The two accessibility limits listed as Known in 3.37.0 are closed: a clickable `
 
 ## [3.37.0] - 2026-11-10
 
-Finance Intelligence's toolbars, tiles and stages without workarounds: a 44 px clear target and focus that stays on the select, a size for table actions, word breaks in description lists, badges at full contrast on the hero and a hero that fills its row, plus the three open items of 3.36 (list row actions, chart palette, dense state strips). No API breaks.
+Toolbars, tiles and stages without workarounds: a 44 px clear target and focus that stays on the select, a size for table actions, word breaks in description lists, badges at full contrast on the hero and a hero that fills its row, plus the three open items of 3.36 (list row actions, chart palette, dense state strips). No API breaks.
 
 ### Added
 
-- **`TableAction.size`** (services-2026-11-09 row 3): `ButtonSize`, default `xs`. `lg` is 48.5 px high with a label and 45.6 px icon-only (a 44 px target), `sm` 38 / 30 px; the icon stays 20 px. Pass the size per breakpoint yourself.
-- **`lc-hero` `fill`** (cockpit-2026-11-09 row 1): in a grid or flex row that stretches its items the band ends at the row's bottom edge (0 px difference over every size, colour and variant at 360, 1024 and 1280 px); content stays at the top, `[hero-footer]` at the bottom. Without it the hero is as tall as its content.
+- **`TableAction.size`**: `ButtonSize`, default `xs`. `lg` is 48.5 px high with a label and 45.6 px icon-only (a 44 px target), `sm` 38 / 30 px; the icon stays 20 px. Pass the size per breakpoint yourself.
+- **`lc-hero` `fill`**: in a grid or flex row that stretches its items the band ends at the row's bottom edge (0 px difference over every size, colour and variant at 360, 1024 and 1280 px); content stays at the top, `[hero-footer]` at the bottom. Without it the hero is as tall as its content.
 
 ### Fixed
 
-- **`lc-select` `size="lg"` clear button** (services-2026-11-09 row 1): takes taps on 44 × 44 px; the area ends at the chevron's left edge, so the chevron still opens the list. The × sits 8 px further from the chevron and the text ends 76 px before the field's edge. The 24 px button, its ring and axe `target-size` are as before; xs, sm, md and a select without a value are unchanged.
-- **`lc-select` focus after a tap** (services row 2): a tap or click on an option of a single select returns the focus to the trigger (it fell to `<body>`), and so does `Escape` when the focus is on `<body>`. Keyboard choice, the search field, a backdrop click and multi-select behave as before; `selectionChange` still comes before `closed`.
-- **`lc-description-list` word breaks** (regeln-2026-11-09 row 1, WCAG 2.5.3): the text reads „aus USM übernommen 1 im Modul gepflegt 2“ (was „…übernommen1im Modul gepflegt2“) in `textContent`, accessible names and copied text, also with badges, suffixes, links, times and totals. A clickable card without a `title` whose `ariaLabel` is its visible text passes axe `label-content-name-mismatch` (a card with a `title` does not yet, see Known). Nothing visible changes.
-- **`lc-hero` default slot** (monatsstand-2026-11-09 row 1, WCAG 1.4.3): the body softens its text through its colour (85 % white; 75 % neutral-800 in `light`) instead of `opacity: .85`, so badges, buttons and links in it keep full opacity, and `lc-badge` in a hero takes the light palette in both themes. Every badge variant reaches 4.85:1 or more on all nine bands (success 4.85, warning 5.52; before 3.83–4.67 in light, down to 1.00 in dark). The body text looks as before.
+- **`lc-select` `size="lg"` clear button**: takes taps on 44 × 44 px; the area ends at the chevron's left edge, so the chevron still opens the list. The × sits 8 px further from the chevron and the text ends 76 px before the field's edge. The 24 px button, its ring and axe `target-size` are as before; xs, sm, md and a select without a value are unchanged.
+- **`lc-select` focus after a tap**: a tap or click on an option of a single select returns the focus to the trigger (it fell to `<body>`), and so does `Escape` when the focus is on `<body>`. Keyboard choice, the search field, a backdrop click and multi-select behave as before; `selectionChange` still comes before `closed`.
+- **`lc-description-list` word breaks** (WCAG 2.5.3): the text reads „aus Vorlage übernommen 1 im Modul gepflegt 2“ (was „…übernommen1im Modul gepflegt2“) in `textContent`, accessible names and copied text, also with badges, suffixes, links, times and totals. A clickable card without a `title` whose `ariaLabel` is its visible text passes axe `label-content-name-mismatch` (a card with a `title` does not yet, see Known). Nothing visible changes.
+- **`lc-hero` default slot** (WCAG 1.4.3): the body softens its text through its colour (85 % white; 75 % neutral-800 in `light`) instead of `opacity: .85`, so badges, buttons and links in it keep full opacity, and `lc-badge` in a hero takes the light palette in both themes. Every badge variant reaches 4.85:1 or more on all nine bands (success 4.85, warning 5.52; before 3.83–4.67 in light, down to 1.00 in dark). The body text looks as before.
 - **`lc-list` `clickable` row with an `action`** (3.36 Known, WCAG 4.1.2): the action is no longer inside the row's `role="button"`; the row holds a native button, named by the row, beside the action. axe `nested-interactive` passes; one Tab stop for the row, then the action; names, keys and look unchanged.
 - **`lc-state-strip` with 13 or more runs** (3.36 Known, WCAG 2.5.8): the pointer uses the whole strip: pointing at it or sliding a pressed finger along it shows that run, releasing focuses it; vertical scroll and zoom stay. axe `target-size` no longer reports the 90 narrow cells of the 30 / 60 run strips.
 - **`lc-list` labels** hyphenate long German compounds in the page's `lang` instead of breaking inside a word at 360 px.
@@ -825,34 +825,34 @@ Finance Intelligence's toolbars, tiles and stages without workarounds: a 44 px c
 
 ### Known
 
-- **`lc-card` with a `title`** runs the title and the body together in its text („Kostenstellenaus USM …“), so a clickable card with a `title` and an `ariaLabel` equal to its visible text still fails axe `label-content-name-mismatch` (2.5.3). Measured in Chromium. Use a card without a `title` for now; queued for the next release.
+- **`lc-card` with a `title`** runs the title and the body together in its text („Kostenstellenaus Vorlage …“), so a clickable card with a `title` and an `ariaLabel` equal to its visible text still fails axe `label-content-name-mismatch` (2.5.3). Measured in Chromium. Use a card without a `title` for now; queued for the next release.
 - **`lc-hero` body text** on the `primary`, `purple`, `secondary`, `orange`, `success` and `warning` bands is below 4.5:1 (2.01–3.81:1; the title on `success` and `warning` is 2.72 and 2.26:1, below 3:1). Not new in 3.37; queued for the next release.
 - WebKit is not automated here: the focus return of the select and the *Focus return (3.34)* stories are checked in Chromium only.
 
 ## [3.36.0] - 2026-11-07
 
-Finance Intelligence's model pages without workarounds: a state strip for load runs, badges and a sum row in fact lists, chevrons on list rows, the snapshot state in the header, a quieter action and a focusable title on the hero stage, a distribution band, a table footer row with row-specific action names, and cards that close. No API breaks.
+Data pages without workarounds: a state strip for load runs, badges and a sum row in fact lists, chevrons on list rows, the snapshot state in the header, a quieter action and a focusable title on the hero stage, a distribution band, a table footer row with row-specific action names, and cards that close. No API breaks.
 
 ### Added
 
-- **`lc-state-strip`** (new entry `@lifecorner/angular-ui-kit/state-strip`; quellen-2026-11-06 row 1): the states of the last runs, one segment per run, oldest first (`segments: { state: 'success' | 'warning' | 'error' | 'neutral'; label }[]`). The state is a shape (upper block, lower block, centred block, flat dash) in the state inks, so it reads without hue and in forced colours; every ink keeps 3:1 on every page and surface (light ≥ 4.39, dark ≥ 5.56). An APG grid with one Tab stop: arrows, Home and End move between the runs, each named „label, state“; the strip is named `ariaLabel` plus the counts („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“, words from `stateLabels`, English defaults). Ten runs are 240 × 32 px; 30 or 60 runs share a 328 px column without overflow; without segments nothing renders. Prerendered. Hooks `--lc-state-strip-height` (2rem), `--lc-state-strip-segment-max-width` (1.5rem).
-- **`lc-description-list` `badge`, `badgeVariant`** (quellen row 2): an item's value as an `lc-badge` (rounded, `sm`; `xs` in `size="sm"` lists), still one `dt`/`dd` pair. A value equal to the badge (or empty) is not shown; another value stays as text before it. Badge rows are 38.5 px (md).
-- **`lc-description-list` `total`, `totalAriaLabel`** (app-shell-2026-11-07 row 2): the sum item, with a 1 px rule above and a 3 px double rule below (`--color-field-border`, 4.39:1 light, 5.56:1 dark), semibold, tabular figures; `totalAriaLabel="Summe"` is read before its term.
-- **`lc-list` `showChevron`** (quellen row 3): a decorative `chevron-right` (20 px) ends every `clickable` or `href` row; row height, target, focus ring, badge and `actionClick` unchanged.
-- **`lc-header` `contextBadge`** (app-shell row 1): `{ label, variant? }` as an `lc-badge` inside the context button after the name; its word ends the button's name („Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“). The button stays 49.61 px high and may grow to 340 px; a long name ends with „…“.
-- **`lc-hero` `headingLevel`** (cockpit-2026-11-07 row 1): the title as `h1`–`h6`, the same look at every level, size and breakpoint (measured on all nine bands). Use 2 under an `lc-page-header`.
-- **`lc-hero` `focusTitle()`** (monatsstand-2026-11-07 row 1): focuses the title (`tabindex="-1"`) after an action replaced the stage; with a `label` it is read „label title“. Two-tone ring (white over `#111827`, ≥ 4.23:1 on every band).
-- **`lc-stacked-bar-chart` `variant="band"`** (cockpit row 2): one horizontal bar edge to edge (0 px gaps at 360 and 928 px), `height` thick, scaled 0 … sum, parts split by a 2 px surface gap (`--lc-stacked-bar-chart-band-gap`, `-gap-color`); exact in prerendered HTML. One category only.
-- **`lc-table` `footerRow`** (services-2026-11-07 row 1): one `<tfoot>` row below all data rows, with the columns, formatters and `lcTableCell` templates (`footer: true`); never sorted, filtered, paged, selected or counted; first cell is the row header; ledger rules as the list total.
-- **`TableAction.ariaLabel`** (services row 2): a string or `(row, rowIndex) => string`, so each row's button names its object („Herkunft von Demo Netz“) while the visible label stays.
-- **`lc-card` `collapsible`, `[(expanded)]`** (regeln-2026-11-07 row 1): the head becomes one toggle (a button in the heading, `aria-expanded`, `aria-controls`, at least 44 px, the whole head clickable); body and footer close; `[card-header-action]` stays its own control; a chevron shows the state. Open by default; `[expanded]="false"` is closed in prerendered HTML too.
-- **`lc-button` / `a[lcButton]` `variant="inverse-outline"`** (monatsstand row 2): the quieter action beside `inverse` on the hero bands: text ≥ 4.66:1, border and ring ≥ 3.56:1 on all nine bands; same heights (48.5 / 42 / 35.5 px).
-- **`lc-combobox` `announceError`** (055-n4): `false` drops `role="alert"` (error stays visible and in `aria-describedby`), for a focus moved to the field after a 422 under an error summary.
+- **`lc-state-strip`** (new entry `@lifecorner/angular-ui-kit/state-strip`): the states of the last runs, one segment per run, oldest first (`segments: { state: 'success' | 'warning' | 'error' | 'neutral'; label }[]`). The state is a shape (upper block, lower block, centred block, flat dash) in the state inks, so it reads without hue and in forced colours; every ink keeps 3:1 on every page and surface (light ≥ 4.39, dark ≥ 5.56). An APG grid with one Tab stop: arrows, Home and End move between the runs, each named „label, state“; the strip is named `ariaLabel` plus the counts („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“, words from `stateLabels`, English defaults). Ten runs are 240 × 32 px; 30 or 60 runs share a 328 px column without overflow; without segments nothing renders. Prerendered. Hooks `--lc-state-strip-height` (2rem), `--lc-state-strip-segment-max-width` (1.5rem).
+- **`lc-description-list` `badge`, `badgeVariant`**: an item's value as an `lc-badge` (rounded, `sm`; `xs` in `size="sm"` lists), still one `dt`/`dd` pair. A value equal to the badge (or empty) is not shown; another value stays as text before it. Badge rows are 38.5 px (md).
+- **`lc-description-list` `total`, `totalAriaLabel`**: the sum item, with a 1 px rule above and a 3 px double rule below (`--color-field-border`, 4.39:1 light, 5.56:1 dark), semibold, tabular figures; `totalAriaLabel="Summe"` is read before its term.
+- **`lc-list` `showChevron`**: a decorative `chevron-right` (20 px) ends every `clickable` or `href` row; row height, target, focus ring, badge and `actionClick` unchanged.
+- **`lc-header` `contextBadge`**: `{ label, variant? }` as an `lc-badge` inside the context button after the name; its word ends the button's name („Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“). The button stays 49.61 px high and may grow to 340 px; a long name ends with „…“.
+- **`lc-hero` `headingLevel`**: the title as `h1`–`h6`, the same look at every level, size and breakpoint (measured on all nine bands). Use 2 under an `lc-page-header`.
+- **`lc-hero` `focusTitle()`**: focuses the title (`tabindex="-1"`) after an action replaced the stage; with a `label` it is read „label title“. Two-tone ring (white over `#111827`, ≥ 4.23:1 on every band).
+- **`lc-stacked-bar-chart` `variant="band"`**: one horizontal bar edge to edge (0 px gaps at 360 and 928 px), `height` thick, scaled 0 … sum, parts split by a 2 px surface gap (`--lc-stacked-bar-chart-band-gap`, `-gap-color`); exact in prerendered HTML. One category only.
+- **`lc-table` `footerRow`**: one `<tfoot>` row below all data rows, with the columns, formatters and `lcTableCell` templates (`footer: true`); never sorted, filtered, paged, selected or counted; first cell is the row header; ledger rules as the list total.
+- **`TableAction.ariaLabel`**: a string or `(row, rowIndex) => string`, so each row's button names its object („Herkunft von Demo Netz“) while the visible label stays.
+- **`lc-card` `collapsible`, `[(expanded)]`**: the head becomes one toggle (a button in the heading, `aria-expanded`, `aria-controls`, at least 44 px, the whole head clickable); body and footer close; `[card-header-action]` stays its own control; a chevron shows the state. Open by default; `[expanded]="false"` is closed in prerendered HTML too.
+- **`lc-button` / `a[lcButton]` `variant="inverse-outline"`**: the quieter action beside `inverse` on the hero bands: text ≥ 4.66:1, border and ring ≥ 3.56:1 on all nine bands; same heights (48.5 / 42 / 35.5 px).
+- **`lc-combobox` `announceError`**: `false` drops `role="alert"` (error stays visible and in `aria-describedby`), for a focus moved to the field after a 422 under an error summary.
 
 ### Changed
 
 - **`inverse` focus ring**: a 2 px `#111827` band inside the white ring; the white ring alone was 2.01:1 on the warning band (now ≥ 3.56). At rest unchanged.
-- **`lc-header` `hamburgerClick`** (055-n3) emits the hamburger's `<button>`, e.g. `(hamburgerClick)="trigger = $event"` with `lc-sidenav [returnFocusTo]="trigger"`.
+- **`lc-header` `hamburgerClick`** emits the hamburger's `<button>`, e.g. `(hamburgerClick)="trigger = $event"` with `lc-sidenav [returnFocusTo]="trigger"`.
 
 ### Compatibility
 
@@ -866,12 +866,12 @@ Finance Intelligence's model pages without workarounds: a state strip for load r
 
 ## [3.35.0] - 2026-11-06
 
-Forms can put the focus into a textarea or combobox, the drawer and the sidenav drawer give the focus back to their trigger, and an alert with a button stays readable at 360 px (Finance Intelligence „Monat einfrieren“, „Freigeben“; backlog). No API breaks.
+Forms can put the focus into a textarea or combobox, the drawer and the sidenav drawer give the focus back to their trigger, and an alert with a button stays readable at 360 px („Freigeben“). No API breaks.
 
 ### Added
 
-- **`lc-textarea` / `lc-combobox` `focus(options?)`** (monatsstand-prove-2026-11-06 row 1, Finance Intelligence „Freigeben“ and „Monat einfrieren“): focuses the native `<textarea>` / `<input>`, e.g. the first field when a form opens or the field with the error after a 422 (WCAG 2.4.3). Call it after the render: `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)`; in an `lc-modal` that runs after the dialog's own first focus. `options` as for `HTMLElement.focus()`. The combobox opens its list as a user's focus does: with `[openOnFocus]="false"` it stays closed (`aria-expanded="false"`). Disabled fields take no focus; a read-only textarea does. Measured at 360 px (bottom sheet) and 1280 px, light and dark: the focus is in the field, with the 2 px ring (4.18:1 light, 7.58:1 dark on the sheet). Stories *Focus on Open (3.35)* (Textarea, Combobox ×2). Your `lc-textarea textarea` / `lc-combobox input` query can go.
-- **`lc-drawer` / `lc-sidenav` `returnFocusTo`** (054-n3): as on `lc-modal` (3.34). Pass the trigger; after ×, Escape, the backdrop, `open`/`isOpen` false, a phone item or brand tap (sidenav) or destroying it while open, the focus is on it again (drawer: after its 250 ms slide-out). Sidenav: drawer mode only. Measured with a click that doesn't focus (WebKit): 15 of 15 closes land on the trigger (before: `body`). Default `null`: unchanged. Stories *Focus return (3.35)*. `lc-gallery` needs none: its lightbox returns the focus to the tapped thumbnail, also in WebKit.
+- **`lc-textarea` / `lc-combobox` `focus(options?)`**: focuses the native `<textarea>` / `<input>`, e.g. the first field when a form opens or the field with the error after a 422 (WCAG 2.4.3). Call it after the render: `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)`; in an `lc-modal` that runs after the dialog's own first focus. `options` as for `HTMLElement.focus()`. The combobox opens its list as a user's focus does: with `[openOnFocus]="false"` it stays closed (`aria-expanded="false"`). Disabled fields take no focus; a read-only textarea does. Measured at 360 px (bottom sheet) and 1280 px, light and dark: the focus is in the field, with the 2 px ring (4.18:1 light, 7.58:1 dark on the sheet). Stories *Focus on Open (3.35)* (Textarea, Combobox ×2). Your `lc-textarea textarea` / `lc-combobox input` query can go.
+- **`lc-drawer` / `lc-sidenav` `returnFocusTo`**: as on `lc-modal` (3.34). Pass the trigger; after ×, Escape, the backdrop, `open`/`isOpen` false, a phone item or brand tap (sidenav) or destroying it while open, the focus is on it again (drawer: after its 250 ms slide-out). Sidenav: drawer mode only. Measured with a click that doesn't focus (WebKit): 15 of 15 closes land on the trigger (before: `body`). Default `null`: unchanged. Stories *Focus return (3.35)*. `lc-gallery` needs none: its lightbox returns the focus to the tapped thumbnail, also in WebKit.
 
 ### Changed
 
@@ -879,8 +879,8 @@ Forms can put the focus into a textarea or combobox, the drawer and the sidenav 
 
 ### Fixed
 
-- **Alert with a button at phone width** (054-n1): from 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button in `slot="action"` takes its own row below the text, lined up with it, at its natural width. At 360 px the message beside the × is 226 px wide (258 px without ×); it was about 70 px, one word per line. Wider alerts, text links, `actionsLayout="stacked"` and the narrow layout below 16rem are unchanged; CSS only, also before JavaScript. Story *Inline Action, Narrow (3.35)*.
-- **Toast outlet docs** (053-n2): a top stack shows its assertive region (error, warning) above its polite one, each oldest first; the docs said "oldest at the top". No behaviour change.
+- **Alert with a button at phone width**: from 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button in `slot="action"` takes its own row below the text, lined up with it, at its natural width. At 360 px the message beside the × is 226 px wide (258 px without ×); it was about 70 px, one word per line. Wider alerts, text links, `actionsLayout="stacked"` and the narrow layout below 16rem are unchanged; CSS only, also before JavaScript. Story *Inline Action, Narrow (3.35)*.
+- **Toast outlet docs**: a top stack shows its assertive region (error, warning) above its polite one, each oldest first; the docs said "oldest at the top". No behaviour change.
 
 ### Compatibility
 
@@ -888,24 +888,24 @@ Forms can put the focus into a textarea or combobox, the drawer and the sidenav 
 
 ### Known
 
-- `lc-bottom-nav` `moreBadge`: „99+“ on the last of five entries at 360 px starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph's three dots; the label and the badge text name the entry (052-n3).
-- The collapsed sidenav rail keeps `title` on its links: Chrome takes the name from it (no duplicate description), and without it the links would have no name (052-n4).
-- `lc-header`'s hamburger has no element to pass to `returnFocusTo` yet; `lc-combobox` has no `announceError`. WebKit itself is still not automated (054-n2).
+- `lc-bottom-nav` `moreBadge`: „99+“ on the last of five entries at 360 px starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph's three dots; the label and the badge text name the entry.
+- The collapsed sidenav rail keeps `title` on its links: Chrome takes the name from it (no duplicate description), and without it the links would have no name.
+- `lc-header`'s hamburger has no element to pass to `returnFocusTo` yet; `lc-combobox` has no `announceError`. WebKit itself is still not automated.
 
 ## [3.34.0] - 2026-11-06
 
-The focus goes back to the trigger after a dialog, the header's context button and a list row can be focused from outside, and the alert's × is a 44 px target that can also be seen in dark (Finance Intelligence Monatsstand and app shell). No API breaks.
+The focus goes back to the trigger after a dialog, the header's context button and a list row can be focused from outside, and the alert's × is a 44 px target that can also be seen in dark. No API breaks.
 
 ### Added
 
-- **`lc-modal` / `lc-confirm-dialog` `returnFocusTo`** (monatsstand-2026-11-06 row 1, Finance Intelligence „Monatsstand“ and App-Shell 5.3): pass the trigger, e.g. `$event.currentTarget` of an `lc-button` click (the `<lc-button>` host hands the focus to its `<button>`). After ×, Escape, the backdrop, `open` false, `closeModal()`, confirm, „Abbrechen“ or destroying an open dialog, the focus is on it again after the render that removes the dialog. Before, a WebKit tap (Safari, every iOS browser) didn't focus the button, so the focus fell to `body` (WCAG 2.4.3). Measured with a click that doesn't focus (the WebKit case) at 360 px (bottom sheet) and 1280 px, light and dark: 40 of 40 closes land on the trigger (before: `body`). `ConfirmOptions.returnFocusTo` does the same for `ConfirmService`. An element that is no longer in the document or can't take focus is ignored, and the element focused at open keeps it. Default `null`: unchanged. Stories *Focus return (3.34)* (Modal, ConfirmDialog). Your remember-and-refocus on `modalClosed` / `cancelled` can go.
-- **`lc-header` `focusContext()`** (row 2, App-Shell 5.3): call it right after a choice in the sheet „Monatsstand wählen“, or when that sheet closes. After the next render the focus is on the context button, and its name already holds the new `contextName` („Monatsstand wählen, Monatsstand August 2026 · Fassung 2“). Measured at 360, 641 and 1280 px with `contextPlacement` `below` and `inline`. It does nothing while the button isn't shown (no `contextName`, or up to 640 px with `inline`). Story *Focus Context (3.34)*. Your `aria-label` lookup can go.
-- **`lc-list` `focusItem(id, part = 'row')`** and the type `ListItemPart` (row 3, Monatsstand flow 9): `'action'` focuses the row's „Details“ button, `'row'` the row's button (`clickable`) or link (`href`), after the next render. It works with every `size`, dividers, badges and `selected`. Keyboard focus shows the kit's ring: action outline, row inset 2 px (`#208497` light, `#84c7d4` dark). An unknown `id`, a plain or disabled row, a row without an action, or your own `lcListItem` controls: nothing happens. Story *Focus Item (3.34)*. Your `aria-label` lookup can go.
+- **`lc-modal` / `lc-confirm-dialog` `returnFocusTo`**: pass the trigger, e.g. `$event.currentTarget` of an `lc-button` click (the `<lc-button>` host hands the focus to its `<button>`). After ×, Escape, the backdrop, `open` false, `closeModal()`, confirm, „Abbrechen“ or destroying an open dialog, the focus is on it again after the render that removes the dialog. Before, a WebKit tap (Safari, every iOS browser) didn't focus the button, so the focus fell to `body` (WCAG 2.4.3). Measured with a click that doesn't focus (the WebKit case) at 360 px (bottom sheet) and 1280 px, light and dark: 40 of 40 closes land on the trigger (before: `body`). `ConfirmOptions.returnFocusTo` does the same for `ConfirmService`. An element that is no longer in the document or can't take focus is ignored, and the element focused at open keeps it. Default `null`: unchanged. Stories *Focus return (3.34)* (Modal, ConfirmDialog). Your remember-and-refocus on `modalClosed` / `cancelled` can go.
+- **`lc-header` `focusContext()`**: call it right after a choice in the sheet „Monatsstand wählen“, or when that sheet closes. After the next render the focus is on the context button, and its name already holds the new `contextName` („Monatsstand wählen, Monatsstand August 2026 · Fassung 2“). Measured at 360, 641 and 1280 px with `contextPlacement` `below` and `inline`. It does nothing while the button isn't shown (no `contextName`, or up to 640 px with `inline`). Story *Focus Context (3.34)*. Your `aria-label` lookup can go.
+- **`lc-list` `focusItem(id, part = 'row')`** and the type `ListItemPart`: `'action'` focuses the row's „Details“ button, `'row'` the row's button (`clickable`) or link (`href`), after the next render. It works with every `size`, dividers, badges and `selected`. Keyboard focus shows the kit's ring: action outline, row inset 2 px (`#208497` light, `#84c7d4` dark). An unknown `id`, a plain or disabled row, a row without an action, or your own `lcListItem` controls: nothing happens. Story *Focus Item (3.34)*. Your `aria-label` lookup can go.
 
 ### Fixed
 
-- **Alert ×: a 44 × 44 px target** (monatsstand-2026-11-06 bug, App-Shell Artboard 20 a): the × of a `dismissible` alert (and of `lc-error-display`) takes taps on 44 × 44 px at 100 % and 200 % text. It was 28 × 28 px. The box (28 × 28 px; 36 × 36 px at 200 %), hover fill, focus ring and the alert's height are unchanged. The area touches the action or link beside the × without covering it. In a compact alert narrower than 16rem it reaches 3 px past the border. Story *Close Target (3.34)*.
-- **Alert ×: visible in dark** (018 S2, open since 3.13.1's *Known*): the × glyph had no colour of its own, so it was the browser's button black, 1.15:1 (error), 1.26:1 (info) and 1.39:1 (warning) on the dark tints, and 1.26–2.04:1 on hover (WCAG 1.4.11 needs 3:1). It now takes the alert's text colour (`--color-text-primary`). In all four variants, light: 13.66–16.00:1 at rest, 9.59–13.94:1 on hover (the glyph goes from #000 to #111827); dark: 13.90–16.70:1 at rest, 9.45–15.32:1 on hover. Of 150 alert, error-display and density shots in both themes, the 84 without a × are pixel-identical to 3.33.1, and the 66 with a × differ only in the glyph colour. Forced colours are unchanged (`ButtonText`).
+- **Alert ×: a 44 × 44 px target**: the × of a `dismissible` alert (and of `lc-error-display`) takes taps on 44 × 44 px at 100 % and 200 % text. It was 28 × 28 px. The box (28 × 28 px; 36 × 36 px at 200 %), hover fill, focus ring and the alert's height are unchanged. The area touches the action or link beside the × without covering it. In a compact alert narrower than 16rem it reaches 3 px past the border. Story *Close Target (3.34)*.
+- **Alert ×: visible in dark** (open since 3.13.1's *Known*): the × glyph had no colour of its own, so it was the browser's button black, 1.15:1 (error), 1.26:1 (info) and 1.39:1 (warning) on the dark tints, and 1.26–2.04:1 on hover (WCAG 1.4.11 needs 3:1). It now takes the alert's text colour (`--color-text-primary`). In all four variants, light: 13.66–16.00:1 at rest, 9.59–13.94:1 on hover (the glyph goes from #000 to #111827); dark: 13.90–16.70:1 at rest, 9.45–15.32:1 on hover. Of 150 alert, error-display and density shots in both themes, the 84 without a × are pixel-identical to 3.33.1, and the 66 with a × differ only in the glyph colour. Forced colours are unchanged (`ButtonText`).
 
 ### Compatibility
 
@@ -919,11 +919,11 @@ The focus goes back to the trigger after a dialog, the header's context button a
 
 ## [3.33.1] - 2026-11-06
 
-Toasts in an `lc-toast-outlet` stack no longer touch (052-s2, found in the review of request 052). No API breaks.
+Toasts in an `lc-toast-outlet` stack no longer touch. No API breaks.
 
 ### Fixed
 
-- **Toast outlet: toasts in a stack are 8 px apart** (052-s2): 8 px (`--spacing-2`) between the toasts of a stack, within a live region and across the assertive and polite regions, in top and bottom stacks and in either bottom-stack order (they were 0 px apart). At 360 px: 16–94, 102–180, 188–266 px. The first toast stays 16 px from the stack's edge, an empty region and the last toast add no space, and a single toast renders exactly as before. At 200 % text the gap is 16 px, so a full stack of 5 scrolls 64 px further (at 360 × 640: 888 instead of 824 px). CSS only, the same before JavaScript runs; light, dark and forced colours alike. Story *Stack Spacing*.
+- **Toast outlet: toasts in a stack are 8 px apart**: 8 px (`--spacing-2`) between the toasts of a stack, within a live region and across the assertive and polite regions, in top and bottom stacks and in either bottom-stack order (they were 0 px apart). At 360 px: 16–94, 102–180, 188–266 px. The first toast stays 16 px from the stack's edge, an empty region and the last toast add no space, and a single toast renders exactly as before. At 200 % text the gap is 16 px, so a full stack of 5 scrolls 64 px further (at 360 × 640: 888 instead of 824 px). CSS only, the same before JavaScript runs; light, dark and forced colours alike. Story *Stack Spacing*.
 
 ### Compatibility
 
@@ -931,37 +931,37 @@ Toasts in an `lc-toast-outlet` stack no longer touch (052-s2, found in the revie
 
 ### Known
 
-- In a top stack the assertive region (warnings, errors) always comes above the polite one, so the newest toast is not always the topmost (053-n2). Announcements are unaffected.
+- In a top stack the assertive region (warnings, errors) always comes above the polite one, so the newest toast is not always the topmost. Announcements are unaffected.
 
 ## [3.33.0] - 2026-11-06
 
-Focus after an action on the next-step card, the header's context button on the phone, the current choice in lists, and the 20 backlog rows of requests 043–051 (Finance Intelligence Monatsstand and app shell). No API breaks.
+Focus after an action on the next-step card, the header's context button on the phone, the current choice in lists, and 20 smaller changes. No API breaks.
 
 ### Added
 
-- **`lc-next-step-card` `focusTitle()`** (monatsstand-2026-11-05 row 1, Finance Intelligence „Monatsstand“): after „Einfrieren“, „Freigeben“ or „Verwerfen“ replaced the card's state, call `afterNextRender(() => this.card().focusTitle(), { injector })`: the title gets `tabindex="-1"` (never in the Tab order) and focus, so focus doesn't fall back to `body` (WCAG 2.4.3), and the screen reader reads the new title. Keyboard focus shows a 2 px ring (4.37:1 light, 9.13:1 dark), nothing moves. Without the call nothing changes; your wrapper `div tabindex="-1"` can go. Story *Focus After Action*.
-- **`lc-header` `contextPlacement`** (app-shell-2026-11-05 row 1): `contextPlacement="below"` keeps the context button visible up to 640 px as a full-width row under the title (at 360 px 352 × 49.6 px, label over name, „…“ with `title` for long names); title, `end` slot and account menu stay in row 1; from 641 px it is inline as before. CSS only, one button, prerendered. Default `'inline'`: unchanged. New type `HeaderContextPlacement`. Story *Context Below*; your `subtitle` + icon-button transition can go.
-- **`lc-list` `aria-current`** (app-shell-2026-11-05 row 2): a `selected: true` row carries `aria-current="true"` on its row element (button, link or plain row), so screen readers announce the current choice; look unchanged, keep your „Gewählt“ badge. Story *Current Choice*.
+- **`lc-next-step-card` `focusTitle()`**: after „Einfrieren“, „Freigeben“ or „Verwerfen“ replaced the card's state, call `afterNextRender(() => this.card().focusTitle(), { injector })`: the title gets `tabindex="-1"` (never in the Tab order) and focus, so focus doesn't fall back to `body` (WCAG 2.4.3), and the screen reader reads the new title. Keyboard focus shows a 2 px ring (4.37:1 light, 9.13:1 dark), nothing moves. Without the call nothing changes; your wrapper `div tabindex="-1"` can go. Story *Focus After Action*.
+- **`lc-header` `contextPlacement`**: `contextPlacement="below"` keeps the context button visible up to 640 px as a full-width row under the title (at 360 px 352 × 49.6 px, label over name, „…“ with `title` for long names); title, `end` slot and account menu stay in the first row; from 641 px it is inline as before. CSS only, one button, prerendered. Default `'inline'`: unchanged. New type `HeaderContextPlacement`. Story *Context Below*; your `subtitle` + icon-button transition can go.
+- **`lc-list` `aria-current`**: a `selected: true` row carries `aria-current="true"` on its row element (button, link or plain row), so screen readers announce the current choice; look unchanged, keep your „Gewählt“ badge. Story *Current Choice*.
 
 ### Fixed
 
-- **Datepicker panel position** (047-n1, n2, n3): 4 px from the field above it too (was 0), 8 px from every viewport edge after a push (at 360 px x 10, right 352; was x 2), at most the viewport minus 16 px and scrolling inside at 200 % text. 1024/1280 unchanged. Story *Opens Above*.
-- **Combobox and select dropdown width** (049-n2, 050-n4): at least as wide as the field (328 px at 360, 400 / 1248 px at 1280; were 85–200 px), wider content still grows it; combobox list 4 px above the field too (047-n1). Story *Opens Above* (Form/Combobox).
-- **Live panel language** (049-n3): a host `lang` change while the datepicker or combobox panel is open shows at once.
-- **Bottom toasts** (045-n2): the newest toast is nearest the edge (Warning, Error, Success now read Success, Error, Warning from the edge), so at 200 % text it and its close are in view; announcements unchanged. Story *Bottom Stack Order*.
-- **Table checkbox** (F-30): on the row middle (±0.5 px; was 2.25–3 px above), rows unchanged.
-- **Tag chips** (F-32): long tags wrap (with hyphens under your `lang`) instead of ending in „…“. A wrapped chip is a rounded rectangle (radius 12.8 px, half a one-line chip), so its text keeps 3.2 / 3.8 px from the curve as on one-line chips; one-line chips stay pills. Story *Long Tags (DE)*.
-- **Textarea** (043-n7, 044-n1): error text `--color-error-600` in light (8.39:1, as the other fields; was `#6b0909`), focus is the 2 px ring of select and datepicker (4.37:1 light, 9.95:1 dark; the 20 % halo is gone).
-- **Chat attachment sizes** (044-n2): in the host's language („240,0 KB“ under `lang="de"`), on one line.
-- **Forced colours** (044-n3): the pressed notification-center filters and log-level pills are underlined in Highlight (the rich-text editor's mark), also while focused; they had the focus ring's outline.
-- **Sidenav rail** (050-n5): a badged rail item no longer repeats its label as description („Agent Runs 3, link“); the tooltip stays.
-- **Bottom nav** (050-n6): a three-character More badge („99+“) ends at the bar's last entry instead of 1.2 / 1.4 px past the docked / floating bar; badges that fit don't move.
-- **`lcTooltip` on a host with several controls** (051-n1): the focused control is described; `aria-describedby` follows focus.
-- Stories: *Label (DE)* German panel labels (048-n2), *Touch Targets (DE)* measured values (043-n8), *Wide page* table fits the region (045-n1).
+- **Datepicker panel position**: 4 px from the field above it too (was 0), 8 px from every viewport edge after a push (at 360 px x 10, right 352; was x 2), at most the viewport minus 16 px and scrolling inside at 200 % text. 1024/1280 unchanged. Story *Opens Above*.
+- **Combobox and select dropdown width**: at least as wide as the field (328 px at 360, 400 / 1248 px at 1280; were 85–200 px), wider content still grows it; combobox list 4 px above the field too. Story *Opens Above* (Form/Combobox).
+- **Live panel language**: a host `lang` change while the datepicker or combobox panel is open shows at once.
+- **Bottom toasts**: the newest toast is nearest the edge (Warning, Error, Success now read Success, Error, Warning from the edge), so at 200 % text it and its close are in view; announcements unchanged. Story *Bottom Stack Order*.
+- **Table checkbox**: on the row middle (±0.5 px; was 2.25–3 px above), rows unchanged.
+- **Tag chips**: long tags wrap (with hyphens under your `lang`) instead of ending in „…“. A wrapped chip is a rounded rectangle (radius 12.8 px, half a one-line chip), so its text keeps 3.2 / 3.8 px from the curve as on one-line chips; one-line chips stay pills. Story *Long Tags (DE)*.
+- **Textarea**: error text `--color-error-600` in light (8.39:1, as the other fields; was `#6b0909`), focus is the 2 px ring of select and datepicker (4.37:1 light, 9.95:1 dark; the 20 % halo is gone).
+- **Chat attachment sizes**: in the host's language („240,0 KB“ under `lang="de"`), on one line.
+- **Forced colours**: the pressed notification-center filters and log-level pills are underlined in Highlight (the rich-text editor's mark), also while focused; they had the focus ring's outline.
+- **Sidenav rail**: a badged rail item no longer repeats its label as description („Tasks 3, link“); the tooltip stays.
+- **Bottom nav**: a three-character More badge („99+“) ends at the bar's last entry instead of 1.2 / 1.4 px past the docked / floating bar; badges that fit don't move.
+- **`lcTooltip` on a host with several controls**: the focused control is described; `aria-describedby` follows focus.
+- Stories: *Label (DE)* German panel labels, *Touch Targets (DE)* measured values, *Wide page* table fits the region.
 
 ### Changed
 
-- **Toast outlet docs** (045-n4): a `top-*` stack lies over the page on purpose and can cover a title right under the header at 360 px; prefer `bottom-*` in the shell (known limit, documented).
+- **Toast outlet docs**: a `top-*` stack lies over the page on purpose and can cover a title right under the header at 360 px; prefer `bottom-*` in the shell (known limit, documented).
 
 ### Compatibility
 
@@ -975,17 +975,17 @@ Focus after an action on the next-step card, the header's context button on the 
 
 ## [3.32.0] - 2026-11-05
 
-Badges that keep their contrast on the current bottom-nav pill and on themed sidenav rails, tooltips on keyboard focus of `lc-button`, and a combobox that can stay closed on focus (Finance Intelligence master data, follow-ups 050-f1 … f3). No API breaks.
+Badges that keep their contrast on the current bottom-nav pill and on themed sidenav rails, tooltips on keyboard focus of `lc-button`, and a combobox that can stay closed on focus. No API breaks.
 
 ### Added
 
-- **`lc-combobox` `openOnFocus`** (stammdaten-2026-11-05 row 3, Finance Intelligence master data page on the phone): with `[openOnFocus]="false"`, focus alone (`focus()` from your form on open, or into the first invalid field after a 422, or Tab) leaves the list closed: `aria-expanded="false"`, no listbox, so it no longer covers the field's error text (measured at 360 px: error at y 89, uncovered). A click or tap on the field, typing or ArrowDown opens it; Escape and choosing work as before. Default `true`: unchanged. Stories *Open on focus off*, *Open on focus off (DE)*.
+- **`lc-combobox` `openOnFocus`**: with `[openOnFocus]="false"`, focus alone (`focus()` from your form on open, or into the first invalid field after a 422, or Tab) leaves the list closed: `aria-expanded="false"`, no listbox, so it no longer covers the field's error text (measured at 360 px: error at y 89, uncovered). A click or tap on the field, typing or ArrowDown opens it; Escape and choosing work as before. Default `true`: unchanged. Stories *Open on focus off*, *Open on focus off (DE)*.
 
 ### Fixed
 
-- **`lcTooltip` on `lc-button`** (050-f3, WCAG 1.4.13, 1.3.1): the tooltip now also shows when focus lands on an element inside the host (Tab to `lc-button`), hides on Escape or when focus leaves, puts `aria-describedby` on the focused inner `<button>` (your `ariaDescribedBy` ids are kept) instead of the host, and anchors to the button: 8 px above or below its 42 px box (it started 4 px over it). Story *Keyboard Focus*.
-- **`lc-bottom-nav` badge on the current pill** (050-f1, WCAG 1.4.3): in dark, warning text measured 4.03:1 floating and 4.26:1 docked, success 4.49:1; the badge now has the bar colour under its fill and reads like a badge on the bar (lowest: warning 5.17:1 floating, 5.55:1 docked). Light unchanged (lowest 4.85:1). Story *Badges on the Current Pill*.
-- **`lc-sidenav theme="light"` / `"dark"` badges** (050-f2, WCAG 1.4.3): the badges took the page's palette (1.11–1.96:1 on a light rail on a dark page); they now take the rail's, as on a page of that theme (light rail 4.85–10.97:1, dark rail lowest 5.63:1). Story *Themed Rail Badges*.
+- **`lcTooltip` on `lc-button`** (WCAG 1.4.13, 1.3.1): the tooltip now also shows when focus lands on an element inside the host (Tab to `lc-button`), hides on Escape or when focus leaves, puts `aria-describedby` on the focused inner `<button>` (your `ariaDescribedBy` ids are kept) instead of the host, and anchors to the button: 8 px above or below its 42 px box (it started 4 px over it). Story *Keyboard Focus*.
+- **`lc-bottom-nav` badge on the current pill** (WCAG 1.4.3): in dark, warning text measured 4.03:1 floating and 4.26:1 docked, success 4.49:1; the badge now has the bar colour under its fill and reads like a badge on the bar (lowest: warning 5.17:1 floating, 5.55:1 docked). Light unchanged (lowest 4.85:1). Story *Badges on the Current Pill*.
+- **`lc-sidenav theme="light"` / `"dark"` badges** (WCAG 1.4.3): the badges took the page's palette (1.11–1.96:1 on a light rail on a dark page); they now take the rail's, as on a page of that theme (light rail 4.85–10.97:1, dark rail lowest 5.63:1). Story *Themed Rail Badges*.
 
 ### Compatibility
 
@@ -997,17 +997,17 @@ Badges that keep their contrast on the current bottom-nav pill and on themed sid
 
 ## [3.31.0] - 2026-11-05
 
-A badge on the bottom nav's "More" entry, spoken badges in the side navigation, and select and tooltip overlays in the host's language (Finance Intelligence spec 010, follow-up 049-f1). No API breaks.
+A badge on the bottom nav's "More" entry, spoken badges in the side navigation, and select and tooltip overlays in the host's language. No API breaks.
 
 ### Added
 
-- **`lc-bottom-nav` `moreBadge`** (stammdaten-2026-11-05 row 1, Finance Intelligence spec 010, navigation counter „Offene Zuordnungen“): the "More" entry the kit builds itself (on overflow or with `showMore`) takes a badge, `[moreBadge]="{ value: 1, variant: 'warning' }"`, drawn like an item badge and read after the label through `badgeAriaLabel`: „Mehr 1 offen“. The kit doesn't add up the badges behind "More"; pass the value, at most two characters (`'9+'`). Default `null`: no badge. New type `BottomNavBadge` (`{ value; variant? }`), also the type of `BottomNavItem.badge` (same shape). Stories *More Badge*, *More Badge (German, floating)*.
-- **`lc-sidenav` `badgeAriaLabel`** (row 2): a badged item reads its badge from a visually hidden text after the label, at every level (items, groups, children, section children and theirs); the `lc-badge` is hidden from screen readers. Default `'{value}'` keeps today's names („Tasks 12“); `'{value} offen'` → „Offene Zuordnungen 12 offen“; `''` silences the badge. Story *Badge Accessible Name (German)*.
+- **`lc-bottom-nav` `moreBadge`** (navigation counter „Offene Zuordnungen“): the "More" entry the kit builds itself (on overflow or with `showMore`) takes a badge, `[moreBadge]="{ value: 1, variant: 'warning' }"`, drawn like an item badge and read after the label through `badgeAriaLabel`: „Mehr 1 offen“. The kit doesn't add up the badges behind "More"; pass the value, at most two characters (`'9+'`). Default `null`: no badge. New type `BottomNavBadge` (`{ value; variant? }`), also the type of `BottomNavItem.badge` (same shape). Stories *More Badge*, *More Badge (German, floating)*.
+- **`lc-sidenav` `badgeAriaLabel`**: a badged item reads its badge from a visually hidden text after the label, at every level (items, groups, children, section children and theirs); the `lc-badge` is hidden from screen readers. Default `'{value}'` keeps today's names („Tasks 12“); `'{value} offen'` → „Offene Zuordnungen 12 offen“; `''` silences the badge. Story *Badge Accessible Name (German)*.
 
 ### Fixed
 
-- **`lc-select` and `lcTooltip` language** (049-f1, WCAG 3.1.2): the dropdown and the tooltip render under `<body>`; they now take the `lang` of the host's closest `[lang]`, read at every opening. Stories *Panel Language* (Form/Select), *Language* (Feedback/Tooltip). `lc-menu` and `lc-popover` render inside their host and already inherit it.
-- **Collapsed sidenav rail**: a badged rail item was named by its count alone („3“); its hidden text now starts with the label: „Agent Runs 3“.
+- **`lc-select` and `lcTooltip` language** (WCAG 3.1.2): the dropdown and the tooltip render under `<body>`; they now take the `lang` of the host's closest `[lang]`, read at every opening. Stories *Panel Language* (Form/Select), *Language* (Feedback/Tooltip). `lc-menu` and `lc-popover` render inside their host and already inherit it.
+- **Collapsed sidenav rail**: a badged rail item was named by its count alone („3“); its hidden text now starts with the label: „Tasks 3“.
 
 ### Compatibility
 
@@ -1020,11 +1020,11 @@ A badge on the bottom nav's "More" entry, spoken badges in the side navigation, 
 
 ## [3.30.2] - 2026-11-05
 
-Overlay panels that speak the page's language (follow-up 048-f1). No API breaks.
+Overlay panels that speak the page's language. No API breaks.
 
 ### Fixed
 
-- **`lc-datepicker` and `lc-combobox` panel language** (048-f1, WCAG 3.1.2 Language of Parts): the datepicker panel and the combobox dropdown render in the CDK overlay under `<body>`, outside your `lang` wrapper (`<main lang="de">`), so screen readers read „Juli 2026“, „Heute“ and the German day names with the page's `en` rules. The panel root now takes the host's closest `[lang]`, else the datepicker's `locale`, else none (combobox: the closest `[lang]` only; it has no `locale`). The value is read at every opening. Stories *Panel Language* (Form/Datepicker, Form/Combobox): the English field's panel is `lang="en"`, the German one's `lang="de"`.
+- **`lc-datepicker` and `lc-combobox` panel language** (WCAG 3.1.2 Language of Parts): the datepicker panel and the combobox dropdown render in the CDK overlay under `<body>`, outside your `lang` wrapper (`<main lang="de">`), so screen readers read „Juli 2026“, „Heute“ and the German day names with the page's `en` rules. The panel root now takes the host's closest `[lang]`, else the datepicker's `locale`, else none (combobox: the closest `[lang]` only; it has no `locale`). The value is read at every opening. Stories *Panel Language* (Form/Datepicker, Form/Combobox): the English field's panel is `lang="en"`, the German one's `lang="de"`.
 - **`lc-date-range-picker`**: its panel is in the host and already inherits a `[lang]` ancestor; on a page without any `lang` it now gets `lang` from `locale` (default `de-DE`).
 
 ### Compatibility
@@ -1038,12 +1038,12 @@ Overlay panels that speak the page's language (follow-up 048-f1). No API breaks.
 
 ## [3.30.1] - 2026-11-04
 
-Day buttons whose names contain the number you see, and a corrected story text (follow-ups 047-f1, 047-f2). No API breaks.
+Day buttons whose names contain the number you see, and a corrected story text. No API breaks.
 
 ### Fixed
 
-- **`lc-datepicker` day names** (047-f2, WCAG 2.5.3): without `locale`, each day button is named with its long English date, "Wednesday, July 1, 2026" (was "Wed Jul 01 2026", read as abbreviations, and for days 1 to 9 not containing the visible "1"), plus ", selected" on the selected day. The same `Intl` long form as with `locale` (`de-DE`: „Mittwoch, 1. Juli 2026“, unchanged), with `en-US` as the fallback, as the month cells already use. axe `label-content-name-mismatch`: 0 on the open panel (3.30.0: 17 day buttons per July 2026 panel). Story *Day Panel*.
-- **`lc-datepicker` *Label (DE)* story** (047-f1, also served by the MCP): „Leistungsverrechnungsschlüssel ab“ takes two lines (42 px) in the 158 px field at 360 px, not three (63 px). The „Buchungsdatum“ field's open panel is German too („Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“, „ausgewählt“).
+- **`lc-datepicker` day names** (WCAG 2.5.3): without `locale`, each day button is named with its long English date, "Wednesday, July 1, 2026" (was "Wed Jul 01 2026", read as abbreviations, and for days 1 to 9 not containing the visible "1"), plus ", selected" on the selected day. The same `Intl` long form as with `locale` (`de-DE`: „Mittwoch, 1. Juli 2026“, unchanged), with `en-US` as the fallback, as the month cells already use. axe `label-content-name-mismatch`: 0 on the open panel (3.30.0: 17 day buttons per July 2026 panel). Story *Day Panel*.
+- **`lc-datepicker` *Label (DE)* story** (also served by the MCP): „Leistungsverrechnungsschlüssel ab“ takes two lines (42 px) in the 158 px field at 360 px, not three (63 px). The „Buchungsdatum“ field's open panel is German too („Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“, „ausgewählt“).
 - `lc-datepicker` `ariaLabel`: its JSDoc (and the MCP) now states the default, `undefined`.
 
 ### Compatibility
@@ -1056,20 +1056,20 @@ Day buttons whose names contain the number you see, and a corrected story text (
 
 ## [3.30.0] - 2026-11-04
 
-Clear buttons you can hit, a 44 px large combobox, a visible datepicker label, a selected day you can see in dark, and touch-sized day panels (finance-intelligence rules page, rows 5 to 7; follow-ups 046-f1, 046-f2, 046-n3, 046-n4). One new optional input; no API breaks.
+Clear buttons you can hit, a 44 px large combobox, a visible datepicker label, a selected day you can see in dark, and touch-sized day panels. One new optional input; no API breaks.
 
 ### Added
 
-- **`lc-datepicker` `label`** (rules page „Gilt ab“, row 7): a visible label above the field, a `<label for>` in day and month mode, styled like lc-combobox's and lc-number-input's (14 px, medium, 6 px above the field). It names the field, so `ariaLabel` is ignored while it is set; a click on it focuses the field and opens the calendar. Default `''`: no label element, as before. Long German compounds hyphenate instead of overflowing (2 lines, 42 px, in a 158 px column). Stories *With Label*, *Label (DE)*.
+- **`lc-datepicker` `label`** (e.g. „Gilt ab“): a visible label above the field, a `<label for>` in day and month mode, styled like lc-combobox's and lc-number-input's (14 px, medium, 6 px above the field). It names the field, so `ariaLabel` is ignored while it is set; a click on it focuses the field and opens the calendar. Default `''`: no label element, as before. Long German compounds hyphenate instead of overflowing (2 lines, 42 px, in a 158 px column). Stories *With Label*, *Label (DE)*.
 
 ### Fixed
 
-- **`lc-datepicker` clear button** (046-f1, WCAG 2.5.8): 24 × 24 px in every size (was 20 × 20), with a 44 × 44 px hit area in md and lg that ends at the calendar icon; glyph, hover fill, focus ring and field heights (24/32/40/44 px) unchanged. After a clear, focus returns to the field (it fell to the page). Story *Clear Targets*.
-- **`lc-datepicker` selected day** (046-f2, WCAG 1.4.11): the inset 2 px ring of the month cells, in both themes: 4.37:1 on the light panel, 9.13:1 on the dark one (the dark fill alone is 2.78:1); text 6.21:1. Forced colours: selected `Highlight`, today underlined, disabled `GrayText`.
-- **`lc-datepicker` day panel below 1024 px** (046-n3): month buttons 44 × 44, "Today" 44 high, days 44 × 44 without gaps: 342 × 448 px at 360 px (304 px with 38.56 px days at 320). The panel is pushed into the viewport instead of running past it. From 1024 px unchanged (310 × 395). Story *Day Panel*.
-- **`lc-datepicker` month mode, Enter** (046-n4): Enter in the open field after half-typed text („2026-1“) shows the selected month again („2026-07“) and closes, as in day mode.
-- **`lc-combobox` clear button** (rules page, row 5): 24 × 24 px in every size (was 20 × 20), 44 × 44 px hit area at `size="lg"`; now in the tab order (Enter or Space clears, focus returns to the input), with a 2 px focus ring (4.18:1 light, 7.58:1 dark). Story *Clear Targets (DE)*.
-- **`lc-combobox` `size="lg"` input** (rules page, row 6): 44 px high (was 36) inside the unchanged 46 px frame; a click anywhere on the frame focuses the input, in every size.
+- **`lc-datepicker` clear button** (WCAG 2.5.8): 24 × 24 px in every size (was 20 × 20), with a 44 × 44 px hit area in md and lg that ends at the calendar icon; glyph, hover fill, focus ring and field heights (24/32/40/44 px) unchanged. After a clear, focus returns to the field (it fell to the page). Story *Clear Targets*.
+- **`lc-datepicker` selected day** (WCAG 1.4.11): the inset 2 px ring of the month cells, in both themes: 4.37:1 on the light panel, 9.13:1 on the dark one (the dark fill alone is 2.78:1); text 6.21:1. Forced colours: selected `Highlight`, today underlined, disabled `GrayText`.
+- **`lc-datepicker` day panel below 1024 px**: month buttons 44 × 44, "Today" 44 high, days 44 × 44 without gaps: 342 × 448 px at 360 px (304 px with 38.56 px days at 320). The panel is pushed into the viewport instead of running past it. From 1024 px unchanged (310 × 395). Story *Day Panel*.
+- **`lc-datepicker` month mode, Enter**: Enter in the open field after half-typed text („2026-1“) shows the selected month again („2026-07“) and closes, as in day mode.
+- **`lc-combobox` clear button**: 24 × 24 px in every size (was 20 × 20), 44 × 44 px hit area at `size="lg"`; now in the tab order (Enter or Space clears, focus returns to the input), with a 2 px focus ring (4.18:1 light, 7.58:1 dark). Story *Clear Targets (DE)*.
+- **`lc-combobox` `size="lg"` input**: 44 px high (was 36) inside the unchanged 46 px frame; a click anywhere on the frame focuses the input, in every size.
 
 ### Compatibility
 
@@ -1088,15 +1088,15 @@ Clear buttons you can hit, a 44 px large combobox, a visible datepicker label, a
 
 ## [3.29.0] - 2026-11-04
 
-A month picker, a combobox you can start and reset, a number field with a locale, a unit and a 44 px size, a money range in one element, and equal-width card footer buttons (finance-intelligence rules page, rows 1 to 4; life-os contract discovery, CC-1 and CC-2). New optional inputs, a model, types and a function; no API breaks.
+A month picker, a combobox you can start and reset, a number field with a locale, a unit and a 44 px size, a money range in one element, and equal-width card footer buttons. New optional inputs, a model, types and a function; no API breaks.
 
 ### Added
 
-- **`lc-datepicker` `granularity="month"`** (finance-intelligence rules page "Gilt ab", row 1; type `DatepickerGranularity`): picks a month, so the day no longer seems to matter. A 3 × 4 month grid in the same 310 × 350 px panel as the day calendar (fits 360 px), with the year, previous/next-year buttons and a "This month" quick action, all 44 px; months 86.67 × 44 px, named with their year („Juli 2026“, `locale`). `dateChange` and the forms value are the 1st of the month at local midnight; `format="YYYY-MM"` shows „2026-07“, and typing „2026-07“ commits. Keyboard: arrows by month and row, PageUp/PageDown by year, Home/End, Enter/Space select, Escape closes; one tab stop. `minDate`/`maxDate` keep a month with any day in range; a `disabledDates` entry disables its month. The selected month has a 2 px inset ring besides the fill (the fill is 2.78:1 on the dark surface). New labels `previousYearAriaLabel`, `nextYearAriaLabel`, `monthDialogAriaLabel`, `currentMonthLabel`. Stories *Month*, *Month DE*.
-- **`lc-combobox` `[(selectedValue)]`** (rules page, row 2): the `value` string of the chosen option, two-way. The field starts with that option's label, also when `options` arrive later; the page sets or resets it (also to `null`) without events; each user choice or clear emits `selectedValueChange`, next to the unchanged `valueChange`. Single mode. Story *Starts with a choice*.
-- **`lc-number-input` `locale`, `suffix`, `suffixAriaLabel`, `size`** (rules page, rows 3 and 4; type `NumberInputSize`): `locale="de-DE"` shows „7,5“ (typing accepts `,` and `.` in every locale; the model stays a number; blur clamps to `min`/`max`). `suffix="%"` shows „7,5 %“ (not typed, not in the model), read once as „Prozent“ with `suffixAriaLabel`. `size`: xs 24, sm 32, md 40 (default, unchanged), lg 44 px: field 72 × 44 and both steppers 44 × 44. Stories *Locale DE with suffix %*, *Sizes*.
-- **`lc-money` `rangeToMinor`, `rangeSeparatorLabel` and `formatMoneyRange()`** (life-os contract discovery, CC-1; type `MoneyRangeFormatOptions`): „9,99 € bis 12,99 €“ / "€9.99 to €12.99" in one element, read once („9,99 Euro bis 12,99 Euro“); the word comes from the locale („bis“ for German, "to" otherwise) or the input. The range wraps only before the word, never inside an amount (160 px: two lines, no overflow); each amount stays a `dir` isolate. Shown as given; an invalid `rangeToMinor` shows the single amount with a dev warning. Story *Range*.
-- **`lc-card` `footerLayout="equal"`** (life-os contract discovery, CC-2; type `CardFooterLayout`): two answers of equal weight in `[card-footer]` get the same width: stacked full width 8 px apart below a 480 px card, side by side from 480 px (the card's width, any viewport: 347/475/603 px columns in 768/1024/1280 px pages). With `lc-button variant="outline" size="lg" [fullWidth]="true"` they are 48.5 px high; a long German label wraps inside its button and both take the row's height. Buttons stay clickable in link cards; CSS only, also in prerendered HTML. Stories *Equal Footer*, *(German)*, *(link card)*.
+- **`lc-datepicker` `granularity="month"`** (type `DatepickerGranularity`): picks a month, so the day no longer seems to matter. A 3 × 4 month grid in the same 310 × 350 px panel as the day calendar (fits 360 px), with the year, previous/next-year buttons and a "This month" quick action, all 44 px; months 86.67 × 44 px, named with their year („Juli 2026“, `locale`). `dateChange` and the forms value are the 1st of the month at local midnight; `format="YYYY-MM"` shows „2026-07“, and typing „2026-07“ commits. Keyboard: arrows by month and row, PageUp/PageDown by year, Home/End, Enter/Space select, Escape closes; one tab stop. `minDate`/`maxDate` keep a month with any day in range; a `disabledDates` entry disables its month. The selected month has a 2 px inset ring besides the fill (the fill is 2.78:1 on the dark surface). New labels `previousYearAriaLabel`, `nextYearAriaLabel`, `monthDialogAriaLabel`, `currentMonthLabel`. Stories *Month*, *Month DE*.
+- **`lc-combobox` `[(selectedValue)]`**: the `value` string of the chosen option, two-way. The field starts with that option's label, also when `options` arrive later; the page sets or resets it (also to `null`) without events; each user choice or clear emits `selectedValueChange`, next to the unchanged `valueChange`. Single mode. Story *Starts with a choice*.
+- **`lc-number-input` `locale`, `suffix`, `suffixAriaLabel`, `size`** (type `NumberInputSize`): `locale="de-DE"` shows „7,5“ (typing accepts `,` and `.` in every locale; the model stays a number; blur clamps to `min`/`max`). `suffix="%"` shows „7,5 %“ (not typed, not in the model), read once as „Prozent“ with `suffixAriaLabel`. `size`: xs 24, sm 32, md 40 (default, unchanged), lg 44 px: field 72 × 44 and both steppers 44 × 44. Stories *Locale DE with suffix %*, *Sizes*.
+- **`lc-money` `rangeToMinor`, `rangeSeparatorLabel` and `formatMoneyRange()`** (type `MoneyRangeFormatOptions`): „9,99 € bis 12,99 €“ / "€9.99 to €12.99" in one element, read once („9,99 Euro bis 12,99 Euro“); the word comes from the locale („bis“ for German, "to" otherwise) or the input. The range wraps only before the word, never inside an amount (160 px: two lines, no overflow); each amount stays a `dir` isolate. Shown as given; an invalid `rangeToMinor` shows the single amount with a dev warning. Story *Range*.
+- **`lc-card` `footerLayout="equal"`** (type `CardFooterLayout`): two answers of equal weight in `[card-footer]` get the same width: stacked full width 8 px apart below a 480 px card, side by side from 480 px (the card's width, any viewport: 347/475/603 px columns in 768/1024/1280 px pages). With `lc-button variant="outline" size="lg" [fullWidth]="true"` they are 48.5 px high; a long German label wraps inside its button and both take the row's height. Buttons stay clickable in link cards; CSS only, also in prerendered HTML. Stories *Equal Footer*, *(German)*, *(link card)*.
 
 ### Compatibility
 
@@ -1111,14 +1111,14 @@ A month picker, a combobox you can start and reset, a number field with a locale
 
 ## [3.28.0] - 2026-11-03
 
-Toasts clear the app shell's header and floating bar, every page can keep the same right column, and one page can run a table over it (life-os app shell round 11: AS-34, AS-35, AS-36). New optional inputs and CSS hooks; no API breaks.
+Toasts clear the app shell's header and floating bar, every page can keep the same right column, and one page can run a table over it. New optional inputs and CSS hooks; no API breaks.
 
 ### Added
 
-- **Toasts in `lc-app-shell`** (AS-34, life-os shell; WCAG 2.4.11, 1.4.4): the shell tells `lc-toast-outlet` where its header ends and where the shown bar starts, also when the outlet sits after `</lc-app-shell>`. At 360 × 640 with the German floating bar: a top toast starts at y 72 (header 56 + 16), a bottom toast ends at y 522, 16 px above the bar (538); from 1024 px, with the bar hidden, 16 px above the bottom inset. At 200 % text the stack stays between header (177) and bar (442) and scrolls (814 px of toasts in 265 px); Tab to a close button scrolls it into view. In the shell, prefer `bottom-*`: a top toast can still cover a title right under the header (at 360 px it covers the last letter of an h1 at y 80). Stories *Toasts in the shell*, *… large text*.
+- **Toasts in `lc-app-shell`** (WCAG 2.4.11, 1.4.4): the shell tells `lc-toast-outlet` where its header ends and where the shown bar starts, also when the outlet sits after `</lc-app-shell>`. At 360 × 640 with the German floating bar: a top toast starts at y 72 (header 56 + 16), a bottom toast ends at y 522, 16 px above the bar (538); from 1024 px, with the bar hidden, 16 px above the bottom inset. At 200 % text the stack stays between header (177) and bar (442) and scrolls (814 px of toasts in 265 px); Tab to a close button scrolls it into view. In the shell, prefer `bottom-*`: a top toast can still cover a title right under the header (at 360 px it covers the last letter of an h1 at y 80). Stories *Toasts in the shell*, *… large text*.
 - **`--lc-toast-outlet-offset-top` / `-bottom`** (default `0px`): the space kept free above the top and below the bottom stacks; on `lc-toast-outlet` or any ancestor, they win over the shell's values. Write lengths (`0px`). Story *Offsets* (64 / 90 px: toasts at y 80 and ending at vh − 106).
-- **`lc-app-page` `reserveAside`** (AS-35, life-os "one frame for every page"): keeps the right column from 1280 px on a page with nothing for it: width (360 · 400 · 460 px), tint and hairline, also behind the header, as an empty `<div aria-hidden="true">` with no role and no landmark. Content sits where a page with a named aside has it: 296 / 568 px at 1280, 320 / 648 at 1440, 430 / 880 at 1920. A named aside wins. Story *Reserved right column*.
-- **`lc-app-page` `contentWidth="wide"` and `[page-wide]`** (AS-36, life-os account page; type `AppPageContentWidth`): from 1280 px the page keeps the standard column of a page with a right column, leaves the column empty and untinted, and lets `[page-wide]` children run over it, up to 928 px: 296 → 1224 px at 1280, 320 → 1248 at 1440, 430 → 1358 at 1920, while the page header and the next-step card stay at 568 / 648 / 880. No page scroll; a wider table scrolls in its own region. `contentMaxWidth` other than `880px` caps it instead. Next to a named aside, and below 1280 px, it renders like `'default'`. Stories *Wide page*, *Wide page with a right column*.
+- **`lc-app-page` `reserveAside`**: keeps the right column from 1280 px on a page with nothing for it: width (360 · 400 · 460 px), tint and hairline, also behind the header, as an empty `<div aria-hidden="true">` with no role and no landmark. Content sits where a page with a named aside has it: 296 / 568 px at 1280, 320 / 648 at 1440, 430 / 880 at 1920. A named aside wins. Story *Reserved right column*.
+- **`lc-app-page` `contentWidth="wide"` and `[page-wide]`** (type `AppPageContentWidth`): from 1280 px the page keeps the standard column of a page with a right column, leaves the column empty and untinted, and lets `[page-wide]` children run over it, up to 928 px: 296 → 1224 px at 1280, 320 → 1248 at 1440, 430 → 1358 at 1920, while the page header and the next-step card stay at 568 / 648 / 880. No page scroll; a wider table scrolls in its own region. `contentMaxWidth` other than `880px` caps it instead. Next to a named aside, and below 1280 px, it renders like `'default'`. Stories *Wide page*, *Wide page with a right column*.
 
 ### Compatibility
 
@@ -1128,13 +1128,13 @@ Toasts clear the app shell's header and floating bar, every page can keep the sa
 
 ## [3.27.2] - 2026-11-03
 
-A 44 px remove target on pending chat attachments, a pressed state the rich-text editor's mode buttons announce, and a 3:1 boundary on filled select, textarea and datepicker fields (043 follow-ups F-28, F-29, F-31). No API breaks.
+A 44 px remove target on pending chat attachments, a pressed state the rich-text editor's mode buttons announce, and a 3:1 boundary on filled select, textarea and datepicker fields. No API breaks.
 
 ### Fixed
 
-- **`lc-chat` pending attachments (F-28, WCAG 2.5.8):** each remove × keeps its 20 px look but takes taps in a 44 × 44 px area, centred and without paint (hover fill anywhere in it; the focus ring stays round the 20 px button, `Highlight` in forced colours). Wrapped chip rows are 14 px apart (were 6), so two stacked areas meet instead of overlapping by 8 px, where the lower × took a tap on the upper chip. Chips, names and sizes are unchanged. Stories *Pending Attachments (DE)* and *(EN)*.
-- **`lc-rich-text-editor` mode buttons (F-29, WCAG 4.1.2, 1.4.1):** each has `aria-pressed` ("true" on the active mode, "false" on the others, also in prerendered HTML), so screen readers announce which mode is on. In forced colours, which remove the pressed fill, the pressed mode is underlined in `Highlight` (2 px, 4 px below the text), a different shape from the focus ring. The normal look is unchanged. Story *Pressed Mode (DE)*.
-- **Filled `lc-select`, `lc-textarea`, `lc-datepicker` (F-31, WCAG 1.4.11):** the border was transparent at rest and `--color-border` on hover (1.23:1 light, 1.29:1 dark; the textarea none). It is now the outline variant's boundary: `--color-field-border` at rest, 4.83 / 4.83 / 4.62:1 light and 7.31 / 6.70 / 5.56:1 dark on the page, surface and surface-2, 4.39:1 / 7.02:1 on the field's own fill; `--color-text-secondary` on hover, at least 6.86:1 light and 8.17:1 dark on the hover fill. Read-only fields keep it (no hover change). A filled datepicker with an error now shows its `--color-error-600` border, also on focus (it was transparent: the filled rule came after the error rule). Stories *Filled States (DE)* in the three components.
+- **`lc-chat` pending attachments (WCAG 2.5.8):** each remove × keeps its 20 px look but takes taps in a 44 × 44 px area, centred and without paint (hover fill anywhere in it; the focus ring stays round the 20 px button, `Highlight` in forced colours). Wrapped chip rows are 14 px apart (were 6), so two stacked areas meet instead of overlapping by 8 px, where the lower × took a tap on the upper chip. Chips, names and sizes are unchanged. Stories *Pending Attachments (DE)* and *(EN)*.
+- **`lc-rich-text-editor` mode buttons (WCAG 4.1.2, 1.4.1):** each has `aria-pressed` ("true" on the active mode, "false" on the others, also in prerendered HTML), so screen readers announce which mode is on. In forced colours, which remove the pressed fill, the pressed mode is underlined in `Highlight` (2 px, 4 px below the text), a different shape from the focus ring. The normal look is unchanged. Story *Pressed Mode (DE)*.
+- **Filled `lc-select`, `lc-textarea`, `lc-datepicker` (WCAG 1.4.11):** the border was transparent at rest and `--color-border` on hover (1.23:1 light, 1.29:1 dark; the textarea none). It is now the outline variant's boundary: `--color-field-border` at rest, 4.83 / 4.83 / 4.62:1 light and 7.31 / 6.70 / 5.56:1 dark on the page, surface and surface-2, 4.39:1 / 7.02:1 on the field's own fill; `--color-text-secondary` on hover, at least 6.86:1 light and 8.17:1 dark on the hover fill. Read-only fields keep it (no hover change). A filled datepicker with an error now shows its `--color-error-600` border, also on focus (it was transparent: the filled rule came after the error rule). Stories *Filled States (DE)* in the three components.
 
 ### Compatibility
 
@@ -1143,17 +1143,17 @@ A 44 px remove target on pending chat attachments, a pressed state the rich-text
 
 ## [3.27.1] - 2026-11-03
 
-44 px touch targets on the controls the 042 sweep found, field hover that keeps 3:1 and the error state, a 3:1 rich-text frame, a themed `lc-header` that keeps its palette inside a page of the other theme, and four contrast and one keyboard finding (042 follow-ups F-22 to F-27). No API breaks.
+44 px touch targets on more controls, field hover that keeps 3:1 and the error state, a 3:1 rich-text frame, a themed `lc-header` that keeps its palette inside a page of the other theme, and four contrast and one keyboard finding. No API breaks.
 
 ### Fixed
 
-- **Touch targets (F-22, WCAG 2.5.8):** 44 × 44 px hit areas without a visible change on the `lc-notification-center` header actions (26 px high) and filter chips (26.5 px; filter row 45.5 px, was 43.5), the `lc-log-viewer` level pills (were 40 px high; toolbar 45 px, was 41), the `lc-callout` dismiss (24 px) and the `lc-chat` send and attach buttons (32 px). `lc-table`: the whole selection cell toggles its checkbox (column 44 px at every width, was 40 and 32 at 360 px; the box stays 16 px; a click in the cell never reaches a clickable row): 44 × 45.5 px in `md`; `size="sm"` rows are 37–38 px, so there the cell is 44 × 37 px (WCAG 2.5.8 by size; the row height is the density you chose). Real 44 px buttons where neighbours sit 2–4 px apart: `lc-rich-text-editor` toolbar (were 32) and mode buttons (26 high), `lc-document-viewer` tools (32). `lc-select` clear ×: a 24 × 24 px button (layout, hover fill and ring unchanged), so axe `target-size` passes too. `lc-tag-input` remove ×: a 24 × 24 px area inside the chip. Both meet 2.5.8 by size; 44 px would leave the field or cover the next chip row. Stories *Touch Targets* in 9 components.
-- **Field hover (F-23):** the textarea and datepicker hover border was `--color-primary-400` (1.89:1 light); it is `--color-text-secondary` as in input and select (7.55:1 light, 12.16:1 dark). Input, select, textarea and datepicker with an error keep the error border under the pointer (8.39 / 9.47:1; it was replaced by the hover colour). Story *Input / Error State on Hover*.
-- **`lc-rich-text-editor` frame (F-24):** `--color-field-border`, 4.83:1 light and 7.31:1 dark on the page (`--color-border` was 1.23 / 1.29).
-- **`lc-header theme="light"` / `"dark"` (F-25):** the header re-declares every colour token of its theme, so slot buttons, links, the theme toggle and the account menu use the header palette: a light header on a dark page now reads 6.21 / 17.12 / 6.21:1 (primary, outline, link; outline and link were 1.05 and 1.59), a dark header on a light page 6.21 / 16.32 / 12.13:1 (were 1.00 and 3.12). Story *Header / Theme Scope*.
-- **Contrast (F-26):** RTE pressed mode and gallery active filter: white on `--color-primary-fill`, 6.21:1 in both themes (was 4.36 light, 1.89 dark); gallery hover ink `--color-link` (6.21 / 11.78, was 4.36 light); `lc-tag-input` chip text 7.18:1 and `lc-chat` monogram 7.00:1 in light (were 3.43 and 3.34), dark unchanged.
-- **`lc-log-viewer` keyboard (F-26):** the scrolling output is the viewer's tab stop (`tabindex="0"`, `role="log"`, `outputAriaLabel`) with an inset ring (4.36 / 9.12:1, `Highlight` in forced colours), so arrow and page keys scroll it (axe `scrollable-region-focusable`); with `clickableLines` the lines are the stops. Story *Output Region Focus*.
-- **`lc-kanban-board` over-limit column (F-27):** `--color-error-subtle`; the column title reads 6.58:1 in light (was 3.80); dark unchanged.
+- **Touch targets (WCAG 2.5.8):** 44 × 44 px hit areas without a visible change on the `lc-notification-center` header actions (26 px high) and filter chips (26.5 px; the filter row is 45.5 px high, was 43.5), the `lc-log-viewer` level pills (were 40 px high; toolbar 45 px, was 41), the `lc-callout` dismiss (24 px) and the `lc-chat` send and attach buttons (32 px). `lc-table`: the whole selection cell toggles its checkbox (column 44 px at every width, was 40 and 32 at 360 px; the box stays 16 px; a click in the cell never reaches a clickable row): 44 × 45.5 px in `md`; `size="sm"` rows are 37–38 px, so there the cell is 44 × 37 px (WCAG 2.5.8 by size; the row height is the density you chose). Real 44 px buttons where neighbours sit 2–4 px apart: `lc-rich-text-editor` toolbar (were 32) and mode buttons (26 high), `lc-document-viewer` tools (32). `lc-select` clear ×: a 24 × 24 px button (layout, hover fill and ring unchanged), so axe `target-size` passes too. `lc-tag-input` remove ×: a 24 × 24 px area inside the chip. Both meet 2.5.8 by size; 44 px would leave the field or cover the next chip row. Stories *Touch Targets* in 9 components.
+- **Field hover:** the textarea and datepicker hover border was `--color-primary-400` (1.89:1 light); it is `--color-text-secondary` as in input and select (7.55:1 light, 12.16:1 dark). Input, select, textarea and datepicker with an error keep the error border under the pointer (8.39 / 9.47:1; it was replaced by the hover colour). Story *Input / Error State on Hover*.
+- **`lc-rich-text-editor` frame:** `--color-field-border`, 4.83:1 light and 7.31:1 dark on the page (`--color-border` was 1.23 / 1.29).
+- **`lc-header theme="light"` / `"dark"`:** the header re-declares every colour token of its theme, so slot buttons, links, the theme toggle and the account menu use the header palette: a light header on a dark page now reads 6.21 / 17.12 / 6.21:1 (primary, outline, link; outline and link were 1.05 and 1.59), a dark header on a light page 6.21 / 16.32 / 12.13:1 (were 1.00 and 3.12). Story *Header / Theme Scope*.
+- **Contrast:** RTE pressed mode and gallery active filter: white on `--color-primary-fill`, 6.21:1 in both themes (was 4.36 light, 1.89 dark); gallery hover ink `--color-link` (6.21 / 11.78, was 4.36 light); `lc-tag-input` chip text 7.18:1 and `lc-chat` monogram 7.00:1 in light (were 3.43 and 3.34), dark unchanged.
+- **`lc-log-viewer` keyboard:** the scrolling output is the viewer's tab stop (`tabindex="0"`, `role="log"`, `outputAriaLabel`) with an inset ring (4.36 / 9.12:1, `Highlight` in forced colours), so arrow and page keys scroll it (axe `scrollable-region-focusable`); with `clickableLines` the lines are the stops. Story *Output Region Focus*.
+- **`lc-kanban-board` over-limit column:** `--color-error-subtle`; the column title reads 6.58:1 in light (was 3.80); dark unchanged.
 
 ### Compatibility
 
@@ -1165,24 +1165,24 @@ A 44 px remove target on pending chat attachments, a pressed state the rich-text
 
 ### Known
 
-- `lc-table` (F-30): the checkbox sits 2.25–3 px above the row middle (as before).
-- Filled `lc-input`, `lc-select`, `lc-textarea`, `lc-datepicker` (F-31): the border is transparent at rest and 1.23:1 (light) / 1.29:1 (dark) on hover; a 3:1 field boundary is open.
+- `lc-table`: the checkbox sits 2.25–3 px above the row middle (as before).
+- Filled `lc-input`, `lc-select`, `lc-textarea`, `lc-datepicker`: the border is transparent at rest and 1.23:1 (light) / 1.29:1 (dark) on hover; a 3:1 field boundary is open.
 - `lc-textarea` error message in light uses a darker ink than the other fields (both at least 4.5:1).
-- `lc-tag-input` (F-32): a long tag is cut with an ellipsis at 150 px, with no `title`.
+- `lc-tag-input`: a long tag is cut with an ellipsis at 150 px, with no `title`.
 
 ## [3.27.0] - 2026-11-03
 
-Every kit control shows a focus ring on keyboard focus, a focused field keeps its focus colour under the pointer, `lc-dependency-viewer` stays readable at 360 px, and the `lc-file-upload` remove button takes 44 px taps (039/040 follow-ups F-18 to F-21). One new optional input; no API breaks.
+Every kit control shows a focus ring on keyboard focus, a focused field keeps its focus colour under the pointer, `lc-dependency-viewer` stays readable at 360 px, and the `lc-file-upload` remove button takes 44 px taps. One new optional input; no API breaks.
 
 ### Added
 
-- **`lc-dependency-viewer` `regionLabel`** (F-20): with `fitMode="fit-width"` and a `minNodeSize` the frame can't hold, the graph is pinned to the start and the canvas scrolls sideways (touch, Shift + wheel, arrow keys once focused) instead of cutting off both ends. While it scrolls it is a focusable `role="region"` named by `regionLabel` (default `'Dependency graph'`) with a 2 px inset ring. Phone recipe `fitMode="fit-width"` + `minNodeSize` 200 (+ `direction="vertical"`): at 360 px nodes draw 200 px wide, labels ≥ 10 px, borders ≥ 1.25 px (`autoFit` alone: 5.7 px and 0.7 px). From 1024 px the same graph fits at 100 %, centred. Stories *Phone Width*, *Phone Width (German)*.
+- **`lc-dependency-viewer` `regionLabel`**: with `fitMode="fit-width"` and a `minNodeSize` the frame can't hold, the graph is pinned to the start and the canvas scrolls sideways (touch, Shift + wheel, arrow keys once focused) instead of cutting off both ends. While it scrolls it is a focusable `role="region"` named by `regionLabel` (default `'Dependency graph'`) with a 2 px inset ring. Phone recipe `fitMode="fit-width"` + `minNodeSize` 200 (+ `direction="vertical"`): at 360 px nodes draw 200 px wide, labels ≥ 10 px, borders ≥ 1.25 px (`autoFit` alone: 5.7 px and 0.7 px). From 1024 px the same graph fits at 100 %, centred. Stories *Phone Width*, *Phone Width (German)*.
 
 ### Fixed
 
-- **Focus rings (F-18):** 21 controls had no indicator, only the browser's (2.29:1 in dark) or only their field's: rich-text editor toolbar and mode buttons and its editing surface (frame ring), document-viewer toolbar and download buttons, filter-bar toggles, select clear, gallery filters, log-viewer level pills, callout dismiss, notification-center actions and filter chips, tab panels, chat attachments and attach, send and pending-remove buttons, description-list links, colour-picker input, table selection checkboxes, number-input steppers, tag-input ×, file-upload remove. Each draws the kit ring (2 px `--color-primary-500`; 3.23–4.36:1 light, 6.13–9.95:1 dark against its surface) on keyboard focus only, `Highlight` in forced colours. Toggle-group buttons, gantt bars, the split-pane separator and scatter dots keep their look and now show `Highlight` in forced colours; kanban cards swap the 20 % halo (1.28:1) for an inset ring (4.36:1 light, 9.12:1 dark on the card, in any column). `lc-header theme="light"` on a dark page: its own rings 4.36:1 (were 1.89). Stories *Keyboard Focus* in 16 components.
-- **Focus over hover (F-19):** a focused textarea or datepicker under the pointer showed the hover border `--color-primary-400` (1.89:1 light) instead of its focus ring; input, select, search-input, tag-input and date-range-picker showed the hover grey. All keep the focus colour now (4.36:1 light, 9.95:1 dark; error fields 8.39 / 9.47). Hover on an unfocused field is unchanged.
-- **`lc-file-upload` remove button (F-21):** a 44 × 44 px hit area around the 20 px circle (rows stay 42 px, neighbouring areas 6 px apart), a focus ring, and a name per file: "Remove file bericht-2026.csv" (`removeFileAriaLabel` + file name). Story *Remove Targets*.
+- **Focus rings:** 21 controls had no indicator, only the browser's (2.29:1 in dark) or only their field's: rich-text editor toolbar and mode buttons and its editing surface (frame ring), document-viewer toolbar and download buttons, filter-bar toggles, select clear, gallery filters, log-viewer level pills, callout dismiss, notification-center actions and filter chips, tab panels, chat attachments and attach, send and pending-remove buttons, description-list links, colour-picker input, table selection checkboxes, number-input steppers, tag-input ×, file-upload remove. Each draws the kit ring (2 px `--color-primary-500`; 3.23–4.36:1 light, 6.13–9.95:1 dark against its surface) on keyboard focus only, `Highlight` in forced colours. Toggle-group buttons, gantt bars, the split-pane separator and scatter dots keep their look and now show `Highlight` in forced colours; kanban cards swap the 20 % halo (1.28:1) for an inset ring (4.36:1 light, 9.12:1 dark on the card, in any column). `lc-header theme="light"` on a dark page: its own rings 4.36:1 (were 1.89). Stories *Keyboard Focus* in 16 components.
+- **Focus over hover:** a focused textarea or datepicker under the pointer showed the hover border `--color-primary-400` (1.89:1 light) instead of its focus ring; input, select, search-input, tag-input and date-range-picker showed the hover grey. All keep the focus colour now (4.36:1 light, 9.95:1 dark; error fields 8.39 / 9.47). Hover on an unfocused field is unchanged.
+- **`lc-file-upload` remove button:** a 44 × 44 px hit area around the 20 px circle (rows stay 42 px, neighbouring areas 6 px apart), a focus ring, and a name per file: "Remove file bericht-2026.csv" (`removeFileAriaLabel` + file name). Story *Remove Targets*.
 
 ### Changed
 
@@ -1198,15 +1198,15 @@ Every kit control shows a focus ring on keyboard focus, a focused field keeps it
 
 ## [3.26.0] - 2026-11-03
 
-`lc-button` can point at a visible description (`ariaDescribedBy`, gap row 7), and a short `lc-description-list` value no longer breaks inside next to a long term (Pixel 7, iPhone 15). No API breaks.
+`lc-button` can point at a visible description (`ariaDescribedBy`), and a short `lc-description-list` value no longer breaks inside next to a long term (Pixel 7, iPhone 15). No API breaks.
 
 ### Added
 
-- **`lc-button` `ariaDescribedBy`** (finance-intelligence sources page, gap row 7): id, or space-separated ids, set as `aria-describedby` on the inner `<button>`, also while `disabled` or `loading`. Tie a visible reason line to a disabled button: a screen reader reads „Hochladen“, then „Wählen Sie zuerst eine Datei.“. `disabledReason` stays the pointer tooltip and is not read twice. Default `''` renders no attribute; the button's HTML is byte-identical to 3.25.2 without it. Stories *Disabled with a visible reason* and *Loading with a description* (axe: 0 violations at 360 and 1280 px, light and dark). `a[lcButton]` needs no input: put `aria-describedby` on the anchor.
+- **`lc-button` `ariaDescribedBy`**: id, or space-separated ids, set as `aria-describedby` on the inner `<button>`, also while `disabled` or `loading`. Tie a visible reason line to a disabled button: a screen reader reads „Hochladen“, then „Wählen Sie zuerst eine Datei.“. `disabledReason` stays the pointer tooltip and is not read twice. Default `''` renders no attribute; the button's HTML is byte-identical to 3.25.2 without it. Stories *Disabled with a visible reason* and *Loading with a description* (axe: 0 violations at 360 and 1280 px, light and dark). `a[lcButton]` needs no input: put `aria-describedby` on the anchor.
 
 ### Fixed
 
-- **`lc-description-list` rows** (finance-intelligence, Pixel 7 and iPhone 15): with a long term the value took all the missing width, so „Sekundäre Kostenart (Umlage)“ showed „10“ as „1“ / „0“ and the row overflowed (42 px in a 202 px list). A row that is too narrow is now shared: term and value each keep their width up to half of the free width (row − 32 px), and the longer one wraps in the rest. In an `lc-card` with a flat accordion at 280 / 312 px (lists 202 / 234): „10“ stays on one line and the term wraps at spaces (152 / 184 px, 2 lines); „1.234,56 €“ (74 px) stays on one line; no row overflows. Long unbroken values still wrap: the *Long values and times (3.3)* story measures as before (e-mail value 174 / 206 / 238 px at lists 248 / 280 / 312, no overflow). New story *Long terms, short values*.
+- **`lc-description-list` rows** (Pixel 7 and iPhone 15): with a long term the value took all the missing width, so „Sekundäre Kostenart (Umlage)“ showed „10“ as „1“ / „0“ and the row overflowed (42 px in a 202 px list). A row that is too narrow is now shared: term and value each keep their width up to half of the free width (row − 32 px), and the longer one wraps in the rest. In an `lc-card` with a flat accordion at 280 / 312 px (lists 202 / 234): „10“ stays on one line and the term wraps at spaces (152 / 184 px, 2 lines); „1.234,56 €“ (74 px) stays on one line; no row overflows. Long unbroken values still wrap: the *Long values and times (3.3)* story measures as before (e-mail value 174 / 206 / 238 px at lists 248 / 280 / 312, no overflow). New story *Long terms, short values*.
 - With `leaders`, the dots sit in the middle of the first line, next to the value, instead of between two lines of a wrapped row.
 
 ### Compatibility
@@ -1217,11 +1217,11 @@ Every kit control shows a focus ring on keyboard focus, a focused field keeps it
 
 ## [3.25.2] - 2026-11-03
 
-`lc-file-upload` no longer nests its file input inside the drop zone (axe `nested-interactive`, 037 review finding 5). Look, name and behaviour are unchanged; no API breaks.
+`lc-file-upload` no longer nests its file input inside the drop zone (axe `nested-interactive`). Look, name and behaviour are unchanged; no API breaks.
 
 ### Fixed
 
-- **`lc-file-upload` drop zone** (037 review finding 5): the native `<input type="file">` sat inside the `role="button"` zone with `tabindex="-1"` and `aria-hidden="true"`, so axe reported `nested-interactive` in every File Upload story but *Disabled* (since 3.11.4). The input now sits hidden beside the zone (`visibility: hidden`, no `tabindex`, no `aria-hidden`), and the zone opens it on a click anywhere in it, Enter or Space, as before. axe-core 4.14 reports no violation in any File Upload story (360, 1024 and 1280 px, light and dark); the zone looks exactly as in 3.25.1: same name (`hint`, then the shown accepted and max lines), same 2 px focus ring, same size (328 × 121 px at 360).
+- **`lc-file-upload` drop zone**: the native `<input type="file">` sat inside the `role="button"` zone with `tabindex="-1"` and `aria-hidden="true"`, so axe reported `nested-interactive` in every File Upload story but *Disabled* (since 3.11.4). The input now sits hidden beside the zone (`visibility: hidden`, no `tabindex`, no `aria-hidden`), and the zone opens it on a click anywhere in it, Enter or Space, as before. axe-core 4.14 reports no violation in any File Upload story (360, 1024 and 1280 px, light and dark); the zone looks exactly as in 3.25.1: same name (`hint`, then the shown accepted and max lines), same 2 px focus ring, same size (328 × 121 px at 360).
 - Space on the zone no longer scrolls the page, and a held Enter or Space opens the picker once (auto-repeat is ignored).
 - A `disabled` zone leaves the tab order (it was focusable but did nothing); it stays a dimmed button with `aria-disabled="true"`.
 - Dragging over the icon or the text no longer fires `dragleave` on the zone (the content takes no pointer events), so the drag-over look holds.
@@ -1235,7 +1235,7 @@ Every kit control shows a focus ring on keyboard focus, a focused field keeps it
 
 ## [3.25.1] - 2026-11-03
 
-Two story texts from 3.25.0 that the MCP serves are corrected (review 039 nits 1 and 2). Docs only; no API breaks.
+Two story texts from 3.25.0 that the MCP serves are corrected. Docs only; no API breaks.
 
 ### Fixed
 
@@ -1248,19 +1248,19 @@ Two story texts from 3.25.0 that the MCP serves are corrected (review 039 nits 1
 
 ## [3.25.0] - 2026-11-03
 
-Clickable `lc-description-list` rows keep their term and value pairs for assistive tech, and the open follow-ups of 3.23.1 close: the dark `lc-progress-bar` primary fill, solid focus rings instead of 20–40 % halos, and 3:1 borders in `lc-dependency-viewer` (036 F-14 to F-17). No API breaks.
+Clickable `lc-description-list` rows keep their term and value pairs for assistive tech, and the open follow-ups of 3.23.1 close: the dark `lc-progress-bar` primary fill, solid focus rings instead of 20–40 % halos, and 3:1 borders in `lc-dependency-viewer`. No API breaks.
 
 ### Changed
 
-- **`lc-description-list` `clickable` rows** (F-17): a row is no longer a `role="button"` div with `tabindex="0"`, which turned its `dt` and `dd` into presentational children (axe `definition-list` and `dlitem` failed). It keeps `dl > div > dt + dd`, and the last child of each `dd` is a native `<button type="button" class="lc-dl__action">`, named by the term and the value (`aria-labelledby`, e.g. „Bank Sparkasse KölnBonn“). Tab reaches one button per row; Enter and Space emit `itemClick` once; a click anywhere on the row emits as before (the button covers the row and takes no pointer events, so text stays selectable). Look, 44 px rows and the 2 px ring (4.17:1 light, 7.57:1 dark, `Highlight` in forced colours) are unchanged; the markup is in the prerendered HTML.
+- **`lc-description-list` `clickable` rows**: a row is no longer a `role="button"` div with `tabindex="0"`, which turned its `dt` and `dd` into presentational children (axe `definition-list` and `dlitem` failed). It keeps `dl > div > dt + dd`, and the last child of each `dd` is a native `<button type="button" class="lc-dl__action">`, named by the term and the value (`aria-labelledby`, e.g. „Lieferant Baumschule Immergrund“). Tab reaches one button per row; Enter and Space emit `itemClick` once; a click anywhere on the row emits as before (the button covers the row and takes no pointer events, so text stays selectable). Look, 44 px rows and the 2 px ring (4.17:1 light, 7.57:1 dark, `Highlight` in forced colours) are unchanged; the markup is in the prerendered HTML.
 
 ### Fixed
 
-- **`lc-progress-bar` primary in dark** (F-14): the fill reads `--color-primary-500`, as `lc-progress-ring` does: 6.69:1 against the surface-2 track (was 2.89:1); light keeps #208497 (3.96:1). Linear and circular.
-- **Focus rings instead of halos** (F-15): a 2 px `--color-primary-500` outline (4.17:1 light, 7.57:1 dark on the page; ≥ 3.28 / 5.77 on hovered, unread, tinted and terminal rows) replaces the 20–40 % halos (1.28–1.66:1) on the `lc-notification-center` title and dismiss buttons, the `lc-log-viewer` jump-to-bottom pill and clickable lines (inset), the `lc-code-block` copy button (inset), `lc-tree-view` tool buttons and items (inset; primary-400 was 1.62:1), the `lc-slider` thumb (a solid ring), the `lc-select` highlighted option (inset, 3.96 / 6.69 on its fill) and `lc-verification-code-input` digits. Error fields (`lc-password-input`, `lc-textarea`, `lc-number-input`, `lc-combobox`, digits) draw a 2 px outline in the error colour (8.02:1 / 7.21:1) instead of a 20 % error halo. Every ring is `Highlight` in forced colours; the slider outlines its input there.
+- **`lc-progress-bar` primary in dark**: the fill reads `--color-primary-500`, as `lc-progress-ring` does: 6.69:1 against the surface-2 track (was 2.89:1); light keeps #208497 (3.96:1). Linear and circular.
+- **Focus rings instead of halos**: a 2 px `--color-primary-500` outline (4.17:1 light, 7.57:1 dark on the page; ≥ 3.28 / 5.77 on hovered, unread, tinted and terminal rows) replaces the 20–40 % halos (1.28–1.66:1) on the `lc-notification-center` title and dismiss buttons, the `lc-log-viewer` jump-to-bottom pill and clickable lines (inset), the `lc-code-block` copy button (inset), `lc-tree-view` tool buttons and items (inset; primary-400 was 1.62:1), the `lc-slider` thumb (a solid ring), the `lc-select` highlighted option (inset, 3.96 / 6.69 on its fill) and `lc-verification-code-input` digits. Error fields (`lc-password-input`, `lc-textarea`, `lc-number-input`, `lc-combobox`, digits) draw a 2 px outline in the error colour (8.02:1 / 7.21:1) instead of a 20 % error halo. Every ring is `Highlight` in forced colours; the slider outlines its input there.
 - **Buttons without a focus style**: the notification action, the log-viewer tool buttons (now at full opacity while focused; 0.7 gave 2.66:1) and the dependency-viewer toolbar buttons lost their focus to the global `button:focus { outline: none }`; they get the same ring.
-- **`lc-dependency-viewer` borders** (F-16): default and muted nodes and the collapse toggle use `--color-field-border`, 4.83:1 light and 6.70:1 dark on the surface (neutral-300 was 1.47 / 2.28, neutral-200 1.23); active nodes `--color-primary-600`, 5.77 / 10.80 (primary-400 was 1.89 / 3.95). Muted nodes stay apart by their fill and tertiary label; typed nodes keep your colours.
-- Stories: Dependency Viewer *Node statuses (F-16)*; Log Viewer *Text Hierarchy* sets every built-in string in German.
+- **`lc-dependency-viewer` borders**: default and muted nodes and the collapse toggle use `--color-field-border`, 4.83:1 light and 6.70:1 dark on the surface (neutral-300 was 1.47 / 2.28, neutral-200 1.23); active nodes `--color-primary-600`, 5.77 / 10.80 (primary-400 was 1.89 / 3.95). Muted nodes stay apart by their fill and tertiary label; typed nodes keep your colours.
+- Stories: Dependency Viewer *Node statuses*; Log Viewer *Text Hierarchy* sets every built-in string in German.
 
 ### Compatibility
 
@@ -1271,15 +1271,15 @@ Clickable `lc-description-list` rows keep their term and value pairs for assisti
 
 ## [3.24.1] - 2026-11-02
 
-`--lc-accordion-header-bleed: 0` (unitless) keeps the focus ring and hover fill of `lc-accordion` `variant="plain"`, and the docs name scroll containers (life-os BA-9, review 035 findings 1 and 2). No API breaks.
+`--lc-accordion-header-bleed: 0` (unitless) keeps the focus ring and hover fill of `lc-accordion` `variant="plain"`, and the docs name scroll containers. No API breaks.
 
 ### Fixed
 
-- **`--lc-accordion-header-bleed: 0`** (unitless) now puts the hover background and focus ring of `variant="plain"` on the header edge, like `0px` (BA-9, review 035 finding 1). In 3.23.0–3.24.0 `calc(-1 * 0)` was a number, the bleed box lost `inset-inline` and was 0 px wide: no ring, no hover fill. A value that is neither a length nor a percentage (`8`, `auto`) now also gives 0 px instead of no box. Measured in *Plain Variant*: `0` 328 / 560 px at 360 / 1280 (= header, was 0); default 344 / 576 and `0px`, `4px`, `1rem`, `5%`, `-4px`, `0.5em` unchanged.
+- **`--lc-accordion-header-bleed: 0`** (unitless) now puts the hover background and focus ring of `variant="plain"` on the header edge, like `0px`. In 3.23.0–3.24.0 `calc(-1 * 0)` was a number, the bleed box lost `inset-inline` and was 0 px wide: no ring, no hover fill. A value that is neither a length nor a percentage (`8`, `auto`) now also gives 0 px instead of no box. Measured in *Plain Variant*: `0` 328 / 560 px at 360 / 1280 (= header, was 0); default 344 / 576 and `0px`, `4px`, `1rem`, `5%`, `-4px`, `0.5em` unchanged.
 
 ### Changed
 
-- The `variant` JSDoc, the accordion docs and the *Plain Variant* story say to keep 8 px of room before a clipping or scrolling edge: in an `overflow-x: auto` box with 0 inline padding a plain accordion scrolls 8 px sideways, with 8 px of padding it does not (review 035 finding 2).
+- The `variant` JSDoc, the accordion docs and the *Plain Variant* story say to keep 8 px of room before a clipping or scrolling edge: in an `overflow-x: auto` box with 0 inline padding a plain accordion scrolls 8 px sideways, with 8 px of padding it does not.
 
 ### Compatibility
 
@@ -1287,18 +1287,18 @@ Clickable `lc-description-list` rows keep their term and value pairs for assisti
 
 ## [3.24.0] - 2026-11-02
 
-`lc-card` gets a link mode, and `lc-file-upload` rejects with a code, checks `accept` on drop and writes sizes in the page's locale (finance-intelligence, sources page „Quellen“, rows 1–3). No API breaks.
+`lc-card` gets a link mode, and `lc-file-upload` rejects with a code, checks `accept` on drop and writes sizes in the page's locale. No API breaks.
 
 ### Added
 
-- **`lc-card` link mode** (quellen row 1): `href` (plain URL) or `route` + `queryParams` (Angular router) make the whole card a real link: click, Enter, middle click, Ctrl/Cmd+click, "open in new tab", "copy link". The title is an `<a>` inside its `h2`–`h6`, so screen readers list the heading and the link (name: the title, or `ariaLabel`); the card is no longer `role="button"`. Look, hover, press, `selected` and focus ring (2 px `--color-primary-500`, 4.37:1 light, 9.95:1 dark; `Highlight` in forced colours) are those of `clickable`; `cardClick` is not emitted (one navigation). Projected links and buttons stay clickable; the link is in the prerendered HTML.
-- **`lc-file-upload` `fileRejected.code`** `'type' | 'size'` (`FileUploadRejectionCode`, payload `FileUploadRejection`, quellen row 2a): translate from `code`; `reason` keeps its English text.
-- **`lc-file-upload` `locale`** (quellen row 2c): `de-DE` writes „Höchstens: 20,0 MB“, „9,6 KB“, „1.023,9 KB“ in the max line, the zone's name and the list. Empty keeps „20.0 MB“; an invalid locale falls back.
-- Stories: Card *Link Cards*, *Link Cards (German, router)*, *Link and Clickable*; File Upload *Type Rejected On Drop*, *Size Rejected*, *German Locale*. The four older File Upload stories carry code and text, so the MCP returns them; the one-file behaviour is documented (quellen row 3).
+- **`lc-card` link mode**: `href` (plain URL) or `route` + `queryParams` (Angular router) make the whole card a real link: click, Enter, middle click, Ctrl/Cmd+click, "open in new tab", "copy link". The title is an `<a>` inside its `h2`–`h6`, so screen readers list the heading and the link (name: the title, or `ariaLabel`); the card is no longer `role="button"`. Look, hover, press, `selected` and focus ring (2 px `--color-primary-500`, 4.37:1 light, 9.95:1 dark; `Highlight` in forced colours) are those of `clickable`; `cardClick` is not emitted (one navigation). Projected links and buttons stay clickable; the link is in the prerendered HTML.
+- **`lc-file-upload` `fileRejected.code`** `'type' | 'size'` (`FileUploadRejectionCode`, payload `FileUploadRejection`): translate from `code`; `reason` keeps its English text.
+- **`lc-file-upload` `locale`**: `de-DE` writes „Höchstens: 20,0 MB“, „9,6 KB“, „1.023,9 KB“ in the max line, the zone's name and the list. Empty keeps „20.0 MB“; an invalid locale falls back.
+- Stories: Card *Link Cards*, *Link Cards (German, router)*, *Link and Clickable*; File Upload *Type Rejected On Drop*, *Size Rejected*, *German Locale*. The four older File Upload stories carry code and text, so the MCP returns them; the one-file behaviour is documented.
 
 ### Fixed
 
-- **`lc-file-upload` checks `accept` for dropped files** (quellen row 2b): before, only the picker applied it, so a dropped `liste.xlsx` on `accept=".csv"` was selected. Dropped and picked files are checked alike (extensions, MIME types, `type/*`, case-insensitive; `*/*` accepts every type, and a MIME type with parameters such as `text/csv;charset=utf-8` is ignored, as by the picker): type first, then size, one `fileRejected` per file.
+- **`lc-file-upload` checks `accept` for dropped files**: before, only the picker applied it, so a dropped `liste.xlsx` on `accept=".csv"` was selected. Dropped and picked files are checked alike (extensions, MIME types, `type/*`, case-insensitive; `*/*` accepts every type, and a MIME type with parameters such as `text/csv;charset=utf-8` is ignored, as by the picker): type first, then size, one `fileRejected` per file.
 - **`lc-card` long titles** hyphenate in the page's `lang` (words of 12+ characters): „Leistungsverrechnungsschlüssel“ ran 17 px past the card at 360 px, now 2 lines inside it. Other titles unchanged (174 story shots identical).
 
 ### Compatibility
@@ -1317,20 +1317,20 @@ Clickable `lc-description-list` rows keep their term and value pairs for assisti
 
 ## [3.23.1] - 2026-11-02
 
-`lc-description-list` link and primary values reach 4.5:1, clickable rows are 44 px tall with a visible focus outline (life-os BA-10, bank accounts page), and the follow-ups F-8 to F-13 of 3.22.4 reach WCAG 2.2 AA. No API breaks.
+`lc-description-list` link and primary values reach 4.5:1, clickable rows are 44 px tall with a visible focus outline, and the targets and colours left open in 3.22.4 reach WCAG 2.2 AA. No API breaks.
 
 ### Fixed
 
-- **`lc-description-list` link and `primary` values** (BA-10 = 033 finding 4) use `--color-link` (hover `--color-link-hover`) and `--color-on-primary-subtle`: light 4.17 → 5.94 (link) and 8.74 (primary) on the page, 3.96 → 5.64 / 8.29 on a hovered row; dark link 7.57 → 8.96.
-- **Clickable `lc-description-list` rows** (BA-10) are at least 44 px tall in the `rows` layout (`md` 38 → 45, `sm` 27 → 45; the last row 44), at every width; `stacked` (62 / 48) and non-clickable rows are unchanged. Focus is a 2 px `--color-primary-500` outline 2 px outside the row (4.36:1 light, 9.12:1 dark on a card; the 20 % halo was 1.28 / 1.50) and `Highlight` in forced colours.
-- **`lc-notification-center`** (F-8): message and time on unread rows use `--color-text-secondary`: dark 4.23 → 7.05, light 5.01 → 6.49.
+- **`lc-description-list` link and `primary` values** use `--color-link` (hover `--color-link-hover`) and `--color-on-primary-subtle`: light 4.17 → 5.94 (link) and 8.74 (primary) on the page, 3.96 → 5.64 / 8.29 on a hovered row; dark link 7.57 → 8.96.
+- **Clickable `lc-description-list` rows** are at least 44 px tall in the `rows` layout (`md` 38 → 45, `sm` 27 → 45; the last one 44), at every width; `stacked` (62 / 48) and non-clickable rows are unchanged. Focus is a 2 px `--color-primary-500` outline 2 px outside the row (4.36:1 light, 9.12:1 dark on a card; the 20 % halo was 1.28 / 1.50) and `Highlight` in forced colours.
+- **`lc-notification-center`**: message and time on unread rows use `--color-text-secondary`: dark 4.23 → 7.05, light 5.01 → 6.49.
 - **`lc-notification-center` header**: long (German) actions wrap to a second line, end-aligned, instead of being clipped (360: 13 px, 320: 54 px); the German header is 75 px tall at 360 and 93 at 320. Headers that fit on one line are unchanged (51 px).
-- **`lc-dependency-viewer`** (F-9): `depends` (label, line, arrow, legend) and the layered structural edges use `--color-text-secondary`: light 2.53 → 7.55, dark 3.57 → 11.15; tree lines `--color-field-border`: light 1.47 → 4.83, dark 2.28 → 6.70.
-- **`lc-log-viewer` search matches** (F-10) are an opaque amber marker with dark ink: 7.85:1 on every line in both themes (dark was 3.82, debug lines 3.25), terminal 12.90:1 (was 3.29); `Mark` / `MarkText` in forced colours.
-- **`lc-progress-bar` secondary fill** (F-11) and the **`lc-progress-ring` secondary arc** use the new `--color-secondary-graphic`: bar light 2.83 → 4.19 against the track; ring dark secondary vs info 1.07 → 1.92.
-- **`lc-log-viewer` `.ansi-gray`** (F-13): light (Latte) `#5c5f77`, 2.60 → 6.25; terminal (Mocha) `#9399b2`, 3.35 → 5.81. Other ANSI colours are unchanged.
-- `lc-description-list` source: the comment on the term no longer speaks of a `dd` margin (033 finding 3); no rendering change.
-- Stories: Card "Footer slot" renders its description list again (033 finding 2); Notification Center "Priority On Unread Rows" is fully German; new: Description List "Link and primary values (BA-10)", "Clickable rows (BA-10)", "Clickable rows, English", LogViewer "ANSI gray on every line".
+- **`lc-dependency-viewer`**: `depends` (label, line, arrow, legend) and the layered structural edges use `--color-text-secondary`: light 2.53 → 7.55, dark 3.57 → 11.15; tree lines `--color-field-border`: light 1.47 → 4.83, dark 2.28 → 6.70.
+- **`lc-log-viewer` search matches** are an opaque amber marker with dark ink: 7.85:1 on every line in both themes (dark was 3.82, debug lines 3.25), terminal 12.90:1 (was 3.29); `Mark` / `MarkText` in forced colours.
+- **`lc-progress-bar` secondary fill** and the **`lc-progress-ring` secondary arc** use the new `--color-secondary-graphic`: bar light 2.83 → 4.19 against the track; ring dark secondary vs info 1.07 → 1.92.
+- **`lc-log-viewer` `.ansi-gray`**: light (Latte) `#5c5f77`, 2.60 → 6.25; terminal (Mocha) `#9399b2`, 3.35 → 5.81. Other ANSI colours are unchanged.
+- `lc-description-list` source: the comment on the term no longer speaks of a `dd` margin; no rendering change.
+- Stories: Card "Footer slot" renders its description list again; Notification Center "Priority On Unread Rows" is fully German; new: Description List "Link and primary values", "Clickable rows", "Clickable rows, English", LogViewer "ANSI gray on every line".
 
 ### Added
 
@@ -1339,19 +1339,19 @@ Clickable `lc-description-list` rows keep their term and value pairs for assisti
 ### Compatibility
 
 - No API breaks: no input, output, slot or class changed; `--color-success/-error/-warning/-info` keep their values. Clickable rows grow (38 → 45 px): a layout with a fixed height around a clickable list gets 7 px per row more. `lh` needs Chrome 109, Safari 16.4, Firefox 120; older browsers keep the 38 px row. Light ring and dark bar secondary keep their colour.
-- F-12: the 28 px log tool buttons and the 40 px pill hit areas meet WCAG 2.5.8 by size; 44 px would overflow the 360 px toolbar with German labels by 22 px.
+- The 28 px log tool buttons and the 40 px pill hit areas meet WCAG 2.5.8 by size; 44 px would overflow the 360 px toolbar with German labels by 22 px.
 
 ### Known
 
-- F-14 bar primary in dark 2.89 on a surface-2 track; F-15 20 % focus halos as the only indicator (NC title and dismiss, log jump-to-bottom); F-16 dependency toggle and node borders `neutral-300`; F-17 `role="button"` on description-list rows.
+- The bar's primary fill in dark, 2.89 on a surface-2 track; 20 % focus halos as the only indicator (notification title and dismiss, log jump-to-bottom); dependency toggle and node borders `neutral-300`; `role="button"` on description-list rows.
 
 ## [3.23.0] - 2026-11-02
 
-`lc-accordion` gets a flush form, `variant="plain"`: title, chevron and body line up with the content edge of the sheet or card around them (life-os BA-9, booking sheet „Quelle ansehen“). No API breaks.
+`lc-accordion` gets a flush form, `variant="plain"`: title, chevron and body line up with the content edge of the sheet or card around them (booking sheet „Quelle ansehen“). No API breaks.
 
 ### Added
 
-- **`lc-accordion` `variant="plain"`** (BA-9): no border, background or inline inset at `sm`, `md` and `lg`, collapsed and expanded. In a 328 px container at 360 px the title and the body start at the container edge (0 px, was 18 px with `flat`), the chevron ends at the other edge. The header keeps its block padding and is at least 44 px high (`sm` 44, was 40; `md` 50.5, `lg` 61.5). The body does not move sideways while it expands. A long German title wraps and hyphenates inside the header.
+- **`lc-accordion` `variant="plain"`**: no border, background or inline inset at `sm`, `md` and `lg`, collapsed and expanded. In a 328 px container at 360 px the title and the body start at the container edge (0 px, was 18 px with `flat`), the chevron ends at the other edge. The header keeps its block padding and is at least 44 px high (`sm` 44, was 40; `md` 50.5, `lg` 61.5). The body does not move sideways while it expands. A long German title wraps and hyphenates inside the header.
 - **`--lc-accordion-header-bleed`** (default `var(--spacing-2)`, 8 px; plain only): the hover background and the 2 px focus ring sit on a box that reaches this far past the text on both sides, so neither touches the glyphs. Set a length: `0px`, not `0`, which removes the ring and the hover fill (a unitless `0` makes the box 0 px wide). Ring contrast ≥ 3.97:1 (light, over the hover fill) and ≥ 6.69:1 (dark); `Highlight` in forced colours. Keep 8 px of room before a clipping or scrolling edge. `--lc-accordion-header-bg`, `-hover-bg` and `-border` paint that box in plain.
 - Type `AccordionVariant` (`'outlined' | 'flat' | 'plain'`).
 - Stories: Components/Accordion "Plain Variant", "Plain Sizes and Chevron", "Plain in a Card (Sheet Alignment)".
@@ -1363,16 +1363,16 @@ Clickable `lc-description-list` rows keep their term and value pairs for assisti
 
 ### Migration
 
-- life-os: replace `variant="flat"` and the interim `style="--lc-accordion-header-padding: 0.875rem 0; --lc-accordion-body-padding: 0.875rem 0 1rem"` with `variant="plain"`. The interim values equal the plain `md` defaults, so leftovers render the same.
+- If you drew this look yourself, replace `variant="flat"` and an interim `style="--lc-accordion-header-padding: 0.875rem 0; --lc-accordion-body-padding: 0.875rem 0 1rem"` with `variant="plain"`. The interim values equal the plain `md` defaults, so leftovers render the same.
 
 ### Known
 
-- `--lc-accordion-header-bleed: 0` (unitless) removes the focus ring and the hover fill; the SCSS comment says so, the JSDoc of `variant` and the docs bullet do not yet (review 035, finding 1).
-- In an `overflow-x: auto` box with 0 inline padding, a plain accordion scrolls 8 px sideways (the bleed box); with 8 px of inline padding it does not (review 035, finding 2).
+- `--lc-accordion-header-bleed: 0` (unitless) removes the focus ring and the hover fill; the SCSS comment says so, the JSDoc of `variant` and the docs bullet do not yet.
+- In an `overflow-x: auto` box with 0 inline padding, a plain accordion scrolls 8 px sideways (the bleed box); with 8 px of inline padding it does not.
 
 ## [3.22.4] - 2026-11-02
 
-Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of request 029) now reach WCAG 2.2 AA in both themes, in six components. No API breaks.
+Seven contrast and target gaps that 3.21.1 left open now reach WCAG 2.2 AA in both themes, in six components. No API breaks.
 
 ### Fixed
 
@@ -1391,18 +1391,18 @@ Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of r
 
 ### Known
 
-- Follow-ups F-8 to F-12 (design 034 §9): notification message/time on unread rows in dark 4.23; the `depends` label 2.53 (light) and the neutral tree lines; the progress-bar secondary fill 2.83 (light); the 28 px log tool buttons. F-10, the log search match in dark, also covers debug lines (3.25) and the terminal (3.29).
-- F-13: the log viewer's `.ansi-gray` spans: light 2.60, terminal 3.35 (pre-existing; debug lines no longer dim them).
+- To follow: notification message/time on unread rows in dark 4.23; the `depends` label 2.53 (light) and the neutral tree lines; the progress-bar secondary fill 2.83 (light); the 28 px log tool buttons. The log search match in dark also covers debug lines (3.25) and the terminal (3.29).
+- The log viewer's `.ansi-gray` spans: light 2.60, terminal 3.35 (pre-existing; debug lines no longer dim them).
 - In the progress ring (dark), secondary and info arcs are 1.07:1 apart; the value text carries the number.
 
 ## [3.22.3] - 2026-11-02
 
-`lc-description-list` drops the browser's `<dd>` margin, so a short value stays on one line beside its term at 360 px (life-os bank accounts, gap BA-8). No API breaks.
+`lc-description-list` drops the browser's `<dd>` margin, so a short value stays on one line beside its term at 360 px. No API breaks.
 
 ### Fixed
 
-- **`lc-description-list` term and value have no browser margin**: the value (`<dd class="lc-dl__value">`) kept the browser's `margin-inline-start: 40px` on top of the row gap, so term and value were at least 72 px apart instead of 32 px. On the life-os connection page (the managing row) and the assistant-access page, „Alle Erwachsenen“, „nicht eingerichtet“ and „seit 02.11.2026“ wrapped to two lines at 360 px. Now `.lc-dl__term` and `.lc-dl__value` have `margin: 0` and the row gap is the only space: in a 262 px list (an outlined `lc-card padding="lg"` in `lc-app-page` at 360 px) all six rows of the BA-8 story sit on one line, and the list is 227 px tall instead of 290. With `leaders` the dotted line runs to 8 px from the value (was 48). In the `stacked` layout the value is flush left with the term (it was indented 40 px). Long unbroken values still wrap: an e-mail address at 360 px keeps 2 lines and gets 238 px instead of 198.
-- Story: Components/Description List "Short values at a phone width (BA-8)".
+- **`lc-description-list` term and value have no browser margin**: the value (`<dd class="lc-dl__value">`) kept the browser's `margin-inline-start: 40px` on top of the row gap, so term and value were at least 72 px apart instead of 32 px. Short values such as „nicht eingerichtet“ and „seit 02.11.2026“ wrapped to two lines at 360 px. Now `.lc-dl__term` and `.lc-dl__value` have `margin: 0` and the row gap is the only space: in a 262 px list (an outlined `lc-card padding="lg"` in `lc-app-page` at 360 px) all six rows of the story sit on one line, and the list is 227 px tall instead of 290. With `leaders` the dotted line runs to 8 px from the value (was 48). In the `stacked` layout the value is flush left with the term (it was indented 40 px). Long unbroken values still wrap: an e-mail address at 360 px keeps 2 lines and gets 238 px instead of 198.
+- Story: Components/Description List "Short values at a phone width".
 
 ### Compatibility
 
@@ -1411,16 +1411,16 @@ Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of r
 
 ### Migration
 
-- life-os: remove the `::ng-deep dd.lc-dl__value { margin: 0 }` workaround from `connection.page.css` and `assistant-access.page.ts`.
+- If you removed the margin yourself, drop the `::ng-deep dd.lc-dl__value { margin: 0 }` workaround.
 
 ## [3.22.2] - 2026-11-02
 
-`lc-skeleton` applies a percentage `width` once, so `width="30%"` is 30 % of the line (finance-intelligence cockpit, gap file `cockpit-2026-11-01` row 3). No API breaks.
+`lc-skeleton` applies a percentage `width` once, so `width="30%"` is 30 % of the line. No API breaks.
 
 ### Fixed
 
 - **`lc-skeleton` applies a percentage `width` once, to the host**: the host and the inner fill both took the width, so a percentage resolved against the already-shrunk host: `width="30%"` drew 9 % of the line and `60%` drew 36 %. Now the host takes the width and the fill always spans it: `30%` is 30 %, `60%` is 60 %, and `calc(100% - 2rem)` is exact too. In a 294 px card row (360 px) `60%` / `30%` with `justify-content: space-between` measure 176.4 / 88.2 px and the second ends at the row's right edge (3.22.1: 105.8 / 26.5 px). The inline width is in the prerendered HTML, so the proportions hold before JavaScript.
-- Stories: Feedback/Skeleton "Percentage widths" (the cockpit's loading card); "Table Rows Loading" spaces its columns with `space-between` instead of a 16 px gap, which no longer fits beside 100 % of percentages.
+- Stories: Feedback/Skeleton "Percentage widths" (a loading card); "Table Rows Loading" spaces its columns with `space-between` instead of a 16 px gap, which no longer fits beside 100 % of percentages.
 
 ### Compatibility
 
@@ -1430,7 +1430,7 @@ Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of r
 
 ## [3.22.1] - 2026-11-02
 
-`lc-stat-trend` keeps a space between its label, value and change in the text, so a KPI tile built as a clickable `lc-card` passes the accessible-name check (finance-intelligence cockpit, gap file `cockpit-2026-11-01` row 2). No API breaks.
+`lc-stat-trend` keeps a space between its label, value and change in the text, so a KPI tile built as a clickable `lc-card` passes the accessible-name check. No API breaks.
 
 ### Fixed
 
@@ -1444,7 +1444,7 @@ Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of r
 
 ### Migration
 
-- finance-intelligence: drop the e2e exclusion of `label-content-name-mismatch` on `fi-kpi-tile`.
+- If your tests exclude `label-content-name-mismatch` on a KPI tile, drop the exclusion.
 
 ### Known
 
@@ -1452,16 +1452,16 @@ Seven contrast and target gaps that 3.21.1 left open (follow-ups F-1 to F-7 of r
 
 ## [3.22.0] - 2026-11-02
 
-The magnifier, `lock` and `device-tablet` are in the inline set, and `lc-search-input` and `lc-log-viewer` register every glyph they draw, so an app with `unregistered: 'placeholder'` no longer sees "?" in them (life-os BA-6, BA-7). No API breaks.
+The magnifier, `lock` and `device-tablet` are in the inline set, and `lc-search-input` and `lc-log-viewer` register every glyph they draw, so an app with `unregistered: 'placeholder'` no longer sees "?" in them. No API breaks.
 
 ### Added
 
-- **Inline icons `search` (alias `magnifying-glass`), `lock` (aliases `lock-closed`, `locked`) and `device-tablet`** (BA-7: the health lock line „Nur für dich“, Settings → devices) and the constants `ICON_SEARCH`, `ICON_LOCK`, `ICON_DEVICE_TABLET` with their `_SOLID` glyphs: no request, prerendered. Also inline now, for the kit's own components: `player-play`, `player-pause`, `clipboard` (alias `clipboard-document`) and `arrow-down`, with `ICON_PLAYER_PLAY`, `ICON_PLAYER_PAUSE`, `ICON_CLIPBOARD`, `ICON_ARROW_DOWN` (+ `_SOLID` except `arrow-down`, which Tabler has no filled glyph for). `BUNDLED_ICONS` holds 150 (was 137). A constant names the glyph key, so there is no `ICON_MAGNIFYING_GLASS`.
+- **Inline icons `search` (alias `magnifying-glass`), `lock` (aliases `lock-closed`, `locked`) and `device-tablet`** (a private entry „Nur für dich“, a device list) and the constants `ICON_SEARCH`, `ICON_LOCK`, `ICON_DEVICE_TABLET` with their `_SOLID` glyphs: no request, prerendered. Also inline now, for the kit's own components: `player-play`, `player-pause`, `clipboard` (alias `clipboard-document`) and `arrow-down`, with `ICON_PLAYER_PLAY`, `ICON_PLAYER_PAUSE`, `ICON_CLIPBOARD`, `ICON_ARROW_DOWN` (+ `_SOLID` except `arrow-down`, which Tabler has no filled glyph for). `BUNDLED_ICONS` holds 150 (was 137). A constant names the glyph key, so there is no `ICON_MAGNIFYING_GLASS`.
 - Stories: Components/Icon "Search, Lock and Tablet Icons" and "Lock and Tablet, Registered (placeholder mode)"; Form/Search Input and Data Display/LogViewer "App Registers No Icons".
 
 ### Fixed
 
-- **`lc-search-input` draws its magnifier with `provideLcIcons(…, { unregistered: 'placeholder' })`** (BA-6, the bank picker search on life-os's connect page): it registers `ICON_SEARCH` itself; before, it showed the placeholder "?". Same for `lc-notification-center` and `lc-filter-bar`, which contain it.
+- **`lc-search-input` draws its magnifier with `provideLcIcons(…, { unregistered: 'placeholder' })`**: it registers `ICON_SEARCH` itself; before, it showed the placeholder "?". Same for `lc-notification-center` and `lc-filter-bar`, which contain it.
 - **`lc-log-viewer`** registers pause/play, clipboard, both magnifiers and jump-to-bottom (only the trash before); `lc-code-block` and `lc-copy-field` their clipboard, `lc-kanban-board` the low-priority `arrow-down`, `lc-tree-view` the `.lock` file glyph.
 
 ### Compatibility
@@ -1472,20 +1472,20 @@ The magnifier, `lock` and `device-tablet` are in the inline set, and `lc-search-
 
 ### Known
 
-- `lc-log-viewer` stories: `color-contrast` on `.lc-log-viewer__line-count` and the dimmed debug lines and timestamps, `scrollable-region-focusable` on `.lc-log-viewer__content`, and at 360 px the "10 errors"/"10 warnings" pills wrap to two lines (pre-existing, follow-up F-7; review nit 5).
+- `lc-log-viewer` stories: `color-contrast` on `.lc-log-viewer__line-count` and the dimmed debug lines and timestamps, `scrollable-region-focusable` on `.lc-log-viewer__content`, and at 360 px the "10 errors"/"10 warnings" pills wrap to two lines (pre-existing; review nit 5).
 - Story "Icon constants" at 1280 px: three long names (`ICON_EXCLAMATION_TRIANGLE_SOLID`, `ICON_PRESENTATION_CHART_LINE_SOLID`, `ICON_ARROW_TRENDING_DOWN_SOLID`) run into the next column. Docs only (review nit 4).
 
 ### Migration
 
-- life-os: replace the local `lock` with `ICON_LOCK` and add `ICON_DEVICE_TABLET` to `APP_ICONS`. The local `magnifying-glass` can go (`lc-search-input` draws it); register `ICON_SEARCH` only where the app draws the magnifier itself.
+- With `unregistered: 'placeholder'`, replace a local `lock` with `ICON_LOCK` and register `ICON_DEVICE_TABLET` where you draw it. A local `magnifying-glass` can go (`lc-search-input` draws it); register `ICON_SEARCH` only where the app draws the magnifier itself.
 
 ## [3.21.1] - 2026-11-02
 
-Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in twelve components (follow-up of 3.20, request 027 design §5), and the terminal variant of `lc-log-viewer` finally uses its own level colours. No API breaks.
+Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in twelve components (follow-up of 3.20), and the terminal variant of `lc-log-viewer` finally uses its own level colours. No API breaks.
 
 ### Fixed
 
-- **Status colours as text, icons and fills now reach WCAG 2.2 AA in both themes** (follow-up of 3.20, request 027 design §5): the status foreground of twelve components uses its ink `--color-on-<status>-subtle` instead of the fill `--color-<status>` or `--color-<status>-default`, as the toast and alert icons since 3.20. Old → new on the element's real background, light / dark:
+- **Status colours as text, icons and fills now reach WCAG 2.2 AA in both themes** (follow-up of 3.20): the status foreground of twelve components uses its ink `--color-on-<status>-subtle` instead of the fill `--color-<status>` or `--color-<status>-default`, as the toast and alert icons since 3.20. Old → new on the element's real background, light / dark:
   - `lc-notification-center`: priority chips high 1.96 → 5.52 (L), urgent 1.98 → 8.37 (D); type icons success 2.72 → 5.29 and warning 2.25 → 6.02 (L), lowest 4.83 (D, warning on an unread row). The raw hex fallbacks of the icons are gone.
   - `lc-card` status chips success 2.32 → 4.85, warning 1.96 → 5.52 (L), error 1.98 → 8.37 (D).
   - `lc-markdown` mermaid error text 2.05 → 8.68 (D).
@@ -1498,7 +1498,7 @@ Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in
   - `lc-dependency-viewer` edges, arrows, edge labels, legend, node borders and detail dots: lowest 3.52 (L, success border on its node), was 1.81.
   - `lc-kanban-board` priority icons low 2.72 → 5.29, high 2.25 → 6.02 (L); over-limit count 4.22 → 6.33 (L).
   - `lc-progress-bar` status fills against the track: success 2.47 → 4.81, warning 2.05 → 5.47 (L), error 1.83 → 7.76, info 2.50 → 9.51 (D), linear and circular.
-- Story Data Display/Money "Number Column": the tip now says that a `formatMoney(...).text` string has no spoken text, so prefer `lc-money` in a cell template (027 review finding 2).
+- Story Data Display/Money "Number Column": the tip now says that a `formatMoney(...).text` string has no spoken text, so prefer `lc-money` in a cell template.
 
 ### Compatibility
 
@@ -1506,16 +1506,16 @@ Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in
 
 ### Known
 
-- `lc-notification-center`: the high chip on an unread row in dark stays at 3.67–4.26:1 (the dark warning ink equals the old fill); read rows reach 4.60 (F-1).
-- `lc-log-viewer`: debug lines (60 % opacity), timestamps and sources (50 %) and line numbers (30 %) are dimmed with `opacity`, so their effective contrast stays below 4.5:1. The debug ratios above are the level colour before the line's opacity; effective: log 2.53 L / 3.25 D, terminal 2.97 (was 1.82 L / 3.18 D). Follow-up (F-7).
+- `lc-notification-center`: the high chip on an unread row in dark stays at 3.67–4.26:1 (the dark warning ink equals the old fill); read rows reach 4.60.
+- `lc-log-viewer`: debug lines (60 % opacity), timestamps and sources (50 %) and line numbers (30 %) are dimmed with `opacity`, so their effective contrast stays below 4.5:1. The debug ratios above are the level colour before the line's opacity; effective: log 2.53 L / 3.25 D, terminal 2.97 (was 1.82 L / 3.18 D). Follow-up.
 
 ## [3.21.0] - 2026-11-02
 
-`lc-bar-chart` for a ranking in a card: category labels as wrapping HTML text (`labelLayout="wrap"`), and a bar that shows text from its data item (`valueText`, `formatValue(value, item)`) (finance-intelligence cockpit, gap row 1 of cockpit-2026-11-01). No API breaks.
+`lc-bar-chart` for a ranking in a card: category labels as wrapping HTML text (`labelLayout="wrap"`), and a bar that shows text from its data item (`valueText`, `formatValue(value, item)`). No API breaks.
 
 ### Added
 
-- **`lc-bar-chart labelLayout="wrap"`** (finance-intelligence cockpit, gap row 1 of cockpit-2026-11-01, concept `cockpit.md` §5.1 and §7): category labels as HTML text that wraps and follows the text size, instead of one line of SVG text in a fixed 40 px band. A horizontal chart becomes a ranking: per bar the label and its value on one line (the value moves under the label when both don't fit), and below them the bar across the full width. The longest bar fills the width; `height`, `barGap` and `showGrid` don't apply. At 360 px in `lc-card padding="md"` (294 px content), „Demo Applikation“, „Demo Arbeitsplatz“ and „Demo Netz“ show in full on one line each, the values end at the card's content edge, and the bars are 294 / 169.1 / 73.3 px; at 200 % text the value takes 2 lines and nothing scrolls. „Betriebsmittelverwaltung Standort Nord“ puts its value on its own line at 360 px and hyphenates to 3 lines at 200 % (needs `lang`). With negative values every bar grows from a zero line that shows as a 1 px tick 3 px above and below the bar (6 px at 200 % text), in `--color-text-tertiary` (5.84:1 light / 6.71:1 dark on the card); the sign is in the value text. A vertical chart keeps its plot and wraps each label within its column under the chart: no overlap at 360 px (gaps 20.5 px; 9.3 / 11 px at 200 %). Known limit: at 200 % text in a 360 px card each of three columns has 56 px for its label, so words break inside („Dem/o/Appli/katio/n“, 5 lines; the full names stay in the accessible name); for long names on narrow cards use a horizontal `'wrap'` chart. The bars are percentages of their track, so the rows are final in the prerendered HTML. Text contrast on the card: 17.74 / 15.85:1 (rows), 7.56 / 11.16:1 (column labels); in forced colours the bars are Highlight and the zero line CanvasText. CSS hooks `--lc-bar-chart-bar-size` (default `0.75rem`) and `--lc-bar-chart-row-gap` (default `var(--spacing-4)`).
+- **`lc-bar-chart labelLayout="wrap"`**: category labels as HTML text that wraps and follows the text size, instead of one line of SVG text in a fixed 40 px band. A horizontal chart becomes a ranking: per bar the label and its value on one line (the value moves under the label when both don't fit), and below them the bar across the full width. The longest bar fills the width; `height`, `barGap` and `showGrid` don't apply. At 360 px in `lc-card padding="md"` (294 px content), three labels of up to 17 characters show in full on one line each, the values end at the card's content edge, and the bars are 294 / 169.1 / 73.3 px; at 200 % text the value takes 2 lines and nothing scrolls. „Betriebsmittelverwaltung Standort Nord“ puts its value on its own line at 360 px and hyphenates to 3 lines at 200 % (needs `lang`). With negative values every bar grows from a zero line that shows as a 1 px tick 3 px above and below the bar (6 px at 200 % text), in `--color-text-tertiary` (5.84:1 light / 6.71:1 dark on the card); the sign is in the value text. A vertical chart keeps its plot and wraps each label within its column under the chart: no overlap at 360 px (gaps 20.5 px; 9.3 / 11 px at 200 %). Known limit: at 200 % text in a 360 px card each of three columns has 56 px for its label, so words break inside (a long label takes 5 lines; the full names stay in the accessible name); for long names on narrow cards use a horizontal `'wrap'` chart. The bars are percentages of their track, so the rows are final in the prerendered HTML. Text contrast on the card: 17.74 / 15.85:1 (rows), 7.56 / 11.16:1 (column labels); in forced colours the bars are Highlight and the zero line CanvasText. CSS hooks `--lc-bar-chart-bar-size` (default `0.75rem`) and `--lc-bar-chart-row-gap` (default `var(--spacing-4)`).
 - **`BarChartItem.valueText` and `formatValue(value, item)`** (same gap): a bar can show „313.000,00 · 54,8 %“ with the share from the data, as the item's `valueText` (shown as given, never formatted) or through a formatter that reads the item (`BarChartValueFormatter`, exported; axis ticks pass no item). The generated aria label reads the same text per bar; an explicit `ariaLabel` still wins; an empty `valueText` shows no value.
 - Stories: Charts/Bar Chart "Ranking In A Card" (German, 360 px card), "Ranking In A Card English", "Ranking Long Labels", "Ranking Negative Values", "Wrapped Column Labels".
 
@@ -1529,21 +1529,21 @@ Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in
 
 ### Known
 
-- At 200 % text in a 360 px card, a vertical `labelLayout="wrap"` chart with three columns breaks long words inside the word (see Added); use the horizontal ranking for long names (request 028 review nit 3).
-- In the horizontal ranking with negative values, a large `--lc-bar-chart-bar-size` (from about `2rem`) makes the zero tick, which is 25 % of the bar size, touch the label ink above or below it (at `1.5rem` it reaches 2 px into the value line box, 0.4 px clear of the ink; with `--lc-bar-chart-row-gap: 0px` as well it can touch an ascender at the zero position). The tick is decorative and every value is in the text. A cap on the tick follows if a consumer reports it (request 028 review nit 4).
+- At 200 % text in a 360 px card, a vertical `labelLayout="wrap"` chart with three columns breaks long words inside the word (see Added); use the horizontal ranking for long names.
+- In the horizontal ranking with negative values, a large `--lc-bar-chart-bar-size` (from about `2rem`) makes the zero tick, which is 25 % of the bar size, touch the label ink above or below it (at `1.5rem` it reaches 2 px into the value line box, 0.4 px clear of the ink; with `--lc-bar-chart-row-gap: 0px` as well it can touch an ascender at the zero position). The tick is decorative and every value is in the text. A cap on the tick follows if someone needs it.
 
 ## [3.20.0] - 2026-11-01
 
-`lc-money` and `formatMoney` without the currency symbol (finance-intelligence services page), and variant icons that reach 3:1 in `lc-toast` and `lc-alert`. No API breaks.
+`lc-money` and `formatMoney` without the currency symbol, and variant icons that reach 3:1 in `lc-toast` and `lc-alert`. No API breaks.
 
 ### Added
 
-- **`lc-money showCurrency` and `formatMoney(…, { showCurrency })`** (finance-intelligence services page, gap row 1 of services-2026-11-01, concept `services.md` §5.1 and §7): `false` leaves the currency symbol and the space that belongs to it out of the visible amount, for a list or table column whose header already names the unit („Kosten in €“). `formatMoney(-4217, 'EUR', { locale: 'de-DE', showCurrency: false })` returns `{ text: '−42,17', spoken: 'minus 42,17 Euro' }`. Digits, grouping, sign, minor units (JPY 0, KWD 3) and tabular figures stay, and the spoken text keeps the currency, so a screen reader still hears „minus 42,17 Euro“. The symbol is taken out of `Intl`'s parts, never by trimming the string: symbol-after (de-DE; fr-FR keeps its U+202F grouping), symbol-before (en-US, en-GB) and symbol-before-with-space locales (nl-NL `€ −42,17` → `−42,17`, de-CH) leave no stray space, checked over 1,596 locales × 6 currencies × 4 `signDisplay` values × 4 amounts (153,216 cases). Also in the prerendered HTML. Default `true`: the output is unchanged. In a cell template, `<lc-money … [showCurrency]="false" />` replaces the page's own `Intl.NumberFormat` and its hidden „Euro“. A `formatMoney(…).text` string in a table `formatter` has no spoken text, so keep the hidden word there.
+- **`lc-money showCurrency` and `formatMoney(…, { showCurrency })`**: `false` leaves the currency symbol and the space that belongs to it out of the visible amount, for a list or table column whose header already names the unit („Kosten in €“). `formatMoney(-4217, 'EUR', { locale: 'de-DE', showCurrency: false })` returns `{ text: '−42,17', spoken: 'minus 42,17 Euro' }`. Digits, grouping, sign, minor units (JPY 0, KWD 3) and tabular figures stay, and the spoken text keeps the currency, so a screen reader still hears „minus 42,17 Euro“. The symbol is taken out of `Intl`'s parts, never by trimming the string: symbol-after (de-DE; fr-FR keeps its U+202F grouping), symbol-before (en-US, en-GB) and symbol-before-with-space locales (nl-NL `€ −42,17` → `−42,17`, de-CH) leave no stray space, checked over 1,596 locales × 6 currencies × 4 `signDisplay` values × 4 amounts (153,216 cases). Also in the prerendered HTML. Default `true`: the output is unchanged. In a cell template, `<lc-money … [showCurrency]="false" />` replaces the page's own `Intl.NumberFormat` and its hidden „Euro“. A `formatMoney(…).text` string in a table `formatter` has no spoken text, so keep the hidden word there.
 - Story: Data Display/Money "Number Column" (a German and an English `lc-table`, "Kosten in €" / "Cost in €"): at 360 px `1.111,11` and `8.888,88` are both 60.03 px wide, no amount wraps or is cut, 0 axe violations.
 
 ### Fixed
 
-- **`lc-toast` and `lc-alert` variant icons** (026 review finding 2, the 3.19.2 Known entry; WCAG 1.4.11): the icon uses its variant's ink `--color-on-<variant>-subtle` (the text and icon colour of the status tints) instead of the fill `--color-<variant>`. Lowest contrast on the toast gradient, light: success 2.60 → 5.07, warning 2.16 → 5.77, error 8.03 → 12.05, info 5.91 → 9.72; dark: success 5.27 → 6.97, error 1.71 → 7.21, info 2.32 → 8.83, warning 6.35 (unchanged, the dark ink is the fill). `lc-alert` on its tint over the lowest surface, light: success 2.25 → 4.38, warning 1.86 → 4.98, error 5.90 → 8.85, info 4.50 → 7.41; dark: success 4.34 → 5.74, error 1.72 → 7.24, info 2.05 → 7.80, warning 4.97 (unchanged). The 3.19.2 note missed toast warning in light (2.16:1). `lc-error-display` renders `lc-alert` and gets the same icons. The toast's 4 px rail, the alert tint and border, the text, the × and the layout are unchanged: the shots are hash-identical once the old icon colour is put back. `--color-success/error/warning/info` are unchanged. In forced colours the icons take the system colour.
+- **`lc-toast` and `lc-alert` variant icons** (the 3.19.2 Known entry; WCAG 1.4.11): the icon uses its variant's ink `--color-on-<variant>-subtle` (the text and icon colour of the status tints) instead of the fill `--color-<variant>`. Lowest contrast on the toast gradient, light: success 2.60 → 5.07, warning 2.16 → 5.77, error 8.03 → 12.05, info 5.91 → 9.72; dark: success 5.27 → 6.97, error 1.71 → 7.21, info 2.32 → 8.83, warning 6.35 (unchanged, the dark ink is the fill). `lc-alert` on its tint over the lowest surface, light: success 2.25 → 4.38, warning 1.86 → 4.98, error 5.90 → 8.85, info 4.50 → 7.41; dark: success 4.34 → 5.74, error 1.72 → 7.24, info 2.05 → 7.80, warning 4.97 (unchanged). The 3.19.2 note missed toast warning in light (2.16:1). `lc-error-display` renders `lc-alert` and gets the same icons. The toast's 4 px rail, the alert tint and border, the text, the × and the layout are unchanged: the shots are hash-identical once the old icon colour is put back. `--color-success/error/warning/info` are unchanged. In forced colours the icons take the system colour.
 
 ### Compatibility
 
@@ -1551,17 +1551,17 @@ Status colours used as text, icons and fills reach WCAG 2.2 AA in both themes in
 
 ### Known
 
-- The Number Column story description (served by the MCP) says screen readers hear the currency in every cell, then tips `formatMoney(…).text` in a `formatter`. That string has no spoken text, so the unit is then only in the column header; prefer `lc-money` in a cell template. The story text follows in the next release (027 review finding 2).
+- The Number Column story description (served by the MCP) says screen readers hear the currency in every cell, then tips `formatMoney(…).text` in a `formatter`. That string has no spoken text, so the unit is then only in the column header; prefer `lc-money` in a cell template. The story text follows in the next release.
 
 ## [3.19.2] - 2026-10-31
 
-The open review findings of 3.19.1 (request 025): toast close colour, a notification-center note, the German drawer story. No API breaks.
+Fixes to 3.19.1: toast close colour, a notification-center note, the German drawer story. No API breaks.
 
 ### Fixed
 
-- **`lc-toast` close button** (025 review finding 1, WCAG 1.4.11): the × and its focus ring now use `--color-text-secondary`, the colour of the toast's action button. Before, they took the browser's black `buttontext`. Contrast on the toast gradient: 7.56 / 7.23:1 in light and 9.26 / 11.16:1 in dark (was 1.47 / 1.22:1 in dark); at least 6.02:1 (light) and 7.82:1 (dark) on the hover tints. This holds for a toast placed directly and in `lc-toast-outlet`. Size (44 × 44), position and layout are unchanged: the shots are hash-identical once the old colour is put back. In forced colours the × and the ring follow the system colours.
-- Stories: Feedback/Drawer "German Heading" now has a German body, so `lang="de"` on `lc-drawer` marks only German text (025 review finding 3).
-- 3.19.1 note corrected: white on the old notification-center level fills went as low as 1.44:1 (Warning, dark), not 1.89:1 (025 review finding 2).
+- **`lc-toast` close button** (WCAG 1.4.11): the × and its focus ring now use `--color-text-secondary`, the colour of the toast's action button. Before, they took the browser's black `buttontext`. Contrast on the toast gradient: 7.56 / 7.23:1 in light and 9.26 / 11.16:1 in dark (was 1.47 / 1.22:1 in dark); at least 6.02:1 (light) and 7.82:1 (dark) on the hover tints. This holds for a toast placed directly and in `lc-toast-outlet`. Size (44 × 44), position and layout are unchanged: the shots are hash-identical once the old colour is put back. In forced colours the × and the ring follow the system colours.
+- Stories: Feedback/Drawer "German Heading" now has a German body, so `lang="de"` on `lc-drawer` marks only German text.
+- 3.19.1 note corrected: white on the old notification-center level fills went as low as 1.44:1 (Warning, dark), not 1.89:1.
 
 ### Compatibility
 
@@ -1573,17 +1573,17 @@ The open review findings of 3.19.1 (request 025): toast close colour, a notifica
 
 ## [3.19.1] - 2026-10-31
 
-The open review findings of 3.19 (request 024): toast wrapping and width, drawer close targets, notification-center contrast, unlabelled icons. No API breaks.
+Fixes to 3.19: toast wrapping and width, drawer close targets, notification-center contrast, unlabelled icons. No API breaks.
 
 ### Changed
 
-- **`lc-toast` placed directly** (024 review F2): it is now the block card its stylesheet always meant, at most 400 px wide with an 8 px bottom margin (the `:host` rule never applied under `ViewEncapsulation.None`; a toast was `display: inline` and 1248 px wide at 1280). Toasts in `lc-toast-outlet` keep their sizes (hash-identical).
-- **`lc-notification-center` filter chips and badge** (024 review F4): the pressed chip, for every level, is `--color-primary-fill` with `--color-on-primary`, 6.21:1 in both themes (white on the old level fills was as low as 1.89:1; Error and Info already passed in light), with a `--color-primary-500` rim (4.18 / 7.58:1) and a Highlight outline in forced colours; the unread badge is `--color-error-fill` / `--color-on-error`, 8.39:1 (was 1.99:1 dark). axe `color-contrast` 24 → 0 shots.
-- **`lc-drawer` close button** (024 review F3): 32 × 32 → 44 × 44 px in its old slot; the header stays 65 px and the icon where it was. A long heading wraps and hyphenates instead of running under the button.
+- **`lc-toast` placed directly**: it is now the block card its stylesheet always meant, at most 400 px wide with an 8 px bottom margin (the `:host` rule never applied under `ViewEncapsulation.None`; a toast was `display: inline` and 1248 px wide at 1280). Toasts in `lc-toast-outlet` keep their sizes (hash-identical).
+- **`lc-notification-center` filter chips and badge**: the pressed chip, for every level, is `--color-primary-fill` with `--color-on-primary`, 6.21:1 in both themes (white on the old level fills was as low as 1.89:1; Error and Info already passed in light), with a `--color-primary-500` rim (4.18 / 7.58:1) and a Highlight outline in forced colours; the unread badge is `--color-error-fill` / `--color-on-error`, 8.39:1 (was 1.99:1 dark). axe `color-contrast` 24 → 0 shots.
+- **`lc-drawer` close button**: 32 × 32 → 44 × 44 px in its old slot; the header stays 65 px and the icon where it was. A long heading wraps and hyphenates instead of running under the button.
 
 ### Fixed
 
-- **`lc-toast` message** (024 review F1): a long German compound breaks at a syllable with a hyphen ("Benachrichti-/gungseinstellun-/gen gespeichert." at 360 px, needs `lang`); short English words stay whole.
+- **`lc-toast` message**: a long German compound breaks at a syllable with a hyphen ("Benachrichti-/gungseinstellun-/gen gespeichert." at 360 px, needs `lang`); short English words stay whole.
 - **Decorative icons** in `lc-log-viewer` (6), `lc-document-viewer` (9), `lc-gallery` (7), `lc-combobox` (3), `lc-file-upload` (3) and `lc-field-group` (1): each sits in a named button or beside its text; axe `svg-img-alt` 84 → 0 shots.
 - Stories: Feedback/Drawer "Filter Panel" and "Large Form" show a label above each `lc-select` and name it with `ariaLabel` (axe `aria-input-field-name` 0); new story Feedback/Drawer "German Heading".
 
@@ -1598,20 +1598,20 @@ The open review findings of 3.19 (request 024): toast wrapping and width, drawer
 
 ## [3.19.0] - 2026-10-31
 
-The review findings of 3.15 to 3.18 (requests 020, 021 and 023): table cell classes and pagination, toast tap targets, decorative icons, menu danger contrast. No API breaks.
+Fixes to 3.15 to 3.18: table cell classes and pagination, toast tap targets, decorative icons, menu danger contrast. No API breaks.
 
 ### Added
 
-- **`lc-table pageSizeLabel`** (021 review F2, sources page): the text after the number in each page-size option, default `'/ page'`; German `pageSizeLabel="/ Seite"` gives "10 / Seite".
+- **`lc-table pageSizeLabel`** (sources page): the text after the number in each page-size option, default `'/ page'`; German `pageSizeLabel="/ Seite"` gives "10 / Seite".
 - Stories: Data Display/Table "Pagination Sizes"; Feedback/Toast "With Action"; Feedback/Drawer "Without Heading".
 
 ### Fixed
 
-- **`TableColumn.cellClass`** (021 review F1): a class colour or font size now applies to its cells (the kit's cell defaults have zero specificity); `cellStyle` still wins over the class. Cells without a class look as before.
-- **`lc-table` pagination** (021 review F2): the page-size select has no clear (×) control any more (it sat over "5 / page" at 1280); previous and next are 32/40/44 px like the select, with a 44 px tap area and a 2 px focus ring; the row wraps, so the page stays 360 px wide at 360 px and 200 % text (was 546 px).
-- **`lc-toast`** (021 review, Service Call): close 28 × 28 → 44 × 44, action 94 × 29 → 93.7 × 44 px; the toast keeps its size (328 × 78 at 360 px). A long word breaks inside the message.
-- **`lc-drawer`, `lc-notification-center`** (023 follow-up): the close, empty-state and item icons are decorative; axe `svg-img-alt` 11 → 0 stories.
-- **`lc-menu` danger item** (020 review S2): `--color-text-error` text, 2.06 → 7.21:1 dark (at least 6.37 focused), 8.03 → 12.05:1 light; the hover tint is `--color-error-subtle`.
+- **`TableColumn.cellClass`**: a class colour or font size now applies to its cells (the kit's cell defaults have zero specificity); `cellStyle` still wins over the class. Cells without a class look as before.
+- **`lc-table` pagination**: the page-size select has no clear (×) control any more (it sat over "5 / page" at 1280); previous and next are 32/40/44 px like the select, with a 44 px tap area and a 2 px focus ring; the row wraps, so the page stays 360 px wide at 360 px and 200 % text (was 546 px).
+- **`lc-toast`** (Service Call): close 28 × 28 → 44 × 44, action 94 × 29 → 93.7 × 44 px; the toast keeps its size (328 × 78 at 360 px). A long word breaks inside the message.
+- **`lc-drawer`, `lc-notification-center`**: the close, empty-state and item icons are decorative; axe `svg-img-alt` 11 → 0 stories.
+- **`lc-menu` danger item**: `--color-text-error` text, 2.06 → 7.21:1 dark (at least 6.37 focused), 8.03 → 12.05:1 light; the hover tint is `--color-error-subtle`.
 
 ### Compatibility
 
@@ -1626,16 +1626,16 @@ The review findings of 3.15 to 3.18 (requests 020, 021 and 023): table cell clas
 
 ## [3.18.0] - 2026-10-31
 
-The sources page in Finance Intelligence (gap file quellen-2026-10-31, rows 6 and 8): a "More" entry on request in the bottom bar, and a modal close button that axe accepts. No API breaks.
+A page of data sources: a "More" entry on request in the bottom bar, and a modal close button that axe accepts. No API breaks.
 
 ### Added
 
-- **`lc-bottom-nav showMore`** (row 6, a bar with fixed slots: two destinations plus "Mehr"): ends the bar with the "More" entry (`moreLabel`, `moreIcon`, and `moreRoute` or `moreClick`) even when every destination fits. "More" takes one of the `maxItems` entries, so with `showMore` the first `maxItems − 1` destinations stay and any others move behind it, as on overflow. "More" is current on `moreRoute` and its sub-pages (`/mehr/quellen`). Three entries at 360 px: 114 × 64 px docked, 102.67 × 64 px floating; labels 7.56:1 light, 11.16:1 dark. Finance Intelligence: drop the own "Mehr" item, bind `[showMore]` where the role has targets beyond the bar, with `moreLabel="Mehr" moreRoute="/mehr"`, and keep `[maxItems]="5"`. "Mehr" is current on `/mehr` and its sub-pages; keep mapping other pages reached through "Mehr" (such as `/datenbasis/quellen`) to `/mehr` in `activeRoute`.
+- **`lc-bottom-nav showMore`** (a bar with fixed slots: two destinations plus "Mehr"): ends the bar with the "More" entry (`moreLabel`, `moreIcon`, and `moreRoute` or `moreClick`) even when every destination fits. "More" takes one of the `maxItems` entries, so with `showMore` the first `maxItems − 1` destinations stay and any others move behind it, as on overflow. "More" is current on `moreRoute` and its sub-pages (`/mehr/berichte`). Three entries at 360 px: 114 × 64 px docked, 102.67 × 64 px floating; labels 7.56:1 light, 11.16:1 dark. Instead of your own "Mehr" item, bind `[showMore]` where a role has targets beyond the bar, with `moreLabel="Mehr" moreRoute="/mehr"`, and keep `[maxItems]="5"`. "Mehr" is current on `/mehr` and its sub-pages; keep mapping other pages reached through "Mehr" (such as `/berichte/kosten`) to `/mehr` in `activeRoute`.
 - Stories: Navigation/Bottom Nav "Show More", "Show More (German, floating)", "Show More with Fixed Slots". *Default* and *Finance Destination* now show the docked bar they describe.
 
 ### Fixed
 
-- **`lc-modal` close button** (row 8): the `x-mark` icon is decorative (`aria-hidden="true"`, no `role="img"`), so axe no longer reports `svg-img-alt` (WCAG 1.1.1) with a modal open; the button keeps its name from `closeAriaLabel`. `lc-confirm-dialog` gets the same fix. Looks as before (40 of 40 screenshots identical, 0 axe violations in 10 modal and confirm-dialog stories). Finance Intelligence can remove the `.lc-modal__close svg` entry from `KIT_DEFECTS`.
+- **`lc-modal` close button**: the `x-mark` icon is decorative (`aria-hidden="true"`, no `role="img"`), so axe no longer reports `svg-img-alt` (WCAG 1.1.1) with a modal open; the button keeps its name from `closeAriaLabel`. `lc-confirm-dialog` gets the same fix. Looks as before (40 of 40 screenshots identical, 0 axe violations in 10 modal and confirm-dialog stories). An exclusion of `.lc-modal__close svg` in your accessibility tests can go.
 
 ### Compatibility
 
@@ -1643,22 +1643,22 @@ The sources page in Finance Intelligence (gap file quellen-2026-10-31, rows 6 an
 
 ## [3.17.0] - 2026-10-31
 
-The sources page in Finance Intelligence (gap file quellen-2026-10-31, rows 1–5): end-aligned number columns, a loading button that keeps focus, progress bars under reduced motion and forced colours, readable list badges, and the toast call documented. No API breaks.
+A page of data sources: end-aligned number columns, a loading button that keeps focus, progress bars under reduced motion and forced colours, readable list badges, and the toast call documented. No API breaks.
 
 ### Added
 
-- **`TableColumn.align: 'start' | 'end'`** (row 1, sources table from 1280 px): `end` aligns header and cells at the end edge with tabular figures ("1.111" and "8.888" both 38.7 px); a sorted end header puts the arrow 8 px before the label, so the label stays flush with the figures. Works with `paginate`, `actions`, `cellClass` and prerendering.
+- **`TableColumn.align: 'start' | 'end'`** (sources table from 1280 px): `end` aligns header and cells at the end edge with tabular figures ("1.111" and "8.888" both 38.7 px); a sorted end header puts the arrow 8 px before the label, so the label stays flush with the figures. Works with `paginate`, `actions`, `cellClass` and prerendering.
 - Stories: Data Display/Table "Number Columns"; Components/Button "Loading Keeps Focus"; Feedback/Progress Bar "Indeterminate Sizes"; Data Display/List "Status Badges"; Feedback/Toast Outlet "Service Call" and a page on `ToastService.show()` (all options, the one outlet, the announcement).
 
 ### Changed
 
-- **`lc-button loading`** (row 2, the source card's load button): the button stays focusable with `aria-disabled="true"` and `aria-busy="true"` instead of the native `disabled`; click, Enter and Space are ignored and a form isn't submitted. It looks as before (148 of 148 screenshots identical); the focus ring stays visible (≥ 3.39:1). Announcing the result is the page's job.
+- **`lc-button loading`** (the source card's load button): the button stays focusable with `aria-disabled="true"` and `aria-busy="true"` instead of the native `disabled`; click, Enter and Space are ignored and a form isn't submitted. It looks as before (148 of 148 screenshots identical); the focus ring stays visible (≥ 3.39:1). Announcing the result is the page's job.
 
 ### Fixed
 
 - `lc-table actionsAlign`: the "Aktionen" header now ends where the buttons end (Known in 3.16); the "Betrag" headers of the Clickable Rows and Hidden Caption stories are flush with the amounts.
-- `lc-progress-bar indeterminate` (row 3): under `prefers-reduced-motion` a static striped full bar and a dashed ring; under `forced-colors` Highlight fill, CanvasText outline, GrayText ring track.
-- `lc-list` badges (row 5): success 3.53 → 4.85:1 light, 1.87 → 5.17:1 dark; warning 3.23 → 5.52 / 2.07 → 4.61; error dark 1.13 → 7.17 (the `lc-badge` pairs).
+- `lc-progress-bar indeterminate`: under `prefers-reduced-motion` a static striped full bar and a dashed ring; under `forced-colors` Highlight fill, CanvasText outline, GrayText ring track.
+- `lc-list` badges: success 3.53 → 4.85:1 light, 1.87 → 5.17:1 dark; warning 3.23 → 5.52 / 2.07 → 4.61; error dark 1.13 → 7.17 (the `lc-badge` pairs).
 - `lc-toast` icons are decorative (`aria-hidden`); the message is the announcement.
 
 ### Compatibility
@@ -1677,16 +1677,16 @@ The sources page in Finance Intelligence (gap file quellen-2026-10-31, rows 1–
 
 ## [3.16.0] - 2026-10-31
 
-The parts for "Connect bank accounts" in life-os (spec 004, gaps BA-1, BA-3, BA-4, BA-5, TD-3, TD-4): a money display, switch help text, keyboard table rows with a caption, equal answers on the next-step card, real link rows in lists, and the wallet and bank icons in the inline set. One new entry point, `@lifecorner/angular-ui-kit/money`. No API breaks.
+The parts for a page that connects accounts: a money display, switch help text, keyboard table rows with a caption, equal answers on the next-step card, real link rows in lists, and the wallet and bank icons in the inline set. One new entry point, `@lifecorner/angular-ui-kit/money`. No API breaks.
 
 ### Added
 
-- **`lc-money`** (`@lifecorner/angular-ui-kit/money`, BA-4, every Finances board and the Today sources line): `amountMinor` (integer minor units, exact up to ±9,007,199,254,740,991), `currency` (ISO 4217 minor units: EUR 2, JPY 0, KWD 3), `locale` (default `''` = the app's `LOCALE_ID`), `signDisplay`, `minusLabel` / `plusLabel`. Shows `−42,17 €` (U+2212, no-break space) with tabular figures (1.111,11 € and 8.888,88 € both 81.42 px), never wraps, is a `dir` isolate and inherits the colour. Screen readers hear „minus 42,17 Euro“ once. `formatMoney()` gives the same text and words for table formatters. Prerendered before JavaScript.
-- **`lc-switch helpText`** (BA-1, connection page, health sharing): a description below the label, linked by `aria-describedby`; 7.56 / 11.16:1 (light / dark).
-- **`lc-table clickable`**, **`caption`**, **`showCaption`** (BA-3, account transactions from 1024 px): rows become tab stops, Enter and Space emit `rowClick`, and controls inside a row never do. The caption names the table (36 px, or visually hidden). Ring 2 px `--color-primary-500`, ≥ 3.76:1 on every row fill, `Highlight` in forced colours.
-- **`lc-next-step-card actionsStyle="equal"`** (BA-5, health question card): both answers are outline primary at `actionSize="lg"` (48.5 px), primary first; `announce` and disabled reasons are kept.
-- **`ListItem.href`** and **`linkClick`** (TD-4, Today sources line, account rows): the row is a real `<a href>` (≥ 44 px, middle click, new tab). `linkClick` reports plain clicks for `router.navigateByUrl`. An `href` row renders no `action`; a disabled one stays a plain row.
-- **Inline icons `wallet`, `building-bank`, `shield-lock`** (TD-3, bottom nav, sidenav, connect cards) and the constants `ICON_WALLET`, `ICON_BUILDING_BANK`, `ICON_SHIELD_LOCK`, `ICON_SHIELD_LOCK_SOLID`: no request, prerendered. The lazy inline set grows by 1,771 B raw (4,417 → 4,613 B gzip); constants cost only when registered. `wallet` and `building-bank` have no filled glyph (`variant="solid"` shows the placeholder).
+- **`lc-money`** (`@lifecorner/angular-ui-kit/money`): `amountMinor` (integer minor units, exact up to ±9,007,199,254,740,991), `currency` (ISO 4217 minor units: EUR 2, JPY 0, KWD 3), `locale` (default `''` = the app's `LOCALE_ID`), `signDisplay`, `minusLabel` / `plusLabel`. Shows `−42,17 €` (U+2212, no-break space) with tabular figures (1.111,11 € and 8.888,88 € both 81.42 px), never wraps, is a `dir` isolate and inherits the colour. Screen readers hear „minus 42,17 Euro“ once. `formatMoney()` gives the same text and words for table formatters. Prerendered before JavaScript.
+- **`lc-switch helpText`** (a settings page, a sharing choice): a description below the label, linked by `aria-describedby`; 7.56 / 11.16:1 (light / dark).
+- **`lc-table clickable`**, **`caption`**, **`showCaption`** (a table of bookings from 1024 px): rows become tab stops, Enter and Space emit `rowClick`, and controls inside a row never do. The caption names the table (36 px, or visually hidden). Ring 2 px `--color-primary-500`, ≥ 3.76:1 on every row fill, `Highlight` in forced colours.
+- **`lc-next-step-card actionsStyle="equal"`** (a question card with two equal answers): both answers are outline primary at `actionSize="lg"` (48.5 px), primary first; `announce` and disabled reasons are kept.
+- **`ListItem.href`** and **`linkClick`**: the row is a real `<a href>` (≥ 44 px, middle click, new tab). `linkClick` reports plain clicks for `router.navigateByUrl`. An `href` row renders no `action`; a disabled one stays a plain row.
+- **Inline icons `wallet`, `building-bank`, `shield-lock`** (bottom nav, sidenav, connect cards) and the constants `ICON_WALLET`, `ICON_BUILDING_BANK`, `ICON_SHIELD_LOCK`, `ICON_SHIELD_LOCK_SOLID`: no request, prerendered. The lazy inline set grows by 1,771 B raw (4,417 → 4,613 B gzip); constants cost only when registered. `wallet` and `building-bank` have no filled glyph (`variant="solid"` shows the placeholder).
 - Stories: Form/Switch "With Help Text", "Help Text Sizes And Positions", "Help Text At 200 Text"; Data Display/Table "Clickable Rows", "Hidden Caption"; Data Display/Money (5 stories); Feedback/Next Step Card "Equal Answers" (3); Data Display/List "Link Rows", "Link Rows Small", "Link Rows With Router"; Components/Icon "Finance Icons"; Navigation/Bottom Nav and Sidenav "Finance Destination".
 
 ### Changed
@@ -1708,20 +1708,20 @@ The parts for "Connect bank accounts" in life-os (spec 004, gaps BA-1, BA-3, BA-
 
 ## [3.15.0] - 2026-10-30
 
-State pages ("no role yet", "sign-in failed") line up with the header without local CSS: `lc-app-page` takes the header's padding and a set top spacing, `lc-empty-state` gets a primary icon and a larger message, `lc-avatar` a person fallback, outline buttons a primary tone, and `--lc-sidenav-*` hooks work when set on a layout wrapper (finance-intelligence app-shell prove, rows 1–7, docs/ux/gaps/app-shell-prove-2026-10-30.md). No API breaks.
+State pages ("no role yet", "sign-in failed") line up with the header without local CSS: `lc-app-page` takes the header's padding and a set top spacing, `lc-empty-state` gets a primary icon and a larger message, `lc-avatar` a person fallback, outline buttons a primary tone, and `--lc-sidenav-*` hooks work when set on a layout wrapper. No API breaks.
 
 ### Added
 
-- **`lc-app-page paddingX`** (`'default'` | `'header'`, default `'default'`, row 1): `'header'` uses `lc-header`'s padding, so the page title starts where the header title does (x 16 / 24 / 24 at 360 / 1024 / 1280). The hooks `--lc-app-page-padding-x`, `--lc-app-page-padding-top`, `--lc-app-page-gap` and `--lc-app-page-aside-width` are documented with their defaults; set your own per-breakpoint values in a media query (a fixed 16 / 32 px does not line up with the header's 24 px).
-- **`paddingTop` on `lc-app-page` and `lc-page-header`** (`'default'` | `'none'` | `'sm'` | `'md'`, default `'default'`, row 2): `lc-app-page paddingTop="md"` with `lc-page-header paddingTop="none"` puts the h1 16 px below the header (y 80) at every width; a skeleton in the breadcrumbs slot starts at the same y.
-- **`lc-empty-state iconTone`** (`'neutral'` | `'primary'`, row 3): a 48 px primary circle with a 24 px icon, 7.85 / 9.68:1 (light / dark). **`messageSize`** (`'sm'` | `'md'`, row 4): the message at 16 / 24 px, 16 px below the icon and 24 px above the action.
-- **`lc-avatar fallback`** (`'initials'` | `'person'`, row 5) and **`lc-header userAvatarFallback`**: without a name, or when the image fails, a person glyph on the neutral disc at 60 % of the size, 7.00 / 6.10:1, still named "Avatar" unless decorative. A name still shows its initials.
-- **`tone` on `lc-button` and `a[lcButton]`** (`'neutral'` | `'primary'`, default `'neutral'`, outline only, row 6): primary text ≥ 7.86:1 on the page and the land tints, border ≥ 5.34:1, hover 7.85 / 10.57:1, pressed 6.71 / 6.71:1. Other variants ignore it.
+- **`lc-app-page paddingX`** (`'default'` | `'header'`, default `'default'`): `'header'` uses `lc-header`'s padding, so the page title starts where the header title does (x 16 / 24 / 24 at 360 / 1024 / 1280). The hooks `--lc-app-page-padding-x`, `--lc-app-page-padding-top`, `--lc-app-page-gap` and `--lc-app-page-aside-width` are documented with their defaults; set your own per-breakpoint values in a media query (a fixed 16 / 32 px does not line up with the header's 24 px).
+- **`paddingTop` on `lc-app-page` and `lc-page-header`** (`'default'` | `'none'` | `'sm'` | `'md'`, default `'default'`): `lc-app-page paddingTop="md"` with `lc-page-header paddingTop="none"` puts the h1 16 px below the header (y 80) at every width; a skeleton in the breadcrumbs slot starts at the same y.
+- **`lc-empty-state iconTone`** (`'neutral'` | `'primary'`): a 48 px primary circle with a 24 px icon, 7.85 / 9.68:1 (light / dark). **`messageSize`** (`'sm'` | `'md'`): the message at 16 / 24 px, 16 px below the icon and 24 px above the action.
+- **`lc-avatar fallback`** (`'initials'` | `'person'`) and **`lc-header userAvatarFallback`**: without a name, or when the image fails, a person glyph on the neutral disc at 60 % of the size, 7.00 / 6.10:1, still named "Avatar" unless decorative. A name still shows its initials.
+- **`tone` on `lc-button` and `a[lcButton]`** (`'neutral'` | `'primary'`, default `'neutral'`, outline only): primary text ≥ 7.86:1 on the page and the land tints, border ≥ 5.34:1, hover 7.85 / 10.57:1, pressed 6.71 / 6.71:1. Other variants ignore it.
 - Stories: Layout/App Shell "State Page Aligned", "State Page Loading", "Page Padding Per Breakpoint"; Layout/Page Header "Padding Top"; Feedback/Empty State "Primary Tone", "State Page"; Data Display/Avatar "Person Fallback"; Navigation/Header "Avatar Person Fallback"; Components/Button and Button Link "Outline Primary Tone"; Navigation/Sidenav Placeholder "Hooks On An Ancestor".
 
 ### Fixed
 
-- **`--lc-sidenav-*` hooks set on an ancestor reach `lc-sidenav` and `lc-sidenav-placeholder`** (row 7). The host declared its own defaults, so a value on the layout wrapper was ignored. Now `--lc-sidenav-bg: var(--color-primary-fill-active)` on a wrapper gives #0d353d with `theme` dark, light and auto, for both components; a value on the element still wins (#1a6a79), and both win over `theme`. Without hooks the colours are unchanged.
+- **`--lc-sidenav-*` hooks set on an ancestor reach `lc-sidenav` and `lc-sidenav-placeholder`**. The host declared its own defaults, so a value on the layout wrapper was ignored. Now `--lc-sidenav-bg: var(--color-primary-fill-active)` on a wrapper gives #0d353d with `theme` dark, light and auto, for both components; a value on the element still wins (#1a6a79), and both win over `theme`. Without hooks the colours are unchanged.
 
 ### Compatibility
 
@@ -1738,16 +1738,16 @@ State pages ("no role yet", "sign-in failed") line up with the header without lo
 
 ## [3.14.0] - 2026-10-30
 
-A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side navigation from the top to the bottom of the viewport, `lc-sidenav` shows a text brand and a collapse button, the shell background hooks are documented, and `lc-stat-trend` colours a change by its meaning (G1–G4; finance-intelligence app shell, docs/ux/gaps/app-shell-2026-10-30.md). No API breaks.
+A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side navigation from the top to the bottom of the viewport, `lc-sidenav` shows a text brand and a collapse button, the shell background hooks are documented, and `lc-stat-trend` colours a change by its meaning. No API breaks.
 
 ### Added
 
-- **`lc-app-shell navPlacement`** (`'below-header'` | `'full-height'`, default `'below-header'`, G1). From 1024 px the nav is 240 × 900 at the top left (280 at 1920), stays at top 0 while the page scrolls, and the header starts beside it (x 240). Put the brand at the top of the rail (`lc-sidenav brandName` or `showLogo`, `logoSize` matching the header's `size`) and turn the header's logo off: the first item then sits at y 112, as below the header. The footer spans the full width with its content beside the nav; the horizon runs under a transparent nav. Below 1024 px both placements render the same (measured at 360 and 768); an empty nav falls back to one column. CSS only, holds in prerendered HTML.
-- **`lc-sidenav` text brand** (G2): `brandName`, `brandIcon` (or the first letter), `brandHref` (default `routerLink="/"`), `brandAriaLabel`. One home link, 44 px high, a 32 px tile on the icon column, the name in at most two lines (German names at 240 px: two lines, no overflow); it never toggles. Collapsed: the tile, with the name as tooltip and accessible name. In the drawer it shares the 64 px block with the close button.
+- **`lc-app-shell navPlacement`** (`'below-header'` | `'full-height'`, default `'below-header'`). From 1024 px the nav is 240 × 900 at the top left (280 at 1920), stays at top 0 while the page scrolls, and the header starts beside it (x 240). Put the brand at the top of the rail (`lc-sidenav brandName` or `showLogo`, `logoSize` matching the header's `size`) and turn the header's logo off: the first item then sits at y 112, as below the header. The footer spans the full width with its content beside the nav; the horizon runs under a transparent nav. Below 1024 px both placements render the same (measured at 360 and 768); an empty nav falls back to one column. CSS only, holds in prerendered HTML.
+- **`lc-sidenav` text brand**: `brandName`, `brandIcon` (or the first letter), `brandHref` (default `routerLink="/"`), `brandAriaLabel`. One home link, 44 px high, a 32 px tile on the icon column, the name in at most two lines (German names at 240 px: two lines, no overflow); it never toggles. Collapsed: the tile, with the name as tooltip and accessible name. In the drawer it shares the 64 px block with the close button.
 - **`lc-sidenav showCollapseToggle`** and **`expandAriaLabel`**: a 44 × 44 button at the bottom of a docked rail that collapses and expands it (labels `collapseAriaLabel` / `expandAriaLabel`, focus stays).
 - Hooks `--lc-sidenav-brand-tile-bg`, `--lc-sidenav-brand-tile-fg` (default `--color-primary-fill` / `--color-on-primary`) and `--lc-sidenav-active-indicator` (default `--color-primary-500`; `#208497` on a `theme="light"` rail). A petrol rail (`--lc-sidenav-bg: var(--color-primary-fill-active)`) measures text 8.51, name 12.1, active item 6.21, tile 6.21, focus ring 3.02 / 6.97 (light / dark).
-- **`lc-stat-trend sentiment`** (`'positive'` | `'negative'` | `'neutral'`, default unset) and **`labels`** (G4): the colour and the default sparkline follow the meaning, the arrow the direction ("Costs +3.1 %" negative = red). With a sentiment, screen readers hear "+3.1%, up, unfavourable" (German via `labels`: "+3,1 %, gestiegen, ungünstig").
-- **Documented:** `--lc-app-shell-bg` (default `var(--color-background)`) and `--lc-app-shell-bg-image` (default `var(--app-background-image, none)`) in the JSDoc, the app-shell docs and Colors › Page sky, with the land gradient example (G3).
+- **`lc-stat-trend sentiment`** (`'positive'` | `'negative'` | `'neutral'`, default unset) and **`labels`**: the colour and the default sparkline follow the meaning, the arrow the direction ("Costs +3.1 %" negative = red). With a sentiment, screen readers hear "+3.1%, up, unfavourable" (German via `labels`: "+3,1 %, gestiegen, ungünstig").
+- **Documented:** `--lc-app-shell-bg` (default `var(--color-background)`) and `--lc-app-shell-bg-image` (default `var(--app-background-image, none)`) in the JSDoc, the app-shell docs and Colors › Page sky, with the land gradient example.
 - Stories: Layout/App Shell "Full Height Nav", "Full Height Nav Horizon", "Tinted Background"; Navigation/Sidenav "Text Brand", "Text Brand Collapsed Vs Expanded", "Text Brand German", "Text Brand Drawer German"; Charts/Stat Trend "Costs", "Sentiment".
 
 ### Fixed
@@ -1769,11 +1769,11 @@ A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side n
 
 ## [3.13.1] - 2026-10-27
 
-`lc-alert` fits a narrow container: below 16rem of inner width it switches to a narrow layout, and long words hyphenate or break instead of leaving the box (G-WL4; life-os website waitlist). No API breaks.
+`lc-alert` fits a narrow container: below 16rem of inner width it switches to a narrow layout, and long words hyphenate or break instead of leaving the box. No API breaks.
 
 ### Fixed
 
-- **`lc-alert` in a narrow container** (G-WL4; the DE 503 answer of the life-os waitlist, an alert in `lc-next-step-card` `[slot='body']` at 320 px and 200 % text). The alert was 123 px wide there, and "Nicht eingetragen" ran 111.4 px past the alert box (EN "Not registered" 87.5 px). Now no text leaves the alert in DE, EN or without `lang` (0 px; the page stays 320 px wide). When the space inside the border is below 16rem (alerts under 258 px at 100 % text, 514 px at 200 %), the alert uses a narrow layout like `lc-next-step-card`:
+- **`lc-alert` in a narrow container** (a German error in `lc-next-step-card` `[slot='body']` at 320 px and 200 % text). The alert was 123 px wide there, and "Nicht eingetragen" ran 111.4 px past the alert box (EN "Not registered" 87.5 px). Now no text leaves the alert in DE, EN or without `lang` (0 px; the page stays 320 px wide). When the space inside the border is below 16rem (alerts under 258 px at 100 % text, 514 px at 200 %), the alert uses a narrow layout like `lc-next-step-card`:
   - The icon shares the first row with the title. A title whose longest word doesn't fit beside the icon moves below it.
   - The message and the actions take the full width below, starting at the inner edge. Inline buttons, text links (3.12) and stacked actions (3.3) all line up there, and their labels break within the line.
   - The padding is one density step smaller (`--lc-density-padding-sm`: 12 px, 24 px at 200 %).
@@ -1784,7 +1784,7 @@ A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side n
 
 ### Added
 
-- Stories: Feedback/Alert "Narrow Container at 200 % Text (G-WL4)", "Narrow Layout (phone at 200 % text)", "Narrow Layout in a Side Column (100 % text)".
+- Stories: Feedback/Alert "Narrow Container at 200 % Text", "Narrow Layout (phone at 200 % text)", "Narrow Layout in a Side Column (100 % text)".
 
 ### Compatibility
 
@@ -1801,20 +1801,20 @@ A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side n
 
 ## [3.13.0] - 2026-10-25
 
-`lc-input` keeps its height when it shows an error, and the new `inverse` button variant gives a link button a visible boundary on the dark `lc-hero` bands (G-WL3, G-WL1; life-os website waitlist). No API breaks.
+`lc-input` keeps its height when it shows an error, and the new `inverse` button variant gives a link button a visible boundary on the dark `lc-hero` bands. No API breaks.
 
 ### Added
 
-- **`variant="inverse"` on `lc-button` and `a[lcButton]`** (G-WL1): a white pill with dark ink (`#0d353d`) and a white focus ring for dark, coloured or image backgrounds that don't follow the theme, such as the default `lc-hero` bands; the same in both themes. On the teal (`primary`) band, under the hero body's 85 % opacity at the band's light end: label 9.28:1, fill 3.62:1, ring 3.62:1 (hover 8.69 / 3.39, active 8.11 / 3.16). Before, no variant had a boundary there (every fill reached 1.00:1, the ring 1.00 light / 2.06 dark). It also passes on the neutral, info, accent-purple and accent-violet bands, not on secondary, success, warning, accent-orange or light backgrounds. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets the ink. In forced colours the border is `ButtonText` (`LinkText` on links) and the ring `Highlight`. With `size="lg"` (48.5 px), "Trag dich jetzt in die Warteliste ein" wraps onto two lines at 360 px (320 × 71 px) without horizontal scroll and stays on one from 1024 px.
-- Stories: Components/Button and Components/Button Link "Inverse (G-WL1)", Layout/Hero "Band Link (G-WL1)", Form/Input "Error Keeps the Height (G-WL3)".
+- **`variant="inverse"` on `lc-button` and `a[lcButton]`**: a white pill with dark ink (`#0d353d`) and a white focus ring for dark, coloured or image backgrounds that don't follow the theme, such as the default `lc-hero` bands; the same in both themes. On the teal (`primary`) band, under the hero body's 85 % opacity at the band's light end: label 9.28:1, fill 3.62:1, ring 3.62:1 (hover 8.69 / 3.39, active 8.11 / 3.16). Before, no variant had a boundary there (every fill reached 1.00:1, the ring 1.00 light / 2.06 dark). It also passes on the neutral, info, accent-purple and accent-violet bands, not on secondary, success, warning, accent-orange or light backgrounds. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets the ink. In forced colours the border is `ButtonText` (`LinkText` on links) and the ring `Highlight`. With `size="lg"` (48.5 px), a 37-character German label wraps onto two lines at 360 px (320 × 71 px) without horizontal scroll and stays on one from 1024 px.
+- Stories: Components/Button and Components/Button Link "Inverse", Layout/Hero "Band Link", Form/Input "Error Keeps the Height".
 
 ### Changed
 
-- **`lc-input`: the field container's error-state class is `input-invalid`** (was `input-error`, G-WL3). The message keeps `<p class="input-error">`, now documented as its stable class. CSS on `.input-container.input-error` must use `.input-container.input-invalid`.
+- **`lc-input`: the field container's error-state class is `input-invalid`** (was `input-error`). The message keeps `<p class="input-error">`, now documented as its stable class. CSS on `.input-container.input-error` must use `.input-container.input-invalid`.
 
 ### Fixed
 
-- **`lc-input` no longer grows when it shows an error** (G-WL3; life-os waitlist and the contact form's 422 answer). The container shared the message's class and took its `flex: 1`: xs 24 → 28, sm 32 → 35, md 40 → 42, lg 44 → 49 px. Now xs 24, sm 32, md 40, lg 44 px idle, in error and in error with focus (360 and 1280 px, light and dark). Border, focus outline, message colour, 12 px size and `role="alert"` are unchanged.
+- **`lc-input` no longer grows when it shows an error**. The container shared the message's class and took its `flex: 1`: xs 24 → 28, sm 32 → 35, md 40 → 42, lg 44 → 49 px. Now xs 24, sm 32, md 40, lg 44 px idle, in error and in error with focus (360 and 1280 px, light and dark). Border, focus outline, message colour, 12 px size and `role="alert"` are unchanged.
 
 ### Compatibility
 
@@ -1823,20 +1823,20 @@ A sidebar-first shell: `lc-app-shell navPlacement="full-height"` runs the side n
 
 ## [3.12.0] - 2026-10-25
 
-Contact form fields keep their ids, field errors under a summary stay quiet, the required `*` is decorative with one gap, and `lc-alert` takes a text link as its action (G-CF3, G-CF4, G-CF6, G-CF7, G-CF8; life-os website contact form). No API breaks.
+Contact form fields keep their ids, field errors under a summary stay quiet, the required `*` is decorative with one gap, and `lc-alert` takes a text link as its action. No API breaks.
 
 ### Added
 
-- **`controlId` on `lc-input` and `lc-textarea`** (G-CF4): the native control's id; the label `for`, `<id>-error`, `<id>-helper` (and `lc-input`'s `<id>-label`) and `aria-describedby` derive from it. An error summary can link to a field (`<a href="#contact-email">` focuses it), and prerendered pages are the same in every build: two builds of a consumer app gave a byte-identical page, and all 15 field ids were unchanged after hydration. Unset: `lc-input-<n>` / `lc-textarea-<n>` in creation order (`lc-input` ids no longer have a random part); the server keeps counting across prerendered routes, so set `controlId` on prerendered pages.
-- **`announceError`** on both (G-CF7), default `true`: `false` drops only `role="alert"` from the error; it stays visible and in `aria-describedby`, and the control keeps `aria-invalid`. Under an `lc-alert` error summary a 422 page now has one alert instead of three.
-- **`lc-alert`: a text link in `slot="action"`** (G-CF8), e.g. the address on a 503 / 429 page: `<a slot="action" href="mailto:…">` gets a 44 × 44 px target (was an inline link about 16 px high), link colour (≥ 4.78:1 light, ≥ 9.47:1 dark on all four variants), an underline (thicker on hover) and the focus ring. Inline it sits right of the text (up to half the row) and drops below it under 576 px of alert width; a long German address wraps without horizontal scroll at 360 px, also at 200 % text. `a[lcButton]` keeps its button look.
+- **`controlId` on `lc-input` and `lc-textarea`**: the native control's id; the label `for`, `<id>-error`, `<id>-helper` (and `lc-input`'s `<id>-label`) and `aria-describedby` derive from it. An error summary can link to a field (`<a href="#contact-email">` focuses it), and prerendered pages are the same in every build: two builds of a consumer app gave a byte-identical page, and all 15 field ids were unchanged after hydration. Unset: `lc-input-<n>` / `lc-textarea-<n>` in creation order (`lc-input` ids no longer have a random part); the server keeps counting across prerendered routes, so set `controlId` on prerendered pages.
+- **`announceError`** on both, default `true`: `false` drops only `role="alert"` from the error; it stays visible and in `aria-describedby`, and the control keeps `aria-invalid`. Under an `lc-alert` error summary a 422 page now has one alert instead of three.
+- **`lc-alert`: a text link in `slot="action"`**, e.g. the address on a 503 / 429 page: `<a slot="action" href="mailto:…">` gets a 44 × 44 px target (was an inline link about 16 px high), link colour (≥ 4.78:1 light, ≥ 9.47:1 dark on all four variants), an underline (thicker on hover) and the focus ring. Inline it sits right of the text (up to half the row) and drops below it under 576 px of alert width; a long German address wraps without horizontal scroll at 360 px, also at 200 % text. `a[lcButton]` keeps its button look.
 - Stories: Form/Input "Error Summary", "Required Asterisk"; Form/Textarea "Error without Alert Role"; Feedback/Alert "Link Action", "Link Action, Stacked". In "Error Summary" the links are `a[lcButton] variant="link"` (44 px targets).
 
 ### Changed
 
-- **The `*` of `lc-input` is decorative** (G-CF6): `aria-hidden`, no `aria-label`, as in `lc-textarea`. The field's name is its label ("E-Mail-Adresse", was "E-Mail-Adresse required"); the native `required` state is announced once, in the screen reader's language.
+- **The `*` of `lc-input` is decorative**: `aria-hidden`, no `aria-label`, as in `lc-textarea`. The field's name is its label ("E-Mail-Adresse", was "E-Mail-Adresse required"); the native `required` state is announced once, in the screen reader's language.
 - **One `*` gap**: 4 px (`--spacing-1`) in both fields at every size (was 5.69 px in `lc-input`, 3.69 px in `lc-textarea`), and the `*` can no longer wrap onto a line by itself.
-- `requiredAriaLabel` (both) is deprecated and has no effect (G-CF3; `lc-textarea` never used it). It is kept so bindings compile.
+- `requiredAriaLabel` (both) is deprecated and has no effect (`lc-textarea` never used it). It is kept so bindings compile.
 
 ### Fixed
 
@@ -1849,15 +1849,15 @@ Contact form fields keep their ids, field errors under a summary stay quiet, the
 
 ### Migration
 
-- life-os contact form: `controlId="contact-email"` / `"contact-message"` on the fields, `[announceError]="false"` under the summary, the address as `<a slot="action">` in the 503 / 429 alert; drop `requiredAriaLabel`.
+- In a contact form: `controlId="contact-email"` / `"contact-message"` on the fields, `[announceError]="false"` under the summary, the address as `<a slot="action">` in the 503 / 429 alert; drop `requiredAriaLabel`.
 
 ## [3.11.5] - 2026-10-23
 
-The remaining eight components name their controls with the text they show (AS-33 follow-up; axe-core 4.14 `label-content-name-mismatch`, WCAG 2.5.3 Label in Name). No API breaks.
+The remaining eight components name their controls with the text they show (axe-core 4.14 `label-content-name-mismatch`, WCAG 2.5.3 Label in Name). No API breaks.
 
 ### Fixed
 
-- **`lc-header` context button**: named `contextAriaLabel`, a comma and the label and name it shows: "Context info, Tenant Acme Corp" (was "Context info"); DE "Haushalt, Familie F.". The tooltip with the full name (`title`) moved from the button to the name text, so it no longer competes with the accessible name.
+- **`lc-header` context button**: named `contextAriaLabel`, a comma and the label and name it shows: "Context info, Customer Halmgrund Housing" (was "Context info"); DE "Kunde, Wohnbau Halmgrund". The tooltip with the full name (`title`) moved from the button to the name text, so it no longer competes with the accessible name.
 - **`lc-stepper` steps**: the description and the optional label are part of the name, "Step 2 of 3: Profile, Set up your profile" (was "Step 2 of 3: Profile", with the description as `aria-describedby`); DE "Schritt 2 von 4: Persönliche Angaben, Bitte geben Sie Ihre vollständige Anschrift ein". The step number is drawn by CSS from `data-step`, so it is no longer text inside the button.
 - **`lc-pagination` with localised labels**: "Vorherige Seite, Zurück" / "Nächste Seite, Weiter" (was "Vorherige Seite" / "Nächste Seite"). The English defaults are unchanged ("Previous page" already contains "Previous").
 - **`lc-calendar` week view**: each column header is named with its visible label plus the day's month and year, "Mo., 19. Oktober 2026" (was "Montag, 19. Oktober 2026"); en-US "19 Mon October 2026" (was "Monday, October 19, 2026"). A week across two months names each day with its own month. Month and day views are unchanged.
@@ -1875,40 +1875,40 @@ The remaining eight components name their controls with the text they show (AS-3
 - `lc-stepper` buttons no longer have `aria-describedby`; in prerendered HTML the number is `<span class="lc-stepper__number" data-step="1">` without text.
 - `lc-accordion` rich headers: the label (`ariaLabel` or `title`) now starts the name and the template's text follows. If your label only repeats the template ("Item one" over "Item One …"), the name stutters ("Item one, Item One Complete 12:04"); remove the label, or keep only context the template doesn't show ("Pipeline run"). The 3.11.4 docs advised setting one on every `lcAccordionHeader`.
 - In your own `lcAccordionHeader` template, put `&ngsp;` between text elements (Angular removes plain whitespace between tags), or the name runs the parts together ("Item OneComplete").
-- No known axe-core 4.14 `label-content-name-mismatch` hits remain in the kit. The 31 stories that failed at 1280 px before (23 at 360 px) are listed per story in the request's `tmp/015/axe-baseline-1280-light.log` (`out`, `label-content-name-mismatch:<n>`); after, the same sweep reports none.
+- No known axe-core 4.14 `label-content-name-mismatch` hits remain in the kit. The 31 stories that failed at 1280 px before (23 at 360 px) pass now: the same sweep reports none.
 - New internal entry `@lifecorner/angular-ui-kit/internal/a11y` (used by the components, not public API).
 
 ### Migration
 
-- None required. life-os uses none of these components; elsewhere, update exact-name assertions as above.
+- None required. Update exact-name assertions as above.
 
 ## [3.11.4] - 2026-10-23
 
-The avatar account button is named with the initials it shows (AS-33; life-os app shell, axe-core 4.14). No API breaks.
+The avatar account button is named with the initials it shows (axe-core 4.14). No API breaks.
 
 ### Fixed
 
-- **`lc-header` `userMenuTrigger="avatar"`: the button's name contains its initials** (AS-33, WCAG 2.5.3 Label in Name): it is named `userMenuAriaLabel`, a comma and the initials the avatar shows, "Menü für Johanna Müller, JM" / "Menu for Johanna Müller, JM" (was "Menü für Johanna Müller", which axe-core 4.14 fails as `label-content-name-mismatch`, now under `wcag21a`). Voice-control users can say "JM"; screen readers announce the person's name once, purpose first. Nothing is appended for the "?" of a missing name or when the label already holds the initials as a word ("Menu for Al Lee"); an empty label gives the initials alone. The name is the same with a photo, loaded or broken, and is in the prerendered HTML.
+- **`lc-header` `userMenuTrigger="avatar"`: the button's name contains its initials** (WCAG 2.5.3 Label in Name): it is named `userMenuAriaLabel`, a comma and the initials the avatar shows, "Menü für Nora Castellan, NC" / "Menu for Nora Castellan, NC" (was "Menü für Nora Castellan", which axe-core 4.14 fails as `label-content-name-mismatch`, now under `wcag21a`). Voice-control users can say "NC"; screen readers announce the person's name once, purpose first. Nothing is appended for the "?" of a missing name or when the label already holds the initials as a word ("Menu for Al Lee"); an empty label gives the initials alone. The name is the same with a photo, loaded or broken, and is in the prerendered HTML.
 - **Header and menu icons are decorative** (`svg-img-alt`, WCAG 1.1.1): the hamburger, theme, user and chevron icons of `lc-header` and the item icons of `lc-menu` are `aria-hidden` instead of unnamed `<svg role="img">`.
 - axe-core 4.14.0 on the header stories (both triggers, EN and DE, menu open, light and dark, 360 and 1280 px): 0 violations in 24 runs; the kit's tests now run axe-core 4.14 on the header.
 
 ### Compatibility
 
 - No API breaks: same inputs, outputs and exports; only the avatar trigger's `aria-label` and the icons' ARIA attributes change, and 126 of 132 header, app-shell, avatar, list and chat screenshots are identical (the other 6 differ in the chat story's clock times). The icon trigger's name is unchanged. Queries on the start of the name keep matching (`/^Menü für/`, `startsWith('Menu for ')`); exact-name checks need `, <initials>`.
-- Still failing axe-core 4.14's `label-content-name-mismatch` (follow-up): `lc-header`'s context button, `lc-stepper` steps, `lc-pagination` with localised labels, `lc-calendar` week columns, the `lc-rich-text-editor` toolbar, `lc-gallery` items, `lc-accordion` rich headers, the `lc-file-upload` drop zone. None holds an `lc-avatar`; life-os uses none of them.
+- Still failing axe-core 4.14's `label-content-name-mismatch` (follow-up): `lc-header`'s context button, `lc-stepper` steps, `lc-pagination` with localised labels, `lc-calendar` week columns, the `lc-rich-text-editor` toolbar, `lc-gallery` items, `lc-accordion` rich headers, the `lc-file-upload` drop zone. None holds an `lc-avatar`.
 
 ### Migration
 
-- life-os: lift the `@axe-core/playwright` 4.14 hold with this bump; update exact-name assertions (`shell.de.spec.ts:420`) to `…, <initials>`.
+- If you held `@axe-core/playwright` back at 4.13, lift the hold with this bump; update exact-name assertions to `…, <initials>`.
 
 ## [3.11.3] - 2026-10-23
 
-Edu's "comforts" pose looks worried instead of angry (G-42; life-os website v0, the 404). No API breaks.
+Edu's "comforts" pose looks worried instead of angry. No API breaks.
 
 ### Fixed
 
-- **`lc-character pose="comforts"` (Tröstet) is worried, no longer angry** (G-42): the inner ends of both brows now sit 3 units above the outer ends (in 3.11.2 they sat 1.5 units below, so the brows sloped down toward the centre and, with the down-turned mouth, Edu frowned on the website 404). The mouth is a soft curve that dips 0.6 units (it rose 0.6 before). After the −8° head tilt the inner ends sit 4.0 (left) and 1.9 (right) units above the outer ends, 3.9 / 1.8 px at 96 px. The tilt, the reaching arm, the eyes, the colours and the box are unchanged; the dark drawing follows the rule, and `CHARACTER_SVG.comforts` / `CHARACTER_SVG_COMFORTS` carry the new drawing. Contrast is unchanged (brows and mouth `#0c1722` on the head: 2.91 light, 9.56 dark).
-- **No pose frowns** (G-42): all 14 poses were checked. Only `comforts`, `discovered` (both brows raised) and `connection-paused` (one brow arched, "hm?") draw brows, and only `comforts` broke the rule; a test now checks every drawing, light and dark.
+- **`lc-character pose="comforts"` (Tröstet) is worried, no longer angry**: the inner ends of both brows now sit 3 units above the outer ends (in 3.11.2 they sat 1.5 units below, so the brows sloped down toward the centre and, with the down-turned mouth, Edu frowned). The mouth is a soft curve that dips 0.6 units (it rose 0.6 before). After the −8° head tilt the inner ends sit 4.0 (left) and 1.9 (right) units above the outer ends, 3.9 / 1.8 px at 96 px. The tilt, the reaching arm, the eyes, the colours and the box are unchanged; the dark drawing follows the rule, and `CHARACTER_SVG.comforts` / `CHARACTER_SVG_COMFORTS` carry the new drawing. Contrast is unchanged (brows and mouth `#0c1722` on the head: 2.91 light, 9.56 dark).
+- **No pose frowns**: all 14 poses were checked. Only `comforts`, `discovered` (both brows raised) and `connection-paused` (one brow arched, "hm?") draw brows, and only `comforts` broke the rule; a test now checks every drawing, light and dark.
 
 ### Compatibility
 
@@ -1917,27 +1917,27 @@ Edu's "comforts" pose looks worried instead of angry (G-42; life-os website v0, 
 
 ### Migration
 
-- life-os website: switch the 404 figure back from `shows-the-way` to `comforts` and drop the `G-42` label. Update the brand copy `docs/brand/character/comforts-light.svg` from the kit: the kit file is now the source for this pose.
+- An error page that avoided `comforts` can use it again. If you keep a copy of the drawing, update it from the kit: the kit file is the source for this pose.
 
 ## [3.11.2] - 2026-10-23
 
-Intrinsic image size for lc-logo and lc-avatar, lazy loading for lc-character and lc-avatar, and buttons that no longer grow on load (G-38, G-39, G-40, G-41; life-os website v0). No API breaks.
+Intrinsic image size for lc-logo and lc-avatar, lazy loading for lc-character and lc-avatar, and buttons that no longer grow on load. No API breaks.
 
 ### Added
 
-- **`loading` on `lc-character`** (G-39, `'eager' | 'lazy'`, default `'eager'`, type `CharacterLoading`): `lazy` writes `loading="lazy"` on every drawing, for Edu below the fold such as on the horizon. In `colorMode="auto"` the browser then fetches only the drawing of the current theme. `eager` writes no attribute, as before.
-- **`loading` on `lc-avatar`** (G-40, same values, type `AvatarLoading`): `lazy` writes `loading="lazy"` on the image, for an avatar below the fold (the person card). The initials still replace an image that fails.
-- **`srcWidth` / `srcHeight` and `emblemSrcWidth` / `emblemSrcHeight` on `lc-logo`** (G-38, default unset): the intrinsic size of your own `src` / `darkSrc` and `emblemSrc` / `darkEmblemSrc` files, written as the `<img>` `width` / `height` when both of a pair are set (`srcWidth="160"` works too). Without them a custom logo has no size attributes, as before.
+- **`loading` on `lc-character`** (`'eager' | 'lazy'`, default `'eager'`, type `CharacterLoading`): `lazy` writes `loading="lazy"` on every drawing, for Edu below the fold such as on the horizon. In `colorMode="auto"` the browser then fetches only the drawing of the current theme. `eager` writes no attribute, as before.
+- **`loading` on `lc-avatar`** (same values, type `AvatarLoading`): `lazy` writes `loading="lazy"` on the image, for an avatar below the fold (the person card). The initials still replace an image that fails.
+- **`srcWidth` / `srcHeight` and `emblemSrcWidth` / `emblemSrcHeight` on `lc-logo`** (default unset): the intrinsic size of your own `src` / `darkSrc` and `emblemSrc` / `darkEmblemSrc` files, written as the `<img>` `width` / `height` when both of a pair are set (`srcWidth="160"` works too). Without them a custom logo has no size attributes, as before.
 
 ### Fixed
 
-- **Built-in `lc-logo` images carry `width` and `height`** (G-38): the lockup 485 × 100 (the file's own size) at every size, the emblem the size's px squared (24, 32, 48, 64, 96), on the light and the dark image. The browser now reserves the logo's box before the SVG arrives: pending box = loaded box at every size (lockup 116.391 / 155.188 / 232.797 / 310.391 / 465.594 × 24 / 32 / 48 / 64 / 96 px; before, it was 0 px wide until the file loaded). The loaded logo is the same size as in 3.11.1 (360 / 1280 px, light and dark), also inside `lc-header`.
-- **`lc-avatar` images carry `width` and `height`** (G-40): the size's px (xs 24, sm 32, md 40, lg 48, xl 64). CSS still sizes the circle, so the rendered avatar is unchanged; at 200 % text the box grows and the attributes only give the 1:1 ratio.
-- **`.btn` animates only `color`, `background-color`, `border-color` and `box-shadow`** (G-41), 150 ms ease-in-out as before. With `transition: all`, the first layout inside `lc-next-step-card` animated padding and font size, so the CTAs grew for 150 ms and the page height depended on timing (measured in 3.11.1: the card at 360 px still 216.38 px high in the first frame of a 242.38 px layout, +26 px over 150 ms). Now the first frame equals the frame 500 ms later (0 px) at 360 / 1024 / 1280 px, German and English. Hover, active and the shadow still animate.
+- **Built-in `lc-logo` images carry `width` and `height`**: the lockup 485 × 100 (the file's own size) at every size, the emblem the size's px squared (24, 32, 48, 64, 96), on the light and the dark image. The browser now reserves the logo's box before the SVG arrives: pending box = loaded box at every size (lockup 116.391 / 155.188 / 232.797 / 310.391 / 465.594 × 24 / 32 / 48 / 64 / 96 px; before, it was 0 px wide until the file loaded). The loaded logo is the same size as in 3.11.1 (360 / 1280 px, light and dark), also inside `lc-header`.
+- **`lc-avatar` images carry `width` and `height`**: the size's px (xs 24, sm 32, md 40, lg 48, xl 64). CSS still sizes the circle, so the rendered avatar is unchanged; at 200 % text the box grows and the attributes only give the 1:1 ratio.
+- **`.btn` animates only `color`, `background-color`, `border-color` and `box-shadow`**, 150 ms ease-in-out as before. With `transition: all`, the first layout inside `lc-next-step-card` animated padding and font size, so the CTAs grew for 150 ms and the page height depended on timing (measured in 3.11.1: the card at 360 px still 216.38 px high in the first frame of a 242.38 px layout, +26 px over 150 ms). Now the first frame equals the frame 500 ms later (0 px) at 360 / 1024 / 1280 px, German and English. Hover, active and the shadow still animate.
 
 ### Compatibility
 
-- No API breaks. A patch by the owner's decision (2026-10-23), although it adds optional inputs. All 516 logo, avatar, avatar-group, character, button, button-link, next-step-card, header and sidenav screenshots (360 / 1024 / 1280, light and dark) are identical to 3.11.1.
+- No API breaks. Released as a patch, although it adds optional inputs. All 516 logo, avatar, avatar-group, character, button, button-link, next-step-card, header and sidenav screenshots (360 / 1024 / 1280, light and dark) are identical to 3.11.1.
 - New default markup: built-in `lc-logo` images and every `lc-avatar` image now have `width` / `height`; `lc-character` and `lc-avatar` have no `loading` attribute unless you set `lazy`. A test that pins the exact attribute list of these images sees the two new attributes. `lc-character` and `lc-avatar` now bind the image source as an attribute after `loading` (same URL sanitisation), so a lazy image is never requested before the browser knows it is lazy.
 - Buttons: the focus outline, the disabled / loading opacity, padding and font size now change at once instead of fading over 150 ms.
 - `lc-header` and `lc-sidenav` don't forward the four logo size inputs (built-in logos in them are sized), and `lc-avatar-group` and the header avatars don't forward `loading`; ask for a follow-up if you need either.
@@ -1945,16 +1945,16 @@ Intrinsic image size for lc-logo and lc-avatar, lazy loading for lc-character an
 
 ### Migration
 
-- life-os website: drop the page-level `G-41` rule (`transition: none` on the CTA buttons). Set `loading="lazy"` on Edu above the horizon and on the how-we-build person card's avatar; a custom logo gets `srcWidth` / `srcHeight` (and the emblem pair) from its file.
+- Drop a page-level `transition: none` on the CTA buttons. Set `loading="lazy"` on figures and avatars below the fold; a custom logo gets `srcWidth` / `srcHeight` (and the emblem pair) from its file.
 
 ## [3.11.1] - 2026-10-22
 
-lc-icon under a strict style CSP, and lc-footer sections at 320 px with 200 % text (G-37, G-36; life-os website v0). No API breaks.
+lc-icon under a strict style CSP, and lc-footer sections at 320 px with 200 % text. No API breaks.
 
 ### Fixed
 
-- **`lc-icon` renders no `style` attribute** (G-37): the box size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the default colour from the stylesheet (`color: inherit`), so icons render under `style-src 'self'` without `unsafe-inline` or hashes, as the life-os website ships. Before, every prerendered icon carried `style="width: 24px; height: 24px;"` on its box and `style="color: currentcolor;"` on its svg, which that CSP blocks. Prerendered pages of the consumer check (Angular 21 and 22): 29 icons on the broad page and every icon of the bundled set without `style=`; after hydration still none, boxes 24 × 24. Size and colour are unchanged (the icon takes its parent's text colour in both themes, CanvasText or LinkText in forced colours); 464 of 472 icon, next-step-card, empty-state, document-viewer, kanban, header and footer screenshots are identical to 3.11.0 (the 8 others show a random image).
-- **`lc-footer` sections fit at 320 px with 200 % text** (G-36, WCAG 1.4.10): the column minimum is `min(10rem, 100%)`, so the sections stack in one 224 px column instead of a 320 px (10rem) column that scrolled the page sideways; a word wider than the column breaks inside the word ("Datenschutzerklärung"). Put a soft hyphen (U+00AD) into a compound to choose where. From 10rem up the columns are as before (1024 / 1280: 212 / 276 px × 4).
+- **`lc-icon` renders no `style` attribute**: the box size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the default colour from the stylesheet (`color: inherit`), so icons render under `style-src 'self'` without `unsafe-inline` or hashes. Before, every prerendered icon carried `style="width: 24px; height: 24px;"` on its box and `style="color: currentcolor;"` on its svg, which that CSP blocks. Prerendered pages of the consumer check (Angular 21 and 22): 29 icons on the broad page and every icon of the bundled set without `style=`; after hydration still none, boxes 24 × 24. Size and colour are unchanged (the icon takes its parent's text colour in both themes, CanvasText or LinkText in forced colours); 464 of 472 icon, next-step-card, empty-state, document-viewer, kanban, header and footer screenshots are identical to 3.11.0 (the 8 others show a random image).
+- **`lc-footer` sections fit at 320 px with 200 % text** (WCAG 1.4.10): the column minimum is `min(10rem, 100%)`, so the sections stack in one 224 px column instead of a 320 px (10rem) column that scrolled the page sideways; a word wider than the column breaks inside the word ("Datenschutzerklärung"). Put a soft hyphen (U+00AD) into a compound to choose where. From 10rem up the columns are as before (1024 / 1280: 212 / 276 px × 4).
 
 ### Compatibility
 
@@ -1963,22 +1963,22 @@ lc-icon under a strict style CSP, and lc-footer sections at 320 px with 200 % te
 
 ### Migration
 
-- life-os website: drop the `G-36` page-level footer rule; the G-37 build check needs no change.
+- A page-level rule that worked around the footer can go.
 
 ## [3.11.0] - 2026-10-22
 
-Reflow at 200 % text on a phone for life-os's sign-in, Today and Household pages (AS-30 (2), AS-32, SI-15; WCAG 1.4.4, 1.4.10). No API breaks.
+Reflow at 200 % text on a phone for sign-in, overview and detail pages (WCAG 1.4.4, 1.4.10). No API breaks.
 
 ### Added
 
-- **`wrap` on `lc-badge`** (SI-15, default `false`): a sentence-like label wraps onto centred lines instead of running out of its container. The fixed height becomes a minimum height, lines are 1.25 high, and the badge is never wider than its container. With `rounded`, the corners keep the one-line pill radius (md: 14 px), so a second line isn't clipped. "Geschlossene Beta, nur mit Einladung" at 320 px / 200 % text: 288 px wide in a 288 px column, 2 lines, 91 px high. A label that fits looks as before (same width and height).
+- **`wrap` on `lc-badge`** (default `false`): a sentence-like label wraps onto centred lines instead of running out of its container. The fixed height becomes a minimum height, lines are 1.25 high, and the badge is never wider than its container. With `rounded`, the corners keep the one-line pill radius (md: 14 px), so a second line isn't clipped. "Geschlossene Beta, nur mit Einladung" at 320 px / 200 % text: 288 px wide in a 288 px column, 2 lines, 91 px high. A label that fits looks as before (same width and height).
 - **CSS hook `--lc-btn-overflow-wrap`** on `lc-button` and `a[lcButton]` (default `break-word`): `anywhere` lets a one-word label wider than its line break inside the word. Set it on wrapping rows and columns; in a non-wrapping row a one-word button would shrink with its neighbours ("Bearbeiten" 116.7 → 93.8 px), which is why it isn't the default.
 
 ### Fixed
 
-- **`lc-page-header` titles stay on screen** (AS-30): the title uses `overflow-wrap: anywhere`, so a word wider than the whole line breaks after hyphenation was tried. At 320 px / 200 % text "Hallo, Johanna-Friederike" (+38 px) and "Household" (+5 px) no longer overflow; the actions are never wider than the row and wrap below the title.
-- **Footer links and page-header actions stay inside** (AS-30): `lc-footer`'s bottom row, the page-header actions and the narrow next-step-card actions set `--lc-btn-overflow-wrap: anywhere`. A `link`/`lg` "Datenschutz" at 320 px / 200 % ran from x 8 to 312; it now spans the footer's 48–272 on two lines, with the focus ring at 45–275.
-- **`lc-next-step-card` never breaks a title word** (AS-32): below 30rem of card width the card is a wrapping row; when icon, gap and the title's longest word don't fit, the title moves below the icon at full width. "Nichts zu tun" at 360 px / 200 %: 216 px wide under the 96 px icon (it was 92 px beside it and broke inside "Nichts").
+- **`lc-page-header` titles stay on screen**: the title uses `overflow-wrap: anywhere`, so a word wider than the whole line breaks after hyphenation was tried. At 320 px / 200 % text a greeting with a 25-character name (+38 px) and a nine-letter title (+5 px) no longer overflow; the actions are never wider than the row and wrap below the title.
+- **Footer links and page-header actions stay inside**: `lc-footer`'s bottom row, the page-header actions and the narrow next-step-card actions set `--lc-btn-overflow-wrap: anywhere`. A `link`/`lg` "Datenschutz" at 320 px / 200 % ran from x 8 to 312; it now spans the footer's 48–272 on two lines, with the focus ring at 45–275.
+- **`lc-next-step-card` never breaks a title word**: below 30rem of card width the card is a wrapping row; when icon, gap and the title's longest word don't fit, the title moves below the icon at full width. "Nichts zu tun" at 360 px / 200 %: 216 px wide under the 96 px icon (it was 92 px beside it and broke inside "Nichts").
 
 ### Compatibility
 
@@ -1987,36 +1987,36 @@ Reflow at 200 % text on a phone for life-os's sign-in, Today and Household pages
 
 ### Migration
 
-- life-os: in `auth-layout.component.ts` remove the SI-15 rule (white-space, height, text-align, line-height on `.lc-auth-title > lc-badge .lc-badge`) and set `[wrap]="true"` on the closed-beta badge; remove `overflow-wrap: anywhere` from the AS-30 H1 rule (`text-align: center` is SI-12). In `shell.component.css`, remove `max-width` and `overflow-wrap` from `.footer__bottom > a`; the padding rule stays yours.
+- Remove your own wrap rules on `.lc-badge` (white-space, height, text-align, line-height) and set `[wrap]="true"` on a long badge; remove `overflow-wrap: anywhere` from a page title. In a footer, remove `max-width` and `overflow-wrap` from `.footer__bottom > a`; the padding rule stays yours.
 
 ## [3.10.1] - 2026-10-21
 
-The signed-in shell at 200 % text on a phone (AS-31; life-os Today and household, U1). No API breaks.
+The signed-in shell at 200 % text on a phone. No API breaks.
 
 ### Fixed
 
-- **`lc-header` no longer covers its brand** (AS-31): the end content (end slot, theme button, context, account menu) is one group that takes the end of a second row when it doesn't fit beside the logo and the title's longest word. At 200 % text, 320 / 360 px: brand and account trigger never overlap (the wordmark ran 72.6 / 32.6 px under the avatar), the subtitle shows 168 / 208 px before "…" (was 40 / 80), and a signed-out header no longer widens the page (+10.8 px at 320). Focus order unchanged.
-- **`lc-bottom-nav` labels no longer overlap or run together** at large text: their 8 px reach into neighbouring columns turns into a 4 px gutter from 150 % text, so at 200 % neighbouring labels keep at least 4.6 px apart (they overlapped by 8 px). Labels wrap with `overflow-wrap: anywhere` and hyphenate by `lang`; the pill fits a 54 px column (five floating items at 320 px). Item content is top-aligned, so every icon pill sits on one line even when labels wrap to different line counts (they were up to 48 px apart). The bar itself never widened the page: AS-31's +19 / +59 px is page-wide horizontal overflow on the app side (T387), which moves a fixed bar.
+- **`lc-header` no longer covers its brand**: the end content (end slot, theme button, context, account menu) is one group that takes the end of a second row when it doesn't fit beside the logo and the title's longest word. At 200 % text, 320 / 360 px: brand and account trigger never overlap (the wordmark ran 72.6 / 32.6 px under the avatar), the subtitle shows 168 / 208 px before "…" (was 40 / 80), and a signed-out header no longer widens the page (+10.8 px at 320). Focus order unchanged.
+- **`lc-bottom-nav` labels no longer overlap or run together** at large text: their 8 px reach into neighbouring columns turns into a 4 px gutter from 150 % text, so at 200 % neighbouring labels keep at least 4.6 px apart (they overlapped by 8 px). Labels wrap with `overflow-wrap: anywhere` and hyphenate by `lang`; the pill fits a 54 px column (five floating items at 320 px). Item content is top-aligned, so every icon pill sits on one line even when labels wrap to different line counts (they were up to 48 px apart). The bar itself never widened the page: A page that is +19 / +59 px too wide moves a fixed bar; fix the page.
 - **`lc-app-shell` keeps the bar's real height free**: at least 112 px plus the inset, the bar's height plus 40 px when it grows (measured in the browser). At 200 % with five German items the last block now ends 38 px above the bar (it was covered by 69.6 px). With `horizon` the land grows by what the bar is taller than 72 px.
 
 ### Compatibility
 
 - No API breaks. At 100 % text, 184 of 192 header, bar and shell screenshots are pixel-identical to 3.10.0. Changed: a header whose title ran into its end items now wraps them (FullFeatured, TranslatedLabels at 360 px), the horizon's land grows under a bar with two-line labels (+12 px), and in a bar whose labels wrap to different line counts the pills move up into one line (one-line bars are unchanged).
-- The header's end content (end slot, theme button, context, account menu) now sits in `div.lc-header__end`. A child selector such as `.lc-header > [slot='end']` no longer matches; use `.lc-header__end > [slot='end']` or a descendant selector (life-os: `shell.component.css`).
+- The header's end content (end slot, theme button, context, account menu) now sits in `div.lc-header__end`. A child selector such as `.lc-header > [slot='end']` no longer matches; use `.lc-header__end > [slot='end']` or a descendant selector.
 - Before JavaScript (prerendering) the clearance is 112 px plus the inset, as before; `--lc-app-shell-bottom-clearance` still wins.
 
 ### Migration
 
-- life-os: remove the AS-30 header interims (`shell.component.css`, `auth-layout`: brand `flex: 1 1 0` and the wrap rules); a zero brand basis keeps the end group from wrapping.
+- Remove interim header rules (brand `flex: 1 1 0` and wrap rules); a zero brand basis keeps the end group from wrapping.
 
 ## [3.10.0] - 2026-10-21
 
-`lc-textarea` posts and pre-fills without JavaScript, for life-os's contact form (G-CF1, G-CF3; website-contact-form §7). No API breaks.
+`lc-textarea` posts and pre-fills without JavaScript, for a contact form. No API breaks.
 
 ### Added
 
-- **`name` and `value` on `lc-textarea`** (G-CF1, blocking for the life-os contact form, spec 002): `name` sets the native `name` (unset = no attribute), so a plain `<form method="post">` sends the message without JavaScript. `value` is a model (`[value]` / `[(value)]`) and is written into the prerendered `<textarea>`, so the server's 422/429/503 pages keep the visitor's text. Text is escaped (`<`, `&`, `</textarea>` stay text) and a leading line break survives: posted with JavaScript disabled as `message=%0D%0AErste+Zeile%0D%0A…`, identical after hydration, on Angular 21 and 22.
-- **`requiredIndicator`** (default `true`) and **`requiredAriaLabel`** (default `'required'`) on `lc-textarea`, as on `lc-input` (G-CF3). `false` hides the `*` and keeps `required` / `aria-required`. The `*` stays `aria-hidden`, so a screen reader says "required" once (the name stays the label, e.g. "Nachricht").
+- **`name` and `value` on `lc-textarea`**: `name` sets the native `name` (unset = no attribute), so a plain `<form method="post">` sends the message without JavaScript. `value` is a model (`[value]` / `[(value)]`) and is written into the prerendered `<textarea>`, so the server's 422/429/503 pages keep the visitor's text. Text is escaped (`<`, `&`, `</textarea>` stay text) and a leading line break survives: posted with JavaScript disabled as `message=%0D%0AErste+Zeile%0D%0A…`, identical after hydration, on Angular 21 and 22.
+- **`requiredIndicator`** (default `true`) and **`requiredAriaLabel`** (default `'required'`) on `lc-textarea`, as on `lc-input`. `false` hides the `*` and keeps `required` / `aria-required`. The `*` stays `aria-hidden`, so a screen reader says "required" once (the name stays the label, e.g. "Nachricht").
 
 ### Changed
 
@@ -2026,27 +2026,27 @@ The signed-in shell at 200 % text on a phone (AS-31; life-os Today and household
 
 - No API breaks. The default textarea renders the same attributes as 3.9; the 10 existing textarea stories are pixel-identical (60 of 60 screenshots).
 - `TextareaComponent.valueChange` is now typed `OutputRef<string>` (was `OutputEmitterRef<string>`). `subscribe()` and `outputToObservable()` work unchanged, and the template output `(valueChange)` is the same. Only an `.emit()` on the component from outside no longer compiles; that was never a supported use.
-- G-CF2 confirmed, no change: `lc-input`'s `value` is in the prerendered `value` attribute, escaped (`Anna &quot;Ann&quot; &amp; Co`), on Angular 21 and 22.
+- No change: `lc-input`'s `value` is in the prerendered `value` attribute, escaped (`Anna &quot;Ann&quot; &amp; Co`), on Angular 21 and 22.
 
 ### Migration
 
-- life-os: bind `name="message"` and `[value]` on the contact form's `lc-textarea`; no interim needed.
+- In a contact form, bind `name="message"` and `[value]` on `lc-textarea`; no interim needed.
 
 ## [3.9.0] - 2026-10-20
 
-The F1 shell's review gaps from life-os (app-shell 7.1): slimmer horizon land, the footer on it without overrides, Edu on the shell's horizon, a 20 px second title, flush links and a container-driven skeleton height. No API breaks.
+The app shell, finer: slimmer horizon land, the footer on it without overrides, Edu on the shell's horizon, a 20 px second title, flush links and a container-driven skeleton height. No API breaks.
 
 ### Added
 
-- **`[shell-horizon-figure]` on `lc-app-shell`** (AS-29; life-os T365, 9 of 12 moments): Edu (`lc-character`, `<img alt="">`, `<picture>`, inline `<svg>`) on the shell's horizon line, placed like `.lc-horizon__figure` (64 · 96 · 128 px, 16 / 24 px left of the sun, feet on the line). The horizon is now `aria-hidden="true"`.
-- **The shell footer on the land** (LK-12; T367): with `horizon`, `[shell-footer]` takes a row of its own below the horizon in `--color-land-3`, so the land grows by the footer: 245 / 150.5 / 158.5 px at 360 / 1024 / 1280 with a compact two-link footer, no `--lc-horizon-land` override. Footer links 6.03:1 light, 11.70:1 dark.
-- **`size="secondary"` on `lc-page-header`** (AS-25; the bilingual error page 6.9): a 20 px title (line 25 px) with the `compact` spacing, at `level` 1–3. Replaces the `--font-size-lg` interim pixel for pixel.
-- **`flush` on `lc-button` and `a[lcButton]`** (AS-26; account settings, sign-in): a `variant="link"` button without inline padding, the label at the content edge (48 px narrower at `lg`), height kept (46.5 px), at least 44 × 44 px. For a link at the end edge of a row (the code page's "Anders anmelden" with `justify="between"`), the CSS hook `--lc-btn-flush-align: end` (default `start`) puts the label and every wrapped line at that edge: both lines end at the row's edge at 360 px, where they stopped 84 / 62 px short before. It inherits, so set it on the link, the `lc-button` host or an ancestor. Replaces `padding-inline: 0` and `::ng-deep .btn`.
-- **`--lc-skeleton-height`** (AS-27; Today's tile skeletons, T358): the fill's height from CSS (container query, `cqi`), winning over `height`: tiles 88 px across, 59 px stacked below 21.5rem.
+- **`[shell-horizon-figure]` on `lc-app-shell`**: Edu (`lc-character`, `<img alt="">`, `<picture>`, inline `<svg>`) on the shell's horizon line, placed like `.lc-horizon__figure` (64 · 96 · 128 px, 16 / 24 px left of the sun, feet on the line). The horizon is now `aria-hidden="true"`.
+- **The shell footer on the land**: with `horizon`, `[shell-footer]` takes a row of its own below the horizon in `--color-land-3`, so the land grows by the footer: 245 / 150.5 / 158.5 px at 360 / 1024 / 1280 with a compact two-link footer, no `--lc-horizon-land` override. Footer links 6.03:1 light, 11.70:1 dark.
+- **`size="secondary"` on `lc-page-header`** (a bilingual error page): a 20 px title (line 25 px) with the `compact` spacing, at `level` 1–3. Replaces the `--font-size-lg` interim pixel for pixel.
+- **`flush` on `lc-button` and `a[lcButton]`** (account settings, sign-in): a `variant="link"` button without inline padding, the label at the content edge (48 px narrower at `lg`), height kept (46.5 px), at least 44 × 44 px. For a link at the end edge of a row (the code page's "Anders anmelden" with `justify="between"`), the CSS hook `--lc-btn-flush-align: end` (default `start`) puts the label and every wrapped line at that edge: both lines end at the row's edge at 360 px, where they stopped 84 / 62 px short before. It inherits, so set it on the link, the `lc-button` host or an ancestor. Replaces `padding-inline: 0` and `::ng-deep .btn`.
+- **`--lc-skeleton-height`** (skeletons of tiles): the fill's height from CSS (container query, `cqi`), winning over `height`: tiles 88 px across, 59 px stacked below 21.5rem.
 
 ### Changed
 
-- **`.lc-horizon` land from 1024 px** (LK-12): 72 · 80 · 96 · 128 px at 1024 · 1280 · 1440 · 1920 (was 100 · 120 · 140 · 184). Phone (112 px) and sun radii unchanged.
+- **`.lc-horizon` land from 1024 px**: 72 · 80 · 96 · 128 px at 1024 · 1280 · 1440 · 1920 (was 100 · 120 · 140 · 184). Phone (112 px) and sun radii unchanged.
 
 ### Compatibility
 
@@ -2054,18 +2054,16 @@ The F1 shell's review gaps from life-os (app-shell 7.1): slimmer horizon land, t
 
 ### Migration
 
-- To keep 3.8's land: `--lc-horizon-land: 100px / 120px / 140px / 184px` from 1024 / 1280 / 1440 / 1920. In a shell with a footer, remove the footer's height from a `--lc-horizon-land` override. life-os can drop the interims labelled LK-12, AS-25, AS-26 and AS-27.
+- To keep 3.8's land: `--lc-horizon-land: 100px / 120px / 140px / 184px` from 1024 / 1280 / 1440 / 1920. In a shell with a footer, remove the footer's height from a `--lc-horizon-land` override. Interims for the shell's land, footer and figure can go.
 
 ## [3.8.0] - 2026-10-19
 
-Edu, the LifeCorner brand character, for the F1 app pages and the website
-(G-4). No API breaks.
+Edu, the LifeCorner brand character, as an image for app pages and websites. No API breaks.
 
 ### Added
 
-- **Edu's character poses** (G-4; life-os app-shell 7.2: offline, empty and done
-  pages, the horizon; website: Hallo on the band, calm at the page end, Tröstet
-  on the 404). 14 still poses (`hello`, `shows-the-way`, `happy`,
+- **Edu's character poses** (offline, empty and done pages, the horizon, a page
+  band, an error page). 14 still poses (`hello`, `shows-the-way`, `happy`,
   `welcomes-member`, `resting`, `in-his-corner`, `comforts`, `all-done`, `calm`,
   `connects`, `discovered`, `thinking`, `connection-paused`, `see-you`), each
   with a light and a dark drawing, 1.0 to 1.7 KB, 100 × 100:
@@ -2103,23 +2101,21 @@ Edu, the LifeCorner brand character, for the F1 app pages and the website
 
 ## [3.7.0] - 2026-10-17
 
-`lc-code-block`'s scrolling body is keyboard-reachable (life-os account
-settings, AS-21). No API breaks.
+`lc-code-block`'s scrolling body is keyboard-reachable. No API breaks.
 
 ### Added
 
-- **`regionLabel` on `lc-code-block`** (AS-21): the accessible name of the code
+- **`regionLabel` on `lc-code-block`**: the accessible name of the code
   region. Unset or empty, the block uses `filename`, then `language`. Set a
-  short, localised name that is unique on the page ("Befehl für Claude Code").
+  short, localised name that is unique on the page ("Befehl für das Terminal").
 - **`wrap` on `lc-code-block`**: long lines wrap (`pre-wrap`, breaking anywhere
   if needed) instead of scrolling. A 400-character command fits 360 px (13 rows);
   the line number stays on the first row. A wrapped body is no tab stop.
 
 ### Fixed
 
-- **A long line scrolls with the keyboard** (AS-21, WCAG 2.1.1). On the life-os
-  account-settings page (state B) a long `claude mcp add …` command scrolled
-  sideways with nothing focusable in it, and axe reported
+- **A long line scrolls with the keyboard** (WCAG 2.1.1). A long
+  command scrolled sideways with nothing focusable in it, and axe reported
   `scrollable-region-focusable` (serious). The body is now the block's only
   scroller and a tab stop after the copy button, with `role="region"` and a
   name, already in prerendered HTML; ←/→ scroll it. Focused, it shows an inset
@@ -2140,12 +2136,12 @@ settings, AS-21). No API breaks.
 
 ## [3.6.1] - 2026-10-17
 
-`lc-code-block` works under a Trusted Types CSP (life-os app shell, AS-20). No
+`lc-code-block` works under a Trusted Types CSP. No
 API breaks.
 
 ### Fixed
 
-- **`lc-code-block` renders under Trusted Types** (AS-20). Under
+- **`lc-code-block` renders under Trusted Types**. Under
   `require-trusted-types-for 'script'` it showed no code ("This document
   requires 'TrustedHTML' assignment"). The tokens are now `<span class="token-…">`
   elements and text nodes from the template: no `innerHTML`, no `DomSanitizer`,
@@ -2173,10 +2169,9 @@ API breaks.
 
 ## [3.6.0] - 2026-10-17
 
-Three gaps that block life-os feature F1 (the LifeCorner app shell, §7.1 of the
-app-shell concept; initial JS 186.9 kB gzip against a 150 kB budget): icons you
-bundle one by one (AS-17), a side navigation that phones never load (AS-18) and
-inline links that are underlined at rest (AS-19). Measured in the kit's F1-shaped
+A smaller first load for an app shell (one app stood at 186.9 kB gzip initial JS
+against a 150 kB budget): icons you bundle one by one, a side navigation that phones never load and
+inline links that are underlined at rest. Measured in the kit's
 consumer app (production build, gzip): 137.28 kB with 3.5.1, 129.00 kB with 25
 registered glyphs (-8.27 kB), 122.94 kB with the sidenav deferred as well
 (-6.06 kB more). No API breaks: every export of 3.5.1 stays, and an app that
@@ -2184,7 +2179,7 @@ changes nothing renders as before.
 
 ### Added
 
-- **Tree-shakable icons** (AS-17). Register the glyphs your app draws; only they
+- **Tree-shakable icons**. Register the glyphs your app draws; only they
   (plus the 31 the kit's own components render, listed in the **Bundle Size**
   docs) are in your initial JS. Registered glyphs render synchronously, also in
   prerendered HTML, with the same markup, sizes and `aria-*` as 3.5.1.
@@ -2213,7 +2208,7 @@ changes nothing renders as before.
   - The Trusted Types policy `lc-icon` and the strict SVG allow-list are
     unchanged; registered markup goes through the same builder, and markup you
     write yourself is not supported.
-- **`lc-sidenav-placeholder`** (AS-18), entry
+- **`lc-sidenav-placeholder`**, entry
   `@lifecorner/angular-ui-kit/sidenav-placeholder`: an inert skeleton (`inert`,
   `aria-hidden`, no landmark, no focusable) with the docked sidenav's boxes and
   its bindings, for the `@placeholder` of `@defer (on viewport)`. Below 1024 px
@@ -2225,7 +2220,7 @@ changes nothing renders as before.
 
 ### Fixed
 
-- **Inline links are underlined at rest** (AS-19, WCAG 1.4.1, axe
+- **Inline links are underlined at rest** (WCAG 1.4.1, axe
   `link-in-text-block`): `lc-button` and `a[lcButton]` with `inline` draw a 1 px
   underline (offset about 2 px), thicker on hover, also in forced colours. Line
   height stays at 72 px (EN) and 96 px (DE) for the sign-in paragraph at 360 px,
@@ -2292,20 +2287,20 @@ Follow-ups from the 3.5.0 review. Documentation only in the package; no API brea
 ### Fixed
 
 - **`lc-sidenav`: `activeRoute` says how routes are compared.** Routes are
-  compared as written, so give them as absolute paths (`'/household'`). With
+  compared as written, so give them as absolute paths (`'/projects'`). With
   `activeRoute` empty, a relative `route` (`'settings'`) never matches the
   router's path, while 3.4.1's `routerLinkActive` painted it. The JSDoc (and
-  with it the MCP), the docs table and the control now say so (AS-16).
+  with it the MCP), the docs table and the control now say so.
 - **`lc-icon` docs name the warning production logs.** Production logs
   `[lc-icon] Unknown icon "…"` only for a malformed name. A well-formed unknown
   name is requested once per page and logs `… could not be loaded (404)` or
-  `… returned non-SVG content`: search production logs for those (AS-15).
+  `… returned non-SVG content`: search production logs for those.
 
 ### Compatibility
 
 - The kit's consumer check builds Angular's defaults again on Angular 21.0,
   21, 22.0 and 22, so Angular 22's default incremental hydration (with its
-  event-dispatch script) is prerendered with the kit on every release. life-os's
+  event-dispatch script) is prerendered with the kit on every release. Stricter
   settings (`withNoIncrementalHydration()`, `inlineCritical: false`) are built
   separately for the Trusted Types browser check, which now runs in CI.
 - No API breaks. The only source change in the package is one JSDoc sentence
@@ -2313,8 +2308,7 @@ Follow-ups from the 3.5.0 review. Documentation only in the package; no API brea
 
 ## [3.5.0] - 2026-10-17
 
-Four gaps that block life-os feature F1 (the LifeCorner app: sign-in, Today,
-household, settings), from the app-shell concept's gap register (§7.1): a busy
+Four pieces for an app with sign-in, overview and settings pages: a busy
 page, icons under Trusted Types, secondary entry points with a smaller initial
 bundle, and one current item in the side navigation. Plus `mermaid` only for
 the apps that use `lc-markdown`. No API breaks: every export of 3.4.1 stays,
@@ -2322,14 +2316,14 @@ with the same name and kind, in `@lifecorner/angular-ui-kit`.
 
 ### Added
 
-- **Secondary entry points** (AS-15, AS-13; life-os ADR-0012 budget of
+- **Secondary entry points** (for a budget of
   150 kB gzip initial JS). Every component folder is its own entry,
   `@lifecorner/angular-ui-kit/<folder>`: 109 public entries, for example
   `import { IconComponent } from '@lifecorner/angular-ui-kit/icon'` or
   `import { AppShellComponent, AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell'`.
   Each entry is a separate module, so an app bundles only what it imports and
   a lazy route takes the kit parts only it uses into its own chunk. Measured
-  with an Angular 22 fixture (an F1 shell eager, charts, table, markdown and
+  with an Angular 22 fixture (an app shell eager, charts, table, markdown and
   modal on a lazy route): initial JS **839.0 → 581.9 kB raw, 226.1 → 161.6 kB
   gzip** (Angular CLI estimate 192.3 → 138.0 kB), the kit's part
   485.4 → 277.5 kB raw. `@lifecorner/angular-ui-kit` keeps working and
@@ -2340,31 +2334,31 @@ with the same name and kind, in `@lifecorner/angular-ui-kit`.
   `toast`, …).
 - **`@lifecorner/angular-ui-kit/icon-names`**: `ICON_NAMES` and
   `isValidIconName` (also still exported by the primary entry).
-- **`lc-app-page` `busy`** (AS-12, life-os Today): `aria-busy="true"` on the
+- **`lc-app-page` `busy`**: `aria-busy="true"` on the
   page's `<main>` while a skeleton stands in for the content, no attribute
   while `false` (default). No visual change. Screen readers may hold back
   changes inside a busy region, so an announced loading status belongs outside
-  `<main>`. Story *Layout / App Shell / Today (loading, busy page)*.
+  `<main>`. Story *Layout / App Shell / Overview (loading, busy page)*.
 
 ### Changed
 
-- **`lc-icon` works under Trusted Types** (AS-14; every life-os page with an
+- **`lc-icon` works under Trusted Types** (every page with an
   icon). Bundled icons go through one policy, **`lc-icon`**, created on the
   first icon render, that accepts only the kit's own SVG strings; there is no
   `bypassSecurityTrustHtml` and no `[innerHTML]` any more, so icons don't need
   `angular#unsafe-bypass`. Checked in Chromium under
   `require-trusted-types-for 'script'; trusted-types angular lc-icon`: 0
-  violations on the F1 pages and all 133 inline icons. If the CSP refuses the
+  violations on the tested pages and all 133 inline icons. If the CSP refuses the
   policy, bundled icons show the placeholder (with their size, colour and
   label) and the console says so once. The DOM is the same as in 3.4.1.
-- **Fetched icons are rebuilt from an allow-list** (AS-14): basic shapes
+- **Fetched icons are rebuilt from an allow-list**: basic shapes
   (`g`, `path`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `rect`,
   `text`) with paint and geometry attributes, node by node, without an HTML or
   XML parser. Scripts, event handlers, references (`href`, `url(…)`), a
   DOCTYPE, files over 32 KB or anything malformed drop the icon (placeholder
   and one warning naming the reason); `data-*`, `style`, `id` and similar are
   dropped silently. All 6,146 Tabler icons pass.
-- **Unknown icon names in production** (AS-15): production builds no longer
+- **Unknown icon names in production**: production builds no longer
   ship the ~5,000 names (19.8 kB gzip). They check a name by its form, request
   a well-formed unknown name **once per page**, and show the placeholder with
   one warning when the answer isn't an icon (404 included). Development builds
@@ -2378,14 +2372,14 @@ with the same name and kind, in `@lifecorner/angular-ui-kit`.
 
 ### Fixed
 
-- **`lc-sidenav` marks exactly one link as current** (AS-16; life-os Today and
-  household, WCAG 1.3.1 and 4.1.2). Angular's `routerLinkActive` removed
+- **`lc-sidenav` marks exactly one link as current** (WCAG 1.3.1
+  and 4.1.2). Angular's `routerLinkActive` removed
   `aria-current` after each navigation, so the start page (`/`) looked current
   but was never announced. The look and `aria-current="page"` now come from one
   rule: with `activeRoute` set, the first link whose `route` equals it; without
   it, the link matching the router URL's path, otherwise the longest route the
   path starts with (`/` only on `/`). Routes are compared as written, so give
-  them as absolute paths (`'/household'`). Changed edge cases: a router-matched
+  them as absolute paths (`'/projects'`). Changed edge cases: a router-matched
   link other than `activeRoute` no longer looks current; with `activeRoute`
   empty and several matches only the deepest one is current, and now
   announced. Story *Navigation / Sidenav / Router-matched current item*.
@@ -2415,7 +2409,7 @@ with the same name and kind, in `@lifecorner/angular-ui-kit`.
 
 ## [3.4.1] - 2026-10-16
 
-Two hyphenation fixes found while rendering the LifeCorner legal pages on a
+Two hyphenation fixes for legal texts on a
 360 px phone. No API breaks.
 
 ### Fixed
@@ -2442,8 +2436,8 @@ in 3.3.
 ### Added
 
 - **`lc-hero` for full-width page bands: `contentWidth` and a `[hero-media]`
-  slot** (G-13 of the life-os website concept; it blocks the LifeCorner
-  website build). Both optional; without them the hero renders as in 3.3.
+  slot** (for a website's page
+  bands). Both optional; without them the hero renders as in 3.3.
   - **`contentWidth`** (`HeroContentWidth`: `'full'` | `'lg'`, default
     `'full'`). With `'lg'` the background stays full-bleed and, from 1024 px,
     the content box is the `lc-container` `lg` page column: centred, at most
@@ -2481,13 +2475,13 @@ in 3.3.
 ## [3.3.0] - 2026-10-16
 
 The **LifeCorner Design System**: the kit's new name and brand (Edu and the
-LifeCorner lockup), and the F1 look **"Weite"** — a white sky, teal hairlines,
+LifeCorner lockup), and the look **"Weite"** — a white sky, teal hairlines,
 soft next-step cards, member colours, a page-title scale and a pure-CSS
-horizon, with a theme that follows the OS without a script. Plus the gaps the
-first LifeCorner screens (sign-in, Today, household, account settings) found
-in the kit: an app shell with a bottom bar and a docked right column, a "Sign
+horizon, with a theme that follows the OS without a script. Plus what an
+app's first screens (sign-in, overview, account settings) need:
+an app shell with a bottom bar and a docked right column, a "Sign
 in with Google" button, a radio group, a copy field, and a round of
-accessibility fixes. Gap IDs refer to the life-os UX concepts. No API breaks:
+accessibility fixes. No API breaks:
 the selectors, `LC_*` symbols and existing inputs stay; new inputs are
 optional and keep the 3.2 behaviour. Where the look or an accessibility fix
 changes what you see, *Changed* or *Fixed* says so.
@@ -2503,7 +2497,7 @@ changes what you see, *Changed* or *Fixed* says so.
 
 ### Renamed
 
-- **The package is `@lifecorner/angular-ui-kit`** (ADR-0035 of life-os).
+- **The package is `@lifecorner/angular-ui-kit`.**
   `@life-cockpit/angular-ui-kit` stops at 3.2.x and is deprecated with a
   pointer to the new name. The `lc-` selectors, the `LC_*` symbols (such as
   `LC_LOGO_BASE_PATH`), the component, service and token names stay; "LC"
@@ -2535,7 +2529,7 @@ changes what you see, *Changed* or *Fixed* says so.
 ### Added
 
 - **`lc-app-shell` and `lc-app-page` — the app frame, phone first, with the
-  document scrolling** (AS-10, LK-6; `AppShellComponent`,
+  document scrolling** (`AppShellComponent`,
   `AppPageComponent`). The shell lays out its slots on one CSS grid without
   an overflow or a fixed height, so the window scrolls (iOS status-bar tap,
   address-bar collapse and pull-to-refresh keep working): `[shell-header]`
@@ -2556,7 +2550,7 @@ changes what you see, *Changed* or *Fixed* says so.
   `asideAriaLabel`). Breakpoints are media queries, so the layout holds before
   JavaScript (SSR, prerendering). Stories: *Layout / App Shell*.
 - **`lc-bottom-nav` — the bottom navigation bar for phones and tablets**
-  (AS-1, LK-5; `BottomNavComponent`, `BottomNavItem`, `BottomNavVariant`).
+  (`BottomNavComponent`, `BottomNavItem`, `BottomNavVariant`).
   Links, not tabs: `<nav aria-label><ul><li><a routerLink>` with
   `aria-current="page"`, the current item following `activeRoute` by its first
   path segment. 64 px items with a 24 px icon over an always visible 12 px
@@ -2570,7 +2564,7 @@ changes what you see, *Changed* or *Fixed* says so.
   (`z-index` 900); no transitions under reduced motion; hooks
   `--lc-bottom-nav-*`. Stories: *Navigation / Bottom Nav*.
 - **`lc-provider-button` — "Sign in with Google" to Google's branding
-  guidelines** (SI-1, `ProviderButtonComponent`; guideline last updated
+  guidelines** (`ProviderButtonComponent`; guideline last updated
   2026-07-07, checked 2026-10-15). The standard "G" from Google's asset
   bundle, unchanged at 20 px and inlined as a PNG data URI — no Google script
   and no request to Google before the tap (apps need `img-src data:`).
@@ -2583,7 +2577,7 @@ changes what you see, *Changed* or *Fixed* says so.
   (`md` 40 px, `lg` 48.5 px), `shape`, `fullWidth`, `iconOnly`, `loading`,
   `disabled`, `type` (`submit` for the form POST that starts the redirect);
   output `clicked`. Stories: *Form / Provider Button*.
-- **`lc-radio-group`** (AC-6, `RadioGroupComponent`): a `<fieldset>` named by
+- **`lc-radio-group`** (`RadioGroupComponent`): a `<fieldset>` named by
   its `<legend>` around `lc-radio`s, with one `helpText` and one `error` for
   the group (`aria-describedby`; the error is `role="alert"` and marks every
   radio `aria-invalid`). It gives its radios one `name`, `required`,
@@ -2592,7 +2586,7 @@ changes what you see, *Changed* or *Fixed* says so.
   the legend), `requiredAriaLabel`, `orientation`. Exports
   `RadioGroupOrientation`, `RADIO_GROUP`, `RadioGroupContext`. `lc-radio`
   alone works as before. Stories: *Form / Radio Group*.
-- **`lc-copy-field`** (AC-11, `CopyFieldComponent`): a value to copy
+- **`lc-copy-field`** (`CopyFieldComponent`): a value to copy
   (invitation link, token, command), read-only and wrapping, with a 48.5 px
   copy button that says "Copied" for two seconds and one polite announcement.
   If the clipboard refuses, the value is selected for copying by hand and
@@ -2600,15 +2594,14 @@ changes what you see, *Changed* or *Fixed* says so.
   (`stacked` | `inline`, `CopyFieldLayout`), `showIcon`, `copyLabel`,
   `copiedLabel`, `copiedAnnouncement`; outputs `copied`, `copyFailed`.
   Stories: *Form / Copy Field*.
-- **Follow the OS without a script: `<html class="system">`** (G-6, was
-  AS-8). The light tokens apply by default and the dark set under
+- **Follow the OS without a script: `<html class="system">`**. The light tokens apply by default and the dark set under
   `prefers-color-scheme: dark`, from the first paint and with nothing stored;
   it switches live and sets `color-scheme: light dark`. No root class and
   `.dark` stay dark, `.light` stays light. `ThemeService` mirrors a `system`
   root (`currentTheme`, `isDark`, meta theme-color) without adding a class;
   `setTheme()` replaces it; new `ThemeService.SYSTEM_CLASS`. Apps that set the
   theme from a head script before first paint can drop it.
-- **"Weite" tokens** (LK-1, LK-4, LK-5, LK-10, LK-11), light and dark:
+- **"Weite" tokens**, light and dark:
   `--color-background-low`, `--color-overline`, `--color-on-surface-selected`,
   `--color-hairline`, `--color-next-step-soft-neutral` / `-primary` /
   `-success` / `-warning`, `--color-bubble` / `-ring` / `-icon`,
@@ -2618,7 +2611,7 @@ changes what you see, *Changed* or *Fixed* says so.
   over every "Weite" surface; worst cases light / dark: primary 15.25 / 12.63:1, secondary
   6.50 / 8.89:1, tertiary 5.02 / 5.34:1, link 5.34 / 8.61:1, overline
   7.85 / 7.27:1.
-- **Member colours** (LK-7): `--color-member-1` … `-6` — teal `#1A6A79`,
+- **Member colours**: `--color-member-1` … `-6` — teal `#1A6A79`,
   rust-600 `#B04A22` (a new step; accent rust gives white only 4.31:1), violet
   `#4E3F84`, sage `#5F7150`, berry `#9E3846`, slate `#5A798C` — the same in
   both themes, with white initials (`--color-on-member`, 4.62–8.87:1). On
@@ -2629,7 +2622,7 @@ changes what you see, *Changed* or *Fixed* says so.
   `ListItem.avatarColor`; `lc-avatar` `decorative` inside a control that names
   itself. Colour is never the only cue. Stories: *Avatar / Member Colors*,
   *Avatar Group / Member Row*, *List / Member Avatars*.
-- **The horizon `.lc-horizon`** (LK-1): the page ending of the "Weite" look —
+- **The horizon `.lc-horizon`**: the page ending of the "Weite" look —
   sky fade, a horizon line fading at both ends, a half sun with ring and halo,
   the land — in pure CSS, with a night horizon in dark (`--color-horizon-line`,
   `--color-land-1…3`, `--color-sun-1…3`, `--color-sun-ring`,
@@ -2637,7 +2630,7 @@ changes what you see, *Changed* or *Fixed* says so.
   `--lc-horizon-land`, `--lc-horizon-sun-radius`, `--lc-horizon-sun-x`;
   `.lc-horizon__land` pins a compact footer to the land; no decoration in
   forced colours. Docs: *Design Tokens / Horizon*.
-- **Page-title scale** (LK-2, LK-3): `--font-size-7xl` (72 px), responsive
+- **Page-title scale**: `--font-size-7xl` (72 px), responsive
   `--font-size-display` (40 · 52 · 56 · 60 · 72 px at 360 · 1024 · 1280 · 1440 ·
   1920), `--font-size-title` (32 · 40 · 40 · 44 · 48), `--font-size-auth-title`
   (30 · 34), `--font-size-overline` (13 · 14 · 14 · 15 · 16) with line heights
@@ -2647,58 +2640,58 @@ changes what you see, *Changed* or *Fixed* says so.
   `overline` — a label above the title, uppercase through CSS only, after the
   `<h1>` in the DOM so the title is read first. Stories: *Display with
   overline*, *Title scale*, *Auth title*.
-- **`--color-field-border`** (SI-8): a form field's boundary at ≥ 3:1 —
+- **`--color-field-border`**: a form field's boundary at ≥ 3:1 —
   light `#6B7280` (4.83:1 on white), dark `#93A4AD` (6.71:1 on a card).
   `--color-border` is decorative only.
-- **`lc-next-step-card`**: `variant="soft"` (LK-4, `NextStepCardVariant`) —
+- **`lc-next-step-card`**: `variant="soft"` (`NextStepCardVariant`) —
   the "Weite" card: a tinted fill per tone, no rail, border or shadow, a white
   icon bubble with a ring, geometry growing from phone (radius 24, padding 24,
   bubble 48, title 20) to 1440 px (padding 36/40, bubble 60, title 28);
-  `actionsLayout` (`inline` | `stacked`, TD-1), `[slot='body']` for form fields
-  and lists (TD-1), `titleTag` (`div` | `h2` | `h3`, TD-2), `actionSize`
-  (`sm` | `md` | `lg`) and `linkTarget` (`_blank` | `_self`) (G-12). Stories:
+  `actionsLayout` (`inline` | `stacked`), `[slot='body']` for form fields
+  and lists, `titleTag` (`div` | `h2` | `h3`), `actionSize`
+  (`sm` | `md` | `lg`) and `linkTarget` (`_blank` | `_self`). Stories:
   *Soft*, *Soft Tones*, *Narrow On Phone*, *Stacked Actions*, *Form In Body*,
   *Large Built In Actions*.
 - **`lc-card`**: `borderRadius="xl"` (24 px; with `outlined`, the "Weite"
-  content card, LK-9), `variant="raised"` (the sign-in card: hairline and
+  content card), `variant="raised"` (the sign-in card: hairline and
   `--shadow-auth-card`), `variant="dashed"` (the never-interactive "coming
-  soon" tile, LK-10; `CardVariant` exported) and `headingLevel` (2–6,
-  `CardHeadingLevel`; G-9, AC-7) — the same on `lc-empty-state`
+  soon" tile; `CardVariant` exported) and `headingLevel` (2–6,
+  `CardHeadingLevel`) — the same on `lc-empty-state`
   (`EmptyStateHeadingLevel`).
-- **`lc-header`**: `userMenuTrigger="avatar"` (`HeaderUserMenuTrigger`; AS-2) —
+- **`lc-header`**: `userMenuTrigger="avatar"` (`HeaderUserMenuTrigger`) —
   the member's initials or `userAvatarSrc` photo in a 48 px button, coloured by
   `userAvatarColor`, named by `userMenuAriaLabel`; `variant="transparent"`
-  (`HeaderVariant`, LK-8) for a header on the page. **`lc-sidenav`**
-  `variant="transparent"` (`SidenavVariant`, LK-8): no rail, 48 px pill items,
+  (`HeaderVariant`) for a header on the page. **`lc-sidenav`**
+  `variant="transparent"` (`SidenavVariant`): no rail, 48 px pill items,
   the current one on `--color-surface-selected`. **`lc-menu`** `maxWidth`.
-- **`lc-alert`** `iconAriaLabel` (AS-5) and `actionsLayout` (`inline` |
-  `stacked`, `AlertActionsLayout`; AS-11 — actions in their own row, one per
+- **`lc-alert`** `iconAriaLabel` and `actionsLayout` (`inline` |
+  `stacked`, `AlertActionsLayout` — actions in their own row, one per
   line below 576 px of alert width); **`lc-callout`** `icon` and
-  `iconAriaLabel` (G-24).
-- **`lc-modal`** `placement` (`center` | `auto` | `sheet`, `ModalPlacement`;
-  AC-4): a bottom sheet below 640 px — full width, top corners rounded, clear
+  `iconAriaLabel`.
+- **`lc-modal`** `placement` (`center` | `auto` | `sheet`, `ModalPlacement`):
+  a bottom sheet below 640 px — full width, top corners rounded, clear
   of the safe area, at most `90dvh`, header and footer fixed while the body
-  scrolls. **`lc-confirm-dialog`** (AC-5): `closeAriaLabel`, `confirmLoading`,
+  scrolls. **`lc-confirm-dialog`**: `closeAriaLabel`, `confirmLoading`,
   `buttonSize` (`ConfirmDialogButtonSize`), `placement` and
   `[slot='preview']`; `ConfirmService.confirm()` takes the first three too.
 - **`lc-list`**: `actionVariant`, `actionSize` and `ListItem.actionAriaLabel`
-  for row actions (AC-1), `clampDescription`. **`lc-description-list`** item
+  for row actions, `clampDescription`. **`lc-description-list`** item
   `datetime` and **`lc-timeline`** `headingLevel` and `TimelineItem.datetime`
-  (HS-3, G-11, AC-8): `<time datetime>` for times like „heute 18:05“, item
+: `<time datetime>` for times like „heute 18:05“, item
   titles as headings.
-- **Text fields** (SI-2, WCAG 1.3.5): `lc-input`, `lc-email-input` and
+- **Text fields** (WCAG 1.3.5): `lc-input`, `lc-email-input` and
   `lc-password-input` take `autocomplete` (e.g. `username webauthn` for
   passkeys in the email field), `name`, `autocapitalize`, `spellcheck` and
   `enterkeyhint` (`InputAutocapitalize`, `InputEnterKeyHint`), and
-  `requiredIndicator` (SI-9). `lc-input` `readonlyWrap`, `lc-email-input`
-  `readonlyWrap` and `showIcon` (SI-10): a read-only value wraps instead of
+  `requiredIndicator`. `lc-input` `readonlyWrap`, `lc-email-input`
+  `readonlyWrap` and `showIcon`: a read-only value wraps instead of
   being clipped. `lc-input` `charCountRemainingLabel`,
-  `charCountAnnounceThreshold`. `lc-password-input` (SI-3): `helperText`,
+  `charCountAnnounceThreshold`. `lc-password-input`: `helperText`,
   `minLength` and `strengthMode="length"` (`PasswordStrengthMode`; scores the
-  length only, as NIST SP 800-63B asks). `lc-verification-code-input` (SI-4,
-  SI-9): `gap` (`VerificationCodeInputGap`), `requiredIndicator` and `clear()`.
-- **35 more icons render inline** (G-7, AS-6): the Tabler artwork the website,
-  the app shell, sign-in, settings and household use, plus the kit's status
+  length only, as NIST SP 800-63B asks). `lc-verification-code-input`:
+  `gap` (`VerificationCodeInputGap`), `requiredIndicator` and `clear()`.
+- **35 more icons render inline**: the Tabler artwork a website,
+  the app shell, sign-in and settings use, plus the kit's status
   icons, inlined at build time (`icon-inline-tabler.data.ts`, about 24 KB), so
   they render offline, at once and in prerendered HTML. New
   `isInlineIconName(name, variant?)`.
@@ -2710,7 +2703,7 @@ changes what you see, *Changed* or *Fixed* says so.
 
 ### Changed
 
-- **The "Weite" values** (LK-1, LK-11; the brand look). Light: the page is a
+- **The "Weite" values** (the brand look). Light: the page is a
   white sky — `--color-background` `#FFFFFF` (was `#F3F4F6`) and
   `--app-background-image` `linear-gradient(180deg, #FFFFFF 55%, #F6FAFB)` (was
   `none`; apply both: `background-color: var(--color-background);
@@ -2724,7 +2717,7 @@ changes what you see, *Changed* or *Fixed* says so.
   was 0.18). Both: teal hairline borders — `--color-border` `#D7EBEF` (was
   `#D1D5DB`) and `rgba(132,199,212,.14)` (was `rgba(255,255,255,.08)`). Cards
   no longer stand off a grey page; they carry the hairline.
-- **`lc-logo` is the LifeCorner logo** (G-5, G-28): Edu, the emblem, and the
+- **`lc-logo` is the LifeCorner logo**: Edu, the emblem, and the
   lockup (petrol `#1A6A79`, text outlined to paths, Plus Jakarta Sans Bold,
   SIL OFL 1.1), each file under 5 KB (the old ones were 206 and 344 KB). Real
   dark drawings instead of `filter: invert(1)`: with `colorMode="auto"` the
@@ -2732,44 +2725,44 @@ changes what you see, *Changed* or *Fixed* says so.
   `lc-logo--auto` / `lc-logo--dark` are gone. `xs` and `sm` emblems use a small
   drawing. `alt` defaults to "LifeCorner". No filter transition;
   `object-fit: contain`. Custom logos behave as in 3.2.
-- **Form fields draw their boundary with `--color-field-border`** (SI-8,
-  WCAG 1.4.11; an accessibility fix, so the look changes): `lc-input`,
+- **Form fields draw their boundary with `--color-field-border`** (WCAG
+   1.4.11; an accessibility fix, so the look changes): `lc-input`,
   `lc-email-input`, `lc-password-input`, `lc-textarea`, `lc-number-input`,
   `lc-search-input`, `lc-verification-code-input`, `lc-select` (outline),
   `lc-combobox`, `lc-datepicker`, `lc-date-range-picker`, `lc-tag-input` and
   the `lc-radio` circle drew the decorative `--color-border` (about 1.3–1.5:1).
   Hover darkens to `--color-text-secondary`. Disabled fields and `lc-select`
   `filled` are unchanged.
-- **`<button>` labels wrap** (`lc-button`, SI-7, WCAG 1.4.4 / 1.4.10): `.btn`
+- **`<button>` labels wrap** (`lc-button`, WCAG 1.4.4 / 1.4.10): `.btn`
   was `white-space: nowrap`, so long (German) labels overflowed at 320 px or
   200 % text. They now wrap onto centred lines like `a[lcButton]`'s; a label
   that fits stays on one line, and in a tight flex row a button may now
   shrink and wrap.
 - **`lc-alert` and `lc-callout`: the variant icon is decorative by default**
-  (AS-5, G-24): it was named by a hard-coded English word ("Warning", "Note"),
+: it was named by a hard-coded English word ("Warning", "Note"),
   which a German page read out in English (WCAG 3.1.2). The title, text and
   role carry the tone; set `iconAriaLabel` to name it.
-- **`lc-next-step-card` takes the full width of its parent** (TD-1): the host
+- **`lc-next-step-card` takes the full width of its parent**: the host
   is a size container (`inline-size: 100%`), so a card in a centred column now
   fills it. Below 480 px of card width every card uses the narrow layout — the
   icon beside the title, full-width text, the actions on their own row,
   stretched — so `fullWidth` actions work.
-- **`lc-list` shows the pointer and hover only on `clickable` rows** (AC-3):
+- **`lc-list` shows the pointer and hover only on `clickable` rows**:
   lists that handle `itemClick` should set `clickable`.
-- **`lc-timeline` is an ordered list** (G-11): `<ol>` of `<li>`, announced
+- **`lc-timeline` is an ordered list**: `<ol>` of `<li>`, announced
   with a count; the look is unchanged.
-- **`lc-header` subtitle on one line, as typed** (AS-3): ends with "…" when
+- **`lc-header` subtitle on one line, as typed**: ends with "…" when
   space runs out (full text in `title` and for screen readers), no longer
   uppercase (13 / 14 px, weight 500); `--lc-header-subtitle-transform:
   uppercase` restores it, `--lc-header-subtitle-max-width` caps it.
 - **`lc-sidenav`**: the item with `aria-current="page"` is styled as current
   before `routerLinkActive` matches; `items` documents the `NavigationItem`
-  shape (AS-4 (c)).
-- **`lc-input` character count is announced only near the limit** (SI-2): the
+  shape.
+- **`lc-input` character count is announced only near the limit**: the
   visible `n / max` is no longer a live region; a polite one says
   „Characters remaining: n“ from `charCountAnnounceThreshold` (the last 10 %).
 - **`lc-password-input` never capitalises, autocorrects or spell-checks**
-  (SI-2; privacy): `autocapitalize="off"`, `spellcheck="false"` and
+  (privacy): `autocapitalize="off"`, `spellcheck="false"` and
   `autocorrect="off"` by default — a shown password was open to spell checkers
   that send text to a server.
 - **`lc-modal`** caps its height at `90dvh` where supported, so mobile browser
@@ -2780,38 +2773,38 @@ changes what you see, *Changed* or *Fixed* says so.
 ### Fixed
 
 - **Touch targets of at least 44 px** (WCAG 2.5.8, the kit's target):
-  `lc-sidenav` items in every density (AS-4 (b); 36 / 28 px in cosy /
-  compact), the `lc-header` icon trigger (AS-2; 38 px in cosy), the `lc-modal`
-  close button (AC-4; 40 px), the `lc-password-input` visibility toggle (SI-3;
-  about 32 px), the `lc-code-block` copy button (AC-9; about 30 px), `lc-radio
-  size="lg"` rows (AC-6; about 27 px) and the `lc-verification-code-input`
-  boxes below 480 px (SI-4; 44 × 48, six fit a 312 px column).
+  `lc-sidenav` items in every density (36 / 28 px in cosy /
+  compact), the `lc-header` icon trigger (38 px in cosy), the `lc-modal`
+  close button (40 px), the `lc-password-input` visibility toggle
+  (about 32 px), the `lc-code-block` copy button (about 30 px), `lc-radio
+  size="lg"` rows (about 27 px) and the `lc-verification-code-input`
+  boxes below 480 px (44 × 48, six fit a 312 px column).
 - **Contrast** (WCAG 1.4.3): the current `lc-sidenav` item's ink is
-  `--color-on-surface-selected` (AS-4 (a); `--color-primary-500` was 4.06:1 on
-  the tint); the status inks on their tints (HS-5) — light
+  `--color-on-surface-selected` (`--color-primary-500` was 4.06:1 on
+  the tint); the status inks on their tints — light
   `--color-on-warning-subtle` `#855A22` (was `#9B6B2B`, 4.25:1; now 5.52:1),
   dark `--color-on-success-subtle` `#A9BB93` (was `#8EA475`, about 4.4:1 on a
   card; now ≥ 5.17:1); `badge-contrast.spec.ts` guards every badge variant in
   both palettes, so apps can drop a `--lc-badge-fg` interim.
-- **`lc-header` account menu fits a phone and never cuts a name** (AS-2 (b)):
+- **`lc-header` account menu fits a phone and never cuts a name**:
   at most `min(18rem, 100vw − 2rem)` wide; the name and email wrap instead of
   ending in "…".
-- **`lc-confirm-dialog` has an accessible name** (AC-5): its title; the header
+- **`lc-confirm-dialog` has an accessible name**: its title; the header
   icon is decorative.
-- **Long unbroken values wrap** (AC-10, HS-1; WCAG 1.4.10):
+- **Long unbroken values wrap** (WCAG 1.4.10):
   `lc-description-list` values and `lc-list` labels, subtitles and
-  descriptions — an email address, an IBAN or a device name no longer pushes
+  descriptions — an email address, an order number or a device name no longer pushes
   a row past a 320 px screen.
-- **`lc-skeleton` is static under `prefers-reduced-motion`** (AS-7, WCAG
+- **`lc-skeleton` is static under `prefers-reduced-motion`** (WCAG
   2.3.3).
-- **`lc-icon` finds aliased inline icons** (G-7): `x-mark`, `check-circle`,
+- **`lc-icon` finds aliased inline icons**: `x-mark`, `check-circle`,
   `information-circle`, `exclamation-triangle`, `bars-3`, `globe-alt` and
   `document-duplicate` were always fetched — empty in prerendered HTML and "?"
   offline in `lc-alert`, `lc-callout`, `lc-modal`, `lc-drawer` and
   `lc-header`.
 - **`lc-input` `aria-describedby`** names only rendered texts (the error, else
   the helper text).
-- **`lc-verification-code-input` keeps an autofilled code whole** (SI-4): no
+- **`lc-verification-code-input` keeps an autofilled code whole**: no
   `maxlength="1"`, which could cut a `one-time-code` put into box 1 to its first
   digit. Checked in unit tests; a check with a real SMS or email code on iOS
   Safari and Android Chrome is still open.
@@ -2907,7 +2900,7 @@ translated everywhere.
   (`aria-current="page"`) and `FooterLink.rel` (e.g. `me`; replaces the
   `noopener noreferrer` default of external links), `externalLinkHint` — the
   visually hidden "(opens in a new tab)" now read after every external link.
-- **Every built-in text is an input** (gap G-14 and its siblings): 182 label
+- **Every built-in text is an input**: 182 label
   inputs on 37 components — `lc-drawer`'s `closeAriaLabel` among them — each
   defaulting to the text the component always showed, so nothing changes until
   an app sets them. String inputs on purpose: Angular i18n translates them as
@@ -2945,13 +2938,13 @@ translated everywhere.
 
 ### Fixed
 
-- **Skip link contrast and size** (`.skip-to-content`, G-15) — white on
+- **Skip link contrast and size** (`.skip-to-content`) — white on
   `--color-primary-500` measured 4.37:1 in light and 1.89:1 in dark (the token
   inverts to `#84c7d4`). Now `--color-on-primary` on `--color-primary-fill`,
   6.21:1 in both palettes, at least 44 px high (was 40 px), hidden with a
   transform (`top: -40px` would leave part of the taller box visible), above
   the sticky header (z-index 1100), with an inset focus ring.
-- **Footer contrast** (G-3) — links and the copyright line drew
+- **Footer contrast** — links and the copyright line drew
   `--color-text-tertiary`: 4.39:1 on the light page background, below 4.5:1 for
   14 px text. They use `--color-text-secondary` now: 6.87:1 (7.56:1 on a white
   surface, 12.17:1 / 10.45:1 in dark). The external-link icon is `aria-hidden`
@@ -3395,7 +3388,7 @@ a moving icon column in the sidenav itself, is fixed.
 
 ---
 
-Also in this release: the nine findings from the Factory app's move to the
+Also in this release: nine findings from an app's move to the
 light palette (measured in the running app, 15.–16.08.2026). Seven of them
 were being worked around app-side.
 
@@ -3511,7 +3504,7 @@ were being worked around app-side.
 
 ## [2.19.0] - 2026-08-14
 
-Follow-up to the Factory ::ng-deep removal: fixes the last remaining
+Follow-up to 2.18.0: fixes the last remaining
 app-side kit override (a bug, not theming) and adds the three hooks the
 2.18.0 set didn't cover.
 
@@ -3547,7 +3540,7 @@ app-side kit override (a bug, not theming) and adds the three hooks the
 
 ## [2.18.0] - 2026-08-14
 
-Closes the seven gaps from the Factory-consolidation requirements review
+Closes the seven gaps that an app's move to the kit found
 (2026-08-14): missing tint tokens, tooltip and inline-link support on the
 button, an alert action slot, four theming hooks that previously forced
 `::ng-deep`, a status-dot atom and an inline progress bar.
@@ -3754,7 +3747,7 @@ button, an alert action slot, four theming hooks that previously forced
 ### Fixed
 
 - **Icon: SPA `index.html` fallback can no longer be injected** (`lc-icon`) —
-  P1, reported from a LC Factory prod incident (CLS 0.66 from 34 instances of
+  reported from a production incident (CLS 0.66 from 34 instances of
   a typo'd icon name). In SPA deployments the server answers missing asset
   paths with the `index.html` fallback and status 200; `lc-icon` injected that
   document unchecked via `bypassSecurityTrustHtml`, once per instance. Three
@@ -3776,14 +3769,14 @@ button, an alert action slot, four theming hooks that previously forced
 
 ## [2.13.0] - 2026-07-18
 
-Closes the six gaps found while building app views DS-first (R1–R6 of the
-2026-07-18 requirements review): one chat-rendering bug and five missing
+Closes the six gaps found while building app views with
+the kit only (2026-07-18): one chat-rendering bug and five missing
 capabilities that previously forced app-side custom builds.
 
 ### Added
 
-- **New component: `lc-split-pane`** — resizable two-pane layout container
-  (R6). Projects `slot="start"` / `slot="end"` panes side by side with a
+- **New component: `lc-split-pane`** — resizable two-pane layout container.
+  Projects `slot="start"` / `slot="end"` panes side by side with a
   draggable separator: pointer-capture drag within `minSize` / `maxSize`
   (px or a percentage of the container, e.g. `'55%'`), double-click to restore
   `initialSize`, and full keyboard support (focusable separator with
@@ -3794,7 +3787,7 @@ capabilities that previously forced app-side custom builds.
   applied width.
 - **Chip: clickable chips** (`lc-chip`) — `clickable` renders the chip as a
   real `<button type="button">` with hover / active / `:focus-visible` states
-  and a new `chipClick` output (R2), so chips can act as navigation / action
+  and a new `chipClick` output, so chips can act as navigation / action
   elements. Combinable with `removable`: the ✕ fires only `remove`, never
   `chipClick` (inside a clickable chip it renders as a focusable
   `role="button"` span, since nesting native buttons is invalid HTML).
@@ -3802,13 +3795,13 @@ capabilities that previously forced app-side custom builds.
   chips render exactly as before — no button wrapper.
 - **Breadcrumbs: click navigation without URLs** (`lc-breadcrumbs`) — items
   without `url` now render as buttons and emit the new `itemClick` output
-  instead of navigating (R3), for breadcrumbs that switch in-memory state
+  instead of navigating, for breadcrumbs that switch in-memory state
   (e.g. the parent chain of a selected node). `BreadcrumbItem` gains an
   optional `id` for handling those clicks. Items with `url` keep their
   router-link behavior, and the last item stays non-interactive with
   `aria-current="page"`.
 - **Tree view: generic object trees** (`lc-tree-view`) — `TreeNode.type` is
-  no longer restricted to `'file' | 'folder'` (R4): any string marks a custom
+  no longer restricted to `'file' | 'folder'`: any string marks a custom
   domain type, rendered with a colored type dot (`color`, any CSS color or
   token) or an explicit `icon` instead of the file-icon heuristics. Any node
   with children can now expand regardless of type. Two new `status` values
@@ -3816,7 +3809,7 @@ capabilities that previously forced app-side custom builds.
   `'busy'` a pulsing dot (static under `prefers-reduced-motion`, with
   `aria-busy` on the tree item). Plain file trees render exactly as before.
 - **Toggle group: per-option dot indicator** (`lc-toggle-group`) —
-  `ToggleOption.dot` renders a small status dot right of the label (R5), e.g.
+  `ToggleOption.dot` renders a small status dot right of the label, e.g.
   an unread marker on a tab-like option. `dot: true` uses the `warning` tone;
   `'warning' | 'error' | 'success'` pick a semantic color explicitly. The dot
   never changes the option height.
@@ -3825,7 +3818,7 @@ capabilities that previously forced app-side custom builds.
 
 - **Markdown: `---` ripped ~48px holes into chat bubbles** (`lc-markdown`) —
   the `chat` variant condensed every block element except `hr`, which still
-  inherited the base `1.5em` margin (R1). Since LLM answers routinely use
+  inherited the base `1.5em` margin. Since LLM answers routinely use
   `---` as a section divider, chat transcripts showed large empty gaps. An
   `hr` in `variant="chat"` now spans 16px total; `default` and `compact` are
   unchanged.
@@ -4464,7 +4457,7 @@ color palette is unchanged.
 
 ### Migration
 
-This is a major release. Consumer apps (Cockpit, …) should:
+This is a major release. Consumer apps should:
 
 - **Choose a theme explicitly.** Apps that set no theme now render dark. To keep
   the old light look, add the `light` class to `<html>` or call

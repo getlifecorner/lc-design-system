@@ -3,19 +3,19 @@ import { DisclosureComponent } from './disclosure.component';
 import { DisclosureGroupComponent } from './disclosure-group.component';
 
 const FAQ_DE: readonly { q: string; a: string }[] = [
-  { q: 'Wer kann meine Daten sehen?', a: 'Nur du und die Menschen, die du in deinen Haushalt einlädst. Wir lesen deine Daten nicht und verkaufen sie nicht.' },
-  { q: 'Was kostet LifeCorner nach der Beta?', a: 'Während der Beta ist LifeCorner kostenlos. Danach gibt es einen Basistarif ohne Kosten und ein Abo für Haushalte mit mehr Bedarf.' },
-  { q: 'Muss ich mein Bankkonto verbinden?', a: 'Nein. Du kannst Verträge, Fristen und Kosten auch von Hand eintragen. Die Verbindung zur Bank ist freiwillig.' },
-  { q: 'Kann ich es mit meiner Partnerin oder meinem Partner nutzen?', a: 'Ja. Lade sie oder ihn in deinen Haushalt ein; ihr seht dann dieselben Verträge und Fristen.' },
+  { q: 'Wer kann meine Daten sehen?', a: 'Nur du und die Menschen, die du in euren Projektraum einlädst. Wir lesen deine Daten nicht und verkaufen sie nicht.' },
+  { q: 'Was kostet Farnholm nach der Testphase?', a: 'Während der Testphase ist der Projektraum kostenlos. Danach gibt es einen Basistarif ohne Kosten und einen Tarif für Teams mit mehr Bedarf.' },
+  { q: 'Muss ich meinen Kalender verbinden?', a: 'Nein. Du kannst Termine, Fristen und Kosten auch von Hand eintragen. Die Verbindung zum Kalender ist freiwillig.' },
+  { q: 'Kann ich ihn mit meiner Kundin oder meinem Kunden zusammen nutzen?', a: 'Ja. Lade sie oder ihn in euren Projektraum ein; ihr seht dann dieselben Aufgaben und Fristen.' },
   { q: 'Wo werden meine Daten gespeichert?', a: 'Auf Servern in Deutschland, verschlüsselt bei der Übertragung und im Ruhezustand.' },
   { q: 'Wie lösche ich mein Konto?', a: 'In den Einstellungen unter „Konto“. Deine Daten werden dann innerhalb von 30 Tagen gelöscht.' },
 ];
 
 const FAQ_EN: readonly { q: string; a: string }[] = [
-  { q: 'Who can see my data?', a: 'Only you and the people you invite to your household. We neither read nor sell your data.' },
-  { q: 'What does LifeCorner cost after the beta?', a: 'LifeCorner is free during the beta. After it there is a free basic plan and a subscription for households that need more.' },
-  { q: 'Do I need to connect my bank?', a: 'No. You can enter contracts, deadlines and costs by hand. Connecting your bank is optional.' },
-  { q: 'Can I use it with my partner?', a: 'Yes. Invite them to your household; you then see the same contracts and deadlines.' },
+  { q: 'Who can see my data?', a: 'Only you and the people you invite to your workspace. We neither read nor sell your data.' },
+  { q: 'What does Farnholm cost after the trial period?', a: 'The workspace is free during the trial period. After it there is a free basic plan and a paid plan for teams that need more.' },
+  { q: 'Do I need to connect my calendar?', a: 'No. You can enter dates, deadlines and costs by hand. Connecting your calendar is entirely optional.' },
+  { q: 'Can I use it with my customer?', a: 'Yes. Invite them to your workspace; you then see the same tasks and the same deadlines.' },
   { q: 'Where are my data stored?', a: 'On servers in Germany, encrypted in transit and at rest.' },
   { q: 'How do I delete my account?', a: 'In the settings under “Account”. Your data are then deleted within 30 days.' },
 ];
@@ -28,7 +28,7 @@ const meta: Meta<DisclosureComponent> = {
     docs: {
       description: {
         component: `
-A question and its answer that open and close **without JavaScript** (3.59, request 082 G, life-os G-OP28, the website FAQ): \`lc-disclosure\` is a native \`<details>\` / \`<summary>\` with the look of \`lc-accordion\`; \`lc-disclosure-group\` draws one frame with dividers around several.
+A question and its answer that open and close **without JavaScript** (since 3.59), for example in a website FAQ: \`lc-disclosure\` is a native \`<details>\` / \`<summary>\` with the look of \`lc-accordion\`; \`lc-disclosure-group\` draws one frame with dividers around several.
 
 **Key Features:**
 - Click, Enter and Space on the summary open and close it in every engine, also in prerendered HTML before (or without) JavaScript; find-in-page opens a closed item. No listener, no \`aria-expanded\` / \`aria-controls\`: the browser exposes the state of \`<summary>\`
@@ -94,7 +94,7 @@ export const Default: Story = {
     template: `
       <div lang="en" style="max-width: 640px;">
         <lc-disclosure [summary]="summary" [headingLevel]="headingLevel" [open]="open" [variant]="variant" [size]="size">
-          Only you and the people you invite to your household. <a href="#privacy">Read the privacy notice</a>.
+          Only you and the people you invite to your workspace. <a href="#privacy">Read the privacy notice</a>.
         </lc-disclosure>
       </div>`,
   }),
@@ -114,7 +114,7 @@ export const Open: Story = {
     template: `
       <div lang="de" style="max-width: 640px;">
         <lc-disclosure summary="Wer kann meine Daten sehen?" [open]="true">
-          Nur du und die Menschen, die du in deinen Haushalt einlädst. <a href="#datenschutz">Zur Datenschutzerklärung</a>.
+          Nur du und die Menschen, die du in euren Projektraum einlädst. <a href="#datenschutz">Zur Datenschutzerklärung</a>.
         </lc-disclosure>
       </div>`,
   }),
@@ -149,7 +149,7 @@ export const FaqGroup: Story = {
     docs: {
       description: {
         story:
-          'The life-os website FAQ: `lc-disclosure-group` (outlined) with six German questions as `h3` under the section\'s `h2`; one card, 1 px dividers, 18 px radius, the second item open. Items are independent: open several. The whole group works in prerendered HTML without JavaScript.',
+          'A website FAQ: `lc-disclosure-group` (outlined) with six German questions as `h3` under the section\'s `h2`; one card, 1 px dividers, 18 px radius, the second item open. Items are independent: open several. The whole group works in prerendered HTML without JavaScript.',
       },
     },
   },
@@ -226,7 +226,7 @@ export const LongGermanWords: Story = {
       <div lang="de" style="max-width: 640px;">
         <lc-disclosure-group>
           <lc-disclosure summary="Wie läuft die Datenschutzgrundverordnungskonformitätsprüfung ab?" [open]="true">
-            Du findest alles unter Haushaltsbuchkategorienverwaltungseinstellungen, dort kannst du jede Kategorie prüfen.
+            Du findest alles unter Dachbegrünungskategorienverwaltungseinstellungen, dort kannst du jede Kategorie prüfen.
           </lc-disclosure>
           <lc-disclosure summary="Wer kann meine Daten sehen?">Nur du und die Menschen, die du einlädst.</lc-disclosure>
         </lc-disclosure-group>

@@ -1,10 +1,10 @@
 /**
- * The words of a Markdown message for the chat's live region (3.61, request
- * 085 N-2): a screen reader should speak „IT-Kosten“, not „Raute Raute
- * IT-Kosten“ or the asterisks around bold figures. Line-based and
- * dependency-free (it also runs on the server); it drops the syntax that
- * `lc-markdown` turns into elements and keeps every word, link text, image
- * alt text, code and table cell. Not exported from the entry.
+ * The words of a Markdown message for the chat's live region (since 3.61): a
+ * screen reader should speak „IT-Kosten“, not „Raute Raute IT-Kosten“ or the
+ * asterisks around bold figures. Line-based and dependency-free (it also runs
+ * on the server); it drops the syntax that `lc-markdown` turns into elements
+ * and keeps every word, link text, image alt text, code and table cell. Not
+ * exported from the entry.
  */
 export function markdownToPlainText(markdown: string): string {
   const lines: string[] = [];

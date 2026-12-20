@@ -7,9 +7,9 @@ import { SearchInputComponent } from './search-input.component';
 const PALETTE_COMMANDS = ['Open invoices', 'Open cost centres', 'New booking', 'Settings', 'Sign out'];
 
 /**
- * Request 064 (usm-x row 21): the field of a command palette. The page owns the
- * listbox and the keys; lc-search-input forwards the combobox attributes to its
- * inner input. ArrowDown/ArrowUp move `aria-activedescendant`, Enter picks.
+ * The field of a command palette. The page owns the listbox and
+ * the keys; lc-search-input forwards the combobox attributes to its inner
+ * input. ArrowDown/ArrowUp move `aria-activedescendant`, Enter picks.
  */
 @Component({
   selector: 'lc-search-input-combobox-demo',
@@ -113,46 +113,46 @@ Specialized search input with built-in magnifying glass icon, clear button, and 
     inputRole: {
       control: 'select',
       options: [null, 'combobox'],
-      description: '3.44: `role` on the inner input (`combobox` for a palette or an autocomplete). Unset renders none.',
+      description: 'Since 3.44: `role` on the inner input (`combobox` for a palette or an autocomplete). Unset renders none.',
       table: { defaultValue: { summary: 'null' } },
     },
     ariaExpanded: {
       control: 'select',
       options: [null, true, false],
-      description: '3.44: `aria-expanded` on the inner input. Unset renders none.',
+      description: 'Since 3.44: `aria-expanded` on the inner input. Unset renders none.',
       table: { defaultValue: { summary: 'null' } },
     },
     ariaControls: {
       control: 'text',
-      description: '3.44: `aria-controls` on the inner input (id of the listbox). Empty renders none.',
+      description: 'Since 3.44: `aria-controls` on the inner input (id of the listbox). Empty renders none.',
       table: { defaultValue: { summary: "''" } },
     },
     ariaActiveDescendant: {
       control: 'text',
-      description: '3.44: `aria-activedescendant` on the inner input (id of the active option). Empty renders none.',
+      description: 'Since 3.44: `aria-activedescendant` on the inner input (id of the active option). Empty renders none.',
       table: { defaultValue: { summary: "''" } },
     },
     ariaAutocomplete: {
       control: 'select',
       options: [null, 'list', 'inline', 'both', 'none'],
-      description: '3.44: `aria-autocomplete` on the inner input. Unset renders none.',
+      description: 'Since 3.44: `aria-autocomplete` on the inner input. Unset renders none.',
       table: { defaultValue: { summary: 'null' } },
     },
     ariaHasPopup: {
       control: 'select',
       options: [null, 'listbox', 'grid', 'tree', 'dialog'],
-      description: '3.44: `aria-haspopup` on the inner input. Unset renders none.',
+      description: 'Since 3.44: `aria-haspopup` on the inner input. Unset renders none.',
       table: { defaultValue: { summary: 'null' } },
     },
     clearOnEscape: {
       control: 'boolean',
       description:
-        '3.45: Escape with text clears the field (one `""` emission, focus stays, the key is consumed); on an empty field Escape passes on, so a dialog around it closes. `false`: as before 3.45.',
+        'Since 3.45: Escape with text clears the field (one `""` emission, focus stays, the key is consumed); on an empty field Escape passes on, so a dialog around it closes. `false`: as before 3.45.',
       table: { defaultValue: { summary: 'true' } },
     },
     description: {
       control: 'text',
-      description: '3.45: what the field searches; visually hidden text linked by `aria-describedby`. Empty renders nothing.',
+      description: 'Since 3.45: what the field searches; visually hidden text linked by `aria-describedby`. Empty renders nothing.',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -188,9 +188,9 @@ export const WithPresetValue: Story = {
 };
 
 /**
- * 3.22 (BA-6): an app that registers no icons and sets
- * `unregistered: 'placeholder'` (life-os) still gets the magnifier and the
- * clear icon, because lc-search-input registers both itself.
+ * Since 3.22: an app that registers no icons and sets `unregistered:
+ * 'placeholder'` still gets the magnifier and the clear icon, because
+ * lc-search-input registers both itself.
  */
 export const AppRegistersNoIcons: Story = {
   name: 'App Registers No Icons',
@@ -207,16 +207,16 @@ export const AppRegistersNoIcons: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <lc-search-input placeholder="Search banks…" ariaLabel="Search banks"></lc-search-input>
-        <lc-search-input lang="de" placeholder="Bank, BIC oder Ort suchen …" ariaLabel="Banken durchsuchen"></lc-search-input>
-        <lc-search-input lang="de" placeholder="Bank, BIC oder Ort suchen …" ariaLabel="Banken durchsuchen" value="Sparkasse" clearAriaLabel="Suche leeren"></lc-search-input>
+        <lc-search-input lang="de" placeholder="Kunde, Nummer oder Ort suchen …" ariaLabel="Kunden durchsuchen"></lc-search-input>
+        <lc-search-input lang="de" placeholder="Kunde, Nummer oder Ort suchen …" ariaLabel="Kunden durchsuchen" value="Rösterei" clearAriaLabel="Suche leeren"></lc-search-input>
       </div>`,
   }),
 };
 
 /**
- * 3.44 (request 064, usm-x row 21): the field of a command palette. The page
- * owns the listbox and the keys; `inputRole`, `ariaExpanded`, `ariaControls`,
- * `ariaActiveDescendant` and `ariaAutocomplete` land on the inner input.
+ * Since 3.44: the field of a command palette. The page owns the listbox and the
+ * keys; `inputRole`, `ariaExpanded`, `ariaControls`, `ariaActiveDescendant` and
+ * `ariaAutocomplete` land on the inner input.
  */
 export const Combobox: Story = {
   parameters: {
@@ -234,9 +234,8 @@ export const Combobox: Story = {
 };
 
 /**
- * 3.45 (request 065, usm-x row 32): `description` tells screen-reader users
- * what the field searches; Escape clears a field with text and passes on when
- * it is empty.
+ * Since 3.45: `description` tells screen-reader users what the field searches;
+ * Escape clears a field with text and passes on when it is empty.
  */
 export const Description: Story = {
   parameters: {

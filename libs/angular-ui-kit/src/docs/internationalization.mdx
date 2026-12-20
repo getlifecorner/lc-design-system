@@ -39,12 +39,12 @@ replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
 | `lc-calendar` | `locale`, `firstDayOfWeek`, `labels` | `de-DE`, `1` | month/week/day titles, weekday headers, event times |
 | `lc-date-range-picker` | `locale` | `de-DE` | dates, month title, weekday headers (Monday first) |
 | `lc-datepicker` | `locale`, `firstDayOfWeek` | `''` (English names), `0` (Sunday) | month title, weekday headers, the day buttons' accessible names |
-| `lc-file-upload` (3.24) | `locale` | `''`: the built-in notation („20.0 MB“) | file sizes: the max line, the drop zone's name and the file list (`de-DE`: „20,0 MB“; units stay B/KB/MB) |
+| `lc-file-upload` (since 3.24) | `locale` | `''`: the built-in notation („20.0 MB“) | file sizes: the max line, the drop zone's name and the file list (`de-DE`: „20,0 MB“; units stay B/KB/MB) |
 | `lc-gantt-chart` | `locale` | `de-DE` | month headers |
 | `lc-notification-center` | `dateLocale` | `de-DE` | dates older than a week |
 | `lc-chat` | `locale` | `de-DE` | message times |
 | `lc-log-viewer` | `locale` | `en-US` | line timestamps (24-hour) |
-| `lc-money` (3.16) | `locale` | `''`: the app's `LOCALE_ID` (Angular's default `en-US`) | the amount, its currency and sign, and the spoken text („minus 42,17 Euro“); `formatMoney()` takes the same `locale` option |
+| `lc-money` (since 3.16) | `locale` | `''`: the app's `LOCALE_ID` (Angular's default `en-US`) | the amount, its currency and sign, and the spoken text („minus 42,17 Euro“); `formatMoney()` takes the same `locale` option |
 
 Charts format numbers through `formatValue` and describe themselves through a
 generated English summary; set `ariaLabel` to give a chart a translated name.
@@ -72,12 +72,12 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-combobox` | `clearAriaLabel` `Clear`<br />`createOptionLabel` `Create` |
 | `lc-date-range-picker` | `clearAriaLabel` `Clear`<br />`previousMonthAriaLabel` `Previous month`<br />`nextMonthAriaLabel` `Next month` |
 | `lc-datepicker` | `clearAriaLabel` `Clear date`<br />`dialogAriaLabel` `Choose date`<br />`previousMonthAriaLabel` `Previous month`<br />`nextMonthAriaLabel` `Next month`<br />`todayLabel` `Today`<br />`selectedAriaLabel` `selected` |
-| `lc-dependency-viewer` | `zoomInLabel` `Zoom in`<br />`zoomOutLabel` `Zoom out`<br />`resetZoomLabel` `Reset`<br />`depthLabel` `Depth:`<br />`childrenLabel` `Children:`<br />`dependsOnLabel` `Depends on:`<br />`dependenciesLabel` `Dependencies:`<br />`regionLabel` `Dependency graph` (3.27: the canvas while it scrolls sideways) |
+| `lc-dependency-viewer` | `zoomInLabel` `Zoom in`<br />`zoomOutLabel` `Zoom out`<br />`resetZoomLabel` `Reset`<br />`depthLabel` `Depth:`<br />`childrenLabel` `Children:`<br />`dependsOnLabel` `Depends on:`<br />`dependenciesLabel` `Dependencies:`<br />`regionLabel` `Dependency graph` (since 3.27: the canvas while it scrolls sideways) |
 | `lc-document-viewer` | `zoomOutAriaLabel` `Zoom out`<br />`zoomInAriaLabel` `Zoom in`<br />`resetZoomAriaLabel` `Reset zoom`<br />`downloadAriaLabel` `Download`<br />`fullscreenAriaLabel` `Fullscreen`<br />`exitFullscreenAriaLabel` `Exit fullscreen`<br />`loadingLabel` `Loading document…`<br />`previewUnavailableTitle` `Preview not available`<br />`previewUnavailableMessage` `This file type cannot be previewed.`<br />`downloadFileLabel` `Download file`<br />`untitledLabel` `Document`<br />`markdownTypeLabel` `Markdown`<br />`imageTypeLabel` `Image`<br />`textTypeLabel` `Text`<br />`fileTypeLabel` `File`<br />`loadErrorLabel` `Failed to load document:`<br />`blockedUrlMessage` `This document URL cannot be displayed` |
 | `lc-drawer` | `closeAriaLabel` `Close drawer` |
 | `lc-email-input` | `requiredMessage` `Email address is required`<br />`invalidMessage` `Please enter a valid email address` |
 | `lc-error-display` | `errorTitleLabel` `Error`<br />`warningTitleLabel` `Warning`<br />`infoTitleLabel` `Information` |
-| `lc-file-upload` | `acceptedLabel` `Accepted:`<br />`maxSizeLabel` `Max:`<br />`removeFileAriaLabel` `Remove file` (3.27: followed by the file name) |
+| `lc-file-upload` | `acceptedLabel` `Accepted:`<br />`maxSizeLabel` `Max:`<br />`removeFileAriaLabel` `Remove file` (since 3.27: followed by the file name) |
 | `lc-filter-bar` | `selectPlaceholder` `Select an option`<br />`searchPlaceholder` `Search...` |
 | `lc-gallery` | `filterAllLabel` `All`<br />`lightboxAriaLabel` `Image lightbox`<br />`zoomOutAriaLabel` `Zoom out`<br />`zoomInAriaLabel` `Zoom in`<br />`resetZoomAriaLabel` `Reset zoom`<br />`downloadAriaLabel` `Download`<br />`closeAriaLabel` `Close`<br />`previousAriaLabel` `Previous image`<br />`nextAriaLabel` `Next image`<br />`imageFallbackLabel` `Image` |
 | `lc-input` | `requiredAriaLabel` `required` |
@@ -85,7 +85,7 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-log-viewer` | `pauseLabel` `Pause`<br />`resumeLabel` `Resume`<br />`pauseAriaLabel` `Pause stream`<br />`resumeAriaLabel` `Resume stream`<br />`clearLabel` `Clear`<br />`clearAriaLabel` `Clear log`<br />`copyLabel` `Copy all`<br />`copyAriaLabel` `Copy all lines`<br />`searchLabel` `Search (/)`<br />`searchAriaLabel` `Search log`<br />`searchInputLabel` `Search logs`<br />`searchPlaceholder` `Search logs...`<br />`errorsLabel` `errors`<br />`warningsLabel` `warnings`<br />`linesLabel` `lines`<br />`outputAriaLabel` `Log output`<br />`jumpToBottomLabel` `Jump to bottom` |
 | `lc-markdown` | `changedMarkerLabel` `(geändert)`<br />`changedSummaryOneLabel` `Abschnitt geändert`<br />`changedSummaryManyLabel` `Abschnitte geändert`<br />`mermaidLoadingLabel` `Rendering Mermaid diagram...`<br />`mermaidErrorLabel` `Mermaid diagram could not be rendered.`<br />`mermaidUnavailableLabel` `Mermaid runtime is not available.` |
 | `lc-modal` | `closeAriaLabel` `Close modal` |
-| `lc-money` (3.16) | `minusLabel` `minus`<br />`plusLabel` `plus` (spoken before the amount; the same in German) |
+| `lc-money` (since 3.16) | `minusLabel` `minus`<br />`plusLabel` `plus` (spoken before the amount; the same in German) |
 | `lc-notification-center` | `markAllReadLabel` `Mark all read`<br />`clearAllLabel` `Clear all`<br />`searchPlaceholder` `Search notifications…`<br />`filterAllLabel` `All`<br />`filterErrorLabel` `Error`<br />`filterWarningLabel` `Warning`<br />`filterSuccessLabel` `Success`<br />`filterInfoLabel` `Info`<br />`dismissAriaLabel` `Dismiss notification:`<br />`otherCategoryLabel` `Other`<br />`lowPriorityLabel` `Low`<br />`highPriorityLabel` `High`<br />`urgentPriorityLabel` `Urgent`<br />`justNowLabel` `Just now`<br />`minutesAgoLabel` `{n}m ago`<br />`hoursAgoLabel` `{n}h ago`<br />`daysAgoLabel` `{n}d ago` |
 | `lc-number-input` | `decrementAriaLabel` `Decrease value`<br />`incrementAriaLabel` `Increase value` |
 | `lc-password-input` | `showPasswordAriaLabel` `Show password`<br />`hidePasswordAriaLabel` `Hide password`<br />`strengthLabel` `Password strength:`<br />`weakLabel` `Weak`<br />`fairLabel` `Fair`<br />`goodLabel` `Good`<br />`strongLabel` `Strong`<br />`requirementsAriaLabel` `Password requirements`<br />`minLengthRequirementLabel` `At least 8 characters`<br />`uppercaseRequirementLabel` `One uppercase letter (A-Z)`<br />`lowercaseRequirementLabel` `One lowercase letter (a-z)`<br />`digitRequirementLabel` `One digit (0-9)`<br />`symbolRequirementLabel` `One symbol (!@#$%^&*)`<br />`requirementMetLabel` `(met)`<br />`requirementNotMetLabel` `(not met)` |

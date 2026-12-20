@@ -7,6 +7,10 @@ import { ButtonComponent } from '../button/button.component';
 import { ChipComponent } from '../chip/chip.component';
 import { TabsComponent, TabComponent } from '../tabs/tabs.component';
 
+/** The sample company's mark (served for the stories only), for a header without `logo="full"`. */
+const SAMPLE_MARK =
+  'logoEmblemSrc="/sample/mark.svg" logoDarkEmblemSrc="/sample/mark-dark.svg" logoEmblemSrcWidth="64" logoEmblemSrcHeight="64"';
+
 const meta: Meta<PageHeaderComponent> = {
   title: 'Layout/Page Header',
   component: PageHeaderComponent,
@@ -30,7 +34,7 @@ breadcrumbs, a title, a subtitle, an optional badge, a primary actions area, sec
 metadata and a free-form body region — all wired up with density-aware spacing so every
 page in the app gets the same vertical rhythm out of the box.
 
-\`focusTitle()\` (3.60) moves the focus to the title's heading (\`tabindex="-1"\`, read with its level)
+\`focusTitle()\` (since 3.60) moves the focus to the title's heading (\`tabindex="-1"\`, read with its level)
 after an action replaced the page's state, e.g. „Erneut versuchen“ (see *Focus Title After Retry*).
 
 It is **not** the global application header (use \`lc-header\` for that, which provides
@@ -77,12 +81,12 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 | Size | Typical use | Title size |
 |------|-------------|------------|
 | \`compact\` | Side panels, data-dense tools, modals | \`--font-size-lg\` |
-| \`secondary\` (3.9) | A second title under the page's main one, e.g. the other language of a bilingual page | \`--font-size-xl\`: 20 px, the \`compact\` spacing |
+| \`secondary\` (since 3.9) | A second title under the page's main one, e.g. the other language of a bilingual page | \`--font-size-xl\`: 20 px, the \`compact\` spacing |
 | \`default\` | Standard application pages | \`--font-size-2xl\` |
 | \`comfortable\` | Landing / welcome / onboarding pages | \`--font-size-3xl\` |
-| \`title\` (3.3) | Page titles in the "Weite" look | \`--font-size-title\`: 32 px, 40 / 44 / 48 px from 1024 / 1440 / 1920 px |
-| \`display\` (3.3) | The one display greeting (a daily view) | \`--font-size-display\`: 40 px, 52 / 56 / 60 / 72 px from 1024 / 1280 / 1440 / 1920 px |
-| \`auth\` (3.3) | The sign-in and registration \`<h1>\` | \`--font-size-auth-title\`: 30 px, 34 px from 1024 px |
+| \`title\` (since 3.3) | Page titles in the "Weite" look | \`--font-size-title\`: 32 px, 40 / 44 / 48 px from 1024 / 1440 / 1920 px |
+| \`display\` (since 3.3) | The one display greeting (a daily view) | \`--font-size-display\`: 40 px, 52 / 56 / 60 / 72 px from 1024 / 1280 / 1440 / 1920 px |
+| \`auth\` (since 3.3) | The sign-in and registration \`<h1>\` | \`--font-size-auth-title\`: 30 px, 34 px from 1024 px |
 
 The size also influences gap and padding locally, so a compact header is tighter and a
 comfortable header breathes more — without changing your template.
@@ -119,7 +123,7 @@ input for a header-specific override.
 #### Typical page layout
 
 \`\`\`html
-<lc-header />                          <!-- global, outside <router-outlet> -->
+<lc-header ${SAMPLE_MARK} />                          <!-- global, outside <router-outlet> -->
 <router-outlet />                      <!-- route below -->
   └─ <lc-page-header title="…">        <!-- one per route -->
       └─ <lc-breadcrumbs slot="breadcrumbs" />
@@ -137,7 +141,7 @@ input for a header-specific override.
     overline: {
       control: 'text',
       description:
-        '3.3: short label shown above the title (a date, a section) — uppercase through CSS (write it in sentence case), bold, letter spacing 0.12 em, `--color-overline`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
+        'Since 3.3: short label shown above the title (a date, a section) — uppercase through CSS (write it in sentence case), bold, letter spacing 0.12 em, `--color-overline`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
     },
     level: {
       control: 'inline-radio',
@@ -149,7 +153,7 @@ input for a header-specific override.
       control: 'inline-radio',
       options: ['compact', 'secondary', 'default', 'comfortable', 'title', 'display', 'auth'],
       description:
-        'Visual scale of the whole header block. 3.3: `title` (32–48 px page title), `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one.',
+        'Visual scale of the whole header block. Since 3.3: `title` (32–48 px page title), `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one.',
       table: { defaultValue: { summary: 'default' } },
     },
     showDivider: {
@@ -175,7 +179,7 @@ input for a header-specific override.
       control: 'inline-radio',
       options: ['default', 'none', 'sm', 'md'],
       description:
-        "3.15: the top padding only. `'default'`: the size's padding (e.g. 40 px for `comfortable`); `'none'` 0, `'sm'` 8 px, `'md'` 16 px. The bottom keeps the size's padding.",
+        "Since 3.15: the top padding only. `'default'`: the size's padding (e.g. 40 px for `comfortable`); `'none'` 0, `'sm'` 8 px, `'md'` 16 px. The bottom keeps the size's padding.",
       table: { defaultValue: { summary: "'default'" } },
     },
   },
@@ -396,7 +400,7 @@ export const Compact: Story = {
 export const Comfortable: Story = {
   name: 'Comfortable — for landing / onboarding',
   args: {
-    title: 'Welcome back, Anna 👋',
+    title: 'Welcome back, Clara 👋',
     subtitle: 'Here is what changed since you were away.',
     size: 'comfortable',
   },
@@ -487,7 +491,7 @@ export const FullExample: Story = {
 
 /** A daily view's greeting: the date as an overline above the display-size h1. */
 export const DisplayWithOverline: Story = {
-  name: 'Display with overline (3.3)',
+  name: 'Display with overline (since 3.3)',
   args: {
     title: 'Guten Abend, Lena',
     overline: 'Montag, 12. Oktober',
@@ -505,10 +509,10 @@ export const DisplayWithOverline: Story = {
 
 /** Every other page title, on the responsive title scale, with an action. */
 export const TitleScale: Story = {
-  name: 'Title scale (3.3)',
+  name: 'Title scale (since 3.3)',
   render: () => ({
     template: `
-      <lc-page-header title="Haushalt" overline="Familie Brandt" size="title" [noPaddingX]="true">
+      <lc-page-header title="Projekte" overline="Hotel Morgenbucht" size="title" [noPaddingX]="true">
         <lc-button slot="actions" variant="outline">Umbenennen</lc-button>
       </lc-page-header>
     `,
@@ -517,19 +521,19 @@ export const TitleScale: Story = {
 
 /** The sign-in heading: 30 px, 34 px from 1024 px. */
 export const AuthTitle: Story = {
-  name: 'Auth title (3.3)',
+  name: 'Auth title (since 3.3)',
   render: () => ({
     template: `<lc-page-header title="Anmelden" size="auth" [noPaddingX]="true" />`,
   }),
 };
 
 
-/** 3.9 (AS-25): a second title under the page's main one, 20 px with the `compact` spacing. */
+/** Since 3.9: a second title under the page's main one, 20 px with the `compact` spacing. */
 export const Secondary: Story = {
-  name: 'Secondary (3.9)',
+  name: 'Secondary (since 3.9)',
   args: {
-    title: 'Household members',
-    subtitle: 'Two people share this household',
+    title: 'Workspace members',
+    subtitle: 'Two people share this workspace',
     level: 2,
     size: 'secondary',
   },
@@ -548,11 +552,11 @@ export const Secondary: Story = {
 };
 
 /**
- * 3.9 (AS-25): the bilingual error page: the German `<h1>` on the title scale
- * and the English `<h2>` under it at 20 px, each with its own `lang`.
+ * Since 3.9: the bilingual error page: the German `<h1>` on the title scale and
+ * the English `<h2>` under it at 20 px, each with its own `lang`.
  */
 export const BilingualPage: Story = {
-  name: 'Bilingual page (3.9)',
+  name: 'Bilingual page (since 3.9)',
   parameters: {
     docs: {
       description: {
@@ -564,23 +568,23 @@ export const BilingualPage: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column;">
-        <lc-page-header lang="de" [level]="1" size="title" title="LifeCorner ist gerade nicht erreichbar"
+        <lc-page-header lang="de" [level]="1" size="title" title="Farnholm ist gerade nicht erreichbar"
                         subtitle="Wir arbeiten daran. Versuch es in ein paar Minuten noch einmal." [noPaddingX]="true" />
-        <lc-page-header lang="en" [level]="2" size="secondary" title="Can't reach LifeCorner right now"
+        <lc-page-header lang="en" [level]="2" size="secondary" title="Can't reach Farnholm right now"
                         subtitle="We're working on it. Try again in a few minutes." [noPaddingX]="true" />
       </div>
     `,
   }),
 };
 
-/** 3.9 (AS-25): `secondary` at every heading level, with and without a subtitle, in English and German. */
+/** Since 3.9: `secondary` at every heading level, with and without a subtitle, in English and German. */
 export const SecondaryLevels: Story = {
-  name: 'Secondary at every level (3.9)',
+  name: 'Secondary at every level (since 3.9)',
   parameters: {
     docs: {
       description: {
         story:
-          '`size="secondary"` with `level` 1, 2 and 3 (`<h1>`, `<h2>`, `<h3>`): the same 20 px title. "Haushaltsmitgliederverwaltung" is 296.5 px wide at 20 px and fits a 360 px phone on one line; a longer word hyphenates in the page language.',
+          '`size="secondary"` with `level` 1, 2 and 3 (`<h1>`, `<h2>`, `<h3>`): the same 20 px title. "Projektmitgliedereinstellungen" is 289.9 px wide at 20 px and fits a 360 px phone on one line; a longer word hyphenates in the page language.',
       },
     },
   },
@@ -588,8 +592,8 @@ export const SecondaryLevels: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <lc-page-header lang="en" [level]="1" size="secondary" title="Settings" />
-        <lc-page-header lang="de" [level]="2" size="secondary" title="Haushaltsmitgliederverwaltung"
-                        subtitle="Wer gehört zu deinem Haushalt?" />
+        <lc-page-header lang="de" [level]="2" size="secondary" title="Projektmitgliedereinstellungen"
+                        subtitle="Wer gehört zu deinem Projektraum?" />
         <lc-page-header lang="en" [level]="3" size="secondary" title="Notifications"
                         subtitle="Choose what we tell you about" />
       </div>
@@ -609,7 +613,7 @@ const textSizeArgType = {
   table: { defaultValue: { summary: "'200%'" } },
 } as const;
 
-/** One language block: the life-os greeting, a page title with one action, and the sign-in title. */
+/** One language block: a greeting, a page title with one action, and the sign-in title. */
 const largeTextHeaders = (lang = 'en', greeting = '', title = '', action = '', auth = '') => `
   <div lang="${lang}">
     <lc-page-header [level]="1" size="display" title="${greeting}" />
@@ -620,9 +624,9 @@ const largeTextHeaders = (lang = 'en', greeting = '', title = '', action = '', a
   </div>`;
 
 /**
- * 3.11 (AS-30): titles with a word wider than the line at 320 px and 200 %
- * text. The root text size is raised in the canvas only (`#storybook-root`),
- * so the docs page keeps 100 %.
+ * Since 3.11: titles with a word wider than the line at 320 px and 200 % text.
+ * The root text size is raised in the canvas only (`#storybook-root`), so the
+ * docs page keeps 100 %.
  */
 export const LargeText: LargeTextStory = {
   name: 'Long Words at 200 % Text (phone)',
@@ -633,7 +637,7 @@ export const LargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          '3.11 (AS-30): the life-os greeting (`display`, `<h1>`), a page title with one action (`title`, `<h2>`) and the sign-in title (`auth`), with the root text at 200 %. The title uses `overflow-wrap: anywhere`: a word wider than the whole line ("Johanna-Friederike", "Household" at 320 px) breaks inside the word instead of running past the screen edge, after hyphenation was tried. The actions are never wider than the row, so they wrap below the title. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a greeting (`display`, `<h1>`), a page title with one action (`title`, `<h2>`) and the sign-in title (`auth`), with the root text at 200 %. The title uses `overflow-wrap: anywhere`: a word wider than the whole line ("Marlene-Wilhelmine", "Customers" at 320 px) breaks inside the word instead of running past the screen edge, after hyphenation was tried. The actions are never wider than the row, so they wrap below the title. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -641,16 +645,16 @@ export const LargeText: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
-        ${largeTextHeaders('de', 'Hallo, Johanna-Friederike', 'Haushalt', 'Einladen', 'Bei LifeCorner anmelden')}
-        ${largeTextHeaders('en', 'Hello, Johanna-Friederike', 'Household', 'Invite', 'Sign in to LifeCorner')}
+        ${largeTextHeaders('de', 'Hallo, Marlene-Wilhelmine', 'Projekte', 'Einladen', 'Im Projektraum anmelden')}
+        ${largeTextHeaders('en', 'Hello, Marlene-Wilhelmine', 'Customers', 'Invite', 'Sign in to the portal')}
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
 };
 
 /**
- * 3.15 (finance-intelligence app-shell-prove 2): `paddingTop` sets only the
- * top padding; the bottom keeps the size's padding.
+ * Since 3.15: `paddingTop` sets only the top padding; the bottom keeps the
+ * size's padding.
  */
 export const PaddingTop: Story = {
   args: { paddingTop: 'md' },
@@ -674,7 +678,7 @@ export const PaddingTop: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 16): a slot beside the heading, outside it. */
+/** Since 3.44: a slot beside the heading, outside it. */
 export const TitleAside: Story = {
   name: 'Title Aside',
   parameters: {
@@ -682,7 +686,7 @@ export const TitleAside: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 16): `[slot="title-aside"]` sits beside the heading but outside it, so status chips and a live region (`role="status"`) there are not part of the heading’s accessible name: the `h1` is named „Rechnungsübersicht“ only. Hidden when empty. `title-suffix` keeps its place inside the heading (second header, for comparison: its name is „Rechnungsübersicht Entwurf“).',
+          'Since 3.44: `[slot="title-aside"]` sits beside the heading but outside it, so status chips and a live region (`role="status"`) there are not part of the heading’s accessible name: the `h1` is named „Rechnungsübersicht“ only. Hidden when empty. `title-suffix` keeps its place inside the heading (second header, for comparison: its name is „Rechnungsübersicht Entwurf“).',
       },
     },
   },
@@ -703,8 +707,8 @@ export const TitleAside: Story = {
 };
 
 /**
- * The wrap-order demo of 3.44 (row 25): the app sets the hook in a container
- * query on its own wrapper (an app stylesheet, so no view encapsulation).
+ * The wrap-order demo of 3.44: the app sets the hook in a container query on
+ * its own wrapper (an app stylesheet, so no view encapsulation).
  */
 @Component({
   selector: 'lc-page-header-aside-wrap-demo',
@@ -731,7 +735,7 @@ export const TitleAside: Story = {
 })
 class PageHeaderAsideWrapDemoComponent {}
 
-/** 3.44 (request 064, usm-x row 25): the aside wraps before the actions. */
+/** Since 3.44: the aside wraps before the actions. */
 export const AsideWrapOrder: Story = {
   name: 'Aside Wrap Order',
   parameters: {
@@ -739,7 +743,7 @@ export const AsideWrapOrder: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 25): `--lc-page-header-title-aside-below: 1` puts `title-aside` on its own line under the title row, so the title and the actions keep line 1 (visual order title → actions → aside; keep the aside free of focusable content). The app sets it where the row gets tight; here a container query on the wrapper sets it from 30rem to below 56rem. At 1280 px everything fits on one line (hook 0); at 768 px the chips wrap below the title while „Teilen“ and „Neu“ stay beside it (hook 1); at 360 px the hook is 0 again and the row wraps in its default order. No ResizeObserver.',
+          'Since 3.44: `--lc-page-header-title-aside-below: 1` puts `title-aside` on its own line under the title row, so the title and the actions keep line 1 (visual order title → actions → aside; keep the aside free of focusable content). The app sets it where the row gets tight; here a container query on the wrapper sets it from 30rem to below 56rem. At 1280 px everything fits on one line (hook 0); at 768 px the chips wrap below the title while „Teilen“ and „Neu“ stay beside it (hook 1); at 360 px the hook is 0 again and the row wraps in its default order. No ResizeObserver.',
       },
     },
   },
@@ -749,7 +753,7 @@ export const AsideWrapOrder: Story = {
   }),
 };
 
-/** 3.44 (request 064, usm-x row 16): overline colour and title size hooks. */
+/** Since 3.44: overline colour and title size hooks. */
 export const OverlineAndTitleHooks: Story = {
   name: 'Overline And Title Hooks',
   parameters: {
@@ -757,7 +761,7 @@ export const OverlineAndTitleHooks: Story = {
     docs: {
       description: {
         story:
-          '3.44 (usm-x row 16): `--lc-page-header-overline-color` (default `--color-overline`) and `--lc-page-header-title-font-size` (default: the size’s value, 24 px for `size="default"`), set on the host or an ancestor. First: the defaults. Second: overline in `--color-text-secondary`, title 20 px. Third: title 32 px.',
+          'Since 3.44: `--lc-page-header-overline-color` (default `--color-overline`) and `--lc-page-header-title-font-size` (default: the size’s value, 24 px for `size="default"`), set on the host or an ancestor. First: the defaults. Second: overline in `--color-text-secondary`, title 20 px. Third: title 32 px.',
       },
     },
   },
@@ -775,9 +779,8 @@ export const OverlineAndTitleHooks: Story = {
 };
 
 /**
- * 3.60 (request 083, AC-10): the page „Kosten“ fails to load; „Erneut
- * versuchen“ replaces the error with the numbers, and `focusTitle()` moves the
- * focus to the page title.
+ * Since 3.60: the page „Kosten“ fails to load; „Erneut versuchen“ replaces the
+ * error with the numbers, and `focusTitle()` moves the focus to the page title.
  */
 @Component({
   selector: 'lc-page-header-retry-demo',
@@ -826,7 +829,7 @@ export const FocusTitleAfterRetry: Story = {
     docs: {
       description: {
         story:
-          "3.60 (request 083, finance-intelligence app-shell row 1): the page „Kosten“ couldn't load its numbers; „Erneut versuchen“ replaces the error with them, so the button that had focus disappears. The page then calls `focusTitle()` after the render: the title's heading (`h1`; levels 1, 2 and 3 work alike) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3), stays out of the Tab order and is read with its level. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px); nothing moves. Without a `title` the call does nothing. The story presses „Erneut versuchen“ with the keyboard on load.",
+          "Since 3.60: the page „Kosten“ couldn't load its numbers; „Erneut versuchen“ replaces the error with them, so the button that had focus disappears. The page then calls `focusTitle()` after the render: the title's heading (`h1`; levels 1, 2 and 3 work alike) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3), stays out of the Tab order and is read with its level. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px); nothing moves. Without a `title` the call does nothing. The story presses „Erneut versuchen“ with the keyboard on load.",
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },

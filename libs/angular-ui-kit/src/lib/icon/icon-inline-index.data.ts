@@ -2,10 +2,10 @@
 // Regenerate with: node scripts/generate-icon-names.mjs
 
 /**
- * The keys of the kit's inline set without their markup (3.6, AS-17): which
- * names rendered from bundled markup in 3.5.1. `lc-icon` needs them to keep
- * 3.5.1's lookup order (and `isInlineIconName`) while the markup itself lives
- * in `@lifecorner/angular-ui-kit/icons` and the lazy `internal/icon-set`.
+ * The keys of the kit's inline set without their markup (since 3.6): which
+ * names rendered from bundled markup in 3.5.1. `lc-icon` needs them to
+ * keep 3.5.1's lookup order (and `isInlineIconName`) while the markup itself
+ * lives in `@lifecorner/angular-ui-kit/icons` and the lazy `internal/icon-set`.
  * Space-joined, split on first use.
  */
 

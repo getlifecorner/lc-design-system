@@ -1,0 +1,11 @@
+# Request 088: Neutral sample content across the kit's public texts
+
+- **From:** owner
+- **Received:** 2026-12-20
+- **Gap IDs:** none
+- **Referenced files:** none
+- **Kit version at intake:** 3.63.0
+
+## Requirement (verbatim)
+
+Neutral sample content across the kit's public texts (owner decision 2026-12-20, see CLAUDE.md → Neutral examples). The stories, the docs pages (src/docs/*.mdx), the JSDoc (it ships in the typings and the MCP), both READMEs and the CHANGELOG lean on the owner's own apps: the names life-os, LifeCorner (as app or website), Finligance/finance-intelligence, LC Factory, life-cockpit, and their flows (private finances: bank accounts, IBANs, statement import, household sharing; the waitlist; Edu as a guide; the Miller household / Johanna Apfelbaum; the life-os German nav destinations, its Today page). About 350 lines name a consumer directly, plus thematic sample data in about 200 story files. Owner decisions: (1) one fictional sample company (projects, tasks, customers, invoices, support tickets) with fixed names in German and English, described on a new docs page libs/angular-ui-kit/src/docs/sample-data.mdx; generic business figures (budget, revenue, invoices) may stay if they fit the company; (2) public texts give provenance as the version only ("since 3.40"): no consumer, request number or gap ID in stories, docs, JSDoc, READMEs; (3) CHANGELOG: old and new entries neutral (drop consumer names, consumer pages and gap IDs; keep content, measured values, API-break notes); (4) run now as its own request, the 087 follow-up stays in the inbox. Out of scope: the kit's own brand (package name @lifecorner/angular-ui-kit, lc-logo and lc-character with their own stories and defaults, the Storybook brand, design.life-cockpit.de) and requests/ history; spec comments only where a spec asserts a changed text. Stories of other components must not use the LifeCorner logo or Edu as sample content (a neutral sample logo must not ship in the package). No API change: component defaults and rendered output stay identical; story layouts and text lengths stay comparable (German strings still long). Acceptance should include a grep that finds no consumer names in the public texts.

@@ -1,7 +1,7 @@
 import { Directive, TemplateRef, inject } from '@angular/core';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 
-/** Context of an `lcSidenavRail` template (3.51, request 072, backlog 071-n5). */
+/** Context of an `lcSidenavRail` template (since 3.51). */
 export interface SidenavRailContext {
   /** The entries the rail would draw: `railItems`, else `items`, by `displayOrder`. */
   $implicit: readonly NavigationItem[];
@@ -16,18 +16,17 @@ export interface SidenavRailContext {
 }
 
 /**
- * Draws the docked, collapsed rail's navigation of an `lc-sidenav` (3.51,
- * request 072, backlog 071-n5) instead of `railItems` / `items`, inside the
- * rail's `<nav>` (same name, `ariaLabel`): a column, centred, 2 px apart. The
- * brand, `[sidenav-rail-top]` and the collapse button stay; expanded and in
- * the drawer `items` show as before. Put the class `lc-sidenav__rail-item` on
- * each link or button for the rail's look: 44 × 44 px, centred content, the
- * rail's ink, hover fill, focus ring, the current look on
- * `aria-current="page"` or `"true"`, and the label tooltip from
- * `data-tooltip` (name each control; a name must contain the visible text,
- * WCAG 2.5.3: initials „EM“ → „EM, Einkauf München“). The kit's rules weigh
- * one class plus the state, so an app class wins. Not with `railGroupMenu`
- * (the template wins).
+ * Draws the docked, collapsed rail's navigation of an `lc-sidenav` (since 3.51)
+ * instead of `railItems` / `items`, inside the rail's `<nav>` (same name,
+ * `ariaLabel`): a column, centred, 2 px apart. The brand, `[sidenav-rail-top]`
+ * and the collapse button stay; expanded and in the drawer `items` show as
+ * before. Put the class `lc-sidenav__rail-item` on each link or button for the
+ * rail's look: 44 × 44 px, centred content, the rail's ink, hover fill, focus
+ * ring, the current look on `aria-current="page"` or `"true"`, and the label
+ * tooltip from `data-tooltip` (name each control; a name must contain the
+ * visible text, WCAG 2.5.3: initials „EM“ → „EM, Einkauf München“). The kit's
+ * rules weigh one class plus the state, so an app class wins. Not with
+ * `railGroupMenu` (the template wins).
  *
  * @example
  * ```html

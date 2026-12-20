@@ -10,7 +10,7 @@ const meta: Meta<WaterfallChartComponent> = {
     wrapLabels: {
       control: 'boolean',
       description:
-        '3.47 (kosten row 6): a category label that would run into a neighbour wraps onto a second line at a space, after a hyphen or at a soft hyphen (U+00AD in the label, drawn as „-“); a line still too wide, or a single word, ends in „…“ with the full label as SVG `<title>` (a tooltip on hover). The chart grows by one line (14 px at 11 px text) only when a label wraps; labels that fit draw as before. Prerendered with estimated widths, measured in the browser. `false`: one line each, as before 3.47',
+        'Since 3.47: a category label that would run into a neighbour wraps onto a second line at a space, after a hyphen or at a soft hyphen (U+00AD in the label, drawn as „-“); a line still too wide, or a single word, ends in „…“ with the full label as SVG `<title>` (a tooltip on hover). The chart grows by one line (14 px at 11 px text) only when a label wraps; labels that fit draw as before. Prerendered with estimated widths, measured in the browser. `false`: one line each, as before 3.47',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -27,7 +27,7 @@ Waterfall chart component for visualizing cumulative value changes.
 - Optional value labels and grid
 - Adjustable bar gap spacing
 - Responsive SVG rendering
-- 3.47: long category labels wrap onto two lines or end in „…“ with a \`<title>\` (\`wrapLabels\`); give long single words a soft hyphen (U+00AD) where they may break
+- Since 3.47: long category labels wrap onto two lines or end in „…“ with a \`<title>\` (\`wrapLabels\`); give long single words a soft hyphen (U+00AD) where they may break
 `,
       },
     },
@@ -83,14 +83,14 @@ export const MonthlyPL: Story = {
 /** U+00AD: where a long single word may break (drawn as „-“ there only). */
 const SHY = '­';
 
-/** 3.47 (request 067, kosten row 6): nine German cause names at 564 px. */
+/** Since 3.47: nine German cause names at 564 px. */
 export const GermanCauseNames: Story = {
   name: 'German Cause Names',
   parameters: {
     docs: {
       description: {
         story:
-          '3.47 (request 067, kosten row 6, AC-W1 … W5): the variance causes of the finance-intelligence cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The name of the chart (`role="img"`) lists the full labels. At 360 px every label is cut to its 26 px. Switch `wrapLabels` off for the one-line drawing of 3.46.',
+          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The name of the chart (`role="img"`) lists the full labels. At 360 px every label is cut to its 26 px. Switch `wrapLabels` off for the one-line drawing of 3.46.',
       },
     },
   },
@@ -116,14 +116,14 @@ export const GermanCauseNames: Story = {
   }),
 };
 
-/** 3.47 (request 067, AC-W4): five causes, fluid. */
+/** Since 3.47: five causes, fluid. */
 export const FiveCauses: Story = {
   name: 'Five Causes',
   parameters: {
     docs: {
       description: {
         story:
-          '3.47 (request 067, AC-W4): five causes in a fluid chart. At 360 px (328 px wide) „Periodi-/sierung“ and „Nicht/erklärt“ wrap and „Nicht/eingetr…“ is cut with its `<title>`; from 1024 px every label fits on one line and the chart keeps its 250 px. 3.48 (backlog 067-n2): this is the supported narrow case: below about 480 px show at most five bars. With nine bars at 360 px each column is about 30 px, so value labels overlap and categories keep 2–3 letters; group the small causes into one bar, or show a table there.',
+          'Since 3.47: five causes in a fluid chart. At 360 px (328 px wide) „Periodi-/sierung“ and „Nicht/erklärt“ wrap and „Nicht/eingetr…“ is cut with its `<title>`; from 1024 px every label fits on one line and the chart keeps its 250 px. Since 3.48: this is the supported narrow case: below about 480 px show at most five bars. With nine bars at 360 px each column is about 30 px, so value labels overlap and categories keep 2–3 letters; group the small causes into one bar, or show a table there.',
       },
     },
   },
@@ -144,9 +144,9 @@ export const FiveCauses: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// 3.63 (request 087, ki-prove 2026-12-19 row 1): German tick labels 3, 8, 13
-// and 16 characters wide in 400 px cards. The left band follows the widest
-// formatted tick, so no label leaves the chart box; the plot shrinks instead.
+// Since 3.63: German tick labels 3, 8, 13 and 16 characters wide in 400 px
+// cards. The left band follows the widest formatted tick, so no label leaves
+// the chart box; the plot shrinks instead.
 // ---------------------------------------------------------------------------
 
 const WIDE_MINUS = String.fromCharCode(0x2212);
@@ -162,14 +162,14 @@ const WIDE_TICKS: { axis: string; format: (v: number) => string }[] = [
   { axis: '„3.000.000 Tokens“', format: plainBelow1000((v) => `${v < 0 ? WIDE_MINUS : ''}${Math.abs(v).toLocaleString('de-DE')} Tokens`) },
 ];
 
-/** A card at most 400 px wide (padding md: 366 px for the chart), as on the „Verwaltung › KI“ page. */
+/** A card at most 400 px wide (padding md: 366 px for the chart). */
 const wideCard = (title: string, subtitle: string, chart: string) => `
     <lc-card variant="outlined" padding="md" [title]="${title}" [subtitle]="${subtitle}" style="max-width: 400px">
       ${chart}
     </lc-card>`;
 
 const WIDE_DOCS =
-  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (3.63, ki-prove row 1). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
+  'Tick labels of 3, 8, 13 and 16 characters („3 M“, „3,0 Mio.“, „3 Mio. Tokens“, „3.000.000 Tokens“) in `lc-card`s at most 400 px wide (since 3.63). The left band follows the widest formatted tick (40 px while every tick fits; 47, 76 and 98 px here), so every label stays inside the chart box and the card; the plot shrinks instead. The band comes from the tick strings, so the prerendered SVG already has it.';
 
 const TOKEN_BUDGET = [
   { label: 'Start', value: 1200000, type: 'total' as const },
