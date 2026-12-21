@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.64.0] - 2026-12-21
+
+A touch hit area for compact buttons, 44 px targets and readable contrast on the controls that fell short on phones, more built-in texts you can translate, a demo app built from the kit's components, and the docs on a new host. No API breaks; the visual baselines that move are named under *Compatibility*.
+
+### Added
+
+- **`hitArea="touch"` on `lc-button` and `a[lcButton]`** (`ButtonHitArea` = `'visual' | 'touch'`, default `'visual'`): below 1024 px an unpainted layer extends the hit box to at least 44 × 44 CSS px without moving anything, for compact actions in dense rows (a `sm` button is 35.5 px high, `md` 42 px). At 200 % text the button itself grows, not the layer. `'visual'` renders as before.
+- **`ICON_POINT`, `ICON_CLOUD_UPLOAD`, `ICON_FOLD_DOWN`, `ICON_FOLD_UP`, `ICON_FOLDER_OPEN`, `ICON_FILE_TYPE_PDF`, `ICON_ARROWS_MAXIMIZE`, `ICON_FOLDER`, `ICON_PHOTO`, `ICON_CODE`, `ICON_DOWNLOAD`, `ICON_ARROWS_MINIMIZE`, `ICON_BELL`** (13 constants and 6 `_SOLID` variants; the inline set grows from 159 to 178 glyphs): `lc-pipeline`, `lc-file-upload`, `lc-tree-view`, `lc-document-viewer`, `lc-gallery` and `lc-notification-center` no longer fetch the glyphs they draw, so a page that serves no icon files shows no placeholder. A code document in `lc-document-viewer` shows its icon (it was the placeholder).
+- **`lc-document-viewer regionLabel`**: a Markdown or text document is a named tab stop that the arrow keys scroll, and an image is one while it is zoomed in. Unset, the name is the file name in the toolbar.
+- **`lc-rating starAriaLabel` and `locale`**: `starAriaLabel` (default `'{value} of {max} stars'`, for example `'{value} von {max} Sternen'`) names the stars; `locale` formats the number in the value and in the names (`de-DE`: „4,5/5“; unset as before: `4.5/5`).
+- **More built-in texts can be translated**: `lc-stat-trend sparklineAriaLabel` (default: the generated English summary), `lc-date-range-picker selectStartLabel` and `selectEndLabel` (`'Select start date'`, `'Select end date'`), `lc-notification-center searchAriaLabel` (`'Search'`), `lc-rich-text-editor linkPromptLabel` (`'Enter URL:'`) and `insertTexts` (what the Markdown toolbar inserts without a selection, per action). New story *Labels DE* on `lc-date-range-picker`.
+- **`lc-app-page`: its `<main>` is focusable** (`tabindex="-1"`, no ring), so an app can move focus there after a route change.
+- **A demo app of the sample company** at https://design.lifecorner.de/demo/ (English and German, light and dark, 121 of the 124 components, prerendered). It is built like a consumer app from the published components, so an API break breaks it. It is not part of the package.
+
+### Changed
+
+- **Docs and MCP are on `design.lifecorner.de`.** The old host `design.life-cockpit.de` answers every page with a 301 to the same path; `/mcp` answers on both hosts.
+- **The `md` field height is 44 px below 1024 px** (`--size-interactive-md-height`; 40 px from 1024 px): input, email, password, select, datepicker, number-input, colour inputs, combobox, tag-input, search-input and the table pagination. `xs`, `sm` and `lg` are unchanged.
+
+### Fixed
+
+- **Contrast, light / dark.** `lc-calendar`: days of the neighbouring month 1.93 / 2.87 → 5.58 / 5.56, event chips at least 4.85 / 5.55 (subtle tint, on-subtle ink and a 3 px colour bar), the active view button 4.37 / 1.89 → 6.21 / 6.21, the column head of today 3.89 → 8.13 / 6.69. `lc-gantt-chart`: bar labels 2.26 / 1.44 → at least 4.61 / 8.68 (each colour has its own ink). `lc-document-viewer`: text preview 1.02 → 17.7 / 15.9, download button 4.37 → 6.21 / 10.8 (hover 4.37 / 1.89 → 6.21 / 6.21). `lc-choice-prompt`: the custom answer link 4.37 → 6.21 / 10.8. `lc-rating`: the outline of empty stars 1.60 / 1.87 → 4.83 / 7.31.
+- **Touch targets below 1024 px are 44 × 44 at 360 px** (neighbours share the overlap). Before: header buttons 30, next-step-card 35.5, split-button caret 36, pagination 36 (`sm` grows to 36), breadcrumb links 22, choice-prompt options and links 25 / 18, calendar controls, date-range trigger 38, its clear button 26 × 38, days 36 and month arrows 28, `lc-tag-input` suggestions 33, `lc-gallery` category filters 35, clear buttons of select and combobox (`md`) 24 and of search-input (`md`, `lg`) 20, rating stars 28, colour swatches 24, checkbox and radio rows at 26, switch 24, slider 26.5, confirm-dialog buttons 42, provider-button 40, stepper steps 32 to 41, tree-view rows and tools 26, notification dismiss 24 and action 17, log-viewer and dependency-viewer tools 28, gantt bars 24, lightbox buttons 36, document-viewer download 39. A tap on the search-input frame or the chat composer focuses the field. `lc-calendar` keeps 7 equal columns (44.3 px at 360; they were 33 to 140.5) with 24 px chips, and the day cell is the day's target. More rating stars than fit share the row (24 px or more each) instead of widening the page.
+- **`lc-date-range-picker` panel below 1024 px** is up to 334 px wide (it was 280). It opens further left where the field leaves too little room, and in a narrow dialog or drawer it is narrower, at least 280 px, so it doesn't scroll sideways.
+- **`lc-document-viewer` and the `lc-gallery` lightbox**: a zoomed image can be scrolled to every edge, also with the keyboard (at 200 % on a 360 px page, up to 162 px on the left and 122 px at the top were out of reach).
+- **`lc-notification-center`**: a row's dismiss button shows where nothing hovers (it was invisible on phones).
+- **`lc-breadcrumbs`**: wrapped rows are 12 px apart below 1024 px, so no link covers the one above.
+- **`lc-choice-prompt`**: the "Recommended" badge no longer breaks inside its word in a narrow option.
+- **`lc-markdown showHeadingAnchors`**: the `#` links, which are hidden from screen readers, are no longer tab stops.
+- **`lc-stat-trend fullWidth`**: the row wraps instead of running 15 px past a narrow tile.
+- **`lc-pipeline`** horizontal labels wrap in their column (the smallest gap at 360 px was 2, now 20 px or more); **`lc-chat`** history scrolls to its end padding (0 → 16 px).
+
+### Compatibility
+
+- No API breaks; every new input is optional and renders as before when unset. Check visual baselines below 1024 px for `md` fields, checkbox and radio rows, rating, colour swatches, the open date-range panel, the open tag-input suggestions, `lc-split-button` `sm`, pagination `sm` and tree-view rows (44 px; `--lc-tree-view-row-height` still wins), and at all widths for `lc-calendar`, `lc-choice-prompt`, empty rating stars, gantt colours and the document viewer's text preview.
+
+### Known
+
+- `lc-date-range-picker` in a short dialog (older than 3.64): the panel is part of the dialog's scrolling body, so with only the field in it the body is 113 px high and shows 113 of the panel's 396 px (349 px before 3.64 and from 1024 px); the rest is reached by scrolling inside the body. Give the dialog room below the field.
+- `lc-rich-text-editor` with `disabled` (older than 3.64): the three mode buttons stay tab stops and switch the mode by keyboard.
+- `lc-stepper` horizontal at 360 px (older than 3.64): circles cover titles and descriptions overlap. Use `orientation="vertical"` on a phone.
+- `lc-scatter-plot` and `lc-heatmap` (older than 3.64) have a fixed width (516 and 377 px) and scroll the page sideways at 360 px. The scrolling body of `lc-page-layout` (`scrollBody`) can't be reached by keyboard, and the × of an `sm` split `lc-chip` fails the 24 px target size.
+- A few controls are still under 44 px below 1024 px (tabs 39, menu items 34, filter-bar 37, options without the touch size 37, list rows at 37, accordion `sm` 40, sidenav × 40, stage-list 20, clickable chips 24 to 32); none fails an automated check.
+
 ## [3.63.1] - 2026-12-20
 
 One invented company in every example, so the sample content in the docs, the typings and this changelog fits any product and can be copied into a demo as it stands. No API breaks.

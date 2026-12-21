@@ -1,2 +1,2 @@
-- [Gates and measuring](reference_gates-and-measuring.md) — gate order, Jest/lint/test:tools quirks, story-shots compare noise, pixel diff, manifest check, compat rows
-- [Build pitfalls](feedback_build-pitfalls.md) — default DOM, encapsulation weight, hero ng-deep + overlay panels, axe label-in-name, SCSS pins, CDK fit, designer measures
+- [Gates and measuring](reference_gates-and-measuring.md) — gate order, Jest/lint/test:tools quirks, story-shots compare noise, manifest, compat rows, demo build/guard/shots
+- [Build pitfalls](feedback_build-pitfalls.md) — default DOM, encapsulation weight, hero ng-deep + overlay panels, axe label-in-name, SCSS pins, CDK fit, designer measures, demo hydration/icons

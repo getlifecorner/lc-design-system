@@ -360,3 +360,45 @@ Days of 37 to 41 px width in a narrow dialog are accepted: seven columns don't f
 B-1, B-4, B-5, B-8, B-9 (inbox) and B-10…B-12 (backlog) are unchanged.
 
 **Verdict:** changes requested (A-12…A-14; A-15 in the same round). A-12 and A-13 are older gaps against AC-30 that I should have found in round 1. The crawl now measures after every step, and nothing else in the demo is under 44 px except the accepted exceptions.
+
+## Round 5 — 2026-12-21, commit 056ae77 (`libs tools apps scripts` without `tools/infra` equal to the gates commit d2ea21f)
+
+Logs, measures and shots: `tmp/story-shots/089/r10-*`. The gates were not repeated. 1 contact sheet opened.
+
+| Item | Result | Evidence |
+|---|---|---|
+| A-12 | pass | `/overview` with a range chosen, 360 EN and DE: × 25.8 × 38, hit 44 × 44, field 40 high, text not cut (162/162, 159/159); 1024: 26 × 38 as before |
+| A-13 | pass | `/settings` 360 EN/DE, L/D: every suggestion 310 × 44; *With Suggestions*: 4 rows of 44, last row not cut |
+| A-14 | pass | code as specified; boxes as in the round 4 prototype table; real components below |
+| A-15 | pass | *Half Stars*: „4,5/5“, 4 stars and a half one whose outline shows in both themes |
+| AC-30 | **pass** | `r8-cls.js` on `/overview` and `/settings`: nothing under 44 px except `.lc-calendar__nav` (a container) and the accepted exceptions of rounds 3 and 4 |
+| AC-31 | pass | axe 0 on the 3 stories × 360/1024/1280 × L/D, on 12 demo runs and on the opened panel in the dialog at 5 widths |
+| All other AC | as round 4 | unchanged stories: 21 recounted against `r4-all`, only *Half Stars* differs |
+
+**A-14 in the real components** (`r10-real.js`, demo `/overview`, DE, light). No story or demo page puts the picker into a dialog, so the script moved the running picker into the shell's own open `lc-drawer` and `lc-modal`. The drawer is the notifications' (`md` right; `sm` and left set by width and class). The modal is the command palette's, with size and placement set by class and the default body padding (24 px) and scrolling restored, because the palette removes them.
+
+| Width | `lc-modal` `md`/`sm` `center`: body, panel, day | `lc-drawer` `sm` right, left |
+|---|---|---|
+| 320 | 17…303, 17…297, 37.4 × 44 | full width, 21…309 and 20…308 |
+| 360 | 19…341, 27…333, 41.1 × 44 | full width, 21…349 and 20…348 |
+| 390 | 21…370, 29…362, 45 × 44 | full width, 21…355 and 20…354 |
+| 768 | no shift, 45.1 × 44 | 457…760 in 449…768, 8…311 in 0…319; 40.7 × 44 |
+| 1024 | no shift, 280 wide as before 3.64 | the same |
+
+Everywhere: no sideways scroll in the box or the page (`/overview` at 320 is 329, B-8), all seven columns can be hit once the row is in view, focus in the panel. `top`, `auto` and the `md` drawer pass too. The 1 px differences from round 4 are the modal's and drawer's borders, which my boxes left out. Not tested: a consumer's dialog with the picker built in from the start.
+
+### Findings
+
+| # | Severity | Where | Expected | Actual |
+|---|---|---|---|---|
+| A-16 | nit, for the release-manager | changelog draft, *Fixed*, date-range panel | "… at least 280 px, so it doesn't scroll sideways" | "so nothing scrolls sideways or is cut off": in a short dialog the panel is still cut at the bottom (B-15) |
+
+### Older fault, not caused by 089 (for release.md → Open items, with B-13 and B-14)
+
+| # | Severity | Component | Fault | Fix |
+|---|---|---|---|---|
+| B-15 | should-fix | `lc-date-range-picker` in a short dialog | the panel is part of the scrolling body: with only the field in it the body is 113 px high and shows 113 of the panel's 396 px (349 before 3.64 and from 1024 px), the rest by scrolling inside the body | open the panel in an overlay, as `lc-datepicker` does; that would replace the A-14 code |
+
+The zone lookup (`tools/infra`, `deploy-docs.yml`) is not part of this review; `build.md` says that its first real run is the *Deploy Docs* run on `main`.
+
+**Verdict:** approved. No open `must-fix`. Open: A-16 (nit, wording), B-13 and B-15 (should-fix, older), B-14 (nit, older).

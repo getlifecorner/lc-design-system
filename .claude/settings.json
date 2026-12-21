@@ -39,7 +39,11 @@
       "Bash(gh run list *)",
       "Bash(gh run view *)",
       "Bash(gh run watch *)",
-      "Bash(curl -fsS https://design.life-cockpit.de/*)"
+      "Bash(curl -fsS https://design.life-cockpit.de/*)",
+      "Bash(curl -fsS https://design.lifecorner.de/*)",
+      "Bash(npx nx run demo:build *)",
+      "Bash(npx nx run demo:guard *)",
+      "Bash(npx nx run demo:serve *)"
     ],
     "deny": [
       "Bash(npm publish *)",
