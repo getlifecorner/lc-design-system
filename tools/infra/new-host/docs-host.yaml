@@ -1,0 +1,348 @@
+# design.lifecorner.de: the docs (Storybook), the MCP server and the demo, in
+# the account that holds the zone lifecorner.de. That account also runs another
+# product, and this repository is public. So the owner deploys this template
+# once, by hand, and `.github/workflows/deploy-docs.yml` gets one role
+# (DeployRole) that can only change the content: the bucket's objects, the MCP
+# function's code and the CDN cache. It can't change a stack, a role, a DNS
+# record, the certificate or the distribution. A change of this file therefore
+# needs the owner again. tools/infra/test/new-host.test.mjs pins both.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: design.lifecorner.de (LifeCorner Design System docs, MCP server and demo) and the role that deploys its content
+
+Parameters:
+  HostedZoneId:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '^Z[A-Z0-9]{1,31}$'
+    Description: The public hosted zone lifecorner.de of this account
+  CertificateArn:
+    Type: String
+    AllowedPattern: '^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[0-9a-f-]+$'
+    Description: The output CertificateArn of the certificate stack
+  McpConcurrency:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    MaxValue: 50
+    Description: MCP calls that may run at once, so the public endpoint can't use up the account's Lambda capacity (0 = no limit)
+
+Conditions:
+  LimitMcp: !Not [!Equals [!Ref McpConcurrency, 0]]
+
+Resources:
+  # ------------------------------------------------------------- content
+
+  DocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  # ListBucket makes S3 answer 404 instead of 403 for a missing file, which the
+  # distribution turns into the not-found page.
+  DocsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DocsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadByTheDistributionOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action:
+              - s3:GetObject
+              - s3:ListBucket
+            Resource:
+              - !GetAtt DocsBucket.Arn
+              - !Sub '${DocsBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+  # ---------------------------------------------------------- MCP server
+
+  McpLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/lc-design-docs-mcp
+      RetentionInDays: 30
+
+  # The function's own rights: write its log, nothing else.
+  McpRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lc-design-docs-mcp
+      Description: The MCP server of design.lifecorner.de; writes its own log only
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-own-log
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt McpLogGroup.Arn
+
+  # Created with a placeholder; the workflow uploads tools/mcp-lambda.
+  McpFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: McpLogGroup
+    Properties:
+      FunctionName: lc-design-docs-mcp
+      Description: The MCP server of design.lifecorner.de
+      Runtime: nodejs24.x
+      Handler: index.lambdaHandler
+      Role: !GetAtt McpRole.Arn
+      MemorySize: 256
+      Timeout: 30
+      ReservedConcurrentExecutions: !If [LimitMcp, !Ref McpConcurrency, !Ref 'AWS::NoValue']
+      Environment:
+        Variables:
+          STORYBOOK_URL: https://design.lifecorner.de
+      Code:
+        ZipFile: |
+          exports.lambdaHandler = async () => ({ statusCode: 503, body: 'Not deployed yet' });
+
+  McpUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt McpFunction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: ['*']
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type, accept]
+
+  # A public function URL needs both permissions.
+  McpUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt McpFunction.Arn
+      Action: lambda:InvokeFunctionUrl
+      FunctionUrlAuthType: NONE
+      Principal: '*'
+
+  McpInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt McpFunction.Arn
+      Action: lambda:InvokeFunction
+      InvokedViaFunctionUrl: true
+      Principal: '*'
+
+  # ------------------------------------------------------------ the host
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: lc-design-docs
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Passkeys of the registrable domain can be asked for on every subdomain. No
+  # page here needs them, so the host tells the browser to refuse them.
+  HeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: lc-design-docs
+        Comment: No passkey requests from design.lifecorner.de
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: publickey-credentials-get=(), publickey-credentials-create=()
+              Override: true
+
+  # The code of tools/infra/functions/demo-request.js without its comments.
+  DemoRequestFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: lc-design-docs-demo-request
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Demo routes to their prerendered index.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri !== '/demo' && uri.indexOf('/demo/') !== 0) return request;
+          var path = uri.replace(/\/+$/, '');
+          if (path.slice(path.lastIndexOf('/') + 1).indexOf('.') === -1) request.uri = path + '/index.html';
+          return request;
+        }
+
+  # The code of tools/infra/functions/demo-response.js without its comments.
+  DemoResponseFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: lc-design-docs-demo-response
+      AutoPublish: true
+      FunctionConfig:
+        Comment: The demo's not-found page answers 404
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var response = event.response;
+          if (/^\/demo\/not-found(\/(index\.html)?)?$/.test(event.request.uri) && response.statusCode === 200) {
+            response.statusCode = 404;
+            response.statusDescription = 'Not Found';
+          }
+          return response;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: design.lifecorner.de (docs, MCP and demo)
+        Enabled: true
+        Aliases:
+          - design.lifecorner.de
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        HttpVersion: http2
+        IPV6Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: content
+            DomainName: !GetAtt DocsBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+          - Id: mcp
+            DomainName: !Select [2, !Split ['/', !GetAtt McpUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        DefaultCacheBehavior:
+          TargetOriginId: content
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          # Managed policy CachingOptimized.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref HeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt DemoRequestFunction.FunctionARN
+            - EventType: viewer-response
+              FunctionARN: !GetAtt DemoResponseFunction.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /mcp
+            TargetOriginId: mcp
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: true
+            # Managed policies CachingDisabled and AllViewerExceptHostHeader.
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !Ref HeadersPolicy
+        CustomErrorResponses:
+          - ErrorCode: 404
+            ResponseCode: 404
+            ResponsePagePath: /demo/not-found/index.html
+            ErrorCachingMinTTL: 10
+
+  AliasRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: design.lifecorner.de.
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        # The fixed zone of every CloudFront distribution, not one of ours.
+        HostedZoneId: Z2FDTNDATAQYW2
+
+  # ------------------------------------------------------ the deploy role
+
+  # Trust: a run of deploy-docs.yml on this repository's main, nothing else (no
+  # tag, branch, pull request, other workflow or repository). The IDs are
+  # GitHub's public ones and survive a rename of the repository. The OIDC
+  # provider exists in the account already; this stack only names it.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lc-design-docs-deploy
+      Description: deploy-docs.yml of the public lc-design-system repository; content of design.lifecorner.de only
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action:
+              - sts:AssumeRoleWithWebIdentity
+              - sts:TagSession
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: repo:getlifecorner@203073882/lc-design-system@1222020698:ref:refs/heads/main
+                token.actions.githubusercontent.com:repository_id: '1222020698'
+                token.actions.githubusercontent.com:repository_owner_id: '203073882'
+                token.actions.githubusercontent.com:ref: refs/heads/main
+                token.actions.githubusercontent.com:job_workflow_ref: getlifecorner/lc-design-system/.github/workflows/deploy-docs.yml@refs/heads/main
+      Policies:
+        - PolicyName: replace-the-content
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ListTheBucket
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt DocsBucket.Arn
+              - Sid: ReplaceItsObjects
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub '${DocsBucket.Arn}/*'
+              - Sid: ReplaceTheMcpCode
+                Effect: Allow
+                Action:
+                  - lambda:UpdateFunctionCode
+                  - lambda:GetFunctionConfiguration
+                Resource: !GetAtt McpFunction.Arn
+              - Sid: ClearTheCache
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+              - Sid: ReadThisStacksOutputs
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*
+
+Outputs:
+  BucketName:
+    Value: !Ref DocsBucket
+  DistributionId:
+    Value: !Ref Distribution
+  McpFunctionName:
+    Value: !Ref McpFunction
+  DeployRoleArn:
+    Description: The repository secret AWS_DESIGN_HOST_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn

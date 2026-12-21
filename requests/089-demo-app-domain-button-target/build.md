@@ -2,6 +2,7 @@
 
 - **Branch:** `feat/3.64-demo-app-domain-button-target`, one commit `feat(button): hitArea="touch", a demo app …` (amended for rounds 2 to 5; gates: see Gates)
 - **Round 5:** A-12…A-15 of review round 4. The A-14 code replaces the A-9 block. After it, by owner decision (`log.md`, 2026-12-21 17:05): the docs deploy finds the Route 53 zone itself.
+- **After the failed deploy (owner, 2026-12-21 22:16, "Doku ins Prod-Konto"):** branch `fix/3.64.0-docs-prod-account` from `main` (1f99167, untouched), one commit `fix(docs): …`. The new host moves to the account that holds the zone; see *Docs deploy: two accounts*.
 
 ## Files changed
 
@@ -20,13 +21,14 @@
 | Round 4, demo | `kit-labels.ts` (+7 texts, EN and DE) bound on `/`, `/overview`, `/settings` and in the notifications; budget change per language (A-6); copy field stacked (A-10); stepper vertical (A-11) |
 | Round 4, tests | `i18n-labels` (+3 tests, 3 extended), `touch-targets-364` (43 → 47), `date-range-picker.component` (+3: shift, no shift, 1024), `markdown.component` (+2), `theme-contrast` (+2 pairs), `combobox.targets` (1 assertion) |
 | Round 5 | `date-range-picker.component.{scss,ts}` (A-12, A-14), `tag-input.component.scss` (A-13), `rating.stories.ts` (*Half Stars* with `[ngModel]` 4.5, A-15); `date-range-picker.component.spec` (+2, the three page cases also pin `max-width`), `touch-targets-364` (47 → 50) |
-| Zone lookup | new `tools/infra/lib/hosted-zone.ts`; `app.ts`, `certificate-stack.ts`, `docs-stack.ts` (comment), `docs-stack.test.mjs` (12 → 14); `deploy-docs.yml` (synth step before the deploy); `.gitignore` (`cdk.context.json`); `design.md` §10; a zone ID removed from `log.md` |
+| Zone lookup (17:05, replaced) | `hosted-zone.ts`, `certificate-stack.ts` and the synth step: removed again by the row below; a zone ID removed from `log.md` |
+| Two accounts (22:16) | new `tools/infra/new-host/{certificate,docs-host}.yaml` (owner's templates), `tools/infra/check-host.mjs`; `lib/app.ts`, `lib/docs-stack.ts` (old host only, `-c oldHost=redirect\|serve`, Node 24); `functions/demo-request.js` (no route list), `demo-response.js`, `redirect-to-new-host.js` (`max-age=300`); `deploy-docs.yml` (jobs `build`, `new-host`, `old-host`; main only); tests `docs-stack` (14 → 6), new `new-host` (12), `check-host` (4), `deploy-workflow` (5), `helpers.mjs`; `story-shots.mjs` (the distribution's 404 page); `design.md` §10 *Accounts* |
 
 ## Acceptance criteria
 
 | AC | Covered by |
 |---|---|
-| 1–2, 6–14, 15–29, 32–43 | as round 1: `pipeline.wrap`, `button.hit-area` (22), `docs-stack.test.mjs` 14/14, demo guard, pack 454 files, compat rows |
+| 1–2, 6–14, 15–29, 32–43 | as round 1: `pipeline.wrap`, `button.hit-area` (22), infra tests 27/27 (16–22: old host, the new host's templates, the workflow's order, `check-host.mjs`, which *Deploy Docs* runs on both hosts), demo guard, pack 454 files, compat rows |
 | 3–5 | `chat.scroll-end`, `chat.follow-resize`; 29 overflowing chat pairs differ as intended; of the non-overflowing ones *Character Count From DE* and *Character Limit DE* changed geometry (205 → 213 px at 360), the rest only timestamps/caret (nit 9) |
 | 30 (r1 T-1…T-16, E-1, F-1) | `touch-targets-364.spec.ts` (compiled CSS: HL, 44 px, nothing from 1024; rendered markup; frame/composer clicks), `button.hit-area`. Demo 360 EN+DE, box rule: all r1 items gone. Left by design: readonly rating stars (T-12), calendar day numbers in the clickable 44.3 × 88 cell and chips 35 × 24 (E-1), inputs inside 44 px frames that focus on tap (search, combobox, tag-input, chat), neighbours sharing per AC-9 (ghost 37.5 × 44, pagination 40.5 × 44 at gap 4, date clear 40.5 × 44; DE *Aufgabe öffnen* 43 high, its layer overlaps a chat footer action's by 1.5 px) |
 | 31 (C-1…C-5) | `theme-contrast.spec.ts` L/D: outside day 5.58/5.56, hover 5.30/5.99, chips min 4.85/5.55, active view and today 6.21/6.21, today column head 8.13/6.69, toggle 6.21/10.8 (surface-2 5.94/8.96) |
@@ -54,14 +56,18 @@
 
 ## Gates
 
-All gates ran on commit `d2ea21fcd04e87c43e78e939b06fbd53febab74e` (skip while `git diff --quiet d2ea21f -- libs tools apps scripts ':!tools/infra'` holds). The zone lookup changed only `tools/infra`, `deploy-docs.yml` and `.gitignore`, so only `test:tools` ran again, on `6e069de` (skip while `git diff --quiet 6e069de -- tools .github` holds).
+All gates ran on commit `d2ea21fcd04e87c43e78e939b06fbd53febab74e` (skip while `git diff --quiet d2ea21f -- libs tools apps scripts ':!tools/infra' ':!tools/agents/story-shots.mjs'` holds). The two-account change touches only `tools/infra`, `tools/agents/story-shots.mjs` and `deploy-docs.yml`, so only `test:tools` and the checks below ran again, on the branch's commit (skip while `git diff --quiet fix/3.64.0-docs-prod-account -- tools .github` holds).
 
 | Gate | Result |
 |---|---|
 | `npx nx run angular-ui-kit:test` | 486 suites, 8,902 passed, 8 skipped (r4: 8,897), no worker crash |
 | `npx nx run angular-ui-kit:lint` | 0 errors, 159 warnings (unchanged) |
 | `npx nx run angular-ui-kit:build` | green; pack 454 files (unchanged) |
-| `npm run test:tools` | 40 of 40 on `6e069de` (+2: infra 12 → 14) |
+| `npm run test:tools` | 53 of 53 on the two-account commit (manifest 26, infra 27: old host 6, new host 12, check script 4, workflow 5) |
+| Infra without AWS | `cfn-lint` 1.64.0 on both templates: 0 findings; `actionlint` 1.7.12 on `deploy-docs.yml`: 0; the app command (`cdk.json`) in both modes and with a typo (fails with the reason); `redirect` and `serve` against the deployed template (f96982c): only the runtime 20 → 24, the descriptions, and in `redirect` the function and `STORYBOOK_URL` differ |
+| Host check, local | `check-host.mjs new` against an emulation (real dist, real edge functions, the MCP Lambda built and run in Node 24): 29 of 29; `redirect` 7 of 7; `serve` against today's `design.life-cockpit.de`: 5 of 5. Unknown path outside the demo in Chrome: the demo's "Page not found" |
+| Demo shots, new mapping | `story-shots --demo` 360 L EN, 5 paths (`tmp/story-shots/089/prod-demo`): `/`, `/projects`, a slug 200 and identical to `r8-demo`; `/not-found`, `/no-such-page` 404; `--net` 0 |
+| Owner steps | the 12 command blocks of `tmp/089/owner-steps.md` in an offline Ubuntu container with a stub CLI: syntax ok, the pasted templates hash OK, step 4 creates both stacks and stops before any change on no zone, two zones, no OIDC provider, an existing record; few Lambda slots → no cap; a second run continues |
 | `build-storybook`, manifest | green; 127 components, 1,607 inputs (unchanged) |
 | `check-angular-majors.mjs --only=22` | install, build + prerender, every check ok |
 | Demo | `demo:build` green, initial 518.90 kB raw / 124.79 kB transfer; `demo:guard` ok |
@@ -72,40 +78,62 @@ All gates ran on commit `d2ea21fcd04e87c43e78e939b06fbd53febab74e` (skip while `
 
 ## Deviations from the design
 
-Rounds 1 to 3: all decided (`review.md`). Rounds 4 and 5: none.
+Rounds 1 to 3: all decided (`review.md`). Rounds 4 and 5: none. Two accounts: no AC changes; for the designer to note (no story or demo route looks different):
 
-## Docs deploy: the zone
+1. An unknown path **outside** `/demo/` now gets the demo's not-found page with 404 (the old host gave S3's XML 403). The edge function no longer carries the route list: the distribution answers every 404 with the demo's not-found page. Otherwise each demo change would need the pipeline to rewrite edge code in the prod account, which is a right it shouldn't have and would mail the owner each time.
+2. The 301 of the old host has `cache-control: max-age=300`, so taking the redirect back reaches browsers within 5 minutes.
 
-The certificate stack finds the public zone `lifecorner.de` by name with CDK's `HostedZone.fromLookup` and hands it to the docs stack: one lookup, nothing for the owner to set.
+## Docs deploy: two accounts
 
-| Way | Rights beyond today's deploy | Decision |
+The zone `lifecorner.de` is in the prod account of another product, which deploys there with the default CDK bootstrap and an admin CloudFormation role (its ADR-0053). This repository is public and agents push to its `main`. So the new host is split by who may change what:
+
+| Part | Where | Changed by |
 |---|---|---|
-| `HostedZone.fromLookup` | `sts:AssumeRole` on the bootstrap's lookup role in us-east-1. The logs of three green deploys (3.63.0, 3.63.1, 2026-12-20) have no "could not be used to assume" warning, so the role already assumes the bootstrap's other roles. If the lookup role is refused, the CLI tries the deploy role's own rights | **chosen** |
-| SSM parameter `/lifecorner-prod/pipeline/hosted-zone-id` | `ssm:GetParameters` on another project's parameter | no: a new right, and the docs deploy would break when that project renames it |
+| certificate (us-east-1); bucket, distribution, 2 edge functions, headers policy, MCP function, its log and role, alias record, deploy role (eu-central-1) | prod account, stacks `lc-design-docs-certificate` and `lc-design-docs` from `tools/infra/new-host/*.yaml` | the owner, once, in CloudShell (`tmp/089/owner-steps.md`) |
+| Storybook, demo, MCP code, CDN cache | the same resources | `deploy-docs.yml` → job `new-host`, role `lc-design-docs-deploy` |
+| old host: distribution, alias, certificate, bucket (3.63.1 kept), MCP function | docs account, `LifeCockpitDocs` (CDK, logical IDs kept) | `deploy-docs.yml` → job `old-host`, `secrets.AWS_ROLE_ARN` as before |
 
-- **No zone, several zones, or no right to read them:** the step *Find the zone of lifecorner.de and synthesize both stacks* fails with an `Error:` line that names the cause and the remedy. The deploy step doesn't start.
-- **The ID stays private:** it is only in `cdk.context.json` (now ignored by git) and is masked before the deploy step. The CLI's own error would print the IDs of several zones, so ours replaces it.
-- **Not tested against AWS:** agents can't run `cdk` or `aws`. The app ran with the command of `cdk.json` and the CLI's four possible answers (found, none, two, refused); the first real lookup is the *Deploy Docs* run on `main`.
+**Why not a CDK bootstrap of its own (other qualifier):** its deploy role may run `cloudformation:CreateChangeSet/ExecuteChangeSet/UpdateStack/DeleteStack` on `Resource: "*"` (`bootstrap-template.yaml`, `DeploymentActionRole`). CloudFormation reuses the role a stack already has, so that role could change or delete the other product's stacks through their admin role, without `iam:PassRole`. Its lookup role has `ReadOnlyAccess` on the whole account. A hand-written template has neither.
+
+**The deploy role** (pinned word for word by `new-host.test.mjs`): trust only with `StringEquals` on `aud`, `sub`, `repository_id`, `repository_owner_id`, `ref` = `refs/heads/main` and `job_workflow_ref` = `deploy-docs.yml@refs/heads/main`, through the account's existing GitHub provider. Rights: `s3:ListBucket`, `PutObject`, `DeleteObject`, `AbortMultipartUpload` on the docs bucket; `lambda:UpdateFunctionCode`, `GetFunctionConfiguration` on the MCP function; `cloudfront:CreateInvalidation`, `GetInvalidation` on the distribution; `cloudformation:DescribeStacks` on `lc-design-docs`. Nothing else; `simulate-principal-policy` in owner step 5 shows 15 other actions as `implicitDeny`.
+
+**Worst case** (anyone who can push `deploy-docs.yml` to `main` here): any content on `design.lifecorner.de`, `/demo/` and `/mcp`, and any code in the MCP function, which can write its own log and reach the internet, at most 10 calls at once. A page there is same-site with the other product's apps and can ask for passkeys of `lifecorner.de`. Against that: the headers policy sends `Permissions-Policy: publickey-credentials-get=(), publickey-credentials-create=()` on every response (Chromium-based browsers honour it; Safari and Firefox not verified), and per the other product's code the passkey check wants one exact origin, its cookies are `__Host-` with `SameSite=Strict`, and its API wants a CSRF header and the right `Origin`. This exposure comes with the domain, in any account. The role reads nothing and changes nothing of the other product: no stack, role, record, secret, key, bucket or function of it.
+
+**Guardrails** (read in the other product's `infra/org`, `infra/bootstrap`, `docs/owner-tasks.md`, `infra/lib/stacks/security-events.ts`; nothing changed there):
+
+| Guardrail | Blocks this? | Owner step |
+|---|---|---|
+| SCP `lifecorner-guardrails` (today and its version before ADR-0053) | no: eu-central-1 and us-east-1 are allowed; the older rules cover `lifecorner-*` stacks and roles and `cdk-hnb659fds-*` only | none |
+| SCP `lifecorner-prod-pipeline` (removed by ADR-0053) | no: it protects its own role, provider writes, bootstrap stacks and `cdk-hnb659fds-*` roles | none |
+| RCP `lifecorner-prod-web-identity` (removed by ADR-0053, unconfirmed) | **yes**, if still attached: web identity only for the other product's role | 1 checks it; 2 adds one exception (its own risk line) |
+| Alert rules (EventBridge → mail) | no, but step 4 mails: IAM, CloudFront and zone writes by anyone but the deploy roles, and `GitHubTrustRule`. A pipeline run mails nothing: the Lambda rule watches `lifecorner-prod-*` names, the CloudFront rule no invalidations | told in the steps |
+| CAA `amazon.com`, no wildcard | no: one name, issued by ACM | none |
+
+**Order in `deploy-docs.yml`:** `build` (npm, no AWS) → `new-host` (no npm, actions pinned by SHA, account masked first; sync, MCP code, invalidation and its wait, then `check-host.mjs new`: every page and demo route byte for byte this build, 404s, the header, MCP `initialize`, `tools/list`, `search_component`) → `old-host` only after that passed: CDK deploy with the redirect, `check-host.mjs redirect`; if that fails, `-c oldHost=serve` and `check-host.mjs serve`. The tag trigger is gone: the role trusts `main` only, and each release is a commit there. A run by hand with `old-host: serve` brings the old pages back even when the new host is down.
 
 ### For the release-manager
 
-**This time, check the move before you push the tag** (after step 2.3 instead of 2.7): the changelog and the READMEs name the new host. Don't open `design.lifecorner.de` before the run is green: a "not found" stays in the DNS cache for up to 15 minutes.
-
-1. *Deploy Docs* on the release commit is green (`gh run list --workflow=deploy-docs.yml --limit 3 --json databaseId,headSha,event,conclusion`). It takes longer than the usual 5 minutes: a certificate and a distribution are new.
-2. `gh run view <id> --log > tmp/089/deploy.log; grep -E "✅|DocsUrl|DesignDistributionId|Error:" tmp/089/deploy.log` shows `✅  LifeCockpitDocsCertificate`, `✅  LifeCockpitDocs` and `LifeCockpitDocs.DocsUrl = https://design.lifecorner.de`.
-3. The `curl` lines of step 2.7 (new host, `/demo/` 200, old host 301, `/mcp` on both), and `curl -fsS https://design.lifecorner.de/demo/no-such-page -o /dev/null -w '%{http_code}'` prints `404`.
+1. **First the owner:** `tmp/089/owner-steps.md` (git-ignored, German). Wait until the owner reports it done.
+2. `git switch main && git merge --ff-only fix/3.64.0-docs-prod-account`, `git push origin main`, then *CI* as usual.
+3. *Deploy Docs* on that commit: jobs `design.lifecorner.de` and `design.life-cockpit.de` green (`gh run view <id> --log > tmp/089/deploy.log; grep -E "^.*(ok|FAIL) {2,4}|::error::" tmp/089/deploy.log`). The first run takes longer: the bucket is empty.
+4. The `curl` lines of step 2.7 still hold, and `curl -fsS https://design.lifecorner.de/demo/no-such-page -o /dev/null -w '%{http_code}'` prints `404`. Don't open the new host before step 3 is green (a "not found" stays in the DNS cache up to 15 minutes).
+5. **Tag this branch's commit, not 1f99167**, as `v3.64.0`: `git diff --quiet 1f99167 HEAD -- libs` holds, so the package is the same, but a tag on 1f99167 would start that commit's old `deploy-docs.yml` (tag trigger, one job), which stops in its zone lookup: harmless, but red.
 
 | It stops at | What stays live | Next |
 |---|---|---|
-| *Find the zone …* or any step before it | everything as before 3.64 on `design.life-cockpit.de`; nothing was deployed | the `Error:` line; `owner` if it is about the AWS account or its rights, else `web-developer` |
-| `LifeCockpitDocsCertificate`, or it waits there for more than 30 minutes | the same; the docs stack hasn't started. Waiting means the zone found is not the one the domain uses (`dig NS lifecorner.de`) | `owner` |
-| `LifeCockpitDocs` | CloudFormation rolls back to the old host. While the update runs, its pages can already redirect although the new host doesn't answer yet; the certificate stays and does no harm | `web-developer` |
-| a sync or the invalidation | both hosts work and the old one redirects; Storybook and the MCP data are the previous version, `/demo/` is missing or incomplete | `owner`: re-run the job (agents may only read runs) |
-| nothing, but the new host doesn't answer 15 minutes later | no docs pages, because the old host redirects to it; the old `/mcp` answers, but its documentation tools read from the new host and fail | `web-developer`: take the redirect back; don't tag |
+| `build` | both hosts as they are | `web-developer` |
+| `new-host`: role check (`AWS_DESIGN_HOST_ROLE_ARN`) or credentials refused | both hosts as they are, nothing changed | `owner`: steps 6, or 1 and 2 |
+| `new-host`: a sync, the MCP update or the invalidation | old host unchanged; the new one is half new and not linked yet | `owner` re-runs the job (agents may only read runs) |
+| `new-host`: its check | old host unchanged | `web-developer` with the `FAIL` lines |
+| `old-host`: the CDK deploy | CloudFormation rolls back: old host as before | `web-developer` |
+| `old-host`: its check | the redirect goes back by itself (`serve`) and is checked | `web-developer` |
+| `old-host`: the way back fails too | the old host may redirect to the new one, which passed minutes before | `owner`: *Run workflow* with `old-host: serve` |
+
+**Not tested against AWS:** agents can't run `cdk` or `aws`. Tested: `cfn-lint`, `actionlint`, the synth, the edge functions, the host check against an emulation and against today's old host, and the owner's commands against a stub. The first real runs are the owner's step 4 and the next *Deploy Docs*.
 
 ## Owner items before the release push
 
-None. The zone ID is no longer needed (owner, 2026-12-21 17:05). The us-east-1 bootstrap of 066452446040 and the deploy role are confirmed (owner, 2026-12-21).
+`tmp/089/owner-steps.md`: 1 check the organisation's policies (management account), 2 only if 1 finds the web-identity RCP: one exception, 3–5 templates, stacks and checks (prod account, CloudShell), 6 the repository secret `AWS_DESIGN_HOST_ROLE_ARN` (a secret, not a variable: variables show in public logs). Each step says where, what it changes, how to check and how to undo it.
 
 ## Changelog draft (3.64.0)
 ### Added

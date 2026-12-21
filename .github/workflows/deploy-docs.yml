@@ -1,31 +1,51 @@
 name: Deploy Docs
 
+# Two hosts in two AWS accounts (since 3.64):
+#
+# 1. new-host: design.lifecorner.de gets the new content and is checked.
+# 2. old-host: only then does design.life-cockpit.de redirect its pages there.
+#
+# A failure anywhere leaves the old host as it was. The account of the new host
+# also runs another product and this repository is public, so its role can only
+# replace content (tools/infra/new-host/docs-host.yaml, deployed by the owner).
+#
+# Main only: the new host's role trusts no other ref. Every release is a commit
+# on main, so a tag has nothing of its own to deploy.
 on:
   push:
     branches:
       - main
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      old-host:
+        description: "design.life-cockpit.de: redirect its pages, or serve them itself again (3.63.1), also when the new host is down"
+        type: choice
+        options: [redirect, serve]
+        default: redirect
 
 concurrency:
   group: deploy-docs
   cancel-in-progress: false
+
+permissions: {}
 
 env:
   NODE_VERSION: '24'
   AWS_REGION: 'eu-central-1'
 
 jobs:
-  deploy:
+  # Runs the npm packages and has no way into AWS.
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -63,41 +83,141 @@ jobs:
       - name: Build MCP Lambda
         run: cd tools/mcp-lambda && npm ci && npm run build
 
+      - name: Pack the site
+        run: tar -czf docs-site.tar.gz dist/storybook/angular-ui-kit dist/demo tools/mcp-lambda/dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: docs-site.tar.gz
+          retention-days: 1
+
+  # Installs nothing from npm: the credentials of this job reach the new host's account.
+  new-host:
+    name: design.lifecorner.de
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # The logs of this repository are public: the account ID is masked before anything can print it.
+      - name: Check the role and mask its account
+        env:
+          ROLE_ARN: ${{ secrets.AWS_DESIGN_HOST_ROLE_ARN }}
+        run: |
+          if [[ ! "$ROLE_ARN" =~ ^arn:aws:iam::[0-9]{12}:role/lc-design-docs-deploy$ ]]; then
+            echo "::error::The repository secret AWS_DESIGN_HOST_ROLE_ARN is missing or not the ARN of lc-design-docs-deploy. The owner sets it once (output DeployRoleArn of the stack lc-design-docs). Nothing was deployed, both hosts are unchanged."
+            exit 1
+          fi
+          echo "::add-mask::$(cut -d: -f5 <<< "$ROLE_ARN")"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+
+      - name: Unpack the site
+        run: |
+          tar -xzf docs-site.tar.gz
+          (cd tools/mcp-lambda/dist && zip -q "$RUNNER_TEMP/mcp-lambda.zip" index.mjs)
+
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.AWS_DESIGN_HOST_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Read the names of the bucket, the distribution and the function
+        id: host
+        run: |
+          OUTPUTS=$(aws cloudformation describe-stacks --stack-name lc-design-docs --query 'Stacks[0].Outputs' --output json)
+          for KEY in BucketName DistributionId McpFunctionName; do
+            VALUE=$(jq -er --arg key "$KEY" '.[] | select(.OutputKey == $key) | .OutputValue' <<< "$OUTPUTS")
+            echo "$KEY=$VALUE" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Sync Storybook to S3
+        env:
+          BUCKET: ${{ steps.host.outputs.BucketName }}
+        run: aws s3 sync dist/storybook/angular-ui-kit/ "s3://$BUCKET/" --delete --exclude "demo/*" --only-show-errors
+
+      - name: Sync the demo to S3
+        env:
+          BUCKET: ${{ steps.host.outputs.BucketName }}
+        run: aws s3 sync dist/demo/browser/ "s3://$BUCKET/demo/" --delete --only-show-errors
+
+      - name: Update the MCP server
+        env:
+          FUNCTION: ${{ steps.host.outputs.McpFunctionName }}
+        run: |
+          aws lambda update-function-code --function-name "$FUNCTION" --zip-file "fileb://$RUNNER_TEMP/mcp-lambda.zip" --query CodeSha256 --output text
+          aws lambda wait function-updated --function-name "$FUNCTION"
+
+      - name: Invalidate CloudFront
+        env:
+          DISTRIBUTION: ${{ steps.host.outputs.DistributionId }}
+        run: |
+          ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$ID"
+
+      - name: Check the pages, the demo and the MCP server
+        run: node tools/infra/check-host.mjs new
+
+  # Starts only when the new host has passed its check, or when a run by hand
+  # asks for `serve`, which doesn't need the new host.
+  old-host:
+    name: design.life-cockpit.de
+    needs: [build, new-host]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.new-host.result == 'success' || inputs.old-host == 'serve') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MODE: ${{ inputs.old-host || 'redirect' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install CDK dependencies
+        run: cd tools/infra && npm ci
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+
+      - name: Unpack the site
+        run: tar -xzf docs-site.tar.gz
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # Synth finds the Route 53 zone of lifecorner.de by its name (tools/infra/lib/hosted-zone.ts).
-      # Without exactly one such zone it fails here, before anything is deployed. The logs of
-      # this repository are public, so the ID is masked before the next step could print it.
-      - name: Find the zone of lifecorner.de and synthesize both stacks
+      - name: Deploy the old host
+        id: deploy
         working-directory: tools/infra
-        run: |
-          npx cdk synth LifeCockpitDocsCertificate LifeCockpitDocs --quiet
-          ZONE_ID=$(jq -er '[to_entries[] | select(.key | startswith("hosted-zone:")) | .value.Id | sub("^/hostedzone/"; "")] | if length == 1 then .[0] else error("cdk.context.json has no single hosted zone") end' cdk.context.json)
-          echo "::add-mask::$ZONE_ID"
+        run: npx cdk deploy LifeCockpitDocs -c "oldHost=$MODE" --require-approval never
 
-      # The certificate of design.lifecorner.de (us-east-1) and the docs stack, as synthesized above.
-      - name: Deploy the certificate and docs stacks
-        run: >-
-          cd tools/infra && npx cdk deploy --app cdk.out LifeCockpitDocsCertificate LifeCockpitDocs
-          --require-approval never --outputs-file cdk-outputs.json
+      - name: Check the old host
+        run: node tools/infra/check-host.mjs "$MODE"
 
-      - name: Sync Storybook to S3
+      # The redirect is out but something doesn't answer: the old host serves its own pages again.
+      - name: Take the redirect back
+        if: ${{ failure() && steps.deploy.outcome == 'success' && env.MODE == 'redirect' }}
         run: |
-          BUCKET_NAME=$(jq -r '.LifeCockpitDocs.DocsBucketName' tools/infra/cdk-outputs.json)
-          aws s3 sync dist/storybook/angular-ui-kit/ "s3://$BUCKET_NAME/" --delete --exclude "demo/*"
-
-      - name: Sync the demo to S3
-        run: |
-          BUCKET_NAME=$(jq -r '.LifeCockpitDocs.DocsBucketName' tools/infra/cdk-outputs.json)
-          aws s3 sync dist/demo/browser/ "s3://$BUCKET_NAME/demo/" --delete
-
-      - name: Invalidate both CloudFront distributions
-        run: |
-          for KEY in DesignDistributionId DistributionId; do
-            DISTRIBUTION_ID=$(jq -r ".LifeCockpitDocs.$KEY" tools/infra/cdk-outputs.json)
-            aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
-          done
+          (cd tools/infra && npx cdk deploy LifeCockpitDocs -c oldHost=serve --require-approval never)
+          node tools/infra/check-host.mjs serve

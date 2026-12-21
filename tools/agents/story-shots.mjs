@@ -46,8 +46,8 @@
  *        [--measure='<JS>'] [--axe[=<tags>]] [--net] [--out] [--compare]
  * serves dist/demo/browser under /demo/ with the mapping of the docs host
  * (tools/infra/functions/demo-request.js and demo-response.js: a route serves
- * its prerendered index.html, any other extensionless path the not-found page
- * with status 404), sets the theme by emulating prefers-color-scheme and the
+ * its prerendered index.html, a missing file the not-found page with status
+ * 404), sets the theme by emulating prefers-color-scheme and the
  * language by `?lang=`. Default routes: every prerendered route; default
  * language: en. Files are `demo-<route>--<width>-<theme>-<lang>.png` (`/` is
  * `start`). Each line has the document's `status`; --net adds `net`: requests to
@@ -140,12 +140,8 @@ if (DEMO) {
   demoRoutes = Object.keys(JSON.parse(readFileSync(join(ROOT, 'dist/demo/prerendered-routes.json'), 'utf8')).routes ?? {})
     .map((route) => route.replace(/^\/demo/, '') || '/');
   /** A CloudFront function of the docs host, run as it runs there. */
-  const cloudFrontFunction = (file, replacements = {}) => {
-    let code = readFileSync(join(ROOT, 'tools/infra/functions', file), 'utf8');
-    for (const [name, value] of Object.entries(replacements)) code = code.split(name).join(JSON.stringify(value));
-    return runInNewContext(`${code}\n;handler`, {});
-  };
-  demoRequest = cloudFrontFunction('demo-request.js', { __ROUTES__: demoRoutes });
+  const cloudFrontFunction = (file) => runInNewContext(`${readFileSync(join(ROOT, 'tools/infra/functions', file), 'utf8')}\n;handler`, {});
+  demoRequest = cloudFrontFunction('demo-request.js');
   demoResponse = cloudFrontFunction('demo-response.js');
 }
 const routes = list(args.routes, demoRoutes);
@@ -181,7 +177,8 @@ function serveDemo(req, res) {
   const mapped = demoRequest({ request: { uri, method: req.method, headers: {}, querystring: {} } }).uri;
   const file = join(DEMO_DIR, mapped.replace(/^\/demo(?=\/|$)/, ''));
   if (!mapped.startsWith('/demo') || !file.startsWith(DEMO_DIR) || !existsSync(file) || statSync(file).isDirectory()) {
-    res.writeHead(404).end();
+    // The distribution's error page (tools/infra/new-host/docs-host.yaml, CustomErrorResponses).
+    res.writeHead(404, { 'content-type': 'text/html' }).end(readFileSync(join(DEMO_DIR, 'not-found/index.html')));
     return;
   }
   const { statusCode } = demoResponse({ request: { uri: mapped }, response: { statusCode: 200, headers: {} } });

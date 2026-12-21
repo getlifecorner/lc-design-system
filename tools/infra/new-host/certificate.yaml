@@ -1,0 +1,27 @@
+# The certificate of design.lifecorner.de. CloudFront takes certificates from
+# us-east-1 only, so it is a stack of its own there. The owner deploys it once,
+# by hand; no pipeline can change it. Its ARN is a parameter of docs-host.yaml.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Certificate of design.lifecorner.de (LifeCorner Design System docs) for CloudFront
+
+Parameters:
+  HostedZoneId:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '^Z[A-Z0-9]{1,31}$'
+    Description: The public hosted zone lifecorner.de of this account (holds the validation record)
+
+Resources:
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: design.lifecorner.de
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: design.lifecorner.de
+          HostedZoneId: !Ref HostedZoneId
+
+Outputs:
+  CertificateArn:
+    Description: The parameter CertificateArn of docs-host.yaml
+    Value: !Ref Certificate

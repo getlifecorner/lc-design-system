@@ -2,7 +2,9 @@
 // design.life-cockpit.de (since 3.64): every page answers 301 with the same
 // path and query on the new host. `/mcp` is its own cache behaviour without
 // this function, so MCP clients keep working there (a 301 turns their POST
-// into a GET). `__TARGET__` is replaced by the stack.
+// into a GET). Browsers may keep the answer for 5 minutes only, so the pages
+// come back when the redirect is taken back. `__TARGET__` is replaced by the
+// stack.
 var TARGET = __TARGET__;
 
 function pair(key, value) {
@@ -24,6 +26,9 @@ function handler(event) {
   return {
     statusCode: 301,
     statusDescription: 'Moved Permanently',
-    headers: { location: { value: TARGET + request.uri + (query.length ? '?' + query.join('&') : '') } },
+    headers: {
+      location: { value: TARGET + request.uri + (query.length ? '?' + query.join('&') : '') },
+      'cache-control': { value: 'max-age=300' },
+    },
   };
 }
