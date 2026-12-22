@@ -37,8 +37,7 @@ The machine's GitHub token has Contents and Pull requests write but only Actions
 7. Wait for *Deploy Docs* the same way, then check the docs host (options after the URL, so the allowed `curl` rules match):
    - `curl -fsS https://design.lifecorner.de/index.json` lists the new story IDs;
    - `curl -fsS https://design.lifecorner.de/demo/ -o /dev/null -w '%{http_code}'` prints `200`;
-   - `curl -fsS https://design.life-cockpit.de/index.json -o /dev/null -w '%{http_code} %{redirect_url}'` prints `301 https://design.lifecorner.de/index.json` (the old host redirects its pages);
-   - the MCP answers on both hosts: `curl -fsS https://design.lifecorner.de/mcp -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`, and the same on `https://design.life-cockpit.de/mcp`.
+   - the MCP answers: `curl -fsS https://design.lifecorner.de/mcp -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`.
 8. `npm stage list @lifecorner/angular-ui-kit` gives the stage ID, if this machine is logged in to npm.
 9. Don't make any commit after the push. The outcome goes into your reply: the runs with their result, the tag, and the stage ID. The package is public once the npm stage is approved with 2FA (`npm stage approve <id>`), the one protection the pipeline keeps against a compromised run. Then `next: none`. The open items are no question for the owner: name the `queue` IDs in the task, and the dispatcher puts them into the inbox for the next bundle.
 

@@ -2,6 +2,69 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.65.0] - 2026-12-22
+
+A component that assigns items to slots, tables with a sticky first column and bars in their cells, marks for targets and terms, a denser menu, page columns and a horizon band for desktop pages, and fixes for controls and charts that were too small or too wide on a phone. The old docs host is retired. No API breaks; the visual baselines that move are named under *Compatibility*.
+
+### Added
+
+- **`lc-assignment`** (new entry `@lifecorner/angular-ui-kit/assignment`): assigns the items of a pool to named slots, for example the columns of an exported task list to the fields of a project template. Four ways lead to the same value: drag with a mouse, tap an item and then a slot, the keyboard (Space picks, arrows choose, Escape cancels), or the select in each slot. A slot holds one item, an item can fill several slots and shows how often. `slots` (`required`, `description`, `disabled`), `items` (with an optional `sample`), `[(value)]`, `invalidSlots` (your message per slot after submitting), `searchFrom` (search from 10 items), `size`, `stickyPool`, and `lcAssignmentAction` for a button of your own per slot. Below 1024 px the pool sticks at the top with at most 40 % of the window, from 1024 px it stands beside the slots; all targets are at least 44 × 44 px on a phone. Every text is in `labels` (English defaults, German in the stories).
+- **`lc-target-bar`** (new entry `target-bar`): a bullet chart in one line. The solid part is `value`, the lighter striped part runs to `forecast`, a tick marks `target`; past the target a line under the track shows how far. 12, 14 or 20 px high (`size`), `inline` for a line of text, and one sentence for screen readers ("Actual 60, forecast 104, target 100"). In a 320 px box with 60, 104 and 100 the solid part ends at 175.8 px, the forecast at 304.8 and the tick stands at 293.
+- **`lc-term-band` and `lc-term-scale`** (new entry `term-band`): the term of a contract or a project phase on an axis of months, with open ends, an arrow where it runs on past the period shown, markers such as a notice date in four shapes, and today. `lc-term-scale` draws the matching months or quarters for a table head; on a narrow scale labels, and ticks that would cross a label, drop out. Dates are calendar days, the same in every time zone. On a prerendered page set `today`, or the first paint shows the server's day.
+- **`lc-table`: `sticky: 'start'` on a column**: the first column (and the selection column before it) stays in place while the table scrolls sideways, on every row state and in RTL, with a divider of at least 4.16:1 (light) and 5.05:1 (dark). A control that takes the focus scrolls out from under it. A column wider than 60 % of the table's box doesn't stick, so give the name column a `width` on phones.
+- **`lc-table`: `bar` on a column**: a bar beside the number, on one scale for all filtered rows. `diverging` runs negative numbers to the other side of a common zero line, `tone` can depend on the row. Row heights stay (46 px, compact 38, `sm` 35), and the amount is never cut.
+- **`lc-table`: `<ng-template lcTableHead="key">`** puts content under a column's label in the head, for example an `lc-term-scale` or a legend.
+- **`lc-bar-chart`: `target` and `noValue` on `BarChartItem`**: a tick across the bar for a planned value, and a month without a value yet that shows only its target. The scale includes every target. `showLegend`, `valueLegend`, `targetLegend`, `targetLabel` and `noValueLabel` for the legend and the names. Twelve months fit 360 px with no label on a tick.
+- **`lc-bar-chart labelLayout="thin"`**: keeps the labels of months, days and other sequences apart. Where they would come closer than 4 px under vertical columns, only every second (third, …) one is drawn; the accessible name keeps them all. With twelve English month names a chart 328 px wide labels Jan, Mar, May and so on, and one 900 px wide labels all twelve. The default `'axis'` draws every label, as before; for names `'wrap'` is the better choice. The text size is read when the chart is first drawn (at 200 % text the 328 px chart labels Jan, Apr, Jul, Oct); a size changed while the chart is open takes effect when it is drawn again, for example after a reload.
+- **`lc-bar-chart`: `chartLabel`, `noDataLabel` and `unnamedBarLabel`** (`'Bar chart'`, `'no data'`, `'Bar {n}'`): with `targetLabel` and `noValueLabel` every word of the generated name can be translated, so a German name follows the data without an `ariaLabel` of your own. The other charts keep `ariaLabel` for a translated name.
+- **`lc-sidenav itemSize="sm"`** (also on `lc-sidenav-placeholder`): 36 px rows and closer headings on the docked rail, from 1024 px window width with a mouse or trackpad. Touch screens, smaller windows and the drawer keep 44 px. In a 1440 × 900 window 14 items under five headings, the collapse button and an account button stand without scrolling.
+- **`lc-sidenav`: slots `[sidenav-bottom]` and `[sidenav-rail-bottom]`**: content that stays at the bottom of the rail while the items scroll, such as an account button with a menu (`lc-menu position="top-left"` with `[anchor]`); the second slot replaces the first in the collapsed rail. In `lc-app-shell` with `navPlacement="full-height"` it stands at the window's bottom.
+- **`lc-app-shell horizonPlacement="top"`**: from 1024 px the horizon is a 148 px band behind the head of the page (`--lc-app-shell-horizon-height`), from the navigation to the window's edge. `--lc-app-shell-horizon-clear` is the width that sun and figure take, so a greeting can end before them. Below 1024 px and with the default `'end'` the page is as before.
+- **`lc-app-page columns`** (`'main-side' | 'list-detail' | 'equal'`): from 1024 px the children marked `[page-column]` stand side by side, two or three of them, everything else keeps the full width. The gap is 24 px, a side column 280 to 396 px and a list 240 to 360 px, depending on the window. On a phone they follow in document order. Hooks: `--lc-app-page-side-width`, `--lc-app-page-list-width`, `--lc-app-page-columns`, `--lc-app-page-main-columns`.
+- **`lc-next-step-card layout="row"`** (with `variant="soft"`): icon, text and actions in one line of 80 px from 704 px card width; narrower cards keep the soft layout.
+- **`lc-card footerLayout="equal-inline"`**: two or three footer buttons share one row in equal widths and one height, also in a 328 px card (2 × 143 px). They stack only when a word doesn't fit its column.
+- **`lc-page-header size="title-compact"`**: 32 px at every width. For fixed steps of your own use `size="display"` with `--lc-page-header-title-font-size` per breakpoint (story *Fixed Scale*).
+- **`lc-select ariaDescribedBy`**: the id of your own description, read together with the field's help text or error. **`lc-page-layout regionLabel`**: names the scrolling body as a region. **`lc-rich-text-editor imagePromptLabel`** (`'Enter image URL:'`).
+- **Docs**: the page *Full-height layouts* shows a shell whose header is there on phones only (project `[shell-header]` only below 1024 px; from there page and navigation start at the window's top), and the column patterns.
+
+### Changed
+
+- **The docs have one address.** `design.life-cockpit.de` is retired: it is no longer deployed, and its redirect and its `/mcp` stop answering once its resources are removed. Move bookmarks and MCP configurations now; see *Migration*.
+- **`lc-date-range-picker` opens its panel in the overlay layer**, as `lc-datepicker` does, 4 px below the field or above it, 8 px from the window's edge. A dialog, drawer or scrolling box no longer cuts it, and it isn't in the field's DOM any more: a test that looks for the panel inside the component has to look in the overlay container. The first click outside only closes the panel.
+- **Below 1024 px more controls are 44 px high.** Before: `lc-tabs` 39 (vertical 37), `lc-menu` items 34 to 36, `lc-filter-bar` toggles 37 (`sm` 30), options of `lc-select` and `lc-combobox` 37 and the select's search field 39, clickable rows of `lc-list` at 37 to 41, `lc-accordion` `sm` headers 40, `lc-stage-list` stages 20 to 34, the message field of `lc-chat` 32. The close button of the `lc-sidenav` drawer (40), clickable `lc-chip`s and their actions (24 to 32) and the toggle of a dense collapsible `lc-card` (43) keep their size and take taps on 44 px. In rows of chips 8 px apart neighbours share the overlap.
+
+### Fixed
+
+- **`lc-stepper` horizontal on a phone**: labels no longer cover the circles or each other. A stepper narrower than 36rem puts each title below its circle, in equal columns, and shows only the active step's description; screen readers still get all of them. It follows its own width, so it also works in a dialog.
+- **`lc-scatter-plot` and `lc-heatmap`** scale down to their box instead of scrolling the page sideways (at 360 px 500 → 328 and 361 → 328 px), with no text under 9 px.
+- **`lc-page-layout`**: the scrolling body (`scrollBody`, on by default) is a tab stop with a focus ring, so the arrow keys scroll it.
+- **`lc-chip`**: the × of a chip with an action of its own is 24 × 24 px at every width (it was smaller at `sm`, where the chip is 1 px wider now).
+- **`lc-select`**: the × (`clearable`) works with Enter and Space. Both keys opened the list instead, so a value couldn't be cleared by keyboard. The list stays closed and the focus goes to the field, also after a click. With `searchable`, Tab or a typed character moves from the open field into its search; before, the search came after everything else on the page.
+- **`lc-date-range-picker`**: after the × clears the period, the focus goes back to the field. It was lost with the button, so the next Tab started at the top of the page or dialog.
+- **`lc-date-range-picker` and `lc-datepicker`**: after a click on the title, the weekdays or the padding of the open panel, Escape closes the panel only, not a dialog behind it, and the focus returns to the field.
+- **`lc-markdown`, `lc-gallery`, `lc-document-viewer`, `lc-rich-text-editor`**: the check that decides which addresses may become a link, an image, an embedded document or a download is stricter. Web, relative, `mailto:`, `tel:` and `blob:` addresses, `data:` images and `data:` PDFs work as before.
+- **`lc-rich-text-editor`**: with `disabled` the toolbar and the three mode buttons are disabled for the keyboard too, and the text has 5.58:1 (light) and 5.56:1 (dark) contrast instead of being faded. The `image` button now inserts an image: it asks for the address, accepts safe addresses only and takes the selected text as `alt`.
+
+### Compatibility
+
+- No API breaks: every new input, slot and column key is optional and renders as before when unset. Check visual baselines below 1024 px for the controls named above, horizontal steppers and charts wider than their box; at every width for `sm` chips with action and ×, a disabled `lc-rich-text-editor`, and steppers in a parent that shrinks to its content (576 px wide in a wide window, 280 on a phone). `lc-page-layout` has one more tab stop, unless `scrollBody` is `false`.
+
+### Migration
+
+- READMEs of earlier versions, bookmarks and MCP configurations may still name the old host. Replace it (the paths stay):
+
+| Old | New |
+|---|---|
+| `https://design.life-cockpit.de/` | `https://design.lifecorner.de/` |
+| `https://design.life-cockpit.de/mcp` | `https://design.lifecorner.de/mcp` |
+| `https://design.life-cockpit.de/demo/` | `https://design.lifecorner.de/demo/` |
+
+### Known
+
+- `lc-date-range-picker` at 320 px: seven days share 304 px, so a day is 40.9 × 44 px. In RTL the panel can touch the window's edge there.
+- `lc-date-range-picker` with forced colours (Windows high contrast): the focused field shows no ring, because the ring is a `box-shadow`, which forced colours drop. It is older than 3.65 and still open.
+- `[sidenav-bottom]` below a header follows the items, because the rail is only as tall as they are.
+
 ## [3.64.0] - 2026-12-21
 
 A touch hit area for compact buttons, 44 px targets and readable contrast on the controls that fell short on phones, more built-in texts you can translate, a demo app built from the kit's components, and the docs on a new host. No API breaks; the visual baselines that move are named under *Compatibility*.

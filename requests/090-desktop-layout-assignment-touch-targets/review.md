@@ -79,3 +79,24 @@ Screenshots: `tmp/story-shots/090/r2-new/` (developer), `r2/` (my runs, sheets i
 For the backlog, as in round 1: thinning of crowded axis labels in `lc-bar-chart` (*Actuals And Plan*, EN: 2.5 px at 360, "Aug"/"Sep" overlap by 0.8 px at 320).
 
 **Verdict:** approved. 9 goes into the queue, 10 and 11 into the backlog.
+
+## Round 3 — 2026-12-22, commit bf1a545
+
+Screenshots: `tmp/story-shots/090/r3-axe/` (developer), `r3/` (my runs). Eight stories (360, 1280, L/D) and the demo's `/overview` (EN/DE) equal the developer's shots, apart from one pixel by one grey level in the range picker's light shots. axe: 0 on all 40 shots, no page error.
+
+| Point | Result | Evidence |
+|---|---|---|
+| finding 9 | closed | × by Enter, Space and mouse or tap in *Labels De* 360/1280, *In Short Dialog* 320/360/1280, *In Drawer* 360/1280 (21 runs): value empty, focus on the trigger, ring on the field; Enter opens the panel, Escape closes only the panel, the dialog stays |
+| finding 10 | closed | the eight German stories and `/overview` have German names that match the values shown; English defaults unchanged. No English chart word in a name marked `lang="de"` in 148 chart stories |
+| finding 11 | closed | *In Short Dialog*, *In Drawer*: panel open, light and dark files differ |
+| axis labels | closed | `'thin'` with 7 label sets (months, days, dates, weeks, …) at 320, 360, 768, 1280, also at 200 % text: gaps ≥ 6.3 px; follows a resize both ways; no overlap in dark, RTL, forced colours; the name keeps all 12 months. Where all fit, and horizontally, the markup equals `'axis'` |
+
+**Please confirm (`build.md`):** both **confirmed**, noted in `design.md` §12.2, §12.5, §12.7: (1) `chartLabel`, `noDataLabel`, `unnamedBarLabel` as inputs; the other 12 charts keep `ariaLabel` until they get one common label set (backlog). (2) `'thin'` as a new value, not the default.
+
+| # | Severity | Where | Expected | Actual |
+|---|---|---|---|---|
+| 12 | should-fix, older than 3.65 | `lc-date-range-picker`, trigger, forced colours | a visible focus (WCAG 2.4.7) | shots with and without focus are identical: the ring is a `box-shadow`, which forced colours drop. Add `outline: 2px solid Highlight` on the focused field there. The only button affected in 741 Tab stops (first three stories of all 130 components); the command palette's search shows only its text cursor |
+| 13 | nit | `lc-bar-chart`, changelog draft | "follows the reader's text size" | read once, when first drawn: a text size changed on the open page leaves 2.3 px between months at 360 until a reload, long labels overlap. Say so, or read it again on resize |
+| 14 | nit, older | `lc-bar-chart`, 200 % text, 320/360 | labels inside the chart | a long last label runs past the edge: `'thin'` up to 20 px, `'axis'` up to 45. Drawn in full |
+
+**Verdict:** approved. 12 goes into the queue (not a condition for 3.65.0), 13 and 14 and the label set of the other charts into the backlog.

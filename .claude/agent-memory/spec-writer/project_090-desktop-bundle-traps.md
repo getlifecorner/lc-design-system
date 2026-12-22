@@ -1,0 +1,23 @@
+---
+name: project-090-desktop-bundle-traps
+description: Facts and traps from the 10-item bundle 090 (life-os desktop redesign DG-1..5, finligence sticky column and assignment, touch targets, old docs host retirement)
+metadata:
+  type: project
+---
+
+Facts read 2026-12-22 (re-check with grep before relying on them):
+
+- **life-os desktop concept** `.../life-os/.claude/worktrees/ux-desktop-redesign/docs/ux/concepts/desktop.md`: §5.2 window table, §5.4 page tables, §7 gap table DG-1..5 with "interim solution" column. The widths add up only with the app's hooks (nav 208/224/240/264 via `--lc-app-shell-nav-width`, padding 24/32/40/56, `contentMaxWidth="none"`); e.g. 1280: 1280-224-64 = 992 = 648+24+320. Put the arithmetic into AC, not the numbers as kit defaults.
+- **A gap's "interim solution" is often the existing kit answer.** DG-1's header question: `.lc-app-shell__header:empty { display: none }` plus the shell removing `--_lc-app-shell-header` already drop the header when it is not projected. DG-5: `--lc-page-header-title-font-size` (3.44) and the tokens `--font-size-title` / `--font-size-display` already give any fixed size. With "owner decided kit first", still keep the named input as AC, but write the existing answer into *Resolution* and make the designer state whether the hook suffices.
+- `lc-next-step-card`, `lc-card` (`equal` footer) are already size containers (30rem); a new compact or inline form should follow the container, not the viewport.
+- Touch-target work (3.64 T items): hit layer (HL) = unpainted centred `::before`, below 1024 px only; contiguous rows (menu items, options, list rows, tabs) cannot get a hit layer, they must grow, which moves phone pixels (life-os guards "phone screenshots unchanged by a pixel"). Name this in Assumptions and in the changelog AC. The 089 sweep of small targets is in `tmp/story-shots/089/r5-sweep.txt` (git-ignored, may be gone).
+- Scroll-region precedent for B-5: `lc-chat` history (3.53), `lc-document-viewer` `regionLabel` (3.64, always a named stop).
+- Charts: `lc-scatter-plot` host is `inline-flex`, SVG `width` attribute; a percentage max-width inside it resolves against its own shrink-to-fit width (check before promising a fix).
+- Rich-text editor: `link` in rich mode passes the `prompt()` answer unchecked to `execCommand('createLink')`; `isSafeImageUrl` exists for the image case (089-n2).
+- Old host retirement: CDK stack `LifeCockpitDocs` (secret `AWS_ROLE_ARN`, bucket `DESTROY` + `autoDeleteObjects`, A record in the old host's Route 53 zone (ID in the owner's AWS console, not kept here), certificate imported by ARN in us-east-1) versus the new host's CloudFormation `tools/infra/new-host/*.yaml` (secret `AWS_DESIGN_HOST_ROLE_ARN`). Removing the old app: `test/helpers.mjs` reads `functionSource` from `lib/docs-stack.ts` and `new-host.test.mjs` needs `aws-cdk-lib`, so do not delete those blindly; `ci.yml` runs `npm ci --prefix tools/infra`. Both READMEs and `CLAUDE.md` line 3 carry an old-host sentence; `neutral-content.spec.ts` allows the old host in CHANGELOG only.
+- Backlog folding rule used: fold a row when the request touches the component or the stories its axe sweep runs over (089-n2 rich-text editor, 089-n3 sample markup); leave rows on untouched components (089-n1, n4, n5, n6).
+- A 10-item bundle spec came to 188 lines (guide 150); 087 had 152. Dense AC tables, one row per criterion, no cut line because the owner said "no cap, one version".
+
+- **Item 11 (finligence `desktop-2026-12-22`, rows 1-5, added during the build, AC-62..92):** concept `.../finance-intelligence/.claude/worktrees/desktop-konzept/docs/ux/concepts/desktop.md` §7 "Lücken im Design-System" has the interim per row. Checked in source 2026-12-22: sidenav docked heights add up to ~1,020 px at 44 px (brand 64, nav padding 32, headings 32 + 4×60, 14 items + 9 gaps of 4, collapse row 61, `[sidenav-bottom]` 53), ~908 at 36, so "fits 900 px" needs headings/collapse row to follow `itemSize` too; `story-shots.mjs` has no touch/pointer emulation and the kit has no `pointer` media query; `TableColumn` has no type, head cell prints `column.label` only (no head template), table rules must be appended after `.lc-table__sr-only`; `BarChartItem.value` is a required number and a non-finite value draws as 0 (`toFinite`), `lc-bar-chart` has four renderer combinations (horizontal `wrap` = HTML rows); `lc-gantt-chart` is a 200 px label column + day scale (18 months ≈ 19,700 px). When a new item arrives mid-build: edit only spec.md, add AC numbers after the last one, add a table of shared components so designer and developer combine (sidenav DG-1, table V11-1).
+
+Related: [[project-requesters-and-spec-traps]], [[project-docs-infra-and-089-traps]], [[project-kit-consumers]]

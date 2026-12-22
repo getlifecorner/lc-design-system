@@ -2,3 +2,4 @@
 - [Kit consumers](project_kit-consumers.md) — life-os app/website, LC Factory: configs that constrain semver and "unchanged defaults"
 - [Requesters and spec traps](project_requesters-and-spec-traps.md) — finance-intelligence/usm-x gap files, wrong premises found by grep, bundle size, text-rewrite sizing (088)
 - [Docs infra and 089 traps](project_docs-infra-and-089-traps.md) — CloudFront/DNS facts, sync --delete and 404 fallback, 301-vs-POST, hit-area overlap math
+- [090 desktop bundle traps](project_090-desktop-bundle-traps.md) — life-os desktop.md widths, interim = existing kit answer, old-host removal, touch-row growth, item 11 (sidenav 900 px arithmetic, table head, bar chart value)

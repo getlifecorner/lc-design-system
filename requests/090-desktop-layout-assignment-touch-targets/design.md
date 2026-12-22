@@ -651,6 +651,8 @@ Hook `--lc-target-bar-inline-width`, default as the progress bar's. No outputs, 
 | `BarChartItem.target` | `number` | unset | "A reference value, drawn as a tick across the bar (since 3.65). The scale includes it" |
 | `BarChartItem.noValue` | `boolean` | unset | "There is no value yet (since 3.65): no bar and no value label, only label and `target`. Set `value` to 0" |
 | `targetLabel` / `noValueLabel` | `string` | `'target'` / `'no value'` | "Words in the generated name" |
+| `labelLayout` | `'axis' \| 'thin' \| 'wrap'` | `'axis'` | `'thin'` (review r3): under vertical columns only every second (third, …) label where labels would come closer than 4 px; the generated name keeps them all. Opt-in, because a name under a column would vanish without a sign (`'wrap'` is for names) and `'axis'` must render as before. Horizontal = `'axis'` |
+| `chartLabel` / `noDataLabel` / `unnamedBarLabel` | `string` | `'Bar chart'` / `'no data'` / `'Bar {n}'` | Words of the generated name (review r3). Inputs, because `ariaLabel` replaces the whole name and no longer follows the data |
 | `showLegend` | `boolean` | `false` | "Legend for value and target under the chart" |
 | `valueLegend` / `targetLegend` | `string` | `'Value'` / `'Target'` | |
 
@@ -753,7 +755,7 @@ Cases: forecast below actuals → solid part only, the name still has both · no
 | Legend | as `lc-stacked-bar-chart`: 8 px swatch and a 2 × 12 px tick glyph, wraps. Swatch = the bars' common colour, else `--color-neutral-graphic` |
 | Name | "March 45, target 50"; "November no value, target 58"; `valueText` and `ariaLabel` win as today |
 
-Measured, 12 months at 360 px (chart 328): pitch 23.17, bar 16.22, tick 22.2, 1.0 px between neighbouring ticks; value labels ≥ 9.7 px and month labels ≥ 2.6 px apart; no label on a tick at 360 and 1280 px; `scrollWidth` 360. German months as „Jan … Dez" in three letters. **Review r2:** measured without the card; in its card the chart has 294 px, so *Actuals And Plan De* shows one letter per month and names the months in full in `ariaLabel` (gaps 11.7 px at 360, 8.4 at 320).
+Measured, 12 months at 360 px (chart 328): pitch 23.17, bar 16.22, tick 22.2, 1.0 px between neighbouring ticks; value labels ≥ 9.7 px and month labels ≥ 2.6 px apart; no label on a tick at 360 and 1280 px; `scrollWidth` 360. German months as „Jan … Dez" in three letters. **Review r2:** measured without the card; in its card the chart has 294 px, so *Actuals And Plan De* shows one letter per month and names the months in full in `ariaLabel` (gaps 11.7 px at 360, 8.4 at 320). **Review r3:** *Actuals And Plan* (EN) uses `labelLayout="thin"`: 6 of 12 labels at 320 and 360 (gaps 18.8 / 25.5 px), all 12 from a chart width of 360 px; at 200 % text Jan, Apr, Jul, Oct. The text size is read once, when the chart is first drawn.
 
 ### 12.6 Table bar and term band: one pass with §3.1
 
@@ -806,6 +808,7 @@ Measured, ten rows, plot 188 px at 200 px content: zero line and today line at t
 |---|---|---|
 | target bar | Actual / forecast / target / No data | Ist / Prognose / Ziel / Keine Daten |
 | bar chart | target / no value / Value / Target | Plan / kein Wert / Ist / Plan |
+| bar chart, generated name (review r3) | Bar chart / no data / Bar {n} | Balkendiagramm / keine Daten / Balken {n} |
 | `labels.range` | Term {start} to {end} | Laufzeit {start} bis {end} |
 | `labels.openEnd` / `openStart` | Term since {start}, no end date / Term until {end} | Laufzeit seit {start}, unbefristet / Laufzeit bis {end} |
 | `labels.startsBefore` / `runsOn` | starts before the period shown / runs on past the period shown | beginnt vor dem gezeigten Zeitraum / läuft über den gezeigten Zeitraum hinaus |

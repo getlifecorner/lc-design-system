@@ -7,7 +7,7 @@ metadata:
 
 Facts read on 2026-12-20 (verify with `dig`/`curl -sI`, both read-only, before relying on them):
 
-- `design.life-cockpit.de` is a CNAME to `d3k656iqx24u8q.cloudfront.net`; `life-cockpit.de` is served by `rzone.de` name servers, so the Route 53 zone in `tools/infra/lib/docs-stack.ts` does not make that name resolve. Replacing the distribution would change the CloudFront name and kill the old host.
+- `design.life-cockpit.de` is a CNAME to the old stack's CloudFront distribution (`dig` shows it); `life-cockpit.de` is served by `rzone.de` name servers, so the Route 53 zone in `tools/infra/lib/docs-stack.ts` does not make that name resolve. Replacing the distribution would change the CloudFront name and kill the old host.
 - `lifecorner.de` is delegated to Route 53 and its apex already answers from CloudFront: docs go to `design.lifecorner.de`, never the apex.
 - The stack is in eu-central-1, the certificate must be in us-east-1 and is imported by hard-coded ARN; agents can't run `cdk` or `aws` (settings deny), so owner-only inputs (zone ID, cert ARN) are *Open questions* that block the release, not the design.
 - `deploy-docs.yml` does `aws s3 sync --delete` of Storybook to the bucket root (would delete a `demo/` prefix) and the distribution maps 404 to `/index.html` with 200 (an unknown demo path would show the Storybook shell).

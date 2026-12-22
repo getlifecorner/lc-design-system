@@ -1,6 +1,6 @@
 # LifeCorner Design System
 
-`@lifecorner/angular-ui-kit`: about 110 standalone Angular components, built with Angular 22 for apps on Angular 21 and 22 (peer range `^21.0.0 || ^22.0.0`), styled with SCSS and design tokens. The docs (Storybook), an MCP endpoint (`/mcp`) and a demo app (`/demo/`) run at `design.lifecorner.de`; the old host `design.life-cockpit.de` redirects its pages there and still answers `/mcp`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
+`@lifecorner/angular-ui-kit`: about 110 standalone Angular components, built with Angular 22 for apps on Angular 21 and 22 (peer range `^21.0.0 || ^22.0.0`), styled with SCSS and design tokens. The docs (Storybook), an MCP endpoint (`/mcp`) and a demo app (`/demo/`) run at `design.lifecorner.de`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
 
 Everything in this repository is written in English: code, docs, commits, changelog and the request documents.
 
