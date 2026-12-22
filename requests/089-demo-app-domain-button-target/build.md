@@ -3,6 +3,7 @@
 - **Branch:** `feat/3.64-demo-app-domain-button-target`, one commit `feat(button): hitArea="touch", a demo app …` (amended for rounds 2 to 5; gates: see Gates)
 - **Round 5:** A-12…A-15 of review round 4. The A-14 code replaces the A-9 block. After it, by owner decision (`log.md`, 2026-12-21 17:05): the docs deploy finds the Route 53 zone itself.
 - **After the failed deploy (owner, 2026-12-21 22:16, "Doku ins Prod-Konto"):** branch `fix/3.64.0-docs-prod-account` from `main` (1f99167, untouched), one commit `fix(docs): …`. The new host moves to the account that holds the zone; see *Docs deploy: two accounts*.
+- **Old-host deploy (2026-12-22):** *Deploy Docs* run 51025080811 on 9deaa45: `new-host` green, `old-host` stopped in the TypeScript compile of the CDK app (TS2307, TS2304, TS2580), before any CloudFormation call. Branch `fix/3.64.0-old-host-deploy` from 9deaa45, one commit `fix(docs): …`; see *Old-host job after the split*.
 
 ## Files changed
 
@@ -23,6 +24,7 @@
 | Round 5 | `date-range-picker.component.{scss,ts}` (A-12, A-14), `tag-input.component.scss` (A-13), `rating.stories.ts` (*Half Stars* with `[ngModel]` 4.5, A-15); `date-range-picker.component.spec` (+2, the three page cases also pin `max-width`), `touch-targets-364` (47 → 50) |
 | Zone lookup (17:05, replaced) | `hosted-zone.ts`, `certificate-stack.ts` and the synth step: removed again by the row below; a zone ID removed from `log.md` |
 | Two accounts (22:16) | new `tools/infra/new-host/{certificate,docs-host}.yaml` (owner's templates), `tools/infra/check-host.mjs`; `lib/app.ts`, `lib/docs-stack.ts` (old host only, `-c oldHost=redirect\|serve`, Node 24); `functions/demo-request.js` (no route list), `demo-response.js`, `redirect-to-new-host.js` (`max-age=300`); `deploy-docs.yml` (jobs `build`, `new-host`, `old-host`; main only); tests `docs-stack` (14 → 6), new `new-host` (12), `check-host` (4), `deploy-workflow` (5), `helpers.mjs`; `story-shots.mjs` (the distribution's 404 page); `design.md` §10 *Accounts* |
+| Old-host deploy (12-22) | `tools/infra/package.json` + lock: dev dependencies `ts-node` 10.9.2 and `@types/node` 20.19.9 (only added entries; aws-cdk-lib, aws-cdk, typescript unchanged); `bin/app.ts` without `source-map-support/register`; `deploy-workflow.test.mjs` (+1) |
 
 ## Acceptance criteria
 
@@ -63,8 +65,9 @@ All gates ran on commit `d2ea21fcd04e87c43e78e939b06fbd53febab74e` (skip while `
 | `npx nx run angular-ui-kit:test` | 486 suites, 8,902 passed, 8 skipped (r4: 8,897), no worker crash |
 | `npx nx run angular-ui-kit:lint` | 0 errors, 159 warnings (unchanged) |
 | `npx nx run angular-ui-kit:build` | green; pack 454 files (unchanged) |
-| `npm run test:tools` | 53 of 53 on the two-account commit (manifest 26, infra 27: old host 6, new host 12, check script 4, workflow 5) |
+| `npm run test:tools` | 54 of 54 on the old-host commit (+1: the old-host job's install); before: 53 of 53 on the two-account commit (manifest 26, infra 27: old host 6, new host 12, check script 4, workflow 5) |
 | Infra without AWS | `cfn-lint` 1.64.0 on both templates: 0 findings; `actionlint` 1.7.12 on `deploy-docs.yml`: 0; the app command (`cdk.json`) in both modes and with a typo (fails with the reason); `redirect` and `serve` against the deployed template (f96982c): only the runtime 20 → 24, the descriptions, and in `redirect` the function and `STORYBOOK_URL` differ |
+| Old-host install, clean | `tools/infra` copied outside the repository (no `node_modules` above it), `npm ci`, `tsc --noEmit -p .`: 0 errors; ts-node (not transpile-only) loads `lib/app.ts` and `lib/docs-stack.ts`; `cdk`, `ts-node`, `tsc` in `node_modules/.bin`. The same on 9deaa45: 7 errors (2 × TS2304, 3 × TS2307, 2 × TS2580, as in the run) and neither `ts-node` nor `source-map-support/register` resolvable. New test red on 9deaa45, green now. `actionlint` 0 |
 | Host check, local | `check-host.mjs new` against an emulation (real dist, real edge functions, the MCP Lambda built and run in Node 24): 29 of 29; `redirect` 7 of 7; `serve` against today's `design.life-cockpit.de`: 5 of 5. Unknown path outside the demo in Chrome: the demo's "Page not found" |
 | Demo shots, new mapping | `story-shots --demo` 360 L EN, 5 paths (`tmp/story-shots/089/prod-demo`): `/`, `/projects`, a slug 200 and identical to `r8-demo`; `/not-found`, `/no-such-page` 404; `--net` 0 |
 | Owner steps | the 12 command blocks of `tmp/089/owner-steps.md` in an offline Ubuntu container with a stub CLI: syntax ok, the pasted templates hash OK, step 4 creates both stacks and stops before any change on no zone, two zones, no OIDC provider, an existing record; few Lambda slots → no cap; a second run continues |
@@ -114,10 +117,10 @@ The zone `lifecorner.de` is in the prod account of another product, which deploy
 ### For the release-manager
 
 1. **First the owner:** `tmp/089/owner-steps.md` (git-ignored, German). Wait until the owner reports it done.
-2. `git switch main && git merge --ff-only fix/3.64.0-docs-prod-account`, `git push origin main`, then *CI* as usual.
+2. `git switch main && git merge --ff-only fix/3.64.0-old-host-deploy` (9deaa45 is on `main` already), `git push origin main`, then *CI* as usual.
 3. *Deploy Docs* on that commit: jobs `design.lifecorner.de` and `design.life-cockpit.de` green (`gh run view <id> --log > tmp/089/deploy.log; grep -E "^.*(ok|FAIL) {2,4}|::error::" tmp/089/deploy.log`). The first run takes longer: the bucket is empty.
 4. The `curl` lines of step 2.7 still hold, and `curl -fsS https://design.lifecorner.de/demo/no-such-page -o /dev/null -w '%{http_code}'` prints `404`. Don't open the new host before step 3 is green (a "not found" stays in the DNS cache up to 15 minutes).
-5. **Tag this branch's commit, not 1f99167**, as `v3.64.0`: `git diff --quiet 1f99167 HEAD -- libs` holds, so the package is the same, but a tag on 1f99167 would start that commit's old `deploy-docs.yml` (tag trigger, one job), which stops in its zone lookup: harmless, but red.
+5. **Tag the old-host commit (the new `main`), not 1f99167 or 9deaa45**, as `v3.64.0`: `git diff --quiet 1f99167 HEAD -- libs` holds, so the package is the same, but a tag on 1f99167 would start that commit's old `deploy-docs.yml` (tag trigger, one job), which stops in its zone lookup: harmless, but red.
 
 | It stops at | What stays live | Next |
 |---|---|---|
@@ -129,11 +132,27 @@ The zone `lifecorner.de` is in the prod account of another product, which deploy
 | `old-host`: its check | the redirect goes back by itself (`serve`) and is checked | `web-developer` |
 | `old-host`: the way back fails too | the old host may redirect to the new one, which passed minutes before | `owner`: *Run workflow* with `old-host: serve` |
 
-**Not tested against AWS:** agents can't run `cdk` or `aws`. Tested: `cfn-lint`, `actionlint`, the synth, the edge functions, the host check against an emulation and against today's old host, and the owner's commands against a stub. The first real runs are the owner's step 4 and the next *Deploy Docs*.
+**Not tested against AWS:** agents can't run `cdk` or `aws`. Tested: `cfn-lint`, `actionlint`, the synth, the edge functions, the host check against an emulation and against today's old host, and the owner's commands against a stub. The owner's step 4 and the `new-host` job of run 51025080811 are green.
+
+### Old-host job after the split
+
+What the job lost when it left the one-job deploy, which had the root `npm ci`:
+
+| Gap | Effect | Now |
+|---|---|---|
+| `ts-node` (run by `cdk.json`) | `npx` fetched ts-node 10.9.2 from the registry, unpinned, in a job with AWS credentials | from the `tools/infra` lock |
+| `@types/node` | TS2307/TS2304/TS2580: the run's failure | from the lock |
+| `source-map-support/register` in `bin/app.ts` | would have failed next, at run time (not in the `tools/infra` tree) | import removed; ts-node maps stack traces itself |
+| unpacked site | fine: the tar holds `tools/mcp-lambda/dist` (the app's asset); the app no longer reads `dist/demo` | unchanged |
+| `check-host.mjs` and *Take the redirect back* | need only Node 24, the network and the same `tools/infra` install | unchanged |
+
+`deploy-workflow.test.mjs` now pins: one `npm ci` in this job (in `tools/infra`); every `npx` binary (`cdk`, `ts-node`) and every package that `bin/` and `lib/` import, plus `typescript` and `@types/node`, is declared in `tools/infra/package.json` and present in its lock.
+
+**Proved only by the next *Deploy Docs* run:** the CDK CLI in that job (asset publishing with the docs account's bootstrap roles, the CloudFormation update of `LifeCockpitDocs`: redirect function, Node 20 → 24, `STORYBOOK_URL`), the 301 check against the real CloudFront (path and query), and the way back to `serve`. `npm audit` in `tools/infra` reports 7 findings in aws-cdk-lib 2.251.0 and its bundled packages; they existed before and stay as they are (an upgrade changes the synth, which this release doesn't need).
 
 ## Owner items before the release push
 
-`tmp/089/owner-steps.md`: 1 check the organisation's policies (management account), 2 only if 1 finds the web-identity RCP: one exception, 3–5 templates, stacks and checks (prod account, CloudShell), 6 the repository secret `AWS_DESIGN_HOST_ROLE_ARN` (a secret, not a variable: variables show in public logs). Each step says where, what it changes, how to check and how to undo it.
+Done (owner, 2026-12-22): steps 1, 3–6; step 1 found no web-identity RCP, so step 2 was skipped. `tmp/089/owner-steps.md`: 1 check the organisation's policies (management account), 2 only if 1 finds the web-identity RCP: one exception, 3–5 templates, stacks and checks (prod account, CloudShell), 6 the repository secret `AWS_DESIGN_HOST_ROLE_ARN` (a secret, not a variable: variables show in public logs). Each step says where, what it changes, how to check and how to undo it.
 
 ## Changelog draft (3.64.0)
 ### Added

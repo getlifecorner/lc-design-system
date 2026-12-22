@@ -1,9 +1,10 @@
 /** The order and the rights of deploy-docs.yml (request 089, AC-21): the new host first, the redirect only after its check. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { builtinModules } from 'node:module';
 import { join } from 'node:path';
-import { ROOT, yaml } from './helpers.mjs';
+import { INFRA, ROOT, yaml } from './helpers.mjs';
 
 const text = readFileSync(join(ROOT, '.github/workflows/deploy-docs.yml'), 'utf8');
 const workflow = yaml.parse(text);
@@ -58,4 +59,30 @@ test('old host: after a green new host only, and the redirect goes back when its
   assert.match(deploy.run, /cdk deploy LifeCockpitDocs -c "oldHost=\$MODE" --require-approval never/);
   assert.equal(back.if, "${{ failure() && steps.deploy.outcome == 'success' && env.MODE == 'redirect' }}");
   assert.match(back.run, /-c oldHost=serve [\s\S]*check-host\.mjs serve/);
+});
+
+test('old host: tools/infra alone installs what its CDK app and CLI need (the job has no root npm ci)', () => {
+  // Run 51025080811: the app compiled only with the root's ts-node and @types/node, which this job lacks.
+  const runs = oldHost.steps.map((s) => s.run ?? '');
+  assert.deepEqual(runs.filter((run) => /\bnpm (ci|install|i)\b/.test(run)), ['cd tools/infra && npm ci']);
+  const manifest = JSON.parse(readFileSync(join(INFRA, 'package.json'), 'utf8'));
+  const declared = { ...manifest.dependencies, ...manifest.devDependencies };
+  const { packages } = JSON.parse(readFileSync(join(INFRA, 'package-lock.json'), 'utf8'));
+  const installed = (name) => packages[`node_modules/${name}`] !== undefined && declared[name] !== undefined;
+
+  // Every binary npx calls here (cdk, and ts-node from cdk.json) comes from the lock, never from the registry.
+  const app = JSON.parse(readFileSync(join(INFRA, 'cdk.json'), 'utf8')).app;
+  const binaries = [...[app, ...runs].join('\n').matchAll(/\bnpx (?!--)(\S+)/g)].map(([, bin]) => bin);
+  assert.deepEqual([...new Set(binaries)].sort(), ['cdk', 'ts-node']);
+  for (const bin of binaries) {
+    const owner = Object.entries(packages).find(([key, entry]) => key.startsWith('node_modules/') && !key.includes('/node_modules/', 1) && entry.bin?.[bin]);
+    assert.ok(owner && installed(owner[0].slice('node_modules/'.length)), `npx ${bin} is installed by tools/infra`);
+  }
+
+  // ts-node type-checks: every package the app imports, and the Node types, are its own dependencies.
+  const sources = ['bin', 'lib'].flatMap((dir) => readdirSync(join(INFRA, dir)).filter((f) => f.endsWith('.ts')).map((f) => join(INFRA, dir, f)));
+  const imported = sources.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/^import\s(?:[^'"]*\sfrom\s)?['"]([^'"]+)['"]/gm)].map(([, spec]) => spec));
+  const external = new Set(imported.filter((spec) => !spec.startsWith('.') && !builtinModules.includes(spec) && !spec.startsWith('node:')).map((spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/')));
+  assert.ok(external.has('aws-cdk-lib') && external.has('constructs'));
+  for (const name of [...external, '@types/node', 'typescript']) assert.ok(installed(name), `${name} is a dependency of tools/infra`);
 });
