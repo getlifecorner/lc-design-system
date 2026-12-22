@@ -143,3 +143,47 @@ describe('lc-card footerLayout styles (3.29, AC-27, AC-28, AC-31)', () => {
     );
   });
 });
+
+describe('lc-card footerLayout="equal-inline" (since 3.65)', () => {
+  const css = compile(resolve(__dirname, 'card.component.scss')).css;
+  const footer = ':host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer)';
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at).toBeGreaterThan(0);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('sets its own host class, without the size container of "equal"', () => {
+    TestBed.configureTestingModule({ imports: [HostComponent] });
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.layout.set('equal-inline');
+    fixture.detectChanges();
+    const host = (fixture.nativeElement as HTMLElement).querySelector('lc-card') as HTMLElement;
+    expect(host.className).toBe('lc-card--footer-equal-inline');
+  });
+
+  it('gives two children halves, three thirds and one the row, never narrower than a word', () => {
+    expect(rule(footer)).toMatch(/container: lc-card-footer\/inline-size;\s*display: flex;\s*flex-wrap: wrap;\s*gap: 8px;\s*align-items: stretch;/);
+    expect(rule(`${footer} > *`)).toMatch(/flex: 1 1 calc\(\(100% - 8px\) \/ 2\);\s*min-inline-size: auto;\s*max-inline-size: 100%;/);
+    expect(rule(`${footer}:has(> :nth-child(3)) > *`)).toContain('flex-basis: calc((100% - 16px) / 3)');
+    expect(rule(`${footer} > :only-child`)).toContain('flex-basis: 100%');
+  });
+
+  it('lets the labels wrap in buttons of equal height', () => {
+    const button = rule(`${footer} > lc-button > .btn,\n${footer} > a.btn`);
+    expect(button).toContain('white-space: normal');
+    expect(button).toContain('inline-size: 100%');
+    expect(button).toContain('block-size: 100%');
+    expect(button).toContain('border-radius: min(var(--border-radius-full), var(--border-radius-xl))');
+  });
+
+  it('stacks a footer below 12rem and breaks a word that is wider than it', () => {
+    expect(css).toMatch(
+      /@container lc-card-footer \(width < 12rem\) \{[^{]*footer-equal-inline[^{]*> \* \{\s*--lc-btn-overflow-wrap: anywhere;\s*min-inline-size: 100%;\s*\}\s*\}/,
+    );
+  });
+
+  it('stays before the rule that hides the footer of a collapsed card', () => {
+    expect(css.lastIndexOf('lc-card--footer-equal-inline')).toBeLessThan(css.indexOf(':host(.lc-card--collapsed) > .card > ::ng-deep :is([card-footer]'));
+  });
+});

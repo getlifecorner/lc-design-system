@@ -84,11 +84,8 @@
   }
 
   &__dropdown {
-    position: absolute;
-    z-index: 100;
-    top: 100%;
-    left: 0;
-    margin-top: 4px;
+    box-sizing: border-box;
+    margin-block: 4px; // to the field; see PANEL_POSITIONS
     padding: 12px;
     background-color: var(--color-surface);
     background-image: var(--gradient-surface);
@@ -96,6 +93,14 @@
     border-radius: var(--border-radius-lg);
     box-shadow: var(--elevation-4);
     width: 280px;
+    // Since 3.65 in the overlay layer (8 px from the window's edges): a low window scrolls
+    // the panel itself.
+    max-block-size: calc(100vh - 16px);
+    max-block-size: calc(100dvh - 16px);
+    overflow-y: auto;
+
+    // Focused only by a click beside its controls (tabindex="-1"), never a tab stop.
+    &:focus { outline: none; }
   }
 
   &__header {
@@ -231,11 +236,10 @@
     inset-inline: min(0px, calc((100% - 44px) / 2));
   }
 
-  // The panel's days and arrows are 44 px targets: seven 44 px columns, the
-  // padding and the border make 334 px, on a narrower page all but 1rem a side
-  // (at 360 px days of 44.3 px).
+  // The panel's days and arrows are 44 px targets: at most 334 px wide, on a narrower
+  // window all but 8 px a side (at 320 px: 304 px, with days of 40.9 × 44 px).
   .lc-drp__dropdown {
-    width: min(calc(100vw - 2rem), 334px);
+    width: min(calc(100vw - 16px), 334px);
     padding: var(--spacing-2);
   }
 

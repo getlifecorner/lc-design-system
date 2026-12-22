@@ -105,6 +105,13 @@ const meta: Meta<SidenavComponent> = {
         '`default`: the rail with background and border. `transparent`: no background or border when docked, items as 48 px pills (radius full, 16 px labels), the current one on `--color-surface-selected`; a drawer keeps its surface',
       table: { defaultValue: { summary: 'default' } },
     },
+    itemSize: {
+      control: 'select',
+      options: ['md', 'sm'],
+      description:
+        "Height of the rows (since 3.65). `'md'`: 44 px. `'sm'`: 36 px with closer headings on the docked rail, from 1024 px window width with a mouse or trackpad; touch screens, smaller windows and the drawer keep 44 px",
+      table: { defaultValue: { summary: 'md' } },
+    },
     items: {
       control: 'object',
       description:
@@ -2301,6 +2308,199 @@ export const CustomLogoWithSizes: Story = {
         ${brandRail(`[showLogo]="true" logoSize="sm" ${SAMPLE_LOGO} logoAlt="Farnholm" ariaLabel="Farnholm (expanded)"`)}
         ${brandRail(`[showLogo]="true" [collapsed]="true" logoSize="sm" ${SAMPLE_LOGO} ${SAMPLE_MARK} logoAlt="Farnholm" ariaLabel="Farnholm (collapsed)"`, '240px', 'overflow: visible; position: relative;')}
         ${brandRail('brandName="Farnholm" [brandLogoSrc]="wordmark" brandLogoFit="natural" brandLogoSrcWidth="96" brandLogoSrcHeight="24" brandAriaLabel="Farnholm – home" ariaLabel="Farnholm (natural)"')}
+      </div>`,
+  }),
+};
+
+/** 40 areas, more than any window shows at once. */
+const MANY_AREAS_DE: NavigationItem[] = Array.from({ length: 40 }, (_, i) => ({
+  id: `area-${i + 1}`,
+  icon: ['folder', 'calendar', 'users', 'chart-bar', 'check-circle'][i % 5],
+  label: `${['Projekte', 'Termine', 'Kontakte', 'Auswertungen', 'Aufgaben'][i % 5]} ${Math.floor(i / 5) + 1}`,
+  route: `/bereich-${i + 1}`,
+  displayOrder: i + 1,
+}));
+
+const FEW_AREAS_DE = MANY_AREAS_DE.slice(0, 5);
+
+/** An account button for the slot: 44 px high, the avatar first, so a collapsed rail shows just the avatar. */
+const ACCOUNT_BUTTON = `
+  <button sidenav-bottom type="button" class="story-account" aria-label="Konto von Marlene Lindqvist">
+    <span class="story-account__avatar" data-initials="ML" aria-hidden="true"></span>
+    <span class="story-account__name">Marlene Lindqvist</span>
+  </button>`;
+
+const ACCOUNT_STYLES = `
+  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--border-radius-md); background: none; color: inherit; font: inherit; font-size: var(--font-size-sm); text-align: start; cursor: pointer; }
+  .story-account:hover { background: var(--color-surface-hover); }
+  .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
+  .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-member-1); color: var(--color-on-member, #fff); font-size: 11px; font-weight: 600; }
+  .story-account__avatar::before { content: attr(data-initials); }
+  .story-account__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
+  .story-help { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: none; color: inherit; cursor: pointer; }
+`;
+
+const bottomRail = (attrs: string, content = ACCOUNT_BUTTON, caption = 'Projekte') => `
+  <div style="display: flex; flex: 1 1 320px; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+    <lc-sidenav [isOpen]="true" mode="docked" width="240px" [mobileBreakpoint]="0" [items]="items" activeRoute="/bereich-1"
+                brandName="Farnholm" brandLetter="F" closeAriaLabel="Navigation schließen"
+                collapseAriaLabel="Navigation einklappen" expandAriaLabel="Navigation ausklappen" ${attrs}>${content}
+    </lc-sidenav>
+    <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">${caption}</div>
+  </div>`;
+
+/** Since 3.65: an account button at the bottom of a rail with 40 items. */
+export const BottomSlot: Story = {
+  name: 'Bottom Slot',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `[sidenav-bottom]` content stands at the bottom edge of the rail, below the collapse button, with 8 px around it and a line above. The 40 items scroll above it: the last one can be scrolled fully clear of it, and a focused item is never covered. The tab order is brand, items, collapse button, slot. Without content nothing is drawn.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: MANY_AREAS_DE },
+    styles: [ACCOUNT_STYLES],
+    template: `<div lang="de" style="display: flex; flex-wrap: wrap; gap: 24px;">${bottomRail('[showCollapseToggle]="true" ariaLabel="Hauptnavigation"')}</div>`,
+  }),
+};
+
+/** Since 3.65: five items: the slot is still at the bottom, with and without the collapse button. */
+export const BottomSlotFewItems: Story = {
+  name: 'Bottom Slot Few Items',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Since 3.65: with five items the slot still stands at the bottom edge: left with the collapse button above it, right without.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: FEW_AREAS_DE },
+    styles: [ACCOUNT_STYLES],
+    template: `
+      <div lang="de" style="display: flex; flex-wrap: wrap; gap: 24px;">
+        ${bottomRail('[showCollapseToggle]="true" ariaLabel="Hauptnavigation"')}
+        ${bottomRail('ariaLabel="Hauptnavigation ohne Einklappen"')}
+      </div>`,
+  }),
+};
+
+/** Since 3.65: the collapsed rail with the slot itself, and with its companion. */
+export const BottomSlotCollapsed: Story = {
+  name: 'Bottom Slot Collapsed',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: on the collapsed rail the slot stays: its content is centred and at most 44 px wide, so an account button whose avatar comes first shows just the avatar (left; its `aria-label` keeps the name). Right: `[sidenav-rail-bottom]` replaces it on the collapsed rail, here with a help button above the avatar.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [IconComponent] },
+    props: { items: MANY_AREAS_DE },
+    styles: [ACCOUNT_STYLES],
+    template: `
+      <div lang="de" style="display: flex; flex-wrap: wrap; gap: 24px;">
+        ${bottomRail('[collapsed]="true" [showCollapseToggle]="true" ariaLabel="Hauptnavigation"')}
+        ${bottomRail(
+          '[collapsed]="true" [showCollapseToggle]="true" ariaLabel="Hauptnavigation mit eigenem Inhalt"',
+          `${ACCOUNT_BUTTON}
+           <button sidenav-rail-bottom type="button" class="story-help" aria-label="Hilfe"><lc-icon name="information-circle" size="sm" [decorative]="true" /></button>
+           <button sidenav-rail-bottom type="button" class="story-account" aria-label="Konto von Marlene Lindqvist"><span class="story-account__avatar" data-initials="ML" aria-hidden="true"></span></button>`,
+        )}
+      </div>`,
+  }),
+};
+
+/** Since 3.65: the slot in the drawer, German. */
+export const BottomSlotDrawerDe: Story = {
+  name: 'Bottom Slot Drawer De',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 3.65: in the drawer the slot is pinned to the bottom of the panel, above the phone\'s home indicator (`env(safe-area-inset-bottom)`), and the items scroll above it. The focus trap includes it: from the slot, Tab goes on to the brand.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: MANY_AREAS_DE },
+    styles: [ACCOUNT_STYLES],
+    template: `
+      <div lang="de" style="min-height: 100vh;">
+        <lc-sidenav [isOpen]="true" mode="drawer" [items]="items" activeRoute="/bereich-1"
+                    brandName="Farnholm" brandLetter="F"
+                    closeAriaLabel="Navigation schließen" ariaLabel="Hauptnavigation">${ACCOUNT_BUTTON}
+        </lc-sidenav>
+      </div>`,
+  }),
+};
+
+/** Every kind of row and every row state, for `itemSize`. */
+const ROW_KINDS: NavigationItem[] = [
+  {
+    id: 'planning', label: 'Planning', icon: '', route: '', displayOrder: 1, isSection: true,
+    children: [
+      { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', displayOrder: 1 },
+      { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks', displayOrder: 2, badge: { value: 12, variant: 'primary' } },
+      { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar', displayOrder: 3, action: { icon: 'plus', ariaLabel: 'New appointment' } },
+      { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents', displayOrder: 4, hint: '3 new' },
+    ],
+  },
+  {
+    id: 'admin', label: 'Administration', icon: '', route: '', displayOrder: 2, isSection: true, collapsible: true,
+    children: [
+      { id: 'import', label: 'Import delivery notes', icon: 'cloud-upload', route: '', displayOrder: 1, kind: 'action' },
+      { id: 'invoices', label: 'Invoices', icon: 'wallet', route: '/invoices', displayOrder: 2, busy: true },
+      { id: 'contracts', label: 'Contracts', icon: 'clipboard', route: '/contracts', displayOrder: 3, disabled: true, disabledReason: 'Only for administrators' },
+      { id: 'archive', label: 'Archive', icon: 'folder', route: '/archive', displayOrder: 4, muted: true },
+      { id: 'site', label: 'Farnholm', icon: '', iconUrl: '/sample/mark.svg', route: '/site', displayOrder: 5 },
+    ],
+  },
+  {
+    id: 'people', label: 'People', icon: 'users', route: '', displayOrder: 3,
+    children: [
+      { id: 'team', label: 'Team', icon: 'user', route: '/team', displayOrder: 1 },
+      { id: 'timesheets', label: 'Timesheets', icon: 'clock', route: '/timesheets', displayOrder: 2 },
+    ],
+  },
+];
+
+const sizeRail = (caption: string, attrs: string, width = '240px') => `
+  <figure style="margin: 0;">
+    <div style="display: flex; height: 760px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <lc-sidenav [isOpen]="true" mode="docked" width="${width}" [mobileBreakpoint]="0" [items]="items" activeRoute="/projects"
+                  [expandedGroups]="['people']" [showCollapseToggle]="true" brandName="Farnholm" brandLetter="F"
+                  ariaLabel="${caption}" ${attrs} />
+    </div>
+    <figcaption style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">${caption}</figcaption>
+  </figure>`;
+
+/** Since 3.65: 36 px rows on the docked rail. */
+export const ItemSizeSm: Story = {
+  name: 'Item Size Sm',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `itemSize="sm"` beside the default. The rows, the foldable heading and the collapse button are 36 px high instead of 44, headings stand 12 px below the row above, and the empty content slot takes no space. This holds on the docked rail from 1024 px window width with a mouse or trackpad (`(pointer: fine)`); on touch screens, in smaller windows and in the drawer everything keeps 44 px. Every row kind and state is drawn as before: badge, hint, action button (28 px), action item, busy, disabled, muted, image. The collapsed rail and `theme="light"` follow; `variant="transparent"` takes the height and keeps its own spacing. At 200 % text the rows grow.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: ROW_KINDS },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+        ${sizeRail('itemSize md (default)', '')}
+        ${sizeRail('itemSize sm', 'itemSize="sm"')}
+        ${sizeRail('itemSize sm, collapsed', 'itemSize="sm" [collapsed]="true"')}
+        ${sizeRail('itemSize sm, transparent', 'itemSize="sm" variant="transparent"', '280px')}
+        ${sizeRail('itemSize sm, theme light', 'itemSize="sm" theme="light"')}
       </div>`,
   }),
 };

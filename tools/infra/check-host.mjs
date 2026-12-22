@@ -1,21 +1,18 @@
 /**
- * Checks a docs host from outside, as a browser and an MCP client see it.
- * `deploy-docs.yml` runs it after each half of the deploy; the redirect on the
- * old host waits until the new host has passed. No dependencies, no AWS access.
+ * Checks the docs host from outside, as a browser and an MCP client see it:
+ * the pages, the demo's routes and the MCP server. `deploy-docs.yml` runs it
+ * last. No dependencies, no AWS access.
  *
  *   node tools/infra/check-host.mjs new        design.lifecorner.de serves this build
- *   node tools/infra/check-host.mjs redirect   design.life-cockpit.de redirects its pages, /mcp answers
- *   node tools/infra/check-host.mjs serve      design.life-cockpit.de serves its own pages, /mcp answers
  *
- * Options: --dist=<dir> (default dist; only `new` reads it), --host=<url>
- * (default: the host above), --wait=<seconds> to keep trying (default 300).
+ * Options: --dist=<dir> (default dist), --host=<url> (default: the host above),
+ * --wait=<seconds> to keep trying (default 300).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const NEW_HOST = 'https://design.lifecorner.de';
-export const OLD_HOST = 'https://design.life-cockpit.de';
 
 const MCP_TOOLS = ['get-documentation', 'get_changelog', 'list-all-documentation', 'search_component'];
 
@@ -30,7 +27,6 @@ const get = (host, path) => fetch(host + path, { redirect: 'manual', signal: Abo
 async function page(host, path, status, file) {
   const response = await get(host, path);
   expect(response.status === status, `status ${response.status} instead of ${status}`);
-  if (file === undefined) return response;
   expect(Buffer.from(await response.arrayBuffer()).equals(readFileSync(file)), `not the content of ${file}`);
   return response;
 }
@@ -102,29 +98,10 @@ function newHostChecks(host, dist) {
   return [...checks, ...mcpChecks(host)];
 }
 
-const redirectChecks = (host) => [
-  ...['/', '/index.json', '/demo/', '/iframe.html?id=components-button--primary&viewMode=story'].map((path) => [
-    `GET ${path} redirects`,
-    async () => {
-      const response = await page(host, path, 301);
-      expect(response.headers.get('location') === NEW_HOST + path, `location ${response.headers.get('location')}`);
-    },
-  ]),
-  ...mcpChecks(host),
-];
-
-const serveChecks = (host) => [
-  ['GET /', () => page(host, '/', 200)],
-  ['GET /index.json', () => page(host, '/index.json', 200)],
-  ...mcpChecks(host),
-];
-
 /** The checks of a mode as `[name, run]`; `run` rejects with what came instead. */
 export function checksFor(mode, { host, dist = 'dist' } = {}) {
   if (mode === 'new') return newHostChecks(host ?? NEW_HOST, dist);
-  if (mode === 'redirect') return redirectChecks(host ?? OLD_HOST);
-  if (mode === 'serve') return serveChecks(host ?? OLD_HOST);
-  throw new Error(`unknown mode ${mode}: new, redirect or serve`);
+  throw new Error(`unknown mode ${mode}: only "new"`);
 }
 
 /** Runs the checks until they all pass or the time is up; a passed check isn't repeated. Returns the open ones. */

@@ -161,26 +161,33 @@ export const Clickable: Story = {
 export const Sizes: Story = {
   name: 'Size Comparison',
   render: () => ({
+    // On a phone the two largest drawings are wider than the screen; the sample scales them to it.
+    styles: [
+      `@media (max-width: 559.98px) {
+        .logo-sizes lc-logo { min-width: 0; }
+        .logo-sizes ::ng-deep .lc-logo.lc-logo { max-width: 100%; height: auto; }
+      }`,
+    ],
     template: `
-      <div style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="logo-sizes" style="display: flex; flex-direction: column; gap: 20px;">
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); width: 24px;">xs</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">xs</span>
           <lc-logo variant="full" size="xs"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); width: 24px;">sm</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">sm</span>
           <lc-logo variant="full" size="sm"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); width: 24px;">md</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">md</span>
           <lc-logo variant="full" size="md"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); width: 24px;">lg</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">lg</span>
           <lc-logo variant="full" size="lg"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); width: 24px;">xl</span>
+          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">xl</span>
           <lc-logo variant="full" size="xl"></lc-logo>
         </div>
       </div>`,

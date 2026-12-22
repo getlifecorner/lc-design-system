@@ -641,3 +641,11 @@ $_list-row-padding: (
   margin-bottom: 0.5rem;
 }
 
+// Since 3.65: below 1024 px a clickable row is at least 44 px high in every size
+// (37 to 41 before), also a row with an action.
+@media (max-width: 1023.98px) {
+  .lc-list--clickable .lc-list__item {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

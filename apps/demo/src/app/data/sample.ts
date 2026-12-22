@@ -80,12 +80,33 @@ export const services: readonly Service[] = [
   },
 ];
 
-export const costCentres: readonly Text[] = [
-  { en: '4711 Garden care', de: '4711 Gartenpflege' },
-  { en: '4712 Planning', de: '4712 Planung' },
-  { en: '4713 Construction', de: '4713 Bau' },
-  { en: '4714 Yard and vehicles', de: '4714 Lager und Fuhrpark' },
+/** A cost centre: whole euros for 2026, and the term of its contract (ISO dates; no `end` = open end). */
+export interface CostCentre {
+  readonly id: string;
+  readonly name: Text;
+  readonly budget: number;
+  readonly actual: number;
+  readonly forecast: number;
+  readonly start?: string;
+  readonly end?: string;
+  readonly notice?: string;
+}
+
+export const costCentreList: readonly CostCentre[] = [
+  { id: '4711', name: { en: 'Garden care', de: 'Gartenpflege' }, budget: 84000, actual: 71900, forecast: 86400, start: '2025-03-01', end: '2027-02-28', notice: '2026-11-30' },
+  { id: '4712', name: { en: 'Planning', de: 'Planung' }, budget: 62000, actual: 52700, forecast: 62000, start: '2027-01-01', end: '2027-12-31', notice: '2027-09-30' },
+  { id: '4713', name: { en: 'Construction', de: 'Bau' }, budget: 128000, actual: 118300, forecast: 141500, start: '2026-10-15', end: '2027-04-14', notice: '2027-01-14' },
+  { id: '4714', name: { en: 'Yard and vehicles', de: 'Lager und Fuhrpark' }, budget: 46500, actual: 35600, forecast: 41200, start: '2024-07-01', end: '2028-06-30', notice: '2027-12-31' },
+  { id: '4715', name: { en: 'Greenhouse', de: 'Gewächshaus' }, budget: 31200, actual: 25900, forecast: 30450, start: '2020-01-01', notice: '2026-12-31' },
+  { id: '4716', name: { en: 'Green roofs', de: 'Dachbegrünung' }, budget: 72000, actual: 66400, forecast: 80100, start: '2026-04-01', end: '2028-03-31' },
+  { id: '4717', name: { en: 'Irrigation', de: 'Bewässerungstechnik' }, budget: 18900, actual: 15100, forecast: 17300, start: '2025-02-01', end: '2026-08-31' },
+  { id: '4718', name: { en: 'Lighting', de: 'Beleuchtung' }, budget: 24600, actual: 21200, forecast: 25950, start: '2028-05-01', end: '2030-04-30' },
+  { id: '4719', name: { en: 'Administration', de: 'Verwaltung' }, budget: 54000, actual: 37400, forecast: 43800, start: '2023-08-01', end: '2027-07-31', notice: '2027-01-31' },
+  { id: '4720', name: { en: 'Training', de: 'Ausbildung' }, budget: 12000, actual: 9300, forecast: 11100 },
 ];
+
+/** The first four with their number, for the settings and the cost chart. */
+export const costCentres: readonly Text[] = costCentreList.slice(0, 4).map(({ id, name }) => ({ en: `${id} ${name.en}`, de: `${id} ${name.de}` }));
 
 export type MemberColor = 'member-1' | 'member-2' | 'member-3' | 'member-4' | 'member-5' | 'member-6';
 
@@ -165,6 +186,15 @@ export const projects: readonly Project[] = [
 
 /** Budget total: 308.600,00 €. */
 export const budgetTotalMinor = projects.reduce((sum, p) => sum + p.budgetMinor, 0);
+
+/** Share of a project's budget spent so far, in percent. */
+export const budgetUse = (p: Project): number => Math.min(100, Math.round(p.progress * 0.85));
+
+/** Costs of a project so far, in cents. */
+export const costsMinor = (p: Project): number => Math.round((p.budgetMinor * budgetUse(p)) / 100);
+
+/** Costs of all projects so far: 140.005,00 €. */
+export const costsTotalMinor = projects.reduce((sum, p) => sum + costsMinor(p), 0);
 
 export const projectBySlug = (slug: string): Project | undefined => projects.find((p) => p.slug === slug);
 
@@ -268,6 +298,27 @@ export const tickets: readonly Ticket[] = [
 
 /** "Today" in the sample: Tuesday, 17 November 2026. */
 export const referenceDate = new Date(2026, 10, 17, 9, 0);
+
+/** The project template's fields and the columns of the exported task list (sample page: Other content). */
+export const taskImport = {
+  columns: [
+    { key: 'title', label: { en: 'Title', de: 'Titel' }, sample: { en: 'Order the raised beds', de: 'Hochbeete bestellen' } },
+    { key: 'responsible', label: { en: 'Responsible', de: 'Verantwortlich' }, sample: { en: 'Ben Ito', de: 'Ben Ito' } },
+    { key: 'due', label: { en: 'Due on', de: 'Fällig am' }, sample: { en: '20 Nov 2026', de: '20.11.2026' } },
+    { key: 'project', label: { en: 'Project', de: 'Projekt' }, sample: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' } },
+    { key: 'customer', label: { en: 'Customer', de: 'Kunde' }, sample: { en: 'Hotel Morgenbucht', de: 'Hotel Morgenbucht' } },
+    { key: 'status', label: { en: 'Status', de: 'Status' }, sample: { en: 'In progress', de: 'In Arbeit' } },
+    { key: 'cost-centre', label: { en: 'Cost centre', de: 'Kostenstelle' }, sample: { en: '4713 Construction', de: '4713 Bau' } },
+  ],
+  fields: [
+    { key: 'title', label: { en: 'Title', de: 'Titel' }, required: true, description: { en: 'A short name for the task', de: 'Kurzer Name der Aufgabe' } },
+    { key: 'person', label: { en: 'Responsible', de: 'Verantwortlich' }, required: false, description: { en: 'Someone from the team', de: 'Jemand aus dem Team' } },
+    { key: 'date', label: { en: 'Due on', de: 'Fällig am' }, required: true, description: { en: 'A date without a time', de: 'Datum ohne Uhrzeit' } },
+    { key: 'project', label: { en: 'Project', de: 'Projekt' }, required: false, description: undefined },
+    { key: 'status', label: { en: 'Status', de: 'Status' }, required: false, description: undefined },
+    { key: 'cost-centre', label: { en: 'Cost centre', de: 'Kostenstelle' }, required: false, description: undefined },
+  ],
+} as const;
 
 /** Other content of the sample page. */
 export const other = {

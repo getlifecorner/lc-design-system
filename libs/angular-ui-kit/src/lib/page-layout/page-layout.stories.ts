@@ -3,6 +3,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { PageLayoutComponent } from './page-layout.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { ChatComponent } from '../chat/chat.component';
+import { ButtonComponent } from '../button/button.component';
 
 /**
  * PageLayout is a full-height page shell. It pins a header (and optional footer)
@@ -24,7 +25,7 @@ const meta: Meta<PageLayoutComponent> = {
   component: PageLayoutComponent,
   decorators: [
     moduleMetadata({
-      imports: [PageHeaderComponent, ChatComponent],
+      imports: [PageHeaderComponent, ChatComponent, ButtonComponent],
     }),
   ],
   argTypes: {
@@ -32,9 +33,23 @@ const meta: Meta<PageLayoutComponent> = {
       control: 'inline-radio',
       options: ['screen', 'parent'],
       description: 'Height source: 100dvh (screen) or 100% (parent).',
+      table: { defaultValue: { summary: 'screen' } },
     },
-    scrollBody: { description: 'Whether the body scrolls internally.' },
-    padded: { description: 'Add density-aware padding to the body.' },
+    scrollBody: {
+      control: 'boolean',
+      description: 'Whether the body scrolls internally. A scrolling body is a keyboard stop (since 3.65).',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    padded: {
+      control: 'boolean',
+      description: 'Add density-aware padding to the body.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    regionLabel: {
+      control: 'text',
+      description: 'Name of the scrolling body for assistive technology (since 3.65). With a name the body is a region.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
   },
   parameters: {
     layout: 'fullscreen',
@@ -46,6 +61,7 @@ Full-height page shell with a pinned header/footer and an internally scrolling b
 **Key Features:**
 - Encapsulates the full-height "height chain" (\`100dvh\` / \`100%\`, \`overflow: hidden\`, \`min-height: 0\`)
 - Header/footer pinned, body fills + scrolls — the page never scrolls
+- The scrolling body is a keyboard stop, so arrow and Page keys scroll it; name it with \`regionLabel\` (since 3.65)
 - \`fill="screen"\` for the page root, \`fill="parent"\` when nested below an app shell
 - Plays nicely with \`<lc-chat>\`, which fills the body and keeps its input pinned
 `,
@@ -109,9 +125,27 @@ export const WithFooter: Story = {
           <p style="margin: 0 0 16px; color: var(--color-text-secondary);">Line {{ i }}</p>
         }
         <div layout-footer style="display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; border-top:1px solid var(--color-divider); background: var(--color-surface-2);">
-          <button style="padding:6px 14px;">Cancel</button>
-          <button style="padding:6px 14px;">Save</button>
+          <lc-button variant="outline" size="lg">Cancel</lc-button>
+          <lc-button size="lg">Save</lc-button>
         </div>
+      </lc-page-layout>`,
+  }),
+};
+
+/** `regionLabel` names the scrolling body: Tab reaches it, arrow and Page keys scroll it. */
+export const NamedScrollRegion: Story = {
+  name: 'Named Scroll Region',
+  args: { fill: 'screen', scrollBody: true, padded: true, regionLabel: 'Project details' },
+  render: (args) => ({
+    props: { ...args, items: Array.from({ length: 40 }, (_, i) => i + 1) },
+    template: `
+      <lc-page-layout [fill]="fill" [scrollBody]="scrollBody" [padded]="padded" [regionLabel]="regionLabel">
+        <lc-page-header layout-header title="Library roof" subtitle="Farnholm Architects" [showDivider]="true" />
+        @for (i of items; track i) {
+          <p style="margin: 0 0 16px; color: var(--color-text-secondary);">
+            Entry {{ i }}: press Tab, then the arrow or Page keys, and this region scrolls.
+          </p>
+        }
       </lc-page-layout>`,
   }),
 };

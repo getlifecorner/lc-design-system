@@ -18,8 +18,11 @@
     outline-offset: 0px;
   }
 
+  // Since 3.65 without an opacity, which took the text below 4.5:1: the ground is one step
+  // back and the text in the tertiary ink on it (5.58:1 light, 5.56:1 dark); the toolbar and
+  // the mode buttons are natively disabled at 0.4.
   &--disabled {
-    opacity: 0.6;
+    background-color: var(--color-surface-2);
     pointer-events: none;
   }
 
@@ -303,6 +306,42 @@
     border-top: 1px solid var(--color-divider);
     font-size: var(--typography-font-size-xs);
     color: var(--color-text-secondary);
+  }
+}
+
+// Disabled (since 3.65): every surface shows the frame's ground, every text its ink.
+.lc-rich-text-editor--disabled {
+  .lc-rich-text-editor__toolbar,
+  .lc-rich-text-editor__textarea {
+    background-color: transparent;
+  }
+
+  .lc-rich-text-editor__mode-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .lc-rich-text-editor__rich,
+  .lc-rich-text-editor__textarea,
+  .lc-rich-text-editor__split-preview,
+  .lc-rich-text-editor__footer {
+    color: var(--color-text-tertiary);
+
+    h1, h2, h3, a, blockquote {
+      color: inherit;
+    }
+  }
+
+  // Safari paints a disabled field's text in its own grey.
+  .lc-rich-text-editor__textarea {
+    -webkit-text-fill-color: currentcolor;
+    opacity: 1;
+  }
+
+  .lc-rich-text-editor__textarea::placeholder,
+  .lc-rich-text-editor__rich--empty::before {
+    color: inherit;
+    opacity: 1;
   }
 }
 

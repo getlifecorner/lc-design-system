@@ -2,7 +2,13 @@
   <ng-content select="[layout-header]"></ng-content>
 </div>
 
-<div class="lc-page-layout__body">
+<!-- Since 3.65 the scrolling body is a tab stop, so the keyboard scrolls it (WCAG 2.1.1). -->
+<div
+  class="lc-page-layout__body"
+  [attr.tabindex]="scrollBody() ? 0 : null"
+  [attr.role]="regionLabel() ? 'region' : null"
+  [attr.aria-label]="regionLabel() || null"
+>
   <ng-content></ng-content>
 </div>
 

@@ -44,6 +44,14 @@ export type NextStepCardActionsLayout = 'inline' | 'stacked';
  */
 export type NextStepCardActionsStyle = 'default' | 'equal';
 
+/**
+ * Arrangement of the soft card, since 3.65.
+ * - `default`: the soft card as before
+ * - `row`: from a card width of 704 px (44rem) icon, text and actions stand in
+ *   one row about 80 px high; narrower, the card looks like `default`
+ */
+export type NextStepCardLayout = 'default' | 'row';
+
 /** Element that renders the title (semantics only, the look stays the same). */
 export type NextStepCardTitleTag = 'div' | 'h2' | 'h3';
 
@@ -77,6 +85,8 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   `stacked` for several equal-width actions; `titleTag` for a heading
  * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
  *   same weight, both outline buttons in the primary tone, primary first
+ * - `layout="row"` (since 3.65): the soft card as one row about 80 px high, from
+ *   704 px of card width
  * - `focusTitle()` (since 3.33): moves focus to the title (`tabindex="-1"`, out
  *   of the Tab order) after an action replaced the card's state, so focus
  *   doesn't fall back to the page (WCAG 2.4.3)
@@ -169,6 +179,14 @@ export class NextStepCardComponent implements AfterViewChecked {
    * @default 'default'
    */
   actionsStyle = input<NextStepCardActionsStyle>('default');
+
+  /**
+   * Arrangement of the soft card (since 3.65). `'row'`: from a card width of 704 px
+   * (44rem) icon, text and actions stand in one row about 80 px high; narrower, the card
+   * looks like `'default'`. Works with `variant="soft"`.
+   * @default 'default'
+   */
+  layout = input<NextStepCardLayout>('default');
 
   /** Message below the title. For markup, use the default slot instead. */
   message = input<string>();
@@ -285,6 +303,7 @@ export class NextStepCardComponent implements AfterViewChecked {
       `lc-next-step-card--${this.tone()}`,
       this.variant() === 'soft' ? 'lc-next-step-card--soft' : null,
       this.actionsLayout() === 'stacked' ? 'lc-next-step-card--actions-stacked' : null,
+      this.layout() === 'row' && this.variant() === 'soft' ? 'lc-next-step-card--row' : null,
     ]
       .filter(Boolean)
       .join(' '),

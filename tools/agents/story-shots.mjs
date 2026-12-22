@@ -5,7 +5,10 @@
  * the script serves the static Storybook build itself and drives Playwright's
  * cached chrome-headless-shell over the DevTools protocol (Node's built-in
  * WebSocket). Animations are off (prefers-reduced-motion), so shots are stable;
- * the page is painted in `--color-background`, as an app would.
+ * the page is painted in `--color-background`, as an app would. A shot is taken
+ * when Storybook has finished the story, the end of its `play` included; a `play`
+ * that throws is an error (request 090, story-state.mjs). The blinking text caret
+ * is hidden.
  *
  * Prerequisite: `npx nx build-storybook angular-ui-kit` (reads dist/storybook/angular-ui-kit).
  *
@@ -13,7 +16,7 @@
  *   node tools/agents/story-shots.mjs --list=hero
  *   node tools/agents/story-shots.mjs --stories=layout-hero--page-band[,…]
  *        [--widths=360,1024,1280] [--themes=light,dark] [--height=900] [--full]
- *        [--forced-colors]
+ *        [--forced-colors] [--touch]
  *        [--measure='<JS expression, may use await; result must be JSON>']
  *        [--axe[=<tags>]]
  *        [--out=tmp/story-shots] [--compare=<baseline dir>]
@@ -25,6 +28,11 @@
  * --forced-colors also emulates `forced-colors: active` (Windows high
  * contrast), for the forced-colors rules of a component (request 021). The
  * file names stay the same, so give such a run its own --out directory.
+ *
+ * --touch emulates a touch screen (request 090): `(pointer: coarse)` and
+ * `(hover: none)` match at every width, and the page gets touch events. Without
+ * it the headless browser reports a mouse, also at 360 px. The file names stay
+ * the same here too. For --demo as well.
  *
  * Prints one JSON line per shot: { story, width, theme, file, measure, axe }. With
  * --compare, each shot is compared by hash with the file of the same name in the
@@ -42,7 +50,7 @@
  *
  * Demo app (since 3.64, after `npx nx run demo:build`):
  *   node tools/agents/story-shots.mjs --demo [--routes=/,/overview,/projects/<slug>,/no-such-page]
- *        [--langs=en,de] [--widths] [--themes] [--height] [--full] [--forced-colors]
+ *        [--langs=en,de] [--widths] [--themes] [--height] [--full] [--forced-colors] [--touch]
  *        [--measure='<JS>'] [--axe[=<tags>]] [--net] [--out] [--compare]
  * serves dist/demo/browser under /demo/ with the mapping of the docs host
  * (tools/infra/functions/demo-request.js and demo-response.js: a route serves
@@ -63,6 +71,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { storyState } from './story-state.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -288,19 +297,15 @@ async function evaluate(expression) {
   return result.value;
 }
 
-/** Waits until Storybook shows the story (or its error), the fonts are loaded and the layout settled. */
+/** Waits until Storybook has finished the story, its `play` included (or shows an error), the fonts are loaded and the layout settled. */
 async function waitForStory(story) {
   const deadline = Date.now() + 20000;
   while (Date.now() < deadline) {
-    const state = await evaluate(`(() => {
-      const b = document.body;
-      if (!b) return 'loading';
-      if (b.classList.contains('sb-show-errordisplay')) return 'error: ' + (document.querySelector('#error-message')?.textContent ?? '').trim();
-      return b.classList.contains('sb-show-main') && document.querySelector('#storybook-root')?.childElementCount ? 'ready' : 'loading';
-    })()`).catch(() => 'loading');
+    const state = await evaluate(`(${storyState})(window)`).catch(() => 'loading');
     if (state === 'ready') {
       // Storybook leaves the page transparent (white in a shot); an app paints it in the theme's background.
-      await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>html { background: var(--color-background); }</style>')`);
+      // The text caret blinks, so a focused field would differ from shot to shot: hidden.
+      await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>html { background: var(--color-background); } * { caret-color: transparent !important; }</style>')`);
       await evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))');
       await new Promise((r) => setTimeout(r, 300));
       return;
@@ -308,7 +313,7 @@ async function waitForStory(story) {
     if (state.startsWith('error')) throw new Error(`${story}: ${state}`);
     await new Promise((r) => setTimeout(r, 150));
   }
-  throw new Error(`${story}: not rendered within 20 s`);
+  throw new Error(`${story}: not finished within 20 s (rendering or its play)`);
 }
 
 /** axe-core on the whole page: violations with their targets, incomplete rules with their node count. */
@@ -384,6 +389,7 @@ const targets = DEMO
 
 let failed = false;
 try {
+  if (args.touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   for (const target of targets) {
     for (const theme of themes) {
       for (const width of widths) {

@@ -165,6 +165,13 @@ const meta: Meta<NextStepCardComponent> = {
         'Since 3.16: `default` — filled primary, ghost secondary with a chevron, primary last. `equal` — two answers of the same weight, both `outline` in the primary tone at `actionSize`, primary first, no chevron. Use `actionSize="lg"` (dev warning otherwise). No effect on `[slot=\'actions\']`.',
       table: { defaultValue: { summary: 'default' } },
     },
+    layout: {
+      control: 'select',
+      options: ['default', 'row'],
+      description:
+        'Since 3.65: arrangement of the soft card. `row`: from a card width of 704 px (44rem) icon, text and actions stand in one row about 80 px high; narrower, the card looks like `default`. Works with `variant="soft"`.',
+      table: { defaultValue: { summary: 'default' } },
+    },
     primaryLoading: { control: 'boolean' },
     primaryDisabled: { control: 'boolean' },
     secondaryDisabled: {
@@ -211,6 +218,10 @@ eine nächste Schritt?"
   both built-in buttons \`outline\` in the primary tone at \`actionSize\` (use \`lg\`), the primary
   first, no chevron. \`primaryClick\`, \`secondaryClick\`, \`primaryLoading\`, \`primaryDisabled\`
   and \`announce\` work as before.
+- **\`layout="row"\` (since 3.65):** the soft card as one row, for a page whose content should
+  start high up: from 704 px of card width icon (40 px), title (18 px), message (14 px) and
+  actions share one row of 80.5 px with \`actionSize="lg"\`. A longer message wraps and the row
+  grows. Narrower, and at 200 % text, the card looks as without the input.
 - **\`focusTitle()\` (since 3.33):** moves focus to the title (\`tabindex="-1"\`, out of the Tab order),
   e.g. after an action replaced the card's state, so focus doesn't fall back to the page
   (WCAG 2.4.3). Call it after the new state has rendered:
@@ -713,6 +724,108 @@ export const StackedBuiltInActionsDe: Story = {
         <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Lieferscheine hochladen"
           message="Lade die Lieferscheine der letzten zwölf Monate hoch." actionSize="lg"
           primaryLabel="Lieferscheine hochladen" secondaryLabel="Später" />
+      </div>
+    `,
+  }),
+};
+
+const rowBoxes = (card: string, widths = [992, 720]) =>
+  widths.map((w) => `<div style="max-width: ${w}px;">${card}</div>`).join('\n');
+
+const rowDocs = (story: string) => ({ docs: { description: { story } } });
+
+/** Since 3.65: `layout="row"` at card widths of 992 and 720 px, and below the threshold. */
+export const RowLayout: Story = {
+  name: 'Row Layout',
+  parameters: rowDocs(
+    'Since 3.65: `layout="row"` with `variant="soft"` and `actionSize="lg"`. At card widths of 992 and 720 px icon, text and button stand in one row of 80.5 px; the button keeps its natural width at the end. The third card is 560 px wide, below the threshold of 704 px (44rem), and looks like the soft card without the input, as every card does on a phone.',
+  ),
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        ${rowBoxes(
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2"
+            cardTitle="Check 3 delivery notes" message="They arrived yesterday from two suppliers."
+            primaryLabel="Check now" actionSize="lg" />`,
+          [992, 720, 560],
+        )}
+      </div>
+    `,
+  }),
+};
+
+/** Since 3.65: the row in all five tones, German. */
+export const RowLayoutTonesDe: Story = {
+  name: 'Row Layout Tones De',
+  parameters: rowDocs(
+    'Since 3.65: the row in the five tones. Fills, bubble and inks are those of the soft card; title and message keep at least 4.5:1 on every fill in both themes.',
+  ),
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 992px;">
+        ${(
+          [
+            ['neutral', 'calendar', 'Nichts zu tun', 'Der nächste Termin ist am Montag.', 'Zum Kalender'],
+            ['primary', 'arrow-up-tray', 'Lieferscheine hochladen', 'Zwei Lieferscheine fehlen noch.', 'Hochladen'],
+            ['success', 'check-circle', 'Monatsbericht fertig', 'Du kannst ihn jetzt freigeben.', 'Freigeben'],
+            ['warning', 'exclamation-triangle', 'Freigabe läuft bald ab', 'Noch zwei Tage bis zum Fristende.', 'Jetzt prüfen'],
+            ['info', 'information-circle', 'Neue Projektvorlage', 'Sie gilt ab dem nächsten Projekt.', 'Ansehen'],
+          ] as const
+        )
+          .map(
+            ([tone, icon, title, message, label]) =>
+              `<lc-next-step-card layout="row" variant="soft" tone="${tone}" icon="${icon}" titleTag="h2"
+                cardTitle="${title}" message="${message}" primaryLabel="${label}" actionSize="lg" />`,
+          )
+          .join('\n')}
+      </div>
+    `,
+  }),
+};
+
+/** Since 3.65: two answers of the same weight in the row, German labels. */
+export const RowLayoutEqualDe: Story = {
+  name: 'Row Layout Equal De',
+  parameters: rowDocs(
+    'Since 3.65: `layout="row"` with `actionsStyle="equal"`. At 992 px the message and both answers fit one row; at 720 px the answers stay side by side at their natural width, and the message wraps beside them. The actions take at most 60 % of the card; wider ones wrap.',
+  ),
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
+        ${rowBoxes(
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
+            cardTitle="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
+            actionsStyle="equal" actionSize="lg" primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />`,
+          [992, 720, 560],
+        )}
+      </div>
+    `,
+  }),
+};
+
+/** Since 3.65: a long German message and the slots under it: the row grows. */
+export const RowLayoutLongMessageDe: Story = {
+  name: 'Row Layout Long Message De',
+  parameters: rowDocs(
+    'Since 3.65: a message of two lines makes the row higher, and nothing is cut. `[slot=\'body\']`, `[slot=\'blockers\']` and `[slot=\'meta\']` stay under the message, 8 px apart.',
+  ),
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
+        ${rowBoxes(
+          `<lc-next-step-card layout="row" variant="soft" tone="warning" icon="exclamation-triangle" titleTag="h2"
+            cardTitle="Freigabe der Schlussrechnung"
+            message="Die Schlussrechnung liegt seit zehn Tagen zur Freigabe bereit. Prüfe zuerst die Stundenzettel der letzten beiden Wochen, danach kannst du sie freigeben."
+            primaryLabel="Stundenzettel prüfen" actionSize="lg" />`,
+        )}
+        <div style="max-width: 992px;">
+          <lc-next-step-card layout="row" variant="soft" tone="primary" icon="arrow-up-tray" titleTag="h2"
+            cardTitle="Lieferscheine importieren" message="3 von 5 Lieferscheinen sind fertig gelesen."
+            primaryLabel="Import abschließen" actionSize="lg">
+            <div slot="blockers"><span>Zwei Lieferscheine sind nicht lesbar.</span></div>
+            <div slot="meta"><span>Zuletzt geprüft: heute, 08:15 Uhr</span></div>
+          </lc-next-step-card>
+        </div>
       </div>
     `,
   }),

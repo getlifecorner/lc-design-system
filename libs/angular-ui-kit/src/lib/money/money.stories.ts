@@ -176,9 +176,9 @@ export const SignDisplay: Story = {
         <tbody>
           @for (mode of modes; track mode) {
             <tr>
-              <th scope="row" style="text-align: start; padding: 4px 24px 4px 0; font-weight: 500;"><code>{{ mode }}</code></th>
+              <th scope="row" style="text-align: start; padding: 4px clamp(8px, 4vw, 24px) 4px 0; font-weight: 500;"><code>{{ mode }}</code></th>
               @for (amount of amounts; track amount) {
-                <td style="text-align: end; padding: 4px 0 4px 24px;">
+                <td style="text-align: end; padding: 4px 0 4px clamp(8px, 4vw, 24px);">
                   <lc-money [amountMinor]="amount" currency="EUR" locale="de-DE" [signDisplay]="mode" />
                 </td>
               }

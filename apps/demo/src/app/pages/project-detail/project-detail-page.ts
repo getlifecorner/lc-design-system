@@ -31,6 +31,7 @@ import { TimelineComponent, type TimelineItem } from '@lifecorner/angular-ui-kit
 import { TreeViewComponent, type TreeNode } from '@lifecorner/angular-ui-kit/tree-view';
 import { WaterfallChartComponent, type WaterfallItem } from '@lifecorner/angular-ui-kit/waterfall-chart';
 import {
+  budgetUse,
   company,
   customerById,
   me,
@@ -95,7 +96,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-app-page [asideFill]="true" asideLabelledby="assistant-title">
-      <lc-page-header [title]="name()" [subtitle]="customerName()">
+      <lc-page-header [noPaddingX]="true" [title]="name()" [subtitle]="customerName()">
         <lc-breadcrumbs slot="breadcrumbs" [items]="crumbs()" [ariaLabel]="lang.lang() === 'de' ? 'Brotkrümelnavigation' : 'Breadcrumb'" />
       </lc-page-header>
 
@@ -354,7 +355,7 @@ export class ProjectDetailPage {
     return `${intro}\n\n${list}`;
   });
 
-  protected readonly budgetUse = computed(() => Math.min(100, Math.round(this.project().progress * 0.85)));
+  protected readonly budgetUse = computed(() => budgetUse(this.project()));
 
   protected readonly costs = computed<WaterfallItem[]>(() => {
     const budget = this.project().budgetMinor / 100;

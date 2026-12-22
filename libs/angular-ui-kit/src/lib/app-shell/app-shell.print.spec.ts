@@ -35,7 +35,10 @@ describe('print rules of lc-app-shell and lc-header (3.50)', () => {
         ` .lc-app-shell > .lc-app-shell__nav, ${fullHeight} > .lc-app-shell__nav { display: none; }` +
         ` .lc-app-shell > .lc-app-shell__footer, ${fullHeight} > .lc-app-shell__footer { padding-left: env(safe-area-inset-left, 0px); }` +
         // 3.61 (085 AC-11): the block also hides `[shell-bottom-bar]` in print, like the bottom nav.
-        ' :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] { display: none; } }',
+        ' :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] { display: none; }' +
+        // 3.65 (090 AC-35): and draws no band with `horizonPlacement="top"`, nor land under its footer.
+        ' .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__horizon { display: none; }' +
+        ' .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__footer { background: none; } }',
     ]);
   });
 

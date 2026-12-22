@@ -599,3 +599,13 @@
 
 // DS2.0: the menu reads surface/text/border from semantic tokens (dark-first),
 // so no per-theme override is needed.
+
+// Since 3.65: below 1024 px an item and the `sm` busy row are at least 44 px high
+// (34 to 36 before). The room logic measures the item at runtime.
+@media (max-width: 1023.98px) {
+  .lc-menu__item,
+  .lc-menu__dropdown--sm .lc-menu__loading {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

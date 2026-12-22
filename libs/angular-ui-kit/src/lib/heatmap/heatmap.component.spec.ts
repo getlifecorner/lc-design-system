@@ -94,4 +94,37 @@ describe('HeatmapComponent', () => {
       expect(svg.getAttribute('aria-label')).toBe('Activity');
     });
   });
+
+  // 3.65 (request 090): a heatmap wider than its container shrinks to fit; its text keeps 90 %.
+  describe('narrow container', () => {
+    const measure = (width: number) => {
+      (fixture.componentInstance as unknown as { _svgWidth: { set(w: number): void } })._svgWidth.set(width);
+      fixture.detectChanges();
+    };
+    const svg = () => fixture.nativeElement.querySelector('svg') as SVGElement;
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('data', [Array.from({ length: 14 }, (_, i) => i)]);
+      fixture.componentRef.setInput('rowLabels', ['Mon']);
+      fixture.componentRef.setInput('colLabels', Array.from({ length: 14 }, (_, i) => `${i}`));
+      fixture.detectChanges();
+    });
+
+    it('sets no text scale at full size (the default rendering)', () => {
+      const before = svg().outerHTML;
+      expect(svg().style.getPropertyValue('--_text-scale')).toBe('');
+      measure(Number(svg().getAttribute('width')));
+      expect(svg().outerHTML).toBe(before);
+    });
+
+    it('grows text and label room together, so the text stays at 90 %', () => {
+      measure(300);
+      const scale = Number(svg().style.getPropertyValue('--_text-scale'));
+      expect(scale).toBeGreaterThan(1);
+      const [, , width] = (svg().getAttribute('viewBox') as string).split(' ').map(Number);
+      expect(scale * (300 / width)).toBeCloseTo(0.9, 5);
+      // The first cell starts after the grown label column.
+      expect(Number(fixture.nativeElement.querySelector('.lc-heatmap__cell').getAttribute('x'))).toBeCloseTo(60 * scale, 5);
+    });
+  });
 });

@@ -4,7 +4,12 @@
 
 <!-- The clear button must not be nested inside the trigger button, so the
      bordered "field" wraps both. -->
-<div class="lc-drp__field" [class.lc-drp__field--disabled]="isDisabled()">
+<div
+  class="lc-drp__field"
+  cdkOverlayOrigin
+  #fieldOrigin="cdkOverlayOrigin"
+  [class.lc-drp__field--disabled]="isDisabled()"
+>
   <button
     #triggerEl
     type="button"
@@ -28,14 +33,33 @@
   }
 </div>
 
-@if (isOpen()) {
+<!-- Since 3.65 the panel opens in the overlay layer, as lc-datepicker's: no dialog
+     body, drawer or scroll box cuts it. -->
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="fieldOrigin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="panelPositions"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="panelMargin"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayBackdropClass]="'cdk-overlay-transparent-backdrop'"
+  (backdropClick)="close()"
+  (detach)="close()"
+>
+  <!-- tabindex="-1": a click on the title, the weekdays or the padding keeps the focus in the
+       panel. On <body> it left Escape to a dialog behind the panel too. -->
   <div
     #panelEl
     class="lc-drp__dropdown"
+    [class.lc-panel-on-band]="panelOnBand()"
     role="dialog"
+    tabindex="-1"
+    cdkTrapFocus
     [id]="panelId"
     [attr.aria-label]="label() || placeholder()"
     [attr.lang]="panelLang()"
+    (keydown)="onKeydown($event)"
   >
     <div class="lc-drp__header">
       <button type="button" class="lc-drp__nav" [attr.aria-label]="previousMonthAriaLabel()" (click)="prevMonth()">‹</button>
@@ -76,4 +100,4 @@
       </span>
     </div>
   </div>
-}
+</ng-template>

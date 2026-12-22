@@ -780,3 +780,12 @@
     background: ButtonText;
   }
 }
+
+// Since 3.65: below 1024 px the message field is at least 44 px high (32
+// before), its one line centred. A second line grows it as before.
+@media (max-width: 1023.98px) {
+  .lc-chat__input {
+    min-block-size: 44px;
+    padding-block: max(var(--spacing-1, 0.25rem), calc((44px - 1lh) / 2));
+  }
+}

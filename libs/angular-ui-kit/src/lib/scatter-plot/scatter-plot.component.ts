@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   afterNextRender,
   inject,
@@ -13,8 +14,10 @@ import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
   ChartValueFormatter,
+  chartTextScale,
   formatChartValue,
   niceScale,
+  observeSvgWidth,
   readSvgTextFontPx,
   tickBandEnd,
   tickBandStart,
@@ -67,22 +70,33 @@ export class ScatterPlotComponent {
   /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
+  /** Rendered width of the SVG in px; 0 before it is measured. */
+  private readonly _svgWidth = signal(0);
+
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-scatter-plot__label'));
+      destroyRef.onDestroy(observeSvgWidth(this._el.nativeElement, (width) => this._svgWidth.set(width)));
     });
   }
 
   readonly series = input.required<ScatterSeries[]>();
   /**
-   * Chart width in pixels (fixed; the SVG is not fluid). The left band follows
+   * Chart width in pixels. It never grows past it; in a narrower container the
+   * chart shrinks to fit (since 3.65), and its text keeps at least 90 % of its size
+   * down to about 56 % of the width. The left band follows
    * the widest formatted y tick (since 3.63): a tick label never leaves the
    * chart box; the plot shrinks instead (the first and last x tick stay inside
    * at both ends).
    * @default 400
    */
   readonly width = input(400);
-  /** Chart height in pixels. */
+  /**
+   * Chart height in pixels. A chart that shrinks to a narrower container keeps
+   * its proportions (since 3.65).
+   * @default 300
+   */
   readonly height = input(300);
   readonly showGrid = input(true);
   readonly showXLabels = input(true);
@@ -130,6 +144,9 @@ export class ScatterPlotComponent {
 
   protected readonly viewBox = computed(() => `0 0 ${this.width()} ${this.height()}`);
 
+  /** Factor on font size and label room, so a shrunken chart stays readable (since 3.65). */
+  protected readonly textScale = computed(() => chartTextScale(this._svgWidth(), this.width()));
+
   private readonly cleanSeries = computed(() =>
     (this.series() ?? []).map((ser) => ({
       ...ser,
@@ -171,9 +188,10 @@ export class ScatterPlotComponent {
    */
   private readonly bands = computed(() => {
     const { x, y } = this.tickLabels();
-    const px = this._tickFontPx();
+    const ts = this.textScale();
+    const px = this._tickFontPx() * ts;
     const yBand = tickBandStart(y, 0, px);
-    const title = yBand && this.yAxisLabel() ? this.TITLE_COLUMN : 0;
+    const title = yBand && this.yAxisLabel() ? this.TITLE_COLUMN * ts : 0;
     return {
       left: Math.max(this.PL, title + yBand, tickBandEnd(x[0], this.PL, px)),
       right: tickBandEnd(x[x.length - 1], this.PR, px),
@@ -186,7 +204,7 @@ export class ScatterPlotComponent {
       x: left,
       y: this.PT,
       w: this.width() - left - right,
-      h: this.height() - this.PT - this.PB,
+      h: this.height() - this.PT - this.PB * this.textScale(),
     };
   });
 
@@ -268,10 +286,10 @@ export class ScatterPlotComponent {
     if (!this.showTooltip()) return;
     // Size the backplate from the label and keep it inside the SVG: clamped
     // horizontally, flipped below the dot when there is no room above it.
-    const w = label.length * TOOLTIP_CHAR_W + TOOLTIP_PAD_X * 2;
+    const w = label.length * TOOLTIP_CHAR_W * this.textScale() + TOOLTIP_PAD_X * 2;
     const half = w / 2;
     const sx = Math.min(Math.max(cx, half), this.width() - half);
-    const above = cy - 12 - TOOLTIP_H;
+    const above = cy - 12 - this.tooltipH();
     this.hoveredPoint.set({ label, sx, ty: above < 0 ? cy + 12 : above, w });
   }
 
@@ -283,5 +301,5 @@ export class ScatterPlotComponent {
     this.pointClick.emit({ series: seriesLabel, point });
   }
 
-  protected readonly tooltipH = TOOLTIP_H;
+  protected readonly tooltipH = computed(() => TOOLTIP_H * this.textScale());
 }

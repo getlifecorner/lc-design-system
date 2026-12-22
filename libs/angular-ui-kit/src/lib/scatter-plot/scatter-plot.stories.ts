@@ -34,8 +34,8 @@ Scatter plot for visualizing correlations between two variables.
     showYLabels: { control: 'boolean', description: 'Show Y axis labels', table: { defaultValue: { summary: 'true' } } },
     dotRadius: { control: 'number', description: 'Default dot radius in pixels', table: { defaultValue: { summary: '4' } } },
     interactive: { control: 'boolean', description: 'Dots are focusable buttons that emit pointClick', table: { defaultValue: { summary: 'true' } } },
-    width: { control: 'number', description: 'Chart width in px' },
-    height: { control: 'number', description: 'Chart height in px' },
+    width: { control: 'number', description: 'Chart width in px; in a narrower container the chart shrinks to fit (since 3.65)', table: { defaultValue: { summary: '400' } } },
+    height: { control: 'number', description: 'Chart height in px; a chart that shrinks keeps its proportions (since 3.65)', table: { defaultValue: { summary: '300' } } },
   },
 };
 export default meta;
@@ -185,7 +185,7 @@ export const WideAxisLabelsDe: Story = {
       description: {
         story:
           WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '48 px while every tick fits; with the y axis title its 20 px column comes first') +
-          ' The scatter plot is not fluid: `width` is 294 here, so it fits a 328 px card at 360 px.',
+          ' `width` is 294 here, so the chart keeps its full size in a 328 px card at 360 px.',
       },
     },
   },
@@ -197,6 +197,25 @@ export const WideAxisLabelsDe: Story = {
         @for (t of ticks; track t.axis) {
           ${wideCard("'Tokens nach Tag'", "'Achse ' + t.axis", `<lc-scatter-plot [series]="series" [width]="294" [height]="220" xAxisLabel="Tag" yAxisLabel="Tokens" [formatValue]="t.format" [interactive]="false" [ariaLabel]="'Tokens nach Tag, Achse ' + t.axis" />`)}
         }
+      </div>`,
+  }),
+};
+
+export const NarrowContainer: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A 500 px chart in a 288 px box (since 3.65): it shrinks to the box and keeps its proportions, and its text grows in the drawing, so the smallest label renders at 9 px. The hit areas of the dots follow the drawing.',
+      },
+    },
+  },
+  args: { ...Basic.args },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="inline-size: 288px; max-inline-size: 100%;">
+        <lc-scatter-plot [series]="series" [xAxisLabel]="xAxisLabel" [yAxisLabel]="yAxisLabel" [width]="width" [height]="height" ariaLabel="Study hours and test scores" />
       </div>`,
   }),
 };

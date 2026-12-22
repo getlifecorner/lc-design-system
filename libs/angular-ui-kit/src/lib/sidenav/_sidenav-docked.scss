@@ -548,3 +548,97 @@
     padding: 0 var(--spacing-4, 1rem);
   }
 }
+
+// `itemSize="sm"` (3.65): 36 px rows with closer headings on the docked rail,
+// only with a mouse or trackpad and from 1024 px window width; touch screens,
+// smaller windows and the drawer keep 44 px. Included last in both files.
+// The transparent rail takes the heights and keeps its own gaps and paddings,
+// the collapsed rail keeps its 2 px gaps.
+@mixin items-sm-query {
+  @media (min-width: 1024px) and (pointer: fine) {
+    @content;
+  }
+}
+
+@mixin items-sm-boxes {
+  @include items-sm-query {
+    .lc-sidenav--docked.lc-sidenav--items-sm {
+      .lc-sidenav__nav-item {
+        min-height: 36px;
+        padding-block: 4px;
+      }
+
+      &:not(.lc-sidenav--transparent) .lc-sidenav__nav {
+        padding-block: 8px;
+      }
+
+      &:not(.lc-sidenav--transparent, .lc-sidenav--collapsed) {
+        .lc-sidenav__section-items,
+        .lc-sidenav__nav-children {
+          gap: 0;
+        }
+
+        .lc-sidenav__section:not(:first-child) {
+          margin-top: 12px;
+          padding-top: 0;
+        }
+
+        .lc-sidenav__section-header {
+          margin-bottom: 0;
+        }
+
+        .lc-sidenav__section-title {
+          margin-block: 0;
+        }
+
+        .lc-sidenav__content:empty {
+          display: none;
+        }
+      }
+    }
+  }
+}
+
+// What only lc-sidenav draws: the loading row, foldable headings, the row
+// action's hit area (28 × 36, so it stays off the rows above and below), the
+// collapse button (36 × 36 on the icon column) and an app's rail item.
+@mixin items-sm-rest {
+  @include items-sm-query {
+    .lc-sidenav--docked.lc-sidenav--items-sm {
+      .lc-sidenav__nav-loading {
+        min-height: 36px;
+        padding-block: 4px;
+      }
+
+      .lc-sidenav__section-toggle {
+        min-height: 36px;
+      }
+
+      &:not(.lc-sidenav--transparent) .lc-sidenav__section:not(:first-child) .lc-sidenav__section-title--foldable {
+        margin-block-start: -8px;
+      }
+
+      .lc-sidenav__nav-item-row .lc-sidenav__action-btn::before {
+        inset-block: -4px;
+      }
+
+      .lc-sidenav__collapse-toggle {
+        width: 36px;
+        height: 36px;
+      }
+
+      &:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
+        padding-inline: calc(var(--lc-sidenav-nav-padding-x) + 2px);
+      }
+
+      &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
+        padding-inline: var(--spacing-8, 2rem);
+      }
+    }
+
+    // `:where`: one class of weight, as the base rule, so an app's class wins.
+    ::ng-deep :where(.lc-sidenav--docked.lc-sidenav--items-sm) .lc-sidenav__rail-item {
+      block-size: 36px;
+    }
+  }
+}

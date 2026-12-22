@@ -338,3 +338,11 @@
     outline-color: Highlight;
   }
 }
+
+// Since 3.65: below 1024 px an `sm` header is at least 44 px high (40 before).
+@media (max-width: 1023.98px) {
+  .lc-accordion--sm > :where(.lc-accordion__heading) > .lc-accordion__header {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

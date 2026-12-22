@@ -57,7 +57,7 @@
         <button
           type="button"
           class="lc-select__clear"
-          (click)="clear(); $event.stopPropagation()"
+          (click)="onClearClick($event)"
           [attr.aria-label]="clearAriaLabel()"
         >
           <svg

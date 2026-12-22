@@ -14,6 +14,10 @@ import {
   CHART_TICK_FONT_PX,
   formatChartValue,
   niceScale,
+  estimateTextWidth,
+  joinParts,
+  labelStep,
+  percentOf,
   readSvgTextFontPx,
   tickBandEnd,
   tickBandStart,
@@ -32,15 +36,28 @@ export interface BarChartItem {
    * string shows no value for this bar.
    */
   valueText?: string;
+  /**
+   * A reference value (plan, budget), drawn as a tick across the bar and read
+   * in the generated aria label (since 3.65). The scale includes it.
+   * @default undefined
+   */
+  target?: number;
+  /**
+   * There is no value yet (since 3.65): no bar and no value label, only `label`
+   * and `target`. Set `value` to 0.
+   * @default undefined
+   */
+  noValue?: boolean;
 }
 
 export type BarChartOrientation = 'vertical' | 'horizontal';
 
 /**
  * How the category labels are set: `'axis'` (one line of SVG text on the
- * category axis) or `'wrap'` (HTML text that wraps and follows the text size).
+ * category axis), `'thin'` (the same, but only every n-th label where they would
+ * crowd, since 3.65) or `'wrap'` (HTML text that wraps and follows the text size).
  */
-export type BarChartLabelLayout = 'axis' | 'wrap';
+export type BarChartLabelLayout = 'axis' | 'thin' | 'wrap';
 
 /**
  * Signature of `lc-bar-chart`'s `formatValue`. A bar's value label passes the
@@ -51,6 +68,9 @@ export type BarChartValueFormatter = (value: number, item?: BarChartItem) => str
 
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
+
+/** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
+const LABEL_PER_TICK_FONT = 1.1;
 
 @Component({
   selector: 'lc-bar-chart',
@@ -70,6 +90,7 @@ const DEFAULT_WIDTH = 400;
  * - Per-bar or uniform color support
  * - Negative values drawn from a zero baseline
  * - Optional value labels on bars
+ * - A reference value per bar as a tick (`target`), and bars without a value yet (`noValue`), since 3.65
  * - Configurable grid and axis labels on a nice tick scale
  * - Adjustable bar gap spacing
  * - Responsive SVG rendering
@@ -143,7 +164,12 @@ export class BarChartComponent {
    * How the category labels are set. `'axis'`: one line of SVG text on the
    * category axis, in a 40 px band left of a horizontal bar (wider only when
    * the first value tick needs it) or centred
-   * under a vertical column. Long labels can run out of the chart. `'wrap'`:
+   * under a vertical column. Long labels can run out of the chart. `'thin'`
+   * (since 3.65): as `'axis'`, but where the labels under vertical columns would
+   * come closer than 4 px, only every second (third, …) one is drawn, from the
+   * first on. For a sequence such as months or days, where the reader fills in
+   * the rest; for names take `'wrap'`. The accessible name keeps every label, and
+   * a horizontal chart looks as with `'axis'`. `'wrap'`:
    * HTML text that wraps to the room it needs and follows the text size. A
    * horizontal chart becomes a list of rows: the label and the value on one
    * line (the value moves under the label when both don't fit), and below
@@ -191,6 +217,61 @@ export class BarChartComponent {
    */
   ariaLabel = input<string>('');
 
+  /**
+   * The words the generated name starts with ("Bar chart: March 45"), since 3.65;
+   * German „Balkendiagramm“, or the chart's title. An empty string leaves them and
+   * the colon out. Not used with `ariaLabel`.
+   * @default 'Bar chart'
+   */
+  chartLabel = input<string>('Bar chart');
+
+  /**
+   * Words for a chart without data in the generated name ("Bar chart: no data"),
+   * since 3.65; German „keine Daten“.
+   * @default 'no data'
+   */
+  noDataLabel = input<string>('no data');
+
+  /**
+   * Name of a bar without a `label` in the generated name, since 3.65; `{n}` is
+   * its position from 1. German „Balken {n}“.
+   * @default 'Bar {n}'
+   */
+  unnamedBarLabel = input<string>('Bar {n}');
+
+  /**
+   * Word for an item's `target` in the generated name ("March 45, target 50"),
+   * since 3.65; German „Plan“ or „Ziel“.
+   * @default 'target'
+   */
+  targetLabel = input<string>('target');
+
+  /**
+   * Words for a bar with `noValue` in the generated name ("November no value,
+   * target 58"), since 3.65; German „kein Wert“.
+   * @default 'no value'
+   */
+  noValueLabel = input<string>('no value');
+
+  /**
+   * Shows a legend under the chart: the value's swatch and, with targets, the
+   * tick (since 3.65). The swatch has the bars' colour when they share one.
+   * @default false
+   */
+  showLegend = input<boolean>(false);
+
+  /**
+   * Legend text for the bars (since 3.65); German „Ist“.
+   * @default 'Value'
+   */
+  valueLegend = input<string>('Value');
+
+  /**
+   * Legend text for the ticks (since 3.65); German „Plan“.
+   * @default 'Target'
+   */
+  targetLegend = input<string>('Target');
+
   // Layout constants
   private readonly PADDING_LEFT = 40;
   private readonly PADDING_RIGHT = 10;
@@ -217,15 +298,38 @@ export class BarChartComponent {
     () => this.labelLayout() === 'wrap' && this.isVertical()
   );
 
+  /** `'thin'`, vertical: every n-th category label is drawn. 1, all of them, in every other layout. */
+  private readonly labelStep = computed(() => {
+    const labels = (this.data() ?? []).map((item) => item.label ?? '');
+    if (this.labelLayout() !== 'thin' || !this.isVertical() || !labels.length) return 1;
+    return labelStep(labels, this.plot().w / labels.length, this._tickFontPx() * LABEL_PER_TICK_FONT);
+  });
+
+  /** The numbers drawn: bars (`null` without a value) and targets (`null` without one). */
+  private readonly numbers = computed(() => {
+    const d = this.data() ?? [];
+    const values = d.map((i) => (i.noValue ? null : toFinite(i.value)));
+    const targets = d.map((i) => (typeof i.target === 'number' && Number.isFinite(i.target) ? i.target : null));
+    const given = [...values, ...targets].filter((n): n is number => n !== null);
+    return { values, targets, min: Math.min(0, ...given), max: Math.max(0, ...given) };
+  });
+
+  protected readonly hasTargets = computed(() => this.numbers().targets.some((t) => t !== null));
+
+  /** Value labels move past the ticks (since 3.65), so they need more room around the plot. */
+  private readonly labelsPassTicks = computed(() => this.showValues() && this.hasTargets());
+
   /**
    * Room under the plot. `'axis'` keeps 30 for the SVG labels; vertical
    * `'wrap'` labels sit under the SVG, so only 2 are left, or 18 when a
-   * negative bar's value label hangs below it.
+   * negative bar's value label hangs below it. A negative target adds 14.
    */
   private readonly paddingBottom = computed(() => {
-    if (!this.wrapColumns()) return this.PADDING_BOTTOM;
-    const negative = (this.data() ?? []).some((i) => toFinite(i.value) < 0);
-    return this.showValues() && negative ? 18 : 2;
+    const { values, targets } = this.numbers();
+    const pastTick = this.isVertical() && this.labelsPassTicks() && targets.some((t) => (t ?? 0) < 0) ? 14 : 0;
+    if (!this.wrapColumns()) return this.PADDING_BOTTOM + pastTick;
+    const negative = values.some((v) => (v ?? 0) < 0);
+    return (this.showValues() && negative ? 18 : 2) + pastTick;
   });
 
   /** The formatted axis ticks (none without data or with `showGrid` off). */
@@ -246,21 +350,40 @@ export class BarChartComponent {
     if (this.isVertical()) {
       return { left: tickBandStart(labels, this.PADDING_LEFT, px), right: this.PADDING_RIGHT };
     }
+    const right = tickBandEnd(labels[labels.length - 1], this.PADDING_RIGHT, px);
     return {
-      left: tickBandEnd(labels[0], this.PADDING_LEFT, px),
-      right: tickBandEnd(labels[labels.length - 1], this.PADDING_RIGHT, px),
+      left: tickBandEnd(labels[0], this.PADDING_LEFT, px) + this.negativeBand(),
+      right: this.labelsPassTicks() ? tickBandStart(this.valueTexts(false), right, px) : right,
     };
+  });
+
+  /** The labels of the negative or the other values, for the room of a horizontal chart with targets. */
+  private valueTexts(negative: boolean): string[] {
+    const fmt = this.formatValue();
+    const { values } = this.numbers();
+    return (this.data() ?? []).flatMap((item, i) => {
+      const value = values[i];
+      return value === null || value < 0 !== negative ? [] : [this.textOf(item, value, fmt)];
+    });
+  }
+
+  /** Horizontal with targets: room for the value labels of negative bars, between the category labels and the plot. */
+  private readonly negativeBand = computed(() => {
+    if (this.isVertical() || !this.labelsPassTicks()) return 0;
+    const texts = this.valueTexts(true);
+    return texts.length ? tickBandStart(texts, 0, this._tickFontPx()) : 0;
   });
 
   private readonly plot = computed(() => {
     const w = this.effectiveWidth();
     const h = this.height();
     const { left, right } = this.bands();
+    const top = this.isVertical() && this.labelsPassTicks() ? this.PADDING_TOP + 8 : this.PADDING_TOP;
     return {
       x: left,
-      y: this.PADDING_TOP,
+      y: top,
       w: w - left - right,
-      h: h - this.PADDING_TOP - this.paddingBottom(),
+      h: h - top - this.paddingBottom(),
     };
   });
 
@@ -273,10 +396,11 @@ export class BarChartComponent {
    * One scale for grid *and* bars: bounds are nice multiples of the tick step,
    * always include zero, and extend below zero when the data does — so the top
    * tick is the value at the plot edge and negative bars hang off the baseline.
+   * Every target is inside it, too.
    */
   protected readonly scale = computed(() => {
-    const values = (this.data() ?? []).map((i) => toFinite(i.value));
-    return niceScale(Math.min(0, ...values), Math.max(0, ...values), 4);
+    const { min, max } = this.numbers();
+    return niceScale(min, max, 4);
   });
 
   /** Maps a data value to a pixel position along the value axis. */
@@ -306,6 +430,11 @@ export class BarChartComponent {
     const fmt = this.formatValue();
     const zero = this.valueToPos(0);
     const h = this.height();
+    const { values, targets } = this.numbers();
+    const tickPos = (i: number) => {
+      const target = targets[i];
+      return target === null ? null : this.valueToPos(target);
+    };
 
     if (isVertical) {
       const totalBarWidth = p.w / d.length;
@@ -313,7 +442,7 @@ export class BarChartComponent {
       const barOffset = (totalBarWidth - barWidth) / 2;
 
       return d.map((item, i) => {
-        const value = toFinite(item.value);
+        const value = values[i] ?? 0;
         const end = this.valueToPos(value);
         const y = Math.min(zero, end);
         const barH = Math.abs(end - zero);
@@ -325,12 +454,14 @@ export class BarChartComponent {
           color: singleColor || item.color || chartColor(i),
           label: item.label || '',
           value,
+          drawn: values[i] !== null,
+          tick: tickPos(i),
           valueText: this.textOf(item, value, fmt),
           labelX: p.x + i * totalBarWidth + totalBarWidth / 2,
           labelY: h - this.PADDING_BOTTOM + 16,
           valueX: p.x + i * totalBarWidth + totalBarWidth / 2,
           // Above a positive bar, below a negative one.
-          valueY: value >= 0 ? y - 6 : y + barH + 12,
+          valueY: this.valueYPastTick(value >= 0 ? y - 6 : y + barH + 12, value, tickPos(i)),
           valueAnchor: 'middle',
         };
       });
@@ -340,10 +471,11 @@ export class BarChartComponent {
       const barOffset = (totalBarHeight - barHeight) / 2;
 
       return d.map((item, i) => {
-        const value = toFinite(item.value);
+        const value = values[i] ?? 0;
         const end = this.valueToPos(value);
         const x = Math.min(zero, end);
         const barW = Math.abs(end - zero);
+        const valueText = this.textOf(item, value, fmt);
         return {
           x,
           y: p.y + i * totalBarHeight + barOffset,
@@ -352,16 +484,75 @@ export class BarChartComponent {
           color: singleColor || item.color || chartColor(i),
           label: item.label || '',
           value,
-          valueText: this.textOf(item, value, fmt),
-          labelX: p.x - 6,
+          drawn: values[i] !== null,
+          tick: tickPos(i),
+          valueText,
+          labelX: p.x - 6 - this.negativeBand(),
           labelY: p.y + i * totalBarHeight + totalBarHeight / 2,
           // Right of a positive bar, left of a negative one.
-          valueX: value >= 0 ? x + barW + 6 : x - 6,
+          valueX: this.valueXPastTick(value >= 0 ? x + barW + 6 : x - 6, value, tickPos(i), valueText),
           valueY: p.y + i * totalBarHeight + totalBarHeight / 2,
           valueAnchor: value >= 0 ? 'start' : 'end',
         };
       });
     }
+  });
+
+  /**
+   * Vertical: a value label whose box is within 2 px of its bar's tick moves
+   * past the tick. The box follows the font size: 9 above and 2 below the
+   * baseline at 10 px. Without a tick the position stays.
+   */
+  private valueYPastTick(y: number, value: number, tick: number | null): number {
+    const px = this._tickFontPx();
+    if (tick === null || tick + 3 <= y - 0.9 * px || tick - 3 >= y + 0.2 * px) return y;
+    return value >= 0 ? tick - 3 - 0.2 * px : tick + 4 + 0.9 * px;
+  }
+
+  /** Horizontal: the same test along the label's estimated width. */
+  private valueXPastTick(x: number, value: number, tick: number | null, text: string): number {
+    if (tick === null || text === '') return x;
+    const width = estimateTextWidth(text, this._tickFontPx()) * 1.04;
+    const [start, end] = value >= 0 ? [x, x + width] : [x - width, x];
+    if (tick + 3 <= start || tick - 3 >= end) return x;
+    return value >= 0 ? tick + 6 : tick - 6;
+  }
+
+  /**
+   * What the plot's one loop draws: the bars with their texts, then every tick,
+   * so no bar covers a tick. One loop, because a block of its own would add a
+   * comment anchor to the SVG of every chart without targets.
+   */
+  protected readonly marks = computed(() => {
+    const bars = this.bars();
+    const vertical = this.isVertical();
+    const slot = bars.length ? (vertical ? this.plot().w : this.plot().h) / bars.length : 0;
+    const step = this.labelStep();
+    return [
+      ...bars.map((bar, i) =>
+        bar.drawn
+          ? { ...bar, rx: 2, class: 'lc-bar-chart__bar', text: i % step === 0 }
+          : { ...bar, x: null, y: null, width: null, height: null, color: null, rx: null, class: 'lc-bar-chart__no-value', valueText: null, text: i % step === 0 }
+      ),
+      ...bars.flatMap((bar) => {
+        if (bar.tick === null) return [];
+        const thickness = vertical ? bar.width : bar.height;
+        // 2 to 3 px past the bar at each side, 1 px free between two ticks.
+        const past = Math.max(2, Math.min(3, (slot - thickness) / 2 - 0.5));
+        const across = { from: (vertical ? bar.x : bar.y) - past, size: thickness + 2 * past };
+        const box = vertical
+          ? { x: across.from, y: bar.tick - 1, width: across.size, height: 2 }
+          : { x: bar.tick - 1, y: across.from, width: 2, height: across.size };
+        return [{ ...bar, ...box, color: null, rx: null, class: 'lc-bar-chart__target', valueText: null, text: false }];
+      }),
+    ];
+  });
+
+  /** The bars' colour when they share one, for the legend. */
+  protected readonly legendColor = computed(() => {
+    const single = this.color();
+    const colors = new Set((this.data() ?? []).flatMap((item, i) => (item.noValue ? [] : [single || item.color || chartColor(i)])));
+    return colors.size === 1 ? [...colors][0] : 'var(--color-neutral-graphic)';
   });
 
   /**
@@ -389,13 +580,11 @@ export class BarChartComponent {
 
   /**
    * Bounds of the horizontal `'wrap'` rows: zero is always inside, and the
-   * longest bar fills the track.
+   * longest bar, or the furthest target, fills the track.
    */
   private readonly rowBounds = computed(() => {
-    const values = (this.data() ?? []).map((i) => toFinite(i.value));
-    const lo = Math.min(0, ...values);
-    const hi = Math.max(0, ...values);
-    return { values, lo, range: hi - lo || 1 };
+    const { values, targets, min: lo, max: hi } = this.numbers();
+    return { values, targets, lo, range: hi - lo || 1 };
   });
 
   /**
@@ -404,14 +593,17 @@ export class BarChartComponent {
    */
   protected readonly rows = computed(() => {
     const d = this.data() ?? [];
-    const { values, lo, range } = this.rowBounds();
+    const { values, targets, lo, range } = this.rowBounds();
     const singleColor = this.color();
     const fmt = this.formatValue();
     return d.map((item, i) => {
-      const value = values[i];
+      const value = values[i] ?? 0;
+      const target = targets[i];
       return {
         label: item.label || '',
-        valueText: this.textOf(item, value, fmt),
+        drawn: values[i] !== null,
+        target: target === null ? null : percentOf(target, lo, lo + range),
+        valueText: values[i] === null ? '' : this.textOf(item, value, fmt),
         color: singleColor || item.color || chartColor(i),
         x: `${((Math.min(value, 0) - lo) / range) * 100}%`,
         width: `${(Math.abs(value) / range) * 100}%`,
@@ -429,13 +621,19 @@ export class BarChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const d = this.data() ?? [];
-    if (!d.length) return 'Bar chart: no data';
+    const prefix = this.chartLabel() && `${this.chartLabel()}: `;
+    if (!d.length) return `${prefix}${this.noDataLabel()}`;
     const fmt = this.formatValue();
-    return `Bar chart: ${d
+    const { targets } = this.numbers();
+    return `${prefix}${d
       .map((item, i) => {
-        const label = item.label || `Bar ${i + 1}`;
-        const text = this.textOf(item, toFinite(item.value), fmt);
-        return text === '' ? label : `${label} ${text}`;
+        const label = item.label || this.unnamedBarLabel().replace('{n}', String(i + 1));
+        const text = item.noValue ? this.noValueLabel() : this.textOf(item, toFinite(item.value), fmt);
+        const target = targets[i];
+        return joinParts([
+          text === '' ? label : `${label} ${text}`,
+          target !== null && `${this.targetLabel()} ${fmt(target, item)}`.trim(),
+        ]);
       })
       .join(', ')}`;
   });

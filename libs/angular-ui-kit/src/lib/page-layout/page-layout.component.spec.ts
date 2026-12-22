@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { resolve } from 'path';
+import { compile } from 'sass';
 import {
   PageLayoutComponent,
   PageLayoutContentWidth,
@@ -132,6 +134,37 @@ describe('PageLayoutComponent', () => {
       const footer = hostFixture.debugElement.query(By.css('.lc-page-layout__footer footer'));
       expect(footer).toBeTruthy();
       expect(footer.nativeElement.textContent).toContain('Footer');
+    });
+  });
+
+  // 3.65 (request 090, AC-20): the scrolling body is reachable with the keyboard and can be named.
+  describe('Scrolling body', () => {
+    const body = () => fixture.nativeElement.querySelector('.lc-page-layout__body') as HTMLElement;
+
+    it('is a tab stop without a role or name by default', () => {
+      expect(body().getAttribute('tabindex')).toBe('0');
+      expect(body().hasAttribute('role')).toBe(false);
+      expect(body().hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('is a named region with regionLabel', () => {
+      fixture.componentRef.setInput('regionLabel', 'Projektdetails');
+      fixture.detectChanges();
+      expect(body().getAttribute('role')).toBe('region');
+      expect(body().getAttribute('aria-label')).toBe('Projektdetails');
+      expect(body().getAttribute('tabindex')).toBe('0');
+    });
+
+    it('is no tab stop when it does not scroll', () => {
+      fixture.componentRef.setInput('scrollBody', false);
+      fixture.detectChanges();
+      expect(body().hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('draws its focus ring inside, because the shell clips', () => {
+      const css = compile(resolve(__dirname, 'page-layout.component.scss')).css;
+      expect(css).toMatch(/\.lc-page-layout__body:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-page-layout__body:focus-visible \{\s*outline-color: Highlight;/);
     });
   });
 });

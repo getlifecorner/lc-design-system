@@ -304,7 +304,7 @@ describe('touch targets below 1024 px (3.64, request 089)', () => {
 
     it('T-27: the date-range panel has 44 px days and arrows; from 1024 px it stays 280 px wide', () => {
       const file = 'date-range-picker/date-range-picker.component.scss';
-      expect(rule(file, '.lc-drp__dropdown')).toMatch(/width: min\(100vw - 2rem, 334px\);\s*padding: var\(--spacing-2\);/);
+      expect(rule(file, '.lc-drp__dropdown')).toMatch(/width: min\(100vw - 16px, 334px\);\s*padding: var\(--spacing-2\);/);
       expect(rule(file, '.lc-drp__nav')).toMatch(/width: 44px;\s*height: 44px;/);
       expect(rule(file, '.lc-drp__header')).toMatch(/margin-bottom: 0;/);
       expect(rule(file, '.lc-drp__day')).toMatch(/aspect-ratio: auto;\s*height: 44px;/);

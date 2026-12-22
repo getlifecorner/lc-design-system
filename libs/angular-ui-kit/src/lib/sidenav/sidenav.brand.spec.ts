@@ -83,8 +83,11 @@ describe('SidenavComponent text brand (019)', () => {
         'lc-sidenav__top',
         'lc-sidenav__nav lc-sidenav__nav--docked',
         'lc-sidenav__content lc-sidenav__content--docked',
+        // 3.65 (090 AC-27): + the `[sidenav-bottom]` slot's wrapper, empty and without a box too.
+        'lc-sidenav__bottom',
       ]);
       expect(aside.querySelector('.lc-sidenav__top')?.childNodes).toHaveLength(0);
+      expect(aside.querySelector('.lc-sidenav__bottom')?.childNodes).toHaveLength(0);
       expect(el.querySelector('.lc-sidenav__brand, .lc-sidenav__logo, .lc-sidenav__collapse-row')).toBeNull();
       expect([...el.classList].sort()).toEqual(['lc-sidenav-container', 'lc-sidenav-container--docked', 'lc-sidenav-container--open']);
     });
@@ -165,7 +168,8 @@ describe('SidenavComponent text brand (019)', () => {
       expect(el.querySelector('.lc-sidenav__collapse-row')).toBeNull();
       render({ showCollapseToggle: true });
       const aside = el.querySelector('aside') as HTMLElement;
-      expect(aside.lastElementChild?.classList).toContain('lc-sidenav__collapse-row');
+      // 3.65 (090 AC-27): only the `[sidenav-bottom]` wrapper follows it (empty here, no box).
+      expect([...aside.children].slice(-2).map((c) => c.classList[0])).toEqual(['lc-sidenav__collapse-row', 'lc-sidenav__bottom']);
       render({ mode: 'drawer' });
       expect(document.querySelector('.lc-sidenav__collapse-row')).toBeNull();
     });

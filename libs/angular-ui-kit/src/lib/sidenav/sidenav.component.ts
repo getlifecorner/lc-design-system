@@ -67,6 +67,13 @@ export type SidenavMode = 'drawer' | 'docked';
 export type SidenavVariant = 'default' | 'transparent';
 
 /**
+ * Height of the rows (since 3.65): `md` (44 px) or `sm` (36 px with closer
+ * headings, on the docked rail from 1024 px window width with a mouse or
+ * trackpad).
+ */
+export type SidenavItemSize = 'md' | 'sm';
+
+/**
  * How `brandLogoSrc` is drawn (since 3.50): `tile` (24 px in the 32 px tile) or
  * `natural` (its own aspect ratio, `--lc-sidenav-brand-logo-height` high, no
  * tile).
@@ -156,7 +163,8 @@ interface LabelPart {
  *   `--color-on-primary`) can be set on any ancestor
  * - `variant="transparent"`: no rail background or border, items as 48 px
  *   pills with 16 px labels, the current one on `--color-surface-selected`
- * - Items are at least 44 px high in every density; the current item's ink is
+ * - Items are at least 44 px high in every density (36 px with
+ *   `itemSize="sm"` and a mouse, see below); the current item's ink is
  *   `--color-on-surface-selected` (AA on the selected tint)
  * - Accessible: the inner `<nav>` is the navigation landmark; in drawer mode
  *   the panel is a modal dialog (`role="dialog"`, focus moved to the close
@@ -200,6 +208,23 @@ interface LabelPart {
  *   `brandLogoSrcHeight` for a `brandLogoFit="natural"` image, so the box is
  *   reserved before they load; an image lockup wider than its brand row scales
  *   down to the room beside the collapse chevron or the drawer's close button
+ * - Since 3.65: a `[sidenav-bottom]` slot: content at the bottom edge of the
+ *   rail, below the items and the collapse button, for example an account
+ *   button. The items scroll above it, and it takes no space when empty.
+ *   `[sidenav-rail-bottom]` replaces it on the collapsed rail; without it the
+ *   rail shows `[sidenav-bottom]`, at most 44 px wide. A menu in the slot opens
+ *   upwards with `lc-menu position="top-left"` and `[anchor]` (without an anchor
+ *   the rail cuts its panel); in the drawer use it without `[anchor]`. The
+ *   slot stands at the bottom of the window where the rail has a height, as in
+ *   `lc-app-shell navPlacement="full-height"`; below a header the rail is as
+ *   tall as its items, and the slot follows them
+ * - Since 3.65: `itemSize="sm"`: 36 px rows and closer headings on the docked
+ *   rail from 1024 px window width, with a mouse or trackpad only
+ *   (`(pointer: fine)`); everywhere else the rows keep 44 px. 14 items under
+ *   five headings with a brand, the collapse button and an account button fit a
+ *   900 px high window; a filled `[sidenav-top]`, a 15th item or a sixth
+ *   heading scrolls there. `variant="transparent"` takes the row height and
+ *   keeps its own spacing. Give `lc-sidenav-placeholder` the same value
  *
  * @example
  * ```html
@@ -634,6 +659,14 @@ export class SidenavComponent implements OnDestroy {
    * `--color-surface-selected`). A drawer keeps its surface.
    */
   readonly variant = input<SidenavVariant>('default');
+
+  /**
+   * Height of the rows (since 3.65). `'md'`: 44 px. `'sm'`: 36 px with closer
+   * headings on the docked rail, from 1024 px window width with a mouse or
+   * trackpad; touch screens, smaller windows and the drawer keep 44 px.
+   * @default 'md'
+   */
+  readonly itemSize = input<SidenavItemSize>('md');
 
   /** Accessible name of the logo button that collapses/expands the sidebar. */
   readonly toggleAriaLabel = input('Toggle sidebar');
@@ -1235,6 +1268,9 @@ export class SidenavComponent implements OnDestroy {
     }
     if (this.variant() === 'transparent') {
       classes.push('lc-sidenav--transparent');
+    }
+    if (this.itemSize() === 'sm') {
+      classes.push('lc-sidenav--items-sm');
     }
     return classes.join(' ');
   });

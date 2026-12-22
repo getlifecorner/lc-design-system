@@ -116,6 +116,107 @@
   }
 }
 
+// columns (3.65, request 090 AC-38…41): the content is a grid from 1024 px.
+// The columns are projected elements marked `[page-column]`, so their rules
+// need `::ng-deep`; the names stay below `.lc-app-page--columns`. DOM order is
+// the phone order (no `order`), and a column keeps its cards one below the
+// other at the page's gap at every width, so a phone page looks as if the
+// column elements were not there. Every rule needs the new class.
+:host ::ng-deep .lc-app-page--columns > .lc-app-page__main > .lc-app-page__content {
+  > [page-column] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
+    min-inline-size: 0;
+  }
+
+  > [page-column] > * {
+    min-inline-size: 0;
+  }
+
+  > [page-column]:empty {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lc-app-page.lc-app-page--columns {
+    --_gap: var(--lc-app-page-gap, 24px);
+    --_side: var(--lc-app-page-side-width, 280px);
+    --_list: var(--lc-app-page-list-width, 240px);
+  }
+
+  .lc-app-page--columns > .lc-app-page__main > .lc-app-page__content {
+    display: grid;
+    align-items: start;
+    grid-template-columns: var(--lc-app-page-columns, var(--_tracks, minmax(0, 1fr)));
+  }
+
+  .lc-app-page--columns-main-side > .lc-app-page__main > .lc-app-page__content {
+    --_tracks: minmax(0, 1fr) var(--_side);
+  }
+
+  .lc-app-page--columns-list-detail > .lc-app-page__main > .lc-app-page__content {
+    --_tracks: var(--_list) minmax(0, 1fr);
+  }
+
+  .lc-app-page--columns-equal > .lc-app-page__main > .lc-app-page__content {
+    --_tracks: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  // A third column adds a track.
+  .lc-app-page--columns-main-side > .lc-app-page__main > .lc-app-page__content:has(> [page-column] ~ [page-column] ~ [page-column]) {
+    --_tracks: minmax(0, 1fr) minmax(0, 1fr) var(--_side);
+  }
+
+  .lc-app-page--columns-list-detail > .lc-app-page__main > .lc-app-page__content:has(> [page-column] ~ [page-column] ~ [page-column]) {
+    --_tracks: var(--_list) minmax(0, 1fr) var(--_side);
+  }
+
+  .lc-app-page--columns-equal > .lc-app-page__main > .lc-app-page__content:has(> [page-column] ~ [page-column] ~ [page-column]) {
+    --_tracks: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :host ::ng-deep .lc-app-page--columns > .lc-app-page__main > .lc-app-page__content {
+    > * {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+
+    > [page-column] {
+      grid-column: auto;
+    }
+  }
+
+  // Two cards side by side in the main column: --lc-app-page-main-columns.
+  :host ::ng-deep .lc-app-page--columns-main-side > .lc-app-page__main > .lc-app-page__content > [page-column]:not([page-column] ~ *, :empty) {
+    display: grid;
+    align-items: start;
+    grid-template-columns: var(--lc-app-page-main-columns, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .lc-app-page.lc-app-page--columns {
+    --_side: var(--lc-app-page-side-width, 320px);
+    --_list: var(--lc-app-page-list-width, 272px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .lc-app-page.lc-app-page--columns {
+    --_side: var(--lc-app-page-side-width, 344px);
+    --_list: var(--lc-app-page-list-width, 304px);
+  }
+}
+
+@media (min-width: 1920px) {
+  .lc-app-page.lc-app-page--columns {
+    --_side: var(--lc-app-page-side-width, 396px);
+    --_list: var(--lc-app-page-list-width, 360px);
+  }
+}
+
 // paddingX="header" (3.15): lc-header's padding (16 px up to 768 px, 24 px
 // above, the same density vars), so the content lines up with the header title
 // and the user menu. (0,2,0) beats every breakpoint block; the hook still wins.

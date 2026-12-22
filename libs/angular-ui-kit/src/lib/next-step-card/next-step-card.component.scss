@@ -469,6 +469,73 @@
   }
 }
 
+// ── Soft variant, one row (3.65): `layout="row"` ───────────────────────────
+// From 44rem of card width icon, text and actions stand in one row: 80.5 px high
+// with a `lg` action and one line of text. A longer message wraps and the row grows.
+// The threshold is in `rem`, so at 200 % text the card falls back to its usual form.
+// Two classes on the card: they win over the desktop sizes above in every window.
+@container lc-next-step-card (width >= 44rem) {
+  .lc-next-step-card--soft.lc-next-step-card--row {
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 5rem;
+    padding: 1rem 1.5rem;
+
+    .lc-next-step-card__icon {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .lc-next-step-card__body {
+      flex: 1 1 0;
+      min-width: 0;
+      gap: 0;
+    }
+
+    .lc-next-step-card__title {
+      font-size: 1.125rem;
+      line-height: 1.25;
+    }
+
+    .lc-next-step-card__message,
+    .lc-next-step-card__custom-message {
+      margin: 0;
+      font-size: var(--font-size-sm, 0.875rem);
+      line-height: 1.5;
+    }
+
+    // The body has no gap here, so these keep their 8 px themselves.
+    .lc-next-step-card__content,
+    .lc-next-step-card__meta {
+      margin-top: 0.5rem;
+    }
+
+    .lc-next-step-card__meta {
+      font-size: var(--font-size-sm, 0.875rem);
+    }
+
+    .lc-next-step-card__actions {
+      flex: none;
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: flex-end;
+      max-inline-size: 60%;
+      margin: 0;
+    }
+  }
+
+  // Buttons keep their natural width, also `fullWidth` ones and stacked actions.
+  :host ::ng-deep .lc-next-step-card--soft.lc-next-step-card--row .lc-next-step-card__actions {
+    > *,
+    > .lc-next-step-card__actions-slot > * {
+      flex: none;
+      max-inline-size: 100%;
+    }
+  }
+}
+
 // 3.33 (request 052): the title ring in forced colours.
 @media (forced-colors: active) {
   .lc-next-step-card__title:focus-visible {

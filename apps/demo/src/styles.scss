@@ -132,12 +132,6 @@ body {
   gap: var(--spacing-6);
 }
 
-.demo-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8);
-}
-
 .demo-tab {
   display: flex;
   flex-direction: column;
@@ -172,6 +166,18 @@ body {
 
 // ── Overview ────────────────────────────────────────────────────────
 
+.demo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.demo-budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
 .demo-toolbar-row {
   display: flex;
   flex-wrap: wrap;
@@ -205,6 +211,16 @@ body {
 
 .demo-step-body {
   padding-block: var(--spacing-6) 0;
+}
+
+// The cost centres: a bar and a term band keep their width, so the table scrolls on a phone.
+.demo-centres {
+  --lc-term-band-min-width: 12.5rem;
+  min-width: 0;
+}
+
+.demo-centres__bar {
+  min-inline-size: 8rem;
 }
 
 // ── Project page: the assistant inside main below 1280 px ────────────
@@ -251,8 +267,15 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .demo-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  // The greeting stands on the horizon band: the page's top padding and the
+  // head's height put the content below the line, clear of the sun.
+  .demo-overview {
+    --lc-app-page-padding-top: var(--spacing-6);
+  }
+
+  .demo-band-head {
+    max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
+    min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - var(--spacing-6));
   }
 
   .demo-filters-inline {

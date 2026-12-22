@@ -304,6 +304,73 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
     });
   });
 
+  /** 3.65 (request 090, review round 2): crowded month labels on a phone. */
+  describe('labelLayout="thin"', () => {
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const YEAR = MONTHS.map((label, i) => ({ label, value: 40 + i, noValue: i === 10, target: 50 }));
+    const labels = () => texts('.lc-bar-chart__label');
+
+    it('draws every label while they stay 4 px apart, with the markup of axis', () => {
+      set({ data: YEAR });
+      measure(900);
+      const axis = one('svg').outerHTML;
+      set({ labelLayout: 'thin' });
+      expect(one('svg').outerHTML).toBe(axis);
+      expect(labels()).toEqual(MONTHS);
+    });
+
+    it('draws every second one at 328 and 288 px, in place, and keeps all bars, values, ticks and names', () => {
+      set({ data: YEAR });
+      measure(328);
+      const at = (list: Element[]) => list.map((e) => e.getAttribute('x'));
+      const axis = at(all('.lc-bar-chart__label'));
+      expect(axis).toHaveLength(12);
+      const name = imgName();
+      set({ labelLayout: 'thin' });
+      expect(labels()).toEqual(['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov']);
+      expect(at(all('.lc-bar-chart__label'))).toEqual(axis.filter((_, i) => i % 2 === 0));
+      expect(all('.lc-bar-chart__bar')).toHaveLength(11);
+      expect(all('.lc-bar-chart__value')).toHaveLength(11);
+      expect(all('.lc-bar-chart__target')).toHaveLength(12);
+      expect(imgName()).toBe(name);
+      expect(name).toContain('Feb 41');
+      measure(288);
+      expect(labels()).toEqual(['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov']);
+    });
+
+    it('follows the text size, and showLabels=false still wins', () => {
+      set({ data: YEAR, labelLayout: 'thin' });
+      measure(328);
+      (fixture.componentInstance as unknown as { _tickFontPx: { set(n: number): void } })._tickFontPx.set(20);
+      fixture.detectChanges();
+      expect(labels()).toEqual(['Jan', 'Apr', 'Jul', 'Oct']);
+      set({ showLabels: false });
+      expect(labels()).toEqual([]);
+    });
+
+    it('a horizontal chart looks as with axis, and axis itself never drops a label', () => {
+      set({ data: YEAR, orientation: 'horizontal' });
+      measure(328);
+      const axis = one('svg').outerHTML;
+      set({ labelLayout: 'thin' });
+      expect(one('svg').outerHTML).toBe(axis);
+      set({ orientation: 'vertical', labelLayout: 'axis' });
+      expect(labels()).toEqual(MONTHS);
+    });
+
+    it('no data draws nothing', () => {
+      set({ data: [], labelLayout: 'thin' });
+      expect(labels()).toEqual([]);
+      expect(one('svg').outerHTML).not.toMatch(/NaN|Infinity/);
+    });
+
+    it('the label font is 1.1 times the tick font, the factor of the estimate', () => {
+      const css = compile(resolve(__dirname, 'bar-chart.component.scss')).css;
+      const rem = (cls: string) => Number(css.match(new RegExp(`\\n\\.${cls} \\{[^}]*font-size: ([\\d.]+)rem`))?.[1]);
+      expect(rem('lc-bar-chart__label') / rem('lc-bar-chart__grid-label')).toBeCloseTo(1.1, 10);
+    });
+  });
+
   describe('styles (AC-12, design §2 and §5)', () => {
     const css = compile(resolve(__dirname, 'bar-chart.component.scss')).css;
     const body = (selector: string, from = 0) => {

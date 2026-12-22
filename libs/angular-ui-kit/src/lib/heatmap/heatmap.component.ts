@@ -1,13 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
   input,
   computed,
+  signal,
 } from '@angular/core';
 import {
   ChartValueFormatter,
+  chartTextScale,
   cleanNumber,
   formatChartValue,
+  observeSvgWidth,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -41,6 +48,17 @@ export interface HeatmapCell {
  * ```
  */
 export class HeatmapComponent {
+  /** Rendered width of the SVG in px; 0 before it is measured. */
+  private readonly _svgWidth = signal(0);
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      destroyRef.onDestroy(observeSvgWidth(host, (width) => this._svgWidth.set(width)));
+    });
+  }
+
   /** 2D data: array of rows, each row an array of values. */
   data = input.required<number[][]>();
 
@@ -50,7 +68,12 @@ export class HeatmapComponent {
   /** Column labels (X axis). */
   colLabels = input<string[]>([]);
 
-  /** Cell size in pixels. */
+  /**
+   * Cell size in pixels. In a container narrower than all cells the heatmap shrinks to
+   * fit (since 3.65), and its text keeps at least 90 % of its size down to
+   * about 56 % of the width.
+   * @default 28
+   */
   cellSize = input<number>(28);
 
   /** Gap between cells in pixels. */
@@ -80,6 +103,14 @@ export class HeatmapComponent {
   private readonly LABEL_W = 60;
   private readonly LABEL_H = 20;
 
+  /** Width of all cells with their gaps. */
+  private readonly cellsWidth = computed(() => this.cols() * (this.cellSize() + this.cellGap()));
+
+  /** Factor on font size and label room, so a shrunken heatmap stays readable (since 3.65). */
+  protected readonly textScale = computed(() =>
+    chartTextScale(this._svgWidth(), this.cellsWidth(), this.rowLabels().length ? this.LABEL_W : 0)
+  );
+
   /** Rows with every value coerced to a finite number (holes → 0). */
   private readonly cleanData = computed(() =>
     (this.data() ?? []).map((row) => (row ?? []).map((v) => toFinite(v)))
@@ -102,17 +133,17 @@ export class HeatmapComponent {
   });
 
   protected readonly svgWidth = computed(() =>
-    (this.rowLabels().length ? this.LABEL_W : 0) + this.cols() * (this.cellSize() + this.cellGap())
+    this.offsetX() + this.cellsWidth()
   );
 
   protected readonly svgHeight = computed(() =>
-    (this.colLabels().length ? this.LABEL_H : 0) + this.rows() * (this.cellSize() + this.cellGap())
+    this.offsetY() + this.rows() * (this.cellSize() + this.cellGap())
   );
 
   protected readonly viewBox = computed(() => `0 0 ${this.svgWidth()} ${this.svgHeight()}`);
 
-  protected readonly offsetX = computed(() => this.rowLabels().length ? this.LABEL_W : 0);
-  protected readonly offsetY = computed(() => this.colLabels().length ? this.LABEL_H : 0);
+  protected readonly offsetX = computed(() => this.rowLabels().length ? this.LABEL_W * this.textScale() : 0);
+  protected readonly offsetY = computed(() => this.colLabels().length ? this.LABEL_H * this.textScale() : 0);
 
   protected readonly cells = computed(() => {
     const d = this.cleanData();
@@ -161,7 +192,7 @@ export class HeatmapComponent {
     const cg = this.cellGap();
     const oy = this.offsetY();
     return labels.map((l, i) => ({
-      x: this.LABEL_W - 6,
+      x: (this.LABEL_W - 6) * this.textScale(),
       y: oy + i * (cs + cg) + cs / 2,
       label: l,
     }));
@@ -175,7 +206,7 @@ export class HeatmapComponent {
     const ox = this.offsetX();
     return labels.map((l, i) => ({
       x: ox + i * (cs + cg) + cs / 2,
-      y: this.LABEL_H - 4,
+      y: (this.LABEL_H - 4) * this.textScale(),
       label: l,
     }));
   });

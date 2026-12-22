@@ -117,7 +117,9 @@ export class SelectComponent implements ControlValueAccessor {
   readonly loading = input<boolean>(false);
 
   /**
-   * Whether the select allows searching
+   * Whether the select allows searching: a search field stands above the
+   * options. While the list is open, Tab or a character typed on the field moves
+   * into it (since 3.65).
    */
   readonly searchable = input<boolean>(false);
 
@@ -164,6 +166,14 @@ export class SelectComponent implements ControlValueAccessor {
    * @default true
    */
   readonly requiredIndicator = input<boolean>(true);
+
+  /**
+   * IDs of elements that describe the field, in addition to its helper and
+   * error text (since 3.65). Several IDs are separated by a space; they are
+   * read before the field's own text.
+   * @default undefined
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
 
   /**
    * Select options (flat list or groups). Groups render a header each (not
@@ -343,12 +353,10 @@ export class SelectComponent implements ControlValueAccessor {
   /** Since 3.52: the text that names the list and the search fallback: `ariaLabel`, else `label`. */
   protected readonly nameText = computed(() => this.ariaLabel() || this.label());
 
-  /** id of the helper/error text the trigger is described by (aria-describedby) */
+  /** ids the trigger is described by (aria-describedby): `ariaDescribedBy` (since 3.65), then the helper or error text */
   readonly describedBy = computed(() => {
-    if (this.error() && this.errorMessage()) {
-      return `${this.selectId}-error`;
-    }
-    return this.helperText() ? `${this.selectId}-helper` : null;
+    const own = this.error() && this.errorMessage() ? `${this.selectId}-error` : this.helperText() ? `${this.selectId}-helper` : '';
+    return [this.ariaDescribedBy()?.trim(), own].filter(Boolean).join(' ') || null;
   });
 
   /**
@@ -490,6 +498,22 @@ export class SelectComponent implements ControlValueAccessor {
   }
 
   /**
+   * The clear button: clears, closes an open list and moves the focus to the
+   * select, since the button leaves the DOM (since 3.65; it dropped to `<body>`).
+   */
+  protected onClearClick(event: Event): void {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    this.clear();
+    this.close();
+    // Never take the focus from an element a `selectionChange` handler focused.
+    const active = this.document.activeElement;
+    if (active === button || !active || active === this.document.body) {
+      this.selectTrigger()?.nativeElement.focus();
+    }
+  }
+
+  /**
    * Clear selection
    */
   clear(): void {
@@ -508,6 +532,15 @@ export class SelectComponent implements ControlValueAccessor {
    */
   onKeyDown(event: KeyboardEvent): void {
     if (this.isDisabled() || this.loading()) {
+      return;
+    }
+
+    // Keys on the clear button are its own (Enter and Space click it); only Escape still closes an open list.
+    if (event.key !== 'Escape' && this.isInClearButton(event.target)) {
+      return;
+    }
+
+    if (this.moveToSearch(event)) {
       return;
     }
 
@@ -654,6 +687,35 @@ export class SelectComponent implements ControlValueAccessor {
 
   private isSearchInput(target: EventTarget | null): boolean {
     return target instanceof HTMLInputElement;
+  }
+
+  private isInClearButton(target: EventTarget | null): boolean {
+    return target instanceof Element && !!target.closest('.lc-select__clear');
+  }
+
+  /**
+   * Tab or a character on the trigger of an open searchable list moves the focus
+   * into its search field (since 3.65): the panel stands at the end of the
+   * document, so Tab alone reached it after everything else on the page. The
+   * character is typed there by the browser.
+   */
+  private moveToSearch(event: KeyboardEvent): boolean {
+    if (!this.isOpen() || !this.searchable() || this.isSearchInput(event.target)) {
+      return false;
+    }
+    const tab = event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
+    // AltGr counts as Ctrl + Alt on Windows, and Option types characters on a Mac. Space keeps choosing the option.
+    const shortcut = event.metaKey || (event.ctrlKey && !event.altKey);
+    const character = event.key.length === 1 && event.key !== ' ' && !shortcut;
+    const search = tab || character ? this.dropdownPanel()?.nativeElement.querySelector<HTMLInputElement>('.lc-select__search-input') : null;
+    if (!search) {
+      return false;
+    }
+    search.focus();
+    if (tab) {
+      event.preventDefault();
+    }
+    return true;
   }
 
   private restoreFocusFromPanel(fromBody = false): void {

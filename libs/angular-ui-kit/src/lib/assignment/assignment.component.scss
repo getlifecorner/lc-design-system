@@ -1,0 +1,594 @@
+@use '../../styles/mixins' as mix;
+
+// lc-assignment (since 3.65). Hooks: `--lc-assignment-pool-width`,
+// `--lc-assignment-pool-max-height`, `--lc-assignment-pool-top`.
+//
+// Stacked (the pool above the slots) is the base; side by side needs a window of
+// 1024 px and 40rem of container, so a dialog always gets the stacked form.
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  container: lc-assignment / inline-size;
+  // A size container has no content width: a parent that shrinks to its content
+  // gets the width from which the pool stands beside the slots.
+  contain-intrinsic-inline-size: min(40rem, 100vw - 2rem);
+}
+
+.lc-assignment {
+  --_field: max(44px, var(--size-interactive-md-height));
+  --_item: 44px;
+  --_item-sample: 44px;
+  --_pool-top: var(--lc-assignment-pool-top, calc(var(--_lc-app-shell-header, 0px) + 8px));
+  --_pool-max: var(--lc-assignment-pool-max-height, 40dvh);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-density-gap-md, var(--spacing-4));
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  isolation: isolate;
+}
+
+.lc-assignment--lg {
+  --_field: max(44px, var(--size-interactive-lg-height));
+}
+
+.lc-assignment__heading {
+  font-size: var(--typography-font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+// ── Pool ─────────────────────────────────────────────────────────────────────
+
+.lc-assignment__pool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  min-inline-size: 0;
+  padding-block-end: var(--lc-density-padding-sm, var(--spacing-3));
+  background-color: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+// An item dragged out of a slot can be dropped here, which empties the slot. An outline moves no box.
+.lc-assignment__pool--target {
+  outline: 2px dashed var(--color-primary-500);
+  outline-offset: 4px;
+}
+
+.lc-assignment__pool--over {
+  outline-style: solid;
+}
+
+.lc-assignment__hint {
+  display: grid;
+  margin-block-start: calc(-1 * var(--lc-density-gap-sm, var(--spacing-2)));
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+
+  > span {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.lc-assignment__hint-rest--off {
+  visibility: hidden;
+}
+
+.lc-assignment__search-field {
+  position: relative;
+  flex: none;
+}
+
+.lc-assignment__search-icon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--spacing-3);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.lc-assignment__search {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--_field);
+  padding-block: 0;
+  padding-inline: 2.25rem var(--spacing-3);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--border-radius-md);
+  font: inherit;
+  font-size: var(--font-size-sm);
+
+  &::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 0;
+    border-color: var(--color-primary-500);
+  }
+}
+
+// The list scrolls inside the pool; the 4 px keep the focus rings whole.
+.lc-assignment__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  min-block-size: min(3.5rem, 100%);
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.lc-assignment__entry {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.lc-assignment__none {
+  padding-block: var(--spacing-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+}
+
+.lc-assignment__item,
+.lc-assignment__ghost {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--_item, 2.5rem);
+  padding: 3px 12px;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--border-radius-sm);
+  font: inherit;
+  text-align: start;
+}
+
+.lc-assignment__item {
+  cursor: pointer;
+  // Touch and pen scroll the page; a long press opens nothing and marks no text.
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  @include mix.focus-ring;
+}
+
+.lc-assignment__item--sample {
+  min-block-size: var(--_item-sample);
+}
+
+// 2 px of edge without moving the text: 1 px border and 1 px inside it.
+.lc-assignment__item--picked,
+.lc-assignment__item--picked:hover {
+  background-color: var(--color-primary-subtle);
+  border-color: var(--color-primary-500);
+  box-shadow: inset 0 0 0 1px var(--color-primary-500);
+}
+
+.lc-assignment__item--dragged,
+.lc-assignment__item--dragged:hover {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.lc-assignment__mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  color: var(--color-text-tertiary);
+}
+
+.lc-assignment__item--picked .lc-assignment__mark {
+  color: var(--color-text-primary);
+}
+
+.lc-assignment__grip {
+  display: block;
+  flex: none;
+}
+
+.lc-assignment__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.lc-assignment__label {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.lc-assignment__sample {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-assignment__count {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+}
+
+.lc-assignment__ghost {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  inline-size: max-content;
+  max-inline-size: 20rem;
+  font-family: var(--font-family-sans);
+  border-color: var(--color-primary-500);
+  box-shadow: var(--elevation-3);
+  pointer-events: none;
+}
+
+// ── Slots ────────────────────────────────────────────────────────────────────
+
+.lc-assignment__main {
+  min-inline-size: 0;
+}
+
+.lc-assignment__slots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-assignment__slots--action {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.lc-assignment__slot {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--spacing-2);
+  align-items: start;
+  margin: 0;
+  padding-block: var(--lc-density-padding-md, var(--spacing-4));
+
+  & + & {
+    border-block-start: 1px solid var(--color-border);
+  }
+}
+
+.lc-assignment__slot-text {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.lc-assignment__slot-label {
+  font-size: var(--typography-font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5rem;
+}
+
+.lc-assignment__required {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1rem;
+}
+
+.lc-assignment__description {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+}
+
+.lc-assignment__drop {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.lc-assignment__select {
+  display: block;
+}
+
+// Over the field only, so an error message under it stays readable.
+.lc-assignment__target,
+.lc-assignment__blocked {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  box-sizing: border-box;
+  block-size: var(--_field);
+  padding: 0 var(--spacing-3);
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25rem;
+}
+
+.lc-assignment__target {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary-500);
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+
+  @include mix.focus-ring;
+}
+
+.lc-assignment__target:hover,
+.lc-assignment__target--over {
+  // The tint is translucent in the dark theme, and the select lies underneath.
+  background-image: linear-gradient(var(--color-primary-subtle), var(--color-primary-subtle));
+}
+
+.lc-assignment__blocked {
+  color: var(--color-text-tertiary);
+  background-color: var(--color-surface-2);
+  border: 1px dashed var(--color-field-border);
+  cursor: not-allowed;
+}
+
+.lc-assignment__target-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-assignment__slot-grip {
+  display: none;
+}
+
+.lc-assignment__action {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--_field);
+}
+
+// The field is the kit's select: dashed while the slot is empty, and as high as the targets over it.
+:host ::ng-deep .lc-assignment__select .lc-select {
+  min-block-size: var(--_field);
+}
+
+:host ::ng-deep .lc-assignment__slot:not(.lc-assignment__slot--filled) .lc-select {
+  border-style: dashed;
+}
+
+.lc-assignment__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+// A mouse can take the item from the slot: the grip stands in the select's own padding.
+// The select is laid out physically (icons at the right), so the grip is always at the left.
+@media (hover: hover) and (pointer: fine) {
+  .lc-assignment__slot-grip {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: var(--_field);
+    color: var(--color-text-tertiary);
+    cursor: grab;
+  }
+
+  :host ::ng-deep .lc-assignment__slot--filled:not(.lc-assignment__slot--disabled) .lc-select {
+    padding-left: 2.25rem;
+  }
+}
+
+// ── Sticky pool ──────────────────────────────────────────────────────────────
+
+// A pool that doesn't stick may be higher than 40 % of a low window.
+.lc-assignment__pool {
+  max-block-size: max(var(--_pool-max), 12rem);
+}
+
+@media (min-height: 30rem) {
+  .lc-assignment--sticky .lc-assignment__pool {
+    position: sticky;
+    inset-block-start: var(--_pool-top);
+    z-index: 1;
+    max-block-size: var(--_pool-max);
+  }
+
+  // A control that takes the focus scrolls clear of the pool above it.
+  .lc-assignment--sticky :is(.lc-assignment__select, .lc-assignment__target, .lc-assignment__action) {
+    scroll-margin-block-start: calc(var(--_lc-assignment-pool, var(--_pool-max)) + var(--_pool-top) + 8px);
+  }
+
+  :host ::ng-deep .lc-assignment--sticky :is(.lc-assignment__select, .lc-assignment__action) :is(button, [tabindex]) {
+    scroll-margin-block-start: calc(var(--_lc-assignment-pool, var(--_pool-max)) + var(--_pool-top) + 8px);
+  }
+}
+
+// ── Below 1024 px ────────────────────────────────────────────────────────────
+
+@media (max-width: 1023.98px) {
+  .lc-assignment__entry {
+    max-inline-size: clamp(8rem, 50% - var(--lc-density-gap-sm, var(--spacing-2)) / 2, 14rem);
+  }
+
+  // The sm field is 44 px high here, so its × takes the md rules of lc-select: taps on 44 × 44 px.
+  :host ::ng-deep .lc-assignment--sm .lc-select--sm {
+    &:has(.lc-select__clear) {
+      padding-right: calc(
+        var(--spacing-3) + 1.25rem + var(--spacing-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
+          max(0px, (44px - 1.5rem) / 2)
+      );
+    }
+
+    .lc-select__clear {
+      margin-right: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: min(0px, (100% - 44px) / 2);
+      }
+    }
+  }
+}
+
+// ── From 1024 px ─────────────────────────────────────────────────────────────
+
+@media (min-width: 1024px) {
+  .lc-assignment {
+    --_field: var(--size-interactive-md-height);
+    --_item: 2.5rem;
+    --_item-sample: 3.25rem;
+  }
+
+  .lc-assignment--sm {
+    --_field: var(--size-interactive-sm-height);
+    --_item: 2rem;
+    --_item-sample: 2.75rem;
+  }
+
+  .lc-assignment--lg {
+    --_field: var(--size-interactive-lg-height);
+    --_item: 3rem;
+    --_item-sample: 3.75rem;
+  }
+
+  .lc-assignment__entry {
+    max-inline-size: 14rem;
+  }
+
+  @container lc-assignment (width >= 40rem) {
+    .lc-assignment {
+      display: grid;
+      grid-template-columns: var(--lc-assignment-pool-width, clamp(15rem, 28%, 20rem)) minmax(0, 1fr);
+      gap: var(--lc-density-gap-lg, var(--spacing-6));
+      align-items: start;
+    }
+
+    .lc-assignment__pool {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+
+    .lc-assignment__items {
+      flex-flow: column nowrap;
+      gap: var(--lc-density-gap-xs, var(--spacing-1));
+    }
+
+    .lc-assignment__entry {
+      flex: none;
+      max-inline-size: none;
+    }
+
+    .lc-assignment__slots {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: var(--spacing-3);
+    }
+
+    .lc-assignment__slots--action {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    }
+
+    .lc-assignment__slot {
+      padding-block: var(--lc-density-padding-sm, var(--spacing-3));
+    }
+
+    .lc-assignment__slot-text {
+      grid-column: auto;
+    }
+
+    // The pool stands beside the slots and covers none of them.
+    .lc-assignment--sticky :is(.lc-assignment__select, .lc-assignment__target, .lc-assignment__action) {
+      scroll-margin-block-start: 0;
+    }
+
+    :host ::ng-deep .lc-assignment--sticky :is(.lc-assignment__select, .lc-assignment__action) :is(button, [tabindex]) {
+      scroll-margin-block-start: 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-assignment__item--picked,
+  .lc-assignment__item--picked:hover {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .lc-assignment__item--picked:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .lc-assignment__item--dragged,
+  .lc-assignment__item--dragged:hover {
+    outline: 0;
+  }
+
+  .lc-assignment__target:hover,
+  .lc-assignment__target--over {
+    background-image: none;
+    border-color: Highlight;
+  }
+
+  .lc-assignment__pool--over {
+    outline-color: Highlight;
+  }
+
+  .lc-assignment__blocked {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

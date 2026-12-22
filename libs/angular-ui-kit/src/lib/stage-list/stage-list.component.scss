@@ -124,3 +124,21 @@
     transition: none;
   }
 }
+
+// Since 3.65: below 1024 px a clickable stage is at least 44 px high (20 to 34
+// before). It grows into the gap between the stages, so the list stays about as tall.
+@media (max-width: 1023.98px) {
+  .lc-stage-list:has(> .lc-stage-list__row > .lc-stage-list__interactive) {
+    --lc-stage-gap: 4px;
+
+    &.lc-stage-list--sm {
+      --lc-stage-gap: 0px;
+    }
+  }
+
+  .lc-stage-list__interactive {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    justify-content: center;
+  }
+}

@@ -95,6 +95,8 @@
     (backdropClick)="onClickOutside()"
     (detach)="close()"
   >
+    <!-- tabindex="-1" (since 3.65): a click on the title, the weekdays or the padding keeps the focus
+         in the panel. On <body> it left Escape to a dialog behind the panel too. -->
     <div
       #calendarPanel
       class="lc-datepicker-calendar"
@@ -103,6 +105,8 @@
       [class.lc-panel-on-band]="panelOnBand()"
       [id]="inputId + '-calendar'"
       role="dialog"
+      tabindex="-1"
+      (keydown.escape)="onPanelEscape($event)"
       [attr.aria-label]="isMonthMode() ? monthDialogAriaLabel() : dialogAriaLabel()"
       [attr.lang]="panelLang()"
     >

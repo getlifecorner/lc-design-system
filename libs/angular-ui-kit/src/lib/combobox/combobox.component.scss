@@ -276,3 +276,11 @@
     outline-color: Highlight;
   }
 }
+
+// Since 3.65: below 1024 px an option is at least 44 px high (37 before).
+@media (max-width: 1023.98px) {
+  .lc-combobox__option {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

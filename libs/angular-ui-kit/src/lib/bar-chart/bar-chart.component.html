@@ -36,15 +36,26 @@
               class="lc-bar-chart__zero-line"
             />
           }
-          <rect
-            [attr.x]="row.x"
-            y="0"
-            [attr.width]="row.width"
-            height="100%"
-            [attr.fill]="row.color"
-            rx="2"
-            class="lc-bar-chart__row-bar"
-          />
+          @if (row.drawn) {
+            <rect
+              [attr.x]="row.x"
+              y="0"
+              [attr.width]="row.width"
+              height="100%"
+              [attr.fill]="row.color"
+              rx="2"
+              class="lc-bar-chart__row-bar"
+            />
+          }
+          @if (row.target !== null) {
+            <rect
+              [attr.x]="row.target"
+              y="0"
+              width="2"
+              height="100%"
+              class="lc-bar-chart__target lc-bar-chart__target--row"
+            />
+          }
         </svg>
       </div>
     }
@@ -116,19 +127,19 @@
       class="lc-bar-chart__axis"
     />
 
-    <!-- Bars -->
-    @for (bar of bars(); track $index) {
+    <!-- Bars with their texts, then the target ticks (since 3.65), see marks(). -->
+    @for (bar of marks(); track $index) {
       <rect
+        [attr.rx]="bar.rx"
+        [attr.class]="bar.class"
         [attr.x]="bar.x"
         [attr.y]="bar.y"
         [attr.width]="bar.width"
         [attr.height]="bar.height"
         [attr.fill]="bar.color"
-        rx="2"
-        class="lc-bar-chart__bar"
       />
 
-      @if (showValues()) {
+      @if (showValues() && bar.valueText !== null) {
         <text
           [attr.x]="bar.valueX"
           [attr.y]="bar.valueY"
@@ -141,7 +152,7 @@
       }
 
       <!-- One block (not nested), so the SVG's comment anchors stay as before 3.21. -->
-      @if (showLabels() && !wrapColumns()) {
+      @if (showLabels() && !wrapColumns() && bar.text) {
         <text
           [attr.x]="bar.labelX"
           [attr.y]="bar.labelY"
@@ -167,4 +178,24 @@
       }
     </div>
   }
+}
+
+<!-- Under both layouts, outside the image: real text (since 3.65). -->
+@if (showLegend() && data().length) {
+  <div class="lc-bar-chart__legend" [class.lc-bar-chart__legend--rows]="wrapRows()">
+    <div class="lc-bar-chart__legend-item">
+      <svg class="lc-bar-chart__legend-glyph" width="8" height="8" aria-hidden="true" focusable="false">
+        <rect class="lc-bar-chart__legend-swatch" [attr.fill]="legendColor()" width="8" height="8" rx="2" />
+      </svg>
+      <span class="lc-bar-chart__legend-text">{{ valueLegend() }}</span>
+    </div>
+    @if (hasTargets()) {
+      <div class="lc-bar-chart__legend-item">
+        <svg class="lc-bar-chart__legend-glyph" width="2" height="12" aria-hidden="true" focusable="false">
+          <rect class="lc-bar-chart__legend-tick" width="2" height="12" />
+        </svg>
+        <span class="lc-bar-chart__legend-text">{{ targetLegend() }}</span>
+      </div>
+    }
+  </div>
 }

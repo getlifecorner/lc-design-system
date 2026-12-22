@@ -31,7 +31,9 @@ Labels that are followed by data are prefixes (`dismissAriaLabel` +
 the title, `selectRowAriaLabel` + the row number). Labels with a placeholder
 replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
 (`maxTagsReachedLabel`), `{n}` and `{total}` (`digitAriaLabel`), `{value}` and
-`{max}` (`starAriaLabel`).
+`{max}` (`starAriaLabel`), `{item}` and `{slot}` (`labels` of `lc-assignment`),
+`{start}`, `{end}`, `{label}`, `{date}` and `{place}` (`labels` of
+`lc-term-band`).
 
 ## Locales
 
@@ -47,9 +49,12 @@ replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
 | `lc-log-viewer` | `locale` | `en-US` | line timestamps (24-hour) |
 | `lc-money` (since 3.16) | `locale` | `''`: the app's `LOCALE_ID` (Angular's default `en-US`) | the amount, its currency and sign, and the spoken text („minus 42,17 Euro“); `formatMoney()` takes the same `locale` option |
 | `lc-rating` (since 3.64) | `locale` | `''`: the number as it is (`4.5`) | the value of `showValue` and of the star names (`de-DE`: „4,5/5“, „4,5 von 5 Sternen“) |
+| `lc-term-band`, `lc-term-scale` (since 3.65) | `locale` | `''`: the closest `lang` attribute, else `en` | the dates in the band's name and legend; the month names of the scale |
 
 Charts format numbers through `formatValue` and describe themselves through a
 generated English summary; set `ariaLabel` to give a chart a translated name.
+`lc-bar-chart` has an input for each word of its summary (since 3.65), so the
+translated name still follows the data.
 
 The defaults are fixed values, not the visitor's browser setting, so server
 and browser render the same text — set `locale` to the language of the page.
@@ -65,6 +70,8 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-footer` | `navAriaLabel` `Footer`<br />`externalLinkHint` `(opens in a new tab)` |
 | `lc-alert` | `closeAriaLabel` `Close alert` |
 | `lc-area-map` | `ariaLabel` `Areas and their status`<br />`layerAriaLabel` `null` (the layer group takes `layerTitle`) |
+| `lc-assignment` (since 3.65) | `poolLabel` `Items`<br />`slotsLabel` `Slots`<br />`labels` with `poolHint` `Drag an item onto a slot, or select an item and then a slot.`<br />`poolHintPicked` `{item} selected. Now choose a slot.`<br />`poolEmpty` `No items`<br />`searchEmpty` `No matching items`<br />`search` `Search items`<br />`used` `In use: {n}`<br />`required` `Required`<br />`placeholder` `Drop or choose an item`<br />`target` `Place here`<br />`targetReplace` `Replace {item}`<br />`blocked` `Not assignable`<br />`remove` `Remove {item} from {slot}`<br />`picked` `{item} selected. Choose a slot, or press Escape to cancel.`<br />`assigned` `{item} assigned to {slot}.`<br />`replaced` `{item} assigned to {slot}. {previous} replaced.`<br />`moved` `{item} moved from {from} to {slot}.`<br />`movedReplaced` `{item} moved from {from} to {slot}. {previous} replaced.`<br />`removed` `{item} removed from {slot}.`<br />`cancelled` `Selection cancelled.` |
+| `lc-bar-chart` | `chartLabel` `Bar chart`, `noDataLabel` `no data`, `unnamedBarLabel` `Bar {n}`, `targetLabel` `target`, `noValueLabel` `no value` (in the generated name)<br />`valueLegend` `Value`, `targetLegend` `Target` (with `showLegend`; all since 3.65) |
 | `lc-callout` | `dismissAriaLabel` `Dismiss` |
 | `lc-chat` | `streamingLabel` `Streaming…`<br />`attachAriaLabel` `Datei anhängen`<br />`sendAriaLabel` `Send`<br />`statusInfoLabel` `Info:`<br />`statusSuccessLabel` `Erfolg:`<br />`statusWarningLabel` `Warnung:`<br />`statusErrorLabel` `Fehler:`<br />`removeAttachmentAriaLabel` `Entfernen:` |
 | `lc-checkbox-group` | `requiredAriaLabel` `required` (spoken after the legend of a required group) |
@@ -90,9 +97,10 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-money` (since 3.16) | `minusLabel` `minus`<br />`plusLabel` `plus` (spoken before the amount; the same in German) |
 | `lc-notification-center` | `markAllReadLabel` `Mark all read`<br />`clearAllLabel` `Clear all`<br />`searchPlaceholder` `Search notifications…`<br />`searchAriaLabel` `Search` (since 3.64)<br />`filterAllLabel` `All`<br />`filterErrorLabel` `Error`<br />`filterWarningLabel` `Warning`<br />`filterSuccessLabel` `Success`<br />`filterInfoLabel` `Info`<br />`dismissAriaLabel` `Dismiss notification:`<br />`otherCategoryLabel` `Other`<br />`lowPriorityLabel` `Low`<br />`highPriorityLabel` `High`<br />`urgentPriorityLabel` `Urgent`<br />`justNowLabel` `Just now`<br />`minutesAgoLabel` `{n}m ago`<br />`hoursAgoLabel` `{n}h ago`<br />`daysAgoLabel` `{n}d ago` |
 | `lc-number-input` | `decrementAriaLabel` `Decrease value`<br />`incrementAriaLabel` `Increase value` |
+| `lc-page-layout` | `regionLabel` unset (since 3.65: the name of the scrolling body, for example `Project details`) |
 | `lc-password-input` | `showPasswordAriaLabel` `Show password`<br />`hidePasswordAriaLabel` `Hide password`<br />`strengthLabel` `Password strength:`<br />`weakLabel` `Weak`<br />`fairLabel` `Fair`<br />`goodLabel` `Good`<br />`strongLabel` `Strong`<br />`requirementsAriaLabel` `Password requirements`<br />`minLengthRequirementLabel` `At least 8 characters`<br />`uppercaseRequirementLabel` `One uppercase letter (A-Z)`<br />`lowercaseRequirementLabel` `One lowercase letter (a-z)`<br />`digitRequirementLabel` `One digit (0-9)`<br />`symbolRequirementLabel` `One symbol (!@#$%^&*)`<br />`requirementMetLabel` `(met)`<br />`requirementNotMetLabel` `(not met)` |
 | `lc-rating` | `ariaLabel` `Rating`<br />`starAriaLabel` `{value} of {max} stars` (since 3.64) |
-| `lc-rich-text-editor` | `actionTitles` `{}` (per action)<br />`insertTexts` `{}` (per action, since 3.64: what the Markdown toolbar inserts without a selection)<br />`linkPromptLabel` `Enter URL:` (since 3.64)<br />`richModeLabel` `Rich`<br />`richModeTitle` `Rich Text`<br />`markdownModeLabel` `MD`<br />`markdownModeTitle` `Markdown`<br />`splitModeLabel` `Split`<br />`splitModeTitle` `Split View`<br />`markdownEditorAriaLabel` `Markdown editor`<br />`wordsLabel` `words`<br />`charactersLabel` `characters` |
+| `lc-rich-text-editor` | `actionTitles` `{}` (per action)<br />`insertTexts` `{}` (per action, since 3.64: what the Markdown toolbar inserts without a selection)<br />`linkPromptLabel` `Enter URL:` (since 3.64)<br />`imagePromptLabel` `Enter image URL:` (since 3.65)<br />`richModeLabel` `Rich`<br />`richModeTitle` `Rich Text`<br />`markdownModeLabel` `MD`<br />`markdownModeTitle` `Markdown`<br />`splitModeLabel` `Split`<br />`splitModeTitle` `Split View`<br />`markdownEditorAriaLabel` `Markdown editor`<br />`wordsLabel` `words`<br />`charactersLabel` `characters` |
 | `lc-search-input` | `clearAriaLabel` `Clear search` |
 | `lc-select` | `clearAriaLabel` `Clear selection`<br />`searchPlaceholder` `Search...`<br />`searchAriaLabel` built-in by context<br />`noOptionsLabel` `No options found` |
 | `lc-sidenav` | `toggleAriaLabel` `Toggle sidebar`<br />`collapseAriaLabel` built-in by context<br />`collapseTitle` `Collapse sidebar`<br />`closeAriaLabel` `Close navigation` |
@@ -100,6 +108,9 @@ Defaults are the texts the components always had — mostly English; `lc-chat`,
 | `lc-stat-trend` | `sparklineAriaLabel` `''`: the generated English summary (since 3.64)<br />`labels` `{}` (the words of the `sentiment` text) |
 | `lc-table` | `filterPlaceholderLabel` `Filter`<br />`selectAllAriaLabel` `Select all rows`<br />`selectRowAriaLabel` `Select row`<br />`sortedAscendingLabel` `sorted ascending`<br />`sortedDescendingLabel` `sorted descending`<br />`expandRowAriaLabel` `Aufklappen:`<br />`collapseRowAriaLabel` `Einklappen:`<br />`rangeOfLabel` `of`<br />`rowsPerPageAriaLabel` `Rows per page`<br />`previousPageAriaLabel` `Previous page`<br />`nextPageAriaLabel` `Next page`<br />`filterAriaLabel` `Filter by` |
 | `lc-tag-input` | `maxTagsReachedLabel` `Maximum of {max} tags reached`<br />`removeTagAriaLabel` `Remove`<br />`suggestionsAriaLabel` `Suggestions` |
+| `lc-target-bar` (since 3.65) | `valueLabel` `Actual`<br />`forecastLabel` `forecast`<br />`targetLabel` `target`<br />`emptyText` `No data` |
+| `lc-term-band` (since 3.65) | `labels` with `range` `Term {start} to {end}`<br />`openEnd` `Term since {start}, no end date`<br />`openStart` `Term until {end}`<br />`startsBefore` `starts before the period shown`<br />`runsOn` `runs on past the period shown`<br />`before` `before the period shown`<br />`after` `after the period shown`<br />`marker` `{label} {date}`<br />`today` `today {date}, {place}`<br />`todayBefore` `before the term`<br />`todayWithin` `within the term`<br />`todayAfter` `after the term`<br />`noTerm` `No term` |
+| `lc-term-scale` (since 3.65) | `quarterLabel` `Q{n}` |
 | `lc-toast-outlet` | `closeAriaLabel` `Close notification` |
 | `lc-toast` | `closeAriaLabel` `Close notification` |
 | `lc-tree-view` | `expandAllLabel` `Expand all`<br />`collapseAllLabel` `Collapse all`<br />`expandAriaLabel` `Expand`<br />`collapseAriaLabel` `Collapse` |

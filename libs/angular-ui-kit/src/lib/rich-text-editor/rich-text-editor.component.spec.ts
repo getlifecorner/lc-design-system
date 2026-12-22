@@ -2,6 +2,8 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { resolve } from 'path';
+import { compile } from 'sass';
 import { RichTextEditorComponent } from './rich-text-editor.component';
 
 @Component({
@@ -213,6 +215,19 @@ describe('RichTextEditorComponent', () => {
       expect(html).toContain('click me');
     });
 
+    // The URL parser drops these characters, so the scheme is read without them (since 3.65).
+    it.each([
+      ['a tab', 'java\tscript:alert(1)'],
+      ['a leading control character', '\u0001javascript:alert(1)'],
+      ['a tab before the colon', 'javascript\t:alert(1)'],
+    ])('drops links and images whose javascript: contains %s', (_name, url) => {
+      component.writeValue(`[click me](${url}) ![plan](${url})`);
+      const root = dom(rendered());
+      expect(root.querySelector('a, img')).toBeNull();
+      expect(root.textContent).toContain('click me');
+      expect(root.textContent).toContain('plan');
+    });
+
     it('should keep http(s), mailto and relative links', () => {
       component.writeValue('[a](https://example.com) [b](mailto:x@example.com) [c](/docs) [d](#top)');
       const html = rendered();
@@ -360,6 +375,29 @@ describe('RichTextEditorComponent', () => {
         expect(btn.nativeElement.disabled).toBe(true);
       });
     });
+
+    // 3.65 (request 090): the mode buttons too; the active one keeps its state.
+    it('should disable the mode buttons natively and keep aria-pressed', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      const modes = Array.from(fixture.nativeElement.querySelectorAll('.lc-rich-text-editor__mode-btn')) as HTMLButtonElement[];
+      expect(modes.map((b) => b.disabled)).toEqual([true, true, true]);
+      expect(modes.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+      modes[1].click();
+      fixture.detectChanges();
+      expect(modes[1].getAttribute('aria-pressed')).toBe('false');
+      fixture.componentRef.setInput('disabled', false);
+      fixture.detectChanges();
+      expect(modes.map((b) => b.disabled)).toEqual([false, false, false]);
+    });
+
+    // 3.65: a disabled editor stays readable, so no opacity over the whole box.
+    it('shows the disabled state with colours, not with opacity on the editor', () => {
+      const css = compile(resolve(__dirname, 'rich-text-editor.component.scss')).css;
+      const at = css.indexOf('.lc-rich-text-editor--disabled {');
+      expect(at).toBeGreaterThan(-1);
+      expect(css.slice(at, css.indexOf('}', at))).not.toMatch(/opacity/);
+    });
   });
 
   describe('Configuration', () => {
@@ -385,6 +423,92 @@ describe('RichTextEditorComponent', () => {
 
       const btns = fixture.debugElement.queryAll(By.css('.lc-rich-text-editor__toolbar-btn'));
       expect(btns.length).toBe(2);
+    });
+  });
+
+  // 3.65 (request 090, AC-47): the toolbar's `image` action in the rich mode.
+  describe('Image in the rich mode', () => {
+    let asked: jest.SpyInstance;
+    const changes: string[] = [];
+    const area = () => fixture.nativeElement.querySelector('[contenteditable]') as HTMLElement;
+    const insert = (answer: string | null) => {
+      asked.mockReturnValue(answer);
+      (fixture.nativeElement.querySelector('.lc-rich-text-editor__toolbar-btn') as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      asked = jest.spyOn(window, 'prompt').mockReturnValue(null);
+      changes.length = 0;
+      fixture.componentRef.setInput('toolbar', { actions: ['image'] });
+      component.writeValue('Site plan');
+      component.registerOnChange((value: string) => changes.push(value));
+      fixture.detectChanges();
+    });
+    afterEach(() => {
+      document.getSelection()?.removeAllRanges();
+      asked.mockRestore();
+    });
+
+    it('asks with imagePromptLabel, English by default', () => {
+      insert(null);
+      expect(asked).toHaveBeenLastCalledWith('Enter image URL:');
+      fixture.componentRef.setInput('imagePromptLabel', 'Bildadresse eingeben:');
+      fixture.detectChanges();
+      insert(null);
+      expect(asked).toHaveBeenLastCalledWith('Bildadresse eingeben:');
+    });
+
+    it('inserts an image for a safe address at the end of the text and reports the markdown', () => {
+      insert('https://example.com/plan.png');
+      const image = area().querySelector('img') as HTMLImageElement;
+      expect(image.getAttribute('src')).toBe('https://example.com/plan.png');
+      expect(image.getAttribute('alt')).toBe('');
+      expect(changes[changes.length - 1]).toContain('![](https://example.com/plan.png)');
+    });
+
+    it('takes a selection as the alternative text', () => {
+      const range = document.createRange();
+      range.selectNodeContents(area());
+      document.getSelection()?.removeAllRanges();
+      document.getSelection()?.addRange(range);
+      insert('/img/plan (1).png');
+      expect(changes[changes.length - 1]).toContain('![Site plan](/img/plan %281%29.png)');
+    });
+
+    it.each([
+      ['cancelled', null],
+      ['empty', ''],
+      ['blank', '   '],
+      ['javascript:', 'javascript:alert(1)'],
+      ['spaced javascript:', ' java\tscript:alert(1)'],
+      ['javascript: after a control character', '\u0001javascript:alert(1)'],
+      ['data: HTML', 'data:text/html,<script>alert(1)</script>'],
+      ['vbscript:', 'vbscript:msgbox(1)'],
+    ])('inserts nothing and reports no change: %s', (_name, answer) => {
+      const before = area().innerHTML;
+      insert(answer);
+      expect(area().innerHTML).toBe(before);
+      expect(changes).toEqual([]);
+    });
+
+    it('never lets an address break out of its attribute', () => {
+      insert('https://example.com/a.png" onerror="alert(1)');
+      const image = area().querySelector('img');
+      expect(image?.hasAttribute('onerror') ?? false).toBe(false);
+      expect(area().querySelectorAll('*:not(img):not(p):not(br)').length).toBe(0);
+    });
+
+    it('an image without alternative text survives the way through the markdown mode', () => {
+      insert('https://example.com/plan.png');
+      const mode = (i: number) => {
+        (fixture.nativeElement.querySelectorAll('.lc-rich-text-editor__mode-btn')[i] as HTMLButtonElement).click();
+        fixture.detectChanges();
+      };
+      mode(1);
+      expect((fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement).value).toContain('![](https://example.com/plan.png)');
+      mode(0);
+      expect(area().querySelector('img')?.getAttribute('src')).toBe('https://example.com/plan.png');
     });
   });
 });

@@ -22,6 +22,11 @@ Use it for onboarding flows, checkout, wizards, and form sequences.
     },
   },
   argTypes: {
+    steps: {
+      control: 'object',
+      description: 'The steps: `{ label, description?, optional? }`',
+      table: { defaultValue: { summary: '[]' } },
+    },
     orientation: {
       control: 'select',
       options: ['horizontal', 'vertical'],
@@ -137,6 +142,62 @@ export const Localized: Story = {
     orientation: 'vertical',
     stepAriaLabel: 'Schritt {n} von {m}: {label}',
   },
+};
+
+export const NarrowContainer: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65 a horizontal stepper follows its own width: in this 320 px box each step is a column with its title below the circle, the line runs between the circles, and only the active step shows its description. The other descriptions stay in the name of their step.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      steps: [
+        { label: 'Scope', description: 'What the project covers' },
+        { label: 'Team', description: 'Who works on it' },
+        { label: 'Review', description: 'Check and create' },
+      ],
+    },
+    template: `
+      <div style="inline-size: 320px; max-inline-size: 100%;">
+        <lc-stepper [steps]="steps" [activeStep]="1"></lc-stepper>
+      </div>
+    `,
+  }),
+};
+
+export const HorizontalDe: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'German steps, horizontal: below 36rem of its own width the long titles stand below their circles, hyphenated by the browser under `lang="de"`; from 36rem they stand beside them.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      steps: [
+        { label: 'Umfang', description: 'Was das Projekt umfasst' },
+        { label: 'Projektbeteiligte', description: 'Wer mitarbeitet', optional: true },
+        { label: 'Kostenstelle' },
+        { label: 'Zusammenfassung', description: 'Prüfen und anlegen' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-stepper
+          [steps]="steps"
+          [activeStep]="1"
+          stepAriaLabel="Schritt {n} von {m}: {label}"
+          optionalLabel="Optional"
+        ></lc-stepper>
+      </div>
+    `,
+  }),
 };
 
 export const CheckoutFlow: Story = {

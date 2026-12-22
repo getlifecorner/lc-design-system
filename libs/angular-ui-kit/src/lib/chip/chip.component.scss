@@ -351,3 +351,50 @@ $_chip-wrap-heights: (
     box-shadow: 0 0 0 2px var(--_lc-hero-ring-gap);
   }
 }
+
+// Since 3.65 (WCAG 2.5.8): the × of a chip with an action is a 24 × 24 px box of its
+// own, clear of the action button (before, only an unpainted layer over a 14 px
+// button). Negative margins take the box back out of the layout: sm is 1 px
+// wider, md and lg keep their size, and every height stays. The ring hugs the
+// glyph as before.
+.lc-chip--split .lc-chip__delete {
+  --_pad: calc((1.5rem - 1em) / 2);
+
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block: calc(-1 * var(--_pad));
+  margin-inline: calc(-1 * min(var(--_pad), var(--lc-chip-gap, var(--_lc-chip-gap)))) calc(-1 * var(--_pad));
+
+  &::before {
+    content: none;
+  }
+
+  &:focus-visible {
+    outline-offset: calc(2px - var(--_pad));
+  }
+}
+
+// In a wrapping chip the glyph stays on the first line's centre.
+.lc-chip--wrap.lc-chip--split .lc-chip__delete {
+  margin-block-start: calc((var(--line-height-tight, 1.25) - 1) * 0.5em - var(--_pad));
+}
+
+// Since 3.65: below 1024 px a clickable chip, its action and the × take taps on
+// 44 × 44 px through an unpainted, centred layer. Where layers overlap the later
+// one wins: the × over the action, the next chip over the one before it.
+@media (max-width: 1023.98px) {
+  .lc-chip--clickable,
+  .lc-chip__action {
+    position: relative;
+  }
+
+  .lc-chip--clickable:not(.lc-chip--split)::before,
+  .lc-chip__action::before,
+  .lc-chip__delete::before,
+  .lc-chip--split .lc-chip__delete::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}

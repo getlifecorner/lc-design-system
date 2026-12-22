@@ -1,0 +1,671 @@
+import { Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { join } from 'node:path';
+import { compile } from 'sass';
+import { audit, computedName, violations } from '../../testing/axe-jsdom';
+import { AssignmentActionDirective } from './assignment-action.directive';
+import {
+  AssignmentComponent,
+  type AssignmentItem,
+  type AssignmentLabels,
+  type AssignmentSize,
+  type AssignmentSlot,
+  type AssignmentValue,
+} from './assignment.component';
+
+const ITEMS: AssignmentItem[] = [
+  { key: 'title', label: 'Title', sample: 'Order the raised beds' },
+  { key: 'responsible', label: 'Responsible', sample: 'Ben Ito' },
+  { key: 'due', label: 'Due on' },
+];
+const SLOTS: AssignmentSlot[] = [
+  { key: 'task', label: 'Task', required: true, description: 'A short name' },
+  { key: 'person', label: 'Person' },
+  { key: 'date', label: 'Date' },
+  { key: 'project', label: 'Project', disabled: true },
+];
+
+@Component({
+  standalone: true,
+  imports: [AssignmentComponent, AssignmentActionDirective],
+  template: `
+    <lc-assignment
+      poolLabel="Columns"
+      slotsLabel="Fields"
+      [slots]="slots()"
+      [items]="items()"
+      [value]="value()"
+      (valueChange)="onValue($event)"
+      [invalidSlots]="invalid()"
+      [labels]="labels()"
+      [size]="size()"
+      [searchFrom]="searchFrom()"
+    >
+      @if (action()) {
+        <ng-template lcAssignmentAction let-slot let-item="item">
+          <button type="button" class="test-action">{{ slot.label }}: {{ item?.label ?? 'none' }}</button>
+        </ng-template>
+      }
+    </lc-assignment>
+  `,
+})
+class HostComponent {
+  readonly slots = signal(SLOTS);
+  readonly items = signal(ITEMS);
+  readonly value = signal<AssignmentValue>({});
+  readonly invalid = signal<Record<string, string>>({});
+  readonly labels = signal<Partial<AssignmentLabels>>({});
+  readonly size = signal<AssignmentSize>('md');
+  readonly searchFrom = signal(10);
+  readonly action = signal(false);
+  readonly emitted: AssignmentValue[] = [];
+  /** `true`: the page takes every change back. */
+  refuse = false;
+
+  onValue(value: AssignmentValue): void {
+    this.emitted.push(value);
+    this.value.set(this.refuse ? { ...this.value() } : value);
+  }
+}
+
+describe('AssignmentComponent', () => {
+  let fixture: ComponentFixture<HostComponent>;
+  let host: HostComponent;
+  let root: HTMLElement;
+
+  const create = (setup: (host: HostComponent) => void = () => undefined) => {
+    fixture = TestBed.createComponent(HostComponent);
+    host = fixture.componentInstance;
+    setup(host);
+    root = fixture.nativeElement as HTMLElement;
+    document.body.append(root);
+    fixture.detectChanges();
+  };
+  afterEach(async () => {
+    root.remove();
+    // The guard against the click that ends a drag goes with the next task.
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const one = <T extends HTMLElement = HTMLElement>(selector: string, from: ParentNode = root) => from.querySelector<T>(selector);
+  const all = (selector: string, from: ParentNode = root) => [...from.querySelectorAll<HTMLElement>(selector)];
+  const text = (element: Element | null) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+  const item = (key: string) => one(`[data-item-key="${key}"]`) as HTMLElement;
+  const slot = (key: string) => one(`[data-slot-key="${key}"]`) as HTMLElement;
+  const select = (key: string) => one('.lc-select', slot(key)) as HTMLElement;
+  const shown = (key: string) => text(one('.lc-select__value', slot(key)));
+  const target = (key: string) => one('.lc-assignment__target', slot(key));
+  const status = () => text(one('[role="status"]'));
+  const key = (element: Element | null, name: string) => {
+    const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+    element?.dispatchEvent(event);
+    return event;
+  };
+  /** A pointer click (`detail` 1) or a keyboard click (0). */
+  const click = async (element: Element | null, detail = 1) => {
+    element?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+    await settle();
+  };
+  const pointer = (type: string, element: EventTarget, x: number, y: number, extra: Record<string, unknown> = {}) => {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: x, clientY: y, ...extra });
+    Object.defineProperties(event, { pointerType: { value: extra['pointerType'] ?? 'mouse' }, pointerId: { value: 1 } });
+    element.dispatchEvent(event);
+  };
+  /** What the next pointer event is over. */
+  const under = (element: Element | null) => {
+    (document as unknown as { elementFromPoint: unknown }).elementFromPoint = () => element;
+  };
+  /** Presses `from` and moves 10 px, so the drag runs. */
+  const startDrag = async (from: HTMLElement, extra: Record<string, unknown> = {}) => {
+    under(null);
+    pointer('pointerdown', from, 100, 100, extra);
+    pointer('pointermove', document, 110, 100, extra);
+    await settle();
+  };
+  const dropOn = async (element: Element | null) => {
+    under(element);
+    pointer('pointermove', document, 200, 200);
+    await settle();
+    pointer('pointerup', document, 200, 200, { buttons: 0 });
+    await settle();
+  };
+
+  describe('structure', () => {
+    it('names the pool, the slots and every select, and describes them', () => {
+      create((h) => h.value.set({ task: 'title' }));
+      const pool = one('.lc-assignment__pool') as HTMLElement;
+      expect(pool.getAttribute('role')).toBe('group');
+      expect(computedName(root, pool)).toBe('Columns');
+      expect(text(document.getElementById(pool.getAttribute('aria-describedby') ?? ''))).toBe('Drag an item onto a slot, or select an item and then a slot.');
+      expect(all('ul').map((list) => [list.getAttribute('role'), computedName(root, list)])).toEqual([
+        ['list', 'Columns'],
+        ['list', 'Fields'],
+      ]);
+      expect(select('task').getAttribute('aria-label')).toBe('Task');
+      const ids = (select('task').getAttribute('aria-describedby') ?? '').split(' ');
+      expect(ids.map((id) => text(document.getElementById(id)))).toEqual(['Required', 'A short name']);
+      expect(select('person').hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('names an item by label, sample and use count', () => {
+      create((h) => h.value.set({ task: 'title', person: 'title' }));
+      expect(computedName(root, item('title'))).toBe('Title Order the raised beds, In use: 2');
+      expect(text(one('.lc-assignment__count', item('title')))).toBe('2×');
+      expect(one('.lc-assignment__count', item('due'))).toBeNull();
+      expect(item('title').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('marks filled, disabled and invalid slots and sizes the selects', () => {
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.invalid.set({ person: 'Choose a person.', date: '' });
+        h.size.set('lg');
+      });
+      expect(slot('task').className).toBe('lc-assignment__slot lc-assignment__slot--filled');
+      expect(slot('project').className).toBe('lc-assignment__slot lc-assignment__slot--disabled');
+      expect(slot('person').className).toBe('lc-assignment__slot lc-assignment__slot--invalid');
+      expect(slot('date').className).toBe('lc-assignment__slot');
+      expect(select('person').getAttribute('aria-invalid')).toBe('true');
+      expect(text(document.getElementById(select('person').getAttribute('aria-describedby') ?? ''))).toBe('Choose a person.');
+      expect(select('task').classList).toContain('lc-select--lg');
+      expect(one('.lc-assignment')?.classList).toContain('lc-assignment--lg');
+      expect(select('project').getAttribute('aria-disabled')).toBe('true');
+      expect(shown('project')).toBe('Not assignable');
+      expect(shown('date')).toBe('Drop or choose an item');
+    });
+
+    it('renders the values with the first change detection, so they are in prerendered HTML', () => {
+      create((h) => h.value.set({ task: 'title' }));
+      expect(shown('task')).toBe('Title · Order the raised beds');
+    });
+
+    it('cuts a long sample in the options at 40 characters', async () => {
+      create((h) => {
+        h.items.set([{ key: 'a', label: 'Customer', sample: 'x'.repeat(60) }]);
+        h.value.set({ task: 'a' });
+      });
+      expect(shown('task')).toBe(`Customer · ${'x'.repeat(39)}…`);
+    });
+
+    it('shows the trailing action per slot with the slot and what it holds', () => {
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.action.set(true);
+      });
+      expect(all('.lc-assignment__action').map(text)).toEqual(['Task: Title', 'Person: none', 'Date: none', 'Project: none']);
+      expect(one('.lc-assignment__slots--action')).not.toBeNull();
+    });
+
+    it('has no axe violation at rest and while an item is picked', async () => {
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.invalid.set({ person: 'Choose a person.' });
+        h.searchFrom.set(3);
+      });
+      expect(violations(await audit(root))).toEqual([]);
+      await click(item('due'));
+      expect(violations(await audit(root))).toEqual([]);
+    });
+  });
+
+  describe('rules', () => {
+    it('keeps a key that is not in the items and shows an empty slot', async () => {
+      create((h) => h.value.set({ task: 'gone', person: 'title' }));
+      expect(shown('task')).toBe('Drop or choose an item');
+      expect(slot('task').classList).not.toContain('lc-assignment__slot--filled');
+      await click(one('.lc-select__clear', slot('person')));
+      expect(host.emitted).toEqual([{ task: 'gone', person: null }]);
+    });
+
+    it('drops an item the page removes from pool, options and slot', () => {
+      create((h) => h.value.set({ task: 'title' }));
+      host.items.set(ITEMS.slice(1));
+      fixture.detectChanges();
+      expect(root.textContent).not.toContain('Order the raised beds');
+      expect(shown('task')).toBe('Drop or choose an item');
+    });
+
+    it('emits a new object for every change and leaves the old one alone', async () => {
+      const before: AssignmentValue = { task: 'title' };
+      create((h) => h.value.set(before));
+      await click(item('due'));
+      await click(target('person'));
+      expect(host.emitted).toEqual([{ task: 'title', person: 'due' }]);
+      expect(before).toEqual({ task: 'title' });
+    });
+
+    it('shows the old item again when the page takes a change back', async () => {
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.refuse = true;
+      });
+      await click(one('.lc-select__clear', slot('task')));
+      expect(host.emitted).toEqual([{ task: null }]);
+      expect(shown('task')).toBe('Title · Order the raised beds');
+    });
+
+    it('renders empty lists and an empty pool without throwing', () => {
+      create((h) => {
+        h.items.set([]);
+        h.slots.set([]);
+      });
+      expect(text(one('.lc-assignment__none'))).toBe('No items');
+      expect(all('.lc-assignment__slot')).toHaveLength(0);
+    });
+  });
+
+  describe('select path', () => {
+    const openList = async (name: string) => {
+      select(name).click();
+      await settle();
+      return [...document.querySelectorAll<HTMLElement>('.lc-select__option')];
+    };
+
+    it('assigns, replaces and announces', async () => {
+      create();
+      (await openList('task'))[0].click();
+      await settle();
+      expect(host.emitted.at(-1)).toEqual({ task: 'title' });
+      expect(status()).toBe('Title assigned to Task.');
+      (await openList('task'))[2].click();
+      await settle();
+      expect(host.emitted.at(-1)).toEqual({ task: 'due' });
+      expect(status()).toBe('Due on assigned to Task. Title replaced.');
+    });
+
+    it('empties a slot with ×, named by item and slot, and keeps the focus at the slot', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      const clear = one('.lc-select__clear', slot('task')) as HTMLElement;
+      expect(clear.getAttribute('aria-label')).toBe('Remove Title from Task');
+      clear.focus();
+      await click(clear);
+      expect(host.emitted).toEqual([{ task: null }]);
+      expect(status()).toBe('Title removed from Task.');
+      expect(document.activeElement).toBe(select('task'));
+    });
+
+    it.each(['Enter', ' '])('empties a slot with "%s" on the ×: the list stays closed, the focus goes to the select', async (name) => {
+      create((h) => h.value.set({ task: 'title', person: 'due' }));
+      const clear = one('.lc-select__clear', slot('task')) as HTMLElement;
+      clear.focus();
+      // A browser clicks the button unless a handler took the key.
+      expect(key(clear, name).defaultPrevented).toBe(false);
+      await click(clear, 0);
+      expect(host.emitted).toEqual([{ task: null, person: 'due' }]);
+      expect(status()).toBe('Title removed from Task.');
+      expect(document.querySelector('.lc-select__option')).toBeNull();
+      expect(document.activeElement).toBe(select('task'));
+    });
+
+    it.each(['Tab', 'b'])('"%s" on an open select moves into its search field, Escape closes and returns the focus', async (name) => {
+      create((h) => h.items.set(Array.from({ length: 256 }, (_, n) => ({ key: `c${n}`, label: `Column ${n}`, sample: n === 7 ? 'Ben Ito' : undefined }))));
+      select('task').focus();
+      key(select('task'), 'Enter');
+      await settle();
+      key(select('task'), name);
+      const search = document.querySelector<HTMLInputElement>('.lc-select__search-input') as HTMLInputElement;
+      expect(document.activeElement).toBe(search);
+      search.value = 'ben';
+      search.dispatchEvent(new Event('input'));
+      await settle();
+      expect([...document.querySelectorAll('.lc-select__option')].map((el) => text(el))).toEqual(['Column 7 · Ben Ito']);
+      key(search, 'Escape');
+      await settle();
+      expect(document.querySelector('.lc-select__option')).toBeNull();
+      expect(document.activeElement).toBe(select('task'));
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('searches from `searchFrom` items, in the pool and in the select', async () => {
+      const items = Array.from({ length: 256 }, (_, n) => ({ key: `c${n}`, label: `Column ${n}`, sample: n === 7 ? 'Ben Ito' : undefined }));
+      create((h) => h.items.set(items));
+      const search = one<HTMLInputElement>('.lc-assignment__search') as HTMLInputElement;
+      expect(search.getAttribute('aria-label')).toBe('Search items');
+      search.value = 'ben';
+      search.dispatchEvent(new Event('input'));
+      await settle();
+      expect(all('.lc-assignment__item').map((el) => el.dataset['itemKey'])).toEqual(['c7']);
+      search.value = 'zzz';
+      search.dispatchEvent(new Event('input'));
+      await settle();
+      expect(text(one('.lc-assignment__none'))).toBe('No matching items');
+      expect(status()).toBe('No matching items');
+
+      expect(await openList('task')).toHaveLength(256);
+      const field = document.querySelector<HTMLInputElement>('.lc-select__search-input') as HTMLInputElement;
+      expect(field.getAttribute('aria-label')).toBe('Search items');
+      field.value = 'column 25';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      expect(document.querySelectorAll('.lc-select__option')).toHaveLength(7);
+    });
+
+    it('offers no search below `searchFrom`', () => {
+      create();
+      expect(one('.lc-assignment__search')).toBeNull();
+      host.searchFrom.set(3);
+      fixture.detectChanges();
+      expect(one('.lc-assignment__search')).not.toBeNull();
+    });
+  });
+
+  describe('picking', () => {
+    it('marks the item and every slot, and moves nothing', async () => {
+      create((h) => h.value.set({ task: 'title', person: 'due' }));
+      const rows = () => all('.lc-assignment__slot').length + all('.lc-assignment__entry').length;
+      const before = rows();
+      await click(item('title'));
+      expect(item('title').getAttribute('aria-pressed')).toBe('true');
+      expect(item('title').classList).toContain('lc-assignment__item--picked');
+      expect(text(target('task'))).toBe('Place here');
+      expect(text(target('person'))).toBe('Replace Due on');
+      expect(text(target('date'))).toBe('Place here');
+      expect(target('project')).toBeNull();
+      expect(text(one('.lc-assignment__blocked', slot('project')))).toBe('Not assignable');
+      expect(one('.lc-assignment__blocked lc-icon', slot('project'))).not.toBeNull();
+      expect(computedName(root, target('person') as HTMLElement)).toBe('Replace Due on Person');
+      expect(all('lc-select[inert]')).toHaveLength(4);
+      expect(status()).toBe('Title selected. Choose a slot, or press Escape to cancel.');
+      expect(text(one('.lc-assignment__hint > :last-child'))).toBe('Title selected. Now choose a slot.');
+      expect(rows()).toBe(before);
+    });
+
+    it('assigns by tap once and focuses the select of the slot', async () => {
+      create();
+      item('title').focus();
+      await click(item('title'));
+      expect(document.activeElement).toBe(item('title'));
+      await click(target('person'));
+      expect(host.emitted).toEqual([{ person: 'title' }]);
+      expect(all('.lc-assignment__target')).toHaveLength(0);
+      expect(all('lc-select[inert]')).toHaveLength(0);
+      expect(document.activeElement).toBe(select('person'));
+    });
+
+    it('switches to another item, and a second tap cancels', async () => {
+      create();
+      await click(item('title'));
+      await click(item('due'));
+      expect(all('[aria-pressed="true"]')).toEqual([item('due')]);
+      await click(item('due'));
+      expect(all('[aria-pressed="true"]')).toEqual([]);
+      expect(status()).toBe('Selection cancelled.');
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('changes and announces nothing on the slot that holds the item already', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      await click(item('title'));
+      const before = status();
+      await click(target('task'));
+      expect(host.emitted).toEqual([]);
+      expect(status()).toBe(before);
+      expect(all('.lc-assignment__target')).toHaveLength(0);
+    });
+
+    it('starts from a tap of touch or pen and never drags with them', async () => {
+      create();
+      for (const pointerType of ['touch', 'pen']) {
+        await startDrag(item('title'), { pointerType });
+        expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+        pointer('pointerup', document, 110, 100, { pointerType, buttons: 0 });
+      }
+      await click(item('title'));
+      expect(all('.lc-assignment__target')).toHaveLength(3);
+    });
+  });
+
+  describe('keyboard', () => {
+    it('has one tab stop in the pool and moves with the arrows, Home and End', () => {
+      create();
+      const stops = () => all('.lc-assignment__item').map((el) => el.tabIndex);
+      expect(stops()).toEqual([0, -1, -1]);
+      item('title').focus();
+      expect(key(item('title'), 'ArrowRight').defaultPrevented).toBe(true);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(item('responsible'));
+      expect(stops()).toEqual([-1, 0, -1]);
+      key(item('responsible'), 'End');
+      expect(document.activeElement).toBe(item('due'));
+      key(item('due'), 'ArrowDown');
+      expect(document.activeElement).toBe(item('due'));
+      key(item('due'), 'ArrowUp');
+      expect(document.activeElement).toBe(item('responsible'));
+      key(item('responsible'), 'Home');
+      expect(document.activeElement).toBe(item('title'));
+      expect(key(item('title'), 'a').defaultPrevented).toBe(false);
+    });
+
+    it('mirrors the left and right arrows in RTL', () => {
+      create();
+      // jsdom doesn't inherit `direction`.
+      (one('lc-assignment') as HTMLElement).style.direction = 'rtl';
+      item('title').focus();
+      key(item('title'), 'ArrowLeft');
+      expect(document.activeElement).toBe(item('responsible'));
+      key(item('responsible'), 'ArrowRight');
+      expect(document.activeElement).toBe(item('title'));
+    });
+
+    it('goes to the first empty slot, moves between the slots that take the item, and returns to it', async () => {
+      create((h) => h.value.set({ task: 'due' }));
+      item('title').focus();
+      await click(item('title'), 0);
+      expect(document.activeElement).toBe(target('person'));
+      expect(all('.lc-assignment__target').map((el) => el.tabIndex)).toEqual([-1, 0, -1]);
+      key(target('person'), 'ArrowUp');
+      expect(document.activeElement).toBe(target('task'));
+      key(target('task'), 'End');
+      expect(document.activeElement).toBe(target('date'));
+      await click(target('date'), 0);
+      expect(host.emitted).toEqual([{ task: 'due', date: 'title' }]);
+      expect(document.activeElement).toBe(item('title'));
+    });
+
+    it('goes to the first slot when none is empty', async () => {
+      create((h) => h.value.set({ task: 'due', person: 'due', date: 'due' }));
+      await click(item('title'), 0);
+      expect(document.activeElement).toBe(target('task'));
+    });
+
+    it('cancels with Escape, returns to the item and closes no dialog around it', async () => {
+      create();
+      const outer = jest.fn();
+      document.addEventListener('keydown', outer);
+      await click(item('title'), 0);
+      const event = key(document.activeElement, 'Escape');
+      await settle();
+      expect(event.defaultPrevented).toBe(true);
+      expect(outer).not.toHaveBeenCalled();
+      expect(status()).toBe('Selection cancelled.');
+      expect(document.activeElement).toBe(item('title'));
+      // Nothing picked: Escape belongs to the dialog again.
+      expect(key(item('title'), 'Escape').defaultPrevented).toBe(false);
+      expect(outer).toHaveBeenCalledTimes(1);
+      document.removeEventListener('keydown', outer);
+    });
+  });
+
+  describe('mouse drag', () => {
+    it('becomes a drag after 6 px, shows a preview outside the page and assigns on the drop', async () => {
+      create();
+      under(null);
+      pointer('pointerdown', item('title'), 100, 100);
+      pointer('pointermove', document, 104, 100);
+      await settle();
+      expect(all('.lc-assignment__target')).toHaveLength(0);
+      pointer('pointermove', document, 110, 100);
+      await settle();
+      const ghost = document.querySelector('.cdk-overlay-container .lc-assignment__ghost') as HTMLElement;
+      expect(text(ghost)).toBe('TitleOrder the raised beds');
+      expect(ghost.getAttribute('aria-hidden')).toBe('true');
+      expect(all('.lc-assignment__target')).toHaveLength(3);
+      expect(item('title').classList).toContain('lc-assignment__item--dragged');
+      under(target('person'));
+      pointer('pointermove', document, 200, 200);
+      await settle();
+      expect(all('.lc-assignment__target--over')).toEqual([target('person')]);
+      pointer('pointerup', document, 200, 200, { buttons: 0 });
+      await settle();
+      expect(host.emitted).toEqual([{ person: 'title' }]);
+      expect(status()).toBe('Title assigned to Person.');
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+      expect(document.activeElement).toBe(select('person'));
+    });
+
+    it('swallows the click that ends a drag, and only that one', async () => {
+      create();
+      await startDrag(item('title'));
+      await dropOn(null);
+      await click(item('title'));
+      expect(all('.lc-assignment__target')).toHaveLength(0);
+      await new Promise((resolve) => setTimeout(resolve));
+      await click(item('title'));
+      expect(all('.lc-assignment__target')).toHaveLength(3);
+    });
+
+    it('takes a disabled slot and a place outside as a cancel', async () => {
+      create();
+      for (const place of [() => one('.lc-assignment__blocked', slot('project')), () => document.body, () => one('.lc-assignment__pool')]) {
+        await startDrag(item('title'));
+        await dropOn(place());
+        expect(status()?.trim()).toBe('Selection cancelled.');
+      }
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('moves an item from slot to slot', async () => {
+      create((h) => h.value.set({ task: 'title', person: 'due' }));
+      await startDrag(one('.lc-select__value', slot('task')) as HTMLElement);
+      expect(one('.lc-assignment__pool')?.classList).toContain('lc-assignment__pool--target');
+      await dropOn(target('person'));
+      expect(host.emitted).toEqual([{ task: null, person: 'title' }]);
+      expect(status()).toBe('Title moved from Task to Person. Due on replaced.');
+    });
+
+    it('names no replaced item when the other slot was empty', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      await startDrag(one('.lc-select__value', slot('task')) as HTMLElement);
+      await dropOn(target('person'));
+      expect(host.emitted).toEqual([{ task: null, person: 'title' }]);
+      expect(status()).toBe('Title moved from Task to Person.');
+    });
+
+    it('empties a slot when its item is dropped on the pool', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      await startDrag(one('.lc-assignment__slot-grip', slot('task')) as HTMLElement);
+      await dropOn(one('.lc-assignment__items'));
+      expect(host.emitted).toEqual([{ task: null }]);
+      expect(status()).toBe('Title removed from Task.');
+      expect(document.activeElement).toBe(select('task'));
+    });
+
+    it('starts no drag on an empty or disabled slot, on × or with another button', async () => {
+      create((h) => h.value.set({ task: 'title', project: 'due' }));
+      for (const from of ['[data-slot-key="person"] .lc-select__value', '[data-slot-key="project"] .lc-select__value', '[data-slot-key="task"] .lc-select__clear']) {
+        await startDrag(one(from) as HTMLElement);
+        pointer('pointerup', document, 110, 100, { buttons: 0 });
+      }
+      await startDrag(item('title'), { button: 2 });
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+    });
+
+    it('cancels with Escape and ignores the release', async () => {
+      create();
+      await startDrag(item('title'));
+      key(document.body, 'Escape');
+      await settle();
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+      await dropOn(select('person'));
+      expect(host.emitted).toEqual([]);
+      expect(status()).toBe('Selection cancelled.');
+    });
+
+    it('ends when the browser takes the pointer or the button went up outside the window', async () => {
+      create();
+      await startDrag(item('title'));
+      pointer('pointercancel', document, 110, 100);
+      await settle();
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+      await startDrag(item('title'));
+      pointer('pointermove', document, 120, 100, { buttons: 0 });
+      await settle();
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+      expect(status()?.trim()).toBe('Selection cancelled.');
+    });
+
+    it('leaves nothing behind when it is destroyed during a drag', async () => {
+      create();
+      await startDrag(item('title'));
+      fixture.destroy();
+      expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
+      expect(() => pointer('pointermove', document, 120, 100)).not.toThrow();
+    });
+  });
+
+  describe('texts', () => {
+    it('fills the placeholders literally and keeps English for missing or blank keys', async () => {
+      create((h) => {
+        h.items.set([{ key: 'a', label: '$& {slot}' }]);
+        h.labels.set({ target: 'Hier ablegen', assigned: '{item} ist {slot} zugeordnet.', blocked: ' ' });
+      });
+      await click(item('a'));
+      expect(text(target('task'))).toBe('Hier ablegen');
+      expect(text(one('.lc-assignment__blocked'))).toBe('Not assignable');
+      await click(target('task'));
+      expect(status()).toBe('$& {slot} ist Task zugeordnet.');
+    });
+
+    it('has one polite status region from the start', () => {
+      create();
+      expect(all('[role="status"], [aria-live]')).toHaveLength(1);
+      expect(status()).toBe('');
+    });
+  });
+});
+
+describe('assignment.component.scss', () => {
+  const css = '\n' + compile(join(__dirname, 'assignment.component.scss')).css;
+  const block = (start: string) => {
+    const from = css.indexOf(start);
+    expect(from).toBeGreaterThan(-1);
+    let depth = 0;
+    for (let i = css.indexOf('{', from); i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      if (css[i] === '}' && --depth === 0) return css.slice(from, i + 1);
+    }
+    return '';
+  };
+
+  it('stands side by side only from 1024 px of window and 40rem of container', () => {
+    expect(css.match(/grid-template-columns: var\(--lc-assignment-pool-width, clamp\(15rem, 28%, 20rem\)\) minmax\(0, 1fr\)/g)).toHaveLength(1);
+    const desktop = block('@media (min-width: 1024px)');
+    expect(desktop).toMatch(/@container lc-assignment \(width >= 40rem\) \{\s*\.lc-assignment \{\s*display: grid;/);
+  });
+
+  it('gives every target 44 px below 1024 px in all sizes', () => {
+    const base = css.slice(0, css.indexOf('@media (min-width: 1024px)'));
+    expect(base).toContain('--_field: max(44px, var(--size-interactive-md-height))');
+    expect(base).toContain('--_item: 44px');
+    const desktop = block('@media (min-width: 1024px)');
+    expect(desktop).toMatch(/\.lc-assignment--sm \{\s*--_field: var\(--size-interactive-sm-height\);\s*--_item: 2rem;\s*--_item-sample: 2\.75rem;/);
+    expect(desktop).toMatch(/\.lc-assignment--lg \{\s*--_field: var\(--size-interactive-lg-height\);\s*--_item: 3rem;\s*--_item-sample: 3\.75rem;/);
+  });
+
+  it('keeps the sticky pool to 40 % of the window and off low windows', () => {
+    expect(css).toContain('--_pool-max: var(--lc-assignment-pool-max-height, 40dvh)');
+    expect(css).toContain('--_pool-top: var(--lc-assignment-pool-top, calc(var(--_lc-app-shell-header, 0px) + 8px))');
+    expect(css.match(/position: sticky/g)).toHaveLength(1);
+    expect(block('@media (min-height: 30rem)')).toContain('position: sticky');
+  });
+
+  it('moves nothing and uses tokens only', () => {
+    expect(css).not.toMatch(/transition|animation/);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+  });
+});

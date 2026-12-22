@@ -103,6 +103,147 @@ const weiteSurfaces = [
   '--color-surface-selected',
 ];
 
+/**
+ * 3.65 (request 090), marks on one scale: the tones of `lc-target-bar`, the bar
+ * column of `lc-table`, `lc-term-band` and the target ticks of `lc-bar-chart`
+ * (`internal/chart/_chart-marks.scss`) on every ground a row can have. A row's
+ * hover fill is also the track of the target bar. Translucent dark tints are
+ * composited over the surface.
+ */
+describe('Marks on one scale of 3.65 (request 090)', () => {
+  const sheet = compile(resolve(__dirname, '../lib/target-bar/target-bar.component.scss')).css;
+  const grounds = ['--color-surface', '--color-surface-2', '--color-surface-hover', '--color-surface-selected'];
+  const inks: Record<string, string> = {
+    primary: '--color-primary-500',
+    secondary: '--color-secondary-graphic',
+    success: '--color-on-success-subtle',
+    warning: '--color-on-warning-subtle',
+    error: '--color-on-error-subtle',
+    info: '--color-on-info-subtle',
+    neutral: '--color-neutral-graphic',
+    'tick, today': '--color-text-primary',
+    'scale text': '--color-text-secondary',
+    'zero line': '--color-text-tertiary',
+  };
+  // On surface, surface-2, hover (the track) and selected.
+  const expected: Record<string, Record<string, number[]>> = {
+    light: {
+      primary: [4.37, 4.18, 3.97, 3.76],
+      secondary: [4.62, 4.42, 4.2, 3.97],
+      success: [5.3, 5.07, 4.81, 4.55],
+      warning: [6.03, 5.77, 5.48, 5.18],
+      error: [12.59, 12.05, 11.44, 10.82],
+      info: [10.16, 9.72, 9.23, 8.73],
+      neutral: [4.83, 4.63, 4.39, 4.16],
+      'tick, today': [17.74, 16.98, 16.12, 15.25],
+      'scale text': [7.56, 7.23, 6.87, 6.5],
+      'zero line': [5.84, 5.58, 5.3, 5.02],
+    },
+    dark: {
+      primary: [9.13, 7.58, 8.18, 6.87],
+      secondary: [5.54, 4.6, 4.97, 4.17],
+      success: [8.4, 6.97, 7.53, 6.32],
+      warning: [7.65, 6.35, 6.86, 5.76],
+      error: [8.69, 7.21, 7.79, 6.54],
+      info: [10.64, 8.83, 9.54, 8.01],
+      neutral: [6.71, 5.56, 6.01, 5.05],
+      'tick, today': [15.85, 13.16, 14.21, 11.93],
+      'scale text': [11.16, 9.26, 10, 8.4],
+      'zero line': [6.71, 5.56, 6.01, 5.05],
+    },
+  };
+
+  it('the marks use these tokens', () => {
+    for (const tone of ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral']) {
+      expect(sheet).toMatch(new RegExp(`--${tone} \\{\\s*color: var\\(${inks[tone]}\\);\\s*fill: var\\(${inks[tone]}\\);`));
+    }
+  });
+
+  it.each(palettes)('%s palette: every tone and line ≥ 3:1, the scale text ≥ 4.5:1 on every row ground', (palette, tokens) => {
+    const surface = color(tokens, '--color-surface');
+    for (const [name, ink] of Object.entries(inks)) {
+      grounds.forEach((ground, i) => {
+        const base = over(color(tokens, ground), surface);
+        const value = ratio(over(color(tokens, ink), base), base);
+        expect([name, ground, Math.abs(value - expected[palette][name][i]) <= 0.05 ? expected[palette][name][i] : value]).toEqual([
+          name,
+          ground,
+          expected[palette][name][i],
+        ]);
+        expect([name, ground, value >= (name === 'scale text' ? 4.5 : 3)]).toEqual([name, ground, true]);
+      });
+    }
+  });
+
+  it.each(palettes)('%s palette: a tick on a tone needs its halo, because the two are below 4.5:1 to each other', (_palette, tokens) => {
+    const surface = color(tokens, '--color-surface');
+    const tick = over(color(tokens, '--color-text-primary'), surface);
+    for (const tone of ['primary', 'success', 'error', 'info']) {
+      expect(ratio(tick, over(color(tokens, inks[tone]), surface))).toBeLessThan(4.5);
+    }
+    expect(sheet).toMatch(/paint-order: stroke/);
+  });
+});
+
+/**
+ * 3.65 (request 090): the divider of a sticky table column and the dashed edge
+ * of an empty assignment slot, the texts of the assignment on its grounds, the
+ * disabled editor and the five soft fills of the next-step card in one row.
+ */
+describe('Component pairings of 3.65 (request 090)', () => {
+  // [foreground, ground, minimum, light, dark]
+  const pairs: [string, string, number, number, number][] = [
+    // Sticky divider, dashed slot edge.
+    ['--color-field-border', '--color-surface', 3, 4.83, 6.71],
+    ['--color-field-border', '--color-surface-2', 3, 4.63, 5.56],
+    ['--color-field-border', '--color-surface-hover', 3, 4.39, 5.99],
+    ['--color-field-border', '--color-surface-selected', 3, 4.16, 5.05],
+    // Assignment: item and slot label, description, sample and disabled editor.
+    ['--color-text-primary', '--color-surface-2', 4.5, 16.98, 13.16],
+    ['--color-text-secondary', '--color-surface-2', 4.5, 7.23, 9.26],
+    ['--color-text-tertiary', '--color-surface-2', 4.5, 5.58, 5.56],
+    // Picked item and hovered target.
+    ['--color-text-primary', '--color-primary-subtle', 4.5, 16.48, 13.26],
+    ['--color-text-secondary', '--color-primary-subtle', 4.5, 7.02, 9.33],
+    ['--color-text-tertiary', '--color-primary-subtle', 4.5, 5.42, 5.61],
+    // Target edge and focus ring.
+    ['--color-primary-500', '--color-surface', 3, 4.37, 9.13],
+    ['--color-primary-500', '--color-surface-2', 3, 4.18, 7.58],
+    ['--color-primary-500', '--color-primary-subtle', 3, 4.06, 7.64],
+    ['--color-primary-500', '--color-surface-selected', 3, 3.76, 6.88],
+    // Error text at a slot.
+    ['--color-on-error-subtle', '--color-surface', 4.5, 12.59, 8.69],
+    // Next-step row: title and message on the soft fills.
+    ['--color-text-primary', '--color-next-step-soft-neutral', 4.5, 16.3, 15.21],
+    ['--color-text-secondary', '--color-next-step-soft-neutral', 4.5, 6.95, 10.7],
+    ['--color-text-primary', '--color-next-step-soft-primary', 4.5, 15.64, 12.63],
+    ['--color-text-secondary', '--color-next-step-soft-primary', 4.5, 6.66, 8.89],
+    ['--color-text-primary', '--color-next-step-soft-success', 4.5, 15.85, 14.83],
+    ['--color-text-secondary', '--color-next-step-soft-success', 4.5, 6.75, 10.44],
+    ['--color-text-primary', '--color-next-step-soft-warning', 4.5, 16.25, 12.98],
+    ['--color-text-secondary', '--color-next-step-soft-warning', 4.5, 6.92, 9.14],
+    ['--color-text-primary', '--color-info-subtle', 4.5, 15.86, 13.38],
+    ['--color-text-secondary', '--color-info-subtle', 4.5, 6.76, 9.42],
+  ];
+
+  it.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette: every pairing as computed and above its minimum', (_palette, tokens, i) => {
+    const surface = color(tokens, '--color-surface');
+    for (const [ink, ground, min, ...values] of pairs) {
+      const base = over(color(tokens, ground), surface);
+      const value = ratio(over(color(tokens, ink), base), base);
+      expect([ink, ground, Math.abs(value - values[i]) <= 0.05 ? values[i] : value]).toEqual([ink, ground, values[i]]);
+      expect([ink, ground, value >= min]).toEqual([ink, ground, true]);
+    }
+    // The warning fill is translucent in dark: also on the page and on the muted surface.
+    for (const under of ['--color-background', '--color-surface-2']) {
+      const base = over(color(tokens, '--color-next-step-soft-warning'), over(color(tokens, under), surface));
+      for (const ink of ['--color-text-primary', '--color-text-secondary']) {
+        expect([ink, under, ratio(over(color(tokens, ink), base), base) >= 4.5]).toEqual([ink, under, true]);
+      }
+    }
+  });
+});
+
 const tones = ['primary', 'success', 'warning', 'error', 'info'];
 const members = [1, 2, 3, 4, 5, 6].map((n) => `--color-member-${n}`);
 

@@ -348,6 +348,19 @@
     }
   }
 
+  // 3.65: `title` with its phone size at every window width. It doesn't read
+  // `--font-size-title`, which grows with the window.
+  &--size-title-compact {
+    .lc-page-header__title {
+      font-size: var(--lc-page-header-title-font-size, 2rem);
+      line-height: var(--line-height-title, 1.08);
+      letter-spacing: var(--letter-spacing-title, -0.03em);
+    }
+    .lc-page-header__subtitle {
+      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-lg, 1.125rem));
+    }
+  }
+
   &--size-display {
     .lc-page-header__title {
       font-size: var(--lc-page-header-title-font-size, var(--font-size-display, 2.5rem));

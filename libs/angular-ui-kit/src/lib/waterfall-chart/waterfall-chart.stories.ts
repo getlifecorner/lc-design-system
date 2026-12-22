@@ -109,10 +109,12 @@ export const GermanCauseNames: Story = {
       { label: 'Nicht erklärt', value: 6370 },
       { label: 'Summe', value: 43830, type: 'total' },
     ],
+    ariaLabel:
+      'Wasserfalldiagramm: Periodisierung +6.000, Verschiebung +1.200, Ungeplant +25.200, Nicht eingetreten −2.400, Preis +2.960, Menge +1.500, Einmalig +3.000, Nicht erklärt +6.370, Summe 43.830',
   },
   render: (args) => ({
     props: args,
-    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [wrapLabels]="wrapLabels" /></div>`,
+    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
   }),
 };
 
@@ -136,10 +138,11 @@ export const FiveCauses: Story = {
       { label: 'Nicht erklärt', value: 6370 },
       { label: 'Summe', value: 12930, type: 'total' },
     ],
+    ariaLabel: 'Wasserfalldiagramm: Periodisierung +6.000, Nicht eingetreten −2.400, Preis +2.960, Nicht erklärt +6.370, Summe 12.930',
   },
   render: (args) => ({
     props: args,
-    template: `<div lang="de"><lc-waterfall-chart [data]="data" [wrapLabels]="wrapLabels" /></div>`,
+    template: `<div lang="de"><lc-waterfall-chart [data]="data" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
   }),
 };
 

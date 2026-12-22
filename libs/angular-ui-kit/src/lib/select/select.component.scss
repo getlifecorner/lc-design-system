@@ -513,3 +513,13 @@
     outline-color: Highlight;
   }
 }
+
+// Since 3.65: below 1024 px an option (37 before) and the search field (39) are at
+// least 44 px high.
+@media (max-width: 1023.98px) {
+  .lc-select__option,
+  .lc-select__search-input {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

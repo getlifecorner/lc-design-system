@@ -22,8 +22,12 @@ export type CardVariant = 'elevated' | 'outlined' | 'flat' | 'raised' | 'dashed'
 /** Heading level of `lc-card`'s built-in title. */
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
-/** Layout of `lc-card`'s `[card-footer]` slot: `default` (a flex row, end-aligned) or `equal` (children at equal width). */
-export type CardFooterLayout = 'default' | 'equal';
+/**
+ * Layout of `lc-card`'s `[card-footer]` slot: `default` (a flex row, end-aligned),
+ * `equal` (children at equal width, stacked in a narrow card) or `equal-inline`
+ * (since 3.65: equal columns at every card width).
+ */
+export type CardFooterLayout = 'default' | 'equal' | 'equal-inline';
 
 /**
  * Where the button role of a `clickable` card sits (since 3.44): `card` (the
@@ -103,6 +107,7 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.lc-card--footer-equal]': "footerLayout() === 'equal'",
+    '[class.lc-card--footer-equal-inline]': "footerLayout() === 'equal-inline'",
     '[class.lc-card--collapsed]': 'isCollapsible() && !expanded()',
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
     // as a browser tooltip over the whole component.
@@ -263,6 +268,10 @@ export class CardComponent {
    * width. Keep the default `padding` (with `none` the buttons' focus ring is
    * clipped). Works in link cards (the buttons stay clickable above the link)
    * and in prerendered HTML (CSS only).
+   * `equal-inline` (since 3.65): equal columns at every card width, also on a
+   * phone, 8 px apart. Long labels wrap inside their button, and all buttons
+   * take the row's height; the footer stacks only when a word does not fit its
+   * column. One button fills the row, three share it.
    * @default 'default'
    */
   footerLayout = input<CardFooterLayout>('default');

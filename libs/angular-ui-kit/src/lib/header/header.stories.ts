@@ -827,7 +827,7 @@ export const AppShellPhone: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="width: 360px; height: 420px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
+      <div style="width: 360px; max-width: calc(100% - 2px); height: 420px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
         <lc-header ${SAMPLE_MARK}
           [title]="title" [titleTag]="titleTag" [subtitle]="subtitle" [size]="size" [logoSize]="logoSize"
           [variant]="variant" [sticky]="sticky" [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor"

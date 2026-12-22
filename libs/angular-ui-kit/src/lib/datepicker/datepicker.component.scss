@@ -259,6 +259,11 @@
   transition-timing-function: var(--animation-timing-ease);
   pointer-events: none;
 
+  // Focused only by a click beside its controls (tabindex="-1"), never a tab stop.
+  &:focus {
+    outline: none;
+  }
+
   &.lc-datepicker-calendar--open {
     opacity: 1;
     transform: translateY(0);

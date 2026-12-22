@@ -30,11 +30,15 @@ import { StackedBarChartComponent } from '@lifecorner/angular-ui-kit/stacked-bar
 import { StatTrendComponent } from '@lifecorner/angular-ui-kit/stat-trend';
 import { StateStripComponent, type StateStripSegment } from '@lifecorner/angular-ui-kit/state-strip';
 import { StatusDotComponent } from '@lifecorner/angular-ui-kit/status-dot';
+import { TargetBarComponent } from '@lifecorner/angular-ui-kit/target-bar';
+import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import { ToggleGroupComponent, type ToggleOption } from '@lifecorner/angular-ui-kit/toggle-group';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import {
   budgetTotalMinor,
   costCentres,
+  costsMinor,
+  costsTotalMinor,
   customerById,
   invoiceNumber,
   invoices,
@@ -82,20 +86,24 @@ import { LangService } from '../../i18n/lang.service';
     StatTrendComponent,
     StateStripComponent,
     StatusDotComponent,
+    TargetBarComponent,
     ToggleGroupComponent,
     TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page>
-      <lc-page-header [title]="t().overview.greeting" [subtitle]="t().overview.date" [overline]="t().overview.title" />
+    <lc-app-page class="demo-overview" columns="main-side">
+      <lc-page-header class="demo-band-head" size="title" [noPaddingX]="true" paddingTop="none" [title]="t().overview.greeting" [subtitle]="t().overview.date" [overline]="t().overview.title" />
 
       <lc-alert variant="error" [title]="t().overview.overdueTitle" [message]="t().overview.overdueText" role="status">
         <lc-button slot="action" variant="outline" size="sm" hitArea="touch" (clicked)="go('/projects')">{{ t().overview.remind }}</lc-button>
       </lc-alert>
 
-      <div class="demo-grid-2">
+      <div class="demo-steps">
         <lc-next-step-card
+          layout="row"
+          variant="soft"
+          actionSize="lg"
           tone="warning"
           icon="alert-triangle"
           titleTag="h2"
@@ -106,6 +114,9 @@ import { LangService } from '../../i18n/lang.service';
           (primaryClick)="go('/projects/halmgrund-green-roof')"
         />
         <lc-next-step-card
+          layout="row"
+          variant="soft"
+          actionSize="lg"
           tone="info"
           icon="info-circle"
           titleTag="h2"
@@ -116,7 +127,7 @@ import { LangService } from '../../i18n/lang.service';
         />
       </div>
 
-      <section class="demo-block" aria-labelledby="figures-title">
+      <section class="demo-block" page-column aria-labelledby="figures-title">
         <div class="demo-block__head">
           <h2 id="figures-title" class="demo-h2">{{ t().overview.figures }}</h2>
           <lc-popover align="end">
@@ -148,7 +159,40 @@ import { LangService } from '../../i18n/lang.service';
           <lc-stat-trend [fullWidth]="true" [label]="t().overview.tasksOpen" [value]="'' + openTasks" change="−2" direction="down" sentiment="positive" [labels]="trendLabels()" [sparklineData]="trends.tasks" [sparklineAriaLabel]="trendName(trends.tasks)" />
           <lc-stat-trend [fullWidth]="true" [label]="t().overview.tickets" [value]="'' + openTickets" change="0" direction="neutral" sentiment="neutral" [labels]="trendLabels()" [sparklineData]="trends.tickets" [sparklineAriaLabel]="trendName(trends.tickets)" />
         </div>
+        <h3 class="demo-h3">{{ t().overview.strip }}</h3>
+        <lc-state-strip [segments]="nights()" [stateLabels]="kit().states" [ariaLabel]="t().overview.strip" />
+        <div class="demo-row">
+          <lc-status-dot tone="run" [label]="lang.lang() === 'de' ? 'Läuft' : 'Running'" />
+          <span [lcTooltip]="t().overview.infoTip" tabindex="0" class="demo-muted">{{ lang.text(projects[0].name) }}</span>
+        </div>
       </section>
+
+      <div page-column>
+        <lc-card [title]="t().overview.visitTitle" variant="outlined" [headingLevel]="2" footerLayout="equal-inline">
+          <p class="demo-muted">{{ t().overview.visitText }}</p>
+          <div card-footer>
+            <lc-button variant="outline" size="lg" [fullWidth]="true" (clicked)="answer(true)">{{ t().overview.visitYes }}</lc-button>
+            <lc-button variant="outline" size="lg" [fullWidth]="true" (clicked)="answer(false)">{{ t().overview.visitOther }}</lc-button>
+          </div>
+        </lc-card>
+        <lc-card [title]="t().overview.budget" variant="outlined" [headingLevel]="2">
+          <div class="demo-budget">
+            <p class="demo-muted">{{ budgetLine() }}</p>
+            <lc-target-bar
+              size="lg"
+              [value]="costsTotalMinor / 100"
+              [target]="budgetTotalMinor / 100"
+              [formatValue]="wholeEuro()"
+              [valueLabel]="t().overview.costsToDate"
+              [targetLabel]="kit().targetBar.target"
+            />
+            <div class="demo-row">
+              <lc-gauge [value]="budgetShare" [max]="100" suffix="%" [label]="t().detail.budgetUse" [ariaLabel]="lang.gaugeName(t().detail.budgetUse, budgetShare)" />
+              <lc-sparkline [data]="trends.budget" color="primary" [width]="120" [height]="40" [ariaLabel]="t().overview.budget" />
+            </div>
+          </div>
+        </lc-card>
+      </div>
 
       @defer (on idle) {
         <div class="demo-charts">
@@ -159,7 +203,18 @@ import { LangService } from '../../i18n/lang.service';
             <lc-area-chart [series]="serviceSeries()" [labels]="months()" [stacked]="true" [showLegend]="true" [ariaLabel]="t().overview.services" />
           </lc-card>
           <lc-card [title]="t().overview.budgetByProject" variant="outlined" [headingLevel]="3">
-            <lc-bar-chart [data]="budgetBars()" orientation="horizontal" [showValues]="true" labelLayout="wrap" [ariaLabel]="t().overview.budgetByProject" />
+            <lc-bar-chart
+              [data]="budgetBars()"
+              orientation="horizontal"
+              labelLayout="wrap"
+              [formatValue]="wholeEuro()"
+              [showLegend]="true"
+              [valueLegend]="t().overview.costsToDate"
+              [targetLegend]="t().overview.budgetLegend"
+              [chartLabel]="t().overview.budgetByProject"
+              [targetLabel]="kit().targetBar.target"
+              [noValueLabel]="kit().barChart.noValue"
+            />
           </lc-card>
           <lc-card [title]="t().overview.costs" variant="outlined" [headingLevel]="3">
             <lc-stacked-bar-chart [categories]="costCategories()" [legends]="costLegends()" [showLegend]="true" [ariaLabel]="t().overview.costs" />
@@ -182,12 +237,6 @@ import { LangService } from '../../i18n/lang.service';
           <lc-card [title]="t().overview.activityHeat" variant="outlined" [headingLevel]="3">
             <lc-heatmap [data]="heat" [rowLabels]="weeks()" [colLabels]="weekdays()" [ariaLabel]="t().overview.activityHeat" />
           </lc-card>
-          <lc-card [title]="t().overview.budget" variant="outlined" [headingLevel]="3">
-            <div class="demo-row">
-              <lc-gauge [value]="61" [max]="100" suffix="%" [label]="t().detail.budgetUse" [ariaLabel]="lang.gaugeName(t().detail.budgetUse, 61)" />
-              <lc-sparkline [data]="trends.budget" color="primary" [width]="120" [height]="40" [ariaLabel]="t().overview.budget" />
-            </div>
-          </lc-card>
           <lc-card [title]="t().overview.progress" variant="outlined" [headingLevel]="3">
             <lc-progress-ring [value]="72" [showValue]="true" size="lg" [ariaLabel]="t().overview.progress" />
           </lc-card>
@@ -201,20 +250,10 @@ import { LangService } from '../../i18n/lang.service';
         </div>
       }
 
-      <div class="demo-grid-2">
-        <section class="demo-block" aria-labelledby="months-title">
-          <h2 id="months-title" class="demo-h2">{{ t().overview.invoicesMonths }}</h2>
-          <lc-month-grid [year]="2026" [months]="invoiceMonths()" [stateLabels]="monthLabels()" [locale]="lang.locale()" [ariaLabel]="t().overview.invoicesMonths" />
-        </section>
-        <section class="demo-block" aria-labelledby="strip-title">
-          <h2 id="strip-title" class="demo-h2">{{ t().overview.strip }}</h2>
-          <lc-state-strip [segments]="nights()" [stateLabels]="kit().states" [ariaLabel]="t().overview.strip" />
-          <div class="demo-row">
-            <lc-status-dot tone="run" [label]="lang.lang() === 'de' ? 'Läuft' : 'Running'" />
-            <span [lcTooltip]="t().overview.infoTip" tabindex="0" class="demo-muted">{{ lang.text(projects[0].name) }}</span>
-          </div>
-        </section>
-      </div>
+      <section class="demo-block" aria-labelledby="months-title">
+        <h2 id="months-title" class="demo-h2">{{ t().overview.invoicesMonths }}</h2>
+        <lc-month-grid [year]="2026" [months]="invoiceMonths()" [stateLabels]="monthLabels()" [locale]="lang.locale()" [ariaLabel]="t().overview.invoicesMonths" />
+      </section>
 
       <section class="demo-block" aria-labelledby="calendar-title">
         <h2 id="calendar-title" class="demo-h2">{{ t().overview.calendar }}</h2>
@@ -237,10 +276,14 @@ export class OverviewPage {
   protected readonly t = this.lang.t;
   protected readonly kit = this.lang.kit;
   private readonly router = inject(Router);
+  private readonly toasts = inject(ToastService);
   protected readonly me = me;
   protected readonly projects = projects;
   protected readonly tasks = tasks;
   protected readonly budgetTotalMinor = budgetTotalMinor;
+  protected readonly costsTotalMinor = costsTotalMinor;
+  /** Costs so far in percent of all budgets. */
+  protected readonly budgetShare = Math.round((100 * costsTotalMinor) / budgetTotalMinor);
   protected readonly openInvoices = invoices.filter((i) => i.status === 'open' || i.status === 'overdue').length;
   protected readonly openTasks = tasks.filter((x) => x.status !== 'done').length;
   protected readonly openTickets = tickets.filter((x) => x.status !== 'solved').length;
@@ -310,8 +353,20 @@ export class OverviewPage {
   );
 
   protected readonly budgetBars = computed(() =>
-    projects.map((p) => ({ label: this.lang.text(p.name), value: p.budgetMinor / 100, valueText: this.money(p.budgetMinor) })),
+    projects.map((p) => ({ label: this.lang.text(p.name), value: costsMinor(p) / 100, target: p.budgetMinor / 100, noValue: p.status === 'proposal' })),
   );
+
+  /** "€140,005 of €308,600". */
+  protected readonly budgetLine = computed(() => {
+    const euro = this.wholeEuro();
+    return this.t().overview.ofBudget.replace('{costs}', euro(costsTotalMinor / 100)).replace('{budget}', euro(budgetTotalMinor / 100));
+  });
+
+  /** Whole euros for the charts. */
+  protected readonly wholeEuro = computed(() => {
+    const format = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    return (value: number) => format.format(value);
+  });
 
   protected readonly costLegends = computed(() => costCentres.map((c) => ({ label: this.lang.text(c) })));
 
@@ -413,8 +468,9 @@ export class OverviewPage {
       .replace('{last}', format(data[data.length - 1]));
   }
 
-  protected money(minor: number): string {
-    return new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR' }).format(minor / 100);
+  /** Answers the suggested site visit. */
+  protected answer(works: boolean): void {
+    this.toasts.show({ message: works ? this.t().overview.visitYesDone : this.t().overview.visitOtherDone, variant: 'success' });
   }
 
   protected go(path: string): void {

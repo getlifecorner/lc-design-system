@@ -43,6 +43,12 @@ import { ColorPickerComponent } from './color-picker/color-picker.component';
 import { FilterBarComponent } from './filter-bar/filter-bar.component';
 import { MoneyComponent } from './money/money.component';
 import { CheckboxGroupComponent } from './checkbox/checkbox-group.component';
+import { AssignmentComponent } from './assignment/assignment.component';
+import { BarChartComponent } from './bar-chart/bar-chart.component';
+import { PageLayoutComponent } from './page-layout/page-layout.component';
+import { TargetBarComponent } from './target-bar/target-bar.component';
+import { TermBandComponent } from './term-band/term-band.component';
+import { TermScaleComponent } from './term-band/term-scale.component';
 import { computedName } from '../testing/axe-jsdom';
 
 /**
@@ -222,24 +228,25 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.lc-drp__clear')).toBe('Clear');
     (f.nativeElement.querySelector('.lc-drp__trigger, button') as HTMLButtonElement).click();
     f.detectChanges();
-    const navs = [...f.nativeElement.querySelectorAll('.lc-drp__nav')] as HTMLElement[];
+    // Since 3.65 the panel opens in the CDK overlay.
+    const navs = [...overlay().querySelectorAll('.lc-drp__nav')] as HTMLElement[];
     expect(navs.map((n) => n.getAttribute('aria-label'))).toEqual(['Previous month', 'Next month']);
     set(f, { clearAriaLabel: 'Zurücksetzen', previousMonthAriaLabel: 'Vorheriger Monat', nextMonthAriaLabel: 'Nächster Monat' });
     expect(attr(f.nativeElement, '.lc-drp__clear')).toBe('Zurücksetzen');
-    expect([...f.nativeElement.querySelectorAll('.lc-drp__nav')].map((n) => (n as HTMLElement).getAttribute('aria-label'))).toEqual([
+    expect([...overlay().querySelectorAll('.lc-drp__nav')].map((n) => (n as HTMLElement).getAttribute('aria-label'))).toEqual([
       'Vorheriger Monat',
       'Nächster Monat',
     ]);
     // 3.64 (089 review r3 A-2): the hint under the calendar, for the start and then the end date.
-    const day = () => f.nativeElement.querySelector('.lc-drp__day:not(.lc-drp__day--outside)') as HTMLButtonElement;
-    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Select start date');
+    const day = () => overlay().querySelector('.lc-drp__day:not(.lc-drp__day--outside)') as HTMLButtonElement;
+    expect(text(overlay(), '.lc-drp__hint')).toBe('Select start date');
     set(f, { selectStartLabel: 'Startdatum wählen' });
-    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Startdatum wählen');
+    expect(text(overlay(), '.lc-drp__hint')).toBe('Startdatum wählen');
     day().click();
     f.detectChanges();
-    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Select end date');
+    expect(text(overlay(), '.lc-drp__hint')).toBe('Select end date');
     set(f, { selectEndLabel: 'Enddatum wählen' });
-    expect(text(f.nativeElement, '.lc-drp__hint')).toBe('Enddatum wählen');
+    expect(text(overlay(), '.lc-drp__hint')).toBe('Enddatum wählen');
   });
 
   describe('lc-datepicker', () => {
@@ -604,6 +611,17 @@ describe('Translatable labels (i18n)', () => {
     expect(asked).toEqual(['Enter URL:', 'Adresse des Links (URL):']);
   });
 
+  it('lc-rich-text-editor: imagePromptLabel is the text of the image dialog (3.65)', () => {
+    const f = create(RichTextEditorComponent, { toolbar: { actions: ['image'] satisfies ToolbarAction[] } });
+    const asked = jest.spyOn(window, 'prompt').mockReturnValue(null);
+    const image = f.nativeElement.querySelector('.lc-rich-text-editor__toolbar-btn') as HTMLButtonElement;
+    image.click();
+    set(f, { imagePromptLabel: 'Bildadresse eingeben:' });
+    image.click();
+    expect(asked.mock.calls.map(([message]) => message)).toEqual(['Enter image URL:', 'Bildadresse eingeben:']);
+    asked.mockRestore();
+  });
+
   it('lc-rich-text-editor: insertTexts, per action, with the English text as fallback (3.64)', () => {
     const actions: ToolbarAction[] = [
       'bold', 'italic', 'underline', 'strikethrough', 'h1', 'h2', 'h3', 'ul', 'ol', 'blockquote', 'code', 'codeblock', 'link', 'image', 'hr',
@@ -787,5 +805,114 @@ describe('Translatable labels (i18n)', () => {
     expect(computedName(f.nativeElement, fieldset)).toBe('Rollen required');
     set(f, { requiredAriaLabel: 'Pflichtfeld' });
     expect(computedName(f.nativeElement, fieldset)).toBe('Rollen Pflichtfeld');
+  });
+
+  it('lc-page-layout: regionLabel, unset by default (3.65)', () => {
+    const f = create(PageLayoutComponent);
+    const body = () => f.nativeElement.querySelector('.lc-page-layout__body') as HTMLElement;
+    expect([body().getAttribute('role'), body().getAttribute('aria-label')]).toEqual([null, null]);
+    set(f, { regionLabel: 'Projektdetails' });
+    expect([body().getAttribute('role'), computedName(f.nativeElement, body())]).toEqual(['region', 'Projektdetails']);
+  });
+
+  it('lc-assignment: poolLabel, slotsLabel and labels (3.65)', () => {
+    const f = create(AssignmentComponent, {
+      slots: [{ key: 'title', label: 'Titel', required: true }],
+      items: [{ key: 'a', label: 'Aufgabe' }],
+      searchFrom: 1,
+    });
+    const el = f.nativeElement as HTMLElement;
+    const headings = () => [...el.querySelectorAll('.lc-assignment__heading')].map((h) => h.textContent?.trim());
+    const texts = () => [
+      text(el, '.lc-assignment__hint'),
+      text(el, '.lc-assignment__required'),
+      attr(el, '.lc-assignment__search'),
+      attr(el, '.lc-assignment__search', 'placeholder'),
+    ];
+    expect(headings()).toEqual(['Items', 'Slots']);
+    expect(texts()).toEqual(['Drag an item onto a slot, or select an item and then a slot.', 'Required', 'Search items', 'Search items']);
+    expect(el.textContent).toContain('Drop or choose an item');
+    set(f, {
+      poolLabel: 'Elemente',
+      slotsLabel: 'Felder',
+      // A part of the texts: the others stay English.
+      labels: { required: 'Pflicht', search: 'Elemente suchen', placeholder: 'Element ablegen oder wählen' },
+    });
+    expect(headings()).toEqual(['Elemente', 'Felder']);
+    expect(texts()).toEqual(['Drag an item onto a slot, or select an item and then a slot.', 'Pflicht', 'Elemente suchen', 'Elemente suchen']);
+    expect(el.textContent).toContain('Element ablegen oder wählen');
+  });
+
+  it('lc-target-bar: valueLabel, forecastLabel, targetLabel, emptyText (3.65)', () => {
+    const f = create(TargetBarComponent, { value: 60, forecast: 104, target: 100 });
+    const name = () => attr(f.nativeElement, '[role="img"]');
+    expect(name()).toBe('Actual 60, forecast 104, target 100');
+    expect(f.componentInstance.emptyText()).toBe('No data');
+    set(f, { valueLabel: 'Ist', forecastLabel: 'Prognose', targetLabel: 'Ziel', emptyText: 'Keine Daten' });
+    expect(name()).toBe('Ist 60, Prognose 104, Ziel 100');
+    set(f, { value: undefined, forecast: undefined, target: undefined });
+    expect(name()).toBe('Keine Daten');
+  });
+
+  it('lc-bar-chart: chartLabel, noDataLabel, unnamedBarLabel, targetLabel, noValueLabel, valueLegend, targetLegend (3.65)', () => {
+    const f = create(BarChartComponent, {
+      data: [
+        { label: 'Okt', value: 12, target: 10 },
+        { label: 'Nov', value: 0, target: 11, noValue: true },
+        { value: 7 },
+      ],
+      showLegend: true,
+    });
+    const name = () => attr(f.nativeElement, 'svg[role="img"]') ?? '';
+    const legend = () => (f.nativeElement as HTMLElement).textContent ?? '';
+    expect(name()).toBe('Bar chart: Okt 12, target 10, Nov no value, target 11, Bar 3 7');
+    expect(legend()).toContain('Value');
+    expect(legend()).toContain('Target');
+    set(f, { chartLabel: 'Balkendiagramm', noDataLabel: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan', noValueLabel: 'kein Wert', valueLegend: 'Ist', targetLegend: 'Plan' });
+    expect(name()).toBe('Balkendiagramm: Okt 12, Plan 10, Nov kein Wert, Plan 11, Balken 3 7');
+    expect(legend()).not.toMatch(/Value|Target/);
+    set(f, { data: [] });
+    expect(name()).toBe('Balkendiagramm: keine Daten');
+  });
+
+  it('lc-term-band: locale and labels (3.65)', () => {
+    const f = create(TermBandComponent, {
+      scaleStart: '2026-10-01',
+      scaleEnd: '2028-03-31',
+      start: '2025-03-01',
+      end: '2027-02-28',
+      today: '2026-11-17',
+      markers: [{ date: '2026-11-30', label: 'Kündigung bis' }],
+      locale: 'en-GB',
+    });
+    const name = () => attr(f.nativeElement, '[role="img"]');
+    expect(name()).toBe(
+      'Term 1 Mar 2025 to 28 Feb 2027, starts before the period shown; Kündigung bis 30 Nov 2026; today 17 Nov 2026, within the term'
+    );
+    set(f, {
+      locale: 'de-DE',
+      labels: {
+        range: 'Laufzeit {start} bis {end}',
+        startsBefore: 'beginnt vor dem gezeigten Zeitraum',
+        today: 'heute {date}, {place}',
+        todayWithin: 'innerhalb der Laufzeit',
+      },
+    });
+    expect(name()).toBe(
+      'Laufzeit 1. März 2025 bis 28. Feb. 2027, beginnt vor dem gezeigten Zeitraum; Kündigung bis 30. Nov. 2026; heute 17. Nov. 2026, innerhalb der Laufzeit'
+    );
+    set(f, { start: undefined, end: undefined, markers: [], today: null });
+    expect(name()).toBe('No term');
+    set(f, { labels: { noTerm: 'Keine Laufzeit' } });
+    expect(name()).toBe('Keine Laufzeit');
+  });
+
+  it('lc-term-scale: locale and quarterLabel (3.65)', () => {
+    const f = create(TermScaleComponent, { scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: null, locale: 'de-DE' });
+    const labels = () => [...(f.nativeElement as HTMLElement).querySelectorAll('.lc-term-scale__label')].map((l) => l.textContent ?? '');
+    expect(labels().some((l) => l === 'Q2')).toBe(true);
+    set(f, { quarterLabel: '{n}. Quartal' });
+    expect(labels().some((l) => l === '2. Quartal')).toBe(true);
+    expect(labels().some((l) => l.startsWith('Q'))).toBe(false);
   });
 });

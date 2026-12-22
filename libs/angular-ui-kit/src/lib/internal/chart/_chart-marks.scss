@@ -1,0 +1,75 @@
+// Marks of values on one scale (3.65): lc-target-bar, the bar column of
+// lc-table, lc-term-band and the target ticks of lc-bar-chart. SVG drawings
+// with percent attributes (chart-marks.ts); nothing moves, so there is no
+// transition to switch off for reduced motion.
+//
+// Every tone is at least 3:1 on the surfaces, the track and the row grounds of
+// both themes (theme-contrast.spec.ts, "marks on one scale").
+
+$tones: (
+  'primary': var(--color-primary-500),
+  'secondary': var(--color-secondary-graphic),
+  'success': var(--color-on-success-subtle),
+  'warning': var(--color-on-warning-subtle),
+  'error': var(--color-on-error-subtle),
+  'info': var(--color-on-info-subtle),
+  'neutral': var(--color-neutral-graphic),
+);
+
+/// `#{$selector}--<tone>`: the tone as `fill`, and as `color` for a stroke in
+/// `currentColor`. Forced colours: `Highlight`.
+@mixin tones($selector) {
+  @each $name, $value in $tones {
+    #{$selector}--#{$name} {
+      color: $value;
+      fill: $value;
+    }
+  }
+
+  @media (forced-colors: active) {
+    @each $name, $value in $tones {
+      #{$selector}--#{$name} {
+        color: Highlight;
+        fill: Highlight;
+      }
+    }
+  }
+}
+
+/// The halo of a mark that lies on a tone: 1.5 px in the colour of the ground.
+/// Directly on a tone a tick has only 1.4:1 to 4.1:1; with the halo it borders
+/// on the surface.
+@mixin halo($ground: var(--color-surface)) {
+  stroke: $ground;
+  stroke-width: 3px;
+  paint-order: stroke;
+
+  @media (forced-colors: active) {
+    stroke: Canvas;
+  }
+}
+
+/// A line in the text colour that marks one position: target, today.
+@mixin tick {
+  @include line;
+  @include halo;
+}
+
+/// A mark in the text colour without a halo.
+@mixin line($ink: var(--color-text-primary)) {
+  fill: $ink;
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+  }
+}
+
+/// On the drawing itself: keeps the system colours set by the mixins above.
+@mixin drawing {
+  display: block;
+  overflow: visible;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,40 @@
+<!-- One image. Every position is a percentage: final in the server HTML. No inline style (CSP). -->
+<div class="lc-term-band" role="img" [attr.aria-label]="name()">
+  <svg class="lc-term-band__plot" width="100%" height="16" aria-hidden="true" focusable="false">
+    <rect class="lc-term-band__base" y="7.5" width="100%" height="1" />
+    @if (drawing(); as d) {
+      <g [attr.class]="'lc-term-band__tone--' + tone()">
+        @if (d.term; as term) {
+          <rect class="lc-term-band__term" [attr.x]="term.x" y="4" [attr.width]="term.width" height="8" rx="1" />
+        }
+        @if (d.tipStart) {
+          <svg class="lc-term-band__at" x="0" y="8"><path class="lc-term-band__tip" d="M.5-4L-6 0L.5 4Z" /></svg>
+        }
+        @if (d.tipEnd) {
+          <svg class="lc-term-band__at" x="100%" y="8"><path class="lc-term-band__tip" d="M-.5-4L6 0L-.5 4Z" /></svg>
+        }
+      </g>
+      @if (d.today) {
+        <rect class="lc-term-band__today" [attr.x]="d.today" width="2" height="16" />
+      }
+      @for (marker of d.markers; track $index) {
+        <svg class="lc-term-band__at" [attr.x]="marker.x" y="8">
+          <path [attr.class]="'lc-term-band__marker lc-term-band__tone--' + marker.tone" [attr.d]="marker.path" />
+        </svg>
+      }
+    }
+  </svg>
+</div>
+@if (showLegend() && dates().length) {
+  <!-- Everything here is in the image's name, too. -->
+  <div class="lc-term-band__legend" aria-hidden="true">
+    @for (marker of dates(); track $index) {
+      <span class="lc-term-band__legend-item">
+        <svg class="lc-term-band__legend-glyph" width="12" height="12" viewBox="-6 -6 12 12" focusable="false">
+          <path [attr.class]="'lc-term-band__marker lc-term-band__tone--' + marker.tone" [attr.d]="marker.path" />
+        </svg>
+        <span>{{ marker.text }}</span>
+      </span>
+    }
+  </div>
+}

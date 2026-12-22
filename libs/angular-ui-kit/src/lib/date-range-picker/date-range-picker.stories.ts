@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
+import { ButtonComponent } from '../button/button.component';
+import { DrawerComponent } from '../drawer/drawer.component';
+import { ModalComponent } from '../modal/modal.component';
 import { DateRangePickerComponent } from './date-range-picker.component';
 
 const meta: Meta<DateRangePickerComponent> = {
@@ -18,7 +21,8 @@ Date range picker with a calendar dropdown for selecting start and end dates.
 - Min/max date constraints
 - Automatic date swap when end date precedes start date
 - Localised dates, month title and weekday headers via \`locale\` (default \`de-DE\`, Monday-first grid); every built-in text is a label input
-- Since 3.64: below 1024 px the panel's days and month arrows are 44 px targets (the panel is up to 334 px wide, 280 px from 1024 px); where the field leaves too little room, the panel opens further left, 8 px from the page's edge
+- Since 3.64: below 1024 px the panel's days and month arrows are 44 px targets (the panel is up to 334 px wide, 280 px from 1024 px)
+- Since 3.65: the panel opens in the overlay layer, as \`lc-datepicker\`'s: a dialog's body, a drawer or a scroll box no longer cuts it, it keeps 8 px to the window's edges and opens upwards without room below; the first click outside only closes it
 - Keyboard: trigger is a real button, Escape closes, focus lands on the calendar and returns to the trigger
 - ControlValueAccessor for Angular reactive forms
 - Disabled state support
@@ -133,5 +137,87 @@ export const NoLabel: Story = {
   },
   args: {
     placeholder: 'Pick dates…',
+  },
+};
+
+const GERMAN_TEXTS = `
+          placeholder="Von – bis wählen"
+          locale="de-DE"
+          clearAriaLabel="Zeitraum löschen"
+          previousMonthAriaLabel="Vorheriger Monat"
+          nextMonthAriaLabel="Nächster Monat"
+          selectStartLabel="Startdatum wählen"
+          selectEndLabel="Enddatum wählen"`;
+
+/** Opens the picker once the dialog or the drawer around it is in place. */
+const openPicker = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  document.querySelector<HTMLButtonElement>('.lc-drp__trigger')?.click();
+};
+
+/** Since 3.65: the panel opens over a dialog that is lower than the calendar. */
+export const InShortDialog: Story = {
+  name: 'In Short Dialog',
+  parameters: {
+    docs: {
+      story: { inline: false, height: '620px' },
+      description: {
+        story:
+          'A dialog with one field: its body is far lower than the calendar. Since 3.65 the panel opens in the overlay layer above the dialog, complete and without scrolling the body. Escape or a click outside closes the calendar first; the dialog stays open.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [DateRangePickerComponent, FormsModule, ModalComponent, ButtonComponent] },
+    props: { open: false, november: { start: new Date(2026, 10, 9), end: new Date(2026, 10, 20) } },
+    template: `
+      <div lang="de">
+        <lc-button variant="outline" size="lg" (clicked)="open = true">Pflegezeitraum ändern</lc-button>
+        <lc-modal [open]="open" (openChange)="open = $event" size="sm" ariaLabel="Pflegezeitraum" closeAriaLabel="Schließen">
+          <div slot="header"><h2 style="margin: 0;">Pflegezeitraum</h2></div>
+          <lc-date-range-picker label="Zeitraum"${GERMAN_TEXTS}
+            [ngModel]="november"
+          ></lc-date-range-picker>
+        </lc-modal>
+      </div>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+    await openPicker();
+  },
+};
+
+/** Since 3.65: the panel opens over a drawer and stays inside the window. */
+export const InDrawer: Story = {
+  name: 'In Drawer',
+  parameters: {
+    docs: {
+      story: { inline: false, height: '620px' },
+      description: {
+        story:
+          'A field near the end edge of a drawer. The panel is not cut by the drawer; where the window leaves too little room on one side, it moves inward and keeps 8 px to the edge.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [DateRangePickerComponent, FormsModule, DrawerComponent, ButtonComponent] },
+    props: { open: false, november: { start: new Date(2026, 10, 9), end: new Date(2026, 10, 20) } },
+    template: `
+      <div lang="de">
+        <lc-button variant="outline" size="lg" (clicked)="open = true">Rechnungen filtern</lc-button>
+        <lc-drawer [open]="open" (closed)="open = false" size="sm" heading="Rechnungen filtern" closeAriaLabel="Schließen">
+          <div style="padding: 16px 20px;">
+            <lc-date-range-picker label="Rechnungsdatum"${GERMAN_TEXTS}
+              [ngModel]="november"
+            ></lc-date-range-picker>
+          </div>
+        </lc-drawer>
+      </div>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+    await openPicker();
   },
 };

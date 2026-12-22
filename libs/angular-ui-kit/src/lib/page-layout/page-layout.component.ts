@@ -68,8 +68,20 @@ export class PageLayoutComponent {
    * correct both for long page content and for children like `<lc-chat>` that
    * fit the body exactly (no scrollbar appears in that case). Set `false` for
    * full-bleed bodies that must never scroll (e.g. a map).
+   *
+   * Since 3.65 a scrolling body is a keyboard stop, so that the arrow and Page
+   * keys scroll it also when it holds nothing focusable. Name it with `regionLabel`.
+   * @default true
    */
   scrollBody = input<boolean>(true);
+
+  /**
+   * Name of the scrolling body for assistive technology (since 3.65), for
+   * example "Project details". With a name the body is a region; it is a
+   * keyboard stop in either case, so that arrow keys scroll it.
+   * @default undefined
+   */
+  regionLabel = input<string | undefined>(undefined);
 
   /** Add density-aware padding to the body. Off by default so embedded components keep their own padding. */
   padded = input<boolean>(false);

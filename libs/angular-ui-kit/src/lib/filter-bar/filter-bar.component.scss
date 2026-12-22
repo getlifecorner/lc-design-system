@@ -95,3 +95,13 @@
     outline-color: Highlight;
   }
 }
+
+// Since 3.65: below 1024 px a toggle is at least 44 × 44 px (37 high, `sm` 30
+// before). It grows, because the group clips a hit layer.
+@media (max-width: 1023.98px) {
+  .lc-filter-bar__toggle-btn {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
+import { AssignmentComponent, type AssignmentItem, type AssignmentSlot, type AssignmentValue } from '@lifecorner/angular-ui-kit/assignment';
 import { AvatarComponent } from '@lifecorner/angular-ui-kit/avatar';
 import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
@@ -20,9 +21,13 @@ import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SplitButtonComponent } from '@lifecorner/angular-ui-kit/split-button';
 import { StepperComponent, type StepperStep } from '@lifecorner/angular-ui-kit/stepper';
-import { TableCellDirective, TableComponent, type TableColumn } from '@lifecorner/angular-ui-kit/table';
+import { TableCellDirective, TableComponent, TableHeadDirective, type TableBarTone, type TableColumn } from '@lifecorner/angular-ui-kit/table';
+import { TargetBarComponent } from '@lifecorner/angular-ui-kit/target-bar';
+import { TermBandComponent, TermScaleComponent, type TermMarker } from '@lifecorner/angular-ui-kit/term-band';
+import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import { ToolbarComponent } from '@lifecorner/angular-ui-kit/toolbar';
 import {
+  costCentreList,
   customerById,
   customers,
   extreme,
@@ -30,8 +35,10 @@ import {
   personByName,
   projectStatus,
   projects,
+  taskImport,
   taskStatus,
   tasks,
+  type CostCentre,
   type Project,
   type ProjectStatus,
   type TaskStatus,
@@ -50,6 +57,13 @@ interface Row extends Record<string, unknown> {
   readonly due: string;
 }
 
+/** One row of the cost centre table. */
+interface CentreRow extends Omit<CostCentre, 'name'>, Record<string, unknown> {
+  readonly name: string;
+  readonly variance: number;
+  readonly markers: TermMarker[];
+}
+
 const STATUS_BADGE: Readonly<Record<ProjectStatus, BadgeVariant>> = {
   progress: 'primary',
   planning: 'info',
@@ -66,6 +80,7 @@ const PAGE_SIZE = 4;
   imports: [
     RouterLink,
     AppPageComponent,
+    AssignmentComponent,
     AvatarComponent,
     BadgeComponent,
     ButtonComponent,
@@ -87,12 +102,16 @@ const PAGE_SIZE = 4;
     StepperComponent,
     TableCellDirective,
     TableComponent,
+    TableHeadDirective,
+    TargetBarComponent,
+    TermBandComponent,
+    TermScaleComponent,
     ToolbarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-app-page contentWidth="wide">
-      <lc-page-header [title]="t().projects.title" [subtitle]="t().projects.lead">
+      <lc-page-header size="title-compact" [noPaddingX]="true" [title]="t().projects.title" [subtitle]="t().projects.lead">
         <lc-split-button
           slot="actions"
           variant="primary"
@@ -191,6 +210,54 @@ const PAGE_SIZE = 4;
         <h2 id="board-title" class="demo-h2">{{ t().projects.board }}</h2>
         <lc-kanban-board [columns]="board()" [showCardCount]="true" [emptyColumnLabel]="kit().board.empty" (cardMoved)="move($event)" />
       </section>
+
+      <section class="demo-block" page-wide aria-labelledby="centres-title">
+        <h2 id="centres-title" class="demo-h2">{{ t().projects.centres }}</h2>
+        <div class="demo-centres" data-density="compact">
+          <lc-table [columns]="centreColumns()" [data]="centreRows()" [caption]="t().projects.centresCaption" [showCaption]="false" headStyle="sentence" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending">
+            <ng-template lcTableCell="actual" let-row>
+              @let c = asCentre(row);
+              <lc-target-bar
+                class="demo-centres__bar"
+                size="sm"
+                [value]="c.actual"
+                [forecast]="c.forecast"
+                [target]="c.budget"
+                [max]="150000"
+                [forecastTone]="c.forecast > c.budget ? 'warning' : undefined"
+                [formatValue]="euro()"
+                [valueLabel]="kit().targetBar.value"
+                [forecastLabel]="kit().targetBar.forecast"
+                [targetLabel]="kit().targetBar.target"
+              />
+            </ng-template>
+            <ng-template lcTableHead="term">
+              <lc-term-scale [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="lang.locale()" />
+            </ng-template>
+            <ng-template lcTableCell="term" let-row>
+              @let c = asCentre(row);
+              <lc-term-band [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="lang.locale()" [labels]="kit().termBand" [start]="c.start" [end]="c.end" [markers]="c.markers" />
+            </ng-template>
+          </lc-table>
+        </div>
+      </section>
+
+      <section class="demo-block" page-wide aria-labelledby="import-title">
+        <h2 id="import-title" class="demo-h2">{{ t().projects.taskImport }}</h2>
+        <p class="demo-muted">{{ t().projects.taskImportText }}</p>
+        <lc-assignment
+          [items]="importColumns()"
+          [slots]="importFields()"
+          [(value)]="assignment"
+          [invalidSlots]="missingFields()"
+          [poolLabel]="t().projects.columns"
+          [slotsLabel]="t().projects.fields"
+          [labels]="kit().assignment"
+        />
+        <div class="demo-row">
+          <lc-button variant="primary" size="md" hitArea="touch" (clicked)="startImport()">{{ t().projects.startImport }}</lc-button>
+        </div>
+      </section>
     </lc-app-page>
 
     <lc-drawer [open]="filtersOpen()" position="right" size="sm" [heading]="t().projects.filters" [closeAriaLabel]="t().projects.cancel" (closed)="filtersOpen.set(false)">
@@ -201,7 +268,7 @@ const PAGE_SIZE = 4;
     <lc-modal [open]="stepperOpen()" size="md" [ariaLabel]="t().projects.stepper" [closeAriaLabel]="t().projects.cancel" (openChange)="stepperOpen.set($event)">
       <h2 slot="header" class="demo-modal-title">{{ t().projects.stepper }}</h2>
       <div slot="body">
-        <lc-stepper orientation="vertical" [steps]="steps()" [(activeStep)]="step" [stepAriaLabel]="kit().stepper.step" />
+        <lc-stepper [steps]="steps()" [(activeStep)]="step" [stepAriaLabel]="kit().stepper.step" />
         <div class="demo-step-body">
           @switch (step()) {
             @case (0) {
@@ -228,6 +295,7 @@ export class ProjectsPage {
   protected readonly t = this.lang.t;
   protected readonly kit = this.lang.kit;
   private readonly router = inject(Router);
+  private readonly toasts = inject(ToastService);
   protected readonly statusText = projectStatus;
   protected readonly customers = customers;
   protected readonly projects = projects;
@@ -315,7 +383,7 @@ export class ProjectsPage {
   protected readonly columns = computed<TableColumn[]>(() => {
     const t = this.t().projects;
     return [
-      { key: 'name', label: t.name, sortable: true },
+      { key: 'name', label: t.name, sortable: true, sticky: 'start', width: '180px' },
       { key: 'customer', label: t.customer },
       { key: 'lead', label: t.lead_ },
       { key: 'status', label: t.status },
@@ -325,6 +393,68 @@ export class ProjectsPage {
       { key: 'actions', label: t.actions, align: 'end' },
     ];
   });
+
+  // --- Cost centres: one time scale for the bands and the head (October 2026 to March 2028) ---
+
+  protected readonly scaleStart = '2026-10-01';
+  protected readonly scaleEnd = '2028-03-31';
+  protected readonly today = '2026-11-17';
+
+  /** Whole euros. */
+  protected readonly euro = computed(() => {
+    const format = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    return (value: number) => format.format(value);
+  });
+
+  protected readonly centreRows = computed<CentreRow[]>(() =>
+    costCentreList.map((c) => ({
+      ...c,
+      name: this.lang.text(c.name),
+      variance: c.forecast - c.budget,
+      markers: c.notice ? [{ date: c.notice, label: this.t().projects.notice }] : [],
+    })),
+  );
+
+  protected readonly centreColumns = computed<TableColumn[]>(() => {
+    const t = this.t().projects;
+    const euro = this.euro();
+    const signed = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+    const tone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'secondary');
+    return [
+      { key: 'name', label: t.centre, sticky: 'start', sortable: true },
+      { key: 'budget', label: t.budget, align: 'end', sortable: true, formatter: (value) => euro(Number(value)) },
+      { key: 'actual', label: t.actual, width: '200px' },
+      { key: 'variance', label: t.variance, align: 'end', sortable: true, width: '200px', bar: { diverging: true, tone, formatValue: (value) => signed.format(value).replace('-', '\u2212') } },
+      { key: 'term', label: t.term, width: '232px' },
+      { key: 'notice', label: t.notice, cellStyle: { whiteSpace: 'nowrap' }, formatter: (value) => (value ? this.date(String(value)) : '–') },
+    ];
+  });
+
+  // --- Import: which column of the list fills which field ---
+
+  protected readonly assignment = signal<AssignmentValue>({ title: 'title', person: 'responsible' });
+  private readonly importTried = signal(false);
+
+  protected readonly importColumns = computed<AssignmentItem[]>(() =>
+    taskImport.columns.map((c) => ({ key: c.key, label: this.lang.text(c.label), sample: this.lang.text(c.sample) })),
+  );
+
+  protected readonly importFields = computed<AssignmentSlot[]>(() =>
+    taskImport.fields.map((f) => ({ key: f.key, label: this.lang.text(f.label), required: f.required, description: f.description && this.lang.text(f.description) })),
+  );
+
+  /** After the first try, the required fields without a column. */
+  protected readonly missingFields = computed<Record<string, string>>(() => {
+    if (!this.importTried()) return {};
+    const value = this.assignment();
+    return Object.fromEntries(taskImport.fields.filter((f) => f.required && !value[f.key]).map((f) => [f.key, this.t().projects.missing]));
+  });
+
+  protected startImport(): void {
+    this.importTried.set(true);
+    if (Object.keys(this.missingFields()).length) return;
+    this.toasts.show({ message: this.t().projects.imported, variant: 'success' });
+  }
 
   protected readonly rowMenu = computed<MenuItem[]>(() => [
     { id: 'open', label: this.t().projects.open, icon: 'arrow-right' },
@@ -366,6 +496,10 @@ export class ProjectsPage {
 
   protected asRow(row: Record<string, unknown>): Row {
     return row as Row;
+  }
+
+  protected asCentre(row: Record<string, unknown>): CentreRow {
+    return row as CentreRow;
   }
 
   protected badge(status: ProjectStatus): BadgeVariant {

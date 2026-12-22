@@ -6,6 +6,7 @@
     [attr.role]="interactive() ? 'group' : 'img'"
     [attr.aria-label]="effectiveAriaLabel()"
     class="lc-scatter-plot__svg"
+    [style.--_text-scale]="textScale() === 1 ? null : textScale()"
   >
     <title>{{ effectiveAriaLabel() }}</title>
 
@@ -45,7 +46,7 @@
                the bottom padding, so the two never overlap. -->
           <text
             [attr.x]="line.x"
-            [attr.y]="plotArea().y + plotArea().h + 14"
+            [attr.y]="plotArea().y + plotArea().h + 14 * textScale()"
             text-anchor="middle"
             class="lc-scatter-plot__label"
           >{{ line.label }}</text>
@@ -61,7 +62,7 @@
         <text [attr.x]="plotArea().x + plotArea().w / 2" [attr.y]="height() - 3" text-anchor="middle" class="lc-scatter-plot__axis-label">{{ xAxisLabel() }}</text>
       }
       @if (yAxisLabel()) {
-        <text [attr.x]="12" [attr.y]="plotArea().y + plotArea().h / 2" text-anchor="middle" [attr.transform]="'rotate(-90, 12, ' + (plotArea().y + plotArea().h / 2) + ')'" class="lc-scatter-plot__axis-label">{{ yAxisLabel() }}</text>
+        <text [attr.x]="12 * textScale()" [attr.y]="plotArea().y + plotArea().h / 2" text-anchor="middle" [attr.transform]="'rotate(-90, ' + 12 * textScale() + ', ' + (plotArea().y + plotArea().h / 2) + ')'" class="lc-scatter-plot__axis-label">{{ yAxisLabel() }}</text>
       }
     </g>
 
@@ -96,13 +97,13 @@
           [attr.x]="hp.sx - hp.w / 2"
           [attr.y]="hp.ty"
           [attr.width]="hp.w"
-          [attr.height]="tooltipH"
+          [attr.height]="tooltipH()"
           rx="4"
           class="lc-scatter-plot__tooltip-bg"
         />
         <text
           [attr.x]="hp.sx"
-          [attr.y]="hp.ty + tooltipH / 2"
+          [attr.y]="hp.ty + tooltipH() / 2"
           text-anchor="middle"
           dominant-baseline="central"
           class="lc-scatter-plot__tooltip-text"

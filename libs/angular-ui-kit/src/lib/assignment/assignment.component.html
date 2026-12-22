@@ -1,0 +1,186 @@
+<div class="lc-assignment lc-assignment--{{ size() }}" [class.lc-assignment--sticky]="stickyPool()" [class.lc-assignment--active]="active()">
+  <!-- The name is no heading element: the page knows its outline, the component doesn't. -->
+  <div
+    #pool
+    class="lc-assignment__pool"
+    [class.lc-assignment__pool--target]="drag()?.from"
+    [class.lc-assignment__pool--over]="drag()?.over === 'pool'"
+    role="group"
+    [attr.aria-labelledby]="uid + '-pool'"
+    [attr.aria-describedby]="uid + '-hint'"
+  >
+    <div class="lc-assignment__heading" [id]="uid + '-pool'">{{ poolLabel() }}</div>
+    <!-- Both hints share one cell, so the pool keeps its height while an item is picked. -->
+    <div class="lc-assignment__hint" [id]="uid + '-hint'">
+      <span [class.lc-assignment__hint-rest--off]="active()">{{ texts().poolHint }}</span>
+      @if (pickedHint(); as hint) {
+        <span>{{ hint }}</span>
+      }
+    </div>
+
+    @if (searchable()) {
+      <div class="lc-assignment__search-field">
+        <lc-icon class="lc-assignment__search-icon" name="search" size="xs" [decorative]="true" />
+        <input
+          type="search"
+          class="lc-assignment__search"
+          autocomplete="off"
+          [placeholder]="texts().search"
+          [attr.aria-label]="texts().search"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+      </div>
+    }
+
+    @if (poolItems(); as entries) {
+      @if (entries.length) {
+        <ul class="lc-assignment__items" role="list" [attr.aria-labelledby]="uid + '-pool'">
+          @for (entry of entries; track entry.item.key) {
+            <li class="lc-assignment__entry">
+              <button
+                type="button"
+                class="lc-assignment__item"
+                [class.lc-assignment__item--sample]="entry.item.sample"
+                [class.lc-assignment__item--picked]="entry.picked"
+                [class.lc-assignment__item--dragged]="entry.dragged"
+                [attr.data-item-key]="entry.item.key"
+                [attr.aria-pressed]="entry.picked"
+                [attr.tabindex]="entry.stop ? 0 : -1"
+                (focus)="onItemFocus(entry.item.key)"
+                (click)="onItemClick(entry.item, $event)"
+                (keydown)="onListKey($event, '.lc-assignment__item')"
+                (pointerdown)="onItemPress(entry.item, $event)"
+              >
+                <span class="lc-assignment__mark" aria-hidden="true">
+                  @if (entry.picked) {
+                    <lc-icon name="check" size="xs" [decorative]="true" />
+                  } @else {
+                    <ng-container [ngTemplateOutlet]="grip" />
+                  }
+                </span>
+                <span class="lc-assignment__text">
+                  <span class="lc-assignment__label">{{ entry.item.label }}</span>
+                  @if (entry.item.sample) {
+                    &ngsp;<span class="lc-assignment__sample">{{ entry.item.sample }}</span>
+                  }
+                </span>
+                @if (entry.count) {
+                  <span class="lc-assignment__count" aria-hidden="true">{{ entry.count }}×</span>
+                  <span class="lc-assignment__sr-only">, {{ entry.used }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="lc-assignment__none">{{ items().length ? texts().searchEmpty : texts().poolEmpty }}</div>
+      }
+    }
+  </div>
+
+  <!-- No control: focusin bubbles up from the slots. -->
+  <div class="lc-assignment__main" (focusin)="onSlotsFocus($event)">
+    <div class="lc-assignment__heading" [id]="uid + '-slots'">{{ slotsLabel() }}</div>
+    <ul class="lc-assignment__slots" [class.lc-assignment__slots--action]="action()" role="list" [attr.aria-labelledby]="uid + '-slots'">
+      @for (row of rows(); track row.slot.key) {
+        <li
+          class="lc-assignment__slot"
+          [class.lc-assignment__slot--filled]="row.item"
+          [class.lc-assignment__slot--disabled]="row.slot.disabled"
+          [class.lc-assignment__slot--invalid]="row.error"
+          [attr.data-slot-key]="row.slot.key"
+        >
+          <div class="lc-assignment__slot-text">
+            <div class="lc-assignment__slot-label" [id]="row.id + '-label'">{{ row.slot.label }}</div>
+            @if (row.slot.required) {
+              <div class="lc-assignment__required" [id]="row.id + '-required'">{{ texts().required }}</div>
+            }
+            @if (row.slot.description) {
+              <div class="lc-assignment__description" [id]="row.id + '-description'">{{ row.slot.description }}</div>
+            }
+          </div>
+
+          <div class="lc-assignment__drop" (pointerdown)="onSlotPress(row.slot, row.item, $event)">
+            <lc-select
+              class="lc-assignment__select"
+              [lcAssignmentValue]="row"
+              [size]="size()"
+              [options]="options()"
+              [disabled]="!!row.slot.disabled"
+              [searchable]="searchable()"
+              [placeholder]="row.slot.disabled ? texts().blocked : texts().placeholder"
+              [ariaLabel]="row.slot.label"
+              [ariaDescribedBy]="row.describedBy"
+              [error]="!!row.error"
+              [errorMessage]="row.error"
+              [clearAriaLabel]="row.remove"
+              [searchPlaceholder]="texts().search"
+              [searchAriaLabel]="texts().search"
+              [noOptionsLabel]="items().length ? texts().searchEmpty : texts().poolEmpty"
+              [attr.inert]="active() ? '' : null"
+              (selectionChange)="onSelect(row.slot, $event)"
+            />
+            @if (row.item && !row.slot.disabled) {
+              <span class="lc-assignment__slot-grip" aria-hidden="true"><ng-container [ngTemplateOutlet]="grip" /></span>
+            }
+            @if (targets(); as marks) {
+              @if (marks.get(row.slot.key); as target) {
+                <button
+                  type="button"
+                  class="lc-assignment__target"
+                  [class.lc-assignment__target--over]="target.over"
+                  [id]="row.id + '-target'"
+                  [attr.aria-labelledby]="row.id + '-target ' + row.id + '-label'"
+                  [attr.tabindex]="target.stop ? 0 : -1"
+                  (focus)="onTargetFocus(row.slot.key)"
+                  (click)="onTargetClick(row.slot, $event)"
+                  (keydown)="onListKey($event, '.lc-assignment__target')"
+                >
+                  <span class="lc-assignment__target-text">{{ target.text }}</span>
+                </button>
+              } @else {
+                <div class="lc-assignment__blocked">
+                  <lc-icon name="lock" size="xs" [decorative]="true" />
+                  <span class="lc-assignment__target-text">{{ texts().blocked }}</span>
+                </div>
+              }
+            }
+          </div>
+
+          @if (action(); as template) {
+            <div class="lc-assignment__action">
+              <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="row.context" />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="lc-assignment__sr-only" role="status">{{ status() }}</div>
+</div>
+
+<ng-template #grip>
+  <svg class="lc-assignment__grip" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <circle cx="6" cy="4" r="1.25" />
+    <circle cx="10" cy="4" r="1.25" />
+    <circle cx="6" cy="8" r="1.25" />
+    <circle cx="10" cy="8" r="1.25" />
+    <circle cx="6" cy="12" r="1.25" />
+    <circle cx="10" cy="12" r="1.25" />
+  </svg>
+</ng-template>
+
+<!-- Under the mouse while an item is dragged; it is moved into the overlay container. -->
+<ng-template #ghost let-item="item" let-box="box" let-dir="dir" let-lang="lang">
+  <div class="lc-assignment__ghost" aria-hidden="true" [style.inline-size.px]="box?.width" [style.min-block-size.px]="box?.height" [attr.dir]="dir" [attr.lang]="lang || null">
+    <span class="lc-assignment__mark"><ng-container [ngTemplateOutlet]="grip" /></span>
+    <span class="lc-assignment__text">
+      <span class="lc-assignment__label">{{ item.label }}</span>
+      @if (item.sample) {
+        <span class="lc-assignment__sample">{{ item.sample }}</span>
+      }
+    </span>
+  </div>
+</ng-template>

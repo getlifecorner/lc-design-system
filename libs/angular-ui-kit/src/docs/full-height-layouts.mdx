@@ -39,6 +39,10 @@ from and what goes in the slots.
 | `fill` | `'screen' \| 'parent'` | `'screen'` | `100dvh` (page root) vs `100%` (nested below an app shell) |
 | `scrollBody` | `boolean` | `true` | Whether the body scrolls internally |
 | `padded` | `boolean` | `false` | Density-aware padding on the body (off so embedded components keep their own) |
+| `regionLabel` (since 3.65) | `string` | unset | Name of the scrolling body for screen readers; with a name it is a region |
+
+Since 3.65 the scrolling body is a keyboard stop: Tab reaches it, and the arrow
+and Page keys scroll it. With `[scrollBody]="false"` it isn't one.
 
 **Slots**
 
@@ -116,6 +120,90 @@ also carries a definite height. Lay out the shell as a full-height flex column:
 
 If one level forgets `height` / `min-height: 0`, the chain breaks: the body stops
 filling and the page starts scrolling again.
+
+## App shell: a header on phones only
+
+From 1024 px a side navigation with a brand row and an account menu in its
+bottom slot can replace the header. Don't project the header there: an empty
+`[shell-header]` takes no row, so the side navigation and the page start at the
+top of the window, and no second, hidden user menu is in the DOM.
+
+```html
+<lc-app-shell navPlacement="full-height">
+  @if (!desktop()) { <lc-header shell-header … /> }
+  <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" …>
+    <div sidenav-bottom>…account button and menu…</div>
+  </lc-sidenav>
+  <router-outlet />
+</lc-app-shell>
+```
+
+`desktop()` is a signal of your app that follows `(min-width: 1024px)`. On the
+server it needs a starting value; choose the one most visitors have.
+
+Live: [Header On Phones Only](?path=/story/layout-app-shell--header-on-phones-only),
+[Account Menu In The Rail De](?path=/story/layout-app-shell--account-menu-in-the-rail-de)
+
+## App shell: the horizon at the top
+
+With `horizon` and `horizonPlacement="top"` (since 3.65) the horizon is a band
+behind the head of the page from 1024 px: 148 px high, its line on the bottom
+edge, the sun and `[shell-horizon-figure]` at the end. Below 1024 px it closes
+the page, as before. The head of the page stands on the band; give it the
+band's height, so that the content starts below the line, and keep it clear of
+the sun:
+
+```scss
+.page-head {
+  max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
+
+  @media (min-width: 1024px) {
+    // the band less the page's top padding
+    min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 32px);
+  }
+}
+```
+
+With a header row the band starts below it. Don't combine it with
+`[page-aside]`, which stands where the sun is.
+
+Live: [Horizon At The Top De](?path=/story/layout-app-shell--horizon-at-the-top-de)
+
+## Page columns
+
+`lc-app-page` lays its content out in columns from 1024 px with `columns`
+(since 3.65). Mark each column with `page-column` on a plain element; every
+other child, such as the page header, spans the full width. Below 1024 px
+everything stacks in the order of the template, with the page's gap.
+
+```html
+<lc-app-page columns="main-side">
+  <lc-page-header title="Library roof" />
+  <div page-column>…</div>
+  <div page-column>…</div>
+</lc-app-page>
+```
+
+| `columns` | Tracks | Fixed column at 1024 · 1280 · 1440 · 1920 px |
+|---|---|---|
+| `main-side` | flexible, side | 280 · 320 · 344 · 396 px (`--lc-app-page-side-width`) |
+| `list-detail` | list, flexible | 240 · 272 · 304 · 360 px (`--lc-app-page-list-width`) |
+| `equal` | equal widths | none |
+
+| Layout | How |
+|---|---|
+| List, detail and an open side panel | `columns="list-detail"` with a third `page-column`: list, flexible, side |
+| Two cards side by side in the main column | `--lc-app-page-main-columns: repeat(2, minmax(0, 1fr))` with `columns="main-side"` |
+| Other tracks | `--lc-app-page-columns`, for example `repeat(2, minmax(0, 640px))`; `minmax(0, 1fr)` stacks the columns |
+| Another gap | `--lc-app-page-gap` (24 px with `columns`) |
+
+Set the hooks in a media query of your page to change them by window width. For
+a card that has another place at 1280 than at 1024 px, move it in the template
+(`@if`), never with CSS `order`: the keyboard and screen readers follow the
+template.
+
+Live: [Columns Main Side De](?path=/story/layout-app-shell--columns-main-side-de),
+[Columns Detail Open De](?path=/story/layout-app-shell--columns-detail-open-de)
 
 ## Related inputs
 

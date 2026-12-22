@@ -1,4 +1,4 @@
-import { CHART_TICK_FONT_PX, estimateTextWidth, readSvgTextFontPx, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
+import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
 
 /** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
 describe('chart-text', () => {
@@ -55,6 +55,33 @@ describe('chart-text', () => {
     it('grows to half the label for a centred wide tick (also negative)', () => {
       expect(tickBandEnd('4.000.000 Tokens', 10)).toBe(Math.ceil((1.04 * estimateTextWidth('4.000.000 Tokens', 10)) / 2));
       expect(tickBandEnd(`${String.fromCharCode(0x2212)}4.000.000 Tokens`, 40)).toBe(50);
+    });
+  });
+
+  /** 3.65 (request 090): thinning of crowded category labels. */
+  describe('labelStep', () => {
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    it('is 1 while all labels keep the gap, and for none or one', () => {
+      expect(labelStep(MONTHS, 78, 11)).toBe(1);
+      expect(labelStep([], 0, 11)).toBe(1);
+      expect(labelStep(['A very long single label'], 10, 11)).toBe(1);
+    });
+
+    it('is the smallest step that keeps the gap', () => {
+      expect(labelStep(MONTHS, 278 / 12, 11)).toBe(2);
+      expect(labelStep(MONTHS, 238 / 12, 11)).toBe(2);
+      expect(labelStep(MONTHS, 8, 11)).toBe(3);
+      expect(labelStep(MONTHS, 7, 11)).toBe(4);
+      const wide = estimateTextWidth('Mar', 11) * 1.04;
+      expect(labelStep(['Mar', 'Mar'], wide + CHART_LABEL_GAP, 11)).toBe(1);
+      expect(labelStep(['Mar', 'Mar'], wide + CHART_LABEL_GAP - 0.1, 11)).toBe(2);
+    });
+
+    it('grows with the font size and skips empty labels', () => {
+      expect(labelStep(MONTHS, 278 / 12, 22)).toBeGreaterThan(2);
+      expect(labelStep(['January', '', 'March', '', 'May'], 30, 11)).toBe(1);
+      expect(labelStep(['January', ' ', 'March'], 10, 11)).toBe(3);
     });
   });
 

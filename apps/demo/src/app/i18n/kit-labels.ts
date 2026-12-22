@@ -1,4 +1,6 @@
+import type { AssignmentLabels } from '@lifecorner/angular-ui-kit/assignment';
 import type { ToolbarAction } from '@lifecorner/angular-ui-kit/rich-text-editor';
+import type { TermBandLabels } from '@lifecorner/angular-ui-kit/term-band';
 
 /**
  * The kit's built-in texts the demo shows, for the label inputs of the
@@ -48,6 +50,10 @@ export const kitEn = {
     dialog: 'Image lightbox', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom', download: 'Download', close: 'Close', previous: 'Previous image', next: 'Next image', image: 'Image',
   },
   table: { ascending: 'sorted ascending', descending: 'sorted descending' },
+  assignment: {} as Partial<AssignmentLabels>,
+  targetBar: { value: 'Actual', forecast: 'forecast', target: 'budget' },
+  termBand: {} as Partial<TermBandLabels>,
+  barChart: { noValue: 'no costs yet' },
   board: { empty: 'Drop here' },
   search: { clear: 'Clear search' },
   stepper: { step: 'Step {n} of {m}: {label}' },
@@ -110,6 +116,20 @@ export const kitDe: KitLabels = {
     dialog: 'Bildansicht', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern', reset: 'Zoom zurücksetzen', download: 'Herunterladen', close: 'Schließen', previous: 'Vorheriges Bild', next: 'Nächstes Bild', image: 'Bild',
   },
   table: { ascending: 'aufsteigend sortiert', descending: 'absteigend sortiert' },
+  assignment: {
+    poolHint: 'Element auf ein Feld ziehen oder erst das Element und dann das Feld wählen.', poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.', poolEmpty: 'Keine Elemente',
+    searchEmpty: 'Keine passenden Elemente', search: 'Elemente suchen', used: 'Verwendet: {n}', required: 'Pflicht', placeholder: 'Element ablegen oder wählen', target: 'Hier ablegen',
+    targetReplace: '{item} ersetzen', blocked: 'Nicht zuordenbar', remove: '{item} aus {slot} entfernen', picked: '{item} ausgewählt. Feld wählen oder mit Escape abbrechen.',
+    assigned: '{item} ist {slot} zugeordnet.', replaced: '{item} ist {slot} zugeordnet. {previous} ersetzt.', moved: '{item} von {from} nach {slot} verschoben.', movedReplaced: '{item} von {from} nach {slot} verschoben. {previous} ersetzt.', removed: '{item} aus {slot} entfernt.',
+    cancelled: 'Auswahl abgebrochen.',
+  },
+  targetBar: { value: 'Ist', forecast: 'Prognose', target: 'Budget' },
+  termBand: {
+    range: 'Laufzeit {start} bis {end}', openEnd: 'Laufzeit seit {start}, unbefristet', openStart: 'Laufzeit bis {end}', startsBefore: 'beginnt vor dem gezeigten Zeitraum',
+    runsOn: 'läuft über den gezeigten Zeitraum hinaus', before: 'vor dem gezeigten Zeitraum', after: 'nach dem gezeigten Zeitraum', today: 'heute {date}, {place}',
+    todayBefore: 'vor Beginn der Laufzeit', todayWithin: 'innerhalb der Laufzeit', todayAfter: 'nach Ende der Laufzeit', noTerm: 'Keine Laufzeit',
+  },
+  barChart: { noValue: 'noch keine Kosten' },
   board: { empty: 'Hier ablegen' },
   search: { clear: 'Suche löschen' },
   stepper: { step: 'Schritt {n} von {m}: {label}' },

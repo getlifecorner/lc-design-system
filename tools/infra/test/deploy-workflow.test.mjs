@@ -1,32 +1,34 @@
-/** The order and the rights of deploy-docs.yml (request 089, AC-21): the new host first, the redirect only after its check. */
+/** The order and the rights of deploy-docs.yml (requests 089, 090): one host, its content replaced and then checked from outside. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { builtinModules } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { INFRA, ROOT, yaml } from './helpers.mjs';
 
 const text = readFileSync(join(ROOT, '.github/workflows/deploy-docs.yml'), 'utf8');
 const workflow = yaml.parse(text);
-const { build, 'new-host': newHost, 'old-host': oldHost } = workflow.jobs;
+const { build, 'new-host': newHost } = workflow.jobs;
 const step = (job, name) => {
   const index = job.steps.findIndex((s) => (s.name ?? s.uses ?? s.run).includes(name));
   assert.notEqual(index, -1, `a step "${name}"`);
   return { index, ...job.steps[index] };
 };
 
-test('only main deploys; only the two deploy jobs can get AWS credentials', () => {
+test('two jobs, no inputs; only main deploys, only the deploy job can get AWS credentials', () => {
+  assert.deepEqual(Object.keys(workflow.jobs), ['build', 'new-host']);
   assert.deepEqual(workflow.on.push, { branches: ['main'] });
   assert.deepEqual(Object.keys(workflow.on).sort(), ['push', 'workflow_dispatch']);
+  assert.equal(workflow.on.workflow_dispatch, null, 'a run by hand takes no input');
+  assert.deepEqual([...new Set(text.match(/secrets\.\w+/g))], ['secrets.AWS_DESIGN_HOST_ROLE_ARN']);
   assert.deepEqual(workflow.permissions, {});
   assert.equal(build.if, "github.ref == 'refs/heads/main'");
   assert.deepEqual(build.permissions, { contents: 'read' });
-  for (const job of [newHost, oldHost]) assert.deepEqual(job.permissions, { contents: 'read', 'id-token': 'write' });
+  assert.deepEqual(newHost.permissions, { contents: 'read', 'id-token': 'write' });
 });
 
 test('the job with the new host\'s credentials installs no package and runs no unpinned action', () => {
   assert.doesNotMatch(JSON.stringify(newHost.steps.map((s) => s.run ?? '')), /\bnpm\b|\bnpx\b|\bcdk\b/);
-  for (const job of [build, newHost, oldHost]) {
+  for (const job of [build, newHost]) {
     for (const { uses } of job.steps) if (uses) assert.match(uses, /@[0-9a-f]{40}$/);
   }
 });
@@ -50,39 +52,19 @@ test('new host: content, MCP code, cache, then the check of this build (AC-21)',
   assert.equal(step(newHost, 'Check the pages').index, newHost.steps.length - 1);
 });
 
-test('old host: after a green new host only, and the redirect goes back when its check fails', () => {
-  assert.deepEqual(oldHost.needs, ['build', 'new-host']);
-  assert.equal(oldHost.if, "${{ !cancelled() && needs.build.result == 'success' && (needs.new-host.result == 'success' || inputs.old-host == 'serve') }}");
-  assert.equal(oldHost.env.MODE, "${{ inputs.old-host || 'redirect' }}");
-  const [deploy, check, back] = ['Deploy the old host', 'Check the old host', 'Take the redirect back'].map((name) => step(oldHost, name));
-  assert.ok(deploy.index < check.index && check.index < back.index);
-  assert.match(deploy.run, /cdk deploy LifeCockpitDocs -c "oldHost=\$MODE" --require-approval never/);
-  assert.equal(back.if, "${{ failure() && steps.deploy.outcome == 'success' && env.MODE == 'redirect' }}");
-  assert.match(back.run, /-c oldHost=serve [\s\S]*check-host\.mjs serve/);
+test('a failure before the sync changes nothing: the site is replaced only with a built and packed one', () => {
+  assert.equal(newHost.needs, 'build');
+  assert.equal(newHost.if, undefined, 'runs only when the build is green');
+  const sync = step(newHost, 'Sync Storybook').index;
+  for (const name of ['mask its account', 'actions/download-artifact', 'Unpack', 'Read the names']) assert.ok(step(newHost, name).index < sync, name);
+  assert.match(step(newHost, 'mask its account').run, /Nothing was deployed, the site is unchanged\./);
 });
 
-test('old host: tools/infra alone installs what its CDK app and CLI need (the job has no root npm ci)', () => {
-  // Run 51025080811: the app compiled only with the root's ts-node and @types/node, which this job lacks.
-  const runs = oldHost.steps.map((s) => s.run ?? '');
-  assert.deepEqual(runs.filter((run) => /\bnpm (ci|install|i)\b/.test(run)), ['cd tools/infra && npm ci']);
+test('tools/infra installs what its tests need and no way to deploy', () => {
   const manifest = JSON.parse(readFileSync(join(INFRA, 'package.json'), 'utf8'));
-  const declared = { ...manifest.dependencies, ...manifest.devDependencies };
+  assert.deepEqual(Object.keys(manifest.dependencies).sort(), ['aws-cdk-lib', 'constructs']);
+  assert.equal(manifest.devDependencies, undefined);
+  assert.equal(manifest.scripts, undefined);
   const { packages } = JSON.parse(readFileSync(join(INFRA, 'package-lock.json'), 'utf8'));
-  const installed = (name) => packages[`node_modules/${name}`] !== undefined && declared[name] !== undefined;
-
-  // Every binary npx calls here (cdk, and ts-node from cdk.json) comes from the lock, never from the registry.
-  const app = JSON.parse(readFileSync(join(INFRA, 'cdk.json'), 'utf8')).app;
-  const binaries = [...[app, ...runs].join('\n').matchAll(/\bnpx (?!--)(\S+)/g)].map(([, bin]) => bin);
-  assert.deepEqual([...new Set(binaries)].sort(), ['cdk', 'ts-node']);
-  for (const bin of binaries) {
-    const owner = Object.entries(packages).find(([key, entry]) => key.startsWith('node_modules/') && !key.includes('/node_modules/', 1) && entry.bin?.[bin]);
-    assert.ok(owner && installed(owner[0].slice('node_modules/'.length)), `npx ${bin} is installed by tools/infra`);
-  }
-
-  // ts-node type-checks: every package the app imports, and the Node types, are its own dependencies.
-  const sources = ['bin', 'lib'].flatMap((dir) => readdirSync(join(INFRA, dir)).filter((f) => f.endsWith('.ts')).map((f) => join(INFRA, dir, f)));
-  const imported = sources.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/^import\s(?:[^'"]*\sfrom\s)?['"]([^'"]+)['"]/gm)].map(([, spec]) => spec));
-  const external = new Set(imported.filter((spec) => !spec.startsWith('.') && !builtinModules.includes(spec) && !spec.startsWith('node:')).map((spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/')));
-  assert.ok(external.has('aws-cdk-lib') && external.has('constructs'));
-  for (const name of [...external, '@types/node', 'typescript']) assert.ok(installed(name), `${name} is a dependency of tools/infra`);
+  for (const name of ['aws-cdk', 'ts-node', 'typescript']) assert.equal(packages[`node_modules/${name}`], undefined, name);
 });

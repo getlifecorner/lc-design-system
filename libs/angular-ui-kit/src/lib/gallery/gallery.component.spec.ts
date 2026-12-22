@@ -549,4 +549,38 @@ describe('GalleryComponent', () => {
       expect(el().querySelector('.gallery__lightbox')).toBeNull();
     });
   });
+
+  /** The download is a programmatic click on a caller-supplied URL. */
+  describe('download', () => {
+    const downloaded = (src: string) => {
+      host.items = [{ src, alt: 'Roof garden' }];
+      fixture.detectChanges();
+      (fixture.nativeElement.querySelector('.gallery__item') as HTMLElement).click();
+      fixture.detectChanges();
+      const hrefs: (string | null)[] = [];
+      const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+        hrefs.push(this.getAttribute('href'));
+      });
+      (fixture.nativeElement.querySelector('[aria-label="Download"]') as HTMLButtonElement).click();
+      click.mockRestore();
+      return hrefs;
+    };
+
+    it.each(['/img/1.jpg', 'https://example.com/1.jpg', 'data:image/png;base64,AAAA', 'blob:https://example.com/4f1c'])(
+      'clicks a link to %s',
+      (src) => {
+        expect(downloaded(src)).toEqual([src]);
+      },
+    );
+
+    // The URL parser drops the tab, the line break and the control character (since 3.65).
+    it.each([
+      ['plain', 'javascript:alert(1)'],
+      ['a tab', 'java\tscript:alert(1)'],
+      ['a line break', 'java\nscript:alert(1)'],
+      ['a leading control character', '\u0001javascript:alert(1)'],
+    ])('refuses a javascript: URL: %s', (_name, src) => {
+      expect(downloaded(src)).toEqual([]);
+    });
+  });
 });

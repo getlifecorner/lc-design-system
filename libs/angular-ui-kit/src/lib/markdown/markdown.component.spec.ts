@@ -138,6 +138,41 @@ describe('MarkdownComponent', () => {
       expect(el().textContent).toContain('go');
     });
 
+    // The URL parser drops these characters, so the scheme is read without them (since 3.65).
+    describe.each([true, false])('a scheme with characters the URL parser drops (sanitize=%s)', (sanitize) => {
+      it.each([
+        ['a tab', 'java\tscript:alert(1)'],
+        ['a leading control character', '\u0001javascript:alert(1)'],
+        ['a tab before the colon', 'javascript\t:alert(1)'],
+        ['another scheme', 'vb\tscript:msgbox(1)'],
+      ])('becomes neither a link nor an image: %s', (_name, url) => {
+        render(`[go](${url}) ![plan](${url}) [ok](https://example.com)`, sanitize);
+        expect(Array.from(el().querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['https://example.com']);
+        expect(el().querySelector('img')).toBeNull();
+        expect(el().textContent).toContain('go');
+        expect(el().textContent).toContain('plan');
+      });
+    });
+
+    it.each([true, false])('keeps normal, relative, mailto, tel and data: image URLs as written (sanitize=%s)', (sanitize) => {
+      render(
+        '[a](https://example.com/x?y=a:b) [b](/docs) [c](#top) [d](mailto:info@example.com) [e](tel:+4930123456) ' +
+          '![f](/img/plan.png) ![g](data:image/png;base64,AAAA)',
+        sanitize,
+      );
+      expect(Array.from(el().querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
+        'https://example.com/x?y=a:b',
+        '/docs',
+        '#top',
+        'mailto:info@example.com',
+        'tel:+4930123456',
+      ]);
+      expect(Array.from(el().querySelectorAll('img')).map((i) => i.getAttribute('src'))).toEqual([
+        '/img/plan.png',
+        'data:image/png;base64,AAAA',
+      ]);
+    });
+
     it('should show raw <script> as text', () => {
       render('<script>alert(1)</script> text');
       expect(el().querySelector('script')).toBeNull();

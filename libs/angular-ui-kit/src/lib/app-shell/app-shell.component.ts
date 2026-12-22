@@ -9,6 +9,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 /**
@@ -43,6 +44,12 @@ const borderBoxHeight = (entry: ResizeObserverEntry, target: Element) =>
  * runs from the top to the bottom of the viewport, the header beside it).
  */
 export type AppShellNavPlacement = 'below-header' | 'full-height';
+
+/**
+ * Where `horizon` draws the horizon (since 3.65): `'end'` closes the page with
+ * it; `'top'` draws it from 1024 px as a band behind the head of the page.
+ */
+export type AppShellHorizonPlacement = 'end' | 'top';
 
 /**
  * App shell: the frame around every page of an app — header, side navigation,
@@ -92,6 +99,22 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * kit's styles): full-bleed, below the side navigation and the page, filling
  * the rest of the screen — on an overview page or a sign-in page.
  *
+ * `horizonPlacement="top"` (since 3.65) draws the horizon from 1024 px as a
+ * band behind the head of the page instead: from the side navigation's edge to
+ * the window's right edge, `--lc-app-shell-horizon-height` high (148 px) with
+ * the line on its bottom edge, the sun and `[shell-horizon-figure]` at the end.
+ * Below 1024 px it stays at the end of the page; in print nothing is drawn.
+ * With a header row the band starts below it. The page's head stands on the
+ * band and keeps clear of the sun:
+ * `max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))`, and
+ * `min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - <the page's
+ * top padding>)`, so the content below it starts under the line. Don't combine
+ * it with `[page-aside]`, which stands where the sun is.
+ *
+ * A header on phones only (`@if (phone()) { <lc-header shell-header … /> }`)
+ * leaves no header row: the side navigation and the page start at the top of
+ * the window.
+ *
  * `navPlacement="full-height"` (since 3.14) runs the nav column from the top to
  * the bottom of the viewport (sticky, 100dvh) with the header beside it, from
  * 1024 px; below 1024 px it renders like the default. The DOM and tab order
@@ -121,6 +144,12 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *   `var(--app-background-image, none)`. A tint, for example:
  *   `linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))`.
  *   The horizon's land still paints over it.
+ * - `--lc-app-shell-horizon-height` — the height of the band with
+ *   `horizonPlacement="top"` from 1024 px (since 3.65). Default `148px`.
+ * - `--lc-app-shell-horizon-clear` — read only, published by the shell with
+ *   `horizonPlacement="top"` from 1024 px (since 3.65): the width at the end
+ *   edge that the sun and the figure take. Unset otherwise, so read it with a
+ *   fallback of `0px`.
  *
  * Print (since 3.50): the page prints as content only. `lc-header`,
  * `lc-sidenav` and `lc-bottom-nav` are not printed, and in `@media print` the
@@ -149,6 +178,7 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
 @Component({
   selector: 'lc-app-shell',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,6 +194,15 @@ export class AppShellComponent {
   readonly horizon = input(false);
 
   /**
+   * Where `horizon` draws the horizon (since 3.65): `'end'` closes the page;
+   * `'top'` draws it from 1024 px window width as a band behind the head of the
+   * page, with its line at `--lc-app-shell-horizon-height`. Below 1024 px both
+   * are the same. Has no effect without `horizon`.
+   * @default 'end'
+   */
+  readonly horizonPlacement = input<AppShellHorizonPlacement>('end');
+
+  /**
    * Where the side navigation sits from 1024 px. `'below-header'`: the header
    * spans the full width and the nav starts below it. `'full-height'`: the nav
    * runs from the top to the bottom of the viewport, with the header beside
@@ -176,9 +215,13 @@ export class AppShellComponent {
    */
   readonly navPlacement = input<AppShellNavPlacement>('below-header');
 
+  /** The horizon stands before the page in the DOM (`horizonPlacement="top"`, since 3.65). */
+  protected readonly horizonTop = computed(() => this.horizon() && this.horizonPlacement() === 'top');
+
   protected readonly shellClasses = computed(() => {
     const classes = ['lc-app-shell'];
     if (this.horizon()) classes.push('lc-app-shell--horizon');
+    if (this.horizonTop()) classes.push('lc-app-shell--horizon-top');
     if (this.navPlacement() === 'full-height') classes.push('lc-app-shell--nav-full-height');
     return classes.join(' ');
   });

@@ -151,9 +151,9 @@ input for a header-specific override.
     },
     size: {
       control: 'inline-radio',
-      options: ['compact', 'secondary', 'default', 'comfortable', 'title', 'display', 'auth'],
+      options: ['compact', 'secondary', 'default', 'comfortable', 'title', 'title-compact', 'display', 'auth'],
       description:
-        'Visual scale of the whole header block. Since 3.3: `title` (32–48 px page title), `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one.',
+        'Visual scale of the whole header block. Since 3.3: `title` (32–48 px page title), `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one. Since 3.65: `title-compact`, the look of `title` with 32 px at every window width.',
       table: { defaultValue: { summary: 'default' } },
     },
     showDivider: {
@@ -516,6 +516,63 @@ export const TitleScale: Story = {
         <lc-button slot="actions" variant="outline">Umbenennen</lc-button>
       </lc-page-header>
     `,
+  }),
+};
+
+/** Since 3.65: 32 px at every window width, beside `title`. */
+export const TitleCompact: Story = {
+  name: 'Title Compact',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `size="title-compact"` has the look of `title` (line height 1.08, letter spacing −0.03em, subtitle 18 px), but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `title` for comparison: the same on a phone, 40 / 44 / 48 px from 1024 / 1440 / 1920 px. The hook `--lc-page-header-title-font-size` still wins.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
+        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="title-compact" [noPaddingX]="true">
+          <lc-button slot="actions" variant="outline">Projekt anlegen</lc-button>
+        </lc-page-header>
+        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="title" [level]="2" [noPaddingX]="true" />
+      </div>
+    `,
+  }),
+};
+
+/** Since 3.65 as a story: your own steps for the title, with the size hook. */
+export const FixedScale: Story = {
+  name: 'Fixed Scale',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A page with its own steps for the title sets the hook `--lc-page-header-title-font-size` (since 3.44) in its media queries, on the header or an ancestor; no selector on the title is needed. Here `size="display"` has 36 px from 1024 px, 40 px from 1280 px and 48 px from 1680 px. Below 1024 px the hook is not set, so the title keeps the 40 px of `display`. Use `rem`, so the title grows with the user\'s text size.',
+      },
+      source: {
+        code: `.page-greeting {
+  @media (min-width: 1024px) { --lc-page-header-title-font-size: 2.25rem; }
+  @media (min-width: 1280px) { --lc-page-header-title-font-size: 2.5rem; }
+  @media (min-width: 1680px) { --lc-page-header-title-font-size: 3rem; }
+}
+
+<lc-page-header class="page-greeting" size="display" title="Guten Morgen, Marlene" />`,
+        language: 'html',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de">
+        <lc-page-header class="page-greeting" title="Guten Morgen, Marlene" overline="Dienstag, 17. November" size="display" [noPaddingX]="true" />
+      </div>`,
+    styles: [
+      `@media (min-width: 1024px) { .page-greeting { --lc-page-header-title-font-size: 2.25rem; } }
+       @media (min-width: 1280px) { .page-greeting { --lc-page-header-title-font-size: 2.5rem; } }
+       @media (min-width: 1680px) { .page-greeting { --lc-page-header-title-font-size: 3rem; } }`,
+    ],
   }),
 };
 

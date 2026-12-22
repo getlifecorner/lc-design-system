@@ -990,6 +990,16 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   /**
+   * Since 3.65: Escape anywhere in the panel closes it and returns the focus to the
+   * field. Left to the overlay it also reached a dialog behind the panel.
+   */
+  protected onPanelEscape(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.close();
+  }
+
+  /**
    * Handle input change (manual date entry). Partial input is kept as text
    * only; the model changes once the text is a complete, valid, selectable date.
    */

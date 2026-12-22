@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 // Types only: a value import would load lc-sidenav eagerly.
-import type { SidenavPosition, SidenavVariant } from '@lifecorner/angular-ui-kit/sidenav';
+import type { SidenavItemSize, SidenavPosition, SidenavVariant } from '@lifecorner/angular-ui-kit/sidenav';
 import {
   currentItemParents,
   currentNavigationItem,
@@ -114,6 +114,14 @@ export class SidenavPlaceholderComponent {
   readonly variant = input<SidenavVariant>('default');
 
   /**
+   * Height of the rows, as on `lc-sidenav` (since 3.65): `'sm'` draws 36 px
+   * rows from 1024 px window width with a mouse or trackpad. Give both the
+   * same value, else the rail shifts when it loads.
+   * @default 'md'
+   */
+  readonly itemSize = input<SidenavItemSize>('md');
+
+  /**
    * Theme, as on `lc-sidenav`.
    * @default 'auto'
    */
@@ -155,6 +163,7 @@ export class SidenavPlaceholderComponent {
     if (this.collapsed()) classes.push('lc-sidenav--collapsed');
     if (this.theme() !== 'auto') classes.push(`lc-sidenav--${this.theme()}`);
     if (this.variant() === 'transparent') classes.push('lc-sidenav--transparent');
+    if (this.itemSize() === 'sm') classes.push('lc-sidenav--items-sm');
     return classes.join(' ');
   });
 

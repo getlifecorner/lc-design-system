@@ -48,14 +48,14 @@ const pair = (column = 'auto') => `
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
         <lc-sidenav-placeholder [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
-          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" />
+          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
       <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">lc-sidenav-placeholder</figcaption>
     </figure>
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
         <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
-          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" />
+          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
       <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">lc-sidenav</figcaption>
     </figure>
@@ -76,6 +76,7 @@ const meta: Meta<Args> = {
     position: 'left',
     showLogo: false,
     logoSize: 'md',
+    itemSize: 'md',
   },
   argTypes: {
     items: {
@@ -130,6 +131,13 @@ const meta: Meta<Args> = {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description: 'Height of the logo block (56 · 56 · 64 · 80 · 112 px), as on `lc-sidenav`',
+      table: { defaultValue: { summary: 'md' } },
+    },
+    itemSize: {
+      control: 'select',
+      options: ['md', 'sm'],
+      description:
+        "Height of the rows, as on `lc-sidenav` (since 3.65): `'sm'` draws 36 px rows from 1024 px window width with a mouse or trackpad. Give both the same value, else the rail shifts when it loads",
       table: { defaultValue: { summary: 'md' } },
     },
   },
@@ -251,5 +259,24 @@ export const HooksOnAnAncestor: Story = {
         ${hookPair('auto', 'theme="auto", hooks on the ancestor')}
         ${hookPair('dark', 'theme="dark", --lc-sidenav-bg on the element', ' style="--lc-sidenav-bg: var(--color-primary-fill)"')}
       </div>`,
+  }),
+};
+
+/** Since 3.65: the 36 px rows of `itemSize="sm"`, expanded and collapsed. */
+export const ItemSizeSm: Story = {
+  name: 'Item Size Sm',
+  args: { items: sectioned, activeRoute: '/costs/invoices', itemSize: 'sm', width: '240px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `itemSize="sm"` on both. From 1024 px window width with a mouse or trackpad the rows are 36 px high and the headings closer, in the placeholder as in `lc-sidenav`, so the swap moves nothing. Below, the collapsed rail.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `${pair()}
+      <div style="height: 32px;"></div>${pair().replace(/\[collapsed\]="collapsed"/g, '[collapsed]="true"')}`,
   }),
 };

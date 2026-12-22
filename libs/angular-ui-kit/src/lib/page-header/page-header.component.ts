@@ -20,12 +20,14 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
  * - `comfortable` — landing-page hero feel (30 px)
  * - `title`       — the "Weite" page title: 32 px on phones, 40 / 44 / 48 px
  *                   from 1024 / 1440 / 1920 px (`--font-size-title`)
+ * - `title-compact` — the look of `title` with 32 px at every window width
+ *                   (since 3.65)
  * - `display`     — the display greeting: 40 px on phones, 52 / 56 / 60 / 72 px
  *                   from 1024 / 1280 / 1440 / 1920 px (`--font-size-display`)
  * - `auth`        — the sign-in and registration `<h1>`: 30 px, 34 px from
  *                   1024 px (`--font-size-auth-title`)
  */
-export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable' | 'title' | 'display' | 'auth';
+export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable' | 'title' | 'title-compact' | 'display' | 'auth';
 
 /**
  * Space above the page header's content (since 3.15).
@@ -160,6 +162,8 @@ export class PageHeaderComponent {
    * - `default`     — standard app pages (24 px)
    * - `comfortable` — landing-page hero feel (30 px)
    * - `title`       — page title on the responsive title scale, 32–48 px
+   * - `title-compact` — the look of `title` with 32 px at every window width
+   *                   (since 3.65), for dense app pages
    * - `display`     — the display greeting, 40–72 px, weight 700
    * - `auth`        — the sign-in and registration `<h1>`, 30 / 34 px
    * @default 'default'

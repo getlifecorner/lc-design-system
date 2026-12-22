@@ -19,7 +19,7 @@ const CATEGORIES: readonly DemoCategory[] = ['layout', 'navigation', 'components
   template: `
     <lc-container size="lg" [paddingY]="true">
       <div class="demo-page">
-        <lc-page-header [title]="t().components.title" [subtitle]="t().components.lead" />
+        <lc-page-header [noPaddingX]="true" [title]="t().components.title" [subtitle]="t().components.lead" />
         <lc-code-block code="npm install @lifecorner/angular-ui-kit" language="bash" [filename]="t().components.install" [copyLabel]="kit().copy.copy" [copyAriaLabel]="kit().copy.command" [copiedLabel]="kit().copy.copied" [copiedAnnouncement]="kit().copy.announcement" />
         <lc-search-input [placeholder]="t().components.search" [ariaLabel]="t().components.search" [value]="query()" [clearAriaLabel]="kit().search.clear" (searchChange)="query.set($event)" />
         <p class="demo-muted" role="status">{{ count() }}</p>

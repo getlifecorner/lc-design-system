@@ -3,10 +3,11 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DateRangePickerComponent } from './date-range-picker.component';
 
 /**
- * 3.30.2 (request 049, follow-up 048-f1, WCAG 3.1.2 Language of Parts): the
- * panel is rendered inside the host, so a `[lang]` ancestor already reaches
- * it through the DOM and it gets no attribute of its own; only without any
+ * 3.30.2 (request 049, follow-up 048-f1, WCAG 3.1.2 Language of Parts): the open
+ * panel speaks the language of the host's place in the page; only without any
  * `[lang]` it takes `locale` (default `de-DE`). Design 049 §1, §9; AC-5, AC-6.
+ * Since 3.65 (request 090, AC-46) it renders in the overlay layer, where no
+ * `[lang]` ancestor reaches it, so it carries the attribute itself.
  */
 @Component({
   standalone: true,
@@ -39,7 +40,7 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
-  const panel = () => root().querySelector<HTMLElement>('.lc-drp__dropdown');
+  const panel = () => document.querySelector<HTMLElement>('.lc-drp__dropdown');
 
   const create = (patch: Partial<{ lang: string | null; locale: string | null }> = {}) => {
     TestBed.configureTestingModule({ imports: [Host] });
@@ -60,21 +61,19 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
     expect(document.documentElement.hasAttribute('lang')).toBe(false);
   });
 
-  describe('AC-5: in a [lang] wrapper the panel inherits it', () => {
-    it('resolves to the wrapper\'s "de" through the DOM and has no lang of its own', () => {
+  describe('AC-5: in a [lang] wrapper the panel has its language', () => {
+    it('carries the wrapper\'s "de"', () => {
       create({ lang: 'de' });
       toggle();
       expect(panel()?.getAttribute('role')).toBe('dialog');
-      expect(panel()?.closest('[lang]')?.getAttribute('lang')).toBe('de');
-      expect(panel()?.hasAttribute('lang')).toBe(false);
-      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label class id role');
+      expect(panel()?.getAttribute('lang')).toBe('de');
+      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label cdktrapfocus class id lang role tabindex'); // tabindex="-1" since 3.65
     });
 
-    it('keeps the wrapper\'s language over locale (lang="en" + locale="de-DE" → inherits en)', () => {
+    it('keeps the wrapper\'s language over locale (lang="en" + locale="de-DE" → en)', () => {
       create({ lang: 'en', locale: 'de-DE' });
       toggle();
-      expect(panel()?.hasAttribute('lang')).toBe(false);
-      expect(panel()?.closest('[lang]')?.getAttribute('lang')).toBe('en');
+      expect(panel()?.getAttribute('lang')).toBe('en');
     });
   });
 
@@ -94,7 +93,7 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
   });
 
   describe('AC-6: read at every opening', () => {
-    it('drops its own lang at the next opening once a wrapper lang appears while closed', () => {
+    it('takes a wrapper lang that appeared while closed at the next opening', () => {
       create();
       toggle();
       expect(panel()?.getAttribute('lang')).toBe('de-DE');
@@ -103,8 +102,7 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
       host.lang.set('fr');
       fixture.detectChanges();
       toggle();
-      expect(panel()?.hasAttribute('lang')).toBe(false);
-      expect(panel()?.closest('[lang]')?.getAttribute('lang')).toBe('fr');
+      expect(panel()?.getAttribute('lang')).toBe('fr');
     });
   });
 

@@ -49,6 +49,12 @@ const meta: Meta<SelectComponent> = {
         'Since 3.52: whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-input. No effect without `label`.',
       table: { defaultValue: { summary: 'true' } },
     },
+    ariaDescribedBy: {
+      control: 'text',
+      description:
+        'Since 3.65: IDs of elements that describe the field, in addition to its helper and error text. Several IDs are separated by a space; they are read before the field\'s own text',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     selectedCountLabel: {
       control: 'text',
       description:
@@ -77,6 +83,7 @@ Select component for dropdown option selection.
 - Since 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
   \`required\` adds a \`*\` (\`requiredIndicator\`). \`ariaLabel\` wins over \`label\` when both are set (see *With Label*)
 - Since 3.53: \`selectedCountLabel\` translates the "2 selected" text of a \`multiple\` trigger (\`{n}\` = the count, see *Multiple (DE)*)
+- Since 3.65: \`ariaDescribedBy\` adds the IDs of elements outside the field to its description (see *Described By*)
 `,
       },
     },
@@ -100,21 +107,21 @@ const countryOptions = [
 export const Default: Story = {
   render: () => ({
     props: { options: countryOptions },
-    template: `<lc-select placeholder="Select a country" [options]="options"></lc-select>`,
+    template: `<lc-select label="Country" placeholder="Select a country" [options]="options"></lc-select>`,
   }),
 };
 
 export const Filled: Story = {
   render: () => ({
     props: { options: countryOptions },
-    template: `<lc-select variant="filled" placeholder="Select a country" [options]="options"></lc-select>`,
+    template: `<lc-select label="Country" variant="filled" placeholder="Select a country" [options]="options"></lc-select>`,
   }),
 };
 
 export const Searchable: Story = {
   render: () => ({
     props: { options: countryOptions },
-    template: `<lc-select placeholder="Search countries..." [options]="options" [searchable]="true"></lc-select>`,
+    template: `<lc-select label="Country" placeholder="Search countries..." [options]="options" [searchable]="true"></lc-select>`,
   }),
 };
 
@@ -122,7 +129,7 @@ export const WithError: Story = {
   name: 'Error State',
   render: () => ({
     props: { options: countryOptions },
-    template: `<lc-select placeholder="Select a project" [options]="options" [error]="true" errorMessage="Please select a project to continue"></lc-select>`,
+    template: `<lc-select label="Project" placeholder="Select a project" [options]="options" [error]="true" errorMessage="Please select a project to continue"></lc-select>`,
   }),
 };
 
@@ -155,7 +162,7 @@ export const WithGroups: Story = {
         ]},
       ],
     },
-    template: `<lc-select placeholder="Select a food..." [options]="groupedOptions"></lc-select>`,
+    template: `<lc-select label="Food" placeholder="Select a food..." [options]="groupedOptions"></lc-select>`,
   }),
 };
 
@@ -264,7 +271,7 @@ export const WithDisabledOptions: Story = {
         { value: 'enterprise', label: 'Enterprise (Contact us)', disabled: true },
       ],
     },
-    template: `<lc-select placeholder="Choose a plan" [options]="planOptions"></lc-select>`,
+    template: `<lc-select label="Plan" placeholder="Choose a plan" [options]="planOptions"></lc-select>`,
   }),
 };
 
@@ -717,6 +724,35 @@ export const MultipleDe: Story = {
           <lc-select style="width: 160px;" label="Alle Arten" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" selectedCountLabel="{n} ausgewählt" [multiple]="true" [options]="contractKindOptions" [ngModel]="all"></lc-select>
         </div>
         <lc-select label="Contract kinds" placeholder="Choose" [multiple]="true" [options]="contractKindOptions" [ngModel]="two"></lc-select>
+      </div>
+    `,
+  }),
+};
+
+/** Since 3.65: a description outside the field. */
+export const DescribedBy: Story = {
+  name: 'Described By',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `ariaDescribedBy` names elements outside the field that describe it, here the text beside the row label. A screen reader reads them before the field\'s own error or helper text, which stays linked.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [SelectComponent] },
+    props: { projectOptions: ['Community garden', 'Roof renovation', 'Playground'].map((label, i) => ({ value: `p${i}`, label })) },
+    template: `
+      <div style="max-width: 420px; display: grid; gap: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px;">
+          <span>
+            <strong id="described-label" style="display: block;">Project</strong>
+            <span id="described-text" style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Decides who sees the task.</span>
+          </span>
+          <lc-select ariaLabel="Project" ariaDescribedBy="described-text" placeholder="Choose a project" [options]="projectOptions" [error]="true" errorMessage="Choose a project"></lc-select>
+        </div>
       </div>
     `,
   }),

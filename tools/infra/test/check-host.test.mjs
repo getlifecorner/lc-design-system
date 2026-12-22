@@ -1,6 +1,6 @@
 /**
- * check-host.mjs against a local server that behaves like a docs host: every
- * mode passes on a healthy one and names what is wrong on a broken one.
+ * check-host.mjs against a local server that behaves like a docs host: the
+ * checks pass on a healthy one and name what is wrong on a broken one.
  */
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ const mcpAnswer = ({ method }) => ({
 const servers = [];
 after(() => servers.forEach((server) => server.close()));
 /** A host; `override(request)` may answer instead with `{ status, headers, body }`. */
-async function host({ redirect = false, override = () => undefined } = {}) {
+async function host({ override = () => undefined } = {}) {
   const server = createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
@@ -48,7 +48,6 @@ async function host({ redirect = false, override = () => undefined } = {}) {
       const result = mcpAnswer(JSON.parse(body));
       return { status: 200, headers: { 'content-type': 'text/event-stream' }, body: `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result })}\n\n` };
     }
-    if (redirect) return { status: 301, headers: { location: `https://design.lifecorner.de${req.url}` } };
     const file = files[req.url] ?? files[req.url.replace(/\/$/, '')];
     const headers = { 'content-type': req.url.endsWith('.json') ? 'application/json' : 'text/html', 'permissions-policy': 'publickey-credentials-get=(), publickey-credentials-create=()' };
     return file === undefined ? { status: 404, headers, body: notFound } : { status: 200, headers, body: file };
@@ -58,41 +57,37 @@ async function host({ redirect = false, override = () => undefined } = {}) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 const log = [];
-const run = (mode, url) => runChecks(checksFor(mode, { host: url, dist }), { wait: 0, pause: 0.01, log: (line) => log.push(line) });
+const run = (url) => runChecks(checksFor('new', { host: url, dist }), { wait: 0, pause: 0.01, log: (line) => log.push(line) });
 
-test('a healthy host passes in every mode', async () => {
-  assert.deepEqual(await run('new', await host()), []);
-  assert.deepEqual(await run('serve', await host()), []);
-  assert.deepEqual(await run('redirect', await host({ redirect: true })), []);
+test('a healthy host passes; there is one mode', async () => {
+  assert.deepEqual(await run(await host()), []);
   assert.deepEqual(demoRoutes(dist), ['/', '/not-found', '/projects/ostkai-courtyard']);
-  assert.throws(() => checksFor('old'), /unknown mode/);
+  for (const mode of ['redirect', 'serve', undefined]) assert.throws(() => checksFor(mode), /unknown mode/);
 });
 
-test('new: the previous build, a missing route, a soft 404 and a missing header are found', async () => {
+test('the previous build, a missing route, a soft 404 and a missing header are found', async () => {
   const stale = await host({ override: ({ url }) => (url === '/index.json' ? { status: 200, body: '{"v":4}' } : undefined) });
-  assert.deepEqual(await run('new', stale), ['GET /index.json']);
+  assert.deepEqual(await run(stale), ['GET /index.json']);
   const missing = await host({ override: ({ url }) => (url.startsWith('/demo/projects/') ? { status: 404, body: notFound } : undefined) });
-  assert.deepEqual(await run('new', missing), ['GET /demo/projects/ostkai-courtyard', 'GET /demo/projects/ostkai-courtyard/']);
+  assert.deepEqual(await run(missing), ['GET /demo/projects/ostkai-courtyard', 'GET /demo/projects/ostkai-courtyard/']);
   const soft = await host({ override: ({ url }) => (url === '/demo/no-such-page' ? { status: 200, body: files['/'] } : undefined) });
-  assert.deepEqual(await run('new', soft), ['GET /demo/no-such-page']);
+  assert.deepEqual(await run(soft), ['GET /demo/no-such-page']);
   const bare = await host({ override: ({ url }) => (url === '/' ? { status: 200, body: files['/'] } : undefined) });
-  assert.deepEqual(await run('new', bare), ['GET / forbids passkey requests']);
+  assert.deepEqual(await run(bare), ['GET / forbids passkey requests']);
 });
 
-test('redirect: an MCP server that redirects or a page that doesn\'t is found', async () => {
-  const everything = await host({ redirect: true, override: ({ url }) => (url === '/mcp' ? { status: 301, headers: { location: 'https://design.lifecorner.de/mcp' } } : undefined) });
-  assert.deepEqual(await run('redirect', everything), ['POST /mcp initialize', 'POST /mcp tools/list', 'POST /mcp search_component']);
-  const noQuery = await host({ redirect: true, override: ({ url }) => (url.startsWith('/iframe.html') ? { status: 301, headers: { location: 'https://design.lifecorner.de/iframe.html' } } : undefined) });
-  assert.equal((await run('redirect', noQuery)).length, 1);
-  assert.match(log.at(-1), /FAIL {2}GET \/iframe\.html\?id=.* redirects: location https:\/\/design\.lifecorner\.de\/iframe\.html$/);
+test('an MCP server that redirects is found, and the log says what came instead', async () => {
+  const redirects = await host({ override: ({ url }) => (url === '/mcp' ? { status: 301, headers: { location: 'https://design.lifecorner.de/' } } : undefined) });
+  assert.deepEqual(await run(redirects), ['POST /mcp initialize', 'POST /mcp tools/list', 'POST /mcp search_component']);
+  assert.match(log.at(-1), /FAIL {2}POST \/mcp search_component: status 301 instead of 200$/);
 });
 
 test('an MCP server without documentation behind it is found; a host that recovers passes', async () => {
   const empty = await host({ override: ({ url, body }) => (url === '/mcp' && body.includes('tools/call') ? { status: 200, body: JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: 'Error searching: 404' }] } }) } : undefined) });
-  assert.deepEqual(await run('serve', empty), ['POST /mcp search_component']);
+  assert.deepEqual(await run(empty), ['POST /mcp search_component']);
   let refused = 2;
   const slow = await host({ override: ({ url }) => (url === '/index.json' && refused-- > 0 ? { status: 503 } : undefined) });
   const calls = [];
-  assert.deepEqual(await runChecks(checksFor('serve', { host: slow }), { wait: 5, pause: 0.01, log: (line) => calls.push(line) }), []);
-  assert.equal(calls.filter((line) => line === 'ok    GET /').length, 1, 'a passed check is not repeated');
+  assert.deepEqual(await runChecks(checksFor('new', { host: slow, dist }), { wait: 5, pause: 0.01, log: (line) => calls.push(line) }), []);
+  assert.equal(calls.filter((line) => line === 'ok    GET / forbids passkey requests').length, 1, 'a passed check is not repeated');
 });

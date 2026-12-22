@@ -191,9 +191,16 @@ describe('lc-accordion variant="plain" (3.23, BA-9)', () => {
       expect(createHash('sha1').update(before345).digest('hex')).toBe('ad615247dbf5a56f1b282a860f7d1ce27fcad2c9');
       expect(before).not.toContain('plain');
       // Every selector after the cut (media blocks included) starts with .lc-accordion--plain.
-      // The one exception is the private registered property of request 038, pinned below.
+      // The one exception is the private registered property of request 038, pinned below,
+      // and since 3.65 (request 090) the 44 px touch height of the `sm` header at the end,
+      // which only applies below 1024 px (touch-targets-365.spec.ts).
+      const touch = css.indexOf('\n@media (max-width: 1023.98px) {', cut);
+      expect(css.slice(touch).match(/[^{}]+(?=\{)/g)?.map((s) => s.trim())).toEqual([
+        '@media (max-width: 1023.98px)',
+        '.lc-accordion--sm > :where(.lc-accordion__heading) > .lc-accordion__header',
+      ]);
       const selectors = css
-        .slice(cut)
+        .slice(cut, touch)
         .match(/[^{}]+(?=\{)/g)
         ?.filter((s) => !s.trim().startsWith('@media') && s.trim() !== '@property --_lc-accordion-header-bleed')
         .flatMap((s) => s.split(','))

@@ -87,7 +87,7 @@ describe('lc-datepicker 3.30.2 panel language (request 049)', () => {
     it('adds lang and nothing else to the panel attributes (AC-7, AC-8)', () => {
       create({ lang: 'de' });
       open();
-      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label class id lang role');
+      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label class id lang role tabindex'); // tabindex="-1" since 3.65
     });
   });
 
@@ -113,7 +113,7 @@ describe('lc-datepicker 3.30.2 panel language (request 049)', () => {
       open();
       expect(panel()).not.toBeNull();
       expect(panel()?.hasAttribute('lang')).toBe(false);
-      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label class id role');
+      expect(attributeNames(panel() as HTMLElement)).toBe('aria-label class id role tabindex'); // tabindex="-1" since 3.65
     });
   });
 

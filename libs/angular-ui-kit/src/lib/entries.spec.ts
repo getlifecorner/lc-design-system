@@ -75,9 +75,13 @@ describe('secondary entries (AS-15)', () => {
   // `steps` and `note` entries; 3.57 (request 078, D-4) the internal `image`
   // entry (one intrinsic-size coercion for lc-logo, lc-header, lc-sidenav);
   // 3.59 (request 082 G, G-OP28) the public `disclosure` entry; 3.61 (request
-  // 085, ST-2) the public `month-grid` entry.
-  it('has one entry per folder: 124 public and 7 internal', () => {
-    expect(publicEntries).toHaveLength(124);
+  // 085, ST-2) the public `month-grid` entry; 3.65 (request 090) the public
+  // `assignment`, `target-bar` and `term-band` entries.
+  it('has one entry per folder: 127 public and 7 internal', () => {
+    expect(publicEntries).toHaveLength(127);
+    expect(publicEntries).toContain('assignment');
+    expect(publicEntries).toContain('target-bar');
+    expect(publicEntries).toContain('term-band');
     expect(publicEntries).toContain('month-grid');
     expect(publicEntries).toContain('disclosure');
     expect(publicEntries).toContain('steps');

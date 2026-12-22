@@ -50,6 +50,8 @@
   @include docked.transparent-title;
 }
 
+@include docked.items-sm-boxes;
+
 // ── Skeleton shapes ────────────────────────────────────────────────────────
 // Hook: --lc-sidenav-placeholder-fill, default 16 % of the rail's ink over
 // the rail (decorative and aria-hidden, so WCAG 1.4.11 does not apply).

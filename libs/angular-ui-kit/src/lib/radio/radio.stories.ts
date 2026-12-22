@@ -96,7 +96,7 @@ export const Sizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; gap: 32px; align-items: flex-start;">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-start;">
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <span style="font-size: 11px; color: var(--color-text-secondary); font-weight: 500;">XS</span>
           <lc-radio name="size-xs" value="a" label="Extra small" size="xs"></lc-radio>

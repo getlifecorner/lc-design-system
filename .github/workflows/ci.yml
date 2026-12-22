@@ -25,11 +25,11 @@ jobs:
       - name: Run tests
         run: npx nx run angular-ui-kit:test --ci
 
-      # The docs stack's synth test (tools/infra/test) needs the stack's own dependencies.
-      - name: Install the docs stack's dependencies
+      # The tests of the docs host's templates (tools/infra/test) read them with aws-cdk-lib.
+      - name: Install the dependencies of the infrastructure tests
         run: npm ci --prefix tools/infra
 
-      - name: Test tools (components manifest extractor, docs stack, story shots)
+      - name: Test tools (components manifest extractor, docs host, story shots)
         run: npm run test:tools
 
       - name: Build angular-ui-kit library

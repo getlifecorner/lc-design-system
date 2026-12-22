@@ -86,6 +86,31 @@ export function tickBandEnd(label: string | undefined, min: number, fontPx = CHA
   return Math.max(min, Math.ceil((SAFETY * width) / 2));
 }
 
+/** The least gap in px between two neighbouring category labels that still read apart. */
+export const CHART_LABEL_GAP = 4;
+
+/**
+ * Thinning of the labels centred under equal slots (since 3.65): the smallest
+ * `n` for which the labels 0, n, 2n, … stay at least `gap` px apart, 1 when
+ * all of them do. An empty label takes no room. A constant step, so the reader
+ * can fill in the ones between.
+ */
+export function labelStep(labels: readonly string[], slot: number, fontPx: number, gap = CHART_LABEL_GAP): number {
+  const widths = labels.map((label) => SAFETY * estimateTextWidth(label.trim(), fontPx));
+  const fits = (step: number) => {
+    let last = -1;
+    for (let i = 0; i < widths.length; i += step) {
+      if (!widths[i]) continue;
+      if (last >= 0 && (i - last) * slot - (widths[last] + widths[i]) / 2 < gap) return false;
+      last = i;
+    }
+    return true;
+  };
+  let step = 1;
+  while (step < labels.length && !fits(step)) step++;
+  return step;
+}
+
 /**
  * The computed font size in px of an SVG `<text>` with `className` inside
  * `host`'s first `<svg>` (a temporary probe that carries the SVG's

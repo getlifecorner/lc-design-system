@@ -280,9 +280,9 @@ Use it for content sections, dashboard widgets, and list items.
     },
     footerLayout: {
       control: 'inline-radio',
-      options: ['default', 'equal'],
+      options: ['default', 'equal', 'equal-inline'],
       description:
-        'Since 3.29: layout of the `[card-footer]` slot. `equal`: its children share the row at equal width once the card is at least 480 px (30rem) wide, and stack full width, 8 px apart, below that (the card\'s own width, at any viewport). Put `<lc-button variant="outline" size="lg" [fullWidth]="true">` in it, primary answer first; the card adds layout only. The card becomes a size container and takes its parent\'s full width.',
+        'Since 3.29: layout of the `[card-footer]` slot. `equal`: its children share the row at equal width once the card is at least 480 px (30rem) wide, and stack full width, 8 px apart, below that (the card\'s own width, at any viewport). Put `<lc-button variant="outline" size="lg" [fullWidth]="true">` in it, primary answer first; the card adds layout only. The card becomes a size container and takes its parent\'s full width. `equal-inline` (since 3.65): equal columns at every card width, also on a phone; long labels wrap inside their button, and the footer stacks only when a word does not fit its column.',
       table: { defaultValue: { summary: 'default' } },
     },
     collapsible: {
@@ -911,6 +911,87 @@ export const EqualFooterLinkCard: Story = {
             <lc-button variant="outline" size="lg" [fullWidth]="true">Kein Vertrag</lc-button>
           </div>
         </lc-card>
+      </div>`,
+  }),
+};
+
+/** A card of `width` px whose footer has `buttons` (since 3.65, `equal-inline`). */
+const inlineFooterCard = (width: number, title: string, text: string, buttons: string, attrs = '') => `
+        <div style="max-width: ${width}px;">
+          <lc-card variant="outlined" borderRadius="xl" title="${title}" footerLayout="equal-inline" ${attrs}>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">${text}</p>
+            <div card-footer>${buttons}</div>
+          </lc-card>
+        </div>`;
+const answer = (label: string, attrs = '') => `<lc-button variant="outline" size="lg" [fullWidth]="true" ${attrs}>${label}</lc-button>`;
+
+/** Since 3.65: two short answers side by side in a card of any width. */
+export const EqualInlineFooter: Story = {
+  name: 'Equal Inline Footer',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `footerLayout="equal-inline"` keeps two answers side by side at every card width, also on a phone, 8 px apart and at the same width. Use it for short labels; `equal` stays the choice for long ones, because it stacks below 480 px. Cards of 328, 400, 480 and 568 px.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">${[328, 400, 480, 568]
+        .map((width) =>
+          inlineFooterCard(width, 'Confirm the site visit', 'Tuesday, 24 November, 9 a.m. at the Morgenbucht roof garden.', answer('Works') + answer('Another date'))
+        )
+        .join('')}
+      </div>`,
+  }),
+};
+
+/** Since 3.65: the same with German labels. */
+export const EqualInlineFooterDe: Story = {
+  name: 'Equal Inline Footer De',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: „Stimmt“ / „Kein Vertrag“ stay on one line each in cards of 328, 400, 480 and 568 px. Both buttons are 48.5 px high.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">${[328, 400, 480, 568]
+        .map((width) => inlineFooterCard(width, 'Pflegevertrag', '14 monatliche Termine für denselben Dachgarten. Ist das ein Vertrag?', answer('Stimmt') + answer('Kein Vertrag')))
+        .join('')}
+      </div>`,
+  }),
+};
+
+/** Since 3.65: long labels, one word that does not fit, one and three buttons, states. */
+export const EqualInlineFooterCases: Story = {
+  name: 'Equal Inline Footer Cases',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65, in this order: long labels wrap and both buttons take the row\'s height; a word that does not fit its column stacks the footer (from 480 px inside it shares the row); one button fills the row; three share it; a disabled and a loading button keep the height; a collapsed card hides its footer.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">${[328, 480]
+        .map(
+          (width) =>
+            inlineFooterCard(width, 'Ortstermin', 'Dienstag, 24. November, 9 Uhr.', answer('Termin bestätigen') + answer('Anderen Termin vorschlagen')) +
+            inlineFooterCard(width, 'Auftrag', 'Dachgarten Morgenbucht, 84.000,00 €.', answer('Stimmt') + answer('Auftragsbestätigung'))
+        )
+        .join('')}
+        ${inlineFooterCard(568, 'Auftrag', 'Dachgarten Morgenbucht, 84.000,00 €.', answer('Stimmt') + answer('Auftragsbestätigung'))}
+        ${inlineFooterCard(328, 'Eine Antwort', 'Der Pflanzplan ist fertig.', answer('Ansehen'))}
+        ${inlineFooterCard(328, 'Drei Antworten', 'Kommt ihr zum Ortstermin?', answer('Ja') + answer('Nein') + answer('Vielleicht'))}
+        ${inlineFooterCard(328, 'Zustände', 'Gesperrt und beim Speichern.', answer('Gesperrt', '[disabled]="true"') + answer('Speichern', '[loading]="true"'))}
+        ${inlineFooterCard(328, 'Geschlossen', 'Text', answer('Stimmt') + answer('Kein Vertrag'), '[collapsible]="true" [expanded]="false"')}
       </div>`,
   }),
 };

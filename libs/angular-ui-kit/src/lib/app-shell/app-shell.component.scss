@@ -286,6 +286,15 @@
   :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar] {
     display: none;
   }
+
+  // horizonPlacement="top" (3.65): no band at any width, and no land under the footer.
+  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__horizon {
+    display: none;
+  }
+
+  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__footer {
+    background: none;
+  }
 }
 
 // ── [shell-bottom-bar] (3.61, request 085 AC-10/11, fragen-2026-12-15 row 3) ──
@@ -334,5 +343,72 @@
     --_lc-horizon-land: calc(
       var(--lc-horizon-land, 112px) + max(0px, var(--_lc-app-shell-bar, 72px) - 72px) + var(--_lc-app-shell-bottom-bar, 0px) + 8px
     );
+  }
+}
+
+// ── horizonPlacement="top" (3.65, request 090 AC-34…37) ──────────────────
+// From 1024 px the horizon is a band behind the head of the page: the body's
+// grid area, pinned to its top, `--lc-app-shell-horizon-height` high with the
+// line on its bottom edge. The horizon stands before the body in the DOM and
+// the body is positioned, so the page paints above the band by tree order; no
+// z-index and no isolation, which would put toasts and modals under other
+// content. Below 1024 px nothing here applies: the horizon keeps the `end`
+// area. Appended (its print rules are in the print block above); every rule
+// needs the new class.
+@media (min-width: 1024px) {
+  .lc-app-shell--horizon-top {
+    --_band-height: var(--lc-app-shell-horizon-height, 148px);
+    // The sun's ring ends 46 px outside the disc: it fits inside the band.
+    --_band-sun: min(var(--lc-horizon-sun-radius, 70px), calc(var(--_band-height) - 48px));
+    // What the sun takes at the end edge: its disc, 56 px outside and 56 px inside.
+    --lc-app-shell-horizon-clear: calc(2 * var(--_band-sun) + 112px);
+  }
+
+  // With a figure (the horizon holds nothing else): the disc, 56 px outside, a
+  // gap of 24 px and 96 px of figure.
+  .lc-app-shell--horizon-top:has(> .lc-app-shell__horizon:not(:empty)) {
+    --lc-app-shell-horizon-clear: calc(2 * var(--_band-sun) + 80px + 96px);
+  }
+
+  .lc-app-shell--horizon.lc-app-shell--horizon-top {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__horizon {
+    --_lc-horizon-land: 1px;
+    --_lc-horizon-r: var(--_band-sun);
+    --_lc-horizon-x: calc(100% - var(--_band-sun) - 56px);
+    --_lc-horizon-fig: 96px;
+    --_lc-horizon-fig-gap: 24px;
+
+    grid-area: body;
+    align-self: start;
+    min-height: 0;
+    block-size: var(--_band-height);
+  }
+
+  .lc-app-shell--horizon-top > .lc-app-shell__body {
+    position: relative;
+  }
+
+  // No land to stand on: the footer ends the page as it does without a horizon.
+  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__footer {
+    position: static;
+    z-index: auto;
+    grid-area: end;
+    grid-column: 1 / -1;
+    background: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .lc-app-shell--horizon-top {
+    --_band-sun: min(var(--lc-horizon-sun-radius, 90px), calc(var(--_band-height) - 48px));
+  }
+}
+
+@media (min-width: 1440px) {
+  .lc-app-shell--horizon-top {
+    --_band-sun: min(var(--lc-horizon-sun-radius, 96px), calc(var(--_band-height) - 48px));
   }
 }

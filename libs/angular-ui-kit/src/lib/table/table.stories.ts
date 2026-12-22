@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, type OnDestroy } from '@angular/core';
-import { TableComponent, type ActionClickEvent, type RowToggleEvent, type SortEvent, type TableAction, type TableColumn } from './table.component';
+import { TableComponent, type ActionClickEvent, type RowToggleEvent, type SortEvent, type TableAction, type TableBarTone, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
+import { TableHeadDirective } from './table-head.directive';
 import { SortableHeadComponent } from './sortable-head.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { AvatarComponent } from '../avatar/avatar.component';
@@ -12,6 +13,9 @@ import { ButtonComponent } from '../button/button.component';
 import { MoneyComponent } from '../money/money.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { CardComponent } from '../card/card.component';
+import { TargetBarComponent } from '../target-bar/target-bar.component';
+import { TermBandComponent } from '../term-band/term-band.component';
+import { TermScaleComponent } from '../term-band/term-scale.component';
 
 /** Texts of the lazy-tree page, English and German. */
 const LAZY_TEXTS = {
@@ -130,6 +134,10 @@ const meta: Meta<TableComponent> = {
       imports: [
         TableComponent,
         TableCellDirective,
+        TableHeadDirective,
+        TargetBarComponent,
+        TermBandComponent,
+        TermScaleComponent,
         BadgeComponent,
         AvatarComponent,
         ChipComponent,
@@ -164,6 +172,8 @@ The Table component displays structured data in rows and columns with advanced d
 - Number columns (\`TableColumn.align: 'end'\`, since 3.17): header and cells at the end edge with tabular figures; a sort arrow sits before the label
 - Since 3.36: \`footerRow\`, a sum row in \`<tfoot>\` outside sorting, filtering, paging and the tree (see *Footer Row*), and \`TableAction.ariaLabel\`, a name per row for a row action (see *Row Action Names*)
 - Since 3.37: \`TableAction.size\`, the kit size of a row action (default \`xs\`; see *Action Sizes*)
+- Since 3.65: \`TableColumn.sticky: 'start'\` keeps the first column (and the selection column) at the start edge while the table scrolls sideways (see *Sticky First Column De*)
+- Since 3.65: \`TableColumn.bar\` draws a bar beside a number on one scale for the column, with a common zero line for negative numbers (see *Bar Column States*), and an \`lcTableHead\` template puts content under a column's label, for example the time scale of an \`lc-term-band\` column (see *Variance Table*)
         `,
       },
     },
@@ -2064,4 +2074,352 @@ export const CurrentRowRtlTree: Story = {
         <lc-table [columns]="columns" [data]="data" idKey="key" parentKey="parent" currentRowKey="100620" size="sm" variant="bordered" caption="Ist je Lieferant" />
       </div>`,
   }),
+};
+
+// Since 3.65: the first rows of an exported task list, as an import page shows them.
+const importColumns: TableColumn[] = [
+  { key: 'line', label: 'Zeile', sticky: 'start', align: 'end' },
+  { key: 'title', label: 'Titel', sortable: true },
+  { key: 'assignee', label: 'Verantwortlich', sortable: true },
+  { key: 'due', label: 'Fällig am' },
+  { key: 'project', label: 'Projekt', sortable: true },
+  { key: 'customer', label: 'Kunde' },
+  { key: 'status', label: 'Status' },
+  { key: 'costCentre', label: 'Kostenstelle' },
+  { key: 'effort', label: 'Aufwand in Stunden', align: 'end' },
+  { key: 'progress', label: 'Fortschritt', align: 'end' },
+  { key: 'created', label: 'Angelegt am' },
+  { key: 'author', label: 'Angelegt von' },
+  { key: 'note', label: 'Bemerkung' },
+];
+
+const importTask = (line: number, title: string, assignee: string, due: string, project: string, customer: string, status: string, costCentre: string, effort: string, progress: string, note = '') => ({
+  line, title, assignee, due, project, customer, status, costCentre, effort, progress, created: '12.10.2026', author: 'Ben Ito', note,
+});
+
+const importRows = [
+  importTask(1, 'Pflanzplan abstimmen', 'Aylin Demir', '30.10.2026', 'Dachgarten Morgenbucht', 'Hotel Morgenbucht', 'Erledigt', '4712 Planung', '6,5', '100 %'),
+  importTask(2, 'Hochbeete bestellen', 'Ben Ito', '20.11.2026', 'Dachgarten Morgenbucht', 'Hotel Morgenbucht', 'In Arbeit', '4713 Bau', '3,0', '40 %', 'Lieferung in zwei Teilen'),
+  importTask(3, 'Beleuchtung auswählen', 'Ben Ito', '27.11.2026', 'Dachgarten Morgenbucht', 'Hotel Morgenbucht', 'Offen', '4712 Planung', '4,0', '0 %'),
+  importTask(4, 'Bewässerung planen', 'Emil Sandoval', '24.11.2026', 'Innenhof Ostkai', 'Kontorhaus Ostkai', 'In Prüfung', '4712 Planung', '12,0', '80 %'),
+  importTask(5, 'Substrat liefern lassen', 'Jonas Weber', '19.11.2026', 'Gründach Halmgrund', 'Wohnbau Halmgrund', 'In Arbeit', '4713 Bau', '2,5', '50 %', 'Kran für Montag buchen'),
+  importTask(6, 'Pflegevertrag anbieten', 'Ravi Menon', '04.12.2026', 'Lesegarten Talbrück', 'Stadtbücherei Talbrück', 'In Arbeit', '4711 Gartenpflege', '1,5', '30 %'),
+];
+
+const importActions = [{ key: 'skip', label: 'Überspringen', variant: 'ghost' as const, ariaLabel: (row: Record<string, unknown>) => `Zeile ${row['line']} überspringen` }];
+
+/** Since 3.65: the row number stays while twelve further columns scroll. */
+export const StickyFirstColumnDe: Story = {
+  name: 'Sticky First Column De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `sticky: \'start\'` on the first column. A preview of an exported list with 13 columns: scroll it sideways, and „Zeile“ stays at the start edge, head and body, with a 1 px divider in `--color-field-border` (4.39:1 light, 5.56:1 dark). A cell or button reached by Tab scrolls clear of it. Works with `responsive` (the default) on the first column; keep that column narrow: above 60 % of the visible width it scrolls with the others.',
+      },
+    },
+  },
+  render: () => ({
+    props: { columns: importColumns, data: importRows },
+    template: `<div lang="de"><lc-table [columns]="columns" [data]="data" caption="Vorschau der Aufgabenliste" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
+  }),
+};
+
+/** Since 3.65: the sticky cells follow every row ground. */
+export const StickyFirstColumnStates: Story = {
+  name: 'Sticky First Column States',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: with `selectable` the selection column sticks at the edge and the first column beside it. Striped, hovered, selected (the second) and current rows (the fourth) and the footer keep their ground in the sticky cells, and nothing shows through. Tab to „Überspringen“ and back: the focused control is never under the sticky columns.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: importColumns.map((column) => (column.key === 'line' ? { ...column, sortable: true } : column)),
+      data: importRows,
+      actions: importActions,
+      footer: { line: '6', title: 'Aufgaben', effort: '29,5' },
+    },
+    template: `
+      <div lang="de">
+        <lc-table
+          [columns]="columns"
+          [data]="data"
+          [actions]="actions"
+          [footerRow]="footer"
+          actionsLabel="Aktionen"
+          variant="striped"
+          [selectable]="true"
+          [hoverable]="true"
+          idKey="line"
+          currentRowKey="4"
+          caption="Vorschau der Aufgabenliste"
+          selectAllAriaLabel="Alle Zeilen auswählen"
+          selectRowAriaLabel="Zeile auswählen"
+          sortedAscendingLabel="aufsteigend sortiert"
+          sortedDescendingLabel="absteigend sortiert"
+        />
+      </div>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    canvasElement.querySelector<HTMLInputElement>('tbody tr:nth-child(2) .lc-table__checkbox')?.click();
+  },
+};
+
+/** Since 3.65: the tree column of a treegrid stays. */
+export const StickyFirstColumnTree: Story = {
+  name: 'Sticky First Column Tree',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: the first column is the tree column, with its chevrons and indents, and it is 200 px wide (`width`) where the window has room, 143 px at 360 px. Above 60 % of the visible width a sticky column would scroll with the others.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'name', label: 'Service', sticky: 'start', width: '200px' },
+        ...['Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((label, month) => ({
+          key: `m${month}`,
+          label,
+          align: 'end' as const,
+          formatter: (_value: unknown, row: Record<string, unknown>) => deEuro.format(Number(row['actual']) / (month + 4)),
+        })),
+        ...serviceColumns.slice(1).map((column) => ({ ...column, sortable: false })),
+      ],
+      data: serviceData,
+    },
+    template: `
+      <div lang="de">
+        <lc-table [columns]="columns" [data]="data" idKey="id" parentKey="parentId" treeColumn="name" [hoverable]="true" caption="Kosten je Service, 2026" />
+      </div>`,
+  }),
+};
+
+/** Since 3.65: the start edge is the right one in RTL. */
+export const StickyFirstColumnRtl: Story = {
+  name: 'Sticky First Column Rtl',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: { story: 'Since 3.65: in `dir="rtl"` the selection column and the first column stay at the right edge, the divider on their left.' },
+    },
+  },
+  render: () => ({
+    props: { columns: importColumns, data: importRows.slice(0, 4) },
+    template: `<div dir="rtl" lang="de"><lc-table [columns]="columns" [data]="data" [selectable]="true" caption="Vorschau der Aufgabenliste" selectAllAriaLabel="Alle Zeilen auswählen" selectRowAriaLabel="Zeile auswählen" /></div>`,
+  }),
+};
+
+/** Since 3.65: the other sizes, and a table that does not scroll. */
+export const StickyFirstColumnSizes: Story = {
+  name: 'Sticky First Column Sizes',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `size="sm"` and `"lg"` with a sticky first column. The third table has `[responsive]="false"`: it has no scroller of its own, so `sticky` has no effect there.',
+      },
+    },
+  },
+  render: () => ({
+    props: { columns: importColumns, short: importColumns.slice(0, 2), data: importRows.slice(0, 3) },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+        <lc-table [columns]="columns" [data]="data" size="sm" caption="size sm" />
+        <lc-table [columns]="columns" [data]="data" size="lg" caption="size lg" />
+        <lc-table [columns]="short" [data]="data" [responsive]="false" caption="responsive=false" />
+      </div>`,
+  }),
+};
+
+// Since 3.65: budget, forecast, variance and contract per cost centre (sample data: Cost centres).
+type CostCentre = { id: string; de: string; en: string; budget: number; actual: number; forecast: number; start?: string; end?: string; notice?: string };
+
+const COST_CENTRES: CostCentre[] = [
+  { id: '4711', de: 'Gartenpflege', en: 'Garden care', budget: 84000, actual: 71900, forecast: 86400, start: '2025-03-01', end: '2027-02-28', notice: '2026-11-30' },
+  { id: '4712', de: 'Planung', en: 'Planning', budget: 62000, actual: 52700, forecast: 62000, start: '2027-01-01', end: '2027-12-31', notice: '2027-09-30' },
+  { id: '4713', de: 'Bau', en: 'Construction', budget: 128000, actual: 118300, forecast: 141500, start: '2026-10-15', end: '2027-04-14', notice: '2027-01-14' },
+  { id: '4714', de: 'Lager und Fuhrpark', en: 'Yard and vehicles', budget: 46500, actual: 35600, forecast: 41200, start: '2024-07-01', end: '2028-06-30', notice: '2027-12-31' },
+  { id: '4715', de: 'Gewächshaus', en: 'Greenhouse', budget: 31200, actual: 25900, forecast: 30450, start: '2020-01-01', notice: '2026-12-31' },
+  { id: '4716', de: 'Dachbegrünung', en: 'Green roofs', budget: 72000, actual: 66400, forecast: 80100, start: '2026-04-01', end: '2028-03-31' },
+  { id: '4717', de: 'Bewässerungstechnik', en: 'Irrigation', budget: 18900, actual: 15100, forecast: 17300, start: '2025-02-01', end: '2026-08-31' },
+  { id: '4718', de: 'Beleuchtung', en: 'Lighting', budget: 24600, actual: 21200, forecast: 25950, start: '2028-05-01', end: '2030-04-30' },
+  { id: '4719', de: 'Verwaltung', en: 'Administration', budget: 54000, actual: 37400, forecast: 43800, start: '2023-08-01', end: '2027-07-31', notice: '2027-01-31' },
+  { id: '4720', de: 'Ausbildung', en: 'Training', budget: 12000, actual: 9300, forecast: 11100 },
+];
+
+/** Whole euros, with a sign for a variance (U+2212, as wide as the plus). */
+const wholeEuro = (locale: string, signed = false) => {
+  const format = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: signed ? 'exceptZero' : 'auto' });
+  return (value: unknown) => (typeof value === 'number' ? format.format(value).replace('-', '\u2212') : '');
+};
+
+const varianceRows = (lang: 'en' | 'de') =>
+  COST_CENTRES.map(({ de, en, ...row }) => ({
+    ...row,
+    name: lang === 'de' ? de : en,
+    variance: row.forecast - row.budget,
+    markers: row.notice ? [{ date: row.notice, label: lang === 'de' ? 'Kündigung bis' : 'Notice by' }] : [],
+  }));
+
+/** Over budget in `warning`; the sign of the amount says it, too. */
+const varianceTone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'secondary');
+
+const VARIANCE_TEXTS = {
+  en: {
+    caption: 'Budget and contract by cost centre, 2026',
+    heads: ['Cost centre', 'Budget', 'Actual and forecast', 'Variance', 'Term', 'Notice by'],
+    sorted: ['sorted ascending', 'sorted descending'],
+    bar: { valueLabel: 'Actual', forecastLabel: 'forecast', targetLabel: 'budget' },
+    band: {},
+  },
+  de: {
+    caption: 'Budget und Vertrag je Kostenstelle, 2026',
+    heads: ['Kostenstelle', 'Budget', 'Ist und Prognose', 'Abweichung', 'Laufzeit', 'Kündigung bis'],
+    sorted: ['aufsteigend sortiert', 'absteigend sortiert'],
+    bar: { valueLabel: 'Ist', forecastLabel: 'Prognose', targetLabel: 'Budget' },
+    band: {
+      range: 'Laufzeit {start} bis {end}',
+      openEnd: 'Laufzeit seit {start}, unbefristet',
+      openStart: 'Laufzeit bis {end}',
+      startsBefore: 'beginnt vor dem gezeigten Zeitraum',
+      runsOn: 'läuft über den gezeigten Zeitraum hinaus',
+      before: 'vor dem gezeigten Zeitraum',
+      after: 'nach dem gezeigten Zeitraum',
+      today: 'heute {date}, {place}',
+      todayBefore: 'vor Beginn der Laufzeit',
+      todayWithin: 'innerhalb der Laufzeit',
+      todayAfter: 'nach Ende der Laufzeit',
+      noTerm: 'Keine Laufzeit',
+    },
+  },
+};
+
+const varianceTable = (lang: 'en' | 'de') => {
+  const locale = lang === 'de' ? 'de-DE' : 'en-GB';
+  const texts = VARIANCE_TEXTS[lang];
+  const day = new Intl.DateTimeFormat(locale, lang === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' });
+  const columns: TableColumn[] = [
+    { key: 'name', label: texts.heads[0], sticky: 'start', sortable: true, cellStyle: { whiteSpace: 'nowrap' } },
+    { key: 'budget', label: texts.heads[1], align: 'end', sortable: true, formatter: wholeEuro(locale) },
+    { key: 'actual', label: texts.heads[2], width: '200px' },
+    { key: 'variance', label: texts.heads[3], align: 'end', sortable: true, width: '200px', bar: { diverging: true, tone: varianceTone, formatValue: wholeEuro(locale, true) } },
+    { key: 'term', label: texts.heads[4], width: '232px' },
+    { key: 'notice', label: texts.heads[5], cellStyle: { whiteSpace: 'nowrap' }, formatter: (value) => (value ? day.format(new Date(String(value))) : '–') },
+  ];
+  return {
+    props: { columns, data: varianceRows(lang), texts, locale, euro: wholeEuro(locale), scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: '2026-11-17' },
+    template: `
+      <div lang="${lang}" data-density="compact" style="--lc-term-band-min-width: 12.5rem;">
+        <lc-table [columns]="columns" [data]="data" headStyle="sentence" [caption]="texts.caption"
+          [sortedAscendingLabel]="texts.sorted[0]" [sortedDescendingLabel]="texts.sorted[1]">
+          <ng-template lcTableCell="actual" let-row>
+            <lc-target-bar style="min-inline-size: 8rem;" [value]="row.actual" [forecast]="row.forecast" [target]="row.budget" [max]="150000" size="sm"
+              [forecastTone]="row.forecast > row.budget ? 'warning' : undefined" [formatValue]="euro"
+              [valueLabel]="texts.bar.valueLabel" [forecastLabel]="texts.bar.forecastLabel" [targetLabel]="texts.bar.targetLabel" />
+          </ng-template>
+          <ng-template lcTableHead="term">
+            <lc-term-scale [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="locale" />
+          </ng-template>
+          <ng-template lcTableCell="term" let-row>
+            <lc-term-band [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="locale" [labels]="texts.band"
+              [start]="row.start" [end]="row.end" [markers]="row.markers" />
+          </ng-template>
+        </lc-table>
+      </div>`,
+  };
+};
+
+/** Since 3.65: budget, forecast, variance and contract term of ten cost centres, side by side. */
+export const VarianceTable: Story = {
+  name: 'Variance Table',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: a sticky first column, `lc-target-bar` with one `max` for all rows, a `bar` column with a common zero line and a tone per row, and `lc-term-band` under the time scale of `lcTableHead`. Every drawing has its numbers beside it: the budget, the signed variance and the notice day are text. With `data-density="compact"` a row is 38 px high, as without the drawings. On a phone `--lc-term-band-min-width` keeps the time scale readable, and the table scrolls under the first column.',
+      },
+    },
+  },
+  render: () => varianceTable('en'),
+};
+
+/** Since 3.65: *Variance Table* in German. */
+export const VarianceTableDe: Story = {
+  name: 'Variance Table De',
+  parameters: { controls: { disable: true } },
+  render: () => varianceTable('de'),
+};
+
+const barColumns = (extra: Partial<TableColumn> = {}): TableColumn[] => [
+  { key: 'name', label: 'Cost centre', sortable: true },
+  { key: 'actual', label: 'Actual', align: 'end', sortable: true, bar: { formatValue: wholeEuro('en-GB') }, width: '220px' },
+  { key: 'variance', label: 'Variance', align: 'end', sortable: true, bar: { diverging: true, tone: varianceTone, formatValue: wholeEuro('en-GB', true) }, width: '220px', ...extra },
+];
+
+/** Since 3.65: bar columns with every row ground and mode of the table. */
+export const BarColumnStates: Story = {
+  name: 'Bar Column States',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `TableColumn.bar`. All rows of a column share one scale, taken from the filtered rows of every page. With `diverging` negative numbers run to the start side of a common zero line; the amount keeps its sign, so the tone never says it alone. The amount is real text at the end of the cell and is never cut: in the 120 px column at the end the bar gives way, down to 16 px. Empty cells, text and the footer row have no bar. Sorting works on the number, editing replaces the bar with the input.',
+      },
+    },
+  },
+  render: () => {
+    const rows = varianceRows('en');
+    const [first, second, ...rest] = rows;
+    return {
+      props: {
+        columns: barColumns(),
+        narrow: barColumns({ width: '120px', sortable: false }).filter((column) => column.key !== 'actual'),
+        rows,
+        gaps: [first, { ...second, variance: NaN }, { ...rest[0], variance: undefined, actual: undefined }, { ...rest[1], variance: 'not planned yet' }, rest[2]],
+        total: { name: 'Total', actual: 453800, variance: 6600 },
+      },
+      template: `
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+          <lc-table [columns]="columns" [data]="rows" variant="striped" [selectable]="true" idKey="id" currentRowKey="4713" [footerRow]="total" caption="Striped, selectable, current row, total" />
+          <lc-table [columns]="columns" [data]="rows" [paginate]="true" [pageSize]="5" [editable]="true" caption="Editable, five rows per page, one scale for all pages" />
+          <lc-table [columns]="columns" [data]="gaps" caption="NaN, empty cells and text in the variance" />
+          <lc-table [columns]="narrow" [data]="rows.slice(0, 5)" caption="A 120 px column" />
+        </div>`,
+    };
+  },
+};
+
+/** Since 3.65: in tree mode every row, open or not, counts for the scale. */
+export const BarColumnTree: Story = {
+  name: 'Bar Column Tree',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 3.65: a tree with a `bar` column. The scale takes all rows, so opening a row never changes the length of a bar. The numbers of the group rows come from the data; the table adds nothing up.' } },
+  },
+  render: () => {
+    const rows = varianceRows('en').map((row) => ({ ...row, parent: ['4711', '4716', '4717', '4718'].includes(row.id) ? 'site' : 'office' }));
+    const group = (id: string, name: string) => {
+      const items = rows.filter((row) => row.parent === id);
+      const sum = (key: 'actual' | 'variance') => items.reduce((total, row) => total + row[key], 0);
+      return { id, parent: '', name, actual: sum('actual'), variance: sum('variance') };
+    };
+    return {
+      props: { columns: barColumns(), data: [group('site', 'On site'), group('office', 'Operations'), ...rows] },
+      template: `<lc-table [columns]="columns" [data]="data" idKey="id" parentKey="parent" treeColumn="name" caption="Cost centres by area" />`,
+    };
+  },
 };

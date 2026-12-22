@@ -1,0 +1,271 @@
+import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { fn, userEvent, within } from 'storybook/test';
+import { ButtonComponent } from '../button';
+import { IconComponent } from '../icon';
+import { AssignmentActionDirective } from './assignment-action.directive';
+import {
+  AssignmentComponent,
+  type AssignmentItem,
+  type AssignmentLabels,
+  type AssignmentSlot,
+  type AssignmentValue,
+} from './assignment.component';
+
+/** The columns of a task list exported from a spreadsheet, with a sample from its second row. */
+const ITEMS: AssignmentItem[] = [
+  { key: 'title', label: 'Title', sample: 'Order the raised beds' },
+  { key: 'responsible', label: 'Responsible', sample: 'Ben Ito' },
+  { key: 'due', label: 'Due on', sample: '20 Nov 2026' },
+  { key: 'project', label: 'Project', sample: 'Morgenbucht roof garden' },
+  { key: 'customer', label: 'Customer', sample: 'Hotel Morgenbucht' },
+  { key: 'status', label: 'Status', sample: 'In progress' },
+  { key: 'cost-centre', label: 'Cost centre', sample: '4713 Construction' },
+];
+
+/** The fields of the project template. */
+const SLOTS: AssignmentSlot[] = [
+  { key: 'task', label: 'Title', required: true, description: 'A short name for the task' },
+  { key: 'person', label: 'Responsible', description: 'Someone from the team' },
+  { key: 'date', label: 'Due on', required: true, description: 'A date without a time' },
+  { key: 'project', label: 'Project' },
+  { key: 'note', label: 'Note', description: 'Shown under the title' },
+];
+
+const VALUE: AssignmentValue = { task: 'title', person: 'responsible', date: null, project: 'project', note: 'project' };
+
+const ITEMS_DE: AssignmentItem[] = [
+  { key: 'title', label: 'Titel', sample: 'Hochbeete bestellen' },
+  { key: 'responsible', label: 'Verantwortlich', sample: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth' },
+  { key: 'due', label: 'Fällig am', sample: '20.11.2026' },
+  { key: 'project', label: 'Projekt', sample: 'Dachgarten Morgenbucht' },
+  { key: 'customer', label: 'Kunde', sample: 'Kanzlei Lindenthal-Sonnenberger-Abendroth und Partner' },
+  { key: 'status', label: 'Status', sample: 'In Arbeit' },
+  { key: 'cost-centre', label: 'Kostenstelle', sample: '4713 Bau' },
+  { key: 'effort', label: 'Aufwand in Stunden', sample: '3,0' },
+  { key: 'created-by', label: 'Angelegt von', sample: 'Nora Castellan' },
+  { key: 'members', label: 'Projektteammitgliederverwaltung', sample: 'Ben Ito, Aylin Demir' },
+];
+
+const SLOTS_DE: AssignmentSlot[] = [
+  { key: 'task', label: 'Titel', required: true, description: 'Kurzer Name der Aufgabe' },
+  { key: 'person', label: 'Verantwortlich', description: 'Jemand aus dem Team' },
+  { key: 'date', label: 'Fällig am', required: true, description: 'Datum ohne Uhrzeit' },
+  { key: 'project', label: 'Projekt', disabled: true, description: 'Steht durch die Vorlage fest' },
+  { key: 'care', label: 'Dachgartenpflegedienstleistungsvereinbarung', description: 'Nur bei Aufgaben aus einem Pflegevertrag' },
+];
+
+const LABELS_DE: AssignmentLabels = {
+  poolHint: 'Element auf ein Feld ziehen oder erst das Element und dann das Feld wählen.',
+  poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.',
+  poolEmpty: 'Keine Elemente',
+  searchEmpty: 'Keine passenden Elemente',
+  search: 'Elemente suchen',
+  used: 'Verwendet: {n}',
+  required: 'Pflicht',
+  placeholder: 'Element ablegen oder wählen',
+  target: 'Hier ablegen',
+  targetReplace: '{item} ersetzen',
+  blocked: 'Nicht zuordenbar',
+  remove: '{item} aus {slot} entfernen',
+  picked: '{item} ausgewählt. Feld wählen oder mit Escape abbrechen.',
+  assigned: '{item} ist {slot} zugeordnet.',
+  replaced: '{item} ist {slot} zugeordnet. {previous} ersetzt.',
+  moved: '{item} von {from} nach {slot} verschoben.',
+  movedReplaced: '{item} von {from} nach {slot} verschoben. {previous} ersetzt.',
+  removed: '{item} aus {slot} entfernt.',
+  cancelled: 'Auswahl abgebrochen.',
+};
+
+const TEMPLATE = `
+  <lc-assignment
+    [slots]="slots"
+    [items]="items"
+    [(value)]="value"
+    (valueChange)="valueChange && valueChange($event)"
+    [invalidSlots]="invalidSlots || {}"
+    [size]="size || 'md'"
+    [searchFrom]="searchFrom ?? 10"
+    [stickyPool]="stickyPool ?? true"
+    [poolLabel]="poolLabel || 'Columns'"
+    [slotsLabel]="slotsLabel || 'Template fields'"
+    [labels]="labels || {}"
+  />
+`;
+
+const meta: Meta<AssignmentComponent> = {
+  title: 'Form/Assignment',
+  component: AssignmentComponent,
+  decorators: [moduleMetadata({ imports: [AssignmentActionDirective, ButtonComponent, IconComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        component: `
+Assigns the items of a pool to slots: the columns of an imported table to the fields of a template, people to roles, files to chapters. A slot holds one item; an item can fill several slots and stays in the pool, which counts its uses. Since 3.65.
+
+**Four ways to the same value:**
+- choose the item in the slot's select (searchable from 10 items)
+- pick an item, then a slot: by tap, by click, or with Space or Enter and the arrow keys
+- drag an item onto a slot with the mouse
+- drag an item from a slot to another slot (moves it) or back to the pool (empties the slot); × empties it too
+
+**While an item is picked or dragged** every slot that takes it shows "Place here", a disabled one a lock and "Not assignable". No box moves. Escape cancels.
+
+**Layout:** below 1024 px window width, or in less than 40rem of width (a dialog), the pool is a wrapping area above the slots, else a column beside them. The pool stays in view with at most 40 % of the window's height and scrolls inside. CSS only, so it holds in prerendered HTML.
+
+**Hooks:** \`--lc-assignment-pool-width\` (default \`clamp(15rem, 28%, 20rem)\`), \`--lc-assignment-pool-max-height\` (\`40dvh\`; a page may raise it where the pool stands beside the slots) and \`--lc-assignment-pool-top\` (8 px below the header of \`lc-app-shell\`).
+
+**Checking:** it is not a form control. Read \`value\`, check it on submit and report with \`invalidSlots\`. While the items load, show \`lc-skeleton\` in its place.
+
+**Accessibility:** pool and slots are named lists; the pool and the targets are one tab stop each. Every slot's select is named by the slot and described by "Required" and the description. A \`role="status"\` region announces every pick, change and cancel. Touch and pen never drag, so the page scrolls as usual; below 1024 px every target is at least 44 px.
+        `,
+      },
+    },
+  },
+  argTypes: {
+    slots: { control: 'object', description: 'The slots to fill, in order: `key`, `label`, `required`, `description`, `disabled`', table: { defaultValue: { summary: '[]' } } },
+    items: { control: 'object', description: 'The pool: `key`, `label`, `sample`. An item can fill several slots and stays in the pool', table: { defaultValue: { summary: '[]' } } },
+    value: { control: 'object', description: 'Slot key → item key or `null` (two-way). Every change emits a new object', table: { defaultValue: { summary: '{}' } } },
+    invalidSlots: { control: 'object', description: 'Error message per slot key, shown at the slot', table: { defaultValue: { summary: '{}' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Height of items and fields from 1024 px window width: 32, 40 or 44 px; below it at least 44 px', table: { defaultValue: { summary: 'md' } } },
+    searchFrom: { control: 'number', description: 'Number of items from which the pool and the selects offer a search', table: { defaultValue: { summary: '10' } } },
+    stickyPool: { control: 'boolean', description: 'Keeps the pool in view while the slots scroll', table: { defaultValue: { summary: 'true' } } },
+    poolLabel: { control: 'text', description: 'Name and heading of the pool', table: { defaultValue: { summary: 'Items' } } },
+    slotsLabel: { control: 'text', description: 'Name and heading of the slots', table: { defaultValue: { summary: 'Slots' } } },
+    labels: { control: 'object', description: 'Built-in texts; missing keys stay English (`DEFAULT_ASSIGNMENT_LABELS`)', table: { defaultValue: { summary: '{}' } } },
+  },
+  args: { slots: SLOTS, items: ITEMS, value: VALUE, poolLabel: 'Columns', slotsLabel: 'Template fields', valueChange: fn() } as never,
+  render: (args) => ({ props: { ...args }, template: TEMPLATE }),
+};
+
+export default meta;
+type Story = StoryObj<AssignmentComponent>;
+
+/** Half filled: "Project" fills two fields, so the pool shows `2×`. */
+export const Default: Story = {};
+
+export const Empty: Story = { args: { value: {} } };
+
+/** German texts, long names and a search, because the pool holds ten items. */
+export const De: Story = {
+  args: {
+    slots: SLOTS_DE,
+    items: ITEMS_DE,
+    value: { task: 'title', person: 'responsible', project: 'project' },
+    poolLabel: 'Spalten',
+    slotsLabel: 'Felder der Vorlage',
+    labels: LABELS_DE,
+  },
+  render: (args) => ({ props: { ...args }, template: `<div lang="de">${TEMPLATE}</div>` }),
+};
+
+/** After a submit the page reports what is missing with `invalidSlots`; the message stands at the slot. */
+export const RequiredAfterSubmit: Story = {
+  name: 'Required After Submit',
+  args: {
+    value: { task: null, person: 'responsible', date: null },
+    invalidSlots: { task: 'Choose the column with the title.', date: 'Choose the column with the due date.' },
+  },
+};
+
+/** A disabled slot takes no item: "Title" is picked, so it shows the lock and "Not assignable". */
+export const DisabledSlot: Story = {
+  name: 'Disabled Slot',
+  args: {
+    slots: SLOTS.map((slot) =>
+      slot.key === 'project' || slot.key === 'note' ? { ...slot, disabled: true, description: 'Set by the template' } : slot,
+    ),
+    value: { person: 'responsible', project: 'project' },
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /^Title/ }));
+  },
+};
+
+/** The mouse holds "Title" over the third slot: the item stays in the pool, and no row moves. */
+export const Dragging: Story = {
+  args: { slots: SLOTS.map((slot) => (slot.key === 'note' ? { ...slot, disabled: true } : slot)), value: { task: 'due', person: 'responsible' } },
+  play: async ({ canvasElement }) => {
+    const item = canvasElement.querySelector('[data-item-key="title"]') as HTMLElement;
+    const drop = canvasElement.querySelector('[data-slot-key="date"] .lc-assignment__drop') as HTMLElement;
+    const from = item.getBoundingClientRect();
+    const to = drop.getBoundingClientRect();
+    const move = (type: string, target: EventTarget, x: number, y: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y }),
+      );
+    move('pointerdown', item, from.left + 24, from.top + 12);
+    move('pointermove', document, from.left + 40, from.top + 20);
+    // Two frames: the targets are drawn, then the pointer reaches one.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    move('pointermove', document, to.left + 48, to.top + to.height / 2);
+  },
+};
+
+/** `ng-template[lcAssignmentAction]` puts a control at the end of every slot, here for the date format or a default. */
+export const TrailingAction: Story = {
+  name: 'Trailing Action',
+  render: (args) => ({
+    props: { ...args, open: fn() },
+    template: `
+      <lc-assignment [slots]="slots" [items]="items" [(value)]="value" [poolLabel]="poolLabel" [slotsLabel]="slotsLabel" [size]="size || 'md'">
+        <ng-template lcAssignmentAction let-slot let-item="item">
+          <lc-button variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="'Options for ' + slot.label" [disabled]="!item" (clicked)="open(slot)">
+            <lc-icon name="dots-vertical" size="sm" [decorative]="true" />
+          </lc-button>
+        </ng-template>
+      </lc-assignment>
+    `,
+  }),
+};
+
+/** Column names as in a spreadsheet: A … Z, AA … IV. */
+const columnName = (n: number): string => (n > 25 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + (n % 26));
+const SAMPLES = ['Order the raised beds', 'Ben Ito', '20 Nov 2026', 'Morgenbucht roof garden', 'In progress', '4713 Construction', '3.0', 'Plan the irrigation'];
+
+/** 256 columns and 20 fields: the pool scrolls inside and stays in view, and its search filters by name and sample. */
+export const ManyItems: Story = {
+  name: 'Many Items',
+  args: {
+    items: Array.from({ length: 256 }, (_, n) => ({ key: `c${n}`, label: `Column ${columnName(n)}`, sample: SAMPLES[n % SAMPLES.length] })),
+    slots: Array.from({ length: 20 }, (_, n) => ({
+      key: `f${n}`,
+      label: `Field ${n + 1}`,
+      required: n < 3,
+      description: n % 4 === 0 ? 'A date without a time' : undefined,
+    })),
+    value: { f0: 'c2', f1: 'c0', f4: 'c2', f5: 'c200' },
+  },
+};
+
+/** 32, 40 and 44 px high fields from 1024 px window width; on a phone all are at least 44 px. */
+export const Sizes: Story = {
+  render: (args) => ({
+    props: { ...args, sizes: ['sm', 'md', 'lg'] },
+    template: `
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px;">
+        @for (size of sizes; track size) {
+          <lc-assignment [size]="size" [slots]="slots.slice(0, 3)" [items]="items.slice(0, 4)" [value]="value" [poolLabel]="'Columns, ' + size" [slotsLabel]="'Template fields, ' + size" [stickyPool]="false" />
+        }
+      </div>
+    `,
+  }),
+};
+
+/** `data-density="compact"` on an ancestor halves the gaps and the padding of the rows. */
+export const CompactDensity: Story = {
+  name: 'Compact Density',
+  args: { size: 'sm' },
+  render: (args) => ({ props: { ...args }, template: `<div data-density="compact">${TEMPLATE}</div>` }),
+};
+
+/** In less than 40rem of width, as in a dialog, the pool stands above the slots at every window width. */
+export const NarrowContainer: Story = {
+  name: 'Narrow Container',
+  render: (args) => ({ props: { ...args }, template: `<div style="max-width: 480px;">${TEMPLATE}</div>` }),
+};
+
+/** From the right: the arrow keys follow the reading direction. */
+export const Rtl: Story = {
+  render: (args) => ({ props: { ...args }, template: `<div dir="rtl">${TEMPLATE}</div>` }),
+};

@@ -1,0 +1,13 @@
+<div class="lc-term-scale">
+  <svg class="lc-term-scale__plot" width="100%" height="100%" focusable="false">
+    @for (tick of ticks(); track $index) {
+      <rect [attr.class]="tick.tickClass" [attr.x]="tick.x" width="1" [attr.height]="tick.year ? '100%' : '37.5%'" />
+      @if (tick.step !== null) {
+        <text [attr.class]="'lc-term-scale__label lc-term-scale__label--' + tick.step" [attr.x]="tick.x" y="75%">{{ tick.label }}</text>
+      }
+    }
+    @if (todayAt()) {
+      <rect class="lc-term-scale__today" [attr.x]="todayAt()" y="87.5%" width="2" height="31.25%" />
+    }
+  </svg>
+</div>

@@ -526,6 +526,8 @@ describe('lc-sidenav [sidenav-top] slot (3.47, AC-S1)', () => {
       'lc-sidenav__top',
       'lc-sidenav__nav',
       'lc-sidenav__content',
+      // 3.65 (090 AC-27): the `[sidenav-bottom]` wrapper, empty here (no box).
+      'lc-sidenav__bottom',
     ]);
     const top = aside.querySelector('.lc-sidenav__top') as HTMLElement;
     expect(top.querySelector('.picker #area')).not.toBeNull();

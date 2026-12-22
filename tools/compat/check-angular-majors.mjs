@@ -770,6 +770,49 @@ const EXPECT_IN_HTML = [
     const c = html.match(/<div(?=[^>]*\sid="compat-chat-364")[^>]*>([^]*?)<\/lc-chat>/)?.[1] ?? '';
     return /<button(?=[^>]*\sclass="[^"]*\bbtn-hit-touch\b)[^>]*>(?:(?!<\/button>)[^])*Aufgabe öffnen/.test(c);
   }],
+  // 3.65 (request 090, probe-365.ts, AC-58, AC-91): in the server HTML, before JS.
+  ['shell horizonPlacement="top": the class, and the band before the main region', (html) => {
+    const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';
+    const band = s.search(/<lc-horizon\b|class="[^"]*\blc-app-shell__horizon\b/);
+    return /class="[^"]*\blc-app-shell--horizon-top\b/.test(s) && band >= 0 && band < s.indexOf('id="compat-main-365"');
+  }],
+  ['sidenav itemSize="sm" and the content of the bottom slot in the rail', (html) => {
+    const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';
+    return /class="[^"]*\blc-sidenav--items-sm\b/.test(s)
+      && /<div[^>]*\sclass="lc-sidenav__bottom"[^>]*><div(?=[^>]*\ssidenav-bottom)[^>]*><button[^>]*>Konto von Marlene Lindqvist<\/button><\/div><\/div>/.test(s)
+      && /@media[^{]*min-width:\s*1024px[^{]*pointer:\s*fine[^{]*\{/.test(html);
+  }],
+  ['app page columns="main-side": the class, two page columns, a title-compact heading, a row next step and an equal-inline footer', (html) => {
+    const p = html.match(/<lc-app-page(?=[^>]*\sid="compat-page-365")[^>]*>([^]*?)<\/lc-app-page>/)?.[1] ?? '';
+    return /class="[^"]*\blc-app-page--columns-main-side\b/.test(p)
+      && (p.match(/<div(?=[^>]*\spage-column)/g) ?? []).length === 2
+      && /class="[^"]*\blc-page-header--size-title-compact\b/.test(p)
+      && /class="[^"]*\blc-next-step-card--row\b/.test(p)
+      && /class="[^"]*\blc-card--footer-equal-inline\b/.test(p);
+  }],
+  ['assignment: every slot with its select, the assigned item as its value', (html) => {
+    const a = html.match(/<div(?=[^>]*\sid="compat-assignment-365")[^>]*>([^]*?)<\/lc-assignment>/)?.[1] ?? '';
+    const slots = a.split(/<li(?=[^>]*\sclass="[^"]*\blc-assignment__slot\b)/).slice(1);
+    return slots.length === 2 && slots.every((s) => /role="combobox"/.test(s))
+      && /Titel[^]*Aufgabe/.test(slots[0]) && /Fälligkeit/.test(slots[1]);
+  }],
+  ['table: the sticky first column, one bar per row, the head scale and the term bands, no style attribute in either', (html) => {
+    const t = html.match(/<div(?=[^>]*\sid="compat-table-365")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
+    const bands = [...t.matchAll(/<lc-term-(?:band|scale)\b[^>]*>[^]*?<\/lc-term-(?:band|scale)>/g)].map((m) => m[0]);
+    return /class="[^"]*\blc-table__cell--sticky\b/.test(t)
+      && (t.match(/<svg(?=[^>]*\sclass="[^"]*\blc-table__bar\b)/g) ?? []).length === 2
+      && /class="[^"]*\blc-term-scale__tick\b/.test(t)
+      && (t.match(/class="lc-term-band__term"/g) ?? []).length === 2
+      && bands.length === 3 && bands.every((b) => !/\sstyle=/.test(b));
+  }],
+  ['target bar: parts and target tick; bar chart: a tick per target, also for the bar without a value, its name in German', (html) => {
+    const b = html.match(/<div(?=[^>]*\sid="compat-bars-365")[^>]*>([^]*?)<\/lc-bar-chart>/)?.[1] ?? '';
+    const bar = b.match(/<lc-target-bar\b[^>]*>[^]*?<\/lc-target-bar>/)?.[0] ?? '';
+    return /role="img"[^>]*\saria-label="[^"]*Ist[^"]*Prognose[^"]*Budget/.test(bar)
+      && /lc-target-bar__value/.test(bar) && /lc-target-bar__forecast/.test(bar) && /lc-target-bar__tick/.test(bar) && !/\sstyle=/.test(bar)
+      && /role="img"[^>]*\saria-label="Balkendiagramm: Okt 12, Plan 10, Nov kein Wert, Plan 11"/.test(b)
+      && (b.match(/class="[^"]*\blc-bar-chart__target\b/g) ?? []).length === 2;
+  }],
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],

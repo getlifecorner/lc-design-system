@@ -136,6 +136,9 @@ export * from '@lifecorner/angular-ui-kit/provider-button';
 // Copy Field Component (read-only value + copy button)
 export * from '@lifecorner/angular-ui-kit/copy-field';
 
+// Assignment Component (the items of a pool to slots: by drag, tap, keyboard or select, since 3.65)
+export * from '@lifecorner/angular-ui-kit/assignment';
+
 // ============================================================================
 // Layout Components
 // ============================================================================
@@ -410,6 +413,12 @@ export * from '@lifecorner/angular-ui-kit/steps';
 
 // Note Component (an example note on a card, since 3.55)
 export * from '@lifecorner/angular-ui-kit/note';
+
+// Target Bar Component (bullet chart: value, forecast and target on one scale, since 3.65)
+export * from '@lifecorner/angular-ui-kit/target-bar';
+
+// Term Band and Term Scale Components (a term on a time scale, since 3.65)
+export * from '@lifecorner/angular-ui-kit/term-band';
 
 // ============================================================================
 // Styles

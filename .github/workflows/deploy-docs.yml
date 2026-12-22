@@ -1,13 +1,12 @@
 name: Deploy Docs
 
-# Two hosts in two AWS accounts (since 3.64):
+# One host, design.lifecorner.de: Storybook, the MCP server under /mcp and the
+# demo under /demo/. `build` makes the site, `new-host` replaces the content and
+# checks it from outside.
 #
-# 1. new-host: design.lifecorner.de gets the new content and is checked.
-# 2. old-host: only then does design.life-cockpit.de redirect its pages there.
-#
-# A failure anywhere leaves the old host as it was. The account of the new host
-# also runs another product and this repository is public, so its role can only
-# replace content (tools/infra/new-host/docs-host.yaml, deployed by the owner).
+# The host's AWS account also runs another product and this repository is
+# public, so the deploy role can only replace content
+# (tools/infra/new-host/docs-host.yaml, deployed by the owner).
 #
 # Main only: the new host's role trusts no other ref. Every release is a commit
 # on main, so a tag has nothing of its own to deploy.
@@ -16,12 +15,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      old-host:
-        description: "design.life-cockpit.de: redirect its pages, or serve them itself again (3.63.1), also when the new host is down"
-        type: choice
-        options: [redirect, serve]
-        default: redirect
 
 concurrency:
   group: deploy-docs
@@ -71,10 +64,10 @@ jobs:
       - name: Build and prerender the demo
         run: npx nx run demo:build
 
-      - name: Install CDK dependencies
+      - name: Install the dependencies of the infrastructure tests
         run: cd tools/infra && npm ci
 
-      - name: Test the components manifest extractor and the docs stacks
+      - name: Test the components manifest extractor and the docs host
         run: npm run test:tools
 
       - name: Generate components manifest
@@ -108,7 +101,7 @@ jobs:
           ROLE_ARN: ${{ secrets.AWS_DESIGN_HOST_ROLE_ARN }}
         run: |
           if [[ ! "$ROLE_ARN" =~ ^arn:aws:iam::[0-9]{12}:role/lc-design-docs-deploy$ ]]; then
-            echo "::error::The repository secret AWS_DESIGN_HOST_ROLE_ARN is missing or not the ARN of lc-design-docs-deploy. The owner sets it once (output DeployRoleArn of the stack lc-design-docs). Nothing was deployed, both hosts are unchanged."
+            echo "::error::The repository secret AWS_DESIGN_HOST_ROLE_ARN is missing or not the ARN of lc-design-docs-deploy. The owner sets it once (output DeployRoleArn of the stack lc-design-docs). Nothing was deployed, the site is unchanged."
             exit 1
           fi
           echo "::add-mask::$(cut -d: -f5 <<< "$ROLE_ARN")"
@@ -168,56 +161,3 @@ jobs:
 
       - name: Check the pages, the demo and the MCP server
         run: node tools/infra/check-host.mjs new
-
-  # Starts only when the new host has passed its check, or when a run by hand
-  # asks for `serve`, which doesn't need the new host.
-  old-host:
-    name: design.life-cockpit.de
-    needs: [build, new-host]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.new-host.result == 'success' || inputs.old-host == 'serve') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      MODE: ${{ inputs.old-host || 'redirect' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install CDK dependencies
-        run: cd tools/infra && npm ci
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: docs-site
-
-      - name: Unpack the site
-        run: tar -xzf docs-site.tar.gz
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Deploy the old host
-        id: deploy
-        working-directory: tools/infra
-        run: npx cdk deploy LifeCockpitDocs -c "oldHost=$MODE" --require-approval never
-
-      - name: Check the old host
-        run: node tools/infra/check-host.mjs "$MODE"
-
-      # The redirect is out but something doesn't answer: the old host serves its own pages again.
-      - name: Take the redirect back
-        if: ${{ failure() && steps.deploy.outcome == 'success' && env.MODE == 'redirect' }}
-        run: |
-          (cd tools/infra && npx cdk deploy LifeCockpitDocs -c oldHost=serve --require-approval never)
-          node tools/infra/check-host.mjs serve

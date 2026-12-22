@@ -74,3 +74,16 @@
     padding: var(--lc-density-padding-xl, 2rem);
   }
 }
+
+// Since 3.65: the scrolling body takes the keyboard focus. The ring is inside, because
+// the shell clips (`overflow: hidden`): it is complete on all four sides.
+.lc-page-layout__body:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .lc-page-layout__body:focus-visible {
+    outline-color: Highlight;
+  }
+}

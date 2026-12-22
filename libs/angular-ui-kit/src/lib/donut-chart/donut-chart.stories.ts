@@ -166,12 +166,13 @@ export const LegendAtTheStartDe: Story = {
     showLegend: true,
     legendAlign: 'start',
     size: 'md',
+    ariaLabel: 'Ringdiagramm: Dachbegrünung 35 %, Gartenpflegeservice 27 %, Lizenzen Bürosoftware 20 %, Dachbewässerung 11 %, Sonstiges 7 %',
   },
   render: (args) => ({
     props: args,
     template: `
       <div lang="de">
-        <lc-donut-chart [segments]="segments" [centerValue]="centerValue" [centerLabel]="centerLabel" [showLegend]="showLegend" [legendAlign]="legendAlign" [size]="size" />
+        <lc-donut-chart [segments]="segments" [centerValue]="centerValue" [centerLabel]="centerLabel" [showLegend]="showLegend" [legendAlign]="legendAlign" [size]="size" [ariaLabel]="ariaLabel" />
       </div>
     `,
   }),

@@ -54,7 +54,7 @@ import { SkipLink } from './skip-link';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <demo-skip-link />
-    <lc-app-shell>
+    <lc-app-shell [horizon]="onOverview()" horizonPlacement="top">
       <lc-header
         shell-header
         size="sm"
@@ -113,10 +113,11 @@ import { SkipLink } from './skip-link';
         [mobileBreakpoint]="0"
         variant="transparent"
         [ariaLabel]="t().nav.main"
+        itemSize="sm"
         [items]="navItems()"
         [activeRoute]="activeRoute()"
       >
-        <a class="demo-nav-extra" lcButton variant="ghost" size="sm" hitArea="touch" routerLink="/components">{{ t().nav.components }}</a>
+        <a sidenav-bottom lcButton variant="ghost" size="sm" hitArea="touch" routerLink="/components">{{ t().nav.components }}</a>
       </lc-sidenav>
       <router-outlet />
       <demo-footer shell-footer />
@@ -178,6 +179,9 @@ export class AppLayout {
     ),
     { initialValue: this.router.url },
   );
+
+  /** The overview has the horizon as a band behind its greeting; the other pages have none. */
+  protected readonly onOverview = computed(() => this.url().split(/[?#]/)[0] === '/overview');
 
   /** The nav item of the current page; a project page belongs to Projects. */
   protected readonly activeRoute = computed(() => {

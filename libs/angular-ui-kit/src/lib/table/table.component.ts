@@ -6,6 +6,7 @@ import {
   output,
   computed,
   signal,
+  untracked,
   linkedSignal,
   viewChild,
   viewChildren,
@@ -15,17 +16,20 @@ import {
   Injector,
   type AfterRenderRef,
   ContentChildren,
+  contentChildren,
   QueryList,
 } from '@angular/core';
 import { NgStyle, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableCellDirective } from './table-cell.directive';
+import { TableHeadDirective } from './table-head.directive';
 import { ariaSortOf, nextSortDirection } from './sort-state';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { SelectComponent } from '@lifecorner/angular-ui-kit/select';
 import { ButtonComponent, ButtonSize, ButtonVariant } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
+import { type ChartTone, percentOf } from '@lifecorner/angular-ui-kit/internal/chart';
 
 type TableCellClass = string | ((
   value: unknown,
@@ -83,6 +87,55 @@ export interface TableColumn {
    * @default 'start'
    */
   align?: TableColumnAlign;
+  /**
+   * Keeps this column at the start edge while the table scrolls sideways
+   * (since 3.65). Works on the first column of a table with `responsive`; the
+   * selection column stays with it. Keep the column narrow: above 60 % of the
+   * table's visible width it scrolls with the others.
+   * @default undefined
+   */
+  sticky?: 'start';
+  /**
+   * Draws a bar beside the column's number (since 3.65): `true`, or a
+   * {@link TableColumnBar} with a tone, a common zero line for negative numbers
+   * or its own number format. All rows share one scale, taken from the filtered
+   * rows of every page (a tree: all rows), so paging never rescales it. The
+   * amount stays real text at the end of the cell and is never cut: the bar
+   * gives way, down to 16 px. Give the column a `width` for longer bars.
+   * Empty cells, text and the `footerRow` have no bar, sorting works on the
+   * number, and an `lcTableCell` template for the column wins.
+   * @default undefined
+   */
+  bar?: boolean | TableColumnBar;
+}
+
+/**
+ * Tone of a table bar (since 3.65): `'primary'`, `'secondary'`, `'success'`,
+ * `'warning'`, `'error'`, `'info'` or `'neutral'`.
+ */
+export type TableBarTone = ChartTone;
+
+/** The bar of a number column, see `TableColumn.bar` (since 3.65). */
+export interface TableColumnBar {
+  /**
+   * Tone of the bar, or a function of the row, for example a warning tone above
+   * budget. The amount and its sign carry the meaning, never the tone alone.
+   * @default 'primary'
+   */
+  tone?: TableBarTone | ((row: Record<string, unknown>, value: number) => TableBarTone);
+  /**
+   * Negative numbers run to the start side of a zero line that stands at the
+   * same place in every row. Without it they draw no bar, and zero is the start
+   * edge.
+   * @default false
+   */
+  diverging?: boolean;
+  /**
+   * Text of the amount, also in the `footerRow`. Unset: the cell's text (the
+   * column's `formatter`, else the number).
+   * @default undefined
+   */
+  formatValue?: (value: number, row: Record<string, unknown>) => string;
 }
 
 /** Horizontal alignment of a table column (since 3.17). */
@@ -234,6 +287,20 @@ interface DisplayRow {
   setSize: number;
 }
 
+/** A number a table bar can draw. */
+function isBarNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/**
+ * The width of an amount in digits (`ch`, tabular figures): separators and
+ * spaces are about half as wide as a digit. A little too narrow is no harm,
+ * the amount is never narrower than its text.
+ */
+function textUnits(text: string): number {
+  return [...text].reduce((sum, char) => sum + (/[\s.,:'’]/.test(char) ? 0.5 : 1), 0);
+}
+
 /**
  * Controls inside a clickable row whose clicks are their own (since 3.16). The
  * role values are unquoted identifiers, so the kit's icon-name scan
@@ -276,6 +343,9 @@ function isFromNestedControl(event: Event): boolean {
  *   action
  * - Since 3.58: `TableAction.loading` (spinner, keeps width and focus, no
  *   events) and `focusAction(rowId, actionKey)`
+ * - Since 3.65: `TableColumn.sticky` keeps the first column while the table
+ *   scrolls, `TableColumn.bar` draws a bar beside a number, and an
+ *   `lcTableHead` template puts content under a column's label
  * - Accessible with proper table semantics
  *
  * @example
@@ -310,6 +380,9 @@ function isFromNestedControl(event: Event): boolean {
 export class TableComponent {
   /** Custom cell templates */
   @ContentChildren(TableCellDirective) cellTemplates!: QueryList<TableCellDirective>;
+
+  /** Content under the column labels (since 3.65) */
+  private readonly headTemplates = contentChildren(TableHeadDirective);
 
   /** Array of column definitions */
   columns = input<TableColumn[]>([]);
@@ -589,7 +662,56 @@ export class TableComponent {
   private readonly editInput = viewChild<ElementRef<HTMLInputElement>>('editInput');
   private focusedEditInput: HTMLInputElement | null = null;
 
+  /** The scrolling wrapper (since 3.65: measured for a sticky first column). */
+  private readonly wrapperEl = viewChild<ElementRef<HTMLElement>>('wrapper');
+
+  /**
+   * Since 3.65: the first column asks to stay (`TableColumn.sticky`), the table
+   * scrolls (`responsive`) and has rows.
+   */
+  private readonly stickyWanted = computed(
+    () => this.responsive() && this.columns()[0]?.sticky === 'start' && this.displayRows().length > 0
+  );
+
+  /**
+   * Since 3.65: the sticky columns' width in px and whether it is above 60 % of
+   * the visible width; `null` before JavaScript and without a sticky column.
+   */
+  private readonly stickyBox = signal<{ width: number; tooWide: boolean } | null>(null);
+
+  /** Since 3.65: the first column (and the selection column) stay at the start edge. */
+  protected readonly stickyOn = computed(() => this.stickyWanted() && !this.stickyBox()?.tooWide);
+
+  /** Since 3.65: the wrapper's scroll padding, so a focused cell scrolls clear of the sticky columns. */
+  protected readonly stickyScrollPadding = computed(() => (this.stickyOn() ? (this.stickyBox()?.width ?? null) : null));
+
   constructor() {
+    // Since 3.65: measures the sticky columns (their width does not depend on
+    // whether they stick). Browser only; without ResizeObserver nothing changes.
+    afterRenderEffect((onCleanup) => {
+      const wrapper = this.wrapperEl()?.nativeElement;
+      const count = this.selectable() ? 2 : 1;
+      this.columns();
+      if (!wrapper || !this.stickyWanted() || typeof ResizeObserver === 'undefined') {
+        this.stickyBox.set(null);
+        return;
+      }
+      const cells = Array.from(wrapper.querySelectorAll<HTMLElement>('thead tr:last-child > th')).slice(0, count);
+      const observer = new ResizeObserver(() => {
+        const width = cells.reduce((sum, cell) => sum + cell.offsetWidth, 0);
+        const tooWide = width > wrapper.clientWidth * 0.6;
+        const last = untracked(this.stickyBox);
+        if (last?.width !== width || last.tooWide !== tooWide) this.stickyBox.set({ width, tooWide });
+      });
+      [wrapper, ...cells].forEach((el) => observer.observe(el));
+      const reveal = (event: FocusEvent) => this.revealBesideSticky(wrapper, event.target as HTMLElement);
+      wrapper.addEventListener('focusin', reveal);
+      onCleanup(() => {
+        observer.disconnect();
+        wrapper.removeEventListener('focusin', reveal);
+      });
+    });
+
     // The edit input is inserted on double-click. `autofocus` is only honoured
     // for elements present when the page loads, so the input never received
     // focus (and Enter/Escape/blur never reached it); focus it once it renders.
@@ -600,6 +722,28 @@ export class TableComponent {
       }
       this.focusedEditInput = el;
     });
+  }
+
+  /**
+   * Since 3.65: `scroll-padding` brings a control back from beneath the sticky
+   * columns only when it was fully out of sight; one that is partly covered
+   * stays where it is. This scrolls the rest. Keyboard focus only, so that
+   * nothing moves under a pointer that is just pressing; a row is wider than
+   * the view and stays as it is.
+   */
+  private revealBesideSticky(wrapper: HTMLElement, target: HTMLElement): void {
+    const cell = target.closest('td, th');
+    if (!this.stickyOn() || !cell || cell.classList.contains('lc-table__cell--sticky')) return;
+    if (!target.matches(':focus-visible')) return;
+    const view = wrapper.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const sticky = this.stickyBox()?.width ?? 0;
+    const rtl = getComputedStyle(wrapper).direction === 'rtl';
+    // Distances from the start and the end edge of the free part of the view.
+    const start = (rtl ? view.right - box.right : box.left - view.left) - sticky;
+    const end = rtl ? box.left - view.left : view.right - box.right;
+    const by = start < 0 ? start : end < 0 ? Math.min(-end, start) : 0;
+    if (by) wrapper.scrollLeft += rtl ? -by : by;
   }
 
   /** The key of every row currently in `data()`. */
@@ -894,6 +1038,7 @@ export class TableComponent {
     if (this.hoverable()) classes.push('lc-table--hoverable');
     if (this.clickable()) classes.push('lc-table--clickable');
     if (this.headStyle() === 'sentence') classes.push('lc-table--head-sentence');
+    if (this.headExtra()) classes.push('lc-table--head-extra');
     return classes.join(' ');
   });
 
@@ -903,6 +1048,7 @@ export class TableComponent {
   wrapperClasses = computed(() => {
     const classes = ['lc-table-wrapper'];
     if (this.responsive()) classes.push('lc-table-wrapper--responsive');
+    if (this.stickyOn()) classes.push('lc-table-wrapper--sticky');
     return classes.join(' ');
   });
 
@@ -934,7 +1080,13 @@ export class TableComponent {
     const sortState = this.getSortState(column.key);
     if (sortState) classes.push(`sorted-${sortState}`);
     if (column.align === 'end') classes.push('lc-table__cell--end');
+    if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
     return classes.join(' ');
+  }
+
+  /** Since 3.65: the first column while it stays at the start edge (`TableColumn.sticky`). */
+  protected isStickyColumn(column: TableColumn): boolean {
+    return this.stickyOn() && column === this.columns()[0];
   }
 
   getCellValue(row: Record<string, unknown>, columnKey: string): unknown {
@@ -960,6 +1112,7 @@ export class TableComponent {
     const classes: string[] = [];
     if (column.cssClass) classes.push(column.cssClass);
     if (column.align === 'end') classes.push('lc-table__cell--end');
+    if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
 
     if (typeof column.cellClass === 'string') {
       classes.push(column.cellClass);
@@ -1017,6 +1170,72 @@ export class TableComponent {
 
   hasCustomTemplate(columnKey: string): boolean {
     return !!this.getCellTemplate(columnKey);
+  }
+
+  /** Since 3.65: the `lcTableHead` template of a column. */
+  protected getHeadTemplate(columnKey: string): TableHeadDirective | undefined {
+    return this.headTemplates().find((template) => template.columnKey() === columnKey);
+  }
+
+  /** Since 3.65: any column has content under its label. */
+  protected readonly headExtra = computed(() => this.columns().some((column) => this.getHeadTemplate(column.key)));
+
+  // -- Bar columns (since 3.65) --
+
+  /**
+   * One scale per bar column, by key: from the filtered rows of every page, in
+   * tree mode from all rows. `units` is the width of the longest amount in
+   * digits, so the drawing is equally wide in every row.
+   */
+  private readonly barScales = computed(() => {
+    const scales = new Map<string, { min: number; max: number; units: number }>();
+    const indexes = this.dataIndexMap();
+    for (const column of this.columns()) {
+      if (!column.bar) continue;
+      const diverging = column.bar !== true && !!column.bar.diverging;
+      const scale = { min: 0, max: 0, units: 0 };
+      for (const row of this.treeMode() ? this.data() : this.filteredData()) {
+        const value = this.getCellValue(row, column.key);
+        if (!isBarNumber(value)) continue;
+        if (diverging) scale.min = Math.min(scale.min, value);
+        scale.max = Math.max(scale.max, value);
+        scale.units = Math.max(scale.units, textUnits(this.barText(row, column, value, indexes.get(row) ?? -1)));
+      }
+      scales.set(column.key, scale);
+    }
+    return scales;
+  });
+
+  /** The amount of a bar cell: `bar.formatValue`, else the cell's text. */
+  private barText(row: Record<string, unknown>, column: TableColumn, value: number, rowIndex: number): string {
+    const format = column.bar && column.bar !== true ? column.bar.formatValue : undefined;
+    return format ? format(value, row) : String(this.getFormattedCellValue(row, column, rowIndex) ?? '');
+  }
+
+  /** Bar, zero line and amount of a cell; `null` renders the cell as text. */
+  protected cellBar(row: Record<string, unknown>, column: TableColumn, rowIndex: number) {
+    if (!column.bar) return null;
+    const value = this.getCellValue(row, column.key);
+    const scale = this.barScales().get(column.key);
+    if (!scale || !isBarNumber(value)) return null;
+    const { tone, diverging } = column.bar === true ? ({} as TableColumnBar) : column.bar;
+    const { min, max, units } = scale;
+    const low = Math.min(value, 0);
+    return {
+      tone: (typeof tone === 'function' ? tone(row, value) : tone) ?? 'primary',
+      x: percentOf(low, min, max),
+      // The length of the bar on the scale; a negative number without `diverging` has none.
+      width: percentOf(Math.max(value, 0) - Math.max(low, min), 0, max - min),
+      zero: diverging ? percentOf(0, min, max) : null,
+      units,
+      text: this.barText(row, column, value, rowIndex),
+    };
+  }
+
+  /** A footer cell's text: as the column's cells write it, never with a bar. */
+  protected getFooterText(row: Record<string, unknown>, column: TableColumn): unknown {
+    const value = this.getCellValue(row, column.key);
+    return column.bar && isBarNumber(value) ? this.barText(row, column, value, -1) : this.getFormattedCellValue(row, column, -1);
   }
 
   onRowClick(row: Record<string, unknown>, event?: Event): void {

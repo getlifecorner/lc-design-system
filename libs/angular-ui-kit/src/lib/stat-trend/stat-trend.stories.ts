@@ -621,15 +621,18 @@ const largeTextTiles = (
   lang: 'de' | 'en',
   first: { label: string; value: string; change: string },
   second: { label: string; value: string; change: string },
-) => `
+) => {
+  const trend = lang === 'de' ? ' sparklineAriaLabel="Letzte 10 Monate: Minimum 20, Maximum 42, zuletzt 42"' : '';
+  return `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
     <lc-card variant="outlined">
-      <lc-stat-trend label="${first.label}" value="${first.value}" change="${first.change}" icon="chart-bar" [sparklineData]="data" />
+      <lc-stat-trend label="${first.label}" value="${first.value}" change="${first.change}" icon="chart-bar" [sparklineData]="data"${trend} />
     </lc-card>
     <lc-card variant="outlined">
-      <lc-stat-trend label="${second.label}" value="${second.value}" change="${second.change}" sentiment="positive" ${lang === 'de' ? '[labels]="deLabels" ' : ''}icon="file-text" [sparklineData]="data" />
+      <lc-stat-trend label="${second.label}" value="${second.value}" change="${second.change}" sentiment="positive" ${lang === 'de' ? '[labels]="deLabels" ' : ''}icon="file-text" [sparklineData]="data"${trend} />
     </lc-card>
   </div>`;
+};
 
 /**
  * Since 3.60.1 (WCAG 1.4.4): KPI tiles in cards at enlarged text. The change

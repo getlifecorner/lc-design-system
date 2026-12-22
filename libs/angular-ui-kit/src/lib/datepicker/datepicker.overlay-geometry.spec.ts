@@ -87,6 +87,50 @@ describe('lc-datepicker — overlay geometry and live panel language (3.33, requ
     });
   });
 
+  describe('3.65 (request 090, review round 1): Escape after a click beside the controls of the panel', () => {
+    const field = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-datepicker') as HTMLElement;
+
+    it.each(['.lc-datepicker-month-year', '.lc-datepicker-weekday', '.lc-datepicker-calendar'])('on %s: closes only the panel and returns the focus to the field', (place) => {
+      picker.open();
+      fixture.detectChanges();
+      // A press moves the focus to the nearest element that can take it, else to <body>.
+      const focusable = panel()?.parentElement?.querySelector(place)?.closest<HTMLElement>('button, [tabindex]');
+      expect(focusable).toBe(panel());
+      focusable?.focus();
+      expect(document.activeElement).toBe(panel());
+      const outer = jest.fn();
+      document.addEventListener('keydown', outer);
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      document.activeElement?.dispatchEvent(event);
+      fixture.detectChanges();
+      document.removeEventListener('keydown', outer);
+      expect(panel()).toBeNull();
+      expect(event.defaultPrevented).toBe(true);
+      expect(outer).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('and from a day', () => {
+      picker.open();
+      fixture.detectChanges();
+      panel()?.querySelector<HTMLElement>('.lc-datepicker-day')?.focus();
+      const outer = jest.fn();
+      document.addEventListener('keydown', outer);
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      document.removeEventListener('keydown', outer);
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+      expect(outer).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('the panel is no tab stop', () => {
+      picker.open();
+      fixture.detectChanges();
+      expect(panel()?.getAttribute('tabindex')).toBe('-1');
+    });
+  });
+
   describe('AC-24: a host lang change while the panel is open', () => {
     const settle = async () => {
       fixture.detectChanges();

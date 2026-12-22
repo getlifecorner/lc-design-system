@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, inject, input, type OnDestroy, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal, type OnDestroy, type OnInit, type Signal } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { AppPageComponent } from './app-page.component';
-import type { AppPageContentWidth, AppPagePaddingTop, AppPagePaddingX } from './app-page.component';
+import type { AppPageColumns, AppPageContentWidth, AppPagePaddingTop, AppPagePaddingX } from './app-page.component';
 import { ToastOutletComponent } from '../toast/toast-outlet.component';
 import { ToastService, type ToastConfig } from '../toast/toast.service';
 import { TableComponent, type TableColumn } from '../table/table.component';
@@ -20,6 +20,9 @@ import { StatTrendComponent } from '../stat-trend/stat-trend.component';
 import { CardComponent } from '../card/card.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 import { ButtonComponent } from '../button/button.component';
+import { MenuComponent, type MenuItem } from '../menu/menu.component';
+import { NextStepCardComponent } from '../next-step-card/next-step-card.component';
+import { IconComponent } from '../icon/icon.component';
 
 /** The sample company's mark (served for the stories only), for a header without `logo="full"`. */
 const SAMPLE_MARK =
@@ -125,6 +128,13 @@ const meta: Meta<AppShellComponent> = {
         'Close the page with the "Weite" horizon (`.lc-horizon`): full width below the side navigation and the page, filling the rest of the screen; the footer (in a row of its own, which adds to the land) and the floating bar rest on its land, and `[shell-horizon-figure]` stands on its line',
       table: { defaultValue: { summary: 'false' } },
     },
+    horizonPlacement: {
+      control: 'inline-radio',
+      options: ['end', 'top'],
+      description:
+        "Since 3.65: where `horizon` draws the horizon. `'end'` closes the page with it; `'top'` draws it from 1024 px as a band behind the head of the page, from the nav's edge to the window's right edge, with its line at `--lc-app-shell-horizon-height` (148 px). Below 1024 px both are the same. No effect without `horizon`",
+      table: { defaultValue: { summary: "'end'" } },
+    },
     navPlacement: {
       control: 'inline-radio',
       options: ['below-header', 'full-height'],
@@ -153,10 +163,14 @@ The frame of an app: header, side navigation, page, bottom bar, footer and the h
 
 Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The land and the footer run under the nav; the footer's content starts at the nav width. An empty \`[shell-nav]\` keeps one column.
 
+A header on phones only (since 3.65 documented): project \`lc-header\` inside an \`@if\` that is true below 1024 px. Without it the shell has no header row, so the nav and the page start at the top of the window, and the toast offsets fall back to the safe-area inset (*Header On Phones Only*).
+
 **CSS hooks** (set them on \`lc-app-shell\` or any ancestor):
 | Hook | Default | What |
 |---|---|---|
 | \`--lc-app-shell-nav-width\` | \`240px\` (\`248px\` from 1440, \`280px\` from 1920) | the nav column from 1024 px |
+| \`--lc-app-shell-horizon-height\` (since 3.65) | \`148px\` | the height of the band with \`horizonPlacement="top"\` from 1024 px; its line is on the bottom edge |
+| \`--lc-app-shell-horizon-clear\` (since 3.65, read only) | set by the shell with \`horizonPlacement="top"\` from 1024 px | the width the sun and the figure take at the end edge. Keep the page's head clear of them: \`max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))\` |
 | \`--lc-app-shell-bottom-clearance\` | the bar's height + 40 px + the inset, at least \`112px\` + the inset | the space kept free for the bottom bar below 1024 px |
 | \`--lc-app-shell-bg\` | \`var(--color-background)\` | the page colour behind everything (the sky) |
 | \`--lc-app-shell-bg-image\` | \`var(--app-background-image, none)\` | a layer over the page colour, e.g. a tint: \`linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))\`. The horizon's land still paints over it |
@@ -165,11 +179,15 @@ Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` colum
 
 Input \`horizon\` closes the page with the horizon block (\`.lc-horizon\`, from the kit's styles). Its land is 112 px on a phone (more under a bar taller than 72 px, by the difference: 3.10.1) and 72 · 80 · 96 · 128 px from 1024 · 1280 · 1440 · 1920 px (since 3.9; \`--lc-horizon-land\`). With a \`[shell-footer]\` the footer's height is added below that, so a page with a footer needs no override: \`--lc-horizon-land\` is the land above the footer. The horizon is \`aria-hidden\` (decoration): a figure in it gets \`alt=""\` and nothing focusable; the footer is outside it and stays reachable.
 
+Input \`horizonPlacement="top"\` (since 3.65) draws the horizon from 1024 px as a band behind the head of the page instead: from the nav's edge to the window's right edge, 148 px high, the sun and the figure at the end. The page's head stands on it (*Horizon At The Top De*). Give the head \`min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - <the page's top padding>)\`, so the content below it starts under the line. With a header row the band starts below it. Below 1024 px it stays at the end of the page, and in print nothing is drawn. Don't combine it with \`[page-aside]\`, which stands where the sun is.
+
 **\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledby\` or \`asideAriaLabel\`.
 
 Input \`asideFill\` (since 3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). Since 3.63: under a header that scrolls away the column follows the header's visible bottom (directly below it at the top, at 0 once it is gone), and \`--lc-app-page-aside-padding-block\` sets its block padding (*Docked Agent Window DE*, *… Scrolled DE*). Name, tint and hairline stay; CSS only.
 
 Inputs \`reserveAside\` and \`contentWidth\` (since 3.28) keep one frame on every page from 1280 px. \`reserveAside\` (default \`false\`) keeps the right column, with its width, tint and hairline, on a page that has nothing to put there: an empty \`<div aria-hidden="true">\` with no role, no name and no content, so the page's \`main\` and content sit exactly where they sit on a page with a named aside. A named aside wins. \`contentWidth="wide"\` (default \`'default'\`; type \`AppPageContentWidth\`) lays the page out like a page with a right column, leaves the column empty and untinted, and lets children marked \`[page-wide]\` (e.g. a table's wrapper) run over it, up to 928 px of content (or \`contentMaxWidth\` when it is not \`880px\`; \`none\` means the whole column). The other children, such as the page header and the next-step card, keep the standard column, so the title doesn't move between pages. With a named aside, \`'wide'\` has no effect: the content stays in the standard column and the aside keeps its content and tint. Below 1280 px both inputs change nothing.
+
+Input \`columns\` (since 3.65; type \`AppPageColumns\`) lays the content out in columns from 1024 px, 24 px apart: \`'main-side'\` (a flexible column and a side column), \`'list-detail'\` (a list and a flexible column) or \`'equal'\`. Mark each column with \`page-column\` on a plain element (\`<div page-column>\`, or a named \`<section page-column>\`); every other child, such as the page header, spans the full width. A third \`page-column\` adds a track. A tall card doesn't move the column beside it, and a long word doesn't widen a column. Below 1024 px everything stacks in DOM order with the page's gap, as if the column elements were not there. \`contentWidth="wide"\` has no effect with \`columns\` (*Columns …* stories; recipes in *Full-Height Pages*).
 
 Inputs \`paddingX\` and \`paddingTop\` (since 3.15) line a page up with the header. \`paddingX="header"\` takes \`lc-header\`'s padding (16 px up to 768 px, 24 px above), so the content starts at the header title's x and ends at the user menu's right edge; combine it with \`contentMaxWidth="none"\` (or a page narrower than the cap), because centred content doesn't align. \`paddingTop\` sets the space above the content: \`'none'\` 0, \`'sm'\` 8 px, \`'md'\` 16 px at every width; with \`lc-page-header paddingTop="none"\` the \`h1\` sits 16 px below the header. Both default to \`'default'\` (the steps above).
 
@@ -178,7 +196,11 @@ Inputs \`paddingX\` and \`paddingTop\` (since 3.15) line a page up with the head
 |---|---|---|
 | \`--lc-app-page-padding-x\` | \`paddingX\`: 24 · 32 · 48 · 56 · 72 · 96 px, or the header's 16 / 24 px | the side padding of \`<main>\` |
 | \`--lc-app-page-padding-top\` | \`paddingTop\`: 24 · 32 · 48 · 56 · 72 · 112 px, or 0 / 8 / 16 px | the space above the content |
-| \`--lc-app-page-gap\` | \`24px\` (\`40px\` from 1024) | the space between the content's children |
+| \`--lc-app-page-gap\` | \`24px\` (\`40px\` from 1024; \`24px\` at every width with \`columns\`) | the space between the content's children, and between the columns |
+| \`--lc-app-page-side-width\` (since 3.65) | \`280px\` (320 from 1280, 344 from 1440, 396 from 1920) | the side column of \`columns\`, also the third column |
+| \`--lc-app-page-list-width\` (since 3.65) | \`240px\` (272 from 1280, 304 from 1440, 360 from 1920) | the list column of \`columns="list-detail"\` |
+| \`--lc-app-page-columns\` (since 3.65) | from \`columns\` | the whole track list, e.g. \`minmax(0, 1fr)\` to stack the columns up to a wider window, or \`repeat(2, minmax(0, 640px))\` |
+| \`--lc-app-page-main-columns\` (since 3.65) | \`minmax(0, 1fr)\` | tracks inside the first column of \`columns="main-side"\`, e.g. \`repeat(2, minmax(0, 1fr))\` for cards side by side |
 | \`--lc-app-page-aside-width\` | \`360px\` (\`400px\` from 1440, \`460px\` from 1920) | the right column |
 
 For a value per breakpoint, set the hook inside your own media query (story *Page Padding Per Breakpoint*). A fixed 16 / 32 px does **not** line up with the header, which pads 16 / 24 px: at 1280 px the \`h1\` would start 8 px right of the header title. Use \`paddingX="header"\` for alignment and the hook for any other value.
@@ -1427,5 +1449,543 @@ export const BottomBarWithoutNavDe: Story = {
     props: { ...args },
     moduleMetadata: { imports: [StoryToastButtonComponent] },
     template: bottomBarTemplate(false),
+  }),
+};
+
+// ── Since 3.65: the head of a desktop page (header, band, account menu) and page columns ──
+
+/** The window is narrower than 1024 px, as a signal for `@if` in a template. */
+const phoneWindow = (): Signal<boolean> => {
+  const query = window.matchMedia('(max-width: 1023.98px)');
+  const phone = signal(query.matches);
+  query.addEventListener('change', (event) => phone.set(event.matches));
+  return phone.asReadonly();
+};
+
+/** The nav width and side padding an app sets for its desktop pages (hooks only). */
+const desktopHooks = `
+    @media (min-width: 1024px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 208px; --lc-app-page-padding-x: 24px; --lc-app-page-padding-top: 24px; } }
+    @media (min-width: 1280px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 224px; --lc-app-page-padding-x: 32px; } }
+    @media (min-width: 1440px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 240px; --lc-app-page-padding-x: 40px; } }
+    @media (min-width: 1680px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 264px; --lc-app-page-padding-x: 56px; } }`;
+
+/**
+ * A page without a header from 1024 px: `lc-header` on phones only, the nav at
+ * full height with the brand. `shellAttrs` go onto `lc-app-shell`, `navSlot`
+ * into `lc-sidenav`, `extra` before the bottom bar, `css` into the page's styles.
+ */
+const phoneHeaderShell = (page: string, { shellAttrs = '', navSlot = '', extra = '', css = '', wrapper = '', active = '/' } = {}) => `
+  <div class="${wrapper}" lang="de">
+    <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement"${shellAttrs}>
+      @if (phone()) {
+        <lc-header ${SAMPLE_MARK} shell-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
+                   homeAriaLabel="Farnholm – Startseite" userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
+                   userMenuAriaLabel="Menü für Marlene Lindqvist" profileLabel="Einstellungen" logoutLabel="Abmelden" />
+      }
+      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+                  brandName="Farnholm" brandLetter="F"
+                  ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="${active}">${navSlot}</lc-sidenav>
+      ${page}
+      ${extra}<lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="workspaceBar" activeRoute="${active}" />
+    </lc-app-shell>
+  </div>${css ? `\n  <style>${css}\n  </style>` : ''}`;
+
+const phoneHeaderProps = () => ({ phone: phoneWindow(), workspaceNav, workspaceBar: workspaceNav.slice(0, 5) });
+
+/** Since 3.65 documented: no header row from 1024 px. */
+export const HeaderOnPhonesOnly: Story = {
+  name: 'Header On Phones Only',
+  args: { horizon: false, navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A header on phones only: `lc-header shell-header` stands in an `@if` that is true below 1024 px (here a signal from `matchMedia(\'(max-width: 1023.98px)\')`). From 1024 px nothing is projected, so the shell has no header row: the nav and the page start at the top of the window, and the toast offsets fall back to the safe-area inset. The brand is in the rail. Below 1024 px the header is there as always. In prerendered HTML the signal decides which form is in the page; start with the phone form when phones matter most.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...phoneHeaderProps() },
+    template: phoneHeaderShell(`
+      <lc-app-page paddingTop="md">
+        <lc-page-header title="Übersicht" subtitle="Dienstag, 17. November" size="title-compact" [noPaddingX]="true" paddingTop="none" />
+        ${placeholder('‹1›', 240)}
+        ${placeholder('‹2›', 480)}
+      </lc-app-page>`),
+  }),
+};
+
+const ACCOUNT_MENU_DE: MenuItem[] = [
+  { id: 'profile', label: 'Mein Profil', icon: 'user' },
+  { id: 'settings', label: 'Einstellungen', icon: 'cog-6-tooth', dividerAfter: true },
+  { id: 'logout', label: 'Abmelden', icon: 'arrow-right-on-rectangle' },
+];
+
+/** Since 3.65: the account menu at the bottom of the rail. */
+export const AccountMenuInTheRailDe: StoryObj<AppShellComponent & { menuOpen: boolean }> = {
+  name: 'Account Menu In The Rail De',
+  args: { horizon: false, navPlacement: 'full-height', menuOpen: false },
+  argTypes: {
+    menuOpen: {
+      control: 'boolean',
+      description: "Story control: the menu's `isOpen`; the account button toggles it",
+      table: { defaultValue: { summary: 'false' } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `lc-sidenav`\'s `[sidenav-bottom]` slot with the account button, at the bottom edge of the full-height rail. It opens an `lc-menu position="top-left"` upwards. Give the menu the button as its `[anchor]`: it then opens in an overlay under `<body>`; without an anchor the panel would be cut off at the rail\'s edge. Escape and a choice close it, and the focus returns to the button. Below 1024 px the header\'s user menu has the same entries.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...phoneHeaderProps(), accountMenu: ACCOUNT_MENU_DE },
+    moduleMetadata: { imports: [MenuComponent, IconComponent] },
+    template: phoneHeaderShell(
+      `
+      <lc-app-page paddingTop="md">
+        <lc-page-header title="Übersicht" subtitle="Dienstag, 17. November" size="title-compact" [noPaddingX]="true" paddingTop="none" />
+        ${placeholder('‹1›', 240)}
+        ${placeholder('‹2›', 480)}
+      </lc-app-page>`,
+      {
+        navSlot: `
+        <button sidenav-bottom #account type="button" class="story-account" aria-haspopup="menu" [attr.aria-expanded]="menuOpen"
+                aria-label="Konto von Marlene Lindqvist" (click)="menuOpen = !menuOpen">
+          <span class="story-account__avatar" data-initials="ML" aria-hidden="true"></span>
+          <span class="story-account__name">Marlene Lindqvist</span>
+          <lc-icon name="chevron-down" size="sm" [decorative]="true" />
+        </button>
+      `,
+        extra: `<lc-menu [items]="accountMenu" [isOpen]="menuOpen" [anchor]="account" position="top-left" ariaLabel="Konto" (closed)="menuOpen = false" />
+      `,
+        css: `
+    .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--border-radius-md); background: none; color: var(--color-text-primary); font: inherit; font-size: var(--font-size-sm); text-align: start; cursor: pointer; }
+    .story-account:hover { background: var(--color-surface-hover); }
+    .story-account:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
+    .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-member-1); color: var(--color-on-member, #fff); font-size: 11px; font-weight: 600; }
+    .story-account__avatar::before { content: attr(data-initials); }
+    .story-account__name { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`,
+      },
+    ),
+  }),
+};
+
+/** The head of a page on the band: keeps clear of the sun, and holds the content below the line. */
+const bandCss = `
+    .story-band-head { display: block; }
+    @media (min-width: 1024px) {
+      .story-band lc-app-page { --lc-app-page-padding-top: 24px; --lc-app-page-gap: 24px; }
+      .story-band .story-band-head {
+        max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
+        min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 24px);
+      }
+    }
+    @media (min-width: 1024px) and (max-width: 1279.98px) { .story-band .story-band-head { --lc-page-header-title-font-size: 2.25rem; } }
+    @media (min-width: 1280px) { .story-band .story-band-head { --lc-page-header-title-font-size: 2.5rem; } }`;
+
+const bandTemplate = (greeting: string) =>
+  phoneHeaderShell(
+    `
+      <lc-app-page>
+        <lc-page-header class="story-band-head" size="display" overline="Dienstag, 17. November" title="${greeting}" [noPaddingX]="true" paddingTop="none" />
+        <lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2" actionSize="lg"
+                           cardTitle="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
+        ${placeholder('‹Seiteninhalt›', 420)}
+      </lc-app-page>`,
+    {
+      shellAttrs: ' [horizonPlacement]="horizonPlacement"',
+      extra: `<img shell-horizon-figure src="/sample/figure.svg" alt="" />
+      `,
+      css: bandCss,
+      wrapper: 'story-band',
+    },
+  );
+
+/** Since 3.65: the horizon as a band behind the greeting. */
+export const HorizonAtTheTopDe: Story = {
+  name: 'Horizon At The Top De',
+  args: { horizon: true, horizonPlacement: 'top', navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `horizonPlacement="top"`. From 1024 px the horizon is a band of 148 px (`--lc-app-shell-horizon-height`) from the nav\'s edge to the window\'s right edge, its line on the bottom edge, with the sun (radius 70, from 1280 px 90, from 1440 px 96 px) and the figure (96 px) at the end; the page ends without a horizon. The greeting stands on the band: `max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))` keeps it clear of the figure, `min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 24px)` (24 px is the page\'s top padding) keeps the content below the line. Below 1024 px the horizon closes the page as with `\'end\'`.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...phoneHeaderProps() },
+    moduleMetadata: { imports: [NextStepCardComponent] },
+    template: bandTemplate('Guten Morgen, Marlene'),
+  }),
+};
+
+/** Since 3.65: a long name wraps before the figure. */
+export const HorizonAtTheTopLongNameDe: Story = {
+  name: 'Horizon At The Top Long Name De',
+  args: { horizon: true, horizonPlacement: 'top', navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: a greeting with a long name. At 1024 px it wraps to two lines and ends before the figure, because its head reads `--lc-app-shell-horizon-clear`; a head taller than the band pushes the content down.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...phoneHeaderProps() },
+    moduleMetadata: { imports: [NextStepCardComponent] },
+    template: bandTemplate('Guten Morgen, Maximilian-Alexander'),
+  }),
+};
+
+type ColumnsStory = StoryObj<AppShellComponent & { columns: AppPageColumns }>;
+
+const columnsArgTypes: ColumnsStory['argTypes'] = {
+  columns: {
+    control: 'inline-radio',
+    options: ['main-side', 'list-detail', 'equal'],
+    description:
+      "`lc-app-page` input since 3.65: columns from 1024 px, for the children marked `page-column`. `'main-side'`: a flexible column and a side column; `'list-detail'`: a list and a flexible column; `'equal'`: equal columns. A third `page-column` adds a track",
+    table: { defaultValue: { summary: 'undefined' } },
+  },
+};
+
+const titledCard = (title: string, body: string) => `<lc-card title="${title}" [headingLevel]="2" variant="outlined">${body}</lc-card>`;
+
+const columnsPage = (title: string, subtitle: string, body: string, css = '') =>
+  phoneHeaderShell(
+    `
+      <lc-app-page [columns]="columns" contentMaxWidth="none">
+        <lc-page-header title="${title}" subtitle="${subtitle}" size="title-compact" [noPaddingX]="true" paddingTop="none" />
+        ${body}
+      </lc-app-page>`,
+    { css: desktopHooks + css, wrapper: 'story-desktop' },
+  );
+
+const projectRows = [
+  { label: 'Dachgarten Morgenbucht', subtitle: 'Hotel Morgenbucht · fällig 18.12.2026' },
+  { label: 'Innenhof Ostkai', subtitle: 'Kontorhaus Ostkai · fällig 31.03.2027' },
+  { label: 'Gründach Halmgrund', subtitle: 'Wohnbau Halmgrund · fällig 11.12.2026' },
+  { label: 'Terrasse Rotkessel', subtitle: 'Rösterei Rotkessel · fällig 15.04.2027' },
+];
+
+const taskRows = [
+  { label: 'Hochbeete bestellen', subtitle: 'Ben Ito · In Arbeit' },
+  { label: 'Beleuchtung auswählen', subtitle: 'Ben Ito · Offen' },
+  { label: 'Pflanzplan abstimmen', subtitle: 'Aylin Demir · Erledigt' },
+];
+
+const columnsProps = () => ({
+  ...phoneHeaderProps(),
+  projectRows,
+  taskRows,
+  teamRows: [
+    { label: 'Ben Ito', subtitle: 'Projektleiter' },
+    { label: 'Aylin Demir', subtitle: 'Landschaftsarchitektin' },
+    { label: 'Emil Sandoval', subtitle: 'Bewässerungstechniker' },
+  ],
+  budgetColumns: [
+    // Sortable: the headers are the keyboard stops while the table scrolls.
+    { key: 'name', label: 'Kostenstelle', sortable: true },
+    { key: 'spent', label: 'Verbraucht', align: 'end' },
+  ] as TableColumn[],
+  budgetRows: [
+    { name: '4711 Gartenpflege', spent: '12.480,00 €' },
+    { name: '4712 Planung', spent: '18.720,00 €' },
+    { name: 'Dachbegrünungskategorienverwaltungseinstellungen', spent: '1.240,50 €' },
+  ],
+});
+
+/** Since 3.65: a flexible column and a side column. */
+export const ColumnsMainSideDe: ColumnsStory = {
+  name: 'Columns Main Side De',
+  args: { horizon: false, navPlacement: 'full-height', columns: 'main-side' },
+  argTypes: columnsArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `columns="main-side"`. The page header and the next-step card span the full width; two `<div page-column>` follow. With the app\'s hooks for the nav width (208 · 224 · 240 · 264 px) and the side padding (24 · 32 · 40 · 56 px) and `contentMaxWidth="none"` the columns are 464 + 280 px at 1024, 648 + 320 at 1280 and 752 + 344 at 1440 px. The tall card on the left doesn\'t move the cards on the right. The long word in the table breaks or scrolls inside its card. Below 1024 px everything stacks in DOM order with the page\'s 24 px gap.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...columnsProps() },
+    moduleMetadata: { imports: [CardComponent, NextStepCardComponent] },
+    template: columnsPage(
+      'Übersicht',
+      'Dienstag, 17. November',
+      `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2" actionSize="lg"
+                           cardTitle="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
+        <div page-column>
+          ${titledCard('Laufende Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />' + placeholder('‹Eine hohe Karte›', 280))}
+          ${titledCard('Kostenstellen', '<lc-table [columns]="budgetColumns" [data]="budgetRows" ariaLabel="Kostenstellen" />')}
+        </div>
+        <div page-column>
+          ${titledCard('Aufgaben', '<lc-list [items]="taskRows" [showDividers]="true" />')}
+          ${titledCard('Team', '<lc-list [items]="teamRows" />')}
+        </div>`,
+    ),
+  }),
+};
+
+/** Since 3.65: a list and a flexible column. */
+export const ColumnsListDetailDe: ColumnsStory = {
+  name: 'Columns List Detail De',
+  args: { horizon: false, navPlacement: 'full-height', columns: 'list-detail' },
+  argTypes: columnsArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `columns="list-detail"`. The list is 240 · 272 · 304 · 360 px wide from 1024 · 1280 · 1440 · 1920 px (`--lc-app-page-list-width`), the detail takes the rest: 696 px at 1280, 792 px at 1440. The columns are `<section page-column>` with their names, so they stay landmarks. A table in the detail doesn\'t widen the page: it scrolls in its own region.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...columnsProps() },
+    moduleMetadata: { imports: [CardComponent] },
+    template: columnsPage(
+      'Kosten',
+      'Monatsstand Oktober 2026',
+      `<section page-column aria-label="Projekte">
+          ${titledCard('Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />')}
+        </section>
+        <section page-column aria-label="Dachgarten Morgenbucht">
+          ${titledCard('Dachgarten Morgenbucht', '<lc-table [columns]="budgetColumns" [data]="budgetRows" ariaLabel="Kostenstellen" />')}
+          ${titledCard('Aufgaben', '<lc-list [items]="taskRows" [showDividers]="true" />')}
+        </section>`,
+    ),
+  }),
+};
+
+/** Since 3.65: a third column, the detail beside the list and the table. */
+export const ColumnsDetailOpenDe: ColumnsStory = {
+  name: 'Columns Detail Open De',
+  args: { horizon: false, navPlacement: 'full-height', columns: 'list-detail' },
+  argTypes: columnsArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: a third `page-column` adds a track. `columns="list-detail"` with a detail open and `--lc-app-page-side-width` at 288 px (320 px from 1440): 272 · 384 · 288 px at 1280 and 304 · 448 · 320 px at 1440. At 1024 px the app stacks the columns with `--lc-app-page-columns: minmax(0, 1fr)`. No grid CSS in the app.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...columnsProps() },
+    moduleMetadata: { imports: [CardComponent] },
+    template: columnsPage(
+      'Kosten',
+      'Monatsstand Oktober 2026',
+      `<section page-column aria-label="Projekte">
+          ${titledCard('Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />')}
+        </section>
+        <section page-column aria-label="Dachgarten Morgenbucht">
+          ${titledCard('Dachgarten Morgenbucht', '<lc-table [columns]="budgetColumns" [data]="budgetRows" ariaLabel="Kostenstellen" />')}
+        </section>
+        <section page-column aria-label="4712 Planung">
+          ${titledCard('4712 Planung', '<lc-list [items]="taskRows" [showDividers]="true" />')}
+        </section>`,
+      `
+    @media (min-width: 1024px) and (max-width: 1279.98px) { .story-desktop lc-app-page { --lc-app-page-columns: minmax(0, 1fr); } }
+    @media (min-width: 1280px) { .story-desktop lc-app-page { --lc-app-page-side-width: 288px; } }
+    @media (min-width: 1440px) { .story-desktop lc-app-page { --lc-app-page-side-width: 320px; } }`,
+    ),
+  }),
+};
+
+/** Since 3.65: equal columns. */
+export const ColumnsEqualDe: ColumnsStory = {
+  name: 'Columns Equal De',
+  args: { horizon: false, navPlacement: 'full-height', columns: 'equal' },
+  argTypes: columnsArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `columns="equal"`, for settings: 372 + 372 px at 1024, 484 + 484 px at 1280, 548 + 548 px at 1440. Here from 1680 px `--lc-app-page-columns: repeat(2, minmax(0, 640px))` stops the cards at 640 px. A child after the columns spans the full width again.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...columnsProps() },
+    moduleMetadata: { imports: [CardComponent] },
+    template: columnsPage(
+      'Einstellungen',
+      'Farnholm Projektraum',
+      `<div page-column>
+          ${titledCard('Team', '<lc-list [items]="teamRows" [showDividers]="true" />')}
+          ${titledCard('Projektteammitgliederverwaltung', placeholder('‹Rollen›', 120))}
+        </div>
+        <div page-column>
+          ${titledCard('Benachrichtigungen', placeholder('‹Schalter›', 320))}
+        </div>
+        ${placeholder('‹Volle Breite unter den Spalten›', 80)}`,
+      `
+    @media (min-width: 1680px) { .story-desktop lc-app-page { --lc-app-page-columns: repeat(2, minmax(0, 640px)); } }`,
+    ),
+  }),
+};
+
+/** Since 3.65: cards side by side in the first column, and three tracks on a wide window. */
+export const ColumnsMainColumnsDe: ColumnsStory = {
+  name: 'Columns Main Columns De',
+  args: { horizon: false, navPlacement: 'full-height', columns: 'main-side' },
+  argTypes: columnsArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: `--lc-app-page-main-columns: repeat(2, minmax(0, 1fr))` from 1680 px puts the cards of the first column side by side: with `--lc-app-page-side-width: 396px` that is 1fr · 1fr · 396 px, three tracks from two columns, and the DOM order stays the phone order. Below 1680 px the cards stand under each other. For a card that changes its place between two widths, move it in the template, not with `order`.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...columnsProps() },
+    moduleMetadata: { imports: [CardComponent] },
+    template: columnsPage(
+      'Übersicht',
+      'Dienstag, 17. November',
+      `<div page-column>
+          ${titledCard('Laufende Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />')}
+          ${titledCard('Kostenstellen', '<lc-table [columns]="budgetColumns" [data]="budgetRows" ariaLabel="Kostenstellen" />')}
+        </div>
+        <div page-column>
+          ${titledCard('Aufgaben', '<lc-list [items]="taskRows" [showDividers]="true" />')}
+          ${titledCard('Team', '<lc-list [items]="teamRows" />')}
+        </div>`,
+      `
+    @media (min-width: 1680px) { .story-desktop lc-app-page { --lc-app-page-side-width: 396px; --lc-app-page-main-columns: repeat(2, minmax(0, 1fr)); } }`,
+    ),
+  }),
+};
+
+// ── Since 3.65: a workspace menu that fits a 900 px high window ──────────────
+
+/** 14 areas under five headings, in the display order of the sample page. */
+const workspaceSections = (sections: { id: string; label: string; areas: [string, string, string][] }[]) =>
+  sections.map(({ id, label, areas }, i) => ({
+    id,
+    label,
+    icon: '',
+    route: '',
+    displayOrder: i + 1,
+    isSection: true,
+    children: areas.map(([route, icon, area], j) => ({ id: route, label: area, icon, route: `/${route}`, displayOrder: j + 1 })),
+  }));
+
+const WORKSPACE_MENU = workspaceSections([
+  { id: 'planning', label: 'Planning', areas: [['projects', 'folder', 'Projects'], ['tasks', 'check-circle', 'Tasks'], ['calendar', 'calendar', 'Calendar']] },
+  { id: 'admin', label: 'Administration', areas: [['invoices', 'wallet', 'Invoices'], ['cost-centres', 'chart-bar', 'Cost centres'], ['contracts', 'file-text', 'Contracts']] },
+  { id: 'people', label: 'People', areas: [['team', 'users', 'Team'], ['timesheets', 'clock', 'Timesheets'], ['absences', 'sun', 'Absences']] },
+  { id: 'purchasing', label: 'Purchasing', areas: [['orders', 'shopping-bag', 'Orders'], ['suppliers', 'link', 'Suppliers'], ['stock', 'clipboard', 'Stock']] },
+  { id: 'system', label: 'System', areas: [['notifications', 'bell', 'Notifications'], ['settings', 'settings', 'Settings']] },
+]);
+
+const WORKSPACE_MENU_DE = workspaceSections([
+  { id: 'planning', label: 'Planung', areas: [['projects', 'folder', 'Projekte'], ['tasks', 'check-circle', 'Aufgaben'], ['calendar', 'calendar', 'Kalender']] },
+  { id: 'admin', label: 'Verwaltung', areas: [['invoices', 'wallet', 'Rechnungen'], ['cost-centres', 'chart-bar', 'Kostenstellen'], ['contracts', 'file-text', 'Verträge']] },
+  { id: 'people', label: 'Personal', areas: [['team', 'users', 'Team'], ['timesheets', 'clock', 'Stundenzettel'], ['absences', 'sun', 'Abwesenheiten']] },
+  { id: 'purchasing', label: 'Einkauf', areas: [['orders', 'shopping-bag', 'Bestellungen'], ['suppliers', 'link', 'Lieferanten'], ['stock', 'clipboard', 'Lagerbestand']] },
+  { id: 'system', label: 'System', areas: [['notifications', 'bell', 'Benachrichtigungen'], ['settings', 'settings', 'Einstellungen']] },
+]);
+
+const ACCOUNT_MENU_EN: MenuItem[] = [
+  { id: 'profile', label: 'My profile', icon: 'user' },
+  { id: 'settings', label: 'Settings', icon: 'cog-6-tooth', dividerAfter: true },
+  { id: 'logout', label: 'Sign out', icon: 'arrow-right-on-rectangle' },
+];
+
+const accountCss = `
+    .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--border-radius-md); background: none; color: inherit; font: inherit; font-size: var(--font-size-sm); text-align: start; cursor: pointer; }
+    .story-account:hover { background: var(--color-surface-hover); }
+    .story-account:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
+    .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-member-1); color: var(--color-on-member, #fff); font-size: 11px; font-weight: 600; }
+    .story-account__avatar::before { content: attr(data-initials); }
+    .story-account__name { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`;
+
+const workspaceTemplate = (de: boolean) => `
+  <div lang="${de ? 'de' : 'en'}">
+    <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement" [style.--lc-app-shell-nav-width]="collapsed ? '56px' : '240px'">
+      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" [(collapsed)]="collapsed"
+                  brandName="Farnholm" brandLetter="F" [showCollapseToggle]="true"
+                  collapseAriaLabel="${de ? 'Navigation einklappen' : 'Collapse navigation'}" expandAriaLabel="${de ? 'Navigation ausklappen' : 'Expand navigation'}"
+                  ariaLabel="${de ? 'Hauptnavigation' : 'Main navigation'}" [items]="areas" activeRoute="/projects">
+        <button sidenav-bottom #account type="button" class="story-account" aria-haspopup="menu" [attr.aria-expanded]="menuOpen"
+                aria-label="${de ? 'Konto von Marlene Lindqvist' : 'Account of Marlene Lindqvist'}" (click)="menuOpen = !menuOpen">
+          <span class="story-account__avatar" data-initials="ML" aria-hidden="true"></span>
+          <span class="story-account__name">Marlene Lindqvist</span>
+          <lc-icon name="chevron-down" size="sm" [decorative]="true" />
+        </button>
+      </lc-sidenav>
+      <lc-app-page paddingTop="md">
+        <lc-page-header title="${de ? 'Projekte' : 'Projects'}" subtitle="${de ? 'Dienstag, 17. November' : 'Tuesday, 17 November'}" size="title-compact" [noPaddingX]="true" paddingTop="none" />
+        ${placeholder('‹1›', 240)}
+        ${placeholder('‹2›', 360)}
+      </lc-app-page>
+      <lc-menu [items]="accountMenu" [isOpen]="menuOpen" [anchor]="account" position="top-left" ariaLabel="${de ? 'Konto' : 'Account'}" (closed)="menuOpen = false" />
+      <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="${de ? 'Hauptnavigation' : 'Main navigation'}" [items]="bar" activeRoute="/projects" />
+    </lc-app-shell>
+  </div>
+  <style>${accountCss}
+  </style>`;
+
+type WorkspaceMenuStory = StoryObj<AppShellComponent & { menuOpen: boolean; collapsed: boolean }>;
+
+const workspaceArgTypes: WorkspaceMenuStory['argTypes'] = {
+  menuOpen: {
+    control: 'boolean',
+    description: "Story control: the menu's `isOpen`; the account button toggles it",
+    table: { defaultValue: { summary: 'false' } },
+  },
+  collapsed: {
+    control: 'boolean',
+    description: "Story control: `collapsed` of `lc-sidenav`, with the shell's nav column at 56 px; the collapse button toggles it",
+    table: { defaultValue: { summary: 'false' } },
+  },
+};
+
+/** Since 3.65: 14 areas, five headings, the collapse button and the account button without scrolling at 1440 × 900. */
+export const WorkspaceMenu: WorkspaceMenuStory = {
+  name: 'Workspace Menu',
+  args: { horizon: false, navPlacement: 'full-height', menuOpen: false, collapsed: false },
+  argTypes: workspaceArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: a full-height rail with 14 areas under five headings, `itemSize="sm"`, the collapse button and an account button in `[sidenav-bottom]`. In a 1440 × 900 window with a mouse the whole menu is visible without scrolling: brand 64 px, items 708, the row of the collapse button 53, slot 61, with 14 px to spare; the last item ends at 764 px and the slot starts at 839. With the 44 px rows it would take 956 px for the items alone. A 15th area, a sixth heading or `[sidenav-top]` content scrolls there, above the slot. On a touch screen the rows stay 44 px and the items scroll. The account button opens an `lc-menu position="top-left"` with `[anchor]`. The tab order is brand, items, collapse button, account.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, areas: WORKSPACE_MENU, bar: WORKSPACE_MENU.flatMap((s) => s.children).slice(0, 5), accountMenu: ACCOUNT_MENU_EN },
+    moduleMetadata: { imports: [MenuComponent, IconComponent] },
+    template: workspaceTemplate(false),
+  }),
+};
+
+/** Since 3.65: the same menu on the collapsed rail, German. */
+export const WorkspaceMenuCollapsedDe: WorkspaceMenuStory = {
+  name: 'Workspace Menu Collapsed De',
+  args: { horizon: false, navPlacement: 'full-height', menuOpen: false, collapsed: true },
+  argTypes: workspaceArgTypes,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65: the same menu on the 56 px rail: 36 px icon rows, the collapse button, and the account button at the bottom edge, where only its avatar shows. Its menu opens upwards beside the rail. The names of the icons show on hover and focus.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, areas: WORKSPACE_MENU_DE, bar: WORKSPACE_MENU_DE.flatMap((s) => s.children).slice(0, 5), accountMenu: ACCOUNT_MENU_DE },
+    moduleMetadata: { imports: [MenuComponent, IconComponent] },
+    template: workspaceTemplate(true),
   }),
 };

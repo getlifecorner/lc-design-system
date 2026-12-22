@@ -21,6 +21,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'rich'"
         [attr.aria-pressed]="activeMode() === 'rich'"
+        [disabled]="isDisabled()"
         (click)="switchMode('rich')"
         [attr.title]="richModeTitle()"
       >{{ richModeLabel() }}</button>
@@ -29,6 +30,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'markdown'"
         [attr.aria-pressed]="activeMode() === 'markdown'"
+        [disabled]="isDisabled()"
         (click)="switchMode('markdown')"
         [attr.title]="markdownModeTitle()"
       >{{ markdownModeLabel() }}</button>
@@ -37,6 +39,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'split'"
         [attr.aria-pressed]="activeMode() === 'split'"
+        [disabled]="isDisabled()"
         (click)="switchMode('split')"
         [attr.title]="splitModeTitle()"
       >{{ splitModeLabel() }}</button>

@@ -6,7 +6,6 @@ import {
   afterRenderEffect,
   computed,
   forwardRef,
-  inject,
   input,
   output,
   signal,
@@ -14,14 +13,35 @@ import {
   viewChild,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
+import { A11yModule } from '@angular/cdk/a11y';
+import { OverlayModule, type ConnectedPosition, type ViewportMargin } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
-import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export interface DateRange {
   start: Date | null;
   end: Date | null;
 }
+
+/**
+ * Under the field; above it when there is no room below. The 4 px between them are the
+ * panel's own `margin-block`: an `offsetY` is added after the push and moved the panel
+ * to 4 px from the window's edge.
+ */
+const PANEL_POSITIONS: ConnectedPosition[] = [
+  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+];
+
+/**
+ * 8 px to every edge of the window: `top` 4 plus the panel's margin of 4. Only one side
+ * per axis is given: the CDK pushes the panel until it ends at the window size minus both
+ * margins, counted from 0, so a plain `8` would end it 16 px before the right edge and at
+ * 320 px start it at 0.
+ */
+const PANEL_MARGIN: ViewportMargin = { start: 8, top: 4 };
 
 /** Monday..Sunday of a known week — only used to derive localised weekday names */
 const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
@@ -29,7 +49,7 @@ const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 +
 @Component({
   selector: 'lc-date-range-picker',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, OverlayModule, A11yModule],
   viewProviders: [ɵprovideKitIcons([ICON_CALENDAR])],
   templateUrl: './date-range-picker.component.html',
   styleUrls: ['./date-range-picker.component.scss'],
@@ -51,7 +71,6 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   readonly valueId = `${this.triggerId}-value`;
   readonly panelId = `${this.triggerId}-panel`;
 
-  private readonly elRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly triggerEl = viewChild<ElementRef<HTMLButtonElement>>('triggerEl');
   private readonly panelEl = viewChild<ElementRef<HTMLElement>>('panelEl');
 
@@ -103,14 +122,23 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   /** Effective disabled state: `disabled` input OR form control disabled */
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
+  protected readonly panelPositions = PANEL_POSITIONS;
+  protected readonly panelMargin = PANEL_MARGIN;
+
+  /** `lang` of the host's place in the page, while the panel is open. */
+  private readonly hostLang = openPanelLang(this.isOpen);
+
   /**
-   * `lang` of the open panel (since 3.30.2, WCAG 3.1.2). The panel sits in the
-   * host and inherits a `[lang]` ancestor through the DOM, so it gets one only
-   * without any: then `locale`. `null` while closed.
+   * `lang` of the open panel (since 3.30.2, WCAG 3.1.2): the overlay renders
+   * outside the host (since 3.65), so the panel carries the host's `[lang]`;
+   * without any it takes `locale`. `null` while closed.
    */
   protected readonly panelLang = computed(() =>
-    this.isOpen() && closestLang(this.elRef.nativeElement) === null ? this.locale() || null : null
+    this.isOpen() ? this.hostLang() ?? (this.locale() || null) : null
   );
+
+  /** The light palette for a field on an `lc-hero` band, as `lc-datepicker` (since 3.65). */
+  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   private onChange: (val: DateRange) => void = () => { /* set by registerOnChange */ };
   private onTouched: () => void = () => { /* set by registerOnTouched */ };
@@ -181,29 +209,6 @@ export class DateRangePickerComponent implements ControlValueAccessor {
       untracked(() => {
         const panel = this.panelEl()?.nativeElement;
         if (!panel) return;
-        // Below 1024 px the panel can be wider than the room beside the field: keep it 8 px
-        // inside the box that clips or scrolls it (a dialog's body, a drawer), else inside
-        // the page. Before the focus, which would scroll that box or the page sideways. The
-        // panel is new on each opening.
-        if (window.innerWidth < 1024) {
-          const page = document.documentElement.clientWidth;
-          let from = 0;
-          let to = page;
-          for (let el = panel.parentElement; el && el !== document.body; el = el.parentElement) {
-            if (getComputedStyle(el).overflowX === 'visible') continue;
-            const x = el.getBoundingClientRect().left + el.clientLeft;
-            from = Math.max(0, x);
-            to = Math.min(page, x + el.clientWidth);
-            break;
-          }
-          // From the width read once, so a transition can't falsify it. 280 px is the
-          // panel's width from 1024 px (and everywhere before 3.64).
-          const { left, width } = panel.getBoundingClientRect();
-          const max = Math.max(280, to - from - 16);
-          panel.style.maxWidth = `${max}px`;
-          const shift = Math.min(left + Math.min(width, max) - (to - 8), left - from);
-          if (shift > 0) panel.style.left = `${-shift}px`;
-        }
         if (panel.contains(document.activeElement)) return;
         const target =
           panel.querySelector<HTMLButtonElement>('.lc-drp__day--start:not(:disabled)') ??
@@ -241,16 +246,21 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   }
 
   protected close(): void {
+    // Idempotent: the overlay's `detach` re-enters here.
     if (!this.isOpen()) return;
+    // The panel is about to be removed, and a press on the backdrop has already dropped
+    // the focus to <body>: in both cases it goes back to the trigger.
+    const active = document.activeElement;
+    const returnFocus = !active || active === document.body || !!this.panelEl()?.nativeElement.contains(active);
     this.isOpen.set(false);
     this.onTouched();
-    // Return focus to the trigger when it was inside the (now removed) panel
-    if (this.elRef.nativeElement.contains(document.activeElement)) {
-      this.triggerEl()?.nativeElement.focus();
-    }
+    if (returnFocus) this.triggerEl()?.nativeElement.focus();
   }
 
-  /** Escape (from the trigger or anywhere in the panel) closes the picker */
+  /**
+   * Escape (from the trigger or anywhere in the panel) closes the picker. The panel
+   * calls it itself, because its events don't pass the host (since 3.65).
+   */
   @HostListener('keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.isOpen()) {
@@ -258,13 +268,6 @@ export class DateRangePickerComponent implements ControlValueAccessor {
       // consumed here — an enclosing modal/drawer must not close as well
       event.stopPropagation();
       event.preventDefault();
-    }
-  }
-
-  @HostListener('document:click', ['$event'])
-  protected onDocumentClick(event: MouseEvent): void {
-    if (this.isOpen() && !this.elRef.nativeElement.contains(event.target as Node)) {
-      this.close();
     }
   }
 
@@ -324,13 +327,23 @@ export class DateRangePickerComponent implements ControlValueAccessor {
     return this.sameDay(date, new Date());
   }
 
+  /**
+   * The clear button. Since 3.65 the focus goes back to the trigger, because the
+   * button leaves the DOM (the focus dropped to `<body>`).
+   */
   protected clearRange(event: Event): void {
     event.stopPropagation();
     if (this.isDisabled()) return;
+    const button = event.currentTarget;
     this.range.set({ start: null, end: null });
     const r = { start: null, end: null };
     this.onChange(r);
     this.rangeChange.emit(r);
+    // Never take the focus from an element a `rangeChange` handler focused.
+    const active = document.activeElement;
+    if (active === button || !active || active === document.body) {
+      this.triggerEl()?.nativeElement.focus();
+    }
   }
 
   /** min/max are compared by calendar day — `minDate = new Date()` keeps today selectable */

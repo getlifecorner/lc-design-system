@@ -36,12 +36,15 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   // 3.56 (request 077 E-1): five places, `lc-hero` joins the list. Its band
   // clips (`overflow: hidden`), so at 200 % text on a phone a one-word button
   // in the body or the footer slot was cut at the band's edge.
-  it('is set to anywhere in exactly five places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56)', () => {
+  // 3.65 (request 090, AC-25): six places, the `equal-inline` footer of `lc-card`
+  // joins below 12rem, where a word at 200 % text is wider than the footer.
+  it('is set to anywhere in exactly six places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56), the narrow equal-inline card footer (3.65)', () => {
     const setters = stylesheets()
       .filter((f) => /--lc-btn-overflow-wrap:/.test(readFileSync(join(lib, f), 'utf-8')))
       .map((f) => f.split('\\').join('/'));
     expect(setters).toEqual([
       'alert/alert.component.scss',
+      'card/card.component.scss',
       'footer/footer.component.scss',
       'hero/hero.component.scss',
       'next-step-card/next-step-card.component.scss',

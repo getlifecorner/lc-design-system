@@ -1,3 +1,5 @@
+import { resolve } from 'path';
+import { compile } from 'sass';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -280,5 +282,43 @@ describe('StepperComponent (host)', () => {
 
   it('should project content', () => {
     expect(fixture.nativeElement.querySelector('.lc-stepper__content p')?.textContent).toBe('Body');
+  });
+});
+
+// 3.65 (request 090, §3.3): a horizontal stepper follows its own width, in CSS only.
+describe('StepperComponent narrow form (3.65)', () => {
+  const css = compile(resolve(__dirname, 'stepper.component.scss')).css;
+  const query = (size: string) => {
+    const at = css.indexOf(`@container lc-stepper (width < ${size}) {`);
+    expect(at).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('\n}', at));
+  };
+
+  it('the horizontal header is the container; a vertical one is not', () => {
+    expect(css).toMatch(/\.lc-stepper--horizontal > \.lc-stepper__header \{\s*container: lc-stepper\/inline-size;|\.lc-stepper--horizontal > \.lc-stepper__header \{\s*container: lc-stepper \/ inline-size;/);
+    expect(css).not.toMatch(/--vertical[^{]*\{[^}]*container/);
+  });
+
+  it('below 36rem: steps in columns, the line between the circles', () => {
+    const narrow = query('36rem');
+    expect(narrow).toMatch(/__step \{\s*flex-direction: column;/);
+    expect(narrow).toMatch(/__connector \{[^}]*inset-block-start: calc\(1rem - 1px\);\s*inset-inline-start: calc\(50% \+ (?:1rem \+ 8px|\(1rem \+ 8px\))\);/);
+    // Only for the horizontal form.
+    for (const selector of narrow.match(/[^{}]+(?=\{)/g)?.slice(1) ?? []) {
+      for (const part of selector.split(/,\n/)) expect(part.trim()).toMatch(/^\.lc-stepper--horizontal/);
+    }
+  });
+
+  it('hides the descriptions of the other steps visually only', () => {
+    const narrow = query('36rem');
+    const at = narrow.indexOf('.lc-stepper__step:not(.lc-stepper__step--active)');
+    expect(at).toBeGreaterThan(-1);
+    const rule = narrow.slice(at, narrow.indexOf('}', at));
+    expect(rule).toMatch(/clip-path: inset\(50%\);/);
+    expect(rule).not.toMatch(/display: none|visibility/);
+  });
+
+  it('below 24rem: titles 12 px', () => {
+    expect(query('24rem')).toMatch(/\.lc-stepper__title \{\s*font-size: var\(--font-size-xs, 0\.75rem\);/);
   });
 });

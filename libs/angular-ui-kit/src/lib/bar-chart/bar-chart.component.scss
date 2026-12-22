@@ -1,3 +1,5 @@
+@use '../internal/chart/chart-marks' as marks;
+
 :host {
   display: block;
   width: 100%;
@@ -150,5 +152,56 @@
 
   .lc-bar-chart__zero-line {
     stroke: CanvasText;
+  }
+}
+
+// Reference values and legend (since 3.65).
+.lc-bar-chart__target {
+  @include marks.tick;
+}
+
+// 3 px past the track at both ends (it is `overflow: visible`), centred on the target.
+.lc-bar-chart__target--row {
+  y: -3px;
+  height: calc(100% + 6px);
+  transform: translateX(-1px);
+}
+
+.lc-bar-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: center;
+  margin-block-start: var(--spacing-2);
+}
+
+.lc-bar-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  font-size: var(--typography-font-size-sm);
+}
+
+.lc-bar-chart__legend-glyph {
+  flex-shrink: 0;
+
+  @include marks.drawing;
+}
+
+.lc-bar-chart__legend-tick {
+  @include marks.line;
+}
+
+.lc-bar-chart__legend-text {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: break-word;
+}
+
+// The rows' bars are Highlight in forced colours, so is their swatch.
+@media (forced-colors: active) {
+  .lc-bar-chart__legend--rows .lc-bar-chart__legend-swatch {
+    fill: Highlight;
   }
 }

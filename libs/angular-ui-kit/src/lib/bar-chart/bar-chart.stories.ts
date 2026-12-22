@@ -10,7 +10,7 @@ const meta: Meta<BarChartComponent> = {
     data: {
       control: 'object',
       description:
-        'The bars: `{ value, label?, color?, valueText? }`. `valueText` is shown as the bar\'s value and read in the generated aria label instead of the formatted value, as given (the kit never computes it); an empty string shows no value',
+        'The bars: `{ value, label?, color?, valueText?, target?, noValue? }`. `valueText` is shown as the bar\'s value and read in the generated aria label instead of the formatted value, as given (the kit never computes it); an empty string shows no value. Since 3.65: `target` draws a reference value as a tick across the bar, and `noValue` (with `value: 0`) leaves the bar out',
       table: { defaultValue: { summary: 'required' } },
     },
     orientation: {
@@ -21,9 +21,9 @@ const meta: Meta<BarChartComponent> = {
     },
     labelLayout: {
       control: 'select',
-      options: ['axis', 'wrap'],
+      options: ['axis', 'thin', 'wrap'],
       description:
-        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (a fixed 40 px band left of a horizontal bar). `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
+        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (a fixed 40 px band left of a horizontal bar). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
       table: { defaultValue: { summary: "'axis'" } },
     },
     formatValue: {
@@ -31,6 +31,46 @@ const meta: Meta<BarChartComponent> = {
       description:
         "Formats the value labels and the axis ticks: `(value, item?) => string`. A bar passes its item, an axis tick passes none (`item` is `undefined`); an item's `valueText` wins",
       table: { defaultValue: { summary: 'float-safe String(value)' } },
+    },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with („Bar chart: March 45“), since 3.65; the chart\'s title works too, and an empty string leaves them out',
+      table: { defaultValue: { summary: "'Bar chart'" } },
+    },
+    noDataLabel: {
+      control: 'text',
+      description: 'Words for a chart without data in the generated name, since 3.65',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
+    unnamedBarLabel: {
+      control: 'text',
+      description: 'Name of a bar without a `label` in the generated name, since 3.65; `{n}` is its position',
+      table: { defaultValue: { summary: "'Bar {n}'" } },
+    },
+    targetLabel: {
+      control: 'text',
+      description: 'Word for an item\'s `target` in the generated name („March 45, target 50“), since 3.65',
+      table: { defaultValue: { summary: "'target'" } },
+    },
+    noValueLabel: {
+      control: 'text',
+      description: 'Words for a bar with `noValue` in the generated name („November no value, target 58“), since 3.65',
+      table: { defaultValue: { summary: "'no value'" } },
+    },
+    showLegend: {
+      control: 'boolean',
+      description: 'Legend under the chart: the value\'s swatch and, with targets, the tick (since 3.65)',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    valueLegend: {
+      control: 'text',
+      description: 'Legend text for the bars (since 3.65)',
+      table: { defaultValue: { summary: "'Value'" } },
+    },
+    targetLegend: {
+      control: 'text',
+      description: 'Legend text for the ticks (since 3.65)',
+      table: { defaultValue: { summary: "'Target'" } },
     },
   },
 
@@ -48,6 +88,7 @@ Bar chart component for comparing categorical data.
 - Adjustable bar gap spacing
 - Responsive SVG rendering
 - \`labelLayout="wrap"\`: labels that wrap instead of running out of the chart, at any width and text size, also before JavaScript runs (a horizontal chart becomes a ranking: label and value on a line, the bar below)
+- A reference value per bar (since 3.65): \`target\` on an item draws a tick across the bar, the scale includes it and the name reads it; \`noValue\` keeps a month without a value (label and tick, no bar); \`showLegend\` names both
 - Per-bar text: \`valueText\` on an item, or a \`formatValue(value, item)\` that reads the item ("313.000,00 · 54,8 %" with the share from the data); the generated aria label reads the same text
 
 **CSS hooks** (horizontal \`'wrap'\` rows): \`--lc-bar-chart-bar-size\` (bar thickness, default \`0.75rem\`), \`--lc-bar-chart-row-gap\` (space between rows, default \`var(--spacing-4)\`).
@@ -304,7 +345,7 @@ export const RankingLongLabels: Story = {
       'de',
       'Teuerste Services',
       'Plan 2026 in €',
-      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" [color]="color" />`
+      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" [color]="color" chartLabel="Balkendiagramm" />`
     ),
   }),
 };
@@ -336,7 +377,7 @@ export const RankingNegativeValues: Story = {
       'de',
       'Ergebnis je Service',
       'Plan 2026 in €',
-      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" [color]="color" />`
+      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" [color]="color" chartLabel="Balkendiagramm" />`
     ),
   }),
 };
@@ -367,7 +408,7 @@ export const WrappedColumnLabels: Story = {
       'de',
       'Teuerste Services',
       'Plan 2026 in Tsd. €',
-      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" />`
+      `<lc-bar-chart [data]="data" [orientation]="orientation" [labelLayout]="labelLayout" chartLabel="Balkendiagramm" />`
     ),
   }),
 };
@@ -438,6 +479,181 @@ export const WideAxisLabelsDe: Story = {
           ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-bar-chart [data]="data" [formatValue]="t.format" [showValues]="false" [ariaLabel]="'Tokens pro Tag, Achse ' + t.axis" />`)}
         }
         ${wideCard("'Saldo pro Tag'", "'Horizontal, Achse „4.000.000 Tokens“'", `<lc-bar-chart [data]="balance" orientation="horizontal" [formatValue]="horizontal" [showValues]="false" ariaLabel="Saldo pro Tag" />`)}
+      </div>`,
+  }),
+};
+
+// ---------------------------------------------------------------------------
+// Since 3.65: a reference value per bar (`target`) and bars without a value
+// yet (`noValue`).
+// ---------------------------------------------------------------------------
+
+const perMonth = (months: string[], values: (number | null)[], plan: number[]): BarChartItem[] =>
+  months.map((label, i) => ({ label, value: values[i] ?? 0, noValue: values[i] === null, target: plan[i] }));
+
+const YEAR_2025 = perMonth(
+  ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  [42, 45, 51, 48, 55, 58, 53, 49, 57, 61, 59, 47],
+  [40, 46, 50, 50, 52, 60, 60, 50, 55, 60, 58, 50]
+);
+
+const MONTHS_DE = 'Dezember,Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November'.split(',');
+
+/** The last twelve months; the current one (November 2026) isn't closed yet. One letter each: see the story. */
+const LAST_TWELVE_DE = perMonth(
+  MONTHS_DE.map((month) => month[0]),
+  [47, 42, 45, 51, 48, 55, 58, 53, 49, 57, 61, null],
+  [50, 40, 46, 50, 50, 52, 60, 60, 50, 55, 60, 58]
+);
+
+const LAST_TWELVE_NAME_DE =
+  'Kosten je Monat in Tsd. €: ' +
+  LAST_TWELVE_DE.map((item, i) => `${MONTHS_DE[i]} ${item.noValue ? 'kein Wert' : item.value}, Plan ${item.target}`).join('; ');
+
+export const ActualsAndPlan: Story = {
+  name: 'Actuals And Plan',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Twelve months with their costs (bar) and the plan (`target`, tick). The tick is 2 px thick, reaches 2 to 3 px past the bar on both sides and has a halo in the surface colour, so it differs from the bar edge and the grid by its shape. The scale includes every target, and a value label that would touch its tick moves past it. The generated name reads both: „Mar 51, target 50“. `labelLayout="thin"` keeps the months apart: a month has 23 px in a 328 px wide chart, so every second one is labelled there, and the name still has all twelve.',
+      },
+    },
+  },
+  args: { data: YEAR_2025, color: 'var(--color-primary-500)', labelLayout: 'thin' },
+};
+
+export const ActualsAndPlanDe: Story = {
+  name: 'Actuals And Plan De',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'German texts and the legend, in a card. November, the current month, has no value yet (`noValue: true`, `value: 0`): its label and its tick stand alone. In a card on a phone a month has about 20 px, too little for „Aug“ beside „Sep“, so the axis has one letter per month and `ariaLabel` names the months in full: „November kein Wert, Plan 58“.',
+      },
+    },
+  },
+  args: {
+    data: LAST_TWELVE_DE,
+    color: 'var(--color-primary-500)',
+    ariaLabel: LAST_TWELVE_NAME_DE,
+    showLegend: true,
+    valueLegend: 'Ist',
+    targetLegend: 'Plan',
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [BarChartComponent, CardComponent] },
+    template: card(
+      'de',
+      'Kosten je Monat',
+      'Dezember 2025 bis November 2026 in Tsd. €',
+      `<lc-bar-chart [data]="data" [color]="color" [ariaLabel]="ariaLabel" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLegend]="targetLegend" />`
+    ),
+  }),
+};
+
+export const ActualsAndPlanHorizontal: Story = {
+  name: 'Actuals And Plan Horizontal',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Both horizontal layouts: the SVG plot (`labelLayout="axis"`) and the rows (`labelLayout="wrap"`), where the tick reaches 3 px past the track. The plot keeps room at its end for a value label that moved past its tick.',
+      },
+    },
+  },
+  args: {
+    data: [
+      { value: 86, label: '4711', target: 84 },
+      { value: 62, label: '4712', target: 62 },
+      { value: 141, label: '4713', target: 128 },
+      { value: 41, label: '4714', target: 46 },
+      { value: 0, noValue: true, label: '4715', target: 31 },
+    ],
+    color: 'var(--color-primary-500)',
+    showLegend: true,
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 32px; max-inline-size: 40rem;">
+        <lc-bar-chart [data]="data" [color]="color" [showLegend]="showLegend" orientation="horizontal" />
+        <lc-bar-chart [data]="data" [color]="color" [showLegend]="showLegend" orientation="horizontal" labelLayout="wrap" />
+      </div>`,
+  }),
+};
+
+export const ActualsAndPlanRowsDe: Story = {
+  name: 'Actuals And Plan Rows De',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Cost centres as rows with long German names, amounts in euros and the legend. The budget is the tick; the furthest bar or budget fills the track. The generated name is German, too: `chartLabel`, `targetLabel` and `noValueLabel`.',
+      },
+    },
+  },
+  args: {
+    data: [
+      { value: 141500, label: 'Bau', target: 128000 },
+      { value: 86400, label: 'Gartenpflege', target: 84000 },
+      { value: 80100, label: 'Dachbegrünung', target: 72000 },
+      { value: 43800, label: 'Verwaltung', target: 54000 },
+      { value: 41200, label: 'Lager und Fuhrpark', target: 46500 },
+      { value: 0, noValue: true, label: 'Ausbildung', target: 12000 },
+    ],
+    color: 'var(--color-primary-500)',
+    formatValue: (value: number) => `${value.toLocaleString('de-DE')}${NBSP}€`,
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [BarChartComponent, CardComponent] },
+    template: card(
+      'de',
+      'Prognose je Kostenstelle',
+      '2026 gegen das Budget',
+      `<lc-bar-chart
+        [data]="data"
+        [color]="color"
+        [formatValue]="formatValue"
+        orientation="horizontal"
+        labelLayout="wrap"
+        chartLabel="Balkendiagramm"
+        targetLabel="Budget"
+        noValueLabel="kein Wert"
+        [showLegend]="true"
+        valueLegend="Prognose"
+        targetLegend="Budget"
+      />`
+    ),
+  }),
+};
+
+export const ActualsAndPlanNegative: Story = {
+  name: 'Actuals And Plan Negative',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Negative values and negative targets in all three plots: bars and ticks stand on their own side of the baseline, and a target beyond all values extends the scale.',
+      },
+    },
+  },
+  args: {
+    data: [
+      { value: 24, label: 'Q1', target: 20 },
+      { value: -18, label: 'Q2', target: -20 },
+      { value: 6, label: 'Q3', target: -8 },
+      { value: -9, label: 'Q4', target: 32 },
+    ],
+    color: 'var(--color-primary-500)',
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 32px; max-inline-size: 40rem;">
+        <lc-bar-chart [data]="data" [color]="color" />
+        <lc-bar-chart [data]="data" [color]="color" orientation="horizontal" />
+        <lc-bar-chart [data]="data" [color]="color" orientation="horizontal" labelLayout="wrap" />
       </div>`,
   }),
 };

@@ -156,7 +156,10 @@ export class RichTextEditorComponent implements ControlValueAccessor {
   /** Maximum height in px (0 = unlimited) */
   maxHeight = input<number>(0);
 
-  /** Whether the editor is disabled */
+  /**
+   * Whether the editor is disabled. Since 3.65 the mode buttons are natively disabled too.
+   * @default false
+   */
   disabled = input<boolean>(false);
 
   /** Whether the editor is readonly */
@@ -182,6 +185,12 @@ export class RichTextEditorComponent implements ControlValueAccessor {
    * @default 'Enter URL:'
    */
   linkPromptLabel = input('Enter URL:');
+
+  /**
+   * Text of the dialog that asks for an image's address in the rich-text mode (since 3.65).
+   * @default 'Enter image URL:'
+   */
+  imagePromptLabel = input('Enter image URL:');
 
   /**
    * Sample text the Markdown toolbar inserts without a selection, by action
@@ -359,11 +368,46 @@ export class RichTextEditorComponent implements ControlValueAccessor {
         if (url) document.execCommand('createLink', false, url);
         break;
       }
+      case 'image':
+        if (!this.insertRichImage()) return;
+        break;
       case 'hr':
         document.execCommand('insertHorizontalRule');
         break;
     }
     this.syncFromRich();
+  }
+
+  /**
+   * Asks for an image's address and puts the image at the caret (at the end of the text
+   * without one). It is built as an element, never from an HTML string, and only for an
+   * address the markdown conversion shows too (`safeUrl`). A selection becomes its
+   * alternative text. `false` when nothing was inserted.
+   */
+  private insertRichImage(): boolean {
+    const area = this.richArea()?.nativeElement;
+    // Control characters go first: a browser drops a tab inside `java⇥script:`.
+    const src = area && safeUrl((prompt(this.imagePromptLabel()) ?? '').replace(/\p{Cc}/gu, ''), true);
+    if (!src) return false;
+
+    const selection = document.getSelection();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !area.contains(range.commonAncestorContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(area);
+      range.collapse(false);
+    }
+    const image = document.createElement('img');
+    // `alt` first: `htmlToMarkdown` reads the attributes in this order.
+    image.setAttribute('alt', range.toString().replace(/\s+/g, ' ').trim());
+    // Brackets would end the address in the markdown (`![alt](address)`).
+    image.setAttribute('src', src.replace(/\(/g, '%28').replace(/\)/g, '%29'));
+    range.deleteContents();
+    range.insertNode(image);
+    range.collapse(false);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    return true;
   }
 
   private insertMarkdownSyntax(action: ToolbarAction): void {
@@ -590,7 +634,7 @@ export class RichTextEditorComponent implements ControlValueAccessor {
     // shown as its text — a `javascript:` link that just isn't a link is far
     // better than one that runs. Quotes are already escaped (see above), so
     // the URL cannot break out of the attribute either.
-    html = html.replace(/!\[(.+?)\]\((.+?)\)/g, (_m, alt: string, src: string) => {
+    html = html.replace(/!\[(.*?)\]\((.+?)\)/g, (_m, alt: string, src: string) => {
       const url = safeUrl(src, true);
       return url ? `<img alt="${alt}" src="${url}" />` : alt;
     });

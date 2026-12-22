@@ -42,6 +42,16 @@ export type AppPagePaddingTop = 'default' | 'none' | 'sm' | 'md';
 export type AppPageContentWidth = 'default' | 'wide';
 
 /**
+ * Columns of `lc-app-page` from 1024 px (since 3.65).
+ * - `main-side`: a flexible column and a side column (280 · 320 · 344 · 396 px
+ *   from 1024 · 1280 · 1440 · 1920 px, `--lc-app-page-side-width`).
+ * - `list-detail`: a list (240 · 272 · 304 · 360 px, `--lc-app-page-list-width`)
+ *   and a flexible column.
+ * - `equal`: equal columns.
+ */
+export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
+
+/**
  * A page inside `lc-app-shell`: the `<main>` landmark with the page's content
  * centred at a reading width, and an optional right column docked to the
  * window's right edge.
@@ -75,6 +85,14 @@ export type AppPageContentWidth = 'default' | 'wide';
  *   and every header inside `lc-app-shell`, whose slot scrolls), the column
  *   follows the header's visible bottom: directly below it at the top, at 0
  *   once it is gone, always reaching the viewport's bottom.
+ * - `columns` (since 3.65) lays the content out in columns from 1024 px. Mark
+ *   each column with `page-column` on a plain element (`<div page-column>`, or
+ *   a `<section>` with its name); every other child, such as the page header,
+ *   spans the full width and may stand above, between or below them. A third
+ *   `page-column` adds a track. Below 1024 px everything stacks in DOM order
+ *   with the page's gap, as if the column elements were not there. The gap
+ *   between columns and cards is 24 px. `contentWidth="wide"` has no effect
+ *   with `columns`; `[page-aside]` and `reserveAside` stay as they are.
  * - `busy` marks the page as loading: `aria-busy="true"` on `<main>` while a
  *   skeleton stands in for the content. No visual change.
  * - `paddingX="header"` lines the content up with `lc-header` (since 3.15): its
@@ -91,8 +109,19 @@ export type AppPageContentWidth = 'default' | 'wide';
  *   `lc-app-page { --lc-app-page-padding-x: 16px }` and
  *   `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-x: 32px } }`.
  * - `--lc-app-page-padding-top`: the space above the content (default: `paddingTop`).
- * - `--lc-app-page-gap`: the space between the content's children (24 px, 40 px from 1024 px).
+ * - `--lc-app-page-gap`: the space between the content's children (24 px, 40 px from
+ *   1024 px; 24 px at every width with `columns`, also between the columns).
  * - `--lc-app-page-aside-width`: the right column (360 px, 400 from 1440, 460 from 1920).
+ * - `--lc-app-page-side-width`: the side column of `columns` (280 px, 320 from
+ *   1280, 344 from 1440, 396 from 1920; since 3.65).
+ * - `--lc-app-page-list-width`: the list column of `columns="list-detail"`
+ *   (240 px, 272 from 1280, 304 from 1440, 360 from 1920; since 3.65).
+ * - `--lc-app-page-columns`: the whole track list of `columns` (default: from
+ *   its value), e.g. `minmax(0, 1fr)` to stack the columns or
+ *   `repeat(2, minmax(0, 640px))` (since 3.65).
+ * - `--lc-app-page-main-columns`: tracks inside the first column of
+ *   `columns="main-side"` (default `minmax(0, 1fr)`), e.g.
+ *   `repeat(2, minmax(0, 1fr))` for two cards side by side (since 3.65).
  * - `--lc-app-page-aside-top`: where the right column sticks with `asideFill`
  *   (default: the `lc-app-shell` header's measured height, else `0px`). Set it
  *   for a prerendered page with a fixed header (since 3.61).
@@ -204,6 +233,17 @@ export class AppPageComponent {
   readonly contentWidth = input<AppPageContentWidth>('default');
 
   /**
+   * Columns of the page from 1024 px window width (since 3.65). Mark the
+   * columns with `page-column` on a plain element (`<div page-column>`); every
+   * other child spans the full width. `'main-side'`: a flexible column and a
+   * side column; `'list-detail'`: a list and a flexible column; `'equal'`:
+   * equal columns. A third `page-column` adds a track. Below 1024 px everything
+   * stacks in DOM order. `contentMaxWidth` still limits the whole page.
+   * @default undefined
+   */
+  readonly columns = input<AppPageColumns | undefined>(undefined);
+
+  /**
    * From 1280 px: the named right column stays in view while the page scrolls.
    * It sticks below the shell's header (`--lc-app-page-aside-top`, default: the
    * measured `lc-app-shell` header height, `0px` before JavaScript or outside
@@ -285,8 +325,8 @@ export class AppPageComponent {
   /** The right column renders only when it has an accessible name. */
   protected readonly hasAside = computed(() => !!(this.asideLabelledby() || this.asideAriaLabel()));
 
-  /** `contentWidth="wide"` takes effect only without a named aside, which it yields to. */
-  protected readonly wide = computed(() => this.contentWidth() === 'wide' && !this.hasAside());
+  /** `contentWidth="wide"` takes effect only without a named aside, which it yields to, and without `columns`. */
+  protected readonly wide = computed(() => this.contentWidth() === 'wide' && !this.hasAside() && !this.columns());
 
   /** The empty, unnamed column (`reserveAside`), unless a named aside or `wide` takes the space. */
   protected readonly reserved = computed(() => this.reserveAside() && !this.hasAside() && !this.wide());
@@ -307,6 +347,7 @@ export class AppPageComponent {
     if (this.hasAside() || this.reserveAside() || this.wide()) classes.push('lc-app-page--aside');
     if (this.wide()) classes.push('lc-app-page--wide');
     if (this.asideFill() && this.hasAside()) classes.push('lc-app-page--aside-fill');
+    if (this.columns()) classes.push('lc-app-page--columns', `lc-app-page--columns-${this.columns()}`);
     if (this.paddingX() === 'header') classes.push('lc-app-page--pad-x-header');
     if (this.paddingTop() !== 'default') classes.push(`lc-app-page--pad-top-${this.paddingTop()}`);
     return classes.join(' ');

@@ -716,7 +716,7 @@ export const WithIconBefore: Story = {
     moduleMetadata: { imports: [IconComponent] },
     template: `
       <lc-button variant="primary" (clicked)="clicked($event)">
-        <lc-icon slot="icon-before" name="plus" size="sm"></lc-icon>
+        <lc-icon slot="icon-before" name="plus" size="sm" [decorative]="true"></lc-icon>
         Add Item
       </lc-button>`,
   }),
@@ -732,7 +732,7 @@ export const WithIconAfter: Story = {
     template: `
       <lc-button variant="outline" (clicked)="clicked($event)">
         Next Step
-        <lc-icon slot="icon-after" name="arrow-right" size="sm"></lc-icon>
+        <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true"></lc-icon>
       </lc-button>`,
   }),
 };
@@ -747,16 +747,16 @@ export const IconOnly: Story = {
     template: `
       <div style="display: flex; gap: 8px;">
         <lc-button variant="outline" [iconOnly]="true" ariaLabel="Edit" (clicked)="clicked($event)">
-          <lc-icon name="pencil" size="sm"></lc-icon>
+          <lc-icon name="pencil" size="sm" [decorative]="true"></lc-icon>
         </lc-button>
         <lc-button variant="outline" [iconOnly]="true" ariaLabel="Delete" (clicked)="clicked($event)">
-          <lc-icon name="trash" size="sm"></lc-icon>
+          <lc-icon name="trash" size="sm" [decorative]="true"></lc-icon>
         </lc-button>
         <lc-button variant="outline" [iconOnly]="true" ariaLabel="Settings" (clicked)="clicked($event)">
-          <lc-icon name="cog-6-tooth" size="sm"></lc-icon>
+          <lc-icon name="cog-6-tooth" size="sm" [decorative]="true"></lc-icon>
         </lc-button>
         <lc-button variant="primary" [iconOnly]="true" ariaLabel="Add" (clicked)="clicked($event)">
-          <lc-icon name="plus" size="sm"></lc-icon>
+          <lc-icon name="plus" size="sm" [decorative]="true"></lc-icon>
         </lc-button>
       </div>`,
   }),
@@ -867,7 +867,7 @@ export const ButtonGroup: Story = {
         <lc-button variant="ghost" (clicked)="clicked($event)">Cancel</lc-button>
         <lc-button variant="outline" (clicked)="clicked($event)">Save Draft</lc-button>
         <lc-button variant="primary" (clicked)="clicked($event)">
-          <lc-icon slot="icon-before" name="check" size="sm"></lc-icon>
+          <lc-icon slot="icon-before" name="check" size="sm" [decorative]="true"></lc-icon>
           Publish
         </lc-button>
       </div>`,

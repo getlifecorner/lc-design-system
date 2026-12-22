@@ -1,0 +1,116 @@
+@use '../internal/chart/chart-marks' as marks;
+
+// The scale over a column of lc-term-band (since 3.65). The container is the
+// host, so the steps count its whole width, like the ones in
+// term-scale.component.ts. rem: at 200 % text fewer labels stand.
+:host {
+  display: block;
+  container: lc-term-scale / inline-size;
+  min-inline-size: var(--lc-term-band-min-width, 5rem);
+}
+
+// A table head's own text style (capitals, spacing, weight) stops here.
+.lc-term-scale {
+  block-size: 1rem;
+  padding-inline: 6px;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--typography-font-weight-normal);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lc-term-scale__plot {
+  @include marks.drawing;
+
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+.lc-term-scale__tick {
+  fill: var(--color-field-border);
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+  }
+}
+
+// A tick without its own label that would run through a neighbour's, per step of
+// TICK_STEPS in term-scale.component.ts.
+@container lc-term-scale (width < 7.5rem) {
+  .lc-term-scale__tick--off-0 {
+    display: none;
+  }
+}
+
+@container lc-term-scale (7.5rem <= width < 10rem) {
+  .lc-term-scale__tick--off-1 {
+    display: none;
+  }
+}
+
+@container lc-term-scale (10rem <= width < 15rem) {
+  .lc-term-scale__tick--off-2 {
+    display: none;
+  }
+}
+
+@container lc-term-scale (15rem <= width < 22.5rem) {
+  .lc-term-scale__tick--off-3 {
+    display: none;
+  }
+}
+
+@container lc-term-scale (width >= 22.5rem) {
+  .lc-term-scale__tick--off-4 {
+    display: none;
+  }
+}
+
+.lc-term-scale__label {
+  display: none;
+  fill: currentColor;
+  transform: translateX(3px);
+
+  // Mirrored back around its own box; `ltr` keeps it on the tick's far side.
+  &:dir(rtl) {
+    direction: ltr;
+    transform: translateX(3px) scaleX(-1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+  }
+}
+
+.lc-term-scale__label--0 {
+  display: inline;
+}
+
+@container lc-term-scale (min-width: 10rem) {
+  .lc-term-scale__label--1 {
+    display: inline;
+  }
+}
+
+@container lc-term-scale (min-width: 15rem) {
+  .lc-term-scale__label--2 {
+    display: inline;
+  }
+}
+
+@container lc-term-scale (min-width: 22.5rem) {
+  .lc-term-scale__label--3 {
+    display: inline;
+  }
+}
+
+.lc-term-scale__today {
+  transform: translateX(-1px);
+
+  @include marks.line;
+}

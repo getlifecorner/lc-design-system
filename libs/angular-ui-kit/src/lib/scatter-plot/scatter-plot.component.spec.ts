@@ -245,4 +245,33 @@ describe('ScatterPlotComponent', () => {
       expect(direct.nativeElement.querySelector('.lc-scatter-plot__label').textContent.trim()).toMatch(/u$/);
     });
   });
+
+  // 3.65 (request 090): a chart wider than its container shrinks to fit; its text keeps 90 %.
+  describe('narrow container', () => {
+    const chart = (width: number) => {
+      const direct = TestBed.createComponent(ScatterPlotComponent);
+      direct.componentRef.setInput('series', [{ label: 'A', data: [{ x: 1, y: 2 }, { x: 4, y: 30 }] }]);
+      direct.componentRef.setInput('yAxisLabel', 'Hours');
+      direct.detectChanges();
+      (direct.componentInstance as unknown as { _svgWidth: { set(w: number): void } })._svgWidth.set(width);
+      direct.detectChanges();
+      return direct.nativeElement.querySelector('svg') as SVGElement;
+    };
+
+    it('sets no text scale at full size (the default rendering)', () => {
+      const plain = chart(0);
+      expect(plain.style.getPropertyValue('--_text-scale')).toBe('');
+      expect(chart(400).outerHTML).toBe(plain.outerHTML);
+      expect(chart(360).outerHTML).toBe(plain.outerHTML);
+    });
+
+    it('keeps the text at 90 % of its size in 288 px, inside the same viewBox', () => {
+      const svg = chart(288);
+      expect(Number(svg.style.getPropertyValue('--_text-scale')) * (288 / 400)).toBeCloseTo(0.9, 5);
+      expect(svg.getAttribute('viewBox')).toBe('0 0 400 300');
+      for (const text of Array.from(svg.querySelectorAll('.lc-scatter-plot__label'))) {
+        expect(Number(text.getAttribute('y'))).toBeLessThanOrEqual(300);
+      }
+    });
+  });
 });

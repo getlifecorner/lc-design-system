@@ -62,11 +62,11 @@ import { LangService } from '../../i18n/lang.service';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page>
-      <lc-page-header [title]="t().settings.title" [subtitle]="t().settings.lead" />
+    <lc-app-page columns="equal">
+      <lc-page-header size="title-compact" [noPaddingX]="true" [title]="t().settings.title" [subtitle]="t().settings.lead" />
       <lc-field-group [label]="t().settings.current" [value]="me.name + ' · ' + me.email" icon="users" />
 
-      <form class="demo-form" (submit)="$event.preventDefault(); save()">
+      <form page-column (submit)="$event.preventDefault(); save()">
         <section class="demo-block" aria-labelledby="profile-title">
           <h2 id="profile-title" class="demo-h2">{{ t().settings.profile }}</h2>
           <lc-input [label]="t().settings.name" [(ngModel)]="name" name="name" autocomplete="name" />
@@ -101,6 +101,12 @@ import { LangService } from '../../i18n/lang.service';
           />
         </section>
 
+        <div class="demo-row">
+          <lc-button type="submit" variant="primary" size="md" hitArea="touch">{{ t().settings.save }}</lc-button>
+        </div>
+      </form>
+
+      <div page-column>
         <section class="demo-block" aria-labelledby="notify-title">
           <h2 id="notify-title" class="demo-h2">{{ t().settings.notifications }}</h2>
           <lc-switch [label]="t().settings.notifyTasks" [(ngModel)]="notifyTasks" name="notifyTasks" />
@@ -117,29 +123,31 @@ import { LangService } from '../../i18n/lang.service';
 
         <section class="demo-block" aria-labelledby="security-title">
           <h2 id="security-title" class="demo-h2">{{ t().settings.security }}</h2>
-          <lc-password-input
-            [label]="t().settings.password"
-            [showStrengthMeter]="true"
-            autocomplete="new-password"
-            name="password"
-            [placeholder]="kit().password.placeholder"
-            [showPasswordAriaLabel]="kit().password.show"
-            [hidePasswordAriaLabel]="kit().password.hide"
-            [strengthLabel]="kit().password.strength"
-            [weakLabel]="kit().password.weak"
-            [fairLabel]="kit().password.fair"
-            [goodLabel]="kit().password.good"
-            [strongLabel]="kit().password.strong"
-            [requirementsAriaLabel]="kit().password.requirements"
-            [minLengthRequirementLabel]="kit().password.minLength"
-            [uppercaseRequirementLabel]="kit().password.uppercase"
-            [lowercaseRequirementLabel]="kit().password.lowercase"
-            [digitRequirementLabel]="kit().password.digit"
-            [symbolRequirementLabel]="kit().password.symbol"
-            [requirementMetLabel]="kit().password.met"
-            [requirementNotMetLabel]="kit().password.notMet"
-          />
-          <div><lc-button variant="outline" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="verifyOpen.set(true)">{{ t().settings.verify }}</lc-button></div>
+          <form class="demo-block" (submit)="$event.preventDefault(); verifyOpen.set(true)">
+            <lc-password-input
+              [label]="t().settings.password"
+              [showStrengthMeter]="true"
+              autocomplete="new-password"
+              name="password"
+              [placeholder]="kit().password.placeholder"
+              [showPasswordAriaLabel]="kit().password.show"
+              [hidePasswordAriaLabel]="kit().password.hide"
+              [strengthLabel]="kit().password.strength"
+              [weakLabel]="kit().password.weak"
+              [fairLabel]="kit().password.fair"
+              [goodLabel]="kit().password.good"
+              [strongLabel]="kit().password.strong"
+              [requirementsAriaLabel]="kit().password.requirements"
+              [minLengthRequirementLabel]="kit().password.minLength"
+              [uppercaseRequirementLabel]="kit().password.uppercase"
+              [lowercaseRequirementLabel]="kit().password.lowercase"
+              [digitRequirementLabel]="kit().password.digit"
+              [symbolRequirementLabel]="kit().password.symbol"
+              [requirementMetLabel]="kit().password.met"
+              [requirementNotMetLabel]="kit().password.notMet"
+            />
+            <div><lc-button type="submit" variant="outline" size="md" hitArea="touch" ariaHasPopup="dialog">{{ t().settings.verify }}</lc-button></div>
+          </form>
           <h3 class="demo-h3">{{ t().settings.signature }}</h3>
           <lc-rich-text-editor
             [minHeight]="120"
@@ -162,15 +170,11 @@ import { LangService } from '../../i18n/lang.service';
           </lc-disclosure>
         </section>
 
-        <div class="demo-row">
-          <lc-button type="submit" variant="primary" size="md" hitArea="touch">{{ t().settings.save }}</lc-button>
-        </div>
-      </form>
-
-      <section class="demo-block" aria-labelledby="danger-title">
-        <h2 id="danger-title" class="demo-h2">{{ t().settings.danger }}</h2>
-        <div><lc-button variant="danger" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="leaveOpen.set(true)">{{ t().settings.leave }}</lc-button></div>
-      </section>
+        <section class="demo-block" aria-labelledby="danger-title">
+          <h2 id="danger-title" class="demo-h2">{{ t().settings.danger }}</h2>
+          <div><lc-button variant="danger" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="leaveOpen.set(true)">{{ t().settings.leave }}</lc-button></div>
+        </section>
+      </div>
     </lc-app-page>
 
     <lc-modal [open]="verifyOpen()" size="sm" [ariaLabel]="t().settings.verifyTitle" [closeAriaLabel]="t().settings.cancel" (openChange)="verifyOpen.set($event)">

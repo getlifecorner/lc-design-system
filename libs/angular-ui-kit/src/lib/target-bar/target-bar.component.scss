@@ -1,0 +1,125 @@
+@use '../internal/chart/chart-marks' as marks;
+
+// Target bar (since 3.65): the track is HTML (round ends, clips the parts), the
+// tick and the line past the target are drawn over it, up to the box's height.
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+// In a line of text, as lc-progress-bar's inline mode.
+:host(.lc-target-bar--inline) {
+  display: inline-flex;
+  width: var(--lc-target-bar-inline-width, 5rem);
+  vertical-align: middle;
+}
+
+.lc-target-bar {
+  position: relative;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  block-size: 14px;
+
+  &--sm {
+    block-size: 12px;
+  }
+
+  &--lg {
+    block-size: 20px;
+  }
+}
+
+.lc-target-bar__track {
+  display: block;
+  block-size: 8px;
+  overflow: hidden;
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-surface-hover);
+
+  .lc-target-bar--sm > & {
+    block-size: 6px;
+  }
+
+  .lc-target-bar--lg > & {
+    block-size: 12px;
+  }
+
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+.lc-target-bar__parts,
+.lc-target-bar__marks {
+  @include marks.drawing;
+
+  // Time and amounts start at the right in RTL.
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+.lc-target-bar__marks {
+  position: absolute;
+  inset: 0;
+}
+
+@include marks.tones('.lc-target-bar__tone');
+
+.lc-target-bar__tint {
+  fill-opacity: 0.3;
+}
+
+// 2 px on, 2 px off, as high as the largest track (the track clips it).
+.lc-target-bar__stripes {
+  stroke: currentColor;
+  stroke-width: 12px;
+  stroke-dasharray: 2 2;
+}
+
+.lc-target-bar__cap {
+  transform: translateX(-2px);
+}
+
+// Placed at the end of the scale, drawn back from there.
+.lc-target-bar__beyond {
+  overflow: visible;
+}
+
+.lc-target-bar__chevron {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 1.5px;
+
+  @media (forced-colors: active) {
+    stroke: Canvas;
+  }
+}
+
+.lc-target-bar__foot {
+  transform: translateY(-2px);
+
+  @include marks.line;
+}
+
+// Centred on the target, inside the box at both ends of the scale.
+.lc-target-bar__tick {
+  transform: translateX(-1px);
+
+  @include marks.tick;
+
+  &--start {
+    transform: none;
+  }
+
+  &--end {
+    transform: translateX(-2px);
+  }
+}
+
+.lc-target-bar__target-beyond {
+  @include marks.tick;
+}

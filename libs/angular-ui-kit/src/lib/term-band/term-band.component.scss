@@ -1,0 +1,86 @@
+@use '../internal/chart/chart-marks' as marks;
+
+// Term band (since 3.65): as high as a line of text, so a table row with a band
+// is as high as one without.
+
+:host {
+  display: block;
+  min-inline-size: var(--lc-term-band-min-width, 5rem);
+}
+
+// 6 px at both ends: room for the arrow tips and half markers.
+.lc-term-band {
+  display: grid;
+  align-items: center;
+  min-block-size: 16px;
+  block-size: 1lh;
+  padding-inline: 6px;
+}
+
+.lc-term-band__plot {
+  min-inline-size: 0;
+
+  @include marks.drawing;
+
+  // Time runs from the right in RTL.
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+.lc-term-band__base {
+  fill: var(--color-border);
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+  }
+}
+
+// The coordinate system of a tip or a marker: 0 is its place on the plot.
+.lc-term-band__at {
+  overflow: visible;
+}
+
+@include marks.tones('.lc-term-band__tone');
+
+.lc-term-band__today {
+  transform: translateX(-1px);
+
+  @include marks.tick;
+}
+
+// Above the line for today.
+.lc-term-band__marker {
+  @include marks.halo;
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+  }
+}
+
+.lc-term-band__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block-start: var(--spacing-1);
+  padding-inline: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--typography-font-size-sm);
+  line-height: var(--typography-line-height-normal);
+}
+
+.lc-term-band__legend-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.lc-term-band__legend-glyph {
+  flex-shrink: 0;
+  // On the text's x-height instead of its baseline.
+  translate: 0 1px;
+
+  @include marks.drawing;
+}

@@ -259,6 +259,46 @@ describe('DocumentViewerComponent', () => {
     expect(fixture.nativeElement.querySelector('.doc-viewer__error')?.textContent).toContain('cannot be displayed');
   });
 
+  // The URL parser drops these characters, so the scheme is read without them (since 3.65).
+  describe.each([
+    ['a tab', 'java\tscript:alert(1)'],
+    ['a line break', 'java\nscript:alert(1)'],
+    ['a leading control character', '\u0001javascript:alert(1)'],
+  ])('a javascript: URL with %s', (_name, url) => {
+    it.each(['pdf', 'image'] as const)('is not embedded as %s', (type) => {
+      host.src.set(url);
+      host.type.set(type);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('iframe, img')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.doc-viewer__error')?.textContent).toContain('cannot be displayed');
+    });
+
+    it('is not downloaded', () => {
+      host.src.set(url);
+      host.type.set('text');
+      host.content.set('x');
+      fixture.detectChanges();
+      const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      (fixture.nativeElement.querySelector('button[aria-label="Download"]') as HTMLButtonElement).click();
+      expect(click).not.toHaveBeenCalled();
+      click.mockRestore();
+    });
+  });
+
+  it.each(['/files/report.pdf', 'https://example.com/report.pdf', 'data:application/pdf;base64,AAAA'])('still downloads %s', (url) => {
+    host.src.set(url);
+    host.type.set('text');
+    host.content.set('x');
+    fixture.detectChanges();
+    const hrefs: (string | null)[] = [];
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      hrefs.push(this.getAttribute('href'));
+    });
+    (fixture.nativeElement.querySelector('button[aria-label="Download"]') as HTMLButtonElement).click();
+    expect(hrefs).toEqual([url]);
+    click.mockRestore();
+  });
+
   it('should embed http(s) PDFs in a titled iframe', () => {
     host.src.set('https://example.com/report.pdf');
     host.type.set('pdf');

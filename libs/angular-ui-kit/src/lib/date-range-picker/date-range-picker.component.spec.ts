@@ -2,7 +2,9 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
+import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import { DateRangePickerComponent, DateRange } from './date-range-picker.component';
 
 @Component({
@@ -49,7 +51,8 @@ describe('DateRangePickerComponent', () => {
     fixture = TestBed.createComponent(TestHost);
     host = fixture.componentInstance;
     fixture.detectChanges();
-    el = fixture.nativeElement;
+    // Since 3.65 the panel renders in the overlay container, next to the fixture.
+    el = document.body;
   });
 
   it('should create', () => {
@@ -264,7 +267,7 @@ describe('DateRangePickerComponent', () => {
       fixture.detectChanges();
       expect(el.querySelector('.lc-drp__dropdown')).toBeTruthy();
 
-      document.body.click();
+      (el.querySelector('.cdk-overlay-backdrop') as HTMLElement).click();
       fixture.detectChanges();
       expect(el.querySelector('.lc-drp__dropdown')).toBeFalsy();
     });
@@ -311,7 +314,7 @@ describe('DateRangePickerComponent with FormControl', () => {
   });
 
   it('should write the control value into the trigger and propagate a picked range', () => {
-    const el: HTMLElement = fixture.nativeElement;
+    const el: HTMLElement = document.body;
     const { control } = fixture.componentInstance;
     control.setValue({ start: new Date(2024, 0, 3), end: new Date(2024, 0, 9) });
     fixture.detectChanges();
@@ -344,106 +347,183 @@ describe('date-range-picker.component 3.3: SI-8 field border', () => {
 });
 
 /**
- * 3.64 (request 089, review "Decision on A-9", r4 A-14): below 1024 px the panel
- * is wider than the field may leave room for. On opening it stays 8 px inside the
- * box that clips or scrolls it (a dialog's body, a drawer), else inside the page,
- * by moving left and, in a narrow box, by getting narrower. Both are set before
- * the focus could scroll that box or the page sideways.
+ * 3.65 (request 090, AC-45, AC-46): the panel opens in the overlay layer, as
+ * lc-datepicker's. The 3.64 shift (089 A-9, A-14), which kept it inside the box that
+ * clips the field, is gone together with its tests: no box clips the panel any more.
  */
-describe('date-range-picker.component 3.64: the panel stays in its box and in the page (089 A-9, A-14)', () => {
+describe('date-range-picker.component 3.65: the panel in the overlay layer', () => {
   @Component({
     imports: [DateRangePickerComponent],
-    template: `<div class="box" [style.overflow-x]="overflow"><div><lc-date-range-picker /></div></div>`,
+    template: `<div class="box" style="overflow: auto"><lc-date-range-picker label="Zeitraum" /></div>`,
   })
-  class BoxHost {
-    overflow = 'visible';
+  class BoxHost {}
+
+  const query = (selector: string) => document.querySelector<HTMLElement>(selector);
+  let fixture: ComponentFixture<BoxHost>;
+  let trigger: HTMLButtonElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [BoxHost] }).compileComponents();
+    fixture = TestBed.createComponent(BoxHost);
+    fixture.detectChanges();
+    trigger = query('.lc-drp__trigger') as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+  });
+
+  it('renders the panel outside the scrolling box, under a transparent backdrop, without inline sizes', () => {
+    const panel = query('.lc-drp__dropdown') as HTMLElement;
+    expect(panel.closest('.cdk-overlay-container')).not.toBeNull();
+    expect(query('.box')?.contains(panel)).toBe(false);
+    expect(query('.cdk-overlay-backdrop')?.classList.contains('cdk-overlay-transparent-backdrop')).toBe(true);
+    expect(panel.getAttribute('style')).toBeNull();
+  });
+
+  it('opens 4 px under the field, above it without room, pushed to 8 px from the window', () => {
+    const html = readFileSync(resolve(__dirname, 'date-range-picker.component.html'), 'utf-8');
+    expect(html).toContain('[cdkConnectedOverlayPush]="true"');
+    expect(html).toContain('[cdkConnectedOverlayViewportMargin]="panelMargin"');
+    const picker = fixture.debugElement.children[0].children[0].componentInstance;
+    // One side per axis: the CDK pushes against `width` minus both margins, counted from 0,
+    // so a plain 8 would move the panel 8 px too far (x 0 at 320 px instead of 8).
+    // The 4 px to the field are the panel's margin: an `offsetY` is added after the push.
+    expect(picker.panelMargin).toEqual({ start: 8, top: 4 });
+    expect(picker.panelPositions).toEqual([
+      { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+      { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+    ]);
+    const scss = readFileSync(resolve(__dirname, 'date-range-picker.component.scss'), 'utf-8');
+    expect(scss).toMatch(/__dropdown \{[^}]*margin-block: 4px;/);
+  });
+
+  it('moves the focus onto a day and keeps Tab inside (focus trap)', () => {
+    const panel = query('.lc-drp__dropdown') as HTMLElement;
+    expect(document.activeElement?.classList.contains('lc-drp__day')).toBe(true);
+    expect(panel.contains(document.activeElement)).toBe(true);
+    expect(panel.parentElement?.querySelectorAll('.cdk-focus-trap-anchor')).toHaveLength(2);
+  });
+
+  it('Escape in the panel closes only the panel and returns the focus to the trigger', () => {
+    const outer = jest.fn();
+    const keys = jest.fn();
+    document.addEventListener('keydown', outer);
+    query('.box')?.addEventListener('keydown', keys);
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(event);
+    fixture.detectChanges();
+    document.removeEventListener('keydown', outer);
+    expect(query('.lc-drp__dropdown')).toBeNull();
+    expect(event.defaultPrevented).toBe(true);
+    expect(outer).not.toHaveBeenCalled();
+    expect(keys).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each(['.lc-drp__month', '.lc-drp__weekday', '.lc-drp__dropdown'])('Escape after a click on %s closes only the panel and returns the focus', (place) => {
+    // A press moves the focus to the nearest element that can take it, else to <body>.
+    const focusable = query(place)?.closest<HTMLElement>('button, [tabindex]');
+    expect(focusable).toBe(query('.lc-drp__dropdown'));
+    focusable?.focus();
+    expect(document.activeElement).toBe(focusable);
+    const outer = jest.fn();
+    document.addEventListener('keydown', outer);
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    document.removeEventListener('keydown', outer);
+    expect(query('.lc-drp__dropdown')).toBeNull();
+    expect(outer).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('a press on the backdrop closes it and returns the focus, also when the press dropped it', () => {
+    (document.activeElement as HTMLElement).blur();
+    query('.cdk-overlay-backdrop')?.click();
+    fixture.detectChanges();
+    expect(query('.lc-drp__dropdown')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('is no wider than the window less 8 px a side, and scrolls itself in a low window', () => {
+    const scss = readFileSync(resolve(__dirname, 'date-range-picker.component.scss'), 'utf-8');
+    expect(scss).toContain('width: min(calc(100vw - 16px), 334px);');
+    expect(scss).toMatch(/max-block-size: calc\(100dvh - 16px\);\s*overflow-y: auto;/);
+    expect(scss).not.toMatch(/__dropdown \{[^}]*position: absolute/);
+  });
+});
+
+/**
+ * 3.65 (request 090, review finding 9): the clear button leaves the DOM with the value,
+ * so the focus goes back to the trigger, as in lc-select and lc-datepicker (WCAG 2.4.3).
+ */
+describe('date-range-picker.component 3.65: the focus after the clear button', () => {
+  const RANGE = `[ngModel]="range" (rangeChange)="onChange($event)"`;
+
+  @Component({
+    imports: [DateRangePickerComponent, FormsModule],
+    template: `<lc-date-range-picker label="Period" ${RANGE} /><button id="next" type="button">Next</button>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+  })
+  class PlainHost {
+    range: DateRange = { start: new Date(2026, 10, 9), end: new Date(2026, 10, 20) };
+    onChange: (range: DateRange) => void = jest.fn();
   }
 
-  interface Layout {
-    viewport: number;
-    /** The panel's left and right edge as laid out, before the shift. */
-    panel: [number, number];
-    /** Left and right edge of a box around the picker with `overflow-x: auto`. */
-    box?: [number, number];
+  @Component({
+    imports: [DateRangePickerComponent, FormsModule, ModalComponent],
+    template: `<lc-modal [open]="true" ariaLabel="Period"><lc-date-range-picker label="Period" ${RANGE} /></lc-modal>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+  })
+  class DialogHost extends PlainHost {}
+
+  @Component({
+    imports: [DateRangePickerComponent, FormsModule, DrawerComponent],
+    template: `<lc-drawer [open]="true" heading="Filter"><lc-date-range-picker label="Period" ${RANGE} /></lc-drawer>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+  })
+  class DrawerHost extends PlainHost {}
+
+  const query = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector) as T;
+
+  async function render(host: typeof PlainHost) {
+    await TestBed.configureTestingModule({ imports: [host] }).compileComponents();
+    const fixture = TestBed.createComponent(host);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
   }
 
-  /** Opens the picker twice; the panel's inline styles, and its `left` when the focus moved. */
-  const open = async ({ viewport, panel, box }: Layout) => {
-    const focusedAt: string[] = [];
-    const computedStyle = window.getComputedStyle.bind(window);
-    const mocks = [
-      jest.replaceProperty(window, 'innerWidth', viewport),
-      jest.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
-        return box && this.classList.contains('box') ? box[1] - box[0] : viewport;
-      }),
-      // jsdom has no initial value for overflow-x: '' instead of the browser's 'visible'.
-      jest.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
-        const style = computedStyle(el, pseudo);
-        return style.overflowX ? style : ({ overflowX: 'visible' } as CSSStyleDeclaration);
-      }),
-      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-        const [left, right] = this.classList.contains('lc-drp__dropdown') ? panel : box && this.classList.contains('box') ? box : [0, 0];
-        return { left, right, width: right - left } as DOMRect;
-      }),
-      jest.spyOn(HTMLButtonElement.prototype, 'focus').mockImplementation(function (this: HTMLButtonElement) {
-        const dropdown = this.closest<HTMLElement>('.lc-drp__dropdown');
-        if (dropdown) focusedAt.push(dropdown.style.left);
-      }),
-    ];
-    try {
-      await TestBed.configureTestingModule({ imports: [BoxHost] }).compileComponents();
-      const fixture = TestBed.createComponent(BoxHost);
-      if (box) fixture.componentInstance.overflow = 'auto';
+  it.each([
+    ['on a page', PlainHost],
+    ['in a dialog', DialogHost],
+    ['in a drawer', DrawerHost],
+  ])('%s: is on the trigger, with the button focused (key) or not (a press in Safari)', async (_, host) => {
+    for (const byKey of [true, false]) {
+      const fixture = await render(host);
+      const clear = query<HTMLButtonElement>('.lc-drp__clear');
+      if (byKey) clear.focus();
+      else (document.activeElement as HTMLElement | null)?.blur();
+      expect(document.activeElement).toBe(byKey ? clear : document.body);
+      clear.click();
       fixture.detectChanges();
-      const el = fixture.nativeElement as HTMLElement;
-      const trigger = el.querySelector('.lc-drp__trigger') as HTMLButtonElement;
-      const lefts: string[] = [];
-      const maxWidths: string[] = [];
-      for (let i = 0; i < 2; i++) {
-        trigger.click();
-        fixture.detectChanges();
-        await fixture.whenStable();
-        const { style } = el.querySelector('.lc-drp__dropdown') as HTMLElement;
-        lefts.push(style.left);
-        maxWidths.push(style.maxWidth);
-        trigger.click();
-        fixture.detectChanges();
-      }
-      return { lefts, focusedAt, maxWidths };
-    } finally {
-      mocks.forEach((mock) => ('mockRestore' in mock ? mock.mockRestore() : mock.restore()));
+      expect(query('.lc-drp__clear')).toBeNull();
+      expect(fixture.componentInstance.onChange).toHaveBeenCalledWith({ start: null, end: null });
+      expect(document.activeElement).toBe(query('.lc-drp__trigger'));
+      // The panel stays closed: only the focus moves.
+      expect(query('.lc-drp__dropdown')).toBeNull();
+      fixture.destroy();
+      TestBed.resetTestingModule();
     }
-  };
-  const twice = (value: string) => [value, value];
-
-  it('360 px, panel to 368: it moves 16 px left (8 px inside the page), before the focus, on every opening', async () => {
-    expect(await open({ viewport: 360, panel: [40, 368] })).toEqual({ lefts: twice('-16px'), focusedAt: twice('-16px'), maxWidths: twice('344px') });
   });
 
-  it('360 px, panel to 352: it stays at the field', async () => {
-    expect(await open({ viewport: 360, panel: [24, 352] })).toEqual({ lefts: twice(''), focusedAt: twice(''), maxWidths: twice('344px') });
-  });
-
-  it('1024 px: it never moves and keeps its width, in a box too', async () => {
-    const untouched = { lefts: twice(''), focusedAt: twice(''), maxWidths: twice('') };
-    expect(await open({ viewport: 1024, panel: [760, 1040] })).toEqual(untouched);
-    TestBed.resetTestingModule();
-    expect(await open({ viewport: 1024, panel: [724, 1004], box: [704, 1024] })).toEqual(untouched);
-  });
-
-  it('in a dialog body (18 to 342 at 360 px, field at 42): 308 px wide and 8 px inside the body', async () => {
-    expect(await open({ viewport: 360, panel: [42, 370], box: [18, 342] })).toEqual({
-      lefts: twice('-16px'),
-      focusedAt: twice('-16px'),
-      maxWidths: twice('308px'),
-    });
-  });
-
-  it('in a box too narrow for 280 px: it stays 280 px wide and never starts before the box', async () => {
-    expect(await open({ viewport: 768, panel: [20, 354], box: [0, 280] })).toEqual({
-      lefts: twice('-20px'),
-      focusedAt: twice('-20px'),
-      maxWidths: twice('280px'),
-    });
+  it('stays where a rangeChange handler put it', async () => {
+    const fixture = await render(PlainHost);
+    fixture.componentInstance.onChange = () => query('#next').focus();
+    const clear = query('.lc-drp__clear');
+    clear.focus();
+    clear.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(query('#next'));
   });
 });

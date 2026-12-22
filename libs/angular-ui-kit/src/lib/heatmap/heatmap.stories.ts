@@ -22,6 +22,15 @@ Heatmap component for visualizing 2D data density.
       },
     },
   },
+  argTypes: {
+    cellSize: {
+      control: 'number',
+      description: 'Cell size in px; in a container narrower than all cells the heatmap shrinks to fit (since 3.65)',
+      table: { defaultValue: { summary: '28' } },
+    },
+    cellGap: { control: 'number', description: 'Gap between cells in px', table: { defaultValue: { summary: '2' } } },
+    showValues: { control: 'boolean', description: 'Shows the values inside the cells', table: { defaultValue: { summary: 'false' } } },
+  },
 };
 export default meta;
 type Story = StoryObj<HeatmapComponent>;
@@ -87,4 +96,23 @@ export const CompactGrid: Story = {
     cellRadius: 2,
     colorMax: 'var(--color-success-default)',
   },
+};
+
+export const NarrowContainer: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A 361 px heatmap in a 288 px box (since 3.65): the cells shrink to the box, and labels and values render at 9 px or more.',
+      },
+    },
+  },
+  args: { ...LargeCells.args },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="inline-size: 288px; max-inline-size: 100%;">
+        <lc-heatmap [data]="data" [rowLabels]="rowLabels" [colLabels]="colLabels" [cellSize]="cellSize" [cellGap]="cellGap" [showValues]="true" />
+      </div>`,
+  }),
 };

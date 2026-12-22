@@ -75,7 +75,8 @@ describe('lc-page-header title-aside and hooks (3.44)', () => {
 
     it('AC-8/AC-10: the hooks are read, never declared', () => {
       expect(css).not.toMatch(/--lc-page-header-(overline-color|title-font-size|title-aside-below):/);
-      expect(css.match(/var\(--lc-page-header-title-font-size, /g)).toHaveLength(7);
+      // 3.65 (090 AC-42): 8 with the rule of `title-compact`; it was 7.
+      expect(css.match(/var\(--lc-page-header-title-font-size, /g)).toHaveLength(8);
       expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(
         'font-size: var(--lc-page-header-title-font-size, var(--font-size-2xl, 1.5rem));',
       );

@@ -1,0 +1,41 @@
+<!-- One image. Every position is a percentage: final in the server HTML. No inline style (CSP). -->
+<div [class]="'lc-target-bar lc-target-bar--' + size()" role="img" [attr.aria-label]="name()">
+  @let d = drawing();
+  <span class="lc-target-bar__track" aria-hidden="true">
+    <svg class="lc-target-bar__parts" width="100%" height="100%" focusable="false">
+      <rect [attr.class]="'lc-target-bar__value lc-target-bar__tone--' + tone()" [attr.width]="d.value" height="100%" />
+      @if (d.forecast; as f) {
+        <!-- The lighter part: a tint, and stripes that carry the contrast; its end is solid. -->
+        <g [attr.class]="'lc-target-bar__forecast lc-target-bar__tone--' + (forecastTone() ?? tone())">
+          <rect class="lc-target-bar__tint" [attr.x]="f.x" [attr.width]="f.width" height="100%" />
+          <line class="lc-target-bar__stripes" [attr.x1]="f.x" [attr.x2]="f.end" y1="50%" y2="50%" />
+          <rect class="lc-target-bar__cap" [attr.x]="f.end" width="2" height="100%" />
+        </g>
+      }
+      @if (d.beyond) {
+        <svg x="100%" y="50%" class="lc-target-bar__beyond">
+          <rect [attr.class]="'lc-target-bar__tone--' + d.beyondTone" x="-8" y="-6" width="8" height="12" />
+          <path class="lc-target-bar__chevron" d="M-5.5-2.5L-3 0L-5.5 2.5" />
+        </svg>
+      }
+    </svg>
+  </span>
+  <svg class="lc-target-bar__marks" width="100%" height="100%" aria-hidden="true" focusable="false">
+    @if (d.over; as over) {
+      <rect class="lc-target-bar__foot" [attr.x]="over.x" y="100%" [attr.width]="over.width" height="2" />
+    }
+    @if (d.target; as target) {
+      <rect
+        class="lc-target-bar__tick"
+        [class.lc-target-bar__tick--start]="target.edge === 'start'"
+        [class.lc-target-bar__tick--end]="target.edge === 'end'"
+        [attr.x]="target.x"
+        width="2"
+        height="100%"
+      />
+    }
+    @if (d.targetBeyond) {
+      <svg x="100%" y="50%" class="lc-target-bar__beyond"><path class="lc-target-bar__target-beyond" d="M-7-5L0 0L-7 5Z" /></svg>
+    }
+  </svg>
+</div>

@@ -12,7 +12,7 @@ Angular UI component library for the **LifeCorner Design System** — 111 access
 | 📦 **npm package** | https://www.npmjs.com/package/@lifecorner/angular-ui-kit |
 | 🐙 **Source code** | https://github.com/getlifecorner/lc-design-system |
 
-> **Renamed in 3.3.0.** Up to 3.2.x this package was `@life-cockpit/angular-ui-kit` (now deprecated). Replace the import and `@use` paths with `@lifecorner/angular-ui-kit`; the `lc-` selectors, `LC_*` tokens and the API stay the same. Since 3.64 the docs site and the MCP endpoint are on `design.lifecorner.de`; the old host redirects its pages and still answers `/mcp`.
+> **Renamed in 3.3.0.** Up to 3.2.x this package was `@life-cockpit/angular-ui-kit` (now deprecated). Replace the import and `@use` paths with `@lifecorner/angular-ui-kit`; the `lc-` selectors, `LC_*` tokens and the API stay the same. Since 3.64 the docs site and the MCP endpoint are on `design.lifecorner.de`.
 
 ## Installation
 
@@ -93,6 +93,7 @@ and the CSP notes.
 
 | Component | Selector | Description |
 |-----------|----------|-------------|
+| Assignment | `lc-assignment` | Assigns the items of a pool to named slots, such as the columns of a file to the fields of a form: by dragging, by tapping, by keyboard or with a select per slot; one item per slot, samples, search, blocked slots, errors per slot (since 3.65) |
 | Checkbox | `lc-checkbox` | Checkbox input |
 | Checkbox Group | `lc-checkbox-group` | `<fieldset>` with a legend, one help text and one error around `lc-checkbox`es; `size` for all, 44 px `lg` rows; the checked values as an array via `[(value)]` or a form control (since 3.41) |
 | Combobox | `lc-combobox` | Async autocomplete with single/multiple selection |
@@ -104,7 +105,7 @@ and the CSP notes.
 | Provider Button | `lc-provider-button` | "Sign in with Google" drawn to Google's branding guidelines (light, dark, neutral; no Google script) |
 | Radio | `lc-radio` | Radio button |
 | Radio Group | `lc-radio-group` | `<fieldset>` with a legend, one help text and one error around `lc-radio`s; `[(value)]` or a form control |
-| Select | `lc-select` | Dropdown select |
+| Select | `lc-select` | Dropdown select; `ariaDescribedBy` adds your own description to the trigger (since 3.65) |
 | Switch | `lc-switch` | Toggle switch; `labelPosition` puts the label on its side, also in RTL (fixed in 3.60) |
 | Textarea | `lc-textarea` | Multi-line text input |
 | Verification Code | `lc-verification-code-input` | OTP/code input |
@@ -113,11 +114,11 @@ and the CSP notes.
 
 | Component | Selector | Description |
 |-----------|----------|-------------|
-| App Shell | `lc-app-shell` | The app frame, phone first, with the document scrolling: header, docked side navigation from 1024 px, bottom bar below, footer, optional horizon |
-| App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px |
+| App Shell | `lc-app-shell` | The app frame, phone first, with the document scrolling: header, docked side navigation from 1024 px, bottom bar below, footer, optional horizon (`horizonPlacement="top"` puts it at the page's start from 1024 px, since 3.65) |
+| App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px; `columns` lays its sections out side by side from 1024 px (since 3.65) |
 | Container | `lc-container` | Page container with max-width |
 | Drawer | `lc-drawer` | Slide-in side panel |
-| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `display` and `auth` sizes; `focusTitle()` (since 3.60) |
+| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `title-compact` (since 3.65), `display` and `auth` sizes; `focusTitle()` (since 3.60) |
 | Section | `lc-section` | Content section |
 | Spacer | `lc-spacer` | Spacing utility |
 | Stack | `lc-stack` | Flex layout utility |
@@ -132,7 +133,7 @@ and the CSP notes.
 | Footer | `lc-footer` | Site or app footer with labelled link sections |
 | Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels; below 480 px 44 px end-slot buttons and 8 px gaps, nav hooks `--lc-header-nav-gap` and `--lc-header-nav-link-padding-x` (since 3.56) |
 | Pagination | `lc-pagination` | Page navigation |
-| Sidenav | `lc-sidenav` | Side navigation; docked, drawer, or transparent with pill items |
+| Sidenav | `lc-sidenav` | Side navigation; docked, drawer, or transparent with pill items; `itemSize="sm"` for 36 px rows with a mouse and a slot at the bottom, `[sidenav-bottom]` (since 3.65) |
 | Sidenav Placeholder | `lc-sidenav-placeholder` | Inert skeleton with the docked sidenav's boxes, the `@placeholder` of a deferred `lc-sidenav` (no layout shift; phones never load the sidenav) |
 | Tabs | `lc-tabs` | Tab navigation |
 
@@ -163,8 +164,11 @@ and the CSP notes.
 | Month Grid | `lc-month-grid` | The twelve months of a year at a glance: covered, missing or before tracking, as a shape and a word, 3 / 6 / 12 columns, one Tab stop with arrow keys (since 3.61) |
 | State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (since 3.36) |
 | Stepper | `lc-stepper` | Step-by-step progress |
-| Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates |
+| Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates; sticky first columns, a `bar` column on one scale and content in the head (`lcTableHead`) since 3.65 |
 | Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (since 3.45, entry `table`) |
+| Target Bar | `lc-target-bar` | A bullet chart in one line: the value as a bar, up to two marks for a target and a limit, exact below 0 and above the scale, spoken as one sentence (since 3.65) |
+| Term Band | `lc-term-band` | A term with an optional extension on an axis of months, with today, open ends and steps, for a table column or a list; spoken as one sentence (since 3.65) |
+| Term Scale | `lc-term-scale` | The axis of months for the head of a column of `lc-term-band`s (since 3.65, entry `term-band`) |
 | Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`); `focusItem(idOrIndex)` (since 3.60) |
 | Toggle Group | `lc-toggle-group` | Segmented toggle |
 
@@ -177,7 +181,7 @@ and the CSP notes.
 | Confirm Dialog | `lc-confirm-dialog` | Confirmation dialog with text-match support |
 | Error Display | `lc-error-display` | Error state display |
 | Modal | `lc-modal` | Dialog/modal window; bottom sheet on phones (`placement`) |
-| Next-Step Card | `lc-next-step-card` | The one next step with its actions; `soft` variant for the "Weite" look |
+| Next-Step Card | `lc-next-step-card` | The one next step with its actions; `soft` variant for the "Weite" look, `layout="row"` puts it in one line from 704 px (since 3.65) |
 | Toast | `lc-toast` | Notification toast |
 | Toast Outlet | `lc-toast-outlet` | Renders the `ToastService` queue per position inside persistent live regions — place it once in the app shell |
 | Tooltip | `lcTooltip` | Tooltip directive |

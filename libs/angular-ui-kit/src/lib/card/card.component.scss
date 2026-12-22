@@ -411,6 +411,53 @@
   block-size: 100%;
 }
 
+// Equal columns at every card width (since 3.65, `footerLayout="equal-inline"`):
+// each child starts at its equal share and never gets narrower than its longest
+// word, so the row wraps only when a word does not fit its column. The buttons
+// take the row's height; the 8 px inline padding only decides where a label
+// wraps, and the radius cap keeps the corner out of a two-line label. The
+// automatic minimum is the longest word, but at most the row's width. In a
+// footer below 12rem (a phone card at 200 % text) the buttons always stack and
+// a word that is wider than the footer breaks instead of leaving its button.
+:host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer) {
+  container: lc-card-footer / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+
+  > * {
+    flex: 1 1 calc((100% - 8px) / 2);
+    min-inline-size: auto;
+    max-inline-size: 100%;
+  }
+
+  &:has(> :nth-child(3)) > * {
+    flex-basis: calc((100% - 16px) / 3);
+  }
+
+  > :only-child {
+    flex-basis: 100%;
+  }
+
+  > lc-button > .btn,
+  > a.btn {
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: 8px;
+    border-radius: min(var(--border-radius-full), var(--border-radius-xl));
+    white-space: normal;
+  }
+}
+
+@container lc-card-footer (width < 12rem) {
+  :host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer) > * {
+    --lc-btn-overflow-wrap: anywhere;
+
+    min-inline-size: 100%;
+  }
+}
+
 // Links and controls projected into a link card (3.24) stay clickable above
 // the card's link overlay (z-index 1). `:where()` keeps it at (0,1,0), so a
 // control's own `position: absolute` (password toggle, hidden native input) wins.
@@ -646,6 +693,15 @@
 
 .card-header-wrap.card-collapsible .card__chevron {
   margin-inline-start: calc(-1 * (var(--lc-density-gap-md, var(--spacing-4)) + 20px));
+}
+
+// Since 3.65: below 1024 px the toggle's layer over a head of 44 px with a
+// 1 px rule (42 px inside its borders) is at least 44 px high. The layout
+// stays. The `sm` head keeps its own layer (45 px).
+@media (max-width: 1023.98px) {
+  .card__toggle::after {
+    inset-block: min(0px, calc((100% - 44px) / 2));
+  }
 }
 
 // ── Head at enlarged text (3.60.1, request 084, D-14, WCAG 1.4.4) ──────────

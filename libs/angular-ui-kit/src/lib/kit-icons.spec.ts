@@ -57,6 +57,8 @@ const NOT_KIT_COMPONENTS = new Set(['icon', 'icons', 'icon-names', 'internal']);
  */
 const NOT_ICONS: Record<string, string> = {
   // 3.44 (request 064): lc-badge renders an `icon` input, so it is scanned now.
+  // 3.65: lc-assignment's `done` is the end of a drag, not a glyph.
+  'assignment/assignment-drag.ts: done': 'drag state',
   'badge/badge.component.ts: error': 'badge variant',
   'card/card.component.ts: error': 'badge variant',
   'chat/chat.component.html: user': 'message role',

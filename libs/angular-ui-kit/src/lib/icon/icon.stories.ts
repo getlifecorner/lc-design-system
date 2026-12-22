@@ -228,11 +228,11 @@ export default meta;
 type Story = StoryObj<IconComponent>;
 
 export const Default: Story = {
-  args: { name: 'home', variant: 'outline', size: 'md' },
+  args: { name: 'home', variant: 'outline', size: 'md', ariaLabel: 'Home' },
 };
 
 export const Solid: Story = {
-  args: { name: 'heart', variant: 'solid', size: 'md', color: '#ef4444' },
+  args: { name: 'heart', variant: 'solid', size: 'md', color: '#ef4444', ariaLabel: 'Favorite' },
 };
 
 export const Sizes: Story = {
@@ -241,23 +241,23 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; align-items: center; gap: 24px;">
         <div style="text-align: center;">
-          <lc-icon name="star" size="xs"></lc-icon>
+          <lc-icon name="star" size="xs" [decorative]="true"></lc-icon>
           <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xs · 16px</div>
         </div>
         <div style="text-align: center;">
-          <lc-icon name="star" size="sm"></lc-icon>
+          <lc-icon name="star" size="sm" [decorative]="true"></lc-icon>
           <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">sm · 20px</div>
         </div>
         <div style="text-align: center;">
-          <lc-icon name="star" size="md"></lc-icon>
+          <lc-icon name="star" size="md" [decorative]="true"></lc-icon>
           <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">md · 24px</div>
         </div>
         <div style="text-align: center;">
-          <lc-icon name="star" size="lg"></lc-icon>
+          <lc-icon name="star" size="lg" [decorative]="true"></lc-icon>
           <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">lg · 32px</div>
         </div>
         <div style="text-align: center;">
-          <lc-icon name="star" size="xl"></lc-icon>
+          <lc-icon name="star" size="xl" [decorative]="true"></lc-icon>
           <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xl · 40px</div>
         </div>
       </div>`,
@@ -273,20 +273,20 @@ export const OutlineVsSolid: Story = {
         <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Outline</div>
         <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Solid</div>
         <span style="font-size: 13px;">Heart</span>
-        <lc-icon name="heart" variant="outline" size="md"></lc-icon>
-        <lc-icon name="heart" variant="solid" size="md" color="#ef4444"></lc-icon>
+        <lc-icon name="heart" variant="outline" size="md" [decorative]="true"></lc-icon>
+        <lc-icon name="heart" variant="solid" size="md" color="#ef4444" [decorative]="true"></lc-icon>
         <span style="font-size: 13px;">Star</span>
-        <lc-icon name="star" variant="outline" size="md"></lc-icon>
-        <lc-icon name="star" variant="solid" size="md" color="#f59e0b"></lc-icon>
+        <lc-icon name="star" variant="outline" size="md" [decorative]="true"></lc-icon>
+        <lc-icon name="star" variant="solid" size="md" color="#f59e0b" [decorative]="true"></lc-icon>
         <span style="font-size: 13px;">Check Circle</span>
-        <lc-icon name="check-circle" variant="outline" size="md"></lc-icon>
-        <lc-icon name="check-circle" variant="solid" size="md" color="#22c55e"></lc-icon>
+        <lc-icon name="check-circle" variant="outline" size="md" [decorative]="true"></lc-icon>
+        <lc-icon name="check-circle" variant="solid" size="md" color="#22c55e" [decorative]="true"></lc-icon>
         <span style="font-size: 13px;">Bell</span>
-        <lc-icon name="bell" variant="outline" size="md"></lc-icon>
-        <lc-icon name="bell" variant="solid" size="md" color="#6366f1"></lc-icon>
+        <lc-icon name="bell" variant="outline" size="md" [decorative]="true"></lc-icon>
+        <lc-icon name="bell" variant="solid" size="md" color="#6366f1" [decorative]="true"></lc-icon>
         <span style="font-size: 13px;">Shield</span>
-        <lc-icon name="shield-check" variant="outline" size="md"></lc-icon>
-        <lc-icon name="shield-check" variant="solid" size="md" color="#208497"></lc-icon>
+        <lc-icon name="shield-check" variant="outline" size="md" [decorative]="true"></lc-icon>
+        <lc-icon name="shield-check" variant="solid" size="md" color="#208497" [decorative]="true"></lc-icon>
       </div>`,
   }),
 };
@@ -296,10 +296,10 @@ export const CustomColors: Story = {
   render: () => ({
     template: `
       <div style="display: flex; gap: 16px; align-items: center;">
-        <lc-icon name="check-circle" variant="solid" size="lg" color="#8EA475"></lc-icon>
-        <lc-icon name="exclamation-triangle" variant="solid" size="lg" color="#E1A040"></lc-icon>
-        <lc-icon name="x-circle" variant="solid" size="lg" color="#9D0E0E"></lc-icon>
-        <lc-icon name="information-circle" variant="solid" size="lg" color="#208497"></lc-icon>
+        <lc-icon name="check-circle" ariaLabel="Success" variant="solid" size="lg" color="#8EA475"></lc-icon>
+        <lc-icon name="exclamation-triangle" ariaLabel="Warning" variant="solid" size="lg" color="#E1A040"></lc-icon>
+        <lc-icon name="x-circle" ariaLabel="Error" variant="solid" size="lg" color="#9D0E0E"></lc-icon>
+        <lc-icon name="information-circle" ariaLabel="Information" variant="solid" size="lg" color="#208497"></lc-icon>
       </div>`,
   }),
 };
@@ -353,13 +353,13 @@ export const UnknownNameFallback: Story = {
         <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Name</span>
         <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Rendered</span>
         <span style="font-size: 13px; font-family: monospace;">flask (valid)</span>
-        <lc-icon name="flask" size="lg"></lc-icon>
+        <lc-icon name="flask" size="lg" [decorative]="true"></lc-icon>
         <span style="font-size: 13px; font-family: monospace;">x-mark (alias)</span>
-        <lc-icon name="x-mark" size="lg"></lc-icon>
+        <lc-icon name="x-mark" size="lg" [decorative]="true"></lc-icon>
         <span style="font-size: 13px; font-family: monospace;">beaker (unknown)</span>
-        <lc-icon name="beaker" size="lg"></lc-icon>
+        <lc-icon name="beaker" size="lg" [decorative]="true"></lc-icon>
         <span style="font-size: 13px; font-family: monospace;">table-cells (unknown)</span>
-        <lc-icon name="table-cells" size="lg"></lc-icon>
+        <lc-icon name="table-cells" size="lg" [decorative]="true"></lc-icon>
       </div>`,
   }),
 };
@@ -460,12 +460,16 @@ export const RegisteredIcons: Story = {
       caption,
     },
     template: `
-      <div style="display: grid; grid-template-columns: minmax(160px, auto) repeat(5, 48px); gap: 12px 8px; align-items: center;">
+      <div style="display: grid; gap: 12px;">
         @for (row of rows; track row.constant) {
-          <div style="font: 12px monospace; color: var(--color-text-secondary);">{{ row.constant }}<div [style]="caption">{{ row.name }} · {{ row.variant }}</div></div>
-          @for (size of sizes; track size) {
-            <div style="display: flex; justify-content: center;"><lc-icon [name]="row.name" [variant]="row.variant" [size]="size" [ariaLabel]="row.name" /></div>
-          }
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
+          <div style="flex: 0 0 168px; font: 12px monospace; color: var(--color-text-secondary);">{{ row.constant }}<div [style]="caption">{{ row.name }} · {{ row.variant }}</div></div>
+          <div style="display: grid; grid-template-columns: repeat(5, 48px); gap: 8px; align-items: center;">
+            @for (size of sizes; track size) {
+              <div style="display: flex; justify-content: center;"><lc-icon [name]="row.name" [variant]="row.variant" [size]="size" [ariaLabel]="row.name" /></div>
+            }
+          </div>
+          </div>
         }
       </div>`,
   }),

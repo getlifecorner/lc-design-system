@@ -1,5 +1,6 @@
 // Table Component Styles
 @use 'sortable-head';
+@use '../internal/chart/chart-marks' as marks;
 
 .lc-table-wrapper {
   width: 100%;
@@ -807,5 +808,186 @@
 @media (forced-colors: active) {
   .lc-table tbody tr[aria-current='true'] > :first-child {
     border-inline-start: 3px solid Highlight;
+  }
+}
+
+// Sticky first column (since 3.65, `TableColumn.sticky`): the first column, and
+// the selection column before it, stay at the inline start while the wrapper
+// scrolls. Every rule needs the class the component adds only then. The cells
+// need an opaque ground of their own: the surface plus the row's tint as a
+// second layer, because the hover and selected tints are translucent in dark.
+// `padding-box` keeps the collapsed row borders. Appended after the pinned
+// rules, and by order over the sortable head's and the select cell's
+// `position: relative`.
+.lc-table-wrapper--sticky {
+  isolation: isolate;
+}
+
+.lc-table {
+  thead tr th.lc-table__cell--sticky,
+  tbody tr td.lc-table__cell--sticky,
+  tfoot tr > .lc-table__cell--sticky {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--color-surface);
+    background-image: linear-gradient(var(--_lc-table-tint, transparent), var(--_lc-table-tint, transparent));
+    background-clip: padding-box;
+
+    // The 1 px divider on the end edge; also redraws a focused row's ring,
+    // which the cell covers.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    &:not(.lc-table__select-cell)::after {
+      border-inline-end: 1px solid var(--color-field-border);
+    }
+  }
+
+  // The column after the selection column (44 px).
+  tr > .lc-table__select-cell.lc-table__cell--sticky + .lc-table__cell--sticky {
+    inset-inline-start: var(--size-min-touch-height, 2.75rem);
+  }
+
+  // The head above the body; its own ground, also under the sorted and hover tint.
+  thead tr th.lc-table__cell--sticky.lc-table__cell--sticky {
+    z-index: 2;
+    background-color: var(--color-surface-2);
+  }
+
+  thead tr th.sortable.lc-table__cell--sticky:hover,
+  thead tr th.sorted-asc.lc-table__cell--sticky,
+  thead tr th.sorted-desc.lc-table__cell--sticky {
+    --_lc-table-tint: var(--color-surface-hover);
+  }
+
+  // The row grounds, in the order the rows paint them.
+  &--striped tbody tr:nth-child(even) {
+    --_lc-table-tint: var(--color-surface-2);
+  }
+
+  &--hoverable tbody tr:hover,
+  &--clickable tbody tr:hover {
+    --_lc-table-tint: var(--color-surface-hover);
+  }
+
+  tbody tr.lc-table__row--selected {
+    --_lc-table-tint: var(--color-surface-selected);
+  }
+
+  tbody tr:focus-visible > .lc-table__cell--sticky::after {
+    border-block: 2px solid var(--color-primary-500);
+  }
+
+  tbody tr:focus-visible > .lc-table__cell--sticky:first-child::after {
+    border-inline-start: 2px solid var(--color-primary-500);
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-table {
+    thead tr th.lc-table__cell--sticky.lc-table__cell--sticky,
+    tbody tr td.lc-table__cell--sticky,
+    tfoot tr > .lc-table__cell--sticky {
+      background-color: Canvas;
+      background-image: none;
+    }
+
+    tr > .lc-table__cell--sticky:not(.lc-table__select-cell)::after {
+      border-inline-end-color: CanvasText;
+    }
+
+    tbody tr:focus-visible > .lc-table__cell--sticky::after {
+      border-block-color: Highlight;
+    }
+
+    tbody tr:focus-visible > .lc-table__cell--sticky:first-child::after {
+      border-inline-start-color: Highlight;
+    }
+  }
+}
+
+// Bar column (since 3.65, `TableColumn.bar`): the drawing first, the amount at
+// the end of the cell. The amount takes the width of the column's longest one
+// (`--_lc-bar-text`, in digits), so the drawing is equally wide and the zero
+// line at the same place in every row. The drawing gives way first.
+.lc-table__bar-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.lc-table__bar {
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-inline-size: var(--spacing-4);
+  block-size: 12px;
+
+  @include marks.drawing;
+
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+@include marks.tones('.lc-table__bar-fill');
+
+.lc-table__bar-zero {
+  transform: translateX(-0.5px);
+
+  @include marks.line(var(--color-text-tertiary));
+}
+
+.lc-table__bar-text {
+  flex: 0 0 calc(var(--_lc-bar-text, 8) * 1ch);
+  min-inline-size: max-content;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+// Content under a column label (since 3.65, `lcTableHead`): the head cells
+// align to the top, and the sort arrow stays on the label's line instead of
+// half the cell's height. The extra has the width of the body cells below it:
+// it reaches into the 32 px a sortable head keeps for the arrow.
+.lc-table--head-extra {
+  --_lc-table-cell-padding: var(--lc-density-padding-md, var(--spacing-4));
+
+  &.lc-table--sm {
+    --_lc-table-cell-padding: var(--lc-density-padding-sm, var(--spacing-3));
+  }
+
+  &.lc-table--lg {
+    --_lc-table-cell-padding: var(--spacing-5);
+  }
+
+  thead tr th {
+    vertical-align: top;
+  }
+
+  thead tr th.sortable:not(.lc-table__cell--end) {
+    .lc-table__sort-label {
+      display: block;
+      margin-inline-end: calc(var(--spacing-3) - var(--spacing-8));
+      padding-inline-end: calc(var(--spacing-8) - var(--spacing-3));
+    }
+
+    .sort-indicator {
+      right: auto;
+      left: auto;
+      inset-inline-end: 0;
+    }
+
+    .lc-table__head-extra {
+      margin-inline-end: calc(var(--_lc-table-cell-padding) - var(--spacing-8));
+    }
+  }
+
+  thead tr th.sortable.lc-table__cell--end .lc-table__head-extra {
+    margin-inline-start: calc(var(--_lc-table-cell-padding) - var(--spacing-8));
   }
 }

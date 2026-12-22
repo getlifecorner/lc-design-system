@@ -298,3 +298,12 @@ a.lc-tabs__tab {
 .lc-tabs__tab--disabled:focus-visible {
   opacity: 1;
 }
+
+// Since 3.65: below 1024 px a tab is at least 44 px high (39 and 37 before), in both
+// orientations.
+@media (max-width: 1023.98px) {
+  .lc-tabs__tab {
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

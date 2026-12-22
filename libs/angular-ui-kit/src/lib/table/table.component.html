@@ -1,4 +1,4 @@
-<div [class]="wrapperClasses()">
+<div #wrapper [class]="wrapperClasses()" [style.scroll-padding-inline-start.px]="stickyScrollPadding()">
   <table [class]="tableClasses()" [attr.role]="treeMode() ? 'treegrid' : 'table'">
     @if (caption()) {
       <!-- First child of the table, so it names the table (and the treegrid). -->
@@ -9,10 +9,10 @@
       @if (filterable()) {
         <tr class="lc-table__filter-row">
           @if (selectable()) {
-            <th class="lc-table__select-cell"></th>
+            <th class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()"></th>
           }
           @for (column of columns(); track column.key) {
-            <th>
+            <th [class.lc-table__cell--sticky]="isStickyColumn(column)">
               @if (column.filterable !== false) {
                 <lc-input
                   class="lc-table__filter-input"
@@ -33,7 +33,7 @@
       <!-- Header row -->
       <tr>
         @if (selectable()) {
-          <th class="lc-table__select-cell" scope="col">
+          <th class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" scope="col">
             <!-- The label's ::before covers the cell: a 44 px hit area. -->
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only stops the click; the checkbox inside is the keyboard control -->
             <label class="lc-table__select-hit" (click)="$event.stopPropagation()">
@@ -59,7 +59,7 @@
             [title]="column.tooltip || ''"
             (click)="handleSort(column.key)"
             (keydown)="column.sortable ? onHeaderKeydown($event, column.key) : null">
-            @if (column.align === 'end') {
+            @if (column.align === 'end' || headExtra()) {
               <!-- Since 3.17: the arrow is placed before the label (CSS), so the label stays
                    flush with the figures; in the DOM it still follows the label. No
                    whitespace between the label and the arrow. -->
@@ -81,6 +81,10 @@
                 }
               </span>
             }
+            }
+            @if (getHeadTemplate(column.key); as extra) {
+              <!-- Since 3.65: `lcTableHead`, content under the label -->
+              <div class="lc-table__head-extra"><ng-container *ngTemplateOutlet="extra.template; context: { $implicit: column }"></ng-container></div>
             }
           </th>
         }
@@ -131,7 +135,7 @@
             (keydown)="onRowKeydown($event, dr)"
           >
             @if (selectable()) {
-              <td class="lc-table__select-cell" [attr.role]="treeMode() ? 'gridcell' : null">
+              <td class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" [attr.role]="treeMode() ? 'gridcell' : null">
                 <!-- A click in the cell toggles the box, never the row. -->
                 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only stops the click; the checkbox inside is the keyboard control -->
                 <label class="lc-table__select-hit" (click)="$event.stopPropagation()">
@@ -227,7 +231,7 @@
       <tfoot class="lc-table__footer">
         <tr [attr.role]="treeMode() ? 'row' : null">
           @if (selectable()) {
-            <td class="lc-table__select-cell" [attr.role]="treeMode() ? 'gridcell' : null"></td>
+            <td class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" [attr.role]="treeMode() ? 'gridcell' : null"></td>
           }
           @for (column of columns(); track column.key; let first = $first) {
             @if (first) {
@@ -281,7 +285,7 @@
   @if (hasCustomTemplate(column.key)) {
     <ng-container *ngTemplateOutlet="getCellTemplate(column.key)!.template; context: { $implicit: row, footer: true }"></ng-container>
   } @else {
-    {{ getFormattedCellValue(row, column, -1) }}
+    {{ getFooterText(row, column) }}
   }
 </ng-template>
 
@@ -299,6 +303,17 @@
     />
   } @else if (hasCustomTemplate(column.key)) {
     <ng-container *ngTemplateOutlet="getCellTemplate(column.key)!.template; context: { $implicit: row }"></ng-container>
+  } @else if (cellBar(row, column, absIndex); as bar) {
+    <!-- Since 3.65: `TableColumn.bar`. The amount is what is read; the drawing takes the rest of the cell. -->
+    <span class="lc-table__bar-cell" [style.--_lc-bar-text]="bar.units">
+      <svg class="lc-table__bar" width="80" height="12" aria-hidden="true" focusable="false">
+        <rect [attr.class]="'lc-table__bar-fill lc-table__bar-fill--' + bar.tone" [attr.x]="bar.x" y="2" [attr.width]="bar.width" height="8" rx="1" />
+        @if (bar.zero !== null) {
+          <rect class="lc-table__bar-zero" [attr.x]="bar.zero" y="0" width="1" height="12" />
+        }
+      </svg>
+      <span class="lc-table__bar-text">{{ bar.text }}</span>
+    </span>
   } @else {
     {{ getFormattedCellValue(row, column, absIndex) }}
   }

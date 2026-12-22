@@ -149,6 +149,9 @@ describe('lc-sidenav rail, brand and cut labels (3.50)', () => {
         'lc-sidenav__rail-top',
         'lc-sidenav__nav',
         'lc-sidenav__content',
+        // 3.65 (090 AC-27/28): the bottom slots' wrappers, empty here (no box).
+        'lc-sidenav__bottom',
+        'lc-sidenav__rail-bottom',
       ]);
     });
 

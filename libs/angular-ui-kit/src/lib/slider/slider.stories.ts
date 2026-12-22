@@ -45,8 +45,10 @@ export const Disabled: Story = {
   args: { min: 0, max: 100, step: 1, label: 'Locked', showValue: true, disabled: true },
 };
 
+// The label names the range input; the slider has no other name for it.
 export const NoLabel: Story = {
-  args: { min: 0, max: 50, step: 1, showValue: true },
+  name: 'Up To 50',
+  args: { min: 0, max: 50, step: 1, label: 'Seats', showValue: true },
 };
 
 export const NoValue: Story = {

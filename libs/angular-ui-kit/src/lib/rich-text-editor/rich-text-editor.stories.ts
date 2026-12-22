@@ -42,6 +42,11 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
       description: "Text of the dialog that asks for a link's address in the rich-text mode (since 3.64)",
       table: { defaultValue: { summary: 'Enter URL:' } },
     },
+    imagePromptLabel: {
+      control: 'text',
+      description: "Text of the dialog that asks for an image's address in the rich-text mode (since 3.65)",
+      table: { defaultValue: { summary: 'Enter image URL:' } },
+    },
     insertTexts: {
       control: 'object',
       description:
@@ -165,7 +170,12 @@ export const MinimalToolbar: Story = {
 
 export const Disabled: Story = {
   parameters: {
-    docs: { description: { story: 'Disabled state prevents all interaction and dims the editor.' } },
+    docs: {
+      description: {
+        story:
+          'Disabled state prevents all interaction. Since 3.65 the content and the counts stay readable: the tertiary ink on the second surface, 5.58:1 in light and 5.56:1 in dark (a 0.6 opacity took them below 4.5:1), and the three mode buttons are natively disabled like the toolbar, so no Tab stop is left.',
+      },
+    },
   },
   args: {
     mode: 'markdown',
@@ -352,5 +362,24 @@ export const PressedMode: Story = {
         ['false', 'false', 'true'],
       ]),
     );
+  },
+};
+
+/** Since 3.65: the toolbar's `image` action in the rich-text mode, with a German dialog. */
+export const ImagePromptDe: Story = {
+  name: 'Image Prompt De',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 3.65 the `image` action works in the rich-text mode too (put it into `toolbar`; it is not in the default one): it asks for an address with `imagePromptLabel`, here „Bildadresse eingeben:“, and puts the image at the caret. Selected text becomes the alternative text. Only http(s), relative, `blob:` and `data:image` addresses insert an image; an empty, cancelled or unsafe one (`javascript:`) changes nothing.',
+      },
+    },
+  },
+  args: {
+    ...TouchTargets.args,
+    toolbar: { actions: ['bold', 'italic', 'ul', 'link', 'image'] },
+    actionTitles: { ...TouchTargets.args?.actionTitles, image: 'Bild einfügen' },
+    imagePromptLabel: 'Bildadresse eingeben:',
   },
 };
