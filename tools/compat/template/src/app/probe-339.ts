@@ -3,7 +3,7 @@ import { DeviceFrameComponent } from '@lifecorner/angular-ui-kit/device-frame';
 import { PictureComponent, type PictureSource } from '@lifecorner/angular-ui-kit/picture';
 
 /**
- * 3.39 (request 059, life-os website-screenshots G-SS1, G-SS2), rendered on
+ * 3.39 (request 059), rendered on
  * the server: the frame with its notch and size classes, and a picture with
  * a dark source, so both pictures, the sources and the reserved size are in
  * the HTML before JS (059 AC-8, AC-9b). The required `src`, `alt`, `width`

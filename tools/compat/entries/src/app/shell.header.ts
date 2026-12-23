@@ -3,7 +3,7 @@ import { HeaderComponent } from '@lifecorner/angular-ui-kit/header';
 import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 
 /**
- * 3.55 (request 076, item 6, AC-23): an app with only lc-header, as life-os's
+ * 3.55 (request 076, item 6, AC-23): an app with only lc-header, as an app's
  * cockpit uses it (avatar trigger, own entries); the `header` configuration.
  */
 @Component({

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TableComponent, type TableAction, type TableColumn } from '@lifecorner/angular-ui-kit/table';
 
 /**
- * 3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1, AC-15),
+ * 3.58 (request 079, AC-15),
  * rendered on the server: a row action that is loading on first render is
  * busy in the HTML (`aria-busy`, `aria-disabled`, no native `disabled`), with
  * its content wrapped and kept under the spinner, so hydration shifts nothing.

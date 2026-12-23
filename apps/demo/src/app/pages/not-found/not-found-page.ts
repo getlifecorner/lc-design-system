@@ -15,7 +15,7 @@ import { LangService } from '../../i18n/lang.service';
       <div class="demo-page demo-not-found">
         <h1 class="demo-h1">{{ t().notFound.title }}</h1>
         <lc-error-display
-          severity="warning"
+          tone="warning"
           [title]="t().notFound.label"
           [message]="t().notFound.message"
           [dismissible]="false"

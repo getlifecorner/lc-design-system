@@ -15,7 +15,7 @@ const pathOf = (url: string) => url.split(/[?#]/)[0] || '/';
 
 /**
  * The F1 app shell of the `/tt` pages (3.5, request 001): only secondary-entry
- * imports. `activeRoute` follows the router URL, as life-os binds it (AS-16),
+ * imports. `activeRoute` follows the router URL, as an app binds it (AS-16),
  * and the page is busy until the browser has taken over (AS-12).
  */
 @Component({

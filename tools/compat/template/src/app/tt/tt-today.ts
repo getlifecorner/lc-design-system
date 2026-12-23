@@ -33,20 +33,20 @@ import { SkeletonComponent } from '@lifecorner/angular-ui-kit/skeleton';
   template: `
     <lc-page-header size="display" overline="Donnerstag, 15. Oktober" title="Guten Abend, Johanna" />
     <lc-container>
-      <lc-alert variant="info" title="Hinweis" id="tt-alert">Die Verbindung zu deiner Bank läuft am 30. Oktober ab.</lc-alert>
+      <lc-alert tone="info" title="Hinweis" id="tt-alert">Die Verbindung zu deiner Bank läuft am 30. Oktober ab.</lc-alert>
       <lc-next-step-card variant="soft" tone="primary" cardTitle="Lena möchte beitreten" message="per E-Mail"
                          primaryLabel="Ansehen" />
       <lc-card title="Haushalt" subtitle="2 Mitglieder">
         <lc-avatar-group [avatars]="[{ name: 'Johanna Apfelbaum' }, { name: 'Tom Ek' }]" />
         <lc-avatar name="Tom Ek" />
-        <lc-badge variant="success">Neu</lc-badge>
+        <lc-badge tone="success">Neu</lc-badge>
       </lc-card>
       <lc-list [items]="listItems" />
       <lc-description-list [items]="dlItems" />
       <lc-skeleton width="200px" />
       <lc-logo id="tt-logo" />
-      <!-- lc-icon renders a <div>: inside a <p> the HTML parser would close the
-           paragraph early and the prerendered DOM would not hydrate (NG0502). -->
+      <!-- lc-icon renders a <span> (4.0), so it is phrasing content; the <div> below is
+           only a wrapper for the two icons. -->
       <div><lc-icon name="shield-check" ariaLabel="Geschützt" /> <lc-icon name="clock" [decorative]="true" /></div>
       <lc-button id="tt-open-modal" variant="primary" (click)="modalOpen.set(true)">Dialog öffnen</lc-button>
       <lc-button id="tt-open-confirm" variant="outline" (click)="confirm()">Bestätigen</lc-button>
@@ -81,7 +81,7 @@ export class TtToday {
   }
 
   protected toast(): void {
-    this.toastService.show({ message: 'Gespeichert', variant: 'success' });
+    this.toastService.show({ message: 'Gespeichert', tone: 'success' });
   }
 
   protected dark(): void {

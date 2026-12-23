@@ -17,7 +17,7 @@ import { TextareaComponent } from '@lifecorner/angular-ui-kit/textarea';
     <form id="compat-contact" method="post" action="/kontakt">
       <lc-input name="email" type="email" value="a@b.de" label="E-Mail" />
       <lc-input name="name" [value]="person" label="Name" />
-      <lc-textarea name="message" [value]="message" label="Nachricht" [required]="true" requiredAriaLabel="Pflichtfeld" />
+      <lc-textarea name="message" [value]="message" label="Nachricht" [required]="true" />
       <button type="submit">Senden</button>
     </form>
   `,

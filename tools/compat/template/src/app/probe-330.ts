@@ -3,7 +3,7 @@ import { ComboboxComponent } from '@lifecorner/angular-ui-kit/combobox';
 import { DatepickerComponent } from '@lifecorner/angular-ui-kit/datepicker';
 
 /**
- * 3.30 (request 047, finance-intelligence rules page, rows 6 and 7),
+ * 3.30 (request 047),
  * rendered on the server: the datepicker's visible label is a `<label for>`
  * of its field (no `aria-label`), and the lg combobox frame with its 44 px
  * input rule is in the page before JS. Secondary entries only.

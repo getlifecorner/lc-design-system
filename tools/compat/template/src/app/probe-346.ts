@@ -20,9 +20,9 @@ import { TimelineComponent, type TimelineItem } from '@lifecorner/angular-ui-kit
 })
 export class Probe346 {
   protected readonly steps: TimelineItem[] = [
-    { title: 'Antrag', description: 'Eingereicht', color: 'success' },
-    { title: 'Prüfung', description: 'Fachbereich', color: 'success' },
-    { title: 'Freigabe', description: 'Controlling', color: 'primary' },
-    { title: 'Auszahlung', description: 'Buchhaltung', color: 'neutral' },
+    { title: 'Antrag', description: 'Eingereicht', tone: 'success' },
+    { title: 'Prüfung', description: 'Fachbereich', tone: 'success' },
+    { title: 'Freigabe', description: 'Controlling', tone: 'primary' },
+    { title: 'Auszahlung', description: 'Buchhaltung', tone: 'neutral' },
   ];
 }

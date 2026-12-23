@@ -21,7 +21,7 @@ import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
       <lc-markdown [content]="markdown" />
     </div>
     <div id="compat-alert-362" lang="de">
-      <lc-alert surface="solid" variant="info" title="Frage läuft" message="Die Antwort wird geschrieben." />
+      <lc-alert surface="solid" tone="info" title="Frage läuft" message="Die Antwort wird geschrieben." />
     </div>
     <div id="compat-dl-362" lang="de">
       <lc-description-list [items]="facts" />

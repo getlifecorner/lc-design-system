@@ -5,9 +5,9 @@ import { TabComponent, TabsComponent } from '@lifecorner/angular-ui-kit/tabs';
 
 /**
  * 3.44 (request 064, AC-29), rendered on the server: the split button's face
- * and caret with `aria-haspopup="menu"` and `aria-expanded` (usm-x row 30), and
+ * and caret with `aria-haspopup="menu"` and `aria-expanded`, and
  * `lc-tabs mode="links"`: `role="tab"` links, the current one
- * `aria-selected` with its `?tab=` href (usm-x row 11). Secondary entries only.
+ * `aria-selected` with its `?tab=` href. Secondary entries only.
  */
 @Component({
   selector: 'lc-compat-344',
@@ -25,6 +25,6 @@ import { TabComponent, TabsComponent } from '@lifecorner/angular-ui-kit/tabs';
 export class Probe344 {
   protected readonly items: MenuItem[] = [
     { id: 'save-as', label: 'Speichern unter …' },
-    { id: 'discard', label: 'Verwerfen', variant: 'danger' },
+    { id: 'discard', label: 'Verwerfen', tone: 'danger' },
   ];
 }

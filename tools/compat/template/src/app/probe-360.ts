@@ -6,14 +6,14 @@ import { ListComponent, ListItemTemplateDirective, type ListItem } from '@lifeco
 
 /**
  * 3.60 (request 083), rendered on the server (AC-26):
- * - B10 (life-os G-WP1, AC-21): `fullWidth="mobile"` on `lc-button` and
+ * - B10 (AC-21): `fullWidth="mobile"` on `lc-button` and
  *   `a[lcButton]`: the class and its media rule are in the HTML, so the width
  *   is right before JavaScript.
- * - B9 (finance-intelligence datenlandkarte-build row 1, AC-18): `termLines`
+ * - B9 (AC-18): `termLines`
  *   render inside the `dt`, the value with its `<time datetime>` after it.
- * - B7 (finance-intelligence services row 1, AC-14): `reserveChevron` keeps a
+ * - B7 (AC-14): `reserveChevron` keeps a
  *   hidden chevron on the plain template row, the rule in the page CSS.
- * - B2 (finligence datenlandkarte-prove row 1, AC-5): a collapsible
+ * - B2 (AC-5): a collapsible
  *   `headerActionWrap` card; the chevron margin rules are in the page CSS.
  * Secondary entries only.
  */

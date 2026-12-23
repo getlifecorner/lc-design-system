@@ -5,7 +5,7 @@ import { NoteComponent } from '@lifecorner/angular-ui-kit/note';
 import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
 
 /**
- * 3.55 (request 076, AC-22, website one-pager), rendered on the server: an
+ * 3.55 (request 076, AC-22), rendered on the server: an
  * aurora hero with grid and curved edge, notes on a device frame's edge in
  * its media slot, and `lc-steps`, all laid out by CSS before JavaScript.
  * The static `title="…"` leaves no attribute on the hosts (D-13, D-9).

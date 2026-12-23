@@ -111,7 +111,9 @@ import { SkipLink } from './skip-link';
         [isOpen]="true"
         width="100%"
         [mobileBreakpoint]="0"
-        variant="transparent"
+        [showCollapseToggle]="true"
+        [collapseTitle]="t().nav.collapse"
+        [(collapsed)]="navCollapsed"
         [ariaLabel]="t().nav.main"
         itemSize="sm"
         [items]="navItems()"
@@ -171,6 +173,8 @@ export class AppLayout {
   protected readonly paletteOpen = signal(false);
   protected readonly drawerOpen = signal(false);
   protected readonly query = signal('');
+  /** The side navigation folds to its icons; the choice lasts while the app is open. */
+  protected readonly navCollapsed = signal(false);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -189,9 +193,10 @@ export class AppLayout {
   protected readonly navItems = computed<NavigationItem[]>(() => {
     const n = this.t().nav;
     return [
-      { id: 'overview', icon: 'home', label: n.overview, route: '/overview', displayOrder: 1 },
-      { id: 'projects', icon: 'clipboard', label: n.projects, route: '/projects', displayOrder: 2, matchRoutes: ['/projects'] },
-      { id: 'settings', icon: 'settings', label: n.settings, route: '/settings', displayOrder: 3 },
+      { id: 'overview', icon: 'home', label: n.overview, route: '/overview', displayOrder: 1, accent: 1 },
+      { id: 'projects', icon: 'clipboard', label: n.projects, route: '/projects', displayOrder: 2, matchRoutes: ['/projects'], accent: 2 },
+      { id: 'reports', icon: 'chart-bar-square', label: n.reports, route: '/reports', displayOrder: 3, accent: 3 },
+      { id: 'settings', icon: 'settings', label: n.settings, route: '/settings', displayOrder: 4, accent: 4 },
     ];
   });
 
@@ -208,6 +213,7 @@ export class AppLayout {
     const pages = [
       { id: 'p-overview', label: t.nav.overview, icon: 'home', data: '/overview' },
       { id: 'p-projects', label: t.nav.projects, icon: 'clipboard', data: '/projects' },
+      { id: 'p-reports', label: t.nav.reports, icon: 'chart-bar-square', data: '/reports' },
       { id: 'p-settings', label: t.nav.settings, icon: 'settings', data: '/settings' },
       { id: 'p-components', label: t.nav.components, icon: 'chart-bar-square', data: '/components' },
     ].filter((i) => match(i.label));

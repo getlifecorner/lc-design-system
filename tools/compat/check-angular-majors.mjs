@@ -1,31 +1,30 @@
 #!/usr/bin/env node
 /**
- * Consumer check for the Angular majors the package claims in its peer range.
+ * Consumer check for the Angular versions the package claims in its peer range.
  *
  * Angular libraries ship partial-compilation output: the consumer's own
  * compiler links every declaration and compiles the templates. A build made
- * with a newer Angular is therefore only proven to work in an older major by
+ * with a newer Angular is therefore only proven to work in an older version by
  * doing exactly that. For every entry of the matrix this script creates an
  * app from ./template, installs the packed library with strict peer
  * resolution, runs `ng build` (AOT, strictTemplates, static prerender — which
  * also executes every rendered component on the server) and checks the
  * prerendered HTML.
  *
- * The app has two route sets: `''` imports everything from the primary entry
- * (as consumers did before 3.5), `/tt` imports the F1 set from the secondary
- * entries only (3.5, request 001). The build keeps Angular's defaults (the
- * existing consumers); tools/compat/check-trusted-types.mjs builds the app
- * once more with life-os's settings (`csp` configuration) and opens the `/tt`
- * pages in a browser under a Trusted Types CSP.
+ * The app has two route sets: `''` imports everything from the primary entry,
+ * `/tt` imports its components from the secondary entries only. The build
+ * keeps Angular's defaults; tools/compat/check-trusted-types.mjs builds the
+ * app once more with a strict CSP (`csp` configuration) and opens the `/tt`
+ * pages in a browser under Trusted Types.
  *
  * Prerequisite: `npx nx build angular-ui-kit` (reads dist/libs/angular-ui-kit).
  *
- * `--measure` also builds tools/compat/bundle (the F1 shell, Angular 22)
- * against 3.5.1 and this build and checks the initial-JS savings of request
- * 002 (AS-17 icons, AS-18 deferred side navigation), and a lazy lc-code-block
- * against 3.6.0 (request 003, AS-20); see bundle-size.mjs.
+ * `--measure` also builds tools/compat/bundle (an app shell) against 3.5.1 and
+ * this build and checks the initial-JS savings of the inline icons and the
+ * deferred side navigation, and a lazy lc-code-block against 3.6.0; see
+ * bundle-size.mjs.
  *
- * Usage: node tools/compat/check-angular-majors.mjs [--only=21.0,22] [--keep]
+ * Usage: node tools/compat/check-angular-majors.mjs [--only=22.0] [--keep]
  *          [--legacy-peer-deps] [--work=<dir>] [--measure]
  *          [--code-before=<npm version | kit .tgz>]  (the kit of the code-block "before" build; default 3.6.0)
  */
@@ -48,10 +47,8 @@ const ROOT = resolve(args.root ?? join(HERE, '../..'));
 const DIST = join(ROOT, 'dist/libs/angular-ui-kit');
 const TEMPLATE = join(HERE, 'template');
 
-/** Lowest and newest release line of each major the peer range claims. */
+/** Lowest and newest release line of the peer range. */
 const MATRIX = [
-  { name: '21.0', angular: '~21.0.0', typescript: '~5.9.2' },
-  { name: '21', angular: '^21.0.0', typescript: '~5.9.2' },
   { name: '22.0', angular: '~22.0.0', typescript: '~6.0.2' },
   { name: '22', angular: '^22.0.0', typescript: '~6.0.2' },
 ];
@@ -155,7 +152,7 @@ function imagesCarry(html, re, attrs, count) {
 
 /**
  * An attribute with the empty value, in both serialisations of the same DOM:
- * `alt=""` (Angular 22.2's prerender) and a bare `alt` (21.x and 22.0, whose
+ * `alt=""` (Angular 22.2's prerender) and a bare `alt` (22.0, whose
  * critical-CSS pass, Beasties 0.4.2 with dom-serializer 2, writes empty
  * attributes without a value). Browsers parse both as the empty value.
  * A value (`alt="x"`) or a longer name (`data-alt`) doesn't match.
@@ -170,7 +167,7 @@ function emptyAttr(name) {
  */
 const EXPECT_IN_HTML = [
   ['header', /<header[^>]*class="lc-header/],
-  ['primary lg button', /class="btn btn-primary[^"]*btn-lg/],
+  ['primary lg button', /class="btn (?=[^"]*\bbtn-primary\b)[^"]*\bbtn-lg\b/],
   ['markdown link', /<a href="https:\/\/example\.org"/],
   ['table row', /Internet/],
   ['footer', /<footer[^>]*role="contentinfo"/],
@@ -195,18 +192,18 @@ const EXPECT_IN_HTML = [
   // 3.5 (request 001)
   ['app page busy (AS-12)', /<main(?=[^>]*id="shell-main")(?=[^>]*aria-busy="true")[^>]*>/],
   ['app page main focusable for focus after a route change (3.64)', /<main(?=[^>]*id="shell-main")(?=[^>]*tabindex="-1")[^>]*>/],
-  ['inline icon decorated (AS-14)', /<div[^>]*class="icon-container icon-md icon-outline"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*height="24px")(?=[^>]*role="img")[^>]*>/],
+  ['inline icon decorated (AS-14)', /<span[^>]*class="icon-container icon-md icon-outline"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*height="24px")(?=[^>]*role="img")[^>]*>/],
   ['tt: page busy before JS (AS-12)', /<main(?=[^>]*id="tt-main")(?=[^>]*aria-busy="true")[^>]*>/, 'tt/index.html'],
   ['tt: one current sidenav link (AS-16)', oneCurrentSidenavLink, 'tt/index.html'],
   ['tt: logo base path from the primary entry (AS-15)', /<lc-logo[^>]*id="tt-logo"[^]*?src="\/compat-logo\/lifecorner-/, 'tt/index.html'],
   ['tt: every inline icon prerendered (AS-14)', everyInlineIconPrerendered, 'tt/icons/index.html'],
   ['tt: one IconComponent class across entries (AS-15)', /id="tt-primary-icon"[^>]*data-same-class="true"|data-same-class="true"[^>]*id="tt-primary-icon"/, 'tt/icons/index.html'],
-  ['tt: fetched icons stay empty on the server', /<lc-icon[^>]*id="tt-anchor"[^>]*><div[^>]*class="icon-container[^"]*"[^>]*><\/div>/, 'tt/fetched/index.html'],
+  ['tt: fetched icons stay empty on the server', /<lc-icon[^>]*id="tt-anchor"[^>]*><span[^>]*class="icon-container[^"]*"[^>]*><\/span>/, 'tt/fetched/index.html'],
   // 3.5.1: this build keeps Angular's defaults (22: incremental hydration's
-  // event-dispatch script; 21: critical-CSS `onload`); the csp build is below.
+  // event-dispatch script); the csp build is below.
   ["Angular's default inline scripts (not the csp settings)", (html) => html.includes('</html>') && !noInlineScript(html), 'tt/index.html'],
   // 3.6 (request 002), on the home page (probe-36.ts)
-  ['registered glyph, decorated (AS-17)', /<lc-icon[^>]*id="compat-registered"[^>]*><div[^>]*class="icon-container[^"]*\bicon-solid\b[^"]*"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*role="img")(?=[^>]*aria-label="Start")[^>]*><path d="M11\.47 3\.841/],
+  ['registered glyph, decorated (AS-17)', /<lc-icon[^>]*id="compat-registered"[^>]*><span[^>]*class="icon-container[^"]*\bicon-solid\b[^"]*"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*role="img")(?=[^>]*aria-label="Start")[^>]*><path d="M11\.47 3\.841/],
   // (Angular may write a [class] string's classes in another order: lookaheads.)
   ['sidenav placeholder: inert, hidden, the docked rail (AS-18)', /<lc-sidenav-placeholder(?=[^>]*id="compat-sidenav-placeholder")(?=[^>]*aria-hidden="true")(?=[^>]*\binert\b)(?=[^>]*class="[^"]*\blc-sidenav-container--docked\b)[^>]*>[^]*?<div(?=[^>]*class="lc-sidenav(?=[^"]*\blc-sidenav--docked\b)(?=[^"]*\blc-sidenav--open\b)[^"]*")(?=[^>]*style="width: 240px;?")[^>]*>/],
   ['inline link in running text (AS-19)', /<a(?=[^>]*href="\/de\/datenschutz")(?=[^>]*class="[^"]*\bbtn-link\b)(?=[^>]*class="[^"]*\bbtn-inline\b)[^>]*>/],
@@ -239,8 +236,8 @@ const EXPECT_IN_HTML = [
   ['lc-icon: no style attribute, the registered glyph and the plain icon (G-37)', (html) => iconsWithoutStyle(html, 3, ['id="compat-registered"', 'name="check"'])],
   ['tt: lc-icon without style, decorative and labelled (G-37)', (html) => iconsWithoutStyle(html, 2, ['name="clock"', 'name="shield-check"']), 'tt/index.html'],
   ['tt: lc-icon without style, the bundled set (G-37)', (html) => iconsWithoutStyle(html, 101), 'tt/icons/index.html'],
-  ['lc-icon: the size is the class, no inline size (G-37)', /<lc-icon(?=[^>]*\sid="compat-registered")[^>]*><div(?=[^>]*class="[^"]*\bicon-md\b)(?![^>]*\sstyle=)[^>]*><svg(?=[^>]*\swidth="24px")(?=[^>]*\sheight="24px")(?![^>]*\sstyle=)[^>]*>/],
-  ['lc-icon: a custom colour is the svg\'s inline colour, and only there (G-37 control)', /<lc-icon(?=[^>]*\sid="compat-color")(?![^>]*\sstyle=)[^>]*><div(?![^>]*\sstyle=)[^>]*><svg(?=[^>]*\sstyle="color: var\(--color-primary-500\);?")[^>]*>/],
+  ['lc-icon: the size is the class, no inline size (G-37)', /<lc-icon(?=[^>]*\sid="compat-registered")[^>]*><span(?=[^>]*class="[^"]*\bicon-md\b)(?![^>]*\sstyle=)[^>]*><svg(?=[^>]*\swidth="24px")(?=[^>]*\sheight="24px")(?![^>]*\sstyle=)[^>]*>/],
+  ['lc-icon: a custom colour is the svg\'s inline colour, and only there (G-37 control)', /<lc-icon(?=[^>]*\sid="compat-color")(?![^>]*\sstyle=)[^>]*><span(?![^>]*\sstyle=)[^>]*><svg(?=[^>]*\sstyle="color: var\(--lc-mark\);?")[^>]*>/],
   // 3.11.2 (request 012): intrinsic size and lazy loading before JS (probe-3112.ts)
   ['logo: both built-in lockup images 485 × 100 (G-38)', (html) => imagesCarry(html, /<lc-logo(?=[^>]*\sid="compat-logo")[^>]*>[^]*?<\/lc-logo>/, ['width="485"', 'height="100"'], 2)],
   ['header logo: the emblem at md is 48 × 48 (G-38)', (html) => imagesCarry(html, /<a(?=[^>]*class="lc-header__logo")[^>]*>[^]*?<\/a>/, ['width="48"', 'height="48"'])],
@@ -270,7 +267,7 @@ const EXPECT_IN_HTML = [
     return ids.length >= 3 && ids.every((id) => /^\d+(?:-label|-error|-helper)?$/.test(id));
   }],
   ['alert text link in the action slot, styled before JS (G-CF8)', (html) => /<div[^>]*class="lc-alert__action"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sslot="action")(?=[^>]*\shref="mailto:kontakt@beispiel\.example")[^>]*>/.test(html)
-    && /\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\{[^}]*min-height:\s*var\(--size-min-touch-height\)/.test(html)],
+    && /\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\{[^}]*min-height:\s*var\(--lc-touch\)/.test(html)],
   // 3.35 (request 055, 054-n1): an inline button action takes its own row from
   // 16rem to 30rem by a container query in the page CSS, so before JS too
   ['alert inline button band in the page CSS before JS (054-n1)', /@container\s+lc-alert\s*\(\s*16rem\s*<=\s*width\s*<\s*30rem\s*\)\s*\{\s*\.lc-alert:not\(\.lc-alert--actions-stacked\)\s+\.lc-alert__container:has\(\s*>\s*\.lc-alert__action:not\(:empty\)\s*\):not\(:has\(\s*>\s*\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\)\s*\)\s*\{\s*flex-wrap:\s*wrap/],
@@ -280,7 +277,7 @@ const EXPECT_IN_HTML = [
     return /<div(?=[^>]*\srole="grid")(?=[^>]*\saria-label="Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen")[^>]*>/.test(strip)
       && (strip.match(/\srole="gridcell"/g) ?? []).length === 10
       && (strip.match(/\stabindex="0"/g) ?? []).length === 1
-      && /lc-state-strip__mark--error/.test(strip);
+      && /lc-state-strip__mark--danger/.test(strip);
   }],
   ['collapsible card: closed by its input, body hidden (AC-24)', (html) => {
     const card = html.match(/<lc-card[^>]*\sid="compat-card-336"[^]*?<\/lc-card>/)?.[0] ?? '';
@@ -297,7 +294,8 @@ const EXPECT_IN_HTML = [
   }],
   ['table footer row in tfoot, first cell the row header (AC-17)', /<lc-table[^>]*\sid="compat-table-336"[^]*?<\/tbody>(?:<!--[^]*?-->|\s)*<tfoot[^>]*\sclass="lc-table__footer"[^>]*>(?:<!--[^]*?-->|\s)*<tr[^>]*>(?:<!--[^]*?-->|\s)*<th(?=[^>]*\sscope="row")[^>]*>(?:<!--[^]*?-->|\s)*Gesamtkosten Ist/],
   ['header context badge inside the button, in its name (AC-9)', /<lc-header[^>]*\sid="compat-header-336"[^]*?<button(?=[^>]*\sclass="lc-header__context-info lc-header__context-info--badge")(?=[^>]*\saria-label="Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben")[^>]*>[^]*?<lc-badge[^>]*\sclass="lc-header__context-badge"[^>]*>[^]*?Freigegeben[^]*?<\/button>/],
-  ['hero title as h2, inverse-outline link in it (AC-13, AC-27)', /<lc-hero[^>]*\sid="compat-hero-336"[^]*?<h2[^>]*\sclass="hero__title"[^>]*>522\.530,00 €<\/h2>[^]*?<a(?=[^>]*\sid="compat-inverse-outline-336")(?=[^>]*\sclass="btn btn-inverse-outline btn-lg")[^>]*>/],
+  // 4.0: the inverse variants are gone; the band (`lc-band`) turns a plain outline button light by itself.
+  ['hero title as h2, outline link on the band (AC-13, AC-27)', /<lc-hero(?=[^>]*\sid="compat-hero-336")(?=[^>]*\blc-band\b)[^>]*>[^]*?<h2[^>]*\sclass="hero__title"[^>]*>522\.530,00 €<\/h2>[^]*?<a(?=[^>]*\sid="compat-inverse-outline-336")(?=[^>]*\sclass="btn btn-lg btn-outline")[^>]*>/],
   // 3.39 (request 059, AC-17): the prefix ends at its comma, and one space follows it.
   // (3.60, request 083 D-10: the termLines `@for` leaves one empty anchor comment before `</dt>`)
   ['description list: badge value and total with its hidden label (AC-7, AC-11)', (html) => {
@@ -315,7 +313,7 @@ const EXPECT_IN_HTML = [
   ['picture: a light and a dark picture, the dark source first, the size reserved (AC-9b, AC-11)', (html) => {
     const picture = html.match(/<lc-picture[^>]*\sid="compat-picture"[^]*?<\/lc-picture>/)?.[0] ?? '';
     const pictures = picture.match(/<picture[^>]*>[^]*?<\/picture>/g) ?? [];
-    const img = (p) => /<img(?=[^>]*\sclass="lc-picture__img")(?=[^>]*\sloading="lazy")(?=[^>]*\sdecoding="async")(?=[^>]*\swidth="100")(?=[^>]*\sheight="100")(?=[^>]*\salt="Edu")(?=[^>]*\ssrc="\/compat-logo\/lifecorner-emblem\.svg")(?![^>]*\sfetchpriority=)[^>]*>/.test(p);
+    const img = (p) => /<img(?=[^>]*\sclass="lc-picture__img")(?=[^>]*\sloading="lazy")(?=[^>]*\sdecoding="async")(?=[^>]*\swidth="100")(?=[^>]*\sheight="100")(?=[^>]*\salt="Emblem")(?=[^>]*\ssrc="\/compat-logo\/lifecorner-emblem\.svg")(?![^>]*\sfetchpriority=)[^>]*>/.test(p);
     return pictures.length === 2
       && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--light")[^>]*>/.test(pictures[0]) && !/<source/.test(pictures[0]) && img(pictures[0])
       && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^]*?-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/lifecorner-emblem-on-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
@@ -334,29 +332,29 @@ const EXPECT_IN_HTML = [
   }],
   ['area map: the anchor rules in the page CSS (AC-5, AC-9)', /\.lc-area-map__link--1\[_ngcontent-[^\]]*\]\s*\{\s*position-anchor:\s*--lc-area-map-a1;?\s*\}/],
   // 3.42 (request 062, probe-342.ts, AC-24): before JS
-  ['grouped select: the trigger shows the chosen option of the groups (services-prove row 1)', /<div(?=[^>]*\sid="compat-select-342")[^>]*>[^]*?<div(?=[^>]*\srole="combobox")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-select__value"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*>\s*Extern\s*<\/span>/],
-  ['number input: the inline minus glyph in the decrement button (usm-x row 2)', /<div(?=[^>]*\sid="compat-number-342")[^>]*>[^]*?<button(?=[^>]*\sclass="number-input__button number-input__button--decrement")[^>]*>(?:(?!<\/button>)[^])*?<path(?=[^>]*\sd="M19\.5 12h-15")[^>]*>/],
-  ['spinner xs: inline host class and the xs status (usm-x row 5)', /<div(?=[^>]*\sid="compat-spinner-342")[^>]*>[^]*?<lc-spinner(?=[^>]*\sclass="lc-spinner--inline")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bspinner--xs\b)(?=[^>]*\srole="status")[^>]*>/],
+  ['grouped select: the trigger shows the chosen option of the groups', /<div(?=[^>]*\sid="compat-select-342")[^>]*>[^]*?<div(?=[^>]*\srole="combobox")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-select__value"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*>\s*Extern\s*<\/span>/],
+  ['number input: the inline minus glyph in the decrement button', /<div(?=[^>]*\sid="compat-number-342")[^>]*>[^]*?<button(?=[^>]*\sclass="number-input__button number-input__button--decrement")[^>]*>(?:(?!<\/button>)[^])*?<path(?=[^>]*\sd="M19\.5 12h-15")[^>]*>/],
+  ['spinner xs: inline host class and the xs status', /<div(?=[^>]*\sid="compat-spinner-342")[^>]*>[^]*?<lc-spinner(?=[^>]*\sclass="lc-spinner--inline")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bspinner--xs\b)(?=[^>]*\srole="status")[^>]*>/],
   ['disabled checked checkbox: checked and disabled classes and the check path (061-s1)', /<div(?=[^>]*\sid="compat-checkbox-342")[^>]*>[^]*?<label(?=[^>]*\sclass="[^"]*\bcheckbox-checked\b)(?=[^>]*\sclass="[^"]*\bcheckbox-disabled\b)(?![^>]*\sclass="[^"]*\bcheckbox-readonly\b)[^>]*>(?:(?!<\/label>)[^])*?<path(?=[^>]*\sd="M13\.5 4L6 11\.5L2\.5 8")[^>]*>/],
   // 3.43 (request 063, probe-343.ts, AC-33): before JS
-  ['lazy tree row: collapsed row and chevron, no chevron without the field (kosten row 1)', (html) => {
+  ['lazy tree row: collapsed row and chevron, no chevron without the field', (html) => {
     const table = html.match(/<div(?=[^>]*\sid="compat-table-343")[^>]*>([^]*?)<\/table>/)?.[1] ?? '';
     const rows = [...table.matchAll(/<tr(?=[^>]*\srole="row")[^>]*>[^]*?<\/tr>/g)].map(([row]) => row).filter((row) => /\saria-level=/.test(row));
     return rows.length === 2
-      && /^<tr(?=[^>]*\saria-expanded="false")[^>]*>(?:(?!<\/tr>)[^])*?<button(?=[^>]*\sclass="lc-table__chevron-btn")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Aufklappen: IT-Betrieb")[^>]*>/.test(rows[0])
+      && /^<tr(?=[^>]*\saria-expanded="false")[^>]*>(?:(?!<\/tr>)[^])*?<button(?=[^>]*\sclass="lc-table__chevron-btn")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Expand: IT-Betrieb")[^>]*>/.test(rows[0])
       && !/aria-expanded/.test(rows[1]) && !/lc-table__chevron-btn/.test(rows[1]);
   }],
   // Review 063 F1: the one-line field is a block, so the host ends at the field before JS too.
-  ['one-line textarea: rows="1", the one-line class, no footer, a block (usm-x row 6)', (html) => {
+  ['one-line textarea: rows="1", the one-line class, no footer, a block', (html) => {
     const field = html.match(/<div(?=[^>]*\sid="compat-textarea-343")[^>]*>([^]*?)<\/lc-textarea>/)?.[1] ?? '';
     return /<textarea(?=[^>]*\sclass="[^"]*\blc-textarea--one-line\b)(?=[^>]*\srows="1")[^>]*>/.test(field)
       && !/lc-textarea-footer/.test(field)
-      // 3.48 (request 068, usm-x row 61): the floor reads --lc-textarea-min-height over the same 0
+      // 3.48 (request 068): the floor reads --lc-textarea-min-height over the same 0
       && /\.lc-textarea--one-line\[_ngcontent-[^\]]*\]\s*\{\s*min-height:\s*var\(--lc-textarea-min-height,\s*0\);\s*display:\s*block;?\s*\}/.test(html);
   }],
   // 3.44 (request 064, probe-344.ts, AC-29): before JS
-  ['split button: a group of the face and the caret with aria-haspopup and aria-expanded (usm-x row 30)', /<lc-split-button(?=[^>]*\sid="compat-split-344")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\srole="group")(?=[^>]*\sclass="[^"]*\blc-split-button\b)[^>]*>[^]*?<button(?=[^>]*\sclass="[^"]*\bbtn-sm\b)[^>]*>(?:(?!<\/button>)[^])*?Speichern(?:(?!<\/button>)[^])*<\/button>[^]*?<button(?=[^>]*\sclass="[^"]*\blc-split-button__caret\b)(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Weitere Aktionen")[^>]*>/],
-  ['tabs links: role=tab links, the current one aria-selected with its ?tab= href, no kit panel (usm-x row 11)', (html) => {
+  ['split button: a group of the face and the caret with aria-haspopup and aria-expanded', /<lc-split-button(?=[^>]*\sid="compat-split-344")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\srole="group")(?=[^>]*\sclass="[^"]*\blc-split-button\b)[^>]*>[^]*?<button(?=[^>]*\sclass="[^"]*\bbtn-sm\b)[^>]*>(?:(?!<\/button>)[^])*?Speichern(?:(?!<\/button>)[^])*<\/button>[^]*?<button(?=[^>]*\sclass="[^"]*\blc-split-button__caret\b)(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Weitere Aktionen")[^>]*>/],
+  ['tabs links: role=tab links, the current one aria-selected with its ?tab= href, no kit panel', (html) => {
     const tabs = html.match(/<lc-tabs(?=[^>]*\sid="compat-tabs-344")[^>]*>([^]*?)<\/lc-tabs>/)?.[1] ?? '';
     const links = [...tabs.matchAll(/<a(?=[^>]*\srole="tab")[^>]*>/g)].map(([a]) => a);
     return links.length === 2 && !/role="tabpanel"/.test(tabs)
@@ -366,12 +364,12 @@ const EXPECT_IN_HTML = [
       && /\sid="compat-tab-kosten"/.test(links[1]);
   }],
   // 3.45 (request 065, probe-345.ts, AC-13): before JS
-  ['command palette: closed, only its host (usm-x row 34)', /<lc-command-palette(?=[^>]*\sid="compat-palette-345")[^>]*>(?:<!--[^]*?-->|\s)*<\/lc-command-palette>/],
-  ['popover hover + focus: the trigger, no panel, no listener markup (usm-x row 35)', (html) => {
+  ['command palette: closed, only its host', /<lc-command-palette(?=[^>]*\sid="compat-palette-345")[^>]*>(?:<!--[^]*?-->|\s)*<\/lc-command-palette>/],
+  ['popover hover + focus: the trigger, no panel, no listener markup', (html) => {
     const pop = html.match(/<lc-popover(?=[^>]*\sid="compat-popover-345")[^>]*>([^]*?)<\/lc-popover>/)?.[1] ?? '';
     return /<button(?=[^>]*\spopover-trigger)[^>]*>Beziehung<\/button>/.test(pop) && !/role="(?:tooltip|dialog)"/.test(pop) && !/Kostenstelle 4711/.test(pop);
   }],
-  ['timeline selectable: a button per item, one tab stop on the selected, aria-current, no empty title (usm-x row 36)', (html) => {
+  ['timeline selectable: a button per item, one tab stop on the selected, aria-current, no empty title', (html) => {
     const tl = html.match(/<lc-timeline(?=[^>]*\sid="compat-timeline-345")[^>]*>([^]*?)<\/lc-timeline>/)?.[1] ?? '';
     const buttons = [...tl.matchAll(/<button(?=[^>]*\sclass="timeline__button")[^>]*>/g)].map(([b]) => b);
     return buttons.length === 3
@@ -380,7 +378,7 @@ const EXPECT_IN_HTML = [
       && /\saria-label="Automatische Prüfung"/.test(buttons[2])
       && (tl.match(/<h3[^>]*class="timeline__title"/g) ?? []).length === 2;
   }],
-  ['sortable head on an app th: aria-sort, tab stop, hidden state text (usm-x row 33)', (html) => {
+  ['sortable head on an app th: aria-sort, tab stop, hidden state text', (html) => {
     const table = html.match(/<table(?=[^>]*\sid="compat-table-345")[^>]*>([^]*?)<\/table>/)?.[1] ?? '';
     const heads = [...table.matchAll(/<th(?=[^>]*\sclass="[^"]*\blc-sortable-head\b)[^>]*>[^]*?<\/th>/g)].map(([th]) => th);
     return heads.length === 2
@@ -388,7 +386,7 @@ const EXPECT_IN_HTML = [
       && /^<th(?![^>]*\saria-sort=)(?=[^>]*\stabindex="0")(?=[^>]*\blc-sortable-head--end\b)/.test(heads[1]);
   }],
   // 3.46 (request 066, probe-336.ts and probe-346.ts): before JS
-  ['description list: item icon in the value row, decorative, its row rule in the page CSS (kosten row 3, AC-5)', (html) => {
+  ['description list: item icon in the value row, decorative, its row rule in the page CSS (AC-5)', (html) => {
     const dl = html.match(/<lc-description-list[^>]*\sid="compat-dl-336"[^]*?<\/lc-description-list>/)?.[0] ?? '';
     return /<dd[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__icon-row"[^>]*>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="lc-dl__icon")(?=[^>]*\saria-hidden="true")[^>]*>[^]*?<\/lc-icon>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__icon-text"[^>]*>(?:<!--[^]*?-->|\s)*6,7 % über Budget/.test(dl)
       && /\.lc-dl__icon-row\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*inline-flex/.test(html);
@@ -401,7 +399,7 @@ const EXPECT_IN_HTML = [
       && /\.timeline--horizontal\[_ngcontent-[^\]]*\]\s+\.timeline__header\[_ngcontent-[^\]]*\]\s*\{\s*justify-content:\s*center;?\s*\}/.test(html);
   }],
   // 3.47 (request 067, probe-347.ts): before JS
-  ['waterfall long labels from estimated widths: two tspans, the cut label with its title, one line higher (kosten row 6, AC-W4)', (html) => {
+  ['waterfall long labels from estimated widths: two tspans, the cut label with its title, one line higher (AC-W4)', (html) => {
     const wf = html.match(/<div(?=[^>]*\sid="compat-waterfall-347")[^>]*>([^]*?)<\/lc-waterfall-chart>/)?.[1] ?? '';
     const svg = wf.match(/<svg[^>]*>/)?.[0] ?? '';
     return /\sheight="264"/.test(svg) && /\sviewbox="0 0 564 264"/i.test(svg)
@@ -409,12 +407,12 @@ const EXPECT_IN_HTML = [
       && /<text(?=[^>]*\sclass="lc-waterfall-chart__label")[^>]*>(?:<!--[^]*?-->|\s)*<title[^>]*>Nicht eingetreten<\/title>/.test(wf)
       && (wf.match(/<title[^>]*>/g) ?? []).length === 2;
   }],
-  ['number input without steppers: the value box only, no button (kosten row 5)', (html) => {
+  ['number input without steppers: the value box only, no button', (html) => {
     const ni = html.match(/<lc-number-input(?=[^>]*\sid="compat-number-347")[^>]*>([^]*?)<\/lc-number-input>/)?.[1] ?? '';
     return /<div(?=[^>]*\sclass="number-input number-input--lg number-input--no-steppers")[^>]*>/.test(ni)
       && !/<button/.test(ni) && /<input(?=[^>]*\sclass="number-input__input")[^>]*>/.test(ni);
   }],
-  ['sidenav: the top slot, a brand without link, the current item’s groups and a seeded one open, marks (usm-x rows 38–46, AC-S12)', (html) => {
+  ['sidenav: the top slot, a brand without link, the current item’s groups and a seeded one open, marks (AC-S12)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-347")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const open = sn.match(/<button(?=[^>]*\sclass="[^"]*\blc-sidenav__nav-item--parent\b)(?=[^>]*\saria-expanded="true")[^>]*>/g) ?? [];
     return /<div(?=[^>]*\sclass="lc-sidenav__top")[^>]*>(?:<!--[^]*?-->|\s)*<input(?=[^>]*\sid="compat-search-347")[^>]*>/.test(sn)
@@ -427,11 +425,11 @@ const EXPECT_IN_HTML = [
       && /<button(?=[^>]*\sclass="lc-sidenav__action-btn")(?=[^>]*\saria-label="Aktionen für Prüfung")[^>]*>/.test(sn);
   }],
   // 3.48 (request 068, probe-348.ts): before JS
-  ['square avatar: the class on the avatar box (usm-x row 65)', (html) => {
+  ['square avatar: the class on the avatar box', (html) => {
     const av = html.match(/<div(?=[^>]*\sid="compat-avatar-348")[^>]*>([^]*?)<\/lc-avatar>/)?.[1] ?? '';
     return /<div(?=[^>]*\sclass="[^"]*\blc-avatar--square\b)(?=[^>]*\srole="img")[^>]*>/.test(av);
   }],
-  ['actions head named for screen readers only, its width kept (finance-intelligence row 7)', (html) => {
+  ['actions head named for screen readers only, its width kept', (html) => {
     const tb = html.match(/<div(?=[^>]*\sid="compat-table-348")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
     const th = tb.match(/<th(?=[^>]*\sclass="[^"]*\blc-table__actions-cell\b)[^>]*>([^]*?)<\/th>/);
     // review r1 (F-1): the head is the span's containing block before JS too
@@ -444,16 +442,16 @@ const EXPECT_IN_HTML = [
     return /<button(?=[^>]*\saria-label="Aktionen für Eingang")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="true")[^>]*>/.test(sn)
       && /<button(?=[^>]*\saria-label="Aktionen für Entwürfe")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")[^>]*>/.test(sn);
   }],
-  ['tabs: a named list, the hint, a reason tab that takes focus, the panel padding hook (usm-x rows 49, 50, 52, 69)', (html) => {
+  ['tabs: a named list, the hint, a reason tab that takes focus, the panel padding hook', (html) => {
     const tabs = html.match(/<div(?=[^>]*\sid="compat-tabs-348")[^>]*>([^]*?)<\/lc-tabs>/)?.[1] ?? '';
     return /<div(?=[^>]*\srole="tablist")(?=[^>]*\saria-label="Facetten")[^>]*>/.test(tabs)
       && /<span(?=[^>]*\sclass="lc-tabs__hint")[^>]*>12 Status<\/span>/.test(tabs)
       && /<button(?=[^>]*\saria-disabled="true")(?![^>]*\sdisabled(?:=|\s|>))[^>]*>(?:<!--[^]*?-->|\s)*Workflow/.test(tabs)
-      && /padding:\s*var\(--lc-tabs-panel-padding,\s*var\(--lc-density-padding-md,\s*var\(--spacing-4\)\)\)/.test(html);
+      && /padding:\s*var\(--lc-tabs-panel-padding,\s*var\(--lc-card-padding\)\)/.test(html);
   }],
   // 3.50 (request 071, probe-350.ts): the collapsed rail's slot and railItems,
   // the card head that may wrap, the inline menu with a control row, before JS.
-  ['sidenav: the collapsed rail with [sidenav-rail-top] and railItems (usm-x row 74)', (html) => {
+  ['sidenav: the collapsed rail with [sidenav-rail-top] and railItems', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-350")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const nav = sn.match(/<nav(?=[^>]*\sclass="lc-sidenav__nav lc-sidenav__nav--docked lc-sidenav__nav--rail-items")(?=[^>]*\saria-label="Navigation 350")[^>]*>([^]*?)<\/nav>/)?.[1] ?? '';
     return /<aside(?=[^>]*\sclass="[^"]*\blc-sidenav--collapsed\b)[^>]*>/.test(sn)
@@ -462,17 +460,17 @@ const EXPECT_IN_HTML = [
       && /<a(?=[^>]*\sdata-tooltip="Übersicht")(?=[^>]*\shref="\/compat-350\/start")[^>]*>/.test(nav)
       && /<button(?=[^>]*\sdata-tooltip="Stammdaten")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")[^>]*>/.test(nav);
   }],
-  ['card: headerActionWrap is a class and a CSS wrap, before JS (usm-x row 86)', (html) => {
+  ['card: headerActionWrap is a class and a CSS wrap, before JS', (html) => {
     const card = html.match(/<div(?=[^>]*\sid="compat-card-350")[^>]*>([^]*?)<\/lc-card>/)?.[1] ?? '';
     return /<div(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)[^>]*>/.test(card)
       && /<div(?=[^>]*\sclass="card__header-action")[^>]*>(?:<!--[^]*?-->|\s)*<input(?=[^>]*\stype="search")[^>]*>/.test(card)
-      && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-wrap:\s*wrap;\s*row-gap:\s*var\(--spacing-3\);?\s*\}/.test(html)
+      && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-wrap:\s*wrap;\s*row-gap:\s*var\(--lc-space-3\);?\s*\}/.test(html)
       && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header-left(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex:\s*1000000 1 var\(--lc-card-header-title-min,\s*12rem\);?\s*\}/.test(html);
   }],
-  ['menu: the inline panel, its parts and a control row outside role="menu", before JS (usm-x rows 77, 78)', (html) => {
+  ['menu: the inline panel, its parts and a control row outside role="menu", before JS', (html) => {
     const menu = html.match(/<div(?=[^>]*\sid="compat-menu-350")[^>]*>([^]*?)<\/lc-menu>/)?.[1] ?? '';
     const label = menu.match(/<span(?=[^>]*\sclass="lc-menu__control-label")(?=[^>]*\sid="([^"]+)")[^>]*>Dichte<\/span>/);
-    return /<div(?=[^>]*\sclass="lc-menu__dropdown lc-menu__dropdown--inline")[^>]*>/.test(menu)
+    return /<div(?=[^>]*\sclass="[^"]*\blc-menu__dropdown\b)(?=[^>]*\blc-menu__dropdown--inline\b)[^>]*>/.test(menu)
       && !/lc-menu__trigger/.test(menu)
       && /<div(?=[^>]*\srole="menu")(?=[^>]*\saria-label="Konto 350")[^>]*>/.test(menu)
       && (menu.match(/\srole="menu"/g) ?? []).length === 2
@@ -485,7 +483,7 @@ const EXPECT_IN_HTML = [
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-351")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const brand = sn.match(/<a(?=[^>]*\sclass="lc-sidenav__brand")[^>]*>([^]*?)<\/a>/)?.[1] ?? '';
     return /^(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-sidenav__brand-mark")(?=[^>]*\saria-hidden="true")[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\sid="compat-mark-351")[^>]*>/.test(brand)
-      && /<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>USM X<\/span>/.test(brand);
+      && /<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm<\/span>/.test(brand);
   }],
   ['sidenav: an lcSidenavRail template draws the collapsed rail with the server width 56 (backlog 071-n5)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-rail-351")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
@@ -495,11 +493,11 @@ const EXPECT_IN_HTML = [
       && (sn.match(/<nav\b/g) ?? []).length === 1;
   }],
   // 3.54 (request 075, probe-354.ts): focusTitle() client-only, the template-row chevron and the badge icon, before JS.
-  ['card: focusTitle() runs in the browser only; the prerendered title heading has no tabindex (designsprache-2 row 1)', (html) => {
+  ['card: focusTitle() runs in the browser only; the prerendered title heading has no tabindex', (html) => {
     const card = html.match(/<div(?=[^>]*\sid="compat-card-354")[^>]*>([^]*?)<\/lc-card>/)?.[1] ?? '';
     return /<h2(?=[^>]*\sclass="card__title")(?![^>]*\stabindex=)[^>]*>Monatsstand Oktober 2026 freigegeben<\/h2>/.test(card);
   }],
-  ['list: clickable and href lcListItem template rows end with the chevron, a plain row has none (designsprache-2 row 2)', (html) => {
+  ['list: clickable and href lcListItem template rows end with the chevron, a plain row has none', (html) => {
     const list = html.match(/<div(?=[^>]*\sid="compat-list-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
     const links = html.match(/<div(?=[^>]*\sid="compat-links-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
     const chevronAfterTemplate = /<span(?=[^>]*\sclass="compat-own-354")[^>]*>[^<]*<\/span>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/g;
@@ -509,7 +507,7 @@ const EXPECT_IN_HTML = [
       && /<a(?=[^>]*\sclass="[^"]*\blc-list__item--link\b)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="compat-own-354")/.test(links)
       && /\.lc-list__chevron(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-shrink:\s*0;\s*margin-inline-start:\s*auto;/.test(html);
   }],
-  ['description list: badgeIcon draws the icon before the badge word, the badge aligned to the line top (designsprache-2 row 3)', (html) => {
+  ['description list: badgeIcon draws the icon before the badge word, the badge aligned to the line top', (html) => {
     const dl = html.match(/<div(?=[^>]*\sid="compat-dl-354")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
     return /<lc-badge(?=[^>]*\sclass="[^"]*\blc-dl__badge--icon\b)[^>]*>(?:(?!<\/lc-badge>)[^])*?<lc-icon(?=[^>]*\sclass="lc-badge__icon")[^>]*>(?:(?!<\/lc-badge>)[^])*?<span[^>]*\sclass="lc-badge__label"[^>]*>(?:<!--[^]*?-->|\s)*Entwurf/.test(dl)
       && /\.lc-dl__badge--icon(?:\[_ngcontent-[^\]]*\])?\s*\{\s*vertical-align:\s*top;?\s*\}/.test(html);
@@ -547,7 +545,7 @@ const EXPECT_IN_HTML = [
       && /<\/lc-device-frame>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sframe-notes)(?=[^>]*\srole="list")/.test(notes)
       && (notes.match(/<lc-note\b/g) ?? []).length === 2
       && !/<lc-note\b[^>]*\stitle=/.test(notes)
-      && /<div[^>]*\sclass="lc-note"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
+      && /<div(?=[^>]*\sclass="[^"]*\blc-note\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
       && /:has\(\s*>\s*lc-device-frame\.lc-device-frame--sm\s*\)/.test(html);
   }],
   ['steps: an ol role="list" with numbered li, the switch in the CSS before JS (G-OP8)', (html) => {
@@ -557,28 +555,30 @@ const EXPECT_IN_HTML = [
       && !/<button|tabindex=/.test(steps)
       && /--_lc-steps-h:\s*clamp\(\s*0px\s*,\s*\(\s*100cqi\s*-\s*var\(--_lc-steps-breakpoint\)\s*\)\s*\*\s*10000\s*\+\s*10000px\s*,\s*10000px\s*\)/.test(html);
   }],
-  // 3.56 (request 077, probe-356.ts): short labels, the inverse-ghost link and the header's phone and nav rules, before JS.
+  // 3.56 (request 077, probe-356.ts): short labels, the ghost link on the header and the header's phone and nav rules, before JS.
   // (minified or not: the 767.98 / 479.98 queries may also come as range syntax)
   ['short label: both texts in the HTML, the short one aria-hidden, the switch a viewport query (G-OP17, 077 AC-2)', (html) => {
     const header = html.match(/<div(?=[^>]*\sid="compat-header-356")[^>]*>([^]*?)<\/lc-header>/)?.[1] ?? '';
     const pair = (full, short) => new RegExp(`<span class="btn__label"(?:\\s[^>]*)?>(?:<!--[^]*?-->|\\s)*${full}(?:<!--[^]*?-->|\\s)*</span>(?:<!--[^]*?-->|\\s)*<span(?=[^>]*\\sclass="btn__label-short")(?=[^>]*\\saria-hidden="true")[^>]*>${short}</span>`);
     const button = html.match(/<lc-button(?=[^>]*\sid="compat-button-356")[^>]*>([^]*?)<\/lc-button>/)?.[1] ?? '';
-    return /<a(?=[^>]*\shreflang="en")(?=[^>]*\saria-label="Open this page in English, EN")(?=[^>]*\sclass="btn btn-inverse-ghost btn-lg")[^>]*>/.test(header)
+    return /<a(?=[^>]*\shreflang="en")(?=[^>]*\saria-label="Open this page in English, EN")(?=[^>]*\sclass="btn btn-ghost btn-lg")[^>]*>/.test(header)
       && pair('English', 'EN').test(header)
       && pair('Auf die Warteliste', 'Warteliste').test(header)
-      && /<button(?=[^>]*\sclass="btn btn-secondary btn-md")[^>]*>/.test(button) && pair('Anfrage senden', 'Senden').test(button)
+      && /<button(?=[^>]*\sclass="[^"]*\bbtn-secondary\b)(?=[^>]*\sclass="[^"]*\bbtn-md\b)[^>]*>/.test(button) && pair('Anfrage senden', 'Senden').test(button)
       && /\.btn__label-short\s*\{\s*display:\s*none;?\s*\}/.test(html)
       && /@media\s*\(\s*(?:max-width:\s*767\.98px|width\s*<=?\s*76[78](?:\.98)?px)\s*\)\s*\{\s*\.btn\s*>\s*\.btn__label-short\s*\{\s*display:\s*inline;?\s*\}\s*\.btn\s*>\s*\.btn__label\s*\{\s*position:\s*absolute;/.test(html);
   }],
-  ['inverse-ghost and the header phone end slot and nav hook rules before JS (G-OP19, G-OP22, 077 AC-27)', (html) =>
-    /\.btn-inverse-ghost\s*\{\s*background-color:\s*(?:transparent|#0000(?:0000)?);\s*color:\s*var\(--color-neutral-white\);?\s*\}/.test(html)
-      && /@media\s*\(\s*(?:max-width:\s*479\.98px|width\s*<=?\s*4(?:79\.98|80)px)\s*\)\s*\{\s*\.lc-header:has\(\s*>\s*\.lc-header__end\s*>\s*\[slot=['"]?end['"]?\]\s*\)\s*\{\s*--_lc-header-gap:\s*var\(--spacing-2\);?\s*\}/.test(html)
-      && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-x,\s*var\(--spacing-3\)\)/.test(html)
-      && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-x:\s*var\(--spacing-2\);?")[^>]*>/.test(html)],
-  // 3.57 (request 078, probe-357.ts, AC-9): custom logo sizes in the prerendered HTML (life-os T026).
+  // 4.0: the inverse variants are gone. A band (`lc-band`) sets the light ink and the dark scheme
+  // itself, so a plain ghost button on it is light before JS (no `btn-inverse-ghost` rule).
+  ['band ground: light ink and dark scheme before JS, no inverse variant (G-OP19, G-OP22, 077 AC-27)', (html) =>
+    /\.lc-band\{color:var\(--lc-ink\);color-scheme:dark/.test(html)
+      && /@media\s*\(\s*(?:max-width:\s*479\.98px|width\s*<=?\s*4(?:79\.98|80)px)\s*\)\s*\{\s*\.lc-header:has\(\s*>\s*\.lc-header__end\s*>\s*\[slot=['"]?end['"]?\]\s*\)\s*\{\s*--_lc-header-gap:\s*var\(--lc-space-2\);?\s*\}/.test(html)
+      && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-x,\s*var\(--lc-space-3\)\)/.test(html)
+      && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-x:\s*var\(--lc-space-2\);?")[^>]*>/.test(html)],
+  // 3.57 (request 078, probe-357.ts, AC-9): custom logo sizes in the prerendered HTML.
   ['header logo: your own emblem files carry their 100 × 100 before JS (built-in sm would be 32; T026)', (html) => imagesCarry(html, /<lc-header(?=[^>]*\sid="compat-header-357")[^>]*>[^]*?<\/lc-header>/, ['width="100"', 'height="100"'], 2)],
   ['sidenav: the natural brand image carries its 485 × 100 before JS (T026)', (html) => imagesCarry(html, /<lc-sidenav(?=[^>]*\sid="compat-sidenav-357")[^>]*>[^]*?<\/lc-sidenav>/, ['class="lc-sidenav__brand-logo"', 'width="485"', 'height="100"'], 1)],
-  // 3.58 (request 079, probe-358.ts, AC-15): a row action loading on first render (finance-intelligence quellen row 1).
+  // 3.58 (request 079, probe-358.ts, AC-15): a row action loading on first render.
   ['table: a loading row action is busy before JS, focusable, content kept under the spinner (quellen row 1)', (html) => {
     const table = html.match(/<div(?=[^>]*\sid="compat-table-358")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
     const button = (name) => table.match(new RegExp(`<button(?=[^>]*\\saria-label="Hochladen: ${name}")[^>]*>`))?.[0] ?? '';
@@ -589,7 +589,7 @@ const EXPECT_IN_HTML = [
       && /\saria-busy="false"/.test(ist) && !/\bbtn-loading\b/.test(ist)
       && /\.lc-table__actions\[_ngcontent-[^\]]*\]\s*\.btn\.btn-loading\s*>\s*\.loading-spinner\s*\{\s*position:\s*absolute;\s*inset:\s*0;\s*margin:\s*auto;?\s*\}/.test(html);
   }],
-  // 3.59 (request 082, probe-359.ts, AC-7): lc-footer layout="row" before JS (life-os kit-gap-footer-row).
+  // 3.59 (request 082, probe-359.ts, AC-7): lc-footer layout="row" before JS.
   ['footer row: row classes and the row rule before JS (kit-gap-footer-row)', (html) => {
     const footer = html.match(/<div(?=[^>]*\sid="compat-footer-359")[^>]*>([^]*?)<\/lc-footer>/)?.[1] ?? '';
     return /<footer(?=[^>]*\sclass="[^"]*\bfooter--row\b)(?=[^>]*\sclass="[^"]*\bfooter--dark\b)(?![^>]*\bfooter--compact\b)[^>]*>/.test(footer)
@@ -603,28 +603,29 @@ const EXPECT_IN_HTML = [
     /<nav(?=[^>]*\sclass="lc-header__nav lc-header__nav--inline")(?=[^>]*aria-label="Hauptnavigation")[^>]*>[^]*?<div[^>]*class="lc-header__end"[^]*?<nav(?=[^>]*\sclass="lc-header__nav lc-header__nav--row")(?=[^>]*aria-label="Hauptnavigation")[^>]*>[^]*?aria-current="page"/.test(html)
       && /\.lc-header__nav--row\s*\{\s*display:\s*none;?\s*\}/.test(html)
       && /\.lc-header--has-nav\s+\.lc-header__nav--inline\s*\{\s*display:\s*none;?\s*\}/.test(html)],
-  // 3.59 (request 082, probe-359.ts, AC-19): the surface ring of a button on a white card in an lc-hero (080-s3), CSS only.
-  ['hero: a button on a [hero-surface] card and the surface ring rule before JS (080-s3)', (html) =>
-    /<div(?=[^>]*\shero-surface)[^>]*>(?:<!--[^]*?-->|\s)*<lc-button[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-primary\b)/.test(html.match(/<div(?=[^>]*\sid="compat-hero-359")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '')
-      && /\[hero-surface\][^{}]*\)\s*\.btn:not\([^{}]*:focus-visible[^{}]*\{\s*outline-color:\s*#111827;\s*box-shadow:\s*0 0 0 3px var\(--color-neutral-white\);?\s*\}/.test(html)],
-  // 3.59 (request 082 G, probe-359.ts, AC-23, AC-25): lc-disclosure is a native
+  // 3.59 (request 082, probe-359.ts, AC-19): a button on a white card in an lc-hero (080-s3). 4.0: no
+  // `[hero-surface]` and no ring rule; the card is `.lc-surface` and the band's reset gives it the page roles.
+  ['hero: a button on a lc-surface card in the band, the surface reset rule before JS (080-s3)', (html) =>
+    /<div(?=[^>]*\sclass="[^"]*\blc-surface\b)[^>]*>(?:<!--[^]*?-->|\s)*<lc-button[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-primary\b)/.test(html.match(/<div(?=[^>]*\sid="compat-hero-359")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '')
+      && /:is\([^{}]*\.lc-band\)\s*\.lc-surface,\.lc-band :is\(lc-card,lc-next-step-card\)\s*\{\s*color:\s*var\(--lc-ink\);\s*color-scheme:\s*var\(--_lc-scheme\)/.test(html)],
+  // 3.59 (request 082 G, probe-359.ts, AC-23, AC-25): lc-accordion is a native
   // details/summary in the HTML, the question an h3 inside the summary, the
   // second item open, no ARIA state to update, and the rules before JS.
-  ['disclosure: details/summary with an h3, the second open, no aria-expanded, the rules before JS (G-OP28)', (html) => {
-    const d = html.match(/<div(?=[^>]*\sid="compat-disclosure-359")[^>]*>([^]*?)<\/lc-disclosure-group>/)?.[1] ?? '';
+  ['accordion: native details/summary with an h3, the second open, no aria-expanded, the rules before JS (G-OP28)', (html) => {
+    const d = html.match(/<div(?=[^>]*\sid="compat-disclosure-359")[^>]*>([^]*?)<\/lc-accordion-group>/)?.[1] ?? '';
     const items = d.match(/<details[^>]*>/g) ?? [];
     return items.length === 2
-      && items.every((t) => /^<details(?=[^>]*\sclass="lc-disclosure\b[^"]*\blc-disclosure--grouped\b)/.test(t))
-      // the latest 22 writes open="", 21.0, 21 and 22.0 a bare open (CI on a399dd4)
+      && items.every((t) => /^<details(?=[^>]*\sclass="lc-accordion\b[^"]*\blc-accordion--grouped\b)/.test(t))
+      // the latest 22 writes open="", 22.0 a bare open
       && !/\sopen(?:="")?(?=[\s>])/.test(items[0]) && /\sopen(?:="")?(?=[\s>])/.test(items[1])
-      && (d.match(/<summary[^>]*\sclass="lc-disclosure__summary"[^>]*>(?:<!--[^]*?-->|\s)*<h3[^>]*\sclass="lc-disclosure__heading"[^>]*>/g) ?? []).length === 2
-      && /Wer kann meine Daten sehen\?<\/h3>/.test(d)
+      && (d.match(/<summary[^>]*\sclass="lc-accordion__header"[^>]*>(?:<!--[^]*?-->|\s)*<h3[^>]*\sclass="lc-accordion__heading"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-accordion__title"[^>]*>/g) ?? []).length === 2
+      && /Wer kann meine Daten sehen\?<\/span>(?:<!--[^]*?-->|\s)*<\/h3>/.test(d)
       && !/aria-expanded|aria-controls/.test(d)
-      && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*block;/.test(html)
-      && /\.lc-disclosure__summary\[_ngcontent-[^\]]*\]::-webkit-details-marker\s*\{\s*display:\s*none;?\s*\}/.test(html);
+      && /\.lc-accordion__header\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*(?:block|flex);/.test(html)
+      && /\.lc-accordion__header\[_ngcontent-[^\]]*\]::-webkit-details-marker\s*\{\s*display:\s*none;?\s*\}/.test(html);
   }],
   // 3.60 (request 083, probe-360.ts, AC-26): fullWidth="mobile" on both button forms,
-  // the class and its media rule before JS (life-os G-WP1, AC-21).
+  // the class and its media rule before JS (AC-21).
   ['button fullWidth="mobile": the class on lc-button and a[lcButton], the 480 px media rule before JS (G-WP1)', (html) => {
     const b = html.match(/<div(?=[^>]*\sid="compat-button-360")[^>]*>([^]*?)<\/div>/)?.[1] ?? '';
     return /<button(?=[^>]*\sclass="[^"]*\bbtn-full-width-mobile\b)(?![^>]*\bbtn-full-width\b(?!-))[^>]*>/.test(b)
@@ -656,7 +657,8 @@ const EXPECT_IN_HTML = [
   // head wraps from 125 % text: the registered switch, its value on `body`, and the card's style query.
   ['large text: capped padding tokens and soft card below 481 px, the enlarged-text switch and the card head query before JS (G-WP6, G-WP7)', (html) => {
     const phone = String.raw`@media\s*\(\s*(?:max-width:\s*480\.98px|width\s*<=?\s*480\.98px|width\s*<\s*481px)\s*\)\s*\{\s*`;
-    return new RegExp(String.raw`${phone}:root\s*\{[^}]*--lc-density-padding-md:\s*min\(1rem,\s*16px\);[^}]*--lc-density-padding-lg:\s*min\(1\.5rem,\s*24px\)`).test(html)
+    // 4.0: the caps sit on the components that take a card padding (no `:root` cap any more).
+    return new RegExp(String.raw`${phone}\.lc-page-header--size-compact,\.lc-page-header--size-secondary\s*\{\s*--lc-card-padding:\s*min\(\.75rem,\s*12px\)`).test(html)
       && new RegExp(String.raw`${phone}\.lc-next-step-card--soft\[_ngcontent-[^\]]*\]\s*\{\s*padding:\s*min\(1\.5rem,\s*24px\)`).test(html)
       && /@property\s+--_lc-text-enlarged\s*\{\s*syntax:\s*(["'])<length>\1;\s*inherits:\s*true;\s*initial-value:\s*0(?:px)?;?\s*\}/.test(html)
       && /\bbody\s*\{[^}]*--_lc-text-enlarged:\s*clamp\(0px,\s*\(1rem - 20px\)\s*\*\s*1000\s*\+\s*1px,\s*1px\)/.test(html)
@@ -680,7 +682,7 @@ const EXPECT_IN_HTML = [
     const t = html.match(/<div(?=[^>]*\sid="compat-table-361")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
     return (t.match(/<tr[^>]*\saria-current="true"[^>]*>/g) ?? []).length === 1
       && /<tr[^>]*\saria-current="true"[^>]*>[^]*?Juni/.test(t)
-      && /tr\[aria-current=(["']?)true\1\][^{>]*>\s*(?:\[_ngcontent-[^\]]*\])?:first-child[^{]*\{\s*box-shadow:\s*inset 3px 0 0 var\(--color-primary-600\)/.test(html);
+      && /tr\[aria-current=(["']?)true\1\][^{>]*>\s*(?:\[_ngcontent-[^\]]*\])?:first-child[^{]*\{\s*box-shadow:\s*inset 3px 0 0 var\(--lc-mark\)/.test(html);
   }],
   ['app page asideFill: the class with a named aside and its sticky rule before JS (agent window)', (html) =>
     /<lc-app-page(?=[^>]*\sid="compat-page-361")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--aside-fill\b)[^>]*>/.test(html)
@@ -702,8 +704,8 @@ const EXPECT_IN_HTML = [
   }],
   ['alert surface="solid": the host class and the opaque layer and shadow rules before JS (fragen row 10)', (html) =>
     /<div(?=[^>]*\sid="compat-alert-362")[^>]*>(?:<!--[^]*?-->|\s)*<lc-alert(?=[^>]*\sclass="[^"]*\blc-alert--solid\b)[^>]*>/.test(html)
-      && /\.lc-alert--solid\s*\{\s*box-shadow:\s*var\(--lc-alert-shadow,\s*var\(--shadow-floating-bar\)\)/.test(html)
-      && /\.lc-alert--solid\.lc-alert--info\s*\{\s*background-color:\s*var\(--color-floating-bar-surface/.test(html)],
+      // 4.0: one solid rule for every tone: the opaque surface, the floating shadow.
+      && /\.lc-alert--solid\{background-color:var\(--lc-surface\);[^}]*box-shadow:\s*var\(--lc-alert-shadow,\s*var\(--lc-shadow-float\)\)/.test(html)],
   ['description list iconLabel: role="img" named by the label on the lc-icon, not hidden; without it aria-hidden (fragen row 14)', (html) => {
     const d = html.match(/<div(?=[^>]*\sid="compat-dl-362")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
     const icons = d.match(/<lc-icon(?=[^>]*\sclass="[^"]*\blc-dl__icon\b)[^>]*>/g) ?? [];
@@ -729,7 +731,7 @@ const EXPECT_IN_HTML = [
     return (s.match(/aria-current="step"/g) ?? []).length === 1
       && /<li(?=[^>]*\saria-current="step")[^>]*>[^]*?Lesen/.test(s)
       && /Wählen<\/span>(?:<!--[^]*?-->|\s)*<span[^>]*class="lc-pipeline__sr-only"[^>]*>, erledigt<\/span>/.test(s)
-      && /\.lc-pipeline--progress[^{]*\.lc-pipeline__step--current[^{]*\.lc-pipeline__label[^{]*\{\s*font-weight:\s*var\(--font-weight-semibold\)/.test(html);
+      && /\.lc-pipeline--progress[^{]*\.lc-pipeline__step--current[^{]*\.lc-pipeline__label[^{]*\{\s*font-weight:\s*var\(--lc-font-weight-semibold\)/.test(html);
   }],
   // 3.64 (request 089, probe-364.ts, AC-13, AC-15): in the server HTML, before JS.
   ['button hitArea="touch": btn-hit-touch on the inner <button> and on <a lcButton>, not with "visual", the 1023.98 px rule in the CSS', (html) => {
@@ -786,24 +788,26 @@ const EXPECT_IN_HTML = [
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],
-  ['icon size hook: the glyph at size sm, 18 px from a class, no style (usm-x row 18)', (html) => /<div(?=[^>]*\sid="compat-icon-343")[^>]*>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="compat-dense-icon")(?![^>]*\sstyle=)[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bicon-sm\b)[^>]*><svg(?=[^>]*\swidth="20px")[^>]*>/.test(html)
+  ['icon size hook: the glyph at size sm, 18 px from a class, no style', (html) => /<div(?=[^>]*\sid="compat-icon-343")[^>]*>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="compat-dense-icon")(?![^>]*\sstyle=)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="[^"]*\bicon-sm\b)[^>]*><svg(?=[^>]*\swidth="20px")[^>]*>/.test(html)
     && /\.compat-dense-icon\[_ngcontent-[^\]]*\]\s*\{\s*--lc-icon-size:\s*18px;?\s*\}/.test(html)
     && /@property\s+--lc-icon-size\s*\{\s*syntax:\s*"\*";\s*inherits:\s*false;?\s*\}/.test(html)
     && /\.icon-sm\[_ngcontent-[^\]]*\]\s*\{\s*width:\s*var\(--_lc-icon-size,\s*20px\)/.test(html)],
-  // 3.13 (request 017): the inverse link in the hero band and its rule before JS
-  // (G-WL1, probe-313.ts); lc-input's error state is `input-invalid` (G-WL3, probe-312.ts)
-  ['inverse link in the hero band, class before JS (G-WL1)', /<lc-hero(?=[^>]*\sid="compat-band")[^>]*>[^]*?<a(?=[^>]*\sid="compat-inverse")(?=[^>]*\shref="#warteliste")(?=[^>]*\sclass="btn btn-inverse btn-lg")[^>]*>(?:<!--[^]*?-->|\s)*Trag dich jetzt in die Warteliste ein/],
-  ['inverse rule in the page CSS (G-WL1)', /\.btn-inverse\s*\{[^}]*background-color:\s*var\(--color-neutral-white\)/],
+  // 3.13 (request 017): the link in the hero band before JS (4.0: a plain primary button on the band,
+  // no inverse variant); lc-input's error state is `input-invalid` (G-WL3, probe-312.ts)
+  ['primary link in the hero band, class before JS (G-WL1)', /<lc-hero(?=[^>]*\sid="compat-band")[^>]*>[^]*?<a(?=[^>]*\sid="compat-inverse")(?=[^>]*\shref="#warteliste")(?=[^>]*\sclass="btn btn-lg btn-primary")[^>]*>(?:<!--[^]*?-->|\s)*Trag dich jetzt in die Warteliste ein/],
+  // 4.0: no inverse variant; the band sets the fill (white) and the ink of its buttons itself.
+  ['band rule in the page CSS: the fill and the ink of its buttons (G-WL1)', /\.lc-band\{[^}]*--lc-fill:\s*#ffffff[^}]*--lc-on-fill:\s*var\(--lc-band-1\)/],
   ['lc-input error state is input-invalid, not input-error (G-WL3)', (html) => /<div[^>]*\sclass="input-container[^"]*\binput-invalid\b[^"]*"/.test(html)
     && !/<div[^>]*\sclass="input-container[^"]*\binput-error\b/.test(html)
     && /<p(?=[^>]*\sid="contact-email-error")(?=[^>]*\sclass="input-error")[^>]*>/.test(html)],
   // 3.14 (request 019, probe-314.ts): the sidebar-first shell, the sidenav's
-  // text brand as a plain link and a rising cost in the negative colour, before JS
+  // text brand as a plain link and a rising cost in the danger tone, before JS
   ['full-height nav: class and grid in the page before JS (G1)', (html) => /<lc-app-shell(?=[^>]*\sid="compat-shell-314")[^>]*>\s*<div[^>]*\sclass="lc-app-shell lc-app-shell--nav-full-height"/.test(html)
     && /grid-template-areas:\s*"nav header"\s*"nav body"\s*"end end"/.test(html)],
-  ['sidenav text brand: one plain link home, tile hidden, name as text (G2)', /<a(?=[^>]*\sclass="lc-sidenav__brand")(?=[^>]*\shref="\/")(?=[^>]*\saria-label="Finance Intelligence – Startseite")[^>]*>(?:(?!<\/a>)[^])*?<span(?=[^>]*\sclass="lc-sidenav__brand-tile")(?=[^>]*\saria-hidden="true")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Finance Intelligence<\/span>/],
+  ['sidenav text brand: one plain link home, tile hidden, name as text (G2)', /<a(?=[^>]*\sclass="lc-sidenav__brand")(?=[^>]*\shref="\/")(?=[^>]*\saria-label="Farnholm Budget – Startseite")[^>]*>(?:(?!<\/a>)[^])*?<span(?=[^>]*\sclass="lc-sidenav__brand-tile")(?=[^>]*\saria-hidden="true")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm Budget<\/span>/],
   // The hidden text follows the change without a space (review r1 N2: "+3,1 % , gestiegen").
-  ['stat-trend sentiment: negative class and the hidden text (G4)', /<span(?=[^>]*\sclass="lc-stat-trend__change lc-stat-trend__change--negative")[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-stat-trend__icon")(?=[^>]*\saria-hidden="true")[^>]*>↑<\/span>(?:<!--[^]*?-->|[^<])*\+3,1 %(?:<!--[^]*?-->)*<span[^>]*\sclass="lc-stat-trend__sr-only"[^>]*>, gestiegen, ungünstig<\/span>/],
+  // 4.0: `sentiment` is `tone`; a rise that is bad is the `danger` tone.
+  ['stat-trend tone: danger class and the hidden text (G4)', /<span(?=[^>]*\sclass="lc-stat-trend__change lc-stat-trend__change--danger")[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-stat-trend__icon")(?=[^>]*\saria-hidden="true")[^>]*>↑<\/span>(?:<!--[^]*?-->|[^<])*\+3,1 %(?:<!--[^]*?-->)*<span[^>]*\sclass="lc-stat-trend__sr-only"[^>]*>, gestiegen, ungünstig<\/span>/],
   // 3.22.1 (request 031, gap file cockpit-2026-11-01 row 2): a space between label and value
   // and between value and change in the server HTML, so the text reads "Kosten (Monat) 48,2 Mio. €"
   ['stat-trend: label, value and change separated by a space (WCAG 2.5.3)', /Kosten \(Monat\)<\/span>(?:<!--[^]*?-->)*<\/div> <div[^>]*\sclass="lc-stat-trend__row"[^>]*><span[^>]*>48,2 Mio\. €<\/span>(?:<!--[^]*?-->)* <span[^>]*\sclass="lc-stat-trend__change/],
@@ -885,7 +889,7 @@ const EXPECT_IN_HTML = [
   // the placeholder (BA-6, 030 AC-6).
   ['search input: the magnifier prerendered, not the placeholder (BA-6, 030 AC-6)', (html) => {
     const icon = html.match(/<lc-search-input(?=[^>]*\sid="compat-search-322")[^>]*>(?:(?!<\/lc-search-input>)[^])*?<lc-icon(?=[^>]*\sclass="[^"]*\bsearch-input__icon\b)[^>]*>(?:(?!<\/lc-icon>)[^])*<\/lc-icon>/)?.[0] ?? '';
-    return /<div[^>]*\sclass="icon-container[^"]*"[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\saria-hidden="true")(?=[^>]*\swidth="24px")[^>]*>(?:<!--[^]*?-->|\s)*<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/.test(icon)
+    return /<span[^>]*\sclass="icon-container[^"]*"[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\saria-hidden="true")(?=[^>]*\swidth="24px")[^>]*>(?:<!--[^]*?-->|\s)*<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/.test(icon)
       && !/<rect\b|<text\b/.test(icon);
   }],
   // 3.23 (request 035, home.html): the flush form's class is in the server
@@ -974,7 +978,7 @@ const EXPECT_IN_HTML = [
       && /<div(?=[^>]*\sid="compat-wide-328")(?=[^>]*\spage-wide)[^>]*>/.test(wide)
       && /@media\s*\(min-width:\s*1280px\)\s*\{\s*\[_nghost-[^\]]*\]\s+\.lc-app-page--wide\s*>\s*\.lc-app-page__main\s*>\s*\.lc-app-page__content\s*>\s*\[page-wide\]\s*\{[^}]*width:\s*min\(\s*var\(--_lc-app-page-wide-max,\s*928px\)\s*,\s*100%\s*\+\s*var\(--_aside-width\)\s*\)/.test(html);
   }],
-  // 3.29 (request 046, life-os CC-2, probe-329.ts): an equal-footer card has
+  // 3.29 (request 046, probe-329.ts): an equal-footer card has
   // its host class, its footer and both answers in the server HTML, and the
   // page's inlined CSS holds the size container and the 30rem container
   // query, so the answers share the row at equal width before JS (046 AC-31).
@@ -991,7 +995,7 @@ const EXPECT_IN_HTML = [
   // 3.30 (request 047, regeln rows 6 and 7, probe-330.ts): the datepicker's
   // label is a <label for> of its field, which then has no aria-label (the
   // label wins over ariaLabel), and the lg combobox renders its frame and
-  // label with the 44 px input rule in the page's CSS before JS (047 AC-12).
+  // label with the height of its size in the page's CSS before JS (047 AC-12).
   ['datepicker label and lg combobox frame before JS (regeln rows 6, 7; 047 AC-12)', (html) => {
     const dp = html.match(/<lc-datepicker(?=[^>]*\sid="compat-dp-330")[^>]*>(?:(?!<\/lc-datepicker>)[^])*<\/lc-datepicker>/)?.[0] ?? '';
     const cb = html.match(/<lc-combobox(?=[^>]*\sid="compat-cb-330")[^>]*>(?:(?!<\/lc-combobox>)[^])*<\/lc-combobox>/)?.[0] ?? '';
@@ -1001,7 +1005,7 @@ const EXPECT_IN_HTML = [
       && /class="lc-combobox lc-combobox--lg/.test(cb)
       && /class="lc-combobox__input-wrapper"/.test(cb)
       && /<label[^>]*\sfor="lc-combobox-[0-9]+"[^>]*>\s*Konto\s*<\/label>/.test(cb)
-      && /\.lc-combobox--lg\[_ngcontent-[^\]]*\]\s+\.lc-combobox__input\[_ngcontent-[^\]]*\]\s*\{[^}]*height:\s*2\.75rem;\s*margin-block:\s*-0?\.25rem/.test(html);
+      && /\.lc-combobox--lg\[_ngcontent-[^\]]*\]\s*\{[^}]*--_height:\s*var\(--lc-control-height-lg\)/.test(html);
   }],
   // 3.31 (request 050, stammdaten-2026-11-05 rows 1–2): the badge text is in the
   // server HTML: the bottom nav's "Mehr" link (home.html, `moreBadge`) carries
@@ -1035,7 +1039,7 @@ const EXPECT_IN_HTML = [
 ];
 
 /**
- * The entry that is built once more with the `csp` configuration (life-os's
+ * The entry that is built once more with the `csp` configuration (an app's
  * settings) for check-trusted-types.mjs; `withNoIncrementalHydration` needs 22.
  */
 const CSP_ENTRY = '22';

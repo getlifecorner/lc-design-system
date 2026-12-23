@@ -35,7 +35,7 @@ import { F1_ICON_NAMES, F1_NAV, F1_BOTTOM_NAV } from './f1-page';
         }
       </div>
       <lc-app-page>
-        <lc-alert variant="info" title="Hinweis" [dismissible]="true">Text</lc-alert>
+        <lc-alert tone="info" title="Hinweis" [dismissible]="true">Text</lc-alert>
         <lc-next-step-card cardTitle="Nächster Schritt" message="Weiter" primaryLabel="Los" />
         <lc-button variant="primary">Speichern</lc-button>
         @for (name of icons; track name) {

@@ -5,7 +5,7 @@
  * the script serves the static Storybook build itself and drives Playwright's
  * cached chrome-headless-shell over the DevTools protocol (Node's built-in
  * WebSocket). Animations are off (prefers-reduced-motion), so shots are stable;
- * the page is painted in `--color-background`, as an app would. A shot is taken
+ * the page is painted in `--lc-sheet`, as an app would. A shot is taken
  * when Storybook has finished the story, the end of its `play` included; a `play`
  * that throws is an error (request 090, story-state.mjs). The blinking text caret
  * is hidden.
@@ -305,7 +305,7 @@ async function waitForStory(story) {
     if (state === 'ready') {
       // Storybook leaves the page transparent (white in a shot); an app paints it in the theme's background.
       // The text caret blinks, so a focused field would differ from shot to shot: hidden.
-      await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>html { background: var(--color-background); } * { caret-color: transparent !important; }</style>')`);
+      await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>html { background: var(--lc-sheet); } * { caret-color: transparent !important; }</style>')`);
       await evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))');
       await new Promise((r) => setTimeout(r, 300));
       return;

@@ -6,9 +6,9 @@ import { TextareaComponent } from '@lifecorner/angular-ui-kit/textarea';
 
 /**
  * 3.43 (request 063, AC-33), rendered on the server: a lazy tree row
- * (`hasChildrenKey`, kosten row 1) with its collapsed chevron, a one-line
- * textarea without a footer (usm-x row 6) and an icon drawn at 18 px through
- * `--lc-icon-size` from a class (usm-x row 18; no style attribute).
+ * (`hasChildrenKey`) with its collapsed chevron, a one-line
+ * textarea without a footer and an icon drawn at 18 px through
+ * `--lc-icon-size` from a class (no style attribute).
  * Secondary entries only.
  */
 @Component({

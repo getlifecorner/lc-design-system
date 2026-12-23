@@ -103,7 +103,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
       <lc-pipeline [steps]="phases()" [statusLabels]="statusLabels()" />
 
       <lc-tabs [ariaLabel]="name()" [(selectedIndex)]="tab">
-        <lc-tab [label]="t().detail.tabs.overview">
+        <lc-tab [label]="t().detail.tabs.overview" [accent]="1">
           <div class="demo-tab">
             <lc-description-list [items]="facts()" />
             <lc-markdown [content]="about()" />
@@ -126,7 +126,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
             <lc-copy-field [label]="t().detail.copyLabel" [value]="link()" [copyLabel]="kit().copy.copy" [copiedLabel]="kit().copy.copied" [copiedAnnouncement]="kit().copy.announcement" />
           </div>
         </lc-tab>
-        <lc-tab [label]="t().detail.tabs.plan">
+        <lc-tab [label]="t().detail.tabs.plan" [accent]="2">
           <div class="demo-tab">
             <h2 class="demo-h2">{{ t().detail.gantt }}</h2>
             <lc-gantt-chart [tasks]="schedule()" [locale]="lang.locale()" [labelsHeader]="t().detail.gantt" />
@@ -145,7 +145,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
             />
           </div>
         </lc-tab>
-        <lc-tab [label]="t().detail.tabs.files">
+        <lc-tab [label]="t().detail.tabs.files" [accent]="3">
           <div class="demo-tab">
             <lc-file-upload
               [multiple]="true"
@@ -202,7 +202,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
             <lc-diff-viewer [oldText]="planV2()" [newText]="planV3()" [oldLabel]="t().detail.oldLabel" [newLabel]="t().detail.newLabel" mode="inline" />
           </div>
         </lc-tab>
-        <lc-tab [label]="t().detail.tabs.activity">
+        <lc-tab [label]="t().detail.tabs.activity" [accent]="4">
           <div class="demo-tab">
             <lc-timeline [items]="timeline()" [headingLevel]="3" />
             <h2 class="demo-h2">{{ t().detail.log }}</h2>
@@ -228,7 +228,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
             />
           </div>
         </lc-tab>
-        <lc-tab [label]="t().detail.tabs.team">
+        <lc-tab [label]="t().detail.tabs.team" [accent]="5">
           <div class="demo-tab">
             <h2 class="demo-h2">{{ t().detail.team }}</h2>
             <div class="demo-row">

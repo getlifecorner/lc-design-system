@@ -8,8 +8,8 @@ import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 /**
  * 3.42 (request 062, AC-24), rendered on the server: a grouped lc-select with
  * a value (the panel is an overlay and never prerenders, so the trigger shows
- * the chosen option's label from the groups), lc-number-input's inline minus (usm-x row 2:
- * no request), the inline spinner `xs` (usm-x row 5) and a disabled checked
+ * the chosen option's label from the groups), lc-number-input's inline minus (no
+ * request), the inline spinner `xs` and a disabled checked
  * checkbox that keeps its fill and check (061-s1). Secondary entries only.
  */
 @Component({

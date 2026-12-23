@@ -3,7 +3,7 @@ import { AreaMapComponent, type AreaMapGroup } from '@lifecorner/angular-ui-kit/
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
 
 /**
- * 3.40 (request 060, life-os website-home-vision G-HV2), rendered on the
+ * 3.40 (request 060), rendered on the
  * server: an area map in a hero's media slot. The named list, the anchor and
  * row classes and the `aria-hidden` lines are in the HTML before JS, with no
  * inline style (060 AC-5). The required `groups` and `layerTitle` compile
@@ -28,8 +28,8 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
 })
 export class Probe340 {
   protected readonly groups: AreaMapGroup[] = [
-    { status: 'Als Nächstes', statusVariant: 'primary', areas: ['Verträge und Versicherungen', 'Haushaltsbudget'] },
-    { status: 'Gebaut', statusVariant: 'success', chipVariant: 'default', areas: ['Konten'] },
+    { status: 'Als Nächstes', statusTone: 'primary', areas: ['Verträge und Versicherungen', 'Haushaltsbudget'] },
+    { status: 'Gebaut', statusTone: 'success', chipVariant: 'soft', areas: ['Konten'] },
     { status: 'Später', placement: 'below', areas: ['Gesundheit, Fitness, Ernährung', 'Und mehr'] },
   ];
 }

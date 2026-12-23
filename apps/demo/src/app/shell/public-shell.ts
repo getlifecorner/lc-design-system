@@ -11,7 +11,8 @@ import { SkipLink } from './skip-link';
   selector: 'demo-public-shell',
   imports: [RouterOutlet, HeaderComponent, LangButton, SkipLink, DemoFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'demo-public' },
+  // The website part is roomy, the workspace compact.
+  host: { class: 'demo-public', 'data-lc-density': 'roomy' },
   template: `
     <demo-skip-link />
     <lc-header

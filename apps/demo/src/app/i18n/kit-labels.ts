@@ -49,7 +49,7 @@ export const kitEn = {
   gallery: {
     dialog: 'Image lightbox', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom', download: 'Download', close: 'Close', previous: 'Previous image', next: 'Next image', image: 'Image',
   },
-  table: { ascending: 'sorted ascending', descending: 'sorted descending' },
+  table: { ascending: 'sorted ascending', descending: 'sorted descending', selectAll: 'Select all rows', selectRow: 'Select', selected: (n: number) => `${n} selected`, toActions: 'Go to the actions' },
   assignment: {} as Partial<AssignmentLabels>,
   targetBar: { value: 'Actual', forecast: 'forecast', target: 'budget' },
   termBand: {} as Partial<TermBandLabels>,
@@ -115,7 +115,7 @@ export const kitDe: KitLabels = {
   gallery: {
     dialog: 'Bildansicht', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern', reset: 'Zoom zurücksetzen', download: 'Herunterladen', close: 'Schließen', previous: 'Vorheriges Bild', next: 'Nächstes Bild', image: 'Bild',
   },
-  table: { ascending: 'aufsteigend sortiert', descending: 'absteigend sortiert' },
+  table: { ascending: 'aufsteigend sortiert', descending: 'absteigend sortiert', selectAll: 'Alle Zeilen auswählen', selectRow: 'Auswählen:', selected: (n: number) => `${n} ausgewählt`, toActions: 'Zu den Aktionen' },
   assignment: {
     poolHint: 'Element auf ein Feld ziehen oder erst das Element und dann das Feld wählen.', poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.', poolEmpty: 'Keine Elemente',
     searchEmpty: 'Keine passenden Elemente', search: 'Elemente suchen', used: 'Verwendet: {n}', required: 'Pflicht', placeholder: 'Element ablegen oder wählen', target: 'Hier ablegen',

@@ -9,11 +9,10 @@ const SHY = '­';
 /**
  * 3.47 (request 067), rendered on the server: the waterfall's long German
  * labels wrapped from estimated widths (tspans, a cut label's <title>, the
- * chart one line higher; kosten row 6, AC-W4), a number input without
- * steppers (kosten row 5), and a docked sidenav with the `[sidenav-top]`
+ * chart one line higher, AC-W4), a number input without
+ * steppers, and a docked sidenav with the `[sidenav-top]`
  * slot, a brand without link, a five-level tree whose current item's groups
- * and a seeded `expandedGroups` id are open, and `highlight` marks (usm-x
- * rows 38–46, AC-S12). A second, hidden sidenav compiles an `lcSidenavLabel`
+ * and a seeded `expandedGroups` id are open, and `highlight` marks. A second, hidden sidenav compiles an `lcSidenavLabel`
  * template under strictTemplates. Secondary entries only.
  */
 @Component({
@@ -26,7 +25,7 @@ const SHY = '­';
       <lc-number-input id="compat-number-347" label="Erklärter Betrag" locale="de-DE" suffix="€" size="lg" [showSteppers]="false" />
       <div id="compat-sidenav-347" style="display: flex; height: 520px;">
         <lc-sidenav mode="docked" [isOpen]="true" width="280px" [mobileBreakpoint]="0" [items]="tree" activeRoute="/compat-347/freigabe"
-                    brandName="USM X" [brandLink]="false" ariaLabel="Arbeitsbereich 347" [expandedGroups]="seeded" highlight="rech"
+                    brandName="Farnholm" [brandLink]="false" ariaLabel="Arbeitsbereich 347" [expandedGroups]="seeded" highlight="rech"
                     (itemActionClick)="onAction($event)">
           <input sidenav-top id="compat-search-347" aria-label="Navigation durchsuchen" />
         </lc-sidenav>

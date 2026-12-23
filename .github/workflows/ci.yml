@@ -73,8 +73,8 @@ jobs:
         run: node apps/demo/scripts/guard.mjs --html
 
   # The package is built with Angular 22 in partial-compilation mode, and the
-  # consumer's compiler links it. The peer range claims Angular 21 and 22, so
-  # every claimed release line gets a real consumer build: install the packed
+  # consumer's compiler links it. The peer range claims Angular 22, so its
+  # first and its latest release get a real consumer build: install the packed
   # library with strict peer resolution, AOT-compile a broad template with
   # strictTemplates, prerender it (runs the components on the server) and
   # check the HTML.
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        angular: ['21.0', '21', '22.0', '22']
+        angular: ['22.0', '22']
     steps:
       - uses: actions/checkout@v4
 
@@ -101,8 +101,8 @@ jobs:
       - name: Build and prerender a consumer app against the packed library
         run: node tools/compat/check-angular-majors.mjs --only=${{ matrix.angular }} --work=${{ runner.temp }}/lc-compat
 
-      # That app built once more with life-os's settings (`csp` configuration),
-      # its prerendered /tt pages in Chromium under life-os's Trusted Types CSP
+      # That app built once more with strict settings (`csp` configuration),
+      # its prerendered /tt pages in Chromium under a Trusted Types CSP
       # (+ lc-icon), and once with lc-icon refused. Chrome runs without its
       # sandbox when CI is set: the runner's AppArmor blocks it.
       - name: Install chrome-headless-shell

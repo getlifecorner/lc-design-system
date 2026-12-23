@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AccordionComponent, AccordionGroupComponent } from '@lifecorner/angular-ui-kit/accordion';
 import { AvatarGroupComponent, type AvatarGroupItem } from '@lifecorner/angular-ui-kit/avatar-group';
 import { ButtonComponent, ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
-import { CalloutComponent } from '@lifecorner/angular-ui-kit/callout';
+import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { ContainerComponent } from '@lifecorner/angular-ui-kit/container';
 import { DeviceFrameComponent, DeviceFrameNotesComponent } from '@lifecorner/angular-ui-kit/device-frame';
@@ -34,7 +34,7 @@ import { LangService } from '../../i18n/lang.service';
     AvatarGroupComponent,
     ButtonComponent,
     ButtonLinkComponent,
-    CalloutComponent,
+    AlertComponent,
     CardComponent,
     ContainerComponent,
     DeviceFrameComponent,
@@ -54,13 +54,13 @@ import { LangService } from '../../i18n/lang.service';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-hero [title]="lang.text(company.headline)" [label]="t().start.overline" color="primary" size="md" edge="curve">
+    <lc-hero [title]="lang.text(company.headline)" [label]="t().start.overline" color="primary" size="md" edge="curve" borderRadius="none">
       <p>{{ lang.text(company.oneLine) }} {{ lang.text(company.productLine) }}</p>
       <div class="demo-cta">
         <lc-email-input [label]="t().start.emailLabel" [placeholder]="t().start.emailPlaceholder" [requiredMessage]="kit().email.required" [invalidMessage]="kit().email.invalid" autocomplete="email" name="email" />
         <lc-stack direction="horizontal" gap="sm" [wrap]="true">
-          <a lcButton variant="inverse" size="md" hitArea="touch" routerLink="/overview" [shortLabel]="lang.text(company.ctaShort)">{{ lang.text(company.cta) }}</a>
-          <lc-button #signInButton variant="inverse-outline" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().header.signIn }}</lc-button>
+          <a lcButton variant="primary" size="md" hitArea="touch" routerLink="/overview" [shortLabel]="lang.text(company.ctaShort)">{{ lang.text(company.cta) }}</a>
+          <lc-button #signInButton variant="outline" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().header.signIn }}</lc-button>
         </lc-stack>
       </div>
       <div hero-media>
@@ -89,7 +89,7 @@ import { LangService } from '../../i18n/lang.service';
         </div>
       </lc-section>
 
-      <lc-callout variant="info" [title]="t().start.calloutTitle">{{ t().start.calloutText }}</lc-callout>
+      <lc-alert tone="info" [title]="t().start.calloutTitle">{{ t().start.calloutText }}</lc-alert>
 
       <lc-divider spacing="lg" />
 

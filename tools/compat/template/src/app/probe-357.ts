@@ -3,7 +3,7 @@ import { HeaderComponent } from '@lifecorner/angular-ui-kit/header';
 import { SidenavComponent } from '@lifecorner/angular-ui-kit/sidenav';
 
 /**
- * 3.57 (request 078, life-os T026, AC-9), rendered on the server: a header
+ * 3.57 (request 078, AC-9), rendered on the server: a header
  * with its own emblem files and their intrinsic size, and a sidenav with a
  * natural brand image and its size. The `width`/`height` attributes are in the
  * HTML, so the boxes are reserved before JavaScript and before the files load.

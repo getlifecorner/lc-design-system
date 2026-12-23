@@ -14,8 +14,8 @@ import { TableComponent, type TableColumn } from '@lifecorner/angular-ui-kit/tab
  * ten cells (AC-5), a closed collapsible card (AC-24), the band's parts as
  * percentages (AC-15), the table's footer row (AC-17), the header's context
  * badge (AC-9), the hero title as `h2` (AC-13), the description list's badge
- * and total (AC-7, AC-11), the list chevron (AC-8) and an inverse-outline link
- * (AC-27). `hamburgerClick` is bound with and without `$event` under
+ * and total (AC-7, AC-11), the list chevron (AC-8) and an outline link on the
+ * band (AC-27). `hamburgerClick` is bound with and without `$event` under
  * strictTemplates (AC-31). Secondary entries only.
  */
 @Component({
@@ -36,13 +36,13 @@ import { TableComponent, type TableColumn } from '@lifecorner/angular-ui-kit/tab
         [categories]="[{ label: 'Verteilung', values: [412, 230, 180, 110, 68] }]" [showLegend]="false" />
       <lc-table id="compat-table-336" [columns]="columns" [data]="rows" [footerRow]="footer" />
       <lc-header id="compat-header-336" size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
-        title="Finance Intelligence" titleTag="span" contextPlacement="below" contextLabel="Monatsstand"
+        title="Farnholm Budget" titleTag="span" contextPlacement="below" contextLabel="Monatsstand"
         contextName="Oktober 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen" [contextBadge]="badge"
         [showUserMenu]="false" [showHamburger]="true" (hamburgerClick)="toggled.set(toggled() + 1)" />
-      <lc-header id="compat-header-336b" [sticky]="false" title="Finance Intelligence" titleTag="span"
+      <lc-header id="compat-header-336b" [sticky]="false" title="Farnholm Budget" titleTag="span"
         [showUserMenu]="false" [showHamburger]="true" (hamburgerClick)="setTrigger($event)" />
       <lc-hero id="compat-hero-336" label="Gesamtkosten Ist" title="522.530,00 €" [headingLevel]="2">
-        <a lcButton id="compat-inverse-outline-336" variant="inverse-outline" size="lg" href="#herkunft">Herkunft</a>
+        <a lcButton id="compat-inverse-outline-336" variant="outline" size="lg" href="#herkunft">Herkunft</a>
       </lc-hero>
       <lc-description-list id="compat-dl-336" [items]="facts" totalAriaLabel="Summe" />
       <lc-list id="compat-list-336" [items]="sources" [clickable]="true" [showChevron]="true" />
@@ -50,9 +50,9 @@ import { TableComponent, type TableColumn } from '@lifecorner/angular-ui-kit/tab
   `,
 })
 export class Probe336 {
-  protected readonly german: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' };
+  protected readonly german: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', danger: 'fehlgeschlagen', neutral: 'ausstehend' };
   protected readonly runs: StateStripSegment[] = Array.from({ length: 10 }, (_, i) => ({
-    state: i === 8 ? 'error' : 'success',
+    tone: i === 8 ? 'danger' : 'success',
     label: `${String(i + 1).padStart(2, '0')}.10., 06:00`,
   }));
   protected open = false;
@@ -65,12 +65,12 @@ export class Probe336 {
     { name: 'Keinem Service zugeordnet', actual: 132530 },
   ];
   protected readonly footer = { name: 'Gesamtkosten Ist', actual: 522530 };
-  protected readonly badge: HeaderContextBadge = { label: 'Freigegeben', variant: 'success' };
+  protected readonly badge: HeaderContextBadge = { label: 'Freigegeben', tone: 'success' };
   protected readonly toggled = signal(0);
   protected trigger: HTMLElement | null = null;
   protected readonly facts: DescriptionListItem[] = [
-    { term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeVariant: 'success' },
-    // 3.46 (request 066, kosten row 3, AC-5): a decorative icon before the value.
+    { term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeTone: 'success' },
+    // 3.46 (request 066, AC-5): a decorative icon before the value.
     { term: 'Abweichung zum Budget', value: '6,7 % über Budget', icon: 'arrow-up' },
     { term: 'Gesamtkosten Ist', value: '522.530,00 €', total: true },
   ];

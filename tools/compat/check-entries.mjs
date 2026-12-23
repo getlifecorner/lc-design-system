@@ -4,8 +4,9 @@
  *
  * Package (the packed build against `npm pack @lifecorner/angular-ui-kit@3.4.1`):
  * - AC-13: `createPolicy` occurs in exactly one `fesm2022/*.mjs`, the icon entry's.
- * - AC-14: every export of 3.4.1's primary entry still exists with the same kind
- *   (TypeScript checker), and the file names and non-entry exports are unchanged.
+ * - AC-14: every export of 3.65.0's primary entry still exists with the same kind
+ *   (TypeScript checker), or the migration to 4.0 knows it (schematics/v4/api.js);
+ *   the file names and non-entry exports are those of 3.4.1.
  * - AC-15: every subpath resolves its `types` (TypeScript) and `default` (Node
  *   `import()` after `@angular/compiler`); each public symbol is exported by
  *   exactly one public entry, and together they are the primary entry's.
@@ -24,7 +25,7 @@
  *   and development).
  *
  * Prerequisite: `npx nx run angular-ui-kit:build`. Needs the network (npm).
- * 3.55 (request 076, item 6, life-os kit-gap-header-menu): lc-header loads its
+ * 3.55 (request 076, item 6): lc-header loads its
  * user menu (lc-menu, the CDK overlay, lc-tooltip) with `@defer`.
  * - 076 AC-24: the static import closure of the header's FESM file holds no
  *   menu, tooltip, internal/overlay or @angular/cdk; it has `import("…/menu")`.
@@ -43,6 +44,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import ts from 'typescript';
+import migration from '../../libs/angular-ui-kit/schematics/v4/api.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -95,6 +97,7 @@ function unpack(source, dir) {
 
 const next = unpack(DIST, join(work, 'pkg-next'));
 const old = unpack(`${PKG}@3.4.1`, join(work, 'pkg-341'));
+const last = unpack(`${PKG}@3.65.0`, join(work, 'pkg-365'));
 console.log(`${PKG}@${next.pkg.version} (this build) against ${PKG}@${old.pkg.version} (npm)\n`);
 
 function symbolKind(checker, symbol) {
@@ -141,12 +144,16 @@ check('AC-13', 'createPolicy occurs in exactly one fesm2022 file, the icon entry
 
 // AC-14
 const primaryTypes = (p) => join(p.root, p.pkg.exports['.'].types);
-const [oldExports, nextExports] = [exportsOf([primaryTypes(old)])[0], exportsOf([primaryTypes(next)])[0]];
-const removed = Object.keys(oldExports).filter((n) => !(n in nextExports));
-const changed = Object.keys(oldExports).filter((n) => n in nextExports && nextExports[n] !== oldExports[n]).map((n) => `${n}: ${oldExports[n]} → ${nextExports[n]}`);
-const added = Object.keys(nextExports).filter((n) => !(n in oldExports));
-numbers.primaryExports = { before: Object.keys(oldExports).length, after: Object.keys(nextExports).length, removed, changed, added };
-check('AC-14', `all ${Object.keys(oldExports).length} exports of 3.4.1's primary entry keep their name and kind`, removed.length === 0 && changed.length === 0, { removed, changed });
+const [lastExports, tokenConstants] = exportsOf([primaryTypes(last), join(last.root, last.pkg.exports['./tokens'].types)]);
+const [nextExports] = exportsOf([primaryTypes(next)]);
+// 4.0 removes names. `ng update` has to know each of them: a successor that exists, or
+// a reason. The token constants are the one group it reports by their entry.
+const removed = Object.keys(lastExports).filter((n) => !(n in nextExports) && !(n in tokenConstants));
+const unknown = removed.filter((n) => !(migration.EXPORTS[n] in nextExports) && !(n in migration.EXPORTS_GONE));
+const changed = Object.keys(lastExports).filter((n) => n in nextExports && nextExports[n] !== lastExports[n]).map((n) => `${n}: ${lastExports[n]} → ${nextExports[n]}`);
+const added = Object.keys(nextExports).filter((n) => !(n in lastExports));
+numbers.primaryExports = { before: Object.keys(lastExports).length, after: Object.keys(nextExports).length, removed, changed, added };
+check('AC-14', `${removed.length} of ${Object.keys(lastExports).length} exports of 3.65.0's primary entry are gone besides the token constants, and the migration knows each; the others keep their kind`, unknown.length === 0 && changed.length === 0, { unknown, changed });
 const keptFiles = ['fesm2022/lifecorner-angular-ui-kit.mjs', 'types/lifecorner-angular-ui-kit.d.ts', 'src/assets/icon-names.json', 'src/styles/index.scss'];
 check('AC-14', 'the primary FESM, its types, src/assets and src/styles keep their paths', keptFiles.every((f) => existsSync(join(next.root, f))), keptFiles.filter((f) => !existsSync(join(next.root, f))));
 const nonEntry = ['.', './styles', './styles/*', './icon-names.json', './package.json'];
@@ -157,22 +164,9 @@ const subpaths = Object.keys(next.pkg.exports).filter((k) => !nonEntry.includes(
 const entries = subpaths.map((k) => k.slice(2));
 const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 numbers.entries = { total: entries.length, public: publicEntries.length, internal: entries.length - publicEntries.length };
-// 116 since 3.6 (request 002): + icons, sidenav-placeholder, internal/icon-set, internal/navigation;
-// 118 since 3.8 (request 005): + character, character-svg;
-// 119 since 3.11.5 (request 015): + internal/a11y;
-// 120 since 3.16 (request 022): + money;
-// 121 since 3.36 (request 056): + state-strip;
-// 123 since 3.39 (request 059): + device-frame, picture;
-// 124 since 3.40 (request 060): + area-map;
-// 125 since 3.44 (request 064): + split-button;
-// 126 since 3.45 (request 065): + command-palette;
-// 128 since 3.55 (request 076): + steps, note;
-// 129 since 3.57 (request 078): + internal/image;
-// 130 since 3.59 (request 082): + disclosure;
-// 131 since 3.61 (request 085): + month-grid;
-// 134 since 3.65 (request 090): + assignment, target-bar, term-band;
-// 137 since 4.0: + summary-band, icon-tile, action-bar, bar-list, internal/forms, - character, character-svg.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 137 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 134 since 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms;
+// - character, character-svg, tokens, callout, disclosure, pie-chart.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 134 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);

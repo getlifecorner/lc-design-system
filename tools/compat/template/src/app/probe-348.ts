@@ -6,11 +6,10 @@ import { TabComponent, TabsComponent } from '@lifecorner/angular-ui-kit/tabs';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 
 /**
- * 3.48 (request 068), rendered on the server: a square avatar (usm-x row
- * 65), an actions head named for screen readers only (finance-intelligence
- * row 7), a sidenav action with its popup state (backlog 067-n4), and named
+ * 3.48 (request 068), rendered on the server: a square avatar,
+ * an actions head named for screen readers only, a sidenav action with its popup state (backlog 067-n4), and named
  * tabs with a hint and a reason tab, whose panel reads the padding hook
- * (usm-x rows 49, 50, 52, 69). Secondary entries only.
+ * Secondary entries only.
  */
 @Component({
   selector: 'lc-compat-348',

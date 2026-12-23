@@ -15,12 +15,12 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
   template: `
     <div lang="de">
       <div id="compat-sidenav-351" style="display: flex; height: 240px;">
-        <lc-sidenav mode="docked" [isOpen]="true" width="240px" [mobileBreakpoint]="0" [items]="items" brandName="USM X" ariaLabel="Navigation 351">
+        <lc-sidenav mode="docked" [isOpen]="true" width="240px" [mobileBreakpoint]="0" [items]="items" brandName="Farnholm" ariaLabel="Navigation 351">
           <svg sidenav-brand-mark id="compat-mark-351" viewBox="0 0 32 32" width="28" height="28"><rect x="3" y="3" width="26" height="26" rx="7" fill="currentColor" /></svg>
         </lc-sidenav>
       </div>
       <div id="compat-rail-351" style="display: flex; height: 240px;">
-        <lc-sidenav mode="docked" [isOpen]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" brandName="USM X" brandLetter="X" ariaLabel="Schiene 351">
+        <lc-sidenav mode="docked" [isOpen]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" brandName="Farnholm" brandLetter="X" ariaLabel="Schiene 351">
           <ng-template lcSidenavRail let-entries let-railWidth="railWidth">
             @for (entry of entries; track entry.id) {
               <button type="button" class="lc-sidenav__rail-item" [attr.aria-label]="entry.label" [attr.data-tooltip]="entry.label">{{ entry.label.slice(0, 2) }}</button>

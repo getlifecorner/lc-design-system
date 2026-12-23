@@ -42,6 +42,7 @@ const PLACE_FILES = {
   start: ['pages/start/start-page.ts'],
   overview: ['pages/overview/overview-page.ts'],
   projects: ['pages/projects/projects-page.ts'],
+  reports: ['pages/reports/reports-page.ts'],
   detail: ['pages/project-detail/project-detail-page.ts'],
   settings: ['pages/settings/settings-page.ts'],
   components: ['pages/components/components-page.ts'],
@@ -52,17 +53,19 @@ const PLACE_FILES = {
 /** What the spec requires of each page (AC-27). */
 const REQUIRED = {
   start: ['lc-hero', 'lc-card', 'lc-section'],
-  overview: ['lc-stat-trend', 'lc-next-step-card', 'lc-line-chart', 'lc-bar-chart', 'lc-donut-chart'],
+  overview: ['lc-summary-band', 'lc-next-step-card', 'lc-icon-tile', 'lc-bar-list', 'lc-donut-chart', 'lc-calendar'],
+  reports: ['lc-stat-trend', 'lc-line-chart', 'lc-bar-chart', 'lc-stacked-bar-chart', 'lc-heatmap', 'lc-donut-chart'],
   projects: ['lc-table', 'lc-filter-bar', 'lc-pagination', 'lc-kanban-board'],
   detail: ['lc-tabs', 'lc-timeline', 'lc-description-list', 'lc-file-upload', 'lc-chat', 'asideFill'],
-  settings: ['lc-switch', 'lc-datepicker', 'lc-modal', 'lc-confirm-dialog'],
+  settings: ['lc-switch', 'lc-datepicker', 'lc-modal', 'lc-confirm-dialog', 'lc-action-bar', 'lc-radio-group', '[formField]'],
   shell: ['lc-footer', 'lc-header', 'lc-app-shell'],
 };
 
 /** The key markup of each prerendered page (AC-32), as patterns over its index.html. */
 const EXPECT_IN_HTML = {
   'index.html': [/class="hero[ "]/, /<lc-card\b/, /<footer\b/],
-  'overview/index.html': [/<lc-stat-trend\b/, /<lc-next-step-card\b/],
+  'overview/index.html': [/<lc-summary-band\b/, /<lc-next-step-card\b/],
+  'reports/index.html': [/<lc-stat-trend\b/, /<lc-toggle-group\b/],
   'projects/index.html': [/<tbody[\s\S]*?<tr\b[\s\S]*?<tr\b/, /kanban__column\b/],
   'projects/halmgrund-green-roof/index.html': [/<lc-tabs\b/, /<lc-chat\b/, /<lc-pipeline\b/, /btn-hit-touch/],
   'settings/index.html': [/<lc-switch\b/, /<form\b/],

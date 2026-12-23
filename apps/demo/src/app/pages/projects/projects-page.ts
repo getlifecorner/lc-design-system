@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
 import { AssignmentComponent, type AssignmentItem, type AssignmentSlot, type AssignmentValue } from '@lifecorner/angular-ui-kit/assignment';
 import { AvatarComponent } from '@lifecorner/angular-ui-kit/avatar';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
@@ -21,11 +21,20 @@ import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SplitButtonComponent } from '@lifecorner/angular-ui-kit/split-button';
 import { StepperComponent, type StepperStep } from '@lifecorner/angular-ui-kit/stepper';
-import { TableCellDirective, TableComponent, TableHeadDirective, type TableBarTone, type TableColumn } from '@lifecorner/angular-ui-kit/table';
+import {
+  TableCellDirective,
+  TableComponent,
+  TableHeadDirective,
+  TableRowLinkDirective,
+  TableSelectionBarDirective,
+  type TableBarTone,
+  type TableColumn,
+} from '@lifecorner/angular-ui-kit/table';
 import { TargetBarComponent } from '@lifecorner/angular-ui-kit/target-bar';
 import { TermBandComponent, TermScaleComponent, type TermMarker } from '@lifecorner/angular-ui-kit/term-band';
 import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import { ToolbarComponent } from '@lifecorner/angular-ui-kit/toolbar';
+import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import {
   costCentreList,
   customerById,
@@ -64,12 +73,12 @@ interface CentreRow extends Omit<CostCentre, 'name'>, Record<string, unknown> {
   readonly markers: TermMarker[];
 }
 
-const STATUS_BADGE: Readonly<Record<ProjectStatus, BadgeVariant>> = {
+const STATUS_BADGE: Readonly<Record<ProjectStatus, BadgeTone>> = {
   progress: 'primary',
   planning: 'info',
   completed: 'success',
-  delayed: 'error',
-  proposal: 'default',
+  delayed: 'danger',
+  proposal: 'neutral',
 };
 
 const PAGE_SIZE = 4;
@@ -103,15 +112,18 @@ const PAGE_SIZE = 4;
     TableCellDirective,
     TableComponent,
     TableHeadDirective,
+    TableRowLinkDirective,
+    TableSelectionBarDirective,
     TargetBarComponent,
     TermBandComponent,
     TermScaleComponent,
     ToolbarComponent,
+    TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page contentWidth="wide">
-      <lc-page-header size="title-compact" [noPaddingX]="true" [title]="t().projects.title" [subtitle]="t().projects.lead">
+    <lc-app-page contentMaxWidth="1120px">
+      <lc-page-header [noPaddingX]="true" [title]="t().projects.title" [subtitle]="t().projects.lead">
         <lc-split-button
           slot="actions"
           variant="primary"
@@ -123,7 +135,7 @@ const PAGE_SIZE = 4;
         ><lc-icon slot="icon-before" name="plus" size="sm" [decorative]="true" />{{ t().projects.new }}</lc-split-button>
       </lc-page-header>
 
-      <lc-toolbar [wrap]="true" [attr.aria-label]="t().projects.toolbar">
+      <lc-toolbar align="end" [wrap]="true" [inset]="false" [attr.aria-label]="t().projects.toolbar">
         <lc-search-input slot="start" [placeholder]="t().projects.search" [ariaLabel]="t().projects.search" [value]="query()" [clearAriaLabel]="kit().search.clear" (searchChange)="query.set($event); page.set(1)" />
         <div class="demo-filters-inline">
           <lc-filter-bar [filters]="filters()" [values]="values()" [selectPlaceholder]="kit().select.placeholder" [searchPlaceholder]="kit().select.search" (valuesChange)="setValues($event)" />
@@ -136,18 +148,22 @@ const PAGE_SIZE = 4;
       @if (activeChips().length) {
         <div class="demo-row demo-chips" role="list">
           @for (chip of activeChips(); track chip.key) {
-            <lc-chip role="listitem" variant="primary" [removable]="true" [removeAriaLabel]="t().projects.reset + ': ' + chip.label" (remove)="clear(chip.key)">{{ chip.label }}</lc-chip>
+            <lc-chip role="listitem" tone="primary" [removable]="true" [removeAriaLabel]="t().projects.reset + ': ' + chip.label" (remove)="clear(chip.key)">{{ chip.label }}</lc-chip>
           }
         </div>
       }
 
-      <div page-wide>
+      <div class="demo-block">
         @if (filtered().length) {
-          <lc-table [columns]="columns()" [data]="pageRows()" [caption]="t().projects.caption" [showCaption]="false" [hoverable]="true" headStyle="sentence" idKey="slug" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending">
+          <lc-table [columns]="columns()" [data]="pageRows()" [caption]="t().projects.caption" [showCaption]="false" [framed]="true" [hoverable]="true" [selectable]="true" headStyle="sentence" idKey="name" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending" [selectAllAriaLabel]="kit().table.selectAll" [selectRowAriaLabel]="selectRow()" [selectionLabel]="kit().table.selected" [selectionSkipLabel]="kit().table.toActions">
+            <ng-template lcTableSelectionBar let-rows let-clear="clear">
+              <lc-button variant="outline" size="sm" hitArea="touch" (clicked)="exportRows(rows.length); clear()">{{ t().projects.exportSelected }}</lc-button>
+              <lc-button variant="ghost" size="sm" hitArea="touch" (clicked)="clear()">{{ t().projects.clearSelection }}</lc-button>
+            </ng-template>
             <ng-template lcTableCell="name" let-row>
               @let r = asRow(row);
               @if (r.slug) {
-                <a class="demo-link demo-link--target" [routerLink]="['/projects', r.slug]">{{ r.name }}</a>
+                <a lcTableRowLink class="demo-link" [routerLink]="['/projects', r.slug]">{{ r.name }}</a>
               } @else {
                 <span class="demo-break">{{ r.name }}</span>
               }
@@ -157,17 +173,14 @@ const PAGE_SIZE = 4;
             </ng-template>
             <ng-template lcTableCell="lead" let-row>
               @let r = asRow(row);
-              <span class="demo-person">
-                <lc-avatar [name]="r.lead" size="xs" [color]="colorOf(r.lead)" [decorative]="true" />
-                <span class="demo-break">{{ r.lead }}</span>
-              </span>
+              <lc-avatar [lcTooltip]="r.lead" [name]="r.lead" size="xs" [color]="colorOf(r.lead)" />
             </ng-template>
             <ng-template lcTableCell="status" let-row>
               @let r = asRow(row);
-              <lc-badge [variant]="badge(r.status)" size="sm">{{ lang.text(statusText[r.status]) }}</lc-badge>
+              <lc-badge [tone]="badge(r.status)" size="sm">{{ lang.text(statusText[r.status]) }}</lc-badge>
             </ng-template>
             <ng-template lcTableCell="budgetMinor" let-row>
-              <lc-money [amountMinor]="asRow(row).budgetMinor" currency="EUR" [locale]="lang.locale()" />
+              <lc-money [amountMinor]="asRow(row).budgetMinor" currency="EUR" precision="whole" [locale]="lang.locale()" />
             </ng-template>
             <ng-template lcTableCell="progress" let-row>
               @let r = asRow(row);
@@ -206,14 +219,14 @@ const PAGE_SIZE = 4;
         }
       </div>
 
-      <section class="demo-block" page-wide aria-labelledby="board-title">
+      <section class="demo-block" aria-labelledby="board-title">
         <h2 id="board-title" class="demo-h2">{{ t().projects.board }}</h2>
         <lc-kanban-board [columns]="board()" [showCardCount]="true" [emptyColumnLabel]="kit().board.empty" (cardMoved)="move($event)" />
       </section>
 
-      <section class="demo-block" page-wide aria-labelledby="centres-title">
+      <section class="demo-block" aria-labelledby="centres-title">
         <h2 id="centres-title" class="demo-h2">{{ t().projects.centres }}</h2>
-        <div class="demo-centres" data-density="compact">
+        <div class="demo-centres" data-lc-density="compact">
           <lc-table [columns]="centreColumns()" [data]="centreRows()" [caption]="t().projects.centresCaption" [showCaption]="false" headStyle="sentence" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending">
             <ng-template lcTableCell="actual" let-row>
               @let c = asCentre(row);
@@ -242,7 +255,7 @@ const PAGE_SIZE = 4;
         </div>
       </section>
 
-      <section class="demo-block" page-wide aria-labelledby="import-title">
+      <section class="demo-block" aria-labelledby="import-title">
         <h2 id="import-title" class="demo-h2">{{ t().projects.taskImport }}</h2>
         <p class="demo-muted">{{ t().projects.taskImportText }}</p>
         <lc-assignment
@@ -380,16 +393,26 @@ export class ProjectsPage {
       .map((f) => ({ key: f.key, label: `${f.label}: ${f.options?.find((o) => o.value === v[f.key])?.label ?? v[f.key]}` }));
   });
 
+  /** The name of a row's checkbox. */
+  protected readonly selectRow = computed(() => {
+    const text = this.kit().table.selectRow;
+    return (row: Record<string, unknown>) => `${text} ${row['name']}`;
+  });
+
+  protected exportRows(count: number): void {
+    this.toasts.show({ message: this.t().projects.exported.replace('{n}', `${count}`), tone: 'success' });
+  }
+
   protected readonly columns = computed<TableColumn[]>(() => {
     const t = this.t().projects;
     return [
-      { key: 'name', label: t.name, sortable: true, sticky: 'start', width: '180px' },
-      { key: 'customer', label: t.customer },
-      { key: 'lead', label: t.lead_ },
-      { key: 'status', label: t.status },
+      { key: 'name', label: t.name, sortable: true, sticky: 'start', width: '180px', phone: 'title' },
+      { key: 'customer', label: t.customer, phone: 'detail' },
+      { key: 'lead', label: t.lead_, hideBelow: 'md' },
+      { key: 'status', label: t.status, phone: 'meta' },
       { key: 'budgetMinor', label: t.budget, align: 'end' },
-      { key: 'progress', label: t.progress, width: '8rem' },
-      { key: 'due', label: t.due },
+      { key: 'progress', label: t.progress, width: '8rem', hideBelow: 'md' },
+      { key: 'due', label: t.due, phone: 'meta' },
       { key: 'actions', label: t.actions, align: 'end' },
     ];
   });
@@ -419,7 +442,7 @@ export class ProjectsPage {
     const t = this.t().projects;
     const euro = this.euro();
     const signed = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
-    const tone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'secondary');
+    const tone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'neutral');
     return [
       { key: 'name', label: t.centre, sticky: 'start', sortable: true },
       { key: 'budget', label: t.budget, align: 'end', sortable: true, formatter: (value) => euro(Number(value)) },
@@ -453,7 +476,7 @@ export class ProjectsPage {
   protected startImport(): void {
     this.importTried.set(true);
     if (Object.keys(this.missingFields()).length) return;
-    this.toasts.show({ message: this.t().projects.imported, variant: 'success' });
+    this.toasts.show({ message: this.t().projects.imported, tone: 'success' });
   }
 
   protected readonly rowMenu = computed<MenuItem[]>(() => [
@@ -502,7 +525,7 @@ export class ProjectsPage {
     return row as CentreRow;
   }
 
-  protected badge(status: ProjectStatus): BadgeVariant {
+  protected badge(status: ProjectStatus): BadgeTone {
     return STATUS_BADGE[status];
   }
 

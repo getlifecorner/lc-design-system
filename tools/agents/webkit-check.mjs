@@ -48,10 +48,10 @@
  *   once and their transitions run (request 082: 6 on
  *   `layout-hero--settled-on-load` in light, 0 in dark, the default look).
  *
- * --check=details (lc-disclosure, request 082 G, G-OP28, AC-23): the page
+ * --check=details (lc-accordion): the page
  *   (`--serve` + `--path`, e.g. the prerendered compat app; or `--stories`)
  *   opens with JavaScript disabled (`javaScriptEnabled: false`). For every
- *   `details.lc-disclosure`: a click on its summary, Enter and Space must each
+ *   `details.lc-accordion`: a click on its summary, Enter and Space must each
  *   flip `open` and flip it back. Before the keys the summary is focused and
  *   proven to be in the tab order (Shift+Tab, then Tab returns to it).
  *
@@ -90,14 +90,14 @@ const browsers = list(args.browsers, ['webkit', 'chromium']);
 const FOCUS_STORIES = [
   'feedback-modal--return-focus-to',
   'feedback-modal--initial-focus',
-  'feedback-confirmdialog--return-focus-to',
-  'feedback-confirmdialog--initial-focus-cancel-de',
+  'feedback-confirm-dialog--return-focus-to',
+  'feedback-confirm-dialog--initial-focus-cancel-de',
 ];
 const serveDir = typeof args.serve === 'string' ? resolve(ROOT, args.serve) : null;
 const sitePath = typeof args.path === 'string' ? args.path : '/';
 const stories = list(
   args.stories,
-  check === 'focus' ? FOCUS_STORIES : serveDir ? [] : check === 'details' ? ['components-disclosure--faq-group'] : ['layout-hero--settled-on-load'],
+  check === 'focus' ? FOCUS_STORIES : serveDir ? [] : check === 'details' ? ['components-accordion-group--faq-outlined'] : ['layout-hero--settled-on-load'],
 );
 const widths = list(args.widths, ['360', '1280']).map(Number);
 const themes = list(args.themes, ['light', 'dark']);
@@ -240,7 +240,7 @@ async function detailsCheck(browser, name, version) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(target.url, { waitUntil: 'load' });
-      const items = page.locator('details.lc-disclosure');
+      const items = page.locator('details.lc-accordion');
       const count = await items.count();
       if (!count) report({ check: 'details', browser: name, version, target: target.label, width, items: 0, pass: false });
       for (let i = 0; i < count; i++) {

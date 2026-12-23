@@ -31,7 +31,7 @@ import { ToastOutletComponent } from '@lifecorner/angular-ui-kit/toast';
       <lc-app-page>
         <lc-container>
           <lc-page-header title="Guten Abend" />
-          <lc-alert variant="info" title="Hinweis">Text</lc-alert>
+          <lc-alert tone="info" title="Hinweis">Text</lc-alert>
           <lc-next-step-card cardTitle="Nächster Schritt" message="Weiter" primaryLabel="Los" />
           <lc-skeleton />
           <lc-button variant="primary">Speichern</lc-button>

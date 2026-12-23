@@ -7,7 +7,7 @@ import { HeaderComponent } from '@lifecorner/angular-ui-kit/header';
 import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
 
 /**
- * 3.15 (request 020), rendered on the server: the finance-intelligence state
+ * 3.15 (request 020), rendered on the server: the state
  * page with every new modifier — the page lined up with the header
  * (`paddingX`, `paddingTop`), the page header's `paddingTop`, the primary
  * empty-state icon at the state-page scale, the outline primary tone on a
@@ -21,7 +21,7 @@ import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-header id="compat-header-315" size="md" variant="transparent" [sticky]="false" [showLogo]="false"
-               title="Finance Intelligence" titleTag="span" userMenuTrigger="avatar" userName=""
+               title="Farnholm Budget" titleTag="span" userMenuTrigger="avatar" userName=""
                userAvatarFallback="person" userMenuAriaLabel="Benutzermenü" logoutLabel="Abmelden" />
     <lc-app-page id="compat-page-315" mainId="compat-main-315" paddingX="header" paddingTop="md" contentMaxWidth="none">
       <lc-page-header id="compat-page-header-315" size="comfortable" [noPaddingX]="true" paddingTop="none" title="Noch keine Rolle" />

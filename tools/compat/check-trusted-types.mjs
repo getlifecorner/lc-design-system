@@ -4,14 +4,14 @@
  * (request 001: AC-10, AC-11, AC-12, AC-13, AC-16, AC-24).
  *
  * The pages are the `csp` build of tools/compat/check-angular-majors.mjs
- * (Angular 22): the app with life-os's settings (no incremental hydration, no
+ * (Angular 22): the app with an app's settings (no incremental hydration, no
  * critical-CSS inlining, so no inline script), while its matrix build keeps
  * Angular's defaults. This script serves `<app>/dist/compat-csp/browser` with
- * life-os's CSP (ADR-0034) plus `lc-icon`, opens every `/tt` page at 1280 and
+ * an app's CSP (ADR-0034) plus `lc-icon`, opens every `/tt` page at 1280 and
  * 360 px, lets it hydrate, opens the overlays, follows the side navigation and
  * checks the DOM. It collects `securitypolicyviolation` events (through an init
  * script and a binding that survives navigations), console and Log entries
- * that match life-os's violation pattern, uncaught exceptions and hydration
+ * that match an app's violation pattern, uncaught exceptions and hydration
  * messages (NG05xx). A second run drops `lc-icon` from `trusted-types`
  * (AC-11): the app must keep working, bundled icons show the placeholder, and
  * the page says so once.
@@ -55,7 +55,7 @@ if (!existsSync(join(DIST, 'tt/index.html'))) {
 const TABLER = join(ROOT, 'node_modules/@tabler/icons/icons');
 const LOGOS = join(ROOT, 'libs/angular-ui-kit/src/assets');
 
-/** life-os ADR-0034, plus the kit's policy. */
+/** A strict app policy, plus the kit's. */
 const CSP_BASE =
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; " +
   "connect-src 'self'; base-uri 'self'; object-src 'none'; require-trusted-types-for 'script'";
@@ -63,7 +63,7 @@ const RUNS = [
   { name: 'AC-10: trusted-types angular lc-icon', csp: `${CSP_BASE}; trusted-types angular lc-icon`, refused: false },
   { name: 'AC-11: trusted-types angular (lc-icon refused)', csp: `${CSP_BASE}; trusted-types angular`, refused: true },
 ];
-/** life-os's e2e violation pattern (apps/cockpit-e2e/src/support/security-listeners.ts). */
+/** an app's e2e violation pattern (apps/cockpit-e2e/src/support/security-listeners.ts). */
 const VIOLATION_PATTERN = /Content[- ]Security[- ]Policy|Trusted ?Type|TrustedHTML|TrustedScript|require-trusted-types-for/i;
 const CRAFTED_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onload="window.__pwned=1"><path d="M0 0h24"/></svg>';
 
@@ -335,7 +335,7 @@ function checkLog(run, width, path) {
   const hydration = log.console.filter((l) => /NG05\d\d/.test(l.text));
   if (!run.refused) {
     check(run, width, `${path}: 0 securitypolicyviolation events`, log.violations.length === 0, log.violations);
-    check(run, width, `${path}: 0 console or Log lines matching life-os's pattern`, matching.length === 0, matching);
+    check(run, width, `${path}: 0 console or Log lines matching an app's pattern`, matching.length === 0, matching);
   } else {
     const warnings = log.console.filter((l) => l.source === 'console' && l.level === 'warning' && /lc-icon/.test(l.text) && /trusted-types/.test(l.text));
     check(run, width, `${path}: exactly 1 console warning naming lc-icon and trusted-types`, warnings.length === 1, warnings.map((w) => w.text));
@@ -348,8 +348,9 @@ function checkLog(run, width, path) {
 
 const F1_TODAY = {
   both: ['lc-app-shell', 'lc-app-page main', 'lc-header header', 'lc-page-header', 'lc-alert', 'lc-next-step-card', 'lc-card',
-    'lc-list', 'lc-description-list', 'lc-skeleton', 'lc-badge', 'lc-avatar', 'lc-avatar-group', 'lc-logo img', 'lc-footer footer',
-    'lc-button button', 'a[lcButton]'],
+    'lc-list', 'lc-description-list', 'lc-skeleton', 'lc-badge', 'lc-avatar', 'lc-avatar-group', 'lc-footer footer',
+    // 4.0: the header has the brand colour, so its logo is the drawing for dark grounds.
+    'lc-header lc-logo img.lc-logo--dark-src', 'lc-button button', 'a[lcButton]'],
   1280: ['lc-sidenav[shell-nav] nav'],
   360: ['lc-bottom-nav nav'],
 };

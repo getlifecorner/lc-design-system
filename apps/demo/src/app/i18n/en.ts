@@ -2,7 +2,7 @@
 export const en = {
   locale: 'en-GB',
   skipLink: 'Skip to content',
-  nav: { overview: 'Overview', projects: 'Projects', settings: 'Settings', components: 'Components', pages: 'Pages', main: 'Main navigation', home: 'Farnholm Workspace, start page' },
+  nav: { overview: 'Overview', projects: 'Projects', reports: 'Reports', settings: 'Settings', components: 'Components', pages: 'Pages', main: 'Main navigation', home: 'Farnholm Workspace, start page', collapse: 'Fold the navigation to icons' },
   lang: { label: 'Deutsch', short: 'DE', ariaLabel: 'Auf Deutsch anzeigen, DE', code: 'de' },
   header: { search: 'Search', searchHint: 'Ctrl K', notifications: 'Notifications', profile: 'Settings', logout: 'Sign out', userMenu: 'Menu for Marlene Lindqvist', toDark: 'Switch to dark theme', toLight: 'Switch to light theme', signIn: 'Sign in' },
   footer: {
@@ -37,9 +37,9 @@ export const en = {
     overdueTitle: 'Invoice overdue', overdueText: 'INV-2026-0408 of Halmgrund Housing (€38,400.00) is overdue since 11 November.', remind: 'Send a reminder',
     next1: 'Book the crane for Monday', next1Text: 'Halmgrund green roof is delayed: the crane is not booked yet.', next1Primary: 'Open task', next1Secondary: 'Later',
     next2: 'Agree the irrigation plan', next2Text: 'Emil Sandoval sent the Ostkai courtyard irrigation plan for review.', next2Primary: 'Review',
-    budget: 'Budget', openInvoices: 'Open invoices', tasksOpen: 'Open tasks', tasksAll: 'Tasks', tickets: 'Open tickets',
+    spent: 'Spent so far', budgetUsed: 'Share of the budget spent', openByProject: 'Open tasks by project', budget: 'Budget', openInvoices: 'Open invoices', tasksOpen: 'Open tasks', tasksAll: 'Tasks', tickets: 'Open tickets',
     period: 'Period', week: 'Week', month: 'Month', year: 'Year', range: 'Date range',
-    figures: 'Figures', hoursByMonth: 'Hours by month', budgetByProject: 'Costs and budget by project', costsToDate: 'Costs so far', budgetLegend: 'Budget', ofBudget: '{costs} of {budget}',
+    figures: 'Figures', hoursByMonth: 'Hours by month', budgetByProject: 'Costs and budget by project', costsToDate: 'Costs so far', budgetLegend: 'Budget', ofBudget: 'of {budget} budget',
     visitTitle: 'Confirm the site visit', visitText: 'Halmgrund green roof: Tuesday, 24 November, 9:00, with Jonas Weber.', visitYes: 'Works', visitOther: 'Another date', visitYesDone: 'Site visit confirmed', visitOtherDone: 'Jonas Weber will suggest another date',
     costs: 'Costs by cost centre',
     tasksByStatus: 'Tasks by status', ticketsByPriority: 'Tickets by priority', pipeline: 'From enquiry to contract', services: 'Work by service',
@@ -49,7 +49,7 @@ export const en = {
     stateCovered: 'Paid', stateMissing: 'Open', stateBefore: 'Before the start',
   },
   projects: {
-    title: 'Projects', lead: 'Five projects for six customers.', new: 'New project', newFromTemplate: 'From a template', import: 'Import delivery notes',
+    title: 'Projects', lead: 'The projects, the task board and the cost centres.', new: 'New project', newFromTemplate: 'From a template', import: 'Import delivery notes',
     filters: 'Filters', status: 'Status', lead_: 'Lead', search: 'Search projects', all: 'All', mine: 'Mine only',
     name: 'Project', customer: 'Customer', budget: 'Budget', progress: 'Progress', due: 'Due', actions: 'Actions', open: 'Open', edit: 'Edit', archive: 'Archive', more: 'More actions for',
     board: 'Task board', empty: 'No projects match these filters', emptyText: 'Change or reset the filters.', reset: 'Reset filters',
@@ -58,7 +58,7 @@ export const en = {
     toolbar: 'Project list',
     centres: 'Cost centres', centresCaption: 'Budget and contract by cost centre, 2026', centre: 'Cost centre', actual: 'Actual and forecast', variance: 'Variance', term: 'Term', notice: 'Notice by',
     taskImport: 'Import a task list', taskImportText: 'Say which column of the exported list fills which field of the project template.', columns: 'Columns', fields: 'Template fields',
-    startImport: 'Import tasks', missing: 'Choose a column for this field.', imported: 'Task list ready to import',
+    startImport: 'Import tasks', exportSelected: 'Export selected', clearSelection: 'Clear selection', exported: 'Projects exported: {n}', missing: 'Choose a column for this field.', imported: 'Task list ready to import',
   },
   detail: {
     home: 'Overview', projects: 'Projects', customer: 'Customer', lead: 'Lead', status: 'Status', budget: 'Budget', due: 'Due', progress: 'Progress',
@@ -78,8 +78,21 @@ export const en = {
     notFound: 'Project not found',
     log1: 'Zone 1 watered 12 min', log2: 'Zone 2 watered 9 min', log3: 'Soil moisture 41 %', log4: 'Zone 3 skipped: rain', log5: 'Flow sensor did not answer',
   },
+  reports: {
+    title: 'Reports', lead: 'How hours, costs and the pipeline develop, and the figures behind them.',
+    hours: 'Hours by month', costs: 'Costs by cost centre', budget: 'Budget by project', services: 'Work by service', pipeline: 'From enquiry to contract',
+    heat: 'Site visits per weekday', hoursVsArea: 'Hours and area per project', radar: 'Hours by service', tickets: 'Tickets by priority',
+    budgetUse: 'Budget and progress', progress: 'Progress of Morgenbucht roof garden', progressText: 'Progress of the Morgenbucht roof garden and the budget used so far.',
+    watering: 'Watering last 7 nights',
+  },
   settings: {
     title: 'Settings', lead: 'Your profile, the workspace and notifications.',
+    look: 'Look', lookLead: 'The frame, the density and the brand apply to this browser at once.',
+    frame: 'Frame', frameBrand: 'Coloured frame', frameLight: 'Light frame', density: 'Density', densityCompact: 'Compact (tools)', densityRoomy: 'Roomy (websites)',
+    theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', brand: 'Brand colour', brandFarnholm: 'Farnholm green', brandPetrol: 'Petrol', brandClay: 'Clay',
+    nameRequired: 'Enter your name.', emailRequired: 'Enter your email address.', bioTooLong: 'Use at most 200 characters.', hoursRange: 'Use 4 to 10 hours.', capacityRange: 'Use 1 to 12 people.',
+    passwordRequired: 'Enter a new password.', passwordShort: 'Use at least 8 characters.',
+    unsaved: 'Unsaved changes', discard: 'Discard', leaveText: 'Leaving removes your access to the projects of this workspace.',
     profile: 'Profile', name: 'Name', email: 'Email', bio: 'About you', bioHint: 'Shown to customers on project pages.',
     workspace: 'Workspace', costCentre: 'Default cost centre', customer: 'Main customer', customerHint: 'Type to search', language: 'Date format', dateFormat: 'Numbers and dates',
     reminders: 'Reminders', remindEmail: 'Email', remindApp: 'In the workspace', remindSms: 'Weekly summary',
@@ -98,7 +111,7 @@ export const en = {
     excluded: 'Not in the demo', count: '{n} components',
   },
   notFound: { title: 'Page not found', message: 'This page does not exist in the demo.', back: 'Back to the start page', label: 'Error' },
-  pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', detail: 'Project page', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
+  pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', reports: 'Reports', detail: 'Project page', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
   titleSuffix: 'Farnholm Workspace',
 };
 

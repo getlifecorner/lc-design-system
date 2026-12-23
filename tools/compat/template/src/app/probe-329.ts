@@ -3,7 +3,7 @@ import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 
 /**
- * 3.29 (request 046, life-os CC-2), rendered on the server: lc-card's equal
+ * 3.29 (request 046), rendered on the server: lc-card's equal
  * footer. The host class and the container/grid rules are in the
  * prerendered page, so two answers share the footer at equal width before
  * JS. Secondary entries only.

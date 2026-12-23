@@ -23,6 +23,7 @@ export const routes: Routes = [
     children: [
       { path: 'overview', data: data('overview'), loadComponent: () => import('./pages/overview/overview-page').then((m) => m.OverviewPage) },
       { path: 'projects', data: data('projects'), loadComponent: () => import('./pages/projects/projects-page').then((m) => m.ProjectsPage) },
+      { path: 'reports', data: data('reports'), loadComponent: () => import('./pages/reports/reports-page').then((m) => m.ReportsPage) },
       { path: 'projects/:slug', data: data('detail'), loadComponent: () => import('./pages/project-detail/project-detail-page').then((m) => m.ProjectDetailPage) },
       { path: 'settings', data: data('settings'), loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage) },
     ],

@@ -11,7 +11,7 @@ interface ShareItem extends BarChartItem {
 }
 
 /**
- * 3.21 (request 028, finance-intelligence cockpit-2026-11-01 row 1), rendered
+ * 3.21 (request 028), rendered
  * on the server: `labelLayout="wrap"`. The horizontal ranking's rows (label,
  * `valueText`, a bar in % of the track) and the vertical chart's label row are
  * HTML before JS. strictTemplates: a one-argument and a two-argument
@@ -22,7 +22,7 @@ interface ShareItem extends BarChartItem {
   imports: [BarChartComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-bar-chart id="compat-bar-321" lang="de" orientation="horizontal" labelLayout="wrap" color="var(--color-primary-500)" [data]="ranking" />
+    <lc-bar-chart id="compat-bar-321" lang="de" orientation="horizontal" labelLayout="wrap" color="var(--lc-mark)" [data]="ranking" />
     <lc-bar-chart id="compat-bar-321-columns" lang="de" labelLayout="wrap" [data]="ranking" [formatValue]="thousands" />
     <lc-bar-chart id="compat-bar-321-share" orientation="horizontal" labelLayout="wrap" [data]="shares" [formatValue]="amountAndShare" />
   `,

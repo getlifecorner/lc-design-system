@@ -4,7 +4,7 @@ import type { Dict } from './en';
 export const de: Dict = {
   locale: 'de-DE',
   skipLink: 'Zum Inhalt springen',
-  nav: { overview: 'Übersicht', projects: 'Projekte', settings: 'Einstellungen', components: 'Komponenten', pages: 'Seiten', main: 'Hauptnavigation', home: 'Farnholm Projektraum, Startseite' },
+  nav: { overview: 'Übersicht', projects: 'Projekte', reports: 'Berichte', settings: 'Einstellungen', components: 'Komponenten', pages: 'Seiten', main: 'Hauptnavigation', home: 'Farnholm Projektraum, Startseite', collapse: 'Navigation auf Symbole einklappen' },
   lang: { label: 'English', short: 'EN', ariaLabel: 'Show in English, EN', code: 'en' },
   header: { search: 'Suchen', searchHint: 'Strg K', notifications: 'Benachrichtigungen', profile: 'Einstellungen', logout: 'Abmelden', userMenu: 'Menü für Marlene Lindqvist', toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln', signIn: 'Anmelden' },
   footer: {
@@ -39,9 +39,9 @@ export const de: Dict = {
     overdueTitle: 'Rechnung überfällig', overdueText: 'RE-2026-0408 von Wohnbau Halmgrund (38.400,00 €) ist seit dem 11. November überfällig.', remind: 'Erinnerung senden',
     next1: 'Kran für Montag buchen', next1Text: 'Gründach Halmgrund ist verzögert: Der Kran ist noch nicht gebucht.', next1Primary: 'Aufgabe öffnen', next1Secondary: 'Später',
     next2: 'Bewässerungsplan abstimmen', next2Text: 'Emil Sandoval hat den Bewässerungsplan für den Innenhof Ostkai zur Prüfung geschickt.', next2Primary: 'Prüfen',
-    budget: 'Budget', openInvoices: 'Offene Rechnungen', tasksOpen: 'Offene Aufgaben', tasksAll: 'Aufgaben', tickets: 'Offene Anfragen',
+    spent: 'Bisher ausgegeben', budgetUsed: 'Anteil des Budgets ausgegeben', openByProject: 'Offene Aufgaben pro Projekt', budget: 'Budget', openInvoices: 'Offene Rechnungen', tasksOpen: 'Offene Aufgaben', tasksAll: 'Aufgaben', tickets: 'Offene Anfragen',
     period: 'Zeitraum', week: 'Woche', month: 'Monat', year: 'Jahr', range: 'Zeitraum wählen',
-    figures: 'Zahlen', hoursByMonth: 'Stunden pro Monat', budgetByProject: 'Kosten und Budget pro Projekt', costsToDate: 'Kosten bisher', budgetLegend: 'Budget', ofBudget: '{costs} von {budget}',
+    figures: 'Zahlen', hoursByMonth: 'Stunden pro Monat', budgetByProject: 'Kosten und Budget pro Projekt', costsToDate: 'Kosten bisher', budgetLegend: 'Budget', ofBudget: 'von {budget} Budget',
     visitTitle: 'Ortstermin bestätigen', visitText: 'Gründach Halmgrund: Dienstag, 24. November, 9:00, mit Jonas Weber.', visitYes: 'Passt', visitOther: 'Anderer Termin', visitYesDone: 'Ortstermin bestätigt', visitOtherDone: 'Jonas Weber schlägt einen anderen Termin vor',
     costs: 'Kosten pro Kostenstelle',
     tasksByStatus: 'Aufgaben nach Status', ticketsByPriority: 'Anfragen nach Priorität', pipeline: 'Von der Anfrage zum Vertrag', services: 'Arbeit pro Leistung',
@@ -51,7 +51,7 @@ export const de: Dict = {
     stateCovered: 'Bezahlt', stateMissing: 'Offen', stateBefore: 'Vor dem Start',
   },
   projects: {
-    title: 'Projekte', lead: 'Fünf Projekte für sechs Kunden.', new: 'Neues Projekt', newFromTemplate: 'Aus einer Vorlage', import: 'Lieferscheine importieren',
+    title: 'Projekte', lead: 'Die Projekte, die Aufgaben und die Kostenstellen.', new: 'Neues Projekt', newFromTemplate: 'Aus einer Vorlage', import: 'Lieferscheine importieren',
     filters: 'Filter', status: 'Status', lead_: 'Leitung', search: 'Projekte suchen', all: 'Alle', mine: 'Nur meine',
     name: 'Projekt', customer: 'Kunde', budget: 'Budget', progress: 'Fortschritt', due: 'Fällig', actions: 'Aktionen', open: 'Öffnen', edit: 'Bearbeiten', archive: 'Archivieren', more: 'Weitere Aktionen für',
     board: 'Aufgabentafel', empty: 'Keine Projekte passen zu diesen Filtern', emptyText: 'Ändere die Filter oder setze sie zurück.', reset: 'Filter zurücksetzen',
@@ -60,7 +60,7 @@ export const de: Dict = {
     toolbar: 'Projektliste',
     centres: 'Kostenstellen', centresCaption: 'Budget und Vertrag je Kostenstelle, 2026', centre: 'Kostenstelle', actual: 'Ist und Prognose', variance: 'Abweichung', term: 'Laufzeit', notice: 'Kündigung bis',
     taskImport: 'Aufgabenliste importieren', taskImportText: 'Lege fest, welche Spalte der exportierten Liste welches Feld der Projektvorlage füllt.', columns: 'Spalten', fields: 'Felder der Vorlage',
-    startImport: 'Aufgaben importieren', missing: 'Wähle eine Spalte für dieses Feld.', imported: 'Aufgabenliste bereit zum Import',
+    startImport: 'Aufgaben importieren', exportSelected: 'Auswahl exportieren', clearSelection: 'Auswahl aufheben', exported: 'Projekte exportiert: {n}', missing: 'Wähle eine Spalte für dieses Feld.', imported: 'Aufgabenliste bereit zum Import',
   },
   detail: {
     home: 'Übersicht', projects: 'Projekte', customer: 'Kunde', lead: 'Leitung', status: 'Status', budget: 'Budget', due: 'Fällig', progress: 'Fortschritt',
@@ -80,8 +80,21 @@ export const de: Dict = {
     notFound: 'Projekt nicht gefunden',
     log1: 'Zone 1 bewässert 12 min', log2: 'Zone 2 bewässert 9 min', log3: 'Bodenfeuchte 41 %', log4: 'Zone 3 ausgelassen: Regen', log5: 'Durchflusssensor antwortet nicht',
   },
+  reports: {
+    title: 'Berichte', lead: 'Wie sich Stunden, Kosten und Angebote entwickeln, und die Zahlen dahinter.',
+    hours: 'Stunden pro Monat', costs: 'Kosten nach Kostenstelle', budget: 'Budget pro Projekt', services: 'Arbeit nach Leistung', pipeline: 'Von der Anfrage bis zum Auftrag',
+    heat: 'Ortstermine pro Wochentag', hoursVsArea: 'Stunden und Fläche pro Projekt', radar: 'Stunden nach Leistung', tickets: 'Anfragen nach Priorität',
+    budgetUse: 'Budget und Fortschritt', progress: 'Fortschritt Dachgarten Morgenbucht', progressText: 'Fortschritt des Dachgartens Morgenbucht und das bisher genutzte Budget.',
+    watering: 'Bewässerung der letzten 7 Nächte',
+  },
   settings: {
     title: 'Einstellungen', lead: 'Dein Profil, der Projektraum und Benachrichtigungen.',
+    look: 'Aussehen', lookLead: 'Rahmen, Dichte und Markenfarbe wirken sofort in diesem Browser.',
+    frame: 'Rahmen', frameBrand: 'Farbiger Rahmen', frameLight: 'Heller Rahmen', density: 'Dichte', densityCompact: 'Kompakt (Werkzeuge)', densityRoomy: 'Großzügig (Websites)',
+    theme: 'Farbschema', themeLight: 'Hell', themeDark: 'Dunkel', brand: 'Markenfarbe', brandFarnholm: 'Farnholm-Grün', brandPetrol: 'Petrol', brandClay: 'Ton',
+    nameRequired: 'Bitte gib deinen Namen ein.', emailRequired: 'Bitte gib deine E-Mail-Adresse ein.', bioTooLong: 'Verwende höchstens 200 Zeichen.', hoursRange: 'Verwende 4 bis 10 Stunden.', capacityRange: 'Verwende 1 bis 12 Personen.',
+    passwordRequired: 'Bitte gib ein neues Passwort ein.', passwordShort: 'Verwende mindestens 8 Zeichen.',
+    unsaved: 'Nicht gespeicherte Änderungen', discard: 'Verwerfen', leaveText: 'Wer den Projektraum verlässt, verliert den Zugang zu den Projekten dieses Projektraums.',
     profile: 'Profil', name: 'Name', email: 'E-Mail', bio: 'Über dich', bioHint: 'Die Kundschaft sieht das auf Projektseiten.',
     workspace: 'Projektraum', costCentre: 'Standard-Kostenstelle', customer: 'Hauptkunde', customerHint: 'Tippen zum Suchen', language: 'Datumsformat', dateFormat: 'Zahlen und Daten',
     reminders: 'Erinnerungen', remindEmail: 'E-Mail', remindApp: 'Im Projektraum', remindSms: 'Wöchentliche Zusammenfassung',
@@ -100,6 +113,6 @@ export const de: Dict = {
     excluded: 'Nicht in der Demo', count: '{n} Komponenten',
   },
   notFound: { title: 'Seite nicht gefunden', message: 'Diese Seite gibt es in der Demo nicht.', back: 'Zur Startseite', label: 'Fehler' },
-  pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', detail: 'Projektseite', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
+  pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', reports: 'Berichte', detail: 'Projektseite', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
   titleSuffix: 'Farnholm Projektraum',
 };

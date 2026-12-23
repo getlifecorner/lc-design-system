@@ -6,7 +6,7 @@ import { LC_LOGO_BASE_PATH } from '@lifecorner/angular-ui-kit';
 import { routes } from './app.routes';
 
 /**
- * app.config.ts as life-os has it (ADR-0034), for the `csp` configuration
+ * app.config.ts with a strict policy, for the `csp` configuration
  * only: tools/compat/check-trusted-types.mjs serves that build under
  * `script-src 'self'`. Angular 22's default incremental hydration writes an
  * inline event-dispatch script, which the CSP would block, so it is off here.

@@ -13,6 +13,6 @@ import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
   imports: [IconComponent],
   providers: [provideLcIcons([ICON_CHECK])],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div><lc-icon id="compat-color" name="check" color="var(--color-primary-500)" /></div>`,
+  template: `<div><lc-icon id="compat-color" name="check" color="var(--lc-mark)" /></div>`,
 })
 export class Probe311 {}

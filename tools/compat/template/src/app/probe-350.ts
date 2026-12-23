@@ -6,9 +6,9 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 
 /**
  * 3.50 (request 071), rendered on the server: a collapsed docked rail with
- * the `[sidenav-rail-top]` slot and `railItems` (usm-x row 74), a card head
- * that may wrap its action (usm-x row 86) and an inline menu with a control
- * row (usm-x row 77), all final before JavaScript. Secondary entries only.
+ * the `[sidenav-rail-top]` slot and `railItems`, a card head
+ * that may wrap its action and an inline menu with a control
+ * row, all final before JavaScript. Secondary entries only.
  */
 @Component({
   selector: 'lc-compat-350',
@@ -17,7 +17,7 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
   template: `
     <div lang="de">
       <div id="compat-sidenav-350" style="display: flex; height: 280px;">
-        <lc-sidenav mode="docked" [isOpen]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" [railItems]="rail" brandName="USM X" brandLetter="X" ariaLabel="Navigation 350">
+        <lc-sidenav mode="docked" [isOpen]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" [railItems]="rail" brandName="Farnholm" brandLetter="X" ariaLabel="Navigation 350">
           <button sidenav-rail-top type="button" id="compat-rail-top-350" aria-label="Bereich wählen">B</button>
         </lc-sidenav>
       </div>

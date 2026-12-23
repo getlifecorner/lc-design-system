@@ -49,7 +49,7 @@ export class Probe354 {
     { id: 'compat-354-plain', label: 'Nur Text' },
   ];
   protected readonly origin: DescriptionListItem[] = [
-    { term: 'Herkunft', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
+    { term: 'Herkunft', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeTone: 'warning', badgeIcon: 'pencil' },
   ];
 
   constructor() {
