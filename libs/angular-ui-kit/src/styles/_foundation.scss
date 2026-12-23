@@ -589,4 +589,16 @@ $areas: 1 2 3 4 5 6;
       scroll-padding-block-end: calc(92px + env(safe-area-inset-bottom, 0px));
     }
   }
+
+  // The action bar covers it at every width. It writes its measured top edge to
+  // the root; before that, a height it has with a message.
+  :root:has(.lc-action-bar) {
+    scroll-padding-block-end: calc(var(--_lc-action-bar-space, 64px) + 16px);
+  }
+
+  @media (max-width: 767.98px) {
+    :root:has(.lc-action-bar) {
+      scroll-padding-block-end: calc(var(--_lc-action-bar-space, 112px) + 16px);
+    }
+  }
 }

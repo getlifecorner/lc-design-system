@@ -130,6 +130,17 @@ describe('foundation density', () => {
   });
 });
 
+describe('foundation: what covers the lower edge', () => {
+  const css = compile(resolve(__dirname, '_foundation.scss')).css;
+
+  it('keeps focused controls above lc-action-bar, by its measured height or a fallback per width', () => {
+    const rules = [...css.matchAll(/:root:has\(\.lc-action-bar\) \{\s*scroll-padding-block-end: ([^;]+);/g)].map((m) => m[1]);
+    expect(rules).toEqual(['calc(var(--_lc-action-bar-space, 64px) + 16px)', 'calc(var(--_lc-action-bar-space, 112px) + 16px)']);
+    // After the bottom navigation's rule: the bar stands on it and counts it in.
+    expect(css.indexOf(':root:has(.lc-action-bar)')).toBeGreaterThan(css.indexOf(':root:has(.lc-bottom-nav--fixed)'));
+  });
+});
+
 describe('foundation in the inlined critical CSS', () => {
   it('keeps its rules when a stray semicolon follows every @property block', () => {
     const css = compile(resolve(__dirname, '_foundation.scss')).css;

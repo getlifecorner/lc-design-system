@@ -1,0 +1,100 @@
+// lc-action-bar (4.0). ViewEncapsulation.None: the last action is projected.
+// `--_lc-app-page-pad-x` and `--_lc-app-page-pad-end` come from lc-app-page; the bar
+// reaches over both. Media queries and no container: a container would become the
+// containing block of a menu that opens from the bar.
+
+.lc-action-bar {
+  --_bleed: var(--lc-action-bar-bleed, var(--_lc-app-page-pad-x, 0px));
+
+  position: sticky;
+  inset-block-end: var(--_lc-action-bar-base, 0px);
+  // Above sticky table heads and toolbars, below the shell's header (900).
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  margin-block: var(--lc-gap) calc(-1 * var(--_lc-app-page-pad-end, 0px));
+  margin-inline: calc(-1 * var(--_bleed));
+  padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--lc-action-bar-bleed, var(--_lc-app-page-pad-x, 16px));
+  border-block-start: 1px solid var(--lc-hairline);
+  background: var(--lc-sheet);
+  color: var(--lc-ink);
+}
+
+// On the shell's bottom bar, which has the safe area below it. That bar floats, so
+// the ground goes on behind it: no page content shows between the two.
+.lc-action-bar--raised {
+  padding-block-end: 12px;
+
+  &::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    block-size: var(--_lc-action-bar-base, 0px);
+    background: inherit;
+    content: '';
+    pointer-events: none;
+  }
+}
+
+.lc-action-bar__message {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: min(100%, 220px);
+  margin: 0;
+  color: inherit;
+  font-size: var(--lc-text);
+  line-height: 1.5;
+
+  // Out of the row, but still rendered: a live region that was `display: none`
+  // is often not read when its first text comes.
+  &:empty {
+    position: absolute;
+  }
+}
+
+.lc-action-bar__message--blocked {
+  color: var(--color-text-error);
+  font-weight: 640;
+}
+
+.lc-action-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .lc-action-bar__message:not(:empty),
+  .lc-action-bar__actions {
+    flex: 1 1 100%;
+  }
+
+  .lc-action-bar__actions > :last-child {
+    flex: 1 1 auto;
+  }
+
+  // lc-button: its host takes the free width, the button in it follows.
+  .lc-action-bar__actions > lc-button:last-child > .btn {
+    inline-size: 100%;
+  }
+}
+
+@media print {
+  .lc-action-bar {
+    display: none;
+  }
+}

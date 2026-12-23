@@ -38,7 +38,8 @@ const POSITIONS: readonly ToastPosition[] = [
  * bottom offset is the safe-area inset. Without a shell, and in prerendered
  * HTML, both are `0px`, as before. Every stack is at most as high as the space
  * between the offsets and scrolls when its toasts need more (200 % text), so
- * each toast stays reachable.
+ * each toast stays reachable. Since 4.0 the `bottom-*` stacks end above a shown
+ * `lc-action-bar`, at every width and without a shell too.
  *
  * Bottom stacks show the newest toast nearest the edge (since 3.33). A top
  * stack shows its assertive region (error, warning) above its polite one
@@ -58,7 +59,8 @@ const POSITIONS: readonly ToastPosition[] = [
  * - `--lc-toast-outlet-offset-bottom` — the space kept free below the
  *   `bottom-*` stacks. Default `0px`; with `lc-app-shell`: the shown bottom
  *   bar's top edge, measured from the viewport's bottom, or
- *   `env(safe-area-inset-bottom, 0px)` when no bar shows.
+ *   `env(safe-area-inset-bottom, 0px)` when no bar shows; with `lc-action-bar`
+ *   (since 4.0): that bar's top edge.
  */
 @Component({
   selector: 'lc-toast-outlet',
@@ -68,10 +70,10 @@ const POSITIONS: readonly ToastPosition[] = [
   styleUrls: ['./toast-outlet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    // The shell's measured offsets, private; `null` without a shell, so the
-    // host gets no style attribute. The public hooks win in the CSS.
+    // The measured offsets of the shell and of lc-action-bar, private; `null`
+    // without either, so the host gets no style attribute. The public hooks win in the CSS.
     '[style.--_lc-toast-outlet-frame-top]': 'insets.top()',
-    '[style.--_lc-toast-outlet-frame-bottom]': 'insets.bottom()',
+    '[style.--_lc-toast-outlet-frame-bottom]': 'insets.toastBottom()',
   },
 })
 export class ToastOutletComponent {

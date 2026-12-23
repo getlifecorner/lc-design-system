@@ -31,7 +31,11 @@
 .lc-app-page__main {
   display: block;
   min-width: 0;
-  padding: var(--_pad-top) var(--_pad-x) 16px;
+  padding: var(--_pad-top) var(--_pad-x) var(--_lc-app-page-pad-end);
+  // Private, read by lc-action-bar (4.0): it reaches over the page's padding to
+  // the sides and to the end.
+  --_lc-app-page-pad-x: var(--_pad-x);
+  --_lc-app-page-pad-end: 16px;
 }
 
 // Since 3.64 `<main>` is focusable (tabindex -1) for focus after a route
@@ -75,7 +79,7 @@
   }
 
   .lc-app-page__main {
-    padding-bottom: 32px;
+    --_lc-app-page-pad-end: 32px;
   }
 }
 

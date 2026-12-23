@@ -426,6 +426,12 @@ export * from '@lifecorner/angular-ui-kit/summary-band';
 // Icon Tile Component (an icon on a square in an area colour, since 4.0)
 export * from '@lifecorner/angular-ui-kit/icon-tile';
 
+// Action Bar Component (the buttons of a long form or a detail page, fixed at the lower edge of the window, since 4.0)
+export * from '@lifecorner/angular-ui-kit/action-bar';
+
+// Bar List Component (a name, a bar and a number per row, as a filter or as links, since 4.0)
+export * from '@lifecorner/angular-ui-kit/bar-list';
+
 // ============================================================================
 // Styles
 // ============================================================================

@@ -115,6 +115,7 @@ and the CSP notes.
 | Component | Selector | Description |
 |-----------|----------|-------------|
 | App Shell | `lc-app-shell` | The app frame, phone first, with the document scrolling: header, docked side navigation from 1024 px, bottom bar below, footer, optional horizon (`horizonPlacement="top"` puts it at the page's start from 1024 px, since 3.65) |
+| Action Bar | `lc-action-bar` | The buttons of a long form or a detail page, fixed at the lower edge of the window, with one line that says what is still open; focused fields and toasts stay above it, and on a phone the buttons fill the row (since 4.0) |
 | App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px; `columns` lays its sections out side by side from 1024 px (since 3.65) |
 | Container | `lc-container` | Page container with max-width |
 | Drawer | `lc-drawer` | Slide-in side panel |
@@ -166,6 +167,7 @@ and the CSP notes.
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates; sticky first columns, a `bar` column on one scale and content in the head (`lcTableHead`) since 3.65 |
 | Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (since 3.45, entry `table`) |
+| Bar List | `lc-bar-list` | How a total spreads over a few names: a name, a bar and the number per row, plain, as links or as the filter of a list (since 4.0) |
 | Icon Tile | `lc-icon-tile` | An icon on a small square in one of the project's six area colours, in front of the name of a category, a list row or a table group; decorative (since 4.0) |
 | Summary Band | `lc-summary-band` | The most important number or sentence of a page on one area in the brand colour, with a bar, up to four figures and slots for a button and a hint; the same in both themes (since 4.0) |
 | Target Bar | `lc-target-bar` | A bullet chart in one line: the value as a solid bar, a striped forecast and a tick for the target, with a line under the track where the forecast passes it; spoken as one sentence (since 3.65) |

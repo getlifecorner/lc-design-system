@@ -1,0 +1,135 @@
+// lc-bar-list (4.0). One grid for all rows: the names share a column, so do the
+// numbers, and the bars start and end at the same lines.
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.lc-bar-list__rows {
+  display: grid;
+  grid-template-columns: var(--lc-bar-list-label-width, fit-content(40%)) minmax(0, 1fr) minmax(30px, auto);
+  column-gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-bar-list__item,
+.lc-bar-list__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.lc-bar-list__row {
+  position: relative; // holds the hidden text
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--lc-bar-list-row-height, 24px);
+  // The ground of a hovered or pressed row reaches 8 px over the text.
+  margin: 0 -8px;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--lc-text);
+  text-align: start;
+  text-decoration: none;
+}
+
+.lc-bar-list__row--button,
+.lc-bar-list__row--link {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--lc-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 0;
+  }
+}
+
+.lc-bar-list__row--button[aria-pressed='true'] {
+  background: var(--lc-selected);
+  box-shadow: inset 0 0 0 1px var(--lc-field-line);
+
+  .lc-bar-list__label {
+    font-weight: 640;
+  }
+}
+
+.lc-bar-list__label {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+
+  // The name's width in bold, so a pressed row moves no bar.
+  &[data-label]::after {
+    content: attr(data-label);
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    font-weight: 640;
+    visibility: hidden;
+  }
+}
+
+.lc-bar-list__track {
+  display: block;
+  block-size: 8px;
+}
+
+.lc-bar-list__bar {
+  display: block;
+  block-size: 100%;
+  // A small number still shows.
+  min-inline-size: 3px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background-color: var(--_lc-bar-list-color);
+  print-color-adjust: exact;
+}
+
+.lc-bar-list__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.lc-bar-list__spoken {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .lc-bar-list__row {
+    min-block-size: max(44px, var(--lc-bar-list-row-height, 44px));
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-bar-list__bar {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .lc-bar-list__row--button[aria-pressed='true'] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 0;
+    }
+  }
+}

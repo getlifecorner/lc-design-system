@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../src/lib/bar-list/index.ts"
+  }
+}

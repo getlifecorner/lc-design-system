@@ -1,0 +1,9 @@
+<p class="lc-action-bar__message" [class.lc-action-bar__message--blocked]="messageTone() === 'blocked'" role="status">
+  @if (message()) {
+    @if (messageTone(); as tone) {
+      <lc-status-dot [tone]="tone" />
+    }
+    <span>{{ message() }}</span>
+  }
+</p>
+<div class="lc-action-bar__actions"><ng-content /></div>

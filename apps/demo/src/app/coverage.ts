@@ -181,8 +181,18 @@ export const EXCLUDED: readonly { readonly id: string; readonly name: string; re
     reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
   },
   {
+    id: 'charts-bar-list',
+    name: 'Bar List',
+    reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
+  },
+  {
     id: 'data-display-summary-band',
     name: 'Summary Band',
+    reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
+  },
+  {
+    id: 'layout-action-bar',
+    name: 'Action Bar',
     reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
   },
   {

@@ -1,4 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
+
+/** What a shown `lc-action-bar` tells the overlays (since 4.0). */
+export interface ActionBarInset {
+  /** The bar that wrote the value: only it takes the value back. */
+  readonly owner: unknown;
+  /** Its top edge, measured from the viewport's bottom, as a CSS length. */
+  readonly top: string;
+}
 
 /**
  * The space a fixed overlay keeps free at the top and the bottom of the
@@ -20,4 +28,10 @@ export class OverlayInsetsService {
 
   /** CSS length kept free below bottom-edge overlays, e.g. `'102px'`. */
   readonly bottom = signal<string | null>(null);
+
+  /** The shown `lc-action-bar` (since 4.0), which stands on `bottom`; `null` without one. */
+  readonly actionBar = signal<ActionBarInset | null>(null);
+
+  /** What a toast keeps free at the bottom: the action bar's top edge, else `bottom`. */
+  readonly toastBottom = computed(() => this.actionBar()?.top ?? this.bottom());
 }
