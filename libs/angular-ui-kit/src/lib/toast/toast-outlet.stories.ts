@@ -2,14 +2,14 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { Component, inject, input, ChangeDetectionStrategy, type OnInit } from '@angular/core';
 import { ToastOutletComponent } from './toast-outlet.component';
-import { ToastService, type ToastPosition, type ToastVariant } from './toast.service';
+import { ToastService, type ToastPosition, type ToastTone } from './toast.service';
 import { ButtonComponent } from '../button/button.component';
 
-const MESSAGES: Record<ToastVariant, string> = {
+const MESSAGES: Record<ToastTone, string> = {
   success: 'Changes saved successfully.',
   info: 'A new version is available.',
   warning: 'Your session expires in 5 minutes.',
-  error: 'Something went wrong. Please try again.',
+  danger: 'Something went wrong. Please try again.',
 };
 
 /** Demo host: a few buttons that call `ToastService.show()` and one outlet. */
@@ -22,8 +22,8 @@ const MESSAGES: Record<ToastVariant, string> = {
     <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
       <lc-button variant="primary" (clicked)="show('success')">Success</lc-button>
       <lc-button variant="outline" (clicked)="show('info')">Info</lc-button>
-      <lc-button variant="warning" (clicked)="show('warning')">Warning</lc-button>
-      <lc-button variant="danger" (clicked)="show('error')">Error</lc-button>
+      <lc-button tone="warning" (clicked)="show('warning')">Warning</lc-button>
+      <lc-button tone="danger" (clicked)="show('danger')">Error</lc-button>
       <lc-button variant="ghost" (clicked)="showMany()">Show 7 (max 5 stack)</lc-button>
       <lc-button variant="ghost" (clicked)="closeAll()">Close all</lc-button>
     </div>
@@ -37,13 +37,13 @@ class ToastOutletDemoComponent {
   private readonly toastService = inject(ToastService);
   private counter = 0;
 
-  show(variant: ToastVariant): void {
+  show(tone: ToastTone): void {
     this.toastService.show({
-      message: MESSAGES[variant],
-      variant,
+      message: MESSAGES[tone],
+      tone,
       position: this.position(),
       duration: this.duration(),
-      action: variant === 'success' ? { label: 'Undo', onClick: () => undefined } : undefined,
+      action: tone === 'success' ? { label: 'Undo', onClick: () => undefined } : undefined,
     });
   }
 
@@ -51,7 +51,7 @@ class ToastOutletDemoComponent {
     for (let i = 1; i <= 7; i++) {
       this.toastService.show({
         message: `Notification ${++this.counter}`,
-        variant: 'info',
+        tone: 'info',
         position: this.position(),
         duration: 0,
       });
@@ -72,7 +72,7 @@ class ToastOutletDemoComponent {
   template: `
     <div lang="de" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
       <lc-button variant="primary" (clicked)="saved()">Speichern</lc-button>
-      <lc-button variant="danger" (clicked)="failed()">Laden fehlgeschlagen</lc-button>
+      <lc-button tone="danger" (clicked)="failed()">Laden fehlgeschlagen</lc-button>
       <lc-button variant="outline" (clicked)="archived()">Mit Rückgängig</lc-button>
     </div>
     <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />
@@ -82,17 +82,17 @@ class ToastServiceCallDemoComponent {
   private readonly toasts = inject(ToastService);
 
   saved(): void {
-    this.toasts.show({ message: 'Änderungen gespeichert.', variant: 'success', duration: 3000 });
+    this.toasts.show({ message: 'Änderungen gespeichert.', tone: 'success', duration: 3000 });
   }
 
   failed(): void {
-    this.toasts.show({ message: 'Der Katalog konnte nicht geladen werden.', variant: 'error', duration: 0 });
+    this.toasts.show({ message: 'Der Katalog konnte nicht geladen werden.', tone: 'danger', duration: 0 });
   }
 
   archived(): void {
     this.toasts.show({
       message: 'Quelle archiviert.',
-      variant: 'info',
+      tone: 'info',
       duration: 0,
       action: { label: 'Rückgängig', onClick: () => undefined },
     });
@@ -122,9 +122,9 @@ class ToastServiceCallDemoComponent {
       display: flex;
       align-items: center;
       padding: 0 16px;
-      border: 1.5px dashed var(--color-border);
+      border: 1.5px dashed var(--lc-hairline);
       font-size: 13px;
-      color: var(--color-text-tertiary);
+      color: var(--lc-ink-3);
       pointer-events: none;
     }
     .band--top { top: 0; height: 64px; }
@@ -135,8 +135,8 @@ class ToastOutletOffsetsDemoComponent implements OnInit {
   private readonly toastService = inject(ToastService);
 
   ngOnInit(): void {
-    this.toastService.show({ message: MESSAGES.success, variant: 'success', position: 'top-right', duration: 0 });
-    this.toastService.show({ message: MESSAGES.info, variant: 'info', position: 'bottom-right', duration: 0 });
+    this.toastService.show({ message: MESSAGES.success, tone: 'success', position: 'top-right', duration: 0 });
+    this.toastService.show({ message: MESSAGES.info, tone: 'info', position: 'bottom-right', duration: 0 });
   }
 }
 
@@ -155,8 +155,8 @@ class ToastOutletBottomOrderDemoComponent implements OnInit {
   private readonly toastService = inject(ToastService);
 
   ngOnInit(): void {
-    for (const variant of ['warning', 'error', 'success'] as const) {
-      this.toastService.show({ message: MESSAGES[variant], variant, position: 'bottom-center', duration: 0 });
+    for (const tone of ['warning', 'danger', 'success'] as const) {
+      this.toastService.show({ message: MESSAGES[tone], tone, position: 'bottom-center', duration: 0 });
     }
   }
 }
@@ -178,17 +178,17 @@ class ToastOutletStackSpacingDemoComponent implements OnInit {
 
   ngOnInit(): void {
     const position = 'top-right';
-    this.toastService.show({ message: 'Synchronisierung fehlgeschlagen.', variant: 'error', position, duration: 0 });
+    this.toastService.show({ message: 'Synchronisierung fehlgeschlagen.', tone: 'danger', position, duration: 0 });
     this.toastService.show({
       message: 'Änderungen gespeichert.',
-      variant: 'success',
+      tone: 'success',
       position,
       duration: 0,
       action: { label: 'Rückgängig', onClick: () => undefined },
     });
     this.toastService.show({
       message: 'Lieferscheinsverarbeitung abgeschlossen: 12 Buchungen übernommen.',
-      variant: 'info',
+      tone: 'info',
       position,
       duration: 0,
     });
@@ -206,12 +206,12 @@ export class SourcesPage {
   private readonly toasts = inject(ToastService);
 
   saved(): void {
-    this.toasts.show({ message: 'Änderungen gespeichert.', variant: 'success' });
+    this.toasts.show({ message: 'Änderungen gespeichert.', tone: 'success' });
   }
 
   failed(): void {
     // Errors stay until closed (WCAG 2.2.1).
-    this.toasts.show({ message: 'Der Katalog konnte nicht geladen werden.', variant: 'error', duration: 0 });
+    this.toasts.show({ message: 'Der Katalog konnte nicht geladen werden.', tone: 'danger', duration: 0 });
   }
 
   archived(): void {
@@ -265,13 +265,13 @@ How a page shows a toast (since 3.17). Checked against \`toast.service.ts\`, \`t
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | \`message\` | \`string\` | required | Plain text, the whole announcement |
-| \`variant\` | \`'success' \\| 'error' \\| 'warning' \\| 'info'\` | \`'info'\` | Colour, icon and the live region's politeness |
+| \`tone\` | \`'success' \\| 'info' \\| 'warning' \\| 'danger'\` | \`'info'\` | Colour, icon and the live region's politeness |
 | \`position\` | \`'top-left' \\| 'top-center' \\| 'top-right' \\| 'bottom-left' \\| 'bottom-center' \\| 'bottom-right'\` | \`'bottom-center'\` | Which stack it joins (before 4.0: \`'top-right'\`) |
 | \`duration\` | \`number\` (ms) | \`3000\` | Closes itself after this time; \`0\` stays until closed |
 | \`showCloseButton\` | \`boolean\` | \`true\` | A close button named by the outlet's \`closeAriaLabel\` |
 | \`action\` | \`{ label: string; onClick: () => void }\` | none | One text button; \`onClick\` runs, then the toast closes |
 
-**4. Behaviour.** At most 5 toasts are shown in total; a sixth removes the oldest. The timers run only in the browser (none on the server). A toast never takes focus. The toasts of a stack are 8 px (\`--spacing-2\`) apart (since 3.33.1), within a live region and across the two, with no extra space for an empty region or after the last toast; the stack keeps its 16 px padding. See the *Stack Spacing* story.
+**4. Behaviour.** At most 5 toasts are shown in total; a sixth removes the oldest. The timers run only in the browser (none on the server). A toast never takes focus. The toasts of a stack are 8 px (\`--lc-space-2\`) apart, within a live region and across the two, with no extra space for an empty region or after the last toast; the stack keeps its 16 px padding. See the *Stack Spacing* story.
 
 **5. Announcement.** Each position has two live regions that exist from the start, before any toast: \`aria-live="polite"\` for success and info, \`aria-live="assertive"\` for warning and error, both \`aria-atomic="false"\`. A new toast is read **once**, when it is inserted: its message, then the action label and the close button's name (the icons are hidden). Closing a toast is not announced, and a new toast doesn't repeat the older ones. A standalone \`<lc-toast>\` (\`announce\` true, outside the outlet) is its own \`role="status"\` (success, info) or \`role="alert"\` (warning, error).
 
@@ -389,7 +389,7 @@ export const StackSpacing: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33.1: toasts in a stack are 8 px (`--spacing-2`) apart, within a live region and across the two (assertive: the error; polite: the success and the info toast), with no extra space for an empty region or after the last toast. The German info toast wraps to 3 lines at 360 px and to 2 from 1024 px; the gap stays 8 px. For bottom stacks, see *Bottom Stack Order*.',
+          'Toasts in a stack are 8 px (`--lc-space-2`) apart, within a live region and across the two (assertive: the error; polite: the success and the info toast), with no extra space for an empty region or after the last toast. The German info toast wraps to 3 lines at 360 px and to 2 from 1024 px; the gap stays 8 px. For bottom stacks, see *Bottom Stack Order*.',
       },
       story: { inline: false, height: '480px' },
     },

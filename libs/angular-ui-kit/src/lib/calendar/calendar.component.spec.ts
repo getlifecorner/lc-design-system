@@ -80,7 +80,7 @@ describe('CalendarComponent accessibility', () => {
     await TestBed.configureTestingModule({ imports: [CalendarComponent] }).compileComponents();
     fixture = TestBed.createComponent(CalendarComponent);
     fixture.componentRef.setInput('events', [
-      { id: '1', title: 'Placeholder event', start: at(9), end: at(10), color: 'info' },
+      { id: '1', title: 'Placeholder event', start: at(9), end: at(10), tone: 'info' },
     ]);
   });
 
@@ -141,9 +141,9 @@ describe('CalendarComponent accessibility', () => {
   it('should label the navigation buttons and allow overriding UI strings', () => {
     fixture.detectChanges();
     const nav = fixture.nativeElement.querySelectorAll('.lc-calendar__nav-btn');
-    expect(nav[0].getAttribute('aria-label')).toBe('Zurück');
-    expect(nav[1].getAttribute('aria-label')).toBe('Weiter');
-    expect(fixture.nativeElement.querySelector('.lc-calendar__today-btn').textContent.trim()).toBe('Heute');
+    expect(nav[0].getAttribute('aria-label')).toBe('Previous');
+    expect(nav[1].getAttribute('aria-label')).toBe('Next');
+    expect(fixture.nativeElement.querySelector('.lc-calendar__today-btn').textContent.trim()).toBe('Today');
 
     fixture.componentRef.setInput('labels', { previous: 'Previous', next: 'Next', today: 'Today', month: 'Month' });
     fixture.detectChanges();
@@ -152,7 +152,7 @@ describe('CalendarComponent accessibility', () => {
     expect(fixture.nativeElement.querySelector('.lc-calendar__today-btn').textContent.trim()).toBe('Today');
     const toggles = fixture.nativeElement.querySelectorAll('.lc-calendar__view-toggle button');
     expect(toggles[2].textContent.trim()).toBe('Month');
-    expect(toggles[0].textContent.trim()).toBe('Tag'); // untouched keys keep their default
+    expect(toggles[0].textContent.trim()).toBe('Day'); // untouched keys keep their default
   });
 
   it('should switch the view from the toggle and emit viewChange', () => {

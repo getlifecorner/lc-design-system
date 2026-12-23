@@ -4,7 +4,7 @@ import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
 import { SpinnerComponent, type SpinnerSize } from './spinner.component';
 
-/** 3.42 (request 062 AC-19, usm-x row 5): the inline `xs` size. */
+/** 3.42: the inline `xs` size. */
 const css = '\n' + compile(resolve(__dirname, 'spinner.component.scss')).css;
 
 function rule(selector: string): string {
@@ -13,7 +13,7 @@ function rule(selector: string): string {
   return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
 }
 
-describe('lc-spinner xs (3.42, request 062)', () => {
+describe('lc-spinner xs', () => {
   const render = (size?: SpinnerSize, label?: string) => {
     TestBed.configureTestingModule({ imports: [SpinnerComponent] });
     const fixture = TestBed.createComponent(SpinnerComponent);
@@ -40,7 +40,7 @@ describe('lc-spinner xs (3.42, request 062)', () => {
   });
 
   it('styles: 16 px inline-flex, no padding, message beside it; host inline-flex', () => {
-    expect(rule('.spinner--xs')).toBe('display: inline-flex; flex-direction: row; padding: 0; gap: var(--spacing-2); vertical-align: middle;');
+    expect(rule('.spinner--xs')).toBe('display: inline-flex; flex-direction: row; padding: 0; gap: var(--lc-space-2); vertical-align: middle;');
     expect(rule('.spinner--xs .spinner__circle')).toBe('width: 1rem; height: 1rem;');
     expect(rule('.spinner--xs .spinner__message')).toBe('font-size: inherit;');
     expect(rule(':host(.lc-spinner--inline)')).toBe('display: inline-flex; vertical-align: middle;');

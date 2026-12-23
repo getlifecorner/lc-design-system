@@ -122,18 +122,45 @@ function splitAt(a: readonly string[], b: readonly string[], x: number, y: numbe
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DiffViewerComponent {
+  /**
+   * The text before the change (required).
+   */
   readonly oldText = input.required<string>();
+  /**
+   * The text after the change (required).
+   */
   readonly newText = input.required<string>();
+  /**
+   * Heading of the old side.
+   * @default 'Original'
+   */
   readonly oldLabel = input('Original');
+  /**
+   * Heading of the new side.
+   * @default 'Modified'
+   */
   readonly newLabel = input('Modified');
+  /**
+   * `side-by-side` (two columns) or `inline` (one column with the removed and added lines).
+   * @default 'side-by-side'
+   */
   readonly mode = input<DiffViewMode>('side-by-side');
+  /**
+   * Show the line numbers of both texts.
+   * @default true
+   */
   readonly showLineNumbers = input(true);
+  /**
+   * Unchanged lines to keep around each change; the rest is collapsed. `Infinity` keeps every line.
+   * @default Infinity
+   */
   readonly contextLines = input(Infinity);
 
   /**
    * Upper bound (per side, in lines) above which no diff is computed and a
    * "too large" notice is rendered instead — a UI diff of that size is neither
    * readable nor cheap. Raise it deliberately when you know the inputs.
+   * @default 20_000
    */
   readonly maxLines = input(20_000);
 

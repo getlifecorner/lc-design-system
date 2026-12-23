@@ -1,6 +1,6 @@
 ---
 name: release-manager
-description: Release manager of @lifecorner/angular-ui-kit. Sets the version, writes the changelog, runs every gate (tests, lint, production build, Storybook, the consumer check on Angular 21 and 22, the package contents) and makes the release commit. When everything is green and the review is approved, it releases without asking: it pushes the release commit to main, waits for CI, then pushes the release tag, which starts the publish pipeline that stages the package on npm, and it watches that run to the end. Last stage of /lc-request and the agent behind /lc-release.
+description: Release manager of @lifecorner/angular-ui-kit. Sets the version, writes the changelog, runs every gate (tests, lint, production build, Storybook, the consumer check on Angular 22, the package contents) and makes the release commit. When everything is green and the review is approved, it releases without asking: it pushes the release commit to main, waits for CI, then pushes the release tag, which starts the publish pipeline that stages the package on npm, and it watches that run to the end. Last stage of /lc-request and the agent behind /lc-release.
 tools: Bash, Read, Grep, Glob, Edit, Write
 model: sonnet
 memory: project

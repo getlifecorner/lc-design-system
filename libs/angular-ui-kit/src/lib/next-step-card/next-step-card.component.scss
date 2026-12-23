@@ -15,40 +15,40 @@
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: var(--lc-density-gap-md, var(--spacing-4, 1rem));
-  padding: var(--lc-density-padding-md, var(--spacing-4, 1rem))
-    var(--lc-density-padding-lg, var(--spacing-6, 1.5rem));
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  gap: var(--lc-gap);
+  padding: var(--lc-card-padding)
+    var(--lc-card-padding-lg);
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-hairline);
   border-left: 4px solid var(--lc-nsc-rail);
-  border-radius: var(--border-radius-lg, 0.75rem);
+  border-radius: var(--lc-radius-card);
 
   // Tone drives the accent rail, the bubble tint and the icon ink — semantic
   // tokens only (rail: fill color, tint: -subtle, ink: on-*-subtle).
   &--neutral {
-    --lc-nsc-rail: var(--color-border);
-    --lc-nsc-tint: var(--color-surface-hover);
-    --lc-nsc-ink: var(--color-text-secondary);
+    --lc-nsc-rail: var(--lc-hairline);
+    --lc-nsc-tint: var(--lc-hover);
+    --lc-nsc-ink: var(--lc-ink-2);
   }
   &--primary {
-    --lc-nsc-rail: var(--color-primary);
-    --lc-nsc-tint: var(--color-primary-subtle);
-    --lc-nsc-ink: var(--color-on-primary-subtle);
+    --lc-nsc-rail: var(--lc-mark);
+    --lc-nsc-tint: var(--lc-selected);
+    --lc-nsc-ink: var(--lc-on-selected);
   }
   &--success {
-    --lc-nsc-rail: var(--color-success);
-    --lc-nsc-tint: var(--color-success-subtle);
-    --lc-nsc-ink: var(--color-on-success-subtle);
+    --lc-nsc-rail: var(--lc-tone-success);
+    --lc-nsc-tint: var(--lc-tone-success-soft);
+    --lc-nsc-ink: var(--lc-tone-success);
   }
   &--warning {
-    --lc-nsc-rail: var(--color-warning);
-    --lc-nsc-tint: var(--color-warning-subtle);
-    --lc-nsc-ink: var(--color-on-warning-subtle);
+    --lc-nsc-rail: var(--lc-tone-warning);
+    --lc-nsc-tint: var(--lc-tone-warning-soft);
+    --lc-nsc-ink: var(--lc-tone-warning);
   }
   &--info {
-    --lc-nsc-rail: var(--color-info);
-    --lc-nsc-tint: var(--color-info-subtle);
-    --lc-nsc-ink: var(--color-on-info-subtle);
+    --lc-nsc-rail: var(--lc-tone-info);
+    --lc-nsc-tint: var(--lc-tone-info-soft);
+    --lc-nsc-ink: var(--lc-tone-info);
   }
 
   &__icon {
@@ -58,7 +58,7 @@
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 999px;
+    border-radius: var(--lc-radius-full);
     background: var(--lc-nsc-tint);
     color: var(--lc-nsc-ink);
   }
@@ -72,33 +72,33 @@
   &__title {
     margin: 0;
     font-family: inherit;
-    font-size: var(--typography-font-size-base, 1rem);
-    font-weight: var(--typography-font-weight-semibold, 600);
-    line-height: var(--line-height-tight, 1.25);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-base);
+    font-weight: var(--lc-font-weight-semibold);
+    line-height: var(--lc-line-height-tight);
+    color: var(--lc-ink);
     letter-spacing: -0.01em;
     overflow-wrap: break-word;
 
-    // 3.33 (request 052): focused by `focusTitle()` after a keyboard action;
+    // 3.33: focused by `focusTitle()` after a keyboard action;
     // the header logo's ring (an outline: no layout shift).
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
   }
 
   &__message {
     margin: 0.2rem 0 0;
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     line-height: 1.55;
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
   }
 
   &__custom-message {
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     line-height: 1.55;
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
 
     &:empty {
       display: none;
@@ -113,7 +113,7 @@
   // field, list or description list keeps the kit's look instead of picking
   // up the message's small secondary ink.
   &__content {
-    margin-top: var(--lc-density-gap-sm, 0.5rem);
+    margin-top: var(--lc-gap-sm);
     min-width: 0;
 
     &:empty {
@@ -127,11 +127,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    margin-top: var(--lc-density-gap-sm, 0.5rem);
-    padding-top: var(--lc-density-gap-sm, 0.5rem);
-    border-top: 1px solid var(--color-border-subtle, var(--color-border));
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    color: var(--color-text-secondary);
+    margin-top: var(--lc-gap-sm);
+    padding-top: var(--lc-gap-sm);
+    border-top: 1px solid var(--lc-divider);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-ink-2);
 
     &:empty {
       display: none;
@@ -149,7 +149,7 @@
       flex: none;
       width: 7px;
       height: 7px;
-      border-radius: 999px;
+      border-radius: var(--lc-radius-full);
       background: var(--lc-nsc-rail);
       transform: translateY(-1px);
     }
@@ -160,18 +160,18 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: var(--lc-density-gap-sm, 0.5rem);
-    padding-top: var(--lc-density-gap-sm, 0.5rem);
-    border-top: 1px solid var(--color-border-subtle, var(--color-border));
-    font-size: var(--typography-font-size-xs, 0.8125rem);
-    color: var(--color-text-tertiary);
+    margin-top: var(--lc-gap-sm);
+    padding-top: var(--lc-gap-sm);
+    border-top: 1px solid var(--lc-divider);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     overflow-wrap: break-word;
 
     &:empty {
       display: none;
     }
 
-    // 3.60.1 (request 084, D-11): a word wider than the whole line (an e-mail
+    // 3.60.1: a word wider than the whole line (an e-mail
     // address at 200 % text) breaks instead of leaving the card. `max-width`
     // caps the item's automatic minimum at the line, so nothing else breaks.
     :host ::ng-deep :where(&) > * {
@@ -184,7 +184,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     margin-left: auto;
 
     // Nothing to act on: no box, so the narrow grid gets no empty row.
@@ -210,7 +210,7 @@
 // ── Full-row actions ────────────────────────────────────────────────────────
 // Direct actions (built-in, or projected straight into the slot) and a
 // projected wrapper grow to share the row; an lc-button's inner <button>
-// fills its host. Used under `:host ::ng-deep`, because the actions are
+// fills its host. Used under `:host::ng-deep`, because the actions are
 // projected content.
 @mixin stretched-actions {
   > *,
@@ -246,45 +246,45 @@
   @include stretched-actions;
 }
 
-// ── Soft variant (LK-4) ──────────────────────────────────
+// ── Soft variant ──────────────────────────────────
 // Tinted fill per tone, no rail, border or shadow; a white bubble with a 1 px
 // ring.
 .lc-next-step-card--soft {
-  --lc-nsc-bubble: var(--color-surface);
-  --lc-nsc-ring: var(--color-border);
-  --lc-nsc-ink: var(--color-link);
-  --lc-nsc-fill: var(--color-surface-sunken);
+  --lc-nsc-bubble: var(--lc-surface);
+  --lc-nsc-ring: var(--lc-hairline);
+  --lc-nsc-ink: var(--lc-mark);
+  --lc-nsc-fill: var(--lc-sunken);
 
   align-items: center;
   gap: 1.25rem;
   padding: 1.5rem 2rem;
   background: var(--lc-nsc-fill);
   border: 0;
-  border-radius: 1.5rem;
+  border-radius: var(--lc-radius-card);
   box-shadow: none;
 
   &.lc-next-step-card--primary {
-    --lc-nsc-fill: var(--color-primary-subtle);
+    --lc-nsc-fill: var(--lc-selected);
   }
 
   // Semantic tones: the tone's subtle fill, its ink in the bubble and a ring
   // mixed from the tone colour (warning: about #F1D3A7 on white).
   &.lc-next-step-card--success {
-    --lc-nsc-fill: var(--color-success-subtle);
-    --lc-nsc-ink: var(--color-on-success-subtle);
-    --lc-nsc-ring: color-mix(in srgb, var(--color-success) 45%, var(--lc-nsc-bubble));
+    --lc-nsc-fill: var(--lc-tone-success-soft);
+    --lc-nsc-ink: var(--lc-tone-success);
+    --lc-nsc-ring: color-mix(in srgb, var(--lc-tone-success) 45%, var(--lc-nsc-bubble));
   }
 
   &.lc-next-step-card--warning {
-    --lc-nsc-fill: var(--color-warning-subtle);
-    --lc-nsc-ink: var(--color-on-warning-subtle);
-    --lc-nsc-ring: color-mix(in srgb, var(--color-warning) 45%, var(--lc-nsc-bubble));
+    --lc-nsc-fill: var(--lc-tone-warning-soft);
+    --lc-nsc-ink: var(--lc-tone-warning);
+    --lc-nsc-ring: color-mix(in srgb, var(--lc-tone-warning) 45%, var(--lc-nsc-bubble));
   }
 
   &.lc-next-step-card--info {
-    --lc-nsc-fill: var(--color-info-subtle);
-    --lc-nsc-ink: var(--color-on-info-subtle);
-    --lc-nsc-ring: color-mix(in srgb, var(--color-info) 45%, var(--lc-nsc-bubble));
+    --lc-nsc-fill: var(--lc-tone-info-soft);
+    --lc-nsc-ink: var(--lc-tone-info);
+    --lc-nsc-ring: color-mix(in srgb, var(--lc-tone-info) 45%, var(--lc-nsc-bubble));
   }
 
   .lc-next-step-card__icon {
@@ -296,8 +296,8 @@
   }
 
   .lc-next-step-card__title {
-    font-size: 1.25rem;
-    font-weight: var(--font-weight-bold, 700);
+    font-size: var(--lc-font-size-xl);
+    font-weight: var(--lc-font-weight-bold);
     line-height: 1.2;
     letter-spacing: -0.025em;
   }
@@ -305,7 +305,7 @@
   .lc-next-step-card__message,
   .lc-next-step-card__custom-message {
     margin: 0;
-    font-size: var(--font-size-base, 1rem);
+    font-size: var(--lc-font-size-base);
     line-height: 1.5;
   }
 
@@ -319,7 +319,7 @@
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
-    font-size: var(--font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     line-height: 1.5;
   }
 
@@ -336,7 +336,7 @@
 // (a) icon and title share the first row, everything else spans the full
 // inner width below; (b) the actions take their own row and stretch;
 // (c) the inline padding drops from padding-lg to padding-md.
-// A wrapping flex row, not a grid (3.11, AS-32): the title's automatic minimum
+// A wrapping flex row, not a grid (3.11): the title's automatic minimum
 // is its longest word, so when icon, gap and that word don't fit on one line
 // ("Nichts zu tun" at 200 % text) the title moves below the icon and takes
 // the full width instead of breaking inside the word. Where it fits, the
@@ -346,9 +346,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: var(--lc-nsc-narrow-icon-gap, var(--lc-density-gap-md, 1rem));
-    row-gap: var(--lc-nsc-narrow-row-gap, var(--lc-density-gap-sm, 0.5rem));
-    padding: var(--lc-density-padding-md, var(--spacing-4, 1rem));
+    column-gap: var(--lc-nsc-narrow-icon-gap, var(--lc-gap));
+    row-gap: var(--lc-nsc-narrow-row-gap, var(--lc-gap-sm));
+    padding: var(--lc-card-padding);
   }
 
   // The body dissolves, so its children become flex items of the card.
@@ -386,7 +386,7 @@
   // than its line breaks inside the word (the button hook).
   .lc-next-step-card__actions {
     margin-left: 0;
-    padding-top: var(--lc-nsc-narrow-actions-offset, var(--lc-density-gap-sm, 0.5rem));
+    padding-top: var(--lc-nsc-narrow-actions-offset, var(--lc-gap-sm));
     --lc-btn-overflow-wrap: anywhere;
   }
 
@@ -402,7 +402,7 @@
     padding: 1.5rem;
   }
 
-  // 3.60.1 (request 084): on a phone the soft card's padding stops at 24 px,
+  // 3.60.1: on a phone the soft card's padding stops at 24 px,
   // as the density tokens do, so larger text keeps its column.
   @media (max-width: 480.98px) {
     .lc-next-step-card--soft {
@@ -412,8 +412,8 @@
 }
 
 // ── Soft variant, wide card ────────────────────────────────────────────────
-// Body as a column; on desktop viewports the "Weite" type and geometry:
-// 1024–1439 px radius 28, padding 32/36, bubble 56, title 24, message 17;
+// Body as a column; on desktop viewports the larger type and geometry:
+// 1024–1439 px padding 32/36, bubble 56, title 24, message 17;
 // from 1440 px padding 36/40, bubble 60, title 28, message 18.
 @container lc-next-step-card (width >= 30rem) {
   .lc-next-step-card--soft .lc-next-step-card__body {
@@ -426,7 +426,7 @@
     .lc-next-step-card--soft {
       gap: 1.75rem;
       padding: 2rem 2.25rem;
-      border-radius: 1.75rem;
+      border-radius: var(--lc-radius-card);
 
       .lc-next-step-card__icon {
         width: 3.5rem;
@@ -434,16 +434,16 @@
       }
 
       .lc-next-step-card__title {
-        font-size: 1.5rem;
+        font-size: var(--lc-font-size-2xl);
       }
 
       .lc-next-step-card__message,
       .lc-next-step-card__custom-message {
-        font-size: 1.0625rem;
+        font-size: var(--lc-font-size-base);
       }
 
       .lc-next-step-card__meta {
-        font-size: var(--font-size-base, 1rem);
+        font-size: var(--lc-font-size-base);
       }
     }
   }
@@ -458,12 +458,12 @@
       }
 
       .lc-next-step-card__title {
-        font-size: 1.75rem;
+        font-size: var(--lc-font-size-3xl);
       }
 
       .lc-next-step-card__message,
       .lc-next-step-card__custom-message {
-        font-size: var(--font-size-lg, 1.125rem);
+        font-size: var(--lc-font-size-lg);
       }
     }
   }
@@ -495,14 +495,14 @@
     }
 
     .lc-next-step-card__title {
-      font-size: 1.125rem;
+      font-size: var(--lc-font-size-lg);
       line-height: 1.25;
     }
 
     .lc-next-step-card__message,
     .lc-next-step-card__custom-message {
       margin: 0;
-      font-size: var(--font-size-sm, 0.875rem);
+      font-size: var(--lc-font-size-sm);
       line-height: 1.5;
     }
 
@@ -513,7 +513,7 @@
     }
 
     .lc-next-step-card__meta {
-      font-size: var(--font-size-sm, 0.875rem);
+      font-size: var(--lc-font-size-sm);
     }
 
     .lc-next-step-card__actions {
@@ -536,7 +536,7 @@
   }
 }
 
-// 3.33 (request 052): the title ring in forced colours.
+// 3.33: the title ring in forced colours.
 @media (forced-colors: active) {
   .lc-next-step-card__title:focus-visible {
     outline-color: Highlight;

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ComboboxComponent, type ComboboxOption } from './combobox.component';
 
 /**
- * 3.32 (request 051, stammdaten-2026-11-05 row 3): `openOnFocus` (default
+ * 3.32: `openOnFocus` (default
  * `true`). With `false`, focus alone (`focus()` from the page, Tab) leaves the
  * list closed; a click or tap on the field, typing or ArrowDown opens it.
  * Design 051 §1 D, D-5, §2, §4, §9; AC-9 … AC-11.

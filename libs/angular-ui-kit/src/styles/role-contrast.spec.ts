@@ -1,0 +1,98 @@
+import { Foundation, type FoundationProfile } from '../testing/foundation-tokens';
+
+/**
+ * The contrast of every pair of roles (WCAG 2.2 AA): text 4.5:1, icons, lines, dots
+ * and the keyboard focus 3:1. A component reads roles only (`only-roles.spec.ts`), so
+ * a pair rated here holds in each of them and needs no spec of its own there.
+ *
+ * Every colour comes from the brand colour, so the matrix runs for the default brand
+ * and for customer colours that are hard for such a formula: very dark, very light,
+ * without any hue, and at the edge of sRGB, where the browser has to reduce the colour.
+ */
+const BRANDS = { default: '#1a6a79', green: '#0b5d4b', red: '#c8102e', yellow: '#ffcc00', blue: '#0b2e6f', magenta: '#e6007e', violet: '#7b2ff7', white: '#f4f4f4', black: '#111111' };
+const THEMES = ['light', 'dark'] as const;
+const FRAMES = ['brand', 'light'] as const;
+
+const TEXTS = ['ink', 'ink-2', 'ink-3', 'mark', 'mark-hover'];
+const AREAS = [1, 2, 3, 4, 5, 6].map((n) => `area-${n}`);
+/** The tones that are written as text. The others are dots and bars; their text is an ink. */
+const TEXT_TONES = ['success', 'warning', 'danger', 'info', 'pending'].map((t) => `tone-${t}`);
+const DOT_TONES = ['tone-high', 'tone-medium', 'tone-neutral'];
+
+type Pair = [name: string, ratio: number];
+
+const cases = Object.entries(BRANDS).flatMap(([name, brand]) =>
+  THEMES.flatMap((theme) => FRAMES.map((frame) => [`${name}, ${theme}, ${frame} frame`, { theme, frame, brand } as FoundationProfile] as const)),
+);
+
+/** Fails with every pair below the minimum, not only the first one. */
+function expectAll(minimum: number, pairs: Pair[]): void {
+  expect(pairs.filter(([, ratio]) => ratio < minimum)).toEqual([]);
+}
+
+/** Each colour on each ground; `under` is what a translucent ground lies on. */
+function pairs(scope: Foundation, colors: string[], grounds: string[], under?: string): Pair[] {
+  const role = (name: string): string => `var(--lc-${name})`;
+  return grounds.flatMap((ground) =>
+    colors.map((color): Pair => [`${color} on ${ground}`, scope.contrast(role(color), role(ground), under && role(under))]),
+  );
+}
+
+/** A tone or a line on the ground that is mixed from it. */
+const own = (scope: Foundation, names: string[], suffix: string): Pair[] => names.flatMap((name) => pairs(scope, [name], [`${name}${suffix}`]));
+
+describe('contrast of the roles', () => {
+  describe.each(cases)('%s', (_name, profile) => {
+    const page = new Foundation(profile);
+    const frame = new Foundation({ ...profile, inFrame: true });
+    const GROUNDS = ['sheet', 'surface', 'field', 'sunken', 'selected', 'hover'];
+
+    it('text and tones reach 4.5:1 on every ground', () => {
+      expectAll(4.5, pairs(page, [...TEXTS, ...TEXT_TONES], GROUNDS));
+      expectAll(4.5, pairs(page, ['on-selected'], ['selected']));
+    });
+
+    it('a tone reaches 4.5:1 on its soft ground, and so does the text beside it', () => {
+      expectAll(4.5, own(page, TEXT_TONES, '-soft'));
+      expectAll(4.5, pairs(page, ['ink', 'ink-2'], [...TEXT_TONES, ...DOT_TONES].map((t) => `${t}-soft`)));
+    });
+
+    it('text on a full ground reaches 4.5:1', () => {
+      expectAll(4.5, pairs(page, ['on-fill'], ['fill', 'fill-hover', 'fill-active']));
+      expectAll(4.5, pairs(page, ['on-dark'], ['neutral', 'neutral-hover', 'neutral-active', 'success', 'warning', 'danger', 'info', 'pending'].map((t) => `fill-${t}`)));
+      expectAll(4.5, pairs(page, ['on-attention'], ['attention']));
+      expectAll(4.5, pairs(page, ['on-member'], [1, 2, 3, 4, 5, 6].map((n) => `member-${n}`)));
+    });
+
+    it('an icon on a full tone or area reaches 3:1', () => {
+      expectAll(3, pairs(page, ['on-tone'], TEXT_TONES));
+      expectAll(3, pairs(page, ['on-area'], ['area-0', ...AREAS]));
+    });
+
+    it('field lines, the focus ring, dots and area colours reach 3:1 on every ground', () => {
+      expectAll(3, pairs(page, ['field-line', 'focus', 'mark', ...DOT_TONES, 'area-0', ...AREAS], GROUNDS));
+    });
+
+    it('the value of a bar reaches 3:1 against its track', () => {
+      expectAll(3, pairs(page, ['mark', 'field-line', 'tone-success', 'tone-warning', 'tone-danger', 'tone-info'], ['track']));
+    });
+
+    it('text in the frame reaches 4.5:1, icons and lines 3:1, also on the selected and the hovered entry', () => {
+      for (const under of [undefined, 'frame']) {
+        const grounds = under ? ['selected', 'hover', 'sunken'] : ['sheet'];
+        expectAll(4.5, pairs(frame, ['ink', 'ink-2', 'on-selected', ...TEXT_TONES], grounds, under));
+        expectAll(3, pairs(frame, ['field-line', 'focus', ...AREAS], grounds, under));
+      }
+      expectAll(4.5, own(frame, TEXT_TONES, '-soft'));
+    });
+  });
+});
+
+describe('contrast of code and terminal output', () => {
+  it.each(THEMES)('%s: every ink and colour reaches 4.5:1 on both code grounds', (theme) => {
+    const inks = ['ink', 'ink-2', 'ink-3', 'red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet'].map((name) => `code-${name}`);
+    expectAll(4.5, pairs(new Foundation({ theme }), inks, ['code', 'code-raised']));
+    // The pressed or hovered button in the head of a code block.
+    expectAll(4.5, pairs(new Foundation({ theme }), ['code-ink', 'code-ink-2'], ['code-line']));
+  });
+});

@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { AlertComponent } from './alert/alert.component';
-import { CalloutComponent } from './callout/callout.component';
 import { ChipComponent } from './chip/chip.component';
 import { DrawerComponent } from './drawer/drawer.component';
 import { ModalComponent } from './modal/modal.component';
@@ -106,13 +105,6 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.lc-alert__close')).toBe('Hinweis schließen');
   });
 
-  it('lc-callout: dismissAriaLabel', () => {
-    const f = create(CalloutComponent, { dismissible: true });
-    expect(attr(f.nativeElement, '.callout__dismiss')).toBe('Dismiss');
-    set(f, { dismissAriaLabel: 'Ausblenden' });
-    expect(attr(f.nativeElement, '.callout__dismiss')).toBe('Ausblenden');
-  });
-
   it('lc-chip: removeAriaLabel', () => {
     const f = create(ChipComponent, { removable: true });
     expect(attr(f.nativeElement, '.lc-chip__delete')).toBe('Remove chip');
@@ -120,7 +112,7 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.lc-chip__delete')).toBe('Entfernen');
   });
 
-  it('lc-drawer: closeAriaLabel (G-14), with and without a heading', () => {
+  it('lc-drawer: closeAriaLabel, with and without a heading', () => {
     const f = create(DrawerComponent, { open: true, heading: 'Filter' });
     expect(attr(document.body, '.lc-drawer__close')).toBe('Close drawer');
     set(f, { closeAriaLabel: 'Schließen' });
@@ -146,7 +138,7 @@ describe('Translatable labels (i18n)', () => {
 
     TestBed.resetTestingModule();
     const outlet = create(ToastOutletComponent, { closeAriaLabel: 'Meldung schließen' });
-    TestBed.inject(ToastService).show({ message: 'Gespeichert', variant: 'success', showCloseButton: true, duration: 0 });
+    TestBed.inject(ToastService).show({ message: 'Gespeichert', tone: 'success', showCloseButton: true, duration: 0 });
     outlet.detectChanges();
     expect(attr(outlet.nativeElement, '.lc-toast__close')).toBe('Meldung schließen');
   });
@@ -167,23 +159,18 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.search-input__clear')).toBe('Suche leeren');
   });
 
-  // 3.12 (request 016, G-CF6): the `*` is decorative and unnamed, as in lc-textarea; the
+  // 3.12: the `*` is decorative and unnamed, as in lc-textarea; the
   // native required state is announced in the screen reader's own language, so the
   // deprecated `requiredAriaLabel` has no effect (a name on the `*` said "required" twice).
-  it('lc-input: requiredAriaLabel (deprecated, no effect since 3.12)', () => {
+  it('lc-input: the required marker is silent (the 3.12 requiredAriaLabel input is gone in 4.0)', () => {
     const f = create(InputComponent, { label: 'Name', required: true });
     expect(attr(f.nativeElement, '.required-indicator')).toBeNull();
     expect(attr(f.nativeElement, '.required-indicator', 'aria-hidden')).toBe('true');
-    set(f, { requiredAriaLabel: 'Pflichtfeld' });
-    expect(attr(f.nativeElement, '.required-indicator')).toBeNull();
-    expect(f.nativeElement.innerHTML).not.toContain('Pflichtfeld');
     expect(attr(f.nativeElement, 'input', 'aria-required')).toBe('true');
   });
 
   it('lc-select: clear, search and no-results labels', () => {
-    const f = create(SelectComponent, { options: [{ value: 'a', label: 'Alpha' }], searchable: true });
-    f.componentInstance.writeValue('a');
-    f.detectChanges();
+    const f = create(SelectComponent, { options: [{ value: 'a', label: 'Alpha' }], searchable: true, value: 'a' });
     expect(attr(f.nativeElement, '.lc-select__clear')).toBe('Clear selection');
     f.componentInstance.open();
     f.detectChanges();
@@ -205,9 +192,7 @@ describe('Translatable labels (i18n)', () => {
   });
 
   it('lc-combobox: clearAriaLabel and createOptionLabel', () => {
-    const f = create(ComboboxComponent, { options: [{ value: 'a', label: 'Alpha' }], allowCreate: true });
-    f.componentInstance.writeValue({ value: 'a', label: 'Alpha' });
-    f.detectChanges();
+    const f = create(ComboboxComponent, { options: [{ value: 'a', label: 'Alpha' }], allowCreate: true, value: 'a' });
     expect(attr(f.nativeElement, '.lc-combobox__clear')).toBe('Clear');
     set(f, { clearAriaLabel: 'Leeren' });
     expect(attr(f.nativeElement, '.lc-combobox__clear')).toBe('Leeren');
@@ -222,9 +207,7 @@ describe('Translatable labels (i18n)', () => {
   });
 
   it('lc-date-range-picker: clear and month navigation labels', () => {
-    const f = create(DateRangePickerComponent);
-    f.componentInstance.writeValue({ start: new Date(2026, 9, 1), end: new Date(2026, 9, 5) });
-    f.detectChanges();
+    const f = create(DateRangePickerComponent, { value: { start: new Date(2026, 9, 1), end: new Date(2026, 9, 5) } });
     expect(attr(f.nativeElement, '.lc-drp__clear')).toBe('Clear');
     (f.nativeElement.querySelector('.lc-drp__trigger, button') as HTMLButtonElement).click();
     f.detectChanges();
@@ -251,18 +234,18 @@ describe('Translatable labels (i18n)', () => {
 
   describe('lc-datepicker', () => {
     function openAt(inputs: Record<string, unknown> = {}) {
-      const f = create(DatepickerComponent, inputs);
-      f.componentInstance.writeValue(new Date(2026, 9, 10));
+      const f = create(DatepickerComponent, { value: new Date(2026, 9, 10), ...inputs });
       f.componentInstance.open();
       f.detectChanges();
       return f;
     }
     const weekdays = () => [...overlay().querySelectorAll('.lc-datepicker-weekday')].map((d) => d.textContent?.trim());
 
-    it('keeps English names, Sunday first and the English labels by default', () => {
+    it('has English names, Monday first (4.0) and the English labels by default', () => {
       const f = openAt();
       expect(text(overlay(), '.lc-datepicker-month-year')).toBe('October 2026');
-      expect(weekdays()).toEqual(['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']);
+      // 4.0: the names come from the locale, and the week starts on Monday unless `firstDayOfWeek` says otherwise.
+      expect(weekdays()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
       expect(attr(overlay(), '.lc-datepicker-calendar')).toBe('Choose date');
       expect([...overlay().querySelectorAll('.lc-datepicker-nav-button')].map((b) => b.getAttribute('aria-label'))).toEqual([
         'Previous month',
@@ -271,8 +254,8 @@ describe('Translatable labels (i18n)', () => {
       expect(text(overlay(), '.lc-datepicker-today-button')).toBe('Today');
       // 3.30.1 (047-f2): the long en-US date, which contains the visible day number (was `toDateString()`).
       expect(attr(overlay(), '.lc-datepicker-day--selected')).toBe('Saturday, October 10, 2026, selected');
-      // October 2026 starts on a Thursday: four days of September lead the grid.
-      expect((overlay().querySelector('.lc-datepicker-day') as HTMLElement).textContent?.trim()).toBe('27');
+      // October 2026 starts on a Thursday: the grid starts with Monday, September 28.
+      expect((overlay().querySelector('.lc-datepicker-day') as HTMLElement).textContent?.trim()).toBe('28');
       f.componentInstance.close();
       f.detectChanges();
       expect(attr(f.nativeElement, '.lc-datepicker-clear')).toBe('Clear date');
@@ -326,9 +309,9 @@ describe('Translatable labels (i18n)', () => {
   });
 
   it('lc-stat-trend: labels of the sentiment text (3.14)', () => {
-    const f = create(StatTrendComponent, { value: '48,2 Mio. €', change: '+3,1 %', sentiment: 'negative' });
+    const f = create(StatTrendComponent, { value: '48,2 Mio. €', change: '+3,1 %', direction: 'up', tone: 'danger' });
     expect(text(f.nativeElement, '.lc-stat-trend__sr-only')).toBe(', up, unfavourable');
-    set(f, { labels: { up: 'gestiegen', negative: 'ungünstig' } });
+    set(f, { labels: { up: 'gestiegen', danger: 'ungünstig' } });
     expect(text(f.nativeElement, '.lc-stat-trend__sr-only')).toBe(', gestiegen, ungünstig');
   });
 
@@ -404,12 +387,13 @@ describe('Translatable labels (i18n)', () => {
       messages: [{ id: '1', role: 'agent', content: 'Hallo', timestamp: when, status: 'warning', streaming: true }],
       allowFileUpload: true,
     });
-    const cmp = f.componentInstance as unknown as { formatTime(d: Date): string; statusLabel(s: string): string };
-    expect(cmp.formatTime(when)).toBe(when.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
-    expect(attr(f.nativeElement, '.lc-chat__attach-btn')).toBe('Datei anhängen');
+    const cmp = f.componentInstance as unknown as { formatTime(d: Date): string; toneLabel(s: string): string };
+    // Without a locale the times follow the page's language (English here).
+    expect(cmp.formatTime(when)).toBe(when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+    expect(attr(f.nativeElement, '.lc-chat__attach-btn')).toBe('Attach file');
     expect(attr(f.nativeElement, '.lc-chat__send-btn')).toBe('Send');
     expect(attr(f.nativeElement, '.lc-chat__messages')).toBe('Message history');
-    expect(cmp.statusLabel('warning')).toBe('Warnung:');
+    expect(cmp.toneLabel('warning')).toBe('Warning:');
     set(f, {
       locale: 'en-US',
       attachAriaLabel: 'Attach file',
@@ -419,13 +403,14 @@ describe('Translatable labels (i18n)', () => {
       statusSuccessLabel: 'Done:',
       statusWarningLabel: 'Warning:',
       statusErrorLabel: 'Error:',
+      removeAttachmentAriaLabel: 'Entfernen:',
     });
     expect(cmp.formatTime(when)).toBe(when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
     expect(attr(f.nativeElement, '.lc-chat__attach-btn')).toBe('Attach file');
     expect(attr(f.nativeElement, '.lc-chat__send-btn')).toBe('Senden');
     expect(attr(f.nativeElement, '.lc-chat__messages')).toBe('Nachrichtenverlauf');
-    expect(cmp.statusLabel('warning')).toBe('Warning:');
-    expect(cmp.statusLabel('success')).toBe('Done:');
+    expect(cmp.toneLabel('warning')).toBe('Warning:');
+    expect(cmp.toneLabel('success')).toBe('Done:');
     expect((f.componentInstance as unknown as { removeAttachmentAriaLabel: () => string }).removeAttachmentAriaLabel()).toBe('Entfernen:');
   });
 
@@ -473,13 +458,13 @@ describe('Translatable labels (i18n)', () => {
 
   it('lc-markdown: change-highlight and Mermaid labels', () => {
     const f = create(MarkdownComponent, { content: 'Neu\n\nAlt', previousContent: 'Alt', highlightChanges: true });
-    expect(text(f.nativeElement, '.lc-markdown__block--changed .lc-markdown__sr-only')).toBe('(geändert)');
-    expect(text(f.nativeElement, '[role="status"]')).toBe('1 Abschnitt geändert');
-    set(f, { changedMarkerLabel: '(changed)', changedSummaryOneLabel: 'section changed', changedSummaryManyLabel: 'sections changed' });
     expect(text(f.nativeElement, '.lc-markdown__block--changed .lc-markdown__sr-only')).toBe('(changed)');
     expect(text(f.nativeElement, '[role="status"]')).toBe('1 section changed');
+    set(f, { changedMarkerLabel: '(geändert)', changedSummaryOneLabel: 'Abschnitt geändert', changedSummaryManyLabel: 'Abschnitte geändert' });
+    expect(text(f.nativeElement, '.lc-markdown__block--changed .lc-markdown__sr-only')).toBe('(geändert)');
+    expect(text(f.nativeElement, '[role="status"]')).toBe('1 Abschnitt geändert');
     set(f, { content: 'Eins\n\nZwei\n\nAlt' });
-    expect(text(f.nativeElement, '[role="status"]')).toBe('2 sections changed');
+    expect(text(f.nativeElement, '[role="status"]')).toBe('2 Abschnitte geändert');
 
     set(f, { content: '```mermaid\ngraph TD; A-->B\n```', highlightChanges: false, mermaidLoadingLabel: 'Diagramm wird gezeichnet …' });
     expect(text(f.nativeElement, '.lc-markdown__mermaid-loading')).toBe('Diagramm wird gezeichnet …');
@@ -489,8 +474,8 @@ describe('Translatable labels (i18n)', () => {
     const now = Date.now();
     const f = create(NotificationCenterComponent, {
       notifications: [
-        { id: '1', title: 'Neu', type: 'error', priority: 'urgent', timestamp: new Date(now - 5 * 60_000) },
-        { id: '2', title: 'Alt', type: 'info', timestamp: new Date(now - 3 * 3600_000), read: true },
+        { id: '1', title: 'Neu', tone: 'danger', priority: 'urgent', timestamp: new Date(now - 5 * 60_000) },
+        { id: '2', title: 'Alt', tone: 'info', timestamp: new Date(now - 3 * 3600_000), read: true },
       ],
       showPriority: true,
     });
@@ -626,27 +611,22 @@ describe('Translatable labels (i18n)', () => {
     const actions: ToolbarAction[] = [
       'bold', 'italic', 'underline', 'strikethrough', 'h1', 'h2', 'h3', 'ul', 'ol', 'blockquote', 'code', 'codeblock', 'link', 'image', 'hr',
     ];
-    const f = create(RichTextEditorComponent, { mode: 'markdown', toolbar: { actions } });
-    const cmp = f.componentInstance;
-    const inserted = (selection = '') =>
+    // One fresh editor per action: the text it inserts depends on the text before it.
+    const inserted = (selection = '', inputs: Record<string, unknown> = {}) =>
       actions.map((_, i) => {
-        cmp.writeValue(selection);
-        f.detectChanges();
+        TestBed.resetTestingModule();
+        const f = create(RichTextEditorComponent, { mode: 'markdown', toolbar: { actions }, value: selection, ...inputs });
         const area = f.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
-        area.value = selection;
         area.setSelectionRange(0, selection.length);
-        let value = '';
-        const sub = cmp.contentChange.subscribe((v) => (value = v));
         (f.nativeElement.querySelectorAll('.lc-rich-text-editor__toolbar-btn')[i] as HTMLButtonElement).click();
-        sub.unsubscribe();
-        return value;
+        f.detectChanges();
+        return f.componentInstance.value();
       });
     expect(inserted()).toEqual([
       '**bold text**', '*italic text*', '<u>underlined text</u>', '~~strikethrough~~', '# Heading 1', '## Heading 2', '### Heading 3', '- List item', '1. List item',
       '> Quote', '`code`', '```\ncode\n```', '[link text](url)', '![alt text](url)', '\n---\n',
     ]);
-    set(f, { insertTexts: { bold: 'fetter Text', ol: 'Listeneintrag', image: 'Bildbeschreibung', hr: 'nichts' } });
-    const german = inserted();
+    const german = inserted('', { insertTexts: { bold: 'fetter Text', ol: 'Listeneintrag', image: 'Bildbeschreibung', hr: 'nichts' } });
     expect([german[0], german[1], german[7], german[8], german[13], german[14]]).toEqual([
       '**fetter Text**', '*italic text*', '- List item', '1. Listeneintrag', '![Bildbeschreibung](url)', '\n---\n',
     ]);
@@ -677,19 +657,15 @@ describe('Translatable labels (i18n)', () => {
 
   it('lc-email-input: validation messages', () => {
     const f = create(EmailInputComponent, { required: true, validateOnInput: true });
-    const cmp = f.componentInstance as unknown as { writeValue(v: string): void; requiredMessage: () => string; invalidMessage: () => string };
+    const cmp = f.componentInstance as unknown as { requiredMessage: () => string; invalidMessage: () => string };
     expect(cmp.requiredMessage()).toBe('Email address is required');
     expect(cmp.invalidMessage()).toBe('Please enter a valid email address');
-    set(f, { requiredMessage: 'Bitte E-Mail-Adresse eingeben', invalidMessage: 'Ungültige E-Mail-Adresse' });
-    cmp.writeValue('kein-at');
-    f.detectChanges();
+    set(f, { requiredMessage: 'Bitte E-Mail-Adresse eingeben', invalidMessage: 'Ungültige E-Mail-Adresse', value: 'kein-at' });
     expect(f.nativeElement.textContent).toContain('Ungültige E-Mail-Adresse');
   });
 
   it('lc-tag-input: limit, remove and suggestion labels', () => {
-    const f = create(TagInputComponent, { maxTags: 1 });
-    (f.componentInstance as unknown as { writeValue(v: string[]): void }).writeValue(['Strom']);
-    f.detectChanges();
+    const f = create(TagInputComponent, { maxTags: 1, value: ['Strom'] });
     const input = () => f.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input().placeholder).toBe('Maximum of 1 tags reached');
     expect(f.nativeElement.querySelector('[aria-label="Remove Strom"]')).toBeTruthy();
@@ -699,12 +675,12 @@ describe('Translatable labels (i18n)', () => {
   });
 
   it('lc-error-display: severity titles', () => {
-    const f = create(ErrorDisplayComponent, { error: { message: 'Etwas ging schief' }, severity: 'warning' });
+    const f = create(ErrorDisplayComponent, { error: { message: 'Etwas ging schief' }, tone: 'warning' });
     const title = (f.componentInstance as unknown as { errorTitle: () => string }).errorTitle;
     expect(title()).toBe('Warning');
-    set(f, { warningTitleLabel: 'Warnung', severity: 'warning' });
+    set(f, { warningTitleLabel: 'Warnung', tone: 'warning' });
     expect(title()).toBe('Warnung');
-    set(f, { severity: 'error', errorTitleLabel: 'Fehler' });
+    set(f, { tone: 'danger', errorTitleLabel: 'Fehler' });
     expect(title()).toBe('Fehler');
   });
 
@@ -720,8 +696,7 @@ describe('Translatable labels (i18n)', () => {
     expect(stars()).toEqual(['1 von 3 Sternen', '2 von 3 Sternen', '3 von 3 Sternen']);
     // 3.64 (089 review r3 A-5): the number's locale, in the names and in `showValue`.
     set(f, { max: 5, allowHalf: true, showValue: true });
-    f.componentInstance.writeValue(4.5);
-    f.detectChanges();
+    set(f, { value: 4.5 });
     expect([stars()[4], text(f.nativeElement, '.rating__value')]).toEqual(['4.5 von 5 Sternen', '4.5/5']);
     set(f, { locale: 'de-DE' });
     expect([stars()[4], text(f.nativeElement, '.rating__value')]).toEqual(['4,5 von 5 Sternen', '4,5/5']);

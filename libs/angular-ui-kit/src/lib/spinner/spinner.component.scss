@@ -7,16 +7,16 @@
   gap: 0.75rem;
 
   &__circle {
-    border-radius: var(--border-radius-full);
-    border: 2px solid var(--color-primary-200, #bfdbfe);
-    border-top-color: var(--color-primary-600, #2563eb);
+    border-radius: var(--lc-radius-full);
+    border: 2px solid var(--lc-hairline);
+    border-top-color: var(--lc-mark);
     animation: lc-spin 0.75s linear infinite;
   }
 
   &__message {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-ink-3);
   }
 
   // ── Sizes ─────────────────────────────────────────────────────
@@ -29,7 +29,7 @@
     }
 
     .spinner__message {
-      font-size: 0.75rem;
+      font-size: var(--lc-font-size-xs);
     }
   }
 
@@ -50,17 +50,17 @@
     }
 
     .spinner__message {
-      font-size: 1rem;
+      font-size: var(--lc-font-size-base);
     }
   }
 
-  // 3.42 (usm-x row 5): inline in a 44 px row, a tab or a button-sized slot;
+  // inline in a 44 px row, a tab or a button-sized slot;
   // no padding, the message beside the circle in the surrounding text size.
   &--xs {
     display: inline-flex;
     flex-direction: row;
     padding: 0;
-    gap: var(--spacing-2);
+    gap: var(--lc-space-2);
     vertical-align: middle;
 
     .spinner__circle {
@@ -107,7 +107,7 @@
   }
 }
 
-// 3.42: forced colours turned track and arc into one colour, so the arc was
+// forced colours turned track and arc into one colour, so the arc was
 // invisible; the system colours keep it apart in every size.
 @media (forced-colors: active) {
   .spinner__circle {

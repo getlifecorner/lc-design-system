@@ -15,12 +15,12 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
   };
 
   it.each([
-    ['.lc-list__item', 'padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4)))'],
-    ['.lc-list--sm .lc-list__item', 'padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)))'],
-    ['.lc-list--lg .lc-list__item', 'padding: var(--lc-density-padding-md, var(--spacing-4)) var(--lc-list-row-padding-inline, var(--spacing-5))'],
+    ['.lc-list__item', 'padding: var(--lc-card-padding-sm) var(--lc-list-row-padding-inline, var(--lc-card-padding))'],
+    ['.lc-list--sm .lc-list__item', 'padding: var(--lc-card-padding-xs) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm))'],
+    ['.lc-list--lg .lc-list__item', 'padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--lc-space-5))'],
     ['.lc-list--card .lc-list__item', 'padding: 0.75rem var(--lc-list-row-padding-inline, 1rem)'],
-    ['.lc-list--sm .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)))'],
-    ['.lc-list--lg .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--spacing-5))'],
+    ['.lc-list--sm .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm))'],
+    ['.lc-list--lg .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--lc-space-5))'],
     ['.lc-list--card .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, 1rem)'],
   ])('%s reads the hook and falls back to its size', (selector, expected) => {
     expect(rule(selector)).toContain(expected);
@@ -28,7 +28,7 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
 
   it('an indented row starts at the hook plus its steps', () => {
     expect(rule('.lc-list--sm :is(.lc-list__item, .lc-list__heading-item).lc-list__indent-2')).toContain(
-      'padding-inline-start: calc(var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3))) + 2 * var(--_lc-list-indent-step))',
+      'padding-inline-start: calc(var(--lc-list-row-padding-inline, var(--lc-card-padding-sm)) + 2 * var(--_lc-list-indent-step))',
     );
   });
 });

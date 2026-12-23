@@ -1,38 +1,28 @@
-@use '../../styles/tokens/colors';
-
 .footer {
-  padding: var(--lc-density-padding-xl, 2rem) var(--lc-density-padding-lg, 1.5rem) var(--lc-density-padding-lg, 1.5rem);
-  color: var(--color-text-secondary);
-  font-size: var(--typography-font-size-sm, 0.875rem);
-
+  padding: var(--lc-card-padding-xl) var(--lc-card-padding-lg) var(--lc-card-padding-lg);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
 
   &--bordered {
-    border-top: 1px solid var(--color-border);
-
+    border-top: 1px solid var(--lc-hairline);
   }
 
-  // 3.11.1 (G-36): the column minimum never exceeds the container, so 320 px
-  // at 200 % text (10rem = 320 px) gets one full-width column instead of a
-  // sideways scroll; from 10rem up the columns are as before. A word wider
-  // than its column breaks inside the word (`anywhere`): set here only, the
-  // tracks don't size from content, and the bottom row keeps its min-content.
+  // `min(…, 100%)`: at 320 px with 200 % text one column instead of a sideways scroll.
   &__sections {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-    gap: var(--lc-density-gap-xl, 2rem);
-    margin-bottom: var(--lc-density-padding-xl, 2rem);
+    gap: var(--lc-gap-xl);
+    margin-bottom: var(--lc-card-padding-xl);
     overflow-wrap: anywhere;
   }
 
   // Same look at every `headingLevel`: the level is outline, not size.
   &__section-title {
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-semibold, 600);
-    line-height: var(--line-height-normal, 1.5);
-    color: var(--color-text-primary);
+    font-size: var(--lc-text);
+    font-weight: var(--lc-font-weight-semibold);
+    line-height: var(--lc-line-height-normal);
+    color: var(--lc-ink);
     margin: 0 0 0.25rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   // No gap: every link is a 44 px target, which already spaces the list.
@@ -44,36 +34,32 @@
     flex-direction: column;
   }
 
-  // Ink: --color-text-secondary. Tertiary (the old ink) measures 4.39:1 on the
-  // light page background (#6b7280 on #f3f4f6) — below 4.5:1 for 14 px text;
-  // secondary measures 6.87:1 there (12.17:1 on the dark background).
-  // Hover/current go to the primary ink plus an underline, so neither state
-  // is marked by color alone (the old primary-500 hover was 3.97:1).
+  // Hover and the current page are marked by an underline too, not by colour alone.
   &__link {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: var(--size-min-touch-height, 2.75rem);
-    color: var(--color-text-secondary);
+    min-height: var(--lc-touch);
+    color: var(--lc-ink-2);
     text-decoration: none;
     text-underline-offset: 0.2em;
     transition: color 0.15s ease;
 
     &:hover {
-      color: var(--color-text-primary);
+      color: var(--lc-ink);
       text-decoration: underline;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
   }
 
   &__link--current {
-    color: var(--color-text-primary);
-    font-weight: var(--typography-font-weight-semibold, 600);
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-semibold);
     text-decoration: underline;
     text-decoration-thickness: 2px;
   }
@@ -101,19 +87,13 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.5rem;
-    // A wrapping row (3.11, AS-30): a projected a[lcButton] whose one word is
-    // wider than the line ("Datenschutz" as a `lg` link at 320 px and 200 %
-    // text) breaks inside the word instead of running out of the footer.
-    // Links that fit render as before. The property inherits into projected
-    // content, so no ::ng-deep is needed.
+    // A button whose one word is wider than the line breaks inside the word.
     --lc-btn-overflow-wrap: anywhere;
   }
 
-  // Secondary ink for the same reason as the links (tertiary: 4.39:1 on the
-  // light page background).
   &__copyright {
-    color: var(--color-text-secondary);
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-text-sm);
   }
 
   // Compact variant
@@ -125,24 +105,19 @@
     }
   }
 
-  // Row layout (3.59, life-os kit-gap-footer-row): the links of all sections
-  // in one wrapping row, no titles, and the copyright at the end of the row
-  // from 768 px (below the links on narrower screens). Pure CSS, so the row
-  // holds in prerendered HTML. The nav keeps `.footer__sections` for its
-  // `overflow-wrap: anywhere` (200 % text at 320 px) and drops the grid.
+  // Row layout: the links of all sections in one wrapping row, and the copyright at the
+  // end of it from 768 px. CSS only, so it holds in prerendered HTML.
   &--row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: var(--lc-density-gap-xl, 2rem);
-    row-gap: var(--lc-density-gap-sm, 0.5rem);
-    padding: var(--lc-density-padding-md, 1rem) var(--lc-density-padding-lg, 1.5rem);
+    column-gap: var(--lc-gap-xl);
+    row-gap: var(--lc-gap-sm);
+    padding: var(--lc-card-padding) var(--lc-card-padding-lg);
 
-    // The header's gutter (082 r1, AC-5): `lc-header` pads its row with
-    // --lc-density-padding-md up to 768 px, so the first link and the
-    // copyright line up with the logo on phones too.
+    // The header's gutter: the first link lines up with the logo on phones too.
     @media (max-width: 768px) {
-      padding-inline: var(--lc-density-padding-md, 1rem);
+      padding-inline: var(--lc-card-padding);
     }
 
     .footer__sections--row {
@@ -156,7 +131,7 @@
     .footer__links--row {
       flex-direction: row;
       flex-wrap: wrap;
-      column-gap: var(--lc-density-gap-lg, 1.5rem);
+      column-gap: var(--lc-gap-lg);
       row-gap: 0;
     }
 
@@ -176,76 +151,19 @@
     }
   }
 
-  // Color variants.
-  //
-  // `primary` and `dark` are LITERAL values, not the semantic tokens: both
-  // variants promise a fixed dark surface with light ink whichever theme the
-  // page runs, and the tokens do not deliver that. --color-primary-900 and
-  // --color-neutral-100 invert under the dark root (the primary footer became
-  // a pale teal bar with white titles on it; the dark footer's neutral-100
-  // title matched its own neutral-100 surface in light and sat at ~1.4:1 in
-  // dark) and --color-neutral-white put white link hovers on a light surface.
-  // Same approach as `lc-header` / `lc-sidenav` `theme="dark"`.
+  // `primary` and `dark` carry the class `lc-band` (the template): text, links and
+  // lines are the band's.
   &--primary {
-    background-color: colors.$color-primary-900;
-    color: colors.$color-primary-200;
-
-    .footer__section-title {
-      color: #ffffff;
-    }
-
-    .footer__link {
-      color: colors.$color-primary-300;
-
-      &:hover {
-        color: #ffffff;
-      }
-    }
-
-    .footer__link--current {
-      color: #ffffff;
-    }
-
-    .footer__copyright {
-      color: colors.$color-primary-400;
-    }
-
-    &.footer--bordered {
-      border-top-color: colors.$color-primary-700;
-    }
+    background: linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2));
   }
 
   &--dark {
-    background-color: colors.$color-surface-dark-sunken;
-    color: #93a4ad; // dark --color-text-tertiary
+    --lc-band-color: var(--lc-ground-0);
 
-    .footer__section-title {
-      color: #f1f6f8; // dark --color-text-primary
-    }
-
-    .footer__link {
-      color: #93a4ad; // dark --color-text-tertiary (7.02:1 on this surface)
-
-      &:hover {
-        color: #f1f6f8; // dark --color-text-primary
-      }
-    }
-
-    .footer__link--current {
-      color: #f1f6f8; // dark --color-text-primary
-    }
-
-    .footer__copyright {
-      color: #93a4ad; // dark --color-text-tertiary
-    }
-
-    &.footer--bordered {
-      border-top-color: rgba(255, 255, 255, 0.08); // dark --color-border
-    }
+    background: var(--lc-ground-0);
   }
 
   &--neutral {
-    background-color: var(--color-surface-hover);
-
+    background-color: var(--lc-sunken);
   }
 }

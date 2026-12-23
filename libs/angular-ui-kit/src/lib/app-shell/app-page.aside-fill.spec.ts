@@ -6,8 +6,7 @@ import { compile } from 'sass';
 import { AppPageComponent } from './app-page.component';
 
 /**
- * 3.61 (request 085 AC-8, AC-9, finance-intelligence fragen-2026-12-15 row
- * 2): `asideFill` keeps the named right column in view from 1280 px, with its
+ * 3.61 (AC-8, AC-9): `asideFill` keeps the named right column in view from 1280 px, with its
  * own scroll; CSS only, so it holds in prerendered HTML.
  */
 @Component({

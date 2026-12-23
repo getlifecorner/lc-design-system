@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { ButtonComponent, type ButtonAriaPressed, type ButtonVariant } from './button.component';
 
 /**
- * Request 068 (3.48, usm-x row 70, design §2, §5): `ariaPressed` true on an
+ * Request 068(3.48, design §2, §5): `ariaPressed` true on an
  * outline or ghost button draws a pressed look; `false`, `mixed`, unset and
  * the other variants keep today's look.
  */
@@ -60,7 +60,7 @@ describe('lc-button pressed look (3.48)', () => {
 
     it('hover uses the pressed hover fill; the rule comes after tone="primary" so it wins at equal weight', () => {
       expect(css).toContain(
-        '.btn-outline[aria-pressed=true]:hover:not(:disabled, .btn-loading), .btn-ghost[aria-pressed=true]:hover:not(:disabled, .btn-loading) { background-color: var(--lc-button-pressed-hover-bg, var(--color-primary-200)); border-color: var(--lc-button-pressed-border, var(--color-primary-600)); color: var(--lc-button-pressed-fg, var(--color-primary-700)); }',
+        '.btn-outline[aria-pressed=true]:hover:not(:disabled, .btn-loading), .btn-ghost[aria-pressed=true]:hover:not(:disabled, .btn-loading) { background-color: var(--lc-button-pressed-hover-bg, var(--lc-hairline)); border-color: var(--lc-button-pressed-border, var(--lc-mark)); color: var(--lc-button-pressed-fg, var(--lc-mark-hover)); }',
       );
       expect(css.indexOf('.btn-outline[aria-pressed=true],')).toBeGreaterThan(css.indexOf('.btn-outline.btn-tone-primary {'));
     });

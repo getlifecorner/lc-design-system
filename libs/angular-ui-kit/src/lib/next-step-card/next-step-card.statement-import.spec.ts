@@ -6,9 +6,9 @@ import { resolve } from 'path';
 import { NextStepCardActionsLayout, NextStepCardActionsStyle, NextStepCardComponent } from './next-step-card.component';
 
 /**
- * 3.61 (request 085, life-os statement import ST-8, ST-9): with
- * `actionsLayout="stacked"` the built-in primary comes first (AC-37);
- * `secondaryDisabled` with its reason (AC-38); the docs of the labels (AC-39).
+ * 3.61: with
+ * `actionsLayout="stacked"` the built-in primary comes first;
+ * `secondaryDisabled` with its reason; the docs of the labels.
  */
 @Component({
   standalone: true,

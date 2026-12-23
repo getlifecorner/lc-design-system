@@ -8,14 +8,14 @@
       [label]="label()"
       [value]="value()"
       [helperText]="helperText()"
-      size="lg"
+      size="md"
       [readonly]="true"
       [readonlyWrap]="true"
     />
   </div>
 
   <div class="lc-copy-field__action">
-    <lc-button variant="outline" size="lg" [fullWidth]="layout() === 'stacked'" (clicked)="copy()">
+    <lc-button variant="outline" size="md" [fullWidth]="layout() === 'stacked'" (clicked)="copy()">
       @if (showIcon()) {
         <lc-icon slot="icon-before" [name]="isCopied() ? 'check' : 'clipboard-document'" size="sm" [decorative]="true" />
       }

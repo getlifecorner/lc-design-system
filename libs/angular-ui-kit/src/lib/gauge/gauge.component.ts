@@ -5,8 +5,10 @@ import {
   computed,
 } from '@angular/core';
 import { ChartValueFormatter, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type GaugeColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+/** Tone of the value arc. */
+export type GaugeTone = Exclude<Tone, 'pending'>;
 export type GaugeSize = 'sm' | 'md' | 'lg';
 
 @Component({
@@ -21,7 +23,7 @@ export type GaugeSize = 'sm' | 'md' | 'lg';
  *
  * Features:
  * - Semicircle arc with value and track segments
- * - Color theme variants (primary, secondary, success, warning, error)
+ * - A tone for the value (`tone`)
  * - Size presets (sm, md, lg)
  * - Configurable max value and suffix
  * - Optional numeric value display
@@ -29,40 +31,63 @@ export type GaugeSize = 'sm' | 'md' | 'lg';
  *
  * @example
  * ```html
- * <lc-gauge [value]="75" [max]="100" color="primary" label="CPU" suffix="%" />
+ * <lc-gauge [value]="75" [max]="100" tone="primary" label="CPU" suffix="%" />
  * ```
  */
 export class GaugeComponent {
-  /** Value between 0 and max. */
+  /**
+   * Value between 0 and max.
+   * @default 0
+   */
   value = input<number>(0);
 
-  /** Maximum value. */
+  /**
+   * Maximum value.
+   * @default 100
+   */
   max = input<number>(100);
 
-  /** Color theme. */
-  color = input<GaugeColor>('primary');
+  /**
+   * Tone of the value arc.
+   * @default 'primary'
+   */
+  tone = input<GaugeTone>('primary');
 
-  /** Size preset. */
+  /**
+   * Size preset.
+   * @default 'md'
+   */
   size = input<GaugeSize>('md');
 
-  /** Label text below the value. */
+  /**
+   * Label text below the value.
+   * @default ''
+   */
   label = input<string>('');
 
-  /** Value suffix (e.g. '%', '°C'). */
+  /**
+   * Value suffix (e.g. '%', '°C').
+   * @default '%'
+   */
   suffix = input<string>('%');
 
-  /** Show the value in the center. */
+  /**
+   * Show the value in the center.
+   * @default true
+   */
   showValue = input<boolean>(true);
 
   /**
    * Formats the displayed value. When set it replaces the default
    * `Math.round(value) + suffix` entirely (the suffix is not appended).
+   * @default null
    */
   formatValue = input<ChartValueFormatter | null>(null);
 
   /**
    * Accessible name of the gauge. Defaults to a generated summary such as
    * "CPU: 72% of 100%", so assistive technology hears the value.
+   * @default ''
    */
   ariaLabel = input<string>('');
 

@@ -8,9 +8,9 @@ import { ListItem } from './list.component';
  * ```html
  * <lc-list [items]="runs()" (itemClick)="onRunClick($event)">
  *   <ng-template lcListItem let-item>
- *     <lc-badge [variant]="getStatusVariant(item.status)">{{ item.status }}</lc-badge>
+ *     <lc-badge [tone]="getStatusTone(item.status)">{{ item.status }}</lc-badge>
  *     <span>{{ item.symbol }}</span>
- *     <span class="text-sm text-neutral-500">{{ item.date }}</span>
+ *     <span>{{ item.date }}</span>
  *   </ng-template>
  * </lc-list>
  * ```

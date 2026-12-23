@@ -2,11 +2,10 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 
 /**
- * 3.33 (request 052): the textarea's error ink (043-n7, AC-12) and focus ring
- * (044-n1, AC-14) match lc-input, lc-select and lc-datepicker. Contrast is in
- * design 052 §5 (error 8.39:1 light; ring 4.37:1 light, 9.95:1 dark).
+ * The textarea's error ink and focus ring match lc-input and lc-select: a 2 px
+ * outline in the focus role, no halo. Contrast is checked centrally.
  */
-describe('lc-textarea — error ink and focus ring (3.33, request 052)', () => {
+describe('lc-textarea — error ink and focus ring', () => {
   const css = compile(resolve(__dirname, 'textarea.component.scss')).css;
   /** The body of the rule whose selector is exactly `selector` (first match after a newline). */
   const rule = (selector: string) => {
@@ -14,10 +13,10 @@ describe('lc-textarea — error ink and focus ring (3.33, request 052)', () => {
     expect([selector, at > -1]).toEqual([selector, true]);
     return css.slice(at, css.indexOf('}', at));
   };
-  const RING = /border-color: var\(--color-primary-500\);[^}]*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 0;\s*box-shadow: none;/;
+  const RING = /outline: 2px solid var\(--lc-focus\);\s*outline-offset: 0;\s*box-shadow: none;/;
 
-  it('AC-12: the error message uses --color-error-600 (was --color-text-error)', () => {
-    expect(rule('.lc-textarea-error-message')).toMatch(/color: var\(--color-error-600\);/);
+  it('the error message uses --lc-tone-danger', () => {
+    expect(rule('.lc-textarea-error-message')).toMatch(/color: var\(--lc-tone-danger\);/);
   });
 
   it.each(['.lc-textarea:focus', '.lc-textarea--outline:focus', '.lc-textarea--filled:focus'])(
@@ -28,16 +27,17 @@ describe('lc-textarea — error ink and focus ring (3.33, request 052)', () => {
   );
 
   it('AC-14: no 20 % halo is left', () => {
-    expect(css).not.toMatch(/color-mix\(in srgb, var\(--color-primary-500\) 20%/);
+    expect(css).not.toMatch(/color-mix\(in srgb, var\(--lc-mark\) 20%/);
   });
 
-  it('AC-14: the filled field keeps its surface fill on focus', () => {
-    expect(rule('.lc-textarea--filled:focus')).toMatch(/background-color: var\(--color-surface\);/);
+  // 4.0: every field has the one ground `--lc-field` (it was the surface here, lighter in the dark theme).
+  it('AC-14: the filled field takes the ground of a field on focus', () => {
+    expect(rule('.lc-textarea--filled:focus')).toMatch(/background-color: var\(--lc-field\);/);
   });
 
   it('keeps the error focus ring in the error colour', () => {
     expect(rule('.lc-textarea--error:focus')).toMatch(
-      /border-color: var\(--color-error-600\);\s*outline: 2px solid var\(--color-error-600\);\s*outline-offset: 0;\s*box-shadow: none;/,
+      /border-color: var\(--lc-tone-danger\);\s*outline: 2px solid var\(--lc-tone-danger\);\s*outline-offset: 0;\s*box-shadow: none;/,
     );
   });
 

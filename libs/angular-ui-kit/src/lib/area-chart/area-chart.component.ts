@@ -74,7 +74,14 @@ export class AreaChartComponent {
     });
   }
 
+  /**
+   * Series to draw, each with its own colour (the palette when none is set).
+   */
   series = input.required<AreaChartSeries[]>();
+  /**
+   * X-axis labels, one per data point of the series.
+   * @default []
+   */
   labels = input<string[]>([]);
   /**
    * Intrinsic chart width in pixels. The chart fills its container (the SVG is
@@ -87,17 +94,55 @@ export class AreaChartComponent {
    * @default undefined
    */
   width = input<number | undefined>(undefined);
+  /**
+   * Height of the chart in pixels.
+   * @default 200
+   */
   height = input<number>(200);
+  /**
+   * Width of the series lines in pixels.
+   * @default 2
+   */
   strokeWidth = input<number>(2);
+  /**
+   * Draw a dot on each data point.
+   * @default false
+   */
   showDots = input<boolean>(false);
+  /**
+   * Show the horizontal grid lines.
+   * @default true
+   */
   showGrid = input<boolean>(true);
+  /**
+   * Show the X-axis labels.
+   * @default true
+   */
   showXLabels = input<boolean>(true);
+  /**
+   * Show the Y-axis tick labels.
+   * @default true
+   */
   showYLabels = input<boolean>(true);
+  /**
+   * Show a legend below the chart.
+   * @default false
+   */
   showLegend = input<boolean>(false);
+  /**
+   * Draw the lines as smooth curves instead of straight segments.
+   * @default true
+   */
   smooth = input<boolean>(true);
-  /** Opacity for the filled area (0–1). */
+  /**
+   * Opacity for the filled area (0–1).
+   * @default 0.2
+   */
   fillOpacity = input<number>(0.2);
-  /** Stack areas on top of each other. */
+  /**
+   * Stack areas on top of each other.
+   * @default false
+   */
   stacked = input<boolean>(false);
   /**
    * Formats Y-axis tick labels. Defaults to a float-safe `String(value)`. The
@@ -109,6 +154,7 @@ export class AreaChartComponent {
   /**
    * Accessible name of the chart. Defaults to a generated summary naming each
    * series with its point count and value range.
+   * @default ''
    */
   ariaLabel = input<string>('');
 

@@ -11,15 +11,15 @@
 
 .typography {
   margin: 0;
-  font-family: var(--font-family-base, inherit);
-  color: var(--color-text-primary);
+  font-family: var(--lc-font-sans);
+  color: var(--lc-ink);
   transition: color 150ms ease-in-out;
 }
 
 // Heading variants based on lc-design.md
 lc-typography h1.typography-h1,
 h1.typography-h1 {
-  font-size: 4.5rem; // 72px
+  font-size: var(--lc-font-size-7xl); // 72px
   line-height: 5rem; // 80px
   font-weight: 700; // Bold
   letter-spacing: -0.02em;
@@ -27,7 +27,7 @@ h1.typography-h1 {
 
 lc-typography h2.typography-h2,
 h2.typography-h2 {
-  font-size: 3rem; // 48px
+  font-size: var(--lc-font-size-5xl); // 48px
   line-height: 4.5rem; // 72px
   font-weight: 700; // Bold
   letter-spacing: -0.01em;
@@ -35,7 +35,7 @@ h2.typography-h2 {
 
 lc-typography h3.typography-h3,
 h3.typography-h3 {
-  font-size: 2.5rem; // 40px
+  font-size: var(--lc-font-size-4xl); // 40px
   line-height: 4rem; // 64px
   font-weight: 600; // Semibold
   letter-spacing: -0.01em;
@@ -43,21 +43,21 @@ h3.typography-h3 {
 
 lc-typography h4.typography-h4,
 h4.typography-h4 {
-  font-size: 2rem; // 32px
+  font-size: var(--lc-font-size-3xl); // 32px
   line-height: 3.5rem; // 56px
   font-weight: 600; // Semibold
 }
 
 lc-typography h5.typography-h5,
 h5.typography-h5 {
-  font-size: 1.5rem; // 24px
+  font-size: var(--lc-font-size-2xl); // 24px
   line-height: 3rem; // 48px
   font-weight: 600; // Semibold
 }
 
 lc-typography h6.typography-h6,
 h6.typography-h6 {
-  font-size: 1rem; // 16px
+  font-size: var(--lc-font-size-base); // 16px
   line-height: 2rem; // 32px
   font-weight: 600; // Semibold
 }
@@ -66,7 +66,7 @@ h6.typography-h6 {
 lc-typography p.typography-body1,
 p.typography-body1,
 .typography-body1 {
-  font-size: 1rem; // 16px (P in lc-design.md)
+  font-size: var(--lc-font-size-base); // 16px (P in lc-design.md)
   line-height: 1.5rem; // 24px
   font-weight: 400; // Regular
 }
@@ -74,7 +74,7 @@ p.typography-body1,
 lc-typography p.typography-body2,
 p.typography-body2,
 .typography-body2 {
-  font-size: 0.875rem; // 14px (P Small in lc-design.md)
+  font-size: var(--lc-font-size-sm); // 14px (P Small in lc-design.md)
   line-height: 1rem; // 16px
   font-weight: 400; // Regular
 }
@@ -83,7 +83,7 @@ p.typography-body2,
 lc-typography p.typography-subtitle1,
 p.typography-subtitle1,
 .typography-subtitle1 {
-  font-size: 1.125rem; // 18px
+  font-size: var(--lc-font-size-lg); // 18px
   line-height: 1.75rem; // 28px
   font-weight: 600; // Semibold
 }
@@ -91,7 +91,7 @@ p.typography-subtitle1,
 lc-typography p.typography-subtitle2,
 p.typography-subtitle2,
 .typography-subtitle2 {
-  font-size: 0.875rem; // 14px
+  font-size: var(--lc-font-size-sm); // 14px
   line-height: 1.25rem; // 20px
   font-weight: 600; // Semibold
 }
@@ -100,7 +100,7 @@ p.typography-subtitle2,
 lc-typography span.typography-caption,
 span.typography-caption,
 .typography-caption {
-  font-size: 0.75rem; // 12px
+  font-size: var(--lc-font-size-xs); // 12px
   line-height: 1rem; // 16px
   font-weight: 400; // Regular
 }
@@ -109,7 +109,7 @@ span.typography-caption,
 lc-typography span.typography-overline,
 span.typography-overline,
 .typography-overline {
-  font-size: 0.625rem; // 10px
+  font-size: var(--lc-font-size-2xs); // 10px
   line-height: 1rem; // 16px
   font-weight: 600; // Semibold
   text-transform: uppercase;
@@ -118,34 +118,34 @@ span.typography-overline,
 
 // ── Modifiers (0,2,0 — win over the variant rules above) ─────────────────────
 
-// Color variants — ink tokens, never the fill tokens (`--color-error` etc.
+// Color variants — ink tokens, never the fill tokens (`--lc-tone-danger` etc.
 // are surface/fill colors and don't meet text contrast on every surface).
 .typography.lc-typography--color-primary {
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 }
 
 .typography.lc-typography--color-secondary {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .typography.lc-typography--color-disabled {
-  color: var(--color-text-disabled);
+  color: var(--lc-ink-off);
 }
 
-.typography.lc-typography--color-error {
-  color: var(--color-text-error);
+.typography.lc-typography--color-danger {
+  color: var(--lc-tone-danger);
 }
 
 .typography.lc-typography--color-success {
-  color: var(--color-text-success);
+  color: var(--lc-tone-success);
 }
 
 .typography.lc-typography--color-warning {
-  color: var(--color-text-warning);
+  color: var(--lc-tone-warning);
 }
 
 .typography.lc-typography--color-info {
-  color: var(--color-on-info-subtle);
+  color: var(--lc-tone-info);
 }
 
 // Font weights (override the variant's default weight)
@@ -215,5 +215,5 @@ span.typography-overline,
 
 // Gutter bottom — density-aware
 .typography.lc-typography--gutter-bottom {
-  margin-bottom: var(--lc-density-gap-md, 1rem);
+  margin-bottom: var(--lc-gap);
 }

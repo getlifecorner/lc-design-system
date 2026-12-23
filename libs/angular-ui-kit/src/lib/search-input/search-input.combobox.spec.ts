@@ -3,7 +3,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SearchInputComponent } from './search-input.component';
 
-/** Request 064 (usm-x row 21, AC-16): combobox attributes on the inner input. */
+/** Combobox attributes on the inner input (AC-16). */
 describe('lc-search-input combobox attributes (AC-16)', () => {
   const ATTRS = ['role', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'aria-autocomplete', 'aria-haspopup'];
 

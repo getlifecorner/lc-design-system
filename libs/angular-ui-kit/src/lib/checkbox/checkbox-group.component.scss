@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // Same values as lc-radio-group, so both groups look the same in one form.
 :host {
   display: block;
@@ -15,11 +17,9 @@
   // A legend that lays out like a label (no fieldset notch).
   display: block;
   padding: 0;
-  margin-bottom: var(--spacing-2, 0.5rem);
-  font-size: var(--font-size-sm, 0.875rem);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: var(--line-height-normal, 1.5);
-  color: var(--color-text-primary);
+  margin-bottom: var(--lc-space-2);
+
+  @include mix.field-label;
 }
 
 .lc-checkbox-group__legend--hidden,
@@ -36,25 +36,25 @@
 }
 
 .lc-checkbox-group__required {
-  color: var(--color-text-error);
-  margin-left: var(--spacing-0-5, 0.125rem);
+  color: var(--lc-tone-danger);
+  margin-left: var(--lc-space-0-5);
 }
 
 .lc-checkbox-group__help,
 .lc-checkbox-group__error {
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-xs);
   line-height: 1.25rem;
 }
 
 // Help below the legend, the one error below the checkboxes.
 .lc-checkbox-group__help {
-  margin: 0 0 var(--spacing-2, 0.5rem);
-  color: var(--color-text-secondary);
+  margin: 0 0 var(--lc-space-2);
+  color: var(--lc-ink-2);
 }
 
 .lc-checkbox-group__error {
-  margin: var(--spacing-2, 0.5rem) 0 0;
-  color: var(--color-text-error);
+  margin: var(--lc-space-2) 0 0;
+  color: var(--lc-tone-danger);
 }
 
 .lc-checkbox-group__options {
@@ -64,13 +64,13 @@
   // meet the 24 px target spacing of WCAG 2.5.8.
   &--vertical {
     flex-direction: column;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
   }
 
   &--horizontal {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: var(--lc-density-gap-lg, 1.5rem);
-    row-gap: var(--lc-density-gap-sm, 0.5rem);
+    column-gap: var(--lc-gap-lg);
+    row-gap: var(--lc-gap-sm);
   }
 }

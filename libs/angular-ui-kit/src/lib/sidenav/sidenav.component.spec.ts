@@ -170,7 +170,7 @@ describe('SidenavComponent', () => {
       fixture.componentRef.setInput('width', '400px');
       fixture.detectChanges();
 
-      const _sidenav = fixture.debugElement.query(By.css('.lc-sidenav'));
+      expect(fixture.debugElement.query(By.css('.lc-sidenav'))).toBeTruthy();
       expect(component.width()).toBe('400px');
     });
   });
@@ -402,6 +402,21 @@ describe('SidenavComponent', () => {
 
       expect(classes).toContain('lc-sidenav');
       expect(classes).toContain('lc-sidenav--right');
+    });
+
+    it.each([
+      ['docked', 'default', 'auto', true],
+      ['docked', 'transparent', 'auto', false],
+      ['drawer', 'transparent', 'auto', true],
+      ['docked', 'default', 'light', false],
+      ['docked', 'default', 'dark', false],
+    ] as const)('takes the text colours of the frame only where it paints the frame: %s, %s, %s', (mode, variant, theme, framed) => {
+      fixture.componentRef.setInput('mobileBreakpoint', 0);
+      fixture.componentRef.setInput('mode', mode);
+      fixture.componentRef.setInput('variant', variant);
+      fixture.componentRef.setInput('theme', theme);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).classList.contains('lc-frame')).toBe(framed);
     });
   });
 
@@ -661,7 +676,7 @@ describe('SidenavComponent', () => {
     // jsdom does not apply component styles; the tooltip rule is checked
     // against the source. The bubble floats over the content area, which
     // follows the root theme, so it must use the semantic surface/ink tokens —
-    // `--color-neutral-900` + `#fff` inverted to white-on-white in dark.
+    // `--lc-ink` + `#fff` inverted to white-on-white in dark.
     const scss = readFileSync(resolve(__dirname, 'sidenav.component.scss'), 'utf-8');
     // 3.33 (request 052, D-7): the item tooltip reads `data-tooltip` (it read
     // `title`); its rule is still the first one with that content.
@@ -674,8 +689,8 @@ describe('SidenavComponent', () => {
     });
 
     it('uses non-inverting surface and ink tokens', () => {
-      expect(rule).toContain('var(--color-surface-raised)');
-      expect(rule).toContain('var(--color-text-primary)');
+      expect(rule).toContain('var(--lc-surface)');
+      expect(rule).toContain('var(--lc-ink)');
       expect(rule).not.toMatch(/--color-neutral-/);
       expect(rule).not.toMatch(/color:\s*#fff\b/);
     });

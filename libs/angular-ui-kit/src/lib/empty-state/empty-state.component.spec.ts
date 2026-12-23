@@ -58,7 +58,7 @@ describe('EmptyStateComponent', () => {
     expect(el.querySelector('.empty-state__heading')?.tagName).toBe('H3');
   });
 
-  it.each<EmptyStateHeadingLevel>([2, 4, 5, 6])('renders the heading as h%s (3.3, G-9)', (level) => {
+  it.each<EmptyStateHeadingLevel>([2, 4, 5, 6])('renders the heading as h%s', (level) => {
     fixture.componentRef.setInput('heading', 'Noch nichts da');
     fixture.componentRef.setInput('headingLevel', level);
     fixture.detectChanges();

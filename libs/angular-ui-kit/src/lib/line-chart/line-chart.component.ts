@@ -109,7 +109,10 @@ export class LineChartComponent {
   /** One or more data series. */
   series = input.required<LineChartSeries[]>();
 
-  /** X-axis labels. */
+  /**
+   * X-axis labels.
+   * @default []
+   */
   labels = input<string[]>([]);
 
   /**
@@ -124,28 +127,52 @@ export class LineChartComponent {
    */
   width = input<number | undefined>(undefined);
 
-  /** Chart height in pixels. */
+  /**
+   * Chart height in pixels.
+   * @default 200
+   */
   height = input<number>(200);
 
-  /** Stroke width for lines. */
+  /**
+   * Stroke width for lines.
+   * @default 2
+   */
   strokeWidth = input<number>(2);
 
-  /** Show dots at data points. */
+  /**
+   * Show dots at data points.
+   * @default true
+   */
   showDots = input<boolean>(true);
 
-  /** Show grid lines. */
+  /**
+   * Show grid lines.
+   * @default true
+   */
   showGrid = input<boolean>(true);
 
-  /** Show X-axis labels. */
+  /**
+   * Show X-axis labels.
+   * @default true
+   */
   showXLabels = input<boolean>(true);
 
-  /** Show Y-axis labels. */
+  /**
+   * Show Y-axis labels.
+   * @default true
+   */
   showYLabels = input<boolean>(true);
 
-  /** Show area fill under lines. */
+  /**
+   * Show area fill under lines.
+   * @default false
+   */
   filled = input<boolean>(false);
 
-  /** Show legend. */
+  /**
+   * Show legend.
+   * @default false
+   */
   showLegend = input<boolean>(false);
 
   /**
@@ -156,10 +183,16 @@ export class LineChartComponent {
    */
   readonly legendAlign = input<LineChartLegendAlign>('center');
 
-  /** Use smooth curves. */
+  /**
+   * Use smooth curves.
+   * @default true
+   */
   smooth = input<boolean>(true);
 
-  /** Force a minimum Y value (e.g. 0 for cost charts to avoid negative baseline). */
+  /**
+   * Force a minimum Y value (e.g. 0 for cost charts to avoid negative baseline).
+   * @default null
+   */
   yMin = input<number | null>(null);
 
   /**
@@ -173,6 +206,7 @@ export class LineChartComponent {
   /**
    * Accessible name of the chart. Defaults to a generated summary naming each
    * series with its point count and value range.
+   * @default ''
    */
   ariaLabel = input<string>('');
 

@@ -1,0 +1,107 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { compile } from 'sass';
+import { Foundation } from '../testing/foundation-tokens';
+
+/**
+ * A band (`.lc-band`) is a coloured area that is dark in both themes: `lc-hero`,
+ * `lc-summary-band`, a dark footer. It is a scope of roles, not a list of rules per
+ * component: whatever stands on it reads the same roles with the band's values. So
+ * the pairs are rated once here, for the brand colours of `role-contrast.spec.ts` and
+ * for every colour a hero can have.
+ */
+const BRANDS = { default: '#1a6a79', green: '#0b5d4b', red: '#c8102e', yellow: '#ffcc00', blue: '#0b2e6f', magenta: '#e6007e', violet: '#7b2ff7', white: '#f4f4f4', black: '#111111' };
+
+const heroScss = readFileSync(resolve(__dirname, '../lib/hero/hero.component.scss'), 'utf8');
+const HERO_COLORS = Object.fromEntries([...heroScss.matchAll(/:host\(\.lc-hero--([\w-]+)\) \{\s*--lc-band-color: (#[0-9a-f]{6});/g)].map((m) => [`hero ${m[1]}`, m[2]]));
+
+type Pair = [name: string, ratio: number];
+
+const expectAll = (minimum: number, pairs: Pair[]): void => expect(pairs.filter(([, ratio]) => ratio < minimum)).toEqual([]);
+const role = (name: string): string => `var(--lc-${name})`;
+
+const AREAS = [1, 2, 3, 4, 5, 6].map((n) => `area-${n}`);
+const TONES = ['success', 'warning', 'danger', 'info', 'pending'].map((t) => `tone-${t}`);
+const GROUNDS = ['band-1', 'band-2', 'band-glow'];
+
+/** Colours on the band itself and on a tile or a hovered or selected part of it. */
+const onBand = (band: Foundation, colors: string[]): Pair[] =>
+  GROUNDS.flatMap((ground) =>
+    colors.flatMap((color): Pair[] => [
+      [`${color} on ${ground}`, band.contrast(role(color), role(ground))],
+      ...['band-tile', 'hover', 'selected', 'sunken'].map((part): Pair => [`${color} on ${part} on ${ground}`, band.contrast(role(color), role(part), role(ground))]),
+    ]),
+  );
+
+describe('contrast on a band', () => {
+  it('reads the eight hero colours besides the brand colour', () => {
+    expect(Object.keys(HERO_COLORS)).toHaveLength(8);
+  });
+
+  const cases = [
+    ...Object.entries(BRANDS).map(([name, brand]) => [name, new Foundation({ theme: 'light', brand, inBand: true })] as const),
+    ...Object.entries(HERO_COLORS).map(([name, color]) => [name, new Foundation({ theme: 'light', inBand: true, own: { '--lc-band-color': color } })] as const),
+  ];
+
+  it.each(cases)('%s: text reaches 4.5:1; lines, the focus ring, icons and tones 3:1', (_name, band) => {
+    expectAll(4.5, onBand(band, ['ink', 'ink-2', 'ink-3', 'mark', 'mark-hover', 'on-selected']));
+    expectAll(3, onBand(band, ['field-line', 'focus', ...AREAS, ...TONES]));
+  });
+
+  it.each(cases)('%s: a tone reaches 4.5:1 on its soft ground, a badge on a band', (_name, band) => {
+    expectAll(4.5, TONES.map((tone): Pair => [`${tone} on its soft ground`, band.contrast(role(tone), role(`${tone}-soft`))]));
+  });
+
+  it.each(cases)('%s: the text of the main button reaches 4.5:1 at rest, hovered and pressed, its fill 3:1 on the band', (_name, band) => {
+    const fills = ['fill', 'fill-hover', 'fill-active'];
+    expectAll(4.5, fills.map((fill): Pair => [`on-fill on ${fill}`, band.contrast(role('on-fill'), role(fill))]));
+    expectAll(3, GROUNDS.flatMap((ground) => fills.map((fill): Pair => [`${fill} on ${ground}`, band.contrast(role(fill), role(ground))])));
+  });
+
+  it.each(cases)('%s: the value of a bar reaches 3:1 against its track', (_name, band) => {
+    expectAll(3, GROUNDS.map((ground): Pair => [`mark on track on ${ground}`, band.contrast(role('mark'), role('track'), role(ground))]));
+  });
+});
+
+describe('contrast on a light hero', () => {
+  // The hero's grounds are tints of the band's colour, up to a fifth of it.
+  const tint = (color: string, share: number): string => `color-mix(in oklab, ${color} ${share}%, #ffffff)`;
+  const shares = [...heroScss.matchAll(/var\(--_tint\) (\d+)%/g)].map((m) => Number(m[1]));
+
+  it.each([...Object.entries(BRANDS), ...Object.entries(HERO_COLORS)])('%s: text reaches 4.5:1, field lines (`ink-3` there) and the focus ring 3:1', (name, color) => {
+    const page = new Foundation({ theme: 'light', ...(name in BRANDS ? { brand: color } : {}) });
+    const on = (colors: string[]): Pair[] => shares.flatMap((share) => colors.map((c): Pair => [`${c} on ${share} %`, page.contrast(role(c), tint(color, share))]));
+    expect(Math.max(...shares)).toBe(20);
+    expectAll(4.5, on(['ink', 'ink-2']));
+    expectAll(3, on(['ink-3', 'focus']));
+  });
+});
+
+describe('the rules of a band', () => {
+  const css = compile(resolve(__dirname, '_foundation.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = (selector: string): string => {
+    const start = css.indexOf(`\n  ${selector} {`);
+    expect([selector, start > -1]).toEqual([selector, true]);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+  const names = (rule: string): string[] => [...rule.matchAll(/(--[\w-]+):/g)].map((m) => m[1]);
+
+  it('is dark in both themes', () => {
+    expect(body('.lc-band')).toMatch(/color-scheme: dark;/);
+  });
+
+  // Light text without its ground would be white on white on a light page.
+  it('the classes that turn the text light paint the ground too', () => {
+    expect(body('.lc-band')).toMatch(/background: linear-gradient\(112deg, var\(--lc-band-1\), var\(--lc-band-2\)\);/);
+    expect(body('.lc-frame')).toMatch(/^\s*background: var\(--lc-frame\);\s*$/);
+  });
+
+  // A card on a band looks like a card on the page: no value of the band reaches into it.
+  it('a surface on a band gets the page theme and every role of the page again', () => {
+    const surface = body(':is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-step-card)');
+    expect(surface).toMatch(/color: var\(--lc-ink\);\s*color-scheme: var\(--_lc-scheme\);/);
+    // The band's own values, and what only a part of the frame reads.
+    const own = /^--lc-(band|frame)-|^--lc-frame$|^--lc-(header|sidenav)-|^--lc-button-outline-bg$/;
+    expect(names(body('.lc-band')).filter((name) => !own.test(name) && !names(surface).includes(name))).toEqual([]);
+  });
+});

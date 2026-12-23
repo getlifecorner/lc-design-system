@@ -4,7 +4,7 @@ import { compile } from 'sass';
 import { AvatarComponent } from './avatar.component';
 
 /**
- * 3.59 (request 082 X-1, design §3 X-1, WCAG 1.4.1 / 1.4.11): the status dot
+ * 3.59, WCAG 1.4.1 / 1.4.11: the status dot
  * shows whole (a status avatar doesn't clip), is larger, and has a shape per
  * status (online solid, away crescent, busy bar, offline hollow) in inks that
  * hold 3:1 against its ring (contrast in `theme-contrast.spec.ts`). jsdom
@@ -23,7 +23,7 @@ function rule(selector: string, text = css): string {
 
 const decl = (body: string, property: string) => body.match(new RegExp(`(?:^|[;{\\s])${property}: ([^;]+);`))?.[1].trim();
 
-describe('lc-avatar status dot (request 082 X-1)', () => {
+describe('lc-avatar status dot', () => {
   it('a status avatar does not clip its dot; the base avatar still clips', () => {
     expect(decl(rule('.lc-avatar'), 'overflow')).toBe('hidden');
     expect(decl(rule('.lc-avatar--with-status'), 'overflow')).toBe('visible');
@@ -34,7 +34,7 @@ describe('lc-avatar status dot (request 082 X-1)', () => {
   it('the dot: corner, round, ring in the private gap colour', () => {
     const dot = rule('.lc-avatar__status');
     expect([decl(dot, 'right'), decl(dot, 'bottom'), decl(dot, 'border-radius')]).toEqual(['0', '0', '50%']);
-    expect(decl(dot, '--_lc-avatar-dot-gap')).toBe('var(--color-surface)');
+    expect(decl(dot, '--_lc-avatar-dot-gap')).toBe('var(--lc-surface)');
     expect(decl(dot, 'border')).toBe('2px solid var(--_lc-avatar-dot-gap)');
     expect(dot).not.toMatch(/background/);
   });
@@ -51,20 +51,20 @@ describe('lc-avatar status dot (request 082 X-1)', () => {
   });
 
   it.each([
-    ['online', 'var(--color-text-success)', 'var(--_lc-avatar-dot)'],
+    ['online', 'var(--lc-tone-success)', 'var(--_lc-avatar-dot)'],
     [
       'away',
-      'var(--color-text-warning)',
+      'var(--lc-tone-warning)',
       'radial-gradient(circle at 20% 20%, var(--_lc-avatar-dot-gap) calc(34% - 0.5px), transparent calc(34% + 0.5px)), var(--_lc-avatar-dot)',
     ],
     [
       'busy',
-      'var(--color-error-500)',
+      'var(--lc-tone-danger)',
       'linear-gradient(var(--_lc-avatar-dot-gap), var(--_lc-avatar-dot-gap)) center/64% 30% no-repeat, var(--_lc-avatar-dot)',
     ],
     [
       'offline',
-      'var(--color-text-tertiary)',
+      'var(--lc-ink-3)',
       'radial-gradient(circle closest-side, var(--_lc-avatar-dot-gap) calc(50% - 0.5px), var(--_lc-avatar-dot) calc(50% + 0.5px))',
     ],
   ])('%s: ink %s and its shape', (status, ink, background) => {

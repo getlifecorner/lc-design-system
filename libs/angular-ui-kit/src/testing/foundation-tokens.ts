@@ -4,7 +4,7 @@ import { compile } from 'sass';
 /**
  * The 4.0 foundation for contrast specs: compiles `_foundation.scss`, applies a
  * profile (theme, frame, brand colour, frame scope) and evaluates the CSS colour
- * functions the foundation uses (`var()`, `light-dark()`, `color-mix(in oklab)`,
+ * functions the foundation uses (`var()`, `light-dark()`, `color-mix()` in oklab and srgb,
  * `oklch()` and `oklch(from …)` with `min()` and `calc()`), so the specs rate
  * the same colours a browser paints.
  */
@@ -12,9 +12,11 @@ export interface FoundationProfile {
   theme: 'light' | 'dark';
   frame?: 'brand' | 'light';
   brand?: string;
+  /** Custom properties the project or the part sets itself, e.g. `--lc-band-color`. */
+  own?: Record<string, string>;
   /** Read the tokens inside the frame (header, side navigation). */
   inFrame?: boolean;
-  /** Read the tokens inside `lc-summary-band`. */
+  /** Read the tokens inside a band (`.lc-band`: `lc-summary-band`, `lc-hero`, a dark footer). */
   inBand?: boolean;
 }
 
@@ -37,7 +39,7 @@ function block(selector: string): Record<string, string> {
 const root = block(':root');
 const lightFrame = block(":root[data-lc-frame=light]");
 const inFrame = block('.lc-app-shell__nav');
-const inBand = block('.lc-summary-band');
+const inBand = block('.lc-band');
 
 /** Splits at the top-level occurrences of `separator`. */
 function split(text: string, separator: RegExp): string[] {
@@ -58,6 +60,8 @@ function split(text: string, separator: RegExp): string[] {
 
 const toLinear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+const each = (fn: (v: number) => number) => (rgb: Color['rgb']): Color['rgb'] => rgb.map(fn) as Color['rgb'];
 
 function toOklab([r, g, b]: Color['rgb']): [number, number, number] {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -106,7 +110,7 @@ export class Foundation {
 
   constructor(private readonly profile: FoundationProfile) {
     this.page = { ...root, ...(profile.frame === 'light' ? lightFrame : {}), ...(profile.brand ? { '--lc-brand': profile.brand } : {}) };
-    this.tokens = { ...this.page, ...(profile.inFrame ? inFrame : {}), ...(profile.inBand ? inBand : {}) };
+    this.tokens = { ...this.page, ...(profile.inFrame ? inFrame : {}), ...(profile.inBand ? inBand : {}), ...profile.own };
   }
 
   /** The band and the frame are dark in both themes, except the light frame. */
@@ -132,10 +136,13 @@ export class Foundation {
     const [, name, body] = call;
 
     if (name === 'var') {
-      const token = split(body, /,/)[0];
+      const [token, ...rest] = split(body, /,/);
       // Registered colours are computed at :root, with the page's theme.
       if (/^--lc-frame/.test(token) && !this.profile.inBand) return this.color(this.page[token], this.page, this.profile.theme, depth + 1);
-      if (tokens[token] === undefined) throw new Error(`${token} is not defined`);
+      if (tokens[token] === undefined) {
+        if (rest.length) return next(rest.join(', '));
+        throw new Error(`${token} is not defined`);
+      }
       // A token of the page that the frame does not set is inherited unresolved.
       return next(tokens[token]);
     }
@@ -146,14 +153,15 @@ export class Foundation {
     }
     if (name === 'color-mix') {
       const [space, first, second] = split(body, /,/);
-      if (space !== 'in oklab') throw new Error(`unexpected space: ${space}`);
+      if (space !== 'in oklab' && space !== 'in srgb') throw new Error(`unexpected space: ${space}`);
       const [colorA, share] = split(first, /\s/);
       const p = parseFloat(share) / 100;
       const [a, b] = [next(colorA), next(second)];
       const alpha = a.alpha * p + b.alpha * (1 - p);
-      const [labA, labB] = [toOklab(a.rgb), toOklab(b.rgb)];
-      const mixed = [0, 1, 2].map((i) => (labA[i] * a.alpha * p + labB[i] * b.alpha * (1 - p)) / (alpha || 1));
-      return { rgb: fromOklab(mixed as [number, number, number]), alpha };
+      const [into, from] = space === 'in oklab' ? [toOklab, fromOklab] : [each(toGamma), each(toLinear)];
+      const [partA, partB] = [into(a.rgb), into(b.rgb)];
+      const mixed = [0, 1, 2].map((i) => (partA[i] * a.alpha * p + partB[i] * b.alpha * (1 - p)) / (alpha || 1));
+      return { rgb: from(mixed as Color['rgb']), alpha };
     }
     if (name === 'oklch') {
       const parts = split(body, /\s/);

@@ -319,6 +319,6 @@ describe('StepperComponent narrow form (3.65)', () => {
   });
 
   it('below 24rem: titles 12 px', () => {
-    expect(query('24rem')).toMatch(/\.lc-stepper__title \{\s*font-size: var\(--font-size-xs, 0\.75rem\);/);
+    expect(query('24rem')).toMatch(/\.lc-stepper--horizontal \.lc-stepper__title \{\s*font-size: var\(--lc-font-size-xs\);/);
   });
 });

@@ -10,7 +10,7 @@ import { BadgeComponent } from '../badge/badge.component';
 import { LABEL_IN_NAME as RULE, audit, installFakeCanvas, outcomeFor, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.52 (request 073, finance-intelligence cockpit-prove-2026-11-22, AC-6 …
+ * 3.52 (AC-6 …
  * AC-11, design D-2 … D-5): `iconPlacement`, `fullWidth` and the
  * `[stat-trend-end]` header slot. Each new rule is keyed to a host class or to
  * projected content, so the default tile keeps its DOM and CSS. jsdom has no
@@ -26,7 +26,7 @@ import { LABEL_IN_NAME as RULE, audit, installFakeCanvas, outcomeFor, violations
       <lc-stat-trend label="Revenue" value="$42,350" icon="wallet" fullWidth />
     } @else if (slot()) {
       <lc-stat-trend [label]="label()" value="27" [icon]="icon()" [iconPlacement]="placement()" [fullWidth]="fullWidth()">
-        <lc-badge stat-trend-end variant="warning" size="sm" [rounded]="true">&ngsp;Teilweise umgesetzt</lc-badge>
+        <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true">&ngsp;Teilweise umgesetzt</lc-badge>
       </lc-stat-trend>
     } @else if (unset()) {
       <lc-stat-trend [label]="label()" value="27" [icon]="icon()" />
@@ -45,7 +45,7 @@ class Host {
   readonly fullWidth = signal(false);
 }
 
-describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
+describe('lc-stat-trend — header arrangement (3.52)', () => {
   let fixture: ComponentFixture<Host>;
   const root = () => fixture.nativeElement as HTMLElement;
   const statTrend = () => root().querySelector('lc-stat-trend') as HTMLElement;
@@ -119,7 +119,7 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
       expect(parts()).toEqual(['span.lc-stat-trend__label', 'lc-badge[stat-trend-end]']);
     });
 
-    it('slot only (no label, no icon): no header and no slot element (D-4)', () => {
+    it('slot only (no label, no icon): no header and no slot element ', () => {
       render((h) => {
         h.slot.set(true);
         h.icon.set('');
@@ -148,7 +148,7 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
 
     it('each new selector needs a 3.52 host class or [stat-trend-end] content', () => {
       const added = selectors(css.slice(NEW));
-      // 3.64 (request 089, review r1 G-3): + the wrapping row of a full-width tile, appended last.
+      // 3.64: + the wrapping row of a full-width tile, appended last.
       expect(added).toHaveLength(9);
       for (const s of added) expect(s).toMatch(/:host\(\.lc-stat-trend--(full-width|icon-after-label)\)|:host\(:not\(\.lc-stat-trend--icon-after-label\)\) .*\[stat-trend-end\]|\[stat-trend-end\]/);
     });
@@ -168,7 +168,7 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
       expect(body(':host(:not(.lc-stat-trend--icon-after-label)) .lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('margin-inline-end: auto;');
     });
 
-    it("Angular's style shim leaves :has() unscoped, so the scoped rules match the projected element", () => {
+    it("Angular's style shim leaves:has() unscoped, so the scoped rules match the projected element", () => {
       render((h) => {
         h.slot.set(true);
         h.fullWidth.set(true);
@@ -176,7 +176,7 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
       const rules = selectors(encapsulateStyle(css.slice(NEW), 'c1'));
       expect(rules).toHaveLength(9); // 3.64: + the full-width row (last)
       expect(rules[4]).toBe('.lc-stat-trend__header[_ngcontent-c1]:has(> [stat-trend-end])');
-      // No scope attribute inside any :has(): the projected element carries the consumer's, not ours.
+      // No scope attribute inside any:has(): the projected element carries the consumer's, not ours.
       for (const s of rules) for (const m of s.matchAll(/:has\(([^)]*)\)/g)) expect(m[1]).not.toContain('_ng');
       // The test renderer adds no scope attributes: map them back onto the plain DOM to match.
       const plain = (s: string) => s.replace(/([^\s>]*)\[_nghost-c1\]/g, 'lc-stat-trend$1').replaceAll('[_ngcontent-c1]', '');
@@ -186,7 +186,7 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
   });
 });
 
-/** AC-11: axe with a badge in the slot, also in a clickable card (design §6). */
+/** AC-11: axe with a badge in the slot, also in a clickable card. */
 @Component({
   standalone: true,
   imports: [CardComponent, StatTrendComponent, BadgeComponent],
@@ -196,15 +196,15 @@ describe('lc-stat-trend — header arrangement (3.52, request 073)', () => {
       <lc-card variant="outlined" padding="md" borderRadius="md" [clickable]="true" ariaLabel="Offene Maßnahmen: Teilweise umgesetzt, 27">
         <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
           @if (space()) {
-            <lc-badge stat-trend-end variant="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
+            <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
           } @else {
-            <lc-badge stat-trend-end variant="warning" size="sm" [rounded]="true" [wrap]="true">Teilweise umgesetzt</lc-badge>
+            <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true" [wrap]="true">Teilweise umgesetzt</lc-badge>
           }
         </lc-stat-trend>
       </lc-card>
       <lc-card variant="outlined" padding="md" borderRadius="md">
-        <lc-stat-trend label="Einsparung 2026" value="1,2 Mio. €" change="+4,0 %" sentiment="positive" icon="wallet" [fullWidth]="true">
-          <lc-badge stat-trend-end variant="success" size="sm" [rounded]="true">Im Plan</lc-badge>
+        <lc-stat-trend label="Einsparung 2026" value="1,2 Mio. €" change="+4,0 %" tone="success" icon="wallet" [fullWidth]="true">
+          <lc-badge stat-trend-end tone="success" size="sm" [rounded]="true">Im Plan</lc-badge>
         </lc-stat-trend>
       </lc-card>
     </div>
@@ -214,7 +214,7 @@ class CardHost {
   readonly space = signal(true);
 }
 
-describe('lc-stat-trend — [stat-trend-end] under axe-core 4.14 (3.52, AC-11)', () => {
+describe('lc-stat-trend — [stat-trend-end] under axe-core 4.14 (3.52)', () => {
   let fixture: ComponentFixture<CardHost>;
   let restoreCanvas: () => void;
 

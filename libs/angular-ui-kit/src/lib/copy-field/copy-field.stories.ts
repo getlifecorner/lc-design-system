@@ -11,7 +11,7 @@ const meta: Meta<CopyFieldComponent> = {
         component: `
 \`lc-copy-field\` — a value to copy (an invitation link, a token, a command): the value
 read-only and **wrapping** (never clipped; a read-only textbox named by the label), a
-48.5 px copy button, and **one polite announcement** after copying. The button says
+copy button as high as the field, and **one polite announcement** after copying. The button says
 "Copied" for two seconds. If the clipboard refuses, the value is focused and selected so
 the person can copy it by hand, and \`copyFailed\` fires.
 

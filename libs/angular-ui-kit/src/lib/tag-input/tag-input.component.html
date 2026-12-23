@@ -1,62 +1,74 @@
 @if (label()) {
-  <label class="lc-tag-input__label" [for]="inputId">{{ label() }}</label>
+  <label class="lc-tag-input__label" [for]="inputId">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-tag-input__required" aria-hidden="true">*</span>}</label>
 }
 
-<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- container click only forwards focus to the input, which is focusable itself -->
-<div
-  class="lc-tag-input__container"
-  [class.lc-tag-input__container--focused]="focused()"
-  [class.lc-tag-input__container--disabled]="isDisabled()"
-  (click)="focusInput()"
->
-  @for (tag of tags(); track $index) {
-    <span class="lc-tag-input__tag">
-      <span class="lc-tag-input__tag-text">{{ tag }}</span>
-      @if (removable() && !isDisabled()) {
-        <button
-          type="button"
-          class="lc-tag-input__tag-remove"
-          (click)="removeTag($index); $event.stopPropagation()"
-          [attr.aria-label]="removeTagAriaLabel() + ' ' + tag"
-        >×</button>
-      }
-    </span>
-  }
+<div class="lc-tag-input__field">
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- container click only forwards focus to the input, which is focusable itself -->
+  <div
+    class="lc-tag-input__container"
+    [class.lc-tag-input__container--focused]="focused()"
+    [class.lc-tag-input__container--disabled]="disabled()"
+    [class.lc-tag-input__container--error]="formError().shown"
+    (click)="focusInput()"
+  >
+    @for (tag of tags(); track $index) {
+      <span class="lc-tag-input__tag">
+        <span class="lc-tag-input__tag-text">{{ tag }}</span>
+        @if (removable() && !disabled()) {
+          <button
+            type="button"
+            class="lc-tag-input__tag-remove"
+            (click)="removeTag($index); $event.stopPropagation()"
+            (blur)="onPartBlur($event)"
+            [attr.aria-label]="removeTagAriaLabel() + ' ' + tag"
+          >×</button>
+        }
+      </span>
+    }
 
-  <input
-    #inputEl
-    type="text"
-    [id]="inputId"
-    class="lc-tag-input__input"
-    [attr.role]="hasSuggestions() ? 'combobox' : null"
-    [attr.aria-autocomplete]="hasSuggestions() ? 'list' : null"
-    [attr.aria-expanded]="hasSuggestions() ? showSuggestions() : null"
-    [attr.aria-controls]="showSuggestions() ? listboxId : null"
-    [attr.aria-activedescendant]="showSuggestions() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
-    [placeholder]="inputPlaceholder()"
-    [value]="inputValue()"
-    [disabled]="isDisabled()"
-    [readonly]="!canAdd()"
-    [attr.aria-readonly]="!canAdd() ? true : null"
-    (input)="onInput($event)"
-    (keydown)="onKeydown($event)"
-    (focus)="onFocus()"
-    (blur)="onBlur()"
-  />
+    <input
+      #inputEl
+      type="text"
+      [id]="inputId"
+      class="lc-tag-input__input"
+      [attr.role]="hasSuggestions() ? 'combobox' : null"
+      [attr.aria-autocomplete]="hasSuggestions() ? 'list' : null"
+      [attr.aria-expanded]="hasSuggestions() ? showSuggestions() : null"
+      [attr.aria-controls]="showSuggestions() ? listboxId : null"
+      [attr.aria-activedescendant]="showSuggestions() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
+      [placeholder]="inputPlaceholder()"
+      [attr.aria-label]="label() ? null : placeholder() || null"
+      [value]="inputValue()"
+      [disabled]="disabled()"
+      [readonly]="!canAdd()"
+      [attr.aria-readonly]="!canAdd() ? true : null"
+      [attr.aria-required]="required() ? 'true' : null"
+      [attr.aria-invalid]="formError().shown ? true : null"
+      [attr.aria-describedby]="formError().message ? errorId : null"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur($event)"
+    />
+  </div>
+
+  @if (showSuggestions()) {
+    <ul class="lc-tag-input__suggestions" role="listbox" [id]="listboxId" [attr.aria-label]="label() || suggestionsAriaLabel()">
+      @for (sug of filteredSuggestions(); track sug; let i = $index) {
+        <li
+          class="lc-tag-input__suggestion"
+          [class.lc-tag-input__suggestion--active]="i === activeIndex()"
+          role="option"
+          [id]="optionId(i)"
+          [attr.aria-selected]="i === activeIndex()"
+          (mouseenter)="activeIndex.set(i)"
+          (mousedown)="selectSuggestion(sug); $event.preventDefault()"
+        >{{ sug }}</li>
+      }
+    </ul>
+  }
 </div>
 
-@if (showSuggestions()) {
-  <ul class="lc-tag-input__suggestions" role="listbox" [id]="listboxId" [attr.aria-label]="label() || suggestionsAriaLabel()">
-    @for (sug of filteredSuggestions(); track sug; let i = $index) {
-      <li
-        class="lc-tag-input__suggestion"
-        [class.lc-tag-input__suggestion--active]="i === activeIndex()"
-        role="option"
-        [id]="optionId(i)"
-        [attr.aria-selected]="i === activeIndex()"
-        (mouseenter)="activeIndex.set(i)"
-        (mousedown)="selectSuggestion(sug); $event.preventDefault()"
-      >{{ sug }}</li>
-    }
-  </ul>
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
 }

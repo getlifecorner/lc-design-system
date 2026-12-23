@@ -1,11 +1,11 @@
 :host { display: block; }
 .lc-area-chart { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
 .lc-area-chart__svg { overflow: visible; }
-.lc-area-chart__axis { stroke: var(--color-border); stroke-width: 1; }
-.lc-area-chart__grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 3 3; }
-.lc-area-chart__axis-label { font-size: 0.625rem; fill: var(--color-text-tertiary); }
+.lc-area-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
+.lc-area-chart__grid { stroke: var(--lc-hairline); stroke-width: 1; stroke-dasharray: 3 3; }
+.lc-area-chart__axis-label { font-size: var(--lc-font-size-3xs); fill: var(--lc-ink-3); }
 .lc-area-chart__dot { transition: r 0.15s ease; &:hover { r: 5; } }
 .lc-area-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
-.lc-area-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: var(--typography-font-size-sm, 0.875rem); }
-.lc-area-chart__legend-swatch { width: 0.75rem; height: 0.75rem; border-radius: 2px; flex-shrink: 0; }
-.lc-area-chart__legend-text { color: var(--color-text-secondary); }
+.lc-area-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: var(--lc-font-size-sm); }
+.lc-area-chart__legend-swatch { width: 0.75rem; height: 0.75rem; border-radius: var(--lc-radius-mark); flex-shrink: 0; }
+.lc-area-chart__legend-text { color: var(--lc-ink-2); }

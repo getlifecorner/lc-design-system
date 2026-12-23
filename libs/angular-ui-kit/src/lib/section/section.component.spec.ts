@@ -21,7 +21,7 @@ import { SectionComponent } from './section.component';
 })
 class TestHostComponent {
   spacing: 'none' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
-  background: 'none' | 'gray' | 'primary' | 'secondary' = 'none';
+  background: 'none' | 'sunken' | 'selected' = 'none';
   noPaddingX = false;
   noPaddingY = false;
 }
@@ -93,23 +93,18 @@ describe('SectionComponent', () => {
       expect(sectionElement.classList).toContain('section-bg-none');
     });
 
-    it('should render gray background', () => {
-      hostFixture.componentInstance.background = 'gray';
+    it('should render sunken background', () => {
+      hostFixture.componentInstance.background = 'sunken';
       hostFixture.detectChanges();
-      expect(sectionElement.classList).toContain('section-bg-gray');
+      expect(sectionElement.classList).toContain('section-bg-sunken');
     });
 
-    it('should render primary background', () => {
-      hostFixture.componentInstance.background = 'primary';
+    it('should render selected background', () => {
+      hostFixture.componentInstance.background = 'selected';
       hostFixture.detectChanges();
-      expect(sectionElement.classList).toContain('section-bg-primary');
+      expect(sectionElement.classList).toContain('section-bg-selected');
     });
 
-    it('should render secondary background', () => {
-      hostFixture.componentInstance.background = 'secondary';
-      hostFixture.detectChanges();
-      expect(sectionElement.classList).toContain('section-bg-secondary');
-    });
   });
 
   describe('Padding Control', () => {
@@ -165,13 +160,13 @@ describe('SectionComponent', () => {
     it('should combine spacing and background correctly', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostFixture.componentInstance.spacing = 'lg';
-      hostFixture.componentInstance.background = 'primary';
+      hostFixture.componentInstance.background = 'selected';
       hostFixture.detectChanges();
 
       sectionElement = hostFixture.debugElement.query(By.css('lc-section')).nativeElement;
 
       expect(sectionElement.classList).toContain('section-spacing-lg');
-      expect(sectionElement.classList).toContain('section-bg-primary');
+      expect(sectionElement.classList).toContain('section-bg-selected');
     });
 
     it('should apply all padding options correctly', () => {

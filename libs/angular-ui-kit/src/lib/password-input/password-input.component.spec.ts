@@ -254,7 +254,7 @@ describe('PasswordInputComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor (direct)', () => {
+  describe('value model and disabled state (since 4.0: no value accessor)', () => {
     let fixture: ComponentFixture<PasswordInputComponent>;
     let component: PasswordInputComponent;
 
@@ -269,32 +269,28 @@ describe('PasswordInputComponent', () => {
       fixture.detectChanges();
     });
 
-    it('writes null/undefined as empty string', () => {
-      component.writeValue('x');
+    it('shows the value model and clears it to an empty string', () => {
+      component.value.set('x');
+      fixture.detectChanges();
       expect(component.value()).toBe('x');
-      component.writeValue(null);
-      expect(component.value()).toBe('');
-      component.writeValue(undefined);
+      component.value.set('');
+      fixture.detectChanges();
       expect(component.value()).toBe('');
     });
 
-    it('ORs the disabled input with the form disabled state', () => {
-      expect(component.isDisabled()).toBe(false);
-      component.setDisabledState(true);
-      expect(component.isDisabled()).toBe(true);
-      component.setDisabledState(false);
+    it('is disabled by its disabled input', () => {
+      expect(component.disabled()).toBe(false);
       fixture.componentRef.setInput('disabled', true);
-      expect(component.isDisabled()).toBe(true);
+      expect(component.disabled()).toBe(true);
     });
   });
 });
 
 // ---------------------------------------------------------------------------
-// 3.3: SI-2 (input purpose, no keyboard help on a shown password), SI-3 (NIST
-// rules: helper text, minLength, length-only meter, 44 px toggle), SI-8
-// (field border), SI-9 (requiredIndicator).
+// 3.3: input purpose (no keyboard help on a shown password), NIST rules: helper
+// text, minLength, length-only meter, 44 px toggle, field border, requiredIndicator.
 // ---------------------------------------------------------------------------
-describe('PasswordInputComponent 3.3 (sign-in gaps)', () => {
+describe('PasswordInputComponent 3.3 (input purpose and state)', () => {
   let fixture: ComponentFixture<PasswordInputComponent>;
   let component: PasswordInputComponent;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -312,7 +308,7 @@ describe('PasswordInputComponent 3.3 (sign-in gaps)', () => {
     fixture.detectChanges();
   });
 
-  describe('SI-2', () => {
+  describe('input purpose', () => {
     it('renders no autocomplete, name or enterkeyhint by default', () => {
       for (const attr of ['autocomplete', 'name', 'enterkeyhint']) {
         expect(field().hasAttribute(attr)).toBe(false);
@@ -349,7 +345,7 @@ describe('PasswordInputComponent 3.3 (sign-in gaps)', () => {
     });
   });
 
-  describe('SI-3', () => {
+  describe('NIST rules', () => {
     it('shows helper text and links it to the input', () => {
       fixture.componentRef.setInput('helperText', 'At least 8 characters.');
       fixture.detectChanges();
@@ -404,19 +400,21 @@ describe('PasswordInputComponent 3.3 (sign-in gaps)', () => {
       expect(el().querySelectorAll('.lc-requirement')).toHaveLength(1);
     });
 
-    it('the visibility toggle is a 44 px target', () => {
+    // 4.0: the toggle is a square of the field's height, which is 44 px on touch.
+    it('the visibility toggle is as high as the field', () => {
       const scss = readFileSync(resolve(__dirname, 'password-input.component.scss'), 'utf-8');
       const toggle = scss.match(/\.lc-toggle-btn \{([^}]*)/)?.[1] ?? '';
-      expect(toggle).toMatch(/width: 2\.75rem;/);
-      expect(toggle).toMatch(/height: 2\.75rem;/);
+      expect(toggle).toMatch(/width: var\(--lc-control-height\);/);
+      expect(toggle).toMatch(/height: var\(--lc-control-height\);/);
+      expect(scss.match(/\.lc-input \{([^}]*)/)?.[1] ?? '').toMatch(/height: var\(--lc-control-height\);/);
     });
   });
 
-  describe('SI-8 and SI-9', () => {
-    it('draws the field boundary with --color-field-border', () => {
+  describe('field border and requiredIndicator', () => {
+    it('draws the field boundary with --lc-field-line', () => {
       const scss = readFileSync(resolve(__dirname, 'password-input.component.scss'), 'utf-8');
       const inputRule = scss.match(/\.lc-input \{([^}]*)/)?.[1] ?? '';
-      expect(inputRule).toMatch(/border: 1px solid var\(--color-field-border/);
+      expect(inputRule).toMatch(/border: 1px solid var\(--lc-field-line/);
     });
 
     it('keeps required semantics without the asterisk', () => {

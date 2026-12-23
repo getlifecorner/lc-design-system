@@ -79,7 +79,7 @@ describe('lc-app-page columns (3.65)', () => {
     for (const [side, list] of [[280, 240], [320, 272], [344, 304], [396, 360]]) {
       expect(flat).toContain(`--_side: var(--lc-app-page-side-width, ${side}px); --_list: var(--lc-app-page-list-width, ${list}px);`);
     }
-    expect(flat).toContain('.lc-app-page.lc-app-page--columns { --_gap: var(--lc-app-page-gap, var(--lc-gap, 24px));');
+    expect(flat).toContain('.lc-app-page.lc-app-page--columns { --_gap: var(--lc-app-page-gap, var(--lc-gap));');
   });
 
   it('AC-39, AC-41: DOM order only, and nothing widens a track', () => {

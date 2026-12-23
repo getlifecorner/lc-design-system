@@ -22,7 +22,7 @@ export type ProviderButtonText = 'sign-in' | 'sign-up' | 'continue';
  */
 export type ProviderButtonAppearance = 'auto' | 'light' | 'dark' | 'neutral';
 
-/** `md` is Google's standard 40 px; `lg` is 48.5 px, the height of `lc-button size="lg"`. */
+/** `md` is Google's standard 40 px; `lg` is the height of `lc-button size="lg"`. */
 export type ProviderButtonSize = 'md' | 'lg';
 
 /** `pill` (the kit's button shape) or `rectangular` (Google's 4 px corners). */
@@ -74,42 +74,70 @@ const LOGOS: Record<ProviderButtonProvider, string> = {
   },
 })
 export class ProviderButtonComponent {
-  /** The sign-in provider. `google` only in this release; `apple` follows. */
+    /**
+   * The sign-in provider. `google` only in this release.
+   * @default 'google'
+   */
   readonly provider = input<ProviderButtonProvider>('google');
 
-  /** Which of the provider's titles to show when `label` is empty. */
+    /**
+   * Which of the provider's titles to show when `label` is empty.
+   * @default 'sign-in'
+   */
   readonly text = input<ProviderButtonText>('sign-in');
 
-  /**
-   * The visible title — pass the provider's localized title
-   * (e.g. „Weiter mit Google“). Must say that the person signs in with the
-   * provider, never the provider's name alone. Empty = the provider's English
-   * title for `text`. Also the accessible name of an `iconOnly` button.
+    /**
+   * Own text; replaces the provider title. Empty shows `text`.
+   * @default ''
    */
   readonly label = input<string>('');
 
-  /** Colour theme: `auto` follows the app theme; `neutral` is Google's grey fill. */
+    /**
+   * Colours: `auto` follows the page theme, `light` and `dark` force one, `neutral` is the grey variant.
+   * @default 'auto'
+   */
   readonly appearance = input<ProviderButtonAppearance>('auto');
 
-  /** `md` 40 px (Google's standard), `lg` 48.5 px (matches `lc-button size="lg"`, 44 px touch target). */
+    /**
+   * Height and text size: `md` or `lg`.
+   * @default 'md'
+   */
   readonly size = input<ProviderButtonSize>('md');
 
-  /** `pill` (default, the kit's shape) or `rectangular` (4 px corners). */
+    /**
+   * `pill` is fully round, `rectangular` has the card radius.
+   * @default 'pill'
+   */
   readonly shape = input<ProviderButtonShape>('pill');
 
-  /** Stretches the button to the container width; logo and title stay centred together. */
+    /**
+   * Takes the full width of its container.
+   * @default false
+   */
   readonly fullWidth = input<boolean>(false);
 
-  /** Only the logo in a square (or round) button; `label` becomes its accessible name. */
+    /**
+   * Shows the provider mark only; set `label` for its accessible name.
+   * @default false
+   */
   readonly iconOnly = input<boolean>(false);
 
-  /** Busy state: shows a spinner after the title, sets `aria-busy` and blocks clicks. */
+    /**
+   * Busy: a spinner, `aria-busy`, and the button ignores activation but keeps focus.
+   * @default false
+   */
   readonly loading = input<boolean>(false);
 
-  /** Disables the button. */
+    /**
+   * Natively disabled.
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
-  /** Native button type. `submit` when the button posts the form that starts the provider's redirect. */
+    /**
+   * `type` of the button; `submit` submits its form.
+   * @default 'button'
+   */
   readonly type = input<ProviderButtonType>('button');
 
   /** Emitted on click while the button is neither disabled nor loading. */

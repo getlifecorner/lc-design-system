@@ -17,7 +17,6 @@ import { VerificationCodeInputComponent } from './verification-code-input.compon
       [required]="required()"
       [error]="error()"
       [hint]="hint()"
-      [autoSubmit]="autoSubmit()"
       [autofocus]="autofocus()"
       (complete)="completions.push($event)"
     />
@@ -30,7 +29,6 @@ class FormHostComponent {
   readonly required = signal(false);
   readonly error = signal<string | undefined>(undefined);
   readonly hint = signal<string | undefined>(undefined);
-  readonly autoSubmit = signal(false);
   readonly autofocus = signal(false);
   readonly completions: string[] = [];
 }
@@ -196,14 +194,6 @@ describe('VerificationCodeInputComponent', () => {
       expect(document.activeElement).toBe(inputs()[5]);
     });
 
-    it('emits complete exactly once with autoSubmit enabled', async () => {
-      host.autoSubmit.set(true);
-      fixture.detectChanges();
-      ['1', '2', '3', '4', '5', '6'].forEach((d, i) => typeDigit(i, d));
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      expect(host.completions).toEqual(['123456']);
-    });
-
     it('distributes several digits entered at once (autofill) from the current slot', () => {
       typeDigit(2, '3456');
       expect(host.control.value).toBe('3456');
@@ -219,9 +209,7 @@ describe('VerificationCodeInputComponent', () => {
       expect(document.activeElement).toBe(inputs()[5]);
     });
 
-    it('splits a pasted code across the inputs and emits once with autoSubmit', async () => {
-      host.autoSubmit.set(true);
-      fixture.detectChanges();
+    it('a full paste emits complete once, after the paste has settled', async () => {
       paste('123456');
       await new Promise((resolve) => setTimeout(resolve, 150));
       expect(host.completions).toEqual(['123456']);
@@ -322,50 +310,47 @@ describe('VerificationCodeInputComponent', () => {
     });
 
     it('writes null/undefined as an empty code and truncates to length', () => {
-      component.writeValue('1234567');
+      component.value.set('1234567');
       expect(component.code()).toBe('123456');
-      component.writeValue(null);
+      component.value.set('');
       expect(component.code()).toBe('');
-      component.writeValue(undefined);
       expect(component.digits()).toEqual(['', '', '', '', '', '']);
     });
 
     it('resets the digits when length changes', () => {
-      component.writeValue('123456');
+      component.value.set('123456');
+      expect(component.digits()).toEqual(['1', '2', '3', '4', '5', '6']);
       fixture.componentRef.setInput('length', 4);
       expect(component.digits()).toEqual(['', '', '', '']);
     });
 
-    it('ORs the disabled input with the form disabled state', () => {
-      expect(component.isDisabled()).toBe(false);
-      component.setDisabledState(true);
-      expect(component.isDisabled()).toBe(true);
-      component.setDisabledState(false);
+    it('is disabled by its disabled input', () => {
+      expect(component.disabled()).toBe(false);
       fixture.componentRef.setInput('disabled', true);
-      expect(component.isDisabled()).toBe(true);
+      expect(component.disabled()).toBe(true);
     });
   });
 });
 
-describe('verification-code-input.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+describe('verification-code-input.component 3.3: field border', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'verification-code-input.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-digit-input \{([^}]*)/)?.[1] ?? '';
-    expect(rule).toMatch(/border: 2px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 2px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'verification-code-input.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-digit-input \{([^}]*)/)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });
 
 // ---------------------------------------------------------------------------
-// 3.3: SI-4 (phones: 44 × 48 px boxes, one-time-code autofill not cut by
-// maxlength, a gap option, clear() after a wrong code), SI-9.
+// 3.3: phones: 44 × 48 px boxes, one-time-code autofill not cut by maxlength,
+// a gap option, clear() after a wrong code, requiredIndicator.
 // ---------------------------------------------------------------------------
-describe('VerificationCodeInputComponent 3.3 (SI-4, SI-9)', () => {
+describe('VerificationCodeInputComponent 3.3 (phones, required)', () => {
   let fixture: ComponentFixture<VerificationCodeInputComponent>;
   let component: VerificationCodeInputComponent;
   let changes: string[];
@@ -384,7 +369,7 @@ describe('VerificationCodeInputComponent 3.3 (SI-4, SI-9)', () => {
     component = fixture.componentInstance;
     changes = [];
     completions = [];
-    component.registerOnChange((value) => changes.push(value));
+    component.value.subscribe((value) => changes.push(value));
     component.complete.subscribe((code) => completions.push(code));
     fixture.detectChanges();
   });
@@ -448,7 +433,7 @@ describe('VerificationCodeInputComponent 3.3 (SI-4, SI-9)', () => {
     expect(group().classList).toContain('lc-digit-inputs--compact');
   });
 
-  it('keeps required semantics without the asterisk (SI-9)', () => {
+  it('keeps required semantics without the asterisk', () => {
     fixture.componentRef.setInput('required', true);
     fixture.componentRef.setInput('requiredIndicator', false);
     fixture.detectChanges();

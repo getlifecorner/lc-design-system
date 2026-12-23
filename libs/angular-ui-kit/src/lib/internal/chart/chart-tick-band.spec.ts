@@ -11,9 +11,9 @@ import { StackedBarChartComponent } from '@lifecorner/angular-ui-kit/stacked-bar
 import { WaterfallChartComponent } from '@lifecorner/angular-ui-kit/waterfall-chart';
 
 /**
- * 3.63 (request 087, ki-prove row 1, AC-5…AC-10): the start band of every
- * chart follows its widest formatted tick. Ticks that fit the old band keep
- * the 3.62 SVG byte for byte (hashes captured on 3.62.0, `main` 69c6af9);
+ * 3.63 (AC-5…AC-10): the start band of every chart follows its widest
+ * formatted tick. Ticks that fit the old band keep the 3.62 geometry (hashes
+ * of the SVG without its colours, captured on 3.62.0);
  * wide ticks widen the band in the first render already, without a browser
  * measure (jsdom has neither layout nor component CSS: this is the
  * prerendered SVG).
@@ -94,7 +94,9 @@ function serialise(host: HTMLElement): string {
     .map((svg) => svg.outerHTML)
     .join('\n')
     .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\s_ng(content|host)-[a-z0-9-]+=""/g, '');
+    .replace(/\s_ng(content|host)-[a-z0-9-]+=""/g, '')
+    // Colours are checked centrally (the palette changed in 4.0): the hash pins the geometry.
+    .replace(/\s(fill|stroke|stop-color)="[^"]*"/g, ' $1=""');
 }
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16);
@@ -116,34 +118,34 @@ function startTicks(host: HTMLElement): { texts: string[]; x: number[] } {
 
 // Captured on 3.62.0 (main 69c6af9) with this file's `serialise` (CAPTURE_OUT).
 const BASELINE: Record<string, string> = {
-  'bar vertical': '80c496fdfd6c95a6',
-  'bar horizontal': '65a755a56d087631',
-  'bar negative': '8ccce86b45b8367d',
-  'bar negative horizontal': 'bfc77d7ab5bdc6ae',
-  'bar percent': '8e4aaa9b455ddd29',
-  'bar thousands': '054d669dc2aa62f3',
-  'bar no grid': '5c7c35b1d8fa172c',
-  'bar empty': '675991b47d5a641e',
-  'bar width 600': 'e89a8b787f08f780',
-  'bar wrap': '73792f2d35f7791c',
-  'stacked vertical': '487fa4c006591f7c',
-  'stacked horizontal': '2fc78b154ad5c7d4',
-  'stacked negative': 'e3551eccec27a2bf',
-  'stacked band': '43c6a92068ae7cd4',
-  'line': 'ce18a3cbad32c1ac',
-  'line yMin': 'e63b74c894ac29c4',
-  'line no y labels': 'e4fc8e2ff52ac8b8',
-  'area': 'fe75629cf0be4456',
-  'area stacked': 'd2ac6964ceb0865d',
-  'waterfall': '74ae60c6255a8aff',
-  'waterfall 60000': '4480b946c230808d',
-  'waterfall wrap': 'cd2ca373318a7b76',
-  'scatter': 'd649dd0d58e811fb',
-  'scatter titles': 'cd6f7489463a924e',
+  "bar vertical": "ed22671481778858",
+  "bar horizontal": "fb91f1e0c2108d82",
+  "bar negative": "da5a6220f6854c43",
+  "bar negative horizontal": "023df330e9cb374e",
+  "bar percent": "a7ac649553ebe291",
+  "bar thousands": "f3953bda754eaa93",
+  "bar no grid": "254f1c84e0ceac7f",
+  "bar empty": "675991b47d5a641e",
+  "bar width 600": "29aea89697a3c89d",
+  "bar wrap": "91fa2be6d5b56d43",
+  "stacked vertical": "76595e5d83bea161",
+  "stacked horizontal": "b7bbb4a56b0de9d4",
+  "stacked negative": "d4c1647356da0d9d",
+  "stacked band": "44cdb95926802d8d",
+  "line": "9722684beb30d200",
+  "line yMin": "c951095a39e02fdf",
+  "line no y labels": "ae7431a5c1b3c584",
+  "area": "bdc635b6bd16fbf4",
+  "area stacked": "82e5df9f5d6f17b6",
+  "waterfall": "02e44b9f671d9634",
+  "waterfall 60000": "a4632e15c0dfe866",
+  "waterfall wrap": "60631345dbfe2e97",
+  "scatter": "9a20fce803a766b7",
+  "scatter titles": "2bf7b05d6d097725",
 };
 
 describe('chart tick bands (3.63, AC-5…AC-10)', () => {
-  it('keeps the 3.62 SVG for every chart whose ticks fit the old band (AC-7)', () => {
+  it('keeps the 3.62 geometry for every chart whose ticks fit the old band (AC-7)', () => {
     const got: Record<string, string> = {};
     for (const [name, component, inputs] of SHORT) got[name] = hash(serialise(render(component, inputs)));
     if (process.env['CAPTURE_OUT']) writeFileSync(process.env['CAPTURE_OUT'], JSON.stringify(got, null, 2));

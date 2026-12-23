@@ -252,11 +252,11 @@ export const Sizes: Story = {
   }),
 };
 
-/** `data-density="compact"` on an ancestor halves the gaps and the padding of the rows. */
+/** `data-lc-density="compact"` on an ancestor halves the gaps and the padding of the rows. */
 export const CompactDensity: Story = {
   name: 'Compact Density',
   args: { size: 'sm' },
-  render: (args) => ({ props: { ...args }, template: `<div data-density="compact">${TEMPLATE}</div>` }),
+  render: (args) => ({ props: { ...args }, template: `<div data-lc-density="compact">${TEMPLATE}</div>` }),
 };
 
 /** In less than 40rem of width, as in a dialog, the pool stands above the slots at every window width. */

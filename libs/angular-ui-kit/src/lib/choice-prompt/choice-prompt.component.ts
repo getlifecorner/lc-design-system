@@ -59,10 +59,10 @@ export type ChoicePromptSize = 'sm' | 'md';
  * @example
  * ```html
  * <lc-choice-prompt
- *   promptLabel="Wie soll der Konflikt gelöst werden?"
+ *   promptLabel="How should the conflict be resolved?"
  *   [options]="[
- *     { id: 'a', label: 'Variante A übernehmen', recommended: true },
- *     { id: 'b', label: 'Beide behalten' },
+ *     { id: 'a', label: 'Keep version A', recommended: true },
+ *     { id: 'b', label: 'Keep both' },
  *   ]"
  *   [busy]="saving()"
  *   (decided)="resolve($event)"
@@ -87,14 +87,23 @@ export class ChoicePromptComponent {
    */
   allowCustom = input<boolean>(true);
 
-  /** Label of the link that opens the free-text lane. */
-  customToggleLabel = input<string>('Eigene Antwort …');
+  /**
+   * Label of the link that opens the free-text lane.
+   * @default 'Your own answer …'
+   */
+  customToggleLabel = input<string>('Your own answer …');
 
-  /** Placeholder of the free-text input. */
+  /**
+   * Placeholder of the free-text input.
+   * @default ''
+   */
   customPlaceholder = input<string>('');
 
-  /** Label of the free-text submit button. */
-  submitLabel = input<string>('Übernehmen');
+  /**
+   * Label of the free-text submit button.
+   * @default 'Apply'
+   */
+  submitLabel = input<string>('Apply');
 
   /**
    * Set after a decision while it is being processed: the chosen element shows
@@ -104,13 +113,22 @@ export class ChoicePromptComponent {
    */
   busy = input<boolean>(false);
 
-  /** Disables the whole prompt. Requires `disabledReason`. */
+  /**
+   * Disables the whole prompt. Requires `disabledReason`.
+   * @default false
+   */
   disabled = input<boolean>(false);
 
-  /** Why the prompt is disabled — shown as tooltip. */
+  /**
+   * Why the prompt is disabled — shown as tooltip.
+   * @default ''
+   */
   disabledReason = input<string>('');
 
-  /** Subordinate exits, rendered as quiet text buttons after the options. */
+  /**
+   * Subordinate exits, rendered as quiet text buttons after the options.
+   * @default []
+   */
   secondaryActions = input<ChoicePromptSecondaryAction[]>([]);
 
   /**
@@ -119,11 +137,17 @@ export class ChoicePromptComponent {
    */
   size = input<ChoicePromptSize>('md');
 
-  /** Accessible name of the group — the question shown in the surroundings. */
+  /**
+   * Accessible name of the group — the question shown in the surroundings.
+   * @default ''
+   */
   promptLabel = input<string>('');
 
-  /** Label of the recommendation badge. */
-  recommendedLabel = input<string>('Empfehlung');
+  /**
+   * Label of the recommendation badge.
+   * @default 'Recommended'
+   */
+  recommendedLabel = input<string>('Recommended');
 
   /** Fires immediately on option click, or on free-text submit. */
   decided = output<ChoicePromptDecision>();

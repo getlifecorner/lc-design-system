@@ -4,10 +4,10 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { join } from 'path';
 import { compile } from 'sass';
-import { AlertActionsLayout, AlertComponent, AlertVariant } from './alert.component';
+import { AlertActionsLayout, AlertComponent, AlertTone } from './alert.component';
 
 /**
- * 3.12 (request 016, G-CF8): a text link in the action slot, the one way
+ * a text link in the action slot, the one way
  * forward on the life-os contact form's 503 / 429 pages. The slot is the 3.2
  * one; the link gets a 44 × 44 px box, link colour, an underline and the focus
  * ring, and drops below the text in a narrow inline alert. Sizes and contrast
@@ -18,14 +18,14 @@ import { AlertActionsLayout, AlertComponent, AlertVariant } from './alert.compon
   imports: [AlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-alert [variant]="variant()" [actionsLayout]="layout()" title="Senden gerade nicht möglich" [dismissible]="true">
+    <lc-alert [tone]="variant()" [actionsLayout]="layout()" title="Senden gerade nicht möglich" [dismissible]="true">
       Wir können Ihre Nachricht gerade nicht senden.
       <a slot="action" href="mailto:kontakt@beispiel.example">Schreiben Sie uns an kontakt@beispiel.example</a>
     </lc-alert>
   `,
 })
 class LinkHostComponent {
-  readonly variant = signal<AlertVariant>('error');
+  readonly variant = signal<AlertTone>('danger');
   readonly layout = signal<AlertActionsLayout>('inline');
 }
 
@@ -37,7 +37,7 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
     }).compileComponents();
   });
 
-  function render(variant: AlertVariant = 'error', layout: AlertActionsLayout = 'inline'): HTMLElement {
+  function render(variant: AlertTone = 'error', layout: AlertActionsLayout = 'inline'): HTMLElement {
     const fixture = TestBed.createComponent(LinkHostComponent);
     fixture.componentInstance.variant.set(variant);
     fixture.componentInstance.layout.set(layout);
@@ -60,15 +60,15 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
       expect(link.textContent?.trim()).toBe('Schreiben Sie uns an kontakt@beispiel.example');
     });
 
-    it('keeps the alert role per variant: alert for error and warning, status otherwise', () => {
-      expect(render('error').getAttribute('role')).toBe('alert');
+    it('keeps the alert role per variant: alert for danger and warning, status otherwise', () => {
+      expect(render('danger').getAttribute('role')).toBe('alert');
       expect(render('warning').getAttribute('role')).toBe('alert');
       expect(render('info').getAttribute('role')).toBe('status');
       expect(render('success').getAttribute('role')).toBe('status');
     });
 
     it('is one alert: the link adds no live region', () => {
-      const alert = render('error');
+      const alert = render('danger');
       expect(alert.querySelectorAll('[role="alert"], [role="status"], [aria-live]')).toHaveLength(0);
     });
 
@@ -96,9 +96,9 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
       expect(rule).toMatch(/display:\s*flex/);
       expect(rule).toMatch(/width:\s*fit-content/);
       expect(rule).toMatch(/max-width:\s*100%/);
-      expect(rule).toMatch(/min-width:\s*var\(--size-min-touch-width\)/);
-      expect(rule).toMatch(/min-height:\s*var\(--size-min-touch-height\)/);
-      expect(rule).toMatch(/color:\s*var\(--color-link\)/);
+      expect(rule).toMatch(/min-width:\s*var\(--lc-touch\)/);
+      expect(rule).toMatch(/min-height:\s*var\(--lc-touch\)/);
+      expect(rule).toMatch(/color:\s*var\(--lc-mark\)/);
       expect(rule).toMatch(/text-decoration-line:\s*underline/);
       expect(rule).toMatch(/text-decoration-thickness:\s*max\(1px, 0\.0625em\)/);
       expect(rule).toMatch(/overflow-wrap:\s*anywhere/);
@@ -107,13 +107,13 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
 
     it('hover: link-hover colour and a thicker underline, no transition', () => {
       const hover = ruleFor(`${LINK}:hover`);
-      expect(hover).toMatch(/color:\s*var\(--color-link-hover\)/);
+      expect(hover).toMatch(/color:\s*var\(--lc-mark-hover\)/);
       expect(hover).toMatch(/text-decoration-thickness:\s*max\(2px, 0\.125em\)/);
       expect(ruleFor(LINK)).not.toMatch(/transition/);
     });
 
     it('focus-visible: the 2 px ring', () => {
-      expect(ruleFor(`${LINK}:focus-visible`)).toMatch(/outline:\s*2px solid var\(--color-primary-500\)/);
+      expect(ruleFor(`${LINK}:focus-visible`)).toMatch(/outline:\s*2px solid var\(--lc-focus\)/);
     });
 
     it('forced colours: nothing is overridden', () => {
@@ -130,13 +130,13 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
       const narrow = css.slice(at);
       expect(narrow).toMatch(/:has\(> \.lc-alert__action > a:where\(:not\(\.btn\)\)\)\s*\{\s*flex-wrap:\s*wrap/);
       expect(narrow).toMatch(/> \.lc-alert__action\s*\{\s*order:\s*1;\s*flex:\s*1 1 100%;\s*max-width:\s*none;/);
-      expect(narrow).toMatch(/padding-inline-start:\s*calc\(36px \+ var\(--spacing-3\)\)/);
+      expect(narrow).toMatch(/padding-inline-start:\s*calc\(36px \+ var\(--lc-space-3\)\)/);
     });
 
     // Changed in 4.0: the icon stands in a box of 36 px (24 px before).
     it('stacked: the actions line up with the text at any text size (36 px box, not 2.25rem)', () => {
       expect(css).toMatch(
-        /\.lc-alert--actions-stacked\.lc-alert--with-icon \.lc-alert__action\s*\{\s*padding-inline-start:\s*calc\(36px \+ var\(--spacing-3, 0\.75rem\)\)/,
+        /\.lc-alert--actions-stacked\.lc-alert--with-icon \.lc-alert__action\s*\{\s*padding-inline-start:\s*calc\(36px \+ var\(--lc-space-3\)\)/,
       );
     });
   });

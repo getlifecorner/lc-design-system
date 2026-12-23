@@ -5,7 +5,7 @@ import { join } from 'path';
 import { AvatarComponent, AvatarFallback, AvatarShape } from './avatar.component';
 
 /**
- * Request 071 (3.50, usm-x row 81, AC-14): `letters` replaces the name's
+ * (3.50): `letters` replaces the name's
  * initials (at most 3 characters, 3 at 0.75 em); the accessible name stays
  * `alt` / `name`; without it the avatar renders as before.
  */

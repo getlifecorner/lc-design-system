@@ -20,8 +20,8 @@ import type { SortEvent, TableColumnAlign, TableSize, TableSortDirection } from 
  *
  * Arrow space (since 3.50): a sortable head keeps 32 px at its inline end (the
  * start for `align="end"`) for the arrow. `--lc-sortable-head-unsorted-reserve`
- * (default `32px`, `--spacing-8`) sets that space while the head is neither sorted
- * nor busy, e.g. `var(--spacing-4)` to reserve the full space only while sorted;
+ * (default `32px`, `--lc-space-8`) sets that space while the head is neither sorted
+ * nor busy, e.g. `var(--lc-space-4)` to reserve the full space only while sorted;
  * sorted and busy heads keep 32 px. The reserve, the arrow and the busy ring follow
  * `dir` (logical properties; RTL since 3.50).
  *
@@ -103,7 +103,7 @@ export class SortableHeadComponent {
    * `--lc-sortable-head-padding-block` and `--lc-sortable-head-padding-inline`
    * (default: the size's padding, md 12 / 16 px; the 32 px arrow reserve stays)
    * and `--lc-sortable-head-border-bottom` (default `2px solid
-   * var(--color-border-strong)`; `none` drops the rule, e.g. for a table that
+   * var(--lc-field-line)`; `none` drops the rule, e.g. for a table that
    * draws its own sticky head shadow).
    * @default false
    */

@@ -206,7 +206,7 @@ describe('IconComponent', () => {
 
     it('should apply CSS variable color', async () => {
       fixture.componentRef.setInput('name', 'anchor');
-      fixture.componentRef.setInput('color', 'var(--color-primary-500)');
+      fixture.componentRef.setInput('color', 'var(--lc-mark)');
       fixture.detectChanges();
       mockIconLoad('anchor');
       await waitForAsync();
@@ -215,17 +215,17 @@ describe('IconComponent', () => {
       expect(svg).toBeTruthy();
       // Note: In test environment, style may be set as inline property or style attribute
       // Just verify the SVG was loaded and component has the color value
-      expect(component.colorStyle()).toBe('var(--color-primary-500)');
+      expect(component.colorStyle()).toBe('var(--lc-mark)');
     });
 
     it('should apply CSS variable color', async () => {
       fixture.componentRef.setInput('name', 'anchor');
-      fixture.componentRef.setInput('color', 'var(--color-primary-500)');
+      fixture.componentRef.setInput('color', 'var(--lc-mark)');
       fixture.detectChanges();
       mockIconLoad('anchor');
       await waitForAsync();
 
-      expect(component.colorStyle()).toBe('var(--color-primary-500)');
+      expect(component.colorStyle()).toBe('var(--lc-mark)');
     });
   });
 

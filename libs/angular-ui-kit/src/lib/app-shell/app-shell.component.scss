@@ -44,7 +44,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  background-color: var(--lc-app-shell-bg, var(--color-background));
+  background-color: var(--lc-app-shell-bg, var(--lc-sheet));
   background-image: var(--lc-app-shell-bg-image, none);
 }
 
@@ -53,12 +53,12 @@
   // the page is a sheet on it. The sheet's corners and, in the light frame,
   // its hairline are drawn by `::after` below the header, so they stay in
   // place while the document scrolls under them.
-  --_corner: var(--lc-app-shell-sheet-radius, var(--lc-radius-sheet, 0px));
+  --_corner: var(--lc-app-shell-sheet-radius, var(--lc-radius-sheet));
   --_corner-end: var(--_corner);
 
   position: relative;
   z-index: var(--lc-header-z, 900);
-  background-color: var(--lc-frame, transparent);
+  background-color: var(--lc-frame);
   grid-area: header;
   min-width: 0;
   padding-top: env(safe-area-inset-top, 0px);
@@ -66,18 +66,24 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
+// Without a closing block the page takes the free height, so what stands at its
+// lower end (lc-action-bar) is at the window's edge on a short page too.
+.lc-app-shell:has(> .lc-app-shell__end:empty) {
+  grid-template-rows: auto 1fr auto auto;
+}
+
 .lc-app-shell__body {
   grid-area: body;
   min-width: 0;
   // The app's own text follows the density, like the text of the components.
-  font-size: var(--lc-text, inherit);
+  font-size: var(--lc-text);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
 
 .lc-app-shell__header::after {
-  --_edge: var(--lc-frame-edge, transparent);
-  --_ring: transparent calc(var(--_corner) - 1px), var(--_edge) calc(var(--_corner) - 0.5px), var(--_edge) var(--_corner), var(--lc-frame, transparent) calc(var(--_corner) + 0.5px);
+  --_edge: var(--lc-frame-edge);
+  --_ring: transparent calc(var(--_corner) - 1px), var(--_edge) calc(var(--_corner) - 0.5px), var(--_edge) var(--_corner), var(--lc-frame) calc(var(--_corner) + 0.5px);
 
   content: '';
   position: absolute;
@@ -154,8 +160,8 @@
   // frame meet; the nav's column is the frame down to the end of the page.
   .lc-app-shell:not(:has(> .lc-app-shell__nav:empty)) {
     background-image:
-      linear-gradient(var(--lc-frame-edge, transparent), var(--lc-frame-edge, transparent)),
-      linear-gradient(var(--lc-frame, transparent), var(--lc-frame, transparent)),
+      linear-gradient(var(--lc-frame-edge), var(--lc-frame-edge)),
+      linear-gradient(var(--lc-frame), var(--lc-frame)),
       var(--lc-app-shell-bg-image, none);
     background-position: calc(var(--_nav-width) - 1px) 0, 0 0, 0 0;
     background-size: 1px 100%, var(--_nav-width) 100%, auto;
@@ -185,22 +191,43 @@
       'footer';
   }
 
+  // The header stays, so the nav column (4.0) stands below it and takes the
+  // rest of the window: a nav's last block (`[sidenav-bottom]`, the fold
+  // button) sits at the lower end. On a short page it ends with its grid area,
+  // above the footer. `--_lc-app-shell-header` is the measured height; before
+  // JavaScript it is the row height of the kit's header sizes.
+  .lc-app-shell {
+    --_head: var(--_lc-app-shell-header, var(--_head-row, 0px));
+
+    &:has(> .lc-app-shell__header .lc-header--size-sm) { --_head-row: 56px; }
+    &:has(> .lc-app-shell__header .lc-header--size-md) { --_head-row: 64px; }
+    &:has(> .lc-app-shell__header .lc-header--size-lg) { --_head-row: 80px; }
+  }
+
   .lc-app-shell__nav {
     grid-area: nav;
-    display: block;
+    // The projected nav fills the column through its own grid row (projected
+    // children carry no shell attribute).
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(100%, auto);
     min-width: 0;
-    // Sticky from the top of the viewport once the header has scrolled away.
     position: sticky;
-    top: 0;
+    top: var(--_head);
     align-self: start;
-    max-height: 100vh;
-    max-height: 100dvh;
+    height: min(100%, calc(100vh - var(--_head)));
+    height: min(100%, calc(100dvh - var(--_head)));
     overflow-y: auto;
     padding-left: env(safe-area-inset-left, 0px);
 
     &:empty {
       display: none;
     }
+  }
+
+  // Without a closing block the free row below a short page belongs to the nav too.
+  .lc-app-shell:has(> .lc-app-shell__end:empty) > .lc-app-shell__nav {
+    grid-row: nav-start / end-end;
   }
 
   // The side navigation's left inset is taken by the nav column.
@@ -224,6 +251,9 @@
       'end end'
       'footer footer';
 
+    // Beside the header, not below it.
+    --_head: 0px;
+
     // The left inset is inside the nav column.
     > .lc-app-shell__header {
       padding-left: 0;
@@ -235,15 +265,8 @@
       box-sizing: border-box;
       height: 100vh;
       height: 100dvh;
-      max-height: none;
       z-index: 2;
       padding-top: env(safe-area-inset-top, 0px);
-      // The projected nav (or a `<div shell-nav>` around `@defer`) fills the
-      // column's height: projected children carry no shell attribute, so the
-      // nav sizes them through its own grid row.
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(100%, auto);
     }
 
     > .lc-app-shell__footer {
@@ -355,9 +378,8 @@
   inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
   bottom: var(--_lc-app-shell-bottom-bar-bottom, calc(var(--_lc-app-shell-bar, 72px) + 24px + env(safe-area-inset-bottom, 0px)));
   box-sizing: border-box;
-  background: var(--lc-app-shell-bottom-bar-bg, var(--color-surface));
-  border-radius: var(--lc-app-shell-bottom-bar-radius, var(--border-radius-md));
-  box-shadow: var(--elevation-1);
+  background: var(--lc-app-shell-bottom-bar-bg, var(--lc-surface));
+  border-radius: var(--lc-app-shell-bottom-bar-radius, var(--lc-radius-control));
 }
 
 :host ::ng-deep .lc-app-shell__bottom-nav > [shell-bottom-bar]:empty {

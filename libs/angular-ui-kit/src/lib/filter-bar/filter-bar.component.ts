@@ -8,6 +8,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SelectComponent, SelectOption } from '@lifecorner/angular-ui-kit/select';
+import { ToggleGroupComponent } from '@lifecorner/angular-ui-kit/toggle-group';
 
 /**
  * Configuration for a single filter in the FilterBar.
@@ -41,7 +42,7 @@ const NO_OPTIONS: SelectOption[] = [];
  * Filter bar component for composable data filtering.
  *
  * Features:
- * - Select dropdowns, toggle groups, and search inputs
+ * - Select dropdowns, toggle groups (since 4.0 `lc-toggle-group`, one choice with the arrow keys), and search inputs
  * - Declarative filter configuration via FilterConfig array
  * - Two-way filter values binding
  * - Responsive horizontal flex layout
@@ -60,7 +61,7 @@ const NO_OPTIONS: SelectOption[] = [];
 @Component({
   selector: 'lc-filter-bar',
   standalone: true,
-  imports: [FormsModule, SelectComponent, SearchInputComponent],
+  imports: [FormsModule, SelectComponent, SearchInputComponent, ToggleGroupComponent],
   templateUrl: './filter-bar.component.html',
   styleUrl: './filter-bar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,20 +75,34 @@ export class FilterBarComponent {
   /** Filter configurations */
   filters = input.required<readonly FilterConfig[]>();
 
-  /** Current filter values (two-way bindable) */
+    /**
+   * Current filter values (two-way bindable).
+   * @default {}
+   */
   values = input<FilterValues>({});
 
-  /** Size variant */
+    /**
+   * Size variant of the controls.
+   * @default 'md'
+   */
   size = input<'sm' | 'md'>('md');
 
-  /** Placeholder of select filters without their own `placeholder`. */
+    /**
+   * Placeholder of select filters without their own `placeholder`.
+   * @default 'Select an option'
+   */
   selectPlaceholder = input('Select an option');
 
-  /** Placeholder of search filters without their own `placeholder`. */
+    /**
+   * Placeholder of search filters without their own `placeholder`.
+   * @default 'Search...'
+   */
   searchPlaceholder = input('Search...');
 
   /** Emitted when any filter value changes */
   valuesChange = output<FilterValues>();
+
+  protected readonly noOptions: readonly FilterOption[] = [];
 
   /** Computed size class */
   sizeClass = computed(() => `lc-filter-bar--${this.size()}`);
@@ -140,22 +155,4 @@ export class FilterBarComponent {
   normalizeSelectValue(value: string | number | null): string {
     return value == null ? '' : String(value);
   }
-
-  /** Check if a toggle option is active */
-  isToggleActive(key: string, optionValue: string): boolean {
-    return this.getValue(key) === optionValue;
-  }
-
-  /** Get toggle button classes */
-  getToggleClasses(key: string, option: FilterOption): string {
-    const classes = ['lc-filter-bar__toggle-btn'];
-    if (this.isToggleActive(key, option.value)) {
-      classes.push('lc-filter-bar__toggle-btn--active');
-    }
-    if (option.disabled) {
-      classes.push('lc-filter-bar__toggle-btn--disabled');
-    }
-    return classes.join(' ');
-  }
-
 }

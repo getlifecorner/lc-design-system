@@ -73,16 +73,16 @@ describe('lc-datepicker — overlay geometry and live panel language (3.33, requ
 
     it('the origin is the field 4 px shorter at top and bottom, 8 px wider on both sides, hidden', () => {
       expect(rule('.lc-datepicker-overlay-origin')).toMatch(
-        /position: absolute;\s*inset: var\(--spacing-1\) calc\(-1 \* var\(--spacing-2\)\);\s*visibility: hidden;\s*pointer-events: none;/,
+        /position: absolute;\s*inset: var\(--lc-space-1\) calc\(-1 \* var\(--lc-space-2\)\);\s*visibility: hidden;\s*pointer-events: none;/,
       );
     });
 
     it('the panel has an 8 px margin on all sides (was margin-top 4 px), is at most the viewport minus 16 px and scrolls', () => {
       const panelRule = rule('.lc-datepicker-calendar');
-      expect(panelRule).toMatch(/margin: var\(--spacing-2\);/);
+      expect(panelRule).toMatch(/margin: var\(--lc-space-2\);/);
       expect(panelRule).not.toMatch(/margin-top/);
-      expect(panelRule).toMatch(/max-width: calc\(100vw - 2 \* var\(--spacing-2\)\);/);
-      expect(panelRule).toMatch(/max-height: calc\(100vh - 2 \* var\(--spacing-2\)\);\s*max-height: calc\(100dvh - 2 \* var\(--spacing-2\)\);\s*overflow-y: auto;/);
+      expect(panelRule).toMatch(/max-width: calc\(100vw - 2 \* var\(--lc-space-2\)\);/);
+      expect(panelRule).toMatch(/max-height: calc\(100vh - 2 \* var\(--lc-space-2\)\);\s*max-height: calc\(100dvh - 2 \* var\(--lc-space-2\)\);\s*overflow-y: auto;/);
       expect(panelRule).toMatch(/min-width: 280px;/);
     });
   });

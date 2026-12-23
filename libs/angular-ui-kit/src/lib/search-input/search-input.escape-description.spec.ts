@@ -3,7 +3,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SearchInputComponent } from './search-input.component';
 
-/** Request 065 (usm-x row 32): Escape clears (AC-4), `description` (AC-5). */
+/** Escape clears (AC-4), `description` (AC-5). */
 describe('lc-search-input Escape and description (3.45)', () => {
   let fixture: ComponentFixture<SearchInputComponent>;
   let values: string[];

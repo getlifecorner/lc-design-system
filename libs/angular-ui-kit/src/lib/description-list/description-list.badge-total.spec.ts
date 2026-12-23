@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { compile } from 'sass';
-import { join, resolve } from 'path';
+import { Foundation } from '../../testing/foundation-tokens';
+import { join } from 'path';
 import { DescriptionListComponent, type DescriptionListItem } from './description-list.component';
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.36 (request 056): an item's value as a badge (quellen row 2, AC-7, D-2)
- * and the sum item with ledger rules (app-shell row 2, AC-11, AC-12).
+ * 3.36: an item's value as a badge, and the sum item with ledger rules.
  */
-describe('DescriptionListComponent — badge and total (3.36, request 056)', () => {
+describe('DescriptionListComponent — badge and total (3.36)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -33,9 +33,9 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
         { term: 'Stand', value: 'heute 06:00', datetime: '2026-11-07T06:00:00+01:00' },
         { term: 'Zeilen', value: '12.408', emphasis: 'strong' },
       ]);
-      // 3.37 (request 057, D-4): one space between dt, leader and dd and after
+      // 3.37: one space between dt, leader and dd and after
       // each row (word breaks in the text); they render nothing. Otherwise the 3.35 rows.
-      // 3.39 (request 059, AC-17, D-7): one space per break: none between the
+      // 3.39: one space per break: none between the
       // leader and the dd, none at the dd's edges.
       expect(strip(root.innerHTML)).toBe(
         '<dl class="lc-dl lc-dl--md lc-dl--rows lc-dl--sep-line">' +
@@ -50,9 +50,9 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
     });
   });
 
-  describe('badge (AC-7, D-2)', () => {
+  describe('badge', () => {
     it('the value is an lc-badge (sm, rounded, variant) inside the dd; term and value stay one dt/dd pair', () => {
-      render([{ term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeVariant: 'success' }]);
+      render([{ term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeTone: 'success' }]);
       const [row] = rows();
       expect([...row.children].map((c) => c.tagName)).toEqual(['DT', 'SPAN', 'DD']);
       const dd = row.querySelector('dd') as HTMLElement;
@@ -70,27 +70,27 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
       render([
         { term: 'A', value: '', badge: 'Entwurf' },
         { term: 'B', value: ' freigegeben ', badge: 'Freigegeben' },
-        { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' },
+        { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' },
       ]);
       const dds = rows().map((r) => r.querySelector('dd') as HTMLElement);
-      // 3.37 (request 057, D-4): the badge's text starts with a space (it renders
+      // 3.37: the badge's text starts with a space (it renders
       // nothing at the start of the badge's flex box), so „1 Freigegeben“, not „1Freigegeben“.
       expect(dds.map((dd) => dd.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Entwurf', 'Freigegeben', '1 Freigegeben']);
       expect(dds[2].querySelector('.lc-dl__badge-value')?.textContent).toBe('1');
       expect(dds[2].querySelector('lc-badge')?.classList).toContain('lc-dl__badge--after-value');
       // No text node between value and badge (only comment anchors): the 6 px are the
-      // generated space of the empty lc-dl__badge-space (3.54, request 075, F-1; was the badge's margin).
+      // generated space of the empty lc-dl__badge-space (3.54).
       expect([...dds[2].childNodes].filter((n) => n.nodeType === Node.TEXT_NODE)).toHaveLength(0);
       expect(dds[2].querySelector('.lc-dl__badge-value')?.compareDocumentPosition(dds[2].querySelector('lc-badge') as Node)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      // Default variant without badgeVariant.
-      expect(dds[0].querySelector('lc-badge span')?.classList).toContain('lc-badge--default');
+      // Default tone without badgeTone.
+      expect(dds[0].querySelector('lc-badge span')?.classList).toContain('lc-badge--neutral');
     });
 
     it('href and datetime wrap the value text only', () => {
       render([
-        { term: 'Lauf', value: '#4711', href: '#lauf', badge: 'Fehlgeschlagen', badgeVariant: 'error' },
+        { term: 'Lauf', value: '#4711', href: '#lauf', badge: 'Fehlgeschlagen', badgeTone: 'danger' },
         { term: 'Stand', value: 'heute', datetime: '2026-11-07', badge: 'Aktuell' },
       ]);
       const [run, at] = rows().map((r) => r.querySelector('dd') as HTMLElement);
@@ -106,13 +106,13 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
     });
 
     it.each(['rows', 'stacked'] as const)('%s: a clickable row is named „term value“ with the badge text', (layout) => {
-      render([{ term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeVariant: 'success' }], { layout, clickable: true });
+      render([{ term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeTone: 'success' }], { layout, clickable: true });
       const button = root.querySelector('.lc-dl__action') as HTMLButtonElement;
       expect(computedName(root, button)).toBe('Zustand Freigegeben');
     });
   });
 
-  describe('total (AC-11, AC-12)', () => {
+  describe('total', () => {
     const ITEMS: DescriptionListItem[] = [
       { term: 'Personalkosten', value: '412.300,00 €' },
       { term: 'Sachkosten', value: '110.230,00 €' },
@@ -134,8 +134,8 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
       render(ITEMS, { totalAriaLabel: 'Summe', clickable: true });
       const dt = rows()[2].querySelector('dt') as HTMLElement;
       const hidden = dt.querySelector('.lc-dl__sr-only') as HTMLElement;
-      // 3.39 (request 059, AC-17): the prefix ends at its comma; the space
-      // after it (3.37, D-4, it collapses at the line start) is the only one.
+      // 3.39: the prefix ends at its comma; the space
+      // after it (3.37, it collapses at the line start) is the only one.
       expect(hidden.textContent).toBe('Summe,');
       expect(dt.textContent).toBe('Summe, Gesamtkosten Ist');
       const button = rows()[2].querySelector('.lc-dl__action') as HTMLButtonElement;
@@ -147,50 +147,31 @@ describe('DescriptionListComponent — badge and total (3.36, request 056)', () 
     it('stacked layout and sm size keep it', () => {
       render(ITEMS, { layout: 'stacked', size: 'sm', totalAriaLabel: 'Summe' });
       expect(rows()[2].classList).toContain('lc-dl__row--total');
-      // 3.39 (request 059, AC-17): no trailing space in the prefix.
+      // 3.39: no trailing space in the prefix.
       expect(rows()[2].querySelector('.lc-dl__sr-only')?.textContent).toBe('Summe,');
     });
 
     it('styles: field-border rules (1 px solid above, 3 px double below), on the separator line, semibold term', () => {
       const css = compile(join(__dirname, 'description-list.component.scss')).css;
-      expect(css).toMatch(/\n\.lc-dl \.lc-dl__row--total \{\s*border-top: 1px solid var\(--color-field-border\);\s*border-bottom: 3px double var\(--color-field-border\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl \.lc-dl__row--total \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/);
       expect(css).toMatch(
-        /\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row\.lc-dl__row--total,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row\.lc-dl__row--total \{\s*margin-top: -1px;\s*border-bottom: 3px double var\(--color-field-border\);\s*\}/,
+        /\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row\.lc-dl__row--total,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row\.lc-dl__row--total \{\s*margin-top: -1px;\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/,
       );
       // After the last-child reset of equal weight (0,4,0), so a last total keeps its double rule.
       expect(css.indexOf('.lc-dl__row.lc-dl__row--total {')).toBeGreaterThan(css.indexOf('.lc-dl--sep-line .lc-dl__row:last-child'));
-      expect(css).toMatch(/\n\.lc-dl__row--total \.lc-dl__term \{\s*position: relative;\s*color: var\(--color-text-primary\);\s*font-weight: var\(--font-weight-semibold\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl__row--total \.lc-dl__term \{\s*position: relative;\s*color: var\(--lc-ink\);\s*font-weight: var\(--lc-font-weight-semibold\);\s*\}/);
       expect(css).toMatch(/\n\.lc-dl__sr-only \{[^}]*clip-path: inset\(50%\);/);
       expect(css).toMatch(/\nlc-badge\.lc-dl__badge \{\s*display: inline-flex;\s*margin-block: calc\(\(1lh - 1\.5rem\) \/ 2\);\s*\}/);
       expect(css).toMatch(/\n\.lc-dl--sm lc-badge\.lc-dl__badge \{\s*margin-block: calc\(\(1lh - 1\.25rem\) \/ 2\);\s*\}/);
     });
 
-    it('AC-12: the rule colour meets 3:1 on every surface in both themes (4.39 light, 5.56 dark)', () => {
-      type Rgb = [number, number, number];
-      const theme = (file: string) => compile(resolve(__dirname, '../../styles', file)).css;
-      const token = (css: string, name: string) => css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1] ?? '';
-      const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
-      const lum = (c: Rgb) =>
-        c
-          .map((v) => v / 255)
-          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-          .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-      const ratio = (a: Rgb, b: Rgb) => {
-        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-        return (hi + 0.05) / (lo + 0.05);
-      };
-      const worst = (file: string) => {
-        const css = theme(file);
-        const rule = hex(token(css, '--color-field-border'));
-        const grounds = ['--color-background', '--color-surface', '--color-surface-2']
-          .map((n) => token(css, n))
-          .filter(Boolean)
-          .map(hex);
-        expect(grounds.length).toBeGreaterThanOrEqual(2);
-        return Math.min(...grounds.map((g) => ratio(rule, g)));
-      };
-      expect(worst('_theme-light.scss')).toBeGreaterThanOrEqual(3);
-      expect(worst('_theme-dark.scss')).toBeGreaterThanOrEqual(3);
+    it('the rule colour meets 3:1 on every surface in both themes', () => {
+      for (const theme of ['light', 'dark'] as const) {
+        const page = new Foundation({ theme });
+        for (const ground of ['--lc-sheet', '--lc-surface', '--lc-field']) {
+          expect(page.contrast('var(--lc-field-line)', `var(${ground})`)).toBeGreaterThanOrEqual(3);
+        }
+      }
     });
   });
 });

@@ -116,15 +116,15 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div>
-          <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">Small</div>
+          <div style="font-size: 12px; color: var(--lc-ink-2); margin-bottom: 8px;">Small</div>
           <lc-pagination [currentPage]="3" [totalItems]="100" [pageSize]="10" size="sm"></lc-pagination>
         </div>
         <div>
-          <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">Medium (default)</div>
+          <div style="font-size: 12px; color: var(--lc-ink-2); margin-bottom: 8px;">Medium (default)</div>
           <lc-pagination [currentPage]="3" [totalItems]="100" [pageSize]="10" size="md"></lc-pagination>
         </div>
         <div>
-          <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">Large</div>
+          <div style="font-size: 12px; color: var(--lc-ink-2); margin-bottom: 8px;">Large</div>
           <lc-pagination [currentPage]="3" [totalItems]="100" [pageSize]="10" size="lg"></lc-pagination>
         </div>
       </div>`,
@@ -135,23 +135,23 @@ export const InTableContext: Story = {
   name: 'Below a Table (Composition)',
   render: () => ({
     template: `
-      <div style="max-width: 600px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="max-width: 600px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <table style="width: 100%; border-collapse: collapse;">
           <thead>
-            <tr style="background: var(--color-surface-sunken);">
+            <tr style="background: var(--lc-sunken);">
               <th style="padding: 10px 16px; text-align: left; font-size: 13px; font-weight: 600;">Name</th>
               <th style="padding: 10px 16px; text-align: left; font-size: 13px; font-weight: 600;">Role</th>
               <th style="padding: 10px 16px; text-align: left; font-size: 13px; font-weight: 600;">Status</th>
             </tr>
           </thead>
           <tbody>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Marlene Lindqvist</td><td style="padding: 10px 16px; font-size: 13px;">Engineer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Ben Ito</td><td style="padding: 10px 16px; font-size: 13px;">Designer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
-            <tr style="border-top: 1px solid var(--color-border);"><td style="padding: 10px 16px; font-size: 13px;">Aylin Demir</td><td style="padding: 10px 16px; font-size: 13px;">PM</td><td style="padding: 10px 16px; font-size: 13px;">Away</td></tr>
+            <tr style="border-top: 1px solid var(--lc-hairline);"><td style="padding: 10px 16px; font-size: 13px;">Marlene Lindqvist</td><td style="padding: 10px 16px; font-size: 13px;">Engineer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
+            <tr style="border-top: 1px solid var(--lc-hairline);"><td style="padding: 10px 16px; font-size: 13px;">Ben Ito</td><td style="padding: 10px 16px; font-size: 13px;">Designer</td><td style="padding: 10px 16px; font-size: 13px;">Active</td></tr>
+            <tr style="border-top: 1px solid var(--lc-hairline);"><td style="padding: 10px 16px; font-size: 13px;">Aylin Demir</td><td style="padding: 10px 16px; font-size: 13px;">PM</td><td style="padding: 10px 16px; font-size: 13px;">Away</td></tr>
           </tbody>
         </table>
-        <div style="padding: 12px 16px; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; color: var(--color-text-secondary);">Showing 1-3 of 47 members</span>
+        <div style="padding: 12px 16px; border-top: 1px solid var(--lc-hairline); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; color: var(--lc-ink-2);">Showing 1-3 of 47 members</span>
           <lc-pagination [currentPage]="1" [totalItems]="47" [pageSize]="3" size="sm"></lc-pagination>
         </div>
       </div>`,

@@ -9,7 +9,7 @@ import { DatepickerComponent, type DatepickerGranularity } from './datepicker.co
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.30 (request 047): the datepicker `label` (regeln row 7), the clear
+ * 3.30: the datepicker `label`, the clear
  * button's hit area and focus (046-f1), the selected-day ring (046-f2), the
  * day panel below 1024 px (046-n3) and Enter in the month field (046-n4).
  * Design 047 §2–§6, AC-1, AC-2, AC-5, AC-6, AC-8 … AC-11.
@@ -40,7 +40,7 @@ class HostComponent {
 
 const panel = (): HTMLElement | null => document.querySelector('.lc-datepicker-calendar');
 
-describe('lc-datepicker 3.30 (request 047)', () => {
+describe('lc-datepicker 3.30', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -220,7 +220,7 @@ describe('lc-datepicker 3.30 (request 047)', () => {
       const node = fixture.debugElement.queryAllNodes(By.directive(CdkConnectedOverlay))[0];
       const overlay = node.injector.get(CdkConnectedOverlay);
       expect(overlay.push).toBe(true);
-      // 3.33 (request 052, D-5): the 8 px live in the geometry (origin box
+      // 3.33: the 8 px live in the geometry (origin box
       // and panel margin, datepicker.overlay-geometry.spec.ts); the CDK's own
       // margin ignored the start side, so it is 0 now.
       expect(overlay.viewportMargin).toBe(0);
@@ -237,7 +237,7 @@ describe('lc-datepicker 3.30 (request 047)', () => {
   });
 });
 
-describe('lc-datepicker 3.30 styles (request 047)', () => {
+describe('lc-datepicker 3.30 styles', () => {
   const css = compile(resolve(__dirname, 'datepicker.component.scss')).css;
   /** The body of the top-level rule `selector` (compiled CSS, first match). */
   const rule = (selector: string) => {
@@ -268,8 +268,8 @@ describe('lc-datepicker 3.30 styles (request 047)', () => {
     expect(clear).toMatch(/width: 1\.5rem;\n\s*height: 1\.5rem;\n\s*margin: -0\.125rem;\n\s*padding: 0\.125rem;/);
     // After the `background` shorthand, which would reset the clip.
     expect(clear).toMatch(/background: none;\n\s*background-clip: content-box;/);
-    expect(clear).toContain('border-radius: calc(var(--border-radius-sm) + 0.125rem)');
-    expect(rule('.lc-datepicker-clear:focus-visible')).toMatch(/outline: 2px solid var\(--color-primary-500\);\n\s*outline-offset: -1px;/);
+    expect(clear).toContain('border-radius: calc(var(--lc-radius-badge) + 0.125rem)');
+    expect(rule('.lc-datepicker-clear:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\);\n\s*outline-offset: -1px;/);
     expect(rule('.lc-datepicker-clear svg')).toMatch(/width: 1rem;\n\s*height: 1rem;/);
   });
 
@@ -283,17 +283,17 @@ describe('lc-datepicker 3.30 styles (request 047)', () => {
 
   it('AC-1, AC-11: the field heights and the icons row are unchanged', () => {
     for (const size of ['xs', 'sm', 'md', 'lg']) {
-      expect(rule(`.lc-datepicker.lc-datepicker--${size}`)).toContain(`height: var(--size-interactive-${size}-height)`);
+      expect(rule(`.lc-datepicker.lc-datepicker--${size}`)).toContain(`height: var(--lc-control-height${size === 'md' ? '' : `-${size}`})`);
     }
-    expect(rule('.lc-datepicker-icons')).toMatch(/right: var\(--spacing-3\);[\s\S]*gap: var\(--spacing-1\);\n\s*pointer-events: none;/);
+    expect(rule('.lc-datepicker-icons')).toMatch(/right: var\(--lc-space-3\);[\s\S]*gap: var\(--lc-space-1\);\n\s*pointer-events: none;/);
   });
 
   it('AC-2: the selected day keeps its fill and gains the inset primary-500 ring, at every width', () => {
     const selected = rule('.lc-datepicker-day.lc-datepicker-day--selected');
-    expect(selected).toContain('color: var(--color-on-primary)');
-    expect(selected).toContain('background-color: var(--color-primary-fill)');
-    expect(selected).toContain('box-shadow: inset 0 0 0 2px var(--color-primary-500)');
-    expect(rule('.lc-datepicker-day.lc-datepicker-day--selected:hover')).toContain('background-color: var(--color-primary-fill-hover)');
+    expect(selected).toContain('color: var(--lc-on-fill)');
+    expect(selected).toContain('background-color: var(--lc-fill)');
+    expect(selected).toContain('box-shadow: inset 0 0 0 2px var(--lc-mark)');
+    expect(rule('.lc-datepicker-day.lc-datepicker-day--selected:hover')).toContain('background-color: var(--lc-fill-hover)');
   });
 
   it('AC-9: below 1024 px the day panel has 44 px targets in a gapless 7 × 44 grid that narrows with the viewport', () => {
@@ -316,16 +316,16 @@ describe('lc-datepicker 3.30 styles (request 047)', () => {
   });
 
   it('AC-11: from 1024 px the day panel keeps its 3.29 sizes (top-level rules)', () => {
-    expect(rule('.lc-datepicker-weekdays')).toMatch(/grid-template-columns: repeat\(7, 1fr\);\n\s*gap: var\(--spacing-1\);/);
-    expect(rule('.lc-datepicker-days')).toMatch(/grid-template-columns: repeat\(7, 1fr\);\n\s*gap: var\(--spacing-1\);/);
+    expect(rule('.lc-datepicker-weekdays')).toMatch(/grid-template-columns: repeat\(7, 1fr\);\n\s*gap: var\(--lc-space-1\);/);
+    expect(rule('.lc-datepicker-days')).toMatch(/grid-template-columns: repeat\(7, 1fr\);\n\s*gap: var\(--lc-space-1\);/);
     expect(rule('.lc-datepicker-day')).toMatch(/width: 2\.25rem;\n\s*height: 2\.25rem;/);
     expect(rule('.lc-datepicker-nav-button')).toMatch(/width: 2rem;\n\s*height: 2rem;/);
   });
 
-  it('AC-5: the label is the shared field label of 4.0 (small text, second ink), 2 px above the wrapper gap, and hyphenates long compounds', () => {
+  it('AC-5: the label is the shared field label (small text, second ink), 2 px above the wrapper gap, and hyphenates long compounds', () => {
     const label = rule('.lc-datepicker__label');
     expect(label).toMatch(
-      /display: block;\n\s*margin-bottom: 0\.125rem;\n\s*font-size: var\(--lc-text-small, var\(--font-size-sm\)\);\n\s*font-weight: var\(--font-weight-medium\);\n\s*line-height: var\(--line-height-normal\);\n\s*color: var\(--lc-ink-2, var\(--color-text-primary\)\);\n\s*overflow-wrap: break-word;\n\s*hyphens: auto;\n\s*hyphenate-limit-chars: 12 4 3;/,
+      /display: block;\n\s*margin-bottom: 0\.125rem;\n\s*font-size: var\(--lc-text-sm\);\n\s*font-weight: var\(--lc-font-weight-medium\);\n\s*line-height: var\(--lc-line-height-normal\);\n\s*color: var\(--lc-ink-2\);/,
     );
   });
 

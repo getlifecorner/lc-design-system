@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 
 /**
- * 3.62 (request 086, finance-intelligence fragen row 13, AC-15/16):
+ * 3.62 (AC-15/16):
  * `--lc-app-page-aside-padding-inline` sets both inline paddings of the right
  * column from 1280 px (also with `asideFill`); unset it is 40 px as before.
  * jsdom has no media queries and resolves no `var()`, so the compiled rules

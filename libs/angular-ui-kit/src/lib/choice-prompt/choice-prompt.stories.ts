@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { ChoicePromptComponent } from './choice-prompt.component';
 
+/**
+ * German built-in texts for the German stories (the sample content is German
+ * too): the badge, the free-text toggle, the placeholder and the submit button.
+ * The English defaults are `Recommended`, `Your own answer …`, empty and `Apply`.
+ */
+const deTexts = 'recommendedLabel="Empfehlung" customToggleLabel="Eigene Antwort …" customPlaceholder="Eigene Lösung beschreiben …" submitLabel="Übernehmen" lang="de"';
+
 const meta: Meta<ChoicePromptComponent> = {
   title: 'Feedback/Choice Prompt',
   component: ChoicePromptComponent,
@@ -14,20 +21,19 @@ const meta: Meta<ChoicePromptComponent> = {
     docs: {
       description: {
         component: `
-Inline-Entscheidung: vorgegebene Antwort-Optionen (mit markierter Empfehlung)
-plus optionaler Freitext — ohne Modal, direkt im Fluss.
+Inline decision: predefined answer options (with a marked recommendation)
+plus an optional free-text answer, without a modal, directly in the flow.
 
 **Key Features:**
-- Optionen als Buttons; \`recommended\` trägt das Badge „Empfehlung" und steht zuerst
-- Freitext-Strecke hinter einem Toggle-Link (\`allowCustom\`), Submit per Button
-  oder Enter — leer nie submitbar
-- \`busy\` nach einer Auswahl: die geklickte Option zeigt Loading, alles andere
-  ist disabled (inkl. Enter im Freitext) — verhindert Doppel-Submit; der Fokus
-  bleibt nach Busy-Ende auf dem ausgelösten Element
-- \`disabled\` ⇒ \`disabledReason\` ist Pflicht (Tooltip); ohne Begründung Dev-Warnung
-- Nachrangige Ausgänge über \`secondaryActions\` → \`(secondaryAction)\`
-- \`(decided)\` liefert \`{ optionId?: string; customText?: string }\`
-- \`role="group"\` mit \`promptLabel\` als Label — die Frage selbst steht im Umfeld
+- Options as buttons; \`recommended\` shows the badge (\`recommendedLabel\`, English default "Recommended") and comes first
+- The free-text field sits behind a toggle link (\`allowCustom\`, default "Your own answer …"), submitted with the button (\`submitLabel\`, default "Apply") or Enter; an empty text is never submitted
+- \`busy\` after a choice: the clicked option shows a loading state, everything else is disabled (also Enter in the free text), which prevents a double submit; focus stays on the triggering element after busy ends
+- \`disabled\` needs a \`disabledReason\` (shown as a tooltip); without one a development warning is logged
+- Secondary exits through \`secondaryActions\` → \`(secondaryAction)\`
+- \`(decided)\` emits \`{ optionId?: string; customText?: string }\`
+- \`role="group"\` with \`promptLabel\` as its label; the question itself sits in the surrounding content
+
+The German stories set the built-in texts themselves (\`lang="de"\`, \`recommendedLabel="Empfehlung"\`, …).
 `,
       },
     },
@@ -56,11 +62,12 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div>
+      <div lang="de">
         <p style="margin: 0 0 0.625rem; font-weight: 600; font-size: 0.875rem;">
           Zwei Abschnitte definieren denselben Begriff unterschiedlich
         </p>
         <lc-choice-prompt
+          ${deTexts}
           [options]="options" [promptLabel]="promptLabel"
           [busy]="busy" [disabled]="disabled" [disabledReason]="disabledReason"
           [allowCustom]="allowCustom" [size]="size"
@@ -75,14 +82,16 @@ export const FreitextOffen: Story = {
   render: () => ({
     props: { options: sampleOptions },
     template: `
-      <lc-choice-prompt
-        [options]="options"
-        promptLabel="Welche Variante soll gelten?"
-        customPlaceholder="Eigene Lösung beschreiben …"
-      />
-      <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--color-text-tertiary);">
-        „Eigene Antwort …" öffnet die Freitext-Strecke; Enter oder „Übernehmen" sendet.
-      </p>
+      <div lang="de">
+        <lc-choice-prompt
+          ${deTexts}
+          [options]="options"
+          promptLabel="Welche Variante soll gelten?"
+        />
+        <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--lc-ink-3);">
+          „Eigene Antwort …" öffnet die Freitext-Strecke; Enter oder „Übernehmen" sendet.
+        </p>
+      </div>
     `,
   }),
   play: async ({ canvasElement }) => {
@@ -102,14 +111,17 @@ export const Busy: Story = {
       },
     },
     template: `
-      <lc-choice-prompt
-        [options]="options" [busy]="busy"
-        promptLabel="Welche Variante soll gelten?"
-        (decided)="onDecided()"
-      />
-      <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--color-text-tertiary);">
-        Nach einem Klick zeigt die gewählte Option den Spinner; alles andere ist gesperrt.
-      </p>
+      <div lang="de">
+        <lc-choice-prompt
+          ${deTexts}
+          [options]="options" [busy]="busy"
+          promptLabel="Welche Variante soll gelten?"
+          (decided)="onDecided()"
+        />
+        <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--lc-ink-3);">
+          Nach einem Klick zeigt die gewählte Option den Spinner; alles andere ist gesperrt.
+        </p>
+      </div>
     `,
   }),
   play: async ({ canvasElement }) => {
@@ -129,6 +141,7 @@ export const DisabledMitBegruendung: Story = {
     props: args,
     template: `
       <lc-choice-prompt
+        ${deTexts}
         [options]="options" [disabled]="disabled" [disabledReason]="disabledReason"
         [promptLabel]="promptLabel"
       />
@@ -150,6 +163,7 @@ export const MitSekundaerAusgaengen: Story = {
     props: args,
     template: `
       <lc-choice-prompt
+        ${deTexts}
         [options]="options" [secondaryActions]="secondaryActions" [promptLabel]="promptLabel"
       />
     `,
@@ -178,11 +192,11 @@ export const DichteListe: Story = {
       ],
     },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 0.375rem;">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 0.375rem;">
         @for (row of rows; track row.question) {
-          <div style="border: 1px solid var(--color-border); border-radius: 0.75rem; padding: 0.75rem 1rem;">
+          <div style="border: 1px solid var(--lc-hairline); border-radius: 0.75rem; padding: 0.75rem 1rem;">
             <p style="margin: 0 0 0.5rem; font-weight: 600; font-size: 0.8125rem;">{{ row.question }}</p>
-            <lc-choice-prompt [options]="row.options" size="sm" [promptLabel]="row.question" />
+            <lc-choice-prompt ${deTexts} [options]="row.options" size="sm" [promptLabel]="row.question" />
           </div>
         }
       </div>

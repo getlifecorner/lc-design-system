@@ -10,14 +10,13 @@ import { IconComponent } from '../icon/icon.component';
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.54 (request 075, finance-intelligence designsprache-2 row 3, AC-8):
  * `DescriptionListItem.badgeIcon` is the item badge's `icon`, in every branch
- * that renders the badge; the badge gets `lc-dl__badge--icon` (D-6). Ignored
- * without `badge`; items without it keep their DOM.
+ * that renders the badge; the badge gets `lc-dl__badge--icon`. Ignored without
+ * `badge`; items without it keep their DOM.
  */
 const SEAL = 'rosette-discount-check';
 
-describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
+describe('DescriptionListComponent — badgeIcon (3.54)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
   let restoreCanvas: () => void;
@@ -49,11 +48,11 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
     term: 'Herkunft',
     value: 'Monatsstand: Oktober 2026 · Fassung 1',
     badge: 'Freigegeben',
-    badgeVariant: 'success',
+    badgeTone: 'success',
     badgeIcon: SEAL,
   };
 
-  describe('AC-8: the badge draws the icon in every branch that renders it', () => {
+  describe('the badge draws the icon in every branch that renders it', () => {
     it.each([
       ['badge only (value is the word)', { ...HERKUNFT, value: 'Freigegeben' }, {}, 'sm', false],
       ['value shown before the badge', HERKUNFT, {}, 'sm', true],
@@ -66,7 +65,7 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
       render([item], inputs);
       const host = badge();
       const instance = host.componentInstance as BadgeComponent;
-      expect([instance.icon(), instance.size(), instance.variant()]).toEqual([SEAL, size, 'success']);
+      expect([instance.icon(), instance.size(), instance.tone()]).toEqual([SEAL, size, 'success']);
       expect(host.nativeElement.classList).toContain('lc-dl__badge--icon');
       expect(host.nativeElement.classList.contains('lc-dl__badge--after-value')).toBe(afterValue);
       expect((host.nativeElement as HTMLElement).querySelector('.lc-badge--has-icon')).not.toBeNull();
@@ -107,8 +106,8 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
     it('axe: no violations with icon badges in rows, stacked and clickable lists', async () => {
       const items: DescriptionListItem[] = [
         HERKUNFT,
-        { term: 'Nächster Stand', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
-        { term: 'Letzte Änderung', value: 'heute 06:00', datetime: '2026-10-31T06:00:00+01:00', icon: 'clock', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
+        { term: 'Nächster Stand', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeTone: 'warning', badgeIcon: 'pencil' },
+        { term: 'Letzte Änderung', value: 'heute 06:00', datetime: '2026-10-31T06:00:00+01:00', icon: 'clock', badge: 'Entwurf', badgeTone: 'warning', badgeIcon: 'pencil' },
       ];
       for (const inputs of [{}, { layout: 'stacked' }, { clickable: true }]) {
         render(items, inputs);
@@ -123,7 +122,7 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
     });
   });
 
-  describe('AC-9: items without badgeIcon keep their DOM', () => {
+  describe('items without badgeIcon keep their DOM', () => {
     it('a badge item: no icon class, no badge icon; badgeIcon undefined renders as no key', () => {
       const html = (item: DescriptionListItem) => {
         render([item]);
@@ -132,7 +131,7 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
         return out;
       };
       const item = { ...HERKUNFT, badgeIcon: undefined };
-      const withoutKey: DescriptionListItem = { term: item.term, value: item.value, badge: item.badge, badgeVariant: item.badgeVariant };
+      const withoutKey: DescriptionListItem = { term: item.term, value: item.value, badge: item.badge, badgeTone: item.badgeTone };
       expect(html(item)).toBe(html(withoutKey));
       render([withoutKey]);
       expect(badge().nativeElement.className).toBe('lc-dl__badge lc-dl__badge--after-value');
@@ -140,13 +139,13 @@ describe('DescriptionListComponent — badgeIcon (3.54, request 075)', () => {
     });
   });
 
-  describe('D-6: the rule (SCSS)', () => {
+  describe('the icon badge rule (SCSS)', () => {
     const css = compile(join(__dirname, 'description-list.component.scss')).css;
 
     it('aligns an icon badge to the line top, after the badge rules and before the total rules', () => {
       expect(css).toMatch(/\n\.lc-dl__badge--icon \{\s*vertical-align: top;\s*\}/);
       const at = css.indexOf('\n.lc-dl__badge--icon {');
-      // F-1 (D-7): the after-value margin rule is gone; the badge space rule took its place.
+      // The after-value margin rule is gone; the badge space rule takes its place.
       expect(at).toBeGreaterThan(css.indexOf('\n.lc-dl__badge-space::before {'));
       expect(css.indexOf('\n.lc-dl__badge-space::before {')).toBeGreaterThan(0);
       expect(at).toBeLessThan(css.indexOf('\n.lc-dl .lc-dl__row--total {'));

@@ -15,37 +15,37 @@ const lcTheme = create({
   brandUrl: '/',
   brandTarget: '_self',
 
-  // Colors — LC Primary in dark-first manager
-  colorPrimary: '#84c7d4',
-  colorSecondary: '#84c7d4',
+  // The dark roles of the kit as plain values (Storybook computes with them)
+  colorPrimary: '#a1d3de',
+  colorSecondary: '#a1d3de',
 
   // UI
-  appBg: '#0f1a24',
-  appContentBg: '#14222e',
-  appPreviewBg: '#111827',
-  appBorderColor: '#274356',
-  appBorderRadius: 8,
+  appBg: '#002531',
+  appContentBg: '#0d2e3c',
+  appPreviewBg: '#0d2e3c',
+  appBorderColor: '#2e5263',
+  appBorderRadius: 12,
 
   // Text
   textColor: '#eef4f6',
-  textInverseColor: '#0f1a24',
-  textMutedColor: '#aebfc7',
+  textInverseColor: '#002531',
+  textMutedColor: '#c0cdd3',
 
   // Toolbar
-  barTextColor: '#aebfc7',
-  barSelectedColor: '#84c7d4',
-  barHoverColor: '#b6dbe4',
-  barBg: '#14222e',
+  barTextColor: '#c0cdd3',
+  barSelectedColor: '#a1d3de',
+  barHoverColor: '#eef4f6',
+  barBg: '#1c3f4f',
 
   // Form
-  inputBg: '#0f1a24',
-  inputBorder: '#274356',
+  inputBg: '#12313e',
+  inputBorder: '#2e5263',
   inputTextColor: '#eef4f6',
-  inputBorderRadius: 6,
+  inputBorderRadius: 12,
 
   // Fonts
-  fontBase: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  fontCode: '"Fira Code", "JetBrains Mono", monospace',
+  fontBase: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  fontCode: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 });
 
 // Heroicon outline SVG paths (24x24 viewBox) matching the Storybook navigation

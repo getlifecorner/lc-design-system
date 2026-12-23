@@ -44,19 +44,19 @@
       left: 50%;
       width: 1px;
       transform: translateX(-50%);
-      background: var(--color-border);
+      background: var(--lc-hairline);
       transition: background-color 0.15s ease, width 0.15s ease;
     }
 
     &:hover::before,
     &:active::before {
       width: 3px;
-      background: var(--color-primary-500);
+      background: var(--lc-mark);
     }
 
     &:focus-visible::before {
       width: 3px;
-      background: var(--color-primary-500);
+      background: var(--lc-mark);
     }
   }
 

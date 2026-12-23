@@ -97,7 +97,7 @@ describe('Neutral public texts', () => {
   it('finds the stories, docs, sources, templates, styles, READMEs and the changelog', () => {
     const files = publicFiles();
     expect(files.length).toBeGreaterThan(400);
-    for (const part of ['/hero.stories.ts', '/sample-data.mdx', '/hero.component.ts', '/sidenav.component.html', '/_theme-light.scss', 'src/index.ts', 'assets/README.md', 'CHANGELOG.md']) {
+    for (const part of ['/hero.stories.ts', '/sample-data.mdx', '/hero.component.ts', '/sidenav.component.html', '/_roles.scss', 'src/index.ts', 'src/assets/README.md', 'CHANGELOG.md']) {
       expect(files.some((path) => path.endsWith(part))).toBe(true);
     }
     expect(released.size).toBeGreaterThan(150);
@@ -124,7 +124,7 @@ describe('Neutral public texts', () => {
     ['N4b', "label: 'Agent Runs'"],
     ['N4c', 'as on the „Verwaltung › KI“ page'],
     ['N5', 'https://life-cockpit.de'],
-    ['P1', 'SI-15 at every size'],
+    ['P1', 'OP-3 at every size'],
     ['P2', 'Since 3.46 (066)'],
     ['P3', 'Gap ID of the row'],
     ['P4', 'Since 3.59 (obs. 9): the helper text'],
@@ -135,7 +135,7 @@ describe('Neutral public texts', () => {
 
   it.each([
     ['N1', '<!-- Since 3.44 (usm-x row 28): one outer @if -->'],
-    ['P2', '<!-- Visual only (request 082 O13). -->'],
+    ['P2', '<!-- Visual only (review 012). -->'],
     ['since', '<!-- 3.44: one outer @if -->'],
   ])('catches %s in a template comment: %s', (key, line) => {
     expect(violations(`${LIB}src/lib/x/x.component.html`, line)).toContain(key);

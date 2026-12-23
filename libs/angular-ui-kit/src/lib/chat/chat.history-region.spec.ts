@@ -146,7 +146,7 @@ describe('lc-chat history region (3.53, S-1)', () => {
 
     it('without a header the ring follows the root corners (17 17 0 0), borderless keeps 0', () => {
       expect(rule('.lc-chat:not(.lc-chat--borderless) > .lc-chat__messages:first-child:focus-visible')).toMatch(
-        /border-radius: calc\(var\(--border-radius-lg\) - 1px\) calc\(var\(--border-radius-lg\) - 1px\) 0 0;/,
+        /border-radius: calc\(var\(--lc-radius-card\) - 1px\) calc\(var\(--lc-radius-card\) - 1px\) 0 0;/,
       );
     });
 

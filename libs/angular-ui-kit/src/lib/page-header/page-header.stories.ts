@@ -69,7 +69,7 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 | \`subtitle\` | \`string\` | — | Short supporting line below the title |
 | \`overline\` | \`string\` | — | 3.3: short uppercase label **above** the title, **after** it in the DOM (a date, a section) |
 | \`level\` | \`1 \\| 2 \\| 3\` | \`1\` | Semantic heading level (\`h1\`/\`h2\`/\`h3\`) |
-| \`size\` | \`'compact' \\| 'secondary' \\| 'default' \\| 'comfortable' \\| 'title' \\| 'display' \\| 'auth'\` | \`'default'\` | Visual scale of the whole block |
+| \`size\` | \`'compact' \\| 'secondary' \\| 'default' \\| 'comfortable' \\| 'title-compact' \\| 'display' \\| 'auth'\` | \`'default'\` | Visual scale of the whole block |
 | \`badge\` | \`string\` | — | Pill rendered next to the title (e.g. \`Beta\`, \`New\`) |
 | \`showDivider\` | \`boolean\` | \`false\` | Render a border-bottom divider below the header |
 | \`paddingTop\` | \`'default' \\| 'none' \\| 'sm' \\| 'md'\` | \`'default'\` | 3.15: only the top padding: the size's (\`'default'\`), 0, 8 or 16 px. The bottom keeps the size's padding |
@@ -80,13 +80,12 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 
 | Size | Typical use | Title size |
 |------|-------------|------------|
-| \`compact\` | Side panels, data-dense tools, modals | \`--font-size-lg\` |
-| \`secondary\` (since 3.9) | A second title under the page's main one, e.g. the other language of a bilingual page | \`--font-size-xl\`: 20 px, the \`compact\` spacing |
-| \`default\` | Standard application pages | \`--font-size-2xl\` |
-| \`comfortable\` | Landing / welcome / onboarding pages | \`--font-size-3xl\` |
-| \`title\` (since 3.3) | Page titles in the "Weite" look | \`--font-size-title\`: 32 px, 40 / 44 / 48 px from 1024 / 1440 / 1920 px |
-| \`display\` (since 3.3) | The one display greeting (a daily view) | \`--font-size-display\`: 40 px, 52 / 56 / 60 / 72 px from 1024 / 1280 / 1440 / 1920 px |
-| \`auth\` (since 3.3) | The sign-in and registration \`<h1>\` | \`--font-size-auth-title\`: 30 px, 34 px from 1024 px |
+| \`compact\` | Side panels, data-dense tools, modals | \`--lc-font-size-lg\` |
+| \`secondary\` (since 3.9) | A second title under the page's main one, e.g. the other language of a bilingual page | \`--lc-font-size-xl\`: 20 px, the \`compact\` spacing |
+| \`default\` | Standard application pages: the title on the title scale | \`--lc-title\`: 27 px on phones, larger from 1024 px |
+| \`comfortable\` | Landing / welcome / onboarding pages | \`--lc-font-size-3xl\` |
+| \`display\` (since 3.3) | The one display greeting (a daily view) | \`--lc-display\`: 40 px, 52 / 56 / 60 / 72 px from 1024 / 1280 / 1440 / 1920 px |
+| \`auth\` (since 3.3) | The sign-in and registration \`<h1>\` | \`--lc-auth-title\`: 30 px, 34 px from 1024 px |
 
 The size also influences gap and padding locally, so a compact header is tighter and a
 comfortable header breathes more — without changing your template.
@@ -95,8 +94,8 @@ comfortable header breathes more — without changing your template.
 
 #### Density-awareness
 
-The header consumes \`--lc-density-gap-*\` and \`--lc-density-padding-*\` like every other
-layout primitive. Wrap any ancestor with \`data-density\` to rescale, or use the \`size\`
+The header consumes \`--lc-gap-*\` and \`--lc-card-padding-*\` like every other
+layout primitive. Wrap any ancestor with \`data-lc-density\` to rescale, or use the \`size\`
 input for a header-specific override.
 
 ---
@@ -141,7 +140,7 @@ input for a header-specific override.
     overline: {
       control: 'text',
       description:
-        'Since 3.3: short label shown above the title (a date, a section) — uppercase through CSS (write it in sentence case), bold, letter spacing 0.12 em, `--color-overline`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
+        'Since 3.3: short label shown above the title (a date, a section) — uppercase through CSS (write it in sentence case), bold, letter spacing 0.12 em, `--lc-mark`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
     },
     level: {
       control: 'inline-radio',
@@ -151,9 +150,9 @@ input for a header-specific override.
     },
     size: {
       control: 'inline-radio',
-      options: ['compact', 'secondary', 'default', 'comfortable', 'title', 'title-compact', 'display', 'auth'],
+      options: ['compact', 'secondary', 'default', 'comfortable', 'title-compact', 'display', 'auth'],
       description:
-        'Visual scale of the whole header block. Since 3.3: `title` (32–48 px page title), `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one. Since 3.65: `title-compact`, the look of `title` with 32 px at every window width.',
+        'Visual scale of the whole header block. `default`: the page title on the title scale (`--lc-title`, grows with the window). `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one. Since 3.65: `title-compact`, the title at 32 px at every window width.',
       table: { defaultValue: { summary: 'default' } },
     },
     showDivider: {
@@ -254,7 +253,7 @@ export const WithIcon: Story = {
         [iconVariant]="iconVariant"
         [showDivider]="showDivider"
       >
-        <lc-chip slot="title-suffix" size="sm" variant="success">Ready</lc-chip>
+        <lc-chip slot="title-suffix" size="sm" tone="success">Ready</lc-chip>
         <lc-button slot="actions" variant="primary">Open</lc-button>
       </lc-page-header>
     `,
@@ -281,8 +280,8 @@ export const WithBreadcrumbs: Story = {
     props: args,
     template: `
       <lc-page-header [title]="title" [subtitle]="subtitle" [showDivider]="showDivider">
-        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--color-text-secondary)">
-          Home · Workspace · <span style="color: var(--color-text-primary);font-weight:500">Settings</span>
+        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--lc-ink-2)">
+          Home · Workspace · <span style="color: var(--lc-ink);font-weight:500">Settings</span>
         </nav>
         <lc-button slot="actions" variant="primary">Save changes</lc-button>
       </lc-page-header>
@@ -313,8 +312,8 @@ export const WithBadgeAndMeta: Story = {
     template: `
       <lc-page-header [title]="title" [subtitle]="subtitle" [badge]="badge" [showDivider]="showDivider">
         <lc-button slot="actions" variant="primary">Open docs</lc-button>
-        <lc-chip slot="meta" variant="info" size="sm">env: staging</lc-chip>
-        <lc-chip slot="meta" variant="warning" size="sm">3 unsaved</lc-chip>
+        <lc-chip slot="meta" tone="info" size="sm">env: staging</lc-chip>
+        <lc-chip slot="meta" tone="warning" size="sm">3 unsaved</lc-chip>
       </lc-page-header>
     `,
   }),
@@ -338,7 +337,7 @@ export const TitleSuffixBadges: Story = {
     template: `
       <lc-page-header [title]="title" [subtitle]="subtitle" [showDivider]="showDivider">
         <lc-chip slot="title-suffix" size="sm">identifier</lc-chip>
-        <lc-chip slot="title-suffix" size="sm" variant="success">Ready</lc-chip>
+        <lc-chip slot="title-suffix" size="sm" tone="success">Ready</lc-chip>
         <lc-button slot="actions" variant="primary">New item</lc-button>
       </lc-page-header>
     `,
@@ -383,7 +382,7 @@ export const Compact: Story = {
       description: {
         story:
           'Use the compact size inside drawers, side panels or modals where vertical real ' +
-          'estate is scarce. Title shrinks to `--font-size-lg`, gaps tighten globally.',
+          'estate is scarce. Title shrinks to `--lc-font-size-lg`, gaps tighten globally.',
       },
     },
   },
@@ -409,7 +408,7 @@ export const Comfortable: Story = {
       description: {
         story:
           'The comfortable size produces a near-hero feel for welcome and onboarding pages — ' +
-          'larger title (`--font-size-3xl`), more breathing room around the block.',
+          'larger title (`--lc-font-size-3xl`), more breathing room around the block.',
       },
     },
   },
@@ -464,17 +463,17 @@ export const FullExample: Story = {
         badge="Active"
         [showDivider]="true"
       >
-        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--color-text-secondary)">
-          Workspaces · Engineering · <span style="color: var(--color-text-primary)">Project Phoenix</span>
+        <nav slot="breadcrumbs" style="font-size:.875rem;color: var(--lc-ink-2)">
+          Workspaces · Engineering · <span style="color: var(--lc-ink)">Project Phoenix</span>
         </nav>
 
         <lc-button slot="actions" variant="secondary">Share</lc-button>
         <lc-button slot="actions" variant="secondary">Settings</lc-button>
         <lc-button slot="actions" variant="primary">Deploy</lc-button>
 
-        <lc-chip slot="meta" variant="success" size="sm">on track</lc-chip>
-        <lc-chip slot="meta" variant="info" size="sm">12 members</lc-chip>
-        <lc-chip slot="meta" variant="warning" size="sm">3 blockers</lc-chip>
+        <lc-chip slot="meta" tone="success" size="sm">on track</lc-chip>
+        <lc-chip slot="meta" tone="info" size="sm">12 members</lc-chip>
+        <lc-chip slot="meta" tone="warning" size="sm">3 blockers</lc-chip>
       </lc-page-header>
 
       <lc-tabs>
@@ -512,21 +511,21 @@ export const TitleScale: Story = {
   name: 'Title scale (since 3.3)',
   render: () => ({
     template: `
-      <lc-page-header title="Projekte" overline="Hotel Morgenbucht" size="title" [noPaddingX]="true">
+      <lc-page-header title="Projekte" overline="Hotel Morgenbucht" size="default" [noPaddingX]="true">
         <lc-button slot="actions" variant="outline">Umbenennen</lc-button>
       </lc-page-header>
     `,
   }),
 };
 
-/** Since 3.65: 32 px at every window width, beside `title`. */
+/** Since 3.65: 32 px at every window width, beside `default`. */
 export const TitleCompact: Story = {
   name: 'Title Compact',
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.65: `size="title-compact"` has the look of `title` (line height 1.08, letter spacing −0.03em, subtitle 18 px), but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `title` for comparison: the same on a phone, 40 / 44 / 48 px from 1024 / 1440 / 1920 px. The hook `--lc-page-header-title-font-size` still wins.',
+          'Since 3.65: `size="title-compact"` has the title scale\'s line height and letter spacing (1.08, −0.03em) and an 18 px subtitle, but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `default` for comparison: its title grows with the window, 27 px on a phone and larger from 1024 px. The hook `--lc-page-header-title-font-size` still wins.',
       },
     },
   },
@@ -536,7 +535,7 @@ export const TitleCompact: Story = {
         <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="title-compact" [noPaddingX]="true">
           <lc-button slot="actions" variant="outline">Projekt anlegen</lc-button>
         </lc-page-header>
-        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="title" [level]="2" [noPaddingX]="true" />
+        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="default" [level]="2" [noPaddingX]="true" />
       </div>
     `,
   }),
@@ -598,7 +597,7 @@ export const Secondary: Story = {
     docs: {
       description: {
         story:
-          '`size="secondary"`: the title at `--font-size-xl` (20 px, line height 25 px, bold), the subtitle at 14 px, with the `compact` gaps and padding. The heading level stays a separate choice (`level`).',
+          '`size="secondary"`: the title at `--lc-font-size-xl` (20 px, line height 25 px, bold), the subtitle at 14 px, with the `compact` gaps and padding. The heading level stays a separate choice (`level`).',
       },
     },
   },
@@ -618,14 +617,14 @@ export const BilingualPage: Story = {
     docs: {
       description: {
         story:
-          'A static error page in two languages: `size="title"` for the German `<h1>`, `size="secondary"` for the English `<h2>` below it. `lang` on each header, so screen readers switch the voice and hyphenation follows the language. Both `noPaddingX`, in a padded page.',
+          'A static error page in two languages: `size="default"` for the German `<h1>`, `size="secondary"` for the English `<h2>` below it. `lang` on each header, so screen readers switch the voice and hyphenation follows the language. Both `noPaddingX`, in a padded page.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column;">
-        <lc-page-header lang="de" [level]="1" size="title" title="Farnholm ist gerade nicht erreichbar"
+        <lc-page-header lang="de" [level]="1" size="default" title="Farnholm ist gerade nicht erreichbar"
                         subtitle="Wir arbeiten daran. Versuch es in ein paar Minuten noch einmal." [noPaddingX]="true" />
         <lc-page-header lang="en" [level]="2" size="secondary" title="Can't reach Farnholm right now"
                         subtitle="We're working on it. Try again in a few minutes." [noPaddingX]="true" />
@@ -674,7 +673,7 @@ const textSizeArgType = {
 const largeTextHeaders = (lang = 'en', greeting = '', title = '', action = '', auth = '') => `
   <div lang="${lang}">
     <lc-page-header [level]="1" size="display" title="${greeting}" />
-    <lc-page-header [level]="2" size="title" title="${title}">
+    <lc-page-header [level]="2" size="default" title="${title}">
       <lc-button slot="actions" variant="secondary" size="sm">${action}</lc-button>
     </lc-page-header>
     <lc-page-header [level]="2" size="auth" title="${auth}" [noPaddingX]="true" />
@@ -701,7 +700,7 @@ export const LargeText: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
         ${largeTextHeaders('de', 'Hallo, Marlene-Wilhelmine', 'Projekte', 'Einladen', 'Im Projektraum anmelden')}
         ${largeTextHeaders('en', 'Hello, Marlene-Wilhelmine', 'Customers', 'Invite', 'Sign in to the portal')}
       </div>
@@ -727,10 +726,10 @@ export const PaddingTop: Story = {
     props: args,
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <div style="border: 1px dashed var(--color-border-strong);"><lc-page-header title="Standard" subtitle="paddingTop: default" size="comfortable" /></div>
-        <div style="border: 1px dashed var(--color-border-strong);"><lc-page-header title="Ohne Abstand" subtitle="paddingTop: none" size="comfortable" paddingTop="none" /></div>
-        <div style="border: 1px dashed var(--color-border-strong);"><lc-page-header title="Klein" subtitle="paddingTop: sm" size="comfortable" paddingTop="sm" /></div>
-        <div style="border: 1px dashed var(--color-border-strong);"><lc-page-header title="Mittel" subtitle="paddingTop: {{ paddingTop }}" size="comfortable" [paddingTop]="paddingTop" /></div>
+        <div style="border: 1px dashed var(--lc-field-line);"><lc-page-header title="Standard" subtitle="paddingTop: default" size="comfortable" /></div>
+        <div style="border: 1px dashed var(--lc-field-line);"><lc-page-header title="Ohne Abstand" subtitle="paddingTop: none" size="comfortable" paddingTop="none" /></div>
+        <div style="border: 1px dashed var(--lc-field-line);"><lc-page-header title="Klein" subtitle="paddingTop: sm" size="comfortable" paddingTop="sm" /></div>
+        <div style="border: 1px dashed var(--lc-field-line);"><lc-page-header title="Mittel" subtitle="paddingTop: {{ paddingTop }}" size="comfortable" [paddingTop]="paddingTop" /></div>
       </div>`,
   }),
 };
@@ -751,13 +750,13 @@ export const TitleAside: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
         <lc-page-header title="Rechnungsübersicht" subtitle="Januar bis Dezember">
-          <lc-chip slot="title-aside" size="sm" variant="warning">Entwurf</lc-chip>
-          <span slot="title-aside" role="status" style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Geändert</span>
+          <lc-chip slot="title-aside" size="sm" tone="warning">Entwurf</lc-chip>
+          <span slot="title-aside" role="status" style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Geändert</span>
           <lc-button slot="actions" variant="outline" size="sm">Teilen</lc-button>
           <lc-button slot="actions" variant="primary" size="sm">Neu</lc-button>
         </lc-page-header>
         <lc-page-header title="Rechnungsübersicht" subtitle="title-suffix (inside the heading)" [level]="2">
-          <lc-chip slot="title-suffix" size="sm" variant="warning">Entwurf</lc-chip>
+          <lc-chip slot="title-suffix" size="sm" tone="warning">Entwurf</lc-chip>
         </lc-page-header>
       </div>`,
   }),
@@ -782,7 +781,7 @@ export const TitleAside: Story = {
   template: `
     <div class="story-aside-wrap" lang="de">
       <lc-page-header title="Rechnungsübersicht" subtitle="Januar bis Dezember">
-        <lc-chip slot="title-aside" size="sm" variant="warning">Entwurf</lc-chip>
+        <lc-chip slot="title-aside" size="sm" tone="warning">Entwurf</lc-chip>
         <lc-chip slot="title-aside" size="sm">Geändert</lc-chip>
         <lc-button slot="actions" variant="outline" size="sm">Teilen</lc-button>
         <lc-button slot="actions" variant="primary" size="sm">Neu</lc-button>
@@ -818,7 +817,7 @@ export const OverlineAndTitleHooks: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-page-header-overline-color` (default `--color-overline`) and `--lc-page-header-title-font-size` (default: the size’s value, 24 px for `size="default"`), set on the host or an ancestor. First: the defaults. Second: overline in `--color-text-secondary`, title 20 px. Third: title 32 px.',
+          'Since 3.44: `--lc-page-header-overline-color` (default `--lc-mark`) and `--lc-page-header-title-font-size` (default: the size’s value, 24 px for `size="default"`), set on the host or an ancestor. First: the defaults. Second: overline in `--lc-ink-2`, title 20 px. Third: title 32 px.',
       },
     },
   },
@@ -827,7 +826,7 @@ export const OverlineAndTitleHooks: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
         <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Standard" />
         <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Overline sekundär, Titel 20 px"
-          style="--lc-page-header-overline-color: var(--color-text-secondary); --lc-page-header-title-font-size: 1.25rem;" />
+          style="--lc-page-header-overline-color: var(--lc-ink-2); --lc-page-header-title-font-size: 1.25rem;" />
         <div style="--lc-page-header-title-font-size: 2rem;">
           <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Titel 32 px über einen Vorfahren" />
         </div>
@@ -848,12 +847,12 @@ export const OverlineAndTitleHooks: Story = {
     <div lang="de" style="max-width: 640px;">
       <lc-page-header title="Kosten" subtitle="Dezember 2026" [level]="1" />
       @if (failed()) {
-        <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface);">
-          <p style="margin: 0; flex: 1 1 14rem; color: var(--color-text-primary);">Die Zahlen konnten nicht geladen werden.</p>
+        <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: var(--lc-surface);">
+          <p style="margin: 0; flex: 1 1 14rem; color: var(--lc-ink);">Die Zahlen konnten nicht geladen werden.</p>
           <lc-button variant="outline" (clicked)="retry()">Erneut versuchen</lc-button>
         </div>
       } @else {
-        <p style="margin: 0; color: var(--color-text-primary);">Ausgaben im Dezember: 2.184,30 € (Vormonat 2.031,85 €).</p>
+        <p style="margin: 0; color: var(--lc-ink);">Ausgaben im Dezember: 2.184,30 € (Vormonat 2.031,85 €).</p>
       }
     </div>
   `,
@@ -886,7 +885,7 @@ export const FocusTitleAfterRetry: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: the page „Kosten“ couldn't load its numbers; „Erneut versuchen“ replaces the error with them, so the button that had focus disappears. The page then calls `focusTitle()` after the render: the title's heading (`h1`; levels 1, 2 and 3 work alike) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3), stays out of the Tab order and is read with its level. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px); nothing moves. Without a `title` the call does nothing. The story presses „Erneut versuchen“ with the keyboard on load.",
+          "Since 3.60: the page „Kosten“ couldn't load its numbers; „Erneut versuchen“ replaces the error with them, so the button that had focus disappears. The page then calls `focusTitle()` after the render: the title's heading (`h1`; levels 1, 2 and 3 work alike) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3), stays out of the Tab order and is read with its level. After a keyboard action it shows the 2 px `--lc-mark` ring (offset 2 px); nothing moves. Without a `title` the call does nothing. The story presses „Erneut versuchen“ with the keyboard on load.",
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },

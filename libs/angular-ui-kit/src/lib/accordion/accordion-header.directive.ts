@@ -23,7 +23,7 @@ import { Directive, TemplateRef, inject } from '@angular/core';
  * <lc-accordion variant="flat" chevronPosition="leading">
  *   <ng-template lcAccordionHeader>
  *     <span class="title">Item label</span>&ngsp;
- *     <lc-badge variant="success" size="sm">Done</lc-badge>&ngsp;
+ *     <lc-badge tone="success" size="sm">Done</lc-badge>&ngsp;
  *     <span style="margin-left: auto;">12:04</span>
  *   </ng-template>
  *   <div>Body…</div>

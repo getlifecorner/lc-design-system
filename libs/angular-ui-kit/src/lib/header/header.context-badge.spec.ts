@@ -16,7 +16,7 @@ describe('HeaderComponent — contextBadge and hamburgerClick (3.36, request 056
   let el: HTMLElement;
 
   const GERMAN = { contextLabel: 'Monatsstand', contextAriaLabel: 'Monatsstand wählen', contextName: 'Oktober 2026 · Fassung 1' };
-  const RELEASED: HeaderContextBadge = { label: 'Freigegeben', variant: 'success' };
+  const RELEASED: HeaderContextBadge = { label: 'Freigegeben', tone: 'success' };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -65,7 +65,7 @@ describe('HeaderComponent — contextBadge and hamburgerClick (3.36, request 056
 
     it('a badge without a variant is the default one', () => {
       render({ ...GERMAN, contextBadge: { label: 'Ersetzt' } });
-      expect(badge()?.querySelector('span')?.classList).toContain('lc-badge--default');
+      expect(badge()?.querySelector('span')?.classList).toContain('lc-badge--neutral');
     });
 
     it('AC-10: the name ends with the badge word, and the visible text is one run of the name (WCAG 2.5.3)', () => {
@@ -108,9 +108,9 @@ describe('HeaderComponent — contextBadge and hamburgerClick (3.36, request 056
     it('styles: 340 px with a badge, one row with the ellipsis on the name, block margins on the badge', () => {
       const css = compile(resolve(__dirname, 'header.component.scss')).css;
       expect(css).toMatch(/\n\.lc-header__context-info--badge \{\s*max-width: 340px;\s*\}/);
-      expect(css).toMatch(/\n\.lc-header__context-row \{\s*display: flex;\s*align-items: center;\s*gap: var\(--spacing-1-5\);\s*min-width: 0;\s*max-width: 100%;\s*\}/);
+      expect(css).toMatch(/\n\.lc-header__context-row \{\s*display: flex;\s*align-items: center;\s*gap: var\(--lc-space-1-5\);\s*min-width: 0;\s*max-width: 100%;\s*\}/);
       expect(css).toMatch(/\n\.lc-header__context-row \.lc-header__context-name \{\s*flex: 0 1 auto;\s*min-width: 0;\s*\}/);
-      expect(css).toMatch(/\n\.lc-header__context-badge \{\s*display: inline-flex;\s*flex-shrink: 0;\s*margin-block: calc\(0\.65 \* var\(--font-size-sm\) - 0\.75rem\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-header__context-badge \{\s*display: inline-flex;\s*flex-shrink: 0;\s*margin-block: calc\(0\.65 \* var\(--lc-font-size-sm\) - 0\.75rem\);\s*\}/);
       // The cap comes after the 220 px rule (same weight) and the below layout still lifts it.
       expect(css.indexOf('\n.lc-header__context-info--badge {')).toBeGreaterThan(css.indexOf('\n.lc-header__context-info {'));
       expect(css).toMatch(/\.lc-header--context-below \.lc-header__context-info \{[^}]*max-width: none;/);

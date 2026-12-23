@@ -62,9 +62,11 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
   host: {
     class: 'lc-sidenav-container lc-sidenav-container--docked',
     '[class.lc-sidenav-container--open]': 'isOpen()',
-    // The theme's values sit on the host, as on lc-sidenav.
-    '[class.lc-sidenav-container--light]': "theme() === 'light'",
-    '[class.lc-sidenav-container--dark]': "theme() === 'dark'",
+    // The theme's values sit on the host, as on lc-sidenav; `auto` takes the frame's roles.
+    // Like lc-sidenav: a transparent rail keeps the inks of what is behind it.
+    '[class.lc-frame]': "theme() === 'auto' && variant() !== 'transparent'",
+    '[class.lc-theme-light]': "theme() === 'light'",
+    '[class.lc-theme-dark]': "theme() === 'dark'",
     'aria-hidden': 'true',
     inert: '',
   },

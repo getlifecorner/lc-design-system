@@ -42,18 +42,52 @@ export type PaginationSize = 'sm' | 'md' | 'lg';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginationComponent {
+  /**
+   * The current page, from 1.
+   * @default 1
+   */
   readonly currentPage = input(1);
+  /**
+   * Total number of items to page through.
+   * @default 0
+   */
   readonly totalItems = input(0);
+  /**
+   * Items per page.
+   * @default 10
+   */
   readonly pageSize = input(10);
+  /**
+   * Size of the page buttons.
+   * @default 'md'
+   */
   readonly size = input<PaginationSize>('md');
+  /**
+   * Page buttons shown at most; the rest collapse into an ellipsis.
+   * @default 7
+   */
   readonly maxVisiblePages = input(7);
+  /**
+   * Accessible name of the `<nav>` landmark.
+   * @default 'Pagination'
+   */
   readonly ariaLabel = input('Pagination');
+  /**
+   * Shows the info line (see `infoText`).
+   * @default false
+   */
   readonly showInfo = input(false);
 
   // ── UI strings (override for i18n) ──────────────────────────────────────
-  /** Visible text of the previous button */
+  /**
+   * Visible text of the previous button
+   * @default 'Previous'
+   */
   readonly previousLabel = input('Previous');
-  /** Visible text of the next button */
+  /**
+   * Visible text of the next button
+   * @default 'Next'
+   */
   readonly nextLabel = input('Next');
   /**
    * Accessible name of the previous button (the visible text is hidden on
@@ -68,11 +102,16 @@ export class PaginationComponent {
    * @default 'Next page'
    */
   readonly nextAriaLabel = input('Next page');
-  /** Accessible name of a page button; `{page}` is replaced with the page number */
+  /**
+   * Accessible name of a page button; `{page}` is replaced with the page number
+   * @default 'Page {page}'
+   */
   readonly pageAriaLabel = input('Page {page}');
   /**
    * Info line shown when `showInfo` is true; `{first}`, `{last}` and `{total}`
    * are replaced with the item range and total.
+   *
+   * @default 'Showing {first} to {last} of {total} items'
    */
   readonly infoText = input('Showing {first} to {last} of {total} items');
 

@@ -47,13 +47,6 @@ Use it for secondary navigation, detail panels, filters, and forms.
       description: 'Accessible name of the close button — translate it with the page',
       table: { defaultValue: { summary: 'Close drawer' } },
     },
-    surface: {
-      control: 'inline-radio',
-      options: ['gradient', 'plain'],
-      description:
-        "Since 3.63: the panel's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground. CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`, read on the header: set it on the drawer or any ancestor) sets the head's inline padding; the `[drawer-header-end]` end padding and the × offset follow it.",
-      table: { defaultValue: { summary: "'gradient'" } },
-    },
     returnFocusTo: {
       control: false,
       description:
@@ -68,24 +61,24 @@ type Story = StoryObj<DrawerComponent>;
 
 /** lc-select has no visible label: the stories put one above it (styled like lc-input's) and name the field with `ariaLabel`. */
 const selectLabel =
-  'display: block; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-primary); margin-bottom: var(--spacing-1);';
+  'display: block; font-size: var(--lc-font-size-sm); font-weight: var(--lc-font-weight-medium); color: var(--lc-ink); margin-bottom: var(--lc-space-1);';
 
 const taskBody = `
         <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Status</p>
-            <lc-badge variant="info">In Progress</lc-badge>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Status</p>
+            <lc-badge tone="info">In Progress</lc-badge>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Assignee</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Assignee</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
               <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
               <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Description</p>
-            <p style="margin: 4px 0 0; font-size: 14px; color: var(--color-text-primary); line-height: 1.5;">
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Description</p>
+            <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
               Implement the new authentication flow including OAuth2 support, refresh token handling, and session management.
             </p>
           </div>
@@ -95,19 +88,19 @@ const taskBody = `
 const taskBodyDe = `
         <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Status</p>
-            <lc-badge variant="info">In Bearbeitung</lc-badge>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Status</p>
+            <lc-badge tone="info">In Bearbeitung</lc-badge>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Zuständig</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Zuständig</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
               <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
               <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase;">Beschreibung</p>
-            <p style="margin: 4px 0 0; font-size: 14px; color: var(--color-text-primary); line-height: 1.5;">
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Beschreibung</p>
+            <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
               Neuen Anmeldeablauf umsetzen: OAuth2-Unterstützung, Umgang mit Refresh-Tokens und Sitzungsverwaltung.
             </p>
           </div>
@@ -131,11 +124,11 @@ export const LeftPosition: Story = {
       <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
         <div style="padding: 8px;">
           <div style="display: flex; flex-direction: column; gap: 4px;">
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; background: var(--color-primary-subtle); color: var(--color-on-primary-subtle); text-decoration: none; font-size: 14px;">Dashboard</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Projects</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Team</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Reports</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--color-text-primary); text-decoration: none; font-size: 14px;">Settings</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; background: var(--lc-selected); color: var(--lc-on-selected); text-decoration: none; font-size: 14px;">Dashboard</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Projects</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Team</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Reports</a>
+            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Settings</a>
           </div>
         </div>
       </lc-drawer>`,
@@ -224,7 +217,7 @@ export const LargeForm: Story = {
             </div>
           </div>
           <lc-checkbox label="Make this project public"></lc-checkbox>
-          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border);">
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--lc-hairline);">
             <lc-button variant="ghost">Cancel</lc-button>
             <lc-button variant="primary">Create Project</lc-button>
           </div>
@@ -315,13 +308,13 @@ export const HeaderEndDe: Story = {
       <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>
           <lc-button variant="link" size="sm">Frühere Gespräche</lc-button>
-          <span style="font-size: 13px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
+          <span style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         </div>
-        <div style="padding: 16px; color: var(--color-text-secondary);">Stelle eine Frage zu deinen Kosten.</div>
+        <div style="padding: 16px; color: var(--lc-ink-2);">Stelle eine Frage zu deinen Kosten.</div>
       </lc-drawer>
       <lc-drawer lang="de" [open]="open" position="left" size="sm" heading="" ariaLabel="Schnellzugriff" [hasOverlay]="false" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>Nicht gezeigt</div>
-        <div style="padding: 64px 16px 16px; color: var(--color-text-secondary);">Ohne Überschrift: kein Kopf, × oben am Ende.</div>
+        <div style="padding: 64px 16px 16px; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</div>
       </lc-drawer>`,
   }),
 };
@@ -338,18 +331,17 @@ export const ToolDrawerWithChat: Story = {
     docs: {
       description: {
         story:
-          'Since 3.63: `surface="plain"` paints only `--color-surface`, and `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
+          '`--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
       },
     },
   },
-  args: { open: true, position: 'right', size: 'md', heading: 'Fragen', closeAriaLabel: 'Schließen', surface: 'plain' },
+  args: { open: true, position: 'right', size: 'md', heading: 'Fragen', closeAriaLabel: 'Schließen' },
   render: (args) => ({
     props: { ...args, messages: TOOL_CHAT_DE },
     moduleMetadata: { imports: [DrawerComponent, ChatComponent] },
     template: `
-      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel"
-        [surface]="surface" style="--lc-drawer-header-padding-inline: 16px;">
-        <span drawer-header-end style="font-size: 13px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel" style="--lc-drawer-header-padding-inline: 16px;">
+        <span drawer-header-end style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
           style="display: block; height: 100%; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 12px 16px;"></lc-chat>

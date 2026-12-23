@@ -57,7 +57,7 @@ const NAV: readonly HeaderNavItem[] = [
       <a id="text" slot="end" lcButton variant="link" href="#hilfe">Hilfe</a>
       <lc-button id="icon" slot="end" variant="ghost" [iconOnly]="true" ariaLabel="Suchen"><span>?</span></lc-button>
     </lc-header>
-    <lc-header id="shell" title="USM X" [showUserMenu]="false" />
+    <lc-header id="shell" title="Sample Co" [showUserMenu]="false" />
   `,
 })
 class Host {
@@ -67,17 +67,17 @@ class Host {
 describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
   describe('stylesheet (AC-7, AC-8, AC-10, D-4, D-5)', () => {
     it('reads the row gap once and uses it in the five places that compensate it', () => {
-      expect(decls(css, '\n.lc-header')).toContain('--_lc-header-gap: var(--lc-density-gap-md, var(--spacing-4));');
-      expect(css.match(/--lc-density-gap-md/g)).toHaveLength(1);
+      expect(decls(css, '\n.lc-header')).toContain('--_lc-header-gap: var(--lc-gap);');
+      expect(css.match(/--lc-gap(?![-\w])/g)).toHaveLength(1);
       expect(css.match(/var\(--_lc-header-gap\)/g)).toHaveLength(5);
       expect(decls(css, '\n.lc-header__end')).toContain('gap: 0 var(--_lc-header-gap);');
     });
 
     it('below 480 px: 8 px gaps for a header with end-slot content, 44 px touch buttons in the slot', () => {
       const phone = block(PHONE);
-      expect(decls(phone, '.lc-header:has(> .lc-header__end > [slot=end])')).toBe('--_lc-header-gap: var(--spacing-2);');
+      expect(decls(phone, '.lc-header:has(> .lc-header__end > [slot=end])')).toBe('--_lc-header-gap: var(--lc-space-2);');
       expect(decls(phone, SIZED)).toBe(
-        'min-height: var(--size-min-touch-height, 2.75rem); min-width: var(--size-min-touch-width, 2.75rem); padding: var(--spacing-2-5) var(--spacing-3); font-size: var(--font-size-base);',
+        'min-height: var(--lc-touch); min-width: var(--lc-touch); padding: var(--lc-space-2-5) var(--lc-space-3); font-size: var(--lc-font-size-base);',
       );
       // Nothing else in the block, and no other 479.98 px query.
       expect(phone.match(/\{/g)).toHaveLength(2);
@@ -134,18 +134,18 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
     it('links: padding from --lc-header-nav-link-padding-x (12 px), at least 44 × 44, label centred', () => {
       const link = decls(css, '\n.lc-header__nav-link');
       expect(link).toContain('justify-content: center;');
-      expect(link).toContain('min-height: var(--size-min-touch-height, 2.75rem);');
-      expect(link).toContain('min-width: var(--size-min-touch-width, 2.75rem);');
-      expect(link).toContain('padding: 0 var(--lc-header-nav-link-padding-x, var(--spacing-3));');
+      expect(link).toContain('min-height: var(--lc-touch);');
+      expect(link).toContain('min-width: var(--lc-touch);');
+      expect(link).toContain('padding: 0 var(--lc-header-nav-link-padding-x, var(--lc-space-3));');
     });
 
     it('gap from --lc-header-nav-gap (4 px), unchanged', () => {
-      expect(decls(css, '\n.lc-header__nav-list')).toContain('gap: 0 var(--lc-header-nav-gap, var(--spacing-1));');
+      expect(decls(css, '\n.lc-header__nav-list')).toContain('gap: 0 var(--lc-header-nav-gap, var(--lc-space-1));');
     });
 
     it('below 1024 px the nav row offset follows the link padding, so the first label lines up with the brand', () => {
       expect(decls(block('@media (max-width: 1023.98px) {'), '.lc-header--has-nav .lc-header__nav')).toBe(
-        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));',
+        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));',
       );
     });
   });

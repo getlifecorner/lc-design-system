@@ -22,8 +22,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 /**
- * 3.53 (request 074, finance-intelligence app-shell-prove-2026-11-29 row 1,
- * AC-17): the collapsed rail's label in the top layer (`popover="manual"`),
+ * 3.53 (AC-17): the collapsed rail's label in the top layer (`popover="manual"`),
  * created on the first hover or keyboard focus; and 072-n2 (AC-5): the CDK
  * focus-trap anchors without their -1 px margin in RTL. jsdom has no popover
  * API, so the tests that need the tip stub `showPopover` / `hidePopover`.
@@ -43,7 +42,7 @@ describe('lc-sidenav — rail tip in the top layer (3.53, request 074)', () => {
   function render(collapsed = true): void {
     TestBed.configureTestingModule({ imports: [SidenavComponent], providers: [provideRouter([]), provideHttpClient(withXhr())] });
     fixture = TestBed.createComponent(SidenavComponent);
-    const inputs = { mode: 'docked', isOpen: true, width: '240px', items, collapsed, brandName: 'Finance Intelligence', brandToggle: true };
+    const inputs = { mode: 'docked', isOpen: true, width: '240px', items, collapsed, brandName: 'Farnholm', brandToggle: true };
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
@@ -174,7 +173,7 @@ describe('lc-sidenav — rail tip in the top layer (3.53, request 074)', () => {
     render();
     const brand = el.querySelector('.lc-sidenav__brand') as HTMLElement;
     over(brand);
-    expect(tip()?.textContent).toBe('Finance Intelligence');
+    expect(tip()?.textContent).toBe('Farnholm');
   });
 
   it('an item that opens (aria-expanded="true") hides it', async () => {
@@ -223,7 +222,7 @@ describe('lc-sidenav — rail tip in the top layer (3.53, request 074)', () => {
 
     it('the tip has the ::after look, fixed in the top layer, shown only while open', () => {
       expect(body('::ng-deep .lc-sidenav__rail-tip')).toBe(
-        'display: none; position: fixed; inset: auto; box-sizing: border-box; margin: 0; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 4px; background-color: var(--color-surface-raised); color: var(--color-text-primary); box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1)); font-size: 0.75rem; white-space: nowrap; max-inline-size: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis; transform: translateY(-50%); pointer-events: none;',
+        'display: none; position: fixed; inset: auto; box-sizing: border-box; margin: 0; padding: 4px 10px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-mark); background-color: var(--lc-surface); color: var(--lc-ink); font-size: var(--lc-font-size-xs); white-space: nowrap; max-inline-size: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis; transform: translateY(-50%); pointer-events: none;',
       );
       expect(body('::ng-deep .lc-sidenav__rail-tip:popover-open')).toBe('display: block;');
     });

@@ -8,7 +8,7 @@ import { NumberInputComponent, type NumberInputSize } from './number-input.compo
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.29 (request 046, regeln rows 3 and 4): `lc-number-input` `locale`,
+ * 3.29: `lc-number-input` `locale`,
  * `suffix`, `suffixAriaLabel` and `size` (design 046 D-3 … D-5, AC-13 … AC-18).
  */
 @Component({
@@ -81,7 +81,7 @@ describe('lc-number-input locale, suffix and size (3.29)', () => {
       expect(field().value).toBe('7,5');
       click('increment');
       expect(host.control.value).toBe(8);
-      expect(field().value).toBe('8');
+      expect(field().value).toBe('8,0');
       click('decrement');
       expect(field().value).toBe('7,5');
     });
@@ -89,7 +89,7 @@ describe('lc-number-input locale, suffix and size (3.29)', () => {
     it('de-DE: a typed point is taken as the decimal separator and shown as a comma', () => {
       create();
       type('7.5');
-      // 3.48 (request 068, 067-s2): the typed point shows as typed until blur
+      // The typed point shows as typed until blur
       // (the live rewrite is what turned „2.960“ into 2,96); canonical after it.
       expect(field().value).toBe('7.5');
       expect(host.control.value).toBe(7.5);
@@ -153,11 +153,11 @@ describe('lc-number-input locale, suffix and size (3.29)', () => {
       expect(field().value).toBe('7,');
       expect(host.control.value).toBe(7);
       blur();
-      expect(field().value).toBe('7');
+      expect(field().value).toBe('7,0');
       type('250,5');
       blur();
       expect(host.control.value).toBe(100);
-      expect(field().value).toBe('100');
+      expect(field().value).toBe('100,0');
     });
   });
 
@@ -236,38 +236,37 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
+  // 4.0: the frame has the height of lc-input, border included; the parts fill it.
   it.each([
-    ['xs', 'xs', '3rem'],
-    ['sm', 'sm', '3.5rem'],
-    ['lg', 'lg', '4.5rem'],
-  ])('%s: square steppers of the field height, the field %s wide', (size, token, width) => {
-    expect(rule(`.number-input--${size} .number-input__button`)).toMatch(
-      new RegExp(`width: var\\(--size-interactive-${token}-height\\);\\n\\s*height: var\\(--size-interactive-${token}-height\\);`),
-    );
-    // 3.43 (063 F3): the same width, now the fallback of the value-width hook.
+    ['xs', '3rem'],
+    ['sm', '3.5rem'],
+    ['lg', '4.5rem'],
+  ])('%s: the height of the size, a %s value box', (size, width) => {
+    expect(rule(`.number-input--${size}`)).toContain(`--_height: var(--lc-control-height-${size});`);
+    // The same width, now the fallback of the value-width hook.
     expect(rule(`.number-input--${size} .number-input__input`)).toContain(`width: var(--lc-number-input-value-width, ${width})`);
-    expect(css).toMatch(
-      new RegExp(`\\n\\.number-input--${size} \\.number-input__input,\\s*\\.number-input--${size} \\.number-input__suffix \\{\\n\\s*font-size: var\\(--size-interactive-${token}-font-size\\);`),
-    );
   });
 
-  // 4.0: the md height is the control height of the density (2.5rem without the global styles).
-  it('md: steppers as high as the md control, a 4rem field, no size class rule', () => {
-    expect(rule('.number-input__button')).toMatch(/width: var\(--size-interactive-md-height, 2\.5rem\);\n\s*height: var\(--size-interactive-md-height, 2\.5rem\);/);
+  it('md: the height of the md control, a 4rem field, no size class rule', () => {
+    expect(css).toMatch(/(^|\n)\.number-input \{\n\s*--_height: var\(--lc-control-height\);/);
+    expect(rule('.number-input__control')).toMatch(/box-sizing: border-box;\n\s*height: var\(--_height\);/);
     expect(rule('.number-input__input')).toMatch(/width: var\(--lc-number-input-value-width, 4rem\);\n\s*text-align: center;/);
     expect(css).not.toContain('.number-input--md');
   });
 
-  it('stretches the sized field to the stepper height, without block padding', () => {
-    expect(css).toMatch(
-      /\n\.number-input--xs \.number-input__input,\s*\.number-input--xs \.number-input__suffix,\s*\.number-input--sm \.number-input__input,\s*\.number-input--sm \.number-input__suffix,\s*\.number-input--lg \.number-input__input,\s*\.number-input--lg \.number-input__suffix \{\n\s*align-self: stretch;/,
-    );
-    expect(css).toMatch(/\.number-input--lg \.number-input__input \{\n\s*padding-block: 0;\n\}/);
+  it('steppers, value and unit fill the frame', () => {
+    for (const part of ['button', 'input', 'suffix']) expect(rule(`.number-input__${part}`)).toContain('align-self: stretch;');
+    expect(rule('.number-input__button')).toContain('width: var(--_height);');
+    expect(rule('.number-input__input')).toContain('padding: 0 0.25rem;');
+  });
+
+  it('to touch the frame is 2 px higher, so a stepper keeps 44 px', () => {
+    expect(css).toMatch(/@media \(max-width: 1023\.98px\), \(pointer: coarse\) \{\s*\.number-input__control \{\s*height: calc\(var\(--_height\) \+ 2px\);/);
   });
 
   it('puts the value at the end next to a unit in the secondary text colour', () => {
-    expect(rule('.number-input__suffix')).toMatch(/flex-shrink: 0;\n\s*padding-inline: 0\.25em var\(--spacing-2\);/);
-    expect(rule('.number-input__suffix')).toContain('color: var(--color-text-secondary)');
+    expect(rule('.number-input__suffix')).toMatch(/padding-inline: 0\.25em var\(--lc-space-2\);/);
+    expect(rule('.number-input__suffix')).toContain('color: var(--lc-ink-2)');
     expect(rule('.number-input__control:has(.number-input__suffix) .number-input__input')).toMatch(
       /text-align: end;\n\s*padding-inline-end: 0;/,
     );

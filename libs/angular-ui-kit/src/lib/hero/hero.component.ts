@@ -9,9 +9,8 @@ import {
 } from '@angular/core';
 
 /**
- * Band colour of `lc-hero`. `aurora` (since 3.55): radial teal glows over a
- * #0f3e47 → #082328 band, dark in both themes; with `variant="light"` a pastel
- * aurora. Every other colour is a 135° gradient from a dark to a lighter shade.
+ * Band colour of `lc-hero`. `primary` and `aurora` are computed from the brand colour;
+ * `aurora` adds two soft glows. The others are fixed hues.
  */
 export type HeroColor =
   | 'primary'
@@ -47,68 +46,37 @@ export type HeroHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 let nextHeroId = 0;
 
 /**
- * Hero component for prominent page headers with gradient backgrounds.
+ * Coloured band for the start of a page or a section: label, title, text and actions,
+ * with an optional visual beside them.
  *
- * Features:
- * - Color gradient variants (primary, secondary, success, warning, info, neutral, accent-orange, accent-purple, accent-violet, aurora)
- * - 3 visual variants: default (dark gradient), slim (compact banner), light (pastel gradient with dark text)
- * - Size options (sm, md, lg)
- * - Optional label text above the title
- * - Configurable border radius
- * - Content projection for body and footer sections
- * - Footer slot for metadata, stats, or CTAs
- * - Media slot (`[hero-media]`) for a visual: below the text on small screens,
- *   beside it from 1024 px
- * - Since 3.37: components in the default slot keep full opacity (no `opacity`
- *   on the slot), and badges in a hero take the light palette in both themes;
- *   `fill` takes the height of a stretching grid or flex row
- * - Since 3.38: label, title and body are white at full strength on every
- *   default band (4.58:1 or more); five bands are darker at their light end
- * - Content width `lg`: a full-bleed band whose text lines up with the page column
- * - `headingLevel` (since 3.36): the title as `h1`–`h6`, the same look at every level
- * - `focusTitle()` (since 3.36): moves focus to the title (`tabindex="-1"`, out
- *   of the Tab order) after an action replaced the stage (WCAG 2.4.3)
- * - Since 3.55: `color="aurora"` with an optional 56 px
- *   line `grid`, and `edge="curve"`: the next surface rises into the band as a
- *   wide arc (`--lc-hero-edge-color`, default `var(--color-background)`). CSS
- *   only, so prerendered HTML is right before JavaScript runs. The host keeps
- *   no `title` attribute (no browser tooltip).
- * - Buttons in the body and in `[hero-footer]` break inside a word instead of
- *   leaving the band at 200 % text on a phone (since 3.56): the hero sets
- *   `--lc-btn-overflow-wrap: anywhere` there. To opt out, set
- *   `--lc-btn-overflow-wrap: break-word` on your action row. A row that doesn't
- *   wrap and is too narrow for its labels now also lets a one-word button
- *   shrink with its neighbours at 100 % text; give action rows `flex-wrap:
- *   wrap`.
- * - Focus rings follow the surface a button sits on (since 3.59): on the band
- *   (body, `[hero-footer]`) every non-inverse variant gets the band's ink over
- *   a white gap; inside `[hero-media]`, `lc-card`, `lc-next-step-card` or an
- *   element marked `[hero-surface]` (your own card that paints its own surface)
- *   a two-tone ring (#111827 over white) that holds on any ground. Inverse
- *   variants keep their own ring. At rest nothing changes.
- * - Page-ink content on the band (since 3.59): outline, ghost and link buttons
- *   and the texts of `lc-input`, `lc-textarea`, `lc-select`, `lc-checkbox`,
- *   `lc-radio` and their groups (labels, legends, help, errors, counter, `*`)
- *   take the band's ink (white on the dark bands, neutral-800 on
- *   `variant="light"`; at least 4.58:1), as do checked boxes and radios and
- *   their focus rings; the fields and boxes the light palette, pressed buttons
- *   the light pressed look; not inside the surfaces above. `--lc-button-*`
- *   hooks still win. The `lc-select` panel and other controls (`lc-switch`,
- *   `lc-datepicker`, `lc-combobox` …) keep the page palette: give them a
- *   surface (`[hero-surface]`, `lc-card`) on a band.
- * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color`
- *   (`var(--color-background)`: the surface below the hero; set it to the next
- *   section's background when that isn't the page's).
+ * - The band is dark in both themes and computed from the brand colour (`color`), so
+ * white text reaches 4.5:1 on every brand colour. `variant="light"` is a pastel
+ * band with dark text.
+ * - Everything on the band reads the band's colours (`.lc-band`): `variant="primary"`
+ * is a white button, outline, ghost and link buttons are white, fields have white
+ * lines. `lc-card`, `lc-next-step-card` and elements with the class `lc-surface`
+ * keep the page's colours.
+ * - `[hero-media]`: a visual below the text on small screens and beside it from
+ * 1024 px. `[hero-footer]`: stats, metadata or actions.
+ * - `contentWidth="lg"`: a full-bleed band whose text lines up with the page column.
+ * - `color="aurora"` with `grid` and `edge="curve"` for the start of a website. CSS
+ * only, so prerendered HTML is right before JavaScript runs.
+ * - Buttons in the body and in `[hero-footer]` break inside a word at 200 % text on a
+ * phone (`--lc-btn-overflow-wrap: anywhere`): give a row of actions `flex-wrap:
+ * wrap`, or set `--lc-btn-overflow-wrap: break-word` on it to opt out.
+ * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color` (the page's
+ * sheet: set it to the next section's ground when that is another one),
+ * `--lc-band-color` (your own colour for the band).
  *
  * @example
  * ```html
  * <lc-hero label="MY APP" title="Welcome" color="primary" variant="slim">
- *   <p>Description text</p>
+ * <p>Description text</p>
  *   <div hero-footer>Status: Active</div>
  * </lc-hero>
  *
  * <lc-hero title="Everything in view" borderRadius="none" contentWidth="lg">
- *   <p>Description text</p>
+ * <p>Description text</p>
  *   <lc-card hero-media variant="elevated">…</lc-card>
  * </lc-hero>
  * ```
@@ -120,6 +88,9 @@ let nextHeroId = 0;
   styleUrls: ['./hero.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    '[class]': "'lc-hero--' + color()",
+    '[class.lc-band]': "variant() !== 'light'",
+    '[class.lc-theme-light]': "variant() === 'light'",
     '[class.lc-hero--fill]': 'fill()',
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
     // as a browser tooltip over the whole band.
@@ -129,6 +100,8 @@ let nextHeroId = 0;
 export class HeroComponent {
   /**
    * Small uppercase label displayed above the title.
+   
+   * @default undefined
    */
   label = input<string | undefined>(undefined);
 
@@ -177,7 +150,7 @@ export class HeroComponent {
   contentWidth = input<HeroContentWidth>('full');
 
   /**
-   * Element of the title (`h1`–`h6`), so the hero fits the page's outline
+   * Element of the title, so the hero fits the page's outline
    * (since 3.36). Only the element changes: size, weight, line height and
    * spacing are the same at every level, `size`, `variant` and breakpoint. Use
    * 2 under an `lc-page-header`, which holds the page's `h1`.
@@ -206,8 +179,8 @@ export class HeroComponent {
   /**
    * Shape of the bottom edge (since 3.55). `curve`: the next surface rises into
    * the band as a wide arc, drawn in `--lc-hero-edge-color` (default
-   * `var(--color-background)`; set it to the next section's background when
-   * that isn't the page's). The hero keeps its height and its content keeps its
+   * the page's sheet; set it to the next section's ground when that is
+   * another one). The hero keeps its height and its content keeps its
    * padding: the arc is the bottom padding less 8 px (8–56 px by size and
    * width). Best with `borderRadius="none"`. Flat in forced colours. CSS only,
    * so prerendered HTML has it.

@@ -12,10 +12,12 @@ import {
   viewChild,
   HostListener,
 } from '@angular/core';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 // ── Public types ─────────────────────────────────────────────────────────────
 
-export type DependencyNodeStatus = 'default' | 'active' | 'success' | 'warning' | 'error' | 'muted';
+/** Tone of a node; `muted` steps back behind the others. */
+export type DependencyNodeTone = Exclude<Tone, 'pending'> | 'muted';
 export type DependencyDirection = 'horizontal' | 'vertical';
 export type DependencyRelation = 'depends' | 'blocks' | 'references' | 'requires' | 'extends' | 'implements' | 'uses';
 
@@ -62,12 +64,12 @@ export interface DependencyNode {
   description?: string;
   /** Optional icon name */
   icon?: string;
-  /** Visual status / color */
-  status?: DependencyNodeStatus;
+  /** Tone of the node: ground, border and the mark in its details. @default 'neutral' */
+  tone?: DependencyNodeTone;
   /**
    * Category of the node (e.g. `Class`, `Table`, `Feature`). Colours the node via
    * the `typeColors` input and drives the type legend. Takes precedence over
-   * `status` for the fill; `status` still applies when no type colour resolves.
+   * `tone` for the fill; `tone` still applies when no type colour resolves.
    */
   type?: string;
   /**
@@ -95,7 +97,7 @@ interface LayoutNode {
   label: string;
   description?: string;
   icon?: string;
-  status: DependencyNodeStatus;
+  tone: DependencyNodeTone;
   type?: string;
   moreCount?: number;
   x: number;
@@ -375,17 +377,16 @@ function measureNodes(nodes: Iterable<DependencyNode>, measure: TextMeasure): No
 
 // Every relation ink reads 3:1 as a line and 4.5:1 as a label in both themes.
 // `depends` (also the layered layout's structural edges) uses the secondary
-// text ink: neutral-400 measured 2.53:1 in light. Status relations use the
-// status inks, `extends` the primary ink and `uses` the tertiary text, for the
-// same reason.
+// text ink, and the other relations use text inks as well, so every line has at
+// least 3:1.
 const RELATION_STYLES: Record<DependencyRelation, { color: string; dashed: boolean; label: string }> = {
-  depends:    { color: 'var(--color-text-secondary)', dashed: false, label: 'depends on' },
-  blocks:     { color: 'var(--color-on-error-subtle)', dashed: false, label: 'blocks' },
-  references: { color: 'var(--color-on-info-subtle)', dashed: true,  label: 'references' },
-  requires:   { color: 'var(--color-on-warning-subtle)', dashed: false, label: 'requires' },
-  extends:    { color: 'var(--color-on-primary-subtle)', dashed: true,  label: 'extends' },
-  implements: { color: 'var(--color-on-success-subtle)', dashed: true,  label: 'implements' },
-  uses:       { color: 'var(--color-text-tertiary)', dashed: true,  label: 'uses' },
+  depends:    { color: 'var(--lc-ink-2)', dashed: false, label: 'depends on' },
+  blocks:     { color: 'var(--lc-tone-danger)', dashed: false, label: 'blocks' },
+  references: { color: 'var(--lc-tone-info)', dashed: true,  label: 'references' },
+  requires:   { color: 'var(--lc-tone-warning)', dashed: false, label: 'requires' },
+  extends:    { color: 'var(--lc-on-selected)', dashed: true,  label: 'extends' },
+  implements: { color: 'var(--lc-tone-success)', dashed: true,  label: 'implements' },
+  uses:       { color: 'var(--lc-ink-3)', dashed: true,  label: 'uses' },
 };
 
 // ── Layout algorithm ─────────────────────────────────────────────────────────
@@ -466,7 +467,7 @@ function placeNode(
   const label = metrics.labels.get(source.id);
   return {
     id: source.id, label: source.label, description: source.description,
-    icon: source.icon, status: source.status || 'default',
+    icon: source.icon, tone: source.tone || 'neutral',
     type: source.type, moreCount: source.moreCount,
     x, y, width: metrics.width, height: metrics.height,
     lines: label?.lines ?? [source.label], truncated: label?.truncated ?? false,
@@ -498,7 +499,7 @@ function layoutTreeH(
       path: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`,
       labelX: mx, labelY: (sy + ty) / 2,
       // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
-      color: 'var(--color-field-border)', dashed: false, isCrossRef: false,
+      color: 'var(--lc-field-line)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
   }
@@ -532,7 +533,7 @@ function layoutTreeV(
       path: `M ${sx} ${sy} C ${sx} ${my}, ${tx} ${my}, ${tx} ${ty}`,
       labelX: (sx + tx) / 2, labelY: my,
       // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
-      color: 'var(--color-field-border)', dashed: false, isCrossRef: false,
+      color: 'var(--lc-field-line)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
   }
@@ -1346,7 +1347,7 @@ function layoutLayered(
       sourceId: edge.from, targetId: edge.to,
       path: geo.path, relation: edge.relation, label: edge.label,
       labelX: geo.labelX, labelY: geo.labelY, labelAnchor: geo.labelAnchor,
-      color: edge.structural ? 'var(--color-text-secondary)' : style.color,
+      color: edge.structural ? 'var(--lc-ink-2)' : style.color,
       dashed: edge.back || (!edge.structural && style.dashed),
       // Everything here is a real dependency, so nothing is dimmed as secondary
       // except the return edges — which the layering had to break to lay out.
@@ -1370,25 +1371,19 @@ function layoutLayered(
   };
 }
 
-// ── Status colors ────────────────────────────────────────────────────────────
+// ── Tones ────────────────────────────────────────────────────────────────────
 
-// Labels read from the theme's semantic ink, not from a `--color-<status>-700`.
-// Those resolve to dark ink in both themes (error-700 is #6b0909), which on the
-// dark theme's translucent tint over #14222e is dark-on-dark. The status is
-// carried by the border and tint; the label just has to be readable, and
-// --color-text-* is the one pair that flips with the theme. Borders are UI
-// boundaries and reach 3:1 on the surface: default and muted read the field
-// border, as the tree edges do (neutral-300 was 1.47:1 light, neutral-200
-// 1.23:1; now 4.83 light, 6.70 dark), active reads primary-600 (primary-400 was
-// 1.89:1 light; now 5.77, 10.80 dark). Muted stays apart by its fill and
-// tertiary label.
-const STATUS_COLORS: Record<DependencyNodeStatus, { bg: string; border: string; text: string }> = {
-  default: { bg: 'var(--color-neutral-50)', border: 'var(--color-field-border)', text: 'var(--color-text-primary)' },
-  active:  { bg: 'var(--color-primary-50)', border: 'var(--color-primary-600)', text: 'var(--color-text-primary)' },
-  success: { bg: 'var(--color-success-50, #f0fdf4)', border: 'var(--color-on-success-subtle)', text: 'var(--color-text-primary)' },
-  warning: { bg: 'var(--color-warning-50, #fffbeb)', border: 'var(--color-on-warning-subtle)', text: 'var(--color-text-primary)' },
-  error:   { bg: 'var(--color-error-50, #fef2f2)', border: 'var(--color-on-error-subtle)', text: 'var(--color-text-primary)' },
-  muted:   { bg: 'var(--color-neutral-100)', border: 'var(--color-field-border)', text: 'var(--color-text-tertiary)' },
+// The label is the page's ink on every ground; ground and border carry the
+// tone. A border reaches 3:1 on the surface.
+const toneColors = (tone: string) => ({ bg: `var(--lc-tone-${tone}-soft)`, border: `var(--lc-tone-${tone})`, text: 'var(--lc-ink)' });
+const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text: string }> = {
+  neutral: { bg: 'var(--lc-sunken)', border: 'var(--lc-field-line)', text: 'var(--lc-ink)' },
+  primary: { bg: 'var(--lc-selected)', border: 'var(--lc-mark)', text: 'var(--lc-ink)' },
+  success: toneColors('success'),
+  warning: toneColors('warning'),
+  danger: toneColors('danger'),
+  info: toneColors('info'),
+  muted: { bg: 'var(--lc-sunken)', border: 'var(--lc-field-line)', text: 'var(--lc-ink-3)' },
 };
 
 /** Parses `#rgb`, `#rrggbb`, `rgb()` and `rgba()`. Anything else → null. */
@@ -1411,14 +1406,14 @@ function parseRgb(color: string): [number, number, number] | null {
  * Ink that stays readable on an arbitrary caller-supplied `typeColors` value.
  *
  * No theme token can do this job: a type colour is chosen by the consumer, so it
- * may be light while the theme is dark (or the reverse). `--color-neutral-900`
+ * may be light while the theme is dark (or the reverse). `--lc-ink`
  * looks like "dark ink" but the dark theme inverts the neutral scale and resolves
  * it to #f9fafb — white label on a pale tile. Derive the ink from the colour's own
  * luminance instead, and fall back to the theme when it can't be parsed.
  */
 function readableInk(color: string): string {
   const rgb = parseRgb(color);
-  if (!rgb) return 'var(--color-text-primary)';
+  if (!rgb) return 'var(--lc-ink)';
   const [r, g, b] = rgb.map(c => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -1443,7 +1438,7 @@ function readableInk(color: string): string {
  * - Edge labels showing relationship type
  * - Dashed vs solid edges per relationship category
  * - Color-coded edges per relationship type
- * - Node status colors (default, active, success, warning, error, muted)
+ * - A tone per node (`tone`)
  * - Pan and zoom controls with mouse wheel support
  * - Fitting (`fitMode` / `autoFit`, `minNodeSize`) and a static, non-navigable
  *   mode (`interactive: false`)
@@ -1532,7 +1527,15 @@ export class DependencyViewerComponent {
    * specs of a plan, related only by `dependsOn`.
    */
   readonly root = input.required<DependencyNode | DependencyNode[]>();
+  /**
+   * Direction of the flow: `horizontal` (left to right) or `vertical` (top to bottom).
+   * @default 'horizontal'
+   */
   readonly direction = input<DependencyDirection>('horizontal');
+  /**
+   * Height of the viewer (any CSS length) until its content height is measured.
+   * @default '500px'
+   */
   readonly height = input('500px');
 
   /**
@@ -1547,10 +1550,23 @@ export class DependencyViewerComponent {
    *
    * Use `layered` for process, sequencing and impact views; `tree` for containment
    * hierarchies, where the nesting *is* the structure.
+   * @default 'tree'
    */
   readonly layout = input<DependencyLayout>('tree');
+  /**
+   * Show the zoom and fit toolbar.
+   * @default true
+   */
   readonly showToolbar = input(true);
+  /**
+   * Show the relation name on each edge.
+   * @default true
+   */
   readonly showEdgeLabels = input(true);
+  /**
+   * Stroke width of the edges in pixels.
+   * @default 1.5
+   */
   readonly edgeWidth = input(1.5);
 
   /**
@@ -1564,6 +1580,7 @@ export class DependencyViewerComponent {
    * Pair with `interactive: false` for a purely static display.
    *
    * Shorthand for `fitMode="contain"`, which supersedes it.
+   * @default false
    */
   readonly autoFit = input(false);
 
@@ -1576,6 +1593,7 @@ export class DependencyViewerComponent {
    * as tall as the graph needs, so the nodes keep a readable size and the *page*
    * scrolls; past `minNodeSize`, a graph wider than the frame scrolls sideways
    * inside it. Past roughly 20 nodes a process view generally wants `fit-width`.
+   * @default null
    */
   readonly fitMode = input<DependencyFitMode | null>(null);
 
@@ -1589,6 +1607,7 @@ export class DependencyViewerComponent {
    * need it), so e.g. `80` allows shrinking to half size. `200` keeps the 12 px
    * labels at 10 px or more whatever the node width (160–240 px): the phone
    * recipe is `fitMode="fit-width"` with `minNodeSize` 200.
+   * @default null
    */
   readonly minNodeSize = input<number | null>(null);
 
@@ -1605,6 +1624,7 @@ export class DependencyViewerComponent {
    * Viewport navigation: drag-to-pan, wheel-zoom and the toolbar's zoom buttons.
    * `false` freezes the viewport — node selection, expansion and collapse keep
    * working, so `nodeSelect` still fires in a static viewer.
+   * @default true
    */
   readonly interactive = input(true);
 
@@ -1612,37 +1632,68 @@ export class DependencyViewerComponent {
    * Node the viewport holds still across `root` updates. Defaults to the node the
    * user last selected, which keeps click-to-expand steady without any wiring.
    * Set it explicitly to anchor somewhere else (e.g. a deep-linked node).
+   * @default null
    */
   readonly anchorNodeId = input<string | null>(null);
 
-  /** Fill colour per `DependencyNode.type`, e.g. `{ Class: '#8ea475' }`. */
+  /**
+   * Fill colour per `DependencyNode.type`, e.g. `{ Class: '#8ea475' }`.
+   * @default {}
+   */
   readonly typeColors = input<Record<string, string>>({});
 
-  /** Relations to hide. Cross-reference edges of these types aren't rendered. */
+  /**
+   * Relations to hide. Cross-reference edges of these types aren't rendered.
+   * @default []
+   */
   readonly hiddenRelations = input<readonly DependencyRelation[]>([]);
 
-  /** Node types to hide, matched against `DependencyNode.type`. */
+  /**
+   * Node types to hide, matched against `DependencyNode.type`.
+   * @default []
+   */
   readonly hiddenTypes = input<readonly string[]>([]);
 
-  /** Tooltip and accessible name of the zoom-in button. */
+  /**
+   * Tooltip and accessible name of the zoom-in button.
+   * @default 'Zoom in'
+   */
   readonly zoomInLabel = input('Zoom in');
 
-  /** Tooltip and accessible name of the zoom-out button. */
+  /**
+   * Tooltip and accessible name of the zoom-out button.
+   * @default 'Zoom out'
+   */
   readonly zoomOutLabel = input('Zoom out');
 
-  /** Tooltip and accessible name of the reset-zoom button. */
+  /**
+   * Tooltip and accessible name of the reset-zoom button.
+   * @default 'Reset'
+   */
   readonly resetZoomLabel = input('Reset');
 
-  /** Prefix of the depth in the detail panel. */
+  /**
+   * Prefix of the depth in the detail panel.
+   * @default 'Depth:'
+   */
   readonly depthLabel = input('Depth:');
 
-  /** Prefix of the child count in the detail panel. */
+  /**
+   * Prefix of the child count in the detail panel.
+   * @default 'Children:'
+   */
   readonly childrenLabel = input('Children:');
 
-  /** Prefix of the dependency count in the detail panel. */
+  /**
+   * Prefix of the dependency count in the detail panel.
+   * @default 'Depends on:'
+   */
   readonly dependsOnLabel = input('Depends on:');
 
-  /** Heading of the dependency list in the detail panel. */
+  /**
+   * Heading of the dependency list in the detail panel.
+   * @default 'Dependencies:'
+   */
   readonly dependenciesLabel = input('Dependencies:');
 
   /** Fires when a node is selected (not on deselect), with the original node incl. `data`. */
@@ -2232,22 +2283,21 @@ export class DependencyViewerComponent {
     this.zoom.update(z => event.deltaY < 0 ? Math.min(z + 10, 300) : Math.max(z - 10, 25));
   }
 
-  // `type` is the category axis (Class/Table/Feature/…), `status` the semantic one
-  // (error/warning/…). A resolved type colour wins for the fill; everything else
-  // falls back to the status palette, so consumers that only use `status` are
-  // unaffected.
+  // `type` is the category (Class/Table/Feature/…), `tone` what the node says
+  // (danger/warning/…). A resolved type colour wins for the fill; everything else
+  // falls back to the tone.
   protected getNodeBg(node: LayoutNode): string {
     const typeColor = node.type ? this.typeColors()[node.type] : undefined;
-    return typeColor ?? STATUS_COLORS[node.status].bg;
+    return typeColor ?? TONE_COLORS[node.tone].bg;
   }
 
   protected getNodeBorder(node: LayoutNode): string {
     const typeColor = node.type ? this.typeColors()[node.type] : undefined;
-    return typeColor ?? STATUS_COLORS[node.status].border;
+    return typeColor ?? TONE_COLORS[node.tone].border;
   }
 
   protected getNodeText(node: LayoutNode): string {
     const typeColor = node.type ? this.typeColors()[node.type] : undefined;
-    return typeColor ? readableInk(typeColor) : STATUS_COLORS[node.status].text;
+    return typeColor ? readableInk(typeColor) : TONE_COLORS[node.tone].text;
   }
 }

@@ -37,7 +37,7 @@ the end slot pushes itself to the right edge — no manual \`lc-spacer\` needed.
 
 #### Density-awareness
 
-The toolbar reads \`--lc-density-gap-*\` and \`--lc-density-padding-*\` from the cascade.
+The toolbar reads \`--lc-gap-*\` and \`--lc-card-padding-*\` from the cascade.
 Wrapping any ancestor with \`data-density="compact|cosy|comfortable"\` automatically
 rescales gap and padding without changing the template.
 
@@ -187,7 +187,7 @@ export const WithMiddleContent: Story = {
         <strong slot="start">Users</strong>
         <input
           placeholder="Search users…"
-          style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid var(--color-border);border-radius:.375rem;"
+          style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid var(--lc-hairline);border-radius:.375rem;"
         />
         <lc-button slot="end" variant="secondary" size="sm">Filter</lc-button>
         <lc-button slot="end" variant="primary" size="sm">Add user</lc-button>
@@ -234,7 +234,7 @@ export const Sticky: Story = {
   },
   render: () => ({
     template: `
-      <div style="height:200px;overflow:auto;border:1px solid var(--color-border);border-radius:.5rem">
+      <div style="height:200px;overflow:auto;border:1px solid var(--lc-hairline);border-radius:.5rem">
         <lc-toolbar background="surface" border="bottom" [sticky]="true">
           <strong slot="start">Sticky toolbar</strong>
           <lc-button slot="end" variant="primary" size="sm">Action</lc-button>
@@ -290,21 +290,21 @@ export const DensityCascade: Story = {
   },
   render: () => ({
     template: `
-      <div data-density="compact" style="border:1px dashed var(--color-border);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
+      <div data-lc-density="compact" style="border:1px dashed var(--lc-hairline);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="compact" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Compact</strong>
           <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
-      <div data-density="cosy" style="border:1px dashed var(--color-border);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
+      <div data-lc-density="compact" style="border:1px dashed var(--lc-hairline);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="cosy" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Cosy</strong>
           <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
-      <div data-density="comfortable" style="border:1px dashed var(--color-border);padding:1rem;border-radius:.5rem">
+      <div data-lc-density="roomy" style="border:1px dashed var(--lc-hairline);padding:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="comfortable" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Comfortable</strong>
@@ -328,13 +328,13 @@ export const InsideCard: Story = {
   },
   render: () => ({
     template: `
-      <div style="border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-surface);overflow:hidden;max-width:560px">
+      <div style="border:1px solid var(--lc-hairline);border-radius:.5rem;background:var(--lc-surface);overflow:hidden;max-width:560px">
         <lc-toolbar background="surface" border="bottom">
           <strong slot="start">Project settings</strong>
           <lc-button slot="end" variant="ghost" size="sm" iconOnly="true" ariaLabel="More">⋯</lc-button>
         </lc-toolbar>
         <div style="padding:1rem">
-          <p style="margin:0;color:var(--color-text-secondary)">Card body content goes here.</p>
+          <p style="margin:0;color:var(--lc-ink-2)">Card body content goes here.</p>
         </div>
         <lc-toolbar background="muted" border="top">
           <lc-button slot="end" variant="secondary">Cancel</lc-button>
@@ -390,7 +390,7 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 0; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 0; display: flex; flex-direction: column; gap: 32px;">
         ${actionBars('de', '42 Einträge', ['Sortieren', 'Gruppieren', 'Filtern'], 'Abbrechen', 'Speichern')}
         ${actionBars('en', '42 items', ['Sort', 'Group', 'Filter'], 'Cancel', 'Save')}
       </div>
@@ -400,13 +400,13 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
 
 /** Since 3.61: a toolbar without inline padding under a page title, above cards. */
 const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: string, card: string) => `
-  <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--color-border);">
-    <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--color-text-primary);">${title}</h2>
+  <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--lc-hairline);">
+    <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--lc-ink);">${title}</h2>
     <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
       <lc-button slot="start" variant="secondary" size="sm">${filter}</lc-button>
       <lc-button slot="end" variant="primary" size="sm">${add}</lc-button>
     </lc-toolbar>
-    <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-secondary);">${card}</div>
+    <div style="padding: 16px; border: 1px solid var(--lc-hairline); border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink-2);">${card}</div>
   </section>`;
 
 export const FlushWithPageTitle: Story = {

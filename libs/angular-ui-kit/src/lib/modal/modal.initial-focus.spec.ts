@@ -5,7 +5,7 @@ import { CdkTrapFocus, InteractivityChecker } from '@angular/cdk/a11y';
 import { ModalComponent, type ModalPlacement } from './modal.component';
 
 /**
- * 3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1, AC-22):
+ * 3.53:
  * `initialFocus` names the element that gets the focus at open. The CDK
  * focus trap runs here (a checker that sees the buttons), so the default
  * initial focus is the × as in the browser.
@@ -36,7 +36,7 @@ class Host {
 const TABBABLE = 'button, input, [tabindex]';
 const q = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T;
 
-describe('ModalComponent — initialFocus (3.53, request 074)', () => {
+describe('ModalComponent — initialFocus', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
 

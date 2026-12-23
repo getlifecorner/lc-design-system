@@ -27,11 +27,11 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
   });
 
   // §11: the reach line moved to the base rule; the block keeps the size only.
-  it('under 67 px the label is 11 px', () => {
+  it('under 67 px the label is 11 px (the 2xs step)', () => {
     const at = css.indexOf(query);
     expect(at).toBeGreaterThan(-1);
     const block = css.slice(at, css.indexOf('}\n}', at) + 3);
-    expect(block).toMatch(/\.lc-bottom-nav__label \{\s*font-size: var\(--font-size-2xs, 0\.6875rem\);\s*\}\s*\}$/);
+    expect(block).toMatch(/\.lc-bottom-nav__label \{\s*font-size: var\(--lc-font-size-2xs\);\s*\}\s*\}$/);
     // One container rule, after the base label rule (same weight: it must come later to win).
     expect(css.split('@container').length - 1).toBe(1);
     expect(at).toBeGreaterThan(css.indexOf('\n.lc-bottom-nav__label {'));
@@ -43,7 +43,7 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
   it('the base label rule: 12 px, no reach at 100 %, 4 px gutter from 150 % (AS-31)', () => {
     const base = rule('.lc-bottom-nav__label');
     expect(base).toMatch(/--_reach: clamp\(-4px, 32px - 1\.5rem, 0px\);/);
-    expect(base).toMatch(/font-size: var\(--font-size-xs, 0\.75rem\);/);
+    expect(base).toMatch(/font-size: var\(--lc-font-size-xs\);/);
     expect(base).toMatch(/line-height: 1rem;/);
     expect(base).toMatch(/overflow-wrap: anywhere;\s*hyphens: auto;/);
   });

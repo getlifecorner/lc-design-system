@@ -44,7 +44,7 @@ class HostComponent {
   changes = 0;
 }
 
-/** Request 064 (3.44, usm-x row 11, AC-2): `lc-tabs mode="links"`. */
+/** Request 064(3.44, AC-2): `lc-tabs mode="links"`. */
 describe('lc-tabs links mode (3.44)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -205,7 +205,7 @@ describe('lc-tabs links mode (3.44)', () => {
       expect(selected).toBeGreaterThan(rest);
       expect(css.lastIndexOf('\n.lc-tabs--vertical .lc-tabs__tab--selected {')).toBe(selected);
       expect(rule('.lc-tabs--vertical .lc-tabs__tab')).toMatch(/^border-bottom: none; border-right: 2px solid transparent;/);
-      expect(rule('.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-right: 2px solid var(--color-primary-500);');
+      expect(rule('.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-right: 2px solid var(--lc-mark);');
       // After the selected rule, only the forced-colours block may set a right border
       // (3.45, 065 AC-46: and the container query that stacks vertical tabs below
       // 31rem, where the line moves to the inline start on purpose).
@@ -215,7 +215,7 @@ describe('lc-tabs links mode (3.44)', () => {
         .replace(/@media \(forced-colors: active\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
       expect(after).not.toMatch(/border-right/);
       // Horizontal: the underline is unchanged.
-      expect(css.slice(css.indexOf('\n.lc-tabs__tab--selected {'))).toMatch(/^\n\.lc-tabs__tab--selected \{[^}]*border-bottom-color: var\(--color-primary-500\);/);
+      expect(css.slice(css.indexOf('\n.lc-tabs__tab--selected {'))).toMatch(/^\n\.lc-tabs__tab--selected \{[^}]*border-bottom-color: var\(--lc-mark\);/);
     });
   });
 });

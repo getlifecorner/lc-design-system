@@ -30,7 +30,7 @@ Chronological event display for activity feeds, changelogs, and process tracking
 - Entry states (\`success | running | failed | pending\`) — marker colors from the
   semantic tokens; \`running\` pulses (respects \`prefers-reduced-motion\`)
 - Composable header line: title + mono suffix (\`titleMono\`) + badge
-  (\`badge\`/\`badgeVariant\`) + right-aligned meta (\`meta\`, or the \`lcTimelineMeta\`
+  (\`badge\`/\`badgeTone\`) + right-aligned meta (\`meta\`, or the \`lcTimelineMeta\`
   template for live values the app ticks itself)
 - Free content per entry below the header via \`lcTimelineContent\`
   (code blocks, prose, collapsible text, diffs)
@@ -84,11 +84,11 @@ export default meta;
 type Story = StoryObj<TimelineComponent>;
 
 const sampleItems = [
-  { title: 'Projekt erstellt', description: 'Mika Jansen hat das Repository angelegt und CI/CD eingerichtet.', timestamp: '1. Mai 2026', color: 'primary' as const },
-  { title: 'Design System v1.0', description: '25 Komponenten released.', timestamp: '3. Mai 2026', color: 'success' as const, icon: 'check' },
-  { title: 'Beta-Feedback', description: 'Nutzertests abgeschlossen, 12 Issues gemeldet.', timestamp: '4. Mai 2026', color: 'warning' as const, icon: 'exclamation-triangle' },
-  { title: 'Hotfix deployed', timestamp: '5. Mai 2026', color: 'error' as const },
-  { title: 'v1.1 Release', description: '5 neue Komponenten, alle Fixes integriert.', timestamp: '6. Mai 2026', color: 'success' as const, icon: 'rocket-launch' },
+  { title: 'Projekt erstellt', description: 'Mika Jansen hat das Repository angelegt und CI/CD eingerichtet.', timestamp: '1. Mai 2026', tone: 'primary' as const },
+  { title: 'Design System v1.0', description: '25 Komponenten released.', timestamp: '3. Mai 2026', tone: 'success' as const, icon: 'check' },
+  { title: 'Beta-Feedback', description: 'Nutzertests abgeschlossen, 12 Issues gemeldet.', timestamp: '4. Mai 2026', tone: 'warning' as const, icon: 'exclamation-triangle' },
+  { title: 'Hotfix deployed', timestamp: '5. Mai 2026', tone: 'danger' as const },
+  { title: 'v1.1 Release', description: '5 neue Komponenten, alle Fixes integriert.', timestamp: '6. Mai 2026', tone: 'success' as const, icon: 'rocket-launch' },
 ];
 
 export const Default: Story = {
@@ -102,10 +102,10 @@ export const Compact: Story = {
 export const Horizontal: Story = {
   args: {
     items: [
-      { title: 'Step 1', description: 'Kickoff', color: 'success' as const },
-      { title: 'Step 2', description: 'Development', color: 'success' as const },
-      { title: 'Step 3', description: 'Testing', color: 'primary' as const },
-      { title: 'Step 4', description: 'Release', color: 'neutral' as const },
+      { title: 'Step 1', description: 'Kickoff', tone: 'success' as const },
+      { title: 'Step 2', description: 'Development', tone: 'success' as const },
+      { title: 'Step 3', description: 'Testing', tone: 'primary' as const },
+      { title: 'Step 4', description: 'Release', tone: 'neutral' as const },
     ],
     orientation: 'horizontal',
   },
@@ -129,7 +129,7 @@ export const EntryStates: Story = {
       { title: 'Verarbeitung', state: 'success' as const, icon: 'check', meta: '8 s' },
       { title: 'Prüfung', state: 'running' as const, meta: 'läuft' },
       { title: 'Zusammenfassung', state: 'pending' as const },
-      { title: 'Veröffentlichung', state: 'failed' as const, icon: 'x-mark', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
+      { title: 'Veröffentlichung', state: 'failed' as const, icon: 'x-mark', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
     ],
   },
 };
@@ -159,7 +159,7 @@ export const Transcript: Story = {
           state: 'failed' as const,
           icon: 'x-mark',
           badge: 'Fehlgeschlagen',
-          badgeVariant: 'error' as const,
+          badgeTone: 'danger' as const,
           meta: '41 s',
           description: '2 von 118 Tests schlagen fehl.',
           command: 'npm test -- --ci --runInBand',
@@ -203,8 +203,8 @@ export const HeadingsAndTimes: Story = {
   args: {
     headingLevel: 3,
     items: [
-      { title: 'Aylin Demir ist beigetreten', timestamp: 'heute 18:05', datetime: '2026-10-12T18:05:00+02:00', color: 'success' as const },
-      { title: 'Einladung verschickt', timestamp: 'gestern, 20:30', datetime: '2026-10-11T20:30:00+02:00', color: 'primary' as const },
+      { title: 'Aylin Demir ist beigetreten', timestamp: 'heute 18:05', datetime: '2026-10-12T18:05:00+02:00', tone: 'success' as const },
+      { title: 'Einladung verschickt', timestamp: 'gestern, 20:30', datetime: '2026-10-11T20:30:00+02:00', tone: 'primary' as const },
     ],
   },
 };
@@ -221,18 +221,18 @@ export const Selectable: Story = {
     compact: false,
     headingLevel: 3,
     items: [
-      { id: 'h-1', title: 'Antrag eingereicht', description: 'Von Aylin Demir über das Kundenportal.', timestamp: '09:12', datetime: '2026-11-17T09:12:00+01:00', color: 'primary' as const },
-      { id: 'h-2', title: 'Leistungsverrechnungsschlüssel geändert', description: 'Kostenstelle 4711 von 30 % auf 45 % angehoben.', timestamp: '10:40', datetime: '2026-11-17T10:40:00+01:00', color: 'success' as const, icon: 'check' },
-      { id: 'h-3', title: '', ariaLabel: 'Automatische Prüfung', description: 'Keine Auffälligkeiten gefunden.', timestamp: '11:05', datetime: '2026-11-17T11:05:00+01:00', color: 'neutral' as const },
-      { id: 'h-4', title: 'Freigabe angefordert', timestamp: '14:30', datetime: '2026-11-17T14:30:00+01:00', color: 'warning' as const },
+      { id: 'h-1', title: 'Antrag eingereicht', description: 'Von Aylin Demir über das Kundenportal.', timestamp: '09:12', datetime: '2026-11-17T09:12:00+01:00', tone: 'primary' as const },
+      { id: 'h-2', title: 'Leistungsverrechnungsschlüssel geändert', description: 'Kostenstelle 4711 von 30 % auf 45 % angehoben.', timestamp: '10:40', datetime: '2026-11-17T10:40:00+01:00', tone: 'success' as const, icon: 'check' },
+      { id: 'h-3', title: '', ariaLabel: 'Automatische Prüfung', description: 'Keine Auffälligkeiten gefunden.', timestamp: '11:05', datetime: '2026-11-17T11:05:00+01:00', tone: 'neutral' as const },
+      { id: 'h-4', title: 'Freigabe angefordert', timestamp: '14:30', datetime: '2026-11-17T14:30:00+01:00', tone: 'warning' as const },
     ],
   },
 };
 
 const selectableItemsEn = [
   { id: 's-1', title: 'Request submitted', description: 'By Aylin Demir via the portal.', timestamp: '09:12' },
-  { id: 's-2', title: 'Allocation key changed', description: 'Cost centre 4711 from 30 % to 45 %.', timestamp: '10:40', color: 'success' as const },
-  { id: 's-3', title: 'Approval requested', timestamp: '14:30', color: 'warning' as const },
+  { id: 's-2', title: 'Allocation key changed', description: 'Cost centre 4711 from 30 % to 45 %.', timestamp: '10:40', tone: 'success' as const },
+  { id: 's-3', title: 'Approval requested', timestamp: '14:30', tone: 'warning' as const },
 ];
 
 /** Since 3.45: a compact selectable timeline (the box still ≥ 44 px). */
@@ -258,10 +258,10 @@ export const HorizontalGerman: Story = {
     orientation: 'horizontal',
     scrollLabel: 'Zeitleiste',
     items: [
-      { title: 'Antrag', description: 'Eingereicht', color: 'success' as const },
-      { title: 'Prüfung', description: 'Fachbereich', color: 'success' as const },
-      { title: 'Freigabe', description: 'Controlling', color: 'primary' as const },
-      { title: 'Auszahlung', description: 'Buchhaltung', color: 'neutral' as const },
+      { title: 'Antrag', description: 'Eingereicht', tone: 'success' as const },
+      { title: 'Prüfung', description: 'Fachbereich', tone: 'success' as const },
+      { title: 'Freigabe', description: 'Controlling', tone: 'primary' as const },
+      { title: 'Auszahlung', description: 'Buchhaltung', tone: 'neutral' as const },
     ],
   },
   parameters: {
@@ -355,7 +355,7 @@ export const FocusItemAfterShowMore: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: „Mehr anzeigen“ appends three entries; the page calls `focusItem(id)` right after changing `items`, and after the next render the first new entry's title (`h3` here, `headingLevel` 3) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3): no own Tab stop, read with its heading level, the 2 px `--color-primary-500` ring after a keyboard action. A number is an index; in a `selectable` timeline the item's button gets the focus and the Tab stop. An unknown id, an index out of range or an untitled plain item: nothing happens. The story presses „Mehr anzeigen“ with the keyboard on load.",
+          "Since 3.60: „Mehr anzeigen“ appends three entries; the page calls `focusItem(id)` right after changing `items`, and after the next render the first new entry's title (`h3` here, `headingLevel` 3) gets `tabindex=\"-1\"` and the focus (WCAG 2.4.3): no own Tab stop, read with its heading level, the 2 px `--lc-mark` ring after a keyboard action. A number is an index; in a `selectable` timeline the item's button gets the focus and the Tab stop. An unknown id, an index out of range or an untitled plain item: nothing happens. The story presses „Mehr anzeigen“ with the keyboard on load.",
       },
       source: { code: FOCUS_ITEM_SNIPPET, language: 'typescript' },
     },

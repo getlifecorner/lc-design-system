@@ -5,8 +5,8 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ModalComponent } from './modal.component';
 
-/** Request 064 (usm-x row 22): handled keys are marked handled (AC-17), `placement="top"` (AC-18). */
-describe('lc-modal keys and top placement (3.44)', () => {
+/** Request 064: handled keys are marked handled (AC-17), `placement="top"` (AC-18). */
+describe('lc-modal keys and top placement', () => {
   let fixture: ComponentFixture<ModalComponent>;
 
   beforeEach(() => {
@@ -91,11 +91,11 @@ describe('lc-modal keys and top placement (3.44)', () => {
     it('anchors the top at the hook (default 10dvh), never above safe area + 16 px; grows downward to 16 px above the edge', () => {
       const top = rule('.lc-modal--placement-top:not(.lc-modal--full)');
       expect(top).toContain(
-        '--_lc-modal-top: max(calc(env(safe-area-inset-top, 0px) + var(--spacing-4, 1rem)), var(--lc-modal-top-offset, 10dvh));',
+        '--_lc-modal-top: max(calc(env(safe-area-inset-top, 0px) + var(--lc-space-4)), var(--lc-modal-top-offset, 10dvh));',
       );
       expect(top).toContain('top: var(--_lc-modal-top);');
       expect(top).toContain('transform: translateX(-50%);');
-      expect(top).toContain('max-height: calc(100dvh - var(--_lc-modal-top) - var(--spacing-4, 1rem));');
+      expect(top).toContain('max-height: calc(100dvh - var(--_lc-modal-top) - var(--lc-space-4));');
     });
 
     it('drops the entrance animation under reduced motion', () => {

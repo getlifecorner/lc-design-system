@@ -6,7 +6,7 @@ import { ButtonLinkComponent } from '../button/button-link.component';
 import { ButtonComponent } from '../button/button.component';
 import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
-import { BadgeComponent, type BadgeVariant } from '../badge/badge.component';
+import { BadgeComponent, type BadgeTone } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ChipComponent } from '../chip/chip.component';
@@ -36,17 +36,17 @@ The Hero component creates a prominent page header with a gradient background.
 Use it at the top of pages to introduce content, highlight key information, or set visual context.
 
 **Key Features:**
-- 9 gradient color themes (primary, secondary, neutral, success, info, warning, accent-orange, accent-purple, accent-violet)
+- 10 band colours (aurora, primary, secondary, neutral, success, info, warning, accent-orange, accent-purple, accent-violet)
 - 3 visual variants: default (dark gradient), slim (compact banner), light (soft pastel with dark text)
 - 3 size variants (sm, md, lg) with mobile-first responsive padding and typography
 - Content projection for body text and a footer slot for metadata / stats
 - A media slot (\`[hero-media]\`) for a visual: below the text on small screens, beside it from 1024 px
 - \`contentWidth="lg"\`: a full-bleed band whose content sits on the 1024 px page column, so its text lines up with the page below
 - Configurable border radius
-- Since 3.36: \`headingLevel\` (\`h1\`–\`h6\`, the same look) and \`focusTitle()\`, which moves focus to the title after an action replaced the stage (see *Heading Level*, *Focus Title*); \`inverse-outline\` buttons beside \`inverse\` ones (see *Stage Actions*)
+- Since 3.36: \`headingLevel\` (\`h1\`–\`h6\`, the same look) and \`focusTitle()\`, which moves focus to the title after an action replaced the stage (see *Heading Level*, *Focus Title*); \`outline\` buttons beside \`primary\` ones (see *Stage Actions*)
 - Since 3.37: components in the default slot keep full opacity, and badges in a hero take the light palette in both themes (see *Badges in the Body*); \`fill\` takes the height of a stretching grid or flex row (see *Fill*)
-- Since 3.38: label, title and body are white at full strength on every default band, at least 4.58:1 at both ends (WCAG 1.4.3; before 1.93:1 for the label on warning). Five bands are darker at their light end: primary (#1f8092), secondary (secondary-600) and accent-orange (#b06024) by about one shade step; success (#46543b → #697957) and warning (#68481d → warning-dark) at both ends, so they look visibly darker (see *All Colors*). The light variant is unchanged
-- Since 3.55: \`color="aurora"\`, two brand-teal glows over a #0f3e47 → #082328 band, dark in both themes (white text 6.21:1 or more everywhere; a pastel aurora in the light variant); \`grid\` draws a decorative 56 px line grid on it; \`edge="curve"\` lets the next surface rise into the band as a wide arc in \`--lc-hero-edge-color\` (default \`var(--color-background)\`), inside the bottom padding, so the height stays. All CSS, right in prerendered HTML. The host keeps no \`title\` attribute, so a static \`title="…"\` shows no browser tooltip over the band (see *Aurora*, *Curved Edge*)
+- Since 3.38: label, title and body are white at full strength on every default band. Since 4.0 every band is computed from one colour (\`--lc-band-1\` → \`--lc-band-2\`), and white reads at least 7.73:1 at its lighter end (see *All Colors*)
+- Since 3.55: \`color="aurora"\`, two glows in the brand colour over a dark band, the same in both themes (white text 6.56:1 or more everywhere; a pastel aurora in the light variant); \`grid\` draws a decorative 56 px line grid on it; \`edge="curve"\` lets the next surface rise into the band as a wide arc in \`--lc-hero-edge-color\` (default \`var(--lc-sheet)\`), inside the bottom padding, so the height stays. All CSS, right in prerendered HTML. The host keeps no \`title\` attribute, so a static \`title="…"\` shows no browser tooltip over the band (see *Aurora*, *Curved Edge*)
         `,
       },
     },
@@ -74,7 +74,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
         'accent-violet',
         'aurora',
       ],
-      description: 'Gradient color theme. Since 3.55: `aurora`, radial teal glows over a #0f3e47 → #082328 band, dark in both themes',
+      description: 'Gradient color theme. Since 3.55: `aurora`, radial glows over the band colour, dark in both themes',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: {
@@ -125,7 +125,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
       control: 'inline-radio',
       options: ['straight', 'curve'],
       description:
-        'Since 3.55: shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--color-background)`). The hero keeps its height and its content its padding (the arc is the bottom padding less 8 px). Best with `borderRadius="none"`; flat in forced colours',
+        'Since 3.55: shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--lc-sheet)`). The hero keeps its height and its content its padding (the arc is the bottom padding less 8 px). Best with `borderRadius="none"`; flat in forced colours',
       table: { defaultValue: { summary: 'straight' } },
     },
   },
@@ -461,14 +461,14 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
     docs: {
       description: {
         story:
-          'Since 3.13: one link button in the default body of a page band, for a start page with one action. `<a lcButton variant="inverse" size="lg">` is a white pill with dark ink whose fill and white focus ring stay at 4.60:1 or more against the teal band (at its light end, #1f8092 since 3.38), with the label at 13.17:1 on the pill. The long German label wraps onto two lines at 360 px and stays on one from 1024 px; the link is 48.5 px high on one line. A flex row with `align-items: flex-start` keeps the link as wide as its label.',
+          'Since 3.13: one link button in the default body of a page band, for a start page with one action. `<a lcButton variant="primary" size="lg">` is a white button with dark text whose fill and white focus ring stay at 7.76:1 or more against the band, with the label at 12.23:1 on the button. The long German label wraps onto two lines at 360 px and stays on one from 1024 px; the link is 44 px high on one line. A flex row with `align-items: flex-start` keeps the link as wide as its label.',
       },
     },
   },
   argTypes: {
     linkLabel: {
       control: 'text',
-      description: 'Label of the inverse link button in the band body',
+      description: 'Label of the link button in the band body',
       table: { defaultValue: { summary: 'Frag jetzt deinen frühen Zugang dazu an' } },
     },
   },
@@ -483,7 +483,7 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
       <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [contentWidth]="contentWidth">
         <p style="margin: 0;">Shows you every day what matters, and why.</p>
         <div style="display: flex; align-items: flex-start; margin-top: 16px;">
-          <a lcButton variant="inverse" size="lg" href="#fruehzugang">{{ linkLabel }}</a>
+          <a lcButton variant="primary" size="lg" href="#fruehzugang">{{ linkLabel }}</a>
         </div>
         <div hero-media style="${mediaCardStyle}">
           <div style="${mediaRowStyle} width: 60%;"></div>
@@ -535,7 +535,7 @@ export const HeadingLevel: Story = {
   template: `
     <div lang="de">
       <lc-hero
-        [label]="released() ? 'Monatsstand Oktober 2026 · Fassung 1 freigegeben' : 'Monatsstand Oktober 2026 · Entwurf'"
+        [label]="released() ? 'Projektstand Oktober 2026 · Fassung 1 freigegeben' : 'Projektstand Oktober 2026 · Entwurf'"
         title="522.530,00 €"
         [color]="color()"
         size="sm"
@@ -544,9 +544,9 @@ export const HeadingLevel: Story = {
         <p style="margin: 0;">{{ released() ? 'Freigegeben am 07.11.2026 von Nora Castellan.' : 'Der Entwurf wartet auf die Freigabe.' }}</p>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
           @if (!released()) {
-            <lc-button variant="inverse" size="lg" (clicked)="release()">Freigeben</lc-button>
+            <lc-button variant="primary" size="lg" (clicked)="release()">Freigeben</lc-button>
           }
-          <lc-button variant="inverse-outline" size="lg">
+          <lc-button variant="outline" size="lg">
             <lc-icon slot="icon-before" name="info-circle" size="sm" [decorative]="true" />
             Herkunft
           </lc-button>
@@ -580,9 +580,9 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
   template: \`
     <lc-hero [label]="label()" title="522.530,00 €" [headingLevel]="2">
       @if (!released()) {
-        <lc-button variant="inverse" size="lg" (clicked)="release()">Freigeben</lc-button>
+        <lc-button variant="primary" size="lg" (clicked)="release()">Freigeben</lc-button>
       }
-      <lc-button variant="inverse-outline" size="lg">Herkunft</lc-button>
+      <lc-button variant="outline" size="lg">Herkunft</lc-button>
     </lc-hero>
   \`,
 })
@@ -591,7 +591,7 @@ export class MonthStageComponent {
   private readonly hero = viewChild.required(HeroComponent);
   protected readonly released = signal(false);
   protected readonly label = computed(() =>
-    this.released() ? 'Monatsstand Oktober 2026 · Fassung 1 freigegeben' : 'Monatsstand Oktober 2026 · Entwurf',
+    this.released() ? 'Projektstand Oktober 2026 · Fassung 1 freigegeben' : 'Projektstand Oktober 2026 · Entwurf',
   );
 
   protected release(): void {
@@ -608,7 +608,7 @@ export const FocusTitle: StoryObj<HeroComponent> = {
     docs: {
       description: {
         story:
-          'Since 3.36: „Freigeben“ releases the draft; the stage shows the new state and the button is gone. The page calls `afterNextRender(() => this.hero().focusTitle(), { injector })`: the title gets `tabindex="-1"` (it stays out of the Tab order) and the focus, so it doesn\'t fall back to the page (WCAG 2.4.3). With a `label`, the title is named „label title“ (`aria-labelledby`), so a screen reader reads „Monatsstand Oktober 2026 · Fassung 1 freigegeben 522.530,00 €“. The ring is two-tone, a white outline over a 2 px `#111827` band (at least 4.58:1 on every `color` since the 3.38 bands), shown after a keyboard action. Without the call nothing changes. In the story view „Freigeben“ is pressed with Enter on load.',
+          'Since 3.36: „Freigeben“ releases the draft; the stage shows the new state and the button is gone. The page calls `afterNextRender(() => this.hero().focusTitle(), { injector })`: the title gets `tabindex="-1"` (it stays out of the Tab order) and the focus, so it doesn\'t fall back to the page (WCAG 2.4.3). With a `label`, the title is named „label title“ (`aria-labelledby`), so a screen reader reads „Projektstand Oktober 2026 · Fassung 1 freigegeben 522.530,00 €“. The ring is white (at least 7.73:1 on every `color`), shown after a keyboard action. Without the call nothing changes. In the story view „Freigeben“ is pressed with Enter on load.',
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },
@@ -640,7 +640,7 @@ export const StageActions: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: the main action „Freigeben“ (`inverse`) and the quieter „Herkunft“ (`inverse-outline`) side by side on all nine bands, `size="lg"`: both 48.5 px high in one row, the outline clearly the quieter one. Its text keeps 9.3:1 or more and its border at least 4.58:1 on every band, and the white `inverse` pill stands out from every band at 4.58:1 or more (3.38 bands, buttons at full opacity). Last, the pair at `sm`, `md` and `lg`: the same height at every size.',
+          'Since 3.36: the main action „Freigeben“ (`variant="primary"`) and the quieter „Herkunft“ (`variant="outline"`) side by side on all nine bands, `size="lg"`: both in one row at the same height, the outline one quieter. On a band the primary is the band’s white button; the text keeps its contrast on every band (checked centrally).',
       },
     },
   },
@@ -650,10 +650,10 @@ export const StageActions: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (color of colors; track color) {
-          <lc-hero [label]="'Monatsstand · ' + color" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
+          <lc-hero [label]="'Projektstand · ' + color" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <lc-button variant="inverse" size="lg">Freigeben</lc-button>
-              <lc-button variant="inverse-outline" size="lg">
+              <lc-button variant="primary" size="lg">Freigeben</lc-button>
+              <lc-button variant="outline" size="lg">
                 <lc-icon slot="icon-before" name="info-circle" size="sm" [decorative]="true" />
                 Herkunft
               </lc-button>
@@ -663,16 +663,16 @@ export const StageActions: Story = {
         <lc-hero label="Größen" title="sm · md · lg" color="warning" size="sm" [headingLevel]="2">
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <lc-button variant="inverse" size="sm">Freigeben</lc-button>
-              <lc-button variant="inverse-outline" size="sm">Herkunft</lc-button>
+              <lc-button variant="primary" size="sm">Freigeben</lc-button>
+              <lc-button variant="outline" size="sm">Herkunft</lc-button>
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <lc-button variant="inverse" size="md">Freigeben</lc-button>
-              <lc-button variant="inverse-outline" size="md">Herkunft</lc-button>
+              <lc-button variant="primary" size="md">Freigeben</lc-button>
+              <lc-button variant="outline" size="md">Herkunft</lc-button>
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <lc-button variant="inverse" size="lg">Freigeben</lc-button>
-              <lc-button variant="inverse-outline" size="lg">Herkunft</lc-button>
+              <lc-button variant="primary" size="lg">Freigeben</lc-button>
+              <lc-button variant="outline" size="lg">Herkunft</lc-button>
             </div>
           </div>
         </lc-hero>
@@ -688,7 +688,7 @@ export const TextLinkOnEveryBand: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: the main action „Frühzugang anfragen“ (`inverse`) and the text link „So funktioniert\'s →“ (`inverse-ghost`, `size="lg"`) on the nine bands and the aurora, `variant="slim"`. The text link has no fill and no border; its white text reads at least 4.58:1 at rest (accent-purple is the lowest), 6.41 on hover and 7.62 pressed, 6.21 on the aurora. Hover and active add a tint and an underline; the focus ring is the inverse one. The same in both themes.',
+          'Since 3.56: the main action „Frühzugang anfragen“ (`variant="primary"`) and the text link „So funktioniert’s →“ (`variant="link"`, `size="lg"`) on the nine bands and the aurora, `variant="slim"`. The text link has no fill and no border and reads the band’s ink; hover and active add a tint and an underline. The same in both themes.',
       },
     },
   },
@@ -700,8 +700,8 @@ export const TextLinkOnEveryBand: Story = {
         @for (color of colors; track color) {
           <lc-hero [label]="names[color]" title="Mehr Grün fürs Dach." [color]="color" variant="slim" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <a lcButton variant="inverse" size="lg" [href]="'#fruehzugang-' + color">Frühzugang anfragen</a>
-              <a lcButton variant="inverse-ghost" size="lg" [href]="'#so-gehts-' + color">
+              <a lcButton variant="primary" size="lg" [href]="'#fruehzugang-' + color">Frühzugang anfragen</a>
+              <a lcButton variant="ghost" size="lg" [href]="'#so-gehts-' + color">
                 So funktioniert's
                 <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
               </a>
@@ -725,12 +725,12 @@ const BAND_NAMES_DE: Record<string, string> = {
   'accent-violet': 'Violett',
 };
 
-const BADGE_VARIANTS: [BadgeVariant, string][] = [
-  ['default', 'Neutral'],
+const BADGE_TONES: [BadgeTone, string][] = [
+  ['neutral', 'Neutral'],
   ['primary', 'Primär'],
   ['success', 'Erfolg'],
   ['warning', 'Warnung'],
-  ['error', 'Fehler'],
+  ['danger', 'Fehler'],
   ['info', 'Info'],
 ];
 
@@ -747,33 +747,33 @@ export const BadgesInTheBody: Story = {
     },
   },
   render: () => ({
-    props: { colors: STAGE_COLORS, variants: BADGE_VARIANTS, names: BAND_NAMES_DE },
+    props: { colors: STAGE_COLORS, variants: BADGE_TONES, names: BAND_NAMES_DE },
     moduleMetadata: { imports: [BadgeComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (color of colors; track color) {
-          <lc-hero [label]="'Monatsstand · ' + names[color]" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
+          <lc-hero [label]="'Projektstand · ' + names[color]" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
               <span>September 2026</span>
-              <lc-badge size="sm" variant="warning" [rounded]="true">Entwurf</lc-badge>
-              <lc-badge size="sm" variant="success" [rounded]="true">Freigegeben</lc-badge>
+              <lc-badge size="sm" tone="warning" [rounded]="true">Entwurf</lc-badge>
+              <lc-badge size="sm" tone="success" [rounded]="true">Freigegeben</lc-badge>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
               @for (v of variants; track v[0]) {
-                <lc-badge size="xs" [variant]="v[0]">{{ v[1] }}</lc-badge>
+                <lc-badge size="xs" [tone]="v[0]">{{ v[1] }}</lc-badge>
               }
             </div>
           </lc-hero>
         }
-        <lc-hero label="Monatsstand · Petrol hell" title="522.530,00 €" color="primary" variant="light" size="sm" [headingLevel]="2">
+        <lc-hero label="Projektstand · Petrol hell" title="522.530,00 €" color="primary" variant="light" size="sm" [headingLevel]="2">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
             <span>September 2026</span>
-            <lc-badge size="sm" variant="warning" [rounded]="true">Entwurf</lc-badge>
-            <lc-badge size="sm" variant="success" [rounded]="true">Freigegeben</lc-badge>
+            <lc-badge size="sm" tone="warning" [rounded]="true">Entwurf</lc-badge>
+            <lc-badge size="sm" tone="success" [rounded]="true">Freigegeben</lc-badge>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
             @for (v of variants; track v[0]) {
-              <lc-badge size="xs" [variant]="v[0]">{{ v[1] }}</lc-badge>
+              <lc-badge size="xs" [tone]="v[0]">{{ v[1] }}</lc-badge>
             }
           </div>
         </lc-hero>
@@ -870,7 +870,7 @@ export const Aurora: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `color="aurora"`, two brand-teal glows (primary-600 at the top end, primary-700 at the bottom start) over a #0f3e47 → #082328 band. The band does not follow the theme, so light and dark look the same. Every glow fades into `transparent`, so no point is lighter than #1a6a79: label, title, body, the body link and a quiet chip keep 6.21:1 or more (computed), the emphasis chip fills with the band\'s dark stop #0f3e47 (11.66:1). Pure CSS, no image file. Here `size="lg"`, `borderRadius="none"`, `contentWidth="lg"` and an `h1`, as on a start page.',
+          'Since 3.55: `color="aurora"`, two glows of the band colour over a band from the brand colour to a darker shade. The band is dark in both themes, so light and dark look the same, and the text on it reads the band’s roles (checked centrally). Pure CSS, no image file. Here `size="lg"`, `borderRadius="none"`, `contentWidth="lg"` and an `h1`, as on a start page.',
       },
     },
   },
@@ -890,7 +890,7 @@ export const AuroraGrid: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `grid` draws 1 px lines (white at 8 %) every 56 px, centred, on the band\'s `::before`: behind the content, no node in the accessibility tree, never a pointer target. A mask shows it at the top-end glow and fades it out towards the text; on a line at the lightest point white text keeps 5.20:1. It stays 56 px at any text size (decoration). Forced colours: no grid, a flat band.',
+          'Since 3.55: `grid` draws 1 px lines every 56 px, centred, on the band’s `::before`: behind the content, no node in the accessibility tree, never a pointer target. A mask shows it at the top-end glow and fades it out towards the text. It stays 56 px at any text size (decoration). Forced colours: no grid, a flat band.',
       },
     },
   },
@@ -964,7 +964,7 @@ export const AuroraLight: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `variant="light"` turns the aurora pastel (primary-200 and primary-100 glows over primary-50 → primary-100), so the variant\'s dark ink stays readable: title 10.78:1, body 5.40:1, label 4.72:1 at the darkest point. `grid` is set here and ignored: the light variant draws no grid.',
+          'Since 3.55: `variant="light"` turns the aurora pastel, tinted from the band colour, so the variant’s dark ink stays readable on it. `grid` is set here and ignored: the light variant draws no grid.',
       },
     },
   },
@@ -989,7 +989,7 @@ export const CurvedEdge: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `edge="curve"`. The page below rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--color-background)`, so it follows the theme). The arc is the bottom padding less 8 px deep (here `lg`: 32 / 40 / 56 px at 360 / 640 / 1024 px) and meets both bottom corners, so the hero keeps its height and the footer its padding; switch `edge` to compare. CSS only (a pseudo-element), right in prerendered HTML. Forced colours: a flat edge.',
+          'Since 3.55: `edge="curve"`. The page below rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--lc-sheet)`, so it follows the theme). The arc is the bottom padding less 8 px deep (here `lg`: 32 / 40 / 56 px at 360 / 640 / 1024 px) and meets both bottom corners, so the hero keeps its height and the footer its padding; switch `edge` to compare. CSS only (a pseudo-element), right in prerendered HTML. Forced colours: a flat edge.',
       },
     },
   },
@@ -1009,8 +1009,8 @@ export const CurvedEdge: Story = {
           <p style="margin: 0;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <div hero-footer>
             <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-              <lc-button variant="inverse" size="lg">Frühzugang anfragen</lc-button>
-              <lc-button variant="inverse" size="lg">So funktioniert’s</lc-button>
+              <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>
+              <lc-button variant="primary" size="lg">So funktioniert’s</lc-button>
             </div>
           </div>
         </lc-hero>
@@ -1034,7 +1034,7 @@ export const CurvedEdgeColors: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `edge="curve"` on all ten colours (`size="sm"`: 16 / 24 / 32 px deep), on a slim and on a light band. The arc is the page colour in both themes. The last hero sits on an `lc-section background="gray"` and sets `--lc-hero-edge-color: var(--color-neutral-50)`, the section\'s fill, so the arc matches the surface it rises from.',
+          'Since 3.55: `edge="curve"` on all ten colours (`size="sm"`: 16 / 24 / 32 px deep), on a slim and on a light band. The arc is the page colour in both themes. The last hero sits on an `lc-section background="sunken"` and sets `--lc-hero-edge-color: var(--lc-sunken)`, the section\'s fill, so the arc matches the surface it rises from.',
       },
     },
   },
@@ -1053,11 +1053,11 @@ export const CurvedEdgeColors: Story = {
         </lc-hero>
         <div>
           <lc-hero title="Light" color="aurora" variant="light" size="sm" borderRadius="none" edge="curve" [headingLevel]="2"
-            style="--lc-hero-edge-color: var(--color-neutral-50)">
+            style="--lc-hero-edge-color: var(--lc-sunken)">
             <p style="margin: 0;">Curved edge into a grey section</p>
           </lc-hero>
-          <lc-section background="gray" spacing="md">
-            <p style="margin: 0; padding: 0 20px;">lc-section background="gray"</p>
+          <lc-section background="sunken" spacing="md">
+            <p style="margin: 0; padding: 0 20px;">lc-section background="sunken"</p>
           </lc-section>
         </div>
       </div>`,
@@ -1076,7 +1076,7 @@ export const PrimaryActionFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.58.1: a focused `variant="primary"` button (`lc-button` and `a[lcButton]`) on an `lc-hero` band gets a ring that holds 3:1 against the band and the fill. The outline (2 px at a 2 px offset) takes the band ink, white on the dark bands and aurora, `neutral-800` on `variant="light"`; under it a 3 px white shadow fills the gap next to the pill. Computed minimums: white at least 4.58:1 on every dark band (aurora 6.21, 5.20 on a grid line), neutral-800 at least 10.57 on the pastels, the white gap 6.21 on the fill (9.13 hover, 13.17 active), the same in both themes; before it was primary-500, 1.05 to 2.03 on the bands and 1.42 on the fill. A focused loading button is opaque, as `inverse`. Forced colours: `Highlight`. Since 3.59 every other variant gets a ring that follows its surface: see *Focus Ring on Every Variant* and *Focus Ring on Surfaces*. In the story view the first CTA is focused with Tab on load; tab on to see the others.',
+          'Since 3.58.1: a focused `variant="primary"` button (`lc-button` and `a[lcButton]`) on an `lc-hero` band gets a ring that holds 3:1 against the band. The outline (2 px at a 2 px offset) is white on the dark bands and aurora (at least 6.56:1) and the brand colour on `variant="light"` (at least 4.70:1), the same in both themes. Forced colours: `Highlight`. Since 3.59 the ring of every other variant follows its surface: see *Focus Ring on Every Variant* and *Focus Ring on Surfaces*. In the story view the first CTA is focused with Tab on load; tab on to see the others.',
       },
     },
   },
@@ -1088,7 +1088,7 @@ export const PrimaryActionFocus: Story = {
           <p style="margin: 0 0 24px;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <a lcButton variant="primary" size="lg" href="#fruehzugang">Jetzt kostenlos den Frühzugang anfragen</a>
         </lc-hero>
-        <lc-hero title="Monatsstand Oktober 2026" color="primary" size="md" [headingLevel]="2">
+        <lc-hero title="Projektstand Oktober 2026" color="primary" size="md" [headingLevel]="2">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
             <lc-button variant="primary" size="sm">Speichern</lc-button>
             <lc-button variant="primary" size="md">Speichern</lc-button>
@@ -1123,13 +1123,13 @@ const EVERY_VARIANT_ROW = `
     <a lcButton variant="secondary" href="#sekundaer">Sekundär</a>
     <a lcButton variant="outline" href="#kontur">Kontur</a>
     <a lcButton variant="ghost" href="#ghost">Ghost</a>
-    <a lcButton variant="danger" href="#loeschen">Löschen</a>
-    <a lcButton variant="warning" href="#warnung">Warnung</a>
-    <a lcButton variant="info" href="#hinweis">Hinweis</a>
+    <a lcButton tone="danger" href="#loeschen">Löschen</a>
+    <a lcButton tone="warning" href="#warnung">Warnung</a>
+    <a lcButton tone="info" href="#hinweis">Hinweis</a>
     <a lcButton variant="link" href="#mehr">Mehr erfahren</a>
-    <a lcButton variant="inverse" href="#invers">Invers</a>
-    <a lcButton variant="inverse-outline" href="#invers-kontur">Invers Kontur</a>
-    <a lcButton variant="inverse-ghost" href="#invers-ghost">Invers Ghost</a>
+    <a lcButton variant="primary" href="#invers">Invers</a>
+    <a lcButton variant="outline" href="#invers-kontur">Invers Kontur</a>
+    <a lcButton variant="ghost" href="#invers-ghost">Invers Ghost</a>
     <lc-button variant="secondary">Speichern</lc-button>
   </div>`;
 
@@ -1141,7 +1141,7 @@ export const FocusRingOnEveryVariant: Story = {
     docs: {
       description: {
         story:
-          'Since 3.59: every button variant on an `lc-hero` band gets a focus ring that holds 3:1 against the band and its fill. On the band (body and `[hero-footer]`) the non-inverse variants take the 3.58.1 primary ring: the band ink as the outline (white on the dark bands and aurora, at least 4.58:1; `neutral-800` on `variant="light"`, at least 10.57) over a 3 px white gap (on the fills at least 4.61, secondary). `warning` (a light fill) gets a white outline over a 3 px #111827 gap (7.85 on the fill). The inverse variants keep their own ring. Forced colours: `Highlight`. Values floored, the same in both themes. Outline, ghost and link take the band\'s ink at rest (since 3.59; see *Text on the Band*); the inverse variants are made for the dark bands. In the story view the first button is focused with Tab on load; tab on to see the others.',
+          'Since 3.59: every button variant on an `lc-hero` band gets a focus ring in the focus role (`--lc-focus`) that holds 3:1 against the band and its fill. Outline, ghost and link take the band’s ink at rest (see *Text on the Band*). In the story view the first button is focused with Tab on load; tab on to see the others.',
       },
     },
   },
@@ -1169,7 +1169,7 @@ export const FocusRingOnSurfaces: Story = {
     docs: {
       description: {
         story:
-          'Since 3.59: the ring follows the surface a button sits on. Inside `[hero-media]`, `lc-card`, `lc-next-step-card` or an element you mark `[hero-surface]` (your own card that paints its own surface), every non-inverse variant gets a two-tone ring (WCAG C40): a #111827 outline over a 3 px white gap, 17.73:1 between the tones, so one of them holds on any ground: #111827 on a white card 17.73, white on the dark-theme card at least 15, white on the band at least 4.58 (a button directly in `[hero-media]`). Buttons in the body and `[hero-footer]` keep the band ring. In the story view the first button (on the white `[hero-surface]` card in the body, where 3.58.1 drew white on white) is focused with Tab on load; tab on to see the others.',
+          'Since 3.59: the ring follows the surface a button sits on. Inside `lc-card`, `lc-next-step-card` or an element with the class `lc-surface` (your own card that paints its own surface) the page\'s colours apply again, so the ring is `--lc-focus` of the page (6.30:1 light, 6.87:1 dark on a card). Buttons directly on the band, also in `[hero-media]` and `[hero-footer]`, have the white ring of the band. In the story view the first button (on the `lc-surface` card in the body) is focused with Tab on load; tab on to see the others.',
       },
     },
   },
@@ -1178,7 +1178,7 @@ export const FocusRingOnSurfaces: Story = {
     template: `
       <div lang="de">
         <lc-hero title="Ringe folgen der Fläche" label="FARNHOLM" color="accent-purple" size="md" borderRadius="none">
-          <div hero-surface style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: var(--color-surface); color: var(--color-text-primary); --lc-btn-overflow-wrap: anywhere;">
+          <div class="lc-surface" style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink); --lc-btn-overflow-wrap: anywhere;">
             <lc-button variant="primary">Übernehmen</lc-button>
             <lc-button variant="ghost">Später</lc-button>
           </div>
@@ -1187,7 +1187,7 @@ export const FocusRingOnSurfaces: Story = {
               <lc-button variant="primary">Direkt auf dem Band</lc-button>
               <lc-button variant="secondary">Sekundär</lc-button>
             </div>
-            <lc-card title="Monatsstand">
+            <lc-card title="Projektstand">
               <div style="display: flex; flex-wrap: wrap; gap: 12px;">
                 <lc-button variant="primary">Freigeben</lc-button>
                 <lc-button variant="outline">Prüfen</lc-button>
@@ -1273,7 +1273,7 @@ export const TextOnTheBand: Story = {
     docs: {
       description: {
         story:
-          "Since 3.59: content that uses the page's text colours takes the band's ink on an `lc-hero` band, in both themes. Outline buttons: ink border and text on the band's glass (8.17:1 on aurora, 13.30 on `variant=\"light\"`), on hover the inverted pill; ghost and link: the ink (6.21 on aurora, at least 4.58 on the dark bands, 12.03 on the pastels), ghost hover on the glass, link hover underlined; pressed outline and ghost: the light pressed look (7.85). `lc-input` on the band: label, helper, error and counter in the ink, the field in the light palette (fill at least 4.38:1 on the dark bands, border at least 3.48 on the pastels); the error keeps its red border. Before 3.59 these measured 1.00–2.85:1. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes: they paint their own surface. Your `--lc-button-*` hooks still win. Hover with the pointer to see the hover states.",
+          "Since 3.59: content that uses the page's text colours takes the band's ink on an `lc-hero` band, in both themes: outline, ghost and link buttons, and `lc-input` with its label, helper, error and counter. On the dark bands text is white (at least 7.73:1), the field is transparent with a light border (at least 4.32:1), and an error keeps its own colour. On `variant=\"light\"` the light palette applies, also on a dark page (text at least 5.76:1, field border at least 3.17:1). Inside `lc-card`, `lc-next-step-card` and an element with the class `lc-surface` (here the card in `[hero-footer]`) the page's colours apply. Your `--lc-button-*` hooks still win.",
       },
     },
   },
@@ -1322,7 +1322,7 @@ export const FieldsOnTheBand: Story = {
     docs: {
       description: {
         story:
-          "Since 3.59: `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` on an `lc-hero` band, in both themes, as `lc-input` (*Text on the Band*). Labels, legends, help, errors, the counter and the required `*` take the band's ink (4.60:1 on aurora, at least 4.58 on the dark bands, 10.57 on the pastels); the fields and boxes the light palette (fill `#fff` at least 4.58 on the dark bands, `lc-select` `#f9fafb` 4.38, border at least 3.48 on the pastels); a checked box or radio and the focus ring of a box or radio take the ink too (focus them with Tab). Before 3.59: 1.00–1.08:1 on the dark bands. An error keeps its message, `aria-invalid` and the red border of an unchecked box. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (here the card in `[hero-footer]`) nothing changes. Since 3.60 the `lc-select` panel takes the light palette too, and `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input` and `lc-search-input` follow the band: see *Controls on the Band*.",
+          "Since 3.59: `lc-textarea`, `lc-select`, `lc-checkbox`, `lc-radio`, `lc-checkbox-group` and `lc-radio-group` on an `lc-hero` band, in both themes, as `lc-input` (*Text on the Band*). Labels, legends, help, errors, the counter and the required `*` take the band's colours (help at least 6.77:1 on the dark bands, 5.76 on the pastels), the fields and boxes a border of at least 3:1. A checked box or radio is white with the band's dark colour as its mark. Inside `lc-card`, `lc-next-step-card` and an element with the class `lc-surface` (here the card in `[hero-footer]`) the page's colours apply. The `lc-select` panel opens outside the hero and looks like every panel of the page.",
       },
     },
   },
@@ -1371,7 +1371,7 @@ export const ControlsOnTheBand: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the `lc-select` panel on an `lc-hero` band, as the 3.59 fields (*Fields on the Band*). The fields take the light palette, labels, help, errors and the combobox `*` the band's ink (at least 4.58:1 on the dark bands, 10.57 on the pastels). The switch's track gets a 1 px inset ring in the ink (before: the off track 1.08:1 on the pastel band, the checked one 1.88 on aurora) and its focus ring takes the ink. The select, combobox and datepicker panels open outside the hero and take the light palette too (`lc-panel-on-band`), so field and panel are one surface. Inside `[hero-media]`, `[hero-surface]`, `lc-card` and `lc-next-step-card` (the card in `[hero-footer]`) nothing changes.",
+          "Since 3.60: `lc-switch`, `lc-datepicker`, `lc-combobox`, `lc-number-input`, `lc-search-input` and the `lc-select` panel on an `lc-hero` band, as the 3.59 fields (*Fields on the Band*). Labels, help, errors, the combobox `*`, the switch's track and the focus rings take the band's colours. The select, combobox and datepicker panels open outside the hero and look like every panel of the page, light or dark. Inside `lc-card`, `lc-next-step-card` and an element with the class `lc-surface` (the card in `[hero-footer]`) the page's colours apply.",
       },
     },
   },

@@ -28,7 +28,7 @@ const meta: Meta<EmptyStateComponent> = {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
       description:
-        "Since 3.15: how the icon is drawn. `'neutral'`: the bare icon (40 px, `--color-text-tertiary`). `'primary'`: a 24 px icon in a 48 px circle (`--color-primary-100`, icon `--color-primary-700`; 7.85:1 light, 9.68:1 dark). Decorative in both",
+        "How the icon is drawn. `'neutral'`: the bare icon (40 px, `--lc-ink-3`). `'primary'`: a 24 px icon in a 48 px circle (`--lc-selected`, icon `--lc-mark-hover`; 7.59:1 light, 6.42:1 dark). Decorative in both",
       table: { defaultValue: { summary: "'neutral'" } },
     },
     messageSize: {
@@ -109,13 +109,13 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 24px;">
-        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Small" message="Compact empty state" icon="inbox" size="sm"></lc-empty-state>
         </div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Medium" message="Default empty state" icon="inbox" size="md"></lc-empty-state>
         </div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
           <lc-empty-state heading="Large" message="Prominent empty state" icon="inbox" size="lg"></lc-empty-state>
         </div>
       </div>`,
@@ -126,7 +126,7 @@ export const InCard: Story = {
   name: 'Inside a Card (Composition)',
   render: () => ({
     template: `
-      <div style="max-width: 400px; border: 1px solid var(--color-border); border-radius: 12px; padding: 32px;">
+      <div style="max-width: 400px; border: 1px solid var(--lc-hairline); border-radius: 12px; padding: 32px;">
         <lc-empty-state
           heading="No activity yet"
           message="Once your team starts working, activity will appear here."
@@ -147,7 +147,7 @@ export const PrimaryTone: Story = {
     docs: {
       description: {
         story:
-          "`iconTone` `'neutral'` (left, the default) and the control's value (right, `'primary'`: a 24 px icon in a 48 px `--color-primary-100` circle, icon `--color-primary-700`) at `size` sm, md and lg. The circle is `aria-hidden`; the icon is decorative in both tones. `messageSize` applies to the right column.",
+          "`iconTone` `'neutral'` (left, the default) and the control's value (right, `'primary'`: a 24 px icon in a 48 px `--lc-selected` circle, icon `--lc-mark-hover`) at `size` sm, md and lg. The circle is `aria-hidden`; the icon is decorative in both tones. `messageSize` applies to the right column.",
       },
     },
   },
@@ -155,12 +155,12 @@ export const PrimaryTone: Story = {
     props: args,
     template: `
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 880px;">
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" /></div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" /></div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" /></div>
-        <div style="border: 1px solid var(--color-border); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
       </div>`,
   }),
 };
@@ -244,7 +244,7 @@ export const StatePageLargeText: StoryObj<EmptyStateComponent & { textSize: Stor
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 1rem; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 1rem; display: flex; flex-direction: column; gap: 32px;">
         ${largeTextState(
           'de',
           'Zugriffsberechtigungsverwaltung',

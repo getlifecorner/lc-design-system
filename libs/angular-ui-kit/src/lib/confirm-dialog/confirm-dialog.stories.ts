@@ -3,7 +3,7 @@ import { userEvent } from 'storybook/test';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 const meta: Meta<ConfirmDialogComponent> = {
-  title: 'Feedback/ConfirmDialog',
+  title: 'Feedback/Confirm Dialog',
   component: ConfirmDialogComponent,
   parameters: {
     docs: {
@@ -15,15 +15,15 @@ warning variants, plus optional text-matching confirmation.
 
 Also available as an imperative service: \`ConfirmService.confirm()\`.
 
-**3.3:** the dialog is named by its title; \`closeAriaLabel\` translates the close button;
+the dialog is named by its title; \`closeAriaLabel\` translates the close button;
 \`[slot='preview']\` shows what the action affects; \`confirmLoading\` keeps the dialog open with a
-busy confirm button; \`buttonSize="lg"\` gives 48.5 px buttons; \`placement="auto"\` makes it a
+busy confirm button; \`buttonSize="lg"\` gives 44 px buttons (52 px roomy); \`placement="auto"\` makes it a
 bottom sheet below 640 px.
 
-**3.34:** \`returnFocusTo\` (and \`ConfirmOptions.returnFocusTo\`) gives the focus back to the trigger after
+\`returnFocusTo\` (and \`ConfirmOptions.returnFocusTo\`) gives the focus back to the trigger after
 confirm, cancel, Escape and ×, also in WebKit, where a tap does not focus a button.
 
-**3.53:** \`initialFocus\` (and \`ConfirmOptions.initialFocus\`) starts the focus on \`cancel\` or \`confirm\`
+\`initialFocus\` (and \`ConfirmOptions.initialFocus\`) starts the focus on \`cancel\` or \`confirm\`
 instead of the × (see *Initial Focus on Cancel (DE)*).
         `,
       },
@@ -31,9 +31,9 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
     },
   },
   argTypes: {
-    variant: {
+    tone: {
       control: 'select',
-      options: ['default', 'destructive', 'warning'],
+      options: ['primary', 'danger', 'warning'],
     },
     closeAriaLabel: {
       control: 'text',
@@ -48,7 +48,7 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
     buttonSize: {
       control: 'inline-radio',
       options: ['sm', 'md', 'lg'],
-      description: 'Since 3.3: size of both buttons — `lg` (48.5 px) meets the 44 px touch target.',
+      description: 'Since 3.3: size of both buttons — `md` (36 px) or `lg` (44 px); to touch both are at least 44 px.',
       table: { defaultValue: { summary: 'md' } },
     },
     placement: {
@@ -77,14 +77,14 @@ export default meta;
 type Story = StoryObj<ConfirmDialogComponent>;
 
 export const Default: Story = {
-  args: { open: false, title: 'Confirm Action', message: 'Are you sure you want to proceed?', variant: 'default' },
+  args: { open: false, title: 'Confirm Action', message: 'Are you sure you want to proceed?', tone: 'primary' },
   render: (args) => ({
     props: { ...args, isOpen: false },
     template: `
       <lc-button variant="primary" (click)="isOpen = true">Open Confirm</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        [variant]="variant"
+        [tone]="variant"
         [title]="title"
         [message]="message"
         (confirmed)="isOpen = false"
@@ -94,14 +94,14 @@ export const Default: Story = {
 };
 
 export const Destructive: Story = {
-  args: { open: false, title: 'Delete Project?', message: 'This will permanently delete the project and all associated data. This action cannot be undone.', variant: 'destructive' },
+  args: { open: false, title: 'Delete Project?', message: 'This will permanently delete the project and all associated data. This action cannot be undone.', tone: 'danger' },
   render: (args) => ({
     props: { ...args, isOpen: false },
     template: `
-      <lc-button variant="danger" (click)="isOpen = true">Delete Project...</lc-button>
+      <lc-button tone="danger" (click)="isOpen = true">Delete Project...</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        variant="destructive"
+        tone="danger"
         [title]="title"
         [message]="message"
         confirmLabel="Delete Forever"
@@ -115,14 +115,14 @@ export const Destructive: Story = {
 };
 
 export const Warning: Story = {
-  args: { open: false, title: 'Unsaved Changes', message: 'You have unsaved changes. Leaving this page will discard them.', variant: 'warning' },
+  args: { open: false, title: 'Unsaved Changes', message: 'You have unsaved changes. Leaving this page will discard them.', tone: 'warning' },
   render: (args) => ({
     props: { ...args, isOpen: false },
     template: `
       <lc-button variant="outline" (click)="isOpen = true">Leave Page</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        variant="warning"
+        tone="warning"
         [title]="title"
         [message]="message"
         confirmLabel="Discard"
@@ -137,14 +137,14 @@ export const Warning: Story = {
 };
 
 export const WithTextConfirmation: Story = {
-  args: { open: false, title: 'Delete "my-project"?', message: 'This will permanently delete the project.', variant: 'destructive' },
+  args: { open: false, title: 'Delete "my-project"?', message: 'This will permanently delete the project.', tone: 'danger' },
   render: (args) => ({
     props: { ...args, isOpen: false },
     template: `
-      <lc-button variant="danger" (click)="isOpen = true">Delete with confirmation...</lc-button>
+      <lc-button tone="danger" (click)="isOpen = true">Delete with confirmation...</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        variant="destructive"
+        tone="danger"
         [title]="title"
         [message]="message"
         confirmLabel="Delete"
@@ -165,7 +165,7 @@ export const RealUse: Story = {
     open: false,
     title: 'Passkey entfernen?',
     message: 'Du meldest dich danach mit einem anderen Passkey an.',
-    variant: 'destructive',
+    tone: 'danger',
     closeAriaLabel: 'Schließen',
     buttonSize: 'lg',
     placement: 'auto',
@@ -176,7 +176,7 @@ export const RealUse: Story = {
       <lc-button variant="primary" (click)="isOpen = true; busy = false">Open Confirm</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        [variant]="variant"
+        [tone]="variant"
         [title]="title"
         [message]="message"
         [closeAriaLabel]="closeAriaLabel"
@@ -203,7 +203,7 @@ export const ReturnFocusTo: Story = {
     docs: {
       description: {
         story:
-          'Since 3.34: the trigger is passed as `returnFocusTo`, so after „Löschen“, „Abbrechen“, Escape or Schließen the focus is on „Fassung löschen“ again, also in WebKit, where a tap does not focus a button. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the dialog hands the focus to the `<button>` inside it. A bottom sheet below 640 px (`placement="auto"`) with 48.5 px buttons.',
+          'Since 3.34: the trigger is passed as `returnFocusTo`, so after „Löschen“, „Abbrechen“, Escape or Schließen the focus is on „Fassung löschen“ again, also in WebKit, where a tap does not focus a button. The trigger is the `<lc-button>` host (`$event.currentTarget` of its click); the dialog hands the focus to the `<button>` inside it. A bottom sheet below 640 px (`placement="auto"`) with large buttons.',
       },
       story: { inline: false, height: '360px' },
     },
@@ -211,11 +211,11 @@ export const ReturnFocusTo: Story = {
   render: () => ({
     props: { deleteOpen: false, deleteTrigger: null },
     template: `
-      <lc-button lang="de" variant="danger" (click)="deleteTrigger = $any($event.currentTarget); deleteOpen = true">Fassung löschen</lc-button>
+      <lc-button lang="de" tone="danger" (click)="deleteTrigger = $any($event.currentTarget); deleteOpen = true">Fassung löschen</lc-button>
       <lc-confirm-dialog
         lang="de"
         [open]="deleteOpen"
-        variant="destructive"
+        tone="danger"
         title="Fassung löschen?"
         message="August 2026 · Fassung 1 wird für alle gelöscht."
         confirmLabel="Löschen"
@@ -245,11 +245,11 @@ export const InitialFocusCancelDe: Story = {
   render: () => ({
     props: { open: false, trigger: null },
     template: `
-      <lc-button lang="de" variant="danger" (click)="trigger = $any($event.currentTarget); open = true">Zugriff entziehen</lc-button>
+      <lc-button lang="de" tone="danger" (click)="trigger = $any($event.currentTarget); open = true">Zugriff entziehen</lc-button>
       <lc-confirm-dialog
         lang="de"
         [open]="open"
-        variant="destructive"
+        tone="danger"
         title="Zugriff entziehen?"
         message="Marlene Lindqvist verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“."
         confirmLabel="Entziehen"

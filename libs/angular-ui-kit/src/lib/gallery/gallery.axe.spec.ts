@@ -4,11 +4,11 @@ import { GalleryComponent, GalleryItem } from './gallery.component';
 import { LABEL_IN_NAME as RULE, audit, computedName, installFakeCanvas, outcome, outcomeFor, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 015 (AS-33, AC-1, AC-2, AC-5 … AC-7): the thumbnails
+ * The thumbnails
  * (`role="button"`) under axe-core 4.14. A shown caption follows `alt` (or
  * `imageFallbackLabel` and the number), unless one contains the other.
  */
-describe('GalleryComponent — axe-core 4.14 (AS-33)', () => {
+describe('GalleryComponent — axe-core 4.14 ', () => {
   let fixture: ComponentFixture<GalleryComponent>;
   let restoreCanvas: () => void;
 
@@ -86,14 +86,14 @@ describe('GalleryComponent — axe-core 4.14 (AS-33)', () => {
     });
   });
 
-  it('keeps alt as the prefix (AC-5) and a long caption once (AC-6)', async () => {
+  it('keeps alt as the prefix and a long caption once ', async () => {
     const root = await render({ items: rows[3]?.items, showCaptions: true });
     const name = thumbs(root)[0]?.getAttribute('aria-label') ?? '';
     expect(name.startsWith('Foto 7, ')).toBe(true);
     expect(name.split(LONG_DE).length).toBe(2);
   });
 
-  it('keeps the 3.11.4 names without captions, and follows showCaptions in the same pass (AC-7)', async () => {
+  it('keeps the 3.11.4 names without captions, and follows showCaptions in the same pass ', async () => {
     const root = await render({ items: rows[0]?.items });
     expect(thumbs(root).map((t) => t.getAttribute('aria-label'))).toEqual(['Photo 1', 'Photo 2']);
     fixture.componentRef.setInput('showCaptions', true);
@@ -101,7 +101,7 @@ describe('GalleryComponent — axe-core 4.14 (AS-33)', () => {
     expect(thumbs(root).map((t) => t.getAttribute('aria-label'))).toEqual(['Photo 1, Sunset over the lake', 'Photo 2, Morning fog']);
   });
 
-  it('fails label-content-name-mismatch with the pre-3.11.5 name (negative control, AC-2)', async () => {
+  it('fails label-content-name-mismatch with the pre-3.11.5 name (negative control)', async () => {
     const root = await render({ items: rows[0]?.items, showCaptions: true });
     const first = thumbs(root)[0];
     if (!first) throw new Error('no thumbnail');

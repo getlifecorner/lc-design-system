@@ -60,6 +60,8 @@ export class PageLayoutComponent {
    * - `'screen'` (default): `100dvh` — fills the viewport. Use as the page root.
    * - `'parent'`: `100%` — fills its parent. Use when nested below an app shell;
    *   every ancestor must also carry the height down.
+   *
+   * @default 'screen'
    */
   fill = input<PageLayoutFill>('screen');
 
@@ -80,10 +82,15 @@ export class PageLayoutComponent {
    * example "Project details". With a name the body is a region; it is a
    * keyboard stop in either case, so that arrow keys scroll it.
    * @default undefined
+   *
+   * @default undefined
    */
   regionLabel = input<string | undefined>(undefined);
 
-  /** Add density-aware padding to the body. Off by default so embedded components keep their own padding. */
+  /**
+   * Add density-aware padding to the body. Off by default so embedded components keep their own padding.
+   * @default false
+   */
   padded = input<boolean>(false);
 
   /**
@@ -97,6 +104,8 @@ export class PageLayoutComponent {
    *
    * Override the width itself — globally or per subtree — via the
    * `--lc-content-max-width` custom property.
+   *
+   * @default 'capped'
    */
   contentWidth = input<PageLayoutContentWidth>('capped');
 

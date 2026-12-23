@@ -220,7 +220,7 @@ describe('NextStepCardComponent', () => {
     expect(title.getAttribute('aria-live')).toBe('polite');
   });
 
-  describe('3.3: soft variant, narrow layout, title tag, action size (TD-1, TD-2, LK-4, G-12)', () => {
+  describe('3.3: soft variant, narrow layout, title tag, action size (TD-1, TD-2)', () => {
     const actions = (): HTMLElement =>
       fixture.nativeElement.querySelector('.lc-next-step-card__actions');
 
@@ -331,7 +331,7 @@ describe('NextStepCardComponent', () => {
 
     it('switches to the narrow layout below 480 px of card width (TD-1)', () => {
       const narrow = block('@container lc-next-step-card (width < 30rem)');
-      // (a) icon beside the title, the rest full width. 3.11 (AS-32): a wrapping
+      // (a) icon beside the title, the rest full width. 3.11: a wrapping
       // flex row instead of the `auto minmax(0, 1fr)` grid (same boxes where the
       // title's longest word fits; see the AS-32 test below), so the full-width
       // items take a full flex line instead of the full grid row.
@@ -342,14 +342,14 @@ describe('NextStepCardComponent', () => {
       expect(narrow).toMatch(/\.lc-next-step-card__actions > \*[^{]*{[^}]*flex:\s*1 1 auto/);
       expect(narrow).toMatch(/lc-button > \.btn[^{]*{[^}]*width:\s*100%/);
       // (c) inline padding drops to padding-md
-      expect(narrow).toMatch(/padding:\s*var\(--lc-density-padding-md/);
+      expect(narrow).toMatch(/padding:\s*var\(--lc-card-padding/);
     });
 
-    // 3.11 (AS-32): at 360 px and 200 % text the grid gave the title 92 px, so
+    // 3.11: at 360 px and 200 % text the grid gave the title 92 px, so
     // "Nichts zu tun" broke inside "Nichts". In a wrapping row the title's
     // automatic minimum is its longest word: when that doesn't fit beside the
     // icon, the title moves below it and takes the full width.
-    it('moves the title below the icon instead of breaking a word (AS-32)', () => {
+    it('moves the title below the icon instead of breaking a word ', () => {
       const narrow = block('@container lc-next-step-card (width < 30rem)');
       expect(narrow).not.toMatch(/display:\s*grid/);
       expect(narrow).not.toMatch(/grid-(template-columns|column)/);
@@ -367,7 +367,7 @@ describe('NextStepCardComponent', () => {
       }
     });
 
-    it('keeps the wide layout untouched (AS-32 applies below 30rem only)', () => {
+    it('keeps the wide layout untouched ', () => {
       const wide = css.slice(0, css.indexOf('@container'));
       expect(wide).toMatch(/\.lc-next-step-card\s*{[^}]*display:\s*flex;[^}]*align-items:\s*flex-start;[^}]*flex-wrap:\s*wrap/);
       expect(wide).toMatch(/\.lc-next-step-card__body\s*{[^}]*flex:\s*1 1 16rem/);
@@ -388,18 +388,18 @@ describe('NextStepCardComponent', () => {
       const soft = css.slice(css.indexOf('.lc-next-step-card--soft {'));
       expect(soft).toMatch(/border:\s*0/);
       expect(soft).toMatch(/box-shadow:\s*none/);
-      expect(soft).toMatch(/border-radius:\s*1\.5rem/);
-      // The tokens of its own (soft fills, bubble) left the kit with the horizon.
+      expect(soft).toMatch(/border-radius:\s*var\(--lc-radius-card\)/);
+      // The soft card has tokens of its own, derived from the roles of the kit.
       expect(css).not.toMatch(/--color-(?:next-step-soft|bubble)/);
-      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--color-surface-sunken\)/);
-      expect(css).toMatch(/--lc-nsc-bubble:\s*var\(--color-surface\)/);
-      expect(css).toMatch(/--lc-nsc-ring:\s*var\(--color-border\)/);
-      expect(css).toMatch(/--lc-nsc-ink:\s*var\(--color-link\)/);
+      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--lc-sunken\)/);
+      expect(css).toMatch(/--lc-nsc-bubble:\s*var\(--lc-surface\)/);
+      expect(css).toMatch(/--lc-nsc-ring:\s*var\(--lc-hairline\)/);
+      expect(css).toMatch(/--lc-nsc-ink:\s*var\(--lc-mark\)/);
     });
 
-    it('uses radius 28 and the desktop geometry only for wide soft cards on desktop viewports', () => {
+    it('uses the card corner and the desktop geometry only for wide soft cards on desktop viewports', () => {
       const wide = block('@container lc-next-step-card (width >= 30rem)');
-      expect(wide).toMatch(/@media \(min-width: 64rem\)[\s\S]*border-radius:\s*1\.75rem/);
+      expect(wide).toMatch(/@media \(min-width: 64rem\)[\s\S]*border-radius:\s*var\(--lc-radius-card\)/);
       expect(wide).toMatch(/@media \(min-width: 90rem\)[\s\S]*padding:\s*2\.25rem 2\.5rem/);
     });
   });

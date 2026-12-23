@@ -8,7 +8,7 @@ import { NumberInputComponent, type NumberInputSize } from './number-input.compo
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.47 (request 067, kosten row 5, AC-N1 … N3): `showSteppers`. Without
+ * 3.47 (AC-N1 … N3): `showSteppers`. Without
  * steppers the field holds only the value box (and the unit); typing,
  * locale, unit, clamping, errors, forms and the arrow keys behave as with
  * steppers.
@@ -46,7 +46,7 @@ class HostComponent {
   readonly control = new FormControl<number | null>(2960);
 }
 
-describe('lc-number-input without steppers (3.47, request 067)', () => {
+describe('lc-number-input without steppers', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -92,7 +92,7 @@ describe('lc-number-input without steppers (3.47, request 067)', () => {
       expect(container().className).toBe('number-input number-input--lg number-input--no-steppers');
       const control = el().querySelector('.number-input__control') as HTMLElement;
       expect([...control.children].map((c) => c.className)).toEqual(['number-input__input', 'number-input__suffix']);
-      expect(field().value).toBe('2960');
+      expect(field().value).toBe('2960,00');
     });
 
     it('shows the German separator, keeps the model a number and clamps on blur', () => {
@@ -103,7 +103,7 @@ describe('lc-number-input without steppers (3.47, request 067)', () => {
       field().dispatchEvent(new Event('blur'));
       fixture.detectChanges();
       expect(host.control.value).toBe(2960);
-      expect(field().value).toBe('2960');
+      expect(field().value).toBe('2960,00');
       expect(host.control.touched).toBe(true);
     });
 
@@ -129,6 +129,10 @@ describe('lc-number-input without steppers (3.47, request 067)', () => {
       host.error.set(undefined);
       host.invalid.set(true);
       fixture.detectChanges();
+      // Next to [formControl], `invalid` shows once the control has been touched.
+      expect(field().getAttribute('aria-invalid')).toBeNull();
+      host.control.markAsTouched();
+      fixture.detectChanges();
       expect(field().getAttribute('aria-invalid')).toBe('true');
     });
 
@@ -150,7 +154,7 @@ describe('lc-number-input without steppers (3.47, request 067)', () => {
   });
 });
 
-describe('lc-number-input without steppers: styles (3.47, AC-N3)', () => {
+describe('lc-number-input without steppers: styles', () => {
   const css = compile(resolve(__dirname, 'number-input.component.scss')).css;
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
@@ -158,19 +162,15 @@ describe('lc-number-input without steppers: styles (3.47, AC-N3)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
-  // 4.0: the md height is the control height of the density (2.5rem without the global styles).
-  it('gives the value box the steppers’ height: the md control, no block padding', () => {
-    expect(rule('.number-input--no-steppers .number-input__input')).toMatch(/height: var\(--size-interactive-md-height, 2\.5rem\);\n\s*padding-block: 0;/);
-  });
-
-  it.each(['xs', 'sm', 'lg'])('%s: the size’s interactive height', (size) => {
-    expect(rule(`.number-input--no-steppers.number-input--${size} .number-input__input`)).toContain(
-      `height: var(--size-interactive-${size}-height);`,
-    );
+  // 4.0: the frame has the height, with and without steppers.
+  it('the height comes from the frame and the value box fills it', () => {
+    expect(css).not.toContain('--no-steppers');
+    expect(rule('.number-input__control')).toContain('height: var(--_height);');
+    expect(rule('.number-input__input')).toContain('align-self: stretch;');
   });
 
   it('keeps the field border and the value-width hook (no new width)', () => {
     expect(css.match(/var\(--lc-number-input-value-width, /g)).toHaveLength(4);
-    expect(rule('.number-input__control')).toContain('border: 1px solid var(--color-field-border)');
+    expect(rule('.number-input__control')).toContain('border: 1px solid var(--lc-field-line)');
   });
 });

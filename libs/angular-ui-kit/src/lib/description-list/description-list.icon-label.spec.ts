@@ -5,12 +5,12 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.62 (request 086, finance-intelligence fragen row 14): `iconLabel` names an
+ * 3.62: `iconLabel` names an
  * item's `icon`: `role="img"` and `aria-label` on the `lc-icon` host, which is
  * no longer `aria-hidden`; read before the value. Unset, empty or whitespace,
  * the DOM is 3.61's (attribute bindings only, no new comment anchor).
  */
-describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
+describe('DescriptionListComponent — iconLabel (3.62)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
   const LABEL = 'von der KI berechnet';
@@ -40,7 +40,7 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
       .replace(/root\d+/g, 'rootN');
   const item: DescriptionListItem = { term: 'Abweichung zum Plan', value: '+12.345,00 €', icon: 'calculator' };
 
-  it('AC-18: with icon and iconLabel, one role="img" named by the label before the value, nothing above it hidden', () => {
+  it('with icon and iconLabel, one role="img" named by the label before the value, nothing above it hidden', () => {
     render([{ ...item, iconLabel: LABEL }]);
     const imgs = Array.from(dd().querySelectorAll('[role="img"]'));
     expect(imgs).toHaveLength(1);
@@ -54,12 +54,12 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
     expect(icon.nextElementSibling?.textContent?.trim()).toBe('+12.345,00 €');
   });
 
-  it('AC-18: the label is trimmed', () => {
+  it('the label is trimmed', () => {
     render([{ ...item, iconLabel: `  ${LABEL} ` }]);
     expect(dd().querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(LABEL);
   });
 
-  it('AC-19: the dd and a clickable row\'s button read the label before the value', () => {
+  it('the dd and a clickable row\'s button read the label before the value', () => {
     installFakeCanvas();
     render([{ ...item, iconLabel: LABEL }]);
     // The dd's content as a name (a probe labelled by the dd).
@@ -73,7 +73,7 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
     expect(computedName(root, button).replace(/\s+/g, ' ').trim()).toBe(`Abweichung zum Plan ${LABEL} +12.345,00 €`);
   });
 
-  it('AC-20: unset, empty and whitespace render the same DOM, the icon hidden as in 3.61', () => {
+  it('unset, empty and whitespace render the same DOM, the icon hidden as in 3.61', () => {
     const unset = html(render([item]));
     const icon = root.querySelector('lc-icon.lc-dl__icon') as HTMLElement;
     // 3.61 attribute order (the static aria-hidden stays where it was; the
@@ -86,7 +86,7 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
     expect(html(render([{ ...item, iconLabel: undefined }]))).toBe(unset);
   });
 
-  it('AC-20: no element without icon, with statusTone or on a total with values', () => {
+  it('no element without icon, with statusTone or on a total with values', () => {
     for (const items of [
       [{ term: 'Kostenstelle', value: '4711', iconLabel: LABEL }],
       [{ ...item, statusTone: 'warning', iconLabel: LABEL }],
@@ -98,7 +98,7 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
     }
   });
 
-  it('AC-20: with a badge the labelled icon comes before the badge word; badgeIcon stays decorative', () => {
+  it('with a badge the labelled icon comes before the badge word; badgeIcon stays decorative', () => {
     render([{ term: 'Prognose Dezember', value: '48.000,00 €', icon: 'calculator', iconLabel: LABEL, badge: 'Schätzung', badgeIcon: 'sparkles' }]);
     const icon = dd().querySelector('[role="img"]') as HTMLElement;
     const badge = dd().querySelector('lc-badge') as HTMLElement;
@@ -107,7 +107,7 @@ describe('DescriptionListComponent — iconLabel (3.62, request 086)', () => {
     expect(badge.querySelector('[role="img"]')).toBeNull();
   });
 
-  it('AC-21: axe passes (role-img-alt), rows and stacked, clickable', async () => {
+  it('axe passes (role-img-alt), rows and stacked, clickable', async () => {
     installFakeCanvas();
     for (const inputs of [{}, { layout: 'stacked' }, { clickable: true }, { size: 'sm' }]) {
       render([{ ...item, iconLabel: LABEL }, { term: 'Ist-Kosten', value: '98.765,00 €', icon: 'calculator' }], inputs);

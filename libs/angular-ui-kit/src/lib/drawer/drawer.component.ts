@@ -20,11 +20,6 @@ import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-k
 
 export type DrawerPosition = 'left' | 'right';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
-/**
- * The panel's background (since 3.63): `gradient` (the surface gradient, as
- * before) or `plain` (only `--color-surface`).
- */
-export type DrawerSurface = 'gradient' | 'plain';
 
 /** Duration of the slide-out transition (see drawer.component.scss). */
 const CLOSE_ANIMATION_MS = 250;
@@ -48,11 +43,10 @@ const CLOSE_ANIMATION_MS = 250;
  *   `returnFocusTo` (since 3.35) names the element that gets the focus back
  *   after the drawer closed (WebKit doesn't focus a tapped button, so the one
  *   captured at open is `body`)
- * - Since 3.63: `surface="plain"` paints only `--color-surface` (no gradient),
- *   and the CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`,
+ * - The CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`,
  *   read on the header, so set it on the host or any ancestor) sets the head's
  *   inline padding; the `[drawer-header-end]` end padding and the × offset
- *   follow it. A tool window with a chat: `surface="plain"` and `16px`, with
+ *   follow it. A tool window with a chat: `16px`, with
  *   the chat's `--lc-chat-messages-pad-inline` at the same value.
  *
  * @example
@@ -103,14 +97,6 @@ export class DrawerComponent implements OnDestroy {
   readonly closeAriaLabel = input('Close drawer');
 
   /**
-   * The panel's background (since 3.63): `'plain'` paints only
-   * `--color-surface` (`background-image: none`), so a chat inside stands on
-   * the same ground; `'gradient'` keeps the surface gradient.
-   * @default 'gradient'
-   */
-  readonly surface = input<DrawerSurface>('gradient');
-
-  /**
    * Element that gets the focus back after the drawer closed (since 3.35),
    * instead of the one that had it at open. Set it to the trigger: WebKit
    * (Safari, every iOS browser) doesn't focus a tapped button, so the captured
@@ -143,9 +129,8 @@ export class DrawerComponent implements OnDestroy {
   });
 
   protected readonly panelClasses = computed(() => {
-    const cls = ['lc-drawer__panel', `lc-drawer__panel--${this.position()}`];
+    const cls = ['lc-drawer__panel', 'lc-surface', `lc-drawer__panel--${this.position()}`];
     if (this.open()) cls.push('lc-drawer__panel--open');
-    if (this.surface() === 'plain') cls.push('lc-drawer__panel--plain');
     return cls.join(' ');
   });
 

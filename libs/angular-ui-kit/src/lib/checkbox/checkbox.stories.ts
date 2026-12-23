@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
 
@@ -16,7 +19,7 @@ Supports validation, help text, and indeterminate state.
 - Label with optional help text
 - Error state with message
 - Required field marker
-- ControlValueAccessor for Angular forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
         `,
       },
     },
@@ -101,7 +104,7 @@ export const Readonly: Story = {
     docs: {
       description: {
         story:
-          'A value the person may see but not change (since 3.42): the box keeps full contrast (muted box, field border 4.63:1, check in the text colour), stays in the tab order and has `aria-readonly="true"`; click and Space change nothing.',
+          'A value the person may see but not change (since 3.42): the box keeps full contrast (muted box, field border 3.94:1 or more, check in the text colour), stays in the tab order and has `aria-readonly="true"`; click and Space change nothing.',
       },
     },
   },
@@ -125,17 +128,17 @@ export const ReadonlyAndDisabled: Story = {
     props: { size: args.size ?? 'md' },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-checkbox-group legend="Bearbeitbar" orientation="horizontal" [size]="size">
+        <lc-checkbox-group legend="Editable" orientation="horizontal" [size]="size">
           <lc-checkbox label="aus"></lc-checkbox>
           <lc-checkbox label="an" [checked]="true"></lc-checkbox>
           <lc-checkbox label="teilweise" [indeterminate]="true"></lc-checkbox>
         </lc-checkbox-group>
-        <lc-checkbox-group legend="Schreibgeschützt" orientation="horizontal" [size]="size">
+        <lc-checkbox-group legend="Read-only" orientation="horizontal" [size]="size">
           <lc-checkbox label="aus" [readonly]="true"></lc-checkbox>
           <lc-checkbox label="an" [readonly]="true" [checked]="true"></lc-checkbox>
           <lc-checkbox label="teilweise" [readonly]="true" [indeterminate]="true"></lc-checkbox>
         </lc-checkbox-group>
-        <lc-checkbox-group legend="Deaktiviert" orientation="horizontal" [size]="size">
+        <lc-checkbox-group legend="Disabled" orientation="horizontal" [size]="size">
           <lc-checkbox label="aus" [disabled]="true"></lc-checkbox>
           <lc-checkbox label="an" [disabled]="true" [checked]="true"></lc-checkbox>
           <lc-checkbox label="teilweise" [disabled]="true" [indeterminate]="true"></lc-checkbox>
@@ -211,4 +214,39 @@ export const ConsentForm: Story = {
         <lc-button variant="primary" [fullWidth]="true">Create Account</lc-button>
       </div>`,
   }),
+};
+
+/** Signal Forms: `[formField]` binds the value and `required`; the message shows once the user has left the field. */
+@Component({
+  selector: 'lc-story-checkbox-signal-form',
+  imports: [CheckboxComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 420px">
+      <lc-checkbox label="I accept the terms of service" [formField]="f.accepted" />
+      <lc-checkbox label="I want product updates" helpText="Optional. You can unsubscribe anytime." [formField]="f.updates" />
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Accepted: {{ model().accepted ? 'yes' : 'no' }}</p>
+    </div>
+  `,
+})
+class CheckboxSignalFormStoryComponent {
+  readonly model = signal({ accepted: false, updates: false });
+  readonly f = form(this.model, (p) => {
+    required(p.accepted, { message: 'Accept the terms to continue' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [CheckboxSignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `lc-checkbox` implements the Signal Forms checkbox control. The schema sets `required`, the field shows the message after the user has left it, and `[formControl]` and `[(ngModel)]` work on the same component.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-checkbox-signal-form />' }),
 };

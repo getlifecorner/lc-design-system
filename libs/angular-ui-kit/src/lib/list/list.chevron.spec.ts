@@ -6,12 +6,12 @@ import { ListComponent, ListItem } from './list.component';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 
 /**
- * 3.36 (request 056, quellen row 3, AC-8): `showChevron` ends every
+ * 3.36: `showChevron` ends every
  * `clickable` or `href` row with a decorative `chevron-right`.
  */
 const SOURCES: ListItem[] = [
-  { id: 'sap', label: 'SAP-Ist', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeVariant: 'success', action: 'Laden', actionAriaLabel: 'SAP-Ist laden' },
-  { id: 'usm', label: 'USM-Leistungsverrechnung', badge: 'Fehlgeschlagen', badgeVariant: 'error' },
+  { id: 'sap', label: 'SAP-Ist', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeTone: 'success', action: 'Laden', actionAriaLabel: 'SAP-Ist laden' },
+  { id: 'billing', label: 'Leistungsverrechnung', badge: 'Fehlgeschlagen', badgeTone: 'danger' },
   { id: 'plan', label: 'Planwerte 2026', disabled: true },
 ];
 const LINKS: ListItem[] = [
@@ -19,7 +19,7 @@ const LINKS: ListItem[] = [
   { id: 'old', label: 'Altes Konto', href: '/konten/alt', disabled: true },
 ];
 
-describe('ListComponent — showChevron (3.36, request 056)', () => {
+describe('ListComponent — showChevron (3.36)', () => {
   let fixture: ComponentFixture<ListComponent>;
 
   beforeEach(() => TestBed.configureTestingModule({ imports: [ListComponent] }));
@@ -83,11 +83,11 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
       expect(icon.hasAttribute('aria-label')).toBe(false);
     }
     const row = rows(el)[0];
-    // 3.37 (request 057, F-2): a row with an action is no role="button" any
+    // 3.37: a row with an action is no role="button" any
     // more; its native button (a Tab stop, named by the row) is the control.
     const rowButton = row.querySelector(':scope > .lc-list__item-button') as HTMLButtonElement;
     expect(row.hasAttribute('role')).toBe(false);
-    // 3.39 (request 059, AC-14, 057-n5): named by aria-label, not by the row's id.
+    // 3.39: named by aria-label, not by the row's id.
     expect(rowButton.getAttribute('aria-label')).toBe('SAP-Ist, Heute, 06:00, Geladen');
     expect(rowButton.hasAttribute('aria-labelledby')).toBe(false);
     expect(rowButton.tabIndex).toBe(0);
@@ -104,10 +104,10 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
     rows(el)[1].click();
     (rows(el)[1].querySelector('.lc-list__chevron') as HTMLElement).click();
     expect(actions).toEqual(['sap']);
-    expect(clicks).toEqual(['usm', 'usm']);
+    expect(clicks).toEqual(['billing', 'billing']);
   });
 
-  // 3.54 (request 075, AC-4, design §1): reversed on purpose. A clickable or
+  // 3.54: reversed on purpose. A clickable or
   // href template row now ends with the same chevron after the template
   // (list.template-chevron.spec.ts); before, it got none.
   it('an lcListItem template row gets the chevron after the template (3.54)', () => {
@@ -135,10 +135,10 @@ describe('ListComponent — showChevron (3.36, request 056)', () => {
 
   it('styles: no shrink, tertiary ink, mirrored in right-to-left text; no other rule changes', () => {
     const css = compile(resolve(__dirname, 'list.component.scss')).css;
-    // 3.54 (request 075, D-4): + `margin-inline-start: auto` (0 px in plain rows, design §1).
-    expect(css).toMatch(/\n\.lc-list__chevron \{\s*flex-shrink: 0;\s*margin-inline-start: auto;\s*color: var\(--color-text-tertiary\);\s*\}/);
+    // 3.54: + `margin-inline-start: auto` (0 px in plain rows).
+    expect(css).toMatch(/\n\.lc-list__chevron \{\s*flex-shrink: 0;\s*margin-inline-start: auto;\s*color: var\(--lc-ink-3\);\s*\}/);
     expect(css).toMatch(/\n\.lc-list__chevron:dir\(rtl\) \{\s*transform: scaleX\(-1\);\s*\}/);
-    // 3.60 (request 083, D-8): + one modifier rule, `.lc-list__chevron--reserved { visibility: hidden }`
+    // 3.60: + one modifier rule, `.lc-list__chevron--reserved { visibility: hidden }`
     // (reserveChevron only; it never matches by default). The chevron itself keeps its two rules.
     expect(css.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(2);
     expect(css.match(/lc-list__chevron--reserved/g)).toHaveLength(1);

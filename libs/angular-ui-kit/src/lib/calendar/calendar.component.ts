@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  inject,
   input,
   model,
   output,
@@ -8,6 +10,8 @@ import {
   signal,
 } from '@angular/core';
 import { SlicePipe } from '@angular/common';
+import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export type CalendarView = 'day' | 'week' | 'month';
 
@@ -22,20 +26,24 @@ export interface CalendarLabels {
 }
 
 const DEFAULT_LABELS: CalendarLabels = {
-  today: 'Heute',
-  day: 'Tag',
-  week: 'Woche',
-  month: 'Monat',
-  previous: 'Zurück',
-  next: 'Weiter',
+  today: 'Today',
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  previous: 'Previous',
+  next: 'Next',
 };
+
+/** Tone of an event. */
+export type CalendarEventTone = Exclude<Tone, 'pending'>;
 
 export interface CalendarEvent {
   id: string;
   title: string;
   start: Date | string;
   end: Date | string;
-  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+  /** What the event says. @default 'primary' */
+  tone?: CalendarEventTone;
   allDay?: boolean;
 }
 
@@ -64,7 +72,7 @@ interface HourSlot {
  *
  * Features:
  * - Day, week, and month view modes
- * - Event display with six color variants
+ * - Events in six tones
  * - Navigation controls for previous/next/today
  * - Configurable first day of week and locale
  * - Time grid for day and week views with hourly slots
@@ -75,7 +83,7 @@ interface HourSlot {
  * 360 px, seven equal columns) is the day's target; its event chips are
  * 24 px high (WCAG 2.5.8 by size), as seven columns leave no room for 44 px
  * chips. The day and week views list the same events as larger blocks.
- * Event chips use the variant's subtle tint and ink (at least 4.5:1).
+ * Event chips use the tone's quiet ground and its ink (at least 4.5:1).
  *
  * @example
  * ```html
@@ -86,22 +94,41 @@ export class CalendarComponent {
   /** Current view mode. Two-way bindable; the view toggle writes it and emits `viewChange`. */
   view = model<CalendarView>('month');
 
-  /** Events to display. */
+  /**
+   * Events to display.
+   * @default []
+   */
   events = input<CalendarEvent[]>([]);
 
-  /** First day of week (0=Sunday, 1=Monday). */
+  /**
+   * First day of week (0=Sunday, 1=Monday).
+   * @default 1
+   */
   firstDayOfWeek = input<number>(1);
 
-  /** Locale for date formatting. */
-  locale = input<string>('de-DE');
+  /**
+   * BCP 47 locale of the dates. Empty: the language of the page (the closest `lang`), else English.
+   * @default ''
+   */
+  locale = input<string>('');
 
-  /** Overrides for the built-in UI strings (defaults are German, matching the default locale). */
+  /**
+   * Built-in texts over the English defaults. German: `{ today: 'Heute', day: 'Tag', week: 'Woche',
+   * month: 'Monat', previous: 'Zurück', next: 'Weiter' }`.
+   * @default {}
+   */
   labels = input<Partial<CalendarLabels>>({});
 
-  /** Start hour for day/week view. */
+  /**
+   * Start hour for day/week view.
+   * @default 6
+   */
   startHour = input<number>(6);
 
-  /** End hour for day/week view. */
+  /**
+   * End hour for day/week view.
+   * @default 22
+   */
   endHour = input<number>(22);
 
   /** Emits when an event is clicked. */
@@ -110,13 +137,16 @@ export class CalendarComponent {
   /** Emits when a date cell is clicked. */
   dateClick = output<Date>();
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
+
   protected readonly currentDate = signal(new Date());
 
   protected readonly text = computed<CalendarLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
 
   protected readonly headerTitle = computed(() => {
     const d = this.currentDate();
-    const loc = this.locale();
+    const loc = this.lang();
     const v = this.view();
     if (v === 'month') {
       return d.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
@@ -131,7 +161,7 @@ export class CalendarComponent {
   });
 
   protected readonly weekDayNames = computed(() => {
-    const loc = this.locale();
+    const loc = this.lang();
     const fdow = this.firstDayOfWeek();
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(2024, 0, fdow + i); // Jan 2024 starts on Monday
@@ -183,7 +213,7 @@ export class CalendarComponent {
   protected readonly weekDays = computed(() => {
     const d = this.currentDate();
     const start = this.weekStart(d);
-    const loc = this.locale();
+    const loc = this.lang();
     const today = new Date();
     const evts = this.normalizedEvents();
 
@@ -246,7 +276,7 @@ export class CalendarComponent {
 
   /** Full, localized accessible name for a day button (e.g. "Montag, 15. Januar 2024"). */
   protected dateLabel(date: Date): string {
-    return date.toLocaleDateString(this.locale(), {
+    return date.toLocaleDateString(this.lang(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -258,7 +288,7 @@ export class CalendarComponent {
   protected eventLabel(event: CalendarEvent): string {
     const start = event.start instanceof Date ? event.start : new Date(event.start);
     const end = event.end instanceof Date ? event.end : new Date(event.end);
-    const loc = this.locale();
+    const loc = this.lang();
     const opts: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
     return event.allDay
       ? event.title

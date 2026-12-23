@@ -8,9 +8,9 @@ export type EmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
  * Look of `lc-empty-state`'s icon (since 3.15).
- * - `neutral`: the bare 40 px icon in `--color-text-tertiary`
- * - `primary`: a 24 px icon in `--color-primary-700` on a 48 px
- *   `--color-primary-100` circle
+ * - `neutral`: the bare 40 px icon in `--lc-ink-3`
+ * - `primary`: a 24 px icon in `--lc-mark-hover` on a 48 px
+ *   `--lc-selected` circle
  */
 export type EmptyStateIconTone = 'neutral' | 'primary';
 
@@ -86,8 +86,8 @@ export class EmptyStateComponent {
   readonly message = input<string>();
 
   /**
-   * `'neutral'`: the bare 40 px icon in `--color-text-tertiary`. `'primary'`:
-   * a 24 px icon in `--color-primary-700` on a 48 px `--color-primary-100`
+   * `'neutral'`: the bare 40 px icon in `--lc-ink-3`. `'primary'`:
+   * a 24 px icon in `--lc-mark-hover` on a 48 px `--lc-selected`
    * circle. Decorative in both tones.
    * @default 'neutral'
    */

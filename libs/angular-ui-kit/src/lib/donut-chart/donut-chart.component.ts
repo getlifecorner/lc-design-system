@@ -30,7 +30,7 @@ export type DonutChartLegendAlign = 'center' | 'start';
  *
  * Features:
  * - Color-coded ring segments
- * - Configurable ring thickness
+ * - Configurable ring thickness; `thickness="1"` is a pie without a hole
  * - Center label and value display
  * - Size presets (sm, md, lg)
  * - Optional legend display
@@ -45,22 +45,41 @@ export class DonutChartComponent {
   /** Segments to render. */
   segments = input.required<DonutSegment[]>();
 
-  /** Size preset. */
+  /**
+   * Size preset.
+   * @default 'md'
+   */
   size = input<DonutChartSize>('md');
 
-  /** Thickness of the donut ring (0-1 ratio of radius). */
+  /**
+   * Thickness of the ring as a ratio of the radius. `1` removes the hole and
+   * draws a pie.
+   * @default 0.35
+   */
   thickness = input<number>(0.35);
 
-  /** Show the center label area. */
+  /**
+   * Show the center label area.
+   * @default true
+   */
   showCenter = input<boolean>(true);
 
-  /** Center label text. */
+  /**
+   * Center label text.
+   * @default ''
+   */
   centerLabel = input<string>('');
 
-  /** Center value text (large number). */
+  /**
+   * Center value text (large number).
+   * @default ''
+   */
   centerValue = input<string>('');
 
-  /** Show legend below the chart. */
+  /**
+   * Show legend below the chart.
+   * @default false
+   */
   showLegend = input<boolean>(false);
 
   /**
@@ -73,7 +92,9 @@ export class DonutChartComponent {
 
   /**
    * Accessible name of the chart. Defaults to a generated summary listing
-   * every segment's label and share, e.g. "Donut chart: A 40%, B 60%".
+   * every segment's label and share, e.g. "Donut chart: A 40%, B 60%"
+   * ("Pie chart: …" when `thickness` is `1`).
+   * @default ''
    */
   ariaLabel = input<string>('');
 
@@ -176,8 +197,9 @@ export class DonutChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const arcs = this.arcs();
-    if (!arcs.length) return 'Donut chart: no data';
-    return `Donut chart: ${arcs
+    const kind = this.thickness() >= 1 ? 'Pie chart' : 'Donut chart';
+    if (!arcs.length) return `${kind}: no data`;
+    return `${kind}: ${arcs
       .map((a, i) => `${a.label || `Segment ${i + 1}`} ${a.percentage}%`)
       .join(', ')}`;
   });

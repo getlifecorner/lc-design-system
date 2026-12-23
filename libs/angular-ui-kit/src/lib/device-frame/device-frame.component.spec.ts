@@ -6,7 +6,7 @@ import { DeviceFrameComponent, type DeviceFrameSize } from './device-frame.compo
 import { axe, audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.39 (request 059, life-os website-screenshots G-SS1, AC-1 to AC-8,
+ * 3.39 ( life-os website-screenshots G-SS1, AC-1 to AC-8,
  * design D-1/D-2): a phone bezel around projected media. Boxes, ratio and
  * contrast are measured in the stories (build.md); this spec pins the DOM,
  * the semantics and the rules.
@@ -32,7 +32,7 @@ class Host {
   readonly notch = signal(false);
 }
 
-describe('DeviceFrameComponent (3.39, request 059)', () => {
+describe('DeviceFrameComponent (3.39)', () => {
   let fixture: ComponentFixture<Host>;
   const frame = () => (fixture.nativeElement as HTMLElement).querySelector('lc-device-frame') as HTMLElement;
   const render = (set: (h: Host) => void = () => undefined) => {
@@ -130,30 +130,28 @@ describe('DeviceFrameComponent (3.39, request 059)', () => {
       return at < 0 ? '' : css.slice(at + selector.length + 3, css.indexOf('}', at)).trim().replace(/\s+/g, ' ');
     };
 
-    // 3.40 (request 060, design D-6): the laptop adds three, after the phone's
-    // two: the lid bezel (neutral 900), the hinge notch (neutral 800) and the
-    // base (neutral 700). All are token values; the phone's stay first.
-    it('no raw colours outside the token defaults (neutral 900 bezel, neutral 700 notch; laptop: bezel, hinge, base)', () => {
-      expect(css.match(/#[0-9a-f]{3,8}\b/gi)).toEqual(['#111827', '#374151', '#111827', '#1f2937', '#374151']);
+    // The device is dark glass in both themes: the code-block roles, no raw colour.
+    it('no raw colours: the body, the notch and the laptop parts read the code-block roles', () => {
+      expect(css.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
       expect(css).not.toMatch(/rgba?\(/);
-      expect(rule(':host')).toContain('background: var(--lc-device-frame-bezel-color, #111827);');
-      expect(rule('.lc-device-frame__notch')).toContain('background: var(--lc-device-frame-notch-color, #374151);');
+      expect(rule(':host')).toContain('background: var(--lc-device-frame-bezel-color, var(--_lc-device-frame-body));');
+      expect(rule('.lc-device-frame__notch')).toContain('background: var(--lc-device-frame-notch-color, var(--_lc-device-frame-part));');
     });
 
     it('every hook has its documented default', () => {
       const host = rule(':host');
       expect(host).toContain('inline-size: var(--lc-device-frame-width, var(--_lc-device-frame-default-width));');
       expect(host).toContain('max-inline-size: 100%;');
-      expect(host).toContain('border: 1px solid var(--lc-device-frame-rim-color, var(--color-field-border));');
-      expect(host).toContain('box-shadow: var(--lc-device-frame-shadow, var(--elevation-2));');
-      expect(host).toContain('--_lc-device-frame-default-width: 248px; --_lc-device-frame-default-bezel: var(--spacing-2); --_lc-device-frame-default-radius: var(--border-radius-2xl);');
+      expect(host).toContain('border: 1px solid var(--lc-device-frame-rim-color, var(--lc-field-line));');
+      expect(host).toContain('box-shadow: var(--lc-device-frame-shadow, 0 0 transparent);');
+      expect(host).toContain('--_lc-device-frame-default-width: 248px; --_lc-device-frame-default-bezel: var(--lc-space-2); --_lc-device-frame-default-radius: var(--lc-radius-card);');
       expect(rule(':host(.lc-device-frame--sm)')).toBe(
-        '--_lc-device-frame-default-width: 200px; --_lc-device-frame-default-bezel: var(--spacing-1-5); --_lc-device-frame-default-radius: var(--border-radius-xl);',
+        '--_lc-device-frame-default-width: 200px; --_lc-device-frame-default-bezel: var(--lc-space-1-5); --_lc-device-frame-default-radius: var(--lc-radius-card);',
       );
       expect(rule(':host(.lc-device-frame--lg)')).toBe(
-        '--_lc-device-frame-default-width: 320px; --_lc-device-frame-default-bezel: var(--spacing-2-5); --_lc-device-frame-default-radius: calc(var(--border-radius-2xl) + var(--spacing-2-5));',
+        '--_lc-device-frame-default-width: 320px; --_lc-device-frame-default-bezel: var(--lc-space-2-5); --_lc-device-frame-default-radius: calc(var(--lc-radius-card) + var(--lc-space-2-5));',
       );
-      expect(rule('.lc-device-frame__screen')).toContain('background: var(--lc-device-frame-screen-bg, var(--color-surface));');
+      expect(rule('.lc-device-frame__screen')).toContain('background: var(--lc-device-frame-screen-bg, var(--lc-surface));');
     });
 
     it('the public hooks are only read, never declared (an ancestor wins)', () => {
@@ -176,7 +174,7 @@ describe('DeviceFrameComponent (3.39, request 059)', () => {
       expect(rule(':host')).toContain('padding: max(0px, var(--_lc-device-frame-bezel) - 1px);');
       expect(rule(':host(.lc-device-frame--notch)')).toBe('padding-top: max(0px, 3 * var(--_lc-device-frame-bezel) - 1px);');
       expect(rule('.lc-device-frame__notch')).toContain(
-        'position: absolute; top: calc(var(--_lc-device-frame-bezel) - 1px); inset-inline: 37%; block-size: var(--_lc-device-frame-bezel); border-radius: var(--border-radius-full);',
+        'position: absolute; top: calc(var(--_lc-device-frame-bezel) - 1px); inset-inline: 37%; block-size: var(--_lc-device-frame-bezel); border-radius: var(--lc-radius-full);',
       );
       expect(rule('.lc-device-frame__screen')).toContain(
         'display: block; overflow: hidden; border-radius: max(0px, var(--_lc-device-frame-radius) - var(--_lc-device-frame-bezel));',

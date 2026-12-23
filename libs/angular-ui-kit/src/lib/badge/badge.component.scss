@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../../styles/tones';
 
 /**
  * Badge Component Styles
@@ -10,102 +11,53 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: var(--typography-font-weight-medium, 500);
+  font-weight: var(--lc-font-weight-medium);
   line-height: 1;
-  border-radius: var(--border-radius-sm, 0.25rem);
+  border-radius: var(--lc-radius-badge);
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 
   // Size variants
   &--xs {
     padding: 0.125rem 0.375rem;
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
     min-width: 1.25rem;
     height: 1.25rem;
   }
 
   &--sm {
     padding: 0.25rem 0.5rem;
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     min-width: 1.5rem;
     height: 1.5rem;
   }
 
   &--md {
     padding: 0.375rem 0.625rem;
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     min-width: 1.75rem;
     height: 1.75rem;
   }
 
   &--lg {
     padding: 0.5rem 0.75rem;
-    font-size: var(--typography-font-size-base, 1rem);
+    font-size: var(--lc-font-size-base);
     min-width: 2rem;
     height: 2rem;
   }
 
-  // DS2.0: tinted fill + hairline border. Variants only set private colours,
-  // which the base rule consumes after the public hooks. 3.42 (usm-x row 15,
-  // as lc-chip 3.40): --lc-badge-bg / -fg / -border set on a badge, its host,
-  // any ancestor or :root win over the variant (before, the variant class
-  // redeclared the hooks, so a value on the host or an ancestor lost).
-  //
-  // The fill comes from --color-*-subtle and the INK from --color-on-*-subtle,
-  // never from the plain --color-* fill value: as text on a light tint those
-  // measure around 2:1, well under the 4.5:1 text threshold.
-  background-color: var(--lc-badge-bg, var(--_lc-badge-bg));
-  color: var(--lc-badge-fg, var(--_lc-badge-fg));
-  border: 1px solid var(--lc-badge-border, var(--_lc-badge-border, transparent));
-
-  // Variant styles - default (neutral)
-  &--default {
-    --_lc-badge-bg: var(--color-surface-hover);
-    --_lc-badge-fg: var(--color-text-secondary);
-    --_lc-badge-border: var(--color-border);
-  }
-
-  // Variant styles - primary
-  &--primary {
-    --_lc-badge-bg: var(--color-primary-subtle);
-    --_lc-badge-fg: var(--color-on-primary-subtle);
-    --_lc-badge-border: var(--color-border-strong);
-  }
-
-  // Variant styles - success
-  &--success {
-    --_lc-badge-bg: var(--color-success-subtle);
-    --_lc-badge-fg: var(--color-on-success-subtle);
-    --_lc-badge-border: rgba(142, 164, 117, 0.4);
-  }
-
-  // Variant styles - warning
-  &--warning {
-    --_lc-badge-bg: var(--color-warning-subtle);
-    --_lc-badge-fg: var(--color-on-warning-subtle);
-    --_lc-badge-border: rgba(225, 160, 64, 0.4);
-  }
-
-  // Variant styles - error
-  &--error {
-    --_lc-badge-bg: var(--color-error-subtle);
-    --_lc-badge-fg: var(--color-on-error-subtle);
-    --_lc-badge-border: rgba(157, 14, 14, 0.4);
-  }
-
-  // Variant styles - info
-  &--info {
-    --_lc-badge-bg: var(--color-info-subtle);
-    --_lc-badge-fg: var(--color-on-info-subtle);
-    --_lc-badge-border: rgba(59, 101, 136, 0.42);
-  }
+  // The tone gives the ground, the label and the border. --lc-badge-bg / -fg /
+  // -border set on a badge, its host, any ancestor or:root win over it.
+  background-color: var(--lc-badge-bg, var(--_tone-soft));
+  color: var(--lc-badge-fg, var(--_tone));
+  border: 1px solid var(--lc-badge-border, var(--_tone-line));
 
   // Rounded (pill shape)
   &--rounded {
-    border-radius: var(--border-radius-full, 9999px);
+    border-radius: var(--lc-radius-full);
   }
 
-  // Wrapping label (3.11, SI-15; WCAG 1.4.10): a sentence-like status label
+  // Wrapping label (3.11): a sentence-like status label
   // ("Geschlossene Beta, nur mit Einladung" at 320 px and 200 % text) wraps
   // onto centred lines inside its container. Opt-in, so counts and table
   // cells keep one line. Height, padding and radius per size are below.
@@ -113,7 +65,7 @@
     max-width: 100%;
     white-space: normal;
     text-align: center;
-    line-height: var(--line-height-tight, 1.25);
+    line-height: var(--lc-line-height-tight);
     overflow-wrap: anywhere;
   }
 
@@ -121,21 +73,23 @@
   // the same 10.5 px top as without `wrap` on one line.
   &--wrap &__dot {
     align-self: flex-start;
-    margin-top: calc((var(--line-height-tight, 1.25) - 0.5) * 0.5em);
+    margin-top: calc((var(--lc-line-height-tight) - 0.5) * 0.5em);
   }
 
-  // Leading status dot — fills in the variant's text color (currentColor), so
-  // it always matches the label ink across every variant. Sized relative to the
+  // Leading status dot — fills in the label's text colour (currentColor), so
+  // it matches the label in every tone. Sized relative to the
   // label so it scales with the badge size automatically.
   &__dot {
     flex-shrink: 0;
     width: 0.5em;
     height: 0.5em;
     margin-right: 0.4em;
-    border-radius: var(--border-radius-full, 9999px);
+    border-radius: var(--lc-radius-full);
     background-color: currentColor;
   }
 }
+
+@include tones.each('.lc-badge');
 
 // Wrap mode per size (0,2,0, so `height: auto` beats the size rule): the
 // one-line height becomes the minimum, and the block padding centres one
@@ -154,7 +108,7 @@ $_badge-wrap-heights: (
   .lc-badge--wrap.lc-badge--#{$size} {
     height: auto;
     min-height: $height;
-    padding-block: max(0px, calc((#{$height} - 2px) / 2 - var(--line-height-tight, 1.25) * 0.5em));
+    padding-block: max(0px, calc((#{$height} - 2px) / 2 - var(--lc-line-height-tight) * 0.5em));
   }
 
   .lc-badge--wrap.lc-badge--rounded.lc-badge--#{$size} {
@@ -162,7 +116,7 @@ $_badge-wrap-heights: (
   }
 }
 
-// Icon and gap (3.44, usm-x row 28). `--lc-badge-gap` is read, never
+// Icon and gap (3.44). `--lc-badge-gap` is read, never
 // declared, so a value on the badge, its host or any ancestor wins: the space
 // between the dot, the icon, projected elements and the label. Default 0 (as
 // before) and 0.4em with an icon (xs 4.8, sm/md 5.6, lg 6.4 px), where the
@@ -192,12 +146,12 @@ $_badge-wrap-heights: (
 }
 
 // `wrap` with an icon: the label's lines start at the gap after the icon
-// instead of centring in the space beside it (review 064 r1).
+// instead of centring in the space beside it.
 .lc-badge--wrap.lc-badge--has-icon {
   text-align: start;
 }
 
-// Label (3.49, request 069, usm-x row 72, D-7): one flex item that holds the
+// Label (3.49): one flex item that holds the
 // projected content inline, so the spaces between its runs stay. No rules of
 // its own (it inherits `nowrap`, `line-height` and wrap's `text-align`); an
 // empty one takes no gap, so icon-only and dot-only badges keep their size.
@@ -217,7 +171,7 @@ $_badge-wrap-heights: (
   margin-block: -0.2em;
 }
 
-// 3.50 (request 071, usm-x row 83): one marked run is cut, the rest of the
+// 3.50: one marked run is cut, the rest of the
 // label (an end, a count) stays whole. The label becomes a flex row: the text
 // runs are anonymous items that can't shrink (`nowrap`), the gap stands in for
 // the spaces flex drops at the runs' edges (0.3em ≈ a space), and only

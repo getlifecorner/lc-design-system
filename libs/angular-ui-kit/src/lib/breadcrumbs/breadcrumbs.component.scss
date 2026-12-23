@@ -6,31 +6,32 @@
   padding: 0;
   margin: 0;
 
-  // Size variants
+  // Size variants. The separator's margin alone keeps the items apart, so it
+  // stands in the middle.
   &--sm {
-    font-size: var(--font-size-xs);
-    gap: var(--lc-density-gap-xs, var(--spacing-1));
+    font-size: var(--lc-font-size-xs);
+    row-gap: var(--lc-gap-xs);
 
     .lc-breadcrumbs__separator {
-      margin: 0 var(--spacing-1);
+      margin: 0 var(--lc-space-1-5);
     }
   }
 
   &--md {
-    font-size: var(--font-size-sm);
-    gap: var(--lc-density-gap-sm, var(--spacing-2));
+    font-size: var(--lc-font-size-sm);
+    row-gap: var(--lc-gap-sm);
 
     .lc-breadcrumbs__separator {
-      margin: 0 var(--spacing-2);
+      margin: 0 var(--lc-space-2);
     }
   }
 
   &--lg {
-    font-size: var(--font-size-base);
-    gap: var(--spacing-3);
+    font-size: var(--lc-font-size-base);
+    row-gap: var(--lc-space-3);
 
     .lc-breadcrumbs__separator {
-      margin: 0 var(--spacing-3);
+      margin: 0 var(--lc-space-3);
     }
   }
 }
@@ -42,28 +43,28 @@
 }
 
 .lc-breadcrumbs__link {
-  color: var(--color-primary-600);
+  color: var(--lc-mark);
   text-decoration: none;
   transition:
-    color var(--animation-duration-base) var(--animation-timing-ease),
-    background-color var(--animation-duration-base) var(--animation-timing-ease);
-  border-radius: var(--border-radius-sm);
-  padding: var(--spacing-1) var(--spacing-2);
-  margin: calc(var(--spacing-1) * -1) calc(var(--spacing-2) * -1);
+    color var(--lc-duration) var(--lc-ease),
+    background-color var(--lc-duration) var(--lc-ease);
+  border-radius: var(--lc-radius-badge);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  margin: calc(var(--lc-space-1) * -1) calc(var(--lc-space-2) * -1);
 
   &:hover {
-    color: var(--color-primary-700);
-    background-color: var(--color-primary-50);
+    color: var(--lc-mark-hover);
+    background-color: var(--lc-selected);
     text-decoration: underline;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &:active {
-    color: var(--color-primary-800);
+    color: var(--lc-mark-hover);
   }
 
   // Items without url render as <button>: reset the UA button styles so they
@@ -78,44 +79,44 @@
 }
 
 .lc-breadcrumbs__current {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-  padding: var(--spacing-1) var(--spacing-2);
-  margin: calc(var(--spacing-1) * -1) calc(var(--spacing-2) * -1);
+  color: var(--lc-ink);
+  font-weight: var(--lc-font-weight-medium);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  margin: calc(var(--lc-space-1) * -1) calc(var(--lc-space-2) * -1);
 }
 
 .lc-breadcrumbs__separator {
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   user-select: none;
   pointer-events: none;
 }
 
 .lc-breadcrumbs__ellipsis {
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   user-select: none;
   pointer-events: none;
-  padding: var(--spacing-1) var(--spacing-2);
-  margin: calc(var(--spacing-1) * -1) calc(var(--spacing-2) * -1);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  margin: calc(var(--lc-space-1) * -1) calc(var(--lc-space-2) * -1);
 }
 
 // Responsive adjustments
 @media (max-width: 768px) {
   .lc-breadcrumbs {
     &--md {
-      font-size: var(--font-size-xs);
-      gap: var(--spacing-1);
+      font-size: var(--lc-font-size-xs);
+      row-gap: var(--lc-space-1);
 
       .lc-breadcrumbs__separator {
-        margin: 0 var(--spacing-1);
+        margin: 0 var(--lc-space-1-5);
       }
     }
 
     &--lg {
-      font-size: var(--font-size-sm);
-      gap: var(--spacing-2);
+      font-size: var(--lc-font-size-sm);
+      row-gap: var(--lc-space-2);
 
       .lc-breadcrumbs__separator {
-        margin: 0 var(--spacing-2);
+        margin: 0 var(--lc-space-2);
       }
     }
   }
@@ -123,8 +124,8 @@
   .lc-breadcrumbs__link,
   .lc-breadcrumbs__current,
   .lc-breadcrumbs__ellipsis {
-    padding: var(--spacing-0-5) var(--spacing-1);
-    margin: calc(var(--spacing-0-5) * -1) calc(var(--spacing-1) * -1);
+    padding: var(--lc-space-0-5) var(--lc-space-1);
+    margin: calc(var(--lc-space-0-5) * -1) calc(var(--lc-space-1) * -1);
   }
 }
 
@@ -153,8 +154,8 @@
   }
 
   .lc-breadcrumbs__link {
-    padding-block: max(var(--spacing-1), calc((44px - 1lh) / 2));
-    margin-block: calc(-1 * max(var(--spacing-1), calc((44px - 1lh) / 2)));
+    padding-block: max(var(--lc-space-1), calc((44px - 1lh) / 2));
+    margin-block: calc(-1 * max(var(--lc-space-1), calc((44px - 1lh) / 2)));
 
     &:focus-visible {
       outline-offset: -7px;

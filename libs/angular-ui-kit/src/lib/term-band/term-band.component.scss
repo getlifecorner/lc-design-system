@@ -29,7 +29,7 @@
 }
 
 .lc-term-band__base {
-  fill: var(--color-border);
+  fill: var(--lc-hairline);
 
   @media (forced-colors: active) {
     fill: CanvasText;
@@ -62,11 +62,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
-  margin-block-start: var(--spacing-1);
+  margin-block-start: var(--lc-space-1);
   padding-inline: 6px;
-  color: var(--color-text-secondary);
-  font-size: var(--typography-font-size-sm);
-  line-height: var(--typography-line-height-normal);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-normal);
 }
 
 .lc-term-band__legend-item {

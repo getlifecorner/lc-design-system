@@ -93,7 +93,7 @@ describe('AvatarGroupComponent', () => {
     expect(avatarEls.length).toBe(2);
   });
 
-  describe('member colours, ring and overlap (LK-7)', () => {
+  describe('member colours, ring and overlap', () => {
     it('passes each item colour to its avatar', () => {
       host.avatars = [
         { name: 'Johanna Apfelbaum', color: 'member-1' },

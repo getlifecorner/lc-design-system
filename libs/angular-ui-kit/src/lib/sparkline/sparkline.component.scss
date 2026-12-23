@@ -1,3 +1,5 @@
+@use '../../styles/tones';
+
 // A sparkline is an inline box of exactly `width` × `height` (the host binding
 // sets the width) unless `fluid`, when it stretches to its container.
 :host {
@@ -15,6 +17,17 @@
   overflow: visible;
 }
 
+@include tones.each('.lc-sparkline', neutral primary success warning danger info);
+
+.lc-sparkline__line {
+  stroke: var(--_tone);
+}
+
+.lc-sparkline__dot {
+  fill: var(--_tone);
+}
+
 .lc-sparkline__area {
-  opacity: 0.2;
+  fill: var(--_tone);
+  opacity: 0.12;
 }

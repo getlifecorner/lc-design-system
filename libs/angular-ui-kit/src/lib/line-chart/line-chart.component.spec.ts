@@ -148,7 +148,7 @@ describe('LineChartComponent', () => {
     it('draws the dot halo in the surface colour', () => {
       fixture.componentRef.setInput('series', [{ label: 'A', data: [1, 2] }]);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.lc-line-chart__dot').getAttribute('stroke')).toBe('var(--color-surface)');
+      expect(fixture.nativeElement.querySelector('.lc-line-chart__dot').getAttribute('stroke')).toBe('var(--lc-surface)');
     });
 
     it('formats ticks through formatValue', () => {

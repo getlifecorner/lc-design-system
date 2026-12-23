@@ -3,15 +3,16 @@ import {
   Component,
   ElementRef,
   input,
+  linkedSignal,
+  model,
   output,
   computed,
-  signal,
-  forwardRef,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_MINUS, ICON_PLUS } from '@lifecorner/angular-ui-kit/icons';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Number of decimals a number is written with (`0.001` → 3, `1e-7` → 7, `5` → 0). */
 function decimalsOf(n: number): number {
@@ -115,6 +116,17 @@ export type NumberInputSize = 'xs' | 'sm' | 'md' | 'lg';
  */
 export type NumberInputValueType = 'number' | 'string';
 
+/**
+ * The type of `value` for a `valueType` (since 4.0): `string` with
+ * `valueType="string"`, else `number`, also in a template without `valueType`
+ * (where the type is not narrowed to one mode).
+ */
+export type NumberInputValue<M extends NumberInputValueType> = [NumberInputValueType] extends [M]
+  ? number
+  : M extends 'string'
+    ? string
+    : number;
+
 /** A decimal as an integer and a scale: `"1.50"` is `{ int: 150, scale: 2 }`. */
 interface Decimal {
   int: bigint;
@@ -172,13 +184,7 @@ function compareDecimal(a: Decimal, b: Decimal): number {
   templateUrl: './number-input.component.html',
   styleUrls: ['./number-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => NumberInputComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
 /**
  * Number input component with increment/decrement controls.
@@ -194,10 +200,13 @@ function compareDecimal(a: Decimal, b: Decimal): number {
  * - Sizes `xs`, `sm`, `md` (default), `lg` (44 px touch targets)
  * - Since 3.47: `[showSteppers]="false"` hides the − and + buttons (a typed amount)
  * - Disabled state support
- * - ControlValueAccessor integration for reactive forms; the model is a
- *   `number`, clamped to `min`/`max` on blur
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`); the value is a `number`, clamped to
+ *   `min`/`max` on blur
+ * - Since 4.0: a fractional `step` fixes the decimals the field shows at rest
+ *   (`[step]="0.01"`: „24,50“ for 24.5)
  * - Since 3.43: `valueType="string"` keeps the typed decimal as text (`"1.50"`,
- *   a 20-digit id), steps in decimal and emits `stringValueChange`
+ *   a 20-digit id) and steps in decimal
  * - Since 3.43: CSS hook `--lc-number-input-value-width` (on the element or any
  *   ancestor) sets the width of the value box between the steppers. Default: the
  *   size's width (xs 3rem, sm 3.5rem, md 4rem, lg 4.5rem). Size it for the
@@ -211,8 +220,21 @@ function compareDecimal(a: Decimal, b: Decimal): number {
  *                  size="lg" [step]="0.5" [(ngModel)]="share" />
  * ```
  */
-export class NumberInputComponent implements ControlValueAccessor {
+// `min` and `max` also take text; Angular's type wants plain number inputs.
+export class NumberInputComponent<M extends NumberInputValueType = 'number'>
+  implements Omit<FormValueControl<NumberInputValue<M> | null>, 'min' | 'max'>
+{
   private static nextId = 0;
+
+  /**
+   * The value, two-way bindable since 4.0 (`[(value)]`): a `number`, a `string`
+   * with `valueType="string"`, `null` while the field is empty or holds no
+   * number yet (`-`). Emits `valueChange` for every change the user makes, also
+   * `null` when the field is emptied; a value written by a bound form does not
+   * emit.
+   * @default null
+   */
+  readonly value = model<NumberInputValue<M> | null>(null);
 
   /**
    * Minimum value, as a number or (since 4.0) as decimal text: a signal form
@@ -227,7 +249,13 @@ export class NumberInputComponent implements ControlValueAccessor {
    */
   max = input<number | undefined, number | string | undefined>(undefined, { transform: bound });
 
-  /** Step increment */
+  /**
+   * Step of the buttons and the arrow keys. Its decimals are the least the field
+   * shows at rest (since 4.0), so amounts line up: `0.01` shows 24.5 as „24,50“,
+   * `1` as „24,5“. While typing the text stays as typed; `valueType="string"`
+   * never adds a digit.
+   * @default 1
+   */
   step = input<number>(1);
 
   /** Label text */
@@ -256,12 +284,27 @@ export class NumberInputComponent implements ControlValueAccessor {
   invalid = input<boolean>(false);
 
   /**
-   * Whether the user has been in the field (since 4.0). `invalid` shows only
-   * then, so a form that binds both, as `[formField]` does, opens without a red
-   * field. The default keeps `invalid` alone as it was.
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it. A
+   * set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
    * @default true
    */
-  touched = input<boolean>(true);
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * A value is needed (since 4.0): `aria-required` and a `*` after the label.
@@ -269,8 +312,14 @@ export class NumberInputComponent implements ControlValueAccessor {
    */
   required = input<boolean>(false);
 
-  /** `error`, or `invalid` in a touched field (since 3.42): the error border and `aria-invalid`. */
-  protected isInvalid = computed(() => !!this.error() || (this.invalid() && this.touched()));
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
+
+  /** An own `error`, or an error of the form: the error border and `aria-invalid`. */
+  protected isInvalid = computed(() => !!this.error() || this.formError().shown);
 
   /** Disabled state */
   disabled = input<boolean>(false);
@@ -324,17 +373,17 @@ export class NumberInputComponent implements ControlValueAccessor {
   size = input<NumberInputSize>('md');
 
   /**
-   * `'string'` keeps the typed decimal as text (since 3.43). The model (forms)
-   * and `stringValueChange` carry a string with `.` as the separator (`"1.50"`,
-   * a 20-digit id), and `null` when the field has no digit. No value passes
+   * `'string'` keeps the typed decimal as text (since 3.43). `value` (forms,
+   * `valueChange`) and `stringValueChange` carry a string with `.` as the
+   * separator (`"1.50"`, a 20-digit id), and `null` when the field has no digit.
+   * Set it as an attribute, so templates type `value` as `string`. No value passes
    * through a double. The steppers add `step` in decimal and keep the larger
    * scale (`"1.50"` + 0.5 → `"2.00"`). Blur clamps an out-of-range value to
    * `min`/`max` at the value's scale and never rewrites a value in range.
-   * `locale` only changes the shown separator („1,50“). `valueChange` (number)
-   * does not emit in this mode.
+   * `locale` only changes the shown separator („1,50“).
    * @default 'number'
    */
-  valueType = input<NumberInputValueType>('number');
+  valueType = input<M>('number' as M);
 
   /**
    * Draws the − and + buttons (since 3.47). `false`: only the value box (and
@@ -346,37 +395,43 @@ export class NumberInputComponent implements ControlValueAccessor {
    */
   showSteppers = input<boolean>(true);
 
-  /** Emits value on change */
-  valueChange = output<number>();
-
-  /** The value in `valueType="string"` mode, on every change (since 3.43). */
+  /** The value in `valueType="string"` mode, on every change (since 3.43), like `valueChange`. */
   stringValueChange = output<string | null>();
 
   /** Per-instance id wiring the label, hint and error to the field. */
   readonly inputId = `lc-number-input-${++NumberInputComponent.nextId}`;
 
-  protected value = signal<number | null>(null);
-
-  /** The model in `valueType="string"` mode (since 3.43): the typed decimal, `.` as separator. */
-  protected readonly stringValue = signal<string | null>(null);
-
-  /** Whether the model is a string (since 3.43). */
+  /** Whether the value is a string (since 3.43). */
   private readonly isStringMode = computed(() => this.valueType() === 'string');
 
+  /** `value` in number mode: `null` for everything that is no number. */
+  private readonly numberValue = computed(() => bound(this.value() ?? undefined) ?? null);
+
   /**
-   * Text shown in the field. It is re-derived from the model on `writeValue`,
-   * stepping and blur — never while typing — so an in-progress entry such as
-   * "1." or "-" is not snapped back to "1" under the user's cursor.
+   * `value` in `valueType="string"` mode (since 3.43): the decimal text, `.` as
+   * separator. A number is taken at its own decimals, without an exponent.
    */
-  protected readonly text = signal('');
+  private readonly stringValue = computed<string | null>(() => {
+    const value: number | string | null = this.value();
+    if (typeof value !== 'number') return value || null;
+    const decimal = numberToDecimal(value);
+    return decimal ? formatDecimal(decimal.int, decimal.scale) : null;
+  });
 
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
-
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /**
+   * Text shown in the field. It follows the value, but text that already reads
+   * as the value stays, so an in-progress entry such as "1." or "-" is not
+   * snapped back to "1" under the user's cursor; stepping and blur write the
+   * canonical text.
+   */
+  protected readonly text = linkedSignal<{ value: number | string | null; resting: string }, string>({
+    source: () => ({ value: this.current(), resting: this.format() }),
+    computation: ({ value, resting }, previous) =>
+      previous && previous.source.value !== value && this.read(previous.value) === value ? previous.value : resting,
+  });
 
   private readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('inputEl');
+  private readonly control = viewChild<ElementRef<HTMLElement>>('control');
 
   /** Decimals implied by `step` — stepped results are rounded to it so 0.1 + 0.2 does not drift. */
   private readonly stepPrecision = computed(() => decimalsOf(this.step()));
@@ -399,7 +454,7 @@ export class NumberInputComponent implements ControlValueAccessor {
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
     if (this.spokenSuffix()) ids.push(`${this.inputId}-suffix`);
-    if (this.error()) ids.push(`${this.inputId}-error`);
+    if (this.shownError()) ids.push(`${this.inputId}-error`);
     else if (this.helperText()) ids.push(`${this.inputId}-helper`);
     return ids.length ? ids.join(' ') : null;
   });
@@ -409,7 +464,7 @@ export class NumberInputComponent implements ControlValueAccessor {
     // `md` (the default) keeps the base rules: no class.
     const size = this.size();
     if (size === 'xs' || size === 'sm' || size === 'lg') classes.push(`number-input--${size}`);
-    if (this.isDisabled()) classes.push('number-input--disabled');
+    if (this.disabled()) classes.push('number-input--disabled');
     if (this.isInvalid()) classes.push('number-input--error');
     // Since 3.47: a class only without steppers, so the default keeps its classes.
     if (!this.showSteppers()) classes.push('number-input--no-steppers');
@@ -418,7 +473,7 @@ export class NumberInputComponent implements ControlValueAccessor {
 
   protected canDecrement = computed(() => {
     if (this.isStringMode()) return this.stringBeyond(this.min(), 1);
-    const val = this.value();
+    const val = this.numberValue();
     const minV = this.min();
     if (val === null || minV === undefined) return true;
     return val > minV;
@@ -426,7 +481,7 @@ export class NumberInputComponent implements ControlValueAccessor {
 
   protected canIncrement = computed(() => {
     if (this.isStringMode()) return this.stringBeyond(this.max(), -1);
-    const val = this.value();
+    const val = this.numberValue();
     const maxV = this.max();
     if (val === null || maxV === undefined) return true;
     return val < maxV;
@@ -440,10 +495,19 @@ export class NumberInputComponent implements ControlValueAccessor {
     return compareDecimal(val, b) === sign;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (val: number | string | null) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.inputEl()?.nativeElement.focus(options);
+  }
+
+  /** Called by a signal form's `reset()` (since 4.0): drops text that is no number yet. */
+  reset(): void {
+    this.showValue();
+  }
 
   decrement(): void {
     this.stepBy(-1);
@@ -458,13 +522,13 @@ export class NumberInputComponent implements ControlValueAccessor {
       this.stepString(direction);
       return;
     }
-    const cur = this.value() ?? 0;
+    const cur = this.numberValue() ?? 0;
     // Keep whatever precision the user typed (1.25 + 0.1 → 1.35), but never
     // less than the step's own — that is what removes the binary drift.
     const precision = Math.max(this.stepPrecision(), decimalsOf(cur));
     const next = this.clamp(Number((cur + direction * this.step()).toFixed(precision)));
     this.setValue(next);
-    this.text.set(this.format(next));
+    this.showValue();
   }
 
   onKeydown(event: KeyboardEvent): void {
@@ -494,69 +558,81 @@ export class NumberInputComponent implements ControlValueAccessor {
       target.setSelectionRange(caret, caret);
     }
     this.text.set(text);
-    const decimalText = group ? normalizeGroupedText(text, group) : text.replace(',', '.');
-    if (this.isStringMode()) {
-      // Since 3.43: the typed text is the model, with `.` as the separator;
-      // without a digit ("", "-", ",") there is no value yet.
-      this.setStringValue(/\d/.test(text) ? decimalText : null);
-      return;
-    }
-    // "" would parse as 0; it and the other in-progress entries ("-", ".")
-    // mean the model has no number yet.
-    const parsed = text === '' ? NaN : Number(decimalText);
-    if (Number.isNaN(parsed)) {
-      if (this.value() !== null) {
-        this.value.set(null);
-        this.onChange(null);
-      }
-      return;
-    }
-    this.setValue(parsed);
+    // Without a digit ("", "-", ",") there is no value yet.
+    this.setValue(this.read(text));
   }
 
-  onBlur(): void {
-    this.onTouched();
+  /** The value `text` stands for: the decimal text or the number; `null` without a digit. */
+  private read(text: string): number | string | null {
+    if (!/\d/.test(text)) return null;
+    const group = this.groupSeparator();
+    const decimalText = group ? normalizeGroupedText(text, group) : text.replace(',', '.');
+    return this.isStringMode() ? decimalText : Number(decimalText);
+  }
+
+  /** The focus left the field itself: the value is held to `min`/`max` and shown in its canonical form. */
+  onBlur(event?: FocusEvent): void {
+    this.commit();
+    this.onPartBlur(event);
+  }
+
+  /** The visit ends when the focus leaves the field and its steppers. */
+  protected onPartBlur(event?: FocusEvent): void {
+    if (focusLeft(event, this.control()?.nativeElement)) this.touch.emit();
+  }
+
+  private commit(): void {
     if (this.isStringMode()) {
       // Since 3.43: only a value out of range is rewritten (to the bound, at
       // its scale); the text of a value in range stays as typed.
       const val = this.stringValue();
-      const clamped = val === null ? null : this.clampString(val);
-      if (clamped !== null && clamped !== val) {
-        this.setStringValue(clamped);
-        this.showString(clamped);
-      } else if (this.groupSeparator() && val !== null) {
-        // Since 3.48: the typed separators give way to the canonical text (the
-        // locale's decimal, no grouping): „2.960,00“ → „2960,00“.
-        this.showString(val);
-      }
+      if (val === null) return;
+      const clamped = this.clampString(val);
+      this.setValue(clamped);
+      // Since 3.48: the typed separators give way to the canonical text (the
+      // locale's decimal, no grouping): „2.960,00“ → „2960,00“.
+      if (clamped !== val || this.groupSeparator()) this.showValue();
       return;
     }
-    // Clamp on blur
-    const val = this.value();
-    if (val !== null) {
-      const clamped = this.clamp(val);
-      if (clamped !== val) this.setValue(clamped);
-    }
+    const val = this.numberValue();
+    if (val !== null) this.setValue(this.clamp(val));
     // Whatever half-typed text is left ("1.", "-", "007") is replaced by the
-    // model's canonical form. The element is written directly as well, in
-    // case the DOM drifted from the bound text without an input event.
-    const canonical = this.format(this.value());
-    this.text.set(canonical);
-    const el = this.inputEl()?.nativeElement;
-    if (el) el.value = canonical;
+    // canonical form.
+    this.showValue();
   }
 
-  /** The model as text: `String(val)` with the locale's decimal separator, no grouping. */
-  private format(val: number | null): string {
+  /** The value of the current mode, without the forms' other empty values. */
+  private current(): number | string | null {
+    return this.isStringMode() ? this.stringValue() : this.numberValue();
+  }
+
+  /**
+   * The value as canonical text: the locale's decimal separator, no grouping; a
+   * number with at least the decimals of `step` (since 4.0).
+   */
+  private format(): string {
+    const val = this.current();
     if (val === null) return '';
-    const text = String(val);
+    const decimals = Math.min(this.stepPrecision(), 100);
+    const text = typeof val === 'number' && decimalsOf(val) < decimals ? val.toFixed(decimals) : String(val);
     return this.separator() === ',' ? text.replace('.', ',') : text;
+  }
+
+  /**
+   * Shows the canonical text. The element is written directly as well, in case
+   * the DOM drifted from the bound text without an input event.
+   */
+  private showValue(): void {
+    const text = this.format();
+    this.text.set(text);
+    const el = this.inputEl()?.nativeElement;
+    if (el) el.value = text;
   }
 
   /** A press on the visible unit puts the caret in the field, as a click on the field would. */
   protected focusField(event: MouseEvent): void {
     event.preventDefault();
-    if (!this.isDisabled()) this.inputEl()?.nativeElement.focus();
+    if (!this.disabled()) this.inputEl()?.nativeElement.focus();
   }
 
   private clamp(val: number): number {
@@ -567,11 +643,12 @@ export class NumberInputComponent implements ControlValueAccessor {
     return val;
   }
 
-  private setValue(val: number): void {
-    if (val === this.value()) return;
-    this.value.set(val);
-    this.valueChange.emit(val);
-    this.onChange(val);
+  /** Writes the value of the current mode and reports a change once. */
+  private setValue(val: number | string | null): void {
+    if (val === this.current()) return;
+    // The mode decides the type: `current()` and `read()` return a number or a string by `valueType`.
+    this.value.set(val as NumberInputValue<M> | null);
+    if (this.isStringMode()) this.stringValueChange.emit(val as string | null);
   }
 
   // -- String mode (since 3.43) -----------------------------------------------------
@@ -582,9 +659,8 @@ export class NumberInputComponent implements ControlValueAccessor {
     const step = numberToDecimal(this.step()) ?? { int: BigInt(1), scale: 0 };
     const scale = Math.max(cur.scale, step.scale);
     const sum = atScale(cur, scale) + BigInt(direction) * atScale(step, scale);
-    const next = this.clampString(formatDecimal(sum, scale));
-    this.setStringValue(next);
-    this.showString(next);
+    this.setValue(this.clampString(formatDecimal(sum, scale)));
+    this.showValue();
   }
 
   /** `val` held to `min`/`max` by decimal comparison; a bound is written at the larger scale. */
@@ -602,47 +678,5 @@ export class NumberInputComponent implements ControlValueAccessor {
       }
     }
     return val;
-  }
-
-  private setStringValue(val: string | null): void {
-    if (val === this.stringValue()) return;
-    this.stringValue.set(val);
-    this.stringValueChange.emit(val);
-    this.onChange(val);
-  }
-
-  /** Shows a model string in the field with the locale's separator. */
-  private showString(val: string | null): void {
-    const text = val === null ? '' : this.separator() === ',' ? val.replace('.', ',') : val;
-    this.text.set(text);
-    const el = this.inputEl()?.nativeElement;
-    if (el) el.value = text;
-  }
-
-  // ControlValueAccessor
-  writeValue(val: number | string | null): void {
-    if (this.isStringMode()) {
-      // A number written in string mode is taken at its own decimals, without an exponent.
-      const fromNumber = typeof val === 'number' ? numberToDecimal(val) : null;
-      const text = typeof val === 'number' ? (fromNumber ? formatDecimal(fromNumber.int, fromNumber.scale) : null) : val;
-      const model = text === null || text === undefined || text === '' ? null : text;
-      this.stringValue.set(model);
-      this.showString(model);
-      return;
-    }
-    this.value.set(val as number | null);
-    this.text.set(this.format(val as number | null));
-  }
-
-  registerOnChange(fn: (val: number | string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
   }
 }

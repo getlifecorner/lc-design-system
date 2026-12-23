@@ -1,10 +1,10 @@
 @use '../../styles/mixins' as mix;
 
 .lc-markdown {
-  color: var(--color-text-primary);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-base, 1rem);
-  line-height: var(--line-height-relaxed, 1.75);
+  color: var(--lc-ink);
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-font-size-base);
+  line-height: var(--lc-line-height-relaxed);
   // Prose wraps instead of overflowing a phone screen: long compounds
   // ("Vermittlungsprämien") are hyphenated in the language of the page — set
   // `lang` on <html> or on lc-markdown — and URLs or IDs that cannot be
@@ -14,9 +14,9 @@
   overflow-wrap: var(--lc-markdown-overflow-wrap, anywhere);
 
   h1, h2, h3, h4, h5, h6 {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-semibold, 600);
-    line-height: var(--line-height-tight, 1.25);
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-semibold);
+    line-height: var(--lc-line-height-tight);
     margin: 1.5em 0 0.5em;
 
     &:first-child {
@@ -46,7 +46,7 @@
   // --lc-markdown-link-color, --lc-markdown-link-hover-color,
   // --lc-markdown-link-decoration (e.g. `none` for a navigation list).
   a {
-    color: var(--lc-markdown-link-color, var(--color-link, #1a6a79));
+    color: var(--lc-markdown-link-color, var(--lc-mark));
     text-decoration: var(--lc-markdown-link-decoration, underline);
     // Never hyphenate a link: a hyphen inserted into an URL or an e-mail
     // address changes what a reader copies ("kontakt@life-corner.de"). A long
@@ -56,30 +56,30 @@
     text-underline-offset: 0.18em;
 
     &:hover {
-      color: var(--lc-markdown-link-hover-color, var(--color-link-hover, #144f5b));
+      color: var(--lc-markdown-link-hover-color, var(--lc-mark-hover));
       text-decoration-line: underline;
       text-decoration-thickness: 2px;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: 2px;
+      border-radius: var(--lc-radius-mark);
     }
   }
 
   strong {
-    font-weight: var(--font-weight-semibold, 600);
+    font-weight: var(--lc-font-weight-semibold);
   }
 
   // Never hyphenate code: an inserted hyphen changes what it says. Long
   // identifiers still break (overflow-wrap) instead of overflowing.
   code {
-    background-color: var(--color-surface-hover);
-    color: var(--color-text-primary);
+    background-color: var(--lc-hover);
+    color: var(--lc-ink);
     padding: 0.125em 0.375em;
-    border-radius: var(--border-radius-sm, 0.25rem);
-    font-family: var(--font-family-mono, monospace);
+    border-radius: var(--lc-radius-badge);
+    font-family: var(--lc-font-mono);
     font-size: 0.875em;
     hyphens: none;
   }
@@ -100,9 +100,9 @@
   blockquote {
     margin: 1em 0;
     padding: 0.5em 1em;
-    border-left: 4px solid var(--color-primary-300, #93c5fd);
-    background-color: var(--color-surface-2);
-    color: var(--color-text-secondary, #4b5563);
+    border-left: 4px solid var(--lc-mark);
+    background-color: var(--lc-field);
+    color: var(--lc-ink-2);
 
     p {
       margin: 0;
@@ -128,19 +128,19 @@
 
   hr {
     border: none;
-    border-top: 1px solid var(--color-divider, #e5e7eb);
+    border-top: 1px solid var(--lc-divider);
     margin: 1.5em 0;
   }
 
   img {
     max-width: 100%;
     height: auto;
-    border-radius: var(--border-radius-md, 0.375rem);
+    border-radius: var(--lc-radius-control);
   }
 
   del {
     text-decoration: line-through;
-    color: var(--color-text-secondary, #6b7280);
+    color: var(--lc-ink-2);
   }
 
   // Italic — explicit so it stays consistent across themes / resets.
@@ -170,21 +170,21 @@
   &__table {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
 
     th, td {
       padding: 0.5rem 0.75rem;
-      border: 1px solid var(--color-divider, #e5e7eb);
+      border: 1px solid var(--lc-divider);
       text-align: left;
     }
 
     th {
-      background-color: var(--color-surface-2);
-      font-weight: var(--font-weight-semibold, 600);
+      background-color: var(--lc-field);
+      font-weight: var(--lc-font-weight-semibold);
     }
 
     tr:hover td {
-      background-color: var(--color-surface-2);
+      background-color: var(--lc-field);
     }
   }
 
@@ -208,15 +208,15 @@
     width: 1.05em;
     height: 1.05em;
     margin-top: 0.18em;
-    border: 1.5px solid var(--color-border-strong, var(--color-border));
-    border-radius: 3px;
-    background-color: var(--color-surface);
+    border: 1.5px solid var(--lc-field-line);
+    border-radius: var(--lc-radius-mark);
+    background-color: var(--lc-surface);
     position: relative;
   }
 
   &__checkbox--checked {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
+    background-color: var(--lc-mark);
+    border-color: var(--lc-mark);
 
     // Checkmark
     &::after {
@@ -226,7 +226,7 @@
       top: 0.12em;
       width: 0.28em;
       height: 0.55em;
-      border: solid var(--color-on-primary, #fff);
+      border: solid var(--lc-on-fill);
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
     }
@@ -242,7 +242,7 @@
   // so the anchor took the link ink; with links underlined it would also take
   // the underline. Nested under the root (0,2,0) it keeps its own look.
   & &__anchor {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
     text-decoration: none;
     margin-right: 0.25em;
     opacity: 0;
@@ -279,9 +279,9 @@
   &__mermaid {
     margin: 1em 0;
     padding: 0.75rem;
-    border: 1px solid var(--color-divider, #e5e7eb);
-    border-radius: var(--border-radius-md, 0.375rem);
-    background: var(--color-surface, #ffffff);
+    border: 1px solid var(--lc-divider);
+    border-radius: var(--lc-radius-control);
+    background: var(--lc-surface);
     overflow-x: auto;
 
     svg {
@@ -295,10 +295,10 @@
   &__mermaid-loading {
     margin: 1em 0;
     padding: 0.75rem;
-    border: 1px dashed var(--color-divider, #e5e7eb);
-    border-radius: var(--border-radius-md, 0.375rem);
-    color: var(--color-text-secondary, #6b7280);
-    font-size: var(--font-size-sm, 0.875rem);
+    border: 1px dashed var(--lc-divider);
+    border-radius: var(--lc-radius-control);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-font-size-sm);
   }
 
   &__mermaid-fallback {
@@ -307,21 +307,21 @@
 
   &__mermaid-error {
     margin: 0 0 0.5rem;
-    color: var(--color-on-error-subtle);
-    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--lc-tone-danger);
+    font-size: var(--lc-font-size-sm);
   }
 }
 
 // Compact variant
 .lc-markdown--compact {
-  font-size: var(--font-size-sm, 0.875rem);
-  line-height: var(--line-height-normal, 1.5);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-normal);
 
-  h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.25rem; }
-  h3 { font-size: 1.125rem; }
-  h4 { font-size: 1rem; }
-  h5, h6 { font-size: 0.875rem; }
+  h1 { font-size: var(--lc-font-size-2xl); }
+  h2 { font-size: var(--lc-font-size-xl); }
+  h3 { font-size: var(--lc-font-size-lg); }
+  h4 { font-size: var(--lc-font-size-base); }
+  h5, h6 { font-size: var(--lc-font-size-sm); }
 
   h1, h2, h3, h4, h5, h6 {
     margin: 1em 0 0.25em;
@@ -378,7 +378,7 @@
   }
 
   .lc-markdown__table {
-    font-size: var(--lc-chat-content-table-font-size, var(--font-size-sm, 0.875rem));
+    font-size: var(--lc-chat-content-table-font-size, var(--lc-font-size-sm));
 
     th, td {
       padding: var(--lc-chat-content-table-cell-padding, 0.5rem 0.75rem);
@@ -434,10 +434,10 @@
   padding: 0.4rem 0.875rem;
   // Square left corners so the bar reads as a clean vertical line; the right
   // corners are gently rounded.
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--lc-radius-badge) var(--lc-radius-badge) 0;
   // Opaque tint (mixed with the surface, not transparent) so two adjacent
   // changed blocks merge seamlessly instead of showing a darker overlap seam.
-  background-color: color-mix(in srgb, var(--color-primary) 13%, var(--color-surface));
+  background-color: color-mix(in srgb, var(--lc-mark) 13%, var(--lc-surface));
   transition: background-color 420ms ease, padding 420ms ease;
 }
 
@@ -447,8 +447,8 @@
   inset-block: 0;
   left: 0;
   width: 3px;
-  border-radius: 0 3px 3px 0;
-  background-color: var(--color-primary);
+  border-radius: 0 var(--lc-radius-mark) var(--lc-radius-mark) 0;
+  background-color: var(--lc-mark);
   transition: opacity 420ms ease;
 }
 

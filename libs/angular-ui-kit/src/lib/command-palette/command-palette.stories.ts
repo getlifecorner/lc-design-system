@@ -54,7 +54,7 @@ function filterGroups(groups: readonly CommandPaletteGroup[], query: string): Co
   template: `
     <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
       <lc-button variant="outline" ariaKeyShortcuts="Control+K Meta+K" (click)="open.set(true)">Search ⌘K</lc-button>
-      <p style="margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+      <p style="margin: 0; color: var(--lc-ink-2); font-size: var(--lc-font-size-sm);">
         Press ⌘K (Ctrl+K) anywhere on the page, or the button. Last choice: {{ last() || '—' }}
       </p>
     </div>
@@ -159,7 +159,7 @@ const meta: Meta<CommandPaletteComponent> = {
     activeId: {
       control: 'text',
       description:
-        'Since 3.48: id of the item under the cursor (two-way). Setting it moves the cursor to the first enabled option with that id (`aria-activedescendant`, scrolled into view); an unknown or disabled id falls back to the first enabled option and writes its id back. The palette writes it on every cursor move. `CommandPaletteItem.badge` (since 3.48): a count at the line’s end („56/60“, `lc-badge` xs, `badgeVariant`), never shrinks, part of the name.',
+        'Since 3.48: id of the item under the cursor (two-way). Setting it moves the cursor to the first enabled option with that id (`aria-activedescendant`, scrolled into view); an unknown or disabled id falls back to the first enabled option and writes its id back. The palette writes it on every cursor move. `CommandPaletteItem.badge` (since 3.48): a count at the line’s end („56/60“, `lc-badge` xs, `badgeTone`), never shrinks, part of the name.',
       table: { defaultValue: { summary: 'null' } },
     },
     itemSelect: { action: 'itemSelect', description: '`{ item, group }` on Enter or click. Closes unless the item has `keepOpen`.' },
@@ -341,8 +341,8 @@ const NAV_COUNTS: CommandPaletteGroup = {
   heading: 'Navigation',
   items: [
     { id: 'offene-tickets', label: 'Offene Tickets', icon: 'mail', hint: 'Stammdaten', badge: '56/60' },
-    { id: 'meine-tickets', label: 'Meine Tickets', icon: 'user', badge: '12', badgeVariant: 'primary' },
-    { id: 'eskalationen', label: 'Eskalationen', icon: 'alert-triangle', hint: 'Servicemanagement', badge: '3', badgeVariant: 'warning' },
+    { id: 'meine-tickets', label: 'Meine Tickets', icon: 'user', badge: '12', badgeTone: 'primary' },
+    { id: 'eskalationen', label: 'Eskalationen', icon: 'alert-triangle', hint: 'Servicemanagement', badge: '3', badgeTone: 'warning' },
     { id: 'archiv', label: 'Archiv', disabled: true, disabledReason: 'Keine Berechtigung', badge: '0' },
   ],
 };

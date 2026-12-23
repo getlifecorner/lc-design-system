@@ -16,8 +16,8 @@ function reducedMotionBlock(): string {
 describe('lc-skeleton styles', () => {
   it('shimmers between the skeleton fill and its highlight, both themable', () => {
     const base = css.slice(css.indexOf('.lc-skeleton {'), css.indexOf('}', css.indexOf('.lc-skeleton {')));
-    expect(base).toMatch(/var\(--lc-skeleton-bg, var\(--color-skeleton/);
-    expect(base).toMatch(/var\(--lc-skeleton-highlight, var\(--color-skeleton-highlight/);
+    expect(base).toMatch(/var\(--lc-skeleton-bg, var\(--lc-skeleton/);
+    expect(base).toMatch(/var\(--lc-skeleton-highlight, var\(--lc-skeleton-shine/);
     expect(base).toMatch(/animation:\s*lc-skeleton-shimmer/);
   });
 
@@ -27,6 +27,6 @@ describe('lc-skeleton styles', () => {
     const block = reducedMotionBlock();
     expect(block).toMatch(/\.lc-skeleton\s*\{/);
     expect(block).toMatch(/animation:\s*none/);
-    expect(block).toMatch(/background:\s*var\(--lc-skeleton-bg, var\(--color-skeleton/);
+    expect(block).toMatch(/background:\s*var\(--lc-skeleton-bg, var\(--lc-skeleton/);
   });
 });

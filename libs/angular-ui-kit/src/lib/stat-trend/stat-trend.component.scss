@@ -14,13 +14,13 @@
 }
 
 .lc-stat-trend__header-icon {
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   flex-shrink: 0;
 }
 
 .lc-stat-trend__label {
-  font-size: var(--typography-font-size-xs, 0.75rem);
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -33,9 +33,9 @@
 }
 
 .lc-stat-trend__value {
-  font-size: var(--typography-font-size-2xl, 1.5rem);
+  font-size: var(--lc-font-size-2xl);
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   line-height: 1.2;
 }
 
@@ -43,9 +43,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
-  border-radius: var(--border-radius-full);
+  border-radius: var(--lc-radius-full);
   padding: 0.0625rem 0.5rem;
 }
 
@@ -61,33 +61,30 @@
   order: 1;
 }
 
-// Tinted change pills. `--up`/`--down` come from the direction, `--positive`/
-// `--negative`/`--neutral` from `sentiment` (which wins). The text tokens are
-// the AA pairs of the subtle fills (light 4.85 / 10.98:1; dark 5.17 / 7.21:1
-// over a raised card); the old --color-success / --color-error measured
-// 2.33:1 (up, light) and 1.98:1 (down, dark).
+// Tinted change pills. `--up`/`--down` come from the direction, `--success`/
+// `--danger`/`--neutral` from `tone` (which wins).
 .lc-stat-trend__change--up,
-.lc-stat-trend__change--positive {
-  color: var(--color-text-success);
-  background-color: var(--color-success-subtle);
+.lc-stat-trend__change--success {
+  color: var(--lc-tone-success);
+  background-color: var(--lc-tone-success-soft);
 }
 
 .lc-stat-trend__change--down,
-.lc-stat-trend__change--negative {
-  color: var(--color-text-error);
-  background-color: var(--color-error-subtle);
+.lc-stat-trend__change--danger {
+  color: var(--lc-tone-danger);
+  background-color: var(--lc-tone-danger-soft);
 }
 
 .lc-stat-trend__change--neutral {
-  color: var(--color-text-secondary);
-  background-color: var(--color-surface-hover);
+  color: var(--lc-ink-2);
+  background-color: var(--lc-tone-neutral-soft);
 }
 
 .lc-stat-trend__icon {
   font-size: 0.75em;
 }
 
-// Direction and sentiment for screen readers (rendered only with `sentiment`).
+// Direction and meaning for screen readers (rendered only with `tone`).
 .lc-stat-trend__sr-only {
   position: absolute;
   width: 1px;
@@ -100,7 +97,7 @@
   border: 0;
 }
 
-// 3.52 (request 073, cockpit-prove-2026-11-22): header arrangement. Every rule
+// 3.52: header arrangement. Every rule
 // is keyed to a host class of a new input or to projected `[stat-trend-end]`
 // content, so a default tile keeps its CSS. Angular's style shim scopes inside
 // `:where()`/`:is()` only, not inside `:has()`, so `:has(> [stat-trend-end])`
@@ -157,7 +154,7 @@
   row-gap: 0.25rem;
 }
 
-// 3.60.1 (request 084, D-15, WCAG 1.4.4): from a 20 px root, at every width, the
+// 3.60.1 (WCAG 1.4.4): from a 20 px root, at every width, the
 // change wraps under the value, and value, change and label stay inside the tile
 // (at 200 % text they ended up to 143 px past a card). Nothing here applies at
 // 100 % text. A value wider than the tile breaks between two digits.

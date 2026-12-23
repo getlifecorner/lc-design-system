@@ -6,7 +6,7 @@ import { ButtonComponent } from '../button/button.component';
 import { TooltipDirective } from './tooltip.directive';
 
 /**
- * 3.32 (request 051, 050-f3, WCAG 1.4.13 and 1.3.1): on a wrapper such as
+ * on a wrapper such as
  * `lc-button`, the tooltip shows on keyboard focus of the wrapped `<button>`
  * (`focusin`; `focus` does not bubble), describes that button
  * (`aria-describedby` on it, not on the host) and anchors to it when it is the
@@ -41,7 +41,7 @@ class Host {
   readonly hint = signal<string | undefined>(undefined);
 }
 
-describe('lcTooltip 3.32 focus inside a wrapper (request 051)', () => {
+describe('lcTooltip 3.32 focus inside a wrapper', () => {
   let fixture: ComponentFixture<Host>;
   let setOrigin: jest.SpyInstance;
 
@@ -185,7 +185,7 @@ describe('lcTooltip 3.32 focus inside a wrapper (request 051)', () => {
       expect(byId('field').hasAttribute('aria-describedby')).toBe(false);
     });
 
-    // 3.33 (request 052, 051-n1, AC-28): the control that has focus is
+    // the control that has focus is
     // described (3.32 described the first one whichever had focus, the
     // known defect this row fixes; tooltip.two-controls.spec.ts).
     it('a host with two controls: on the one that has focus', () => {

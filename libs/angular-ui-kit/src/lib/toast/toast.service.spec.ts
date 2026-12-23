@@ -29,22 +29,22 @@ describe('ToastService', () => {
       expect(toasts[0]!.id).not.toBe(toasts[1]!.id);
     });
 
-    it('should use default variant when not specified', () => {
+    it('should use the info tone when not specified', () => {
       service.show({ message: 'Test' });
       const toast = service.toasts()[0];
-      expect(toast!.variant).toBe('info');
+      expect(toast!.tone).toBe('info');
     });
 
-    it('should use specified variant', () => {
-      service.show({ message: 'Success!', variant: 'success' });
+    it('should use the specified tone', () => {
+      service.show({ message: 'Success!', tone: 'success' });
       const toast = service.toasts()[0];
-      expect(toast!.variant).toBe('success');
+      expect(toast!.tone).toBe('success');
     });
 
     it('should use default position when not specified', () => {
       service.show({ message: 'Test' });
       const toast = service.toasts()[0];
-      // 4.0: the lower edge covers neither the page's title nor the buttons beside it.
+      // the lower edge covers neither the page's title nor the buttons beside it.
       expect(toast!.position).toBe('bottom-center');
     });
 

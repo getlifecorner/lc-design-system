@@ -3,26 +3,32 @@
     <label class="slider__label" [for]="inputId">
       {{ label() }}
       @if (showValue()) {
-        <span class="slider__value">{{ value() }}</span>
+        <span class="slider__value">{{ shownValue() }}</span>
       }
     </label>
   }
   <div class="slider__track-wrapper">
     <input
+      #rangeInput
       [id]="inputId"
       type="range"
       class="slider__input"
       [min]="min()"
       [max]="max()"
       [step]="step()"
-      [value]="value()"
-      [disabled]="isDisabled()"
+      [value]="shownValue()"
+      [disabled]="disabled()"
       [style.--fill-percent]="fillPercentage() + '%'"
+      [attr.aria-invalid]="formError().shown ? true : null"
+      [attr.aria-describedby]="formError().message ? errorId : null"
       (input)="onInput($event)"
       (blur)="onBlur()"
     />
   </div>
   @if (!label() && showValue()) {
-    <span class="slider__value slider__value--standalone">{{ value() }}</span>
+    <span class="slider__value slider__value--standalone">{{ shownValue() }}</span>
+  }
+  @if (formError().message; as message) {
+    <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
   }
 </div>

@@ -6,7 +6,7 @@ import { ChatComponent, type ChatMessage, type ChatSendEvent } from './chat.comp
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.61 (request 085, finance-intelligence fragen-2026-12-15 rows 4, 5, 8, 9):
+ * 3.61 (AC-12 to AC-15 and the counter):
  * `stoppable` (AC-12, AC-13), `#messageFooter` (AC-14, AC-15), `actionSize`
  * (AC-21), `characterCountFrom` (AC-22) and the grouped counter (AC-23).
  */
@@ -160,7 +160,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
   });
 
   describe('characterCountFrom and digit grouping (AC-22, AC-23)', () => {
-    beforeEach(() => set({ maxLength: 4000, characterCountLabel: '{n} von {max} Zeichen', characterCountFrom: 0.9 }));
+    beforeEach(() => set({ locale: 'de-DE', maxLength: 4000, characterCountLabel: '{n} von {max} Zeichen', characterCountFrom: 0.9 }));
 
     it('0.9 of 4000: hidden at 3,599, shown at 3,600, grouped in de-DE', () => {
       type('a'.repeat(3599));
@@ -229,9 +229,9 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
         '.lc-chat--action-touch .lc-chat__send-btn, .lc-chat--action-touch .lc-chat__attach-btn, .lc-chat--action-lg .lc-chat__send-btn, .lc-chat--action-lg .lc-chat__attach-btn { width: var(--_lc-chat-action, 2rem); height: var(--_lc-chat-action, 2rem); }',
       );
       // Sass drops the inner calc(): a sum in parentheses is valid inside min().
-      expect(css).toContain('inset: min(0px, (var(--_lc-chat-action, 2rem) - var(--size-min-touch-height, 2.75rem)) / 2);');
+      expect(css).toContain('inset: min(0px, (var(--_lc-chat-action, 2rem) - var(--lc-touch)) / 2);');
       // The stop square: 12 px in the button's ink, ButtonText in forced colours.
-      expect(css).toContain('.lc-chat__send-btn--stop::after { content: ""; width: 12px; height: 12px; border-radius: 2px; background: currentColor; }');
+      expect(css).toMatch(/\.lc-chat__send-btn--stop::after \{\s*content: ["']{2};\s*width: 12px;\s*height: 12px;\s*border-radius: var\(--lc-radius-mark\);\s*background: currentColor;\s*\}/);
       expect(css).toMatch(/@media \(forced-colors: active\) \{ \.lc-chat__send-btn--stop::after \{ forced-color-adjust: none; background: ButtonText; \} \}/);
     });
   });
@@ -266,7 +266,7 @@ class FooterHostComponent {
   readonly messages = signal<ChatMessage[]>([
     { id: 'u1', role: 'user', content: 'Was kostet Strom?' },
     { id: 'a1', role: 'agent', content: 'Strom kostet 44.310 €.' },
-    { id: 's1', role: 'agent', content: 'Quelle fehlt.', status: 'warning' },
+    { id: 's1', role: 'agent', content: 'Quelle fehlt.', tone: 'warning' },
     { id: 'a2', role: 'agent', content: 'Teil', streaming: true },
   ]);
 }

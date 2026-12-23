@@ -21,7 +21,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { markdownToPlainText } from './chat-plain-text';
-import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { closestLang, localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
   ICON_CHECK_CIRCLE,
@@ -29,16 +29,15 @@ import {
   ICON_EXCLAMATION_TRIANGLE,
   ICON_INFORMATION_CIRCLE,
 } from '@lifecorner/angular-ui-kit/icons';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export type ChatMessageRole = 'user' | 'agent' | 'system';
 
 /**
- * Semantic status of a chat message — orthogonal to `role` (role = *who*
- * speaks; status = *what kind* of message). Reuses the semantic vocabulary of
- * `lc-alert` / `lc-callout` and drives the rail dot/accent colour + a status
- * icon. `'default'` (or omitted) reproduces the role-coloured behaviour exactly.
+ * Tone of a chat message, next to its `role`: the role says who speaks, the
+ * tone what kind of message it is, with the words and icons of `lc-alert`.
  */
-export type ChatMessageStatus = 'default' | 'info' | 'success' | 'warning' | 'error';
+export type ChatMessageTone = Extract<Tone, 'info' | 'success' | 'warning' | 'danger'>;
 
 /**
  * Controls which messages are rendered as Markdown via `<lc-markdown>`.
@@ -77,13 +76,13 @@ export interface ChatMessage {
   name?: string;
   streaming?: boolean;
   /**
-   * Semantic status — colours the rail dot/accent and shows a status icon.
-   * Independent of `role`: a `role: 'agent'` message can be `status: 'error'`
-   * (failed reply) or `status: 'success'` (tool finished). Defaults to
-   * `'default'`, which reproduces today's role-coloured behaviour exactly.
-   * An `'error'` message never pulses and is announced assertively (`role="alert"`).
+   * What kind of message it is: an icon in the tone's colour on the rail,
+   * whatever the `role`. A `role: 'agent'` message can be `tone: 'danger'`
+   * (failed reply) or `tone: 'success'` (tool finished). Without it the message
+   * has its role's colours. A `'danger'` message never pulses and is announced
+   * assertively (`role="alert"`).
    */
-  status?: ChatMessageStatus;
+  tone?: ChatMessageTone;
   /** Optional file attachments associated with the message. */
   attachments?: ChatAttachment[];
   /** Arbitrary data passed to a custom messageTemplate. */
@@ -165,17 +164,17 @@ export interface ChatFileAttachEvent {
  *   `--lc-chat-content-h1-size` (1.25rem), `-h2-size` (1.125rem), `-h3-size`
  *   (1rem), `-h4-size` (0.9375rem, also h5, h6), `-heading-margin` (8px 0 4px),
  *   `-block-gap` (6px, below paragraphs, lists, tables), `-list-indent`
- *   (1.25em), `-table-font-size` (`var(--font-size-sm)`), `-table-cell-padding`
+ *   (1.25em), `-table-font-size` (`var(--lc-font-size-sm)`), `-table-cell-padding`
  *   (0.5rem 0.75rem).
  * - Since 3.62: the spacing hooks are read on `lc-chat` or any ancestor
  *   (before, only on the inner `.lc-chat`), each default the look before:
  *   `--lc-chat-thread-gap` (12px), `-messages-pad-block` (16px),
- *   `-messages-pad-inline` (12px), `-bubble-font` (`var(--font-size-sm)`),
+ *   `-messages-pad-inline` (12px), `-bubble-font` (`var(--lc-font-size-sm)`),
  *   `-bubble-line` (1.5), `-bubble-pad-block` (8px), `-bubble-pad-inline`
  *   (12px), `-header-pad-block` (8px), `-input-area-pad` (12px),
  *   `-composer-pad` (8px). Lengths need a unit (`0px`, not `0`: the thread gap
  *   is used in `calc()`); `-input-area-pad` and `-composer-pad` take a
- *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a status message
+ *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a message with a tone
  *   draws no connector line (no rail column stands).
  * - Since 3.63: `stopActive` with `stoppable` shows the stop button without
  *   `isStreaming` (no typing dots, cursor or badge) and keeps it enabled while
@@ -204,14 +203,23 @@ export class ChatComponent {
   /** Id of the composer textarea (links the visually-hidden label). */
   protected readonly inputId = `lc-chat-input-${++ChatComponent.nextId}`;
 
-  /** Messages to display. */
+  /**
+   * Messages to display.
+   * @default []
+   */
   messages = input<ChatMessage[]>([]);
 
-  /** Placeholder text for the input. */
-  placeholder = input<string>('Nachricht eingeben…');
+  /**
+   * Placeholder text for the input.
+   * @default 'Write a message…'
+   */
+  placeholder = input<string>('Write a message…');
 
-  /** Accessible name of the composer textarea (visually hidden label). */
-  inputLabel = input<string>('Nachricht');
+  /**
+   * Accessible name of the composer textarea (visually hidden label).
+   * @default 'Message'
+   */
+  inputLabel = input<string>('Message');
 
   /**
    * Title displayed in the header. Since 3.55: the host keeps no `title`
@@ -221,10 +229,16 @@ export class ChatComponent {
    */
   title = input<string>('Chat');
 
-  /** Whether the agent is currently streaming / typing. */
+  /**
+   * Whether the agent is currently streaming / typing.
+   * @default false
+   */
   isStreaming = input<boolean>(false);
 
-  /** Show the header bar. */
+  /**
+   * Show the header bar.
+   * @default true
+   */
   showHeader = input<boolean>(true);
 
   /**
@@ -232,6 +246,7 @@ export class ChatComponent {
    * style). Set `false` to render flush/edge-to-edge — e.g. when the chat is
    * the full-height body of an `<lc-page-layout>` and should sit directly under
    * a page header without a nested box.
+   * @default true
    */
   bordered = input<boolean>(true);
 
@@ -240,6 +255,7 @@ export class ChatComponent {
    * - `'top'` (default): messages grow from the top down.
    * - `'bottom'`: messages anchor to the bottom (empty space above), like most
    *   messaging apps. Still scrolls to reveal the top once they overflow.
+   * @default 'top'
    */
   messageAnchor = input<'top' | 'bottom'>('top');
 
@@ -247,20 +263,27 @@ export class ChatComponent {
    * Width of the message thread and composer.
    * - `'full'` (default): messages span the full available width.
    * - `'narrow'`: a centered, readable column (~46rem) like a document-style chat.
+   * @default 'full'
    */
   contentWidth = input<'narrow' | 'full'>('full');
 
-  /** Disable the input. */
+  /**
+   * Disable the input.
+   * @default false
+   */
   disabled = input<boolean>(false);
 
   /**
    * Show avatars next to messages. Since 3.62: `false` also hides the connector
-   * line of a status marker (no rail column stands); its icon stays.
+   * line of a message with a tone (no rail column stands); its icon stays.
    * @default true
    */
   showAvatars = input<boolean>(true);
 
-  /** Show timestamps. */
+  /**
+   * Show timestamps.
+   * @default true
+   */
   showTimestamps = input<boolean>(true);
 
   /**
@@ -268,55 +291,90 @@ export class ChatComponent {
    * Defaults to `'agent'` so agent replies get rich formatting while user
    * input stays as plain text. Pass `false` to opt out, or `true`/`'all'`
    * to render every role as Markdown.
+   * @default 'agent'
    */
   renderMarkdown = input<ChatRenderMarkdown>('agent');
 
-  /** Enable the file-upload (paperclip) button in the input area. */
+  /**
+   * Enable the file-upload (paperclip) button in the input area.
+   * @default false
+   */
   allowFileUpload = input<boolean>(false);
 
   /**
    * Comma-separated list of accepted file types, forwarded to the native
    * `<input accept>` attribute. Examples: `image/*`, `.pdf,.docx`.
+   * @default ''
    */
   accept = input<string>('');
 
-  /** Allow selecting multiple files at once. Defaults to `true`. */
+  /**
+   * Allow selecting multiple files at once. Defaults to `true`.
+   * @default true
+   */
   multiple = input<boolean>(true);
 
-  /** Maximum file size in bytes. `0` disables the check. */
+  /**
+   * Maximum file size in bytes. `0` disables the check.
+   * @default 0
+   */
   maxFileSize = input<number>(0);
 
   /**
-   * BCP 47 locale of the message times (hour and minute). Attachment sizes
-   * follow the host's language (closest `lang`, since 3.33), English without
-   * one: `240,0 KB` under `lang="de"`.
-   * @default 'de-DE'
+   * BCP 47 locale of the message times (hour and minute). Empty: the language
+   * of the page (the closest `lang`), else English. Attachment sizes always
+   * follow the page: `240,0 KB` under `lang="de"`.
+   * @default ''
    */
-  locale = input('de-DE');
+  locale = input('');
 
-  /** Header badge while a message is streaming. */
+  /**
+   * Header badge while a message is streaming.
+   * @default 'Streaming…'
+   */
   streamingLabel = input('Streaming…');
 
-  /** Accessible name of the attach button (`allowFileUpload`). */
-  attachAriaLabel = input('Datei anhängen');
+  /**
+   * Accessible name of the attach button (`allowFileUpload`).
+   * @default 'Attach file'
+   */
+  attachAriaLabel = input('Attach file');
 
-  /** Accessible name of the send button. */
+  /**
+   * Accessible name of the send button.
+   * @default 'Send'
+   */
   sendAriaLabel = input('Send');
 
-  /** Screen-reader prefix of messages with status `info`. */
+  /**
+   * Screen-reader prefix of messages with the tone `info`.
+   * @default 'Info:'
+   */
   statusInfoLabel = input('Info:');
 
-  /** Screen-reader prefix of messages with status `success`. */
-  statusSuccessLabel = input('Erfolg:');
+  /**
+   * Screen-reader prefix of messages with the tone `success`.
+   * @default 'Success:'
+   */
+  statusSuccessLabel = input('Success:');
 
-  /** Screen-reader prefix of messages with status `warning`. */
-  statusWarningLabel = input('Warnung:');
+  /**
+   * Screen-reader prefix of messages with the tone `warning`.
+   * @default 'Warning:'
+   */
+  statusWarningLabel = input('Warning:');
 
-  /** Screen-reader prefix of messages with status `error`. */
-  statusErrorLabel = input('Fehler:');
+  /**
+   * Screen-reader prefix of messages with the tone `danger`.
+   * @default 'Error:'
+   */
+  statusErrorLabel = input('Error:');
 
-  /** Accessible name prefix of a pending attachment's remove button, followed by the file name. */
-  removeAttachmentAriaLabel = input('Entfernen:');
+  /**
+   * Accessible name prefix of a pending attachment's remove button, followed by the file name.
+   * @default 'Remove:'
+   */
+  removeAttachmentAriaLabel = input('Remove:');
 
   /**
    * Maximum characters of a message (since 3.53). The field takes no more (a
@@ -419,7 +477,7 @@ export class ChatComponent {
    * („Herkunft“, „Details“). Context: { $implicit: ChatMessage }. Rendered after
    * the content, attachments and time, with the built-in markdown and with
    * `#messageTemplate`; not on a streaming message (it appears when the message
-   * completes) and not on status messages (`info`… `error`). Not part of the live
+   * completes) and not on a message with a `tone`. Not part of the live
    * announcement.
    */
   @ContentChild('messageFooter') messageFooter?: TemplateRef<{ $implicit: ChatMessage }>;
@@ -459,7 +517,7 @@ export class ChatComponent {
   /** Digits of the counter in `locale` (since 3.61): „3.612“ in `de-DE`; plain digits for an invalid locale. */
   private readonly countFormat = computed<(n: number) => string>(() => {
     try {
-      const format = new Intl.NumberFormat(this.locale() || undefined);
+      const format = new Intl.NumberFormat(localeFor(this.locale(), this.host.nativeElement));
       return (n: number) => format.format(n);
     } catch {
       return (n: number) => String(n);
@@ -542,14 +600,14 @@ export class ChatComponent {
    * Text for the visually-hidden live region: the most recent *completed*
    * non-user message. Streaming turns are announced once they finish (a
    * token-by-token live region would be unusable); user turns were typed by the
-   * reader; semantic-status messages carry their own `aria-live`/`alert`. A
+   * reader; messages with a tone carry their own `aria-live`/`alert`. A
    * message rendered as Markdown is announced without its syntax (since 3.61).
    */
   protected readonly announcement = computed(() => {
     const msgs = this.messages();
     for (let i = msgs.length - 1; i >= 0; i--) {
       const m = msgs[i];
-      if (m.role === 'user' || m.streaming || this.isSemanticStatus(m.status)) continue;
+      if (m.role === 'user' || m.streaming || m.tone) continue;
       // Since 3.61: a Markdown message is spoken without its syntax (no „#“, „**“, „|“).
       const text = !this.messageTemplate && this.shouldRenderMarkdown(m.role) ? markdownToPlainText(m.content) : m.content;
       return m.name ? `${m.name}: ${text}` : text;
@@ -848,7 +906,7 @@ export class ChatComponent {
 
   protected formatTime(date: Date | undefined): string {
     if (!date) return '';
-    return date.toLocaleTimeString(this.locale(), { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(localeFor(this.locale(), this.host.nativeElement), { hour: '2-digit', minute: '2-digit' });
   }
 
   /**
@@ -885,64 +943,25 @@ export class ChatComponent {
     return role === mode;
   }
 
-  /** Whether a message carries a semantic (non-`default`) status. */
-  protected isSemanticStatus(status: ChatMessageStatus | undefined): boolean {
-    return !!status && status !== 'default';
-  }
-
-  /** Rail icon for a semantic status — reuses the `lc-alert` icon names. */
-  protected statusIcon(status: ChatMessageStatus | undefined): string {
-    switch (status) {
-      case 'info':
-        return 'information-circle';
-      case 'success':
-        return 'check-circle';
-      case 'warning':
-        return 'exclamation-triangle';
-      case 'error':
-        return 'x-circle';
-      default:
-        return '';
-    }
-  }
-
-  /** Semantic token colour for a status dot/icon. */
-  protected statusColor(status: ChatMessageStatus | undefined): string {
-    switch (status) {
-      case 'info':
-        return 'var(--color-info-500)';
-      case 'success':
-        return 'var(--color-success-500)';
-      case 'warning':
-        return 'var(--color-warning-500)';
-      case 'error':
-        return 'var(--color-error-500)';
-      default:
-        return 'currentColor';
-    }
+  /** Rail icon of a tone, as in `lc-alert`. */
+  protected toneIcon(tone: ChatMessageTone): string {
+    return { info: 'information-circle', success: 'check-circle', warning: 'exclamation-triangle', danger: 'x-circle' }[tone];
   }
 
   /** Visually-hidden prefix so colour/icon is never the only signal. */
-  protected statusLabel(status: ChatMessageStatus | undefined): string {
-    switch (status) {
-      case 'info':
-        return this.statusInfoLabel();
-      case 'success':
-        return this.statusSuccessLabel();
-      case 'warning':
-        return this.statusWarningLabel();
-      case 'error':
-        return this.statusErrorLabel();
-      default:
-        return '';
-    }
+  protected toneLabel(tone: ChatMessageTone): string {
+    return {
+      info: this.statusInfoLabel(),
+      success: this.statusSuccessLabel(),
+      warning: this.statusWarningLabel(),
+      danger: this.statusErrorLabel(),
+    }[tone];
   }
 
-  /** ARIA live priority: assertive for `error`, polite for other statuses. */
-  protected statusAriaLive(status: ChatMessageStatus | undefined): 'assertive' | 'polite' | null {
-    if (status === 'error') return 'assertive';
-    if (this.isSemanticStatus(status)) return 'polite';
-    return null;
+  /** ARIA live priority: assertive for `danger`, polite for the other tones. */
+  protected toneAriaLive(tone: ChatMessageTone | undefined): 'assertive' | 'polite' | null {
+    if (!tone) return null;
+    return tone === 'danger' ? 'assertive' : 'polite';
   }
 
   private scrollToBottom(): void {

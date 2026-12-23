@@ -6,7 +6,7 @@ import { AreaMapComponent, type AreaMapGroup } from './area-map.component';
 const DE: AreaMapGroup[] = [
   {
     status: 'Als Nächstes',
-    statusVariant: 'primary',
+    statusTone: 'primary',
     areas: [
       { label: 'Angebote und Pflegeverträge', icon: 'shield-check' },
       { label: 'Pläne und Lieferscheine', icon: 'file-text' },
@@ -15,8 +15,8 @@ const DE: AreaMapGroup[] = [
   },
   {
     status: 'Gebaut',
-    statusVariant: 'success',
-    chipVariant: 'default',
+    statusTone: 'success',
+    chipVariant: 'soft',
     areas: [
       { label: 'Projekte und Mitglieder', icon: 'folder' },
       { label: 'Kunden', icon: 'users' },
@@ -24,7 +24,7 @@ const DE: AreaMapGroup[] = [
   },
   {
     status: 'Geplant',
-    statusVariant: 'info',
+    statusTone: 'info',
     placement: 'below',
     areas: [
       { label: 'Kalender und Erinnerungen', icon: 'calendar' },
@@ -49,7 +49,7 @@ const DE: AreaMapGroup[] = [
 const EN: AreaMapGroup[] = [
   {
     status: 'Next',
-    statusVariant: 'primary',
+    statusTone: 'primary',
     areas: [
       { label: 'Proposals and contracts', icon: 'shield-check' },
       { label: 'Plans and delivery notes', icon: 'file-text' },
@@ -58,8 +58,8 @@ const EN: AreaMapGroup[] = [
   },
   {
     status: 'Built',
-    statusVariant: 'success',
-    chipVariant: 'default',
+    statusTone: 'success',
+    chipVariant: 'soft',
     areas: [
       { label: 'Projects and members', icon: 'folder' },
       { label: 'Customers', icon: 'users' },
@@ -67,7 +67,7 @@ const EN: AreaMapGroup[] = [
   },
   {
     status: 'Planned',
-    statusVariant: 'info',
+    statusTone: 'info',
     placement: 'below',
     areas: [
       { label: 'Calendar and reminders', icon: 'calendar' },
@@ -107,8 +107,8 @@ const TEXT = {
 
 /** A compact map for the band overview: 2 + 1 lined chips, one group below. */
 const COMPACT: AreaMapGroup[] = [
-  { status: 'Als Nächstes', statusVariant: 'primary', areas: [{ label: 'Angebote', icon: 'shield-check' }, { label: 'Budget', icon: 'wallet' }] },
-  { status: 'Gebaut', statusVariant: 'success', chipVariant: 'default', areas: [{ label: 'Kunden', icon: 'users' }] },
+  { status: 'Als Nächstes', statusTone: 'primary', areas: [{ label: 'Angebote', icon: 'shield-check' }, { label: 'Budget', icon: 'wallet' }] },
+  { status: 'Gebaut', statusTone: 'success', chipVariant: 'soft', areas: [{ label: 'Kunden', icon: 'users' }] },
   { status: 'Später', placement: 'below', areas: [{ label: 'Beleuchtung', icon: 'bolt' }, { label: 'Wichtige Kontakte', icon: 'phone' }] },
 ];
 
@@ -130,13 +130,13 @@ const meta: Meta<AreaMapComponent> = {
 Status groups stacked top to bottom, each a badge and its areas as wrapping, centred chips; thin straight lines run from the chips of the upper groups into one translucent layer bar with a figure, a title and a line; quieter groups sit under a divider, without lines (since 3.40). Made for the \`[hero-media]\` slot of \`lc-hero\`; it works on a page too.
 
 **Key Features:**
-- Data in, markup out: \`groups\` (\`status\`, \`statusVariant\`, \`areas\`, \`placement: 'above' | 'below'\`, \`chipVariant\`), \`layerTitle\`, \`layerText\`; a figure goes into \`[area-map-figure]\`, anything else after the line
+- Data in, markup out: \`groups\` (\`status\`, \`statusTone\`, \`areas\`, \`placement: 'above' | 'below'\`, \`chipTone\`), \`layerTitle\`, \`layerText\`; a figure goes into \`[area-map-figure]\`, anything else after the line
 - No JavaScript for the layout: the lines are CSS anchor positioning and every class is in the prerendered HTML; no inline \`style\` (works under a CSP without \`unsafe-inline\`). Without anchor positioning, with \`lines\` off and in forced colours the lines are hidden and nothing else moves
 - Several maps on one page: each host scopes its anchors (\`anchor-scope: all\`)
-- In \`lc-hero\`: emphasis chips in the band's dark stop, quiet chips in its ink, the layer a dark glass (white 6.40:1 or more on all nine bands); on a light hero a white glass with neutral 800 (12.51:1 or more)
+- In \`lc-hero\`: white emphasis chips with the band's dark colour as text, quiet chips in the band's ink, the layer a light veil on the band (white text 6.52:1 or more on all nine bands); on a light hero the page's light palette
 - Semantics: one \`<ul role="list">\` named by \`ariaLabel\`, each group a list item with its badge text and a list of its areas, then the layer as a named group; the lines are \`aria-hidden\`; nothing is focusable
 - Limits: 11 groups and 8 lines; further chips of upper groups render without a line
-- CSS hooks: \`--lc-area-map-line-color\` (\`currentColor\` 50 %), \`--lc-area-map-layer-bg\` (hero glass, else \`--color-surface-secondary\`), \`--lc-area-map-layer-border\` (\`currentColor\` 32 %), \`--lc-area-map-divider-color\` (\`currentColor\` 20 %)
+- CSS hooks: \`--lc-area-map-line-color\` (\`currentColor\` 50 %), \`--lc-area-map-layer-bg\` (\`--lc-sunken\`, on a hero the band's), \`--lc-area-map-layer-border\` (\`currentColor\` 32 %), \`--lc-area-map-divider-color\` (\`currentColor\` 20 %)
 `,
       },
     },
@@ -270,7 +270,7 @@ export const AllBands: Story = {
     docs: {
       description: {
         story:
-          'A compact map (two and one lined chips, one group below) on all nine bands, the same in both themes. The layer is a dark glass, `rgba(17, 24, 39, 0.24)`: white text reads 6.40:1 or more on every band end. Lines (white 50 %) and divider (white 20 %) are decorative.',
+          'A compact map (two and one lined chips, one group below) on all nine bands, the same in both themes. The layer is `--lc-sunken` of the band, a light veil: white text reads 6.52:1 or more on it. Lines (white 50 %) and divider (white 20 %) are decorative.',
       },
     },
   },
@@ -297,7 +297,7 @@ export const LightHero: Story = {
     docs: {
       description: {
         story:
-          'On a light hero (`variant="light"`) the band\'s ink is neutral 800: quiet chips, lines, divider and layer border follow it, the layer is a white glass (white 50 %), its text 12.51:1 or more on every pastel band. The figure is the one for light surfaces (`figure.svg`).',
+          'On a light hero (`variant="light"`) the text is dark: quiet chips, lines, divider and layer border follow it, and the layer is `--lc-sunken` of the light palette. The figure is the one for light surfaces (`figure.svg`).',
       },
     },
   },
@@ -359,14 +359,14 @@ export const OnPage: Story = {
     docs: {
       description: {
         story:
-          'Without a hero, on the page: the chips keep their off-band colours (emphasis: the primary fill, white ink, 6.21:1; quiet: secondary text, 7.56:1 light, 12.17:1 dark), the layer is `--color-surface-secondary` with primary text (16.12:1 / 16.60:1), lines and divider take the text colour at 50 % and 20 %.',
+          'Without a hero, on the page: the chips keep their off-band colours (emphasis: the primary fill, white ink, 6.21:1; quiet: secondary text, 7.28:1 light, 8.76:1 dark), the layer is `--lc-sunken` with primary text (16.25:1 / 12.32:1), lines and divider take the text colour at 50 % and 20 %.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: `${FIGURE_STYLE}
-      <div lang="de" style="max-width: 34rem; color: var(--color-text-primary);">
+      <div lang="de" style="max-width: 34rem; color: var(--lc-ink);">
         <lc-area-map [groups]="groups" [layerTitle]="layerTitle" [layerText]="layerText" [ariaLabel]="ariaLabel" [layerAriaLabel]="layerAriaLabel" [lines]="lines">
           <img area-map-figure class="am-figure" src="/sample/figure.svg" alt="" width="48" height="48" />
         </lc-area-map>

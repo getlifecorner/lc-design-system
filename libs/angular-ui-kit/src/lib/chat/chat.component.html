@@ -34,14 +34,14 @@
           [class.lc-chat__message--system]="msg.role === 'system'"
           [class.lc-chat__message--avatar]="showUserAvatar(msg)"
           [class.lc-chat__message--streaming]="msg.streaming"
-          [attr.role]="msg.status === 'error' ? 'alert' : null"
-          [attr.aria-live]="statusAriaLive(msg.status)"
+          [attr.role]="msg.tone === 'danger' ? 'alert' : null"
+          [attr.aria-live]="toneAriaLive(msg.tone)"
         >
-          @if ((msg.role !== 'user' && (showAvatars() || isSemanticStatus(msg.status))) || showUserAvatar(msg)) {
+          @if ((msg.role !== 'user' && (showAvatars() || msg.tone)) || showUserAvatar(msg)) {
             <div class="lc-chat__marker" [class.lc-chat__marker--user]="msg.role === 'user'">
-              @if (isSemanticStatus(msg.status) && msg.role !== 'user') {
+              @if (msg.tone && msg.role !== 'user') {
                 <span class="lc-chat__status-icon">
-                  <lc-icon [name]="statusIcon(msg.status)" size="xs" [color]="statusColor(msg.status)" [decorative]="true" />
+                  <lc-icon [name]="toneIcon(msg.tone)" size="xs" [color]="'var(--lc-tone-' + msg.tone + ')'" [decorative]="true" />
                 </span>
               } @else if (msg.avatar) {
                 <img [src]="msg.avatar" [alt]="msg.name || msg.role" class="lc-chat__avatar-img" />
@@ -69,8 +69,8 @@
               }
             }
             <div class="lc-chat__content">
-              @if (isSemanticStatus(msg.status)) {
-                <span class="lc-chat__sr-only">{{ statusLabel(msg.status) }} </span>
+              @if (msg.tone) {
+                <span class="lc-chat__sr-only">{{ toneLabel(msg.tone) }} </span>
               }
               @if (messageTemplate) {
                 <ng-container *ngTemplateOutlet="messageTemplate; context: { $implicit: msg }" />
@@ -113,8 +113,8 @@
             @if (showTimestamps() && msg.timestamp && msg.role !== 'user' && !msg.name) {
               <div class="lc-chat__time lc-chat__time--tight">{{ formatTime(msg.timestamp) }}</div>
             }
-            <!-- Since 3.61: #messageFooter below a completed, non-status message (outside the announcer). -->
-            @if (messageFooter && !msg.streaming && !isSemanticStatus(msg.status)) {
+            <!-- Since 3.61: #messageFooter below a completed message without a tone (outside the announcer). -->
+            @if (messageFooter && !msg.streaming && !msg.tone) {
               <div class="lc-chat__message-footer"><ng-container *ngTemplateOutlet="messageFooter; context: { $implicit: msg }" /></div>
             }
           </div>

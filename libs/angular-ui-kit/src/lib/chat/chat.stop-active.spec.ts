@@ -3,7 +3,7 @@ import { ChatComponent, type ChatSendEvent } from './chat.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.63 (request 087, finance-intelligence fragen-2026-12-15 row 15, AC-26…AC-29):
+ * 3.63 (AC-26…AC-29):
  * `stopActive` turns the send button into the stop button without
  * `isStreaming` and keeps it enabled while `disabled` locks the field.
  */

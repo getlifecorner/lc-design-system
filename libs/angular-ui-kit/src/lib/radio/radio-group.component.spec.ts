@@ -188,8 +188,8 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
       expect(scss).toMatch(/\.radio-lg \{[^}]*min-height: 2\.75rem;/);
     });
 
-    it('draws the circle with --color-field-border (≥ 3:1, SI-8)', () => {
-      expect(scss).toMatch(/\.radio-circle \{[^}]*border: 2px solid var\(--color-field-border\);/);
+    it('draws the circle with --lc-field-line (≥ 3:1, SI-8)', () => {
+      expect(scss).toMatch(/\.radio-circle \{[^}]*border: 2px solid var\(--lc-field-line\);/);
     });
   });
 });

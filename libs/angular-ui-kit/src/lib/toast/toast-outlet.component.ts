@@ -26,7 +26,7 @@ const POSITIONS: readonly ToastPosition[] = [
  * Toasts are stacked per `position`. Every position owns two live regions that
  * exist from the start — screen readers only announce content that is inserted
  * into an *existing* live region — one `polite` for success/info toasts and one
- * `assertive` for error/warning toasts. Dismissing a toast (close button,
+ * `assertive` for danger/warning toasts. Dismissing a toast (close button,
  * action, auto-dismiss) removes it from the service.
  *
  * Offsets (since 3.28): with `lc-app-shell` in the app (the outlet may sit
@@ -42,9 +42,9 @@ const POSITIONS: readonly ToastPosition[] = [
  * `lc-action-bar`, at every width and without a shell too.
  *
  * Bottom stacks show the newest toast nearest the edge (since 3.33). A top
- * stack shows its assertive region (error, warning) above its polite one
+ * stack shows its assertive region (danger, warning) above its polite one
  * (success, info), each oldest first, so a newer error sits above an older
- * success (since 3.35). The toasts of a stack are 8 px (`--spacing-2`) apart
+ * success. The toasts of a stack are 8 px (`--lc-space-2`) apart
  * (since 3.33.1), within a live region and across the two; an empty region and
  * the last toast add no space, and the stack keeps its 16 px padding. A `top-*`
  * stack lies over the page on purpose (a toast stays visible wherever the page
@@ -127,6 +127,6 @@ export class ToastOutletComponent {
 
   /** Errors and warnings interrupt (assertive), everything else waits its turn. */
   private static liveFor(toast: Toast): ToastLive {
-    return toast.variant === 'error' || toast.variant === 'warning' ? 'assertive' : 'polite';
+    return toast.tone === 'danger' || toast.tone === 'warning' ? 'assertive' : 'polite';
   }
 }

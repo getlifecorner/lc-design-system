@@ -294,7 +294,7 @@ describe('TextareaComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor (direct)', () => {
+  describe('value and disabled state (since 4.0: model and touch, no value accessor)', () => {
     let fixture: ComponentFixture<TextareaComponent>;
     let component: TextareaComponent;
 
@@ -308,52 +308,55 @@ describe('TextareaComponent', () => {
       fixture.detectChanges();
     });
 
-    it('writes null/undefined as empty string', () => {
-      component.writeValue('x');
-      expect(component.value()).toBe('x');
-      component.writeValue(null);
-      expect(component.value()).toBe('');
-      component.writeValue(undefined);
-      expect(component.value()).toBe('');
+    it('shows the value model and clears it to an empty text', () => {
+      component.value.set('x');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('textarea').value).toBe('x');
+      component.value.set('');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('textarea').value).toBe('');
     });
 
-    it('calls the registered callbacks', () => {
+    it('emits the value on input and touch on blur', () => {
       const onChange = jest.fn();
-      const onTouched = jest.fn();
-      component.registerOnChange(onChange);
-      component.registerOnTouched(onTouched);
+      const onTouch = jest.fn();
+      component.value.subscribe(onChange);
+      component.touch.subscribe(onTouch);
       component.onInput('test');
       component.onBlur();
       expect(onChange).toHaveBeenCalledWith('test');
-      expect(onTouched).toHaveBeenCalled();
+      expect(onTouch).toHaveBeenCalled();
     });
 
-    it('ignores input while disabled via the form', () => {
-      component.setDisabledState(true);
+    it('ignores input while disabled', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
       component.onInput('nope');
       expect(component.value()).toBe('');
-      expect(component.isDisabled()).toBe(true);
+      expect(fixture.nativeElement.querySelector('textarea').disabled).toBe(true);
     });
 
-    it('ORs the disabled input with the form disabled state', () => {
+    it('is disabled by its disabled input', () => {
       fixture.componentRef.setInput('disabled', true);
-      expect(component.isDisabled()).toBe(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('textarea').disabled).toBe(true);
       fixture.componentRef.setInput('disabled', false);
-      expect(component.isDisabled()).toBe(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('textarea').disabled).toBe(false);
     });
   });
 });
 
-describe('textarea.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+describe('textarea.component: field border', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'textarea.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-textarea \{([^}]*)/)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'textarea.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-textarea \{([^}]*)/)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });

@@ -8,8 +8,8 @@ import { CardComponent, type CardFooterLayout } from './card.component';
 import type { CardFooterLayout as PublicCardFooterLayout } from './index';
 
 /**
- * 3.29 (request 046, life-os CC-2): `lc-card` `footerLayout="equal"`, two
- * answers of equal weight in the `[card-footer]` slot (design 046 §2, §3).
+ * 3.29: `lc-card` `footerLayout="equal"`, two
+ * answers of equal weight in the `[card-footer]` slot (§3).
  */
 @Component({
   standalone: true,
@@ -38,7 +38,7 @@ class HostComponent {
 })
 class PlainHostComponent {}
 
-describe('lc-card footerLayout (3.29, CC-2)', () => {
+describe('lc-card footerLayout (3.29)', () => {
   const render = (layout: CardFooterLayout = 'default', href?: string) => {
     TestBed.configureTestingModule({ imports: [HostComponent] });
     const fixture = TestBed.createComponent(HostComponent);
@@ -49,24 +49,24 @@ describe('lc-card footerLayout (3.29, CC-2)', () => {
     return { fixture, el, host: el.querySelector('lc-card') as HTMLElement };
   };
 
-  it('defaults to "default" and adds no host class or attribute (AC-26)', () => {
+  it('defaults to "default" and adds no host class or attribute ', () => {
     TestBed.configureTestingModule({ imports: [PlainHostComponent] });
     const fixture = TestBed.createComponent(PlainHostComponent);
     fixture.detectChanges();
     const host = (fixture.nativeElement as HTMLElement).querySelector('lc-card') as HTMLElement;
     expect(fixture.debugElement.children[0].componentInstance.footerLayout()).toBe('default');
-    // 3.55 (request 076, D-14, owner decision P-2): the static `title` no longer stays on the host
+    // 3.55 (owner decision P-2): the static `title` no longer stays on the host
     // (it was a browser tooltip over the whole card); before 3.55 this list was ['title'].
     expect(host.getAttributeNames().filter((n) => !n.startsWith('_ng'))).toEqual([]);
     expect(host.hasAttribute('class')).toBe(false);
   });
 
-  it('exports the CardFooterLayout type from the entry (AC-26)', () => {
+  it('exports the CardFooterLayout type from the entry ', () => {
     const layout: PublicCardFooterLayout = 'equal';
     expect(layout).toBe('equal');
   });
 
-  it('sets lc-card--footer-equal on the host for "equal" only (AC-26, AC-31)', () => {
+  it('sets lc-card--footer-equal on the host for "equal" only ', () => {
     const { fixture, host } = render('equal');
     expect(host.classList).toContain('lc-card--footer-equal');
     fixture.componentInstance.layout.set('default');
@@ -74,7 +74,7 @@ describe('lc-card footerLayout (3.29, CC-2)', () => {
     expect(host.classList).not.toContain('lc-card--footer-equal');
   });
 
-  it('keeps the footer a direct child of .card, after the body, with the buttons in order (AC-27, AC-28)', () => {
+  it('keeps the footer a direct child of.card, after the body, with the buttons in order ', () => {
     const { host } = render('equal');
     const footer = host.querySelector('[card-footer]') as HTMLElement;
     expect(footer.parentElement?.classList).toContain('card');
@@ -82,7 +82,7 @@ describe('lc-card footerLayout (3.29, CC-2)', () => {
     expect([...footer.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Stimmt', 'Kein Vertrag']);
   });
 
-  it('keeps the footer buttons above the link overlay of a link card (AC-29)', () => {
+  it('keeps the footer buttons above the link overlay of a link card ', () => {
     const { host } = render('equal', '#/vertraege/1');
     expect(host.querySelector('.card')?.classList).toContain('card-linked');
     // The 3.24 lift rule, unscoped: every footer button is in it, the card link is not.
@@ -94,7 +94,7 @@ describe('lc-card footerLayout (3.29, CC-2)', () => {
   });
 });
 
-describe('lc-card footerLayout styles (3.29, AC-27, AC-28, AC-31)', () => {
+describe('lc-card footerLayout styles (3.29)', () => {
   const css = compile(resolve(__dirname, 'card.component.scss')).css;
   const scoped = encapsulateStyle(css, 'c1');
 
@@ -135,11 +135,11 @@ describe('lc-card footerLayout styles (3.29, AC-27, AC-28, AC-31)', () => {
     expect(scoped).toMatch(new RegExp(`${chain} > lc-button > \\.btn\\s*\\{\\s*block-size: 100%;`));
   });
 
-  it('leaves the default footer rule as it was (AC-26)', () => {
+  it('leaves the default footer rule as it was ', () => {
     const at = css.indexOf('\n:host ::ng-deep [card-footer],');
     const rule = css.slice(at, css.indexOf('}', at) + 1);
     expect(rule).toBe(
-      '\n:host ::ng-deep [card-footer],\n:host ::ng-deep .card-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--lc-density-gap-sm, var(--spacing-2));\n  margin-top: var(--lc-density-padding-md, var(--spacing-4));\n  padding-top: var(--lc-density-padding-sm, var(--spacing-3));\n  border-top: 1px solid var(--color-divider, #e5e7eb);\n  color: var(--color-text-secondary);\n}',
+      '\n:host ::ng-deep [card-footer],\n:host ::ng-deep .card-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--lc-gap-sm);\n  margin-top: var(--lc-card-padding);\n  padding-top: var(--lc-card-padding-sm);\n  border-top: 1px solid var(--lc-divider);\n  color: var(--lc-ink-2);\n}',
     );
   });
 });
@@ -174,7 +174,7 @@ describe('lc-card footerLayout="equal-inline" (since 3.65)', () => {
     expect(button).toContain('white-space: normal');
     expect(button).toContain('inline-size: 100%');
     expect(button).toContain('block-size: 100%');
-    expect(button).toContain('border-radius: min(var(--border-radius-full), var(--border-radius-xl))');
+    expect(button).toContain('border-radius: min(var(--lc-radius-full), var(--lc-radius-card))');
   });
 
   it('stacks a footer below 12rem and breaks a word that is wider than it', () => {

@@ -143,7 +143,7 @@ export const Keyboard: Story = {
     docs: {
       description: {
         story:
-          'February focused, as after Tab (January) and Arrow Right: a 2 px `--color-primary-500` ring outside the cell. Arrow Up/Down move by one row of the rendered columns, Home/End go to January and December.',
+          'February focused, as after Tab (January) and Arrow Right: a 2 px `--lc-mark` ring outside the cell. Arrow Up/Down move by one row of the rendered columns, Home/End go to January and December.',
       },
     },
   },

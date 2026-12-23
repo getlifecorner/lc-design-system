@@ -20,8 +20,11 @@ export interface CheckboxGroupContext {
   readonly selectedValues: Signal<readonly string[]>;
   /** Called by a checkbox with a `value` that the person checks or unchecks. */
   toggle(value: string, checked: boolean): void;
-  /** Called when a checkbox loses focus (marks a bound form control touched). */
-  touch(): void;
+  /**
+   * Called when a checkbox loses the focus (since 4.0, before `touch()`): the
+   * group marks its form control as touched once the focus leaves the group.
+   */
+  optionBlurred(event: Event): void;
 }
 
 export const CHECKBOX_GROUP = new InjectionToken<CheckboxGroupContext>('CHECKBOX_GROUP');

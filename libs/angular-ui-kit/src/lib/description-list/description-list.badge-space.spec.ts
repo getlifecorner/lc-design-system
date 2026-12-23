@@ -7,7 +7,7 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.54 (request 075, review F-1, design D-7): the 6 px between a value and its
+ * 3.54: the 6 px between a value and its
  * badge are a collapsible space, generated in an empty `span.lc-dl__badge-space`
  * right before the badge, no longer the badge's `margin-inline-start` (3.36).
  * A space hangs at the end of the value's line, so a badge that wraps onto its
@@ -15,7 +15,7 @@ import { computedName } from '../../testing/axe-jsdom';
  * space per badge after a value, in both badge sites and every value kind;
  * none where the badge stands alone.
  */
-describe('DescriptionListComponent — badge space (3.54, request 075, F-1)', () => {
+describe('DescriptionListComponent — badge space (3.54)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -39,7 +39,7 @@ describe('DescriptionListComponent — badge space (3.54, request 075, F-1)', ()
   const spaces = (el: ParentNode) => [...el.querySelectorAll('.lc-dl__badge-space')] as HTMLElement[];
   const afterValueBadges = (el: ParentNode) => [...el.querySelectorAll('lc-badge.lc-dl__badge--after-value')] as HTMLElement[];
 
-  const FASSUNG: DescriptionListItem = { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' };
+  const FASSUNG: DescriptionListItem = { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' };
   const KINDS = [
     ['plain', {}, 'span.lc-dl__badge-value'],
     ['time', { datetime: '2026-10-31T06:00:00+01:00' }, 'time'],
@@ -94,7 +94,7 @@ describe('DescriptionListComponent — badge space (3.54, request 075, F-1)', ()
           { term: 'Plain', value: 'Wert' },
           { term: 'Link', value: 'Monatsstand', href: '#m' },
           { term: 'Icon', value: '6,7 %', icon: 'arrow-up' },
-          { term: 'Tone', value: 'Offen', statusTone: 'open' },
+          { term: 'Tone', value: 'Offen', statusTone: 'neutral' },
           { term: 'Summe', value: '3 €', total: true, values: [{ term: 'Plan', value: '4 €' }] },
           { term: 'Badge only', value: '', badge: 'Entwurf' },
           { ...FASSUNG, badgeIcon: 'rosette-discount-check' },
@@ -119,18 +119,18 @@ describe('DescriptionListComponent — badge space (3.54, request 075, F-1)', ()
 
   describe('unchanged without a value before the badge', () => {
     it('a badge-only item renders the 3.53 dd, comment anchors included', () => {
-      render([{ term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeVariant: 'success' }]);
+      render([{ term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeTone: 'success' }]);
       expect(dds()[0].outerHTML.replace(/\s_ng(?:content|host)-[\w-]+(?:="")?/g, '')).toBe(
         '<dd class="lc-dl__value lc-dl__value--default"><!--container--><!--container--><!--container--><!--container--><lc-badge class="lc-dl__badge"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><!--container--><span class="lc-badge__label">Geladen</span></span></lc-badge><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--></dd>',
       );
     });
   });
 
-  describe('D-7: the rule (SCSS)', () => {
+  describe('the badge space rule (SCSS)', () => {
     const css = compile(join(__dirname, 'description-list.component.scss')).css;
 
     it('a 0 px space with 6 px word spacing before the badge; the badge has no inline margin', () => {
-      expect(css).toMatch(/\n\.lc-dl__badge-space::before \{\s*content: " ";\s*font-size: 0;\s*word-spacing: var\(--spacing-1-5\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl__badge-space::before \{\s*content: " ";\s*font-size: 0;\s*word-spacing: var\(--lc-space-1-5\);\s*\}/);
       expect(css.match(/lc-dl__badge-space/g)).toHaveLength(1);
       // The 3.36 margin rule is gone (the class stays on the host, as a hook).
       expect(css).not.toMatch(/lc-dl__badge--after-value/);

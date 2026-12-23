@@ -2,7 +2,7 @@ import { compile } from 'sass';
 import { join } from 'path';
 
 /**
- * Request 064 (3.44, usm-x row 4, AC-1): the documented `--lc-header-*` hooks
+ * Request 064(3.44, AC-1): the documented `--lc-header-*` hooks
  * are read, never declared on the header (only `variant="transparent"`
  * declares two on itself), so a value on any ancestor or on the host wins
  * over the variant defaults; the bar paints `background` (a gradient works);
@@ -25,13 +25,12 @@ describe('lc-header hooks from an ancestor and its layer (3.44)', () => {
     expect([...new Set(declared)]).toEqual(['.lc-header.lc-header--transparent']);
   });
 
-  it.each([
-    ['.lc-header', ['var(--color-surface)', 'var(--color-text-primary)', 'var(--color-text-secondary)', 'var(--color-border)', 'var(--color-surface-hover)', 'var(--color-border)', 'var(--color-text-secondary)']],
-    ['.lc-header--dark', ['#070e15', '#f1f6f8', '#c4d2d9', 'rgba(255, 255, 255, 0.08)', 'rgba(132, 199, 212, 0.06)', 'rgba(255, 255, 255, 0.08)', '#c4d2d9']],
-    ['.lc-header--light', ['#ffffff', '#111827', '#4b5563', '#e5e7eb', '#f3f4f6', '#e5e7eb', '#374151']],
-  ])('%s reads each hook first, with the 3.43 value as its fallback', (selector, defaults) => {
-    const body = rule(selector);
-    HOOKS.forEach((hook, i) => expect(body).toContain(`--_lc-header-${hook}: var(--lc-header-${hook}, ${defaults[i]});`));
+  // 4.0: the defaults are roles, so a dark or light theme (`lc-theme-dark`,
+  // `lc-theme-light`, a `lc-band` ground) changes them without a rule of its own.
+  it('reads each hook first, with the role as its fallback', () => {
+    const body = rule('.lc-header');
+    const roles = ['var(--lc-surface)', 'var(--lc-ink)', 'var(--lc-ink-2)', 'var(--lc-hairline)', 'var(--lc-hover)', 'var(--lc-hairline)', 'var(--lc-ink-2)'];
+    HOOKS.forEach((hook, i) => expect(body).toContain(`--_lc-header-${hook}: var(--lc-header-${hook}, ${roles[i]});`));
   });
 
   it('paints the bar with `background` (a gradient works) and the private values everywhere else', () => {

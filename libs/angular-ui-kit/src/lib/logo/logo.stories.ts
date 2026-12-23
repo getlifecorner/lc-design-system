@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { LogoComponent } from './logo.component';
 
 /**
- * The LifeCorner logo: Edu, the emblem, and the LifeCorner lockup.
+ * The LifeCorner logo: the emblem and the LifeCorner lockup.
  * Renders the lockup or the emblem only, follows the app theme with its own
  * dark drawings, and switches to the small emblem at 32 px and below.
  */
@@ -63,7 +63,7 @@ const meta: Meta<LogoComponent> = {
     docs: {
       description: {
         component: `
-The LifeCorner logo: **Edu**, the emblem (a head, two eyes, four arms ending in connection points), and the **LifeCorner lockup** (filled emblem, "Life" and "Corner" in Plus Jakarta Sans Bold, outlined to paths).
+The LifeCorner logo: the **emblem** (a head, two eyes, four arms ending in connection points), and the **LifeCorner lockup** (filled emblem, "Life" and "Corner" in Plus Jakarta Sans Bold, outlined to paths).
 
 **Built-in assets** (served from \`LC_LOGO_BASE_PATH\`, default \`/assets\`):
 
@@ -126,7 +126,7 @@ export const LightAndDark: Story = {
     template: `
       <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
         <!-- user-supplied colour: the brand's light ground (#ffffff), where colorMode="light" belongs -->
-        <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #ffffff; border: 1px solid var(--color-border); border-radius: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #ffffff; border: 1px solid var(--lc-hairline); border-radius: 12px;">
           <lc-logo variant="full" size="md" colorMode="light"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
             <lc-logo variant="emblem" size="lg" colorMode="light"></lc-logo>
@@ -171,23 +171,23 @@ export const Sizes: Story = {
     template: `
       <div class="logo-sizes" style="display: flex; flex-direction: column; gap: 20px;">
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">xs</span>
+          <span style="font-size: 11px; color: var(--lc-ink-2); flex: 0 0 24px;">xs</span>
           <lc-logo variant="full" size="xs"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">sm</span>
+          <span style="font-size: 11px; color: var(--lc-ink-2); flex: 0 0 24px;">sm</span>
           <lc-logo variant="full" size="sm"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">md</span>
+          <span style="font-size: 11px; color: var(--lc-ink-2); flex: 0 0 24px;">md</span>
           <lc-logo variant="full" size="md"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">lg</span>
+          <span style="font-size: 11px; color: var(--lc-ink-2); flex: 0 0 24px;">lg</span>
           <lc-logo variant="full" size="lg"></lc-logo>
         </div>
         <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 11px; color: var(--color-text-secondary); flex: 0 0 24px;">xl</span>
+          <span style="font-size: 11px; color: var(--lc-ink-2); flex: 0 0 24px;">xl</span>
           <lc-logo variant="full" size="xl"></lc-logo>
         </div>
       </div>`,
@@ -219,11 +219,11 @@ export const InHeader: Story = {
   name: 'In Header (Composition)',
   render: () => ({
     template: `
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--color-border);">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--lc-hairline);">
         <div style="display: flex; align-items: center; gap: 12px;">
           <lc-logo variant="full" size="sm" [clickable]="true"></lc-logo>
-          <span style="color: var(--color-border);">|</span>
-          <span style="font-size: 13px; color: var(--color-text-secondary);">Design System</span>
+          <span style="color: var(--lc-hairline);">|</span>
+          <span style="font-size: 13px; color: var(--lc-ink-2);">Design System</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="font-size: 13px;">Clara Bennett</span>

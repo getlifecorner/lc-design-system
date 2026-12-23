@@ -121,13 +121,13 @@ interface FlatNode {
 }
 
 const BADGE_STATUS_COLOR: Record<TreeNodeStatus, string> = {
-  default: 'var(--color-text-tertiary)',
-  added: 'var(--color-success-default, #16a34a)',
-  modified: 'var(--color-warning-default, #d97706)',
-  removed: 'var(--color-error-default, #dc2626)',
-  muted: 'var(--color-text-disabled)',
-  success: 'var(--color-success-default, #16a34a)',
-  busy: 'var(--color-primary-500, #6366f1)',
+  default: 'var(--lc-ink-3)',
+  added: 'var(--lc-tone-success)',
+  modified: 'var(--lc-tone-warning)',
+  removed: 'var(--lc-tone-danger)',
+  muted: 'var(--lc-ink-off)',
+  success: 'var(--lc-tone-success)',
+  busy: 'var(--lc-mark)',
 };
 
 function nodeType(node: TreeNode): TreeNodeType {
@@ -195,28 +195,52 @@ export class TreeViewComponent {
   /** The root-level nodes of the tree. */
   readonly nodes = input.required<TreeNode[]>();
 
-  /** Id (or path) of the currently selected node (two-way bindable). */
+  /**
+   * Id (or path) of the currently selected node (two-way bindable).
+   * @default null
+   */
   readonly selectedId = model<string | null>(null);
 
-  /** Show indentation guide lines. */
+  /**
+   * Show indentation guide lines.
+   * @default true
+   */
   readonly showGuides = input(true);
 
-  /** Show the expand-all / collapse-all toolbar. */
+  /**
+   * Show the expand-all / collapse-all toolbar.
+   * @default true
+   */
   readonly showToolbar = input(true);
 
-  /** Label of the toolbar's expand-all button. */
+  /**
+   * Label of the toolbar's expand-all button.
+   * @default 'Expand all'
+   */
   readonly expandAllLabel = input('Expand all');
 
-  /** Label of the toolbar's collapse-all button. */
+  /**
+   * Label of the toolbar's collapse-all button.
+   * @default 'Collapse all'
+   */
   readonly collapseAllLabel = input('Collapse all');
 
-  /** Icon size for node icons. */
+  /**
+   * Icon size for node icons.
+   * @default 'sm'
+   */
   readonly iconSize = input<'xs' | 'sm' | 'md'>('sm');
 
-  /** Accessible name of a folder's expand toggle. */
+  /**
+   * Accessible name of a folder's expand toggle.
+   * @default 'Expand'
+   */
   readonly expandAriaLabel = input('Expand');
 
-  /** Accessible name of a folder's collapse toggle. */
+  /**
+   * Accessible name of a folder's collapse toggle.
+   * @default 'Collapse'
+   */
   readonly collapseAriaLabel = input('Collapse');
 
   /** Emitted when a node is clicked / activated. */

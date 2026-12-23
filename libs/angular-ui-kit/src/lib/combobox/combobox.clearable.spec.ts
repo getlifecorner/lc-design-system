@@ -3,8 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ComboboxComponent, type ComboboxOption, type ComboboxSize } from './combobox.component';
 
 /**
- * 3.52 (request 073, finance-intelligence massnahmen-prove row 5, AC-1, AC-3,
- * AC-5, design D-1): `clearable` (default true) leaves out the clear button of
+ * 3.52 (AC-1, AC-3, AC-5, design D-1): `clearable` (default true) leaves out the clear button of
  * a selected single value, for required single choices such as a status. It
  * mirrors `lc-select.clearable` (3.39). jsdom has no layout: the input's end
  * (frame end − 9 px at sm/md/lg) is measured in the story *Required single
@@ -22,9 +21,9 @@ const STATUS: ComboboxOption[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (attr()) {
-      <lc-combobox label="Status" clearable="false" [options]="options" [(selectedValue)]="status" />
+      <lc-combobox label="Status" clearable="false" [options]="options" [(value)]="status" />
     } @else if (unset()) {
-      <lc-combobox label="Status" [options]="options" [size]="size()" [(selectedValue)]="status" />
+      <lc-combobox label="Status" [options]="options" [size]="size()" [(value)]="status" />
     } @else {
       <lc-combobox
         label="Status"
@@ -35,7 +34,7 @@ const STATUS: ComboboxOption[] = [
         [multiple]="multiple()"
         [loading]="loading()"
         [disabled]="disabled()"
-        [(selectedValue)]="status"
+        [(value)]="status"
       />
     }
     <button type="button" class="next">Speichern</button>
@@ -53,7 +52,7 @@ class Host {
   readonly status = signal<string | null>('partial');
 }
 
-describe('lc-combobox — clearable (3.52, request 073)', () => {
+describe('lc-combobox — clearable (3.52)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -148,7 +147,7 @@ describe('lc-combobox — clearable (3.52, request 073)', () => {
         h.clearable.set(false);
         h.multiple.set(true);
       });
-      combobox().writeValue([STATUS[0], STATUS[1]]);
+      combobox().value.set([STATUS[0].value, STATUS[1].value] as never);
       fixture.detectChanges();
       const chips = root().querySelectorAll('lc-chip');
       expect(chips).toHaveLength(2);
@@ -165,9 +164,9 @@ describe('lc-combobox — clearable (3.52, request 073)', () => {
       expect(clearButton()).toBeNull();
     });
 
-    it('writeValue(null), a selectedValue write of null and clear() still empty the field', () => {
+    it('a value write of null and clear() still empty the field', () => {
       create((h) => h.clearable.set(false));
-      combobox().writeValue(null);
+      combobox().value.set(null);
       fixture.detectChanges();
       expect(input().value).toBe('');
 

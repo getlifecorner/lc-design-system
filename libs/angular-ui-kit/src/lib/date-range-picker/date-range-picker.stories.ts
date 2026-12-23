@@ -1,3 +1,6 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, validate } from '@angular/forms/signals';
+import { moduleMetadata } from '@storybook/angular';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../button/button.component';
@@ -24,7 +27,7 @@ Date range picker with a calendar dropdown for selecting start and end dates.
 - Since 3.64: below 1024 px the panel's days and month arrows are 44 px targets (the panel is up to 334 px wide, 280 px from 1024 px)
 - Since 3.65: the panel opens in the overlay layer, as \`lc-datepicker\`'s: a dialog's body, a drawer or a scroll box no longer cuts it, it keeps 8 px to the window's edges and opens upwards without room below; the first click outside only closes it
 - Keyboard: trigger is a real button, Escape closes, focus lands on the calendar and returns to the trigger
-- ControlValueAccessor for Angular reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Disabled state support
 - Label and placeholder customisation
         `,
@@ -37,7 +40,7 @@ Date range picker with a calendar dropdown for selecting start and end dates.
     disabled: { control: 'boolean', description: 'Disable the picker' },
     minDate: { control: 'date', description: 'Earliest selectable date' },
     maxDate: { control: 'date', description: 'Latest selectable date' },
-    locale: { control: 'text', description: 'BCP 47 locale for the displayed dates (default de-DE)' },
+    locale: { control: 'text', description: 'BCP 47 locale for the displayed dates. Empty: the language of the page (closest `lang`), else English', table: { defaultValue: { summary: "''" } } },
     selectStartLabel: {
       control: 'text',
       description: 'Hint under the calendar (announced) while the start date is chosen (since 3.64)',
@@ -50,6 +53,36 @@ Date range picker with a calendar dropdown for selecting start and end dates.
     },
   },
 };
+/** A Signal Form (since 4.0): `[formField]` binds the range, the state and the errors. */
+@Component({
+  selector: 'lc-story-date-range-form',
+  imports: [DateRangePickerComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 360px">
+      <lc-date-range-picker label="Period" [formField]="f.period" />
+      <p style="margin: 0">Saved: {{ model().period.start ? 'from ' + model().period.start!.toLocaleDateString() : 'none' }}</p>
+    </div>`,
+})
+class DateRangeFormStoryComponent {
+  protected readonly model = signal<{ period: { start: Date | null; end: Date | null } }>({
+    period: { start: null, end: null },
+  });
+  protected readonly f = form(this.model, (p) => {
+    validate(p.period, ({ value }) =>
+      value().start && value().end ? undefined : { kind: 'range', message: 'Pick the first and the last day.' },
+    );
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required range)',
+  decorators: [moduleMetadata({ imports: [DateRangeFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-date-range-form />' }),
+};
+
+
 export default meta;
 type Story = StoryObj<DateRangePickerComponent>;
 

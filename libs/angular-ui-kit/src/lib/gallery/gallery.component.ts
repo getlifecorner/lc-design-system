@@ -104,13 +104,22 @@ export class GalleryComponent implements OnDestroy {
   /** Array of gallery items to display */
   readonly items = input.required<GalleryItem[]>();
 
-  /** Layout mode */
+  /**
+   * Layout mode
+   * @default 'grid'
+   */
   readonly layout = input<GalleryLayout>('grid');
 
-  /** Thumbnail size preset — controls column count (sm=4col, md=3col, lg=2col) */
+  /**
+   * Thumbnail size preset — controls column count (sm=4col, md=3col, lg=2col)
+   * @default 'md'
+   */
   readonly size = input<GallerySize>('md');
 
-  /** Custom column count (overrides size preset) */
+  /**
+   * Custom column count (overrides size preset)
+   * @default null
+   */
   readonly columns = input<number | null>(null);
 
   /**
@@ -121,40 +130,76 @@ export class GalleryComponent implements OnDestroy {
    */
   readonly showCaptions = input(false);
 
-  /** Whether clicking a thumbnail opens the lightbox */
+  /**
+   * Whether clicking a thumbnail opens the lightbox
+   * @default true
+   */
   readonly enableLightbox = input(true);
 
-  /** Gap between items in pixels */
+  /**
+   * Gap between items in pixels
+   * @default 8
+   */
   readonly gap = input(8);
 
-  /** Aspect ratio for grid items (ignored in masonry mode) */
+  /**
+   * Aspect ratio for grid items (ignored in masonry mode)
+   * @default '1 / 1'
+   */
   readonly aspectRatio = input('1 / 1');
 
-  /** Label of the "all" category filter (shown when the items span more than one category). */
+  /**
+   * Label of the "all" category filter (shown when the items span more than one category).
+   * @default 'All'
+   */
   readonly filterAllLabel = input('All');
 
-  /** Accessible name of the lightbox dialog, and of a zoomed-in image without `alt`. */
+  /**
+   * Accessible name of the lightbox dialog, and of a zoomed-in image without `alt`.
+   * @default 'Image lightbox'
+   */
   readonly lightboxAriaLabel = input('Image lightbox');
 
-  /** Accessible name of the lightbox zoom-out button. */
+  /**
+   * Accessible name of the lightbox zoom-out button.
+   * @default 'Zoom out'
+   */
   readonly zoomOutAriaLabel = input('Zoom out');
 
-  /** Accessible name of the lightbox zoom-in button. */
+  /**
+   * Accessible name of the lightbox zoom-in button.
+   * @default 'Zoom in'
+   */
   readonly zoomInAriaLabel = input('Zoom in');
 
-  /** Accessible name of the lightbox reset-zoom button. */
+  /**
+   * Accessible name of the lightbox reset-zoom button.
+   * @default 'Reset zoom'
+   */
   readonly resetZoomAriaLabel = input('Reset zoom');
 
-  /** Accessible name of the lightbox download button. */
+  /**
+   * Accessible name of the lightbox download button.
+   * @default 'Download'
+   */
   readonly downloadAriaLabel = input('Download');
 
-  /** Accessible name of the lightbox close button. */
+  /**
+   * Accessible name of the lightbox close button.
+   * @default 'Close'
+   */
   readonly closeAriaLabel = input('Close');
 
-  /** Accessible name of the previous-image button. */
+  /**
+   * Accessible name of the previous-image button.
+   * @default 'Previous image'
+   */
   readonly previousAriaLabel = input('Previous image');
 
-  /** Accessible name of the next-image button. */
+  /**
+   * Accessible name of the next-image button.
+   * @default 'Next image'
+   */
   readonly nextAriaLabel = input('Next image');
 
   /**

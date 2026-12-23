@@ -4,7 +4,7 @@ import { compile } from 'sass';
 import { TableComponent, type TableColumn } from './table.component';
 
 /**
- * Request 043 (F-22, design §2/§3): the selection checkbox keeps its 16 px box,
+ * The selection checkbox keeps its 16 px box,
  * and the whole 44 px cell is its hit area through a wrapping label (its
  * `::before` covers the cell). A click in the cell never reaches a clickable row.
  */
@@ -91,19 +91,19 @@ describe('TableComponent selection hit area (043)', () => {
       return found[0][2].replace(/\s+/g, ' ').trim();
     };
 
-    it('AC-1: a 44 px column whose cell is the containing block of the label hit area', () => {
+    it('a 44 px column whose cell is the containing block of the label hit area', () => {
       expect(body('.lc-table__select-cell')).toBe(
-        'position: relative; width: var(--size-min-touch-height, 2.75rem); text-align: center !important; padding: var(--spacing-2) calc((var(--size-min-touch-height, 2.75rem) - 1rem) / 2) !important;',
+        'position: relative; width: var(--lc-touch); text-align: center !important; padding: var(--lc-space-2) calc((var(--lc-touch) - 1rem) / 2) !important;',
       );
       expect(body('.lc-table__select-hit::before')).toBe('content: ""; position: absolute; inset: 0;');
       // An inline label (no display of its own) leaves the box where a bare checkbox sat.
       expect(body('.lc-table__select-hit')).toBe('cursor: pointer;');
     });
 
-    it('AC-2: the box keeps its 16 px size and sits above the hit area', () => {
+    it('the box keeps its 16 px size and sits above the hit area', () => {
       // The first of its rules: 4.0 adds the drawn box to it, and one rule for forced colours.
       const box = (css.match(/\n\.lc-table__checkbox \{([^}]*)\}/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
-      expect(box).toMatch(/^position: relative; width: 16px; height: 16px; cursor: pointer; accent-color: var\(--color-primary\);/);
+      expect(box).toMatch(/^position: relative; width: 16px; height: 16px; cursor: pointer; accent-color: var\(--lc-mark\);/);
     });
   });
 });

@@ -84,10 +84,10 @@ class HostComponent {
   private readonly router = inject(Router);
   readonly mode = signal<SidenavMode>('docked');
   readonly items = signal<NavigationItem[]>(SHAPES['simple items']);
-  /** Bind `activeRoute` to the router's URL, as life-os does. */
+  /** Bind `activeRoute` to the router's URL. */
   readonly followUrl = signal(true);
   readonly activeRoute = signal('');
-  /** The router's URL path, as life-os binds it: `/` before the first navigation, then each NavigationEnd's. */
+  /** The router's URL path: `/` before the first navigation, then each NavigationEnd's. */
   readonly url = signal(this.router.url);
 
   constructor() {

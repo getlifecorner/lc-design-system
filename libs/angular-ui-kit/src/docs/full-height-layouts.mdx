@@ -9,7 +9,7 @@ header (and optional footer) with a body that takes the remaining height, while
 the page itself never scrolls. The headline case is a chat that sits at 100%
 height under a page header with its input pinned at the bottom.
 
-Use [`<lc-page-layout>`](?path=/docs/layout-pagelayout--docs) for this — it
+Use [`<lc-page-layout>`](?path=/docs/layout-page-layout--docs) for this — it
 encapsulates the layout so you don't rebuild it per app.
 
 ## The principle: an unbroken "height chain"
@@ -39,9 +39,9 @@ from and what goes in the slots.
 | `fill` | `'screen' \| 'parent'` | `'screen'` | `100dvh` (page root) vs `100%` (nested below an app shell) |
 | `scrollBody` | `boolean` | `true` | Whether the body scrolls internally |
 | `padded` | `boolean` | `false` | Density-aware padding on the body (off so embedded components keep their own) |
-| `regionLabel` (since 3.65) | `string` | unset | Name of the scrolling body for screen readers; with a name it is a region |
+| `regionLabel` | `string` | unset | Name of the scrolling body for screen readers; with a name it is a region |
 
-Since 3.65 the scrolling body is a keyboard stop: Tab reaches it, and the arrow
+The scrolling body is a keyboard stop: Tab reaches it, and the arrow
 and Page keys scroll it. With `[scrollBody]="false"` it isn't one.
 
 **Slots**
@@ -80,7 +80,7 @@ bottom and only the message list scrolls.
 - `[bordered]="false"` drops the chat's own border/radius so it fills flush.
 - `messageAnchor="bottom"` keeps the conversation pinned to the bottom near the input.
 
-Live: [Layout/PageLayout → Chat (full height)](?path=/story/layout-pagelayout--chat-full-height)
+Live: [Layout/Page Layout → Chat (full height)](?path=/story/layout-page-layout--chat-full-height)
 
 ## Recipe 2 — Nested app page (sidenav + topbar)
 
@@ -146,8 +146,8 @@ Live: [Header On Phones Only](?path=/story/layout-app-shell--header-on-phones-on
 
 ## Page columns
 
-`lc-app-page` lays its content out in columns from 1024 px with `columns`
-(since 3.65). Mark each column with `page-column` on a plain element; every
+`lc-app-page` lays its content out in columns from 1024 px with `columns`.
+Mark each column with `page-column` on a plain element; every
 other child, such as the page header, spans the full width. Below 1024 px
 everything stacks in the order of the template, with the page's gap.
 

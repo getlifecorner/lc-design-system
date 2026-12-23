@@ -151,7 +151,7 @@ describe('HeaderComponent — large text (AS-31)', () => {
     const gap = 'var(--_lc-header-gap)';
 
     it('reads the row gap once from the density gap (3.56)', () => {
-      expect(scss).toMatch(/\n\.lc-header \{[^}]*--_lc-header-gap: var\(--lc-density-gap-md, var\(--spacing-4\)\);[^}]*\n {2}gap: var\(--_lc-header-gap\);/s);
+      expect(scss).toMatch(/\n\.lc-header \{[^}]*--_lc-header-gap: var\(--lc-gap\);[^}]*\n {2}gap: var\(--_lc-header-gap\);/s);
     });
 
     it('lets every header wrap, with no row gap', () => {

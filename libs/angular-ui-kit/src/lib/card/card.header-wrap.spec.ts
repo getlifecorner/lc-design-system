@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { CardComponent } from './card.component';
 
 /**
- * Request 071 (3.50, usm-x row 86, AC-18): `headerActionWrap` lets the head
+ * (3.50): `headerActionWrap` lets the head
  * wrap, so `[card-header-action]` takes a line of its own under the title
  * when the title would get less than `--lc-card-header-title-min` (12rem).
  * CSS only (prerendered HTML holds); the default renders as before. The
@@ -66,7 +66,7 @@ describe('lc-card headerActionWrap (3.50)', () => {
   });
 
   it('CSS: the head wraps with a 12 px row gap', () => {
-    expect(rule('.card-header-wrap .card__header')).toBe('flex-wrap: wrap; row-gap: var(--spacing-3);');
+    expect(rule('.card-header-wrap .card__header')).toBe('flex-wrap: wrap; row-gap: var(--lc-space-3);');
   });
 
   it('CSS: the title column asks for the hook (12rem) and takes the free room', () => {
@@ -85,7 +85,7 @@ describe('lc-card headerActionWrap (3.50)', () => {
 });
 
 /**
- * 3.60 (request 083, finligence datenlandkarte-prove row 1, AC-4, AC-5, D-3):
+ * 3.60:
  * on a collapsible wrapping head, action and chevron wrap as one unit. The
  * action reserves the chevron's room (gap + 20 px) in its end margin and the
  * chevron pulls itself into it, so its outer size plus gap is 0. The geometry
@@ -99,7 +99,7 @@ describe('lc-card headerActionWrap chevron (3.60)', () => {
     expect([selector, start > -1]).toEqual([selector, true]);
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
   };
-  const ROOM = 'var(--lc-density-gap-md, var(--spacing-4)) + 20px';
+  const ROOM = 'var(--lc-gap) + 20px';
 
   it('the action reserves the chevron and its gap in its end margin', () => {
     expect(rule('.card-header-wrap.card-collapsible .card__header-action')).toBe(`margin-inline-end: calc(${ROOM});`);
@@ -110,10 +110,10 @@ describe('lc-card headerActionWrap chevron (3.60)', () => {
   });
 
   it('the room equals the head gap plus the sm icon (the head gap is the same token)', () => {
-    expect(css).toMatch(/\n\.card__header \{[^}]*gap: var\(--lc-density-gap-md, var\(--spacing-4\)\);/);
+    expect(css).toMatch(/\n\.card__header \{[^}]*gap: var\(--lc-gap\);/);
   });
 
-  // 3.60.1 (request 084, D-14): the rules behind the enlarged-text query repeat the
+  // 3.60.1: the rules behind the enlarged-text query repeat the
   // margins for every collapsible head. This test guards the layout at 100 % text, so
   // it reads the CSS before that query; density.large-text.spec.ts covers the block.
   it('only a collapsible wrapping head gets the margins (non-wrapping and plain heads unchanged)', () => {

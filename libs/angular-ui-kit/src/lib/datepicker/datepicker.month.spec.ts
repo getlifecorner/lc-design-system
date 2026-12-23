@@ -7,7 +7,7 @@ import { DatepickerComponent, type DatepickerGranularity } from './datepicker.co
 import type { DatepickerGranularity as PublicGranularity } from './index';
 
 /**
- * 3.29 (request 046, regeln row 1): `lc-datepicker` `granularity="month"`
+ * 3.29: `lc-datepicker` `granularity="month"`
  * (design 046 D-1, D-8, §6; AC-1 … AC-7).
  */
 @Component({
@@ -42,7 +42,7 @@ const panel = (): HTMLElement | null => document.querySelector('.lc-datepicker-c
 const cells = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.lc-datepicker-month')];
 const cell = (name: string): HTMLElement => cells().find((c) => c.textContent?.trim() === name) as HTMLElement;
 
-describe('lc-datepicker month granularity (3.29, regeln row 1)', () => {
+describe('lc-datepicker month granularity (3.29)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const field = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
@@ -404,26 +404,26 @@ describe('lc-datepicker month styles (3.29, AC-6)', () => {
 
   it('lays out 3 columns in the 276 px content box, 8 px apart, narrowing with the viewport', () => {
     const grid = rule('.lc-datepicker-months');
-    expect(grid).toContain('gap: var(--spacing-2)');
+    expect(grid).toContain('gap: var(--lc-space-2)');
     expect(grid).toContain('inline-size: 17.25rem');
     expect(grid).toContain('max-inline-size: calc(100vw - 4.125rem)');
-    expect(rule('.lc-datepicker-month-row')).toMatch(/grid-template-columns: repeat\(3, 1fr\);\n\s*gap: var\(--spacing-2\);/);
+    expect(rule('.lc-datepicker-month-row')).toMatch(/grid-template-columns: repeat\(3, 1fr\);\n\s*gap: var\(--lc-space-2\);/);
   });
 
   it('makes each month a 44 px target that wraps a long name instead of overflowing', () => {
     const month = rule('.lc-datepicker-month');
     expect(month).toContain('min-height: 2.75rem');
-    expect(month).toContain('padding: 0 var(--spacing-1)');
+    expect(month).toContain('padding: 0 var(--lc-space-1)');
     expect(month).toContain('overflow-wrap: anywhere');
-    expect(month).toContain('font-size: var(--font-size-sm)');
+    expect(month).toContain('font-size: var(--lc-font-size-sm)');
     expect(month).not.toContain('transition');
   });
 
   it('marks the selected month with the fill and an inset primary-500 ring (D-8)', () => {
     const selected = rule('.lc-datepicker-month.lc-datepicker-month--selected');
-    expect(selected).toContain('background-color: var(--color-primary-fill)');
-    expect(selected).toContain('color: var(--color-on-primary)');
-    expect(selected).toContain('box-shadow: inset 0 0 0 2px var(--color-primary-500)');
+    expect(selected).toContain('background-color: var(--lc-fill)');
+    expect(selected).toContain('color: var(--lc-on-fill)');
+    expect(selected).toContain('box-shadow: inset 0 0 0 2px var(--lc-mark)');
   });
 
   it('uses system colours in forced colours', () => {

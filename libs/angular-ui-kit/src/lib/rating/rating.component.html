@@ -1,6 +1,6 @@
 <div [class]="ratingClasses()" (mouseleave)="onMouseLeave()">
   @if (label()) {
-    <span class="rating__label" [id]="labelId">{{ label() }}</span>
+    <span class="rating__label" [id]="labelId">{{ label() }}@if (required()) {<span class="rating__required" aria-hidden="true">*</span>}</span>
   }
   <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- keydown bubbles from the focused star radio (roving tabindex) -->
   <div
@@ -8,8 +8,11 @@
     role="radiogroup"
     [attr.aria-labelledby]="label() ? labelId : null"
     [attr.aria-label]="label() ? null : ariaLabel()"
+    [attr.aria-required]="required() ? true : null"
     [attr.aria-readonly]="readonly() ? true : null"
-    [attr.aria-disabled]="isDisabled() ? true : null"
+    [attr.aria-disabled]="disabled() ? true : null"
+    [attr.aria-invalid]="formError().shown ? true : null"
+    [attr.aria-describedby]="formError().message ? errorId : null"
     (keydown)="onKeydown($event)"
     (focusout)="onFocusOut($event)"
   >
@@ -21,7 +24,7 @@
         role="radio"
         [class.rating__star--filled]="isStarFilled(star)"
         [class.rating__star--half]="isStarHalf(star)"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         [tabindex]="star === focusableStar() ? 0 : -1"
         [attr.aria-checked]="isStarChecked(star)"
         [attr.aria-label]="starLabel(star)"
@@ -42,6 +45,9 @@
     }
   </div>
   @if (showValue()) {
-    <span class="rating__value">{{ formatNumber(value()) }}/{{ formatNumber(max()) }}</span>
+    <span class="rating__value">{{ formatNumber(current()) }}/{{ formatNumber(max()) }}</span>
   }
 </div>
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+}

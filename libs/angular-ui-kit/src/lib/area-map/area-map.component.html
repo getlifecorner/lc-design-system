@@ -1,7 +1,7 @@
 <ul class="lc-area-map__list" role="list" [attr.aria-label]="ariaLabel()">
   @for (group of view().groups; track $index) {
     <li [class]="group.classes">
-      <lc-badge class="lc-area-map__status" size="xs" [variant]="group.statusVariant" [rounded]="true" [dot]="true" [wrap]="true">{{ group.status }}</lc-badge>
+      <lc-badge class="lc-area-map__status" size="xs" [tone]="group.statusTone" [rounded]="true" [dot]="true" [wrap]="true">{{ group.status }}</lc-badge>
       <ul class="lc-area-map__areas" role="list">
         @for (area of group.areas; track $index) {
           <li [class]="area.classes">

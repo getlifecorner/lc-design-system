@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SkeletonComponent, SkeletonVariant } from './skeleton.component';
 
 /**
- * Request 032 (3.22.2, finance-intelligence cockpit row 3): `width` is applied
+ * Request 032: `width` is applied
  * once, to the host, and the fill always spans it. Before, the fill took the
  * width again, so a percentage resolved against the host (`30%` drew 9 %).
  * jsdom has no layout: the measured widths (AC-1, AC-5) come from the
@@ -20,7 +20,7 @@ class HostComponent {
   readonly width = signal<string | undefined>(undefined);
 }
 
-describe('lc-skeleton width (request 032)', () => {
+describe('lc-skeleton width', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(async () => {

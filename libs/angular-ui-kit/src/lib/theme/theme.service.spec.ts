@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ThemeService } from './theme.service';
 import type { ThemeMode } from './theme.types';
+import { Foundation } from '../../testing/foundation-tokens';
+
+/** The page's ground with the default brand colour, as a hex value. */
+const ground = (theme: ThemeMode) =>
+  '#' + new Foundation({ theme }).painted('var(--lc-sheet)').map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
 
 interface MediaQueryMock {
   matches: boolean;
@@ -69,7 +74,7 @@ describe('ThemeService', () => {
       expect(service).toBeTruthy();
     });
 
-    it('should initialize with dark theme by default (DS 2.0 is dark-first)', () => {
+    it('should initialize with dark theme by default', () => {
       expect(service.currentTheme().currentMode).toBe('dark');
       expect(service.isDark()).toBe(true);
     });
@@ -287,11 +292,11 @@ describe('ThemeService', () => {
       document.head.appendChild(meta);
       mockPrefersDark(false);
       service = createService();
-      expect(meta.getAttribute('content')).toBe('#ffffff');
+      expect(meta.getAttribute('content')).toBe(ground('light'));
 
       mediaQuery.emitChange(true);
       expect(service.currentTheme().currentMode).toBe('dark');
-      expect(meta.getAttribute('content')).toBe('#0a121b');
+      expect(meta.getAttribute('content')).toBe(ground('dark'));
       expect(root().contains('dark')).toBe(false);
       expect(root().contains('system')).toBe(true);
 
@@ -357,14 +362,12 @@ describe('ThemeService', () => {
       meta.setAttribute('name', 'theme-color');
       document.head.appendChild(meta);
 
-      // Dark `--color-background` (DS2.0 deep teal-black), not the old #111827
-      // which no dark surface uses.
+      // Without the stylesheets: `--lc-sheet` with the default brand colour.
       service.setTheme('dark');
-      expect(meta.getAttribute('content')).toBe('#0a121b');
+      expect(meta.getAttribute('content')).toBe(ground('dark'));
 
-      // Light `--color-background` is the white "Weite" sky since 3.3.
       service.setTheme('light');
-      expect(meta.getAttribute('content')).toBe('#ffffff');
+      expect(meta.getAttribute('content')).toBe(ground('light'));
 
       meta.remove();
     });

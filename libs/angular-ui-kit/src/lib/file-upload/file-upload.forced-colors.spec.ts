@@ -152,15 +152,15 @@ describe('lc-file-upload image grounds in forced colours (3.49.1, request 070)',
       expect(tiles).toEqual([
         [
           '.file-upload-image__tile',
-          'display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--lc-file-upload-image-width, 10rem); height: var(--lc-file-upload-image-height, 6rem); max-width: 100%; padding: var(--spacing-2); border: 1px solid var(--color-border); border-radius: var(--lc-file-upload-image-radius, var(--border-radius-md)); background-color: var(--color-surface);',
+          'display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--lc-file-upload-image-width, 10rem); height: var(--lc-file-upload-image-height, 6rem); max-width: 100%; padding: var(--lc-space-2); border: 1px solid var(--lc-hairline); border-radius: var(--lc-file-upload-image-radius, var(--lc-radius-control)); background-color: var(--lc-surface);',
         ],
         ['.file-upload-image__tile--empty', 'border-style: dashed;'],
-        ['.file-upload-image__tile--dark', 'background-color: var(--color-sidebar);'],
+        ['.file-upload-image__tile--dark', 'background-color: var(--lc-frame);'],
         [
           '.file-upload-image__tile--checkered:not(.file-upload-image__tile--empty)',
-          'background: repeating-conic-gradient(var(--color-neutral-300) 0 25%, var(--color-surface) 0 50%) 0 0/16px 16px;',
+          'background: repeating-conic-gradient(var(--lc-hairline) 0 25%, var(--lc-surface) 0 50%) 0 0/16px 16px;',
         ],
-        ['.file-upload-image__tile--drag-over', 'outline: 2px dashed var(--color-primary-500); outline-offset: 2px;'],
+        ['.file-upload-image__tile--drag-over', 'outline: 2px dashed var(--lc-focus); outline-offset: 2px;'],
       ]);
     });
   });

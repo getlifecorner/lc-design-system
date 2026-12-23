@@ -29,12 +29,39 @@ export type StageListSize = 'sm' | 'md';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StageListComponent {
+  /**
+   * The stages, top to bottom: each with a `label`, a `value` and an optional `hint`.
+   */
   readonly stages = input.required<StageItem[]>();
+  /**
+   * Value of a full bar. `null`: the largest stage value.
+   * @default null
+   */
   readonly max = input<number | null>(null);
+  /**
+   * Show each stage's value.
+   * @default true
+   */
   readonly showValue = input<boolean>(true);
+  /**
+   * Show the bar under each stage, its length the stage's share of `max`.
+   * @default true
+   */
   readonly showBar = input<boolean>(true);
+  /**
+   * `sm` (compact rows) or `md` (the default rows).
+   * @default 'md'
+   */
   readonly size = input<StageListSize>('md');
+  /**
+   * Make each stage a button; it emits its click.
+   * @default false
+   */
   readonly clickable = input<boolean>(false);
+  /**
+   * Text shown instead of the stages when there are none. Empty: nothing is shown.
+   * @default ''
+   */
   readonly emptyText = input<string>('');
 
   readonly stageClick = output<StageItem>();
@@ -58,7 +85,7 @@ export class StageListComponent {
       return stage.color;
     }
 
-    return 'var(--lc-color-primary-500, var(--color-primary-500))';
+    return 'var(--lc-color-primary-500, var(--lc-mark))';
   }
 
   protected fillWidth(stage: StageItem): string {

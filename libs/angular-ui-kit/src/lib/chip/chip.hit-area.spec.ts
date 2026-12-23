@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 
-/** Request 065, backlog 060-n5 (AC-34): the remove × gets a 24 × 24 hit area; chips keep their size. */
+/** The remove × gets a 24 × 24 hit area; chips keep their size. */
 describe('lc-chip remove hit area (3.45)', () => {
   const css = compile(resolve(__dirname, 'chip.component.scss')).css;
 

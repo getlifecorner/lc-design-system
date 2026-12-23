@@ -1,0 +1,204 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Moving to 4.0" />
+
+# Moving to 4.0
+
+4.0 has one name for each thing and one look for all components. Most of the move is renaming, and a command
+does that. What needs a decision from you ends up in a list with file and line.
+
+**Stay on 3.x** if your app can't go to Angular 22 yet: 4.0 needs `@angular/core` 22. The versions 3.x stay on npm.
+
+## 1. Before you start
+
+- Bring the app to Angular 22 first and release that: `ng update @angular/core@22 @angular/cli@22`.
+- Update the kit to the last 3.x and look at the pages. Then every difference you see later comes from 4.0.
+- Commit. The command changes many files, and the diff is the easiest way to read what it did.
+
+## 2. Run the command
+
+| Your workspace | Command |
+|---|---|
+| Angular CLI | `ng update @lifecorner/angular-ui-kit@4` |
+| Nx | `nx migrate @lifecorner/angular-ui-kit@4`, `npm install`, `nx migrate --run-migrations` |
+| Neither, or a single folder | `npm install @lifecorner/angular-ui-kit@4`, then `node node_modules/@lifecorner/angular-ui-kit/schematics/v4/cli.js [folder] [--dry-run]` |
+
+It reads your templates (files and inline), TypeScript, CSS and SCSS, and changes:
+
+- **elements, inputs, outputs and their values**, also in objects such as `MenuItem[]` or `ToastConfig`
+- **imports, types and entry points** of merged components
+- **custom properties** to the new names, by what they colour: a grey as a background becomes a ground, the same
+  grey as `color` becomes a text colour
+- **classes and attributes** of the kit that your styles read, and `data-density`
+
+Everything else goes to `kit-4-migration.md` in the root of the workspace: values it can't see because they are
+computed, components that left the kit, and texts whose language changed. Each entry says what to do. Delete the
+file when you are through.
+
+## 3. Set the profile
+
+An app has one brand colour now. If yours sets a palette (`--color-primary-50` to `-900`, `--color-surface`, …),
+delete it and set the brand:
+
+```css
+:root {
+  --lc-brand: #0b5d4b;
+}
+```
+
+```html
+<html class="system" data-lc-frame="light" data-lc-density="roomy">
+```
+
+| Setting | Take |
+|---|---|
+| `--lc-brand` | Your main colour. The kit computes the shades and holds the contrast, in light and dark |
+| `data-lc-frame` | `brand` (default) for a coloured header and navigation, `light` for a light frame |
+| `data-lc-density` | `compact` (default) for tools, `roomy` for websites. In 3.x everything was closer to `roomy` |
+| `--lc-radius` | Leave it at 12 px unless your brand needs another corner |
+
+With `brand` the header and the navigation are dark on a light page too. Give `lc-header` and `lc-sidenav` your
+logo for dark grounds (`logoDarkSrc`, `logoDarkEmblemSrc`), or take the light frame.
+
+More on this in [Design tokens](?path=/docs/design-tokens-overview--docs).
+
+## 4. What changed
+
+### One word for meaning
+
+`tone` says what something means, `variant` says which form it has. The tones are `neutral`, `primary`, `success`,
+`warning`, `danger`, `info` and `pending`, on every component.
+
+| 3.x | 4.0 |
+|---|---|
+| `<lc-alert variant="error">` | `<lc-alert tone="danger">` |
+| `<lc-badge variant="default">` | `<lc-badge tone="neutral">` |
+| `<lc-button variant="danger">` | `<lc-button tone="danger">` |
+| `<lc-chip variant="success">` | `<lc-chip tone="success">` |
+| `<lc-stat-trend sentiment="negative">` | `<lc-stat-trend tone="danger">` |
+| `<lc-progress-bar color="success">` | `<lc-progress-bar tone="success">` |
+| `toast.show({ variant: 'error', … })` | `toast.show({ tone: 'danger', … })` |
+
+### Buttons on a coloured ground
+
+The variants `inverse`, `inverse-outline` and `inverse-ghost` are gone. The ground says that it is coloured, and
+everything on it follows:
+
+```html
+<section class="lc-band">
+  <h2>Ready when you are</h2>
+  <lc-button variant="primary">Start a project</lc-button>
+</section>
+```
+
+`lc-hero`, `lc-summary-band`, `lc-footer` and the frame of `lc-app-shell` do this by themselves.
+
+### Merged components
+
+| 3.x | 4.0 | Good to know |
+|---|---|---|
+| `lc-callout` | `lc-alert` | `icon` takes an icon of your own, such as `light-bulb` for a tip |
+| `lc-disclosure`, `lc-disclosure-group` | `lc-accordion`, `lc-accordion-group` | A native `<details>`: it opens without JavaScript, and the page search finds closed text |
+| `lc-progress-bar variant="circular"` | `lc-progress-ring` | |
+| `lc-pie-chart` | `lc-donut-chart` | `[thickness]="1"` closes the hole, `PieSegment` is `DonutSegment` |
+
+### Names of forms and grounds
+
+| 3.x | 4.0 |
+|---|---|
+| `<lc-alert surface="tint">` | `<lc-alert surface="card">`, the default |
+| `<lc-chip variant="default">` | `<lc-chip>`: the forms are `soft`, `emphasis` and `quiet` |
+| `<lc-page-header size="title">` | `<lc-page-header size="default">` |
+| `<lc-section background="gray">`, `"secondary"` | `<lc-section background="sunken">` |
+| `<lc-section background="primary">` | `<lc-section background="selected">` |
+| `<lc-list actionVariant="danger">` | `<lc-list actionVariant="primary" actionTone="danger">` |
+
+### Forms
+
+The field components are built for Signal Forms. Bind them with `[formField]`: the label, the errors, `disabled`,
+`readonly` and `required` come from the form.
+
+```html
+<lc-input label="Name" [formField]="projectForm.name" />
+```
+
+`[formControl]`, `formControlName` and `[(ngModel)]` still work, so a form can move when it suits you. The components
+no longer implement `ControlValueAccessor`: code that calls `writeValue()` or `registerOnChange()` on them sets
+`value` instead.
+
+Every field has its value in `value` (`checked` on `lc-checkbox` and `lc-switch`) and tells changes with
+`(valueChange)`. That is new for:
+
+| Component | 3.x | 4.0 |
+|---|---|---|
+| `lc-rating`, `lc-color-picker` | `(ratingChange)`, `(colorChange)` | `(valueChange)` |
+| `lc-date-range-picker`, `lc-rich-text-editor` | `(rangeChange)`, `(contentChange)` | `(valueChange)` |
+| `lc-combobox` | `[(selectedValue)]`; a form held the option object | `[(value)]`; a form holds the option's `value`, with `multiple` a list of them. `(optionSelected)` gives the object |
+| `lc-radio` | `formControlName` on every radio | The binding sits on `lc-radio-group` |
+| `lc-verification-code-input` | `autoSubmit` (had no effect) | Gone, `(complete)` reports the full code |
+
+Three things to know with `[formControl]` and `formControlName`:
+
+- Set the validators on the control. Angular doesn't run the attributes `required`, `minlength`, `maxlength`,
+  `pattern` and `email` of a kit field there: `required` alone marks the field but doesn't validate it. Beside
+  `[(ngModel)]` they still validate. The command lists the places.
+- In Signal Forms, `minDate()` and `maxDate()` of the schema validate but don't close days in `lc-datepicker`. Set
+  its `minDate` and `maxDate` too.
+- Errors show once the field was left (`touched`), as in 3.x.
+
+### Tokens
+
+The names have three levels: base values, roles and hooks of single components. The most used ones:
+
+| 3.x | 4.0 |
+|---|---|
+| `--color-text-primary`, `-secondary`, `-tertiary` | `--lc-ink`, `--lc-ink-2`, `--lc-ink-3` |
+| `--color-background`, `--color-surface` | `--lc-sheet`, `--lc-surface` |
+| `--color-border`, `--color-border-strong` | `--lc-hairline`, `--lc-field-line` |
+| `--color-primary`, `--color-primary-fill` | `--lc-mark`, `--lc-fill` |
+| `--color-error`, `--color-success-subtle` | `--lc-tone-danger`, `--lc-tone-success-soft` |
+| `--spacing-4`, `--font-size-lg` | `--lc-space-4`, `--lc-font-size-lg` |
+| `--border-radius-md`, `--border-radius-lg` | `--lc-radius-control`, `--lc-radius-card` |
+| `--size-interactive-md-height` | `--lc-control-height` |
+| `--elevation-1`, `--elevation-2` | None: cards have a hairline. `--lc-shadow-float` is for what floats |
+
+The colour ramps (`--color-primary-300`, `--color-neutral-700`) have no successor. The command picks the role that
+fits the property. Check the places where a shade was a decoration: that is what `--lc-area-1` to `-6` are for.
+The TypeScript constants of `@lifecorner/angular-ui-kit/tokens` are gone too; read the custom property.
+
+### English by default
+
+`lc-chat`, `lc-choice-prompt`, `lc-calendar`, `lc-date-range-picker`, `lc-gantt-chart`, `lc-markdown`,
+`lc-notification-center` and the tree rows of `lc-table` had German texts or dates. Now the texts are English, and the dates follow the `lang` of the
+page. A German app sets the labels, see
+[Internationalization](?path=/docs/internationalization-i18n-locale-labels--docs). The command lists every place.
+
+`lc-datepicker` had English month and weekday names and a week that started on Sunday. Without `locale` the names now
+follow the `lang` of the page too, and the week starts on Monday. `[firstDayOfWeek]="0"` brings Sunday back.
+
+### Gone
+
+| 3.x | Instead |
+|---|---|
+| `lc-character` and the horizon (`horizon` on `lc-app-shell`, `.lc-horizon`) | Brand elements of one product. Take the files over from 3.65 if you use them |
+| `surface` on `lc-modal` and `lc-drawer` | Every dialog has the same surface |
+| Inputs that 3.x marked as deprecated | The replacement that their note named |
+
+## 5. Look at the pages
+
+These differences are meant, so expect them in a visual comparison:
+
+- Controls, rows and cards are lower: a table row has 42 px and a button 36 px, on touch screens 44 px. With
+  `data-lc-density="roomy"` they are close to 3.x.
+- Cards have a hairline and a 20 px corner, and no shadow.
+- Messages have a box around the icon and a tinted ground.
+- Dark is a petrol blue with lighter cards.
+- `lc-section` has the space above and below it that `spacing` names (`md` by default: 24 px, in the roomy
+  density 30 px). In 3.x it had none. Where a page adds its own space, set `spacing="none"`.
+- The kit uses the system font. An app with its own font sets `--lc-font-sans`.
+
+Stories and JSDoc still say since when something exists ("since 3.40"). Contrast values there are computed with the
+colours of 4.0. Heights and widths in such a note were measured with the version it names.
+
+Check by hand: pages with many colours of your own, sticky heads and bars under a header, texts that just fitted
+before, and one form from the first field to the error message.

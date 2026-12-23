@@ -5,8 +5,7 @@ import { formatMoney, type MoneyFormatOptions, type MoneySignDisplay } from './m
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.20 (request 027, finance-intelligence services page, gap row 1):
- * `showCurrency` on `formatMoney` and `lc-money`. Node runs the server's `Intl`.
+ * 3.20: `showCurrency` on `formatMoney` and `lc-money`. Node runs the server's `Intl`.
  */
 const MINUS = '−';
 const NBSP = ' ';
@@ -14,7 +13,7 @@ const NNBSP = ' ';
 
 const fmt = (minor: number, currency: string, options: MoneyFormatOptions) => formatMoney(minor, currency, options);
 
-describe('formatMoney showCurrency (3.20, request 027)', () => {
+describe('formatMoney showCurrency (3.20)', () => {
   it('AC-1: −42,17 and the spoken Euro for de-DE, no trailing space', () => {
     expect(fmt(-4217, 'EUR', { locale: 'de-DE', showCurrency: false })).toEqual({ text: '−42,17', spoken: 'minus 42,17 Euro' });
   });
@@ -143,7 +142,7 @@ class ShowCurrencyHostComponent {
   currency = 'EUR';
 }
 
-describe('MoneyComponent showCurrency (3.20, request 027)', () => {
+describe('MoneyComponent showCurrency (3.20)', () => {
   let warn: jest.SpyInstance;
 
   beforeEach(() => {

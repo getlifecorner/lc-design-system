@@ -5,8 +5,8 @@ import { compile } from 'sass';
 import { join } from 'path';
 import { ListComponent, ListItem } from './list.component';
 
-/** 3.3: row actions (AC-1) and hover only on clickable rows (AC-3). */
-describe('ListComponent 3.3: row actions and affordance (AC-1, AC-3)', () => {
+/** 3.3: row actions, and hover only on clickable rows. */
+describe('ListComponent 3.3: row actions and affordance', () => {
   let fixture: ComponentFixture<ListComponent>;
   let el: HTMLElement;
   let httpMock: HttpTestingController;
@@ -54,6 +54,14 @@ describe('ListComponent 3.3: row actions and affordance (AC-1, AC-3)', () => {
     }
   });
 
+  it('gives every row action the actionTone, and none by default', () => {
+    fixture.detectChanges();
+    for (const b of actionButtons()) expect(b.className).not.toContain('btn-tone-');
+    fixture.componentRef.setInput('actionTone', 'danger');
+    fixture.detectChanges();
+    for (const b of actionButtons()) expect(b.className).toContain('btn-tone-danger');
+  });
+
   it('names each row action with its actionAriaLabel', () => {
     fixture.detectChanges();
     const [first, second] = actionButtons();
@@ -69,7 +77,7 @@ describe('ListComponent 3.3: row actions and affordance (AC-1, AC-3)', () => {
     expect(el.querySelector('.lc-list')?.classList).toContain('lc-list--clickable');
   });
 
-  it('clamps descriptions by default and not with clampDescription=false (G-11)', () => {
+  it('clamps descriptions by default and not with clampDescription=false', () => {
     fixture.detectChanges();
     expect(el.querySelector('.lc-list')?.classList).not.toContain('lc-list--no-clamp');
     fixture.componentRef.setInput('clampDescription', false);
@@ -101,7 +109,7 @@ describe('ListComponent 3.3: row actions and affordance (AC-1, AC-3)', () => {
 
     it('gives clickable rows the pointer and the hover background', () => {
       expect(rule('.lc-list--clickable .lc-list__item')).toMatch(/cursor:\s*pointer/);
-      expect(css).toMatch(/\.lc-list--clickable \.lc-list__item:hover:not\(\.lc-list__item--disabled\)\s*{[^}]*--color-surface-hover/);
+      expect(css).toMatch(/\.lc-list--clickable \.lc-list__item:hover:not\(\.lc-list__item--disabled\)\s*{[^}]*--lc-hover/);
     });
   });
 });

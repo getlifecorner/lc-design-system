@@ -10,6 +10,11 @@ const meta: Meta<DonutChartComponent> = {
       control: 'select',
       options: ['sm', 'md', 'lg'],
     },
+    thickness: {
+      control: { type: 'range', min: 0.1, max: 1, step: 0.05 },
+      description: 'Ring thickness as a ratio of the radius. `1` removes the hole and draws a pie.',
+      table: { defaultValue: { summary: '0.35' } },
+    },
     legendAlign: {
       control: 'inline-radio',
       options: ['center', 'start'],
@@ -82,10 +87,10 @@ export const TwoSegments: Story = {
 export const CustomColors: Story = {
   args: {
     segments: [
-      { value: 40, label: 'Active', color: 'var(--color-success-default)' },
-      { value: 25, label: 'Idle', color: 'var(--color-warning-default)' },
-      { value: 20, label: 'Offline', color: 'var(--color-error-default)' },
-      { value: 15, label: 'Unknown', color: 'var(--color-secondary-500)' },
+      { value: 40, label: 'Active', color: 'var(--lc-tone-success)' },
+      { value: 25, label: 'Idle', color: 'var(--lc-tone-warning)' },
+      { value: 20, label: 'Offline', color: 'var(--lc-tone-danger)' },
+      { value: 15, label: 'Unknown', color: 'var(--lc-tone-neutral)' },
     ],
     centerValue: '156',
     centerLabel: 'Servers',
@@ -139,6 +144,24 @@ export const ThickRing: Story = {
     ],
     centerValue: '80%',
     thickness: 0.5,
+  },
+};
+
+/** `thickness: 1` removes the hole: a pie. */
+export const Pie: Story = {
+  parameters: {
+    docs: { description: { story: '`thickness: 1` removes the hole and draws a pie. The legend, colours and summary are the same as the ring\'s.' } },
+  },
+  args: {
+    segments: [
+      { value: 45, label: 'Desktop' },
+      { value: 30, label: 'Mobile' },
+      { value: 15, label: 'Tablet' },
+      { value: 10, label: 'Other' },
+    ],
+    thickness: 1,
+    showCenter: false,
+    showLegend: true,
   },
 };
 

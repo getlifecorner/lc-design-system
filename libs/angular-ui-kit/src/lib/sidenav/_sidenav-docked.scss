@@ -15,46 +15,28 @@
 // drawer, the overlay, buttons, chevrons, badges, the rail tooltip, hover,
 // focus and the current item's look.
 
-// Container
-@mixin container {
-  .lc-sidenav-container {
-    position: relative;
-    z-index: 1000;
-
-    // Docked mode: static positioning, takes up layout space
-    &--docked {
-      position: static;
-      z-index: auto;
-      height: 100%;
-    }
-  }
-}
-
 // The public colour hooks (`--lc-sidenav-bg`, `-fg`, `-fg-active`, `-border`,
 // `-hover-bg`, `-section-fg`, `-active-bg`, `-active-fg`, `-active-icon`,
 // `-badge-ring`) are NOT declared by the kit (020). Their defaults are private
 // host variables (`--_lc-sidenav-t-*`) and every read is
 // `var(--lc-sidenav-X, var(--_lc-sidenav-t-X))`, so an app's value reaches the
 // rail from `lc-sidenav` or any ancestor, the element's own value wins, and both
-// win over `theme`. Until 3.14 the hooks were declared on `:host`, which beat
-// every value an ancestor set (the placeholder stayed #070e15 under
-// `theme="dark"`). The geometry vars stay on the host.
+// win over `theme`. The geometry vars stay on the host.
 @mixin host-tokens {
   :host {
-    // DS2.0 dark-first: the auto defaults are the brand dark surface.
-    // `theme="light"` opts back into the light treatment, and `"dark"` forces
-    // the dark rail even under a light root (`themes` overrides these).
-    --_lc-sidenav-t-bg: var(--color-sidebar, var(--color-surface));
-    --_lc-sidenav-t-fg: var(--color-text-secondary);
-    --_lc-sidenav-t-fg-active: var(--color-text-primary);
-    --_lc-sidenav-t-border: var(--color-border);
-    --_lc-sidenav-t-hover-bg: var(--color-surface-hover);
-    --_lc-sidenav-t-section-fg: var(--color-text-tertiary);
-    --_lc-sidenav-t-active-bg: var(--color-surface-selected);
-    // AS-4 (a): the selected tint's own ink. `--color-primary-500` gave
-    // 4.06:1 on the light tint and failed WCAG 1.4.3.
-    --_lc-sidenav-t-active-fg: var(--color-on-surface-selected, var(--color-link));
-    --_lc-sidenav-t-active-icon: var(--color-on-surface-selected, var(--color-link));
+    // The panel paints the rail; the host only carries the roles of `.lc-frame`.
+    background: none;
+
+    // `theme="auto"`: the app shell's frame.
+    --_lc-sidenav-t-bg: var(--lc-frame);
+    --_lc-sidenav-t-fg: var(--lc-ink-2);
+    --_lc-sidenav-t-fg-active: var(--lc-ink);
+    --_lc-sidenav-t-border: var(--lc-hairline);
+    --_lc-sidenav-t-hover-bg: var(--lc-hover);
+    --_lc-sidenav-t-section-fg: var(--lc-ink-3);
+    --_lc-sidenav-t-active-bg: var(--lc-selected);
+    --_lc-sidenav-t-active-fg: var(--lc-on-selected);
+    --_lc-sidenav-t-active-icon: var(--lc-on-selected);
     // The collapsed-rail badge's backdrop and ring (`--lc-sidenav-badge-ring`)
     // has no default of its own: it reads --lc-sidenav-bg, then the theme's bg.
 
@@ -75,9 +57,10 @@
 
 @mixin host-tokens-boxes {
   :host {
-    --_lc-sidenav-t-bg: var(--color-sidebar, var(--color-surface));
-    --_lc-sidenav-t-fg: var(--color-text-secondary);
-    --_lc-sidenav-t-border: var(--color-border);
+    background: none;
+    --_lc-sidenav-t-bg: var(--lc-frame);
+    --_lc-sidenav-t-fg: var(--lc-ink-2);
+    --_lc-sidenav-t-border: var(--lc-hairline);
     --lc-sidenav-rail-width: 66px;
     --lc-sidenav-nav-padding-x: 0.625rem;
     --lc-sidenav-item-padding-x: 0.8125rem;
@@ -90,7 +73,7 @@
   top: 0;
   bottom: 0;
   background-color: var(--lc-sidenav-bg, var(--_lc-sidenav-t-bg));
-  box-shadow: var(--elevation-3, 0 10px 15px -3px rgba(0, 0, 0, 0.1));
+  box-shadow: var(--lc-shadow-float);
   z-index: 1001;
   display: flex;
   flex-direction: column;
@@ -118,7 +101,7 @@
   &--docked {
     position: static;
     height: 100%;
-    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb)));
+    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
 
     &:not(.lc-sidenav--open) {
       width: 0 !important;
@@ -135,7 +118,7 @@
     z-index: auto;
     height: 100%;
     box-shadow: none;
-    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb)));
+    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
     transform: translateX(0);
     transition: width 0.3s ease, transform 0.3s ease;
 
@@ -175,7 +158,7 @@
   justify-content: center;
   padding: 0.625rem var(--lc-sidenav-item-padding-x);
   gap: 0;
-  border-radius: var(--border-radius-md, 0.375rem);
+  border-radius: var(--lc-radius-control);
   position: relative;
 }
 
@@ -203,7 +186,7 @@
   .lc-sidenav__section {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--color-divider, #e5e7eb);
+    border-top: 1px solid var(--lc-divider);
   }
 
   .lc-sidenav__content {
@@ -222,15 +205,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-3);
-    padding: 0 var(--spacing-4);
+    gap: var(--lc-space-3);
+    padding: 0 var(--lc-space-4);
     border-bottom: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border));
     min-height: var(--lc-sidenav-brand-height, 64px);
     flex-shrink: 0;
 
     // Heights aligned with `<lc-header>` size variants so a sidebar
     // brand block lines up perfectly with the header next to it. 3.47
-    // (usm-x row 45): the public hook `--lc-sidenav-brand-height` (on any
+    //: the public hook `--lc-sidenav-brand-height` (on any
     // ancestor) sets the block's height, e.g. 48px beside a compact header.
     &--size-xs { min-height: var(--lc-sidenav-brand-height, 56px); }
     &--size-sm { min-height: var(--lc-sidenav-brand-height, 56px); }
@@ -245,16 +228,16 @@
   .lc-sidenav__nav {
     display: flex;
     flex-direction: column;
-    gap: var(--lc-density-gap-xs, var(--spacing-1, 0.25rem));
+    gap: var(--lc-gap-xs);
     // Horizontal gutter is shared with the collapsed rail (see the geometry
     // block on .lc-sidenav) so the icon column never moves; vertical padding
     // stays on the density scale.
-    padding: var(--lc-density-padding-md, 1rem) var(--lc-sidenav-nav-padding-x);
+    padding: var(--lc-card-padding) var(--lc-sidenav-nav-padding-x);
     padding-top: 4rem; // Space for close button in drawer mode
 
     // Docked mode: no close button, start from top
     &--docked {
-      padding-top: var(--spacing-2, 0.5rem);
+      padding-top: var(--lc-space-2);
       gap: 0;
     }
   }
@@ -264,7 +247,7 @@
 @mixin sections {
   .lc-sidenav__section {
     &:not(:first-child) {
-      margin-top: var(--spacing-1, 0.25rem);
+      margin-top: var(--lc-space-1);
       padding-top: 0;
     }
   }
@@ -274,7 +257,7 @@
     align-items: center;
     justify-content: space-between;
     padding-right: 0;
-    margin-bottom: var(--spacing-1, 0.25rem);
+    margin-bottom: var(--lc-space-1);
   }
 
   .lc-sidenav__section-title {
@@ -282,7 +265,7 @@
     // with the item icons below it (the relationship the old fixed 12px had).
     padding: 0 var(--lc-sidenav-item-padding-x);
     margin-bottom: 0;
-    font-size: var(--lc-text-small, 0.8125rem);
+    font-size: var(--lc-text-sm);
     font-weight: 600;
     color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
     line-height: 28px;
@@ -294,13 +277,13 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--lc-density-gap-xs, var(--spacing-1, 0.25rem));
+    gap: var(--lc-gap-xs);
   }
 
   // Since 4.0 a section with groups is a tree: its first level has the height
   // and the gap of the levels below, so the lines run evenly.
   .lc-sidenav__section-items:has(> li > .lc-sidenav__nav-item-row > .lc-sidenav__nav-item--parent) {
-    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested, 2.75rem);
+    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested);
 
     gap: 1px;
   }
@@ -309,21 +292,21 @@
 @mixin sections-boxes {
   .lc-sidenav__section {
     &:not(:first-child) {
-      margin-top: var(--spacing-1, 0.25rem);
+      margin-top: var(--lc-space-1);
       padding-top: 0;
     }
   }
 
   .lc-sidenav__section-header {
     display: flex;
-    margin-bottom: var(--spacing-1, 0.25rem);
+    margin-bottom: var(--lc-space-1);
   }
 
   // The font size sets the heading's em margins; the line height its 28 px.
   .lc-sidenav__section-title {
     padding: 0 var(--lc-sidenav-item-padding-x);
     margin-bottom: 0;
-    font-size: var(--lc-text-small, 0.8125rem);
+    font-size: var(--lc-text-sm);
     line-height: 28px;
   }
 
@@ -333,13 +316,13 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--lc-density-gap-xs, var(--spacing-1, 0.25rem));
+    gap: var(--lc-gap-xs);
   }
 
   // Since 4.0 a section with groups is a tree: its first level has the height
   // and the gap of the levels below, so the lines run evenly.
   .lc-sidenav__section-items:has(> li > .lc-sidenav__nav-item-row > .lc-sidenav__nav-item--parent) {
-    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested, 2.75rem);
+    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested);
 
     gap: 1px;
   }
@@ -349,15 +332,15 @@
 @mixin item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3, 0.75rem);
+  gap: var(--lc-space-3);
   // Since 4.0 the density sets the height: 42 px, 44 px below 1024 px and on
   // a touch screen. Items inside a group are 36 px with a mouse.
-  min-height: var(--_lc-sidenav-item-height, var(--lc-nav-item-height, 2.75rem));
+  min-height: var(--_lc-sidenav-item-height, var(--lc-nav-item-height));
   box-sizing: border-box;
-  padding: var(--spacing-1, 0.25rem) var(--lc-sidenav-item-padding-x);
+  padding: var(--lc-space-1) var(--lc-sidenav-item-padding-x);
 }
 
-// 3.47 (usm-x row 43): the public hook `--lc-sidenav-icon-size` (default
+// The public hook `--lc-sidenav-icon-size` (default
 // 20px) sizes the icon box (icon, image, spinner); an `lc-icon` glyph follows
 // through its own non-inherited `--lc-icon-size`, set on its host only while
 // the hook is set (unset, the icon keeps its `sm` 20 px).
@@ -379,29 +362,29 @@
   }
 }
 
-// 3.47 (usm-x row 40): every deeper level indents another 12 px.
+// Every deeper level indents another 12 px.
 @mixin children {
   // Since 4.0 a line shows how far a group reaches, at every level: it starts
   // under the middle of the group's icon.
   .lc-sidenav__nav-children {
-    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested, 2.75rem);
+    --_lc-sidenav-item-height: var(--lc-nav-item-height-nested);
 
     display: flex;
     flex-direction: column;
     gap: 1px;
     margin-inline-start: calc(var(--lc-sidenav-item-padding-x) + var(--lc-sidenav-icon-size, 20px) * 0.5);
-    padding-inline-start: var(--spacing-1-5, 0.375rem);
+    padding-inline-start: var(--lc-space-1-5);
     border-inline-start: 1px solid var(--lc-sidenav-guide, color-mix(in srgb, currentColor 32%, transparent));
     color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-children {
-    margin-inline-start: calc(var(--spacing-2-5, 0.625rem) + 9px);
+    margin-inline-start: calc(var(--lc-space-2-5) + 9px);
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-item {
-    gap: var(--spacing-2-5, 0.625rem);
-    padding-inline: var(--spacing-2-5, 0.625rem);
+    gap: var(--lc-space-2-5);
+    padding-inline: var(--lc-space-2-5);
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-icon {
@@ -460,62 +443,16 @@
   }
 }
 
-// The theme values live on the HOST as private variables (019), behind every
-// public hook (see `host-tokens`). Until 3.13 they were the public hooks
-// themselves, set on the inner `.lc-sidenav--light` / `--dark`: that overrode
-// an app's hooks on `lc-sidenav` (`theme="dark"` plus a petrol `--lc-sidenav-bg`
-// stayed #070e15), and the badge ring kept the auto colour. The inner classes stay.
+// `theme="light"` and `"dark"` put the rail into that theme's colours (`.lc-theme-light`,
+// `.lc-theme-dark` on the host), whatever the page or the frame has. The public hooks
+// still win: these are only their defaults.
 @mixin themes {
-  // ── Light theme opt-in ─────────────────────────
-  // DS2.0 is dark-first, so the default sidenav is dark. This modifier restores
-  // the light treatment for surfaces that explicitly want a light rail.
-  :host(.lc-sidenav-container--light) {
-    --_lc-sidenav-t-bg: #ffffff;
-    --_lc-sidenav-t-fg: #374151; // neutral-700
-    --_lc-sidenav-t-fg-active: #111827; // neutral-900
-    --_lc-sidenav-t-border: #e5e7eb; // neutral-200
-    --_lc-sidenav-t-hover-bg: #f3f4f6; // neutral-100
-    --_lc-sidenav-t-section-fg: #6b7280; // neutral-500
-    --_lc-sidenav-t-active-bg: #f0f8fa; // primary-50
-    --_lc-sidenav-t-active-fg: #144f5b; // primary-700
-    --_lc-sidenav-t-active-icon: #1a6a79; // primary-600
-    // The focus rings and the active bar (review r1, AC-13): the light
-    // primary-500. A dark page's #84c7d4 gave 1.89:1 on this white rail; this
-    // holds 4.37 on #fff and 4.06 on the active tint on either page. The dark
-    // theme sets none: the page's primary-500 holds ≥ 3.98 on its rail.
-    --_lc-sidenav-t-accent: #208497; // primary-500 (light)
+  :host(.lc-theme-light) {
+    --_lc-sidenav-t-bg: var(--lc-surface);
   }
 
-  // ── Explicit dark variant ──────────────────────────────────────────────────
-  // LITERAL dark values, not the semantic tokens. Those flip with the root
-  // theme, so under a light root `theme="dark"` used to render a *light* rail —
-  // the values were identical to the default block. Hard-coding them is what
-  // makes the two-tone shell (light content area, dark navigation) reachable
-  // through the documented input instead of an app-side override.
-  :host(.lc-sidenav-container--dark) {
-    --_lc-sidenav-t-bg: #070e15; // $color-sidebar-dark
-    --_lc-sidenav-t-fg: #c4d2d9; // dark --color-text-secondary
-    --_lc-sidenav-t-fg-active: #f1f6f8; // dark --color-text-primary
-    --_lc-sidenav-t-border: rgba(255, 255, 255, 0.08);
-    --_lc-sidenav-t-hover-bg: rgba(132, 199, 212, 0.06);
-    --_lc-sidenav-t-section-fg: #93a4ad; // dark --color-text-tertiary
-    --_lc-sidenav-t-active-bg: rgba(32, 132, 151, 0.12);
-    --_lc-sidenav-t-active-fg: #84c7d4; // $color-primary-400
-    --_lc-sidenav-t-active-icon: #84c7d4;
-  }
-}
-
-@mixin themes-boxes {
-  :host(.lc-sidenav-container--light) {
-    --_lc-sidenav-t-bg: #ffffff;
-    --_lc-sidenav-t-fg: #374151;
-    --_lc-sidenav-t-border: #e5e7eb;
-  }
-
-  :host(.lc-sidenav-container--dark) {
-    --_lc-sidenav-t-bg: #070e15;
-    --_lc-sidenav-t-fg: #c4d2d9;
-    --_lc-sidenav-t-border: rgba(255, 255, 255, 0.08);
+  :host(.lc-theme-dark) {
+    --_lc-sidenav-t-bg: var(--lc-ground-0);
   }
 }
 
@@ -523,29 +460,29 @@
 @mixin transparent {
   &.lc-sidenav--docked {
     --lc-sidenav-bg: transparent;
-    --lc-sidenav-badge-ring: var(--color-background);
+    --lc-sidenav-badge-ring: var(--lc-sheet);
     background-color: transparent;
     border-right: 0;
   }
 
   .lc-sidenav__nav,
   .lc-sidenav__nav--docked {
-    gap: var(--spacing-1, 0.25rem);
+    gap: var(--lc-space-1);
     padding: var(--lc-sidenav-transparent-padding, 3rem 1.5rem 1.5rem);
   }
 
   .lc-sidenav__section-items,
   .lc-sidenav__nav-children {
-    gap: var(--spacing-1, 0.25rem);
+    gap: var(--lc-space-1);
   }
 
   .lc-sidenav__nav-item {
-    gap: var(--spacing-3, 0.75rem);
+    gap: var(--lc-space-3);
     min-height: 3rem;
-    padding: 0 var(--spacing-4, 1rem);
-    border-radius: var(--border-radius-full, 9999px);
-    font-size: var(--font-size-base, 1rem);
-    font-weight: var(--font-weight-medium, 500);
+    padding: 0 var(--lc-space-4);
+    border-radius: var(--lc-radius-full);
+    font-size: var(--lc-font-size-base);
+    font-weight: var(--lc-font-weight-medium);
   }
 }
 
@@ -559,26 +496,26 @@
 
   .lc-sidenav__nav,
   .lc-sidenav__nav--docked {
-    gap: var(--spacing-1, 0.25rem);
+    gap: var(--lc-space-1);
     padding: var(--lc-sidenav-transparent-padding, 3rem 1.5rem 1.5rem);
   }
 
   .lc-sidenav__section-items,
   .lc-sidenav__nav-children {
-    gap: var(--spacing-1, 0.25rem);
+    gap: var(--lc-space-1);
   }
 
   .lc-sidenav__nav-item {
-    gap: var(--spacing-3, 0.75rem);
+    gap: var(--lc-space-3);
     min-height: 3rem;
-    padding: 0 var(--spacing-4, 1rem);
+    padding: 0 var(--lc-space-4);
   }
 }
 
 // Inside `.lc-sidenav--transparent`.
 @mixin transparent-title {
   .lc-sidenav__section-title {
-    padding: 0 var(--spacing-4, 1rem);
+    padding: 0 var(--lc-space-4);
   }
 }
 
@@ -665,7 +602,7 @@
       }
 
       &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
-        padding-inline: var(--spacing-8, 2rem);
+        padding-inline: var(--lc-space-8);
       }
     }
 

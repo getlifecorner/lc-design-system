@@ -458,7 +458,7 @@ describe('PaginationComponent', () => {
     it('should only reference existing transition tokens', () => {
       const scss = readFileSync(join(__dirname, 'pagination.component.scss'), 'utf8');
       expect(scss).not.toMatch(/--transition-(fast|normal|slow)/);
-      expect(scss).toContain('var(--animation-duration-base)');
+      expect(scss).toContain('var(--lc-duration)');
     });
   });
 

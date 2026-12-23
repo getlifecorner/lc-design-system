@@ -6,9 +6,9 @@ import { compile } from 'sass';
 import { BadgeComponent } from './badge.component';
 
 /**
- * lc-badge `wrap` (3.11, SI-15): a sentence-like label wraps onto centred
+ * lc-badge `wrap` (3.11): a sentence-like label wraps onto centred
  * lines instead of running out of its container at 320 px and 200 % text.
- * Opt-in: without it the badge renders exactly as before (AC-6). The layout is
+ * Opt-in: without it the badge renders exactly as before. The layout is
  * CSS (measured in the stories); these tests pin the class, the DOM and the
  * stylesheet contract.
  */
@@ -16,7 +16,7 @@ import { BadgeComponent } from './badge.component';
   imports: [BadgeComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-badge variant="info" [rounded]="rounded()" [dot]="dot()" [wrap]="wrap()">
+    <lc-badge tone="info" [rounded]="rounded()" [dot]="dot()" [wrap]="wrap()">
       Geschlossene Beta, nur mit Einladung
     </lc-badge>
   `,
@@ -37,7 +37,7 @@ function rule(selector: string): string {
   return css.slice(start, css.indexOf('}', start));
 }
 
-describe('lc-badge wrap (3.11, SI-15)', () => {
+describe('lc-badge wrap (3.11)', () => {
   function render(init: Partial<{ rounded: boolean; dot: boolean; wrap: boolean }> = {}) {
     const fixture = TestBed.createComponent(WrapHostComponent);
     const host = fixture.componentInstance;
@@ -57,13 +57,13 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
       const badge = TestBed.createComponent(BadgeComponent);
       badge.detectChanges();
       expect(badge.componentInstance.wrap()).toBe(false);
-      expect(badge.componentInstance.badgeClasses()).toBe('lc-badge lc-badge--default lc-badge--md');
+      expect(badge.componentInstance.badgeClasses()).toBe('lc-badge lc-badge--neutral lc-badge--md');
     });
 
     it('keeps the class list and the DOM of a badge without `wrap`', () => {
       const { span } = render();
       expect(classes(span)).toEqual(['lc-badge', 'lc-badge--info', 'lc-badge--md', 'lc-badge--rounded']);
-      // 3.49 (request 069, D-7): the label element holds the text (was 0 children).
+      // The label element holds the text.
       expect([...span.children].map((c) => c.className)).toEqual(['lc-badge__label']);
       expect(span.textContent?.trim()).toBe('Geschlossene Beta, nur mit Einladung');
     });
@@ -81,12 +81,12 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
       expect(rule('.lc-badge--sm')).toMatch(/height:\s*1\.5rem/);
       expect(rule('.lc-badge--md')).toMatch(/height:\s*1\.75rem/);
       expect(rule('.lc-badge--lg')).toMatch(/height:\s*2rem/);
-      expect(rule('.lc-badge--rounded')).toMatch(/border-radius:\s*var\(--border-radius-full, 9999px\)/);
+      expect(rule('.lc-badge--rounded')).toMatch(/border-radius:\s*var\(--lc-radius-full\)/);
     });
 
     it('documents the input with @default false', () => {
       const source = readFileSync(resolve(__dirname, 'badge.component.ts'), 'utf8');
-      // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
+      // The JSDoc sentence is pinned as written.
       expect(source).toMatch(/Use it for sentence-like status labels, not for counts\.\s*\n\s*\* @default false\s*\n\s*\*\/\s*\n\s*wrap = input<boolean>\(false\);/);
     });
   });
@@ -102,7 +102,7 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
         'lc-badge--wrap',
       ]);
       expect(span.tagName).toBe('SPAN');
-      // 3.49 (request 069, D-7): the label element holds the text (was 0 children).
+      // The label element holds the text.
       expect([...span.children].map((c) => c.className)).toEqual(['lc-badge__label']);
       expect(span.textContent?.trim()).toBe('Geschlossene Beta, nur mit Einladung');
     });
@@ -126,7 +126,7 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
       expect(wrap).toMatch(/max-width:\s*100%/);
       expect(wrap).toMatch(/white-space:\s*normal/);
       expect(wrap).toMatch(/text-align:\s*center/);
-      expect(wrap).toMatch(/line-height:\s*var\(--line-height-tight, 1\.25\)/);
+      expect(wrap).toMatch(/line-height:\s*var\(--lc-line-height-tight\)/);
       expect(wrap).toMatch(/overflow-wrap:\s*anywhere/);
     });
 
@@ -142,7 +142,7 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
       expect(sized).toContain(`min-height: ${height};`);
       // Sass drops the redundant calc() inside max(); the math is the same.
       expect(sized).toContain(
-        `padding-block: max(0px, (${height} - 2px) / 2 - var(--line-height-tight, 1.25) * 0.5em);`,
+        `padding-block: max(0px, (${height} - 2px) / 2 - var(--lc-line-height-tight) * 0.5em);`,
       );
       expect(rule(`.lc-badge--wrap.lc-badge--rounded.lc-badge--${size}`)).toContain(`border-radius: ${radius};`);
     });
@@ -150,7 +150,7 @@ describe('lc-badge wrap (3.11, SI-15)', () => {
     it('keeps the dot on the centre of the first line', () => {
       const dot = rule('.lc-badge--wrap .lc-badge__dot');
       expect(dot).toMatch(/align-self:\s*flex-start/);
-      expect(dot).toMatch(/margin-top:\s*calc\(\(var\(--line-height-tight, 1\.25\) - 0\.5\) \* 0\.5em\)/);
+      expect(dot).toMatch(/margin-top:\s*calc\(\(var\(--lc-line-height-tight\) - 0\.5\) \* 0\.5em\)/);
     });
 
     it('AC-8: keeps the border, the colours and the inline padding (forced colours keep the border)', () => {

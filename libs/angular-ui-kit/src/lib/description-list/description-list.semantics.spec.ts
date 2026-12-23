@@ -5,7 +5,7 @@ import { join } from 'path';
 import { DescriptionListComponent, DescriptionListItem, DescriptionListLayout } from './description-list.component';
 
 /**
- * Request 039 (F-17, design D-6): a clickable row keeps `dl > div > dt + dd`
+ * A clickable row keeps `dl > div > dt + dd`
  * with no `role` or `tabindex`; the keyboard target is a native button, the
  * last child of the `dd`, named by the term and the value. It covers the row
  * and takes no pointer events, so a click lands on the row as before.
@@ -30,7 +30,7 @@ class Host {
   readonly onItemClick = jest.fn<(item: DescriptionListItem) => void>();
 }
 
-describe('DescriptionListComponent clickable row semantics (F-17)', () => {
+describe('DescriptionListComponent clickable row semantics', () => {
   let fixture: ComponentFixture<Host>;
   let root: HTMLElement;
 
@@ -44,7 +44,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
   const lists = () => Array.from(root.querySelectorAll('dl')) as HTMLElement[];
   const rowsOf = (dl: HTMLElement) => Array.from(dl.querySelectorAll('.lc-dl__row')) as HTMLElement[];
 
-  it('AC-7: keeps dl > div > dt + dd with no role or tabindex on the row, dt or dd', () => {
+  it('keeps dl > div > dt + dd with no role or tabindex on the row, dt or dd', () => {
     for (const dl of lists()) {
       for (const row of rowsOf(dl)) {
         expect(row.parentElement).toBe(dl);
@@ -58,7 +58,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     }
   });
 
-  it('AC-7: puts one native button last in each dd, named by the ids of its term and value', () => {
+  it('puts one native button last in each dd, named by the ids of its term and value', () => {
     const seen = new Set<string>();
     for (const dl of lists()) {
       rowsOf(dl).forEach((row, i) => {
@@ -83,7 +83,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     expect(seen.size).toBe(12);
   });
 
-  it('AC-7: the button is the only tab stop of a row', () => {
+  it('the button is the only tab stop of a row', () => {
     const [dl] = lists();
     for (const row of rowsOf(dl)) {
       const focusable = Array.from(row.querySelectorAll<HTMLElement>('a[href], button, [tabindex]'));
@@ -92,7 +92,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     }
   });
 
-  it('AC-7, AC-8: a click on the button (native Enter / Space activation) emits itemClick once', () => {
+  it('a click on the button (native Enter / Space activation) emits itemClick once', () => {
     const [dl] = lists();
     const button = rowsOf(dl)[1].querySelector('.lc-dl__action') as HTMLButtonElement;
     button.click();
@@ -109,7 +109,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     expect(fixture.componentInstance.onItemClick).toHaveBeenCalledTimes(1);
   });
 
-  it('AC-8: a click on the term or the value still emits through the row', () => {
+  it('a click on the term or the value still emits through the row', () => {
     const [dl] = lists();
     const row = rowsOf(dl)[0];
     (row.querySelector('dt') as HTMLElement).click();
@@ -117,7 +117,7 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     expect(fixture.componentInstance.onItemClick).toHaveBeenCalledTimes(2);
   });
 
-  it('AC-7: the stacked layout gets the same button', () => {
+  it('the stacked layout gets the same button', () => {
     fixture.componentInstance.layout.set('stacked');
     fixture.detectChanges();
     const [dl] = lists();
@@ -145,9 +145,9 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
     ]);
     fixture.detectChanges();
     const html = lists()[1].outerHTML.replace(/\s_ng(content|host)-[\w-]+=""/g, '').replace(/<!--[^]*?-->/g, '');
-    // 3.37 (request 057, D-4): plus one space between dt, leader and dd and
+    // 3.37: plus one space between dt, leader and dd and
     // after each row, for word breaks in the text; they render nothing.
-    // 3.39 (request 059, AC-17, D-7): one space per break, so none between
+    // 3.39: one space per break, so none between
     // the leader and the dd and none at the dd's edges; a plain value keeps
     // the space before its suffix.
     expect(html).toBe(
@@ -178,10 +178,10 @@ describe('DescriptionListComponent clickable row semantics (F-17)', () => {
       return found[0][2];
     };
 
-    it('stretches the button over the row and lets the pointer through (D-6)', () => {
+    it('stretches the button over the row and lets the pointer through', () => {
       expect(rule('.lc-dl__row--clickable')).toMatch(/position: relative;/);
       const action = rule('.lc-dl__action');
-      for (const decl of ['position: absolute;', 'inset: 0;', 'margin: 0;', 'padding: 0;', 'border: 0;', 'background: none;', 'border-radius: var(--border-radius-sm);', 'pointer-events: none;']) {
+      for (const decl of ['position: absolute;', 'inset: 0;', 'margin: 0;', 'padding: 0;', 'border: 0;', 'background: none;', 'border-radius: var(--lc-radius-badge);', 'pointer-events: none;']) {
         expect(action).toContain(decl);
       }
     });

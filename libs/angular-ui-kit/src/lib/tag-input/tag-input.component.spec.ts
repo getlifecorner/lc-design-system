@@ -88,6 +88,15 @@ describe('TagInputComponent', () => {
     expect(el.querySelector('lc-tag-input')).toBeTruthy();
   });
 
+  it('is named by the placeholder without a label, also once it holds tags', () => {
+    addTagViaEnter('Angular');
+    expect(getInput().placeholder).toBe('');
+    expect(getInput().getAttribute('aria-label')).toBe('Add tag…');
+    host.label.set('Skills');
+    fixture.detectChanges();
+    expect(getInput().hasAttribute('aria-label')).toBe(false);
+  });
+
   it('should show placeholder when empty', () => {
     expect(getInput().placeholder).toBe('Add tag…');
   });
@@ -331,15 +340,15 @@ describe('TagInputComponent', () => {
 });
 
 describe('tag-input.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'tag-input.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-tag-input__container \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'tag-input.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-tag-input__container \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });

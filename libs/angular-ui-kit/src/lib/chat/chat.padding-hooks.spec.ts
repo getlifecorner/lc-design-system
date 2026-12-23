@@ -4,14 +4,15 @@ import { compile } from 'sass';
 import { ChatComponent, type ChatMessage } from './chat.component';
 
 /**
- * 3.62 (request 086, finance-intelligence fragen rows 11 and 12): the spacing
+ * 3.62: the spacing
  * hooks are read where they are used, so a value on `lc-chat` or any ancestor
  * wins (AC-13); with `showAvatars=false` a status marker draws no connector
  * (AC-14). jsdom resolves no `var()` and no pseudo-element, so the compiled
  * rules are pinned here and the boxes are measured in the browser (build.md).
  */
 describe('lc-chat padding hooks and connector without avatars (086)', () => {
-  const css = compile(resolve(__dirname, 'chat.component.scss')).css;
+  // Comments out first: the shared mixins' header comment contains a `{ … }`.
+  const css = compile(resolve(__dirname, 'chat.component.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
     selector: m[1].trim(),
     body: m[2].replace(/\s+/g, ' ').trim(),
@@ -24,21 +25,22 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
 
   /** The 3.61 value of each hook, now its fallback. */
   const HOOKS: Record<string, string> = {
-    '--lc-chat-thread-gap': 'var(--spacing-3, 0.75rem)',
-    '--lc-chat-messages-pad-block': 'var(--spacing-4, 1rem)',
-    '--lc-chat-messages-pad-inline': 'var(--spacing-3, 0.75rem)',
-    '--lc-chat-bubble-font': 'var(--font-size-sm, 0.875rem)',
-    '--lc-chat-bubble-line': 'var(--line-height-normal, 1.5)',
-    '--lc-chat-bubble-pad-block': 'var(--spacing-2, 0.5rem)',
-    '--lc-chat-bubble-pad-inline': 'var(--spacing-3, 0.75rem)',
-    '--lc-chat-header-pad-block': 'var(--spacing-2, 0.5rem)',
-    '--lc-chat-input-area-pad': 'var(--spacing-3, 0.75rem)',
-    '--lc-chat-composer-pad': 'var(--spacing-2, 0.5rem)',
+    '--lc-chat-thread-gap': 'var(--lc-space-3)',
+    '--lc-chat-messages-pad-block': 'var(--lc-space-4)',
+    '--lc-chat-messages-pad-inline': 'var(--lc-space-3)',
+    '--lc-chat-bubble-font': 'var(--lc-font-size-sm)',
+    '--lc-chat-bubble-line': 'var(--lc-line-height-normal)',
+    '--lc-chat-bubble-pad-block': 'var(--lc-space-2)',
+    '--lc-chat-bubble-pad-inline': 'var(--lc-space-3)',
+    '--lc-chat-header-pad-block': 'var(--lc-space-2)',
+    '--lc-chat-input-area-pad': 'var(--lc-space-3)',
+    '--lc-chat-composer-pad': 'var(--lc-space-2)',
   };
 
   it('AC-13: the kit declares none of the spacing hooks, so lc-chat or an ancestor sets them', () => {
     for (const hook of Object.keys(HOOKS)) {
       expect([hook, new RegExp(`${hook}\\s*:`).test(css)]).toEqual([hook, false]);
+      // The fallbacks of the hooks are the 4.0 measures (`--lc-space-*`), not literal values.
     }
     // contentWidth still drives the reading column.
     expect(body('.lc-chat')).toMatch(/^--lc-chat-content-width: 46rem;/);
@@ -51,9 +53,9 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
       for (const use of uses) expect(use.startsWith(`var(${hook}, ${fallback})`)).toBe(true);
     }
     expect(body('.lc-chat__messages')).toContain(
-      'padding-block: var(--lc-chat-messages-pad-block, var(--spacing-4, 1rem)); padding-inline: var(--lc-chat-messages-pad-inline, var(--spacing-3, 0.75rem));'
+      'padding-block: var(--lc-chat-messages-pad-block, var(--lc-space-4)); padding-inline: var(--lc-chat-messages-pad-inline, var(--lc-space-3));'
     );
-    expect(body('.lc-chat__input-area')).toContain('padding: var(--lc-chat-input-area-pad, var(--spacing-3, 0.75rem));');
+    expect(body('.lc-chat__input-area')).toContain('padding: var(--lc-chat-input-area-pad, var(--lc-space-3));');
   });
 
   it('AC-14: the no-avatars rule hides only the connector', () => {
@@ -67,8 +69,8 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
     let fixture: ComponentFixture<ChatComponent>;
     const messages: ChatMessage[] = [
       { id: '1', role: 'user', content: 'Welche Monate fehlen?', timestamp: new Date(2026, 11, 16, 9, 0) },
-      { id: '2', role: 'agent', content: 'Abgebrochen. Bis hierher belegt:', status: 'info', timestamp: new Date(2026, 11, 16, 9, 1) },
-      { id: '3', role: 'agent', content: 'Die Verbindung ist abgebrochen.', status: 'error', timestamp: new Date(2026, 11, 16, 9, 2) },
+      { id: '2', role: 'agent', content: 'Abgebrochen. Bis hierher belegt:', tone: 'info', timestamp: new Date(2026, 11, 16, 9, 1) },
+      { id: '3', role: 'agent', content: 'Die Verbindung ist abgebrochen.', tone: 'danger', timestamp: new Date(2026, 11, 16, 9, 2) },
     ];
     const root = () => fixture.nativeElement.querySelector('.lc-chat') as HTMLElement;
 

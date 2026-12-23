@@ -4,20 +4,20 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { ToastOutletComponent } from './toast-outlet.component';
-import { ToastService, type ToastPosition, type ToastVariant } from './toast.service';
+import { ToastService, type ToastPosition, type ToastTone } from './toast.service';
 
 /**
- * 3.33.1 (request 053, 052-s2, design D-1/D-2): toasts in a stack are 8 px
- * (`--spacing-2`) apart, within a live region and across the two. Every
- * outlet toast keeps `margin-top: var(--spacing-2)`, and the stack's top
+ * toasts in a stack are 8 px
+ * (`--lc-space-2`) apart, within a live region and across the two. Every
+ * outlet toast keeps `margin-top: var(--lc-space-2)`, and the stack's top
  * padding gives those 8 px back, so the first toast stays 16 px from the top.
  * jsdom has no layout: the rules are pinned in the compiled CSS, the DOM they
  * rely on (toasts are direct children of a region) on the element, and the
  * geometry is measured in the *Stack Spacing* story.
  */
-describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
+describe('ToastOutletComponent — stack gap', () => {
   const css = compile(resolve(__dirname, 'toast-outlet.component.scss')).css;
-  const toastCss = compile(resolve(__dirname, 'toast.component.scss')).css;
+  const toastCss = compile(resolve(__dirname, 'toast.component.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@charset[^;]*;/g, '');
 
   /** The declarations of the rule whose selector list is exactly `selector`. */
   const rule = (selector: string) => {
@@ -28,9 +28,8 @@ describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
 
   /**
    * Every rule of the outlet's stacks, regions and their toasts, as
-   * [selector list, declarations]. 3.35 (request 055, 053-n1): the checks
-   * below look at these rules only (they replaced a length + sha1 pin of the
-   * whole file), so an unrelated rule added later doesn't fail them.
+   * [selector list, declarations]. The checks below look at these rules only,
+   * so an unrelated rule added later doesn't fail them.
    */
   const outletRules = () =>
     [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -42,17 +41,17 @@ describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
       [...body.matchAll(/(?:^|[\s;])([a-z-]+)\s*:/g)].map((m) => m[1]).filter((name) => pattern.test(name)).map((name) => `${selector} → ${name}`),
     );
 
-  const GAP_RULE = '\n.lc-toast-outlet__region > lc-toast {\n  margin-top: var(--spacing-2);\n}\n';
+  const GAP_RULE = '\n.lc-toast-outlet__region > lc-toast {\n  margin-top: var(--lc-space-2);\n}\n';
 
   describe('CSS (compiled)', () => {
-    it('AC-1, AC-2: every outlet toast keeps exactly var(--spacing-2) above it, no literal', () => {
-      expect(rule('.lc-toast-outlet__region > lc-toast').trim()).toBe('margin-top: var(--spacing-2);');
+    it('AC-1, AC-2: every outlet toast keeps exactly var(--lc-space-2) above it, no literal', () => {
+      expect(rule('.lc-toast-outlet__region > lc-toast').trim()).toBe('margin-top: var(--lc-space-2);');
       expect(css).toContain(GAP_RULE);
     });
 
     it('D-2: the stack keeps its 16 px padding and gives the 8 px back at the top only', () => {
       expect(rule('.lc-toast-outlet__stack')).toMatch(
-        /\spadding: var\(--spacing-4\);\s*padding-top: calc\(var\(--spacing-4\) - var\(--spacing-2\)\);/,
+        /\spadding: var\(--lc-space-4\);\s*padding-top: calc\(var\(--lc-space-4\) - var\(--lc-space-2\)\);/,
       );
       expect(declarations(/^padding/)).toEqual(['.lc-toast-outlet__stack → padding', '.lc-toast-outlet__stack → padding-top']);
     });
@@ -67,7 +66,7 @@ describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
     it('AC-7: the standalone toast keeps its bottom margin, and only outside the outlet (no 16 px)', () => {
       const margins = [...toastCss.matchAll(/([^{}]+)\{([^{}]*margin-(?:top|bottom)[^{}]*)\}/g)].map((m) => m[1].trim());
       expect(margins).toEqual(['lc-toast:not(lc-toast-outlet lc-toast)']);
-      expect(toastCss).toMatch(/lc-toast:not\(lc-toast-outlet lc-toast\) \{[^}]*margin-bottom: var\(--spacing-2\);/);
+      expect(toastCss).toMatch(/lc-toast:not\(lc-toast-outlet lc-toast\) \{[^}]*margin-bottom: var\(--lc-space-2\);/);
     });
   });
 
@@ -91,7 +90,7 @@ describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
       fixture.destroy();
     });
 
-    const show = (variant: ToastVariant, position: ToastPosition) => service.show({ message: variant, variant, position, duration: 0 });
+    const show = (tone: ToastTone, position: ToastPosition) => service.show({ message: tone, tone, position, duration: 0 });
 
     it('default: six stacks of two live regions, no toast, no style set by code (AC-10, AC-11)', () => {
       const stacks = [...el().querySelectorAll<HTMLElement>('.lc-toast-outlet__stack')];
@@ -110,7 +109,7 @@ describe('ToastOutletComponent — stack gap (3.33.1, 052-s2)', () => {
       'AC-1, AC-2: in %s every toast is a direct child of its region, so the gap rule reaches it',
       (position) => {
         show('warning', position);
-        show('error', position);
+        show('danger', position);
         show('success', position);
         fixture.detectChanges();
         const toasts = [...el().querySelectorAll<HTMLElement>(`.lc-toast-outlet__stack--${position} lc-toast`)];

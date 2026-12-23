@@ -30,7 +30,7 @@
     <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- since 3.51 Tab bubbles from the focused items and controls (popupControls) -->
     <div
       #dropdown
-      class="lc-menu__dropdown"
+      class="lc-menu__dropdown lc-surface"
       [class.lc-menu__dropdown--bottom-left]="!inline() && effectivePosition() === 'bottom-left'"
       [class.lc-menu__dropdown--bottom-right]="!inline() && effectivePosition() === 'bottom-right'"
       [class.lc-menu__dropdown--top-left]="!inline() && effectivePosition() === 'top-left'"
@@ -178,7 +178,7 @@
   </ng-template>
 
   <!-- One item: a link, a checkbox / radio (since 3.45) or a button. Since 3.50: `current`,
-       `busy`, `badgeVariant` and `attrs` (new bindings after the old ones). -->
+       `busy`, `badgeTone` and `attrs` (new bindings after the old ones). -->
   <ng-template #menuItem let-item>
     @if (item.href) {
       <!-- Link item -->
@@ -190,7 +190,7 @@
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
         [attr.aria-disabled]="item.disabled || item.busy ? 'true' : null"
         class="lc-menu__item"
-        [class.lc-menu__item--danger]="item.variant === 'danger'"
+        [class.lc-menu__item--danger]="item.tone === 'danger'"
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
         [class.lc-menu__item--reason]="hasReason(item)"
         [class.lc-menu__item--emphasis]="item.emphasis"
@@ -211,7 +211,7 @@
         [attr.role]="item.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
         [attr.aria-checked]="item.checked ? 'true' : 'false'"
         class="lc-menu__item lc-menu__item--toggle"
-        [class.lc-menu__item--danger]="item.variant === 'danger'"
+        [class.lc-menu__item--danger]="item.tone === 'danger'"
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
         [disabled]="nativeDisabled(item)"
@@ -243,7 +243,7 @@
         type="button"
         role="menuitem"
         class="lc-menu__item"
-        [class.lc-menu__item--danger]="item.variant === 'danger'"
+        [class.lc-menu__item--danger]="item.tone === 'danger'"
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
         [disabled]="nativeDisabled(item)"
@@ -283,8 +283,8 @@
     @if (item.busy) {
       <span class="lc-menu__item-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>
     } @else if (item.metadata?.badge; as badge) {
-      @if (item.badgeVariant) {
-        <lc-badge class="lc-menu__item-badge-variant" [class.lc-menu__item-badge-variant--count]="item.badgeVariant === 'default'" size="xs" [rounded]="true" [variant]="item.badgeVariant">{{ badge }}</lc-badge>
+      @if (item.badgeTone) {
+        <lc-badge class="lc-menu__item-badge-tone" [class.lc-menu__item-badge-tone--count]="item.badgeTone === 'neutral'" size="xs" [rounded]="true" [tone]="item.badgeTone">{{ badge }}</lc-badge>
       } @else {
         <span class="lc-menu__item-badge">{{ badge }}</span>
       }

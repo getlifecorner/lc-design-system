@@ -3,16 +3,15 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { TextareaComponent } from './textarea.component';
 
 /**
- * 3.35 (request 055, monatsstand-prove row 1, AC-1, AC-3, AC-6): `focus()`
- * moves the focus into the native `<textarea>`, e.g. when "Freigeben" opens
- * or after a rejected save.
+ * 3.35: `focus()` moves the focus into the native `<textarea>`, e.g. when a
+ * dialog opens or after a rejected save.
  */
 @Component({
   standalone: true,
   imports: [TextareaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="outside">Freigeben</button>
+    <button type="button" class="outside">Publish</button>
     <lc-textarea label="Vermerk" [disabled]="disabled()" [readonly]="readonly()" />
   `,
 })
@@ -22,7 +21,7 @@ class Host {
   readonly note = viewChild.required(TextareaComponent);
 }
 
-describe('TextareaComponent — focus() (3.35, request 055)', () => {
+describe('TextareaComponent — focus() (3.35)', () => {
   let fixture: ComponentFixture<Host>;
   const root = () => fixture.nativeElement as HTMLElement;
   const field = () => root().querySelector('textarea') as HTMLTextAreaElement;
@@ -82,7 +81,7 @@ describe('TextareaComponent — focus() (3.35, request 055)', () => {
     expect(document.activeElement).toBe(field());
   });
 
-  it('AC-6: the requester\'s transition query `lc-textarea textarea` finds the same element', () => {
+  it('AC-6: the query `lc-textarea textarea` finds the same element', () => {
     create();
     fixture.componentInstance.note().focus();
     expect(root().querySelectorAll('lc-textarea textarea')).toHaveLength(1);

@@ -62,10 +62,10 @@ describe('ToastOutletComponent', () => {
   });
 
   it('announces error and warning toasts assertively and the rest politely', () => {
-    service.show({ message: 'ok', variant: 'success', duration: 0 });
-    service.show({ message: 'hint', variant: 'info', duration: 0 });
-    service.show({ message: 'careful', variant: 'warning', duration: 0 });
-    service.show({ message: 'boom', variant: 'error', duration: 0 });
+    service.show({ message: 'ok', tone: 'success', duration: 0 });
+    service.show({ message: 'hint', tone: 'info', duration: 0 });
+    service.show({ message: 'careful', tone: 'warning', duration: 0 });
+    service.show({ message: 'boom', tone: 'danger', duration: 0 });
     fixture.detectChanges();
 
     expect(toastsIn(region('bottom-center', 'polite')).map((t) => t.textContent?.trim())).toEqual(['ok', 'hint']);
@@ -73,7 +73,7 @@ describe('ToastOutletComponent', () => {
   });
 
   it('does not let the toasts announce themselves a second time', () => {
-    service.show({ message: 'boom', variant: 'error', duration: 0 });
+    service.show({ message: 'boom', tone: 'danger', duration: 0 });
     fixture.detectChanges();
 
     const toast = toastsIn(el)[0];

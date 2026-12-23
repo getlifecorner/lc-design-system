@@ -21,7 +21,7 @@
   </div>
 
   <!-- Since 3.45: the one error below the options, as lc-checkbox-group. -->
-  @if (error()) {
-    <p [id]="errorId" class="lc-radio-group__error" role="alert">{{ error() }}</p>
+  @if (shownError(); as message) {
+    <p [id]="errorId" class="lc-radio-group__error" role="alert">{{ message }}</p>
   }
 </fieldset>

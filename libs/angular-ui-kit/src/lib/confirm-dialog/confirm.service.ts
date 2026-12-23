@@ -9,7 +9,7 @@ import {
   ConfirmDialogButtonSize,
   ConfirmDialogComponent,
   ConfirmDialogInitialFocus,
-  ConfirmDialogVariant,
+  ConfirmDialogTone,
   RequireTextConfig,
 } from './confirm-dialog.component';
 import type { ModalPlacement } from '@lifecorner/angular-ui-kit/modal';
@@ -19,7 +19,8 @@ export interface ConfirmOptions {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  variant?: ConfirmDialogVariant;
+  /** What confirming does; see `lc-confirm-dialog` `tone`. */
+  tone?: ConfirmDialogTone;
   icon?: string;
   requireText?: RequireTextConfig;
   /** Accessible name of the close button (since 3.3). */
@@ -78,7 +79,7 @@ export class ConfirmService {
       componentRef.setInput('message', opts.message);
       if (opts.confirmLabel) componentRef.setInput('confirmLabel', opts.confirmLabel);
       if (opts.cancelLabel) componentRef.setInput('cancelLabel', opts.cancelLabel);
-      if (opts.variant) componentRef.setInput('variant', opts.variant);
+      if (opts.tone) componentRef.setInput('tone', opts.tone);
       if (opts.icon) componentRef.setInput('icon', opts.icon);
       if (opts.requireText) componentRef.setInput('requireText', opts.requireText);
       if (opts.closeAriaLabel) componentRef.setInput('closeAriaLabel', opts.closeAriaLabel);
@@ -108,18 +109,18 @@ export class ConfirmService {
   }
 
   /**
-   * Show a destructive confirmation dialog.
-   * Shorthand for `confirm({ ...opts, variant: 'destructive' })`.
+   * Show a confirmation dialog for an action that destroys something.
+   * Shorthand for `confirm({ ...opts, tone: 'danger' })`.
    */
-  destructive(opts: Omit<ConfirmOptions, 'variant'>): Promise<boolean> {
-    return this.confirm({ ...opts, variant: 'destructive' });
+  destructive(opts: Omit<ConfirmOptions, 'tone'>): Promise<boolean> {
+    return this.confirm({ ...opts, tone: 'danger' });
   }
 
   /**
    * Show a warning confirmation dialog.
-   * Shorthand for `confirm({ ...opts, variant: 'warning' })`.
+   * Shorthand for `confirm({ ...opts, tone: 'warning' })`.
    */
-  warning(opts: Omit<ConfirmOptions, 'variant'>): Promise<boolean> {
-    return this.confirm({ ...opts, variant: 'warning' });
+  warning(opts: Omit<ConfirmOptions, 'tone'>): Promise<boolean> {
+    return this.confirm({ ...opts, tone: 'warning' });
   }
 }

@@ -461,7 +461,7 @@ describe('CardComponent', () => {
     });
   });
 
-  describe('3.3: Weite cards (LK-9, LK-10) and heading level (G-9)', () => {
+  describe('3.3: content cards and heading level', () => {
     it('applies the xl radius (24 px)', () => {
       component.borderRadius = 'xl';
       fixture.detectChanges();
@@ -524,40 +524,40 @@ describe('CardComponent', () => {
         return css.slice(start, css.indexOf('}', start));
       };
 
-      it('gives xl a 24 px radius', () => {
-        expect(rule('.card-radius-xl')).toMatch(/border-radius:\s*var\(--border-radius-xl, 1\.5rem\)/);
+      it('gives xl the card radius', () => {
+        expect(rule('.card-radius-xl')).toMatch(/border-radius:\s*var\(--lc-radius-card\)/);
       });
 
       it('draws the outlined card with the hairline border and no shadow', () => {
         const outlined = rule('.card-outlined');
-        expect(outlined).toMatch(/border:\s*1px solid var\(--color-border\)/);
+        expect(outlined).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
         expect(outlined).not.toMatch(/box-shadow/);
       });
 
-      it('draws the raised card with the auth shadow and no gradient', () => {
+      it('draws the raised card flat: the hairline and no shadow', () => {
         const raised = rule('.card-raised');
-        expect(raised).toMatch(/box-shadow:\s*var\(--shadow-auth-card/);
-        expect(raised).toMatch(/background-image:\s*none/);
+        expect(raised).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
+        expect(raised).not.toMatch(/box-shadow/);
       });
 
       it('draws the dashed tile on the muted-tile tokens in secondary ink', () => {
         const dashed = rule('.card-dashed');
-        expect(dashed).toMatch(/background-color:\s*var\(--color-muted-tile,/);
-        expect(dashed).toMatch(/border:\s*1px dashed var\(--color-muted-tile-border,/);
-        expect(dashed).toMatch(/color:\s*var\(--color-text-secondary\)/);
-        expect(css).toMatch(/\.card-dashed lc-icon\s*{[^}]*--color-muted-tile-icon/);
+        expect(dashed).toMatch(/background-color:\s*var\(--lc-sunken\)/);
+        expect(dashed).toMatch(/border:\s*1px dashed var\(--lc-hairline\)/);
+        expect(dashed).toMatch(/color:\s*var\(--lc-ink-2\)/);
+        expect(css).toMatch(/\.card-dashed lc-icon\s*{[^}]*--lc-ink-3/);
       });
     });
   });
 
   /**
-   * 3.38 (request 058, follow-up 057-s1, design §3): one-space text nodes
+   * 3.38: one-space text nodes
    * between the card's parts (title, projected badge, badge, subtitle,
    * header action, `[card-header]`, body, footer), so its text has word breaks
    * (textContent, accessible names, copied text). Each sits between flex
    * items and renders nothing; the look is proven by the story shots.
    */
-  describe('3.38: word breaks between the parts (request 058, AC-1, AC-2, AC-4)', () => {
+  describe('3.38: word breaks between the parts ', () => {
     type Mode = 'plain' | 'collapsible' | 'link';
 
     @Component({
@@ -577,7 +577,7 @@ describe('CardComponent', () => {
             <span card-badge>Neu</span>
             <span card-header-action>Bearbeiten</span>
             <div card-header>Kopf</div>
-            <p>aus USM übernommen 1</p>
+            <p>aus Vorlage übernommen 1</p>
             <div card-footer>Stand heute</div>
           </lc-card>
         }
@@ -593,11 +593,11 @@ describe('CardComponent', () => {
       ['plain', 0],
       ['collapsible', 1],
       ['link', 2],
-    ])('AC-1: the %s card reads „Regeln Neu 3 Fassung 1 Bearbeiten Kopf aus USM übernommen 1 Stand heute“', (_mode, index) => {
+    ])('AC-1: the %s card reads „Regeln Neu 3 Fassung 1 Bearbeiten Kopf aus Vorlage übernommen 1 Stand heute“', (_mode, index) => {
       const f = TestBed.createComponent(PartsHost);
       f.detectChanges();
       const card = (f.nativeElement as HTMLElement).querySelectorAll('lc-card')[index];
-      expect(normalised(card)).toBe('Regeln Neu 3 Fassung 1 Bearbeiten Kopf aus USM übernommen 1 Stand heute');
+      expect(normalised(card)).toBe('Regeln Neu 3 Fassung 1 Bearbeiten Kopf aus Vorlage übernommen 1 Stand heute');
       // Plain spaces only, and none inside the title, the toggle or the link.
       expect(card.textContent).not.toContain(String.fromCharCode(0xa0));
       expect(card.querySelector('.card__title')?.textContent).toBe('Regeln');
@@ -660,9 +660,9 @@ describe('CardComponent', () => {
         imports: [CardComponent],
         changeDetection: ChangeDetectionStrategy.OnPush,
         template: `
-          <lc-card lang="de" variant="outlined" [clickable]="true" title="Regeln" badge="3" badgeVariant="primary"
-            ariaLabel="Regeln 3 aus USM übernommen 1 im Modul gepflegt 2">
-            <dl><div><dt>aus USM übernommen</dt>&ngsp;<dd>1</dd></div>&ngsp;<div><dt>im Modul gepflegt</dt>&ngsp;<dd>2</dd></div></dl>
+          <lc-card lang="de" variant="outlined" [clickable]="true" title="Regeln" badge="3" badgeTone="primary"
+            ariaLabel="Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2">
+            <dl><div><dt>aus Vorlage übernommen</dt>&ngsp;<dd>1</dd></div>&ngsp;<div><dt>im Modul gepflegt</dt>&ngsp;<dd>2</dd></div></dl>
           </lc-card>
         `,
       })
@@ -674,7 +674,7 @@ describe('CardComponent', () => {
         const f = TestBed.createComponent(NamedHost);
         f.detectChanges();
         const card = (f.nativeElement as HTMLElement).querySelector('[role="button"]') as HTMLElement;
-        expect(normalised(card)).toBe('Regeln 3 aus USM übernommen 1 im Modul gepflegt 2');
+        expect(normalised(card)).toBe('Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2');
         const results = await run(f.nativeElement as Element);
         expect(outcome(results, LABEL_IN_NAME)).toBe('pass');
         expect(outcome(results, 'nested-interactive')).toBe('pass');
@@ -691,7 +691,7 @@ describe('CardComponent', () => {
           if (!(n.textContent ?? '').trim() && (n.parentElement as Element).className.startsWith('card')) blanks.push(n as Text);
         }
         blanks.forEach((n) => n.remove());
-        expect(card.textContent).toMatch(/^Regeln3aus USM/);
+        expect(card.textContent).toMatch(/^Regeln3aus Vorlage/);
         expect(outcome(await run(f.nativeElement as Element), LABEL_IN_NAME)).toBe('violation');
         f.destroy();
       });

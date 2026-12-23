@@ -59,15 +59,36 @@ export interface KanbanMoveEvent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanBoardComponent {
+  /**
+   * The columns, each with its cards and an optional WIP `limit`.
+   */
   readonly columns = input.required<KanbanColumn[]>();
+  /**
+   * Show the number of cards in each column header.
+   * @default true
+   */
   readonly showCardCount = input(true);
+  /**
+   * Show the WIP limit of a column and mark a column over its limit.
+   * @default true
+   */
   readonly showWipLimit = input(true);
+  /**
+   * Cards cannot be moved: no drag and no Alt+arrow keys, and they are not draggable.
+   * @default false
+   */
   readonly readonly = input(false);
 
-  /** Placeholder text of an empty column. */
+  /**
+   * Placeholder text of an empty column.
+   * @default 'Drop here'
+   */
   readonly emptyColumnLabel = input('Drop here');
 
-  /** Accessible name prefix of a card's priority marker, followed by the priority. */
+  /**
+   * Accessible name prefix of a card's priority marker, followed by the priority.
+   * @default 'Priority:'
+   */
   readonly priorityAriaLabel = input('Priority:');
 
   readonly cardMoved = output<KanbanMoveEvent>();
@@ -105,10 +126,10 @@ export class KanbanBoardComponent {
   protected getPriorityColor(priority?: string): string {
     switch (priority) {
       // Status inks: 3:1 on the card surface in both themes.
-      case 'critical': return 'var(--color-on-error-subtle)';
-      case 'high': return 'var(--color-on-warning-subtle)';
-      case 'medium': return 'var(--color-on-info-subtle)';
-      case 'low': return 'var(--color-on-success-subtle)';
+      case 'critical': return 'var(--lc-tone-danger)';
+      case 'high': return 'var(--lc-tone-warning)';
+      case 'medium': return 'var(--lc-tone-info)';
+      case 'low': return 'var(--lc-tone-success)';
       default: return '';
     }
   }

@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { BadgeComponent } from './badge.component';
 
 /**
- * Request 071 (3.50, usm-x row 83, AC-16): with `maxWidth`, a projected
+ * 3.50: with `maxWidth`, a projected
  * element with the class `lc-badge__cut` is the only run that is cut; the
  * text before and after it stays whole; the badge's `title` is the whole
  * label. Without `maxWidth` the class has no effect. Widths are measured in
@@ -17,7 +17,7 @@ const RUN = 'Änderungspaket Jahresabschluss 2026 Nord';
   imports: [BadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-badge class="cut" variant="info" [rounded]="true" [dot]="true" [maxWidth]="maxWidth()"
+    <lc-badge class="cut" tone="info" [rounded]="true" [dot]="true" [maxWidth]="maxWidth()"
       >Aufnahme läuft in <span class="lc-badge__cut">{{ run }}</span> · 3 Objekte</lc-badge
     >
   `,

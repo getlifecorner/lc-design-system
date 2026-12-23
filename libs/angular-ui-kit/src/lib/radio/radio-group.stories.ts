@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
 import { expect, within } from 'storybook/test';
 import { RadioComponent } from './radio.component';
 import { RadioGroupComponent } from './radio-group.component';
@@ -112,4 +115,39 @@ export const Horizontal: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+/** Signal Forms: `[formField]` on the group binds the value; the schema's `required` rule sets `aria-required` and the error after a visit. */
+@Component({
+  selector: 'lc-story-radio-group-signal-form',
+  imports: [RadioComponent, RadioGroupComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-radio-group legend="Delivery" helpText="Choose one option." [formField]="f.delivery">
+      <lc-radio value="standard" label="Standard (5–7 days)" size="lg" />
+      <lc-radio value="express" label="Express (2–3 days)" size="lg" />
+    </lc-radio-group>
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Value: {{ model().delivery || 'none' }}</p>
+  `,
+})
+class RadioGroupSignalFormStoryComponent {
+  readonly model = signal({ delivery: '' });
+  readonly f = form(this.model, (p) => {
+    required(p.delivery, { message: 'Choose a delivery option' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [RadioGroupSignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: the group takes part in Signal Forms with `[formField]`. The value is the chosen `value` (`\'\'` = nothing chosen); the schema sets `required`, and the error shows once the user has left the group without a choice.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-radio-group-signal-form />' }),
 };

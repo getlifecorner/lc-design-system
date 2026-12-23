@@ -1,4 +1,4 @@
-// lc-money (3.16, BA-4): font and colour from the context, tabular figures,
+// lc-money (3.16): font and colour from the context, tabular figures,
 // never wrapped inside the amount. `position: relative` makes the host the
 // containing block of the hidden words, so inside a scrolling table they stay
 // in its scroll box instead of widening the page (575 px at 360 without it).
@@ -9,7 +9,7 @@
   white-space: nowrap;
 }
 
-// A range (3.29, CC-1, `rangeToMinor`) may wrap between its amounts, before
+// A range (3.29, `rangeToMinor`) may wrap between its amounts, before
 // the joining word (glued to the second amount by U+00A0), never inside one.
 :host(.lc-money--range) {
   white-space: normal;

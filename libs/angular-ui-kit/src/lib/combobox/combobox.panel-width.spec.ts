@@ -74,7 +74,7 @@ describe('lc-combobox — list width, gap and live language (3.33, request 052)'
     const body = css.slice(at, css.indexOf('}', at));
 
     it('AC-23: at least the field (80 px floor), fills the pane, at most the viewport minus 16 px', () => {
-      expect(body).toMatch(/flex: 1 1 auto;\s*min-width: max\(80px, var\(--_lc-combobox-field-width, 0px\)\);\s*max-width: calc\(100vw - 2 \* var\(--spacing-2\)\);/);
+      expect(body).toMatch(/flex: 1 1 auto;\s*min-width: max\(80px, var\(--_lc-combobox-field-width, 0px\)\);\s*max-width: calc\(100vw - 2 \* var\(--lc-space-2\)\);/);
     });
 
     it('AC-19: no margin inside the pane any more (the gap is the offset)', () => {

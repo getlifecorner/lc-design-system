@@ -5,9 +5,8 @@ import type { ThemeMode, ThemeState } from './theme.types';
 /**
  * Theme Service
  *
- * Design System 2.0 is dark-first: dark is the default theme. Light remains a
- * fully supported opt-in. Theme is applied via a `dark` / `light` class on the
- * document root (`:root.dark` / `:root.light`), matching the theme stylesheets.
+ * Dark is the default theme, light an equal choice. The theme is a `dark` /
+ * `light` class on the document root, which the stylesheets read.
  *
  * On construction the service adopts a theme that is already there instead of
  * overwriting it: a `dark` / `light` class an app put on `<html>` before
@@ -36,14 +35,14 @@ export class ThemeService {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Meta theme-color values for mobile browser chrome — the app background of
-  // each palette (`--color-background`), so the chrome continues the page.
+  // Meta theme-color while the stylesheets are not there yet: `--lc-sheet` with
+  // the default brand colour. See `pageGround()`.
   private static readonly META_COLOR: Record<ThemeMode, string> = {
-    dark: '#0a121b',
-    light: '#ffffff',
+    dark: '#0d2e3c',
+    light: '#f6f9f9',
   };
 
-  // Reactive theme state using Angular signals. Dark by default (DS 2.0).
+  // Reactive theme state using Angular signals. Dark by default.
   private readonly themeState = signal<ThemeState>({
     currentMode: 'dark',
     prefersDark: true,
@@ -198,7 +197,22 @@ export class ThemeService {
     // Update meta theme-color for mobile browsers
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', ThemeService.META_COLOR[mode]);
+      metaThemeColor.setAttribute('content', this.pageGround() || ThemeService.META_COLOR[mode]);
     }
+  }
+
+  /**
+   * The page's ground (`--lc-sheet`) as the browser computes it, so the mobile
+   * browser's bar continues the page in every brand colour; empty while the
+   * stylesheets are missing.
+   */
+  private pageGround(): string {
+    const probe = document.createElement('i');
+    probe.style.setProperty('display', 'none');
+    probe.style.setProperty('color', 'var(--lc-sheet, transparent)');
+    document.documentElement.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return /^$|transparent|var\(|rgba\(0, 0, 0, 0\)/.test(color) ? '' : color;
   }
 }

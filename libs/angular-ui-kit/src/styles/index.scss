@@ -1,43 +1,21 @@
 /**
- * Global Styles Entry Point
- * Import this file in your Angular application's styles.scss to use the design system
+ * The kit's global styles. A project loads this file once, in its own global
+ * stylesheet: `@use '@lifecorner/angular-ui-kit/styles';`
  */
 
-// 0. Sass functions for the layers below
-@use 'sass:meta';
-
-// 1. Foundation (4.0): profile, roles, tokens. Its layer is declared after the
-//    3.x themes' layer (see the end of this file), so it wins over them; a
-//    project's own `:root { ... }` is in no layer and wins over both.
+// 1. The tokens: base values, roles and measures, in the layer `lc.foundation`.
+//    A project's own `:root { … }` is in no layer and wins over them.
 @use './layers';
 @use './foundation';
 
-// 2. Reset and normalize
+// 2. Element styles
 @use './reset';
-
-// 3. Typography
 @use './typography';
 
-// 4. Utilities
+// 3. Helper classes
 @use './utilities';
 
-// 6. CDK overlay positioning + backdrop reset (provides .cdk-overlay-container,
-//    .cdk-overlay-pane, .cdk-overlay-backdrop with proper fade transitions, and
-//    the critical .cdk-overlay-transparent-backdrop { opacity: 0 } rule that
-//    keeps overlays like lc-select / lc-datepicker / lc-tooltip from showing
-//    a backdrop flash).
-//
-//    NOTE: this is a plain CSS @import (Sass requires all @use rules to come
-//    first). Dart Sass passes CSS @imports through to the output unchanged,
-//    and CSS itself hoists @imports to the top of the resulting stylesheet,
-//    so the .cdk-overlay-* defaults still land before any component styles
-//    that target them.
+// 4. The CDK's overlay container, pane and backdrop. Without them every menu,
+//    select and tooltip would flash a backdrop. A CSS `@import` on purpose: Sass
+//    passes it through, and CSS puts it before every other rule.
 @import '@angular/cdk/overlay-prebuilt.css';
-
-// 7. The 3.x themes and spacing: the raw values the foundation builds on. A
-//    nested [data-density="…"] still sets its own spacing.
-@layer lc.base {
-  @include meta.load-css('./density');
-  @include meta.load-css('./theme-light');
-  @include meta.load-css('./theme-dark');
-}

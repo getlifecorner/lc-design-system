@@ -1,5 +1,7 @@
+import { FormField, form, required } from '@angular/forms/signals';
 import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { ComboboxComponent, ComboboxOption } from './combobox.component';
 import { ModalComponent } from '../modal/modal.component';
 import { ButtonComponent } from '../button/button.component';
@@ -93,10 +95,10 @@ selection, create-new entries, grouped options, and keyboard navigation.
     multiple: { control: 'boolean' },
     allowCreate: { control: 'boolean' },
     disabled: { control: 'boolean' },
-    selectedValue: {
+    value: {
       control: 'text',
       description:
-        "Since 3.29: the `value` of the selected option, two-way: `[(selectedValue)]=\"month\"`. Shows that option's label (also when `options` arrive later; unknown = empty). Page writes, also back to `null`, select or clear silently; every user choice or clear emits `selectedValueChange`, next to the unchanged `valueChange` (the option object). Single mode only; use it or a forms binding, not both.",
+        "The `value` of the chosen option, two-way: `[(value)]=\"month\"`; with `multiple` an array of them. Shows that option's label, also when `options` arrive later. A value written by the page or a form is silent; every choice, removal and clear of the user emits `valueChange`, and `optionSelected` brings the option object",
       table: { defaultValue: { summary: 'null' } },
     },
     openOnFocus: {
@@ -120,7 +122,7 @@ selection, create-new entries, grouped options, and keyboard navigation.
     clearable: {
       control: 'boolean',
       description:
-        'Since 3.52: whether a selected single value shows the clear (×) button. `false` for required single choices such as a status: no button is rendered, the input reaches the frame\'s end padding, and the tab order loses that stop. Typing still filters, choosing another option replaces the value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still clear it. No effect with `multiple` (chips keep their ×).',
+        'Since 3.52: whether a selected single value shows the clear (×) button. `false` for required single choices such as a status: no button is rendered, the input reaches the frame\'s end padding, and the tab order loses that stop. Typing still filters, choosing another option replaces the value, and `clear()` and `[(value)]` still clear it. No effect with `multiple` (chips keep their ×).',
       table: { defaultValue: { summary: 'true' } },
     },
     required: {
@@ -137,6 +139,37 @@ selection, create-new entries, grouped options, and keyboard navigation.
     },
   },
 };
+
+/** A Signal Form (since 4.0): `[formField]` binds the value (the option's value string), the state and the errors. */
+@Component({
+  selector: 'lc-story-combobox-form',
+  imports: [ComboboxComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 360px">
+      <lc-combobox label="Status" [options]="options" [formField]="f.status" />
+      <p style="margin: 0">Saved status: {{ model().status ?? 'none' }}</p>
+    </div>`,
+})
+class ComboboxFormStoryComponent {
+  protected readonly options: ComboboxOption[] = [
+    { value: 'open', label: 'Open' },
+    { value: 'done', label: 'Done' },
+    { value: 'deferred', label: 'Deferred' },
+  ];
+  protected readonly model = signal<{ status: string | null }>({ status: null });
+  protected readonly f = form(this.model, (p) => {
+    required(p.status, { message: 'Choose a status.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required)',
+  decorators: [moduleMetadata({ imports: [ComboboxFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-combobox-form />' }),
+};
+
 
 export default meta;
 type Story = StoryObj<ComboboxComponent>;
@@ -296,7 +329,7 @@ export const StartsWithAChoice: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29: `[(selectedValue)]="month"` binds the `value` of the chosen option, so the field starts with „Juli 2026“ for `\'2026-07\'`, also when the options arrive later. The page sets it again (Auf September setzen) or back to `null` (Zurücksetzen) without an event; every choice or clear by the user writes the new value back (the line below follows it), next to the unchanged `valueChange` with the option object.',
+          'Since 3.29: `[(value)]="month"` binds the `value` of the chosen option, so the field starts with „Juli 2026“ for `\'2026-07\'`, also when the options arrive later. The page sets it again (Auf September setzen) or back to `null` (Zurücksetzen) without an event; every choice or clear by the user writes the new value back (the line below follows it), next to the unchanged `valueChange` with the option object.',
       },
     },
   },
@@ -310,13 +343,13 @@ export const StartsWithAChoice: Story = {
           placeholder="Monat suchen …"
           emptyMessage="Keine Treffer"
           clearAriaLabel="Auswahl löschen"
-          [(selectedValue)]="month"
+          [(value)]="month"
         />
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
           <lc-button variant="outline" (click)="month.set(null)">Zurücksetzen</lc-button>
           <lc-button variant="outline" (click)="month.set('2026-09')">Auf September setzen</lc-button>
         </div>
-        <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Wert: {{ month() ?? '–' }}</p>
+        <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Wert: {{ month() ?? '–' }}</p>
       </div>`,
   }),
 };
@@ -333,7 +366,7 @@ export const ClearTargetsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: the clear button „Auswahl löschen“ is a 24 × 24 px box in every size (it was 20 × 20 and out of the tab order; now Tab reaches it, Enter or Space clears and focus returns to the input). At `size="lg"` a transparent hit area makes it 44 × 44 px, from the end of the input to the inner border edge; the input ends 12 px earlier for it. The lg input is 44 px high inside the unchanged 46 px frame (it was 36), and a click anywhere on the frame of any size focuses the input. Focus ring round the 24 px box: 4.18:1 light, 7.58:1 dark on the field. A long selected value ends before the hit area.',
+          'Since 3.30: the clear button „Auswahl löschen“ is a 24 × 24 px box in every size (it was 20 × 20 and out of the tab order; now Tab reaches it, Enter or Space clears and focus returns to the input). At `size="lg"` a transparent hit area makes it 44 × 44 px, from the end of the input to the inner border edge; the input ends 12 px earlier for it. The lg input is 44 px high inside the unchanged 46 px frame (it was 36), and a click anywhere on the frame of any size focuses the input. Focus ring round the 24 px box: 6.30:1 light, 8.39:1 dark on the field. A long selected value ends before the hit area.',
       },
     },
   },
@@ -349,7 +382,7 @@ export const ClearTargetsDe: Story = {
             placeholder="Monat suchen …"
             emptyMessage="Keine Treffer"
             clearAriaLabel="Auswahl löschen"
-            [selectedValue]="'2026-07'"
+            [value]="'2026-07'"
           />
         }
         <lc-combobox
@@ -359,7 +392,7 @@ export const ClearTargetsDe: Story = {
           placeholder="Schlüssel suchen …"
           emptyMessage="Keine Treffer"
           clearAriaLabel="Auswahl löschen"
-          [selectedValue]="'ks-4711'"
+          [value]="'ks-4711'"
         />
       </div>`,
   }),
@@ -399,7 +432,7 @@ export const RequiredSingleChoice: Story = {
             emptyMessage="Keine Treffer"
             clearAriaLabel="Auswahl löschen"
             [clearable]="false"
-            [selectedValue]="'partial'"
+            [value]="'partial'"
           />
         }
         <lc-combobox
@@ -408,7 +441,7 @@ export const RequiredSingleChoice: Story = {
           placeholder="Status wählen"
           emptyMessage="Keine Treffer"
           clearAriaLabel="Auswahl löschen"
-          [selectedValue]="'partial'"
+          [value]="'partial'"
         />
       </div>`,
   }),
@@ -627,7 +660,7 @@ export const ErrorAfterSubmit: Story = {
     moduleMetadata: { imports: [AlertComponent, ButtonComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 400px;">
-        <lc-alert variant="error" title="Bitte prüfen Sie 1 Angabe" message="Kostenstelle: Wählen Sie eine Kostenstelle aus der Liste." />
+        <lc-alert tone="danger" title="Bitte prüfen Sie 1 Angabe" message="Kostenstelle: Wählen Sie eine Kostenstelle aus der Liste." />
         <lc-combobox
           [options]="kostenstellenOptions"
           label="Kostenstelle"

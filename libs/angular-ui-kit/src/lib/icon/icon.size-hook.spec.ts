@@ -8,7 +8,7 @@ import { provideLcIcons } from './icon-registry';
 import { ICON_HOME } from '@lifecorner/angular-ui-kit/icons';
 
 /**
- * Request 063 (usm-x row 18, design §2/§3 G): `--lc-icon-size` on the
+ * Request 063: `--lc-icon-size` on the
  * `lc-icon` element sizes its box; registered as not inherited. jsdom has no
  * layout: the rules are pinned here, the drawn 18 × 18 px is measured in the
  * *Size Hook* story.

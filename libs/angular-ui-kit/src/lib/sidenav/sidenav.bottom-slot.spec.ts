@@ -126,9 +126,10 @@ describe('lc-sidenav bottom slots (3.65)', () => {
   });
 
   it('CSS: the collapsed rail centres it at 44 px at most, and a filled companion replaces it', () => {
-    expect(
-      rule('.lc-sidenav--collapsed.lc-sidenav--docked > .lc-sidenav__bottom:not(:empty) > ::ng-deep *,\n.lc-sidenav__rail-bottom:not(:empty) > ::ng-deep *'),
-    ).toBe('max-inline-size: var(--size-min-touch-width, 2.75rem); overflow: hidden;');
+    // 4.0: no `overflow: hidden` on the companion, so its popups open over the rail unclipped.
+    expect(rule('.lc-sidenav--collapsed.lc-sidenav--docked > .lc-sidenav__bottom:not(:empty) > ::ng-deep *,\n.lc-sidenav__rail-bottom:not(:empty) > ::ng-deep *')).toBe(
+      'max-inline-size: var(--lc-touch);',
+    );
     expect(rule('.lc-sidenav--collapsed.lc-sidenav--docked:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__bottom')).toBe('display: none;');
   });
 });

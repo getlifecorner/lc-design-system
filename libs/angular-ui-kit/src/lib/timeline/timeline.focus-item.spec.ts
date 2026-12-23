@@ -7,7 +7,7 @@ import { TimelineContentDirective } from './timeline-templates.directive';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.60 (request 083, finance-intelligence regeln row 1, AC-7, AC-8, AC-13):
+ * 3.60:
  * `focusItem(idOrIndex)` focuses an item's title (or its button in a
  * selectable timeline) after the next render, and does nothing for an
  * unknown item, an index out of range or an untitled plain item.
@@ -41,7 +41,7 @@ class Host {
   readonly timeline = viewChild.required(TimelineComponent);
 }
 
-describe('lc-timeline focusItem() (3.60, request 083)', () => {
+describe('lc-timeline focusItem() (3.60)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   let outside: HTMLButtonElement;
@@ -190,18 +190,18 @@ describe('lc-timeline focusItem() (3.60, request 083)', () => {
     });
   });
 
-  it('passes axe with a focused title (AC-8)', async () => {
+  it('passes axe with a focused title', async () => {
     await focusItem('b');
     expect(violations(await audit(root()))).toEqual([]);
   });
 });
 
-describe('lc-timeline focused title ring (3.60, request 083, D-13)', () => {
+describe('lc-timeline focused title ring (3.60)', () => {
   const css = compile(resolve(__dirname, 'timeline.component.scss')).css.replace(/\s+/g, ' ');
 
   it('draws the card title ring on a focused title, Highlight in forced colours', () => {
     expect(css).toContain(
-      '.timeline__title:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; border-radius: var(--border-radius-sm); }',
+      '.timeline__title:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; border-radius: var(--lc-radius-badge); }',
     );
     expect(css).toMatch(/@media \(forced-colors: active\) \{ \.timeline__title:focus-visible \{ outline-color: Highlight; \} \}/);
   });

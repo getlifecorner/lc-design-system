@@ -6,11 +6,11 @@ import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overla
 import { ToastOutletComponent } from './toast-outlet.component';
 
 /**
- * 3.28 (request 045, AS-34): the outlet's offsets. jsdom resolves no `var()`,
+ * the outlet's offsets. jsdom resolves no `var()`,
  * so the cascade (hook → the shell's value → 0px) is pinned in the compiled
  * CSS; the host binding of the shell's values is tested on the element.
  */
-describe('ToastOutletComponent — offsets (3.28, AS-34)', () => {
+describe('ToastOutletComponent — offsets', () => {
   const css = compile(resolve(__dirname, 'toast-outlet.component.scss')).css;
   const source = readFileSync(resolve(__dirname, 'toast-outlet.component.ts'), 'utf-8');
 
@@ -61,7 +61,7 @@ describe('ToastOutletComponent — offsets (3.28, AS-34)', () => {
       /^\s*top: var\(--_lc-toast-outlet-top\);\s*$/,
     );
     expect(rule('.lc-toast-outlet__stack--bottom-left, .lc-toast-outlet__stack--bottom-center, .lc-toast-outlet__stack--bottom-right')).toMatch(
-      /^\s*bottom: var\(--_lc-toast-outlet-bottom\);\s*flex-direction: column-reverse;\s*--_lc-toast-from: 100%;\s*$/,
+      /^\s*bottom: calc\(var\(--_lc-toast-outlet-bottom\) \+ var\(--_lc-action-bar-space, 0px\)\);\s*flex-direction: column-reverse;\s*--_lc-toast-from: 100%;\s*$/,
     );
   });
 

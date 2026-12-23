@@ -40,7 +40,7 @@ without an API change.
   \`@font-face { font-family: 'Google Sans'; font-weight: 500; src: url('/fonts/google-sans-500.woff2') format('woff2'); }\`.
   The Roboto / Arial fallback only covers the moment before the font has loaded; a button
   that stays in it does not match the guideline.
-- **Spacing:** 12 px · logo · 10 px · title · 12 px. \`md\` is Google's 40 px; \`lg\` is 48.5 px,
+- **Spacing:** 12 px · logo · 10 px · title · 12 px. \`md\` is Google's 40 px; \`lg\` is 44 px (52 roomy),
   the height of \`lc-button size="lg"\`, so it lines up with the form's other buttons.
 - **Title:** "Sign in with Google", "Sign up with Google" or "Continue with Google" (\`text\`),
   localized by the app through \`label\` — Google's German title for \`continue\` is
@@ -86,7 +86,7 @@ ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles 
     size: {
       control: 'select',
       options: ['md', 'lg'],
-      description: '`md` 40 px (Google’s standard), `lg` 48.5 px (same as `lc-button size="lg"`, touch target)',
+      description: '`md` 40 px (Google’s standard), `lg` 44 px, in the roomy density 52 px (same as `lc-button size="lg"`, touch target)',
       table: { defaultValue: { summary: 'md' } },
     },
     shape: {

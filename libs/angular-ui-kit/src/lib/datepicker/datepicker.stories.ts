@@ -1,14 +1,20 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
-import { fn, expect, userEvent, within } from 'storybook/test';
-import { DatepickerComponent } from './datepicker.component';
+import { fn, userEvent } from 'storybook/test';
+import { DatepickerComponent, type DatepickerMode, type DatepickerValueType } from './datepicker.component';
+
+/** The date field in any mode and with any value type. */
+type AnyDatepicker = DatepickerComponent<DatepickerValueType, DatepickerMode>;
 
 /**
  * A date selection input with a dropdown calendar. Supports date formatting,
  * min/max date constraints, disabled dates, weekend disabling, and both
  * outline and filled visual variants.
  */
-const meta: Meta<DatepickerComponent> = {
+const meta: Meta<AnyDatepicker> = {
   title: 'Form/Datepicker',
   component: DatepickerComponent,
   args: {
@@ -40,6 +46,17 @@ const meta: Meta<DatepickerComponent> = {
     readonly: { description: 'Shows value but prevents editing' },
     required: { description: 'Marks the field as required' },
     disableWeekends: { description: 'Prevents selecting Saturday/Sunday' },
+    locale: {
+      control: 'text',
+      description:
+        'BCP 47 locale for the month and weekday names and the names of the day buttons, e.g. `de-DE`. Empty: the language of the page (closest `lang`), else English',
+      table: { defaultValue: { summary: "''" } },
+    },
+    firstDayOfWeek: {
+      control: { type: 'number', min: 0, max: 6 },
+      description: 'First column of the grid: `0` Sunday, `1` Monday … `6` Saturday',
+      table: { defaultValue: { summary: '1' } },
+    },
     granularity: {
       control: 'inline-radio',
       options: ['day', 'month'],
@@ -111,15 +128,42 @@ Datepicker component for date selection with calendar overlay.
 - Variant styles (outline, filled)
 - Size presets (xs, sm, md, lg)
 - Disabled and readonly states
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },
   },
 };
 
+/** A Signal Form (since 4.0): `[formField]` binds the date, the state and the errors; `minDate` is the datepicker's own input. */
+@Component({
+  selector: 'lc-story-datepicker-form',
+  imports: [DatepickerComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 320px">
+      <lc-datepicker label="Start date" [minDate]="earliest" [formField]="f.start" />
+      <p style="margin: 0">Saved start: {{ model().start ? model().start!.toLocaleDateString() : 'none' }}</p>
+    </div>`,
+})
+class DatepickerFormStoryComponent {
+  protected readonly earliest = new Date(2027, 0, 1);
+  protected readonly model = signal<{ start: Date | null }>({ start: null });
+  protected readonly f = form(this.model, (p) => {
+    required(p.start, { message: 'Pick a start date.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required, from 2027)',
+  decorators: [moduleMetadata({ imports: [DatepickerFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-datepicker-form />' }),
+};
+
+
 export default meta;
-type Story = StoryObj<DatepickerComponent>;
+type Story = StoryObj<AnyDatepicker>;
 
 export const Default: Story = {
   args: { variant: 'outline', size: 'md', placeholder: 'Select a date' },
@@ -173,7 +217,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. A filled error field now shows its `--color-error-600` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--color-border` of the outline variant; read-only keeps the boundary with no hover change.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. A filled error field now shows its `--lc-tone-danger` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--lc-hairline` of the outline variant; read-only keeps the boundary with no hover change.',
       },
     },
   },
@@ -261,7 +305,7 @@ export const WithLabel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (14 px, medium, `--color-text-primary`: 17.74:1 light, 17.29:1 dark; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
+          'Since 3.30: `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (14 px, medium, `--lc-ink`: 16.53:1 light, 12.83:1 dark on the page; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
       },
     },
   },
@@ -395,7 +439,7 @@ export const DayPanel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: the selected day has the inset 2 px `--color-primary-500` ring of the month cells: 4.37:1 on the light panel, 9.13:1 on the dark one, where the fill alone is 2.78:1; its text stays 6.21:1 on the fill. Below 1024 px every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 342 × 448 px at 360 px and is pushed into the viewport, at x 10 with its right edge 8 px from the viewport edge (since 3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 310 × 395 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
+          'Since 3.30: the selected day has the inset 2 px `--lc-mark` ring of the month cells: 6.30:1 on the light panel, 6.87:1 on the dark one, where the fill alone stays below 3:1; its text stays 6.21:1 on the fill. Below 1024 px every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 342 × 448 px at 360 px and is pushed into the viewport, at x 10 with its right edge 8 px from the viewport edge (since 3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 310 × 395 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
       },
     },
   },
@@ -528,7 +572,7 @@ export const DateAndTimeDe: Story = {
         <lc-datepicker mode="datetime" valueType="string" label="Termin" format="DD.MM.YYYY" locale="de-DE" [firstDayOfWeek]="1"
           dateAriaLabel="Datum" timeAriaLabel="Uhrzeit" timeListAriaLabel="Uhrzeit wählen" clearAriaLabel="Datum löschen" clearTimeAriaLabel="Uhrzeit löschen"
           placeholder="TT.MM.JJJJ" helperText="Lokale Zeit, ohne Zeitzone" [(ngModel)]="value" />
-        <code style="font-size: 12px; color: var(--color-text-secondary);">Wert: {{ value === null ? 'null' : value }}</code>
+        <code style="font-size: 12px; color: var(--lc-ink-2);">Wert: {{ value === null ? 'null' : value }}</code>
       </div>`,
   }),
 };
@@ -551,11 +595,11 @@ export const StringValue: Story = {
       <div lang="de" style="max-width: 22rem; display: grid; gap: 16px;">
         <div style="display: grid; gap: 4px;">
           <lc-datepicker valueType="string" label="Fällig am" format="DD.MM.YYYY" placeholder="TT.MM.JJJJ" [(ngModel)]="day" />
-          <code style="font-size: 12px; color: var(--color-text-secondary);">Modell: {{ day === null ? 'null' : '"' + day + '"' }}</code>
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Modell: {{ day === null ? 'null' : '"' + day + '"' }}</code>
         </div>
         <div style="display: grid; gap: 4px;">
           <lc-datepicker mode="time" label="Uhrzeit" timeAriaLabel="Uhrzeit" [(ngModel)]="time" />
-          <code style="font-size: 12px; color: var(--color-text-secondary);">Modell: {{ time === null ? 'null' : '"' + time + '"' }}</code>
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Modell: {{ time === null ? 'null' : '"' + time + '"' }}</code>
         </div>
       </div>`,
   }),

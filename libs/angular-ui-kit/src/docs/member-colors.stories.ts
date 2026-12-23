@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 
 /**
- * Member colours (since 3.3): one colour per member of a workspace, as theme tokens.
- * Shown here as plain swatches; the avatar components take them as an input.
+ * One colour per member of a team, as tokens. Shown here as plain swatches; the
+ * avatar components take them as an input.
  */
 const meta: Meta = {
   title: 'Design Tokens/Member Colours',
@@ -10,11 +10,11 @@ const meta: Meta = {
     docs: {
       description: {
         component: `
-Six **member colours** for the people in a team, \`--color-member-1\` …
-\`--color-member-6\`: teal \`#1A6A79\`, rust-600 \`#B04A22\`, violet \`#4E3F84\`,
+Six **member colours** for the people in a team, \`--lc-member-1\` …
+\`--lc-member-6\`: teal \`#1A6A79\`, rust \`#B04A22\`, violet \`#4E3F84\`,
 sage \`#5F7150\`, berry \`#9E3846\`, slate \`#5A798C\`. The same in light and dark,
-each with **white initials** (\`--color-on-member\`) at 6.21 · 5.46 · 8.87 · 5.30 ·
-6.76 · 4.62:1. TypeScript: \`ColorMember1\` … \`ColorMember6\`.
+each with **white initials** (\`--lc-on-member\`) at 6.21 · 5.46 · 8.87 · 5.30 ·
+6.76 · 4.62:1. In a template: \`<lc-avatar name="Marlene Lang" color="member-1" />\`.
 
 **Rules:** assign them in join order and keep a person's colour stable while
 they are a member (never reuse one meanwhile). Use them only on avatars (initials), never for text or actions. Colour is
@@ -39,20 +39,20 @@ const members = [
 ] as const;
 
 const avatar = (initials: string, n: number, size = 48, ring = 0) =>
-  `<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: ${size}px; height: ${size}px; border-radius: 9999px; background: var(--color-member-${n}); color: var(--color-on-member); font: 700 ${Math.round(size * 0.36)}px/1 var(--font-family-base); letter-spacing: .02em;${ring ? ` box-shadow: 0 0 0 ${ring}px var(--color-background);` : ''}">${initials}</span>`;
+  `<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: ${size}px; height: ${size}px; border-radius: 9999px; background: var(--lc-member-${n}); color: var(--lc-on-member); font: 700 ${Math.round(size * 0.36)}px/1 var(--lc-font-sans); letter-spacing: .02em;${ring ? ` box-shadow: 0 0 0 ${ring}px var(--lc-sheet);` : ''}">${initials}</span>`;
 
 export const Palette: Story = {
   name: 'Palette',
   render: () => ({
     template: `
-      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 24px; font-family: var(--font-family-base)">
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 24px; font-family: var(--lc-font-sans)">
         ${members
           .map(
             ([initials, name, n]) => `
-          <li style="display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 13px">
+          <li style="display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--lc-ink-2); font-size: 13px">
             ${avatar(initials, n)}
-            <span style="color: var(--color-text-primary); font-weight: 600">${name}</span>
-            <code>--color-member-${n}</code>
+            <span style="color: var(--lc-ink); font-weight: 600">${name}</span>
+            <code>--lc-member-${n}</code>
           </li>`,
           )
           .join('')}
@@ -72,7 +72,7 @@ export const StackedRow: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-family-base)">
+      <div style="display: flex; align-items: center; gap: 12px; font-family: var(--lc-font-sans)">
         <span style="display: flex">
           ${members
             .slice(0, 3)
@@ -82,7 +82,7 @@ export const StackedRow: Story = {
             )
             .join('')}
         </span>
-        <span style="font-size: 15px; font-weight: 600; color: var(--color-text-secondary)">3 members</span>
+        <span style="font-size: 15px; font-weight: 600; color: var(--lc-ink-2)">3 members</span>
       </div>`,
   }),
 };

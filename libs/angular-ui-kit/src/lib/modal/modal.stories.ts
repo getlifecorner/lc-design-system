@@ -55,15 +55,8 @@ Click the **Open Modal** button in each story to see the modal in action.
       control: 'inline-radio',
       options: ['default', 'none'],
       description:
-        "Since 3.63: `'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-density-padding-md`.",
+        "`'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-card-padding`.",
       table: { defaultValue: { summary: "'default'" } },
-    },
-    surface: {
-      control: 'inline-radio',
-      options: ['gradient', 'plain'],
-      description:
-        "Since 3.63: the dialog's background. `'plain'` paints only `--color-surface` (`background-image: none`), so a chat inside stands on the same ground.",
-      table: { defaultValue: { summary: "'gradient'" } },
     },
     returnFocusTo: {
       control: false,
@@ -92,7 +85,7 @@ export const Default: Story = {
       <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
         <div slot="header"><h2>Confirm Action</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">
             Are you sure you want to proceed? This action will update your billing settings and cannot be undone.
           </p>
         </div>
@@ -116,11 +109,11 @@ export const Small: Story = {
       <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
         <div slot="header"><h2>Delete Item?</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary);">This item will be permanently removed.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">This item will be permanently removed.</p>
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" size="sm" (click)="isOpen = false">Keep</lc-button>
-          <lc-button variant="danger" size="sm" (click)="isOpen = false">Delete</lc-button>
+          <lc-button tone="danger" size="sm" (click)="isOpen = false">Delete</lc-button>
         </div>
       </lc-modal>`,
   }),
@@ -163,19 +156,19 @@ export const DestructiveConfirmation: Story = {
   render: (args) => ({
     props: { ...args, isOpen: false },
     template: `
-      <lc-button variant="danger" (click)="isOpen = true">Delete Account...</lc-button>
+      <lc-button tone="danger" (click)="isOpen = true">Delete Account...</lc-button>
       <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
         <div slot="header">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <lc-icon name="exclamation-triangle" size="md" color="var(--color-error-default)" [decorative]="true"></lc-icon>
-            <h2 style="color: var(--color-text-error);">Delete Account</h2>
+            <lc-icon name="exclamation-triangle" size="md" color="var(--lc-tone-danger)" [decorative]="true"></lc-icon>
+            <h2 style="color: var(--lc-tone-danger);">Delete Account</h2>
           </div>
         </div>
         <div slot="body">
-          <p style="margin: 0 0 12px; color: var(--color-text-secondary); line-height: 1.5;">
+          <p style="margin: 0 0 12px; color: var(--lc-ink-2); line-height: 1.5;">
             This will permanently delete your account and all associated data including:
           </p>
-          <ul style="margin: 0; padding-left: 20px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8;">
+          <ul style="margin: 0; padding-left: 20px; color: var(--lc-ink-2); font-size: 14px; line-height: 1.8;">
             <li>All projects and tasks</li>
             <li>Team memberships</li>
             <li>Billing history</li>
@@ -183,7 +176,7 @@ export const DestructiveConfirmation: Story = {
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button variant="outline" (click)="isOpen = false">Cancel</lc-button>
-          <lc-button variant="danger" (click)="isOpen = false">Delete Forever</lc-button>
+          <lc-button tone="danger" (click)="isOpen = false">Delete Forever</lc-button>
         </div>
       </lc-modal>`,
   }),
@@ -205,13 +198,13 @@ export const BottomSheetOnPhones: Story = {
         <div slot="header"><h2 id="sheet-title">Passkey entfernen?</h2></div>
         <div slot="body">
           @for (line of [1, 2, 3, 4, 5, 6, 7, 8]; track line) {
-            <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">
+            <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">
               Zeile {{ line }}: Danach meldest du dich auf diesem Gerät mit einem anderen Passkey an.
             </p>
           }
         </div>
         <div slot="footer" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
-          <lc-button variant="danger" size="lg" [fullWidth]="true" (click)="isOpen = false">Entfernen</lc-button>
+          <lc-button tone="danger" size="lg" [fullWidth]="true" (click)="isOpen = false">Entfernen</lc-button>
           <lc-button variant="outline" size="lg" [fullWidth]="true" (click)="isOpen = false">Abbrechen</lc-button>
         </div>
       </lc-modal>`,
@@ -249,7 +242,7 @@ export const TopPlacement: Story = {
         <div slot="body">
           <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
             @for (r of results; track $index) {
-              <li style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius-sm); color: var(--color-text-primary);">{{ r }}</li>
+              <li style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-badge); color: var(--lc-ink);">{{ r }}</li>
             }
           </ul>
         </div>
@@ -287,7 +280,7 @@ export const ReturnFocusTo: Story = {
         ariaLabelledBy="rename-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="rename-title">Fassung umbenennen</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">August 2026 · Fassung 1</p>
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">August 2026 · Fassung 1</p>
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="renameOpen = false">Abbrechen</lc-button>
@@ -298,7 +291,7 @@ export const ReturnFocusTo: Story = {
         ariaLabelledBy="choose-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="choose-title">Monatsstand wählen</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">September 2026 · Fassung 1</p>
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">September 2026 · Fassung 1</p>
         </div>
         <div slot="footer" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
           <lc-button variant="primary" size="lg" [fullWidth]="true" (click)="chooseOpen = false">Übernehmen</lc-button>
@@ -330,11 +323,11 @@ export const InitialFocus: Story = {
         ariaLabelledBy="revoke-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="revoke-title">Zugriff entziehen?</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">Marlene Lindqvist verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">Marlene Lindqvist verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button data-autofocus variant="ghost" (click)="open = false">Abbrechen</lc-button>
-          <lc-button variant="danger" (click)="open = false">Entziehen</lc-button>
+          <lc-button tone="danger" (click)="open = false">Entziehen</lc-button>
         </div>
       </lc-modal>`,
   }),
@@ -359,23 +352,23 @@ export const SheetWithChatDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.63: `placement="sheet"` with `bodyPadding="none"` and `surface="plain"`: the chat (no border, no own header) fills the body edge to edge on `--color-surface`, without a gradient frame. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-density-padding-md)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
+          '`placement="sheet"` with `bodyPadding="none"`: the chat (no border, no own header) fills the body edge to edge on `--lc-surface`. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-card-padding)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
       },
     },
   },
-  args: { open: true, size: 'md', placement: 'sheet', bodyPadding: 'none', surface: 'plain' },
+  args: { open: true, size: 'md', placement: 'sheet', bodyPadding: 'none' },
   render: (args) => ({
     props: { ...args, isOpen: args.open, messages: TOOL_CHAT_DE },
     moduleMetadata: { imports: [ModalComponent, ChatComponent] },
     template: `
       <lc-button variant="primary" (click)="isOpen = true">Fragen öffnen</lc-button>
       <lc-modal lang="de" [open]="isOpen" (openChange)="isOpen = $event" [size]="size" [placement]="placement"
-        [bodyPadding]="bodyPadding" [surface]="surface" ariaLabelledBy="chat-sheet-title" closeAriaLabel="Schließen">
+        [bodyPadding]="bodyPadding" ariaLabelledBy="chat-sheet-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="chat-sheet-title">Fragen</h2></div>
         <div slot="body" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto;">
           <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
             sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-            style="display: block; height: 50dvh; --lc-chat-messages-pad-inline: var(--lc-density-padding-md, var(--spacing-6)); --lc-chat-input-area-pad: 12px var(--lc-density-padding-md, var(--spacing-6));"></lc-chat>
+            style="display: block; height: 50dvh; --lc-chat-messages-pad-inline: var(--lc-card-padding); --lc-chat-input-area-pad: 12px var(--lc-card-padding);"></lc-chat>
         </div>
       </lc-modal>`,
   }),

@@ -39,22 +39,19 @@
   }
 }
 
-// Light/dark source pair (`colorMode="auto"`): both images are rendered and
-// the ROOT THEME picks one, with exactly the selectors the theme stylesheets
-// use (_theme-dark.scss):
+// Light/dark source pair (`colorMode="auto"`): both images are rendered and the
+// GROUND picks one. First the root theme, with exactly the root classes of the
+// foundation (_foundation.scss):
 // - dark: `:root.dark`, a root without a theme class (dark-first default), and
 //   `:root.system` while the OS is dark;
 // - light: `:root.light`, and `:root.system` while the OS is light.
 // A bare `:root:not(.light)` would also match `:root.system` in a light OS and
-// show the dark logo on a light page. Ancestors are matched via
-// `:host-context`: under emulated encapsulation a plain `:root.dark &` is
-// scoped to `[_ngcontent]:root.dark` and can never match the document root.
-.lc-logo--dark-src {
-  display: none;
-}
-
-:host-context(:root.dark),
-:host-context(:root:not(.light):not(.system)) {
+// show the dark logo on a light page. Then the parts with a ground of their own
+// (4.0): a part with a fixed theme, a band, and the frame in the brand colour,
+// which is dark on a light page too. Ancestors are matched via `:host-context`:
+// under emulated encapsulation a plain `:root.dark &` is scoped to
+// `[_ngcontent]:root.dark` and can never match the document root.
+@mixin on-dark {
   .lc-logo--light-src {
     display: none;
   }
@@ -64,14 +61,39 @@
   }
 }
 
+@mixin on-light {
+  .lc-logo--light-src {
+    display: block;
+  }
+
+  .lc-logo--dark-src {
+    display: none;
+  }
+}
+
+.lc-logo--dark-src {
+  display: none;
+}
+
+:host-context(:root.dark),
+:host-context(:root:not(.light):not(.system)) {
+  @include on-dark;
+}
+
 @media (prefers-color-scheme: dark) {
   :host-context(:root.system:not(.light)) {
-    .lc-logo--light-src {
-      display: none;
-    }
-
-    .lc-logo--dark-src {
-      display: block;
-    }
+    @include on-dark;
   }
+}
+
+:host-context(:root .lc-theme-light) {
+  @include on-light;
+}
+
+:host-context(:root .lc-theme-dark),
+:host-context(:root .lc-band),
+:host-context(:root:not([data-lc-frame='light']) .lc-app-shell__header),
+:host-context(:root:not([data-lc-frame='light']) .lc-app-shell__nav),
+:host-context(:root:not([data-lc-frame='light']) .lc-frame) {
+  @include on-dark;
 }

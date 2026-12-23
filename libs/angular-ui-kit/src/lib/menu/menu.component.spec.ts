@@ -21,7 +21,7 @@ class TestHostComponent {
     { id: 'first', label: 'First item', icon: 'user' },
     { id: 'second', label: 'Second item', disabled: true },
     { id: 'link', label: 'Link item', href: '#link' },
-    { id: 'last', label: 'Last item', variant: 'danger' },
+    { id: 'last', label: 'Last item', tone: 'danger' },
   ]);
   readonly isOpen = signal(false);
   readonly clicked: MenuItem[] = [];

@@ -219,7 +219,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--lc-mark`, 2 px outside (6.30:1 light, 8.39:1 dark on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

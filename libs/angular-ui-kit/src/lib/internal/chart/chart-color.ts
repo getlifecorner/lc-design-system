@@ -24,8 +24,8 @@ export function parseRgb(color: string): [number, number, number] | null {
  * A literal colour (`#…`, `rgb()`) is measured by its relative luminance and
  * gets a dark or light ink. A `var(--…)` token can't be resolved without the
  * DOM — and its resolution flips with the theme — so `null` is returned and
- * the caller should draw the label in `--color-text-primary` with a
- * `--color-surface` halo (`paint-order: stroke`), which reads on any fill in
+ * the caller should draw the label in `--lc-ink` with a
+ * `--lc-surface` halo (`paint-order: stroke`), which reads on any fill in
  * both themes.
  */
 export function readableInk(fill: string): string | null {

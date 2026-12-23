@@ -1,3 +1,6 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, validate } from '@angular/forms/signals';
+import { moduleMetadata } from '@storybook/angular';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import { TagInputComponent } from './tag-input.component';
@@ -32,7 +35,7 @@ Tag input component for entering and managing multiple tags.
 - Maximum tag limit — the input turns read-only once it is reached
 - Autocomplete suggestions dropdown (listbox: ArrowUp/ArrowDown to highlight, Enter to pick, Escape to close)
 - Remove tags via × button or Backspace
-- ControlValueAccessor for Angular reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Disabled state support
 - Accessible keyboard navigation
         `,
@@ -40,6 +43,32 @@ Tag input component for entering and managing multiple tags.
     },
   },
 };
+/** A Signal Form (since 4.0): `[formField]` binds the tags, the state and the errors. */
+@Component({
+  selector: 'lc-story-tag-form',
+  imports: [TagInputComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 360px">
+      <lc-tag-input label="Keywords" placeholder="Add a keyword" [formField]="f.tags" />
+      <p style="margin: 0">Saved: {{ model().tags.length }} keywords</p>
+    </div>`,
+})
+class TagFormStoryComponent {
+  protected readonly model = signal<{ tags: string[] }>({ tags: [] });
+  protected readonly f = form(this.model, (p) => {
+    validate(p.tags, ({ value }) => (value().length > 0 ? undefined : { kind: 'tags', message: 'Add at least one keyword.' }));
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required)',
+  decorators: [moduleMetadata({ imports: [TagFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-tag-form />' }),
+};
+
+
 export default meta;
 type Story = StoryObj<TagInputComponent>;
 
@@ -107,6 +136,7 @@ export const NotRemovable: Story = {
     docs: { description: { story: 'Tags cannot be removed once added.' } },
   },
   args: {
+    value: ['Roof garden', 'Irrigation'],
     removable: false,
   },
 };
@@ -127,7 +157,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the story adds the tag "Kostenstellenverantwortung" as typing and Enter would, then focuses its × as Tab would (in the story view). The remove button shows the kit ring at full opacity: 2 px `--color-primary-500`, 2 px outside (3.43:1 light, 6.34:1 dark on the chip), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field keeps its focus border under the pointer too. The host sets `lang="de"` (since 3.35), so at 360 px the tag hyphenates: „Kostenstellenverant-/wortung“, a 186 × 45.2 px chip.',
+          'Since 3.27: the story adds the tag "Kostenstellenverantwortung" as typing and Enter would, then focuses its × as Tab would (in the story view). The remove button shows the kit ring at full opacity: 2 px `--lc-mark`, 2 px outside (5.41:1 light, 5.57:1 dark on the chip), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field keeps its focus border under the pointer too. The host sets `lang="de"` (since 3.35), so at 360 px the tag hyphenates: „Kostenstellenverant-/wortung“, a 186 × 45.2 px chip.',
       },
     },
   },
@@ -167,7 +197,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: six German tags, three chip rows at 360 px, one row from 1024 px. Each × (16 px) has a 24 × 24 px hit area inside its chip (5 px from its end), without paint: WCAG 2.5.8 is met by size. A 44 px area would cover the next chip row and the text input 13 px after the last ×. The chip text uses `--color-on-primary-subtle`: 7.18:1 in light on its tint (was 3.43), 6.34:1 in dark (unchanged); the × at rest 3.59:1 / 3.96:1. Since 3.33 a tag longer than 150 px wraps instead of ending in "…": „Kostenstellenverantwortung“ is two lines („Kostenstellenverant-/wortung“, 45.2 px), so the field is 118.4 px high at 360 px; the host sets `lang="de"` for the hyphen.',
+          'Since 3.27.1: six German tags, three chip rows at 360 px, one row from 1024 px. Each × (16 px) has a 24 × 24 px hit area inside its chip (5 px from its end), without paint: WCAG 2.5.8 is met by size. A 44 px area would cover the next chip row and the text input 13 px after the last ×. The chip text uses `--lc-on-selected`: 5.41:1 in light and 5.57:1 in dark on its tint; the × at rest keeps 3:1. Since 3.33 a tag longer than 150 px wraps instead of ending in "…": „Kostenstellenverantwortung“ is two lines („Kostenstellenverant-/wortung“, 45.2 px), so the field is 118.4 px high at 360 px; the host sets `lang="de"` for the hyphen.',
       },
     },
   },

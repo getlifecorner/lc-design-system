@@ -9,7 +9,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { NumberInputComponent, type NumberInputValueType } from './number-input.component';
 
 /**
- * Request 063 (usm-x row 13, design §2/§4/§9): `valueType="string"` keeps the
+ * 3.43: `valueType="string"` keeps the
  * typed decimal as text; the steppers and the clamp work in decimal.
  */
 @Component({
@@ -37,11 +37,11 @@ class HostComponent {
   readonly min = signal<number | undefined>(undefined);
   readonly max = signal<number | undefined>(undefined);
   readonly control = new FormControl<string | number | null>(null);
-  readonly numbers: number[] = [];
+  readonly numbers: (number | string | null)[] = [];
   readonly strings: (string | null)[] = [];
 }
 
-describe('lc-number-input string mode (3.43, request 063)', () => {
+describe('lc-number-input string mode (3.43)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -80,13 +80,13 @@ describe('lc-number-input string mode (3.43, request 063)', () => {
   });
 
   describe('AC-21: the typed text is the model', () => {
-    it('keeps "1.50" as "1.50" and emits strings only', () => {
+    it('keeps "1.50" as "1.50"; valueChange and stringValueChange both carry the text', () => {
       type('1.50');
       blur();
       expect(host.control.value).toBe('1.50');
       expect(field().value).toBe('1.50');
       expect(host.strings).toEqual(['1.50']);
-      expect(host.numbers).toEqual([]);
+      expect(host.numbers).toEqual(['1.50']);
     });
 
     it('a 20-digit id round-trips and steps without rounding', () => {
@@ -216,7 +216,7 @@ describe('lc-number-input string mode (3.43, request 063)', () => {
  * `--lc-number-input-value-width`; the kit never declares it, so a value on
  * the element or an ancestor wins, and without it every size keeps its width.
  */
-describe('lc-number-input value-width hook (3.43, review 063 F3)', () => {
+describe('lc-number-input value-width hook (3.43)', () => {
   const css = compile(resolve(__dirname, 'number-input.component.scss')).css;
 
   it.each([

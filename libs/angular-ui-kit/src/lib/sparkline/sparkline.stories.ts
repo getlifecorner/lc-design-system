@@ -6,9 +6,9 @@ const meta: Meta<SparklineComponent> = {
   component: SparklineComponent,
   tags: ['autodocs'],
   argTypes: {
-    color: {
+    tone: {
       control: 'select',
-      options: ['primary', 'secondary', 'success', 'warning', 'error', 'info'],
+      options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
     },
     curve: {
       control: 'select',
@@ -25,7 +25,7 @@ Sparkline component for compact inline trend visualization.
 **Key Features:**
 - Linear or smooth curve interpolation
 - Optional area fill below the line
-- Color theme variants (primary, secondary, success, warning, error)
+- Tones: primary, neutral, success, warning, danger, info
 - Optional end-dot indicator
 - Configurable dimensions and stroke width
 - Lightweight SVG rendering
@@ -50,7 +50,7 @@ export const Filled: Story = {
   args: {
     data: sampleData,
     filled: true,
-    color: 'primary',
+    tone: 'primary',
   },
 };
 
@@ -65,7 +65,7 @@ export const WithEndDot: Story = {
   args: {
     data: sampleData,
     showEndDot: true,
-    color: 'success',
+    tone: 'success',
   },
 };
 
@@ -77,7 +77,7 @@ export const LargeSize: Story = {
     strokeWidth: 3,
     filled: true,
     showEndDot: true,
-    color: 'info',
+    tone: 'info',
   },
 };
 
@@ -86,7 +86,7 @@ export const Downtrend: Story = {
     data: [20, 18, 19, 15, 12, 14, 10, 8, 5, 3],
     filled: true,
     showEndDot: true,
-    color: 'error',
+    tone: 'danger',
   },
 };
 
@@ -97,8 +97,8 @@ export const Fluid: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="width: 100%; max-width: 480px; border: 1px dashed var(--color-border); padding: 8px;">
-        <lc-sparkline [data]="data" [fluid]="true" [filled]="true" [showEndDot]="true" color="primary"></lc-sparkline>
+      <div style="width: 100%; max-width: 480px; border: 1px dashed var(--lc-hairline); padding: 8px;">
+        <lc-sparkline [data]="data" [fluid]="true" [filled]="true" [showEndDot]="true" tone="primary"></lc-sparkline>
       </div>
     `,
     moduleMetadata: { imports: [SparklineComponent] },
@@ -112,27 +112,27 @@ export const AllColors: Story = {
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Primary</span>
-          <lc-sparkline [data]="data" color="primary" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="primary" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Secondary</span>
-          <lc-sparkline [data]="data" color="secondary" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="neutral" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Success</span>
-          <lc-sparkline [data]="data" color="success" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="success" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Warning</span>
-          <lc-sparkline [data]="data" color="warning" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="warning" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Error</span>
-          <lc-sparkline [data]="data" color="error" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="danger" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="width: 80px; font-size: 14px;">Info</span>
-          <lc-sparkline [data]="data" color="info" [filled]="true" [showEndDot]="true"></lc-sparkline>
+          <lc-sparkline [data]="data" tone="info" [filled]="true" [showEndDot]="true"></lc-sparkline>
         </div>
       </div>
     `,

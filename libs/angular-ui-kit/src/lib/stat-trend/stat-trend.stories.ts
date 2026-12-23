@@ -21,9 +21,9 @@ const meta: Meta<StatTrendComponent> = {
       description: 'Trend direction (arrow and, without `sentiment`, the colour). Auto-detected from `change` if not set.',
       table: { defaultValue: { summary: 'undefined' } },
     },
-    sentiment: {
+    tone: {
       control: 'select',
-      options: [undefined, 'positive', 'negative', 'neutral'],
+      options: [undefined, 'success', 'danger', 'neutral'],
       description:
         'Whether the change is good or bad, independent of its direction (a rise in costs is negative). Colours the change and the default sparkline; the arrow keeps the direction. Adds a screen-reader text ", up, unfavourable".',
       table: { defaultValue: { summary: 'undefined' } },
@@ -290,8 +290,8 @@ const DE_LABELS: StatTrendLabels = {
   up: 'gestiegen',
   down: 'gesunken',
   unchanged: 'unverändert',
-  positive: 'günstig',
-  negative: 'ungünstig',
+  success: 'günstig',
+  danger: 'ungünstig',
   neutral: 'neutral',
 };
 
@@ -306,7 +306,7 @@ export const Costs: Story = {
     label: 'Kosten (Monat)',
     value: '48,2 Mio. €',
     change: '+3,1 %',
-    sentiment: 'negative',
+    tone: 'danger',
     labels: DE_LABELS,
     sparklineData: [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2],
     sparklineAriaLabel: 'Letzte 10 Monate: Minimum 44,1, Maximum 48,2, zuletzt 48,2',
@@ -320,7 +320,7 @@ export const Costs: Story = {
             [label]="label"
             [value]="value"
             [change]="change"
-            [sentiment]="sentiment"
+            [tone]="sentiment"
             [labels]="labels"
             [sparklineData]="sparklineData"
             [sparklineAriaLabel]="sparklineAriaLabel"
@@ -400,7 +400,7 @@ Bind \`[clickable]="true"\`: a bare \`clickable\` attribute is an empty string a
             label="Gesamtkosten Plan 2026 einschließlich Rückstellungen"
             value="1.234.567,89 €"
             change="+3,1 %"
-            sentiment="negative"
+            tone="danger"
             [labels]="de"
             icon="wallet"
           ></lc-stat-trend>
@@ -428,7 +428,7 @@ export const Sentiment: Story = {
             label="Costs"
             value="€48.2m"
             change="+3.1%"
-            sentiment="negative"
+            tone="danger"
             [sparklineData]="costsData"
           ></lc-stat-trend>
         </lc-card>
@@ -438,7 +438,7 @@ export const Sentiment: Story = {
             label="Churn"
             value="3.2%"
             change="-0.8%"
-            sentiment="positive"
+            tone="success"
             [sparklineData]="churnData"
           ></lc-stat-trend>
         </lc-card>
@@ -448,7 +448,7 @@ export const Sentiment: Story = {
             label="Budget variance"
             value="€0.2m"
             change="+0.4%"
-            sentiment="neutral"
+            tone="neutral"
             [sparklineData]="varianceData"
           ></lc-stat-trend>
         </lc-card>
@@ -499,7 +499,7 @@ At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and
           ariaLabel="Offene Maßnahmen: Teilweise umgesetzt, 27"
         >
           <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
-            <lc-badge stat-trend-end variant="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
+            <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
           </lc-stat-trend>
         </lc-card>
 
@@ -508,18 +508,18 @@ At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and
             label="Einsparung 2026"
             value="1,2 Mio. €"
             change="+4,0 %"
-            sentiment="positive"
+            tone="success"
             [labels]="de"
             icon="chart-bar"
             [fullWidth]="true"
           >
-            <lc-badge stat-trend-end variant="success" size="sm" [rounded]="true">&ngsp;Im Plan</lc-badge>
+            <lc-badge stat-trend-end tone="success" size="sm" [rounded]="true">&ngsp;Im Plan</lc-badge>
           </lc-stat-trend>
         </lc-card>
 
         <lc-card variant="outlined" padding="md" borderRadius="md">
           <lc-stat-trend label="Budgetabweichung" value="−3,4 %" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
-            <lc-badge stat-trend-end variant="error" size="sm" [rounded]="true">&ngsp;Kritisch</lc-badge>
+            <lc-badge stat-trend-end tone="danger" size="sm" [rounded]="true">&ngsp;Kritisch</lc-badge>
           </lc-stat-trend>
         </lc-card>
       </div>
@@ -535,7 +535,7 @@ const arrangementCard = (attrs: string, slot: boolean) => `
         <lc-card variant="outlined" padding="md" borderRadius="md">
           <lc-stat-trend label="Revenue" value="$42,350" change="+12.5%" icon="currency-dollar" [sparklineData]="data" ${attrs}>${
             slot ? `
-            <lc-badge stat-trend-end variant="success" size="sm" [rounded]="true">&ngsp;On track</lc-badge>
+            <lc-badge stat-trend-end tone="success" size="sm" [rounded]="true">&ngsp;On track</lc-badge>
           ` : ''
           }</lc-stat-trend>
         </lc-card>`;
@@ -629,7 +629,7 @@ const largeTextTiles = (
       <lc-stat-trend label="${first.label}" value="${first.value}" change="${first.change}" icon="chart-bar" [sparklineData]="data"${trend} />
     </lc-card>
     <lc-card variant="outlined">
-      <lc-stat-trend label="${second.label}" value="${second.value}" change="${second.change}" sentiment="positive" ${lang === 'de' ? '[labels]="deLabels" ' : ''}icon="file-text" [sparklineData]="data"${trend} />
+      <lc-stat-trend label="${second.label}" value="${second.value}" change="${second.change}" tone="success" ${lang === 'de' ? '[labels]="deLabels" ' : ''}icon="file-text" [sparklineData]="data"${trend} />
     </lc-card>
   </div>`;
 };
@@ -663,7 +663,7 @@ export const LargeText: StoryObj<StatTrendComponent & { textSize: StoryTextSize 
   render: (args) => ({
     props: { ...args, data: REVENUE_DATA, deLabels: DE_LABELS },
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
         ${largeTextTiles(
           'de',
           { label: 'Umsatz', value: '482.350&nbsp;€', change: '+12,5&nbsp;%' },

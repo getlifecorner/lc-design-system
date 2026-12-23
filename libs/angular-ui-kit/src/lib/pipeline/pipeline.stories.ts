@@ -133,7 +133,7 @@ export const Progress: Story = {
     docs: {
       description: {
         story:
-          'Since 3.63: `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium, dashed node in `--color-field-border`). No button and no tab stop; the system moves `activeStep` on.',
+          'Since 3.63: `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium, dashed node in `--lc-field-line`). No button and no tab stop; the system moves `activeStep` on.',
       },
     },
   },

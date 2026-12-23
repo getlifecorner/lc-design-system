@@ -7,7 +7,7 @@ import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { SplitButtonComponent, SplitButtonSize } from './split-button.component';
 
 /**
- * Request 068 (3.48, usm-x row 63, design §2): `accessKey`,
+ * Request 068(3.48, design §2): `accessKey`,
  * `ariaKeyShortcuts` and `tone` reach the face (`tone` also the caret);
  * `menuSize`, `menuMinWidth` and `menuMaxWidth` reach the menu.
  */

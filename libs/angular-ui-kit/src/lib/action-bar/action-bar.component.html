@@ -1,4 +1,4 @@
-<p class="lc-action-bar__message" [class.lc-action-bar__message--blocked]="messageTone() === 'blocked'" role="status">
+<p class="lc-action-bar__message" [class.lc-action-bar__message--danger]="messageTone() === 'danger'" role="status">
   @if (message()) {
     @if (messageTone(); as tone) {
       <lc-status-dot [tone]="tone" />

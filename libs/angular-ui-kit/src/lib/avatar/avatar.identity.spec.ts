@@ -3,15 +3,15 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import * as avatarEntry from './index';
-import { avatarInitials, ɵavatarInitials } from './avatar.component';
+import { avatarInitials } from './avatar.component';
 import { AvatarGroupComponent } from '../avatar-group/avatar-group.component';
 
-/** Request 065 (usm-x row 37): identity colour hooks and one initials rule (AC-22, AC-23). */
+/** Identity colour hooks and one initials rule. */
 describe('lc-avatar identity colours and initials rule (3.45)', () => {
-  describe('AC-23: avatarInitials', () => {
-    it('is public in the entry; ɵavatarInitials stays as the same function', () => {
+  describe('avatarInitials', () => {
+    it('is public in the entry; the private alias is gone', () => {
       expect(avatarEntry.avatarInitials).toBe(avatarInitials);
-      expect(ɵavatarInitials).toBe(avatarInitials);
+      expect('ɵavatarInitials' in avatarEntry).toBe(false);
     });
 
     it.each([
@@ -42,17 +42,17 @@ describe('lc-avatar identity colours and initials rule (3.45)', () => {
     });
   });
 
-  describe('AC-22: --lc-avatar-bg / --lc-avatar-color', () => {
+  describe('--lc-avatar-bg / --lc-avatar-color', () => {
     const css = compile(resolve(__dirname, 'avatar.component.scss')).css;
 
     it('reads the hooks on the neutral disc with the old values as fallback', () => {
-      expect(css).toMatch(/\n\.lc-avatar \{[^}]*background-color: var\(--lc-avatar-bg, var\(--color-surface-hover\)\);\s*color: var\(--lc-avatar-color, var\(--color-text-secondary\)\);/);
+      expect(css).toMatch(/\n\.lc-avatar \{[^}]*background-color: var\(--lc-avatar-bg, var\(--lc-hairline\)\);\s*color: var\(--lc-avatar-color, var\(--lc-ink\)\);/);
     });
 
     it('reads them on every member colour too', () => {
-      expect(css).toMatch(/\n\.lc-avatar--member \{\s*color: var\(--lc-avatar-color, var\(--color-on-member, #ffffff\)\);/);
-      for (const [index, hex] of [[1, '#1a6a79'], [2, '#b04a22'], [3, '#4e3f84'], [4, '#5f7150'], [5, '#9e3846'], [6, '#5a798c']]) {
-        expect(css).toContain(`.lc-avatar--member-${index} {\n  background-color: var(--lc-avatar-bg, var(--color-member-${index}, ${hex}));`);
+      expect(css).toMatch(/\n\.lc-avatar--member \{\s*color: var\(--lc-avatar-color, var\(--lc-on-member\)\);/);
+      for (const index of [1, 2, 3, 4, 5, 6]) {
+        expect(css).toContain(`.lc-avatar--member-${index} {\n  background-color: var(--lc-avatar-bg, var(--lc-member-${index}));`);
       }
     });
 
@@ -63,7 +63,7 @@ describe('lc-avatar identity colours and initials rule (3.45)', () => {
     it('leaves the person fallback on its neutral disc (later rule, same weight)', () => {
       const person = css.indexOf('\n.lc-avatar--person {');
       expect(person).toBeGreaterThan(css.lastIndexOf('.lc-avatar--member-6 {'));
-      expect(css).toMatch(/\n\.lc-avatar--person \{\s*background-color: var\(--color-neutral-300\);\s*color: var\(--color-neutral-700\);/);
+      expect(css).toMatch(/\n\.lc-avatar--person \{\s*background-color: var\(--lc-hairline\);\s*color: var\(--lc-ink-2\);/);
     });
   });
 

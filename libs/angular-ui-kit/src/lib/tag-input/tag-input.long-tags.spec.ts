@@ -37,7 +37,7 @@ describe('lc-tag-input — long tags (3.33, F-32)', () => {
     const chipAt = css.indexOf('\n.lc-tag-input__tag {');
     const chip = css.slice(chipAt, css.indexOf('}', chipAt));
     expect(chipAt).toBeGreaterThan(-1);
-    expect(chip).toMatch(/border-radius: var\(--border-radius-full\);\s*border-radius: calc\(0\.5lh \+ 3px\);/);
+    expect(chip).toMatch(/border-radius: var\(--lc-radius-full\);\s*border-radius: calc\(0\.5lh \+ 3px\);/);
     expect(chip.match(/border-radius:/g)).toHaveLength(2);
   });
 

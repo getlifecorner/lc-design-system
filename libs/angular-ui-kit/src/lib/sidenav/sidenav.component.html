@@ -690,7 +690,7 @@
     &ngsp;<span class="lc-sidenav__nav-hint" [attr.title]="item.hint">{{ item.hint }}</span>
   }
   @if (item.badge) {
-    <lc-badge aria-hidden="true" [variant]="item.badge.variant || 'default'" size="xs" [rounded]="true" class="lc-sidenav__nav-badge" [class.lc-sidenav__nav-badge--count]="!item.badge.variant || item.badge.variant === 'default'" [class.lc-sidenav__nav-badge--attention]="item.badge.variant === 'warning'" [class.lc-sidenav__nav-badge--dot]="railBadgeDot(item)">{{ item.badge.value }}</lc-badge>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(item) }}</span>
+    <lc-badge aria-hidden="true" [tone]="item.badge.tone || 'neutral'" size="xs" [rounded]="true" class="lc-sidenav__nav-badge" [class.lc-sidenav__nav-badge--count]="!item.badge.tone || item.badge.tone === 'neutral'" [class.lc-sidenav__nav-badge--attention]="item.badge.tone === 'warning'" [class.lc-sidenav__nav-badge--dot]="railBadgeDot(item)">{{ item.badge.value }}</lc-badge>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(item) }}</span>
   }
   @if (railAttention(item); as waiting) {
     <span class="lc-sidenav__rail-dot" aria-hidden="true"></span>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(waiting) }}</span>

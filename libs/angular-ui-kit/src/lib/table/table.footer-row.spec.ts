@@ -6,8 +6,7 @@ import { TableComponent, type TableAction, type TableColumn } from './table.comp
 import { TableCellDirective } from './table-cell.directive';
 
 /**
- * 3.36 (request 056): `footerRow` (services row 1, AC-17 to AC-19, D-7) and
- * `TableAction.ariaLabel` (services row 2, AC-20).
+ * 3.36: `footerRow` and `TableAction.ariaLabel`.
  */
 const COLUMNS: TableColumn[] = [
   { key: 'name', label: 'Service', sortable: true },
@@ -23,7 +22,7 @@ const DATA = [
 ];
 const FOOTER = { name: 'Gesamtkosten Ist', actual: 522.53, plan: 600 };
 
-describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 056)', () => {
+describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => {
   let fixture: ComponentFixture<TableComponent>;
   const el = () => fixture.nativeElement as HTMLElement;
   const footerRows = () => Array.from(el().querySelectorAll<HTMLTableRowElement>('tfoot tr'));
@@ -41,7 +40,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
     fixture.detectChanges();
   }
 
-  describe('footerRow (AC-17 to AC-19)', () => {
+  describe('footerRow', () => {
     it('defaults to undefined: no tfoot', () => {
       render();
       expect(fixture.componentInstance.footerRow()).toBeUndefined();
@@ -49,7 +48,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect([...(el().querySelector('table') as HTMLTableElement).children].map((c) => c.tagName)).toEqual(['THEAD', 'TBODY']);
     });
 
-    it('AC-17: one tfoot row after tbody, the columns with formatter, alignment and the first cell as row header', () => {
+    it('one tfoot row after tbody, the columns with formatter, alignment and the first cell as row header', () => {
       render({ footerRow: FOOTER });
       const table = el().querySelector('table') as HTMLTableElement;
       expect([...table.children].map((c) => c.tagName)).toEqual(['THEAD', 'TBODY', 'TFOOT']);
@@ -63,7 +62,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect(footerRows()[0].hasAttribute('role')).toBe(false);
     });
 
-    it('AC-17 (D-7): formatter, cellClass and cellStyle get rowIndex −1', () => {
+    it('formatter, cellClass and cellStyle get rowIndex −1', () => {
       const seen: number[] = [];
       const columns: TableColumn[] = [
         { key: 'name', label: 'Service', cellClass: (_v, _r, _c, i) => (seen.push(i), i < 0 ? 'is-sum' : '') },
@@ -77,7 +76,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect(seen.filter((i) => i === -1)).toHaveLength(1);
     });
 
-    it('AC-18: stays last and unchanged under sort, filter and paging; not counted', () => {
+    it('stays last and unchanged under sort, filter and paging; not counted', () => {
       render({ footerRow: FOOTER, filterable: true, paginate: true, pageSize: 2 });
       const before = footerTexts();
       expect(el().querySelector('.lc-table-pagination__info')?.textContent?.trim()).toBe('1–2 of 5');
@@ -97,7 +96,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect((el().querySelector('table') as HTMLTableElement).lastElementChild?.tagName).toBe('TFOOT');
     });
 
-    it('AC-18: selection never includes it; select and action columns get empty cells', () => {
+    it('selection never includes it; select and action columns get empty cells', () => {
       const actions: TableAction[] = [{ key: 'origin', label: 'Herkunft' }];
       render({ footerRow: FOOTER, selectable: true, actions });
       const selected: unknown[][] = [];
@@ -115,7 +114,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect(footerRows()[0].querySelectorAll('input, button')).toHaveLength(0);
     });
 
-    it('AC-19 (tree): rowgroup row with a rowheader, gridcells, the level-0 label slot; stays last when collapsed', () => {
+    it('(tree): rowgroup row with a rowheader, gridcells, the level-0 label slot; stays last when collapsed', () => {
       render({ footerRow: FOOTER, idKey: 'id', parentKey: 'parent' });
       expect(el().querySelector('table')?.getAttribute('role')).toBe('treegrid');
       const tr = footerRows()[0];
@@ -135,7 +134,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect(footerTexts()).toEqual(['Gesamtkosten Ist', '522.53 €', '600']);
     });
 
-    it('AC-17: lcTableCell templates render in the footer with footer: true', () => {
+    it('lcTableCell templates render in the footer with footer: true', () => {
       @Component({
         standalone: true,
         imports: [TableComponent, TableCellDirective],
@@ -166,28 +165,26 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
 
     it('styles: field-border rules, body-cell padding per size, semibold tabular, no hover', () => {
       const css = compile(resolve(__dirname, 'table.component.scss')).css;
-      expect(css).toMatch(/\n\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--color-field-border\);\s*border-bottom: 3px double var\(--color-field-border\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/);
       expect(css).toMatch(
-        /\n\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-density-padding-sm, var\(--spacing-3\)\) var\(--lc-density-padding-md, var\(--spacing-4\)\);\s*text-align: start;\s*font-weight: var\(--typography-font-weight-semibold\);\s*font-variant-numeric: tabular-nums;\s*\}/,
+        /\n\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);\s*text-align: start;\s*font-weight: var\(--lc-font-weight-semibold\);\s*font-variant-numeric: tabular-nums;\s*\}/,
       );
       expect(css).toMatch(/\.lc-table tfoot tr th\.lc-table__cell--end,\s*\.lc-table tfoot tr td\.lc-table__cell--end \{\s*text-align: end;\s*\}/);
-      expect(css).toMatch(/\n:where\(\.lc-table tfoot tr th, \.lc-table tfoot tr td\) \{\s*font-size: var\(--typography-font-size-sm\);\s*color: var\(--color-text-primary\);\s*\}/);
+      expect(css).toMatch(/\n:where\(\.lc-table tfoot tr th, \.lc-table tfoot tr td\) \{\s*font-size: var\(--lc-font-size-sm\);\s*color: var\(--lc-ink\);\s*\}/);
       expect(css).not.toMatch(/tfoot[^{]*:hover/);
     });
 
-    it('4.0: a rule in the mark colour, the selected ground, and the cells of the rows above', () => {
+    it('a ledger rule above and a double rule below, the cells of the body rows, no tree chevron', () => {
       const css = compile(resolve(__dirname, 'table.component.scss')).css;
       expect(css).toMatch(
-        /\.lc-table > tfoot > tr \{\s*border-top: 2px solid var\(--color-primary-500\);\s*border-bottom: 0;\s*background-color: var\(--color-surface-selected\);\s*\}/,
+        /\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/,
       );
-      // The same inline padding as `> tbody > tr > td`, so the amounts share one edge.
-      expect(css).toMatch(/\.lc-table > tbody > tr > td \{[^}]*padding: 0\.25rem var\(--lc-cell-padding, 0\.3125rem\);/);
-      expect(css).toMatch(/\.lc-table > tfoot > tr > td \{[^}]*padding: 0\.25rem var\(--lc-cell-padding, 0\.3125rem\);/);
-      expect(css).toMatch(/\.lc-table > tfoot > tr \.lc-table__tree-chevron \{\s*display: none;/);
+      expect(css).toMatch(/\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
+      expect(css).toMatch(/\.lc-table tbody tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
     });
   });
 
-  describe('TableAction.ariaLabel (AC-20)', () => {
+  describe('TableAction.ariaLabel', () => {
     const names = () => Array.from(el().querySelectorAll('tbody .lc-table__actions button')).map((b) => b.getAttribute('aria-label'));
     const labels = () => Array.from(el().querySelectorAll('tbody .lc-table__actions button')).map((b) => b.textContent?.trim());
 

@@ -7,7 +7,7 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { By } from '@angular/platform-browser';
 import { BadgeComponent } from './badge.component';
 
-/** Request 064 (usm-x row 28, AC-23): `icon` input and the `--lc-badge-gap` hook. */
+/** The `icon` input and the `--lc-badge-gap` hook. */
 describe('lc-badge icon and gap (3.44)', () => {
   const css = '\n' + compile(resolve(__dirname, 'badge.component.scss')).css;
   const rules = (selector: string): string =>
@@ -29,8 +29,8 @@ describe('lc-badge icon and gap (3.44)', () => {
   it('defaults `icon` to undefined: no icon, no extra class, the same children', () => {
     const { fixture, span } = render({});
     expect(fixture.componentInstance.icon()).toBeUndefined();
-    expect(span.className).toBe('lc-badge lc-badge--default lc-badge--md');
-    // 3.49 (request 069, D-7): every badge has its label element (0 → 1, dot 1 → 2).
+    expect(span.className.split(' ').sort()).toEqual(['lc-badge', 'lc-badge--md', 'lc-badge--neutral']);
+    // Every badge has its label element (0 → 1, dot 1 → 2).
     expect([...span.children].map((c) => c.className)).toEqual(['lc-badge__label']);
     fixture.componentRef.setInput('dot', true);
     fixture.detectChanges();
@@ -39,7 +39,7 @@ describe('lc-badge icon and gap (3.44)', () => {
 
   it('renders a decorative lc-icon after the dot and adds lc-badge--has-icon', () => {
     const { fixture, span } = render({ dot: true, icon: 'pencil' });
-    // 3.49 (request 069, D-7): the label element follows dot and icon.
+    // The label element follows dot and icon.
     expect([...span.children].map((c) => c.className.split(' ')[0])).toEqual(['lc-badge__dot', 'lc-badge__icon', 'lc-badge__label']);
     expect(span.classList).toContain('lc-badge--has-icon');
     const icon = fixture.debugElement.query(By.directive(IconComponent)).componentInstance as IconComponent;

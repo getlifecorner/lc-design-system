@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { applicationConfig } from '@storybook/angular';
+import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
 import { SearchInputComponent } from './search-input.component';
 
@@ -36,7 +37,7 @@ const PALETTE_COMMANDS = ['Open invoices', 'Open cost centres', 'New booking', '
         role="listbox"
         aria-label="Commands"
         [hidden]="!open()"
-        style="list-style: none; margin: 0; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface);"
+        style="list-style: none; margin: 0; padding: 4px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: var(--lc-surface);"
       >
         @for (c of matches(); track c; let i = $index) {
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- options of an aria-activedescendant listbox are not focusable; the keys are on the field -->
@@ -44,8 +45,8 @@ const PALETTE_COMMANDS = ['Open invoices', 'Open cost centres', 'New booking', '
             role="option"
             [id]="'palette-opt-' + i"
             [attr.aria-selected]="i === active()"
-            [style.background]="i === active() ? 'var(--color-primary-fill-subtle, var(--color-surface-hover))' : null"
-            style="padding: 8px 12px; border-radius: var(--border-radius-sm); color: var(--color-text-primary);"
+            [style.background]="i === active() ? 'var(--lc-selected)' : null"
+            style="padding: 8px 12px; border-radius: var(--lc-radius-badge); color: var(--lc-ink);"
             (mousedown)="$event.preventDefault()"
             (click)="active.set(i); pick()"
           >
@@ -53,7 +54,7 @@ const PALETTE_COMMANDS = ['Open invoices', 'Open cost centres', 'New booking', '
           </li>
         }
       </ul>
-      <p role="status" style="margin: 0; font-size: var(--typography-font-size-sm); color: var(--color-text-secondary);">{{ status() }}</p>
+      <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">{{ status() }}</p>
     </div>
   `,
 })
@@ -265,4 +266,36 @@ export const Description: Story = {
         ></lc-search-input>
       </div>`,
   }),
+};
+
+/** Signal Forms: `[formField]` binds the query; the field shows no error text, so the form's messages are not repeated here. */
+@Component({
+  selector: 'lc-story-search-signal-form',
+  imports: [SearchInputComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 420px">
+      <lc-search-input ariaLabel="Search contacts" placeholder="Search contacts" [formField]="f.query" />
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Query: {{ model().query || 'none' }}</p>
+    </div>
+  `,
+})
+class SearchSignalFormStoryComponent {
+  readonly model = signal({ query: '' });
+  readonly f = form(this.model, () => undefined);
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [SearchSignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `[formField]` binds the query at once (the search itself is still debounced by `debounceMs`). `[formControl]` and `[(ngModel)]` work on the same field.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-search-signal-form />' }),
 };

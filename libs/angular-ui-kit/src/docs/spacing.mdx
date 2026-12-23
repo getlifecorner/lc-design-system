@@ -1,159 +1,83 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { Sheet, label } from '../../.storybook/blocks.mdx';
 
 <Meta title="Design Tokens/Spacing" />
 
-# Spacing
+# Spacing and density
 
-The spacing system is based on a **4px grid** (0.25rem). Consistent spacing ensures visual harmony.
+There are two kinds of spacing tokens. The **measures** say what a space is for and follow the density. The
+**scale** is a fixed row of values for everything else.
 
-## Spacing Scale
+## Density
 
-<div style={{ display: 'grid', gap: '12px', marginBottom: '32px' }}>
-  {[
-    { name: '0', value: '0', px: '0px' },
-    { name: '0.5', value: '0.125rem', px: '2px' },
-    { name: '1', value: '0.25rem', px: '4px' },
-    { name: '1.5', value: '0.375rem', px: '6px' },
-    { name: '2', value: '0.5rem', px: '8px' },
-    { name: '2.5', value: '0.625rem', px: '10px' },
-    { name: '3', value: '0.75rem', px: '12px' },
-    { name: '3.5', value: '0.875rem', px: '14px' },
-    { name: '4', value: '1rem', px: '16px' },
-    { name: '5', value: '1.25rem', px: '20px' },
-    { name: '6', value: '1.5rem', px: '24px' },
-    { name: '7', value: '1.75rem', px: '28px' },
-    { name: '8', value: '2rem', px: '32px' },
-    { name: '9', value: '2.25rem', px: '36px' },
-    { name: '10', value: '2.5rem', px: '40px' },
-    { name: '11', value: '2.75rem', px: '44px' },
-    { name: '12', value: '3rem', px: '48px' },
-    { name: '14', value: '3.5rem', px: '56px' },
-    { name: '16', value: '4rem', px: '64px' },
-  ].map(token => (
-    <div key={token.name} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-      <code style={{ width: '80px', fontSize: '13px', fontWeight: 500 }}>spacing-{token.name}</code>
-      <div style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>{token.px}</div>
-      <div style={{ width: '80px', fontSize: '12px', color: '#6B7280' }}>{token.value}</div>
-      <div style={{ background: '#208497', height: '16px', width: token.px, borderRadius: '2px', minWidth: '1px' }}></div>
-    </div>
-  ))}
-</div>
-
-## Usage
-
-```css
-/* As CSS Custom Property */
-padding: var(--spacing-4);       /* 16px */
-margin-bottom: var(--spacing-6); /* 24px */
-gap: var(--spacing-2);           /* 8px */
-```
+`data-lc-density` sets the density of an app, or of a part of a page. Every component below it follows,
+without an input.
 
 ```html
-<!-- With the Spacer component -->
-<lc-spacer size="md"></lc-spacer>
+<html data-lc-density="roomy">            <!-- a website -->
+  …
+  <section data-lc-density="compact">     <!-- with one dense table in it -->
 ```
 
-## Recommendations
+`compact` is the default. `roomy` is for websites and for apps with little on a page. Below 1024 px and on a
+touch screen the heights are the same in both: at least 44 px.
+[Both side by side](?path=/story/design-tokens-density--side-by-side).
 
-| Context | Recommended Spacing |
-|---|---|
-| Inside inputs | `spacing-2` (8px) – `spacing-3` (12px) |
-| Between form fields | `spacing-4` (16px) – `spacing-5` (20px) |
-| Between sections | `spacing-8` (32px) – `spacing-12` (48px) |
-| Card padding | `spacing-4` (16px) – `spacing-6` (24px) |
-| Icon to text | `spacing-2` (8px) |
-| Button padding (horizontal) | `spacing-4` (16px) |
-| Minimum touch target | `spacing-11` (44px) |
+### Between things
 
----
+| Token | `compact` | `roomy` | Use |
+|---|---|---|---|
+| `--lc-gap-xs` | 4px | 6px | An icon and its text, two badges |
+| `--lc-gap-sm` | 7px | 10px | Buttons in a row, a label and its field, a title and its subtitle |
+| `--lc-gap` | 14px | 20px | Cards in a grid, fields of a form |
+| `--lc-gap-lg` | 24px | 28px | The larger blocks of a page |
+| `--lc-gap-xl` | 32px | 40px | The parts of a website section |
+| `--lc-section-gap` | 22.4px | 32px | Between the sections of a page: 1.6 × `--lc-gap` |
 
-## Density Tokens — the canonical source for inter-element spacing
+### Inside things
 
-Raw `spacing-*` tokens are the **scale**. They tell you *which values exist*,
-not *which one to use where*. For that, every layout-aware component
-(`lc-stack`, `lc-toolbar`, `lc-page-header`, `lc-card`, `lc-modal`, `lc-section`, …)
-reads from a second layer of CSS custom properties called **density tokens**.
+| Token | `compact` | `roomy` | Use |
+|---|---|---|---|
+| `--lc-card-padding-xs` | 8px | 10px | A chip, a small tile |
+| `--lc-card-padding-sm` | 12px | 14px | A toolbar, a small card |
+| `--lc-card-padding` | 17px | 22px | A card, the content of a dialog |
+| `--lc-card-padding-lg` | 24px | 30px | A large card, an empty state |
+| `--lc-card-padding-xl` | 32px | 40px | A card on a website |
+| `--lc-page-padding` | 22px | 27px | Around the page, 16px below 768 px in both |
+| `--lc-cell-padding` | 5px | 8px | Above and below the text of a table cell |
 
-Density tokens are the contract between a page and its components: *"use this
-much gap and this much padding, whatever the current density mode is."*
+The heights of controls and rows are on [Sizes and motion](?path=/docs/design-tokens-sizes-motion--docs).
 
-```css
-/* Inside any layout component */
-.lc-toolbar       { gap: var(--lc-density-gap-sm); padding-inline: var(--lc-density-padding-md); }
-.lc-page-header   { gap: var(--lc-density-gap-md); padding-block: var(--lc-density-padding-md); }
-.lc-stack--gap-lg { gap: var(--lc-density-gap-lg); }
-```
+## The scale
 
-A single `data-density` attribute on any ancestor (`<html>`, `<body>`, a route
-wrapper, a single card) rescales the whole subtree — no per-component prop
-plumbing required.
+A step is 4 px. The scale is in `rem`, so it grows with the reader's text size.
+
+<Sheet>
+  <div style={{ display: 'grid', gap: 8 }}>
+    {['0-5', '1', '1-5', '2', '2-5', '3', '3-5', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', '16'].map((step) => (
+      <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <span style={{ ...label, width: 130 }}>--lc-space-{step}</span>
+        <span style={{ width: 48, fontSize: 13, color: 'var(--lc-ink-2)' }}>{Number(step.replace('-', '.')) * 4} px</span>
+        <span style={{ width: `var(--lc-space-${step})`, height: 14, background: 'var(--lc-area-1)', borderRadius: 2 }}></span>
+      </div>
+    ))}
+  </div>
+</Sheet>
+
+Use the scale for a distance that doesn't change with the density, such as the inset of an arrow, and on
+website sections of your own.
+
+## Which one to take
+
+1. Between two components or inside a container: a measure (`--lc-gap…`, `--lc-card-padding…`).
+2. A distance inside a drawing or a mark: the scale.
+3. A value that neither has: take the nearest one. A number of your own doesn't follow the density or the text size.
+
+[`lc-stack`](?path=/docs/layout-stack--docs) does this for you and takes the step as an input.
 
 ```html
-<html data-density="compact">       <!-- data-heavy admin screens     -->
-<body data-density="cosy">          <!-- default — same as no attr    -->
-<main data-density="comfortable">   <!-- marketing / reading screens  -->
+<lc-stack gap="lg">
+  <lc-card>…</lc-card>
+  <lc-card>…</lc-card>
+</lc-stack>
 ```
-
-### Gap scale — between siblings
-
-Used by `lc-stack`, `lc-row`, `lc-grid`, and the inter-element gaps inside
-every composite component (toolbar items, page-header meta chips, card stacks).
-
-| Token | `compact` | `cosy` (default) | `comfortable` |
-|---|---|---|---|
-| `--lc-density-gap-none` | 0 | 0 | 0 |
-| `--lc-density-gap-xs`   | 2px  | 4px  | 8px  |
-| `--lc-density-gap-sm`   | 4px  | 8px  | 12px |
-| `--lc-density-gap-md` ← default | 8px | **16px** | 24px |
-| `--lc-density-gap-lg`   | 12px | 24px | 32px |
-| `--lc-density-gap-xl`   | 16px | 32px | 48px |
-
-### Padding scale — inside containers
-
-Used by `lc-card`, `lc-modal`, `lc-toolbar`, `lc-page-header`, `lc-section`.
-
-| Token | `compact` | `cosy` (default) | `comfortable` |
-|---|---|---|---|
-| `--lc-density-padding-xs` | 4px  | 8px  | 12px |
-| `--lc-density-padding-sm` | 8px  | 12px | 16px |
-| `--lc-density-padding-md` ← default | 12px | **16px** | 24px |
-| `--lc-density-padding-lg` | 16px | 24px | 32px |
-| `--lc-density-padding-xl` | 24px | 32px | 48px |
-
-Below 481 px these steps stop at their px value, so a larger text size doesn't
-take the column's width. Gaps keep growing with the text. An override of your
-own is used as it is. The side padding of `lc-button` stops the same way.
-
-### Section rhythm — between major page sections
-
-| Token | `compact` | `cosy` (default) | `comfortable` |
-|---|---|---|---|
-| `--lc-density-section-gap` | 20px | **32px** | 48px |
-
-### When to use which token
-
-| You're spacing… | Use |
-|---|---|
-| Items inside a toolbar / action row | `--lc-density-gap-sm` |
-| Title ↔ subtitle, label ↔ control, chip ↔ chip | `--lc-density-gap-sm` |
-| Sibling cards, stacked form fields | `--lc-density-gap-md` |
-| Major content blocks inside a section | `--lc-density-gap-lg` |
-| Inside a chip or compact button | `--lc-density-padding-xs` |
-| Inside a default button / input | `--lc-density-padding-sm` |
-| Inside a card / modal body | `--lc-density-padding-md` |
-| Around a page-header / hero | `--lc-density-padding-lg` |
-| Between top-level page sections | `--lc-density-section-gap` |
-
-### Rules of thumb
-
-1. **Never hard-code `spacing-*` for gap or padding inside a layout component.**
-   Always go through `--lc-density-*` so the cascade works.
-2. Raw `spacing-*` tokens are still correct for **fixed visual offsets** that
-   should *not* rescale with density — e.g. the inset of a focus ring, the
-   notch of a popover arrow, the radius-related insets of a badge.
-3. A component that needs to override density locally (e.g. `lc-page-header`
-   with `size="compact"`) does so by redeclaring `--lc-density-*` on its own
-   host — never by switching to raw `spacing-*` values.
-4. If you find yourself wanting a value that doesn't exist on the density
-   scale, the answer is almost always to pick the nearest density token, not
-   to invent a new one.

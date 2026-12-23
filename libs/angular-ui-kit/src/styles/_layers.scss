@@ -1,3 +1,3 @@
-// The order of the kit's cascade layers, first declaration in the output:
-// the 3.x themes, then the 4.0 foundation. Everything else is in no layer.
-@layer lc.base, lc.foundation;
+// The kit's one cascade layer. It is declared first in the output, so everything
+// in no layer (the kit's element styles, a project's own `:root { … }`) wins over it.
+@layer lc.foundation;

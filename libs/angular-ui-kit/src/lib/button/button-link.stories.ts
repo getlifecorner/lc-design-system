@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { expect, within } from 'storybook/test';
 import { ButtonLinkComponent } from './button-link.component';
-import { HeroComponent } from '../hero/hero.component';
 import { IconComponent } from '../icon/icon.component';
 
 const meta: Meta<ButtonLinkComponent> = {
@@ -29,8 +28,8 @@ links to social profiles.
 - No event listeners: navigation is the browser's. After SSR or prerendering the
   markup is a plain \`<a class="btn btn-primary btn-lg" href="…">\`, so it works with
   JavaScript disabled. \`routerLink\` may sit on the same anchor for in-app navigation.
-- Same variants (\`primary | secondary | outline | ghost | link | danger | warning | info | inverse | inverse-outline | inverse-ghost\`),
-  sizes (\`xs | sm | md | lg\`) and modifiers (\`fullWidth\`, \`iconOnly\`, \`inline\`, \`flush\`, \`tone\` since 3.15) as
+- Same forms (\`primary | secondary | outline | ghost | link\`), tones (\`tone\`),
+  sizes (\`xs | sm | md | lg\`) and modifiers (\`fullWidth\`, \`iconOnly\`, \`inline\`, \`flush\`) as
   \`lc-button\`, from the same stylesheet. Icon slots: \`[slot='icon-before']\`,
   \`[slot='icon-after']\`.
 - Since 3.56: \`shortLabel\` shows a shorter text below a 768 px viewport (CSS only); the accessible name stays the full label or the \`aria-label\`.
@@ -38,8 +37,8 @@ links to social profiles.
 - A link cannot be disabled or busy — render plain text or an \`lc-button\` for those
   states. \`iconOnly\` links need an \`aria-label\`.
 
-**Touch target:** \`size="lg"\` is 48.5 px high (2 × 12 px padding + 18 px × 1.25 line
-height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 35.5 px.
+**Touch target:** every size is at least 44 px high to touch. Beside a mouse \`sm\` is 32 px high, \`md\` 36 px and
+\`lg\` 44 px, in the roomy density 38, 44 and 52 px.
         `,
       },
     },
@@ -47,17 +46,17 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline', 'inverse-ghost'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Visual style variant (same as lc-button). `inverse` (since 3.13): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (since 3.36): the quieter link beside it on the same bands. `inverse-ghost` (since 3.56): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
+        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
-      options: ['neutral', 'primary'],
+      options: ['primary', 'success', 'warning', 'danger', 'info'],
       description:
-        "Since 3.15 (same as lc-button): the colour of `variant=\"outline\"`. `'neutral'`: as before. `'primary'`: border `--color-primary-600`, text `--color-primary-700`, hover `--color-surface-selected`, pressed `--color-primary-200`. Ignored on the other variants",
-      table: { defaultValue: { summary: "'neutral'" } },
+        "Meaning of the link on every form (same as lc-button). Absent: the form's own look, which is neutral.",
+      table: { defaultValue: { summary: 'undefined' } },
     },
     size: {
       control: 'select',
@@ -84,13 +83,13 @@ height + 2 × 1 px border) and meets the 44 px target; \`md\` is 42 px, \`sm\` 3
       control: 'inline-radio',
       options: ['visual', 'touch'],
       description:
-        "Since 3.64 (same as lc-button): the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the link, without changing its look or the layout (sm 35.5 px gains 4.25 px above and below, md 42 px 1 px, an icon-only sm 7 px on every side). From 1024 px, and where the link is 44 px or more, the area is the link. Links closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every link of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `inline` and on a flush link",
+        "the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the link, without changing its look or the layout. From 1024 px, and where the link is 44 px or more, the area is the link. Links closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every link of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `inline` and on a flush link",
       table: { type: { summary: "'visual' | 'touch'" }, defaultValue: { summary: "'visual'" } },
     },
     shortLabel: {
       control: 'text',
       description:
-        'Since 3.56 (same as lc-button): a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Frühzugang" for "Frühzugang anfragen". The accessible name stays the full label or the `aria-label` at every width; for an abbreviation ("EN") set an `aria-label` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
+        'a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Frühzugang" for "Frühzugang anfragen". The accessible name stays the full label or the `aria-label` at every width; for an abbreviation ("EN") set an `aria-label` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -122,9 +121,9 @@ export const Variants: Story = {
         <a lcButton variant="outline" href="#outline">Outline</a>
         <a lcButton variant="ghost" href="#ghost">Ghost</a>
         <a lcButton variant="link" href="#link">Link</a>
-        <a lcButton variant="danger" href="#danger">Danger</a>
-        <a lcButton variant="warning" href="#warning">Warning</a>
-        <a lcButton variant="info" href="#info">Info</a>
+        <a lcButton tone="danger" href="#danger">Danger</a>
+        <a lcButton tone="warning" href="#warning">Warning</a>
+        <a lcButton tone="info" href="#info">Info</a>
       </div>
     `,
   }),
@@ -136,8 +135,8 @@ export const Sizes: Story = {
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
         <a lcButton size="xs" href="#xs">Extra small</a>
         <a lcButton size="sm" href="#sm">Small</a>
-        <a lcButton size="md" href="#md">Medium (42 px)</a>
-        <a lcButton size="lg" href="#lg">Large (48.5 px, touch target)</a>
+        <a lcButton size="md" href="#md">Medium</a>
+        <a lcButton size="lg" href="#lg">Large</a>
       </div>
     `,
   }),
@@ -190,115 +189,28 @@ export const WithIcons: Story = {
   }),
 };
 
-/**
- * Since 3.13: `variant="inverse"` on a link in an `lc-hero` band — the white pill
- * with dark ink and a white focus ring that stays visible on the teal band (on
- * every band the label reads 13.17:1 on the pill, the pill and the two-tone ring at
- * least 4.58:1). Use `lg` for the 44 px target.
- */
-export const Inverse: Story = {
-  name: 'Inverse',
+/** On a coloured ground the forms turn white by themselves: the ground has the class `lc-band`. */
+export const OnColouredBand: Story = {
+  name: 'On a coloured band',
   render: () => ({
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
     template: `
-      <lc-hero title="Planned, built, cared for" color="primary" size="sm">
-        <p style="margin: 0;">Inverse links on the teal band: sm, md, lg and one with an icon after the label.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <a lcButton variant="inverse" size="sm" href="#fruehzugang-sm">Small</a>
-          <a lcButton variant="inverse" size="md" href="#fruehzugang-md">Medium</a>
-          <a lcButton variant="inverse" size="lg" href="#fruehzugang">Frühzugang anfragen</a>
-          <a lcButton variant="inverse" size="lg" href="#weiter">
-            Request early access
+      <div class="lc-band" style="padding: 24px; border-radius: 20px;">
+        <p style="margin: 0 0 16px;">Links on the band: primary, outline and ghost, sm to lg.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <a lcButton variant="primary" size="lg" href="#early-access">Request early access</a>
+          <a lcButton variant="outline" size="lg" href="#provenance">Provenance</a>
+          <a lcButton variant="ghost" size="lg" href="#how-it-works">
+            How it works
             <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
           </a>
         </div>
-      </lc-hero>
+      </div>
     `,
   }),
   play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole('link', { name: 'Frühzugang anfragen' });
-    await expect(link.getAttribute('href')).toBe('#fruehzugang');
-    await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse', 'btn-lg']);
-  },
-};
-
-/**
- * Since 3.36: `variant="inverse-outline"` on a link, the quieter link beside an
- * `inverse` one on an `lc-hero` band.
- */
-export const InverseOutline: Story = {
-  name: 'Inverse Outline',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.36: `variant="inverse-outline"` on a link, beside an `inverse` link on the teal band. White text and border on a 50 % `#111827` scrim with a 1 px `#111827` line outside the border: text at least 9.30:1, border and two-tone ring at least 4.58:1 on all nine `lc-hero` bands. sm, md, lg, one with an icon after the label and an icon-only link; the same height as `inverse` at every size. A link cannot be disabled or busy: use `lc-button` for those states.',
-      },
-    },
-  },
-  render: () => ({
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
-    template: `
-      <lc-hero title="Monatsstand Oktober 2026" color="primary" size="sm">
-        <p style="margin: 0;">Inverse outline links on the teal band: sm, md, lg, one with an icon and an icon-only link.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <a lcButton variant="inverse-outline" size="sm" href="#herkunft-sm">Small</a>
-          <a lcButton variant="inverse-outline" size="md" href="#herkunft-md">Medium</a>
-          <a lcButton variant="inverse-outline" size="lg" href="#herkunft">Herkunft</a>
-          <a lcButton variant="inverse-outline" size="lg" href="#weiter">
-            Provenance
-            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
-          </a>
-          <a lcButton variant="inverse-outline" size="lg" [iconOnly]="true" href="#info" aria-label="Info">
-            <lc-icon name="info-circle" size="sm" [decorative]="true" />
-          </a>
-        </div>
-      </lc-hero>
-    `,
-  }),
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole('link', { name: 'Herkunft' });
-    await expect(link.getAttribute('href')).toBe('#herkunft');
-    await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse-outline', 'btn-lg']);
-  },
-};
-
-/** Since 3.56: the hero's second action as a text link on the band. */
-export const InverseGhost: Story = {
-  name: 'Inverse Ghost',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.56: `variant="inverse-ghost"` on a link, the borderless text link on a dark band, here "So funktioniert\'s →" beside the primary CTA, and beside an `inverse` link below. White text and icon, no fill or border at rest; hover and active add a 24 % / 36 % `#111827` tint and an underline. Text at least 4.58:1 at rest on all nine `lc-hero` bands, the inverse two-tone focus ring at least 4.58:1. `lg` is 48.5 px high, as `inverse`. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (since 3.56).',
-      },
-    },
-  },
-  render: () => ({
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
-    template: `
-      <lc-hero title="Mehr Grün fürs Dach." color="primary" size="sm" lang="de">
-        <p style="margin: 0;">Du siehst, was wichtig ist.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <a lcButton variant="primary" size="lg" href="#fruehzugang">Frühzugang anfragen</a>
-          <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
-            So funktioniert's
-            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
-          </a>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px;">
-          <a lcButton variant="inverse" size="lg" href="#fruehzugang-2">Frühzugang anfragen</a>
-          <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts-2">
-            So funktioniert's
-            <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
-          </a>
-        </div>
-      </lc-hero>
-    `,
-  }),
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getAllByRole('link', { name: "So funktioniert's" })[0];
-    await expect([...link.classList].filter((c) => c.startsWith('btn'))).toEqual(['btn', 'btn-inverse-ghost', 'btn-lg']);
+    const link = within(canvasElement).getByRole('link', { name: 'Provenance' });
+    await expect(link.getAttribute('href')).toBe('#provenance');
+    await expect([...link.classList].filter((c) => c.startsWith('btn')).sort()).toEqual(['btn', 'btn-lg', 'btn-outline']);
   },
 };
 
@@ -386,10 +298,10 @@ export const InlineLinkWrapping: Story = {
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (text of copy; track text.link) {
           <div style="display: flex; flex-wrap: wrap; gap: 24px;">
-            <p class="wrap-default" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">
+            <p class="wrap-default" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">
               {{ text.before }} <a lcButton variant="link" [inline]="true" href="#datenschutz">{{ text.link }}</a> {{ text.after }}
             </p>
-            <p class="wrap-none" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--color-text-primary); --lc-btn-inline-text-decoration: none;">
+            <p class="wrap-none" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink); --lc-btn-inline-text-decoration: none;">
               {{ text.before }} <a lcButton variant="link" [inline]="true" href="#datenschutz">{{ text.link }}</a> {{ text.after }}
             </p>
           </div>
@@ -426,7 +338,7 @@ export const Flush: Story = {
   render: () => ({
     template: `
       <div lang="de" style="width: 312px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-        <p style="margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">Wir haben dir einen Code geschickt.</p>
+        <p style="margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">Wir haben dir einen Code geschickt.</p>
         <a lcButton variant="link" size="lg" [flush]="true" href="#code">Code erneut senden</a>
         <a lcButton variant="link" size="lg" [flush]="true" href="#anderer-weg">
           <lc-icon slot="icon-before" name="arrow-left" size="sm" [decorative]="true" />
@@ -498,7 +410,7 @@ export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextS
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
         ${overlongWordBlock('de', 'Datenschutzerklärung')}
         ${overlongWordBlock('en', 'Privacy statement')}
       </div>
@@ -513,7 +425,7 @@ export const OutlinePrimaryTone: Story = {
     docs: {
       description: {
         story:
-          'Row 1: `a[lcButton] variant="outline"` with the default `tone="neutral"`. Row 2: the same with the control\'s `tone` (`primary`: border `--color-primary-600`, text `--color-primary-700`; hover `--color-surface-selected`, pressed `--color-primary-200`). Each row: sm, md, lg, lg with an icon; a link has no disabled or loading state (see *Components / Button → Outline Primary Tone*). Row 3: `tone` on `variant="primary"` is ignored.',
+          'Row 1: `a[lcButton] variant="outline"` with the default `tone="neutral"`. Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed `--lc-hairline`). Each row: sm, md, lg, lg with an icon; a link has no disabled or loading state (see *Components / Button → Outline Primary Tone*). Row 3: `tone` on `variant="primary"` is ignored.',
       },
     },
   },
@@ -544,7 +456,7 @@ export const OutlinePrimaryTone: Story = {
 const showHitAreaArgType = {
   control: 'boolean',
   description:
-    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--color-field-border` (4.83:1 light, 7.31:1 dark on the background). Below 1024 px only, where the area exists',
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page). Below 1024 px only, where the area exists',
   table: { defaultValue: { summary: 'false' } },
 } as const;
 
@@ -574,6 +486,6 @@ export const HitAreaTouch: StoryObj<ButtonLinkComponent & { showHitArea: boolean
         <a lcButton variant="outline" size="md" [hitArea]="hitArea" href="#invoices">Invoices</a>
         <a lcButton variant="ghost" size="sm" [iconOnly]="true" [hitArea]="hitArea" href="#settings" aria-label="Settings"><lc-icon name="settings" size="sm" [decorative]="true" /></a>
       </div>
-      <style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--color-field-border); }</style>`,
+      <style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--lc-field-line); }</style>`,
   }),
 };

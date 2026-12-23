@@ -3,7 +3,7 @@ import { join } from 'path';
 import { compile } from 'sass';
 import { NextStepCardComponent } from './next-step-card.component';
 
-/** Request 090 (3.65), AC-31…33: `layout="row"`. */
+/** (3.65), AC-31…33: `layout="row"`. */
 describe('lc-next-step-card layout="row" (3.65)', () => {
   let fixture: ComponentFixture<NextStepCardComponent>;
   const card = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-next-step-card') as HTMLElement;
@@ -33,14 +33,14 @@ describe('lc-next-step-card layout="row" (3.65)', () => {
     expect(card().classList).not.toContain('lc-next-step-card--row');
   });
 
-  it('CSS: one row from 44rem of card width, 80 px at least, 40 px icon, 18 px title, actions at the end', () => {
+  it('CSS: one row from 44rem of card width, a 5rem minimum height, a 2.5rem icon, the large title step, actions at the end', () => {
     expect(start).toBeGreaterThan(-1);
     const flat = block.replace(/\s+/g, ' ');
     const card2 = '.lc-next-step-card--soft.lc-next-step-card--row';
     expect(flat).toContain(`${card2} { box-sizing: border-box; flex-wrap: nowrap; align-items: center; gap: 1rem; min-block-size: 5rem; padding: 1rem 1.5rem; }`);
     expect(flat).toContain(`${card2} .lc-next-step-card__icon { width: 2.5rem; height: 2.5rem; }`);
     expect(flat).toContain(`${card2} .lc-next-step-card__body { flex: 1 1 0; min-width: 0; gap: 0; }`);
-    expect(flat).toContain(`${card2} .lc-next-step-card__title { font-size: 1.125rem; line-height: 1.25; }`);
+    expect(flat).toContain(`${card2} .lc-next-step-card__title { font-size: var(--lc-font-size-lg); line-height: 1.25; }`);
     expect(flat).toMatch(/__actions \{ flex: none; flex-flow: row wrap; align-items: center; justify-content: flex-end; max-inline-size: 60%; margin: 0; \}/);
   });
 

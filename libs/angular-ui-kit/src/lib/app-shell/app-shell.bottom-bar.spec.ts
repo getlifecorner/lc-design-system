@@ -7,8 +7,7 @@ import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overla
 import { AppShellComponent } from './app-shell.component';
 
 /**
- * 3.61 (request 085 AC-10, AC-11, finance-intelligence fragen-2026-12-15
- * row 3): `[shell-bottom-bar]` above lc-bottom-nav below 1024 px. The shell
+ * 3.61 (AC-10, AC-11): `[shell-bottom-bar]` above lc-bottom-nav below 1024 px. The shell
  * measures it (jsdom has no layout: a ResizeObserver stub plays the browser,
  * as in app-shell.toast-offsets.spec.ts), places it 8 px above the nav, grows
  * the clearance by its height + 8 px and keeps toasts above it. Also the
@@ -183,8 +182,8 @@ describe('[shell-bottom-bar] styles (3.61, AC-10, AC-11)', () => {
     expect(rule).toContain('inset-inline-start: max(16px, env(safe-area-inset-left, 0px))');
     expect(rule).toContain('inset-inline-end: max(16px, env(safe-area-inset-right, 0px))');
     expect(rule).toContain('bottom: var(--_lc-app-shell-bottom-bar-bottom, calc(var(--_lc-app-shell-bar, 72px) + 24px + env(safe-area-inset-bottom, 0px)))');
-    expect(rule).toContain('background: var(--lc-app-shell-bottom-bar-bg, var(--color-surface))');
-    expect(rule).toContain('border-radius: var(--lc-app-shell-bottom-bar-radius, var(--border-radius-md))');
+    expect(rule).toContain('background: var(--lc-app-shell-bottom-bar-bg, var(--lc-surface))');
+    expect(rule).toContain('border-radius: var(--lc-app-shell-bottom-bar-radius, var(--lc-radius-control))');
   });
 
   it('grows the clearance only while the bar has content, on screen below 1024 px; the hook wins', () => {

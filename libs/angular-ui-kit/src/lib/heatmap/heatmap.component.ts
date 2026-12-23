@@ -62,10 +62,16 @@ export class HeatmapComponent {
   /** 2D data: array of rows, each row an array of values. */
   data = input.required<number[][]>();
 
-  /** Row labels (Y axis). */
+  /**
+   * Row labels (Y axis).
+   * @default []
+   */
   rowLabels = input<string[]>([]);
 
-  /** Column labels (X axis). */
+  /**
+   * Column labels (X axis).
+   * @default []
+   */
   colLabels = input<string[]>([]);
 
   /**
@@ -76,27 +82,46 @@ export class HeatmapComponent {
    */
   cellSize = input<number>(28);
 
-  /** Gap between cells in pixels. */
+  /**
+   * Gap between cells in pixels.
+   * @default 2
+   */
   cellGap = input<number>(2);
 
-  /** Low-value color (the fill of the minimum value). */
-  colorMin = input<string>('var(--color-primary-50)');
+  /**
+   * Low-value color (the fill of the minimum value).
+   * @default 'var(--lc-selected)'
+   */
+  colorMin = input<string>('var(--lc-selected)');
 
-  /** High-value color (the fill of the maximum value). */
-  colorMax = input<string>('var(--color-primary-500)');
+  /**
+   * High-value color (the fill of the maximum value).
+   * @default 'var(--lc-mark)'
+   */
+  colorMax = input<string>('var(--lc-mark)');
 
-  /** Show values inside cells. */
+  /**
+   * Show values inside cells.
+   * @default false
+   */
   showValues = input<boolean>(false);
 
-  /** Corner radius of cells. */
+  /**
+   * Corner radius of cells.
+   * @default 3
+   */
   cellRadius = input<number>(3);
 
-  /** Formats cell values. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats cell values. Defaults to a float-safe `String(value)`.
+   * @default formatChartValue
+   */
   formatValue = input<ChartValueFormatter>(formatChartValue);
 
   /**
    * Accessible name of the chart. Defaults to a generated summary of the grid
    * shape and value range, e.g. "Heatmap: 5 rows by 7 columns, values from 0 to 15".
+   * @default ''
    */
   ariaLabel = input<string>('');
 
@@ -178,7 +203,7 @@ export class HeatmapComponent {
           // Strong cells sit near colorMax (a mid/light brand shade depending on
           // theme) and read best in the surface colour; weak cells sit near
           // colorMin (close to the surface) and take primary text.
-          ink: t > 0.5 ? 'var(--color-surface)' : 'var(--color-text-primary)',
+          ink: t > 0.5 ? 'var(--lc-surface)' : 'var(--lc-ink)',
         });
       }
     }

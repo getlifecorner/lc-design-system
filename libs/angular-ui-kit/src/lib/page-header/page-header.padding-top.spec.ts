@@ -46,7 +46,7 @@ describe('PageHeaderComponent — paddingTop (020)', () => {
   });
 
   it('AC-4: sets only the top padding to 0 / 8 / 16 px, at (0,2,0) so no size wins over it', () => {
-    const rules: Record<string, string> = { none: '0', sm: 'var(--spacing-2, 0.5rem)', md: 'var(--spacing-4, 1rem)' };
+    const rules: Record<string, string> = { none: '0', sm: 'var(--lc-space-2)', md: 'var(--lc-space-4)' };
     for (const [value, padding] of Object.entries(rules)) {
       expect(css).toContain(`\n.lc-page-header.lc-page-header--pad-top-${value} {\n  padding-top: ${padding};\n}`);
     }
@@ -56,7 +56,7 @@ describe('PageHeaderComponent — paddingTop (020)', () => {
 
   // 4.0: under a hook that lc-app-page sets to 0, so the header starts at the page's edge.
   it('AC-6: keeps the density block padding of 3.14', () => {
-    expect(css).toMatch(/(^|\n)\.lc-page-header \{[^}]*padding-block: var\(--lc-page-header-padding-block, var\(--lc-density-padding-md, 1\.5rem\)\);/);
-    expect(css).toMatch(/\n\.lc-page-header--size-comfortable \{[^}]*--lc-density-padding-md: 2\.5rem;/);
+    expect(css).toMatch(/(^|\n)\.lc-page-header \{[^}]*padding-block: var\(--lc-page-header-padding-block, var\(--lc-card-padding\)\);/);
+    expect(css).toMatch(/\n\.lc-page-header--size-comfortable \{[^}]*--lc-card-padding: 2\.5rem;/);
   });
 });

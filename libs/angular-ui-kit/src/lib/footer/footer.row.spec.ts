@@ -7,7 +7,7 @@ import { FooterComponent, FooterLayout, FooterSection } from './footer.component
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * lc-footer `layout="row"` (3.59, request 082 A, life-os kit-gap-footer-row):
+ * lc-footer `layout="row"` (3.59):
  * the links of all sections in one wrapping row, no titles, the copyright at
  * the end of the row from 768 px. The layout is CSS (measured in the story
  * `layout-footer--row`); jsdom applies no component CSS, so the rules are
@@ -99,7 +99,7 @@ describe('lc-footer layout="row" (3.59, request 082 A)', () => {
 
   it('AC-1: compact does not apply to the row (sections kept, no footer--compact)', () => {
     const el = render({ compact: true });
-    expect(classes((el.querySelector('footer') as HTMLElement))).toEqual(['footer', 'footer--bordered', 'footer--dark', 'footer--row']);
+    expect(classes((el.querySelector('footer') as HTMLElement))).toEqual(['footer', 'footer--bordered', 'footer--dark', 'footer--row', 'lc-band']);
     expect(el.querySelectorAll('a.footer__link')).toHaveLength(4);
   });
 
@@ -162,16 +162,16 @@ describe('lc-footer layout="row" (3.59, request 082 A)', () => {
       expect(row).toContain('display: flex;');
       expect(row).toContain('flex-wrap: wrap;');
       expect(row).toContain('align-items: center;');
-      expect(row).toContain('column-gap: var(--lc-density-gap-xl, 2rem);');
-      expect(row).toContain('row-gap: var(--lc-density-gap-sm, 0.5rem);');
-      // AC-5: the inline padding is the density hook life-os aligns with its header logo.
-      expect(row).toContain('padding: var(--lc-density-padding-md, 1rem) var(--lc-density-padding-lg, 1.5rem);');
+      expect(row).toContain('column-gap: var(--lc-gap-xl);');
+      expect(row).toContain('row-gap: var(--lc-gap-sm);');
+      // AC-5: the inline padding is the density hook a page aligns with its header logo.
+      expect(row).toContain('padding: var(--lc-card-padding) var(--lc-card-padding-lg);');
     });
 
-    it("AC-5 (r1): takes the header's gutter, --lc-density-padding-md, up to 768 px", () => {
+    it("AC-5 (r1): takes the header's gutter, --lc-card-padding, up to 768 px", () => {
       const media = css.indexOf('\n@media (max-width: 768px) {');
       expect(media).toBeGreaterThan(-1);
-      expect(rule('  .footer--row', media)).toContain('padding-inline: var(--lc-density-padding-md, 1rem);');
+      expect(rule('  .footer--row', media)).toContain('padding-inline: var(--lc-card-padding);');
     });
 
     it('drops the section grid and its margin on the row nav', () => {
@@ -186,7 +186,7 @@ describe('lc-footer layout="row" (3.59, request 082 A)', () => {
       const list = rule('.footer--row .footer__links--row');
       expect(list).toContain('flex-direction: row;');
       expect(list).toContain('flex-wrap: wrap;');
-      expect(list).toContain('column-gap: var(--lc-density-gap-lg, 1.5rem);');
+      expect(list).toContain('column-gap: var(--lc-gap-lg);');
       expect(list).toContain('row-gap: 0;');
     });
 

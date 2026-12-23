@@ -55,9 +55,9 @@ Footer component for application-wide bottom navigation.
 - Optional top border
 
 **Links** (\`FooterLink\`: \`{ label, href, external?, current?, rel? }\`)
-- Every link is at least 44 px high (\`--size-min-touch-height\`).
-- Ink is \`--color-text-secondary\`: 7.56:1 on the white page and on a card (12.17:1 /
-  11.16:1 in dark). Hover and the current page add an underline,
+- Every link is at least 44 px high (\`--lc-touch\`).
+- Ink is \`--lc-ink-2\`: 7.28:1 on the page and 7.71:1 on a card (8.76:1 /
+  6.89:1 in dark). Hover and the current page add an underline,
   so no state is marked by color alone.
 - \`current: true\` → \`aria-current="page"\`, primary ink and an underline.
 - \`external: true\` opens a new tab; screen readers hear \`externalLinkHint\` after the
@@ -306,7 +306,7 @@ export const LinksLargeText: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 0; display: flex; flex-direction: column; gap: 32px;">
         ${shellFooter('de', 'Datenschutz', 'Farnholm')}
         ${shellFooter('en', 'Privacy policy', 'Farnholm')}
       </div>
@@ -406,7 +406,7 @@ export const SectionsLargeText: LargeTextStory = {
   render: (args) => ({
     props: { ...args, sectionsDe, sectionsEn },
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 0; display: flex; flex-direction: column; gap: 32px;">
         <lc-footer lang="de" [sections]="sectionsDe" navAriaLabel="Fußzeile" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
         <lc-footer lang="en" [sections]="sectionsEn" copyright="© 2026 Farnholm" />
       </div>
@@ -485,7 +485,7 @@ export const RowVariants: Story = {
     docs: {
       description: {
         story:
-          'Since 3.59: `layout="row"` in the four variants (`default`, `primary`, `dark`, `neutral`), English, "Contact" marked as the current page. Inks and the 2 px focus ring (`--color-primary-500`, at least 3.96:1 on every variant ground) are the columns ones.',
+          'Since 3.59: `layout="row"` in the four variants (`default`, `primary`, `dark`, `neutral`), English, "Contact" marked as the current page. Inks and the 2 px focus ring (`--lc-mark`, at least 3:1 on every variant ground) are the columns ones.',
       },
     },
   },
@@ -509,14 +509,14 @@ export const RowGutter: Story = {
     docs: {
       description: {
         story:
-          "Since 3.59: the row's inline padding is the header's gutter: `--lc-density-padding-md` up to 768 px and `--lc-density-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
+          "Since 3.59: the row's inline padding is the header's gutter: `--lc-card-padding` up to 768 px and `--lc-card-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
       },
     },
   },
   render: () => ({
     props: { legalDe },
     template: `
-      <div lang="de" style="--lc-density-padding-md: 20px; --lc-density-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
+      <div lang="de" style="--lc-card-padding: 20px; --lc-card-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
         <lc-header ${SAMPLE_LOGO} size="sm" logo="full" homeHref="#start" homeAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
         <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
       </div>`,
@@ -539,7 +539,7 @@ export const RowLargeText: LargeTextStory = {
   render: (args) => ({
     props: { ...args, legalDe, legalEn },
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 0; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 0; display: flex; flex-direction: column; gap: 32px;">
         <lc-footer lang="de" [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
         <lc-footer lang="en" [sections]="legalEn" layout="row" navAriaLabel="Legal and contact" copyright="© 2026 Farnholm" />
       </div>

@@ -272,9 +272,9 @@ describe('IconComponent under Trusted Types (AS-14)', () => {
       expect((fixture.nativeElement as HTMLElement).querySelectorAll('img')).toHaveLength(0);
       // An invalid colour is ignored by the style declaration, never written raw.
       expect(svg.getAttribute('style') ?? '').not.toContain('<img');
-      fixture.componentRef.setInput('color', 'var(--color-primary-500)');
+      fixture.componentRef.setInput('color', 'var(--lc-mark)');
       fixture.detectChanges();
-      expect(svg.style.color).toBe('var(--color-primary-500)');
+      expect(svg.style.color).toBe('var(--lc-mark)');
     });
   });
 

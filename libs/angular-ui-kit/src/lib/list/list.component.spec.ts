@@ -455,24 +455,24 @@ describe('ListComponent', () => {
       expect(badge?.textContent?.trim()).toBe('24');
     });
 
-    it('should apply default badge variant', () => {
+    it('should apply the neutral badge tone by default', () => {
       const items = [{ label: 'Item', badge: '5' }];
       fixture.componentRef.setInput('items', items);
       fixture.detectChanges();
 
       const badge = listElement.querySelector('.lc-list__badge');
-      expect(badge?.className).toContain('lc-list__badge--default');
+      expect(badge?.className).toContain('lc-list__badge--neutral');
     });
 
-    it('should apply specified badge variant', () => {
+    it('should apply the specified badge tone', () => {
       const items = [
-        { label: 'Item', badge: 'Error', badgeVariant: 'error' as const },
+        { label: 'Item', badge: 'Error', badgeTone: 'danger' as const },
       ];
       fixture.componentRef.setInput('items', items);
       fixture.detectChanges();
 
       const badge = listElement.querySelector('.lc-list__badge');
-      expect(badge?.className).toContain('lc-list__badge--error');
+      expect(badge?.className).toContain('lc-list__badge--danger');
     });
 
     it('should not render badge when not provided', () => {

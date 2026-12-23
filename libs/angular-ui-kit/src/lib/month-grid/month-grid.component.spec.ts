@@ -260,23 +260,23 @@ describe('MonthGridComponent (3.61, request 085)', () => {
       for (const decl of [
         'min-block-size: 44px;',
         'padding: 6px 4px;',
-        'border: 1px solid var(--color-border);',
-        'border-radius: var(--border-radius-md);',
-        'background-color: var(--color-surface);',
+        'border: 1px solid var(--lc-hairline);',
+        'border-radius: var(--lc-radius-control);',
+        'background-color: var(--lc-surface);',
       ]) {
         expect(cell).toContain(decl);
       }
-      expect(rule('.lc-month-grid__cell:hover')).toMatch(/border-color: var\(--color-field-border\);\s*background-color: var\(--color-surface-hover\);/);
-      expect(rule('.lc-month-grid__cell:focus-visible')).toMatch(/outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 2px;/);
+      expect(rule('.lc-month-grid__cell:hover')).toMatch(/border-color: var\(--lc-field-line\);\s*background-color: var\(--lc-hover\);/);
+      expect(rule('.lc-month-grid__cell:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;/);
     });
 
     it('state shapes: covered a filled dot, missing a 2 px ring with a dashed cell border, before a 10 × 2 dash', () => {
       expect(rule('.lc-month-grid__mark')).toMatch(/inline-size: 10px;\s*block-size: 10px;/);
-      expect(rule('.lc-month-grid__mark--covered')).toContain('background-color: var(--color-text-success);');
-      expect(rule('.lc-month-grid__mark--missing')).toContain('border: 2px solid var(--color-text-warning);');
-      expect(css).toMatch(/\.lc-month-grid__cell--missing,\s*\.lc-month-grid__cell--missing:hover \{\s*border-style: dashed;\s*border-color: var\(--color-field-border\);/);
-      expect(rule('.lc-month-grid__mark--before::before')).toMatch(/block-size: 2px;\s*background-color: var\(--color-field-border\);/);
-      expect(css).toMatch(/\.lc-month-grid__cell--before \.lc-month-grid__month,\s*\.lc-month-grid__cell--neutral \.lc-month-grid__month \{\s*color: var\(--color-text-secondary\);/);
+      expect(rule('.lc-month-grid__mark--covered')).toContain('background-color: var(--lc-tone-success);');
+      expect(rule('.lc-month-grid__mark--missing')).toContain('border: 2px solid var(--lc-tone-warning);');
+      expect(css).toMatch(/\.lc-month-grid__cell--missing,\s*\.lc-month-grid__cell--missing:hover \{\s*border-style: dashed;\s*border-color: var\(--lc-field-line\);/);
+      expect(rule('.lc-month-grid__mark--before::before')).toMatch(/block-size: 2px;\s*background-color: var\(--lc-field-line\);/);
+      expect(css).toMatch(/\.lc-month-grid__cell--before \.lc-month-grid__month,\s*\.lc-month-grid__cell--neutral \.lc-month-grid__month \{\s*color: var\(--lc-ink-2\);/);
     });
 
     it('forced colours: marks in CanvasText, cell borders ButtonText, focus Highlight; no motion', () => {

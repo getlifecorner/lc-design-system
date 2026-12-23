@@ -1,12 +1,11 @@
 // Import color tokens for dark mode overrides
-@use '../../styles/tokens/colors' as *;
 
 // Input Component Styles
 .input-wrapper {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-xs, var(--spacing-1));
+  gap: var(--lc-gap-xs);
   width: 100%;
 }
 
@@ -14,17 +13,17 @@
   display: block;
   // 4.0: every field's label has this size, colour and 6 px to the field, so
   // fields side by side stand on one line.
-  font-size: var(--lc-text-small, var(--font-size-sm));
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-normal);
-  color: var(--lc-ink-2, var(--color-text-primary));
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   margin-bottom: 0.125rem;
 
-  // 3.12 (G-CF6): the same 4 px gap as lc-textarea, from the margin alone (the
+  // 3.12: the same 4 px gap as lc-textarea, from the margin alone (the
   // template has no space before the `*`, so it also can't wrap onto its own line)
   .required-indicator {
-    color: var(--color-error-600);
-    margin-inline-start: var(--spacing-1);
+    color: var(--lc-tone-danger);
+    margin-inline-start: var(--lc-space-1);
   }
 }
 
@@ -34,56 +33,56 @@
   align-items: center;
   width: 100%;
   // DS2.0: slightly raised field surface against the page background
-  background-color: var(--color-surface-2);
-  // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11);
-  // --color-border (#d1d5db on white, 1.47:1) is for decorative lines only.
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-md);
+  background-color: var(--lc-field);
+  // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11);
+  // --lc-hairline (#d1d5db on white, 1.47:1) is for decorative lines only.
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
   transition-property: color, background-color, border-color, box-shadow;
-  transition-duration: var(--animation-duration-base);
-  transition-timing-function: var(--animation-timing-ease);
+  transition-duration: var(--lc-duration);
+  transition-timing-function: var(--lc-ease);
 
-  // Hover darkens the boundary (--color-border-strong is lighter than the
-  // field border since SI-8). Not while focused (request 042, F-19): this rule
+  // Hover darkens the boundary (--lc-field-line is lighter than the
+  // field border). Not while focused: this rule
   // is more specific than `:focus-within` and replaced the focus colour. Not on
-  // an error field either (request 043, F-23): it replaced the error border.
+  // an error field either: it replaced the error border.
   &:hover:not(.input-disabled):not(.input-readonly):not(.input-invalid):not(:focus-within) {
-    border-color: var(--color-text-secondary);
+    border-color: var(--lc-ink-2);
   }
 
   &:focus-within {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 0px;
-    border-color: var(--color-primary-500);
+    border-color: var(--lc-mark);
   }
 
-  // The error state has its own class (3.13, G-WL3). Until 3.12 the container
+  // The error state has its own class (3.13). Until 3.12 the container
   // carried `input-error`, the message's class, so the message rule below gave
   // it `flex: 1 1 0%`: in the column-flex wrapper that basis replaced the
   // height, and the field grew to its content (lg 44 → 49 px, md 40 → 42).
   &.input-invalid {
-    border-color: var(--color-error-600);
+    border-color: var(--lc-tone-danger);
 
     &:focus-within {
-      outline-color: var(--color-error-600);
-      border-color: var(--color-error-600);
+      outline-color: var(--lc-tone-danger);
+      border-color: var(--lc-tone-danger);
     }
   }
 
   &.input-disabled {
-    background-color: var(--color-surface-muted);
-    border-color: var(--color-border);
+    background-color: var(--lc-sunken);
+    border-color: var(--lc-hairline);
     cursor: not-allowed;
     opacity: 0.6;
   }
 
   &.input-readonly {
-    // A read-only field is still focusable, so its boundary keeps 3:1 (SI-8);
+    // A read-only field is still focusable, so its boundary keeps 3:1;
     // the muted fill says it can't be edited.
-    background-color: var(--color-surface-muted);
+    background-color: var(--lc-sunken);
   }
 
-  // 3.3 (SI-10): the read-only value wraps; the box grows with it.
+  // 3.3: the read-only value wraps; the box grows with it.
   &.input-readonly-wrap {
     height: auto;
     min-height: var(--lc-input-height);
@@ -98,6 +97,11 @@
   white-space: normal;
   overflow-wrap: anywhere;
   user-select: text;
+}
+
+// One line is as high as the field, more lines keep the same space to the frame.
+.input-container > .input-field.input-readonly-value {
+  padding-block: calc((var(--lc-input-height) - 2px - 1lh) / 2);
 }
 
 // Character-count live region: read by screen readers, never shown.
@@ -116,16 +120,16 @@
 .input-field {
   flex: 1;
   width: 100%;
-  font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-primary);
+  font-family: var(--lc-font-sans);
+  font-weight: var(--lc-font-weight-normal);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink);
   background: transparent;
   border: none;
   outline: none;
 
   &::placeholder {
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-3);
   }
 
   &:disabled {
@@ -152,7 +156,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   pointer-events: none;
 
   .icon {
@@ -161,24 +165,33 @@
   }
 
   &.input-icon-before {
-    margin-left: var(--spacing-3);
-    margin-right: var(--spacing-2);
+    margin-left: var(--lc-space-3);
+    margin-right: var(--lc-space-2);
   }
 
   &.input-icon-after {
-    margin-left: var(--spacing-2);
-    margin-right: var(--spacing-3);
+    margin-left: var(--lc-space-2);
+    margin-right: var(--lc-space-3);
   }
+}
+
+// The gap to an icon is the icon's margin alone (8 px).
+.input-container:has(> .input-icon-before) > .input-field {
+  padding-inline-start: 0;
+}
+
+.input-container:has(> .input-icon-after) > .input-field {
+  padding-inline-end: 0;
 }
 
 // Sizes
 .input-xs {
-  --lc-input-height: var(--size-interactive-xs-height);
+  --lc-input-height: var(--lc-control-height-xs);
   height: var(--lc-input-height);
 
   .input-field {
-    padding: var(--size-interactive-xs-padding);
-    font-size: var(--size-interactive-xs-font-size);
+    padding: var(--lc-control-padding-xs);
+    font-size: var(--lc-field-text-xs);
   }
 
   .icon {
@@ -188,32 +201,32 @@
 }
 
 .input-sm {
-  --lc-input-height: var(--size-interactive-sm-height);
+  --lc-input-height: var(--lc-control-height-sm);
   height: var(--lc-input-height);
 
   .input-field {
-    padding: var(--size-interactive-sm-padding);
-    font-size: var(--lc-field-text-small, var(--size-interactive-sm-font-size));
+    padding: var(--lc-control-padding-sm);
+    font-size: var(--lc-field-text-sm);
   }
 }
 
 .input-md {
-  --lc-input-height: var(--size-interactive-md-height);
+  --lc-input-height: var(--lc-control-height);
   height: var(--lc-input-height);
 
   .input-field {
-    padding: var(--size-interactive-md-padding);
-    font-size: var(--lc-field-text, var(--size-interactive-md-font-size));
+    padding: var(--lc-control-padding);
+    font-size: var(--lc-field-text);
   }
 }
 
 .input-lg {
-  --lc-input-height: var(--size-interactive-lg-height);
+  --lc-input-height: var(--lc-control-height-lg);
   height: var(--lc-input-height);
 
   .input-field {
-    padding: var(--size-interactive-lg-padding);
-    font-size: var(--size-interactive-lg-font-size);
+    padding: var(--lc-control-padding-lg);
+    font-size: var(--lc-field-text-lg);
   }
 
   .icon {
@@ -227,7 +240,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
   min-height: 1.25rem;
 }
 
@@ -235,21 +248,21 @@
 // Only the message carries it; the field container's state is `input-invalid`.
 .input-error {
   flex: 1;
-  font-size: var(--font-size-xs);
-  color: var(--color-error-600);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-tone-danger);
   margin: 0;
 }
 
 .input-helper {
   flex: 1;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
   margin: 0;
 }
 
 .char-count {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
   white-space: nowrap;
   margin: 0;
 }

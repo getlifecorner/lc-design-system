@@ -48,7 +48,7 @@ describe('RichTextEditorComponent — axe-core 4.14 (AS-33)', () => {
     ['blockquote', '"', 'Blockquote', 'not violation'],
     ['code', '<>', 'Inline Code', 'not violation'],
     ['codeblock', '{ }', 'Code Block', 'not violation'],
-    ['link', '🔗', 'Insert Link', 'not violation'],
+    ['link', '', 'Insert Link', 'not violation'],
     ['hr', '—', 'Horizontal Rule', 'not violation'],
   ];
 

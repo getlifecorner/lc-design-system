@@ -5,8 +5,8 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { AvatarComponent } from './avatar.component';
 
-/** Request 020, row 5: `fallback="person"` (AC-10, AC-11, AC-12). */
-describe('AvatarComponent — person fallback (020)', () => {
+/** `fallback="person"`. */
+describe('AvatarComponent — person fallback', () => {
   let fixture: ComponentFixture<AvatarComponent>;
   let host: HTMLElement;
 
@@ -105,11 +105,11 @@ describe('AvatarComponent — person fallback (020)', () => {
     expect(host.querySelector('.lc-avatar__status--online')).toBeTruthy();
   });
 
-  describe('styles (AC-12)', () => {
+  describe('styles ', () => {
     const css = compile(resolve(__dirname, 'avatar.component.scss')).css;
 
     it('paints the disc and glyph from the neutral tokens, the glyph at 60 % in currentColor', () => {
-      expect(css).toMatch(/\n\.lc-avatar--person \{\s*background-color: var\(--color-neutral-300\);\s*color: var\(--color-neutral-700\);/);
+      expect(css).toMatch(/\n\.lc-avatar--person \{\s*background-color: var\(--lc-hairline\);\s*color: var\(--lc-ink-2\);/);
       expect(css).toMatch(/\n\.lc-avatar__person \{[^}]*width: 60%;[^}]*height: 60%;[^}]*fill: currentColor;/);
     });
 

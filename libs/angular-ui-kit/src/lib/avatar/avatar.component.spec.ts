@@ -3,20 +3,6 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { AVATAR_MEMBER_COLORS, AvatarComponent, DEFAULT_AVATAR_STATUS_LABELS } from './avatar.component';
 
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 describe('AvatarComponent', () => {
   let component: AvatarComponent;
   let fixture: ComponentFixture<AvatarComponent>;
@@ -253,10 +239,10 @@ describe('AvatarComponent', () => {
     });
   });
 
-  // 3.59 (request 082 O13, WCAG 1.3.1 / 4.1.2): the children of an `img` are
+  // 3.59, WCAG 1.3.1 / 4.1.2: the children of an `img` are
   // presentational, so the dot's own label was never announced. The status
   // word now follows the name in the box's name; the dot is hidden.
-  describe('Status in the accessible name (request 082 O13)', () => {
+  describe('Status in the accessible name', () => {
     const box = () => avatarElement.querySelector('.lc-avatar') as HTMLElement;
     const dot = () => avatarElement.querySelector('.lc-avatar__status') as HTMLElement;
     const set = (inputs: Record<string, unknown>) => {
@@ -287,7 +273,7 @@ describe('AvatarComponent', () => {
       expect(DEFAULT_AVATAR_STATUS_LABELS).toEqual({ online: 'online', offline: 'offline', away: 'away', busy: 'busy' });
     });
 
-    // 3.59 (request 082 N-6): the spread merge gave „John Doe, undefined“ / „John Doe, “.
+    // 3.59: the spread merge gave „John Doe, undefined“ / „John Doe, “.
     it.each([
       ['undefined', undefined],
       ['empty', ''],
@@ -351,7 +337,7 @@ describe('AvatarComponent', () => {
     });
   });
 
-  describe('Member colours and ring (LK-7)', () => {
+  describe('Member colours and ring', () => {
     const scss = readFileSync(resolve(__dirname, 'avatar.component.scss'), 'utf-8');
 
     it('keeps the neutral avatar by default', () => {
@@ -379,20 +365,13 @@ describe('AvatarComponent', () => {
       fixture.componentRef.setInput('ring', true);
       fixture.detectChanges();
       expect(avatarElement.querySelector('.lc-avatar')?.classList).toContain('lc-avatar--ring');
-      expect(scss).toMatch(/\.lc-avatar--ring \{[^}]*box-shadow: 0 0 0 var\(--lc-avatar-ring-width, 3px\) var\(--lc-avatar-ring-color, var\(--color-background\)\)/s);
+      expect(scss).toMatch(/\.lc-avatar--ring \{[^}]*box-shadow: 0 0 0 var\(--lc-avatar-ring-width, 3px\) var\(--lc-avatar-ring-color, var\(--lc-sheet\)\)/s);
     });
 
-    it('reads every member colour from its token, white initials at least 4.5:1 on the fallback', () => {
-      const map = scss.match(/\$lc-avatar-member-colors: \(([^)]*)\)/s)?.[1] ?? '';
-      const hexes = [...map.matchAll(/(\d): (#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]] as const);
-      expect(hexes.map(([i]) => i)).toEqual(['1', '2', '3', '4', '5', '6']);
-      for (const [, hex] of hexes) {
-        expect(contrast(hex, '#ffffff')).toBeGreaterThanOrEqual(4.5);
-      }
-      // 3.45 (usm-x row 37, AC-22): the token and its literal fallback are now
-      // the fallback of the identity hooks `--lc-avatar-bg` / `--lc-avatar-color`.
-      expect(scss).toMatch(/background-color: var\(--lc-avatar-bg, var\(--color-member-#\{\$index\}, #\{\$hex\}\)\)/);
-      expect(scss).toMatch(/color: var\(--lc-avatar-color, var\(--color-on-member, #ffffff\)\)/);
+    it('reads every member colour from its role token; the white initials role is the text colour', () => {
+      // The contrast of each pair is checked centrally (role-contrast.spec.ts).
+      expect(scss).toMatch(/background-color: var\(--lc-avatar-bg, var\(--lc-member-#\{\$index\}\)\);/);
+      expect(scss).toMatch(/color: var\(--lc-avatar-color, var\(--lc-on-member\)\);/);
     });
   });
 });

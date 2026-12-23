@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { PopoverComponent } from './popover.component';
 
 /**
- * 3.31 (request 050, AC-4, WCAG 3.1.2): the popover panel is not a body
+ * the popover panel is not a body
  * overlay but an inline descendant of the host, so it inherits the host's
  * `lang` through the DOM. No code change; this pins it.
  */
@@ -22,7 +22,7 @@ import { PopoverComponent } from './popover.component';
 })
 class Host {}
 
-describe('lc-popover panel language (request 050, AC-4)', () => {
+describe('lc-popover panel language', () => {
   it('renders the open panel inside the host, so it resolves the host lang', () => {
     TestBed.configureTestingModule({ imports: [Host] });
     const fixture = TestBed.createComponent(Host);

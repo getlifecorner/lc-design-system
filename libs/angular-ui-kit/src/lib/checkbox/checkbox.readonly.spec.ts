@@ -8,7 +8,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
 
-/** Request 062: read-only (usm-x 10), disabled checked (061-s1), border (061-s3), indent and lg row (061-n1/n2). */
+/** Read-only, disabled checked, border, indent and lg row. */
 
 @Component({
   imports: [CheckboxComponent, ReactiveFormsModule, FormsModule],
@@ -56,7 +56,7 @@ class GroupHostComponent {
 
 const SCSS = readFileSync(resolve(__dirname, 'checkbox.component.scss'), 'utf-8');
 
-describe('lc-checkbox request 062', () => {
+describe('lc-checkbox read-only and styles', () => {
   describe('readonly (AC-3)', () => {
     let fixture: ComponentFixture<HostComponent>;
     let host: HostComponent;
@@ -218,20 +218,19 @@ describe('lc-checkbox request 062', () => {
       expect(body).toMatch(/^\s*opacity: 1;/);
       expect(body).toMatch(/\.checkbox-label-text \{\s*opacity: 0\.5;\s*\}/);
       expect(body).toMatch(
-        /\.checkbox-box \{\s*background-color: var\(--color-primary-fill\);\s*border-color: var\(--color-primary-fill\);\s*opacity: 0\.75;\s*\}/,
+        /\.checkbox-box \{\s*background-color: var\(--lc-fill\);\s*border-color: var\(--lc-fill\);\s*opacity: 0\.75;\s*\}/,
       );
     });
 
-    it('AC-2: the box border is --color-field-border; the error border --color-error-600', () => {
-      expect(SCSS).toMatch(/\.checkbox-box \{[^}]*border: 2px solid var\(--color-field-border\);/);
-      expect(SCSS).not.toMatch(/var\(--color-neutral-400\)/);
-      expect(SCSS).not.toMatch(/var\(--color-error\)/);
-      expect(SCSS).toMatch(/\.checkbox-error & \{\s*border-color: var\(--color-error-600\);/);
+    it('The box border is --lc-field-line; the error border --lc-tone-danger', () => {
+      expect(SCSS).toMatch(/\.checkbox-box \{[^}]*border: 2px solid var\(--lc-field-line\);/);
+      expect(SCSS).not.toMatch(/var\(--lc-ink-3\)/);
+      expect(SCSS).toMatch(/\.checkbox-error & \{\s*border-color: var\(--lc-tone-danger\);/);
     });
 
     it('AC-3: read-only = muted box, field border, check in the text colour; no hover', () => {
       expect(SCSS).toMatch(
-        /&\.checkbox-readonly \{\s*cursor: default;\s*\.checkbox-box \{\s*background-color: var\(--color-surface-muted\);\s*border-color: var\(--color-field-border\);\s*\}\s*\.checkbox-icon \{\s*color: var\(--color-text-primary\);/,
+        /&\.checkbox-readonly \{\s*cursor: default;\s*\.checkbox-box \{\s*background-color: var\(--lc-sunken\);\s*border-color: var\(--lc-field-line\);\s*\}\s*\.checkbox-icon \{\s*color: var\(--lc-ink\);/,
       );
       expect(SCSS).toMatch(/&:hover:not\(\.checkbox-disabled\)[^{]*:not\(\.checkbox-readonly\) \{/);
     });
@@ -254,7 +253,7 @@ describe('lc-checkbox request 062', () => {
       expect(SCSS).not.toMatch(/\.checkbox-in-group/);
     });
 
-    it('AC-22 (r1): forced colours draw the check in CanvasText, GrayText when disabled, readonly included', () => {
+    it('forced colours draw the check in CanvasText, GrayText when disabled, readonly included', () => {
       const css = compile(resolve(__dirname, 'checkbox.component.scss')).css;
       const media = css.indexOf('@media (forced-colors: active)');
       const forced = css.slice(media);

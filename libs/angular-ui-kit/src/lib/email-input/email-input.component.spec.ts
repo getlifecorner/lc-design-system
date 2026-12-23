@@ -42,7 +42,7 @@ describe('EmailInputComponent', () => {
       ];
 
       validEmails.forEach((email) => {
-        component.writeValue(email);
+        component.value.set(email);
         fixture.detectChanges();
         expect(component['isValid']()).toBe(true);
       });
@@ -57,7 +57,7 @@ describe('EmailInputComponent', () => {
       ];
 
       invalidEmails.forEach((email) => {
-        component.writeValue(email);
+        component.value.set(email);
         component.validate(); // Trigger validation
         fixture.detectChanges();
         expect(component['isValid']()).toBe(false);
@@ -66,7 +66,7 @@ describe('EmailInputComponent', () => {
 
     it('should show required error when empty and required', () => {
       fixture.componentRef.setInput('required', true);
-      component.writeValue('');
+      component.value.set('');
       component.validate();
       fixture.detectChanges();
 
@@ -74,7 +74,7 @@ describe('EmailInputComponent', () => {
     });
 
     it('should show format error for invalid email', () => {
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       component.validate();
       fixture.detectChanges();
 
@@ -83,7 +83,7 @@ describe('EmailInputComponent', () => {
 
     it('should not show error before touched (by default)', () => {
       fixture.componentRef.setInput('validateOnInput', false);
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       fixture.detectChanges();
 
       expect(component['validationError']()).toBeUndefined();
@@ -91,48 +91,46 @@ describe('EmailInputComponent', () => {
 
     it('should show error immediately when validateOnInput is true', () => {
       fixture.componentRef.setInput('validateOnInput', true);
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       fixture.detectChanges();
 
       expect(component['validationError']()).toBe('Please enter a valid email address');
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should write value correctly', () => {
-      component.writeValue('test@example.com');
+  describe('Value model and touch (since 4.0: no value accessor)', () => {
+    it('should show the value model', () => {
+      component.value.set('test@example.com');
+      fixture.detectChanges();
       expect(component.value()).toBe('test@example.com');
+      expect(fixture.nativeElement.querySelector('input').value).toBe('test@example.com');
     });
 
-    it('should call onChange when value changes', () => {
-      const onChangeSpy = jest.fn();
-      component.registerOnChange(onChangeSpy);
-
+    it('should emit the value when the user types', () => {
+      const spy = jest.fn();
+      component.value.subscribe(spy);
       component['onValueChange']('test@example.com');
-      expect(onChangeSpy).toHaveBeenCalledWith('test@example.com');
+      expect(spy).toHaveBeenCalledWith('test@example.com');
     });
 
-    it('should call onTouched when blurred', () => {
-      const onTouchedSpy = jest.fn();
-      component.registerOnTouched(onTouchedSpy);
-
+    it('should emit touch when blurred', () => {
+      const spy = jest.fn();
+      component.touch.subscribe(spy);
       component['onBlur']();
-      expect(onTouchedSpy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
     });
 
-    it('should set disabled state', () => {
-      component.setDisabledState(true);
-      expect(component['isDisabled']).toBe(true);
-
-      component.setDisabledState(false);
-      expect(component['isDisabled']).toBe(false);
+    it('should be disabled by its disabled input', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('input').disabled).toBe(true);
     });
   });
 
   describe('Events', () => {
     it('should emit valueChange event', () => {
       const spy = jest.fn();
-      component.valueChange.subscribe(spy);
+      component.value.subscribe(spy);
 
       component['onValueChange']('test@example.com');
       expect(spy).toHaveBeenCalledWith('test@example.com');
@@ -142,7 +140,7 @@ describe('EmailInputComponent', () => {
       const spy = jest.fn();
       component.validationChange.subscribe(spy);
 
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       component.validate();
 
       // Wait for effect to run
@@ -182,17 +180,17 @@ describe('EmailInputComponent', () => {
 
   describe('Public Methods', () => {
     it('should validate and return validation result', () => {
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       const result = component.validate();
       expect(result).toBe(false);
 
-      component.writeValue('valid@example.com');
+      component.value.set('valid@example.com');
       const result2 = component.validate();
       expect(result2).toBe(true);
     });
 
     it('should reset validation state', () => {
-      component.writeValue('invalid-email');
+      component.value.set('invalid-email');
       component.validate();
       expect(component['validationError']()).toBeDefined();
 
@@ -247,10 +245,10 @@ describe('EmailInputComponent bound to a FormControl', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 3.3: SI-2 (input purpose), SI-9 (requiredIndicator), SI-10 (icon opt-out,
-// read-only values that wrap).
+// 3.3: input purpose, requiredIndicator, the icon opt-out, read-only values
+// that wrap.
 // ---------------------------------------------------------------------------
-describe('EmailInputComponent 3.3 (sign-in gaps)', () => {
+describe('EmailInputComponent 3.3 (input purpose and state)', () => {
   let fixture: ComponentFixture<EmailInputComponent>;
   const el = () => fixture.nativeElement as HTMLElement;
   const field = () => el().querySelector('input') as HTMLInputElement;
@@ -261,13 +259,13 @@ describe('EmailInputComponent 3.3 (sign-in gaps)', () => {
     fixture.detectChanges();
   });
 
-  it('SI-2: renders no autocomplete, name, autocapitalize, spellcheck or enterkeyhint by default', () => {
+  it('renders no autocomplete, name, autocapitalize, spellcheck or enterkeyhint by default', () => {
     for (const attr of ['autocomplete', 'name', 'autocapitalize', 'spellcheck', 'enterkeyhint']) {
       expect(field().hasAttribute(attr)).toBe(false);
     }
   });
 
-  it('SI-2: passes them to the native input (passkey autofill in the email field)', () => {
+  it('passes them to the native input (passkey autofill in the email field)', () => {
     fixture.componentRef.setInput('autocomplete', 'username webauthn');
     fixture.componentRef.setInput('name', 'email');
     fixture.componentRef.setInput('autocapitalize', 'off');
@@ -282,18 +280,18 @@ describe('EmailInputComponent 3.3 (sign-in gaps)', () => {
     expect(field().getAttribute('type')).toBe('email');
   });
 
-  it('SI-10: shows the mail icon by default and drops it with showIcon=false', () => {
+  it('shows the mail icon by default and drops it with showIcon=false', () => {
     expect(el().querySelector('.input-icon-before')).toBeTruthy();
     fixture.componentRef.setInput('showIcon', false);
     fixture.detectChanges();
     expect(el().querySelector('.input-icon-before')).toBeNull();
   });
 
-  it('SI-10: a read-only address wraps instead of being clipped (readonlyWrap)', () => {
+  it('a read-only address wraps instead of being clipped (readonlyWrap)', () => {
     fixture.componentRef.setInput('readonly', true);
     fixture.componentRef.setInput('readonlyWrap', true);
     fixture.componentRef.setInput('autocomplete', 'username');
-    fixture.componentInstance.writeValue('johanna-friederike.brandt-oberhausen@example.com');
+    fixture.componentInstance.value.set('johanna-friederike.brandt-oberhausen@example.com');
     fixture.detectChanges();
     const value = el().querySelector('.input-readonly-value') as HTMLElement;
     expect(value.textContent?.trim()).toBe('johanna-friederike.brandt-oberhausen@example.com');
@@ -301,7 +299,7 @@ describe('EmailInputComponent 3.3 (sign-in gaps)', () => {
     expect(field().getAttribute('autocomplete')).toBe('username');
   });
 
-  it('SI-9: keeps required semantics without the asterisk', () => {
+  it('keeps required semantics without the asterisk', () => {
     fixture.componentRef.setInput('required', true);
     fixture.componentRef.setInput('requiredIndicator', false);
     fixture.detectChanges();

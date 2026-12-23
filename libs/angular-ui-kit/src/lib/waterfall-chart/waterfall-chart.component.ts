@@ -164,6 +164,10 @@ export class WaterfallChartComponent {
     });
   }
 
+  /**
+   * The steps in order: each has a `label` and a `value`; `type: 'total'` draws
+   * a bar from 0 to its value instead of a step.
+   */
   data = input.required<WaterfallItem[]>();
   /**
    * Intrinsic chart width in pixels. The chart fills its container (the SVG is
@@ -176,13 +180,45 @@ export class WaterfallChartComponent {
    * @default undefined
    */
   width = input<number | undefined>(undefined);
+  /**
+   * Height of the chart in pixels.
+   * @default 250
+   */
   height = input<number>(250);
+  /**
+   * Show each step's value.
+   * @default true
+   */
   showValues = input<boolean>(true);
+  /**
+   * Show the grid lines.
+   * @default true
+   */
   showGrid = input<boolean>(true);
+  /**
+   * Draw a line from the end of each bar to the start of the next.
+   * @default true
+   */
   showConnectors = input<boolean>(true);
-  increaseColor = input<string>('var(--color-success-default)');
-  decreaseColor = input<string>('var(--color-error-default)');
-  totalColor = input<string>('var(--color-primary-500)');
+  /**
+   * Colour of an increasing step.
+   * @default 'var(--lc-tone-success)'
+   */
+  increaseColor = input<string>('var(--lc-tone-success)');
+  /**
+   * Colour of a decreasing step.
+   * @default 'var(--lc-tone-danger)'
+   */
+  decreaseColor = input<string>('var(--lc-tone-danger)');
+  /**
+   * Colour of a total bar.
+   * @default 'var(--lc-mark)'
+   */
+  totalColor = input<string>('var(--lc-mark)');
+  /**
+   * Gap between the bars as a share of the bar width.
+   * @default 0.3
+   */
   barGap = input<number>(0.3);
   /**
    * Formats value labels and axis ticks. Defaults to a float-safe
@@ -195,6 +231,7 @@ export class WaterfallChartComponent {
   /**
    * Accessible name of the chart. Defaults to a generated summary listing every
    * bar's label and signed value (totals unsigned).
+   * @default ''
    */
   ariaLabel = input<string>('');
   /**

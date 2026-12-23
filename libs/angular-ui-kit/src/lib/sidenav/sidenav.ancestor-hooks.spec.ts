@@ -50,15 +50,15 @@ describe('lc-sidenav / lc-sidenav-placeholder — colour hooks on an ancestor (0
   it('keeps the auto defaults of 3.14 as private host variables', () => {
     const host = rules(sheets.sidenav).find((r) => r.selector === ':host')?.body ?? '';
     const defaults: Record<string, string> = {
-      bg: 'var(--color-sidebar, var(--color-surface))',
-      fg: 'var(--color-text-secondary)',
-      'fg-active': 'var(--color-text-primary)',
-      border: 'var(--color-border)',
-      'hover-bg': 'var(--color-surface-hover)',
-      'section-fg': 'var(--color-text-tertiary)',
-      'active-bg': 'var(--color-surface-selected)',
-      'active-fg': 'var(--color-on-surface-selected, var(--color-link))',
-      'active-icon': 'var(--color-on-surface-selected, var(--color-link))',
+      bg: 'var(--lc-frame)',
+      fg: 'var(--lc-ink-2)',
+      'fg-active': 'var(--lc-ink)',
+      border: 'var(--lc-hairline)',
+      'hover-bg': 'var(--lc-hover)',
+      'section-fg': 'var(--lc-ink-3)',
+      'active-bg': 'var(--lc-selected)',
+      'active-fg': 'var(--lc-on-selected)',
+      'active-icon': 'var(--lc-on-selected)',
     };
     for (const [name, value] of Object.entries(defaults)) {
       expect(host).toContain(`--_lc-sidenav-t-${name}: ${value};`);
@@ -75,6 +75,6 @@ describe('lc-sidenav / lc-sidenav-placeholder — colour hooks on an ancestor (0
   it('keeps the transparent rail transparent and its badge ring on the page colour', () => {
     const transparent = rules(sheets.sidenav).find((r) => r.selector === '.lc-sidenav--transparent.lc-sidenav--docked')?.body ?? '';
     expect(transparent).toContain('--lc-sidenav-bg: transparent;');
-    expect(transparent).toContain('--lc-sidenav-badge-ring: var(--color-background);');
+    expect(transparent).toContain('--lc-sidenav-badge-ring: var(--lc-sheet);');
   });
 });

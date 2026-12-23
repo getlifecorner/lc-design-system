@@ -34,8 +34,8 @@ class Host {
   readonly popover = viewChild.required(PopoverComponent);
 }
 
-/** Request 065 (usm-x row 35): trigger kinds, delays, methods, placement (AC-14 … AC-18). */
-describe('lc-popover triggers and placement (3.45)', () => {
+/** Request 065: trigger kinds, delays, methods, placement (AC-14 … AC-18). */
+describe('lc-popover triggers and placement', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
 
@@ -285,6 +285,7 @@ describe('lc-popover triggers and placement (3.45)', () => {
       host.popover().open();
       fixture.detectChanges();
       expect([...(panel() as HTMLElement).classList].sort()).toEqual([
+        'lc-surface',
         'popover__panel',
         'popover__panel--arrow',
         'popover__panel--bottom',
@@ -364,7 +365,7 @@ describe('lc-popover triggers and placement (3.45)', () => {
   });
 });
 
-describe('lc-popover panel text alignment (3.45, review r1 M4)', () => {
+describe('lc-popover panel text alignment', () => {
   // A static `align="end"` on the host is a presentational hint in Chrome
   // (`text-align: end` on lc-popover); the panel content starts anyway.
   const css = compile(resolve(__dirname, 'popover.component.scss')).css;

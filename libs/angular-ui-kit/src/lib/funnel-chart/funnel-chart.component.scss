@@ -20,15 +20,15 @@
 }
 
 // Ink comes from the template (`fill` attribute): picked from a literal step
-// colour's luminance, or `--color-text-primary` for token fills.
+// colour's luminance, or `--lc-ink` for token fills.
 .lc-funnel-chart__label {
-  font-size: 0.75rem;
+  font-size: var(--lc-font-size-xs);
   font-weight: 600;
   pointer-events: none;
 }
 
 .lc-funnel-chart__value {
-  font-size: 0.625rem;
+  font-size: var(--lc-font-size-2xs);
   pointer-events: none;
 }
 
@@ -38,7 +38,7 @@
 // step colour in both themes.
 .lc-funnel-chart__text--halo {
   paint-order: stroke;
-  stroke: var(--color-surface);
+  stroke: var(--lc-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }

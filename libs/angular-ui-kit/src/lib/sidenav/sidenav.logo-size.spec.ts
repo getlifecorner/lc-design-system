@@ -170,7 +170,7 @@ describe('lc-sidenav logo sizes (3.57, T026)', () => {
 
     it('the drawer’s image-logo row keeps 68 px for the close button (right 16 + 40 + gap 12), physical', () => {
       expect(sidenav).toMatch(
-        /\n\.lc-sidenav--drawer:not\(\.lc-sidenav--collapsed\) \.lc-sidenav__logo:not\(\.lc-sidenav__logo--brand\) \{\s*padding-right: calc\(var\(--spacing-4\) \+ 2\.5rem \+ var\(--spacing-3\)\);\s*\}/,
+        /\n\.lc-sidenav--drawer:not\(\.lc-sidenav--collapsed\) \.lc-sidenav__logo:not\(\.lc-sidenav__logo--brand\) \{\s*padding-right: calc\(var\(--lc-space-4\) \+ 2\.5rem \+ var\(--lc-space-3\)\);\s*\}/,
       );
     });
 

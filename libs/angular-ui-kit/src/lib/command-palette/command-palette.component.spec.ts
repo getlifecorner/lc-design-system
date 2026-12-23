@@ -61,7 +61,7 @@ class HostComponent {
   readonly searched: string[] = [];
 }
 
-describe('lc-command-palette (3.45, usm-x row 34)', () => {
+describe('lc-command-palette(3.45)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
 
@@ -534,7 +534,7 @@ describe('lc-command-palette (3.45, usm-x row 34)', () => {
       );
       expect(rule('.lc-command-palette__body')).toBe('display: flex; flex-direction: column; min-height: 0;');
       expect(rule('.lc-command-palette__listbox')).toBe(
-        'flex: 1 1 auto; min-height: 0; padding: var(--spacing-2) var(--spacing-3); overflow-y: auto; overscroll-behavior: contain;',
+        'flex: 1 1 auto; min-height: 0; padding: var(--lc-space-2) var(--lc-space-3); overflow-y: auto; overscroll-behavior: contain;',
       );
     });
 
@@ -544,7 +544,7 @@ describe('lc-command-palette (3.45, usm-x row 34)', () => {
 
     it('keeps the empty text’s 8 / 12 px inset when nothing is listed', () => {
       expect(rule('.lc-command-palette__listbox:has(+ .lc-command-palette__empty)')).toBe('padding-block: 0;');
-      expect(rule('.lc-command-palette__empty')).toContain('margin: var(--spacing-2) var(--spacing-3);');
+      expect(rule('.lc-command-palette__empty')).toContain('margin: var(--lc-space-2) var(--lc-space-3);');
     });
 
     it('keeps a hint whole up to a third of the row; a reason wraps', () => {

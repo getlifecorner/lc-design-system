@@ -4,17 +4,17 @@ import { compile } from 'sass';
 import { TableComponent, type TableAction, type TableColumn } from './table.component';
 
 /**
- * 3.17 (request 021, finance-intelligence sources page, gap row 1):
+ * 3.17:
  * `TableColumn.align: 'end'` for number columns, and the actions header that
- * follows `actionsAlign` (022 N1).
+ * follows `actionsAlign`.
  */
 const data = [
   { source: 'Bankkonto', bookings: 1111, amount: 1111.11 },
   { source: 'Kreditkarte', bookings: 8888, amount: 8888.88 },
-  { source: 'USM', bookings: 342, amount: 87000 },
+  { source: 'Lager', bookings: 342, amount: 87000 },
 ];
 
-describe('TableComponent column alignment (3.17, request 021)', () => {
+describe('TableComponent column alignment (3.17)', () => {
   let fixture: ComponentFixture<TableComponent>;
   const el = () => fixture.nativeElement as HTMLElement;
   const headers = () => [...el().querySelectorAll('thead tr:last-child th')] as HTMLElement[];
@@ -31,7 +31,7 @@ describe('TableComponent column alignment (3.17, request 021)', () => {
     fixture.detectChanges();
   }
 
-  describe('AC-14: without align nothing changes', () => {
+  describe('without align nothing changes', () => {
     const columns: TableColumn[] = [
       { key: 'source', label: 'Quelle', sortable: true },
       { key: 'bookings', label: 'Buchungen' },
@@ -69,7 +69,7 @@ describe('TableComponent column alignment (3.17, request 021)', () => {
     });
   });
 
-  describe("AC-1: align: 'end'", () => {
+  describe("align: 'end'", () => {
     const columns: TableColumn[] = [
       { key: 'source', label: 'Quelle' },
       { key: 'bookings', label: 'Buchungen', align: 'end' },
@@ -90,7 +90,7 @@ describe('TableComponent column alignment (3.17, request 021)', () => {
     });
   });
 
-  describe('AC-3: with sorting, cellClass, cssClass, paginate and actions', () => {
+  describe('with sorting, cellClass, cssClass, paginate and actions', () => {
     it('keeps the arrow inside the label box, after the label in the DOM (name "Betrag ↑")', async () => {
       await render([
         { key: 'source', label: 'Quelle' },
@@ -164,7 +164,7 @@ describe('TableComponent column alignment (3.17, request 021)', () => {
   });
 });
 
-describe('TableComponent alignment styles (3.17, request 021)', () => {
+describe('TableComponent alignment styles (3.17)', () => {
   const css = '\n' + compile(resolve(__dirname, 'table.component.scss')).css;
   /** The declarations of the rule whose selector list is exactly `selector`. */
   const rule = (selector: string) => {
@@ -175,7 +175,7 @@ describe('TableComponent alignment styles (3.17, request 021)', () => {
 
   // Each selector repeats the base path `.lc-table thead tr th` (0,5,3 under
   // emulation) and adds one class, so it is (0,6,3) and wins without !important.
-  it('AC-1, AC-2: aligns the end th and td at the end with tabular figures, above the base th rule', () => {
+  it('aligns the end th and td at the end with tabular figures, above the base th rule', () => {
     const end = rule('.lc-table thead tr th.lc-table__cell--end,\n.lc-table tbody tr td.lc-table__cell--end');
     expect(end).toMatch(/text-align: end;/);
     expect(end).toMatch(/font-variant-numeric: tabular-nums;/);
@@ -183,23 +183,23 @@ describe('TableComponent alignment styles (3.17, request 021)', () => {
     expect(css.indexOf('\n.lc-table thead tr th.lc-table__cell--end')).toBeGreaterThan(css.indexOf('\n.lc-table thead tr th {'));
   });
 
-  it('AC-3: a sortable end header moves the 32 px reserve to the start side and keeps the cell padding at the end', () => {
+  it('a sortable end header moves the 32 px reserve to the start side and keeps the cell padding at the end', () => {
     const md = rule('.lc-table thead tr th.sortable.lc-table__cell--end');
-    expect(md).toMatch(/padding-inline-start: var\(--spacing-8\);/);
-    expect(md).toMatch(/padding-inline-end: var\(--lc-density-padding-md, var\(--spacing-4\)\);/);
+    expect(md).toMatch(/padding-inline-start: var\(--lc-space-8\);/);
+    expect(md).toMatch(/padding-inline-end: var\(--lc-card-padding\);/);
     expect(rule('.lc-table--sm thead tr th.sortable.lc-table__cell--end')).toMatch(
-      /padding-inline-end: var\(--lc-density-padding-sm, var\(--spacing-3\)\);/,
+      /padding-inline-end: var\(--lc-card-padding-sm\);/,
     );
-    expect(rule('.lc-table--lg thead tr th.sortable.lc-table__cell--end')).toMatch(/padding-inline-end: var\(--spacing-5\);/);
+    expect(rule('.lc-table--lg thead tr th.sortable.lc-table__cell--end')).toMatch(/padding-inline-end: var\(--lc-space-5\);/);
     // The same end padding as the td of each size.
-    expect(rule('.lc-table tbody tr td')).toMatch(/padding: var\(--lc-density-padding-sm, var\(--spacing-3\)\) var\(--lc-density-padding-md, var\(--spacing-4\)\);/);
-    expect(rule('.lc-table--sm thead tr th,\n.lc-table--sm tbody tr td')).toMatch(/var\(--lc-density-padding-sm, var\(--spacing-3\)\);/);
-    expect(rule('.lc-table--lg thead tr th,\n.lc-table--lg tbody tr td')).toMatch(/var\(--spacing-5\);/);
+    expect(rule('.lc-table tbody tr td')).toMatch(/padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
+    expect(rule('.lc-table--sm thead tr th,\n.lc-table--sm tbody tr td')).toMatch(/var\(--lc-card-padding-sm\);/);
+    expect(rule('.lc-table--lg thead tr th,\n.lc-table--lg tbody tr td')).toMatch(/var\(--lc-space-5\);/);
   });
 
-  it('AC-3: places the arrow 8 px before the label, in the label box', () => {
+  it('places the arrow 8 px before the label, in the label box', () => {
     const arrow = rule('.lc-table thead tr th.sortable.lc-table__cell--end .sort-indicator');
-    expect(arrow).toMatch(/right: auto;\s*inset-inline-end: calc\(100% \+ var\(--spacing-2\)\);/);
+    expect(arrow).toMatch(/inset-inline-end: calc\(100% \+ var\(--lc-space-2\)\);/);
     expect(rule('.lc-table__sort-label')).toMatch(/position: relative;\s*display: inline-block;/);
   });
 

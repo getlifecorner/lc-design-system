@@ -108,102 +108,188 @@ export class LogViewerComponent {
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private streamSub?: Subscription;
 
-  /** Controlled mode: array of log lines */
+  /**
+   * Lines in controlled mode: the array the viewer shows.
+   * @default []
+   */
   readonly lines = input<LogLine[]>([]);
 
-  /** Streaming mode: observable of log lines */
+  /**
+   * Streaming mode: an observable of log lines (one line or an array per
+   * emission). Takes precedence over `lines` while set.
+   */
   readonly stream$ = input<Observable<LogLine | LogLine[]>>();
 
-  /** Maximum lines to keep in buffer */
+  /**
+   * Most lines kept in the buffer; older lines are dropped.
+   * @default 10000
+   */
   readonly maxLines = input<number>(10_000);
 
   /**
    * Follow new lines: scroll to the bottom whenever the visible line count
    * changes — but only while the reader is already at the bottom, so scrolling
    * up to inspect older output is never fought.
+   * @default true
    */
   readonly autoScroll = input<boolean>(true);
 
-  /** Show timestamps column */
+  /**
+   * Show the timestamp column.
+   * @default true
+   */
   readonly showTimestamps = input<boolean>(true);
 
-  /** Show line numbers */
+  /**
+   * Show a line-number column.
+   * @default false
+   */
   readonly showLineNumbers = input<boolean>(false);
 
-  /** Parse ANSI color codes */
+  /**
+   * Parse ANSI colour codes in the text.
+   * @default true
+   */
   readonly ansiColors = input<boolean>(true);
 
-  /** Filter by log levels */
+  /**
+   * Show only these log levels. Empty or unset: every level.
+   * @default undefined
+   */
   readonly levelFilter = input<LogLevel[]>();
 
-  /** Search query to highlight */
+  /**
+   * Text to highlight in every line.
+   * @default undefined
+   */
   readonly searchQuery = input<string>();
 
-  /** Container height */
+  /**
+   * Height of the scroll container (any CSS length).
+   * @default '400px'
+   */
   readonly height = input<string>('400px');
 
-  /** Visual variant */
+  /**
+   * Visual variant: `log` (the page's surface) or `terminal` (the code surface).
+   * @default 'log'
+   */
   readonly variant = input<LogViewerVariant>('log');
 
   /**
    * Render lines as interactive rows (`role="button"`, focusable, Enter/Space
    * emit `lineClick`). Set this whenever you bind `(lineClick)` so keyboard
    * users can activate a line too; a plain click emits either way.
+   * @default false
    */
   readonly clickableLines = input<boolean>(false);
 
-  /** BCP 47 locale of the line timestamps (24-hour clock). */
+  /**
+   * BCP 47 locale of the line timestamps (24-hour clock).
+   * @default 'en-US'
+   */
   readonly locale = input('en-US');
 
-  /** Tooltip of the pause button while streaming. */
+  /**
+   * Tooltip of the pause button while streaming.
+   * @default 'Pause'
+   */
   readonly pauseLabel = input('Pause');
 
-  /** Tooltip of the pause button while paused. */
+  /**
+   * Tooltip of the pause button while paused.
+   * @default 'Resume'
+   */
   readonly resumeLabel = input('Resume');
 
-  /** Accessible name of the pause button while streaming. */
+  /**
+   * Accessible name of the pause button while streaming.
+   * @default 'Pause stream'
+   */
   readonly pauseAriaLabel = input('Pause stream');
 
-  /** Accessible name of the pause button while paused. */
+  /**
+   * Accessible name of the pause button while paused.
+   * @default 'Resume stream'
+   */
   readonly resumeAriaLabel = input('Resume stream');
 
-  /** Tooltip of the clear button. */
+  /**
+   * Tooltip of the clear button.
+   * @default 'Clear'
+   */
   readonly clearLabel = input('Clear');
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear log'
+   */
   readonly clearAriaLabel = input('Clear log');
 
-  /** Tooltip of the copy button. */
+  /**
+   * Tooltip of the copy button.
+   * @default 'Copy all'
+   */
   readonly copyLabel = input('Copy all');
 
-  /** Accessible name of the copy button. */
+  /**
+   * Accessible name of the copy button.
+   * @default 'Copy all lines'
+   */
   readonly copyAriaLabel = input('Copy all lines');
 
-  /** Tooltip of the search toggle. */
+  /**
+   * Tooltip of the search toggle.
+   * @default 'Search (/)'
+   */
   readonly searchLabel = input('Search (/)');
 
-  /** Accessible name of the search toggle. */
+  /**
+   * Accessible name of the search toggle.
+   * @default 'Search log'
+   */
   readonly searchAriaLabel = input('Search log');
 
-  /** Label of the search field (visually hidden). */
+  /**
+   * Label of the search field (visually hidden).
+   * @default 'Search logs'
+   */
   readonly searchInputLabel = input('Search logs');
 
-  /** Placeholder of the search field. */
+  /**
+   * Placeholder of the search field.
+   * @default 'Search logs...'
+   */
   readonly searchPlaceholder = input('Search logs...');
 
-  /** Unit after the error count in the level filter. */
+  /**
+   * Unit after the error count in the level filter.
+   * @default 'errors'
+   */
   readonly errorsLabel = input('errors');
 
-  /** Unit after the warning count in the level filter. */
+  /**
+   * Unit after the warning count in the level filter.
+   * @default 'warnings'
+   */
   readonly warningsLabel = input('warnings');
 
-  /** Unit after the line count. */
+  /**
+   * Unit after the line count.
+   * @default 'lines'
+   */
   readonly linesLabel = input('lines');
 
-  /** Accessible name of the log region. */
+  /**
+   * Accessible name of the log region.
+   * @default 'Log output'
+   */
   readonly outputAriaLabel = input('Log output');
 
-  /** Label of the jump-to-bottom button. */
+  /**
+   * Label of the jump-to-bottom button.
+   * @default 'Jump to bottom'
+   */
   readonly jumpToBottomLabel = input('Jump to bottom');
 
   /** Emitted when a line is clicked (or activated with Enter/Space) */

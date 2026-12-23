@@ -113,9 +113,9 @@ describe('TargetBarComponent (3.65)', () => {
   it('tones: the lighter part takes the tone of the solid one unless it has its own', () => {
     const { host, fixture } = render({ value: 1, forecast: 2, tone: 'success' });
     expect(host.querySelector('.lc-target-bar__forecast')?.classList).toContain('lc-target-bar__tone--success');
-    fixture.componentRef.setInput('forecastTone', 'error');
+    fixture.componentRef.setInput('forecastTone', 'danger');
     fixture.detectChanges();
-    expect(host.querySelector('.lc-target-bar__forecast')?.classList).toContain('lc-target-bar__tone--error');
+    expect(host.querySelector('.lc-target-bar__forecast')?.classList).toContain('lc-target-bar__tone--danger');
     expect(host.querySelector('.lc-target-bar__value')?.classList).toContain('lc-target-bar__tone--success');
   });
 

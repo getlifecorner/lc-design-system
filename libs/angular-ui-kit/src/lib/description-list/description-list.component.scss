@@ -15,26 +15,25 @@ $_share: 1000000;
   &__row {
     display: flex;
     align-items: baseline;
-    gap: var(--spacing-2);
+    gap: var(--lc-space-2);
 
     &--clickable {
-      // The containing block of the row's button (F-17).
+      // The containing block of the row's button.
       position: relative;
       cursor: pointer;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
 
       &:hover {
-        background: var(--color-surface-hover);
+        background: var(--lc-hover);
       }
     }
   }
 
-  // The row's native button (F-17): the last child of the `dd`, stretched
+  // The row's native button: the last child of the `dd`, stretched
   // over the row's padding box, so the `dl` keeps its term and value pairs
   // (a `role="button"` row made them presentational). It takes no pointer
   // events: a click lands on the row as before, and text and links stay
-  // selectable and clickable. Its 2 px ring sits outside the row (BA-10):
-  // 4.17:1 light, 7.57:1 dark on the card, also on a hovered row.
+  // selectable and clickable. Its 2 px ring sits outside the row.
   &__action {
     position: absolute;
     inset: 0;
@@ -42,18 +41,18 @@ $_share: 1000000;
     padding: 0;
     border: 0;
     background: none;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
     pointer-events: none;
 
     @include mix.focus-ring;
   }
 
   &__term {
-    // No browser margin: the row gap is the only space (BA-8).
+    // No browser margin: the row gap is the only space.
     margin: 0;
     flex-shrink: 0;
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-medium);
+    color: var(--lc-ink-2);
+    font-weight: var(--lc-font-weight-medium);
   }
 
   // The leader fills the gap between term and value. It only shows a visible
@@ -62,42 +61,42 @@ $_share: 1000000;
   &__leader {
     flex: 1 1 auto;
     align-self: center;
-    min-width: var(--spacing-4);
+    min-width: var(--lc-space-4);
   }
 
   // The value may shrink and wraps long unbroken values (an e-mail address,
-  // an IBAN) instead of overflowing the row (3.3, AC-10). In the rows layout
-  // term and value share a row that is too narrow (3.26, see below).
+  // a long reference number) instead of overflowing the row (3.3). In the rows
+  // layout term and value share a row that is too narrow (3.26, see below).
   &__value {
-    // No browser dd margin (40 px inline start): the row gap is the only space (BA-8).
+    // No browser dd margin (40 px inline start): the row gap is the only space.
     margin: 0;
     flex: 0 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
     text-align: right;
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-medium);
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-medium);
     font-variant-numeric: tabular-nums;
 
     &--muted {
-      color: var(--color-text-tertiary);
-      font-weight: var(--font-weight-normal);
+      color: var(--lc-ink-3);
+      font-weight: var(--lc-font-weight-normal);
     }
 
     &--strong {
-      color: var(--color-text-primary);
-      font-weight: var(--font-weight-semibold);
+      color: var(--lc-ink);
+      font-weight: var(--lc-font-weight-semibold);
     }
 
-    // Primary ink, not the primary fill (BA-10): primary-500 measured 4.37:1
-    // on the light canvas and 3.96:1 on a hovered row.
+    // Primary ink, not the primary fill: the mark ink, rated in the role matrix
+    // on the canvas and on a hovered row.
     &--primary {
-      color: var(--color-on-primary-subtle);
-      font-weight: var(--font-weight-semibold);
+      color: var(--lc-on-selected);
+      font-weight: var(--lc-font-weight-semibold);
     }
 
     &--mono {
-      font-family: var(--font-family-mono);
+      font-family: var(--lc-font-mono);
       font-variant-numeric: normal;
     }
   }
@@ -105,30 +104,30 @@ $_share: 1000000;
   // Muted qualifier appended after the value (same line, wraps if needed).
   &__value-suffix {
     margin-left: 0.375rem;
-    color: var(--color-text-tertiary);
-    font-weight: var(--font-weight-normal);
+    color: var(--lc-ink-3);
+    font-weight: var(--lc-font-weight-normal);
   }
 
-  // The kit's link ink (BA-10): primary-500 measured 4.37:1 in light.
+  // The kit's link ink: the mark ink.
   &__link {
-    color: var(--color-link);
+    color: var(--lc-mark);
     text-decoration: none;
 
     &:hover {
-      color: var(--color-link-hover);
+      color: var(--lc-mark-hover);
       text-decoration: underline;
     }
 
-    // Request 042 (F-18): only the browser ring showed (2.29:1 in dark).
+    // Only the browser ring showed (2.29:1 in dark).
     @include mix.focus-ring;
   }
 
   // ── rows layout (default) ──────────────────────────────────────────────────
   &--rows &__row {
-    padding-block: var(--spacing-2);
+    padding-block: var(--lc-space-2);
   }
 
-  // A row that is too narrow is shared (3.26, request 041): term and value
+  // A row that is too narrow is shared (3.26): term and value
   // both grow from 0 to their max-content with equal weight, so each keeps its
   // width up to half of the free width (row − 2 gaps − 16 px leader) and the
   // longer one wraps in the rest. A short value ("10", "1.234,56 €") no longer
@@ -150,7 +149,7 @@ $_share: 1000000;
   // matches the historic look; `divider` is a subtle dashed line; `none` off.
   &--rows.lc-dl--sep-line &__row,
   &--rows.lc-dl--sep-divider &__row {
-    border-bottom: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--lc-divider);
 
     &:last-child {
       border-bottom: 0;
@@ -162,7 +161,7 @@ $_share: 1000000;
   }
 
   &--leaders &__leader {
-    border-bottom: 1px dotted var(--color-border-strong);
+    border-bottom: 1px dotted var(--lc-field-line);
     transform: translateY(-0.15em);
 
     // The dots sit in the middle of the first line, where the value is (rows
@@ -178,8 +177,8 @@ $_share: 1000000;
   &--stacked &__row {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--spacing-1);
-    padding-block: var(--spacing-2);
+    gap: var(--lc-space-1);
+    padding-block: var(--lc-space-2);
   }
 
   &--stacked &__leader {
@@ -192,30 +191,30 @@ $_share: 1000000;
 
   // ── size ───────────────────────────────────────────────────────────────────
   &--sm {
-    font-size: var(--font-size-xs);
+    font-size: var(--lc-font-size-xs);
   }
 
   &--sm &__row {
-    padding-block: var(--spacing-1);
+    padding-block: var(--lc-space-1);
   }
 
   &--md {
-    font-size: var(--font-size-sm);
+    font-size: var(--lc-font-size-sm);
   }
 }
 
-// ── clickable row target (BA-10) ────────────────────────────────────────────
+// ── clickable row target ────────────────────────────────────────────
 // A clickable row in the rows layout is at least 44 px tall: the padding grows
-// until one line plus both paddings reach --size-min-touch-height (md 38 → 45,
+// until one line plus both paddings reach --lc-touch (md 38 → 45,
 // sm 27 → 45). Non-clickable rows and the stacked layout (62 / 48) keep their
 // padding. 0,3,0 and 0,4,0 beat `.lc-dl--sm .lc-dl__row`. Without `lh`
 // support the declaration drops and the row keeps its old padding.
 .lc-dl--rows .lc-dl__row.lc-dl__row--clickable {
-  padding-block: max(var(--spacing-2), calc((var(--size-min-touch-height) - 1lh) / 2));
+  padding-block: max(var(--lc-space-2), calc((var(--lc-touch) - 1lh) / 2));
 }
 
 .lc-dl--rows.lc-dl--sm .lc-dl__row.lc-dl__row--clickable {
-  padding-block: max(var(--spacing-1), calc((var(--size-min-touch-height) - 1lh) / 2));
+  padding-block: max(var(--lc-space-1), calc((var(--lc-touch) - 1lh) / 2));
 }
 
 // Forced colours keep the outline but force its colour to the system's
@@ -226,14 +225,14 @@ $_share: 1000000;
   }
 }
 
-// The value links' ring too (request 042).
+// The value links' ring too.
 @media (forced-colors: active) {
   .lc-dl__link:focus-visible {
     outline-color: Highlight;
   }
 }
 
-// ── badge value (3.36, request 056, quellen row 2) ──────────────────────────
+// ── badge value (3.36) ──────────────────────────
 // The badge's block margins take its box (24 px, sm list 20 px) down to the
 // value's line, so a badge row is 38.5 px (md), not 41. Another value stands
 // 6 px before it.
@@ -246,7 +245,7 @@ lc-badge.lc-dl__badge {
   margin-block: calc((1lh - 1.25rem) / 2);
 }
 
-// 3.54 (request 075, F-1, D-7): the 6 px between a value and its badge are a
+// 3.54: the 6 px between a value and its badge are a
 // collapsible space (0 px glyph + 6 px word spacing) in an empty span before
 // the badge, no longer the badge's margin (3.36). A space hangs at the end of
 // the value's line, so a badge that wraps starts flush with the value's lines
@@ -255,10 +254,10 @@ lc-badge.lc-dl__badge {
 .lc-dl__badge-space::before {
   content: ' ';
   font-size: 0;
-  word-spacing: var(--spacing-1-5);
+  word-spacing: var(--lc-space-1-5);
 }
 
-// 3.54 (request 075, D-6): with an icon first, the badge's baseline is the
+// 3.54: with an icon first, the badge's baseline is the
 // icon box's bottom, 2 px below the word's, so the badge would rise in the
 // line and grow the row. Its margin box is 1lh: aligned to the line's top it
 // fills the line, and the word sits on the value's baseline.
@@ -266,32 +265,32 @@ lc-badge.lc-dl__badge {
   vertical-align: top;
 }
 
-// ── total item (3.36, request 056, app-shell row 2) ─────────────────────────
-// A ledger sum: a rule above and a double rule below in --color-field-border,
+// ── total item (3.36) ─────────────────────────
+// A ledger sum: a rule above and a double rule below in --lc-field-line,
 // the only border token with 3:1 on every surface (4.39 light, 5.56 dark;
-// --color-border-strong 1.45 / 1.85). In the rows layout with a row separator
+// --lc-field-line 1.45 / 1.85). In the rows layout with a row separator
 // the rule above sits on the previous row's line (−1 px), and the double rule
 // also ends a last row. The value is `strong` (emphasis ignored), the term
 // semibold in the primary ink.
 .lc-dl .lc-dl__row--total {
-  border-top: 1px solid var(--color-field-border);
-  border-bottom: 3px double var(--color-field-border);
+  border-top: 1px solid var(--lc-field-line);
+  border-bottom: 3px double var(--lc-field-line);
 }
 
 .lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--total,
 .lc-dl--rows.lc-dl--sep-divider .lc-dl__row.lc-dl__row--total {
   margin-top: -1px;
-  border-bottom: 3px double var(--color-field-border);
+  border-bottom: 3px double var(--lc-field-line);
 }
 
 .lc-dl__row--total .lc-dl__term {
   // The containing block of the hidden prefix.
   position: relative;
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
+  color: var(--lc-ink);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
-// 3.48 (request 068, backlog 066-n1): a clickable total row has rounded
+// 3.48: a clickable total row has rounded
 // corners (its hover fill and ring), and its border rules bent at them. The
 // rules are pseudo-elements instead, straight from the row's start to its end
 // at the same place: margins keep the borders' room (1 px above, 3 px below;
@@ -320,16 +319,16 @@ lc-badge.lc-dl__badge {
 
 .lc-dl__row--total.lc-dl__row--clickable::before {
   top: -1px;
-  border-top: 1px solid var(--color-field-border);
+  border-top: 1px solid var(--lc-field-line);
 }
 
 .lc-dl__row--total.lc-dl__row--clickable::after {
   bottom: -3px;
   height: 3px;
-  border-block: 1px solid var(--color-field-border);
+  border-block: 1px solid var(--lc-field-line);
 }
 
-// 3.49 (request 069, AC-5, backlog 068-n2, design D-4): the separator of a
+// 3.49: the separator of a
 // clickable row bent at its rounded corners too. A non-total row that is not
 // the last draws it as a pseudo-element border, straight across the row at
 // the old place; the 1 px margin keeps its room. (0,5,0) beats the separator
@@ -346,7 +345,7 @@ lc-badge.lc-dl__badge {
   position: absolute;
   inset-inline: 0;
   bottom: -1px;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--lc-divider);
   pointer-events: none;
 }
 
@@ -367,8 +366,7 @@ lc-badge.lc-dl__badge {
   border: 0;
 }
 
-// ── term lines (3.60, request 083, finance-intelligence datenlandkarte-build
-// row 1, D-10) ───────────────────────────────────────────────────────────────
+// ── term lines ───────────────────────────────────────────────────────────────
 // Muted lines under the term, inside the dt: 12/16 at 400 in the tertiary ink
 // (5.84:1 light / 7.31:1 dark on the page; also in `sm`, where the term is
 // 12 px: weight and colour mark it). Blocks, so the row's first baseline stays
@@ -376,14 +374,14 @@ lc-badge.lc-dl__badge {
 // Before the icon rules, which carry no colour.
 .lc-dl__term .lc-dl__term-line {
   display: block;
-  margin-top: var(--spacing-0-5);
-  font-size: var(--font-size-xs);
+  margin-top: var(--lc-space-0-5);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-tertiary);
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-ink-3);
 }
 
-// ── value lines of a total (3.53, request 074, investitionen-prove row 1) ───
+// ── value lines of a total (3.53) ───
 // One block per line („Plan 395.000,00 €“), aligned as the value; it breaks
 // only between its small muted term and its amount (which keeps the total's
 // 600 and tabular figures). Before the icon rules, which carry no colour.
@@ -393,9 +391,9 @@ lc-badge.lc-dl__badge {
 }
 
 .lc-dl__row--total .lc-dl__line-term {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-ink-2);
   white-space: nowrap;
 }
 
@@ -403,50 +401,28 @@ lc-badge.lc-dl__badge {
   white-space: nowrap;
 }
 
-// ── status tone (3.53, request 074, designsprache-2 row 5) ──────────────────
-// The value in the tone's text ink at 600 (4.5:1 or more on the surfaces in
-// both themes, design 074 §5; `run` takes the link ink, primary-500 measured
-// 4.37 in light). A link keeps its ink and a suffix its muted look (their own
-// rules); the dot takes the status-dot's tone ink.
-.lc-dl__icon-row--done,
-.lc-dl__icon-row--wait,
-.lc-dl__icon-row--blocked,
-.lc-dl__icon-row--open,
-.lc-dl__icon-row--run {
-  font-weight: var(--font-weight-semibold);
+// ── status tone ─────────────────────────────────────────────────────────────
+// The value in the tone's ink at 600; `high` and `medium` are dots only, so their
+// text stays in the ink. A link keeps its ink and a suffix its
+// muted look (their own rules); the dot takes the status dot's tone.
+@each $tone, $ink in (neutral: --lc-ink-3, primary: --lc-mark, success: --lc-tone-success, warning: --lc-tone-warning, danger: --lc-tone-danger, info: --lc-tone-info, pending: --lc-tone-pending, high: --lc-ink, medium: --lc-ink) {
+  .lc-dl__icon-row--#{$tone} {
+    color: var(#{$ink});
+    font-weight: var(--lc-font-weight-semibold);
+  }
 }
 
-.lc-dl__icon-row--done {
-  color: var(--color-text-success);
-}
-
-.lc-dl__icon-row--wait {
-  color: var(--color-text-warning);
-}
-
-.lc-dl__icon-row--blocked {
-  color: var(--color-text-error);
-}
-
-.lc-dl__icon-row--open {
-  color: var(--color-text-tertiary);
-}
-
-.lc-dl__icon-row--run {
-  color: var(--color-link);
-}
-
-// ── item icon (3.46, request 066, kosten row 3) ─────────────────────────────
+// ── item icon (3.46) ─────────────────────────────
 // The icon is 1em square (md 14, sm 12 px) in the value's ink, centred on the
 // first line box, 4 px before the value, and never alone on a line. `stacked`
-// (D-1): icon and value share one inline-flex row, so the left-aligned lines
+// Stacked: icon and value share one inline-flex row, so the left-aligned lines
 // hang after the icon. The text sets the baseline, so term and value keep one
 // baseline and the row its height. Before the 3.37 separator, which stays
 // right before the narrow-row rules.
 .lc-dl__icon-row {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--spacing-1);
+  gap: var(--lc-space-1);
   max-width: 100%;
   vertical-align: top;
 }
@@ -462,7 +438,7 @@ lc-icon.lc-dl__icon {
   min-width: 0;
 }
 
-// `rows` (D-6): the value's lines stay right-aligned, so a flex row would
+// `rows`: the value's lines stay right-aligned, so a flex row would
 // leave the icon at the start of a box that fills the row, far from line 1.
 // An inline `nowrap` row glues the icon 4 px before line 1's first glyph; the
 // text inside wraps (and breaks long words) as before.
@@ -478,41 +454,41 @@ lc-icon.lc-dl__icon {
 
 .lc-dl--rows lc-icon.lc-dl__icon {
   vertical-align: top;
-  margin-inline-end: var(--spacing-1);
+  margin-inline-end: var(--lc-space-1);
 }
 
-// `rows` (D-7): the icon and its gap count toward the value's share, so the
+// `rows`: the icon and its gap count toward the value's share, so the
 // text keeps the 3.39 6em: min(100%, 6em) + 1em + 4 px. (0,4,0) beats the
 // basis below without moving after it.
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--icon {
-  flex-basis: min(100%, calc(7em + var(--spacing-1)));
+  flex-basis: min(100%, calc(7em + var(--lc-space-1)));
 }
 
-// 3.53 (request 074): the 8 px status dot of `statusTone`, centred on the
+// 3.53: the 8 px status dot of `statusTone`, centred on the
 // value's first line box, 8 px before its first glyph (`rows`: the inline
 // row has no gap; `stacked`: 4 px margin + the row's 4 px gap).
 lc-status-dot.lc-dl__icon-dot {
   flex-shrink: 0;
   height: 1lh;
-  margin-inline-end: var(--spacing-2);
+  margin-inline-end: var(--lc-space-2);
   vertical-align: top;
 }
 
 .lc-dl--stacked lc-status-dot.lc-dl__icon-dot {
   align-self: flex-start;
-  margin-inline-end: var(--spacing-1);
+  margin-inline-end: var(--lc-space-1);
 }
 
-// 3.53 (request 074): `rows`: a total's value lines keep their widest line
+// 3.53: `rows`: a total's value lines keep their widest line
 // as the value's basis, so a row that can't hold the term and the lines side
 // by side lets the term wrap or moves the lines onto their own line,
-// end-aligned (3.39 D-8), instead of breaking „Plan“ from its amount.
+// end-aligned (3.39), instead of breaking „Plan“ from its amount.
 // (0,4,0) beats the narrow-row basis below without moving after it.
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--lines {
   flex-basis: max-content;
 }
 
-// ── external link (3.49, request 069, vertraege row 1, D-2/D-3) ─────────────
+// ── external link (3.49) ─────────────
 // After the value's last glyph, with no break before it: a nowrap glue holds
 // the 0 px space, the hidden hint (its containing block stays in the dd) and
 // the 1em icon in the link's ink, 4 px after the word, on its line box. The
@@ -527,25 +503,25 @@ lc-icon.lc-dl__external-icon {
   --lc-icon-size: 1em;
   height: 1lh;
   vertical-align: top;
-  margin-inline-start: var(--spacing-1);
+  margin-inline-start: var(--lc-space-1);
 }
 
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--external {
-  flex-basis: min(100%, calc(7em + var(--spacing-1)));
+  flex-basis: min(100%, calc(7em + var(--lc-space-1)));
 }
 
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--icon.lc-dl__value--external {
-  flex-basis: min(100%, calc(8em + 2 * var(--spacing-1)));
+  flex-basis: min(100%, calc(8em + 2 * var(--lc-space-1)));
 }
 
-// ── word breaks (3.37, request 057, regeln row 1, D-4) ──────────────────────
+// ── word breaks (3.37) ──────────────────────
 // A space between a link or a time and its suffix, for the text only: 0 px
 // wide, so the suffix keeps its 6 px margin as its only gap.
 .lc-dl__sep {
   font-size: 0;
 }
 
-// ── narrow rows (3.39, request 059, D-8, AC-18) ─────────────────────────────
+// ── narrow rows (3.39) ─────────────────────────────
 // A rows-layout row wraps its value onto its own line, right-aligned, when
 // term and value can't each keep min(100%, 6em) (or their whole text, as
 // `max-width: max-content` clamps the basis) beside each other: „214.300,00 €“

@@ -4,8 +4,9 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ComboboxComponent, type ComboboxOption, type ComboboxValue } from './combobox.component';
 
 /**
- * 3.29 (request 046, regeln row 2): `lc-combobox` `[(selectedValue)]`, the
- * two-way `value` of the chosen option (design 046 D-2, AC-8 … AC-12).
+ * `lc-combobox` `[(value)]` (since 4.0): the value is the `value` string of the
+ * chosen option; a page write shows its label and emits nothing; a user choice
+ * emits `valueChange` and `optionSelected`.
  */
 const MONTHS: ComboboxOption[] = ['Juli', 'August', 'September'].map((name, i) => ({
   value: `2026-0${7 + i}`,
@@ -27,9 +28,9 @@ const option = (label: string): HTMLElement | undefined =>
       label="Gilt ab"
       [options]="options()"
       [multiple]="multiple()"
-      [(selectedValue)]="month"
-      (valueChange)="values.push($event)"
-      (selectedValueChange)="months.push($event)"
+      [(value)]="month"
+      (optionSelected)="values.push($event)"
+      (valueChange)="months.push($event)"
     />
   `,
 })
@@ -37,7 +38,7 @@ class TwoWayHost {
   readonly options = signal<ComboboxOption[]>(MONTHS);
   readonly multiple = signal(false);
   readonly month = signal<string | null>('2026-07');
-  readonly values: ComboboxValue[] = [];
+  readonly values: ComboboxOption[] = [];
   readonly months: (string | null)[] = [];
 }
 
@@ -52,7 +53,7 @@ class FormHost {
   readonly control = new FormControl<ComboboxValue>(null);
 }
 
-describe('lc-combobox selectedValue (3.29, regeln row 2)', () => {
+describe('lc-combobox value model (3.29, 4.0)', () => {
   let fixture: ComponentFixture<TwoWayHost>;
   let host: TwoWayHost;
   const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
@@ -120,7 +121,7 @@ describe('lc-combobox selectedValue (3.29, regeln row 2)', () => {
     expect(host.months).toEqual([]);
   });
 
-  it('emits a user choice through selectedValueChange and the unchanged valueChange; [(…)] writes back (AC-9, AC-10)', () => {
+  it('emits a user choice through valueChange and optionSelected; [(value)] writes back (AC-9, AC-10)', () => {
     create();
     pick('Aug', 'August 2026');
     expect(host.values).toEqual([MONTHS[1]]);
@@ -129,11 +130,11 @@ describe('lc-combobox selectedValue (3.29, regeln row 2)', () => {
     expect(input().value).toBe('August 2026');
   });
 
-  it('emits null for a clear by the user, next to valueChange(null) (AC-9, AC-10)', () => {
+  it('emits null for a clear by the user through valueChange, and no optionSelected (AC-9, AC-10)', () => {
     create();
     (fixture.nativeElement.querySelector('.lc-combobox__clear') as HTMLButtonElement).click();
     detect();
-    expect(host.values).toEqual([null]);
+    expect(host.values).toEqual([]);
     expect(host.months).toEqual([null]);
     expect(host.month()).toBeNull();
     expect(input().value).toBe('');
@@ -148,16 +149,17 @@ describe('lc-combobox selectedValue (3.29, regeln row 2)', () => {
     expect(host.months).toEqual(['2026-09']);
   });
 
-  it('is ignored with multiple, with a dev warning (D-2)', () => {
+  it('warns in dev mode when a page writes option objects instead of values', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    create({ multiple: true });
-    expect(fixture.nativeElement.querySelectorAll('lc-chip')).toHaveLength(0);
-    expect(warn).toHaveBeenCalledWith('[lc-combobox] selectedValue is ignored with multiple');
+    create();
+    host.month.set(MONTHS[0] as unknown as string);
+    detect();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('`value` holds option objects'));
     warn.mockRestore();
   });
 });
 
-describe('lc-combobox without selectedValue: unchanged (3.29, AC-10, AC-11)', () => {
+describe('lc-combobox with a forms binding only (3.29, AC-10, AC-11)', () => {
   it('starts empty and leaves the forms binding alone, also when the options change', () => {
     TestBed.configureTestingModule({ imports: [FormHost] });
     const fixture = TestBed.createComponent(FormHost);
@@ -165,14 +167,14 @@ describe('lc-combobox without selectedValue: unchanged (3.29, AC-10, AC-11)', ()
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input.value).toBe('');
 
-    fixture.componentInstance.control.setValue(MONTHS[2]);
+    fixture.componentInstance.control.setValue(MONTHS[2].value);
     fixture.detectChanges();
     expect(input.value).toBe('September 2026');
 
     fixture.componentInstance.options.set([...MONTHS]);
     fixture.detectChanges();
     expect(input.value).toBe('September 2026');
-    expect(fixture.componentInstance.control.value).toBe(MONTHS[2]);
+    expect(fixture.componentInstance.control.value).toBe(MONTHS[2].value);
 
     fixture.componentInstance.control.setValue(null);
     fixture.componentInstance.options.set(MONTHS.slice(0, 2));
@@ -181,11 +183,11 @@ describe('lc-combobox without selectedValue: unchanged (3.29, AC-10, AC-11)', ()
     expect(fixture.componentInstance.control.value).toBeNull();
   });
 
-  it('defaults selectedValue to null', () => {
+  it('defaults value to null', () => {
     TestBed.configureTestingModule({ imports: [ComboboxComponent] });
     const fixture = TestBed.createComponent(ComboboxComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.selectedValue()).toBeNull();
+    expect(fixture.componentInstance.value()).toBeNull();
     expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).value).toBe('');
   });
 });

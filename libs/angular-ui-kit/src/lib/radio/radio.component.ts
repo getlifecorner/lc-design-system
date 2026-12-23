@@ -3,22 +3,18 @@ import {
   input,
   model,
   output,
-  signal,
   computed,
   effect,
   untracked,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   DestroyRef,
   ElementRef,
   Injectable,
   inject,
+  isDevMode,
   viewChild,
-  OnInit,
-  OnDestroy,
 } from '@angular/core';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { NgControl } from '@angular/forms';
 import { RADIO_GROUP } from './radio-group.token';
 
 export type RadioSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -73,18 +69,21 @@ export class RadioGroupRegistry {
  * - Validation error display with error message
  * - Help text support
  * - Full accessibility with ARIA attributes
- * - ControlValueAccessor integration for reactive forms
+ * - In a form the control belongs on the `lc-radio-group`, not on a radio (since
+ *   4.0): `[formField]`, `[formControl]`, `[(ngModel)]`
  * - Inside an `lc-radio-group`: name, selection, required, disabled and the
  *   invalid state come from the group (since 3.3)
  * - Size `lg` rows are 44 px high (touch target)
  *
  * @example
  * ```html
- * <lc-radio label="Option A" value="a" name="group1" />
- * <lc-radio label="Option B" value="b" name="group1" />
+ * <lc-radio-group legend="Delivery" [(value)]="delivery">
+ *   <lc-radio label="Standard" value="standard" />
+ *   <lc-radio label="Express" value="express" />
+ * </lc-radio-group>
  * ```
  */
-export class RadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
+export class RadioComponent {
   // Inputs
   readonly id = input<string>(`lc-radio-${nextUniqueId++}`);
   readonly label = input<string>('');
@@ -103,21 +102,18 @@ export class RadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
   /**
    * Checked state (two-way bindable). Emits `checkedChange` whenever it
    * changes: on user selection, when a sibling of the same group is selected,
-   * and when a bound form control writes a value.
+   * and when the group's value changes.
    */
   readonly checked = model<boolean>(false);
 
   // Outputs
   readonly valueChange = output<string>();
 
-  /** Disabled state pushed by a form control (`setDisabledState`). */
-  private readonly formDisabled = signal(false);
-
   /** The `lc-radio-group` around this radio, if any. */
   private readonly group = inject(RADIO_GROUP, { optional: true });
 
-  /** Effective disabled state: `disabled` input OR form control OR group disabled. */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || !!this.group?.groupDisabled());
+  /** Effective disabled state: `disabled` input OR group disabled. */
+  readonly isDisabled = computed(() => this.disabled() || !!this.group?.groupDisabled());
 
   /** The rendered `name`: the group's inside an `lc-radio-group`, else `name`. */
   readonly effectiveName = computed(() => this.group?.groupName() || this.name());
@@ -168,25 +164,15 @@ export class RadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
   });
 
   // Private fields
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly registry = inject(RadioGroupRegistry);
   private readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('radioInput');
-  /**
-   * Last value written by a bound form control; `null` until a form has
-   * written once, so `[checked]` bindings on unbound radios are left alone.
-   */
-  private readonly formValue = signal<string | null>(null);
-  private valueChangeSub?: Subscription;
-
-  // Control Value Accessor callbacks
-  private onChange: (value: string) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
 
   constructor() {
-    // Prevent circular dependency by not providing NG_VALUE_ACCESSOR here
-    if (this.ngControl) {
-      this.ngControl.valueAccessor = this;
+    // A form would write the group's value into this radio's own `value`.
+    if (isDevMode() && inject(NgControl, { optional: true, self: true })) {
+      throw new Error(
+        '[lc-radio] Bind [formField], [formControl], formControlName or [(ngModel)] to the lc-radio-group around the radios, not to an lc-radio (since 4.0).',
+      );
     }
 
     this.registry.add(this);
@@ -201,57 +187,11 @@ export class RadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
         untracked(() => this.checked.set(selected !== '' && v !== '' && selected === v));
       });
     }
-
-    // A form-bound radio is checked exactly when the form value equals its own value.
-    effect(() => {
-      const fv = this.formValue();
-      const v = this.value();
-      if (fv === null) return;
-      untracked(() => this.checked.set(fv !== '' && v !== '' && fv === v));
-    });
-  }
-
-  ngOnInit(): void {
-    // Subscribe to form control value changes
-    if (this.ngControl?.control) {
-      this.valueChangeSub = this.ngControl.control.valueChanges.subscribe((value: string) => {
-        this.formValue.set(value || '');
-        this.cdr.markForCheck();
-      });
-      // Set initial value
-      const initialValue = this.ngControl.control.value as string;
-      if (initialValue) {
-        this.formValue.set(initialValue);
-      }
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.valueChangeSub?.unsubscribe();
   }
 
   /** Native form owner of the radio input; scopes the radio group like the browser does. */
   formOwner(): HTMLFormElement | null {
     return this.inputEl()?.nativeElement.form ?? null;
-  }
-
-  // ControlValueAccessor implementation
-  writeValue(value: string | null): void {
-    // The `checked` model follows formValue via the effect above
-    this.formValue.set(value || '');
-    this.cdr.markForCheck();
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
   }
 
   // Event handlers
@@ -266,14 +206,10 @@ export class RadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
     this.checked.set(true);
     this.registry.select(this);
     this.group?.select(this.value());
-
-    // Notify the form control - it will call writeValue on all radios
-    this.onChange(this.value());
     this.valueChange.emit(this.value());
   }
 
-  public handleBlur(): void {
-    this.onTouched();
-    this.group?.touch();
+  public handleBlur(event: Event): void {
+    this.group?.optionBlurred(event);
   }
 }

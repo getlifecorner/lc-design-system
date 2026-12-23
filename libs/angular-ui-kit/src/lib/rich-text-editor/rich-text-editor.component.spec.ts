@@ -6,6 +6,12 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { RichTextEditorComponent } from './rich-text-editor.component';
 
+/** Writes a value the way a form does: the `value` model, then the view. */
+function writeValue(fixture: ComponentFixture<RichTextEditorComponent>, value: string | null) {
+  fixture.componentRef.setInput('value', value);
+  fixture.detectChanges();
+}
+
 @Component({
   standalone: true,
   imports: [RichTextEditorComponent, ReactiveFormsModule],
@@ -109,14 +115,14 @@ describe('RichTextEditorComponent', () => {
       expect(component.wordCount()).toBe(2);
     });
 
-    it('should emit contentChange on input', () => {
-      jest.spyOn(component.contentChange, 'emit');
+    it('should emit valueChange on input', () => {
+      const emitted = jest.fn(); component.value.subscribe(emitted);
       const textarea = fixture.debugElement.query(By.css('.lc-rich-text-editor__textarea'));
       textarea.nativeElement.value = 'Test content';
       textarea.nativeElement.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      expect(component.contentChange.emit).toHaveBeenCalledWith('Test content');
+      expect(emitted).toHaveBeenCalledWith('Test content');
     });
 
     it('should show word count', () => {
@@ -140,43 +146,43 @@ describe('RichTextEditorComponent', () => {
 
   describe('Markdown to HTML', () => {
     it('should convert headings', () => {
-      component.writeValue('# Title\n## Subtitle');
+      writeValue(fixture, '# Title\n## Subtitle');
       expect(component['renderedHtml']()).toContain('<h1>Title</h1>');
       expect(component['renderedHtml']()).toContain('<h2>Subtitle</h2>');
     });
 
     it('should convert bold text', () => {
-      component.writeValue('**bold**');
+      writeValue(fixture, '**bold**');
       expect(component['renderedHtml']()).toContain('<strong>bold</strong>');
     });
 
     it('should convert italic text', () => {
-      component.writeValue('*italic*');
+      writeValue(fixture, '*italic*');
       expect(component['renderedHtml']()).toContain('<em>italic</em>');
     });
 
     it('should convert inline code', () => {
-      component.writeValue('`code`');
+      writeValue(fixture, '`code`');
       expect(component['renderedHtml']()).toContain('<code>code</code>');
     });
 
     it('should convert links', () => {
-      component.writeValue('[link](http://example.com)');
+      writeValue(fixture, '[link](http://example.com)');
       expect(component['renderedHtml']()).toContain('<a href="http://example.com">link</a>');
     });
 
     it('should convert horizontal rules', () => {
-      component.writeValue('---');
+      writeValue(fixture, '---');
       expect(component['renderedHtml']()).toContain('<hr>');
     });
 
     it('should convert blockquotes', () => {
-      component.writeValue('> quote');
+      writeValue(fixture, '> quote');
       expect(component['renderedHtml']()).toContain('<blockquote>quote</blockquote>');
     });
 
     it('should convert strikethrough', () => {
-      component.writeValue('~~deleted~~');
+      writeValue(fixture, '~~deleted~~');
       expect(component['renderedHtml']()).toContain('<del>deleted</del>');
     });
   });
@@ -199,7 +205,7 @@ describe('RichTextEditorComponent', () => {
       );
 
     it('should show raw HTML in the markdown as text, not markup', () => {
-      component.writeValue('Hello <img src=x onerror="alert(1)"> <script>alert(2)</script>');
+      writeValue(fixture, 'Hello <img src=x onerror="alert(1)"> <script>alert(2)</script>');
       const root = dom(rendered());
       expect(root.querySelector('img')).toBeNull();
       expect(root.querySelector('script')).toBeNull();
@@ -208,7 +214,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should drop javascript: links but keep their text', () => {
-      component.writeValue('[click me](javascript:alert(1))');
+      writeValue(fixture, '[click me](javascript:alert(1))');
       const html = rendered();
       expect(html).not.toContain('javascript:');
       expect(html).not.toContain('<a');
@@ -221,7 +227,7 @@ describe('RichTextEditorComponent', () => {
       ['a leading control character', '\u0001javascript:alert(1)'],
       ['a tab before the colon', 'javascript\t:alert(1)'],
     ])('drops links and images whose javascript: contains %s', (_name, url) => {
-      component.writeValue(`[click me](${url}) ![plan](${url})`);
+      writeValue(fixture, `[click me](${url}) ![plan](${url})`);
       const root = dom(rendered());
       expect(root.querySelector('a, img')).toBeNull();
       expect(root.textContent).toContain('click me');
@@ -229,7 +235,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should keep http(s), mailto and relative links', () => {
-      component.writeValue('[a](https://example.com) [b](mailto:x@example.com) [c](/docs) [d](#top)');
+      writeValue(fixture, '[a](https://example.com) [b](mailto:x@example.com) [c](/docs) [d](#top)');
       const html = rendered();
       expect(html).toContain('href="https://example.com"');
       expect(html).toContain('href="mailto:x@example.com"');
@@ -238,7 +244,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should not let a quote in a URL break out of the attribute', () => {
-      component.writeValue('![x](x" onerror="alert(1))');
+      writeValue(fixture, '![x](x" onerror="alert(1))');
       const root = dom(rendered());
       const img = root.querySelector('img');
       // Either no image at all, or one whose only attributes are alt/src.
@@ -247,7 +253,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should never put unsanitised markup into the rich area', () => {
-      component.writeValue('<b onclick="alert(1)">x</b> <img src=x onerror=alert(1)>');
+      writeValue(fixture, '<b onclick="alert(1)">x</b> <img src=x onerror=alert(1)>');
       fixture.detectChanges();
       const rich = fixture.debugElement.query(By.css('.lc-rich-text-editor__rich')).nativeElement as HTMLElement;
       expect(rich.querySelector('img')).toBeNull();
@@ -256,7 +262,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should still support the underline markup the toolbar writes', () => {
-      component.writeValue('<u>under</u>');
+      writeValue(fixture, '<u>under</u>');
       expect(rendered()).toContain('<u>under</u>');
     });
   });
@@ -321,13 +327,13 @@ describe('RichTextEditorComponent', () => {
 
   describe('ControlValueAccessor', () => {
     it('should write value', () => {
-      component.writeValue('Hello World');
+      writeValue(fixture, 'Hello World');
       expect(component.wordCount()).toBe(2);
     });
 
     it('should register onChange', () => {
       const fn = jest.fn();
-      component.registerOnChange(fn);
+      component.value.subscribe(fn);
       // Switch to markdown mode to trigger input
       const mdBtn = fixture.debugElement.queryAll(By.css('.lc-rich-text-editor__mode-btn'))[1];
       mdBtn.nativeElement.click();
@@ -343,7 +349,7 @@ describe('RichTextEditorComponent', () => {
 
     it('should register onTouched', () => {
       const fn = jest.fn();
-      component.registerOnTouched(fn);
+      component.touch.subscribe(fn);
       // Switch to markdown mode
       const mdBtn = fixture.debugElement.queryAll(By.css('.lc-rich-text-editor__mode-btn'))[1];
       mdBtn.nativeElement.click();
@@ -376,7 +382,7 @@ describe('RichTextEditorComponent', () => {
       });
     });
 
-    // 3.65 (request 090): the mode buttons too; the active one keeps its state.
+    // 3.65: the mode buttons too; the active one keeps its state.
     it('should disable the mode buttons natively and keep aria-pressed', () => {
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
@@ -426,7 +432,7 @@ describe('RichTextEditorComponent', () => {
     });
   });
 
-  // 3.65 (request 090, AC-47): the toolbar's `image` action in the rich mode.
+  // 3.65: the toolbar's `image` action in the rich mode.
   describe('Image in the rich mode', () => {
     let asked: jest.SpyInstance;
     const changes: string[] = [];
@@ -441,8 +447,8 @@ describe('RichTextEditorComponent', () => {
       asked = jest.spyOn(window, 'prompt').mockReturnValue(null);
       changes.length = 0;
       fixture.componentRef.setInput('toolbar', { actions: ['image'] });
-      component.writeValue('Site plan');
-      component.registerOnChange((value: string) => changes.push(value));
+      writeValue(fixture, 'Site plan');
+      component.value.subscribe((value: string) => changes.push(value));
       fixture.detectChanges();
     });
     afterEach(() => {

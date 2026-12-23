@@ -158,7 +158,7 @@ describe('TableComponent bar column', () => {
     const rule = (selector: string) => css.slice(css.indexOf(`\n${selector} {`)).split('}')[0];
 
     it('the drawing gives way, the amount never', () => {
-      expect(rule('.lc-table__bar')).toContain('min-inline-size: var(--spacing-4);');
+      expect(rule('.lc-table__bar')).toContain('min-inline-size: var(--lc-space-4);');
       expect(rule('.lc-table__bar-text')).toContain('flex: 0 0 calc(var(--_lc-bar-text, 8) * 1ch);');
       expect(rule('.lc-table__bar-text')).toContain('min-inline-size: max-content;');
     });
@@ -166,7 +166,7 @@ describe('TableComponent bar column', () => {
     it('mirrors in RTL and uses system colours', () => {
       expect(rule('.lc-table__bar:dir(rtl)')).toContain('transform: scaleX(-1);');
       const block = css.slice(css.indexOf('.lc-table__bar-cell'));
-      expect(block).toMatch(/forced-colors: active[\s\S]*\.lc-table__bar-fill--error \{\s*color: Highlight;\s*fill: Highlight;/);
+      expect(block).toMatch(/forced-colors: active[\s\S]*\.lc-table__bar-fill--danger \{\s*color: Highlight;\s*fill: Highlight;/);
       expect(block).toMatch(/\.lc-table__bar-zero \{\s*fill: CanvasText;/);
     });
   });

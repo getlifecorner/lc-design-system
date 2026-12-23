@@ -1,4 +1,7 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, min, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import { NumberInputComponent } from './number-input.component';
 
@@ -80,7 +83,7 @@ Number input component with increment/decrement controls.
 - Non-numeric characters are rejected while typing; the value is clamped on blur
 - Helper text and error message linked via \`aria-describedby\`
 - Disabled state support
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Since 3.47: \`[showSteppers]="false"\` draws only the value box (a typed amount), same height
 
 **CSS hook (since 3.43):** \`--lc-number-input-value-width\`, on the element or any ancestor, sets the width of the value box between the steppers. Default: the size's width (\`xs\` 3rem, \`sm\` 3.5rem, \`md\` 4rem, \`lg\` 4.5rem). Size it for the longest value, e.g. \`calc(7ch + 0.5rem)\` for „1250,00“ or \`calc(20ch + 0.5rem)\` for a 20-digit id (the digits are tabular, so 1ch is one digit).
@@ -89,6 +92,33 @@ Number input component with increment/decrement controls.
     },
   },
 };
+
+/** A Signal Form (since 4.0): `[formField]` binds the number, the state and the errors. */
+@Component({
+  selector: 'lc-story-number-form',
+  imports: [NumberInputComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 320px">
+      <lc-number-input label="Quantity" [step]="1" [formField]="f.quantity" />
+      <p style="margin: 0">Saved quantity: {{ model().quantity ?? 'none' }}</p>
+    </div>`,
+})
+class NumberFormStoryComponent {
+  protected readonly model = signal<{ quantity: number | null }>({ quantity: null });
+  protected readonly f = form(this.model, (p) => {
+    required(p.quantity, { message: 'Enter a quantity.' });
+    min(p.quantity, 1, { message: 'At least one.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required, at least 1)',
+  decorators: [moduleMetadata({ imports: [NumberFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-number-form />' }),
+};
+
 
 export default meta;
 type Story = StoryObj<NumberInputComponent>;
@@ -165,7 +195,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the increment button is focused as Tab would focus it (in the story view). The steppers show the kit ring inside their edge, because the field clips: 2 px `--color-primary-500`, 2 px inset (4.17:1 light, 7.57:1 dark on the field), so it is clear which control has focus; the field keeps its own focus border. `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the increment button is focused as Tab would focus it (in the story view). The steppers show the kit ring inside their edge, because the field clips: 2 px `--lc-mark`, 2 px inset (6.30:1 light, 8.39:1 dark on the field), so it is clear which control has focus; the field keeps its own focus border. `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -233,7 +263,7 @@ export const Sizes: Story = {
 
 /** The model as the page would send it: a quoted string or `null`. */
 const showModel = (value: unknown) => JSON.stringify(value ?? null);
-const MODEL_STYLE = 'font-size: var(--typography-font-size-sm); color: var(--color-text-secondary); margin: 4px 0 0;';
+const MODEL_STYLE = 'font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); margin: 4px 0 0;';
 
 /** Since 3.43: the typed decimal as a string. */
 export const StringMode: Story = {
@@ -364,15 +394,15 @@ export const GermanGrouping: Story = {
       <div lang="de" style="display: grid; gap: 16px; max-width: 360px; --lc-number-input-value-width: calc(9ch + 0.5rem);">
         <div style="display: grid; gap: 4px;">
           <lc-number-input label="Betrag (de-DE)" locale="de-DE" suffix="€" suffixAriaLabel="Euro" [showSteppers]="false" [step]="0.01" [(ngModel)]="de" />
-          <code style="font-size: 12px; color: var(--color-text-secondary);">Modell: {{ de === null ? 'null' : de }}</code>
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Modell: {{ de === null ? 'null' : de }}</code>
         </div>
         <div lang="en" style="display: grid; gap: 4px;">
           <lc-number-input label="Amount (en-US)" locale="en-US" suffix="$" suffixAriaLabel="dollars" [showSteppers]="false" [step]="0.01" [ngModel]="1234.5" (ngModelChange)="en = $event" />
-          <code style="font-size: 12px; color: var(--color-text-secondary);">Model: {{ en === null ? '1234.5' : en }}</code>
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Model: {{ en === null ? '1234.5' : en }}</code>
         </div>
         <div style="display: grid; gap: 4px;">
           <lc-number-input label="Betrag als Text (de-DE)" locale="de-DE" valueType="string" suffix="€" suffixAriaLabel="Euro" [showSteppers]="false" [step]="0.01" [ngModel]="'2960.00'" (ngModelChange)="deString = $event" />
-          <code style="font-size: 12px; color: var(--color-text-secondary);">Modell: {{ deString === null ? '"2960.00"' : '"' + deString + '"' }}</code>
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Modell: {{ deString === null ? '"2960.00"' : '"' + deString + '"' }}</code>
         </div>
       </div>`,
   }),

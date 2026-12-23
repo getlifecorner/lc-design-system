@@ -9,8 +9,10 @@ import {
   viewChildren,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type ToggleOptionDot = 'warning' | 'error' | 'success';
+/** Tone of an option's dot. */
+export type ToggleOptionDot = Extract<Tone, 'warning' | 'danger' | 'success'>;
 
 export interface ToggleOption {
   readonly value: string;
@@ -56,33 +58,35 @@ export class ToggleGroupComponent {
   /** Available toggle options */
   options = input.required<readonly ToggleOption[]>();
 
-  /** Currently selected value (two-way binding) */
+    /**
+   * Value of the selected option (two-way bindable); empty selects nothing.
+   * @default ''
+   */
   selected = model<string>('');
 
-  /** Size variant */
+    /**
+   * Height and text size of the options.
+   * @default 'md'
+   */
   size = input<'sm' | 'md' | 'lg'>('md');
 
-  /** Accessible name of the group */
+    /**
+   * Accessible name of the radiogroup.
+   * @default undefined
+   */
   readonly ariaLabel = input<string>();
 
-  /** id(s) of external element(s) labelling the group (wins over `ariaLabel`) */
-  readonly ariaLabelledBy = input<string>();
-
-  /**
-   * Each option gets a hit area of at least 44 × 44 px (since 3.50,
-   * WCAG 2.5.5): a transparent extension above and below the option (lg 2, md
-   * 5.5, sm 9 px at 100 % text; keep that space clear of other controls), and
-   * an option narrower than 44 px grows to 44 px with its label centred.
-   * Height, padding, type and colours of `sm`/`md`/`lg` stay as they are.
-   * @default false
+    /**
+   * Id(s) of external element(s) that label the group (wins over `ariaLabel`).
+   * @default undefined
    */
-  readonly touchTarget = input<boolean>(false);
+  readonly ariaLabelledBy = input<string>();
 
   /** Emitted when selection changes */
   selectionChange = output<string>();
 
-  /** Computed size class (plus the touch-target modifier when on) */
-  sizeClass = computed(() => `lc-toggle-group--${this.size()}${this.touchTarget() ? ' lc-toggle-group--touch' : ''}`);
+  /** Computed size class */
+  sizeClass = computed(() => `lc-toggle-group--${this.size()}`);
 
   /**
    * Roving tabindex: the selected option is the group's single tab stop; when

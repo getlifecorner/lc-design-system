@@ -9,7 +9,7 @@
 .lc-month-grid__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -38,26 +38,26 @@
   flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: var(--lc-space-1);
   min-inline-size: 0;
   min-block-size: 44px;
   margin: 0;
   padding: 6px 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
 
   &:hover {
-    border-color: var(--color-field-border);
-    background-color: var(--color-surface-hover);
+    border-color: var(--lc-field-line);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -65,27 +65,27 @@
 .lc-month-grid__cell--missing,
 .lc-month-grid__cell--missing:hover {
   border-style: dashed;
-  border-color: var(--color-field-border);
+  border-color: var(--lc-field-line);
 }
 
 .lc-month-grid__month {
   max-inline-size: 100%;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-tight);
   overflow-wrap: break-word;
 }
 
 .lc-month-grid__cell--before .lc-month-grid__month,
 .lc-month-grid__cell--neutral .lc-month-grid__month {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .lc-month-grid__label {
   max-inline-size: 100%;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-tight);
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -100,13 +100,13 @@
   box-sizing: border-box;
 
   &--covered {
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-text-success);
+    border-radius: var(--lc-radius-full);
+    background-color: var(--lc-tone-success);
   }
 
   &--missing {
-    border: 2px solid var(--color-text-warning);
-    border-radius: var(--border-radius-full);
+    border: 2px solid var(--lc-tone-warning);
+    border-radius: var(--lc-radius-full);
   }
 
   &--before::before {
@@ -115,26 +115,26 @@
     inset-inline: 0;
     top: 4px;
     block-size: 2px;
-    background-color: var(--color-field-border);
+    background-color: var(--lc-field-line);
   }
 }
 
 .lc-month-grid__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-1) var(--spacing-4);
-  margin: var(--spacing-3) 0 0;
+  gap: var(--lc-space-1) var(--lc-space-4);
+  margin: var(--lc-space-3) 0 0;
   padding: 0;
   list-style: none;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-tight);
 }
 
 .lc-month-grid__legend-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-1-5);
+  gap: var(--lc-space-1-5);
 }
 
 // Read, not shown: the year and the state word complete the cell's name.

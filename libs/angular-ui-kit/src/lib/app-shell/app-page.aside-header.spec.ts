@@ -3,8 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AppPageComponent } from './app-page.component';
 
 /**
- * 3.63 (request 087 AC-37…AC-39, finance-intelligence fragen-2026-12-15 row
- * 19): with `asideFill` the column follows the shell header's visible bottom.
+ * 3.63 (AC-37…AC-39): with `asideFill` the column follows the shell header's visible bottom.
  * The page writes `max(0, header bottom)` on its host as
  * `--_lc-app-shell-header` (the pinned `--_aside-top` rule reads it), once per
  * frame on scroll and resize, from 1280 px, only inside a shell with a header

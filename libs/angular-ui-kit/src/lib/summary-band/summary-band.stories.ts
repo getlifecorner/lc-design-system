@@ -63,7 +63,7 @@ export const BudgetDe: Story = {
     template: `
       <lc-summary-band lang="de" [label]="label" [value]="value" [valueSize]="valueSize" [progress]="progress" [note]="note"
         [figures]="figures" [layout]="layout" [headingLevel]="headingLevel">
-        <span style="display: inline-flex; align-items: center; gap: 8px"><lc-status-dot tone="done" />Die Gartenpflege liegt 360 € unter dem Oktober.</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><lc-status-dot tone="success" />Die Gartenpflege liegt 360 € unter dem Oktober.</span>
       </lc-summary-band>`,
   }),
 };

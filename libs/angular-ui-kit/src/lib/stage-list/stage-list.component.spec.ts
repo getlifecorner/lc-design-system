@@ -110,7 +110,7 @@ describe('StageListComponent', () => {
     const rows = hostElement.querySelectorAll<HTMLElement>('.lc-stage-list__row');
 
     expect(rows[1].style.getPropertyValue('--lc-stage-color').trim())
-      .toBe('var(--lc-color-primary-500, var(--color-primary-500))');
+      .toBe('var(--lc-color-primary-500, var(--lc-mark))');
   });
 
   it('renders empty text when no stages exist', () => {

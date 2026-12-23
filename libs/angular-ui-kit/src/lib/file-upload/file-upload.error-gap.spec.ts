@@ -41,9 +41,9 @@ describe('lc-file-upload image field: no gap under an empty rejection line (3.50
   });
 
   it('CSS: the empty region takes back the 8 px column gap; the column gap and the region rule are unchanged', () => {
-    expect(rule('.file-upload-image__error:empty')).toBe('margin-block-start: calc(-1 * var(--spacing-2));');
-    expect(rule('.file-upload-image')).toBe('display: flex; flex-direction: column; gap: var(--spacing-2);');
-    expect(rule('.file-upload-image__error')).toBe('margin: 0; font-size: var(--font-size-xs); color: var(--color-text-error);');
+    expect(rule('.file-upload-image__error:empty')).toBe('margin-block-start: calc(-1 * var(--lc-space-2));');
+    expect(rule('.file-upload-image')).toBe('display: flex; flex-direction: column; gap: var(--lc-space-2);');
+    expect(rule('.file-upload-image__error')).toBe('margin: 0; font-size: var(--lc-font-size-xs); color: var(--lc-tone-danger);');
   });
 
   it('the forced-colours block is still the last one in the file', () => {

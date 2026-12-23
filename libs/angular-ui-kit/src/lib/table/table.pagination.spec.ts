@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { TableComponent, type TableColumn } from './table.component';
 
 /**
- * 3.19 (request 024, 021 review F1 and F2): `cellClass` typography wins over
+ * 3.19: `cellClass` typography wins over
  * the kit's cell defaults, `pageSizeLabel`, the page-size select without its
  * clear control, and the wrapping pager with 44 px tap areas.
  */
@@ -13,7 +13,7 @@ const columns: TableColumn[] = [{ key: 'name', label: 'Name' }];
 const data = Array.from({ length: 30 }, (_, i) => ({ name: `Row ${i + 1}` }));
 const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement | null;
 
-describe('TableComponent pagination (3.19, request 024)', () => {
+describe('TableComponent pagination (3.19)', () => {
   let fixture: ComponentFixture<TableComponent>;
   const el = () => fixture.nativeElement as HTMLElement;
   const text = (selector: string, root: ParentNode = el()) => root.querySelector(selector)?.textContent?.trim();
@@ -67,7 +67,7 @@ describe('TableComponent pagination (3.19, request 024)', () => {
     expect(trigger().getAttribute('tabindex')).toBe('0');
     expect(trigger().classList).toContain('lc-select--md');
     expect(text('.lc-select__value', trigger())).toBe('10 / page');
-    // 3.39 (request 059, D-5): the page-size select always has a value, so it
+    // 3.39: the page-size select always has a value, so it
     // renders no clear control (`clearable` false). Before, the control was in
     // the DOM, hidden by --lc-select-clear-display, and a click blanked the field.
     expect(el().querySelector('.lc-table-pagination__size .lc-select__clear')).toBeNull();
@@ -84,7 +84,7 @@ describe('TableComponent pagination (3.19, request 024)', () => {
     expect(trigger().classList).toContain(`lc-select--${expected}`);
   });
 
-  describe('AC-2: pageSizeLabel', () => {
+  describe('pageSizeLabel', () => {
     it("defaults to '/ page' in every option and the shown value", async () => {
       await render();
       expect(openOptions().map((o) => text('.lc-select__option-label', o))).toEqual([
@@ -112,7 +112,7 @@ describe('TableComponent pagination (3.19, request 024)', () => {
     });
   });
 
-  it('AC-3: choosing a size from the list still sets the page size', async () => {
+  it('choosing a size from the list still sets the page size', async () => {
     await render();
     const option = openOptions().find((o) => text('.lc-select__option-label', o) === '25 / page') as HTMLElement;
     option.click();
@@ -124,7 +124,7 @@ describe('TableComponent pagination (3.19, request 024)', () => {
   });
 });
 
-describe('TableComponent 3.19 styles (request 024)', () => {
+describe('TableComponent 3.19 styles', () => {
   const css = compile(resolve(__dirname, 'table.component.scss')).css;
   /** Every rule (selector list and declarations), at-rule bodies included. */
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
@@ -135,7 +135,7 @@ describe('TableComponent 3.19 styles (request 024)', () => {
     return found[0].body;
   };
 
-  describe('AC-1: body-cell typography has zero specificity', () => {
+  describe('body-cell typography has zero specificity', () => {
     it('every rule that sets a td colour or font size is a :where() rule', () => {
       const typography = rules.filter((r) => /(^|\s)(color|font-size):/.test(r.body));
       const onCells = typography.filter((r) =>
@@ -154,10 +154,10 @@ describe('TableComponent 3.19 styles (request 024)', () => {
 
     it('keeps the defaults of 3.18: 14 px text-primary, 12 px at sm, 16 px at lg, in that order', () => {
       const base = rule(':where(.lc-table tbody tr td)');
-      expect(base).toMatch(/font-size: var\(--typography-font-size-sm\);/);
-      expect(base).toMatch(/\scolor: var\(--color-text-primary\);/);
-      expect(rule(':where(.lc-table--sm tbody tr td)')).toMatch(/font-size: var\(--typography-font-size-xs\);/);
-      expect(rule(':where(.lc-table--lg tbody tr td)')).toMatch(/font-size: var\(--typography-font-size-base\);/);
+      expect(base).toMatch(/font-size: var\(--lc-font-size-sm\);/);
+      expect(base).toMatch(/\scolor: var\(--lc-ink\);/);
+      expect(rule(':where(.lc-table--sm tbody tr td)')).toMatch(/font-size: var\(--lc-font-size-xs\);/);
+      expect(rule(':where(.lc-table--lg tbody tr td)')).toMatch(/font-size: var\(--lc-font-size-base\);/);
       const order = ['base', 'sm', 'lg'].map((s) =>
         css.indexOf(s === 'base' ? ':where(.lc-table tbody' : `:where(.lc-table--${s} tbody`),
       );
@@ -167,9 +167,9 @@ describe('TableComponent 3.19 styles (request 024)', () => {
     });
 
     it('leaves the header cells as they were', () => {
-      expect(rule('.lc-table thead tr th')).toMatch(/font-size: var\(--typography-font-size-sm\);/);
-      expect(rule('.lc-table--sm thead tr th')).toMatch(/font-size: var\(--typography-font-size-xs\);/);
-      expect(rule('.lc-table--lg thead tr th')).toMatch(/font-size: var\(--typography-font-size-base\);/);
+      expect(rule('.lc-table thead tr th')).toMatch(/font-size: var\(--lc-font-size-sm\);/);
+      expect(rule('.lc-table--sm thead tr th')).toMatch(/font-size: var\(--lc-font-size-xs\);/);
+      expect(rule('.lc-table--lg thead tr th')).toMatch(/font-size: var\(--lc-font-size-base\);/);
     });
 
     it('drops the empty cell colour that never applied (it stays text-primary)', () => {
@@ -184,7 +184,7 @@ describe('TableComponent 3.19 styles (request 024)', () => {
     });
   });
 
-  describe('AC-3 to AC-5: the pager', () => {
+  describe('the pager', () => {
     it('hides the clear control of the page-size select through its public hook', () => {
       expect(rule('.lc-table-pagination__size')).toMatch(/--lc-select-clear-display: none;/);
     });
@@ -192,39 +192,39 @@ describe('TableComponent 3.19 styles (request 024)', () => {
     it('wraps the row and the controls, the controls at the end', () => {
       const row = rule('.lc-table-pagination');
       expect(row).toMatch(/flex-wrap: wrap;/);
-      expect(row).toMatch(/gap: var\(--spacing-2\) var\(--spacing-4\);/);
+      expect(row).toMatch(/gap: var\(--lc-space-2\) var\(--lc-space-4\);/);
       const controls = rule('.lc-table-pagination__controls');
       expect(controls).toMatch(/flex-wrap: wrap;/);
       expect(controls).toMatch(/justify-content: flex-end;/);
       expect(controls).toMatch(/margin-inline-start: auto;/);
-      expect(rule('.lc-table-pagination__pager')).toMatch(/display: flex;[\s\S]*gap: var\(--spacing-2\);/);
+      expect(rule('.lc-table-pagination__pager')).toMatch(/display: flex;[\s\S]*gap: var\(--lc-space-2\);/);
       expect(rule('.lc-table-pagination__pager')).not.toMatch(/flex-wrap/);
     });
 
     it('sizes prev/next like the select: 32 / 40 / 44 px', () => {
-      expect(rule('.lc-table-pagination')).toMatch(/--_lc-table-pagination-btn: var\(--size-interactive-md-height\);/);
-      expect(rule('.lc-table-pagination--sm')).toMatch(/--_lc-table-pagination-btn: var\(--size-interactive-sm-height\);/);
-      expect(rule('.lc-table-pagination--lg')).toMatch(/--_lc-table-pagination-btn: var\(--size-interactive-lg-height\);/);
+      expect(rule('.lc-table-pagination')).toMatch(/--_lc-table-pagination-btn: var\(--lc-control-height\);/);
+      expect(rule('.lc-table-pagination--sm')).toMatch(/--_lc-table-pagination-btn: var\(--lc-control-height-sm\);/);
+      expect(rule('.lc-table-pagination--lg')).toMatch(/--_lc-table-pagination-btn: var\(--lc-control-height-lg\);/);
       const btn = rule('.lc-table-pagination__btn');
       expect(btn).toMatch(/width: var\(--_lc-table-pagination-btn\);/);
       expect(btn).toMatch(/height: var\(--_lc-table-pagination-btn\);/);
       expect(btn).toMatch(/position: relative;/);
-      expect(btn).toMatch(/border: 1px solid var\(--color-field-border\);/);
-      expect(btn).toMatch(/background-color: var\(--color-surface-2\);/);
-      expect(btn).toMatch(/border-radius: var\(--border-radius-md\);/);
-      expect(btn).toMatch(/font-size: var\(--typography-font-size-xl\);/);
+      expect(btn).toMatch(/border: 1px solid var\(--lc-field-line\);/);
+      expect(btn).toMatch(/background-color: var\(--lc-field\);/);
+      expect(btn).toMatch(/border-radius: var\(--lc-radius-control\);/);
+      expect(btn).toMatch(/font-size: var\(--lc-font-size-xl\);/);
     });
 
-    it('AC-4: a 44 px unpainted hit area and the kit ring', () => {
+    it('a 44 px unpainted hit area and the kit ring', () => {
       const hit = rule('.lc-table-pagination__btn::before');
       expect(hit).toMatch(/content: "";/);
       expect(hit).toMatch(/position: absolute;/);
-      expect(hit).toMatch(/inset: min\(0px, (calc\()?\(100% - var\(--size-min-touch-height, 2\.75rem\)\) \/ 2\)?\);/);
+      expect(hit).toMatch(/inset: min\(0px, (calc\()?\(100% - var\(--lc-touch\)\) \/ 2\)?\);/);
       expect(hit).not.toMatch(/background|border|outline/);
       const ring = rule('.lc-table-pagination__btn:focus-visible');
-      expect(ring).toMatch(/outline: 2px solid var\(--color-primary-500\);/);
+      expect(ring).toMatch(/outline: 2px solid var\(--lc-focus\);/);
       expect(ring).toMatch(/outline-offset: 2px;/);
-      expect(rule('.lc-table-pagination__btn:hover:not(:disabled)')).toMatch(/border-color: var\(--color-text-secondary\);/);
+      expect(rule('.lc-table-pagination__btn:hover:not(:disabled)')).toMatch(/border-color: var\(--lc-ink-2\);/);
       expect(rule('.lc-table-pagination__btn:disabled')).toMatch(/opacity: 0\.4;/);
     });
   });

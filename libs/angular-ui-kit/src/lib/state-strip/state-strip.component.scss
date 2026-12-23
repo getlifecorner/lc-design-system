@@ -1,4 +1,4 @@
-// lc-state-strip (3.36, request 056, quellen row 1): one segment per run.
+// lc-state-strip (3.36): one segment per run.
 // The host is the caption's containing block; without segments it is gone.
 :host {
   display: block;
@@ -27,19 +27,19 @@
   max-inline-size: var(--lc-state-strip-segment-max-width, 1.5rem);
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
   }
 }
 
-// The state is a shape (height and place), not only a colour. At the 32 px
-// default: success top 4 h 11, error top 17 h 11, warning top 8 h 16 (centred),
-// neutral a 2 px dash in the middle. The inks keep 3:1 on every page and
-// surface in both themes (design 056 §5).
+// The tone is a shape (height and place), not only a colour: success a block in
+// the upper half, danger one in the lower half, warning a centred block, neutral
+// a flat dash in the middle, at the default height. The inks keep 3:1 on every page and
+// surface in both themes.
 .lc-state-strip__mark {
   position: absolute;
   inset-inline: min(3px, 25%);
@@ -47,25 +47,25 @@
   &--success {
     top: 12.5%;
     height: 34.375%;
-    background-color: var(--color-text-success);
+    background-color: var(--lc-tone-success);
   }
 
-  &--error {
+  &--danger {
     top: 53.125%;
     height: 34.375%;
-    background-color: var(--color-text-error);
+    background-color: var(--lc-tone-danger);
   }
 
   &--warning {
     top: 25%;
     height: 50%;
-    background-color: var(--color-text-warning);
+    background-color: var(--lc-tone-warning);
   }
 
   &--neutral {
     top: calc(50% - 1px);
     height: 2px;
-    background-color: var(--color-field-border);
+    background-color: var(--lc-field-line);
   }
 }
 
@@ -92,19 +92,18 @@
   z-index: 1;
   inline-size: max-content;
   max-inline-size: 100%;
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-text-primary);
-  color: var(--color-surface);
-  box-shadow: var(--elevation-2);
-  font-size: var(--font-size-xs);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-ink);
+  color: var(--lc-surface);
+  font-size: var(--lc-font-size-xs);
   line-height: 1.5;
   overflow-wrap: break-word;
   hyphens: auto;
   pointer-events: none;
 }
 
-// The pointer path (3.37, request 057, 056 S-1, design D-9): more runs than
+// The pointer path (3.37): more runs than
 // fit at 24 px (13 and more in 328 px) narrow the cells below the WCAG 2.5.8
 // target, so the cells are no pointer targets. One transparent layer over the
 // row, hidden from assistive tech, takes the pointer: the run under it shows
@@ -116,7 +115,7 @@
 }
 
 .lc-state-strip__cell--hovered {
-  background-color: var(--color-surface-hover);
+  background-color: var(--lc-hover);
 }
 
 .lc-state-strip__scrub {

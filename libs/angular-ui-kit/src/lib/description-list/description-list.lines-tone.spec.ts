@@ -7,12 +7,11 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.53 (request 074): value lines on a `total` item (investitionen-prove row
- * 1, AC-16) and `statusTone` (designsprache-2 row 5, AC-24). Items without
+ * 3.53: value lines on a `total` item and `statusTone`. Items without
  * them keep their DOM (the plain, href, datetime and suffix dds with their
  * comment anchors: description-list.icon.spec pins those).
  */
-describe('DescriptionListComponent — value lines and status tone (3.53, request 074)', () => {
+describe('DescriptionListComponent — value lines and status tone (3.53)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -55,7 +54,7 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
     ...extra,
   });
 
-  describe('value lines (AC-16)', () => {
+  describe('value lines', () => {
     it('one block per line, each with its term and value, a space between them; the value is not shown', () => {
       render([total({ values: PLAN_IST })], { totalAriaLabel: 'Summe' });
       const dd = dds()[0];
@@ -99,7 +98,7 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
     it('rules: a block line that breaks only between a nowrap term and value; a small muted term', () => {
       expect(ruleBody('.lc-dl__row--total .lc-dl__line')).toBe('display: block; white-space: normal;');
       expect(ruleBody('.lc-dl__row--total .lc-dl__line-term')).toBe(
-        'font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-text-secondary); white-space: nowrap;',
+        'font-size: var(--lc-font-size-xs); font-weight: var(--lc-font-weight-normal); color: var(--lc-ink-2); white-space: nowrap;',
       );
       expect(ruleBody('.lc-dl__row--total .lc-dl__line-value')).toBe('white-space: nowrap;');
       // rows: the widest line is the value's basis (at (0,4,0), before the separator and the narrow rows).
@@ -108,8 +107,8 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
     });
   });
 
-  describe('status tone (AC-24)', () => {
-    const tones = ['done', 'wait', 'blocked', 'open', 'run'] as const;
+  describe('status tone', () => {
+    const tones = ['neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'] as const;
 
     it.each(tones)('%s: a decorative 8 px dot before the value in the icon row; the read text is the value', (tone) => {
       render([{ term: 'Status', value: 'Freigegeben', statusTone: tone }]);
@@ -129,9 +128,9 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
 
     it('badge wins, total wins, and it replaces an icon', () => {
       render([
-        { term: 'Fassung', value: '1', statusTone: 'done', badge: 'Freigegeben' },
-        { term: 'Summe', value: '10', statusTone: 'done', total: true },
-        { term: 'Mit Icon', value: 'Läuft', statusTone: 'run', icon: 'arrow-up' },
+        { term: 'Fassung', value: '1', statusTone: 'success', badge: 'Freigegeben' },
+        { term: 'Summe', value: '10', statusTone: 'success', total: true },
+        { term: 'Mit Icon', value: 'Läuft', statusTone: 'primary', icon: 'arrow-up' },
       ]);
       const [badge, sum, icon] = dds();
       expect(badge.querySelector('lc-status-dot')).toBeNull();
@@ -144,8 +143,8 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
 
     it('a link keeps its element, a suffix shows once inside the row', () => {
       render([
-        { term: 'Import', value: 'Läuft', statusTone: 'run', href: '#import' },
-        { term: 'Umsetzung', value: 'Blockiert', statusTone: 'blocked', valueSuffix: 'seit 12.11.' },
+        { term: 'Import', value: 'Läuft', statusTone: 'primary', href: '#import' },
+        { term: 'Umsetzung', value: 'Blockiert', statusTone: 'danger', valueSuffix: 'seit 12.11.' },
       ]);
       const [link, suffix] = dds();
       expect(link.querySelector('.lc-dl__icon-text > a.lc-dl__link')?.textContent).toBe('Läuft');
@@ -155,15 +154,15 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
     });
 
     it('a clickable row is named by term and value (no tone word)', () => {
-      render([{ term: 'Prüfung', value: 'In Prüfung', statusTone: 'wait' }], { clickable: true });
+      render([{ term: 'Prüfung', value: 'In Prüfung', statusTone: 'warning' }], { clickable: true });
       expect(computedName(root, root.querySelector('.lc-dl__action') as HTMLElement)).toBe('Prüfung In Prüfung');
     });
 
     it('axe: no violations with tones, lines and a clickable list', async () => {
       render(
         [
-          { term: 'Freigabe', value: 'Freigegeben', statusTone: 'done' },
-          { term: 'Import', value: 'Läuft', statusTone: 'run', href: '#import' },
+          { term: 'Freigabe', value: 'Freigegeben', statusTone: 'success' },
+          { term: 'Import', value: 'Läuft', statusTone: 'primary', href: '#import' },
           total({ values: PLAN_IST }),
         ],
         { totalAriaLabel: 'Summe' },
@@ -171,24 +170,26 @@ describe('DescriptionListComponent — value lines and status tone (3.53, reques
       expect(violations(await audit(root))).toEqual([]);
     });
 
-    it('rules: 600 in the tone inks of design §5; the dot 8 px before line 1 (stacked: 4 + the row gap)', () => {
+    it('rules: weight 600 in the tone inks; the dot 8 px before line 1 (stacked: 4 px + the row gap)', () => {
       expect(css).toMatch(
-        /\n\.lc-dl__icon-row--done,\s*\.lc-dl__icon-row--wait,\s*\.lc-dl__icon-row--blocked,\s*\.lc-dl__icon-row--open,\s*\.lc-dl__icon-row--run \{\s*font-weight: var\(--font-weight-semibold\);\s*\}/,
+        /\n\.lc-dl__icon-row--neutral \{\s*color: var\(--lc-ink-3\);\s*font-weight: var\(--lc-font-weight-semibold\);\s*\}/,
       );
       expect(
-        // The last rule per tone: `--run` also ends the shared weight rule's selector list.
+        // The last rule per tone: the weight rule shares the selector list.
         tones.map((t) => [t, ruleBody(`.lc-dl__icon-row--${t}`, true)]),
       ).toEqual([
-        ['done', 'color: var(--color-text-success);'],
-        ['wait', 'color: var(--color-text-warning);'],
-        ['blocked', 'color: var(--color-text-error);'],
-        ['open', 'color: var(--color-text-tertiary);'],
-        ['run', 'color: var(--color-link);'],
+        ['neutral', 'color: var(--lc-ink-3); font-weight: var(--lc-font-weight-semibold);'],
+        ['primary', 'color: var(--lc-mark); font-weight: var(--lc-font-weight-semibold);'],
+        ['success', 'color: var(--lc-tone-success); font-weight: var(--lc-font-weight-semibold);'],
+        ['warning', 'color: var(--lc-tone-warning); font-weight: var(--lc-font-weight-semibold);'],
+        ['danger', 'color: var(--lc-tone-danger); font-weight: var(--lc-font-weight-semibold);'],
+        ['info', 'color: var(--lc-tone-info); font-weight: var(--lc-font-weight-semibold);'],
+        ['pending', 'color: var(--lc-tone-pending); font-weight: var(--lc-font-weight-semibold);'],
       ]);
-      expect(ruleBody('lc-status-dot.lc-dl__icon-dot')).toBe('flex-shrink: 0; height: 1lh; margin-inline-end: var(--spacing-2); vertical-align: top;');
-      expect(ruleBody('.lc-dl--stacked lc-status-dot.lc-dl__icon-dot')).toBe('align-self: flex-start; margin-inline-end: var(--spacing-1);');
+      expect(ruleBody('lc-status-dot.lc-dl__icon-dot')).toBe('flex-shrink: 0; height: 1lh; margin-inline-end: var(--lc-space-2); vertical-align: top;');
+      expect(ruleBody('.lc-dl--stacked lc-status-dot.lc-dl__icon-dot')).toBe('align-self: flex-start; margin-inline-end: var(--lc-space-1);');
       // The colour rules sit before the icon rules (no colour between the icon row and the separator).
-      expect(css.indexOf('\n.lc-dl__icon-row--run {')).toBeLessThan(css.indexOf('\n.lc-dl__icon-row {'));
+      expect(css.indexOf('\n.lc-dl__icon-row--pending {')).toBeLessThan(css.indexOf('\n.lc-dl__icon-row {'));
       expect(css.indexOf('\nlc-status-dot.lc-dl__icon-dot {')).toBeLessThan(css.indexOf('\n.lc-dl__sep {'));
     });
   });

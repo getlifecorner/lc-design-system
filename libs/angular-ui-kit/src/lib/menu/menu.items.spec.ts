@@ -8,7 +8,7 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
 import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component';
 
 /**
- * Request 071 (3.50, usm-x rows 78, 80, 84; backlog 068-n3): `MenuItem`
+ * Request 071(3.50, 84; backlog 068-n3): `MenuItem`
  * `current`, `busy` (+ `busyLabel`), `badgeVariant`, `attrs`; sections
  * nested to any depth (AC-9); Enter and Space are consumed and activate once
  * (AC-13); `returnFocusTo` (AC-23); the `--lc-menu-max-height` hook (AC-11).
@@ -16,7 +16,7 @@ import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component'
 const ITEMS: MenuItem[] = [
   { id: 'profil', label: 'Profil', current: true, attrs: { id: 'menu-profil', 'data-test': 'profil', onclick: 'alert(1)', class: 'x', style: 'color:red', 'aria-label': 'X', 'Data-X': 'y', href: '#' } },
   { id: 'zaehler', label: 'Zähler', busy: true, metadata: { badge: '4' } },
-  { id: 'pruefungen', label: 'Prüfungen', badgeVariant: 'warning', metadata: { badge: '12' } },
+  { id: 'pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' } },
   { id: 'plain', label: 'Ohne Variante', metadata: { badge: '3' } },
   {
     id: 'stamm',
@@ -148,11 +148,11 @@ describe('lc-menu items and keys (3.50)', () => {
     });
   });
 
-  describe('AC-10: badgeVariant', () => {
-    it('renders an lc-badge (xs, rounded) in the variant; without it the old span', async () => {
+  describe('AC-10: badgeTone (4.0: was badgeVariant)', () => {
+    it('renders an lc-badge (xs, rounded) in the tone; without it the plain span', async () => {
       await open();
       const badge = item('Prüfungen').querySelector('lc-badge') as HTMLElement;
-      expect(badge.classList.contains('lc-menu__item-badge-variant')).toBe(true);
+      expect(badge.classList.contains('lc-menu__item-badge-tone')).toBe(true);
       const box = badge.querySelector('.lc-badge') as HTMLElement;
       expect([...box.classList].filter((c) => /--(xs|warning|rounded)$/.test(c)).sort()).toEqual(['lc-badge--rounded', 'lc-badge--warning', 'lc-badge--xs']);
       expect(badge.textContent?.trim()).toBe('12');
@@ -315,10 +315,10 @@ describe('lc-menu items and keys (3.50)', () => {
     const CURRENT = '.lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason)';
 
     it('current: selected fill (kept on hover) and a semibold label; the 3 px bar only in forced colours (4.0)', () => {
-      expect(rule(CURRENT)).toBe('position: relative; background-color: var(--color-surface-selected);');
+      expect(rule(CURRENT)).toBe('position: relative; background-color: var(--lc-selected);');
       expect(css).not.toContain(`\n${CURRENT}::before {`);
-      expect(rule(`${CURRENT} .lc-menu__item-label`)).toBe('font-weight: var(--font-weight-semibold);');
-      expect(rule(`${CURRENT}:hover`)).toBe('background-color: var(--color-surface-selected);');
+      expect(rule(`${CURRENT} .lc-menu__item-label`)).toBe('font-weight: var(--lc-font-weight-semibold);');
+      expect(rule(`${CURRENT}:hover`)).toBe('background-color: var(--lc-selected);');
       expect(css).toMatch(/@media \(forced-colors: active\) \{[^@]*\.lc-menu__item--current:not\(\.lc-menu__item--disabled\):not\(\.lc-menu__item--reason\)::before \{\s*content: "";\s*position: absolute;\s*inset-block: 0;\s*inset-inline-start: 0;\s*width: 3px;\s*background-color: Highlight;\s*forced-color-adjust: none;/);
     });
 
@@ -326,18 +326,18 @@ describe('lc-menu items and keys (3.50)', () => {
       expect(rule('.lc-menu__item--busy')).toBe('position: relative; cursor: progress;');
       expect(rule('.lc-menu__item-spinner')).toBe('display: inline-flex; flex-shrink: 0;');
       expect(rule('.lc-menu__item-busy-text')).toContain('clip: rect(0, 0, 0, 0);');
-      expect(rule('.lc-menu__item-badge-variant')).toBe('display: inline-flex; flex-shrink: 0;');
+      expect(rule('.lc-menu__item-badge-tone')).toBe('display: inline-flex; flex-shrink: 0;');
     });
 
     it('nested sections: one step per level for heading and items (md 16, sm 12, lg 20); headings without capitals', () => {
       expect(rule('.lc-menu__section--nested > .lc-menu__section-heading')).toBe(
-        'padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--_lc-menu-depth, 1) * var(--spacing-4)); letter-spacing: 0; text-transform: none;',
+        'padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4)); letter-spacing: 0; text-transform: none;',
       );
       expect(rule('.lc-menu__section--nested .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--_lc-menu-depth, 1) * var(--spacing-4));',
+        'padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4));',
       );
-      expect(css).toMatch(/\.lc-menu__dropdown--sm \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--sm \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--lc-density-padding-sm, var\(--spacing-3\)\) \+ var\(--_lc-menu-depth, 1\) \* var\(--spacing-3\)\);/);
-      expect(css).toMatch(/\.lc-menu__dropdown--lg \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--lg \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--spacing-5\) \+ var\(--_lc-menu-depth, 1\) \* var\(--spacing-5\)\);/);
+      expect(css).toMatch(/\.lc-menu__dropdown--sm \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--sm \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--lc-card-padding-sm\) \+ var\(--_lc-menu-depth, 1\) \* var\(--lc-space-3\)\);/);
+      expect(css).toMatch(/\.lc-menu__dropdown--lg \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--lg \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--lc-space-5\) \+ var\(--_lc-menu-depth, 1\) \* var\(--lc-space-5\)\);/);
     });
   });
 });

@@ -234,9 +234,9 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
       expect(scss).toMatch(/prefers-color-scheme: dark\)[\s\S]*:host-context\(:root\.system:not\(\.light\)\)/);
     });
 
-    it('is 40 px (md) and 48.5 px (lg) high, and labels may wrap', () => {
+    it('is 40 px (md) or as high as a large button (lg), and labels may wrap', () => {
       expect(scss).toMatch(/--lc-provider-button-height: 2\.5rem;/);
-      expect(scss).toMatch(/--lc-provider-button-height: 3\.03125rem;/);
+      expect(scss).toMatch(/--lc-provider-button-height: var\(--lc-control-height-lg\);/);
       expect(scss).toMatch(/white-space: normal;/);
     });
 

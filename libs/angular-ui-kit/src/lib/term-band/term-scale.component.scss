@@ -13,9 +13,9 @@
 .lc-term-scale {
   block-size: 1rem;
   padding-inline: 6px;
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: var(--typography-font-weight-normal);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-normal);
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
@@ -30,7 +30,7 @@
 }
 
 .lc-term-scale__tick {
-  fill: var(--color-field-border);
+  fill: var(--lc-field-line);
 
   @media (forced-colors: active) {
     fill: CanvasText;

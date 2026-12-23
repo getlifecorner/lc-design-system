@@ -11,15 +11,17 @@ import {
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info';
+/** What a badge means: every tone of the kit. */
+export type BadgeTone = Tone;
 export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
  * Badge component for displaying status, notifications, or counts.
  *
  * Features:
- * - Semantic color variants (primary, secondary, success, warning, error, info, neutral)
+ * - `tone` says what it means (neutral, primary, success, warning, danger, info, pending)
  * - Multiple size options (xs, sm, md, lg)
  * - Pill-shaped rounded mode
  * - Optional wrapping for long, sentence-like labels (`wrap`)
@@ -33,8 +35,8 @@ export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
  *
  * @example
  * ```html
- * <lc-badge variant="primary" size="md">New</lc-badge>
- * <lc-badge variant="error" size="sm" [rounded]="true">5</lc-badge>
+ * <lc-badge tone="primary" size="md">New</lc-badge>
+ * <lc-badge tone="danger" size="sm" [rounded]="true">5</lc-badge>
  * ```
  */
 @Component({
@@ -44,20 +46,29 @@ export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
   templateUrl: './badge.component.html',
   styleUrl: './badge.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
+  encapsulation: ViewEncapsulation.None, // Required for dynamic tone class styling
 })
 export class BadgeComponent {
-  /** Visual variant of the badge */
-  variant = input<BadgeVariant>('default');
+  /**
+   * What the badge means. The tone colours the ground, the border and the label.
+   * @default 'neutral'
+   */
+  tone = input<BadgeTone>('neutral');
 
-  /** Size of the badge */
+  /**
+   * Size of the badge: xs, sm, md or lg.
+   * @default 'md'
+   */
   size = input<BadgeSize>('md');
 
-  /** Whether the badge has fully rounded corners (pill shape) */
+  /**
+   * Whether the badge has fully rounded corners (pill shape).
+   * @default false
+   */
   rounded = input<boolean>(false);
 
   /**
-   * Render a small leading status dot, filled in the variant's `currentColor`,
+   * Render a small leading status dot, filled in the label's `currentColor`,
    * before the label (the "● label" pattern). Purely additive.
    * @default false
    */
@@ -133,7 +144,7 @@ export class BadgeComponent {
   badgeClasses = computed(() => {
     const classes = ['lc-badge'];
 
-    classes.push(`lc-badge--${this.variant()}`);
+    classes.push(`lc-badge--${this.tone()}`);
     classes.push(`lc-badge--${this.size()}`);
 
     if (this.rounded()) {

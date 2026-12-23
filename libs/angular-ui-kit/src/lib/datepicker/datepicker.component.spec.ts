@@ -57,7 +57,6 @@ describe('DatepickerComponent', () => {
 
     it('should not be disabled by default', () => {
       expect(component.disabled()).toBe(false);
-      expect(component.isDisabled()).toBe(false);
     });
 
     it('should not have error state by default', () => {
@@ -330,37 +329,37 @@ describe('DatepickerComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should write Date value', () => {
+  describe('value model and outputs (4.0)', () => {
+    it('should take a Date value through the value model', () => {
       const date = new Date(2024, 0, 15);
-      component.writeValue(date);
+      component.value.set(date);
       expect(component.selectedDate()).toEqual(date);
       expect(component.inputValue()).toBe('2024-01-15');
     });
 
-    it('should write string value', () => {
-      component.writeValue('2024-01-15');
+    it('should take a string value through the value model', () => {
+      component.value.set('2024-01-15');
       expect(component.selectedDate()?.getFullYear()).toBe(2024);
       expect(component.selectedDate()?.getMonth()).toBe(0);
       expect(component.selectedDate()?.getDate()).toBe(15);
     });
 
-    it('should write null value', () => {
+    it('should clear the value when null is set', () => {
       component.selectDate(new Date(2024, 0, 15));
-      component.writeValue(null);
+      component.value.set(null);
       expect(component.selectedDate()).toBeNull();
       expect(component.inputValue()).toBe('');
     });
 
-    it('should clear the selection when an unparsable string is written', () => {
+    it('should clear the selection when an unparsable string is set', () => {
       component.selectDate(new Date(2024, 0, 15));
-      component.writeValue('not a date');
+      component.value.set('not a date');
       expect(component.selectedDate()).toBeNull();
     });
 
     it('should register onChange callback', () => {
       const onChange = jest.fn();
-      component.registerOnChange(onChange);
+      component.dateChange.subscribe(onChange);
 
       const date = new Date(2024, 0, 15);
       component.selectDate(date);
@@ -369,33 +368,23 @@ describe('DatepickerComponent', () => {
 
     it('should register onTouched callback', () => {
       const onTouched = jest.fn();
-      component.registerOnTouched(onTouched);
+      component.touch.subscribe(onTouched);
 
       component.onBlur();
       expect(onTouched).toHaveBeenCalled();
     });
 
-    it('should set disabled state without touching the disabled input', () => {
-      component.setDisabledState(true);
-      expect(component.isDisabled()).toBe(true);
-      expect(component.disabled()).toBe(false);
-
-      component.setDisabledState(false);
-      expect(component.isDisabled()).toBe(false);
-    });
-
-    it('should OR the form disabled state with the disabled input', () => {
+    it('keeps the disabled input as the only source of disabled', () => {
       setInput('disabled', true);
-      component.setDisabledState(false);
-      expect(component.isDisabled()).toBe(true);
+      expect(component.disabled()).toBe(true);
     });
   });
 
-  describe('Reactive Forms Integration', () => {
+  describe('Forms integration', () => {
     it('should work with FormControl', () => {
       const date = new Date(2024, 0, 15);
       const control = new FormControl(date);
-      component.writeValue(control.value);
+      component.value.set(control.value);
 
       expect(component.selectedDate()).toEqual(date);
     });
@@ -404,7 +393,7 @@ describe('DatepickerComponent', () => {
       const control = new FormControl<Date | null>(null);
       let capturedValue: Date | null = null;
 
-      component.registerOnChange((value) => {
+      component.dateChange.subscribe((value) => {
         capturedValue = value;
         control.setValue(value);
       });
@@ -419,7 +408,7 @@ describe('DatepickerComponent', () => {
     it('should mark as touched on blur', () => {
       const control = new FormControl(null);
 
-      component.registerOnTouched(() => {
+      component.touch.subscribe(() => {
         control.markAsTouched();
       });
 
@@ -564,7 +553,7 @@ describe('DatepickerComponent', () => {
 
     it('should select date on Enter', () => {
       const onChange = jest.fn();
-      component.registerOnChange(onChange);
+      component.dateChange.subscribe(onChange);
 
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
       component.onKeyDown(event);
@@ -651,7 +640,7 @@ describe('DatepickerComponent', () => {
       const dateChange = jest.fn();
       const onChange = jest.fn();
       component.dateChange.subscribe(dateChange);
-      component.registerOnChange(onChange);
+      component.dateChange.subscribe(onChange);
 
       type('2024-01-15');
 
@@ -690,7 +679,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should not overwrite the text while the user is still typing over an existing date', () => {
-      component.writeValue(new Date(2024, 0, 15));
+      component.value.set(new Date(2024, 0, 15));
       fixture.detectChanges();
       expect(inputEl().value).toBe('2024-01-15');
 
@@ -700,7 +689,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should revert partial text to the selected date on blur', () => {
-      component.writeValue(new Date(2024, 0, 15));
+      component.value.set(new Date(2024, 0, 15));
       type('2024-01-1');
 
       inputEl().dispatchEvent(new Event('blur'));
@@ -713,7 +702,7 @@ describe('DatepickerComponent', () => {
     it('should clear the model when the text is emptied', () => {
       const dateChange = jest.fn();
       component.dateChange.subscribe(dateChange);
-      component.writeValue(new Date(2024, 0, 15));
+      component.value.set(new Date(2024, 0, 15));
 
       type('');
 
@@ -724,7 +713,7 @@ describe('DatepickerComponent', () => {
     it('should not re-emit when the typed text equals the current selection', () => {
       const dateChange = jest.fn();
       component.dateChange.subscribe(dateChange);
-      component.writeValue(new Date(2024, 0, 15));
+      component.value.set(new Date(2024, 0, 15));
 
       type('2024-01-15');
 
@@ -834,15 +823,15 @@ describe('DatepickerComponent in a reactive form', () => {
 });
 
 describe('datepicker.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'datepicker.component.scss'), 'utf-8');
     const rule = scss.match(/^\.lc-datepicker \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'datepicker.component.scss'), 'utf-8');
     const rule = scss.match(/^\.lc-datepicker \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });

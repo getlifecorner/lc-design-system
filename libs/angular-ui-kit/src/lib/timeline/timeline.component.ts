@@ -18,7 +18,8 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
-import { BadgeComponent, BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import {
   TimelineContentDirective,
   TimelineMetaDirective,
@@ -54,8 +55,8 @@ export interface TimelineItem {
   titleMono?: string;
   /** Optional badge label in the header line (e.g. "Fehlgeschlagen"). */
   badge?: string;
-  /** Variant of the header badge. @default 'default' */
-  badgeVariant?: BadgeVariant;
+  /** Tone of the header badge. @default 'neutral' */
+  badgeTone?: BadgeTone;
   /** Optional right-aligned header meta (duration / time). */
   meta?: string;
   /** Optional description */
@@ -70,11 +71,11 @@ export interface TimelineItem {
   datetime?: string;
   /** Optional icon name (heroicon) */
   icon?: string;
-  /** Optional color for the dot/icon */
-  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'neutral';
+  /** Tone of the dot or icon. @default 'primary' */
+  tone?: Tone;
   /**
    * Semantic entry state — colors the marker from the semantic tokens and
-   * takes precedence over `color`. `running` pulses the marker.
+   * takes precedence over `tone`. `running` pulses the marker.
    */
   state?: TimelineItemState;
 }
@@ -89,11 +90,11 @@ export interface TimelineItemClickEvent {
 
 let nextTimelineId = 0;
 
-/** Marker color class per entry state. */
-const STATE_COLORS: Record<TimelineItemState, string> = {
+/** Marker tone per entry state. */
+const STATE_TONES: Record<TimelineItemState, Tone> = {
   success: 'success',
   running: 'primary',
-  failed: 'error',
+  failed: 'danger',
   pending: 'neutral',
 };
 
@@ -102,10 +103,10 @@ const STATE_COLORS: Record<TimelineItemState, string> = {
  *
  * Features:
  * - Vertical timeline with connecting line
- * - Semantic status colors per event (info, success, warning, error)
+ * - A tone per event (`tone`)
  * - Entry states (`success | running | failed | pending`); `running` pulses
  * - Composable header line: title + monospace suffix (`titleMono`) + badge
- *   (`badge`/`badgeVariant`) + right-aligned meta (`meta` or the
+ *   (`badge`/`badgeTone`) + right-aligned meta (`meta` or the
  *   `lcTimelineMeta` template for live values)
  * - Free content per entry below the header via the `lcTimelineContent`
  *   template (code blocks, prose, diffs, …)
@@ -152,6 +153,7 @@ export class TimelineComponent {
    * Heading level of the item titles (`h2`–`h6`), so each event is reachable by
    * heading navigation. Unset: a plain paragraph (since 3.2). Semantics only,
    * the look stays the same.
+   * @default undefined
    */
   headingLevel = input<TimelineHeadingLevel | undefined>(undefined);
 
@@ -175,7 +177,7 @@ export class TimelineComponent {
 
   /**
    * Accessible name of the list while a horizontal timeline without
-   * `selectable` is wider than its box (since 3.46, WCAG 2.1.1). The list then
+   * `selectable` is wider than its box (since 3.46). The list then
    * becomes a tab stop with this name, the arrow keys scroll it, and it shows
    * the kit's focus ring. Set a short, localised name that is unique on the
    * page („Zeitleiste“). `''` omits the name. Not used otherwise.
@@ -369,10 +371,10 @@ export class TimelineComponent {
   }
 
   protected markerClasses(item: TimelineItem): string {
-    const color = item.state ? STATE_COLORS[item.state] : item.color || 'primary';
+    const tone = item.state ? STATE_TONES[item.state] : item.tone || 'primary';
     return [
       'timeline__marker',
-      `timeline__marker--${color}`,
+      `timeline__marker--${tone}`,
       item.state === 'running' ? 'timeline__marker--running' : '',
     ]
       .filter(Boolean)

@@ -1,21 +1,22 @@
 import { Component, ChangeDetectionStrategy, booleanAttribute, input, output, computed } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
+/** What a chip means: every tone of the kit. */
+export type ChipTone = Tone;
 /**
- * Colour of a chip. 3.40 adds `emphasis` (solid fill, white ink) and `quiet`
- * (transparent fill, thin border); inside `lc-hero` they follow the band
- * (emphasis: the band's dark stop; quiet: the band's ink), and every other
- * variant takes the light, opaque palette.
+ * Form of a chip: `soft` is the tinted ground of its tone, `emphasis` a solid fill
+ * with white text, `quiet` a thin border without a ground. The last two have no tone.
  */
-export type ChipVariant = 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info' | 'emphasis' | 'quiet';
+export type ChipVariant = 'soft' | 'emphasis' | 'quiet';
 export type ChipSize = 'sm' | 'md' | 'lg';
 
 /**
  * Chip component for displaying tags, filters, or selections.
  *
  * Features:
- * - Color variants (primary, secondary, success, warning, error, info, neutral)
+ * - `tone` says what it means, `variant` is its form (soft, emphasis, quiet)
  * - Multiple size options (sm, md, lg)
  * - Optional leading icon
  * - Removable with a labelled close button and `remove` event
@@ -24,14 +25,14 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  *   no interactive control is ever nested in another
  * - Disabled state support
  * - `wrap` (since 3.40): a long label wraps onto centred lines (WCAG 1.4.10)
- * - In `lc-hero` (since 3.40): an on-band palette, opaque fills in both themes
+ * - In a band (`lc-hero`, `.lc-band`) it takes the band's colours by itself
  * - CSS hooks `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and
  *   `--lc-chip-gap`, set on the chip or any ancestor (since 3.40 an ancestor
- *   wins over the variant too)
+ * wins over the tone too)
  *
  * @example
  * ```html
- * <lc-chip variant="primary" [removable]="true" (remove)="onRemove()">
+ * <lc-chip tone="primary" [removable]="true" (remove)="onRemove()">
  *   Tag Name
  * </lc-chip>
  *
@@ -50,14 +51,19 @@ export type ChipSize = 'sm' | 'md' | 'lg';
 })
 export class ChipComponent {
   /**
-   * Visual variant of the chip. `emphasis`: a solid fill with white ink (the
-   * primary fill; in `lc-hero` the band's dark stop). `quiet`: a transparent
-   * fill with a thin border and secondary ink (white on a band, dark on a light
-   * hero). In `lc-hero` the other variants take the light palette with opaque
-   * fills, in both themes.
-   * @default 'default'
+   * What the chip means. The tone colours the ground, the border and the label of
+   * the `soft` form; `emphasis` and `quiet` ignore it.
+   * @default 'neutral'
    */
-  variant = input<ChipVariant>('default');
+  tone = input<ChipTone>('neutral');
+
+  /**
+   * Form of the chip. `soft`: the tinted ground of its tone. `emphasis`: a solid
+   * fill with white text (the brand's fill). `quiet`: no ground, a thin border and
+   * secondary text.
+   * @default 'soft'
+   */
+  variant = input<ChipVariant>('soft');
 
   /**
    * Size of the chip
@@ -120,7 +126,7 @@ export class ChipComponent {
   chipClasses = computed(() => {
     const classes = ['lc-chip'];
 
-    classes.push(`lc-chip--${this.variant()}`);
+    classes.push(this.variant() === 'soft' ? `lc-chip--${this.tone()}` : `lc-chip--${this.variant()}`);
     classes.push(`lc-chip--${this.size()}`);
 
     if (this.removable()) {

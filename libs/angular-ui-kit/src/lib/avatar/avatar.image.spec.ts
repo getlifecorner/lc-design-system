@@ -4,8 +4,8 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { AvatarComponent } from './avatar.component';
 
-/** lc-avatar image size and `loading` (3.11.2, G-40): AC-6, AC-7, AC-11 and AC-13 of request 012. */
-describe('AvatarComponent image size and loading (G-40)', () => {
+/** lc-avatar image size and `loading` (3.11.2). */
+describe('AvatarComponent image size and loading', () => {
   let fixture: ComponentFixture<AvatarComponent>;
   let host: HTMLElement;
 
@@ -27,7 +27,7 @@ describe('AvatarComponent image size and loading (G-40)', () => {
     fixture.detectChanges();
   });
 
-  describe('width and height from size (AC-6)', () => {
+  describe('width and height from size ', () => {
     it('defaults to md: 40 × 40', () => {
       set({ src: '/photos/tom.jpg', alt: 'Tom Ek' });
       expect(img()?.getAttribute('width')).toBe('40');
@@ -53,7 +53,7 @@ describe('AvatarComponent image size and loading (G-40)', () => {
     });
   });
 
-  describe('loading (AC-7)', () => {
+  describe('loading ', () => {
     it('defaults to eager and writes no attribute', () => {
       expect(fixture.componentInstance.loading()).toBe('eager');
       set({ src: '/photos/tom.jpg' });
@@ -91,7 +91,7 @@ describe('AvatarComponent image size and loading (G-40)', () => {
     });
   });
 
-  describe('unchanged rendering (AC-11, AC-13)', () => {
+  describe('unchanged rendering ', () => {
     it('the default image carries alt, class, src and the new width/height, nothing else', () => {
       set({ src: '/photos/tom.jpg', alt: 'Tom Ek' });
       expect(img()?.getAttributeNames().sort()).toEqual(['alt', 'class', 'height', 'src', 'width']);

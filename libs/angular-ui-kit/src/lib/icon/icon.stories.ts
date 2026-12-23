@@ -42,12 +42,12 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
         [ngModel]="search()"
         (ngModelChange)="search.set($event)"
         placeholder="Search icons…"
-        style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
+        style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
       />
-      <span style="font-size: 13px; color: var(--color-text-secondary);">
+      <span style="font-size: 13px; color: var(--lc-ink-2);">
         {{ filtered().length }} of {{ icons.length }} icons
       </span>
-      <label style="font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; margin-left: auto;">
+      <label style="font-size: 13px; color: var(--lc-ink-2); display: flex; align-items: center; gap: 4px; margin-left: auto;">
         <input type="checkbox" [ngModel]="showSolid()" (ngModelChange)="showSolid.set($event)" />
         Solid
       </label>
@@ -63,12 +63,12 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
           [title]="'Click to copy: ' + icon"
         >
           <lc-icon [name]="icon" [variant]="showSolid() ? 'solid' : 'outline'" size="md" [decorative]="true"></lc-icon>
-          <span style="font-size: 10px; color: var(--color-text-secondary); margin-top: 6px; text-align: center; word-break: break-all; line-height: 1.3;">{{ icon }}</span>
+          <span style="font-size: 10px; color: var(--lc-ink-2); margin-top: 6px; text-align: center; word-break: break-all; line-height: 1.3;">{{ icon }}</span>
         </button>
       }
     </div>
     @if (filtered().length === 0) {
-      <div style="text-align: center; padding: 48px 0; color: var(--color-text-tertiary);">
+      <div style="text-align: center; padding: 48px 0; color: var(--lc-ink-3);">
         No icons match "{{ search() }}"
       </div>
     }
@@ -115,7 +115,7 @@ const meta: Meta<IconComponent> = {
     },
     color: {
       description:
-        "Default: inherits the text colour through CSS, no style attribute (works under `style-src 'self'`). Other values (`#FF5733`, `var(--color-primary-500)`) are an inline colour on the svg, set through CSSOM; in prerendered HTML that is a style attribute",
+        "Default: inherits the text colour through CSS, no style attribute (works under `style-src 'self'`). Other values (`#FF5733`, `var(--lc-mark)`) are an inline colour on the svg, set through CSSOM; in prerendered HTML that is a style attribute",
       table: { defaultValue: { summary: "'currentColor'" } },
     },
     ariaLabel: { description: 'Accessible label for screen readers (omit for decorative icons)' },
@@ -242,23 +242,23 @@ export const Sizes: Story = {
       <div style="display: flex; align-items: center; gap: 24px;">
         <div style="text-align: center;">
           <lc-icon name="star" size="xs" [decorative]="true"></lc-icon>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xs · 16px</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-top: 4px;">xs · 16px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="sm" [decorative]="true"></lc-icon>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">sm · 20px</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-top: 4px;">sm · 20px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="md" [decorative]="true"></lc-icon>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">md · 24px</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-top: 4px;">md · 24px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="lg" [decorative]="true"></lc-icon>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">lg · 32px</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-top: 4px;">lg · 32px</div>
         </div>
         <div style="text-align: center;">
           <lc-icon name="star" size="xl" [decorative]="true"></lc-icon>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">xl · 40px</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-top: 4px;">xl · 40px</div>
         </div>
       </div>`,
   }),
@@ -269,9 +269,9 @@ export const OutlineVsSolid: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto auto auto; gap: 16px 32px; align-items: center;">
-        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Icon</div>
-        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Outline</div>
-        <div style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Solid</div>
+        <div style="font-size: 12px; color: var(--lc-ink-2); font-weight: 600;">Icon</div>
+        <div style="font-size: 12px; color: var(--lc-ink-2); font-weight: 600;">Outline</div>
+        <div style="font-size: 12px; color: var(--lc-ink-2); font-weight: 600;">Solid</div>
         <span style="font-size: 13px;">Heart</span>
         <lc-icon name="heart" variant="outline" size="md" [decorative]="true"></lc-icon>
         <lc-icon name="heart" variant="solid" size="md" color="#ef4444" [decorative]="true"></lc-icon>
@@ -350,8 +350,8 @@ export const UnknownNameFallback: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: auto auto; gap: 12px 24px; align-items: center;">
-        <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Name</span>
-        <span style="font-size: 12px; color: var(--color-text-secondary); font-weight: 600;">Rendered</span>
+        <span style="font-size: 12px; color: var(--lc-ink-2); font-weight: 600;">Name</span>
+        <span style="font-size: 12px; color: var(--lc-ink-2); font-weight: 600;">Rendered</span>
         <span style="font-size: 13px; font-family: monospace;">flask (valid)</span>
         <lc-icon name="flask" size="lg" [decorative]="true"></lc-icon>
         <span style="font-size: 13px; font-family: monospace;">x-mark (alias)</span>
@@ -378,7 +378,7 @@ export const InlineSet: Story = {
     template: `
       <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;">
         @for (name of names; track name) {
-          <li style="display: flex; align-items: center; gap: 8px; font: 12px monospace; color: var(--color-text-secondary);">
+          <li style="display: flex; align-items: center; gap: 8px; font: 12px monospace; color: var(--lc-ink-2);">
             <lc-icon [name]="name" size="md" [decorative]="true" />{{ name }}
           </li>
         }
@@ -404,29 +404,29 @@ export const FinanceIcons: Story = {
   render: () => ({
     props: { names: ['wallet', 'building-bank', 'shield-lock'], sizes: ['xs', 'sm', 'md', 'lg', 'xl'] },
     template: `
-      <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center; justify-content: start; color: var(--color-text-primary);">
+      <div style="display: grid; grid-template-columns: auto repeat(5, auto); gap: 16px 24px; align-items: center; justify-content: start; color: var(--lc-ink);">
         <span></span>
         @for (size of sizes; track size) {
-          <span style="font: 11px monospace; color: var(--color-text-tertiary);">{{ size }}</span>
+          <span style="font: 11px monospace; color: var(--lc-ink-3);">{{ size }}</span>
         }
         @for (name of names; track name) {
-          <span style="font: 12px monospace; color: var(--color-text-secondary);">{{ name }}</span>
+          <span style="font: 12px monospace; color: var(--lc-ink-2);">{{ name }}</span>
           @for (size of sizes; track size) {
             <lc-icon [name]="name" [size]="size" [decorative]="true" />
           }
         }
-        <span style="font: 12px monospace; color: var(--color-text-secondary);">shield-lock solid</span>
+        <span style="font: 12px monospace; color: var(--lc-ink-2);">shield-lock solid</span>
         @for (size of sizes; track size) {
           <lc-icon name="shield-lock" variant="solid" [size]="size" [decorative]="true" />
         }
       </div>
-      <p style="margin: 16px 0 0; max-width: 560px; font-size: 13px; color: var(--color-text-secondary);">
+      <p style="margin: 16px 0 0; max-width: 560px; font-size: 13px; color: var(--lc-ink-2);">
         <code>wallet</code> and <code>building-bank</code> have no filled glyph: <code>variant="solid"</code> shows the placeholder.
       </p>`,
   }),
 };
 
-const caption = 'font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; font-family: monospace;';
+const caption = 'font-size: 11px; color: var(--lc-ink-3); margin-top: 4px; font-family: monospace;';
 
 /**
  * Since 3.6: glyphs registered with `provideLcIcons` render synchronously — in
@@ -463,7 +463,7 @@ export const RegisteredIcons: Story = {
       <div style="display: grid; gap: 12px;">
         @for (row of rows; track row.constant) {
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;">
-          <div style="flex: 0 0 168px; font: 12px monospace; color: var(--color-text-secondary);">{{ row.constant }}<div [style]="caption">{{ row.name }} · {{ row.variant }}</div></div>
+          <div style="flex: 0 0 168px; font: 12px monospace; color: var(--lc-ink-2);">{{ row.constant }}<div [style]="caption">{{ row.name }} · {{ row.variant }}</div></div>
           <div style="display: grid; grid-template-columns: repeat(5, 48px); gap: 8px; align-items: center;">
             @for (size of sizes; track size) {
               <div style="display: flex; justify-content: center;"><lc-icon [name]="row.name" [variant]="row.variant" [size]="size" [ariaLabel]="row.name" /></div>
@@ -541,16 +541,16 @@ export const SearchLockTabletIcons: Story = {
       caption,
     },
     template: `
-      <div style="display: grid; grid-template-columns: max-content repeat(5, auto); gap: 12px 8px; align-items: center; justify-content: start; color: var(--color-text-primary);">
+      <div style="display: grid; grid-template-columns: max-content repeat(5, auto); gap: 12px 8px; align-items: center; justify-content: start; color: var(--lc-ink);">
         @for (row of rows; track $index) {
-          <div style="font: 12px monospace; color: var(--color-text-secondary);">{{ row.name }}<div style="font-size: 11px; color: var(--color-text-tertiary);">{{ row.variant }}</div></div>
+          <div style="font: 12px monospace; color: var(--lc-ink-2);">{{ row.name }}<div style="font-size: 11px; color: var(--lc-ink-3);">{{ row.variant }}</div></div>
           @for (size of sizes; track size) {
             <lc-icon [name]="row.name" [variant]="row.variant" [size]="size" [decorative]="true" />
           }
         }
-        <div style="grid-column: 1 / -1; font: 11px monospace; color: var(--color-text-tertiary);">── kit components ──</div>
+        <div style="grid-column: 1 / -1; font: 11px monospace; color: var(--lc-ink-3);">── kit components ──</div>
         @for (row of kitRows; track $index) {
-          <div style="font: 12px monospace; color: var(--color-text-secondary);">{{ row.name }}<div style="font-size: 11px; color: var(--color-text-tertiary);">{{ row.variant }}</div></div>
+          <div style="font: 12px monospace; color: var(--lc-ink-2);">{{ row.name }}<div style="font-size: 11px; color: var(--lc-ink-3);">{{ row.variant }}</div></div>
           @for (size of sizes; track size) {
             <lc-icon [name]="row.name" [variant]="row.variant" [size]="size" [decorative]="true" />
           }
@@ -580,8 +580,8 @@ export const RegisteredWithPlaceholderMode: Story = {
   render: () => ({
     props: { caption },
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary);">
-        <p style="display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--color-text-secondary);"><lc-icon name="lock" size="xs" [decorative]="true" />Nur für dich</p>
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px; color: var(--lc-ink);">
+        <p style="display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--lc-ink-2);"><lc-icon name="lock" size="xs" [decorative]="true" />Nur für dich</p>
         <div style="display: flex; gap: 32px; align-items: flex-start;">
           <div style="text-align: center;"><lc-icon name="lock-closed" size="md" ariaLabel="Gesperrt" /><div [style]="caption">lock-closed · ICON_LOCK</div></div>
           <div style="text-align: center;"><lc-icon name="device-tablet" size="md" ariaLabel="Tablet" /><div [style]="caption">device-tablet · ICON_DEVICE_TABLET</div></div>
@@ -627,13 +627,13 @@ export const AreaIcons: Story = {
       caption,
     },
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; color: var(--color-text-primary);">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; color: var(--lc-ink);">
         <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px;">
           @for (g of glyphs; track g.constant) {
             <li style="display: flex; align-items: center; gap: 8px;">
               <lc-icon [name]="g.name" [variant]="g.variant" size="sm" [ariaLabel]="g.label" />
               <lc-icon [name]="g.name" [variant]="g.variant" size="md" [ariaLabel]="g.label" />
-              <div style="font: 12px monospace; color: var(--color-text-secondary);">{{ g.constant }}<div [style]="caption">{{ g.label }}</div></div>
+              <div style="font: 12px monospace; color: var(--lc-ink-2);">{{ g.constant }}<div [style]="caption">{{ g.label }}</div></div>
             </li>
           }
         </ul>
@@ -673,11 +673,11 @@ export const IconConstants: Story = {
   render: () => ({
     props: { icons: BUNDLED_ICONS.map((icon) => ({ ...icon, constant: constantOf(icon.name, icon.variant) })), caption },
     template: `
-      <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;">
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px;">
         @for (icon of icons; track icon.constant) {
-          <li style="display: flex; align-items: center; gap: 10px;">
+          <li style="display: flex; align-items: center; gap: 10px; min-width: 0;">
             <lc-icon [name]="icon.name" [variant]="icon.variant" size="md" [decorative]="true" />
-            <div style="font: 12px monospace; color: var(--color-text-secondary);">{{ icon.constant }}<div [style]="caption">{{ icon.name }} · {{ icon.variant }}</div></div>
+            <div style="font: 12px monospace; color: var(--lc-ink-2); min-width: 0; overflow-wrap: anywhere;">{{ icon.constant }}<div [style]="caption">{{ icon.name }} · {{ icon.variant }}</div></div>
           </li>
         }
       </ul>`,
@@ -697,7 +697,7 @@ export const InheritedColor: Story = {
     docs: {
       description: {
         story:
-          "Since 3.11.1: every icon here but the last two has the default `color` and renders **no `style` attribute** on `lc-icon`, its box or its `<svg>`, so a website under `style-src 'self'` (no `unsafe-inline`, no hashes) shows it as designed, before and after hydration. The size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the svg's `width`/`height` attributes; the colour from the parent: the page ink, secondary text, a link (`--color-link`) and error ink set by a class on the row. In forced-colors mode the glyph follows CanvasText, or LinkText in a link. The last two pass `color` (`var(--color-primary-500)`, `#FF5733`): an inline colour on the svg, set through CSSOM, which that CSP allows in the browser; in prerendered HTML it is a `style` attribute, which it blocks until the app hydrates. Under a strict CSP, colour the icon from your stylesheet instead, as the rows above do.",
+          "Since 3.11.1: every icon here but the last two has the default `color` and renders **no `style` attribute** on `lc-icon`, its box or its `<svg>`, so a website under `style-src 'self'` (no `unsafe-inline`, no hashes) shows it as designed, before and after hydration. The size comes from the `icon-<size>` class (16 / 20 / 24 / 32 / 40 px) and the svg's `width`/`height` attributes; the colour from the parent: the page ink, secondary text, a link (`--lc-mark`) and error ink set by a class on the row. In forced-colors mode the glyph follows CanvasText, or LinkText in a link. The last two pass `color` (`var(--lc-mark)`, `#FF5733`): an inline colour on the svg, set through CSSOM, which that CSP allows in the browser; in prerendered HTML it is a `style` attribute, which it blocks until the app hydrates. Under a strict CSP, colour the icon from your stylesheet instead, as the rows above do.",
       },
     },
   },
@@ -722,20 +722,20 @@ export const InheritedColor: Story = {
         <div class="ic-demo__row"><a class="ic-demo__link" href="#"><lc-icon name="external-link" size="sm" [decorative]="true" />A link: the icon follows the link colour</a></div>
         <div class="ic-demo__row ic-demo__row--error"><lc-icon name="exclamation-triangle" [decorative]="true" />Error ink, set by a class on the row</div>
         <div class="ic-demo__row">
-          <lc-icon name="check-circle" variant="solid" color="var(--color-primary-500)" ariaLabel="Done (primary-500)" />
+          <lc-icon name="check-circle" variant="solid" color="var(--lc-mark)" ariaLabel="Done (primary-500)" />
           <lc-icon name="check-circle" variant="solid" color="#FF5733" ariaLabel="Done (#FF5733)" />
           <span class="ic-demo__caption">color="…": inline colour through CSSOM; a style attribute in prerendered HTML</span>
         </div>
       </div>
       <style>
-        .ic-demo { display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); font-size: 14px; }
+        .ic-demo { display: flex; flex-direction: column; gap: 16px; color: var(--lc-ink); font-size: 14px; }
         .ic-demo__sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
         .ic-demo__size { text-align: center; }
         .ic-demo__row { display: flex; align-items: center; gap: 8px; }
-        .ic-demo__row--secondary { color: var(--color-text-secondary); }
-        .ic-demo__row--error { color: var(--color-error-default); }
-        .ic-demo__link { display: inline-flex; align-items: center; gap: 8px; color: var(--color-link); }
-        .ic-demo__caption { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+        .ic-demo__row--secondary { color: var(--lc-ink-2); }
+        .ic-demo__row--error { color: var(--lc-tone-danger); }
+        .ic-demo__link { display: inline-flex; align-items: center; gap: 8px; color: var(--lc-mark); }
+        .ic-demo__caption { font-size: 12px; color: var(--lc-ink-2); margin-top: 4px; }
       </style>`,
   }),
 };
@@ -764,7 +764,7 @@ export const SizeHook: Story = {
     },
     template: `
       <div lang="de" class="ic-hook">
-        <ul class="ic-hook__rail" aria-label="Navigation (18 px)">
+        <ul class="ic-hook__rail lc-frame" aria-label="Navigation (18 px)">
           @for (row of rows; track row.icon) {
             <li class="ic-hook__row"><lc-icon [name]="row.icon" size="sm" style="--lc-icon-size: 18px" [decorative]="true" />{{ row.label }}</li>
           }
@@ -777,11 +777,11 @@ export const SizeHook: Story = {
         </div>
       </div>
       <style>
-        .ic-hook { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; color: var(--color-text-primary); font-size: 13px; }
-        .ic-hook__rail { list-style: none; margin: 0; padding: 4px 0; width: 200px; border-radius: 8px; background: var(--color-sidebar); }
+        .ic-hook { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; color: var(--lc-ink); font-size: var(--lc-text-sm); }
+        .ic-hook__rail { list-style: none; margin: 0; padding: 4px 0; width: 200px; border-radius: var(--lc-radius-control); }
         .ic-hook__row { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; }
         .ic-hook__refs { display: flex; flex-direction: column; gap: 12px; }
-        .ic-hook__ref { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); }
+        .ic-hook__ref { display: flex; align-items: center; gap: 8px; color: var(--lc-ink-2); }
       </style>`,
   }),
 };

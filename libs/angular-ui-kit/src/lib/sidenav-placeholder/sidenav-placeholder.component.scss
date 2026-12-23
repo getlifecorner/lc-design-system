@@ -5,7 +5,6 @@
 // (the `-boxes` subsets where a part also styles colours, type or the drawer),
 // plus the static skeleton shapes. Nothing here moves or animates.
 
-@include docked.container;
 @include docked.host-tokens-boxes;
 
 .lc-sidenav {
@@ -43,7 +42,7 @@
   @include docked.content-boxes;
 }
 
-@include docked.themes-boxes;
+@include docked.themes;
 
 .lc-sidenav--transparent {
   @include docked.transparent-boxes;
@@ -70,13 +69,13 @@
 
 // The icon fills the .lc-sidenav__nav-icon box (20 px, 22 px collapsed).
 .lc-sidenav-placeholder__icon {
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--lc-radius-badge);
 }
 
 // The label: a 10 px bar inside .lc-sidenav__nav-label; its width cycles per row.
 .lc-sidenav-placeholder__label {
   height: 10px;
-  border-radius: var(--border-radius-full);
+  border-radius: var(--lc-radius-full);
 }
 
 // The section title: 8 × 64 px on the title's 28 px line.
@@ -85,14 +84,14 @@
   vertical-align: middle;
   width: 64px;
   height: 8px;
-  border-radius: var(--border-radius-full);
+  border-radius: var(--lc-radius-full);
 }
 
 // The logo: 28 px high, half the block; 32 × 32 on the rail.
 .lc-sidenav-placeholder__logo {
   width: 50%;
   height: 28px;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
 
   .lc-sidenav--collapsed & {
     width: 32px;

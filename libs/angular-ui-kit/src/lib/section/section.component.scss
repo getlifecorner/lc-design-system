@@ -1,8 +1,7 @@
 // lc-section
 //
-// Paddings come from --lc-density-padding-* so an ancestor `data-density`
-// rescales every section on the page. Background colors map to semantic
-// surface tokens. No Tailwind dependency.
+// Paddings come from --lc-card-padding-* so an ancestor `data-lc-density`
+// rescales every section on the page. Backgrounds are roles (4.0). No Tailwind.
 
 :host {
   display: block;
@@ -11,22 +10,22 @@
 
 // ── Vertical spacing scale (block padding) ────────────────────────────────
 // Defaults keep the previous visual rhythm (sm=32, md=48, lg=64, xl=96).
-.section-spacing-none { padding-block: 0; }
-.section-spacing-sm   { padding-block: var(--lc-density-padding-md, 2rem); }
-.section-spacing-md   { padding-block: var(--lc-density-padding-lg, 3rem); }
-.section-spacing-lg   { padding-block: var(--lc-density-padding-xl, 4rem); }
-.section-spacing-xl   { padding-block: calc(var(--lc-density-padding-xl, 4rem) * 1.5); }
+:host(.section-spacing-none) { padding-block: 0; }
+:host(.section-spacing-sm)   { padding-block: var(--lc-card-padding); }
+:host(.section-spacing-md)   { padding-block: var(--lc-card-padding-lg); }
+:host(.section-spacing-lg)   { padding-block: var(--lc-card-padding-xl); }
+:host(.section-spacing-xl)   { padding-block: calc(var(--lc-card-padding-xl) * 1.5); }
 
 // ── Horizontal padding (responsive, density-driven) ───────────────────────
 :host(:not(.section-no-padding-x)) {
-  padding-inline: var(--lc-density-padding-md, 1rem);
+  padding-inline: var(--lc-card-padding);
 
   @media (min-width: 640px) {
-    padding-inline: var(--lc-density-padding-lg, 1.5rem);
+    padding-inline: var(--lc-card-padding-lg);
   }
 
   @media (min-width: 1024px) {
-    padding-inline: var(--lc-density-padding-xl, 2rem);
+    padding-inline: var(--lc-card-padding-xl);
   }
 }
 
@@ -35,7 +34,6 @@
 }
 
 // ── Backgrounds ───────────────────────────────────────────────────────────
-.section-bg-none      { background-color: transparent; }
-.section-bg-gray      { background-color: var(--color-neutral-50); }
-.section-bg-primary   { background-color: var(--color-primary-50); }
-.section-bg-secondary { background-color: var(--color-secondary-50); }
+:host(.section-bg-none)     { background-color: transparent; }
+:host(.section-bg-sunken)   { background-color: var(--lc-sunken); }
+:host(.section-bg-selected) { background-color: var(--lc-selected); }

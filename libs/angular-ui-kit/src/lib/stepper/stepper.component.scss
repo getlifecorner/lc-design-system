@@ -58,7 +58,7 @@
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
 
     &--clickable {
       cursor: pointer;
@@ -69,7 +69,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
   }
@@ -81,29 +81,29 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border-radius: var(--border-radius-full);
-    font-size: var(--font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-semibold, 600);
+    border-radius: var(--lc-radius-full);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-semibold);
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 0.2s;
     transition-timing-function: ease;
   }
 
   &__step--pending &__indicator {
-    background-color: var(--color-surface-hover);
-    color: var(--color-text-tertiary);
-    border: 1px solid var(--color-border);
+    background-color: var(--lc-hover);
+    color: var(--lc-ink-3);
+    border: 1px solid var(--lc-hairline);
   }
 
   &__step--active &__indicator {
-    background-color: var(--color-primary-fill);
-    color: var(--color-on-primary);
-    box-shadow: 0 0 0 4px rgba(32, 132, 151, 0.25);
+    background-color: var(--lc-fill);
+    color: var(--lc-on-fill);
+    box-shadow: 0 0 0 4px var(--lc-selected);
   }
 
   &__step--completed &__indicator {
-    background-color: var(--color-success);
-    color: var(--color-neutral-900);
+    background-color: var(--lc-tone-success);
+    color: var(--lc-on-tone);
   }
 
   &__check {
@@ -127,24 +127,24 @@
   }
 
   &__title {
-    font-size: var(--font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink);
   }
 
   &__step--pending &__title {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 
   &__description {
-    font-size: var(--font-size-xs, 0.75rem);
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     margin-top: 0.125rem;
   }
 
   &__optional {
-    font-size: var(--font-size-xs, 0.75rem);
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     font-style: italic;
     margin-top: 0.125rem;
   }
@@ -155,12 +155,12 @@
     height: 0.125rem;
     min-width: 2rem;
     margin: 0 0.5rem;
-    background-color: var(--color-border);
+    background-color: var(--lc-hairline);
     transition: background-color 0.2s ease;
   }
 
   &__connector--completed {
-    background-color: var(--color-success);
+    background-color: var(--lc-tone-success);
   }
 
   &--vertical &__connector {
@@ -272,6 +272,6 @@
 
 @container lc-stepper (width < 24rem) {
   .lc-stepper--horizontal .lc-stepper__title {
-    font-size: var(--font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
   }
 }

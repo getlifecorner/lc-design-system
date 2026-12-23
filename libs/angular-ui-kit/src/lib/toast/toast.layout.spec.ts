@@ -9,17 +9,17 @@ import { ToastOutletComponent } from './toast-outlet.component';
 import { ToastService, type Toast } from './toast.service';
 
 /**
- * 3.19.1 (request 025, 024 review findings 1 and 2):
+ * 3.19.1:
  * - The toast's `:host` rule never applied (the component is
  *   `ViewEncapsulation.None`), so a standalone toast was inline and as wide as
  *   its parent. The rule now targets the element, outlet toasts excluded: the
- *   outlet sizes its stack (content-wide, 8 px apart since 3.33.1, request
+ *   outlet sizes its stack (content-wide, 8 px apart, request
  *   053) and keeps doing so.
  * - A long German compound in the message is hyphenated at a syllable; the
  *   limit keeps short English words unhyphenated.
  */
-describe('ToastComponent layout (3.19.1, request 025)', () => {
-  const css = compile(resolve(__dirname, 'toast.component.scss')).css;
+describe('ToastComponent layout', () => {
+  const css = compile(resolve(__dirname, 'toast.component.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@charset[^;]*;/g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
   const rule = (selector: string) => {
     const found = rules.filter((r) => r.selector === selector);
@@ -33,7 +33,7 @@ describe('ToastComponent layout (3.19.1, request 025)', () => {
     expect(host).toMatch(/display: block;/);
     expect(host).toMatch(/\swidth: 100%;/);
     expect(host).toMatch(/max-width: 400px;/);
-    expect(host).toMatch(/margin-bottom: var\(--spacing-2\);/);
+    expect(host).toMatch(/margin-bottom: var\(--lc-space-2\);/);
     // The dead rule is gone (it would mislead the next reader).
     expect(css).not.toMatch(/:host/);
   });
@@ -49,7 +49,7 @@ describe('ToastComponent layout (3.19.1, request 025)', () => {
     const toast: Toast = {
       id: '1',
       message: 'Gespeichert.',
-      variant: 'success',
+      tone: 'success',
       position: 'top-right',
       duration: 0,
       showCloseButton: true,
@@ -93,7 +93,7 @@ describe('ToastComponent layout (3.19.1, request 025)', () => {
       const fixture = TestBed.createComponent(OutletHost);
       const service = TestBed.inject(ToastService);
       fixture.detectChanges();
-      service.show({ message: 'Gespeichert.', variant: 'success', duration: 0 });
+      service.show({ message: 'Gespeichert.', tone: 'success', duration: 0 });
       fixture.detectChanges();
       const toasts = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('lc-toast-outlet lc-toast'));
       expect(toasts).toHaveLength(1);

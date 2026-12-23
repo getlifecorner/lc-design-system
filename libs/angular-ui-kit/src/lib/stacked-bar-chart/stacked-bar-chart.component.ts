@@ -120,7 +120,10 @@ export class StackedBarChartComponent {
   /** Categories with stacked values. */
   categories = input.required<StackedBarCategory[]>();
 
-  /** Legend items mapping to each value index. */
+  /**
+   * Legend items mapping to each value index.
+   * @default []
+   */
   legends = input<StackedBarLegend[]>([]);
 
   /**
@@ -134,11 +137,30 @@ export class StackedBarChartComponent {
    * @default undefined
    */
   width = input<number | undefined>(undefined);
+  /**
+   * Height of the chart in pixels.
+   * @default 200
+   */
   height = input<number>(200);
+  /**
+   * `vertical` (columns) or `horizontal` (bars).
+   * @default 'vertical'
+   */
   orientation = input<StackedBarOrientation>('vertical');
+  /**
+   * Show the category labels.
+   * @default true
+   */
   showLabels = input<boolean>(true);
-  /** Show the value inside each segment (when it fits) and the total at the end of each stack. */
+  /**
+   * Show the value inside each segment (when it fits) and the total at the end of each stack.
+   * @default false
+   */
   showValues = input<boolean>(false);
+  /**
+   * Show the legend.
+   * @default true
+   */
   showLegend = input<boolean>(true);
   /**
    * Where the legend sits (since 3.53): `center` (as before) or `start`, at the
@@ -147,7 +169,15 @@ export class StackedBarChartComponent {
    * @default 'center'
    */
   readonly legendAlign = input<StackedBarChartLegendAlign>('center');
+  /**
+   * Show the grid lines.
+   * @default true
+   */
   showGrid = input<boolean>(true);
+  /**
+   * Gap between the bars as a share of the bar width.
+   * @default 0.3
+   */
   barGap = input<number>(0.3);
 
   /**
@@ -162,6 +192,7 @@ export class StackedBarChartComponent {
   /**
    * Accessible name of the chart. Defaults to a generated summary listing the
    * series names and every category's total.
+   * @default ''
    */
   ariaLabel = input<string>('');
 
@@ -172,7 +203,7 @@ export class StackedBarChartComponent {
    * axes, grid, labels, values or paddings; the parts are split by a 2 px gap
    * in the surface colour (CSS hooks `--lc-stacked-bar-chart-band-gap`, default
    * `2px`, and `--lc-stacked-bar-chart-band-gap-color`, default
-   * `var(--color-surface)`: set it to the band's background off a card).
+   * `var(--lc-surface)`: set it to the band's background off a card).
    * `ariaLabel`, `legends` and the legend work as in `chart`. Needs exactly one
    * category (otherwise it renders as `chart`, with a warning in dev mode);
    * `orientation` is ignored; negative values draw nothing, and a sum of 0

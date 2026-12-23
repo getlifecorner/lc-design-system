@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
-import { ChipComponent } from './chip.component';
+import { ChipComponent, type ChipVariant } from './chip.component';
 
 /**
  * Chips are compact elements representing tags, filters, selections, or status labels.
@@ -10,13 +10,19 @@ import { ChipComponent } from './chip.component';
 const meta: Meta<ChipComponent> = {
   title: 'Data Display/Chip',
   component: ChipComponent,
+  args: { variant: 'soft' },
   argTypes: {
+    tone: {
+      control: 'select',
+      options: ['neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'],
+      description: 'What the chip means',
+      table: { defaultValue: { summary: "'neutral'" } },
+    },
     variant: {
       control: 'select',
-      options: ['default', 'primary', 'success', 'warning', 'error', 'info', 'emphasis', 'quiet'],
-      description:
-        "Color variant that communicates the chip's semantic meaning. Since 3.40: `emphasis` (solid primary fill, white ink; in `lc-hero` the band's dark stop) and `quiet` (transparent fill, thin border, secondary ink; in `lc-hero` the band's ink). In `lc-hero` the other variants take the light palette with opaque fills, in both themes",
-      table: { defaultValue: { summary: "'default'" } },
+      options: ['soft', 'emphasis', 'quiet'],
+      description: '`soft` is the tinted chip, `emphasis` the filled one, `quiet` only a line. On a dark ground (`lc-hero`, `class="lc-band"`) all three follow the ground',
+      table: { defaultValue: { summary: "'soft'" } },
     },
     size: {
       control: 'select',
@@ -43,7 +49,7 @@ const meta: Meta<ChipComponent> = {
 Chip component for displaying tags, filters, or selections.
 
 **Key Features:**
-- Color variants (primary, secondary, success, warning, error, info, neutral)
+- Tones (neutral, primary, success, warning, danger, info, pending); \`variant\` is the form: soft, emphasis, quiet
 - Multiple size options (sm, md, lg)
 - Optional leading icon
 - Removable with close button and remove event
@@ -59,7 +65,7 @@ export default meta;
 type Story = StoryObj<ChipComponent>;
 
 export const Default: Story = {
-  args: { variant: 'default', size: 'md' },
+  args: { size: 'md' },
   render: (args) => ({
     props: args,
     template: `<lc-chip [variant]="variant" [size]="size">Design System</lc-chip>`,
@@ -67,7 +73,7 @@ export const Default: Story = {
 };
 
 export const WithIcon: Story = {
-  args: { variant: 'primary', icon: 'tag', size: 'md' },
+  args: { tone: 'primary', icon: 'tag', size: 'md' },
   render: (args) => ({
     props: args,
     template: `<lc-chip [variant]="variant" [icon]="icon" [size]="size">Frontend</lc-chip>`,
@@ -75,7 +81,7 @@ export const WithIcon: Story = {
 };
 
 export const Removable: Story = {
-  args: { variant: 'info', removable: true, size: 'md' },
+  args: { tone: 'info', removable: true, size: 'md' },
   render: (args) => ({
     props: args,
     template: `<lc-chip [variant]="variant" [removable]="removable" [size]="size">filter: active</lc-chip>`,
@@ -91,7 +97,7 @@ export const Clickable: Story = {
       },
     },
   },
-  args: { variant: 'default', clickable: true, size: 'md' },
+  args: { clickable: true, size: 'md' },
   render: (args) => ({
     props: args,
     template: `<lc-chip [variant]="variant" [clickable]="clickable" [size]="size">Related item</lc-chip>`,
@@ -106,15 +112,15 @@ export const ClickableRemovable: Story = {
   render: () => ({
     template: `
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <lc-chip variant="primary" [clickable]="true" [removable]="true">Item A</lc-chip>
-        <lc-chip variant="default" [clickable]="true" [removable]="true">Item B</lc-chip>
-        <lc-chip variant="default" [clickable]="true" [disabled]="true">Item C (disabled)</lc-chip>
+        <lc-chip tone="primary" [clickable]="true" [removable]="true">Item A</lc-chip>
+        <lc-chip [clickable]="true" [removable]="true">Item B</lc-chip>
+        <lc-chip [clickable]="true" [disabled]="true">Item C (disabled)</lc-chip>
       </div>`,
   }),
 };
 
 export const Disabled: Story = {
-  args: { variant: 'primary', disabled: true, size: 'md' },
+  args: { tone: 'primary', disabled: true, size: 'md' },
   render: (args) => ({
     props: args,
     template: `<lc-chip [variant]="variant" [disabled]="disabled" [size]="size">Archived</lc-chip>`,
@@ -126,12 +132,12 @@ export const AllVariants: Story = {
   render: () => ({
     template: `
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <lc-chip variant="default">Default</lc-chip>
-        <lc-chip variant="primary">Primary</lc-chip>
-        <lc-chip variant="success">Success</lc-chip>
-        <lc-chip variant="warning">Warning</lc-chip>
-        <lc-chip variant="error">Error</lc-chip>
-        <lc-chip variant="info">Info</lc-chip>
+        <lc-chip>Default</lc-chip>
+        <lc-chip tone="primary">Primary</lc-chip>
+        <lc-chip tone="success">Success</lc-chip>
+        <lc-chip tone="warning">Warning</lc-chip>
+        <lc-chip tone="danger">Danger</lc-chip>
+        <lc-chip tone="info">Info</lc-chip>
       </div>`,
   }),
 };
@@ -141,9 +147,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: flex; gap: 8px; align-items: center;">
-        <lc-chip variant="primary" size="sm">Small</lc-chip>
-        <lc-chip variant="primary" size="md">Medium</lc-chip>
-        <lc-chip variant="primary" size="lg">Large</lc-chip>
+        <lc-chip tone="primary" size="sm">Small</lc-chip>
+        <lc-chip tone="primary" size="md">Medium</lc-chip>
+        <lc-chip tone="primary" size="lg">Large</lc-chip>
       </div>`,
   }),
 };
@@ -153,21 +159,21 @@ export const StatusLabels: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--lc-hairline);">
           <span>Deploy to staging</span>
-          <lc-chip variant="success" size="sm">Completed</lc-chip>
+          <lc-chip tone="success" size="sm">Completed</lc-chip>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--lc-hairline);">
           <span>Code review</span>
-          <lc-chip variant="warning" size="sm">In Progress</lc-chip>
+          <lc-chip tone="warning" size="sm">In Progress</lc-chip>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--lc-hairline);">
           <span>Database migration</span>
-          <lc-chip variant="error" size="sm">Failed</lc-chip>
+          <lc-chip tone="danger" size="sm">Failed</lc-chip>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0;">
           <span>Unit tests</span>
-          <lc-chip variant="info" size="sm">Pending</lc-chip>
+          <lc-chip tone="info" size="sm">Pending</lc-chip>
         </div>
       </div>`,
   }),
@@ -178,12 +184,12 @@ export const FilterBar: Story = {
   render: () => ({
     template: `
       <div style="max-width: 500px;">
-        <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px;">Active filters:</div>
+        <div style="font-size: 13px; color: var(--lc-ink-2); margin-bottom: 8px;">Active filters:</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <lc-chip variant="primary" icon="user" [removable]="true">Assigned to me</lc-chip>
-          <lc-chip variant="default" [removable]="true">Priority: High</lc-chip>
-          <lc-chip variant="success" [removable]="true">Status: Open</lc-chip>
-          <lc-chip variant="info" icon="calendar" [removable]="true">Due this week</lc-chip>
+          <lc-chip tone="primary" icon="user" [removable]="true">Assigned to me</lc-chip>
+          <lc-chip [removable]="true">Priority: High</lc-chip>
+          <lc-chip tone="success" [removable]="true">Status: Open</lc-chip>
+          <lc-chip tone="info" icon="calendar" [removable]="true">Due this week</lc-chip>
         </div>
       </div>`,
   }),
@@ -195,13 +201,13 @@ export const TagInput: Story = {
     template: `
       <div style="max-width: 400px;">
         <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px;">Tags</label>
-        <div style="border: 1px solid var(--color-border); border-radius: 6px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-          <lc-chip variant="default" size="sm" [removable]="true">Angular</lc-chip>
-          <lc-chip variant="default" size="sm" [removable]="true">TypeScript</lc-chip>
-          <lc-chip variant="default" size="sm" [removable]="true">Storybook</lc-chip>
-          <span style="font-size: 13px; color: var(--color-text-tertiary); padding: 2px 4px;">Add tag...</span>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 6px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <lc-chip size="sm" [removable]="true">Angular</lc-chip>
+          <lc-chip size="sm" [removable]="true">TypeScript</lc-chip>
+          <lc-chip size="sm" [removable]="true">Storybook</lc-chip>
+          <span style="font-size: 13px; color: var(--lc-ink-3); padding: 2px 4px;">Add tag...</span>
         </div>
-        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">Press Enter to add a tag</div>
+        <div style="font-size: 12px; color: var(--lc-ink-2); margin-top: 4px;">Press Enter to add a tag</div>
       </div>`,
   }),
 };
@@ -209,12 +215,12 @@ export const TagInput: Story = {
 /** One 10rem (160 px) column of wrapping chips in one size and language. */
 const wrapColumn = (lang: string, size: string, long: string, short: string, remove: string) => `
   <div lang="${lang}" style="width: 10rem; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
-    <div style="font: 11px monospace; color: var(--color-text-tertiary);">${size} · ${lang}</div>
-    <lc-chip variant="info" size="${size}" icon="heart" [wrap]="true">${long}</lc-chip>
-    <lc-chip variant="info" size="${size}" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${long}</lc-chip>
-    <lc-chip variant="info" size="${size}" icon="heart" [clickable]="true" [wrap]="true">${long}</lc-chip>
-    <lc-chip variant="info" size="${size}" icon="heart" [clickable]="true" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${long}</lc-chip>
-    <lc-chip variant="info" size="${size}" icon="heart" [wrap]="true">${short}</lc-chip>
+    <div style="font: 11px monospace; color: var(--lc-ink-3);">${size} · ${lang}</div>
+    <lc-chip tone="info" size="${size}" icon="heart" [wrap]="true">${long}</lc-chip>
+    <lc-chip tone="info" size="${size}" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${long}</lc-chip>
+    <lc-chip tone="info" size="${size}" icon="heart" [clickable]="true" [wrap]="true">${long}</lc-chip>
+    <lc-chip tone="info" size="${size}" icon="heart" [clickable]="true" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${long}</lc-chip>
+    <lc-chip tone="info" size="${size}" icon="heart" [wrap]="true">${short}</lc-chip>
   </div>`;
 
 /**
@@ -231,7 +237,7 @@ export const Wrap: Story = {
       },
     },
   },
-  args: { variant: 'primary', size: 'md', icon: 'heart', wrap: true },
+  args: { tone: 'primary', size: 'md', icon: 'heart', wrap: true },
   render: (args) => ({
     props: args,
     template: `
@@ -268,10 +274,10 @@ const AREAS = {
 const largeTextColumn = (lang: 'de' | 'en', remove: string) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
     <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%;">
-      ${AREAS[lang].map((label) => `<lc-chip variant="primary" size="sm" icon="heart" [wrap]="true">${label}</lc-chip>`).join('')}
+      ${AREAS[lang].map((label) => `<lc-chip tone="primary" size="sm" icon="heart" [wrap]="true">${label}</lc-chip>`).join('')}
     </div>
-    <lc-chip variant="info" size="md" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${AREAS[lang][0]}</lc-chip>
-    <lc-chip variant="default" size="lg" icon="heart" [clickable]="true" [wrap]="true">${AREAS[lang][4]}</lc-chip>
+    <lc-chip tone="info" size="md" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${AREAS[lang][0]}</lc-chip>
+    <lc-chip size="lg" icon="heart" [clickable]="true" [wrap]="true">${AREAS[lang][4]}</lc-chip>
   </div>`;
 
 /**
@@ -294,7 +300,7 @@ export const WrapLargeText: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 16px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 16px; display: flex; flex-direction: column; gap: 32px;">
         ${largeTextColumn('de', 'Entfernen')}
         ${largeTextColumn('en', 'Remove')}
       </div>
@@ -302,10 +308,10 @@ export const WrapLargeText: LargeTextStory = {
   }),
 };
 
-/** One row of a variant: static, clickable, removable, disabled. */
-const variantRow = (variant: string, label: string) => `
+/** One row: static, clickable, removable, disabled. */
+const variantRow = (variant: ChipVariant, label: string) => `
   <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-    <span style="width: 5rem; font: 12px monospace; color: var(--color-text-secondary);">${variant}</span>
+    <span style="width: 5rem; font: 12px monospace; color: var(--lc-ink-2);">${variant}</span>
     <lc-chip variant="${variant}" icon="heart">${label}</lc-chip>
     <lc-chip variant="${variant}" icon="heart" [clickable]="true">${label}</lc-chip>
     <lc-chip variant="${variant}" [removable]="true">${label}</lc-chip>
@@ -322,7 +328,7 @@ export const EmphasisAndQuiet: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `variant="emphasis"` is a solid primary fill with white ink (6.21:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (7.56:1 light, 12.17:1 dark) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (4.83:1 / 7.31:1, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
+          'Since 3.40: `variant="emphasis"` is a solid primary fill with white ink (6.21:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (7.28:1 light, 8.76:1 dark on the page) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (4.01:1 / 5.80:1, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
       },
     },
   },
@@ -331,18 +337,18 @@ export const EmphasisAndQuiet: Story = {
       <div style="display: flex; flex-direction: column; gap: 12px;">
         ${variantRow('emphasis', 'Courtyard budget')}
         ${variantRow('quiet', 'Shopping')}
-        ${variantRow('default', 'Accounts')}
+        ${variantRow('soft', 'Accounts')}
       </div>`,
   }),
 };
 
-/** The chips of one band: emphasis, default, primary, success, quiet, quiet clickable. */
+/** The chips of one band: emphasis, soft neutral, primary, success, quiet, quiet clickable. */
 const bandChips = `
   <div style="display: flex; flex-wrap: wrap; gap: 6px;">
     <lc-chip variant="emphasis" size="sm" icon="heart">Emphasis</lc-chip>
-    <lc-chip variant="default" size="sm">Default</lc-chip>
-    <lc-chip variant="primary" size="sm">Primary</lc-chip>
-    <lc-chip variant="success" size="sm">Success</lc-chip>
+    <lc-chip size="sm">Default</lc-chip>
+    <lc-chip tone="primary" size="sm">Primary</lc-chip>
+    <lc-chip tone="success" size="sm">Success</lc-chip>
     <lc-chip variant="quiet" size="sm">Quiet</lc-chip>
     <lc-chip variant="quiet" size="sm" [clickable]="true">Quiet clickable</lc-chip>
   </div>`;
@@ -364,7 +370,7 @@ export const OnHeroBands: Story = {
     docs: {
       description: {
         story:
-          "Since 3.40: in `lc-hero` a chip takes an on-band palette, the same in the light and the dark theme. `emphasis` fills with the band's dark stop and white ink (8.10:1 on success to 17.74:1 on neutral); `default` and the status variants take the light palette with opaque fills (4.85:1 to 10.98:1); `quiet` is transparent with white ink (4.58:1 or more on both ends of every band) and a 32 % white border, a clickable one a full white border and a glass fill on hover. The focus ring is the hero's two-tone ring. No hook or class is needed.",
+          "Since 3.40: in `lc-hero` a chip takes an on-band palette, the same in the light and the dark theme. `emphasis` is white with the band's dark colour as text (12.23:1 or more); the toned `soft` chips take the band's tone pairs; `quiet` is transparent with a light ink (6.77:1 or more on every band) and a light border, a clickable one the field border and a light fill on hover. The focus ring is white. No hook or class is needed.",
       },
     },
   },
@@ -381,7 +387,7 @@ export const OnLightHero: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: on a light hero (`variant="light"`) the ink is neutral 800: `quiet` reads 10.57:1 or more on every pastel band, its border is neutral 800 at 32 % (clickable: 100 %). `emphasis` keeps the dark stop of the band with white ink; the other variants keep the light palette.',
+          'Since 3.40: on a light hero (`variant="light"`) the chips take the light palette, also on a dark page: `quiet` reads 5.76:1 or more on every pastel band, `emphasis` is the primary fill with white ink (6.21:1).',
       },
     },
   },
@@ -401,7 +407,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 10.16:1 light, 10.64:1 dark, off the band and on it). A translucent fill such as `--color-info-subtle` lets the band through (4.01:1 in dark, below 4.5:1). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. Since 3.42: a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero` (text 9.56:1 light, 11.09:1 dark or more on hover; before, the hero glass replaced it: 1.05–1.11:1).',
+          'Since 3.40: `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 6.40:1 light, 6.24:1 dark, off the band and on it). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. Since 3.42: a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero`.',
       },
     },
   },
@@ -409,15 +415,15 @@ export const HooksOnAnAncestor: Story = {
     moduleMetadata: { imports: [HeroComponent] },
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <div style="--lc-chip-bg: var(--color-surface); --lc-chip-fg: var(--color-on-info-subtle); --lc-chip-border: var(--color-info-default); --lc-chip-gap: 0.5rem; display: flex; flex-wrap: wrap; gap: 8px;">
+        <div style="--lc-chip-bg: var(--lc-surface); --lc-chip-fg: var(--lc-tone-info); --lc-chip-border: var(--lc-tone-info); --lc-chip-gap: 0.5rem; display: flex; flex-wrap: wrap; gap: 8px;">
           <lc-chip variant="emphasis" icon="heart">Emphasis</lc-chip>
-          <lc-chip variant="default" icon="heart">Default</lc-chip>
+          <lc-chip icon="heart">Default</lc-chip>
           <lc-chip variant="quiet" icon="heart" [clickable]="true">Quiet</lc-chip>
         </div>
         <lc-hero size="sm" title="Hooks in a hero" [headingLevel]="2">
-          <div style="--lc-chip-bg: var(--color-surface); --lc-chip-fg: var(--color-on-info-subtle); --lc-chip-border: var(--color-info-default); --lc-chip-gap: 0.5rem; display: flex; flex-wrap: wrap; gap: 8px;">
+          <div style="--lc-chip-bg: var(--lc-surface); --lc-chip-fg: var(--lc-tone-info); --lc-chip-border: var(--lc-tone-info); --lc-chip-gap: 0.5rem; display: flex; flex-wrap: wrap; gap: 8px;">
             <lc-chip variant="emphasis" icon="heart">Emphasis</lc-chip>
-            <lc-chip variant="default" icon="heart">Default</lc-chip>
+            <lc-chip icon="heart">Default</lc-chip>
             <lc-chip variant="quiet" icon="heart" [clickable]="true">Quiet</lc-chip>
           </div>
         </lc-hero>

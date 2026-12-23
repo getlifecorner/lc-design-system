@@ -2,13 +2,14 @@
   @if (label()) {
     <label class="number-input__label" [for]="inputId">{{ label() }}@if (required()) {<span class="number-input__required" aria-hidden="true">*</span>}</label>
   }
-  <div class="number-input__control">
+  <div #control class="number-input__control">
     @if (showSteppers()) {
       <button
         type="button"
         class="number-input__button number-input__button--decrement"
-        [disabled]="isDisabled() || !canDecrement()"
+        [disabled]="disabled() || !canDecrement()"
         (click)="decrement()"
+        (blur)="onPartBlur($event)"
         [attr.aria-label]="decrementAriaLabel()"
       >
         <lc-icon name="minus" [size]="iconSize()" [decorative]="true" />
@@ -22,7 +23,7 @@
       class="number-input__input"
       [value]="text()"
       [placeholder]="placeholder()"
-      [disabled]="isDisabled()"
+      [disabled]="disabled()"
       [attr.min]="min() ?? null"
       [attr.max]="max() ?? null"
       [attr.aria-label]="label() ? null : ariaLabel()"
@@ -31,7 +32,7 @@
       [attr.aria-describedby]="describedBy()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
-      (blur)="onBlur()"
+      (blur)="onBlur($event)"
     />
     @if (suffix()) {
       <!-- The visible unit (since 3.29): not read; the field's description says it once. A press focuses the field. -->
@@ -41,8 +42,9 @@
       <button
         type="button"
         class="number-input__button number-input__button--increment"
-        [disabled]="isDisabled() || !canIncrement()"
+        [disabled]="disabled() || !canIncrement()"
         (click)="increment()"
+        (blur)="onPartBlur($event)"
         [attr.aria-label]="incrementAriaLabel()"
       >
         <lc-icon name="plus" [size]="iconSize()" [decorative]="true" />
@@ -52,8 +54,8 @@
   @if (spokenSuffix()) {
     <span hidden [id]="inputId + '-suffix'">{{ spokenSuffix() }}</span>
   }
-  @if (error()) {
-    <p [id]="inputId + '-error'" class="number-input__error" role="alert">{{ error() }}</p>
+  @if (shownError()) {
+    <p [id]="inputId + '-error'" class="number-input__error" role="alert">{{ shownError() }}</p>
   } @else if (helperText()) {
     <p [id]="inputId + '-helper'" class="number-input__helper">{{ helperText() }}</p>
   }

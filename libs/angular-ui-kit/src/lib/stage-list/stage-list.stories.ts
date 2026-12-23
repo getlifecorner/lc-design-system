@@ -72,6 +72,9 @@ export const Clickable: Story = {
   args: {
     stages: baseStages,
     clickable: true,
+    showValue: true,
+    showBar: true,
+    size: 'md',
   },
   render: (args) => ({
     props: args,

@@ -1,3 +1,5 @@
+@use '../../styles/tones';
+
 :host {
   display: inline-block;
 }
@@ -7,25 +9,21 @@
 }
 
 .lc-gauge__track {
-  stroke: var(--color-border);
+  stroke: var(--lc-track);
 }
 
+@include tones.each('.lc-gauge__value-arc', neutral primary success warning danger info);
+
 .lc-gauge__value-arc {
-  &--primary { stroke: var(--color-primary-500); }
-  &--secondary { stroke: var(--color-secondary-500); }
-  &--success { stroke: var(--color-success-default); }
-  &--warning { stroke: var(--color-warning-default); }
-  &--error { stroke: var(--color-error-default); }
-  &--info { stroke: var(--color-info-default); }
+  stroke: var(--_tone);
 }
 
 .lc-gauge__value-text {
   font-weight: 700;
-  fill: var(--color-text-primary);
-
+  fill: var(--lc-ink);
 }
 
 .lc-gauge__label {
-  fill: var(--color-text-tertiary);
+  fill: var(--lc-ink-3);
   font-weight: 500;
 }

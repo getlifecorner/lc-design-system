@@ -3,11 +3,11 @@ import { ListComponent, type ListItem } from './list.component';
 import { audit, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.33 (request 052, app-shell row 2, AC-9): `ListItem.selected` sets
+ * 3.33: `ListItem.selected` sets
  * `aria-current="true"` on the row element of every row kind; nothing else
  * changes, and no other row carries the attribute.
  */
-describe('ListComponent — aria-current on the selected row (3.33, request 052)', () => {
+describe('ListComponent — aria-current on the selected row (3.33)', () => {
   let fixture: ComponentFixture<ListComponent>;
   let el: HTMLElement;
   let restoreCanvas: () => void;
@@ -16,7 +16,7 @@ describe('ListComponent — aria-current on the selected row (3.33, request 052)
   afterAll(() => restoreCanvas());
 
   const choices: ListItem[] = [
-    { id: 'sep', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeVariant: 'primary' },
+    { id: 'sep', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeTone: 'primary' },
     { id: 'aug', label: 'August 2026 · Fassung 2', selected: false },
     { id: 'jul', label: 'Juli 2026 · Fassung 1' },
   ];

@@ -7,7 +7,7 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { LABEL_IN_NAME, axe, installFakeCanvas, outcome } from '../../testing/axe-jsdom';
 
 /**
- * 3.37 (request 057, finance-intelligence regeln row 1, design D-4): spaces
+ * 3.37: spaces
  * between term, leader and value, after each row and after the hidden total
  * prefix, so the list's text has word breaks (textContent, accessible names,
  * copied text). They render nothing (flex rows, line starts, a 0 px span);
@@ -36,11 +36,11 @@ class Host {
 }
 
 const ways: DescriptionListItem[] = [
-  { term: 'aus USM übernommen', value: '1' },
+  { term: 'aus Vorlage übernommen', value: '1' },
   { term: 'im Modul gepflegt', value: '2' },
 ];
 
-describe('lc-description-list — word breaks in the text (3.37, request 057)', () => {
+describe('lc-description-list — word breaks in the text (3.37)', () => {
   let fixture: ComponentFixture<Host>;
   const host = () => fixture.componentInstance;
   const dl = () => (fixture.nativeElement as HTMLElement).querySelector('dl') as HTMLElement;
@@ -59,23 +59,23 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
 
   afterEach(() => fixture?.destroy());
 
-  describe('AC-11: „Term Value Term Value“', () => {
+  describe('„Term Value Term Value“', () => {
     it('plain rows (the regeln tile)', () => {
       render(ways);
-      expect(text()).toBe('aus USM übernommen 1 im Modul gepflegt 2');
+      expect(text()).toBe('aus Vorlage übernommen 1 im Modul gepflegt 2');
     });
 
     it.each(['rows', 'stacked'] as const)('%s layout, clickable', (layout) => {
       host().layout.set(layout);
       host().clickable.set(true);
       render(ways);
-      expect(text()).toBe('aus USM übernommen 1 im Modul gepflegt 2');
+      expect(text()).toBe('aus Vorlage übernommen 1 im Modul gepflegt 2');
     });
 
     it('a badge alone and a badge after a value', () => {
       render([
-        { term: 'Plan', value: '', badge: 'Entwurf', badgeVariant: 'warning' },
-        { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' },
+        { term: 'Plan', value: '', badge: 'Entwurf', badgeTone: 'warning' },
+        { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' },
       ]);
       expect(text()).toBe('Plan Entwurf Fassung 1 Freigegeben');
     });
@@ -94,7 +94,7 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
 
     it('a total with its hidden prefix', () => {
       render([...ways, { term: 'Gesamt', value: '3', total: true }]);
-      expect(text()).toBe('aus USM übernommen 1 im Modul gepflegt 2 Summe, Gesamt 3');
+      expect(text()).toBe('aus Vorlage übernommen 1 im Modul gepflegt 2 Summe, Gesamt 3');
     });
 
     it('the separators are text nodes of one space, and the 0 px span only after a link, a time or a badge', () => {
@@ -114,14 +114,14 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
       const leader = row.querySelector('.lc-dl__leader') as Element;
       const dd = row.querySelector('dd') as Element;
       expect(between(dt, leader)).toEqual(['text:" "']);
-      // 3.39 (request 059, AC-17): the dt–leader space is the term's only break; a second one doubled it.
+      // 3.39: the dt–leader space is the term's only break; a second one doubled it.
       expect(between(leader, dd)).toEqual([]);
       expect(row.nextSibling?.textContent).toBe(' ');
       const seps = Array.from(dl().querySelectorAll('.lc-dl__sep'));
       expect(seps.map((s) => s.textContent)).toEqual([' ', ' ', ' ']);
       expect(seps.map((s) => s.previousElementSibling?.nodeName)).toEqual(['A', 'TIME', 'LC-BADGE']);
       expect(seps.every((s) => s.nextElementSibling?.className === 'lc-dl__value-suffix')).toBe(true);
-      // 3.39 (request 059, AC-17): a badge's text starts with a space only after
+      // 3.39: a badge's text starts with a space only after
       // a shown value (it renders nothing at the start of its flex box); a badge
       // alone follows the dt–leader space, so a second one doubled it.
       expect(dl().querySelector('lc-badge')?.textContent).toBe('Geladen');
@@ -129,14 +129,14 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
 
     it('the 0 px separator: font-size 0, appended after the 3.36 rules', () => {
       const css = compile(resolve(__dirname, 'description-list.component.scss')).css;
-      // 3.39 (request 059, D-8): the narrow-row rules follow it at the file end
+      // 3.39: the narrow-row rules follow it at the file end
       // (description-list.narrow-row.spec.ts); it is still the last 3.37 rule.
       expect(css).toMatch(/\n\.lc-dl__sep \{\s*font-size: 0;\s*\}\s*\n\.lc-dl--rows > \.lc-dl__row \{/);
       expect(css.indexOf('\n.lc-dl__sep {')).toBeGreaterThan(css.indexOf('\n.lc-dl__sr-only {'));
     });
   });
 
-  describe('AC-12: a labelled clickable card holding a list', () => {
+  describe('a labelled clickable card holding a list', () => {
     let restoreCanvas: () => void;
     beforeAll(() => (restoreCanvas = installFakeCanvas()));
     afterAll(() => restoreCanvas());
@@ -145,17 +145,17 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
 
     it('ariaLabel = the visible text passes label-content-name-mismatch', async () => {
       host().inCard.set(true);
-      host().cardLabel.set('aus USM übernommen 1 im Modul gepflegt 2');
+      host().cardLabel.set('aus Vorlage übernommen 1 im Modul gepflegt 2');
       render(ways);
       await fixture.whenStable();
       const card = (fixture.nativeElement as HTMLElement).querySelector('[role="button"]') as HTMLElement;
-      expect(card.getAttribute('aria-label')).toBe('aus USM übernommen 1 im Modul gepflegt 2');
+      expect(card.getAttribute('aria-label')).toBe('aus Vorlage übernommen 1 im Modul gepflegt 2');
       expect(outcome(await run(card.parentElement as Element), LABEL_IN_NAME)).toBe('pass');
     });
 
     it('negative control: the 3.36 text without spaces fails', async () => {
       host().inCard.set(true);
-      host().cardLabel.set('aus USM übernommen 1 im Modul gepflegt 2');
+      host().cardLabel.set('aus Vorlage übernommen 1 im Modul gepflegt 2');
       render(ways);
       await fixture.whenStable();
       const card = (fixture.nativeElement as HTMLElement).querySelector('[role="button"]') as HTMLElement;
@@ -165,7 +165,7 @@ describe('lc-description-list — word breaks in the text (3.37, request 057)', 
       for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!(n.textContent ?? '').trim()) blanks.push(n as Text);
       blanks.forEach((n) => n.remove());
       for (const dd of Array.from(dl().querySelectorAll('dd'))) dd.textContent = (dd.textContent ?? '').trim();
-      expect(dl().textContent).toBe('aus USM übernommen1im Modul gepflegt2');
+      expect(dl().textContent).toBe('aus Vorlage übernommen1im Modul gepflegt2');
       expect(outcome(await run(card.parentElement as Element), LABEL_IN_NAME)).toBe('violation');
     });
   });

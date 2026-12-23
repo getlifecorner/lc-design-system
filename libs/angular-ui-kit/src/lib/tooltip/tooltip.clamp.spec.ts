@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TooltipDirective } from './tooltip.directive';
 
 /**
- * 3.61 (request 085, 084-B1, AC-40): after every placement the tooltip panel
+ * after every placement the tooltip panel
  * is kept inside the viewport with the CSS `translate` property on top of the
  * CDK's placement; a panel that fits leaves the pane's style as the CDK set
  * it. jsdom has no layout, so the panel's rect and the viewport are stubbed;
@@ -18,7 +18,7 @@ import { TooltipDirective } from './tooltip.directive';
 })
 class Host {}
 
-describe('lcTooltip — kept inside the viewport (3.61, 084-B1)', () => {
+describe('lcTooltip — kept inside the viewport', () => {
   let fixture: ComponentFixture<Host>;
   let dir: TooltipDirective;
   let panelRect: { left: number; right: number; top: number; bottom: number };

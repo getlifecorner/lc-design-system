@@ -1,3 +1,5 @@
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+
 /**
  * Shared by the drawings of values on one scale (since 3.65): `lc-target-bar`,
  * the bar column and the head of `lc-table`, `lc-term-band`, `lc-bar-chart`.
@@ -6,11 +8,8 @@
  * styles are the mixins in `_chart-marks.scss`.
  */
 
-/**
- * The tones of a mark: the status tones and `neutral`, the same set as
- * `ProgressBarFillColor`. Each entry exports its own alias.
- */
-export type ChartTone = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'neutral';
+/** The tones of a mark. Each entry exports its own alias. */
+export type ChartTone = Exclude<Tone, 'pending'>;
 
 /** Milliseconds of a day. */
 const DAY_MS = 86_400_000;

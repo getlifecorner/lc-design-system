@@ -7,7 +7,7 @@ import { ListItemTemplateDirective } from './list-item-template.directive';
 import { audit, computedName, outcome, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.37 (request 057, 056 F-2, design D-7): a `clickable` row with a built-in
+ * 3.37: a `clickable` row with a built-in
  * `action` is no `role="button"` any more, so the action is not nested in a
  * control (axe `nested-interactive`, WCAG 4.1.2, since 3.3). The row holds an
  * empty native button stretched over it, named by the row, beside the action.
@@ -43,18 +43,18 @@ class Host {
       label: 'SAP-Ist (Kostenstellen-Einzelposten, Buchungskreis 1000)',
       metadata: 'Heute, 06:00',
       badge: 'Geladen',
-      badgeVariant: 'success',
+      badgeTone: 'success',
       action: 'Laden',
       selected: true,
     },
-    { id: 'usm', label: 'USM-Leistungsverrechnung', action: 'Laden', actionAriaLabel: 'USM-Leistungsverrechnung laden' },
+    { id: 'billing', label: 'Leistungsverrechnung', action: 'Laden', actionAriaLabel: 'Leistungsverrechnung laden' },
     { id: 'plan', label: 'SAP-Plan', action: 'Laden', disabled: true },
     { id: 'none', label: 'Ohne Aktion' },
   ]);
   readonly events: string[] = [];
 }
 
-describe('lc-list — clickable row with an action (3.37, request 057, F-2)', () => {
+describe('lc-list — clickable row with an action (3.37)', () => {
   let fixture: ComponentFixture<Host>;
   const el = () => fixture.nativeElement as HTMLElement;
   const rows = () => Array.from(el().querySelectorAll<HTMLElement>('[role="list"] > [role="listitem"]'));
@@ -71,7 +71,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
 
   afterEach(() => fixture?.destroy());
 
-  describe('AC-19: markup', () => {
+  describe('markup', () => {
     it('the row has no role or tabindex; its first child is an empty native button named by the row', () => {
       const row = rowOf(0);
       expect(row.className).toBe('lc-list__item lc-list__item--selected lc-list__item--split');
@@ -82,7 +82,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
       expect(row.firstElementChild).toBe(button);
       expect(button.type).toBe('button');
       expect(button.textContent).toBe('');
-      // 3.39 (request 059, AC-14, 057-n5): named by aria-label (the row's parts
+      // 3.39: named by aria-label (the row's parts
       // joined by ", "), no longer aria-labelledby the row, which read the action too.
       expect(button.getAttribute('aria-label')).toBe('SAP-Ist (Kostenstellen-Einzelposten, Buchungskreis 1000), Geladen, Heute, 06:00');
       expect(button.hasAttribute('aria-labelledby')).toBe(false);
@@ -124,13 +124,13 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
     });
   });
 
-  describe('AC-19: names and axe', () => {
+  describe('names and axe', () => {
     it('the row button is named by the row text, its parts separated and without the action', () => {
-      // 3.39 (request 059, AC-14, folds 057-n5): 3.37 named it by the row
+      // 3.39: 3.37 named it by the row
       // (aria-labelledby), so the parts ran together and the action's „Laden“
       // was read too ('… 1000) GeladenHeute, 06:00 Laden' in jsdom).
       expect(computedName(el(), buttonOf(0))).toBe('SAP-Ist (Kostenstellen-Einzelposten, Buchungskreis 1000), Geladen, Heute, 06:00');
-      expect(computedName(el(), actionOf(1))).toBe('USM-Leistungsverrechnung laden');
+      expect(computedName(el(), actionOf(1))).toBe('Leistungsverrechnung laden');
     });
 
     it('nested-interactive and button-name pass, no violations', async () => {
@@ -141,7 +141,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
     });
   });
 
-  describe('AC-19: keyboard and pointer', () => {
+  describe('keyboard and pointer', () => {
     it('one Tab stop for the row (its button), then the action', () => {
       const tabbable = Array.from(el().querySelectorAll<HTMLElement>('button, [tabindex]')).filter(
         (n) => n.getAttribute('tabindex') !== '-1' && !(n as HTMLButtonElement).disabled,
@@ -151,7 +151,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
 
     it('activating the row button (a native click, as Enter and Space do) emits itemClick', () => {
       buttonOf(1).click();
-      expect(fixture.componentInstance.events).toEqual(['item:usm']);
+      expect(fixture.componentInstance.events).toEqual(['item:billing']);
     });
 
     it('a click anywhere on the row emits itemClick once', () => {
@@ -171,7 +171,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
 
     it("focusItem(id) focuses the row's button; a disabled row's button is skipped", async () => {
       const list = fixture.componentInstance.list() as ListComponent;
-      list.focusItem('usm');
+      list.focusItem('billing');
       fixture.detectChanges();
       await fixture.whenStable();
       expect(document.activeElement).toBe(buttonOf(1));
@@ -186,7 +186,7 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
     });
   });
 
-  describe('AC-19 / AC-23: the rules', () => {
+  describe('the rules', () => {
     const css = compile(resolve(__dirname, 'list.component.scss')).css;
     const rule = (selector: string, from = 0) => {
       const at = css.indexOf(`\n${selector} {`, from);
@@ -202,19 +202,19 @@ describe('lc-list — clickable row with an action (3.37, request 057, F-2)', ()
       expect(rule('.lc-list__item--split .lc-list__action-area')).toMatch(/^\s*position: relative;\s*z-index: 1;\s*$/);
     });
 
-    it("the row draws today's inset ring for its focused button, an outline in forced colours", () => {
+    it('the row draws the focus ring of its focused button, an outline in forced colours', () => {
       expect(rule('.lc-list__item:has(> .lc-list__item-button:focus-visible)')).toMatch(
-        /^\s*box-shadow: inset 0 0 0 2px var\(--color-primary-500\);\s*$/,
+        /^\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;\s*$/,
       );
       const forced = css.lastIndexOf('@media (forced-colors: active)');
       expect(rule('  .lc-list__item:has(> .lc-list__item-button:focus-visible)', forced)).toMatch(
         /outline: 2px solid Highlight;\s*outline-offset: -2px;/,
       );
-      // The 3.36 row ring is unchanged.
-      expect(rule('.lc-list__item:focus-visible')).toMatch(/outline: none;\s*box-shadow: inset 0 0 0 2px var\(--color-primary-500\);/);
+      // The row ring is the focus role, the same as the button's.
+      expect(rule('.lc-list__item:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/);
     });
 
-    it('AC-23: the label hyphenates in the page language before it breaks anywhere', () => {
+    it('the label hyphenates in the page language before it breaks anywhere', () => {
       expect(rule('.lc-list__label')).toMatch(/overflow-wrap: anywhere;\s*hyphens: auto;\s*hyphenate-limit-chars: 12 4 3;/);
     });
   });

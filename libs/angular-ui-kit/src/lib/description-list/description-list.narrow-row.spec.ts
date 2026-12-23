@@ -2,14 +2,13 @@ import { join } from 'path';
 import { compile } from 'sass';
 
 /**
- * 3.39 (request 059, finance-intelligence services page, folds 057-n3, AC-18,
- * design D-8): a rows-layout row moves its value onto its own line,
+ * 3.39: a rows-layout row moves its value onto its own line,
  * right-aligned, when term and value can't each keep min(100%, 6em) beside
  * each other, so „214.300,00 €“ in the 156 px card column no longer breaks
  * inside. Geometry is measured in the browser (build.md); this spec pins the
  * rules, their scope and that they come after everything they override.
  */
-describe('DescriptionListComponent narrow rows (3.39, request 059)', () => {
+describe('DescriptionListComponent narrow rows (3.39)', () => {
   const css = compile(join(__dirname, 'description-list.component.scss')).css;
   const start = css.indexOf('\n.lc-dl--rows > .lc-dl__row {');
   const block = css.slice(start);

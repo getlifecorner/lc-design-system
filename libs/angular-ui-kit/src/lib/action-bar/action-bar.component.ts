@@ -27,7 +27,9 @@ const SPACE_VAR = '--_lc-action-bar-space';
  *
  * Put it into `lc-app-page` as the last child (or as the last child of the
  * page's `<form>`). It is as wide as the page there, stays in view while the
- * page scrolls and stands at the end of the page when that is reached.
+ * page scrolls and stands at the end of the page when that is reached. In
+ * `lc-app-shell` it also stands at the lower edge of the window when the page is
+ * shorter than that.
  *
  * - The actions are the default slot, the most important one last. Below 768 px
  *   the message gets its own line above them, the actions fill the row and the
@@ -49,7 +51,7 @@ const SPACE_VAR = '--_lc-action-bar-space';
  * ```html
  * <lc-app-page>
  *   <form id="order">…</form>
- *   <lc-action-bar [message]="changes() ? changes() + ' unsaved changes' : ''" messageTone="wait">
+ *   <lc-action-bar [message]="changes() ? changes() + ' unsaved changes' : ''" messageTone="warning">
  *     <lc-button variant="outline" (clicked)="close()">Close</lc-button>
  *     <lc-button (clicked)="save()">Save</lc-button>
  *   </lc-action-bar>
@@ -82,7 +84,7 @@ export class ActionBarComponent {
   readonly message = input('');
 
   /**
-   * Status dot in front of the message. `blocked` also sets the message in the
+   * Status dot in front of the message. `danger` also sets the message in the
    * error colour, for something that has to be corrected first.
    * @default undefined
    */

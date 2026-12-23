@@ -21,7 +21,7 @@ import { ButtonComponent } from '../button/button.component';
  * - `[layout-footer]` — pinned bottom
  */
 const meta: Meta<PageLayoutComponent> = {
-  title: 'Layout/PageLayout',
+  title: 'Layout/Page Layout',
   component: PageLayoutComponent,
   decorators: [
     moduleMetadata({
@@ -83,7 +83,7 @@ export const ScrollingContent: Story = {
       <lc-page-layout [fill]="fill" [scrollBody]="scrollBody" [padded]="padded">
         <lc-page-header layout-header title="Reports" subtitle="Stays pinned while the body scrolls" [showDivider]="true" />
         @for (i of items; track i) {
-          <p style="margin: 0 0 16px; color: var(--color-text-secondary);">
+          <p style="margin: 0 0 16px; color: var(--lc-ink-2);">
             Row {{ i }} — scroll this body; the header above and the page itself never move.
           </p>
         }
@@ -122,9 +122,9 @@ export const WithFooter: Story = {
       <lc-page-layout [fill]="fill" [scrollBody]="scrollBody" [padded]="padded">
         <lc-page-header layout-header title="Editor" [showDivider]="true" />
         @for (i of items; track i) {
-          <p style="margin: 0 0 16px; color: var(--color-text-secondary);">Line {{ i }}</p>
+          <p style="margin: 0 0 16px; color: var(--lc-ink-2);">Line {{ i }}</p>
         }
-        <div layout-footer style="display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; border-top:1px solid var(--color-divider); background: var(--color-surface-2);">
+        <div layout-footer style="display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; border-top:1px solid var(--lc-divider); background: var(--lc-field);">
           <lc-button variant="outline" size="lg">Cancel</lc-button>
           <lc-button size="lg">Save</lc-button>
         </div>
@@ -142,7 +142,7 @@ export const NamedScrollRegion: Story = {
       <lc-page-layout [fill]="fill" [scrollBody]="scrollBody" [padded]="padded" [regionLabel]="regionLabel">
         <lc-page-header layout-header title="Library roof" subtitle="Farnholm Architects" [showDivider]="true" />
         @for (i of items; track i) {
-          <p style="margin: 0 0 16px; color: var(--color-text-secondary);">
+          <p style="margin: 0 0 16px; color: var(--lc-ink-2);">
             Entry {{ i }}: press Tab, then the arrow or Page keys, and this region scrolls.
           </p>
         }

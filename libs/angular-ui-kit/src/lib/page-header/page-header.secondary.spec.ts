@@ -64,8 +64,8 @@ describe('lc-page-header size="secondary" (AS-25)', () => {
   // --lc-page-header-title-font-size hook first; the fallback is the old value.
   const titleSize = (value: string): string => `font-size: var(--lc-page-header-title-font-size, ${value});`;
 
-  it('AC-9: a 20 px title (--font-size-xl) and the compact subtitle and spacing', () => {
-    expect(rule('.lc-page-header--size-secondary .lc-page-header__title')).toBe(titleSize('var(--font-size-xl, 1.25rem)'));
+  it('AC-9: a 20 px title (--lc-font-size-xl) and the compact subtitle and spacing', () => {
+    expect(rule('.lc-page-header--size-secondary .lc-page-header__title')).toBe(titleSize('var(--lc-font-size-xl)'));
     expect(rule('.lc-page-header--size-secondary .lc-page-header__subtitle')).toBe(
       rule('.lc-page-header--size-compact .lc-page-header__subtitle'),
     );
@@ -79,10 +79,12 @@ describe('lc-page-header size="secondary" (AS-25)', () => {
     plain.componentRef.setInput('title', 'Reports');
     plain.detectChanges();
     expect((plain.nativeElement as HTMLElement).className).toBe('lc-page-header lc-page-header--size-default');
-    expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(titleSize('var(--lc-title, var(--font-size-2xl, 1.5rem))'));
-    expect(rule('.lc-page-header--size-compact .lc-page-header__title')).toBe(titleSize('var(--font-size-lg, 1.125rem)'));
+    expect(rule('.lc-page-header--size-default .lc-page-header__title')).toMatch(
+      /font-size: var\(--lc-page-header-title-font-size, var\(--lc-title\)\);\s*line-height: var\(--lc-title-line-height\);\s*letter-spacing: var\(--lc-title-letter-spacing\);/,
+    );
+    expect(rule('.lc-page-header--size-compact .lc-page-header__title')).toBe(titleSize('var(--lc-font-size-lg)'));
     expect(rule('.lc-page-header--size-compact')).toBe(
-      ['--lc-density-gap-md: 0.5rem;', '--lc-density-gap-sm: 0.375rem;', '--lc-density-padding-md: 0.75rem;'].join('\n  '),
+      ['--lc-gap: 0.5rem;', '--lc-gap-sm: 0.375rem;', '--lc-card-padding: 0.75rem;'].join('\n  '),
     );
   });
 });

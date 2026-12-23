@@ -34,11 +34,11 @@ class TestHost {
     id: 'root',
     label: 'Root',
     children: [
-      { id: 'a', label: 'A', status: 'success' },
+      { id: 'a', label: 'A', tone: 'success' },
       {
         id: 'b',
         label: 'B',
-        status: 'warning',
+        tone: 'warning',
         children: [{ id: 'b1', label: 'B1' }],
       },
     ],
@@ -855,7 +855,7 @@ describe('DependencyViewerComponent', () => {
     host.root.set({
       id: 'root',
       label: 'Root',
-      children: [{ id: 'a', label: 'A', type: 'Class', status: 'error' }],
+      children: [{ id: 'a', label: 'A', type: 'Class', tone: 'danger' }],
     });
     host.typeColors.set({ Class: 'rgb(18, 52, 86)' });
     fixture.detectChanges();
@@ -900,11 +900,11 @@ describe('DependencyViewerComponent', () => {
     const ink = Array.from(el.querySelectorAll('.dep-viewer__node-label'))
       .find(n => n.textContent?.trim() === 'A')
       ?.getAttribute('fill');
-    expect(ink).toBe('var(--color-text-primary)');
+    expect(ink).toBe('var(--lc-ink)');
   });
 
   it('should keep using status when the node has no type colour', () => {
-    host.root.set({ id: 'root', label: 'Root', children: [{ id: 'a', label: 'A', status: 'error' }] });
+    host.root.set({ id: 'root', label: 'Root', children: [{ id: 'a', label: 'A', tone: 'danger' }] });
     host.typeColors.set({ Class: 'rgb(18, 52, 86)' });
     fixture.detectChanges();
 

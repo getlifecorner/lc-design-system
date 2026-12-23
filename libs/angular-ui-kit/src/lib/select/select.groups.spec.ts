@@ -6,7 +6,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { SelectComponent, type SelectOption, type SelectOptionGroup, type SelectValue } from './select.component';
 
 /**
- * 3.42 (request 062, finance-intelligence services-prove row 1): option groups
+ * 3.42: option groups
  * render a header each; keyboard, ids and the option count stay on the flat
  * list (AC-8 to AC-10); the keyboard highlight scrolls into view (design D-6).
  */
@@ -286,13 +286,13 @@ describe('lc-select option groups (3.42, request 062)', () => {
     it('the header has the combobox header look and wraps hyphenated, at most 2 lines (3.45)', () => {
       // 3.45 (request 065, backlog 062-n1, AC-35): + the 2-line clamp at the end.
       expect(rule('.lc-select__group-label')).toBe(
-        'padding: var(--spacing-1-5) var(--lc-density-padding-sm, var(--spacing-3)); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 1.5; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3; cursor: default; user-select: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;',
+        'padding: var(--lc-space-1-5) var(--lc-card-padding-sm); font-size: var(--lc-font-size-xs); font-weight: var(--lc-font-weight-semibold); line-height: 1.5; color: var(--lc-ink-3); text-transform: uppercase; letter-spacing: 0.05em; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3; cursor: default; user-select: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;',
       );
     });
 
     it('groups after the first get a divider', () => {
       expect(rule('.lc-select__group + .lc-select__group')).toBe(
-        'margin-top: var(--spacing-1); padding-top: var(--spacing-1); border-top: 1px solid var(--color-border);',
+        'margin-top: var(--lc-space-1); padding-top: var(--lc-space-1); border-top: 1px solid var(--lc-hairline);',
       );
     });
   });

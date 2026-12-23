@@ -15,8 +15,11 @@ export interface RadioGroupContext {
   readonly groupInvalid: Signal<boolean>;
   /** Called by a radio the person selects. */
   select(value: string): void;
-  /** Called when a radio loses focus (marks a bound form control touched). */
-  touch(): void;
+  /**
+   * Called when a radio loses the focus (since 4.0, before `touch()`): the group
+   * marks its form control as touched once the focus leaves the group.
+   */
+  optionBlurred(event: Event): void;
 }
 
 export const RADIO_GROUP = new InjectionToken<RadioGroupContext>('RADIO_GROUP');

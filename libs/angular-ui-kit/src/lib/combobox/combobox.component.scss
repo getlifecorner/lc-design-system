@@ -5,21 +5,21 @@
   flex-direction: column;
   gap: 0.25rem;
   position: relative;
-  font-family: var(--font-family-sans);
+  font-family: var(--lc-font-sans);
 }
 
 .lc-combobox__label {
-  font-size: var(--lc-text-small, var(--font-size-sm));
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-normal);
-  color: var(--lc-ink-2, var(--color-text-primary));
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   margin-bottom: 0.125rem;
 }
 
-// 3.53 (073-n3): the required mark, as `.lc-select__required`.
+// 3.53: the required mark, as `.lc-select__required`.
 .lc-combobox__required {
-  color: var(--color-error-600);
-  margin-inline-start: var(--spacing-1);
+  color: var(--lc-tone-danger);
+  margin-inline-start: var(--lc-space-1);
 }
 
 .lc-combobox__input-wrapper {
@@ -27,36 +27,40 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
-  // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-md, 0.375rem);
+  // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11).
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
   // DS2.0: slightly raised field surface, same as lc-input
-  background-color: var(--color-surface-2);
-  padding: 0.25rem 0.5rem;
+  background-color: var(--lc-field);
+  // 4.0: as high as lc-input in every size, the text at the same place. Chips
+  // in more than one row keep 3 px to the edge.
+  box-sizing: border-box;
+  min-block-size: var(--_height);
+  padding: 2px var(--_inset);
   transition: border-color 0.15s, box-shadow 0.15s;
   cursor: text;
 
   &:hover {
-    border-color: var(--color-text-secondary);
+    border-color: var(--lc-ink-2);
   }
 
-  // 3.35 (055 D-3): the 2 px ring of select, datepicker and textarea, so a
+  // 3.35: the 2 px ring of select, datepicker and textarea, so a
   // `focus()` from code shows the same indicator as Tab; the 20 % halo
   // measured 1.28:1 light, 1.50:1 dark.
   &:focus-within {
-    border-color: var(--color-primary-500);
-    outline: 2px solid var(--color-primary-500);
+    border-color: var(--lc-mark);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 0;
     box-shadow: none;
   }
 
   .lc-combobox--error & {
-    border-color: var(--color-error-default);
+    border-color: var(--lc-tone-danger);
 
     // The border keeps its colour on focus, so a 2 px outline in it marks
     // focus (F-15, lc-input's error pattern): the 20 % halo measured 1.45:1.
     &:focus-within {
-      outline: 2px solid var(--color-error-default);
+      outline: 2px solid var(--lc-tone-danger);
       outline-offset: 0;
       box-shadow: none;
     }
@@ -65,10 +69,10 @@
   .lc-combobox--disabled & {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: var(--color-surface-muted);
+    background-color: var(--lc-sunken);
 
     &:hover {
-      border-color: var(--color-border);
+      border-color: var(--lc-hairline);
     }
   }
 }
@@ -76,14 +80,17 @@
 .lc-combobox__input {
   flex: 1;
   min-width: 80px;
+  // The frame's height without its border and padding.
+  height: calc(var(--_height) - 6px);
+  padding: 0;
   border: none;
   outline: none;
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   font-family: inherit;
 
   &::placeholder {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 
   &:disabled {
@@ -92,18 +99,36 @@
 }
 
 // Sizes
-.lc-combobox--xs .lc-combobox__input { font-size: var(--font-size-xs, 0.75rem); height: 1.5rem; }
-.lc-combobox--sm .lc-combobox__input { font-size: var(--lc-field-text-small, var(--font-size-sm, 0.875rem)); height: 1.75rem; }
-.lc-combobox--md .lc-combobox__input { font-size: var(--lc-field-text, var(--font-size-base, 1rem)); height: 2rem; }
-// 3.30 (request 047, regeln row 6): the lg input is a 44 px target. It grows
-// into the wrapper's 4 px padding, so its line stays 36 px and the frame 46.
-.lc-combobox--lg .lc-combobox__input { font-size: var(--font-size-lg, 1.125rem); height: 2.75rem; margin-block: -0.25rem; }
+.lc-combobox--xs {
+  --_height: var(--lc-control-height-xs);
+  --_inset: 0.5rem;
+  .lc-combobox__input-wrapper { padding-block: 0; }
+  .lc-combobox__input { font-size: var(--lc-field-text-xs); }
+}
+
+.lc-combobox--sm {
+  --_height: var(--lc-control-height-sm);
+  --_inset: 0.75rem;
+  .lc-combobox__input { font-size: var(--lc-field-text-sm); }
+}
+
+.lc-combobox--md {
+  --_height: var(--lc-control-height);
+  --_inset: calc(var(--lc-control-height) * 0.42);
+  .lc-combobox__input { font-size: var(--lc-field-text); }
+}
+
+.lc-combobox--lg {
+  --_height: var(--lc-control-height-lg);
+  --_inset: 1.25rem;
+  .lc-combobox__input { font-size: var(--lc-field-text-lg); }
+}
 
 .lc-combobox__spinner {
   flex-shrink: 0;
 }
 
-// 3.30 (request 047, regeln row 5): a 24 × 24 box (WCAG 2.5.8; axe reads the
+// 3.30: a 24 × 24 box (WCAG 2.5.8; axe reads the
 // box, not a pseudo-element) that lays out and paints like the 20 px one:
 // the -2 px margin keeps its 20 px footprint and the hover fill stays in the
 // 20 px content box. Focus ring round the box (it had none).
@@ -120,13 +145,13 @@
   background: transparent;
   background-clip: content-box;
   cursor: pointer;
-  color: var(--color-text-tertiary);
-  border-radius: calc(var(--border-radius-sm) + 0.125rem);
+  color: var(--lc-ink-3);
+  border-radius: calc(var(--lc-radius-badge) + 0.125rem);
   flex-shrink: 0;
 
   &:hover:not(:disabled) {
-    color: var(--color-text-primary);
-    background-color: var(--color-surface-hover);
+    color: var(--lc-ink);
+    background-color: var(--lc-hover);
   }
 
   &:disabled {
@@ -149,7 +174,7 @@
 }
 
 // Dropdown — positioned by the CDK overlay (see template), so no
-// absolute positioning / z-index here. 3.33 (request 052): the 4 px gap is
+// absolute positioning / z-index here. 3.33: the 4 px gap is
 // the positions' offset (047-n1: as a margin inside the pane it was 0 above
 // the field), and the list is at least as wide as the field (049-n2: the
 // pane's flex row sized it to its content), at most the viewport minus 16 px;
@@ -157,20 +182,20 @@
 .lc-combobox__dropdown {
   flex: 1 1 auto;
   min-width: max(80px, var(--_lc-combobox-field-width, 0px));
-  max-width: calc(100vw - 2 * var(--spacing-2));
+  max-width: calc(100vw - 2 * var(--lc-space-2));
   max-height: 240px;
   overflow-y: auto;
-  background-color: var(--color-surface-raised);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--border-radius-md, 0.375rem);
-  box-shadow: var(--elevation-3);
+  background-color: var(--lc-surface);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  box-shadow: var(--lc-shadow-float);
 }
 
 .lc-combobox__group-header {
   padding: 0.375rem 0.75rem;
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: var(--lc-font-size-xs);
   font-weight: 600;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 0.25rem;
@@ -189,7 +214,7 @@
   transition: background-color 0.1s;
 
   &--highlighted {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &--disabled {
@@ -198,15 +223,15 @@
   }
 
   &--create {
-    color: var(--color-primary-600);
+    color: var(--lc-mark);
     font-weight: 500;
-    border-top: 1px solid var(--color-divider);
+    border-top: 1px solid var(--lc-divider);
   }
 }
 
 .lc-combobox__option-icon {
   flex-shrink: 0;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
 }
 
 .lc-combobox__option-content {
@@ -216,16 +241,16 @@
 }
 
 .lc-combobox__option-label {
-  font-size: var(--font-size-sm, 0.875rem);
-  color: var(--color-text-primary);
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lc-combobox__option-desc {
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -234,27 +259,21 @@
 .lc-combobox__empty {
   padding: 0.75rem;
   text-align: center;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--lc-ink-3);
+  font-size: var(--lc-font-size-sm);
 }
 
 .lc-combobox__helper {
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
 }
 
 .lc-combobox__error {
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-error);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-tone-danger);
 }
 
-// Since 3.64: below 1024 px the md frame is 44 px high (the input 34 px plus
-// the frame's 4 px padding and border), as the other md fields there.
 @media (max-width: 1023.98px) {
-  .lc-combobox--md .lc-combobox__input {
-    block-size: 2.125rem;
-  }
-
   // The × has the 44 × 44 hit area of lg (see `.lc-combobox--lg .lc-combobox__clear`).
   .lc-combobox--md .lc-combobox__clear {
     margin-inline-start: 0.625rem;

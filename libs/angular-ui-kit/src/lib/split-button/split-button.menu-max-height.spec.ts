@@ -8,7 +8,7 @@ import { MenuComponent, type MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { SplitButtonComponent } from './split-button.component';
 
 /**
- * Request 071 (3.50, usm-x row 79, AC-11): `menuMaxHeight` reaches the menu's
+ * Request 071(3.50, AC-11): `menuMaxHeight` reaches the menu's
  * `maxHeight` (`'room'` too); empty falls back to the menu's CSS hook
  * `--lc-menu-max-height`; `menuAriaLabel` also names the open `role="menu"`.
  */

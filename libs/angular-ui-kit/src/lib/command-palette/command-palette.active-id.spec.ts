@@ -8,7 +8,7 @@ import { CommandPaletteComponent, CommandPaletteGroup, CommandPaletteSelectEvent
 import { LABEL_IN_NAME, audit, axe, computedName, installFakeCanvas, outcome, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 068 (3.48, usm-x rows 47 and 48, design §2, §6, §9): the
+ * Request 068(3.48, design §2, §6, §9): the
  * `activeId` model and `CommandPaletteItem.badge`.
  */
 const NAV: CommandPaletteGroup = {
@@ -17,7 +17,7 @@ const NAV: CommandPaletteGroup = {
   items: [
     { id: 'tickets', label: 'Offene Tickets', hint: 'Stammdaten', badge: '56/60' },
     { id: 'locked', label: 'Gesperrt', disabled: true, badge: '0' },
-    { id: 'probleme', label: 'Probleme', badge: '4', badgeVariant: 'primary' },
+    { id: 'probleme', label: 'Probleme', badge: '4', badgeTone: 'primary' },
   ],
 };
 const ACTIONS: CommandPaletteGroup = {
@@ -182,7 +182,7 @@ describe('lc-command-palette 3.48 (request 068)', () => {
     it('never shrinks; a disabled row’s badge takes the disabled ink', () => {
       const css = compile(resolve(__dirname, 'command-palette.component.scss')).css.replace(/\s+/g, ' ');
       expect(css).toContain('.lc-command-palette__badge { display: inline-flex; flex-shrink: 0; white-space: nowrap; }');
-      expect(css).toContain('.lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge { --_lc-badge-fg: var(--color-text-disabled); }');
+      expect(css).toContain('.lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge { --_lc-badge-fg: var(--lc-ink-off); }');
     });
 
     it('axe: no violations; label-in-name passes on every option with a badge', async () => {

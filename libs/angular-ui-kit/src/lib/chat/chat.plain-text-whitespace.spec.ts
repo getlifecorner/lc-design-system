@@ -50,7 +50,7 @@ describe('lc-chat plain-text messages without template whitespace (086 r1 #1)', 
   });
 
   it('a status message keeps its screen-reader prefix and its space, the visible text starts at the edge', () => {
-    const [content] = render([{ id: 'e', role: 'system', content: 'Verbindung verloren', status: 'error' }]);
+    const [content] = render([{ id: 'e', role: 'system', content: 'Verbindung verloren', tone: 'danger' }]);
     const prefix = content.querySelector('.lc-chat__sr-only');
     expect(prefix?.textContent?.endsWith(' ')).toBe(true);
     expect(texts(content)).toEqual(['Verbindung verloren']);

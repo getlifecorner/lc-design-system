@@ -6,11 +6,10 @@ import { InputComponent } from './input.component';
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.12 (request 016, life-os contact form): `controlId` and generated ids
- * without a random part (G-CF4), the decorative `*` with one 4 px gap
- * (G-CF3, G-CF6), and `announceError` (G-CF7).
+ * `controlId`, generated ids without a random part (prerendered HTML is the same
+ * in every build), the decorative `*` with one 4 px gap, and `announceError`.
  */
-describe('InputComponent 3.12: controlId, asterisk, announceError (G-CF4, G-CF6, G-CF7)', () => {
+describe('InputComponent: controlId, asterisk, announceError', () => {
   let fixture: ComponentFixture<InputComponent>;
 
   beforeEach(async () => {
@@ -105,24 +104,22 @@ describe('InputComponent 3.12: controlId, asterisk, announceError (G-CF4, G-CF6,
 
   describe('AC-5, AC-6: the * is decorative', () => {
     beforeEach(() => {
-      fixture = render({ label: 'Company Name', required: true, requiredAriaLabel: 'Pflichtfeld' });
+      fixture = render({ label: 'Company Name', required: true });
     });
 
-    it('is aria-hidden, unnamed, and requiredAriaLabel is in no attribute', () => {
+    it('is aria-hidden and unnamed; the state comes from required', () => {
       expect(indicator()?.textContent).toBe('*');
       expect(indicator()?.getAttribute('aria-hidden')).toBe('true');
       expect(indicator()?.hasAttribute('aria-label')).toBe(false);
-      expect(root().innerHTML).not.toContain('Pflichtfeld');
     });
 
     it('leaves "required" to the control, once', () => {
       expect(field().required).toBe(true);
       expect(field().getAttribute('aria-required')).toBe('true');
-      // was "Company Name required" (the * named "required" inside the label)
       expect(computedName(root(), field())).toBe('Company Name');
     });
 
-    it('AC-7: follows the label text without whitespace, so it cannot wrap onto a line alone', () => {
+    it('follows the label text without whitespace, so it cannot wrap onto a line alone', () => {
       expect(label().innerHTML).toMatch(/Company Name<span[^>]*class="required-indicator"/);
     });
   });
@@ -165,9 +162,9 @@ describe('InputComponent 3.12: controlId, asterisk, announceError (G-CF4, G-CF6,
       loadPaths: [resolve(__dirname, '../../styles')],
     }).css;
 
-    it('spaces the * by --spacing-1 (4 px) on the inline-start side, as lc-textarea', () => {
+    it('spaces the * by --lc-space-1 (4 px) on the inline-start side, as lc-textarea', () => {
       const rule = css.match(/\.input-label \.required-indicator\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(rule).toMatch(/margin-inline-start:\s*var\(--spacing-1\)/);
+      expect(rule).toMatch(/margin-inline-start:\s*var\(--lc-space-1\)/);
       expect(rule).not.toMatch(/margin-left/);
     });
   });

@@ -1,4 +1,4 @@
-// lc-device-frame-notes (3.55, request 076, G-OP11, design D-10): one
+// lc-device-frame-notes (3.55): one
 // lc-device-frame with a notes column on its edge. The host is a wrapping flex
 // row and an inline-size container. A length switch (not a query) compares
 // the host width with frame + notes − overlap: wide, the notes column sits
@@ -24,7 +24,7 @@
   // Per device and size (phone md by default, the frame's defaults); the
   // public frame hooks win when set on this element or an ancestor.
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 248px);
-  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-2));
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--lc-space-2));
   --_lc-device-frame-notes-overhang: 0px;
   // Overhang + bezel − 2 px: 2 px of bezel stay between the notes and the screen.
   --_lc-device-frame-notes-overlap: var(
@@ -44,7 +44,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  row-gap: var(--lc-device-frame-notes-gap, var(--spacing-3));
+  row-gap: var(--lc-device-frame-notes-gap, var(--lc-space-3));
   container-type: inline-size;
 }
 
@@ -52,27 +52,27 @@
 // The Angular shim leaves the `:has()` argument unscoped.
 :host:has(> lc-device-frame.lc-device-frame--sm) {
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 200px);
-  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-1-5));
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--lc-space-1-5));
 }
 
 :host:has(> lc-device-frame.lc-device-frame--lg) {
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 320px);
-  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--spacing-2-5));
+  --_lc-device-frame-notes-bezel: var(--lc-device-frame-bezel, var(--lc-space-2-5));
 }
 
 :host:has(> lc-device-frame.lc-device-frame--laptop) {
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 480px);
-  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-4));
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--lc-space-4));
 }
 
 :host:has(> lc-device-frame.lc-device-frame--laptop.lc-device-frame--sm) {
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 320px);
-  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-3));
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--lc-space-3));
 }
 
 :host:has(> lc-device-frame.lc-device-frame--laptop.lc-device-frame--lg) {
   --_lc-device-frame-notes-frame-width: var(--lc-device-frame-width, 640px);
-  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--spacing-6));
+  --_lc-device-frame-notes-overhang: var(--lc-device-frame-overhang, var(--lc-space-6));
 }
 
 :host > ::ng-deep lc-device-frame {
@@ -87,7 +87,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--lc-device-frame-notes-gap, var(--spacing-3));
+  gap: var(--lc-device-frame-notes-gap, var(--lc-space-3));
   margin: 0;
   margin-inline-start: calc(-1 * min(var(--_lc-device-frame-notes-overlap), var(--_lc-device-frame-notes-wide)));
   padding: 0;

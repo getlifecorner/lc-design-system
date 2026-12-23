@@ -81,6 +81,9 @@ export class ScatterPlotComponent {
     });
   }
 
+  /**
+   * The series to draw; each point has an `x` and a `y` value.
+   */
   readonly series = input.required<ScatterSeries[]>();
   /**
    * Chart width in pixels. It never grows past it; in a narrower container the
@@ -98,12 +101,40 @@ export class ScatterPlotComponent {
    * @default 300
    */
   readonly height = input(300);
+  /**
+   * Show the grid lines.
+   * @default true
+   */
   readonly showGrid = input(true);
+  /**
+   * Show the X-axis tick labels.
+   * @default true
+   */
   readonly showXLabels = input(true);
+  /**
+   * Show the Y-axis tick labels.
+   * @default true
+   */
   readonly showYLabels = input(true);
+  /**
+   * Show a legend below the chart.
+   * @default false
+   */
   readonly showLegend = input(false);
+  /**
+   * Show the point's values when it is hovered or focused.
+   * @default true
+   */
   readonly showTooltip = input(true);
+  /**
+   * Radius of each dot in pixels.
+   * @default 4
+   */
   readonly dotRadius = input(4);
+  /**
+   * Title of the X axis; empty: no title.
+   * @default ''
+   */
   readonly xAxisLabel = input('');
   /**
    * Title of the y axis, drawn rotated in a 20 px column at the left edge. The
@@ -116,6 +147,7 @@ export class ScatterPlotComponent {
    * Whether the dots are interactive: keyboard-focusable buttons that show
    * the tooltip on focus and emit `pointClick` on click / Enter / Space. When
    * false the chart is a static image (`role="img"`).
+   * @default true
    */
   readonly interactive = input(true);
   /**
@@ -129,6 +161,7 @@ export class ScatterPlotComponent {
   /**
    * Accessible name of the chart. Defaults to a generated summary naming the
    * axes and each series with its point count.
+   * @default ''
    */
   readonly ariaLabel = input<string>('');
 

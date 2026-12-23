@@ -17,7 +17,8 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
-import { ButtonComponent, ButtonSize, ButtonVariant } from '@lifecorner/angular-ui-kit/button';
+import { ButtonComponent, ButtonSize, ButtonTone, ButtonVariant } from '@lifecorner/angular-ui-kit/button';
+import type { BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import type { ItemRowState } from '@lifecorner/angular-ui-kit/models';
@@ -73,8 +74,8 @@ export interface ListItem extends ItemRowState {
   avatarColor?: AvatarColor;
   /** Badge text (e.g. count, status label) shown on the trailing side */
   badge?: string;
-  /** Badge color variant */
-  badgeVariant?: 'default' | 'primary' | 'success' | 'warning' | 'error';
+  /** Tone of the badge. @default 'neutral' */
+  badgeTone?: BadgeTone;
   /** Metadata text shown on the trailing side (e.g. date, size) */
   metadata?: string;
   /** Optional action label */
@@ -188,7 +189,7 @@ export type ListItemPart = 'row' | 'action';
  *   its reason is the tooltip), heading items (`heading`, `headingLevel`), an
  *   `indent` level, and `multiColumn` (one list flows into columns; rows never
  *   split, a heading stays with its first row). CSS hooks:
- *   `--lc-list-column-width` (18rem), `--lc-list-column-gap` (`--spacing-6`),
+ *   `--lc-list-column-width` (18rem), `--lc-list-column-gap` (`--lc-space-6`),
  *   `--lc-list-indent-step` (sm 28 / md 32 / lg 36 px)
  * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 16 / lg 20 px):
  *   the room at both sides of every row. `0px` puts the rows of a list in a card
@@ -218,25 +219,41 @@ export class ListComponent {
   /** Custom item template provided via lcListItem directive */
   readonly itemTemplate = contentChild(ListItemTemplateDirective);
 
-  /** Array of list items to display */
+  /**
+   * Array of list items to display
+   * @default []
+   */
   items = input<ListItem[]>([]);
 
-  /** Orientation of the list */
+  /**
+   * Orientation of the list
+   * @default 'vertical'
+   */
   orientation = input<ListOrientation>('vertical');
 
-  /** Visual variant */
+  /**
+   * Visual variant
+   * @default 'default'
+   */
   variant = input<ListVariant>('default');
 
-  /** Size of list items */
+  /**
+   * Size of list items
+   * @default 'md'
+   */
   size = input<ListSize>('md');
 
-  /** Whether to show dividers between items */
+  /**
+   * Whether to show dividers between items
+   * @default false
+   */
   showDividers = input<boolean>(false);
 
   /**
    * Whether rows are interactive. When set, each row is rendered as a
    * focusable button (Enter / Space emit `itemClick`) so `itemClick` is
    * reachable from the keyboard. Set this whenever you handle `itemClick`.
+   * @default false
    */
   clickable = input<boolean>(false);
 
@@ -254,15 +271,22 @@ export class ListComponent {
   actionVariant = input<ButtonVariant>('ghost');
 
   /**
-   * Size of the built-in row action: `xs` (since 3.2, about 25 px) … `lg` (48.5
-   * px, the 44 px touch target).
+   * Meaning of the built-in row action, for example `danger` for *Remove*
+   * (since 4.0). Left out, the action has none.
+   * @default undefined
+   */
+  actionTone = input<ButtonTone | undefined>(undefined);
+
+  /**
+   * Size of the built-in row action: `xs` (24 px, since 3.2) to `lg` (44 px).
+   * To touch all are at least 44 px.
    * @default 'xs'
    */
   actionSize = input<ButtonSize>('xs');
 
   /**
    * Ends every row that opens something, a `clickable` row or an `href` row,
-   * with the kit's `chevron-right` (20 px, `--color-text-tertiary`)
+   * with the kit's `chevron-right` (20 px, `--lc-ink-3`)
    * (since 3.36). The chevron sits at the row's end, after its badge, metadata
    * and action, or after the content of an `lcListItem` template (since 3.54).
    * It is centred on the row, at the row's end padding (`sm` 12, `md` 16, `lg`
@@ -302,7 +326,7 @@ export class ListComponent {
   /**
    * A vertical list flows into as many columns as fit (since 3.44), each at
    * least `--lc-list-column-width` (default 18rem) wide, `--lc-list-column-gap`
-   * (default `--spacing-6`) apart. Rows never split, and a heading item stays
+   * (default `--lc-space-6`) apart. Rows never split, and a heading item stays
    * with its first row. Since 3.45: a heading and its rows stay together in one
    * column (a plain wrapper without a role), no column ends with a divider, and
    * the corners are not clipped. Reading order is the DOM order, down each

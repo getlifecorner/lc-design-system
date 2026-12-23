@@ -76,13 +76,22 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * ```
  */
 export class FooterComponent {
-  /** Footer navigation sections */
+  /**
+   * Footer navigation sections
+   * @default []
+   */
   sections = input<FooterSection[]>([]);
 
-  /** Copyright text */
+  /**
+   * Copyright text
+   * @default undefined
+   */
   copyright = input<string>();
 
-  /** Whether to show a top border */
+  /**
+   * Whether to show a top border
+   * @default true
+   */
   showBorder = input<boolean>(true);
 
   /**
@@ -102,23 +111,36 @@ export class FooterComponent {
    */
   layout = input<FooterLayout>('columns');
 
-  /** Color variant */
+  /**
+   * Color variant
+   * @default 'default'
+   */
   variant = input<FooterVariant>('default');
 
   /**
    * Heading level of the section titles. Pick the level that continues the
    * page's outline (a page with `h1` + `h2` sections usually wants `2`).
+   *
+   * @default 4
    */
   headingLevel = input<FooterHeadingLevel>(4);
 
-  /** Accessible name of the `<nav>` around the sections. */
+  /**
+   * Accessible name of the `<nav>` around the sections.
+   * @default 'Footer'
+   */
   navAriaLabel = input<string>('Footer');
 
-  /** Visually hidden text read after the label of an `external` link. */
+  /**
+   * Visually hidden text read after the label of an `external` link.
+   * @default '(opens in a new tab)'
+   */
   externalLinkHint = input<string>('(opens in a new tab)');
 
   protected footerClasses = computed(() => {
     const classes = ['footer', `footer--${this.variant()}`];
+    // The coloured grounds are bands: links, lines and focus rings take their roles.
+    if (this.variant() === 'primary' || this.variant() === 'dark') classes.push('lc-band');
     if (this.showBorder()) classes.push('footer--bordered');
     if (this.layout() === 'row') classes.push('footer--row');
     else if (this.compact()) classes.push('footer--compact');

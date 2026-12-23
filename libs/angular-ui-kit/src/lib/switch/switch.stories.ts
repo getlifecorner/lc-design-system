@@ -16,9 +16,9 @@ const meta: Meta<SwitchComponent> = {
   argTypes: {
     checkedChange: { action: 'checkedChange', description: 'Emitted when the switch is toggled (new value)' },
     label: { description: 'Text label displayed beside the switch' },
-    variant: {
+    tone: {
       control: 'select',
-      options: ['primary', 'secondary', 'success', 'warning', 'danger'],
+      options: ['primary', 'neutral', 'success', 'warning', 'danger'],
       description: 'Color variant when the switch is checked',
     },
     size: {
@@ -63,11 +63,11 @@ Switch component for boolean toggle functionality.
 - Configurable label positioning (left/right)
 - Help text below the label (\`helpText\`), linked by \`aria-describedby\`
 - Rows with a label or help text are at least 44 px high. The CSS hook
-  \`--lc-switch-min-height\` (default \`var(--size-min-touch-height)\`, 44 px) is read
+  \`--lc-switch-min-height\` (default \`var(--lc-touch)\`, 44 px) is read
   where it is used, so an ancestor can set it; \`0\` restores the 3.15 rows (21/24/28 px).
 - Keyboard toggle support
 - Disabled and required states
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },
@@ -78,7 +78,7 @@ export default meta;
 type Story = StoryObj<SwitchComponent>;
 
 export const Default: Story = {
-  args: { label: 'Enable notifications', variant: 'primary', size: 'md', checked: false },
+  args: { label: 'Enable notifications', tone: 'primary', size: 'md', checked: false },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const switchEl = canvas.getByRole('switch');
@@ -88,21 +88,21 @@ export const Default: Story = {
 };
 
 export const Checked: Story = {
-  args: { label: 'Dark mode', variant: 'primary', size: 'md', checked: true },
+  args: { label: 'Dark mode', tone: 'primary', size: 'md', checked: true },
 };
 
 export const Loading: Story = {
   name: 'Loading (Saving)',
-  args: { label: 'Auto-sync enabled', variant: 'primary', size: 'md', checked: true, loading: true },
+  args: { label: 'Auto-sync enabled', tone: 'primary', size: 'md', checked: true, loading: true },
 };
 
 export const Disabled: Story = {
-  args: { label: 'Admin-only feature', variant: 'primary', size: 'md', disabled: true, checked: false },
+  args: { label: 'Admin-only feature', tone: 'primary', size: 'md', disabled: true, checked: false },
 };
 
 export const LabelLeft: Story = {
   name: 'Label on Left',
-  args: { label: 'Receive marketing emails', variant: 'primary', size: 'md', labelPosition: 'left' },
+  args: { label: 'Receive marketing emails', tone: 'primary', size: 'md', labelPosition: 'left' },
 };
 
 export const AllVariants: Story = {
@@ -110,11 +110,11 @@ export const AllVariants: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-switch label="Primary (default)" variant="primary" [checked]="true"></lc-switch>
-        <lc-switch label="Secondary" variant="secondary" [checked]="true"></lc-switch>
-        <lc-switch label="Success — feature active" variant="success" [checked]="true"></lc-switch>
-        <lc-switch label="Warning — proceed with caution" variant="warning" [checked]="true"></lc-switch>
-        <lc-switch label="Danger — destructive action" variant="danger" [checked]="true"></lc-switch>
+        <lc-switch label="Primary (default)" tone="primary" [checked]="true"></lc-switch>
+        <lc-switch label="Secondary" tone="neutral" [checked]="true"></lc-switch>
+        <lc-switch label="Success — feature active" tone="success" [checked]="true"></lc-switch>
+        <lc-switch label="Warning — proceed with caution" tone="warning" [checked]="true"></lc-switch>
+        <lc-switch label="Danger — destructive action" tone="danger" [checked]="true"></lc-switch>
       </div>`,
   }),
 };
@@ -124,9 +124,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-switch label="Small" variant="primary" size="sm" [checked]="true"></lc-switch>
-        <lc-switch label="Medium (default)" variant="primary" size="md" [checked]="true"></lc-switch>
-        <lc-switch label="Large" variant="primary" size="lg" [checked]="true"></lc-switch>
+        <lc-switch label="Small" tone="primary" size="sm" [checked]="true"></lc-switch>
+        <lc-switch label="Medium (default)" tone="primary" size="md" [checked]="true"></lc-switch>
+        <lc-switch label="Large" tone="primary" size="lg" [checked]="true"></lc-switch>
       </div>`,
   }),
 };
@@ -138,33 +138,33 @@ export const NotificationSettings: Story = {
       <div style="max-width: 400px;">
         <h4 style="margin: 0 0 16px; font-weight: 600;">Notification Preferences</h4>
         <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
             <div>
               <div style="font-weight: 500;">Email notifications</div>
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Receive updates about your projects</div>
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Receive updates about your projects</div>
             </div>
-            <lc-switch ariaLabel="Email notifications" variant="primary" [checked]="true"></lc-switch>
+            <lc-switch ariaLabel="Email notifications" tone="primary" [checked]="true"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
             <div>
               <div style="font-weight: 500;">Push notifications</div>
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Get notified on your device</div>
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Get notified on your device</div>
             </div>
-            <lc-switch ariaLabel="Push notifications" variant="primary" [checked]="true"></lc-switch>
+            <lc-switch ariaLabel="Push notifications" tone="primary" [checked]="true"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
             <div>
               <div style="font-weight: 500;">Weekly digest</div>
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Summary of activity every Monday</div>
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Summary of activity every Monday</div>
             </div>
-            <lc-switch ariaLabel="Weekly digest" variant="primary" [checked]="false"></lc-switch>
+            <lc-switch ariaLabel="Weekly digest" tone="primary" [checked]="false"></lc-switch>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
             <div>
               <div style="font-weight: 500;">Marketing emails</div>
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Product updates and promotions</div>
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Product updates and promotions</div>
             </div>
-            <lc-switch ariaLabel="Marketing emails" variant="primary" [checked]="false"></lc-switch>
+            <lc-switch ariaLabel="Marketing emails" tone="primary" [checked]="false"></lc-switch>
           </div>
         </div>
       </div>`,
@@ -177,23 +177,23 @@ export const FeatureFlags: Story = {
     template: `
       <div style="max-width: 500px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Feature Flags</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Toggle experimental features for this environment.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--lc-ink-2);">Toggle experimental features for this environment.</p>
         <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
             <span style="font-family: monospace; font-size: 13px;">new_dashboard_layout</span>
-            <lc-switch ariaLabel="new_dashboard_layout" variant="success" [checked]="true" size="sm"></lc-switch>
+            <lc-switch ariaLabel="new_dashboard_layout" tone="success" [checked]="true" size="sm"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
             <span style="font-family: monospace; font-size: 13px;">ai_suggestions</span>
-            <lc-switch ariaLabel="ai_suggestions" variant="success" [checked]="true" size="sm"></lc-switch>
+            <lc-switch ariaLabel="ai_suggestions" tone="success" [checked]="true" size="sm"></lc-switch>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
             <span style="font-family: monospace; font-size: 13px;">beta_export_v2</span>
-            <lc-switch ariaLabel="beta_export_v2" variant="warning" [checked]="false" size="sm"></lc-switch>
+            <lc-switch ariaLabel="beta_export_v2" tone="warning" [checked]="false" size="sm"></lc-switch>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
             <span style="font-family: monospace; font-size: 13px;">delete_account_flow</span>
-            <lc-switch ariaLabel="delete_account_flow" variant="danger" [checked]="false" size="sm"></lc-switch>
+            <lc-switch ariaLabel="delete_account_flow" tone="danger" [checked]="false" size="sm"></lc-switch>
           </div>
         </div>
       </div>`,
@@ -209,7 +209,7 @@ const MANAGE_HELP = 'Andere Mitglieder dürfen Verbindungen und Projekte verwalt
  */
 export const WithHelpText: Story = {
   name: 'With Help Text',
-  args: { label: MANAGE_LABEL, helpText: MANAGE_HELP, variant: 'primary', size: 'md', checked: false },
+  args: { label: MANAGE_LABEL, helpText: MANAGE_HELP, tone: 'primary', size: 'md', checked: false },
   decorators: [componentWrapperDecorator((story) => `<div lang="de">${story}</div>`)],
 };
 
@@ -262,7 +262,7 @@ export const HelpTextAt200Text: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 16px;">
         <div lang="de"><lc-switch label="${MANAGE_LABEL}" helpText="${MANAGE_HELP}" /></div>
         <div lang="en"><lc-switch size="lg" label="Share project bookings" helpText="Your workspace sees project bookings in the shared overview" [checked]="true" /></div>
       </div>
@@ -321,13 +321,13 @@ export const DescribedByReasonDe: Story = {
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 8px; max-width: 480px;">
-        <h3 id="quellen-titel" style="margin: 0; font-size: var(--font-size-base); font-weight: var(--font-weight-semibold);">Quellen</h3>
+        <h3 id="quellen-titel" style="margin: 0; font-size: var(--lc-font-size-base); font-weight: var(--lc-font-weight-semibold);">Quellen</h3>
         <ul aria-labelledby="quellen-titel" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
           <li><lc-switch label="Lieferscheine" [checked]="true" [disabled]="true" describedBy="quellen-grund" /></li>
           <li><lc-switch label="Belege aus dem Postfach" /></li>
           <li><lc-switch label="Verträge" helpText="Nur Verträge mit Laufzeit." /></li>
         </ul>
-        <p id="quellen-grund" style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
+        <p id="quellen-grund" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
       </div>`,
   }),
 };

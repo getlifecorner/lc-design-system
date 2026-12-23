@@ -40,10 +40,10 @@ export const Auto: Story = {
   name: 'Auto (Push Apart)',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; border: 1px dashed var(--color-border); border-radius: 6px; height: 200px;">
-        <div style="padding: 12px; background: var(--color-primary-subtle);">Header area</div>
+      <div style="display: flex; flex-direction: column; border: 1px dashed var(--lc-hairline); border-radius: 6px; height: 200px;">
+        <div style="padding: 12px; background: var(--lc-selected);">Header area</div>
         <lc-spacer size="auto"></lc-spacer>
-        <div style="padding: 12px; background: var(--color-primary-subtle);">Footer pushed to bottom</div>
+        <div style="padding: 12px; background: var(--lc-selected);">Footer pushed to bottom</div>
       </div>`,
   }),
 };
@@ -53,17 +53,17 @@ export const FixedSizes: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 0; max-width: 300px;">
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="xs"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--color-text-tertiary);">xs</span></div>
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="sm"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--color-text-tertiary);">sm</span></div>
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="md"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--color-text-tertiary);">md</span></div>
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="lg"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--color-text-tertiary);">lg</span></div>
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="xl"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--color-text-tertiary);">xl</span></div>
-        <div style="padding: 8px; background: var(--color-surface-sunken); border-radius: 4px;">Content</div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+        <div style="position: relative;"><lc-spacer size="xs"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">xs</span></div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+        <div style="position: relative;"><lc-spacer size="sm"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">sm</span></div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+        <div style="position: relative;"><lc-spacer size="md"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">md</span></div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+        <div style="position: relative;"><lc-spacer size="lg"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">lg</span></div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+        <div style="position: relative;"><lc-spacer size="xl"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">xl</span></div>
+        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
       </div>`,
   }),
 };
@@ -72,10 +72,10 @@ export const HorizontalAuto: Story = {
   name: 'Horizontal Auto (Push Apart)',
   render: () => ({
     template: `
-      <div style="display: flex; align-items: center; border: 1px dashed var(--color-border); border-radius: 6px; padding: 12px;">
+      <div style="display: flex; align-items: center; border: 1px dashed var(--lc-hairline); border-radius: 6px; padding: 12px;">
         <span style="font-weight: 600;">Logo</span>
         <lc-spacer size="auto"></lc-spacer>
-        <span style="font-size: 13px; color: var(--color-text-secondary);">User Menu</span>
+        <span style="font-size: 13px; color: var(--lc-ink-2);">User Menu</span>
       </div>`,
   }),
 };
@@ -84,13 +84,13 @@ export const CardLayout: Story = {
   name: 'In Card Layout (Composition)',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: 8px; padding: 20px; height: 220px; max-width: 300px;">
+      <div style="display: flex; flex-direction: column; border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 20px; height: 220px; max-width: 300px;">
         <h4 style="margin: 0; font-weight: 600;">Pro Plan</h4>
-        <p style="margin: 8px 0 0; font-size: 13px; color: var(--color-text-secondary);">Unlimited projects and team members.</p>
+        <p style="margin: 8px 0 0; font-size: 13px; color: var(--lc-ink-2);">Unlimited projects and team members.</p>
         <lc-spacer size="auto"></lc-spacer>
-        <div style="font-size: 24px; font-weight: 700;">$29<span style="font-size: 14px; font-weight: 400; color: var(--color-text-secondary);">/mo</span></div>
+        <div style="font-size: 24px; font-weight: 700;">$29<span style="font-size: 14px; font-weight: 400; color: var(--lc-ink-2);">/mo</span></div>
         <lc-spacer size="sm"></lc-spacer>
-        <button style="padding: 8px 16px; background: var(--color-primary-fill); color: var(--color-on-primary); border: none; border-radius: 6px; cursor: pointer;">Upgrade</button>
+        <button style="padding: 8px 16px; background: var(--lc-fill); color: var(--lc-on-fill); border: none; border-radius: 6px; cursor: pointer;">Upgrade</button>
       </div>`,
   }),
 };

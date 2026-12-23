@@ -58,8 +58,8 @@
   }
 }
 
-.lc-action-bar__message--blocked {
-  color: var(--color-text-error);
+.lc-action-bar__message--danger {
+  color: var(--lc-tone-danger);
   font-weight: 640;
 }
 
@@ -91,6 +91,54 @@
   .lc-action-bar__actions > lc-button:last-child > .btn {
     inline-size: 100%;
   }
+}
+
+// A page that is shorter than the window: the page fills the shell, and what comes
+// before the bar takes the free height, so the bar stands at the window's lower edge
+// there too. It works through one element between shell and page (a routed component);
+// without the shell the bar follows the content, as anything else does.
+.lc-app-shell__body:has(.lc-action-bar) {
+  display: flex;
+  flex-direction: column;
+
+  > :has(.lc-action-bar) {
+    flex: 1 0 auto;
+    min-inline-size: 0;
+  }
+}
+
+lc-app-page:has(.lc-action-bar) {
+  display: grid;
+  min-block-size: 100%;
+}
+
+.lc-app-page .lc-app-page__main:has(.lc-action-bar) {
+  display: flex;
+  flex-direction: column;
+
+  > .lc-app-page__content {
+    flex: 1 0 auto;
+    inline-size: 100%;
+  }
+}
+
+// A form around the bar fills the page as well. `:where`, so a layout of its own wins.
+:where(.lc-app-page__content > :has(> .lc-action-bar:last-child)) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-content: start;
+  gap: inherit;
+}
+
+:where(.lc-app-page__content, .lc-app-page__content > *) > :has(+ .lc-action-bar:last-child) {
+  margin-block-end: auto;
+}
+
+// A card fills its cell (`height: 100%`). Here that would be the whole page.
+.lc-app-page__content:has(> .lc-action-bar:last-child) > lc-card,
+.lc-app-page__content > :has(> .lc-action-bar:last-child) > lc-card {
+  block-size: auto;
 }
 
 @media print {

@@ -126,7 +126,18 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__nav \.lc-sidenav--collapsed\) \{\s*--_nav-width: var\(--lc-app-shell-rail-width, 66px\);/);
       expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^}]*--lc-app-shell-nav-width, 264px/);
       expect(shellScss).toMatch(/@media \(min-width: 1920px\) \{[^}]*--lc-app-shell-nav-width, 280px/);
-      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*position: sticky;[^}]*top: 0;/s);
+      // 4.0: the header stays, so the nav stands below it, not under it.
+      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*position: sticky;[^}]*top: var\(--_head\);/s);
+    });
+
+    it('fills the window below the header, and ends above the footer on a short page (4.0)', () => {
+      expect(shellScss).toMatch(/--_head: var\(--_lc-app-shell-header, var\(--_head-row, 0px\)\);/);
+      for (const [size, row] of [['sm', 56], ['md', 64], ['lg', 80]]) {
+        expect(shellScss).toContain(`&:has(> .lc-app-shell__header .lc-header--size-${size}) { --_head-row: ${row}px; }`);
+      }
+      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*height: min\(100%, calc\(100dvh - var\(--_head\)\)\);/s);
+      // The free row of a short page belongs to the nav, unless a closing block runs across it.
+      expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__end:empty\) > \.lc-app-shell__nav \{\s*grid-row: nav-start \/ end-end;/);
     });
 
     it('hides the bottom bar from 1024 px and keeps its height free below', () => {
@@ -136,7 +147,7 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     });
 
     it('paints the page ground behind the whole frame, and an own picture through a hook (4.0: no default picture)', () => {
-      expect(shellScss).toMatch(/background-color: var\(--lc-app-shell-bg, var\(--color-background\)\)/);
+      expect(shellScss).toMatch(/background-color: var\(--lc-app-shell-bg, var\(--lc-sheet\)\)/);
       expect(shellScss).toMatch(/background-image: var\(--lc-app-shell-bg-image, none\)/);
     });
 
@@ -144,8 +155,11 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       // 3.x drew the right column's tint behind a transparent header. In 4.0 the
       // header is the frame, so the column starts below it with the page.
       expect(shellScss).not.toMatch(/:has\(\.lc-app-page__aside\)/);
-      expect(shellScss).toMatch(/\.lc-app-shell__header \{[^}]*background-color: var\(--lc-frame, transparent\);/s);
-      expect(shellScss).toMatch(/--_corner: var\(--lc-app-shell-sheet-radius, var\(--lc-radius-sheet, 0px\)\);/);
+      expect(shellScss).toMatch(/\.lc-app-shell__header \{[^}]*background-color: var\(--lc-frame\);/s);
+      expect(shellScss).toMatch(/--_corner: var\(--lc-app-shell-sheet-radius, var\(--lc-radius-sheet\)\);/);
+      // Without a header row the shell draws no sheet corner at all: the header is
+      // hidden when it is empty, and so is its ::after.
+      expect(shellScss).toMatch(/\.lc-app-shell__header:empty \{\s*display: none;/);
       expect(shellScss).toMatch(/\.lc-app-shell__header::after \{[^}]*pointer-events: none;/s);
       // Beside a side navigation only the corner where both parts meet is round.
       expect(shellScss).toMatch(/\.lc-app-shell:not\(:has\(> \.lc-app-shell__nav:empty\)\) \{[^]*> \.lc-app-shell__header \{\s*--_corner-end: 0px;/);
@@ -209,13 +223,12 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     });
 
     it('draws the column with a fading tint and a fading hairline', () => {
-      expect(pageScss).toMatch(/background: linear-gradient\(180deg, var\(--color-background-low\), transparent\)/);
-      expect(pageScss).toMatch(/border-image: linear-gradient\(180deg, var\(--color-hairline, var\(--color-border\)\) 60%, transparent\) 1/);
+      expect(pageScss).toMatch(/background: linear-gradient\(180deg, var\(--lc-sunken\), transparent\)/);
+      expect(pageScss).toMatch(/border-image: linear-gradient\(180deg, var\(--lc-hairline\) 60%, transparent\) 1/);
     });
 
-    it('takes the side padding from the density, and steps 24 · 32 · 48 · 56 · 72 · 96 px without it', () => {
-      const steps = [...pageScss.matchAll(/--_pad-x: var\(--lc-app-page-padding-x, var\(--lc-page-padding, (\d+)px\)\)/g)].map((m) => Number(m[1]));
-      expect(steps).toEqual([24, 32, 48, 56, 72, 96]);
+    it('takes the side padding from the density (--lc-page-padding), the hook first', () => {
+      expect(pageScss).toMatch(/--_pad-x: var\(--lc-app-page-padding-x, var\(--lc-page-padding\)\);/);
     });
   });
 

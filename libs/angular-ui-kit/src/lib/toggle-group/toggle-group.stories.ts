@@ -16,12 +16,6 @@ const meta: Meta<ToggleGroupComponent> = {
       description: 'Controls button height and font size',
     },
     ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup' },
-    touchTarget: {
-      control: 'boolean',
-      description:
-        'Since 3.50: each option gets a hit area of at least 44 × 44 px (a transparent extension above and below: lg 2, md 5.5, sm 9 px; options narrower than 44 px grow to 44). The look of sm/md/lg is unchanged; keep the extension clear of other controls.',
-      table: { defaultValue: { summary: 'false' } },
-    },
   },
 
   parameters: {
@@ -100,15 +94,15 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Small</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Small</div>
           <lc-toggle-group [options]="options" selected="1m" size="sm"></lc-toggle-group>
         </div>
         <div>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Medium (default)</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Medium (default)</div>
           <lc-toggle-group [options]="options" selected="1m" size="md"></lc-toggle-group>
         </div>
         <div>
-          <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Large</div>
+          <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Large</div>
           <lc-toggle-group [options]="options" selected="1m" size="lg"></lc-toggle-group>
         </div>
       </div>`,
@@ -148,13 +142,13 @@ export const ViewSwitcher: Story = {
           <lc-toggle-group [options]="viewOptions" selected="grid" size="sm"></lc-toggle-group>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
+          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
             <div style="font-weight: 500;">Project Alpha</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">3 tasks remaining</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2); margin-top: 4px;">3 tasks remaining</div>
           </div>
-          <div style="border: 1px solid var(--color-border); border-radius: 8px; padding: 16px;">
+          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
             <div style="font-weight: 500;">Project Beta</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">7 tasks remaining</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2); margin-top: 4px;">7 tasks remaining</div>
           </div>
         </div>
       </div>`,
@@ -164,7 +158,7 @@ export const ViewSwitcher: Story = {
 /**
  * Options can carry a small status dot (`dot`) — for example an unread
  * indicator on a tab-like option. `dot: true` uses the warning tone; pass
- * `'warning' | 'error' | 'success'` explicitly to pick another semantic color.
+ * `'warning' | 'danger' | 'success'` explicitly to pick another semantic color.
  */
 export const WithDotIndicator: Story = {
   name: 'With Dot Indicator',
@@ -176,7 +170,7 @@ export const WithDotIndicator: Story = {
       ],
       tones: [
         { value: 'a', label: 'Warning', dot: 'warning' },
-        { value: 'b', label: 'Error', dot: 'error' },
+        { value: 'b', label: 'Danger', dot: 'danger' },
         { value: 'c', label: 'Success', dot: 'success' },
       ],
       selected: 'second',
@@ -191,8 +185,8 @@ export const WithDotIndicator: Story = {
 };
 
 /**
- * Since 3.50: `touchTarget` gives every option a hit area of at least 44 × 44
- * px on a phone without changing the look of `sm`, `md` or `lg`.
+ * On a coarse pointer every option is a hit area of at least 44 × 44 px, without
+ * changing the look of `sm`, `md` or `lg`.
  */
 export const TouchTarget: Story = {
   name: 'Touch Target',
@@ -201,7 +195,7 @@ export const TouchTarget: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `touchTarget` adds a transparent extension above and below each option until it is 44 px high (lg 40 → 2 px each side in Storybook, md 5.5, sm 9 px) and lets options narrower than 44 px grow to 44 (label centred). Height, padding, type and colours of `lg`, `md` and `sm` stay as they are; the group stops clipping, so the first and last option round their outer corners themselves. Arrow, Home and End and the radiogroup semantics are unchanged. Keep the extension clear of other controls (here 24 px apart). German options.',
+          'On a coarse pointer (a phone, a tablet) every option is a hit area of at least 44 px: a transparent extension above and below it (lg 2 px, md 5.5 px, sm 9 px each side), and an option narrower than 44 px grows to 44 with its label centred. With a fine pointer the look is the same, without the extension. Height, padding, type and colours of `sm`, `md` and `lg` are unchanged.',
       },
     },
   },
@@ -220,9 +214,9 @@ export const TouchTarget: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start;">
-        <lc-toggle-group [options]="options" selected="active" size="lg" [touchTarget]="true" ariaLabel="Verträge (lg)" />
-        <lc-toggle-group [options]="options" selected="all" size="md" [touchTarget]="true" ariaLabel="Verträge (md)" />
-        <lc-toggle-group [options]="short" selected="w" size="sm" [touchTarget]="true" ariaLabel="Zeitraum (sm)" />
+        <lc-toggle-group [options]="options" selected="active" size="lg" ariaLabel="Verträge (lg)" />
+        <lc-toggle-group [options]="options" selected="all" size="md" ariaLabel="Verträge (md)" />
+        <lc-toggle-group [options]="short" selected="w" size="sm" ariaLabel="Zeitraum (sm)" />
       </div>`,
   }),
 };

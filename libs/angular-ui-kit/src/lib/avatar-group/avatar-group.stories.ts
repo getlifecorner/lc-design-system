@@ -7,15 +7,15 @@ const meta: Meta<AvatarGroupComponent> = {
   argTypes: {
     avatars: {
       description:
-        'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-color` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
+      'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-color` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
       table: { defaultValue: { summary: '[]' } },
     },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], description: 'Size of every avatar' },
-    max: { control: 'number', description: 'Maximum visible avatars before the "+N" count' },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], description: 'Size of every avatar', table: { defaultValue: { summary: 'md' } } },
+    max: { control: 'number', description: 'Maximum visible avatars before the "+N" count', table: { defaultValue: { summary: '5' } } },
     ring: {
       control: 'boolean',
       description:
-        'Separate the avatars with a ring in the page colour (`--lc-avatar-ring-color`, default `--color-background`) instead of the 2 px surface border; later avatars sit on top',
+      'Separate the avatars with a ring in the page colour (`--lc-avatar-ring-color`, default `--lc-sheet`) instead of the 2 px surface border; later avatars sit on top',
       table: { defaultValue: { summary: 'false' } },
     },
     overlap: {
@@ -37,7 +37,7 @@ Avatar group component for displaying multiple user avatars.
 - Shared size variant across all avatars (xs, sm, md, lg)
 - Automatic truncation based on max property
 - Member colours per item (\`color\`), later avatars on top
-- \`ring\` + \`overlap="4px"\`: the member row of the "Weite" look
+- \`ring\` + \`overlap="4px"\`: the member row of a compact member row
 `,
       },
     },
@@ -87,7 +87,7 @@ export const WithImages: Story = {
   },
 };
 
-/** The "Weite" member row: member colours, a page-coloured ring and a 4 px overlap. */
+/** A compact member row: member colours, a page-coloured ring and a 4 px overlap. */
 export const MemberRow: Story = {
   args: {
     avatars: [
@@ -108,7 +108,7 @@ export const IdentityColours: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `AvatarGroupItem.bg` / `fg` give each avatar its identity colour (set as `--lc-avatar-bg` / `--lc-avatar-color` on that avatar), so presence wears the same tone as the person\'s chip. The demo pairs are theme-independent: white on #0f5e74 (7.31:1), #9a4a14 (6.24:1) and #4b3f8f (8.73:1); the fourth avatar keeps a member colour.',
+        'Since 3.48: `AvatarGroupItem.bg` / `fg` give each avatar its identity colour (set as `--lc-avatar-bg` / `--lc-avatar-color` on that avatar), so presence wears the same tone as the person\'s chip. The demo pairs are theme-independent: white on #0f5e74 (7.31:1), #9a4a14 (6.24:1) and #4b3f8f (8.73:1); the fourth avatar keeps a member colour.',
       },
     },
   },

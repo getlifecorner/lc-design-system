@@ -211,7 +211,7 @@ describe('ToggleGroupComponent', () => {
 
     it('should render the requested semantic tone', () => {
       host.options.set([
-        { value: 'a', label: 'A', dot: 'error' },
+        { value: 'a', label: 'A', dot: 'danger' },
         { value: 'b', label: 'B', dot: 'success' },
       ]);
       fixture.detectChanges();
@@ -219,7 +219,7 @@ describe('ToggleGroupComponent', () => {
       const dots = fixture.nativeElement.querySelectorAll(
         '.lc-toggle-group__dot'
       );
-      expect(dots[0].classList).toContain('lc-toggle-group__dot--error');
+      expect(dots[0].classList).toContain('lc-toggle-group__dot--danger');
       expect(dots[1].classList).toContain('lc-toggle-group__dot--success');
     });
   });

@@ -104,7 +104,7 @@ export const Default: Story = {
         <lc-tab label="Overview">
           <div style="padding: 16px;">
             <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600;">Project Overview</h3>
-            <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary); line-height: 1.6;">
+            <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2); line-height: 1.6;">
               This project is currently in the development phase. The team has completed 12 of 15 tasks
               for this sprint. Overall progress is at 75% with an expected completion date of May 15, 2026.
             </p>
@@ -114,16 +114,16 @@ export const Default: Story = {
           <div style="padding: 16px;">
             <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 600;">Recent Activity</h3>
             <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
-              <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
-                <span style="color: var(--color-text-tertiary); min-width: 60px;">2h ago</span>
+              <div style="display: flex; gap: 8px; color: var(--lc-ink-2);">
+                <span style="color: var(--lc-ink-3); min-width: 60px;">2h ago</span>
                 <span>Mika pushed 3 commits to <strong>feature/auth</strong></span>
               </div>
-              <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
-                <span style="color: var(--color-text-tertiary); min-width: 60px;">5h ago</span>
+              <div style="display: flex; gap: 8px; color: var(--lc-ink-2);">
+                <span style="color: var(--lc-ink-3); min-width: 60px;">5h ago</span>
                 <span>Ben closed issue <strong>#142</strong></span>
               </div>
-              <div style="display: flex; gap: 8px; color: var(--color-text-secondary);">
-                <span style="color: var(--color-text-tertiary); min-width: 60px;">1d ago</span>
+              <div style="display: flex; gap: 8px; color: var(--lc-ink-2);">
+                <span style="color: var(--lc-ink-3); min-width: 60px;">1d ago</span>
                 <span>Mika merged PR <strong>#89</strong></span>
               </div>
             </div>
@@ -162,17 +162,17 @@ export const WithIcons: Story = {
       <lc-tabs [showIcons]="true">
         <lc-tab label="Dashboard" icon="home">
           <div style="padding: 16px;">
-            <p style="margin: 0; color: var(--color-text-secondary);">Dashboard content with analytics and metrics.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">Dashboard content with analytics and metrics.</p>
           </div>
         </lc-tab>
         <lc-tab label="Users" icon="users">
           <div style="padding: 16px;">
-            <p style="margin: 0; color: var(--color-text-secondary);">User management and team members.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">User management and team members.</p>
           </div>
         </lc-tab>
         <lc-tab label="Settings" icon="cog-6-tooth">
           <div style="padding: 16px;">
-            <p style="margin: 0; color: var(--color-text-secondary);">Application configuration.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">Application configuration.</p>
           </div>
         </lc-tab>
       </lc-tabs>`,
@@ -184,27 +184,27 @@ export const WithBadges: Story = {
     docs: {
       description: {
         story:
-          'Tabs with badges for counts or status. Set content via `badge` and the color via `badgeVariant` (`default`, `primary`, `success`, `warning`, `error`, `info`).',
+          'Tabs with badges for counts or status. Set content via `badge` and the meaning via `badgeTone` (`neutral`, `primary`, `success`, `warning`, `danger`, `info`, `pending`).',
       },
     },
   },
   render: () => ({
     template: `
       <lc-tabs>
-        <lc-tab label="Inbox" [badge]="12" badgeVariant="primary">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">12 unread messages.</p>
+        <lc-tab label="Inbox" [badge]="12" badgeTone="primary">
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">12 unread messages.</p>
         </lc-tab>
         <lc-tab label="Drafts" [badge]="3">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">3 drafts pending.</p>
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">3 drafts pending.</p>
         </lc-tab>
-        <lc-tab label="Errors" [badge]="2" badgeVariant="error">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">2 failed deliveries.</p>
+        <lc-tab label="Errors" [badge]="2" badgeTone="danger">
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">2 failed deliveries.</p>
         </lc-tab>
-        <lc-tab label="Updates" badge="New" badgeVariant="success">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Fresh product updates.</p>
+        <lc-tab label="Updates" badge="New" badgeTone="success">
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Fresh product updates.</p>
         </lc-tab>
         <lc-tab label="Archive">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Archived conversations.</p>
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Archived conversations.</p>
         </lc-tab>
       </lc-tabs>`,
   }),
@@ -253,7 +253,7 @@ export const Vertical: Story = {
         <lc-tab label="Billing" icon="credit-card">
           <div style="padding: 16px;">
             <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600;">Billing</h3>
-            <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Current plan: Pro ($29/month)</p>
+            <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Current plan: Pro ($29/month)</p>
           </div>
         </lc-tab>
       </lc-tabs>`,
@@ -265,13 +265,13 @@ export const WithDisabledTab: Story = {
     template: `
       <lc-tabs>
         <lc-tab label="Published">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Published content visible to everyone.</p>
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Published content visible to everyone.</p>
         </lc-tab>
         <lc-tab label="Drafts">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Your unpublished drafts.</p>
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Your unpublished drafts.</p>
         </lc-tab>
         <lc-tab label="Analytics" [disabled]="true">
-          <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Upgrade to Pro for analytics.</p>
+          <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Upgrade to Pro for analytics.</p>
         </lc-tab>
       </lc-tabs>`,
   }),
@@ -283,7 +283,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--color-primary-500`, 2 px inset (4.36:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--lc-mark`, 2 px inset (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -291,10 +291,10 @@ export const KeyboardFocus: Story = {
     template: `
       <lc-tabs>
         <lc-tab label="Overview">
-          <p style="margin: 0; color: var(--color-text-secondary);">This project is in the development phase: 12 of 15 tasks of this sprint are done.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">This project is in the development phase: 12 of 15 tasks of this sprint are done.</p>
         </lc-tab>
         <lc-tab label="Activity">
-          <p style="margin: 0; color: var(--color-text-secondary);">Mika pushed 3 commits to feature/auth.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Mika pushed 3 commits to feature/auth.</p>
         </lc-tab>
       </lc-tabs>`,
   }),
@@ -348,7 +348,7 @@ class TabsRoutePageComponent {}
           ></lc-tab>
         }
       </lc-tabs>
-      <div role="tabpanel" id="demo-tab-panel" [attr.aria-labelledby]="'demo-tab-' + currentKey()" style="padding: 16px; color: var(--color-text-secondary);">
+      <div role="tabpanel" id="demo-tab-panel" [attr.aria-labelledby]="'demo-tab-' + currentKey()" style="padding: 16px; color: var(--lc-ink-2);">
         {{ lang() === 'de' ? 'Inhalt' : 'Content' }}: {{ currentLabel() }}
       </div>
     </div>
@@ -435,7 +435,7 @@ export const TabStatesGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; 5.84:1 light, 7.31:1 dark): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
+          'Since 3.48: the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; 5.52:1 light, 7.38:1 dark): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
       },
     },
   },
@@ -445,7 +445,7 @@ export const TabStatesGerman: Story = {
     template: `
       <div lang="de">
         <lc-tabs [ariaLabel]="ariaLabel" [orientation]="orientation || 'horizontal'" [(selectedIndex)]="selectedIndex">
-          <lc-tab label="Ticket" hint="12 Status" badge="3 Treffer" badgeVariant="primary">Statusmodell der Tickets: 12 Status, 3 Treffer.</lc-tab>
+          <lc-tab label="Ticket" hint="12 Status" badge="3 Treffer" badgeTone="primary">Statusmodell der Tickets: 12 Status, 3 Treffer.</lc-tab>
           <lc-tab label="Problem" hint="4 Status" badge="1 Treffer">Statusmodell der Probleme.</lc-tab>
           <lc-tab label="Änderung" tooltip="Änderungen folgen dem Ticket-Modell">Statusmodell der Änderungen.</lc-tab>
           <lc-tab label="Workflow" [disabled]="true" disabledReason="Wird im Rich Client bearbeitet">—</lc-tab>
@@ -464,7 +464,7 @@ export const FlushPanel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 16 px each (`--lc-density-gap-md`, `--lc-density-padding-md`), as before.',
+          'Since 3.48: `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 16 px each (`--lc-gap`, `--lc-card-padding`), as before.',
       },
     },
   },
@@ -474,12 +474,12 @@ export const FlushPanel: Story = {
       <div lang="de" style="--lc-tabs-gap: 0; --lc-tabs-panel-padding: 0;">
         <lc-tabs ariaLabel="Was aufgenommen wird">
           <lc-tab label="Felder">
-            <div style="padding: 16px; border: 1px solid var(--color-border); border-top: 0; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); background: var(--color-surface); color: var(--color-text-primary);">
+            <div style="padding: 16px; border: 1px solid var(--lc-hairline); border-top: 0; border-radius: 0 0 var(--lc-radius-card) var(--lc-radius-card); background: var(--lc-surface); color: var(--lc-ink);">
               Titel, Beschreibung, Priorität und Kategorie werden aufgenommen.
             </div>
           </lc-tab>
           <lc-tab label="Anhänge">
-            <div style="padding: 16px; border: 1px solid var(--color-border); border-top: 0; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); background: var(--color-surface); color: var(--color-text-primary);">
+            <div style="padding: 16px; border: 1px solid var(--lc-hairline); border-top: 0; border-radius: 0 0 var(--lc-radius-card) var(--lc-radius-card); background: var(--lc-surface); color: var(--lc-ink);">
               Anhänge bis 10 MB.
             </div>
           </lc-tab>
@@ -496,7 +496,7 @@ export const MutedTabs: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (5.84:1 light, 7.31:1 dark on the page). On hover they take the hover fill and keep the tertiary ink (5.30:1 light, 6.65:1 dark on the fill), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
+          'Since 3.50: `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (5.52:1 light, 7.38:1 dark on the page). On hover they take the hover fill and keep the tertiary ink (5.36:1 light, 5.14:1 dark on the fill), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
       },
     },
   },
@@ -520,7 +520,7 @@ export const MutedTabs: Story = {
   imports: [TabsComponent, TabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="lc-frame" [attr.lang]="lang()" style="padding: 8px; background: var(--color-sidebar);">
+    <div class="lc-frame" [attr.lang]="lang()" style="padding: 8px;">
       <lc-tabs mode="links" variant="pill" panelId="open-page" [showIcons]="true" [ariaLabel]="lang() === 'de' ? 'Offene Seiten' : 'Open pages'">
         @for (tab of open(); track tab.key) {
           <lc-tab
@@ -539,7 +539,7 @@ export const MutedTabs: Story = {
         }
       </lc-tabs>
     </div>
-    <div role="tabpanel" id="open-page" [attr.aria-labelledby]="'open-tab-' + current()" style="padding: 16px; color: var(--color-text-secondary);">{{ currentLabel() }}</div>
+    <div role="tabpanel" id="open-page" [attr.aria-labelledby]="'open-tab-' + current()" style="padding: 16px; color: var(--lc-ink-2);">{{ currentLabel() }}</div>
   `,
 })
 class TabsOpenPagesDemoComponent {

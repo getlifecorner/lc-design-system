@@ -1,70 +1,16 @@
-@use 'sass:map';
-@use '../../styles/tokens/colors';
-
-// ---------------------------------------------------------------------------
-// Color map – each entry produces a gradient from darker to lighter shade
-// ---------------------------------------------------------------------------
-// 3.38 (request 058, 057-s2, design H1): white text reaches 4.5:1 on every
-// band, at both ends. Five bands are darker at their light end: the lightest
-// shade of the same hue that carries white at 4.6:1 (the channels scaled by a
-// factor, the kit's recipe: secondary-600 = secondary-500 × 0.8). Success and
-// warning scale both ends, so they keep their light-to-dark run. Each stop
-// stays a 6-digit hex (the specs read the bands as such).
-$hero-colors: (
-  'primary': (
-    from: colors.$color-primary-800,
-    // primary-500 × 0.97: white 4.60:1 (primary-500: 4.36).
-    to: #1f8092,
-  ),
-  'secondary': (
-    from: colors.$color-secondary-800,
-    // One step down from secondary-500: white 4.61:1 (was 3.11).
-    to: colors.$color-secondary-600,
-  ),
-  'neutral': (
-    from: colors.$color-neutral-900,
-    to: colors.$color-neutral-600,
-  ),
-  'success': (
-    // The 3.37 band (success-dark → success-default) × 0.74: white 4.69:1 (was 2.72).
-    from: #46543b,
-    to: #697957,
-  ),
-  'info': (
-    from: colors.$color-info-dark,
-    to: colors.$color-info-default,
-  ),
-  'warning': (
-    // The 3.37 band × 0.67, one step down: warning-dark at the light end,
-    // white 4.63:1 (was 2.25).
-    from: #68481d,
-    to: colors.$color-warning-dark,
-  ),
-  'accent-orange': (
-    from: #7a3a10,
-    // accent-orange × 0.79: white 4.62:1 (was 3.03).
-    to: #b06024,
-  ),
-  'accent-purple': (
-    from: #3a2a52,
-    to: colors.$color-accent-purple,
-  ),
-  'accent-violet': (
-    from: #221a42,
-    to: colors.$color-accent-violet,
-  ),
-);
+/**
+ * A hero is a band (`.lc-band`, `styles/_foundation.scss`): the host carries the class,
+ * so buttons, links and fields on it read the band's roles without rules here. A
+ * light hero carries `.lc-theme-light` instead.
+ */
 
 :host {
   display: block;
   width: 100%;
+  // `.hero` paints the band, with its corners; the host only carries the roles.
+  background: none;
 }
 
-// 3.37 (request 057, cockpit row 1, design D-6): `fill` takes the height a
-// stretching grid or flex row gives the host. The band grows; `.hero__inner`
-// (flex 1) takes the extra height, so the content stays at the top and the
-// footer sits at the bottom. The media grid from 1024 px keeps its rows at
-// the top instead of centring them in the taller box.
 :host(.lc-hero--fill) {
   display: flex;
   flex-direction: column;
@@ -78,277 +24,183 @@ $hero-colors: (
   }
 }
 
-// ---------------------------------------------------------------------------
-// Base
-// ---------------------------------------------------------------------------
+// The colour the band is computed from. The hues are the area colours' light values:
+// the band looks the same in both themes.
+:host(.lc-hero--neutral) {
+  --lc-band-color: #4a5b64;
+}
+
+:host(.lc-hero--secondary) {
+  --lc-band-color: #456a80;
+}
+
+:host(.lc-hero--success) {
+  --lc-band-color: #3f7a39;
+}
+
+:host(.lc-hero--info) {
+  --lc-band-color: #2a72d8;
+}
+
+:host(.lc-hero--warning) {
+  --lc-band-color: #a06b00;
+}
+
+:host(.lc-hero--accent-orange) {
+  --lc-band-color: #b8491a;
+}
+
+:host(.lc-hero--accent-purple) {
+  --lc-band-color: #80519e;
+}
+
+:host(.lc-hero--accent-violet) {
+  --lc-band-color: #6a4fd0;
+}
+
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  color: #fff;
+  color: var(--lc-ink);
+  background: linear-gradient(135deg, var(--lc-band-1), var(--lc-band-2));
   overflow: hidden;
-  // 3.40 (request 060, design D-5): a kit-internal contract, not a public
-  // hook. Components in the slots (lc-chip, lc-area-map) read the band from
-  // these: its ink, a dark glass that keeps the ink at 6.40:1 or more on
-  // every band, the gap colour of the two-tone focus ring (as the title's)
-  // and the band's dark stop. They paint nothing here, so a hero renders as
-  // before. The light variant swaps the first three.
-  --_lc-hero-ink: #fff;
-  --_lc-hero-glass: rgba(17, 24, 39, 0.24);
-  --_lc-hero-ring-gap: #{colors.$color-neutral-900};
 
-  // -------------------------------------------------------------------------
-  // Color variants (gradient backgrounds)
-  // -------------------------------------------------------------------------
-  @each $name, $shades in $hero-colors {
-    &--#{$name} {
-      background: linear-gradient(135deg, map.get($shades, from) 0%, map.get($shades, to) 100%);
-      --_lc-hero-band-from: #{map.get($shades, from)};
-    }
-  }
-
-  // 3.55 (request 076, G-OP1, design D-1): the aurora band, written after the
-  // loop so the nine loop rules stay as they are. Two brand-teal glows over a
-  // #0f3e47 → #082328 base; every glow fades into `transparent`, so no point
-  // of the band is lighter than primary-600 channel by channel and white text
-  // keeps 6.21:1 or more everywhere. A dark band in both themes.
   &--aurora {
     background:
-      radial-gradient(60% 80% at 85% 0%, colors.$color-primary-600 0%, transparent 100%),
-      radial-gradient(55% 70% at 0% 110%, colors.$color-primary-700 0%, transparent 100%),
-      linear-gradient(160deg, #0f3e47 0%, #082328 100%);
-    --_lc-hero-band-from: #0f3e47;
+      radial-gradient(60% 80% at 85% 0%, var(--lc-band-glow), transparent),
+      radial-gradient(55% 70% at 0% 110%, var(--lc-band-2), transparent),
+      linear-gradient(160deg, var(--lc-band-1), oklch(from var(--lc-band-1) calc(l - 0.08) c h));
   }
 
-  // -------------------------------------------------------------------------
-  // Size variants
-  // -------------------------------------------------------------------------
+  &--light {
+    --_tint: var(--lc-band-color, var(--lc-brand));
+    // A step darker than on a white card: the ground under a field is a tint here.
+    --lc-field-line: var(--lc-ink-3);
+    background: linear-gradient(135deg, color-mix(in oklab, var(--_tint) 18%, var(--lc-on-dark)), color-mix(in oklab, var(--_tint) 6%, var(--lc-on-dark)));
+  }
+
+  &--light.hero--aurora {
+    background:
+      radial-gradient(60% 80% at 85% 0%, color-mix(in oklab, var(--_tint) 20%, var(--lc-on-dark)), transparent),
+      radial-gradient(55% 70% at 0% 110%, color-mix(in oklab, var(--_tint) 16%, var(--lc-on-dark)), transparent),
+      linear-gradient(160deg, color-mix(in oklab, var(--_tint) 6%, var(--lc-on-dark)), color-mix(in oklab, var(--_tint) 12%, var(--lc-on-dark)));
+  }
+
+  // The size sets the padding and how deep the curved edge reaches into it.
+  padding: var(--_pad-block) var(--_pad-inline);
+
   &--sm {
-    padding: 1.5rem 1.25rem;
+    --_pad-block: 1.5rem;
+    --_pad-inline: 1.25rem;
+    --_edge: 1rem;
+    --_title: 1.5rem;
 
     @media (min-width: 640px) {
-      padding: 2rem 2rem;
+      --_pad-block: 2rem;
+      --_pad-inline: 2rem;
+      --_edge: 1.5rem;
+      --_title: 1.75rem;
     }
 
     @media (min-width: 1024px) {
-      padding: 2.5rem 3rem;
+      --_pad-block: 2.5rem;
+      --_pad-inline: 3rem;
+      --_edge: 2rem;
+      --_title: 2rem;
     }
   }
 
   &--md {
-    padding: 2rem 1.25rem;
+    --_pad-block: 2rem;
+    --_pad-inline: 1.25rem;
+    --_edge: 1.5rem;
+    --_title: 1.75rem;
 
     @media (min-width: 640px) {
-      padding: 2.5rem 2rem;
+      --_pad-block: 2.5rem;
+      --_pad-inline: 2rem;
+      --_edge: 2rem;
+      --_title: 2.25rem;
     }
 
     @media (min-width: 1024px) {
-      padding: 3rem 3.5rem;
+      --_pad-block: 3rem;
+      --_pad-inline: 3.5rem;
+      --_edge: 2.5rem;
+      --_title: 2.75rem;
     }
   }
 
   &--lg {
-    padding: 2.5rem 1.25rem;
+    --_pad-block: 2.5rem;
+    --_pad-inline: 1.25rem;
+    --_edge: 2rem;
+    --_title: 2rem;
 
     @media (min-width: 640px) {
-      padding: 3rem 2.5rem;
+      --_pad-block: 3rem;
+      --_pad-inline: 2.5rem;
+      --_edge: 2.5rem;
+      --_title: 2.75rem;
     }
 
     @media (min-width: 1024px) {
-      padding: 4rem 4rem;
+      --_pad-block: 4rem;
+      --_pad-inline: 4rem;
+      --_edge: 3.5rem;
+      --_title: 3.5rem;
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Border radius
-  // -------------------------------------------------------------------------
+  // After the sizes: a slim hero has one size.
+  &--slim {
+    --_pad-block: 1rem;
+    --_pad-inline: 1.25rem;
+    --_edge: 0.5rem;
+    --_title: 1.125rem;
+
+    @media (min-width: 640px) {
+      --_pad-block: 1.25rem;
+      --_pad-inline: 2rem;
+      --_edge: 0.75rem;
+      --_title: 1.25rem;
+    }
+
+    @media (min-width: 1024px) {
+      --_pad-block: 1.5rem;
+      --_pad-inline: 3rem;
+      --_edge: 1rem;
+      --_title: 1.5rem;
+    }
+  }
+
   &--radius-none {
-    border-radius: var(--border-radius-none);
+    border-radius: 0;
   }
 
   &--radius-sm {
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
   }
 
   &--radius-md {
-    border-radius: var(--border-radius-md);
+    border-radius: var(--lc-radius-control);
   }
 
   &--radius-lg {
-    border-radius: var(--border-radius-lg);
-  }
-
-  // -------------------------------------------------------------------------
-  // Variant: slim – compact banner with reduced spacing
-  // -------------------------------------------------------------------------
-  &--slim {
-    padding: 1rem 1.25rem !important;
-
-    @media (min-width: 640px) {
-      padding: 1.25rem 2rem !important;
-    }
-
-    @media (min-width: 1024px) {
-      padding: 1.5rem 3rem !important;
-    }
-
-    .hero__title {
-      font-size: 1.125rem !important;
-      font-weight: 700;
-      line-height: 1.3;
-
-      @media (min-width: 640px) {
-        font-size: 1.25rem !important;
-      }
-
-      @media (min-width: 1024px) {
-        font-size: 1.5rem !important;
-      }
-    }
-
-    .hero__label {
-      font-size: 0.5625rem;
-      margin-bottom: 0.375rem;
-      letter-spacing: 0.12em;
-
-      @media (min-width: 640px) {
-        font-size: 0.625rem;
-        margin-bottom: 0.5rem;
-      }
-    }
-
-    .hero__body {
-      margin-top: 0.5rem;
-      font-size: 0.8125rem;
-
-      @media (min-width: 640px) {
-        font-size: 0.875rem;
-        margin-top: 0.625rem;
-      }
-    }
-
-    ::ng-deep [hero-footer] {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-
-      @media (min-width: 640px) {
-        margin-top: 1.25rem;
-      }
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Variant: light – softer pastel gradient with dark text
-  // -------------------------------------------------------------------------
-  &--light {
-    // LITERAL dark ink, not --color-text-primary: the pastel gradients below
-    // are fixed light hexes that do not follow the theme, so a theme-dependent
-    // ink turned near-white on them under the dark root. Same principle as
-    // the dark gradients pinning #fff.
-    color: colors.$color-neutral-800;
-    // 3.40: the private band contract (see `.hero`) for the pastel bands.
-    --_lc-hero-ink: #{colors.$color-neutral-800};
-    --_lc-hero-glass: rgba(255, 255, 255, 0.5);
-    --_lc-hero-ring-gap: #fff;
-
-    .hero__label {
-      opacity: 0.7;
-    }
-
-    // 3.37 (D-5): the 75 % ink as a colour, not `opacity` (see `.hero__body`).
-    .hero__body {
-      color: rgba(colors.$color-neutral-800, 0.75);
-    }
-
-    ::ng-deep [hero-footer] {
-      border-top-color: rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  // Light gradient overrides per color
-  &--light.hero--primary {
-    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
-  }
-
-  &--light.hero--secondary {
-    background: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%);
-  }
-
-  &--light.hero--neutral {
-    background: linear-gradient(135deg, #e5e7eb 0%, #f9fafb 100%);
-  }
-
-  &--light.hero--success {
-    background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
-  }
-
-  &--light.hero--info {
-    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
-  }
-
-  &--light.hero--warning {
-    background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
-  }
-
-  &--light.hero--accent-orange {
-    background: linear-gradient(135deg, #ffedd5 0%, #fff7ed 100%);
-  }
-
-  &--light.hero--accent-purple {
-    background: linear-gradient(135deg, #e9d5ff 0%, #f5f3ff 100%);
-  }
-
-  &--light.hero--accent-violet {
-    background: linear-gradient(135deg, #ddd6fe 0%, #ede9fe 100%);
-  }
-
-  // 3.55 (design D-2): the pastel aurora, so the light variant's dark ink
-  // never sits on the dark band (ink on primary-200, its darkest point: 4.72
-  // for the 70 % label).
-  &--light.hero--aurora {
-    background:
-      radial-gradient(60% 80% at 85% 0%, colors.$color-primary-200 0%, transparent 100%),
-      radial-gradient(55% 70% at 0% 110%, colors.$color-primary-100 0%, transparent 100%),
-      linear-gradient(160deg, colors.$color-primary-50 0%, colors.$color-primary-100 100%);
+    border-radius: var(--lc-radius-card);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Content width – `lg` puts the content on the 1024 px page column
-// ---------------------------------------------------------------------------
-// The `lc-container` `lg` content box is 1024 px minus its 48 px sides. From
-// 1024 px the inline padding grows so the content box is that column, centred,
-// while the background stays full-bleed; it is never smaller than the size
-// padding. Two classes, so it wins over the size rules' `padding` shorthand.
-.hero--content-lg {
-  @media (min-width: 1024px) {
-    &.hero--sm {
-      padding-inline: max(3rem, calc((100% - 1024px) / 2 + 3rem));
-    }
-
-    &.hero--md {
-      padding-inline: max(3.5rem, calc((100% - 1024px) / 2 + 3rem));
-    }
-
-    &.hero--lg {
-      padding-inline: max(4rem, calc((100% - 1024px) / 2 + 3rem));
-    }
-
-    &.hero--slim {
-      padding-inline: max(3rem, calc((100% - 1024px) / 2 + 3rem)) !important;
-    }
+// The text on the page column of `lc-container` (`lg`: 1024 px less its sides).
+@media (min-width: 1024px) {
+  .hero--content-lg {
+    padding-inline: max(var(--_pad-inline), calc((100% - 1024px) / 2 + 3rem));
   }
 }
 
-// ---------------------------------------------------------------------------
-// Grid – 3.55 (request 076, G-OP1, design D-3): a decorative 56 px line grid
-// on the aurora band (default and slim; the pastel aurora ignores it)
-// ---------------------------------------------------------------------------
-// A pseudo-element: no node in the accessibility tree, no pointer target,
-// behind the content (`z-index: -1` in the band's own stacking context). The
-// mask shows it at the top-end glow and fades it out towards the text. It
-// stays 56 px at any text size: it is decoration.
+// Fine 56 px tiles behind the content, strongest at the glow.
 .hero--aurora.hero--grid:not(.hero--light) {
   isolation: isolate;
 
@@ -359,97 +211,27 @@ $hero-colors: (
     z-index: -1;
     pointer-events: none;
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      linear-gradient(to right, var(--lc-band-tile) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--lc-band-tile) 1px, transparent 1px);
     background-size: 56px 56px;
     background-position: 50% 0;
     mask-image: radial-gradient(90% 100% at 85% 0%, #000 0%, transparent 100%);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Curved edge – 3.55 (request 076, G-OP4, design D-4)
-// ---------------------------------------------------------------------------
-// The next surface rises into the band as a wide arc: an ellipse in
-// `--lc-hero-edge-color`, 150 % of the band wide (rx 75 %) and 7.856 × the
-// depth high, whose top sits `depth` above the bottom edge, so the arc meets
-// both bottom corners. The depth is the bottom padding less 8 px, so the arc
-// stays in the padding: the hero keeps its height, the content box is never
-// cut, and a 2 + 2 px focus ring above it stays clear.
-.hero--edge-curve {
-  &.hero--sm {
-    --_lc-hero-edge-depth: 1rem;
-
-    @media (min-width: 640px) {
-      --_lc-hero-edge-depth: 1.5rem;
-    }
-
-    @media (min-width: 1024px) {
-      --_lc-hero-edge-depth: 2rem;
-    }
-  }
-
-  &.hero--md {
-    --_lc-hero-edge-depth: 1.5rem;
-
-    @media (min-width: 640px) {
-      --_lc-hero-edge-depth: 2rem;
-    }
-
-    @media (min-width: 1024px) {
-      --_lc-hero-edge-depth: 2.5rem;
-    }
-  }
-
-  &.hero--lg {
-    --_lc-hero-edge-depth: 2rem;
-
-    @media (min-width: 640px) {
-      --_lc-hero-edge-depth: 2.5rem;
-    }
-
-    @media (min-width: 1024px) {
-      --_lc-hero-edge-depth: 3.5rem;
-    }
-  }
-
-  // After the sizes: slim's padding wins over theirs, so does its depth.
-  &.hero--slim {
-    --_lc-hero-edge-depth: 0.5rem;
-
-    @media (min-width: 640px) {
-      --_lc-hero-edge-depth: 0.75rem;
-    }
-
-    @media (min-width: 1024px) {
-      --_lc-hero-edge-depth: 1rem;
-    }
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset-inline: -25%;
-    top: calc(100% - var(--_lc-hero-edge-depth));
-    block-size: calc(7.856 * var(--_lc-hero-edge-depth));
-    border-radius: 50%;
-    background: var(--lc-hero-edge-color, var(--color-background));
-    pointer-events: none;
-  }
+// The next surface rises into the band as a wide arc, over the bottom padding only:
+// at 150 % width the ellipse is 7.856 times as high as the part that shows.
+.hero--edge-curve::after {
+  content: '';
+  position: absolute;
+  inset-inline: -25%;
+  top: calc(100% - var(--_edge));
+  block-size: calc(7.856 * var(--_edge));
+  border-radius: 50%;
+  background: var(--lc-hero-edge-color, var(--_lc-page-sheet));
+  pointer-events: none;
 }
 
-// Forced colours: the UA drops the gradients (a flat Canvas band); the grid
-// and the arc go too, so the edge is flat, never an invisible cut (AC-4, AC-9).
-@media (forced-colors: active) {
-  .hero--grid::before,
-  .hero--edge-curve::after {
-    display: none;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Content area
-// ---------------------------------------------------------------------------
 .hero__inner {
   flex: 1;
 }
@@ -460,125 +242,55 @@ $hero-colors: (
 
 .hero__label {
   display: inline-block;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   margin-bottom: 0.75rem;
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 
   @media (min-width: 640px) {
-    font-size: 0.75rem;
     margin-bottom: 1rem;
   }
 }
 
 .hero__title {
   margin: 0;
-  font-weight: 800;
-  line-height: 1.1;
   color: inherit;
-  // 3.45 (backlog 060-n2): a long word („organisiert“ at 320 px and 200 %
-  // text) hyphenates in the hero's `lang` instead of being cut; a word with
-  // no break point still wraps.
+  font-size: var(--_title);
+  font-weight: var(--lc-font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+  // A long word at 320 px and 200 % text hyphenates in the hero's `lang`.
   hyphens: auto;
   hyphenate-limit-chars: 10 4 3;
   overflow-wrap: break-word;
 
-  .hero--sm & {
-    font-size: 1.5rem;
-
-    @media (min-width: 640px) {
-      font-size: 1.75rem;
-    }
-
-    @media (min-width: 1024px) {
-      font-size: 2rem;
-    }
-  }
-
-  .hero--md & {
-    font-size: 1.75rem;
-
-    @media (min-width: 640px) {
-      font-size: 2.25rem;
-    }
-
-    @media (min-width: 1024px) {
-      font-size: 2.75rem;
-    }
-  }
-
-  .hero--lg & {
-    font-size: 2rem;
-
-    @media (min-width: 640px) {
-      font-size: 2.75rem;
-    }
-
-    @media (min-width: 1024px) {
-      font-size: 3.5rem;
-    }
+  // Takes the focus only through `focusTitle()`.
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 4px;
+    border-radius: var(--lc-radius-badge);
   }
 }
 
-// 3.36 (request 056, monatsstand row 1): the title takes focus only through
-// `focusTitle()`. A two-tone ring (WCAG technique C40): the white outline
-// (the title's own colour) 2 px out, and a 2 px #111827 band between it and
-// the text, so one of the two keeps 3:1 on every band (min 4.58 since the
-// 3.38 bands, computed; 4.23 before, white alone 2.26 on the 3.37 warning
-// band). The bands don't follow the theme, so neither
-// does the ring. The light variant swaps the band to white (ink neutral-800,
-// 10.57). Only in the focused state: at rest nothing changes.
-.hero__title:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px colors.$color-neutral-900;
-  border-radius: var(--border-radius-sm);
-
-  .hero--light & {
-    box-shadow: 0 0 0 2px #fff;
-  }
-}
-
-@media (forced-colors: active) {
-  .hero__title:focus-visible {
-    outline-color: Highlight;
-    box-shadow: none;
-  }
-}
-
-// 3.37 (request 057, monatsstand row 1, design D-5): components in the slot
-// (badges, buttons, links with their own colours) keep full opacity. Badges in
-// a hero take the light palette in both themes (`_theme-light.scss`): `sm` and
-// `xs` measure 4.85:1 or more on every band.
-// 3.38 (request 058, 057-s2, design H1): label, title and body are white at
-// full strength on a default band (4.58:1 or more on all nine); the 85 % body
-// and the 80 % label of 3.37 fell to 1.93:1. The body inherits the band's ink.
-// 3.56 (request 077 E-1, WCAG 1.4.4 / 1.4.10): `.hero` clips (`overflow:
-// hidden`), and `.btn`'s `break-word` keeps a word's min-content width, so at
-// 200 % text on a phone a one-word label ("Freigeben", "So funktioniert's")
-// ran past the band and was cut. In wrapping rows, block content and the
-// footer grid `anywhere` breaks inside a word only when it is wider than its
-// line. A flex row without `flex-wrap` that is too narrow for its labels lets
-// a one-word button shrink with its neighbours at 100 % too (review r2, S-2;
-// documented in the class JSDoc). The property inherits into projected
-// buttons; a consumer row opts out with `break-word`. Not on `.hero__media`
-// (cards there keep their own action rules), no `hyphens`.
+// `.hero` clips, so at 200 % text a one-word button breaks inside the word instead
+// of being cut at the edge. A row of one's own opts out with `break-word`.
 .hero__body {
-  margin-top: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
   max-width: 48rem;
+  margin-top: 1rem;
+  font-size: var(--lc-font-size-base);
+  line-height: 1.6;
   --lc-btn-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
-    font-size: 1rem;
     margin-top: 1.25rem;
   }
 
   @media (min-width: 1024px) {
-    font-size: 1.125rem;
     margin-top: 1.5rem;
+    font-size: var(--lc-font-size-lg);
   }
 
   &:empty {
@@ -586,18 +298,12 @@ $hero-colors: (
   }
 }
 
-// ---------------------------------------------------------------------------
-// Media slot (`[hero-media]`: a visual, an illustration)
-// ---------------------------------------------------------------------------
-// Outside `.hero__body` (before 3.37 that kept it out of the body's 85 %
-// opacity; since 3.38 the body text is full white). Below 1024 px it
-// follows the text with the footer's spacing and rule, at most
-// `--lc-hero-media-width` wide; from 1024 px it sits beside the text.
+// Below 1024 px the media follows the text; from there it stands beside it.
 .hero__media {
   max-width: var(--lc-hero-media-width, 23rem);
   margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--lc-hairline);
 
   @media (min-width: 640px) {
     margin-top: 2.5rem;
@@ -606,28 +312,12 @@ $hero-colors: (
   &:empty {
     display: none;
   }
-
-  .hero--slim & {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-
-    @media (min-width: 640px) {
-      margin-top: 1.25rem;
-    }
-  }
-
-  .hero--light & {
-    border-top-color: rgba(0, 0, 0, 0.12);
-  }
 }
 
 @media (min-width: 1024px) {
   .hero__inner:has(> .hero__media:not(:empty)) {
     display: grid;
-    // 3.45 (backlog 060-n1): at most 62 % of the row, so 200 % text (23rem =
-    // 736 px) neither clips the media nor squeezes the title; at 100 % every
-    // documented width fits (area-map's 34rem = 544 px also in an 880 px row
-    // at 1024: 62 % = 545.6; 60 % shrank it to 528).
+    // At most 62 % of the row: at 200 % text neither the media nor the title is cut.
     grid-template-columns: minmax(0, 1fr) min(var(--lc-hero-media-width, 23rem), 62%);
     column-gap: 3.5rem;
     align-items: center;
@@ -641,20 +331,13 @@ $hero-colors: (
   }
 }
 
-// ---------------------------------------------------------------------------
-// Footer slot (stats, metadata, CTAs)
-// ---------------------------------------------------------------------------
-// Scoped to this host: a bare `::ng-deep` here would be a global rule and
-// style every `[hero-footer]` in the app, projected into a hero or not.
-// 3.56 (request 077 E-1): CTAs here break inside a long word at 200 % text
-// instead of being cut at the band's edge, as in `.hero__body`.
 :host ::ng-deep [hero-footer] {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
   margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--lc-hairline);
   --lc-btn-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
@@ -668,186 +351,30 @@ $hero-colors: (
   }
 }
 
-// ---------------------------------------------------------------------------
-// Focus rings of projected buttons (3.59, request 082 D, 080-s1 … s3)
-// ---------------------------------------------------------------------------
-// The ring follows the surface a button sits on, not its variant. The .btn
-// ring (primary-500) read 1.05–2.03:1 on the bands for every variant, and the
-// 3.58.1 primary band ring put a white ring on a white card.
-// - On the band (body, [hero-footer]): every non-inverse variant takes the
-//   3.58.1 band ring (the primary rule itself stays in the button sheet): the
-//   band's ink as the outline over a 3 px white shadow. Ink vs the bands at
-//   least 4.58 (white) / 10.57 (neutral-800 on the pastels); the white gap vs
-//   the fills at least 4.61 (secondary).
-// - Warning (a light fill): a white outline over a 3 px #111827 shadow; the
-//   dark gap 7.85 on the fill, the white outline at least 4.58 on the bands.
-// - On a surface ([hero-media], [hero-surface], lc-card, lc-next-step-card, or
-//   a .btn that is itself [hero-media]): a two-tone ring (WCAG C40), a
-//   #111827 outline over a 3 px white shadow, 17.73:1 between the tones, so
-//   one of them holds on any ground (white card, dark card, the band).
-//   $color-neutral-900 is literal: the token flips under the dark root.
-// Inverse variants keep their own rings. (0,4,0) for the band and warning
-// rules, (0,5,0) for the surface one, written after them; it also beats the
-// button's (0,4,1) primary band ring on a card in the body. Only focused:
-// at rest nothing changes.
-:host ::ng-deep .btn:not(.btn-primary, .btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
-  outline-color: var(--_lc-hero-ink);
-  box-shadow: 0 0 0 3px var(--color-neutral-white);
-}
+.hero--slim {
+  .hero__label {
+    margin-bottom: 0.375rem;
+  }
 
-:host ::ng-deep .btn.btn-warning:focus-visible {
-  outline-color: var(--color-neutral-white);
-  box-shadow: 0 0 0 3px colors.$color-neutral-900;
-}
+  .hero__body {
+    margin-top: 0.5rem;
+    font-size: var(--lc-text);
+  }
 
-:host ::ng-deep :is([hero-media], [hero-surface], lc-card, lc-next-step-card) .btn:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
-:host ::ng-deep .btn[hero-media]:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
-  outline-color: colors.$color-neutral-900;
-  box-shadow: 0 0 0 3px var(--color-neutral-white);
-}
-
-// A focused loading button keeps its ring opaque, as inverse and the 3.58.1
-// primary band ring do ((0,5,0) beats `.btn.btn-loading:focus-visible`).
-:host ::ng-deep .btn.btn-loading:not(.btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
-  opacity: 1;
+  .hero__media,
+  ::ng-deep [hero-footer] {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+  }
 }
 
 @media (forced-colors: active) {
-  :host ::ng-deep .btn:not(.btn-primary, .btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
-  :host ::ng-deep .btn.btn-warning:focus-visible,
-  :host ::ng-deep :is([hero-media], [hero-surface], lc-card, lc-next-step-card) .btn:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible,
-  :host ::ng-deep .btn[hero-media]:not(.btn-warning, .btn-inverse, .btn-inverse-outline, .btn-inverse-ghost):focus-visible {
+  .hero--grid::before,
+  .hero--edge-curve::after {
+    display: none;
+  }
+
+  .hero__title:focus-visible {
     outline-color: Highlight;
-    box-shadow: none;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Page-ink content on the band (3.59, request 082 O2, review O-2)
-// ---------------------------------------------------------------------------
-// Outline, ghost and link buttons and the texts of lc-input kept the page
-// theme's ink on the fixed bands: 1.00–2.85:1. On the band they now take the
-// band's ink (white on the dark bands, neutral-800 on the pastels): at least
-// 4.58:1 (6.21 on aurora, 12.03 on the pastels in both themes). Not inside a
-// surface ([hero-media], [hero-surface], lc-card, lc-next-step-card), which
-// paints its own ground. The button hooks keep winning: only the last fallback
-// changes, through the tokens the button reads, set on the element.
-// 1. Outline at rest: band ink on the band's glass (8.17 on aurora). Direct,
-//    because its hover reads --color-neutral-white, which is also the ring gap.
-:host ::ng-deep .btn.btn-outline:not([aria-pressed="true"]):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  background-color: var(--lc-button-outline-bg, var(--_lc-hero-glass));
-  border-color: var(--_lc-hero-ink);
-  color: var(--_lc-hero-ink);
-
-  // 2. Hover: the inverted pill (ink fill, gap-colour text; 17.73 on the dark
-  //    bands, 14.67 on the pastels). (0,6,0) beats tone="primary" too; active
-  //    keeps the button's brightness(.92).
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--_lc-hero-ink);
-    border-color: var(--_lc-hero-ink);
-    color: var(--_lc-hero-ring-gap);
-  }
-}
-
-// 3. Ghost: ink at rest and on hover, the glass as hover and active fill.
-:host ::ng-deep .btn.btn-ghost:not([aria-pressed="true"]):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  --color-text-secondary: var(--_lc-hero-ink);
-  --color-text-primary: var(--_lc-hero-ink);
-  --color-surface-hover: var(--_lc-hero-glass);
-  --color-surface-selected: var(--_lc-hero-glass);
-}
-
-// 4. Link: ink at rest, on hover (with the underline) and when active.
-:host ::ng-deep .btn.btn-link:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  --color-primary-600: var(--_lc-hero-ink);
-  --color-primary-700: var(--_lc-hero-ink);
-  --color-primary-800: var(--_lc-hero-ink);
-}
-
-// 5. Pressed outline / ghost: the light pressed look in both themes (literal
-//    light values; a no-op in light). Dark pressed measured 3.34 on the dark
-//    bands and 1.03 on the pastels; now 7.85 (text on the tint).
-:host ::ng-deep .btn:is(.btn-outline, .btn-ghost)[aria-pressed="true"]:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  --color-surface-selected: #{colors.$color-primary-100};
-  --color-primary-200: #{colors.$color-primary-200};
-  --color-primary-600: #{colors.$color-primary-600};
-  --color-primary-700: #{colors.$color-primary-700};
-}
-
-// 6, 8. The texts of lc-input, lc-textarea, lc-select, lc-checkbox, lc-radio
-//    and the two groups take the ink ((0,3,0) beats the components' (0,2,0));
-//    the counter's warning and over-limit too (the state is in "41 / 40" and
-//    the live region). The errors keep their text, role="alert" and the red
-//    field border, and the aria-hidden `*` follows the label (9). The fields
-//    themselves take the light palette (_theme-light.scss, `lc-hero
-//    :is(lc-input, …)`). Request 082 O2a: before, 1.00–1.08:1 on dark bands.
-//    3.60 (request 083, 082-n1, D-1): lc-switch, lc-datepicker, lc-combobox
-//    and lc-number-input join the list (lc-search-input has no visible text).
-:host ::ng-deep :is(.input-label, .input-helper, .input-error, .char-count, .lc-textarea-label, .lc-textarea-helper-text, .lc-textarea-error-message, .lc-textarea-character-count, .lc-select__label, .lc-select__helper, .lc-select__error, .checkbox-label, .checkbox-help-text, .checkbox-error-message, .radio-label, .radio-help-text, .radio-error-message, .lc-checkbox-group__legend, .lc-checkbox-group__help, .lc-checkbox-group__error, .lc-radio-group__legend, .lc-radio-group__help, .lc-radio-group__error, .lc-switch-label, .lc-switch-help, .lc-datepicker__label, .lc-datepicker__helper, .lc-datepicker__error, .lc-combobox__label, .lc-combobox__helper, .lc-combobox__error, .number-input__label, .number-input__helper, .number-input__error):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  color: var(--_lc-hero-ink);
-}
-
-// (0,4,1): the input's own `.input-label .required-indicator` is (0,4,0) and
-// its sheet comes after the hero's, so the element name breaks the tie.
-:host ::ng-deep lc-input .input-label:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .required-indicator {
-  color: inherit;
-}
-
-// 9. The other fields' `*` follows its text (red measured 1.00–2.31:1 on the
-//    bands). (0,3,0) beats the components' (0,2,0); the checkbox and radio
-//    `*` is an ::after at (0,4,1), so its rule is (0,5,1). 3.60: + lc-combobox.
-:host ::ng-deep :is(.lc-textarea-required-indicator, .lc-select__required, .lc-checkbox-group__required, .lc-radio-group__required, .lc-combobox__required):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  color: inherit;
-}
-
-:host ::ng-deep :is(.checkbox-label.checkbox-required .checkbox-label-text, .radio-label.radio-required .radio-label-text):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *)::after {
-  color: inherit;
-}
-
-// 10. A checked or indeterminate box and a checked radio get an ink border
-//     (primary-fill measured 1.00 on aurora); the fill and the white check
-//     stay (6.21 on #1a6a79). (0,5,1): the components' error rule
-//     `.checkbox-label.checkbox-error .checkbox-box` is (0,5,0) and their
-//     sheet can come after the hero's, so the element name breaks the tie and
-//     a checked error box takes the ink too (red 1.02 on the dark bands; the
-//     error stays in the message, aria-invalid and the unchecked boxes).
-//     Disabled + checked (0,6,0) keeps its dimmed look.
-:host ::ng-deep :is(lc-checkbox .checkbox-label:is(.checkbox-checked, .checkbox-indeterminate) .checkbox-box, lc-radio .radio-label.radio-checked .radio-circle):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) {
-  border-color: var(--_lc-hero-ink);
-}
-
-// 11. The focus ring of a box or radio sits 2 px off it, on the band: ink
-//     ((0,6,0) beats the components' `.checkbox-input:focus + .checkbox-box`,
-//     (0,5,0)). Primary-500 measured 1.05 on aurora.
-:host ::ng-deep :is(.checkbox-label .checkbox-input, .radio-label .radio-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle) {
-  outline-color: var(--_lc-hero-ink);
-}
-
-// 13. lc-switch on the band (3.60, request 083, 082-n1, D-2): its focus ring
-//     takes the ink ((0,4,0) beats the switch's `.lc-switch:focus-visible`,
-//     (0,3,0) with its [_ngcontent]), and an enabled track gets a 1 px inset
-//     ring in the ink: the off track (#d1d5db) measured 1.08 on the pastel
-//     band, the checked one (#1a6a79) 1.88 on aurora. Inset: the box keeps its
-//     size. A disabled switch keeps its dimmed look (exempt).
-:host ::ng-deep .lc-switch:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):focus-visible {
-  outline-color: var(--_lc-hero-ink);
-}
-
-:host ::ng-deep .lc-switch:not(.lc-switch--disabled):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .lc-switch-track {
-  box-shadow: inset 0 0 0 1px var(--_lc-hero-ink);
-}
-
-@media (forced-colors: active) {
-  :host ::ng-deep :is(.checkbox-label .checkbox-input, .radio-label .radio-input):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):is(:focus, :focus-visible) + :is(.checkbox-box, .radio-circle) {
-    outline-color: Highlight;
-  }
-
-  // The switch draws its own system-colour track in forced colours (switch styles, D-4c).
-  :host ::ng-deep .lc-switch:not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *):focus-visible {
-    outline-color: Highlight;
-  }
-
-  :host ::ng-deep .lc-switch:not(.lc-switch--disabled):not(:is([hero-media], [hero-surface], lc-card, lc-next-step-card) *) .lc-switch-track {
-    box-shadow: none;
   }
 }

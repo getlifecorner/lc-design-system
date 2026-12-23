@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { compile } from 'sass';
 import { ComboboxComponent } from './combobox.component';
 
-/** Request 074 (073-n3, finance-intelligence massnahmen-2026-12-04 row 1): `required` and `requiredIndicator`. */
+/** `required` and `requiredIndicator` (3.53). */
 describe('ComboboxComponent required (3.53, AC-11)', () => {
   let fixture: ComponentFixture<ComboboxComponent>;
 

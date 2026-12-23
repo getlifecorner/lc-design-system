@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { AvatarComponent, ɵavatarInitials } from './avatar.component';
+import { AvatarComponent, avatarInitials } from './avatar.component';
 
 /**
- * Request 014 (AS-33): `ɵavatarInitials` is the avatar's own algorithm, moved
- * out so `lc-header` can name its avatar trigger with exactly the text the
- * avatar shows. The values are the ones the avatar rendered before the move.
+ * The avatar's own algorithm, exported as `avatarInitials` so `lc-header` names
+ * its avatar trigger with exactly the text the avatar shows.
  */
-describe('ɵavatarInitials — the text lc-avatar shows (014)', () => {
+describe('avatarInitials — the text lc-avatar shows', () => {
   const cases: readonly [name: string | undefined, initials: string][] = [
     ['Johanna Müller', 'JM'],
     ['Johanna', 'J'],
@@ -19,7 +18,7 @@ describe('ɵavatarInitials — the text lc-avatar shows (014)', () => {
   ];
 
   it.each(cases)('%p → %p', (name, initials) => {
-    expect(ɵavatarInitials(name)).toBe(initials);
+    expect(avatarInitials(name)).toBe(initials);
   });
 
   it.each(cases)('the avatar renders the same initials for %p', (name, initials) => {
@@ -29,7 +28,7 @@ describe('ɵavatarInitials — the text lc-avatar shows (014)', () => {
     fixture.detectChanges();
     const shown = (fixture.nativeElement as HTMLElement).querySelector('.lc-avatar__initials')?.textContent?.trim();
     expect(shown).toBe(initials);
-    expect(shown).toBe(ɵavatarInitials(name));
+    expect(shown).toBe(avatarInitials(name));
     expect(fixture.componentInstance.initials()).toBe(initials);
   });
 });

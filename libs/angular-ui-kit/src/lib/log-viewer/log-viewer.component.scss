@@ -1,3 +1,5 @@
+@use '../../styles/code';
+
 .lc-log-viewer {
   // Row height of the virtual window. The component reads this once after
   // render (see `lineHeight`), so overriding it on the host keeps the
@@ -7,40 +9,36 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-divider, #e5e7eb);
-  border-radius: var(--border-radius-md, 0.375rem);
+  border: 1px solid var(--lc-divider);
+  border-radius: var(--lc-radius-control);
   overflow: hidden;
-  font-family: var(--font-family-mono, 'Menlo', 'Monaco', 'Courier New', monospace);
-  font-size: 0.8125rem;
+  font-family: var(--lc-font-mono);
+  font-size: var(--lc-text-sm);
   line-height: 1;
 }
 
 // Variants
 .lc-log-viewer--log {
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
 }
 
 .lc-log-viewer--terminal {
-  background-color: #1e1e2e;
-  color: #cdd6f4;
-  border-color: #313244;
+  @include code.surface;
 }
 
-// Toolbar. 8 px rows (was 6, request 043): 45 px high, so the pills' 44 px
-// hit areas fit inside it.
+// Toolbar. 8 px rows: 45 px high, so the pills' 44 px hit areas fit inside it.
 .lc-log-viewer__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem;
-  border-bottom: 1px solid var(--color-divider, #e5e7eb);
+  border-bottom: 1px solid var(--lc-divider);
   gap: 0.5rem;
   flex-shrink: 0;
 
   .lc-log-viewer--terminal & {
-    border-bottom-color: #313244;
-    background-color: #181825;
+    background-color: var(--lc-code-raised);
   }
 }
 
@@ -52,7 +50,7 @@
 }
 
 // 28 × 28, 4 px apart: 44 px pitches need 160 px for four buttons and overflow the
-// 360 px toolbar with German pills by 22 px (request 036, F-12). Below 1024 px an
+// 360 px toolbar with German pills by 22 px. Below 1024 px an
 // unpainted layer (end of this file) extends the hit box to 44 × 44, which the
 // toolbar's 8 px padding holds; neighbours share 12 px (since 3.64).
 .lc-log-viewer__tool-btn {
@@ -63,50 +61,48 @@
   height: 28px;
   border: none;
   background: transparent;
-  border-radius: var(--border-radius-sm, 0.25rem);
+  border-radius: var(--lc-radius-badge);
   cursor: pointer;
   color: inherit;
-  opacity: 0.7;
+  opacity: 0.75;
   transition: opacity 0.15s, background-color 0.15s;
 
   &:hover {
     opacity: 1;
-    background-color: rgba(128, 128, 128, 0.15);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
   }
 
   &--active {
     opacity: 1;
-    background-color: rgba(128, 128, 128, 0.2);
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
   }
 
-  // It had no focus style (the global `button:focus { outline: none }` won).
-  // Full opacity on focus: at 0.7 the ring measured 2.66:1 in light.
+  // Full opacity on focus: the ring must not be dimmed with the icon.
   &:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
 
 .lc-log-viewer__level-pill {
   position: relative;
-  font-size: 0.6875rem;
+  font-size: var(--lc-font-size-2xs);
   padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--lc-radius-full);
   border: none;
   cursor: pointer;
-  font-family: var(--font-family-sans);
+  font-family: var(--lc-font-sans);
   transition: box-shadow 0.15s;
 
-  // Hit area (WCAG 2.5.8, 44 × 44 since request 043 F-22; it was 40 high under
-  // the spacing exception): half of each 4 px gap, so neighbouring pills touch
+  // Hit area (WCAG 2.5.8, 44 × 44): half of each 4 px gap, so neighbouring pills touch
   // without overlapping, and at least 44 wide. The visible pill keeps its size.
   &::before {
     content: '';
     position: absolute;
-    inset-inline: min(-0.125rem, calc((100% - var(--size-min-touch-height, 2.75rem)) / 2));
-    top: calc(50% - var(--size-min-touch-height, 2.75rem) / 2);
-    bottom: calc(50% - var(--size-min-touch-height, 2.75rem) / 2);
+    inset-inline: min(-0.125rem, calc((100% - var(--lc-touch)) / 2));
+    top: calc(50% - var(--lc-touch) / 2);
+    bottom: calc(50% - var(--lc-touch) / 2);
   }
 
   // Pills stay at full opacity (60 % dropped the text below 4.5:1); the
@@ -115,35 +111,24 @@
     box-shadow: inset 0 0 0 1px currentColor;
   }
 
-  // Request 042 (F-18): it had no focus style. The pressed ring stays inside.
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &--error {
-    background-color: rgba(157, 14, 14, 0.18);
-    color: var(--color-on-error-subtle);
-
-    .lc-log-viewer--terminal & {
-      background-color: #45202a;
-      color: #f38ba8;
-    }
+    background-color: var(--lc-tone-danger-soft);
+    color: var(--lc-tone-danger);
   }
 
   &--warn {
-    background-color: rgba(225, 160, 64, 0.18);
-    color: var(--color-on-warning-subtle);
-
-    .lc-log-viewer--terminal & {
-      background-color: #3d3520;
-      color: #f9e2af;
-    }
+    background-color: var(--lc-tone-warning-soft);
+    color: var(--lc-tone-warning);
   }
 }
 
-// Forced colours drop box-shadow and fills. 3.33 (request 052, 044-n3, D-3):
-// the pressed pill is underlined in Highlight, the rich-text-editor's mode
+// Forced colours drop box-shadow and fills. The pressed
+// pill is underlined in Highlight, the rich-text-editor's mode
 // mark: a shape other than the focus ring (it was a 2 px outline, hidden on
 // focus), shown together with the ring when the pressed pill has focus.
 @media (forced-colors: active) {
@@ -156,9 +141,9 @@
 }
 
 .lc-log-viewer__line-count {
-  font-size: 0.6875rem;
-  color: var(--color-text-tertiary);
-  font-family: var(--font-family-sans);
+  font-size: var(--lc-font-size-2xs);
+  color: var(--lc-ink-3);
+  font-family: var(--lc-font-sans);
   padding: 0 0.25rem;
 }
 
@@ -168,12 +153,11 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--color-divider, #e5e7eb);
+  border-bottom: 1px solid var(--lc-divider);
   flex-shrink: 0;
 
   .lc-log-viewer--terminal & {
-    border-bottom-color: #313244;
-    background-color: #181825;
+    background-color: var(--lc-code-raised);
   }
 }
 
@@ -188,7 +172,7 @@
 
   // A text token, not opacity (Firefox's UA placeholder opacity is 0.54).
   &::placeholder {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
     opacity: 1;
   }
 }
@@ -206,10 +190,8 @@
   border: 0;
 }
 
-// Content area. The scrolling output is the viewer's tab stop (request 043,
-// F-26: axe scrollable-region-focusable; it was the whole root), unless its
-// lines are buttons. Inset ring: the root clips (4.36:1 light, 9.12:1 dark on
-// the surface; 3.75:1 on the terminal).
+// Content area. The scrolling output is the viewer's tab stop, unless its lines
+// are buttons. Inset ring: the root clips.
 .lc-log-viewer__content {
   flex: 1;
   overflow-y: auto;
@@ -218,7 +200,7 @@
   min-height: 0;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
   }
 }
@@ -246,45 +228,37 @@
   transition: background-color 0.1s;
 
   &:hover {
-    background-color: rgba(128, 128, 128, 0.08);
+    background-color: var(--lc-hover);
   }
 
   // Interactive rows (`clickableLines`): pointer + a visible focus ring, inset
-  // because the output scrolls (F-15: the 60 % inset shadow measured 2.17:1
-  // in light).
+  // because the output scrolls.
   &--clickable {
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: -2px;
     }
   }
 
   // Level colors. No opacity on text: debug lines are dimmed by a text token.
-  &--debug { color: var(--color-text-secondary); }
-  &--info {}
-  &--warn {
-    .lc-log-viewer--log & { background-color: rgba(225, 160, 64, 0.12); }
-    .lc-log-viewer--terminal & { background-color: rgba(249, 226, 175, 0.05); }
-  }
-  &--error {
-    .lc-log-viewer--log & { background-color: rgba(157, 14, 14, 0.12); }
-    .lc-log-viewer--terminal & { background-color: rgba(243, 139, 168, 0.08); }
-  }
+  &--debug { color: var(--lc-ink-2); }
+  &--warn { background-color: var(--lc-tone-warning-soft); }
+  &--error { background-color: var(--lc-tone-danger-soft); }
 }
 
 // Meta (number, time, source): the secondary text step on every line, the
 // tertiary one on debug lines (no tint there), 4.5:1 on every line background.
 .lc-log-viewer__line-num {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   min-width: 3ch;
   text-align: right;
   user-select: none;
 }
 
 .lc-log-viewer__timestamp {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   min-width: 12ch;
 }
 
@@ -292,45 +266,20 @@
   min-width: 5ch;
   font-weight: 600;
 
-  // Semantic status ink (theme-tuned tokens) for the log variant.
-  .lc-log-viewer__line--debug & { color: var(--color-text-tertiary); }
-  .lc-log-viewer__line--info & { color: var(--color-on-info-subtle); }
-  .lc-log-viewer__line--warn & { color: var(--color-on-warning-subtle); }
-  .lc-log-viewer__line--error & { color: var(--color-on-error-subtle); }
-
-  // The terminal is always dark: its own palette in both themes (0,3,0, so it
-  // beats the log rules above).
-  .lc-log-viewer--terminal .lc-log-viewer__line--debug & { color: #9399b2; }
-  .lc-log-viewer--terminal .lc-log-viewer__line--info & { color: #89b4fa; }
-  .lc-log-viewer--terminal .lc-log-viewer__line--warn & { color: #f9e2af; }
-  .lc-log-viewer--terminal .lc-log-viewer__line--error & { color: #f38ba8; }
+  .lc-log-viewer__line--debug & { color: var(--lc-ink-3); }
+  .lc-log-viewer__line--info & { color: var(--lc-tone-info); }
+  .lc-log-viewer__line--warn & { color: var(--lc-tone-warning); }
+  .lc-log-viewer__line--error & { color: var(--lc-tone-danger); }
 }
 
 .lc-log-viewer__source {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .lc-log-viewer__line--debug .lc-log-viewer__line-num,
 .lc-log-viewer__line--debug .lc-log-viewer__timestamp,
 .lc-log-viewer__line--debug .lc-log-viewer__source {
-  color: var(--color-text-tertiary);
-}
-
-// The terminal is always dark: the same three steps in its own palette
-// (Mocha Subtext0 / Overlay2), as flat selectors so they beat the rules above.
-.lc-log-viewer--terminal .lc-log-viewer__line-num,
-.lc-log-viewer--terminal .lc-log-viewer__timestamp,
-.lc-log-viewer--terminal .lc-log-viewer__source,
-.lc-log-viewer--terminal .lc-log-viewer__line--debug {
-  color: #a6adc8;
-}
-
-.lc-log-viewer--terminal .lc-log-viewer__line--debug .lc-log-viewer__line-num,
-.lc-log-viewer--terminal .lc-log-viewer__line--debug .lc-log-viewer__timestamp,
-.lc-log-viewer--terminal .lc-log-viewer__line--debug .lc-log-viewer__source,
-.lc-log-viewer--terminal .lc-log-viewer__line-count,
-.lc-log-viewer--terminal .lc-log-viewer__search-input::placeholder {
-  color: #9399b2;
+  color: var(--lc-ink-3);
 }
 
 .lc-log-viewer__text {
@@ -338,28 +287,18 @@
   min-width: 0;
 }
 
-// An opaque marker with its own ink, like find-in-page (F-10, request 036):
-// the translucent amber let the line ink through (3.82:1 dark, 3.25 on debug
-// lines, terminal 3.29). The fill/on-fill pair reads 7.85:1 in both themes,
-// the terminal pair (Mocha Yellow on Base) 12.90:1, on every line tint, on
-// hover and over any ANSI colour.
+// An opaque marker with its own ink, like find-in-page: a translucent one would
+// let the line's ink through. The same pair on every line, in both variants.
 .lc-log-viewer__match {
-  background-color: var(--color-warning);
-  color: var(--color-on-warning);
-  border-radius: 2px;
+  background-color: var(--lc-attention);
+  color: var(--lc-on-attention);
+  border-radius: var(--lc-radius-mark);
   padding: 0 1px;
-
-  .lc-log-viewer--terminal & {
-    background-color: #f9e2af;
-    color: #1e1e2e;
-  }
 }
 
-// Forced colours: the system's highlight pair (the terminal selector too, so
-// its 0,2,0 marker doesn't win and get forced to Canvas).
+// Forced colours: the system's highlight pair.
 @media (forced-colors: active) {
-  .lc-log-viewer__match,
-  .lc-log-viewer--terminal .lc-log-viewer__match {
+  .lc-log-viewer__match {
     background-color: Mark;
     color: MarkText;
   }
@@ -375,34 +314,30 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.75rem;
-  border: 1px solid var(--color-divider, #e5e7eb);
-  border-radius: 9999px;
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  font-size: 0.75rem;
-  font-family: var(--font-family-sans);
+  border: 1px solid var(--lc-divider);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-xs);
+  font-family: var(--lc-font-sans);
   cursor: pointer;
-  box-shadow: var(--elevation-1);
   z-index: 10;
   transition: background-color 0.15s;
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
-  // 2 px ring (F-15), not the 20 % halo (1.28:1 light, 1.50:1 dark).
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   .lc-log-viewer--terminal & {
-    background-color: #313244;
-    border-color: #45475a;
-    color: #cdd6f4;
+    background-color: var(--lc-code-raised);
 
     &:hover {
-      background-color: #45475a;
+      background-color: var(--lc-code-line);
     }
   }
 }
@@ -418,64 +353,20 @@
   }
 }
 
-// ANSI color classes — dark-surface palette (Catppuccin Mocha) is the default;
-// "black" maps to Surface 1 so it stays legible on a dark background.
-.ansi-bold { font-weight: 700; }
+// ANSI colours. The names are read as tones: on the page's surface they are the
+// theme's, in the terminal the code colours. "Black" and "white" are text steps, so
+// both stay legible on either ground. A bright colour moves towards the ink, which
+// can only raise its contrast.
+.ansi-bold { font-weight: var(--lc-font-weight-bold); }
 .ansi-italic { font-style: italic; }
-.ansi-black { color: #45475a; }
-.ansi-red { color: #f38ba8; }
-.ansi-green { color: #a6e3a1; }
-.ansi-yellow { color: #f9e2af; }
-.ansi-blue { color: #89b4fa; }
-.ansi-magenta { color: #cba6f7; }
-.ansi-cyan { color: #94e2d5; }
-.ansi-white { color: #cdd6f4; }
-// Gray is Overlay2, not Overlay0 (#6c7086 measured 3.35:1 on the terminal,
-// F-13, request 036): 5.81:1 plain, 4.61 on the worst line tint.
-.ansi-gray { color: #9399b2; }
-.ansi-bright-red { color: #eba0ac; }
-.ansi-bright-green { color: #a6e3a1; }
-.ansi-bright-yellow { color: #f9e2af; }
-.ansi-bright-blue { color: #89dceb; }
-.ansi-bright-magenta { color: #f5c2e7; }
-.ansi-bright-cyan { color: #94e2d5; }
-.ansi-bright-white { color: #bac2de; }
+.ansi-black,
+.ansi-gray { color: var(--lc-ink-3); }
+.ansi-white { color: var(--lc-ink-2); }
+.ansi-bright-white { color: var(--lc-ink); }
 
-// Light theme ANSI overrides (Catppuccin Latte) — keyed to the *theme*, not
-// the variant: the log variant sits on the theme surface, so on a dark
-// surface (dark theme) the Mocha palette above must stay. The terminal
-// variant is always a dark surface and never takes these.
-@mixin ansi-latte {
-  .ansi-black { color: #4c4f69; }
-  .ansi-red { color: #d20f39; }
-  .ansi-green { color: #40a02b; }
-  .ansi-yellow { color: #df8e1d; }
-  .ansi-blue { color: #1e66f5; }
-  .ansi-magenta { color: #8839ef; }
-  .ansi-cyan { color: #179299; }
-  .ansi-white { color: #6c6f85; }
-  // Subtext1, not Overlay0 (#9ca0b0 measured 2.60:1, F-13): 6.25:1 plain,
-  // 4.63 on the worst line tint. It now equals bright white.
-  .ansi-gray { color: #5c5f77; }
-  .ansi-bright-red { color: #e64553; }
-  .ansi-bright-green { color: #40a02b; }
-  .ansi-bright-yellow { color: #df8e1d; }
-  .ansi-bright-blue { color: #04a5e5; }
-  .ansi-bright-magenta { color: #ea76cb; }
-  .ansi-bright-cyan { color: #179299; }
-  .ansi-bright-white { color: #5c5f77; }
-}
-
-:root.light .lc-log-viewer--log {
-  @include ansi-latte;
-}
-
-// 3.3 (G-6): a `system` root follows the OS, so the light palette applies
-// whenever the OS is light (and no explicit dark class is set).
-@media (prefers-color-scheme: light) {
-  :root.system:not(.dark) .lc-log-viewer--log {
-    @include ansi-latte;
-  }
+@each $name, $role in ('red': tone-danger, 'green': tone-success, 'yellow': tone-warning, 'blue': tone-info, 'magenta': tone-pending, 'cyan': mark) {
+  .ansi-#{$name} { color: var(--lc-#{$role}); }
+  .ansi-bright-#{$name} { color: color-mix(in oklab, var(--lc-#{$role}) 75%, var(--lc-ink)); }
 }
 
 // Custom scrollbar for terminal
@@ -485,14 +376,14 @@
     height: 8px;
   }
   &::-webkit-scrollbar-track {
-    background: #181825;
+    background: var(--lc-code);
   }
   &::-webkit-scrollbar-thumb {
-    background: #45475a;
-    border-radius: 4px;
+    background: var(--lc-code-line);
+    border-radius: var(--lc-radius-mark);
 
     &:hover {
-      background: #585b70;
+      background: var(--lc-code-ink-3);
     }
   }
 }

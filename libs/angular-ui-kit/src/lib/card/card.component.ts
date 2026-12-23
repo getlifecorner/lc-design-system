@@ -15,6 +15,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink, type Params } from '@angular/router';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_DOWN } from '@lifecorner/angular-ui-kit/icons';
+import type { BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 
 /** Visual variant of `lc-card`. */
 export type CardVariant = 'elevated' | 'outlined' | 'flat' | 'raised' | 'dashed';
@@ -65,10 +66,10 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * - Title size hook: `--lc-card-title-size` (default: the density's card title,
  *   16 px compact and 17 px roomy)
  * - Divider hook: `--lc-card-divider-color` (default since 4.0: none under the
- *   head; `var(--color-border)` brings the line back)
+ * head; `var(--lc-hairline)` brings the line back)
  * - Subtitle size hook (since 3.53):
  *   `--lc-card-subtitle-size` (default `.8125rem`, 13 px);
- *   `var(--typography-font-size-xs)` sets the 12 px step of the type scale
+ * `var(--lc-font-size-xs)` sets the 12 px step of the type scale
  * - `focusTitle()` (since 3.54): moves focus to the title's heading
  *   (`tabindex="-1"`, out of the Tab order) after an action replaced the card's
  *   content, so focus doesn't fall back to the page (WCAG 2.4.3); since 3.60: a
@@ -83,18 +84,18 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *
  * <!-- With a leading brand-tile icon in the header -->
  * <lc-card title="Repository" subtitle="Checkout &amp; profile" icon="git-branch">
- *   ...
+ *...
  * </lc-card>
  *
  * <!-- An overview card that opens a page: heading h2 with a link inside -->
  * <lc-card title="Innenhof Ostkai" variant="outlined" [headingLevel]="2"
  *          [route]="['/projekte', 'innenhof-ostkai']" [queryParams]="{ ansicht: 'aufgaben' }">
- *   ...
+ *...
  * </lc-card>
  *
  * <!-- Two answers of equal weight (since 3.29): primary answer first -->
  * <lc-card title="Pflegevertrag" variant="outlined" footerLayout="equal">
- *   ...
+ *...
  *   <div card-footer>
  *     <lc-button variant="outline" size="lg" [fullWidth]="true">Stimmt</lc-button>
  *     <lc-button variant="outline" size="lg" [fullWidth]="true">Kein Vertrag</lc-button>
@@ -139,6 +140,8 @@ export class CardComponent {
   /**
    * Optional leading icon (Tabler icon name) rendered as a teal brand tile to
    * the left of the title. Only shown when `title` is set.
+   
+   * @default undefined
    */
   icon = input<string | undefined>(undefined);
 
@@ -162,26 +165,28 @@ export class CardComponent {
    * Optional badge text/count shown next to the title (e.g. item count).
    * For a richer status badge (e.g. a leading status dot), project an
    * `lc-badge` into the `card-badge` slot instead — the slot takes precedence.
+   
+   * @default undefined
    */
   badge = input<string | undefined>(undefined);
 
   /**
-   * Badge color variant.
-   * @default 'default'
+   * Tone of the badge.
+   * @default 'neutral'
    */
-  badgeVariant = input<'default' | 'primary' | 'success' | 'warning' | 'error'>('default');
+  badgeTone = input<BadgeTone>('neutral');
 
   /**
    * Visual variant of the card
-   * - elevated: Box shadow (default)
-   * - outlined: Border only (the hairline `--color-border`, no shadow) — the
-   *   content card on the "Weite" sky with `borderRadius="xl"`
+   * - elevated: a hairline border on the flat surface, no shadow (default)
+   * - outlined: Border only (the hairline `--lc-hairline`, no shadow) — a
+   * content card on a tinted page, with `borderRadius="xl"`
    * - flat: No shadow or border
-   * - raised: plain surface, hairline border and the long, soft
-   *   `--shadow-auth-card`, no accent line — the sign-in card
-   * - dashed: the muted "coming soon" tile — `--color-muted-tile` fill, 1 px
-   *   dashed `--color-muted-tile-border`, secondary ink, icons in
-   *   `--color-muted-tile-icon`. Never clickable: `clickable` is ignored;
+   * - raised: plain surface and hairline border, no shadow and no accent
+   * line — the sign-in card
+   * - dashed: the muted "coming soon" tile — `--lc-sunken` fill, 1 px
+   * dashed `--lc-hairline`, secondary ink, icons in
+   * `--lc-ink-3`. Never clickable: `clickable` is ignored;
    *   `href` and `route` are ignored too
    * @default 'elevated'
    */
@@ -208,8 +213,8 @@ export class CardComponent {
   selected = input<boolean>(false);
 
   /**
-   * Border radius size: `none`, `sm`, `md`, `lg` (18 px), `xl` (24 px, the
-   * "Weite" content card) or `full`.
+   * Border radius size: `none`, `sm` (badge corner), `md`, `lg` and `xl` (the
+   * card corner, `--lc-radius-card`; `xl` for a content card) or `full`.
    * @default 'md'
    */
   borderRadius = input<'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full'>('md');

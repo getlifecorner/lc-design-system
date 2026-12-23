@@ -8,10 +8,10 @@
 
       @if (change()) {
         &ngsp;<span class="lc-stat-trend__change" [class]="trendColorClass()">
-          <span class="lc-stat-trend__icon" [attr.aria-hidden]="sentiment() ? 'true' : null">{{ trendIcon() }}</span>
+          <span class="lc-stat-trend__icon" [attr.aria-hidden]="tone() ? 'true' : null">{{ trendIcon() }}</span>
           <!-- The hidden text follows the change without a space ("+3,1 %, gestiegen");
-               without a sentiment the text node stays " +3.1% " as before 3.14. -->
-          @if (sentiment()) {
+               without a tone the text node stays " +3.1% " as before 3.14. -->
+          @if (tone()) {
             {{ change() }}<span class="lc-stat-trend__sr-only">{{ srText() }}</span>
           } @else {
             {{ change() }}
@@ -41,7 +41,7 @@
   @if (hasSparkline()) {
     &ngsp;<lc-sparkline
       [data]="sparklineData()"
-      [color]="resolvedSparklineColor()"
+      [tone]="resolvedSparklineTone()"
       [width]="120"
       [height]="28"
       [filled]="true"

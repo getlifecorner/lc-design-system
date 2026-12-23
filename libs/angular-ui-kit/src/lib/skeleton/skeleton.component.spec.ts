@@ -28,7 +28,7 @@ describe('SkeletonComponent', () => {
     fixture.componentRef.setInput('variant', 'circle');
     fixture.detectChanges();
     expect(box().classList).toContain('lc-skeleton--circle');
-    // 3.22.2 (request 032, AC-3): the width lives on the host only; the fill spans it.
+    // the width lives on the host only; the fill spans it.
     expect(box().style.width).toBe('100%');
     expect(box().style.height).toBe('40px');
     expect(box().style.borderRadius).toBe('50%');
@@ -45,7 +45,7 @@ describe('SkeletonComponent', () => {
     fixture.componentRef.setInput('height', '2rem');
     fixture.componentRef.setInput('borderRadius', '4px');
     fixture.detectChanges();
-    // 3.22.2 (request 032, AC-3): the width lives on the host only; the fill spans it.
+    // the width lives on the host only; the fill spans it.
     expect(box().style.width).toBe('100%');
     expect(box().style.height).toBe('2rem');
     expect(box().style.borderRadius).toBe('4px');

@@ -29,7 +29,7 @@ import { TableSelectionBarDirective } from './table-selection-bar.directive';
 import { ariaSortOf, nextSortDirection } from './sort-state';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { SelectComponent } from '@lifecorner/angular-ui-kit/select';
-import { ButtonComponent, ButtonSize, ButtonVariant } from '@lifecorner/angular-ui-kit/button';
+import { ButtonComponent, type ButtonSize, type ButtonTone, type ButtonVariant } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
 import { type ChartTone, percentOf } from '@lifecorner/angular-ui-kit/internal/chart';
@@ -135,8 +135,8 @@ export type TableColumnHideBelow = 'sm' | 'md' | 'lg';
 export type TableColumnPhone = 'title' | 'detail' | 'meta' | 'hidden';
 
 /**
- * Tone of a table bar (since 3.65): `'primary'`, `'secondary'`, `'success'`,
- * `'warning'`, `'error'`, `'info'` or `'neutral'`.
+ * Tone of a table bar: `'neutral'`, `'primary'`, `'success'`,
+ * `'warning'`, `'danger'` or `'info'`.
  */
 export type TableBarTone = ChartTone;
 
@@ -179,10 +179,11 @@ export interface TableAction {
   icon?: string;
   /** Button variant (default: 'ghost') */
   variant?: ButtonVariant;
+  /** Tone of the button, `'danger'` for an action that destroys something. */
+  tone?: ButtonTone;
   /**
-   * Size of the action's `lc-button` (since 3.37). `'lg'` is 48.5 px high with
-   * a label and 45.6 px icon-only, for touch rows; the icon stays 20 px. Pass
-   * another size per breakpoint yourself.
+   * Size of the action's `lc-button` (since 3.37). To touch every
+   * size is at least 44 px high; the icon stays 20 px.
    *
    * @default 'xs'
    */
@@ -413,16 +414,28 @@ export class TableComponent {
   /** Since 4.0: the actions of the selection bar. */
   protected readonly selectionBar = contentChild(TableSelectionBarDirective);
 
-  /** Array of column definitions */
+  /**
+   * Array of column definitions
+   * @default []
+   */
   columns = input<TableColumn[]>([]);
 
-  /** Array of data objects to display */
+  /**
+   * Array of data objects to display
+   * @default []
+   */
   data = input<Record<string, unknown>[]>([]);
 
-  /** Visual variant of the table */
+  /**
+   * Visual variant of the table
+   * @default 'default'
+   */
   variant = input<TableVariant>('default');
 
-  /** Size of the table */
+  /**
+   * Size of the table
+   * @default 'md'
+   */
   size = input<TableSize>('md');
 
   /**
@@ -464,7 +477,10 @@ export class TableComponent {
    */
   readonly selectionSkipLabel = input<string>('Go to the actions');
 
-  /** Whether rows should highlight on hover */
+  /**
+   * Whether rows should highlight on hover
+   * @default false
+   */
   hoverable = input<boolean>(false);
 
   /**
@@ -493,16 +509,28 @@ export class TableComponent {
    */
   showCaption = input<boolean>(true);
 
-  /** Whether table should be responsive (horizontal scroll on mobile) */
+  /**
+   * Whether table should be responsive (horizontal scroll on mobile)
+   * @default true
+   */
   responsive = input<boolean>(true);
 
-  /** Text shown when data is empty */
+  /**
+   * Text shown when data is empty
+   * @default 'No data available'
+   */
   emptyText = input<string>('No data available');
 
-  /** Placeholder prefix of the column filters, followed by the column label (`filterable`). */
+  /**
+   * Placeholder prefix of the column filters, followed by the column label (`filterable`).
+   * @default 'Filter'
+   */
   filterPlaceholderLabel = input('Filter');
 
-  /** Accessible name of the select-all checkbox (`selectable`). */
+  /**
+   * Accessible name of the select-all checkbox (`selectable`).
+   * @default 'Select all rows'
+   */
   selectAllAriaLabel = input('Select all rows');
 
   /**
@@ -513,38 +541,71 @@ export class TableComponent {
    */
   readonly selectRowAriaLabel = input<string | ((row: Record<string, unknown>, index: number) => string)>('Select row');
 
-  /** Screen-reader state of a column sorted ascending. */
+  /**
+   * Screen-reader state of a column sorted ascending.
+   * @default 'sorted ascending'
+   */
   sortedAscendingLabel = input('sorted ascending');
 
-  /** Screen-reader state of a column sorted descending. */
+  /**
+   * Screen-reader state of a column sorted descending.
+   * @default 'sorted descending'
+   */
   sortedDescendingLabel = input('sorted descending');
 
-  /** Tree mode: accessible name prefix of the expand toggle, followed by the row label. */
-  expandRowAriaLabel = input('Aufklappen:');
+  /**
+   * Tree mode: accessible name prefix of the expand toggle, followed by the row label.
+   * @default 'Expand:'
+   */
+  expandRowAriaLabel = input('Expand:');
 
-  /** Tree mode: accessible name prefix of the collapse toggle, followed by the row label. */
-  collapseRowAriaLabel = input('Einklappen:');
+  /**
+   * Tree mode: accessible name prefix of the collapse toggle, followed by the row label.
+   * @default 'Collapse:'
+   */
+  collapseRowAriaLabel = input('Collapse:');
 
-  /** Pagination: word between the shown range and the total (`1–10 of 42`). */
+  /**
+   * Pagination: word between the shown range and the total (`1–10 of 42`).
+   * @default 'of'
+   */
   rangeOfLabel = input('of');
 
-  /** Accessible name of the page-size select. */
+  /**
+   * Accessible name of the page-size select.
+   * @default 'Rows per page'
+   */
   rowsPerPageAriaLabel = input('Rows per page');
 
-  /** Accessible name of the previous-page button. */
+  /**
+   * Accessible name of the previous-page button.
+   * @default 'Previous page'
+   */
   previousPageAriaLabel = input('Previous page');
 
-  /** Accessible name of the next-page button. */
+  /**
+   * Accessible name of the next-page button.
+   * @default 'Next page'
+   */
   nextPageAriaLabel = input('Next page');
 
   // -- Pagination --
-  /** Enable pagination */
+  /**
+   * Enable pagination
+   * @default false
+   */
   paginate = input<boolean>(false);
 
-  /** Rows per page */
+  /**
+   * Rows per page
+   * @default 10
+   */
   pageSize = input<number>(10);
 
-  /** Available page size options */
+  /**
+   * Available page size options
+   * @default [5, 10, 25, 50]
+   */
   pageSizeOptions = input<number[]>([5, 10, 25, 50]);
 
   /**
@@ -590,25 +651,38 @@ export class TableComponent {
   readonly loadMoreLabel = input<string>('Load more');
 
   // -- Selection --
-  /** Enable row selection checkboxes */
+  /**
+   * Enable row selection checkboxes
+   * @default false
+   */
   selectable = input<boolean>(false);
 
   // -- Column Filters --
-  /** Enable per-column text filters */
+  /**
+   * Enable per-column text filters
+   * @default false
+   */
   filterable = input<boolean>(false);
 
   // -- Inline Editing --
-  /** Enable inline cell editing on double-click */
+  /**
+   * Enable inline cell editing on double-click
+   * @default false
+   */
   editable = input<boolean>(false);
 
   // -- Row Actions --
   /**
    * Row-level actions rendered in a trailing actions column (e.g. Freigeben / Ablehnen).
    * Clicking an action button does NOT trigger the row's `rowClick` output.
+   * @default []
    */
   actions = input<TableAction[]>([]);
 
-  /** Header label for the actions column */
+  /**
+   * Header label for the actions column
+   * @default ''
+   */
   actionsLabel = input<string>('');
 
   /**
@@ -620,10 +694,16 @@ export class TableComponent {
    */
   showActionsLabel = input<boolean>(true);
 
-  /** Width of the actions column (e.g. '120px') */
+  /**
+   * Width of the actions column (e.g. '120px')
+   * @default undefined
+   */
   actionsWidth = input<string | undefined>(undefined);
 
-  /** Horizontal alignment of the action buttons (and header label) within the cell */
+  /**
+   * Horizontal alignment of the action buttons (and header label) within the cell
+   * @default 'start'
+   */
   actionsAlign = input<TableActionsAlign>('start');
 
   /**
@@ -632,8 +712,8 @@ export class TableComponent {
    * `lcTableCell` templates (their context has `footer: true`), `cellClass`,
    * `cellStyle` and `formatter` (`rowIndex` −1). It is never sorted, filtered,
    * searched, paged, selected or counted, stays last in every tree state, and
-   * its first cell is the row header (`<th scope="row">`). A 2 px rule in the
-   * mark colour and the selected ground set it apart (4.0); its cells line up
+   * its first cell is the row header (`<th scope="row">`). A rule above and a
+   * double rule below in the field-line colour set it apart; its cells line up
    * with the columns, semibold with tabular figures. The table scrolls on
    * small screens, and the footer with it.
    * @default undefined
@@ -644,6 +724,7 @@ export class TableComponent {
   /**
    * Row field holding the unique id. Required (together with {@link parentKey})
    * to enable hierarchical "tree mode". Absent ⇒ today's flat table.
+   * @default undefined
    */
   idKey = input<string | undefined>(undefined);
 
@@ -651,13 +732,14 @@ export class TableComponent {
    * Row field referencing the parent row's id. Presence of both `idKey` and
    * `parentKey` enables tree mode. Rows with an absent/empty or unknown parent
    * id are treated as roots.
+   * @default undefined
    */
   parentKey = input<string | undefined>(undefined);
 
   /**
    * The current row (since 3.61): the row whose `idKey` value equals it
    * (compared as text, like selection) gets `aria-current="true"` and a 3 px
-   * bar at its inline-start edge (`--color-primary-600`; the right edge in
+   * bar at its inline-start edge (`--lc-mark`; the right edge in
    * RTL), e.g. the supplier a link from another page jumped to. Not selection:
    * it never selects, pages, filters or scrolls. Needs `idKey`; `undefined`,
    * `null`, `''` or an unknown key marks nothing. Moving it keeps rows, focus
@@ -672,10 +754,16 @@ export class TableComponent {
     return this.idKey() && key != null && key !== '' ? String(key) : null;
   });
 
-  /** Column key the chevron + indentation attach to. Default: first column. */
+  /**
+   * Column key the chevron + indentation attach to. Default: first column.
+   * @default undefined
+   */
   treeColumn = input<string | undefined>(undefined);
 
-  /** Initial expand state for all parent rows when uncontrolled. Default: true. */
+  /**
+   * Initial expand state for all parent rows when uncontrolled. Default: true.
+   * @default true
+   */
   defaultExpanded = input<boolean>(true);
 
   /**
@@ -683,10 +771,14 @@ export class TableComponent {
    * exactly these as expanded; combine with {@link expandedIdsChange} for
    * `[(expandedIds)]`. When omitted, expansion is uncontrolled and seeded by
    * {@link defaultExpanded}.
+   * @default undefined
    */
   expandedIds = input<string[] | undefined>(undefined);
 
-  /** Indentation per depth level, in px. Default: 20. */
+  /**
+   * Indentation per depth level, in px. Default: 20.
+   * @default 20
+   */
   indentSize = input<number>(20);
 
   /**
@@ -701,7 +793,10 @@ export class TableComponent {
    */
   hasChildrenKey = input<string | undefined>(undefined);
 
-  /** Accessible name prefix of a column filter, followed by the column label. */
+  /**
+   * Accessible name prefix of a column filter, followed by the column label.
+   * @default 'Filter by'
+   */
   filterAriaLabel = input('Filter by');
 
   /** Emitted when a sortable column header is clicked */

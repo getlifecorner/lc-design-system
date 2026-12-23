@@ -53,7 +53,7 @@ class Host {
   readonly apply = apply;
 }
 
-/** Request 065 (usm-x row 31): checkbox and radio menu items (AC-1, AC-2, AC-3). */
+/** Request 065: checkbox and radio menu items (AC-1, AC-2, AC-3). */
 describe('lc-menu checkbox and radio items (3.45)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
@@ -121,6 +121,18 @@ describe('lc-menu checkbox and radio items (3.45)', () => {
     expect(item('Standard').getAttribute('aria-checked')).toBe('false');
   });
 
+  it('the rule: a checkbox or radio emits only itemToggle; a plain item emits only itemClick', () => {
+    host.items.set([
+      { id: 'plain', label: 'Plain' },
+      { id: 'flag', label: 'Flag', type: 'checkbox' },
+    ]);
+    fixture.detectChanges();
+    click('Plain');
+    click('Flag');
+    expect(host.clicks).toEqual(['plain']);
+    expect(host.toggles.map((e) => e.item.id)).toEqual(['flag']);
+  });
+
   it('AC-2: arrow keys run over toggles as over items (roving tabindex unchanged)', () => {
     const menu = fixture.nativeElement.querySelector('[role="menu"]') as HTMLElement;
     item('Name').focus();
@@ -153,7 +165,7 @@ describe('lc-menu checkbox and radio items (3.45)', () => {
     expect(panel().classList).toContain('lc-menu__dropdown--has-toggles');
     host.items.set([{ id: 'a', label: 'A' }]);
     fixture.detectChanges();
-    expect(panel().getAttribute('class')).toBe('lc-menu__dropdown lc-menu__dropdown--bottom-right');
+    expect([...panel().classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--bottom-right', 'lc-surface']);
   });
 
   it('AC-3: no axe violations with toggles', async () => {

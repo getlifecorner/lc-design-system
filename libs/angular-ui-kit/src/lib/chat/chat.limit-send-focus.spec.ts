@@ -7,7 +7,7 @@ import { ModalComponent } from '../modal/modal.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 074 (finance-intelligence fragen-2026-12-04 rows 1–3): `maxLength`
+ * 3.53: `maxLength`
  * with a counter (AC-19), `focusInput()` (AC-20) and `sendDisabled` (AC-21).
  */
 describe('lc-chat maxLength, sendDisabled and focusInput (3.53)', () => {
@@ -190,9 +190,9 @@ describe('lc-chat maxLength, sendDisabled and focusInput (3.53)', () => {
   it('pins the counter look of design §3 (12 px tabular, auto margin, warning at the limit)', () => {
     const css = compile(resolve(__dirname, 'chat.component.scss')).css.replace(/\s+/g, ' ');
     expect(css).toContain(
-      '.lc-chat__counter { margin-inline-start: auto; font-size: var(--font-size-xs); line-height: var(--line-height-normal); font-variant-numeric: tabular-nums; color: var(--color-text-secondary); white-space: nowrap; }',
+      '.lc-chat__counter { margin-inline-start: auto; font-size: var(--lc-font-size-xs); line-height: var(--lc-line-height-normal); font-variant-numeric: tabular-nums; color: var(--lc-ink-2); white-space: nowrap; }',
     );
-    expect(css).toContain('.lc-chat__counter--limit { color: var(--color-text-warning); font-weight: var(--font-weight-semibold); }');
+    expect(css).toContain('.lc-chat__counter--limit { color: var(--lc-tone-warning); font-weight: var(--lc-font-weight-semibold); }');
     expect(css).toContain('.lc-chat__counter + .lc-chat__send-btn { margin-left: 0; }');
   });
 });

@@ -1,11 +1,12 @@
-// lc-summary-band (4.0). The colours inside it come from the scope
-// `.lc-summary-band` in styles/_foundation.scss (dark in both themes); its own
-// ground from the `--lc-band-*` roles, computed from the brand colour.
+// lc-summary-band: its colours come from the scope `.lc-band` (styles/_foundation.scss),
+// dark in both themes and computed from the brand colour.
 
 :host {
   display: block;
   min-width: 0;
   container: lc-summary-band / inline-size;
+  // The box paints the band, with its corners; the host only carries the roles.
+  background: none;
 }
 
 .lc-summary-band__box {
@@ -22,7 +23,7 @@
   background:
     radial-gradient(42% 120% at 92% 4%, color-mix(in oklab, var(--lc-band-glow) 72%, transparent), transparent 72%) border-box,
     linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2)) border-box;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 
   // The faint tiles behind the text
   &::before {
@@ -55,15 +56,15 @@
 .lc-summary-band__note {
   display: block;
   margin: 0;
-  font-size: var(--lc-text-small);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
 }
 
 .lc-summary-band__value {
   display: block;
   font-size: var(--lc-summary-band-value-size, 1.5rem);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--lc-font-weight-bold);
   line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -77,8 +78,6 @@
 .lc-summary-band__progress {
   margin-block: 12px 8px;
 
-  // The bar's track, white on the band
-  --color-surface-hover: var(--lc-band-track);
   --lc-progress-bar-height: 10px;
 }
 
@@ -119,15 +118,15 @@
   background: var(--lc-band-tile) border-box;
 
   dt {
-    font-size: var(--lc-text-small);
-    line-height: var(--line-height-normal);
-    color: var(--color-text-secondary);
+    font-size: var(--lc-text-sm);
+    line-height: var(--lc-line-height-normal);
+    color: var(--lc-ink-2);
   }
 
   dd {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: var(--font-weight-bold);
+    font-size: var(--lc-font-size-lg);
+    font-weight: var(--lc-font-weight-bold);
     line-height: 1.35;
     letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;

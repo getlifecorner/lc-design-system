@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, computed, signal, effect } from '@angular/core';
-import { AlertComponent, AlertVariant } from '@lifecorner/angular-ui-kit/alert';
+import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /**
  * Maps common Cognito error codes to user-friendly messages
@@ -35,17 +36,15 @@ const COGNITO_ERROR_MESSAGES: Record<string, string> = {
   UnknownError: 'An unexpected error occurred. Please try again.',
 };
 
-/**
- * Error severity levels
- */
-export type ErrorSeverity = 'error' | 'warning' | 'info';
+/** What the message means: an error, a warning or a note. */
+export type ErrorDisplayTone = Extract<Tone, 'danger' | 'warning' | 'info'>;
 
 /**
  * Error display component for authentication and application error messages.
  *
  * Features:
  * - Automatic Cognito error code mapping to user-friendly messages
- * - Severity levels (error, warning, info)
+ * - Three tones (danger, warning, info)
  * - Custom error message override
  * - Dismissible with close button
  * - Accepts Error objects or custom error shapes
@@ -53,7 +52,7 @@ export type ErrorSeverity = 'error' | 'warning' | 'info';
  * @example
  * ```html
  * <lc-error-display [error]="cognitoError" [dismissible]="true" />
- * <lc-error-display message="Invalid credentials" severity="error" />
+ * <lc-error-display message="Your session ends in 2 minutes." tone="warning" />
  * ```
  */
 @Component({
@@ -80,10 +79,10 @@ export class ErrorDisplayComponent {
   readonly message = input<string>();
 
   /**
-   * Error severity level
-   * @default 'error'
+   * What the message means: `'danger'`, `'warning'` or `'info'`.
+   * @default 'danger'
    */
-  readonly severity = input<ErrorSeverity>('error');
+  readonly tone = input<ErrorDisplayTone>('danger');
 
   /**
    * Title for the error display. Since 3.55: the host keeps no `title`
@@ -117,13 +116,13 @@ export class ErrorDisplayComponent {
    */
   readonly autoDismissDelay = input<number>(5000);
 
-  /** Default title for severity `error` (when no `title` is set). */
+  /** Title for the tone `danger` when no `title` is set. */
   readonly errorTitleLabel = input('Error');
 
-  /** Default title for severity `warning`. */
+  /** Title for the tone `warning` when no `title` is set. */
   readonly warningTitleLabel = input('Warning');
 
-  /** Default title for severity `info`. */
+  /** Title for the tone `info` when no `title` is set. */
   readonly infoTitleLabel = input('Information');
 
   /**
@@ -156,24 +155,14 @@ export class ErrorDisplayComponent {
   });
 
   /**
-   * Computed alert variant based on severity
-   */
-  protected readonly alertVariant = computed((): AlertVariant => {
-    const severity = this.severity();
-    if (severity === 'warning') return 'warning';
-    if (severity === 'info') return 'info';
-    return 'error';
-  });
-
-  /**
    * Computed title for the error
    */
   protected readonly errorTitle = computed(() => {
     if (this.title()) return this.title();
 
-    const severity = this.severity();
-    if (severity === 'warning') return this.warningTitleLabel();
-    if (severity === 'info') return this.infoTitleLabel();
+    const tone = this.tone();
+    if (tone === 'warning') return this.warningTitleLabel();
+    if (tone === 'info') return this.infoTitleLabel();
     return this.errorTitleLabel();
   });
 

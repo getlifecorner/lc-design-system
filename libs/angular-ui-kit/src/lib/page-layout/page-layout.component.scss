@@ -58,27 +58,27 @@
 :host(.content-capped) .lc-page-layout__header,
 :host(.content-capped) .lc-page-layout__body,
 :host(.content-capped) .lc-page-layout__footer {
-  max-width: var(--lc-content-max-width, 1536px);
+  max-width: var(--lc-content-max-width);
   margin-inline: auto;
   width: 100%;
 }
 
 :host(.padded) .lc-page-layout__body {
-  padding: var(--lc-density-padding-md, 1rem);
+  padding: var(--lc-card-padding);
 
   @media (min-width: 640px) {
-    padding: var(--lc-density-padding-lg, 1.5rem);
+    padding: var(--lc-card-padding-lg);
   }
 
   @media (min-width: 1024px) {
-    padding: var(--lc-density-padding-xl, 2rem);
+    padding: var(--lc-card-padding-xl);
   }
 }
 
 // Since 3.65: the scrolling body takes the keyboard focus. The ring is inside, because
 // the shell clips (`overflow: hidden`): it is complete on all four sides.
 .lc-page-layout__body:focus-visible {
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--lc-focus);
   outline-offset: -2px;
 }
 

@@ -14,7 +14,7 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { CHECKBOX_GROUP } from './checkbox-group.token';
 
 export type CheckboxSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -28,6 +28,7 @@ let nextUniqueId = 0;
   templateUrl: './checkbox.component.html',
   styleUrl: './checkbox.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
 /**
  * Checkbox component for boolean or indeterminate selections.
@@ -122,7 +123,9 @@ export class CheckboxComponent implements OnChanges {
 
   /**
    * The checkbox must be checked: native `required`, `aria-required` and `*`
-   * after the label. A required `lc-checkbox-group` does not set it.
+   * after the label. A required `lc-checkbox-group` does not set it. Beside
+   * `[formControl]` and `formControlName` it only marks the box: add
+   * `Validators.requiredTrue` to the control.
    * @default false
    */
   readonly required = input<boolean>(false);
@@ -186,14 +189,11 @@ export class CheckboxComponent implements OnChanges {
   /** The `lc-checkbox-group` around this checkbox, if any. */
   private readonly group = inject(CHECKBOX_GROUP, { optional: true });
 
-  /** Disabled state pushed by a form control (`setDisabledState`). */
-  private readonly formDisabled = signal(false);
-
   /** Whether `size` was ever bound (then it wins over the group's size). */
   private readonly sizeBound = signal(false);
 
-  /** Effective disabled state: `disabled` input OR form control OR group disabled. */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || !!this.group?.groupDisabled());
+  /** Effective disabled state: `disabled` input OR group disabled. */
+  readonly isDisabled = computed(() => this.disabled() || !!this.group?.groupDisabled());
 
   /** Effective read-only state: `readonly` here or on the group, unless disabled. */
   readonly isReadonly = computed(
@@ -300,23 +300,6 @@ export class CheckboxComponent implements OnChanges {
     this.nativeInput()?.nativeElement.focus(options);
   }
 
-  // ControlValueAccessor implementation
-  writeValue(value: boolean | null): void {
-    this.checked.set(value ?? false);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
-  }
-
   // Event handlers
   /**
    * Read-only: cancel the toggle. Space and label clicks fire `click` too; a
@@ -342,17 +325,11 @@ export class CheckboxComponent implements OnChanges {
 
     // model.set() emits `checkedChange` exactly once per actual change
     this.checked.set(newValue);
-    this.onChange(newValue);
     this.group?.toggle(this.value(), newValue);
   }
 
-  handleBlur(): void {
-    this.onTouched();
+  handleBlur(event: Event): void {
     this.touch.emit();
-    this.group?.touch();
+    this.group?.optionBlurred(event);
   }
-
-  // Control Value Accessor callbacks (private)
-  private onChange: (value: boolean) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
 }

@@ -10,12 +10,11 @@ import {
   input,
   model,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Counter for generated ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextUniqueId = 0;
@@ -38,7 +37,7 @@ let nextUniqueId = 0;
  * - Since 3.48: CSS hooks `--lc-textarea-padding` (default per size: xs 8/12,
  *   sm 10/14, md 12/16, lg 14/20 px) and `--lc-textarea-min-height` (4/5/6/7
  *   rem; one line 0). A one-line md field at 36 px beside a button:
- *   `--lc-textarea-padding: 5px 12px`. The line is `--line-height-base` (1.5,
+ *   `--lc-textarea-padding: 5px 12px`. The line is `--lc-line-height-normal` (1.5,
  *   defined by the theme since 3.48)
  *
  * @example
@@ -54,6 +53,7 @@ let nextUniqueId = 0;
   templateUrl: './textarea.component.html',
   styleUrl: './textarea.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
 export class TextareaComponent implements Omit<FormValueControl<string>, 'name'> {
@@ -116,7 +116,9 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   readonly touch = output<void>();
 
   /**
-   * Whether the textarea is required
+   * Whether the textarea is required. With Signal Forms the schema's
+   * `required()` sets it. Beside `[formControl]` and `formControlName` it only
+   * marks the field: add `Validators.required` to the control.
    * @default false
    */
   readonly required = input<boolean>(false);
@@ -128,17 +130,6 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
    * @default true
    */
   readonly requiredIndicator = input<boolean>(true);
-
-  /**
-   * Deprecated, no effect (it never had one in `lc-textarea`). The `*` is
-   * decorative and hidden from assistive technology, because the native
-   * `required` state is announced already, in the screen reader's language; a
-   * name on the `*` would make the field say "required" twice. Kept so
-   * existing bindings compile.
-   * @deprecated No effect: the native `required` state is announced instead.
-   * @default 'required'
-   */
-  readonly requiredAriaLabel = input<string>('required');
 
   /**
    * Id of the native `<textarea>`. The label's `for`, the error
@@ -307,14 +298,6 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
     return this.isServer && /^[\r\n]/.test(value) ? `\n${value}` : value;
   });
 
-  // Internal disabled state (for ControlValueAccessor)
-  private readonly formDisabled = signal<boolean>(false);
-
-  /**
-   * Computed disabled state from both input and form control
-   */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
   // Computed values
   readonly currentCharacterCount = computed(() => (this.value() ?? '').length);
 
@@ -372,7 +355,7 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   readonly textareaClasses = computed(() => {
     const classes = ['lc-textarea', `lc-textarea--${this.variant()}`, `lc-textarea--${this.size()}`];
 
-    if (this.isDisabled()) {
+    if (this.disabled()) {
       classes.push('lc-textarea--disabled');
     }
 
@@ -395,11 +378,6 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
     return classes.join(' ');
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: string) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
   constructor() {
     // Re-measure after every render in which the value or the resize
     // constraints changed — this covers typing, form writes and input changes
@@ -419,20 +397,18 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
    * Handle input changes
    */
   onInput(value: string): void {
-    if (this.isDisabled() || this.readonly()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
     // model.set() emits `valueChange` exactly once per actual change
     this.value.set(value);
-    this.onChange(value);
   }
 
   /**
    * Handle blur event
    */
   onBlur(): void {
-    this.onTouched();
     this.touch.emit();
   }
 
@@ -452,23 +428,6 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
    */
   focus(options?: FocusOptions): void {
     this.textareaElement()?.nativeElement.focus(options);
-  }
-
-  // ControlValueAccessor implementation
-  writeValue(value: string | null | undefined): void {
-    this.value.set(value || '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
   }
 
   // Private helper methods

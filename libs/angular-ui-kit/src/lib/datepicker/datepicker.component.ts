@@ -1,12 +1,14 @@
 import {
   Component,
   input,
+  model,
   output,
   signal,
   computed,
+  effect,
   linkedSignal,
+  untracked,
   ChangeDetectionStrategy,
-  forwardRef,
   ElementRef,
   viewChild,
   inject,
@@ -14,16 +16,14 @@ import {
   Injector,
   afterNextRender,
 } from '@angular/core';
-import {
-  ControlValueAccessor,
-  NG_VALIDATORS,
-  NG_VALUE_ACCESSOR,
-  type ValidationErrors,
-  type Validator,
-} from '@angular/forms';
+import { NG_VALIDATORS, type ValidationErrors } from '@angular/forms';
+import { FORM_FIELD, transformedValue, type FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
-import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
+import { localeFor, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { DatepickerValidator } from './datepicker-validator';
 
 export type DateValue = Date | string | null;
 
@@ -42,6 +42,30 @@ export type DatepickerMode = 'date' | 'time' | 'datetime';
  * the text a backend validates.
  */
 export type DatepickerValueType = 'date' | 'string';
+
+/**
+ * The type of `value` for a `valueType` and a `mode` (since 4.0): `string` with
+ * `valueType="string"` and always with `mode="time"`, else `Date`; a template
+ * that sets neither gets `Date` too.
+ */
+export type DatepickerValue<V extends DatepickerValueType, M extends DatepickerMode> = ['date'] extends [V]
+  ? ['date'] extends [M]
+    ? Date
+    : ['datetime'] extends [M]
+      ? Date
+      : string
+  : string;
+
+/** What the date field and the time field hold (since 4.0). */
+interface DatepickerEntry {
+  readonly date: Date | null;
+  /** `HH:mm`. */
+  readonly time: string | null;
+  /** Text in the date field that is no selectable date (string mode), else `''`. */
+  readonly badDate: string;
+  /** Text in the time field that is no time, else `''`. */
+  readonly badTime: string;
+}
 
 /** One option of the time list (since 3.48). */
 interface TimeOption {
@@ -101,6 +125,12 @@ function parseIsoTime(text: string): string | null {
   return /^\d{2}:\d{2}$/.test(text.trim()) ? parseDatepickerTime(text) : null;
 }
 
+/** Whether two values of the field are the same; a `Date` counts by its time. */
+function isSameValue(a: unknown, b: unknown): boolean {
+  if (a instanceof Date && b instanceof Date) return Object.is(a.getTime(), b.getTime());
+  return Object.is(a ?? null, b ?? null);
+}
+
 /** One cell of the month grid (`granularity="month"`). */
 interface MonthCell {
   /** 0–11. */
@@ -128,7 +158,8 @@ interface MonthCell {
  * - Variant styles (outline, filled)
  * - Size presets (xs, sm, md, lg)
  * - Disabled and readonly states
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
@@ -139,26 +170,32 @@ interface MonthCell {
 @Component({
   selector: 'lc-datepicker',
   standalone: true,
-  imports: [OverlayModule],
+  imports: [IconComponent, OverlayModule],
+  viewProviders: [ɵprovideKitIcons([ICON_CALENDAR])],
   templateUrl: './datepicker.component.html',
   styleUrl: './datepicker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
   providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => DatepickerComponent),
-      multi: true,
-    },
     // Since 3.48: validation in the string value mode; always `null` otherwise
-    {
-      provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => DatepickerComponent),
-      multi: true,
-    },
+    DatepickerValidator,
+    { provide: NG_VALIDATORS, useExisting: DatepickerValidator, multi: true },
   ],
 })
-export class DatepickerComponent implements ControlValueAccessor, Validator {
+export class DatepickerComponent<V extends DatepickerValueType = 'date', M extends DatepickerMode = 'date'>
+  implements FormValueControl<DatepickerValue<V, M> | null>
+{
   private static nextId = 0;
+
+  /**
+   * The value, two-way bindable since 4.0 (`[(value)]`): a `Date`, or ISO 8601
+   * local text with `valueType="string"` and with `mode="time"`; `null` while
+   * the field is empty, incomplete or holds text that is no date. Emits
+   * `valueChange` for every change the user makes; a value written by a bound
+   * form does not emit.
+   * @default null
+   */
+  readonly value = model<DatepickerValue<V, M> | null>(null);
 
   /** Per-instance id for the input; helper/error text ids derive from it. */
   readonly inputId = `lc-datepicker-${++DatepickerComponent.nextId}`;
@@ -195,6 +232,30 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly error = input<boolean>(false);
 
   /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it. A
+   * set `errorMessage` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
    * Whether the datepicker is required
    */
   readonly required = input<boolean>(false);
@@ -215,7 +276,9 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly helperText = input<string>('');
 
   /**
-   * Error message displayed when error is true
+   * Error message displayed when `error` is true or, since 4.0, when the bound
+   * form reports an error (then in place of the form's own message)
+   * @default ''
    */
   readonly errorMessage = input<string>('');
 
@@ -260,15 +323,19 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /**
    * BCP 47 locale for month and weekday names and the day buttons' accessible
-   * names (e.g. `'de-DE'`). Empty keeps the built-in English names; the days
-   * are then named in `en-US` ("Wednesday, July 1, 2026"). Also the open
+   * names (e.g. `'de-DE'`). Empty follows the page: the closest `lang` around
+   * the field (since 4.0), and English when there is none. Also the open
    * panel's `lang` when the host has no `[lang]` ancestor (since 3.30.2).
    * @default ''
    */
   readonly locale = input('');
 
-  /** First column of the grid: 0 Sunday (default) … 6 Saturday — 1 for Monday. */
-  readonly firstDayOfWeek = input(0);
+  /**
+   * First column of the grid: `0` Sunday, `1` Monday … `6` Saturday. Monday
+   * since 4.0, as in `lc-calendar` and `lc-date-range-picker`.
+   * @default 1
+   */
+  readonly firstDayOfWeek = input(1);
 
   /** Accessible name of the clear button. */
   readonly clearAriaLabel = input('Clear date');
@@ -329,9 +396,16 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly currentMonthLabel = input('This month');
 
   /**
-   * Emitted when date selection changes
+   * Emitted when the user changes the date, like `valueChange`. Silent in the
+   * string value mode (`valueType="string"`, `mode="time"`).
    */
   readonly dateChange = output<Date | null>();
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Emitted when calendar opens
@@ -352,20 +426,21 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * applies).
    * @default 'date'
    */
-  readonly mode = input<DatepickerMode>('date');
+  readonly mode = input<M>('date' as M);
 
   /**
-   * Since 3.48: `'string'`: the form value and `stringValueChange` are ISO 8601
+   * Since 3.48: `'string'`: `value` and `stringValueChange` are ISO 8601
    * local text without a zone (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no
    * `Date`; `dateChange` does not emit, and the field validates:
    * `lcDatepickerParse` (text that is not a complete valid value, kept in the
    * field), `lcDatepickerMin` / `lcDatepickerMax` (out of `minDate` / `maxDate`
    * / `minTime` / `maxTime`), `lcDatepickerIncomplete` (datetime with one
    * part). `mode="time"` always uses strings. The shown date still follows
-   * `format`. `'date'`: as before (no validation).
+   * `format`. Set it as an attribute, so templates type `value` as `string`.
+   * `'date'`: as before (no validation).
    * @default 'date'
    */
-  readonly valueType = input<DatepickerValueType>('date');
+  readonly valueType = input<V>('date' as V);
 
   /**
    * Since 3.48: minutes between the options of the time list. Typed times need
@@ -421,18 +496,54 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /**
    * Since 3.48: every model change in the string value mode
-   * (`valueType="string"` or `mode="time"`): the ISO text, or `null`.
+   * (`valueType="string"` or `mode="time"`), like `valueChange`: the ISO text,
+   * or `null`.
    */
   readonly stringValueChange = output<string | null>();
 
+  /** The error the bound form reports, once the user has been in the field. */
+  private readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** `error`, or an error of the form: the error border and `aria-invalid`. */
+  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+
+  /** The message below the field: `errorMessage`, else the one of the form. */
+  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+
   // Internal state
-  readonly selectedDate = signal<Date | null>(null);
+  private readonly validator = inject(DatepickerValidator, { self: true });
+  private readonly formField = inject(FORM_FIELD, { self: true, optional: true });
+
+  /**
+   * What the two fields hold. It follows `value`, but keeps what `value` cannot
+   * express: one part of a `datetime`, or text that is no date. A signal form
+   * takes the field's own errors from here; the other forms ask the validator.
+   */
+  private readonly entry = transformedValue<DatepickerValue<V, M> | null, DatepickerEntry>(this.value, {
+    format: (value) => this.entryOf(value),
+    parse: (entry) => {
+      const value = this.valueOf(entry);
+      return {
+        value: isSameValue(value, this.value()) ? undefined : value,
+        error: this.formField ? Object.entries(this.check(entry) ?? {}).map(([kind, detail]) => ({ kind, ...detail })) : [],
+      };
+    },
+  });
+
+  /** The errors of what the fields hold now. */
+  private readonly ownErrors = computed(() => this.check(this.entry()));
+
+  /** The entry while it is being written: the form validates before `entry` holds it. */
+  private entering: DatepickerEntry | null = null;
+
+  /** The date part; the arrow keys move it, Enter takes it over. */
+  readonly selectedDate = linkedSignal(() => this.entry().date);
 
   /** Since 3.48: the time part (`HH:mm`), or `null`. */
-  readonly selectedTime = signal<string | null>(null);
+  readonly selectedTime = linkedSignal(() => this.entry().time);
 
   /** Since 3.48: the time field's text; typed text is committed on Enter or blur. */
-  protected readonly timeText = linkedSignal(() => this.selectedTime() ?? '');
+  protected readonly timeText = linkedSignal(() => this.selectedTime() ?? this.entry().badTime);
 
   /** Since 3.48: whether the time list is open. */
   readonly timeOpen = signal<boolean>(false);
@@ -442,10 +553,6 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /** Since 3.48: width of the time list: the field's, 8–16 rem. */
   protected readonly timePanelWidth = signal(128);
-
-  /** Since 3.48: typed text that is not a valid date / time (string mode), else `''`. */
-  private readonly dateParseText = signal('');
-  private readonly timeParseText = signal('');
 
   /** Since 3.48: the form value is text (`valueType="string"`, or always in `mode="time"`). */
   protected readonly stringMode = computed(() => this.valueType() === 'string' || this.mode() === 'time');
@@ -496,8 +603,8 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** Since 3.48: classes of the time field (the date field's look). */
   protected readonly timeClasses = computed(() => {
     const classes = ['lc-datepicker', `lc-datepicker--${this.variant()}`, `lc-datepicker--${this.size()}`, 'lc-datepicker--time'];
-    if (this.isDisabled()) classes.push('lc-datepicker--disabled');
-    if (this.error()) classes.push('lc-datepicker--error');
+    if (this.disabled()) classes.push('lc-datepicker--disabled');
+    if (this.hasError()) classes.push('lc-datepicker--error');
     if (this.readonly()) classes.push('lc-datepicker--readonly');
     if (this.timeOpen()) classes.push('lc-datepicker--open');
     return classes.join(' ');
@@ -506,17 +613,14 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   readonly currentMonth = signal<number>(new Date().getMonth());
   readonly currentYear = signal<number>(new Date().getFullYear());
 
-  /** Disabled state pushed in by the forms API (setDisabledState). */
-  private readonly formDisabled = signal<boolean>(false);
-
-  /** Effective disabled state: the `disabled` input OR the form control's disabled state. */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
   /** Month granularity (since 3.29). */
   protected readonly isMonthMode = computed(() => this.granularity() === 'month');
 
   /** The host's closest `[lang]` while the panel is open, kept live (since 3.33). */
   private readonly hostLang = openPanelLang(this.isOpen);
+
+  /** Language of the names in the panel: `locale`, else the closest `[lang]`, else English. */
+  private readonly lang = computed(() => localeFor(this.locale() || this.hostLang() || '', this.host.nativeElement));
 
   /**
    * `lang` of the open panel (since 3.30.2, WCAG 3.1.2): the overlay renders
@@ -526,16 +630,6 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? (this.hostLang() ?? (this.locale() || null)) : null));
-
-  /**
-   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
-   * while the host sits on an `lc-hero` band, as the field does; the overlay
-   * renders outside the hero. `false` while closed.
-   */
-  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
-
-  /** Since 3.60: the same for the time list. */
-  protected readonly timePanelOnBand = openPanelOnBand(this.timeOpen);
 
   /** Since 3.48: the host's closest `[lang]` while the time list is open. */
   private readonly timeHostLang = openPanelLang(this.timeOpen);
@@ -558,44 +652,21 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * Text currently shown in the input. Follows the selected date, but the user
    * can type freely; only a complete, valid date is committed to the model.
    */
-  readonly inputValue = linkedSignal(() => this.formattedDate());
+  readonly inputValue = linkedSignal(() => this.formattedDate() || this.entry().badDate);
 
-  weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
-  monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  /** Month name in the header: `locale` when set, the English names otherwise. */
-  readonly currentMonthName = computed(() => {
-    const locale = this.locale();
-    return locale
-      ? new Date(this.currentYear(), this.currentMonth(), 1).toLocaleDateString(locale, { month: 'long' })
-      : this.monthNames[this.currentMonth()];
-  });
+  /** Month name in the header, in the field's language. */
+  readonly currentMonthName = computed(() =>
+    new Date(this.currentYear(), this.currentMonth(), 1).toLocaleDateString(this.lang(), { month: 'long' }),
+  );
 
   /** Weekday headers in grid order, starting at `firstDayOfWeek`. */
   readonly weekdayLabels = computed(() => {
-    const locale = this.locale();
+    const lang = this.lang();
     const first = this.gridStart();
     // 1 Jan 2023 was a Sunday, so day d of that week has getDay() === d.
-    const names = locale
-      ? Array.from({ length: 7 }, (_, d) =>
-          new Date(2023, 0, 1 + d).toLocaleDateString(locale, { weekday: 'short' }).replace(/\.$/, ''),
-        )
-      : this.weekDays;
-    return Array.from({ length: 7 }, (_, i) => names[(first + i) % 7]);
+    return Array.from({ length: 7 }, (_, i) =>
+      new Date(2023, 0, 1 + ((first + i) % 7)).toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, ''),
+    );
   });
 
   /** Header title: „July 2026“ (day mode) or the year „2026“ (month mode). */
@@ -606,15 +677,15 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** The twelve months of the shown year (month mode). */
   protected readonly monthCells = computed<MonthCell[]>(() => {
     const year = this.currentYear();
-    const locale = this.locale();
+    const lang = this.lang();
     const selected = this.selectedDate();
     const today = new Date();
     return Array.from({ length: 12 }, (_, month) => {
       const first = new Date(year, month, 1);
       return {
         month,
-        name: locale ? first.toLocaleDateString(locale, { month: 'long' }) : this.monthNames[month],
-        label: first.toLocaleDateString(locale || 'en-US', { month: 'long', year: 'numeric' }),
+        name: first.toLocaleDateString(lang, { month: 'long' }),
+        label: first.toLocaleDateString(lang, { month: 'long', year: 'numeric' }),
         selected: !!selected && selected.getFullYear() === year && selected.getMonth() === month,
         current: today.getFullYear() === year && today.getMonth() === month,
         disabled: this.isMonthDisabled(year, month),
@@ -640,7 +711,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /** id of the helper/error text the input is described by (aria-describedby) */
   readonly describedBy = computed(() => {
-    if (this.error() && this.errorMessage()) {
+    if (this.shownError()) {
       return `${this.inputId}-error`;
     }
     return this.helperText() ? `${this.inputId}-helper` : null;
@@ -656,11 +727,11 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
       `lc-datepicker--${this.size()}`,
     ];
 
-    if (this.isDisabled()) {
+    if (this.disabled()) {
       classes.push('lc-datepicker--disabled');
     }
 
-    if (this.error()) {
+    if (this.hasError()) {
       classes.push('lc-datepicker--error');
     }
 
@@ -679,22 +750,43 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: Date | string | null) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onValidatorChange: () => void = () => {};
 
-  /** Since 3.48: the value is a `Date` of a date-only field (the behaviour before 3.48). */
-  private readonly plainDate = computed(() => this.mode() === 'date' && this.valueType() === 'date');
+  /** The errors the reactive or `ngModel` control has from its last validation. */
+  private validated: ValidationErrors | null = null;
+
+  constructor() {
+    this.validator.check = (value) => this.checkFormValue(value);
+    // Limits, a value from outside and a form's reset change the errors as well.
+    effect(() => {
+      this.ownErrors();
+      untracked(() => this.revalidate());
+    });
+    // A field that is disabled while one of its panels is open closes it.
+    effect(() => {
+      if (!this.disabled()) return;
+      untracked(() => {
+        this.isOpen.set(false);
+        this.closeTimeList();
+      });
+    });
+  }
 
   // Public methods
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    const field = this.datepickerInput() ?? this.timeInput();
+    field?.nativeElement.focus(options);
+  }
+
   /**
    * Toggle calendar open/closed
    */
   toggle(): void {
-    if (this.isDisabled() || this.readonly()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
     if (this.isOpen()) {
@@ -708,7 +800,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * Open calendar
    */
   open(): void {
-    if (this.isDisabled() || this.readonly() || this.isOpen()) {
+    if (this.disabled() || this.readonly() || this.isOpen()) {
       return;
     }
     this.isOpen.set(true);
@@ -745,11 +837,13 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * Select a date
    */
   selectDate(date: Date): void {
-    if (this.isDisabled() || this.readonly() || this.isDateDisabled(date)) {
+    if (this.disabled() || this.readonly() || this.isDateDisabled(date)) {
       return;
     }
 
     this.commitDate(date);
+    // The same day again: half-typed text gives way to it.
+    this.inputValue.set(this.formattedDate());
     this.close();
   }
 
@@ -757,16 +851,8 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * Clear selected date
    */
   clear(): void {
-    this.selectedDate.set(null);
-    this.inputValue.set('');
-    if (this.plainDate()) {
-      this.onChange(null);
-      this.dateChange.emit(null);
-      return;
-    }
-    // Since 3.48: the other modes emit their combined value (the time part stays)
-    this.dateParseText.set('');
-    this.emitValue();
+    // In `datetime` the time part stays.
+    this.enter({ date: null, badDate: '' });
   }
 
   /**
@@ -822,12 +908,12 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   /**
-   * Accessible name of a day button: the long `Intl` date in `locale`, else
-   * `en-US` (since 3.30.1, contains the visible day number, WCAG 2.5.3), plus
+   * Accessible name of a day button: the long `Intl` date in the field's
+   * language (since 3.30.1, contains the visible day number, WCAG 2.5.3), plus
    * `selectedAriaLabel` when selected.
    */
   protected dayAriaLabel(date: Date): string {
-    const name = date.toLocaleDateString(this.locale() || 'en-US', {
+    const name = date.toLocaleDateString(this.lang(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -926,7 +1012,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** Month mode: select `month` of the shown year (its 1st), emit, close and focus the field. */
   protected selectMonth(month: number): void {
     const year = this.currentYear();
-    if (this.isDisabled() || this.readonly() || this.isMonthDisabled(year, month)) {
+    if (this.disabled() || this.readonly() || this.isMonthDisabled(year, month)) {
       return;
     }
     this.commitDate(new Date(year, month, 1));
@@ -1024,7 +1110,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
    * Handle keyboard navigation
    */
   onKeyDown(event: KeyboardEvent): void {
-    if (this.isDisabled() || this.readonly()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -1107,31 +1193,26 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   /**
-   * Handle blur event: mark touched and drop any partial text that never became a date.
+   * Handle blur event: drop any partial text that never became a date, then mark
+   * the field touched unless the focus stays in it (its panels, its other parts).
    */
-  onBlur(): void {
-    this.onTouched();
-    // Since 3.48 (string mode): text that never became a date stays, the model
-    // is `null` and the field reports `lcDatepickerParse`
-    if (this.stringMode()) {
-      const text = this.inputValue().trim();
-      if (text && text !== this.formattedDate()) {
-        this.dateParseText.set(text);
-        if (this.selectedDate()) {
-          this.selectedDate.set(null);
-          this.inputValue.set(text);
-          this.emitValue();
-        } else {
-          this.onValidatorChange();
-        }
-        return;
-      }
-      if (this.dateParseText()) {
-        this.dateParseText.set('');
-        this.onValidatorChange();
-      }
+  onBlur(event?: FocusEvent): void {
+    const text = this.inputValue().trim();
+    if (this.stringMode() && text !== this.formattedDate()) {
+      // Since 3.48: text that never became a date stays, the value is `null` and
+      // the field reports `lcDatepickerParse`
+      this.enter({ date: null, badDate: text });
+    } else {
+      if (this.entry().badDate) this.enter({ badDate: '' });
+      this.inputValue.set(this.formattedDate());
     }
-    this.inputValue.set(this.formattedDate());
+    this.onPartBlur(event);
+  }
+
+  /** The visit ends when the focus leaves the field, its buttons and its panels. */
+  protected onPartBlur(event?: FocusEvent): void {
+    const panels = [this.calendarPanel()?.nativeElement, this.timeList()?.nativeElement];
+    if (focusLeft(event, this.host.nativeElement, ...panels)) this.touch.emit();
   }
 
   /**
@@ -1141,38 +1222,73 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
     this.close();
   }
 
-  // ControlValueAccessor implementation
-  writeValue(value: DateValue): void {
-    if (!this.plainDate()) {
-      this.writeModeValue(value);
-      return;
-    }
-    let date: Date | null = null;
-    if (value instanceof Date) {
-      date = isNaN(value.getTime()) ? null : value;
-    } else if (typeof value === 'string') {
-      date = this.parseDate(value, this.format());
-    }
-    this.selectedDate.set(date);
-    this.inputValue.set(this.formattedDate());
+  // -- Value, entry and errors
+
+  /**
+   * Takes over what the user entered: the fields show it, `value` gets what they
+   * make, and a change is reported once.
+   */
+  private enter(change: Partial<DatepickerEntry>): void {
+    const { badDate, badTime } = this.entry();
+    const entry: DatepickerEntry = { date: this.selectedDate(), time: this.selectedTime(), badDate, badTime, ...change };
+    const before = this.value();
+    this.entering = entry;
+    this.entry.set(entry);
+    this.entering = null;
+    this.revalidate();
+    if (this.value() === before) return;
+    const value = this.valueOf(entry);
+    if (this.stringMode()) this.stringValueChange.emit(value as string | null);
+    else this.dateChange.emit(value as Date | null);
   }
 
-  registerOnChange(fn: (value: Date | string | null) => void): void {
-    this.onChange = fn;
+  /** The value an entry makes: `null` while a part is missing. */
+  private valueOf({ date, time }: DatepickerEntry): DatepickerValue<V, M> | null {
+    // `mode` and `valueType` decide the type at run time as `DatepickerValue` does in templates.
+    return this.combine(date, time) as DatepickerValue<V, M> | null;
+  }
+
+  private combine(date: Date | null, time: string | null): Date | string | null {
+    const mode: DatepickerMode = this.mode();
+    if (mode === 'time') return time;
+    if (!date) return null;
+    if (mode === 'date') return this.stringMode() ? isoDateOf(date) : date;
+    if (!time) return null;
+    if (this.stringMode()) return `${isoDateOf(date)}T${time}`;
+    const [hours, minutes] = time.split(':').map(Number);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
+  }
+
+  /**
+   * The entry of a value from outside: a `Date`, ISO text, or in a date field
+   * with a `Date` value text in `format`. Anything else shows an empty field.
+   */
+  private entryOf(value: DateValue): DatepickerEntry {
+    const mode: DatepickerMode = this.mode();
+    let date: Date | null = null;
+    let time: string | null = null;
+    if (value instanceof Date) {
+      const valid = !isNaN(value.getTime());
+      if (valid && mode !== 'time') date = value;
+      if (valid && mode !== 'date') time = timeOf(value.getHours() * 60 + value.getMinutes());
+    } else if (typeof value === 'string') {
+      const [day, clock] = mode === 'time' ? ['', value] : value.split('T');
+      if (mode !== 'date') time = parseIsoTime(clock ?? '');
+      if (mode === 'date' && !this.stringMode()) date = this.parseDate(value, this.format());
+      else if (mode !== 'time') date = parseIsoDate(mode === 'date' ? value : day);
+    }
+    return { date, time, badDate: '', badTime: '' };
   }
 
   /**
    * Since 3.48: the errors of the string value mode (see `valueType`); always
-   * `null` for a date field with a `Date` value, so existing forms are
-   * unchanged.
+   * `null` for a `Date` value.
    */
-  validate(): ValidationErrors | null {
+  private check({ date, time, badDate, badTime }: DatepickerEntry): ValidationErrors | null {
     if (!this.stringMode()) return null;
     const errors: ValidationErrors = {};
-    const parse = this.dateParseText() || this.timeParseText();
+    const parse = badDate || badTime;
     if (parse) errors['lcDatepickerParse'] = { text: parse };
-    const date = this.mode() === 'time' ? null : this.selectedDate();
-    const time = this.mode() === 'date' ? null : this.selectedTime();
     if (this.mode() === 'datetime' && !parse && !!date !== !!time) errors['lcDatepickerIncomplete'] = true;
     const minDate = this.minDate();
     const maxDate = this.maxDate();
@@ -1189,8 +1305,27 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
     return Object.keys(errors).length ? errors : null;
   }
 
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
+  /**
+   * The errors for the value of a reactive or `ngModel` control. The control
+   * validates a new value before the field gets it, so only a value that comes
+   * from the fields is checked with what they hold.
+   */
+  private checkFormValue(value: unknown): ValidationErrors | null {
+    const own = this.entering ?? this.entry();
+    const entry = isSameValue(value, this.valueOf(own)) ? own : this.entryOf(value as DateValue);
+    this.validated = this.check(entry);
+    return this.validated;
+  }
+
+  /** Has the form take the errors when they changed without a new value. */
+  private revalidate(): void {
+    const errors = this.ownErrors();
+    if (this.formField) {
+      // Entering the same entry again reports its errors and leaves the value.
+      if (errors || this.entry.parseErrors().length) this.entry.set(this.entry());
+    } else if (JSON.stringify(errors) !== JSON.stringify(this.validated)) {
+      this.validator.changed();
+    }
   }
 
   // ── Since 3.48: the time field ──────────────────────────────
@@ -1203,7 +1338,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   /** Opens the time list, scrolled to the selected time, else the next step from now (or `minTime`). */
   openTimeList(): void {
-    if (this.isDisabled() || this.readonly() || this.timeOpen()) return;
+    if (this.disabled() || this.readonly() || this.timeOpen()) return;
     const width = this.timeInput()?.nativeElement.offsetWidth ?? 0;
     this.timePanelWidth.set(Math.min(256, Math.max(128, width)));
     this.activeTime.set(this.initialActiveTime());
@@ -1220,21 +1355,17 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
 
   protected onTimeInput(value: string): void {
     this.timeText.set(value);
-    if (value.trim() === '' && this.selectedTime() !== null) {
-      this.selectedTime.set(null);
-      this.timeParseText.set('');
-      this.emitValue();
-    }
+    if (value.trim() === '' && this.selectedTime() !== null) this.enter({ time: null, badTime: '' });
   }
 
-  protected onTimeBlur(): void {
-    this.onTouched();
+  protected onTimeBlur(event?: FocusEvent): void {
     this.closeTimeList();
     this.commitTimeText();
+    this.onPartBlur(event);
   }
 
   protected onTimeKeydown(event: KeyboardEvent): void {
-    if (this.isDisabled() || this.readonly()) return;
+    if (this.disabled() || this.readonly()) return;
     const open = this.timeOpen();
     switch (event.key) {
       case 'ArrowDown':
@@ -1289,58 +1420,26 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   /** Clears the time part (the time field's ×) and keeps the focus in the field. */
   protected onClearTimeClick(event: Event): void {
     event.stopPropagation();
-    this.timeParseText.set('');
-    this.selectedTime.set(null);
-    this.timeText.set('');
-    this.emitValue();
+    this.enter({ time: null, badTime: '' });
     this.timeInput()?.nativeElement.focus();
   }
 
   private selectTime(value: string): void {
-    this.timeParseText.set('');
     this.closeTimeList();
-    this.timeText.set(value);
-    if (value !== this.selectedTime()) {
-      this.selectedTime.set(value);
-      this.emitValue();
-    } else {
-      this.onValidatorChange();
-    }
+    this.enterTime(value, '');
   }
 
   /** Typed text becomes the time (`930` → `09:30`) or, if invalid, a parse error with the text kept. */
   private commitTimeText(): void {
     const text = this.timeText().trim();
-    if (!text) {
-      this.timeParseText.set('');
-      if (this.selectedTime() !== null) {
-        this.selectedTime.set(null);
-        this.emitValue();
-      } else {
-        this.onValidatorChange();
-      }
-      return;
-    }
     const time = parseDatepickerTime(text);
-    if (time) {
-      this.timeParseText.set('');
-      this.timeText.set(time);
-      if (time !== this.selectedTime()) {
-        this.selectedTime.set(time);
-        this.emitValue();
-      } else {
-        this.onValidatorChange();
-      }
-      return;
-    }
-    this.timeParseText.set(text);
-    if (this.selectedTime() !== null) {
-      this.selectedTime.set(null);
-      this.timeText.set(text);
-      this.emitValue();
-    } else {
-      this.onValidatorChange();
-    }
+    this.enterTime(time, time ? '' : text);
+  }
+
+  private enterTime(time: string | null, badTime: string): void {
+    if (time !== this.selectedTime() || badTime !== this.entry().badTime) this.enter({ time, badTime });
+    // `9:30` for the time that is already there gives way to `09:30`.
+    this.timeText.set(time ?? badTime);
   }
 
   private initialActiveTime(): string | null {
@@ -1374,65 +1473,6 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
     const rect = option.getBoundingClientRect();
     if (rect.top < box.top) list.scrollTop -= box.top - rect.top;
     else if (rect.bottom > box.bottom) list.scrollTop += rect.bottom - box.bottom;
-  }
-
-  /** The value of the modes beside a plain date field, as the form and the outputs get it. */
-  private currentValue(): Date | string | null {
-    const mode = this.mode();
-    const date = this.selectedDate();
-    const time = this.selectedTime();
-    if (mode === 'time') return time;
-    if (mode === 'date') return date ? (this.stringMode() ? isoDateOf(date) : date) : null;
-    if (!date || !time) return null;
-    if (this.stringMode()) return `${isoDateOf(date)}T${time}`;
-    const [hours, minutes] = time.split(':').map(Number);
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
-  }
-
-  /** Emits the value of the modes beside a plain date field and revalidates. */
-  private emitValue(): void {
-    const value = this.currentValue();
-    this.onChange(value);
-    if (this.stringMode()) {
-      this.stringValueChange.emit(typeof value === 'string' ? value : null);
-    } else {
-      this.dateChange.emit(value instanceof Date ? value : null);
-    }
-    this.onValidatorChange();
-  }
-
-  /** `writeValue` of the modes beside a plain date field (ISO text, or a `Date` in datetime). */
-  private writeModeValue(value: DateValue): void {
-    const mode = this.mode();
-    let date: Date | null = null;
-    let time: string | null = null;
-    if (value instanceof Date && !isNaN(value.getTime())) {
-      if (mode !== 'time') date = new Date(value.getFullYear(), value.getMonth(), value.getDate());
-      if (mode !== 'date') time = timeOf(value.getHours() * 60 + value.getMinutes());
-    } else if (typeof value === 'string') {
-      if (mode === 'time') time = parseIsoTime(value);
-      else if (mode === 'date') date = parseIsoDate(value) ?? (this.stringMode() ? null : this.parseDate(value, this.format()));
-      else {
-        const [day, clock] = value.split('T');
-        date = parseIsoDate(day ?? '');
-        time = clock ? parseIsoTime(clock) : null;
-      }
-    }
-    this.dateParseText.set('');
-    this.timeParseText.set('');
-    this.selectedDate.set(date);
-    this.inputValue.set(this.formattedDate());
-    this.selectedTime.set(time);
-    this.timeText.set(time ?? '');
-    this.onValidatorChange();
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
   }
 
   /**
@@ -1559,16 +1599,7 @@ export class DatepickerComponent implements ControlValueAccessor, Validator {
   }
 
   private commitDate(date: Date): void {
-    this.selectedDate.set(date);
-    this.inputValue.set(this.formatDate(date, this.format()));
-    if (this.plainDate()) {
-      this.onChange(date);
-      this.dateChange.emit(date);
-      return;
-    }
-    // Since 3.48: the other modes emit their combined value
-    this.dateParseText.set('');
-    this.emitValue();
+    this.enter({ date, badDate: '' });
   }
 
   private showMonthOf(date: Date): void {

@@ -24,8 +24,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 /**
- * 3.31 (request 050, Finance Intelligence spec 010, stammdaten-2026-11-05
- * row 2): every badged item reads its badge through `badgeAriaLabel` from a
+ * 3.31: every badged item reads its badge through `badgeAriaLabel` from a
  * visually hidden span; the `lc-badge` is out of the accessibility tree. On
  * the collapsed rail the span starts with the label (D-2). Design 050 §1, §6;
  * AC-8, AC-9, AC-11, AC-12.
@@ -42,7 +41,7 @@ const items: NavigationItem[] = [
     label: 'Offene Zuordnungen',
     route: '/zuordnungen',
     displayOrder: 2,
-    badge: { value: 12, variant: 'warning' },
+    badge: { value: 12, tone: 'warning' },
   },
   {
     id: 'stammdaten',
@@ -50,7 +49,7 @@ const items: NavigationItem[] = [
     label: 'Stammdaten',
     route: '',
     displayOrder: 3,
-    badge: { value: 1, variant: 'warning' },
+    badge: { value: 1, tone: 'warning' },
     children: [
       {
         id: 'konten',
@@ -58,7 +57,7 @@ const items: NavigationItem[] = [
         label: 'Konten',
         route: '/stammdaten/konten',
         displayOrder: 1,
-        badge: { value: 1, variant: 'warning' },
+        badge: { value: 1, tone: 'warning' },
       },
       { id: 'kostenstellen', icon: 'calculator', label: 'Kostenstellen', route: '/stammdaten/kostenstellen', displayOrder: 2 },
     ],
@@ -77,7 +76,7 @@ const items: NavigationItem[] = [
         label: 'Finanzen',
         route: '/finanzen',
         displayOrder: 1,
-        badge: { value: 3, variant: 'primary' },
+        badge: { value: 3, tone: 'primary' },
       },
       {
         id: 'banken',
@@ -85,7 +84,7 @@ const items: NavigationItem[] = [
         label: 'Banken',
         route: '',
         displayOrder: 2,
-        badge: { value: 2, variant: 'error' },
+        badge: { value: 2, tone: 'danger' },
         children: [
           {
             id: 'auszuege',
@@ -93,7 +92,7 @@ const items: NavigationItem[] = [
             label: 'Kontoauszüge',
             route: '/banken/auszuege',
             displayOrder: 1,
-            badge: { value: 2, variant: 'error' },
+            badge: { value: 2, tone: 'danger' },
           },
         ],
       },

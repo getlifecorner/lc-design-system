@@ -3,33 +3,28 @@ import {
   Component,
   ElementRef,
   input,
+  model,
   output,
   computed,
   signal,
-  forwardRef,
   viewChildren,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_STAR, ICON_STAR_SOLID } from '@lifecorner/angular-ui-kit/icons';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'lc-rating',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, FieldErrorComponent],
   viewProviders: [ɵprovideKitIcons([ICON_STAR, ICON_STAR_SOLID])],
   templateUrl: './rating.component.html',
   styleUrls: ['./rating.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RatingComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
 /**
  * Rating component for star-based value selection.
@@ -41,21 +36,22 @@ export type RatingSize = 'sm' | 'md' | 'lg';
  * - Read-only and disabled states
  * - Hover preview with visual feedback
  * - Keyboard: Arrow keys step the value, Home/End jump to the ends
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
- * <lc-rating [max]="5" [allowHalf]="true" label="Rate this" />
+ * <lc-rating [max]="5" [allowHalf]="true" label="Rate this" [(value)]="stars" />
  * ```
  */
-export class RatingComponent implements ControlValueAccessor {
+export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   private static nextId = 0;
 
   /**
    * Maximum number of stars. Below 1024 px a star is 44 px wide; more stars than
    * fit at 44 px share the row, at least 24 px each (since 3.64).
    */
-  max = input<number>(5);
+  max = input<number, number | undefined>(5, { transform: (value) => value ?? 5 });
 
   /** Size variant */
   size = input<RatingSize>('md');
@@ -65,6 +61,13 @@ export class RatingComponent implements ControlValueAccessor {
 
   /** Whether the rating is disabled */
   disabled = input<boolean>(false);
+
+  /**
+   * Whether a rating is required (since 4.0): `aria-required` on the group and
+   * a `*` after the label. Bind it with `required`, not in a form schema.
+   * @default false
+   */
+  required = input<boolean>(false);
 
   /** Whether to allow half-star ratings */
   allowHalf = input<boolean>(false);
@@ -92,23 +95,58 @@ export class RatingComponent implements ControlValueAccessor {
    */
   locale = input<string>('');
 
-  /** Emits the selected rating */
-  ratingChange = output<number>();
+  /**
+   * The rating, two-way (since 4.0): `[(value)]="stars"`; `0` = none. Emits
+   * `valueChange` when the user picks a star; a value written by the page or a
+   * form does not emit.
+   * @default 0
+   */
+  readonly value = model<number>(0);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
+  private readonly uid = `lc-rating-${++RatingComponent.nextId}`;
 
   /** Per-instance id naming the radiogroup by the visible label. */
-  protected readonly labelId = `lc-rating-${++RatingComponent.nextId}-label`;
+  protected readonly labelId = `${this.uid}-label`;
+  protected readonly errorId = `${this.uid}-error`;
 
-  protected value = signal(0);
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The value in use; a form writes `null` for an empty field. */
+  protected readonly current = computed(() => this.value() ?? 0);
   protected hoveredValue = signal(0);
 
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
-
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
   /** Whether clicks and keys change the value. Read-only stays focusable, it just does not react. */
-  protected readonly interactive = computed(() => !this.readonly() && !this.isDisabled());
+  protected readonly interactive = computed(() => !this.readonly() && !this.disabled());
 
   private readonly starButtons = viewChildren<ElementRef<HTMLButtonElement>>('starBtn');
 
@@ -123,17 +161,18 @@ export class RatingComponent implements ControlValueAccessor {
    * The star that carries the group's single tab stop (roving tabindex): the
    * one holding the current value, or the first when nothing is selected.
    */
-  protected readonly focusableStar = computed(() => Math.max(1, Math.ceil(this.value())));
+  protected readonly focusableStar = computed(() => Math.max(1, Math.ceil(this.current())));
 
   protected ratingClasses = computed(() => {
     const classes = ['rating', `rating--${this.size()}`];
     if (this.readonly()) classes.push('rating--readonly');
-    if (this.isDisabled()) classes.push('rating--disabled');
+    if (this.disabled()) classes.push('rating--disabled');
+    if (this.formError().shown) classes.push('rating--error');
     return classes.join(' ');
   });
 
   protected getStarState(star: number): 'full' | 'half' | 'empty' {
-    const active = this.hoveredValue() || this.value();
+    const active = this.hoveredValue() || this.current();
     if (star <= Math.floor(active)) return 'full';
     if (this.allowHalf() && star - 0.5 <= active) return 'half';
     return 'empty';
@@ -149,13 +188,13 @@ export class RatingComponent implements ControlValueAccessor {
 
   /** `aria-checked` for the radio that represents the current value (2.5 lives on star 3). */
   protected isStarChecked(star: number): boolean {
-    const val = this.value();
+    const val = this.current();
     return val > 0 && Math.ceil(val) === star;
   }
 
   /** Radio label — names the half value on the star that holds it. */
   protected starLabel(star: number): string {
-    const val = this.value();
+    const val = this.current();
     const shown = this.isStarChecked(star) && val !== star ? val : star;
     return this.starAriaLabel().replace('{value}', this.formatNumber(shown)).replace('{max}', this.formatNumber(this.max()));
   }
@@ -185,7 +224,7 @@ export class RatingComponent implements ControlValueAccessor {
   protected onStarClick(star: number, event: MouseEvent): void {
     if (!this.interactive()) return;
     this.select(this.valueAt(star, event));
-    this.onTouched();
+    this.touch.emit();
   }
 
   protected onStarHover(star: number, event: MouseEvent): void {
@@ -200,7 +239,7 @@ export class RatingComponent implements ControlValueAccessor {
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.interactive()) return;
     const step = this.stepSize();
-    const cur = this.value();
+    const cur = this.current();
     let next: number;
     switch (event.key) {
       case 'ArrowRight':
@@ -223,41 +262,24 @@ export class RatingComponent implements ControlValueAccessor {
     event.preventDefault();
     this.select(next);
     // Roving tabindex: focus follows the checked star.
-    this.starButtons()[this.focusableStar() - 1]?.nativeElement.focus();
+    this.focus();
+  }
+
+  /**
+   * Moves the focus to the chosen star, else the first (since 4.0): Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.starButtons()[this.focusableStar() - 1]?.nativeElement.focus(options);
   }
 
   /** Marks the control touched once focus leaves the group (not when it moves between stars). */
   protected onFocusOut(event: FocusEvent): void {
-    const group = event.currentTarget as HTMLElement;
-    if (event.relatedTarget instanceof Node && group.contains(event.relatedTarget)) return;
-    this.onTouched();
+    if (focusLeft(event, event.currentTarget as HTMLElement)) this.touch.emit();
   }
 
   private select(val: number): void {
-    if (val === this.value()) return;
-    this.value.set(val);
-    this.ratingChange.emit(val);
-    this.onChange(val);
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (val: number) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
-  writeValue(val: number): void {
-    this.value.set(val ?? 0);
-  }
-
-  registerOnChange(fn: (val: number) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+    if (val !== this.current()) this.value.set(val);
   }
 }

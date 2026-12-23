@@ -147,7 +147,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--color-primary-500`, 2 px inside the card edge (4.36:1 light, 9.12:1 dark on the card, in any column; the 20 % halo it replaces measured 1.28:1), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--lc-mark`, 2 px inside the card edge (6.30:1 light, 6.87:1 dark on the card, in any column), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

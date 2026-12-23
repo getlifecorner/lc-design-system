@@ -4,14 +4,14 @@ import { compile } from 'sass';
 import { InputComponent } from './input.component';
 
 /**
- * 3.13 (request 017, life-os waitlist, G-WL3): the field container's error
+ * 3.13: the field container's error
  * state and the error message had one class, `input-error`, so the message
  * rule (`flex: 1`, font size, colour, margin) also hit the container. In the
  * column-flex wrapper `flex: 1 1 0%` replaced the height: lg grew from 44 to
  * 49 px on a refusal. The container's state is now `input-invalid`; the
  * message keeps `p.input-error`.
  */
-describe('InputComponent 3.13: error-state class (G-WL3)', () => {
+describe('InputComponent 3.13: error-state class', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [InputComponent] }).compileComponents();
   });
@@ -80,12 +80,12 @@ describe('InputComponent 3.13: error-state class (G-WL3)', () => {
     });
 
     it('the message keeps its id, role and text', () => {
-      const f = render({ controlId: 'waitlist-email', error: 'Bitte gib eine gültige E-Mail-Adresse ein' });
+      const f = render({ controlId: 'contact-email', error: 'Bitte gib eine gültige E-Mail-Adresse ein' });
       const p = message(f);
-      expect(p?.id).toBe('waitlist-email-error');
+      expect(p?.id).toBe('contact-email-error');
       expect(p?.getAttribute('role')).toBe('alert');
       expect(p?.textContent?.trim()).toBe('Bitte gib eine gültige E-Mail-Adresse ein');
-      expect(field(f).getAttribute('aria-describedby')).toBe('waitlist-email-error');
+      expect(field(f).getAttribute('aria-describedby')).toBe('contact-email-error');
     });
   });
 
@@ -110,19 +110,19 @@ describe('InputComponent 3.13: error-state class (G-WL3)', () => {
     it('the message rule keeps flex, font size, colour and margin', () => {
       const body = rule('.input-error');
       expect(body).toMatch(/flex:\s*1;/);
-      expect(body).toMatch(/font-size:\s*var\(--font-size-xs\);/);
-      expect(body).toMatch(/color:\s*var\(--color-error-600\);/);
+      expect(body).toMatch(/font-size:\s*var\(--lc-font-size-xs\);/);
+      expect(body).toMatch(/color:\s*var\(--lc-tone-danger\);/);
       expect(body).toMatch(/margin:\s*0;/);
     });
 
     it('the container state keeps the error border and focus outline, and nothing that sizes the box', () => {
-      expect(rule('.input-container.input-invalid')).toMatch(/border-color:\s*var\(--color-error-600\);/);
+      expect(rule('.input-container.input-invalid')).toMatch(/border-color:\s*var\(--lc-tone-danger\);/);
       const focus = rule('.input-container.input-invalid:focus-within');
-      expect(focus).toMatch(/outline-color:\s*var\(--color-error-600\);/);
-      expect(focus).toMatch(/border-color:\s*var\(--color-error-600\);/);
+      expect(focus).toMatch(/outline-color:\s*var\(--lc-tone-danger\);/);
+      expect(focus).toMatch(/border-color:\s*var\(--lc-tone-danger\);/);
 
       const stateRules = [...css.matchAll(/\n([^{}\n]*input-invalid[^{}\n]*)\{([^}]*)\}/g)];
-      // Request 043 (F-23): the hover rule names the class too, to exclude it
+      // The hover rule names the class too, to exclude it
       // (`:not(.input-invalid)`); the rules that style the state are still two.
       expect(stateRules.filter(([, selector]) => !selector.includes(':not(.input-invalid)'))).toHaveLength(2);
       expect(stateRules).toHaveLength(3);

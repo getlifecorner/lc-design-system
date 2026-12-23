@@ -3,27 +3,34 @@
 
 .lc-rich-text-editor {
   // The field boundary (request 043, F-24): lc-input's token, 4.83:1 light and
-  // 7.31:1 dark on the page (--color-border was 1.23 / 1.29, below 3:1).
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-surface);
+  // 7.31:1 dark on the page (--lc-hairline was 1.23 / 1.29, below 3:1).
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-field);
   overflow: hidden;
-  font-family: var(--typography-font-family);
+  font-family: var(--lc-font-sans);
 
   // The editing surfaces keep `outline: none`; the frame shows the field ring
   // instead, as lc-input does (request 042, D-9: the surface alone had none).
   &:has(.lc-rich-text-editor__rich:focus-visible, .lc-rich-text-editor__textarea:focus-visible) {
-    border-color: var(--color-primary-500);
-    outline: 2px solid var(--color-primary-500);
+    border-color: var(--lc-mark);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 0px;
   }
 
-  // Since 3.65 without an opacity, which took the text below 4.5:1: the ground is one step
-  // back and the text in the tertiary ink on it (5.58:1 light, 5.56:1 dark); the toolbar and
-  // the mode buttons are natively disabled at 0.4.
+  // Disabled (since 3.65): no opacity, which took the text below 4.5:1. The ground is one
+  // step back and the text in the tertiary ink on it (5.58:1 light, 5.56:1 dark); the toolbar
+  // and the mode buttons are natively disabled.
   &--disabled {
-    background-color: var(--color-surface-2);
+    background-color: var(--lc-field);
     pointer-events: none;
+  }
+
+  // The error state: the frame takes the danger tone; the message says it too.
+  &--error,
+  &--error:has(.lc-rich-text-editor__rich:focus-visible, .lc-rich-text-editor__textarea:focus-visible) {
+    border-color: var(--lc-tone-danger);
+    outline-color: var(--lc-tone-danger);
   }
 
   // -- Toolbar --
@@ -31,11 +38,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-divider);
+    padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
+    background-color: var(--lc-surface);
+    border-bottom: 1px solid var(--lc-divider);
     flex-wrap: wrap;
-    gap: var(--lc-density-gap-xs, var(--spacing-1));
+    gap: var(--lc-gap-xs);
   }
 
   &__toolbar-actions {
@@ -49,23 +56,23 @@
     appearance: none;
     border: none;
     background: transparent;
-    color: var(--color-text-secondary);
-    // 44 × 44 (WCAG 2.5.8, request 043 F-22; was 32): the buttons sit 2 px
-    // apart, so a hit area alone would overlap the neighbour.
-    width: var(--size-min-touch-height, 2.75rem);
-    height: var(--size-min-touch-height, 2.75rem);
+    color: var(--lc-ink-2);
+    // 4.0: the height of an sm control, so 44 px to touch (WCAG 2.5.8). The buttons
+    // sit 2 px apart, so a hit area alone would overlap the neighbour.
+    width: var(--lc-control-height-sm);
+    height: var(--lc-control-height-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--border-radius-sm);
-    font-size: var(--typography-font-size-sm);
-    font-weight: var(--typography-font-weight-semibold);
+    border-radius: var(--lc-radius-badge);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-semibold);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-primary);
+      background-color: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
     &:disabled {
@@ -81,36 +88,35 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    border-left: 1px solid var(--color-divider);
-    padding-left: var(--spacing-2);
-    margin-left: var(--spacing-2);
+    border-left: 1px solid var(--lc-divider);
+    padding-left: var(--lc-space-2);
+    margin-left: var(--lc-space-2);
   }
 
   &__mode-btn {
     appearance: none;
     border: none;
     background: transparent;
-    color: var(--color-text-secondary);
-    // At least 44 × 44 (WCAG 2.5.8, request 043 F-22; was 26 high).
-    min-width: var(--size-min-touch-height, 2.75rem);
-    min-height: var(--size-min-touch-height, 2.75rem);
-    padding: var(--spacing-1) var(--spacing-2);
-    border-radius: var(--border-radius-sm);
-    font-size: var(--typography-font-size-xs);
-    font-weight: var(--typography-font-weight-medium);
+    color: var(--lc-ink-2);
+    min-width: var(--lc-control-height-sm);
+    min-height: var(--lc-control-height-sm);
+    padding: var(--lc-space-1) var(--lc-space-2);
+    border-radius: var(--lc-radius-badge);
+    font-size: var(--lc-font-size-xs);
+    font-weight: var(--lc-font-weight-medium);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-primary);
+      background-color: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
-    // The fill pair (request 043, F-26): white on --color-primary-fill is
-    // 6.21:1 in both themes (white on --color-primary was 4.36 light, 1.89 dark).
+    // The fill pair (request 043, F-26): white on --lc-fill is
+    // 6.21:1 in both themes (white on --lc-mark was 4.36 light, 1.89 dark).
     &.active {
-      background-color: var(--color-primary-fill);
-      color: var(--color-on-primary);
+      background-color: var(--lc-fill);
+      color: var(--lc-on-fill);
     }
 
     @include mix.focus-ring;
@@ -122,63 +128,63 @@
   }
 
   &__rich {
-    padding: var(--lc-density-padding-md, var(--spacing-4));
+    padding: var(--lc-card-padding);
     min-height: 100%;
     outline: none;
-    font-size: var(--typography-font-size-base);
-    line-height: var(--typography-line-height-relaxed, 1.7);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-base);
+    line-height: var(--lc-line-height-relaxed);
+    color: var(--lc-ink);
 
     &--empty::before {
       content: attr(data-placeholder);
-      color: var(--color-text-secondary);
+      color: var(--lc-ink-2);
       opacity: 0.6;
       pointer-events: none;
     }
 
     // Content styling
     h1, h2, h3 {
-      margin-top: var(--spacing-4);
-      margin-bottom: var(--spacing-2);
-      font-weight: var(--typography-font-weight-bold);
-      color: var(--color-text-primary);
+      margin-top: var(--lc-space-4);
+      margin-bottom: var(--lc-space-2);
+      font-weight: var(--lc-font-weight-bold);
+      color: var(--lc-ink);
     }
 
-    h1 { font-size: var(--typography-font-size-2xl); }
-    h2 { font-size: var(--typography-font-size-xl); }
-    h3 { font-size: var(--typography-font-size-lg); }
+    h1 { font-size: var(--lc-font-size-2xl); }
+    h2 { font-size: var(--lc-font-size-xl); }
+    h3 { font-size: var(--lc-font-size-lg); }
 
     p {
-      margin-bottom: var(--spacing-3);
+      margin-bottom: var(--lc-space-3);
     }
 
     ul, ol {
-      padding-left: var(--spacing-6);
-      margin-bottom: var(--spacing-3);
+      padding-left: var(--lc-space-6);
+      margin-bottom: var(--lc-space-3);
     }
 
     blockquote {
-      border-left: 4px solid var(--color-primary);
-      padding-left: var(--spacing-4);
-      margin: var(--spacing-3) 0;
-      color: var(--color-text-secondary);
+      border-left: 4px solid var(--lc-mark);
+      padding-left: var(--lc-space-4);
+      margin: var(--lc-space-3) 0;
+      color: var(--lc-ink-2);
       font-style: italic;
     }
 
     code {
-      background-color: var(--color-surface-hover);
-      padding: 2px var(--spacing-1);
-      border-radius: var(--border-radius-sm);
-      font-family: var(--typography-font-family-mono, monospace);
+      background-color: var(--lc-hover);
+      padding: 2px var(--lc-space-1);
+      border-radius: var(--lc-radius-badge);
+      font-family: var(--lc-font-mono);
       font-size: 0.9em;
     }
 
     pre {
-      background-color: var(--color-surface-hover);
-      padding: var(--spacing-3);
-      border-radius: var(--border-radius-md);
+      background-color: var(--lc-hover);
+      padding: var(--lc-space-3);
+      border-radius: var(--lc-radius-control);
       overflow-x: auto;
-      margin: var(--spacing-3) 0;
+      margin: var(--lc-space-3) 0;
 
       code {
         background: none;
@@ -187,19 +193,19 @@
     }
 
     a {
-      color: var(--color-primary);
+      color: var(--lc-mark);
       text-decoration: underline;
     }
 
     hr {
       border: none;
-      border-top: 1px solid var(--color-divider);
-      margin: var(--spacing-4) 0;
+      border-top: 1px solid var(--lc-divider);
+      margin: var(--lc-space-4) 0;
     }
 
     img {
       max-width: 100%;
-      border-radius: var(--border-radius-md);
+      border-radius: var(--lc-radius-control);
     }
   }
 
@@ -210,12 +216,12 @@
     border: none;
     outline: none;
     resize: vertical;
-    padding: var(--lc-density-padding-md, var(--spacing-4));
-    font-family: var(--typography-font-family-mono, monospace);
-    font-size: var(--typography-font-size-sm);
-    line-height: var(--typography-line-height-relaxed, 1.7);
-    color: var(--color-text-primary);
-    background-color: var(--color-surface);
+    padding: var(--lc-card-padding);
+    font-family: var(--lc-font-mono);
+    font-size: var(--lc-font-size-sm);
+    line-height: var(--lc-line-height-relaxed);
+    color: var(--lc-ink);
+    background-color: var(--lc-surface);
     tab-size: 2;
   }
 
@@ -228,55 +234,55 @@
   }
 
   &__split-editor {
-    border-right: 1px solid var(--color-divider);
+    border-right: 1px solid var(--lc-divider);
     min-height: inherit;
     resize: none;
   }
 
   &__split-preview {
-    padding: var(--lc-density-padding-md, var(--spacing-4));
+    padding: var(--lc-card-padding);
     overflow-y: auto;
-    font-size: var(--typography-font-size-base);
-    line-height: var(--typography-line-height-relaxed, 1.7);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-base);
+    line-height: var(--lc-line-height-relaxed);
+    color: var(--lc-ink);
 
     h1, h2, h3 {
-      margin-top: var(--spacing-4);
-      margin-bottom: var(--spacing-2);
-      font-weight: var(--typography-font-weight-bold);
+      margin-top: var(--lc-space-4);
+      margin-bottom: var(--lc-space-2);
+      font-weight: var(--lc-font-weight-bold);
     }
 
-    h1 { font-size: var(--typography-font-size-2xl); }
-    h2 { font-size: var(--typography-font-size-xl); }
-    h3 { font-size: var(--typography-font-size-lg); }
+    h1 { font-size: var(--lc-font-size-2xl); }
+    h2 { font-size: var(--lc-font-size-xl); }
+    h3 { font-size: var(--lc-font-size-lg); }
 
-    p { margin-bottom: var(--spacing-3); }
+    p { margin-bottom: var(--lc-space-3); }
 
     ul, ol {
-      padding-left: var(--spacing-6);
-      margin-bottom: var(--spacing-3);
+      padding-left: var(--lc-space-6);
+      margin-bottom: var(--lc-space-3);
     }
 
     blockquote {
-      border-left: 4px solid var(--color-primary);
-      padding-left: var(--spacing-4);
-      margin: var(--spacing-3) 0;
-      color: var(--color-text-secondary);
+      border-left: 4px solid var(--lc-mark);
+      padding-left: var(--lc-space-4);
+      margin: var(--lc-space-3) 0;
+      color: var(--lc-ink-2);
       font-style: italic;
     }
 
     code {
-      background-color: var(--color-surface-hover);
-      padding: 2px var(--spacing-1);
-      border-radius: var(--border-radius-sm);
-      font-family: var(--typography-font-family-mono, monospace);
+      background-color: var(--lc-hover);
+      padding: 2px var(--lc-space-1);
+      border-radius: var(--lc-radius-badge);
+      font-family: var(--lc-font-mono);
       font-size: 0.9em;
     }
 
     pre {
-      background-color: var(--color-surface-hover);
-      padding: var(--spacing-3);
-      border-radius: var(--border-radius-md);
+      background-color: var(--lc-hover);
+      padding: var(--lc-space-3);
+      border-radius: var(--lc-radius-control);
       overflow-x: auto;
 
       code {
@@ -286,14 +292,14 @@
     }
 
     a {
-      color: var(--color-primary);
+      color: var(--lc-mark);
       text-decoration: underline;
     }
 
     hr {
       border: none;
-      border-top: 1px solid var(--color-divider);
-      margin: var(--spacing-4) 0;
+      border-top: 1px solid var(--lc-divider);
+      margin: var(--lc-space-4) 0;
     }
   }
 
@@ -301,11 +307,11 @@
   &__footer {
     display: flex;
     justify-content: flex-end;
-    gap: var(--lc-density-gap-md, var(--spacing-4));
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
-    border-top: 1px solid var(--color-divider);
-    font-size: var(--typography-font-size-xs);
-    color: var(--color-text-secondary);
+    gap: var(--lc-gap);
+    padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
+    border-top: 1px solid var(--lc-divider);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-2);
   }
 }
 
@@ -325,7 +331,7 @@
   .lc-rich-text-editor__textarea,
   .lc-rich-text-editor__split-preview,
   .lc-rich-text-editor__footer {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
 
     h1, h2, h3, a, blockquote {
       color: inherit;

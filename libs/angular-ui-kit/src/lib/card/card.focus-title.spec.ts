@@ -6,9 +6,9 @@ import { compile } from 'sass';
 import { CardComponent, type CardClickTarget, type CardHeadingLevel } from './card.component';
 
 /**
- * 3.54 (request 075, finance-intelligence designsprache-2 row 1, AC-1/AC-2):
+ * 3.54:
  * `focusTitle()` moves focus to the title's heading (`tabindex="-1"`); a card
- * that is itself the button is focused itself (design D-2). Nothing changes
+ * that is itself the button is focused itself. Nothing changes
  * until it is called.
  */
 type Mode = 'plain' | 'href' | 'route' | 'heading' | 'collapsible' | 'card';
@@ -40,7 +40,7 @@ type Mode = 'plain' | 'href' | 'route' | 'heading' | 'collapsible' | 'card';
 })
 class Host {
   readonly card = viewChild.required(CardComponent);
-  readonly title = signal<string | undefined>('Monatsstand Oktober 2026 freigegeben');
+  readonly title = signal<string | undefined>('Projektstand Oktober 2026 freigegeben');
   readonly level = signal<CardHeadingLevel>(3);
   readonly mode = signal<Mode>('plain');
   readonly ariaLabel = signal<string | undefined>(undefined);
@@ -52,7 +52,7 @@ class Host {
 const LEVELS: CardHeadingLevel[] = [2, 3, 4, 5, 6];
 const TITLED: Mode[] = ['plain', 'href', 'route', 'heading', 'collapsible'];
 
-describe('CardComponent — focusTitle() (3.54, request 075)', () => {
+describe('CardComponent — focusTitle() (3.54)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   let navigate: jest.SpyInstance;
@@ -104,7 +104,7 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
         expect(active).toBe(heading());
         expect(active.tagName).toBe(`H${level}`);
         expect(active.getAttribute('tabindex')).toBe('-1');
-        expect(active.textContent?.trim()).toBe('Monatsstand Oktober 2026 freigegeben');
+        expect(active.textContent?.trim()).toBe('Projektstand Oktober 2026 freigegeben');
         // AC-2: no new Tab stop; the link, button or toggle inside is not focused or activated.
         expect(tabbables()).toEqual(before);
         expect(active.matches('a, button')).toBe(false);
@@ -132,23 +132,23 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
 
     it('follows a title that changed after an action (the new heading)', () => {
       create({ level: 2 });
-      host.title.set('Monatsstand Oktober 2026');
+      host.title.set('Projektstand Oktober 2026');
       host.level.set(4);
       fixture.detectChanges();
       host.card().focusTitle();
       expect(document.activeElement?.tagName).toBe('H4');
-      expect(document.activeElement?.textContent?.trim()).toBe('Monatsstand Oktober 2026');
+      expect(document.activeElement?.textContent?.trim()).toBe('Projektstand Oktober 2026');
     });
   });
 
   describe('AC-2: no title, and the card that is the button', () => {
-    // 3.60 (request 083, AC-11): the untitled `clickable` row moved to the
+    // 3.60: the untitled `clickable` row moved to the
     // 3.60 block below: a card that is itself the button is now focused
-    // without a title too (the requested change). Plain and link cards keep
+    // without a title too. Plain and link cards keep
     // the 3.54 contract.
     it.each([
       ['plain', {}],
-      ['link card', { mode: 'href' as Mode, ariaLabel: 'Monatsstand öffnen' }],
+      ['link card', { mode: 'href' as Mode, ariaLabel: 'Projektstand öffnen' }],
     ])('without a title (%s): no throw, focus stays', (_kind, patch) => {
       create({ title: undefined, ...patch });
       const html = el().innerHTML;
@@ -170,22 +170,22 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
     });
 
     it('the article keeps its role and name', () => {
-      create({ mode: 'plain', ariaLabel: 'Monatsstand' });
+      create({ mode: 'plain', ariaLabel: 'Projektstand' });
       const card = el().querySelector('.card') as HTMLElement;
       const attrs = () => [card.getAttribute('role'), card.getAttribute('aria-label')];
       const before = attrs();
       host.card().focusTitle();
       expect(attrs()).toEqual(before);
-      expect(before).toEqual(['article', 'Monatsstand']);
+      expect(before).toEqual(['article', 'Projektstand']);
     });
   });
 
-  describe('3.60 (request 083, finance-intelligence cockpit row 1, AC-11): the untitled card that is the button', () => {
+  describe('3.60: the untitled card that is the button', () => {
     const card = () => el().querySelector('.card') as HTMLElement;
 
     it.each([
       ['clickTarget="card"', 'card' as CardClickTarget],
-      // Without a title, 'heading' renders the card as the button (documented fallback, design D-7).
+      // Without a title, 'heading' renders the card as the button (documented fallback).
       ['clickTarget="heading" without a title', 'heading' as CardClickTarget],
     ])('%s: the role="button" card is focused, named by ariaLabel, nothing activated', (_kind, target) => {
       create({ title: undefined, mode: 'card', ariaLabel: 'Kontingent Belege: 3 von 5' });
@@ -220,9 +220,9 @@ describe('CardComponent — focusTitle() (3.54, request 075)', () => {
   describe('AC-3 / D-3: the ring (SCSS)', () => {
     const css = compile(resolve(__dirname, 'card.component.scss')).css;
 
-    it('is a 2 px primary outline on :focus-visible only, offset 2 px, radius sm (no layout shift)', () => {
+    it('is a 2 px focus outline on:focus-visible only, offset 2 px, badge radius (no layout shift)', () => {
       expect(css).toMatch(
-        /\n\.card__title:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 2px;\s*border-radius: var\(--border-radius-sm\);\s*\}/,
+        /\n\.card__title:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;\s*border-radius: var\(--lc-radius-badge\);\s*\}/,
       );
       expect(css).not.toMatch(/\.card__title:focus[ ,{]/);
     });

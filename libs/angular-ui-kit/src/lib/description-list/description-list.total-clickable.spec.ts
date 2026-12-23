@@ -2,7 +2,7 @@ import { join } from 'path';
 import { compile } from 'sass';
 
 /**
- * Request 068 (3.48, backlog 066-n1, design §3): the rules of a clickable
+ * The rules of a clickable
  * total row are pseudo-element borders, straight from the row's start to its
  * end at the old place, so they no longer bend at the row's rounded corners.
  */
@@ -26,9 +26,9 @@ describe('DescriptionListComponent clickable total row (3.48)', () => {
     expect(body('.lc-dl__row--total.lc-dl__row--clickable::before,\n.lc-dl__row--total.lc-dl__row--clickable::after')).toBe(
       'content: ""; position: absolute; inset-inline: 0; box-sizing: border-box; pointer-events: none;',
     );
-    expect(body('.lc-dl__row--total.lc-dl__row--clickable::before')).toBe('top: -1px; border-top: 1px solid var(--color-field-border);');
+    expect(body('.lc-dl__row--total.lc-dl__row--clickable::before')).toBe('top: -1px; border-top: 1px solid var(--lc-field-line);');
     expect(body('.lc-dl__row--total.lc-dl__row--clickable::after')).toBe(
-      'bottom: -3px; height: 3px; border-block: 1px solid var(--color-field-border);',
+      'bottom: -3px; height: 3px; border-block: 1px solid var(--lc-field-line);',
     );
   });
 

@@ -1,5 +1,3 @@
-@use '../../styles/tokens/colors';
-
 :host {
   display: block;
 }
@@ -12,7 +10,7 @@
     width: 100%;
     border: none;
     border-top-width: 1px;
-    border-top-color: var(--color-border);
+    border-top-color: var(--lc-hairline);
   }
 
   &--horizontal.divider--solid   { border-top-style: solid; }
@@ -39,7 +37,7 @@
       content: '';
       flex: 1;
       border-top-width: 1px;
-      border-top-color: var(--color-border);
+      border-top-color: var(--lc-hairline);
     }
 
     &.divider--solid::before,
@@ -60,7 +58,7 @@
     min-height: 1rem;
     border: none;
     border-left-width: 1px;
-    border-left-color: var(--color-border);
+    border-left-color: var(--lc-hairline);
   }
 
   &--vertical.divider--solid   { border-left-style: solid; }
@@ -79,9 +77,9 @@
   // Label
   // ---------------------------------------------------------------------------
   &__label {
-    font-size: 0.75rem;
+    font-size: var(--lc-font-size-xs);
     font-weight: 500;
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     white-space: nowrap;

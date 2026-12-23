@@ -20,7 +20,7 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
  * - Vertical and horizontal direction
  * - Configurable gap spacing (none, xs, sm, md, lg, xl) — defaults to `md`
  * - Density-aware: when any ancestor sets `data-density="compact|cosy|comfortable"`,
- *   the gap is driven by the `--lc-density-gap-*` tokens, so one attribute
+ *   the gap is driven by the `--lc-gap-*` tokens, so one attribute
  *   on the page root rescales the rhythm of every Stack inside.
  * - Alignment and justification options
  * - Optional wrapping and full-width modes
@@ -35,12 +35,35 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
  * ```
  */
 export class StackComponent {
+  /**
+   * Main axis: `vertical` stacks the children in a column, `horizontal` in a row.
+   * @default 'vertical'
+   */
   direction = input<StackDirection>('vertical');
-  /** Spacing between children. Maps to `--lc-density-gap-*` when an ancestor sets `data-density`. */
+  /**
+   * Spacing between children: the `--lc-gap-*` scale (`none`, `xs` … `xl`; `md` is `--lc-gap`).
+   * @default 'md'
+   */
   gap = input<StackGap>('md');
+  /**
+   * Cross-axis alignment of the children (`align-items`).
+   * @default 'stretch'
+   */
   align = input<StackAlign>('stretch');
+  /**
+   * Main-axis distribution of the children (`justify-content`).
+   * @default 'start'
+   */
   justify = input<StackJustify>('start');
+  /**
+   * Lets a row wrap onto further lines.
+   * @default false
+   */
   wrap = input<boolean>(false);
+  /**
+   * The stack takes the full width of its container.
+   * @default false
+   */
   fullWidth = input<boolean>(false);
 
   @HostBinding('class')

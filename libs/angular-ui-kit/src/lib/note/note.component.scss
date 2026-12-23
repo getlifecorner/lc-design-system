@@ -1,8 +1,5 @@
-// lc-note (3.55, request 076, G-OP11, design D-8): an example note on a card
-// with a large shadow. Theme tokens only; in `lc-hero` the light palette
-// (`lc-hero lc-note` in `_theme-light.scss`) keeps it a white card on every
-// band in both themes. Forced colours: the border and the chip's transparent
-// border become CanvasText and the UA drops the shadow.
+// An example note: a card with a hairline and no shadow. Forced colours: the
+// border and the chip's transparent border become CanvasText.
 
 :host {
   display: block;
@@ -11,39 +8,37 @@
 .lc-note {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
-  padding: var(--spacing-3) var(--spacing-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--lc-note-radius, var(--border-radius-md));
-  background: var(--lc-note-bg, var(--color-surface-raised));
-  box-shadow: var(--lc-note-shadow, var(--elevation-4));
-  color: var(--color-text-primary);
+  gap: var(--lc-space-1);
+  padding: var(--lc-space-3) var(--lc-space-4);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-note-radius, var(--lc-radius-card));
+  background: var(--lc-note-bg, var(--lc-surface));
+  color: var(--lc-ink);
 }
 
-// Half a one-line chip's height as its radius, so a wrapped label stays
-// inside its corners.
+// The chip: a wrapped label stays inside the control radius.
 .lc-note__example {
   align-self: flex-start;
   max-inline-size: 100%;
-  margin-block-end: var(--spacing-1);
-  padding: 0.125rem var(--spacing-2);
+  margin-block-end: var(--lc-space-1);
+  padding: 0.125rem var(--lc-space-2);
   border: 1px solid transparent;
-  border-radius: var(--border-radius-md);
-  background: var(--color-primary-subtle);
-  color: var(--color-on-primary-subtle);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-normal);
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-selected);
+  color: var(--lc-on-selected);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
   overflow-wrap: break-word;
 }
 
 // The same look as a paragraph or as `h2`–`h6` (`headingLevel`).
 .lc-note__title {
   margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.4;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
@@ -52,9 +47,9 @@
 .lc-note__detail,
 .lc-note__body {
   margin: 0;
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;

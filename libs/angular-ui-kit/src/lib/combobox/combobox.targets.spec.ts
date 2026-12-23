@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { ComboboxComponent, type ComboboxOption, type ComboboxSize } from './combobox.component';
 
 /**
- * 3.30 (request 047, regeln rows 5 and 6): the combobox clear button's box,
+ * 3.30: the combobox clear button's box,
  * hit area and tab stop, the 44 px lg input and the frame that focuses the
  * input (design 047 §2–§6, AC-3, AC-4, AC-8, AC-11).
  */
@@ -23,7 +23,7 @@ const MONTHS: ComboboxOption[] = ['Juli', 'August'].map((name, i) => ({ value: `
       [size]="size()"
       [multiple]="multiple()"
       [disabled]="disabled()"
-      [(selectedValue)]="month"
+      [(value)]="month"
     />
   `,
 })
@@ -35,7 +35,7 @@ class Host {
   readonly month = signal<string | null>('2026-07');
 }
 
-describe('lc-combobox 3.30 (request 047)', () => {
+describe('lc-combobox 3.30 targets', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -91,7 +91,7 @@ describe('lc-combobox 3.30 (request 047)', () => {
     it('leaves the chip remove buttons alone (multiple mode)', () => {
       create({ multiple: true, month: null });
       const combobox = fixture.debugElement.children[0].componentInstance as ComboboxComponent;
-      combobox.writeValue([MONTHS[0]]);
+      combobox.value.set([MONTHS[0].value] as never);
       fixture.detectChanges();
       const remove = root().querySelector('lc-chip button') as HTMLButtonElement;
       expect(remove).toBeTruthy();
@@ -149,12 +149,12 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
     expect(clear).toMatch(/width: 1\.5rem;\n\s*height: 1\.5rem;\n\s*margin: -0\.125rem;\n\s*padding: 0\.125rem;/);
     // After the `background` shorthand, which would reset the clip.
     expect(clear).toMatch(/background: transparent;\n\s*background-clip: content-box;/);
-    expect(clear).toContain('border-radius: calc(var(--border-radius-sm) + 0.125rem)');
-    expect(rule('.lc-combobox__clear:hover:not(:disabled)')).toContain('background-color: var(--color-surface-hover)');
+    expect(clear).toContain('border-radius: calc(var(--lc-radius-badge) + 0.125rem)');
+    expect(rule('.lc-combobox__clear:hover:not(:disabled)')).toContain('background-color: var(--lc-hover)');
   });
 
-  it('AC-3: a 2 px primary-500 ring round the 24 px box, Highlight in forced colours', () => {
-    expect(rule('.lc-combobox__clear:focus-visible')).toMatch(/outline: 2px solid var\(--color-primary-500\);\n\s*outline-offset: 0;/);
+  it('AC-3: a 2 px focus ring round the 24 px box, Highlight in forced colours', () => {
+    expect(rule('.lc-combobox__clear:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\);\n\s*outline-offset: 0;/);
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
     expect(forced).toMatch(/\.lc-combobox__clear:focus-visible \{\n\s*outline-color: Highlight;/);
   });
@@ -171,11 +171,12 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
     expect(css).not.toMatch(/lc-combobox--(xs|sm) \.lc-combobox__clear/);
   });
 
-  it('AC-4, AC-11: the lg input is 44 px high inside the 4 px wrapper padding; xs to md keep their heights', () => {
-    expect(rule('.lc-combobox--lg .lc-combobox__input')).toMatch(/height: 2\.75rem;\n\s*margin-block: -0\.25rem;/);
-    expect(rule('.lc-combobox--xs .lc-combobox__input')).toMatch(/height: 1\.5rem;\n\}?$/);
-    expect(rule('.lc-combobox--sm .lc-combobox__input')).toMatch(/height: 1\.75rem;\n\}?$/);
-    expect(rule('.lc-combobox--md .lc-combobox__input')).toMatch(/height: 2rem;\n\}?$/);
-    expect(rule('.lc-combobox__input-wrapper')).toContain('padding: 0.25rem 0.5rem');
+  // 4.0: before, each size had a height of its own (md 42 px beside 36 px fields).
+  it('AC-4, AC-11: the frame is as high as lc-input in every size, and the input fills it', () => {
+    for (const [size, token] of [['xs', '-xs'], ['sm', '-sm'], ['md', ''], ['lg', '-lg']]) {
+      expect(rule(`.lc-combobox--${size}`)).toContain(`--_height: var(--lc-control-height${token});`);
+    }
+    expect(rule('.lc-combobox__input-wrapper')).toMatch(/box-sizing: border-box;\n\s*min-block-size: var\(--_height\);\n\s*padding: 2px var\(--_inset\);/);
+    expect(rule('.lc-combobox__input')).toContain('height: calc(var(--_height) - 6px);');
   });
 });

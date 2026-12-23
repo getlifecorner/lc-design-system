@@ -9,7 +9,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { TableComponent, type ActionClickEvent, type TableAction, type TableColumn } from './table.component';
 
 /**
- * 3.58 (request 079, finance-intelligence quellen-2026-12-08 row 1):
+ * 3.58:
  * `TableAction.loading` passes `lc-button`'s busy state through (spinner,
  * keeps width and focus, no events), `focusAction(rowId, actionKey)` focuses a
  * row's action after the next render, and K-1: in tree mode Enter and Space on
@@ -37,7 +37,7 @@ const upload = (extra: Partial<TableAction> = {}): TableAction => ({
   ...extra,
 });
 
-describe('lc-table — TableAction.loading and focusAction (3.58, request 079)', () => {
+describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
   let fixture: ComponentFixture<TableComponent>;
   let outside: HTMLButtonElement;
   let rowClicks: Record<string, unknown>[];
@@ -94,7 +94,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     outside.remove();
   });
 
-  describe('AC-1: boolean or function of the row', () => {
+  describe('boolean or function of the row', () => {
     it('a function sets loading only on its row and only on that action', async () => {
       await create({
         data: flat,
@@ -133,7 +133,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-2, AC-12: attributes, Tab order, spinner, name', () => {
+  describe('attributes, Tab order, spinner, name', () => {
     beforeEach(() => create({ data: flat, idKey: 'id', actions: [upload({ loading: (row) => busy().has(row['id'] as string) })] }));
 
     it('aria-disabled and aria-busy, no native disabled, focusable, spinner shown', () => {
@@ -164,7 +164,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-3: a loading action emits nothing', () => {
+  describe('a loading action emits nothing', () => {
     const press = (button: HTMLButtonElement) => {
       const events = [key(button, 'Enter'), key(button, ' ')];
       button.click(); // what the browser does after Enter / Space on a button
@@ -212,7 +212,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-4: toggling loading keeps the focus', () => {
+  describe('toggling loading keeps the focus', () => {
     it('same button node, focused throughout; the label returns', async () => {
       await create({ data: flat, idKey: 'id', actions: [upload({ loading: (row) => busy().has(row['id'] as string) })] });
       const button = buttonOf('Ist');
@@ -232,7 +232,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-6: loading + disabled follows lc-button', () => {
+  describe('loading + disabled follows lc-button', () => {
     it('native disabled wins: out of the Tab order, focus() and focusAction do not take it', async () => {
       await create({ data: flat, idKey: 'id', actions: [upload({ loading: true, disabled: (row) => row['id'] === 'plan' })] });
       const button = buttonOf('Plan');
@@ -246,7 +246,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-7: focusAction focuses the named action', () => {
+  describe('focusAction focuses the named action', () => {
     const actions = [{ key: 'details', label: 'Details', hidden: (row: Record<string, unknown>) => row['id'] === 'ist' }, upload()];
 
     it('after the next render, in the row with that idKey value', async () => {
@@ -308,7 +308,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-8: focusAction misses do nothing and do not throw', () => {
+  describe('focusAction misses do nothing and do not throw', () => {
     const hidden = upload({ hidden: (row) => row['id'] === 'ist' });
 
     it.each([
@@ -342,7 +342,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58, request 079)',
     });
   });
 
-  describe('AC-14: defaults render as before', () => {
+  describe('defaults render as before', () => {
     it('an action without loading: lc-button not loading, content projected bare', async () => {
       await create({ data: flat, actions: [upload(), { key: 'r', icon: 'arrow-path', tooltip: 'Refresh' }] });
       const [labelled, iconOnly] = buttonsOf('Plan');

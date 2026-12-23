@@ -20,7 +20,7 @@ export interface BarListItem {
   accent?: BarListAccent;
   /**
    * CSS colour of this bar, for a meaning the area colours don't have, such as
-   * `var(--lc-tone-error)`. Wins over `accent`. Needs 3:1 on the ground.
+   * `var(--lc-tone-danger)`. Wins over `accent`. Needs 3:1 on the ground.
    */
   color?: string;
   /** URL the row links to. Ignored with `selectable`. */

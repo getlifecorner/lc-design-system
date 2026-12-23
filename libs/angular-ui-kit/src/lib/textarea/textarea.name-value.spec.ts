@@ -4,9 +4,8 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TextareaComponent } from './textarea.component';
 
 /**
- * 3.10 (request 008): `name`, `value` as a model, `requiredIndicator` and
- * `requiredAriaLabel` (G-CF1, G-CF3, life-os contact form), and the server-only
- * leading-newline guard (design D4).
+ * `name`, `value` as a model, `requiredIndicator`, and the server-only
+ * leading-newline guard.
  */
 
 /** The text of the compat probe (tools/compat/template/src/app/probe-310.ts). */
@@ -28,7 +27,6 @@ const SERVER_HTML =
         [(value)]="value"
         [required]="required()"
         [requiredIndicator]="requiredIndicator()"
-        [requiredAriaLabel]="requiredAriaLabel()"
         (valueChange)="changes.push($event)"
       />
     </form>
@@ -40,7 +38,6 @@ class ValueHostComponent {
   readonly value = signal('');
   readonly required = signal(false);
   readonly requiredIndicator = signal(true);
-  readonly requiredAriaLabel = signal('required');
   readonly changes: string[] = [];
 }
 
@@ -69,7 +66,7 @@ const typeInto = (fixture: ComponentFixture<unknown>, el: HTMLTextAreaElement, t
   fixture.detectChanges();
 };
 
-describe('textarea.component 3.10: name and value (G-CF1)', () => {
+describe('textarea.component 3.10: name and value', () => {
   let fixture: ComponentFixture<ValueHostComponent>;
   let host: ValueHostComponent;
   const textarea = (): HTMLTextAreaElement => fixture.nativeElement.querySelector('textarea');
@@ -155,7 +152,7 @@ describe('textarea.component 3.10: name and value (G-CF1)', () => {
   });
 });
 
-describe('textarea.component 3.10: requiredIndicator and requiredAriaLabel (G-CF3)', () => {
+describe('textarea.component: requiredIndicator', () => {
   let fixture: ComponentFixture<ValueHostComponent>;
   let host: ValueHostComponent;
   const textarea = (): HTMLTextAreaElement => fixture.nativeElement.querySelector('textarea');
@@ -180,12 +177,9 @@ describe('textarea.component 3.10: requiredIndicator and requiredAriaLabel (G-CF
     expect(textarea().getAttribute('aria-required')).toBe('true');
   });
 
-  it('AC-8: the * stays hidden from AT and unnamed; requiredAriaLabel is not in the DOM', () => {
-    host.requiredAriaLabel.set('Pflichtfeld');
-    fixture.detectChanges();
+  it('the * stays hidden from AT and unnamed; the state comes from required', () => {
     expect(indicator()?.getAttribute('aria-hidden')).toBe('true');
     expect(indicator()?.hasAttribute('aria-label')).toBe(false);
-    expect(fixture.nativeElement.innerHTML).not.toContain('Pflichtfeld');
     expect(textarea().getAttribute('aria-required')).toBe('true');
     // accessible name from <label for>: the label text without aria-hidden content
     const label: HTMLLabelElement = fixture.nativeElement.querySelector('label');
@@ -196,7 +190,7 @@ describe('textarea.component 3.10: requiredIndicator and requiredAriaLabel (G-CF
   });
 });
 
-describe('textarea.component 3.10: forms (AC-3)', () => {
+describe('textarea.component: forms', () => {
   it('ngModel: the model value is shown and readable through value()', async () => {
     const fixture = TestBed.createComponent(NgModelHostComponent);
     fixture.detectChanges();
@@ -233,8 +227,8 @@ describe('textarea.component 3.10: forms (AC-3)', () => {
   });
 });
 
-describe('textarea.component 3.10: unchanged default rendering (AC-9)', () => {
-  it('keeps the 3.9 attribute set on the default textarea', () => {
+describe('textarea.component: default rendering', () => {
+  it('keeps the attribute set on the default textarea', () => {
     const fixture = TestBed.createComponent(TextareaComponent);
     fixture.componentRef.setInput('label', 'Notiz');
     fixture.detectChanges();
@@ -247,15 +241,15 @@ describe('textarea.component 3.10: unchanged default rendering (AC-9)', () => {
     expect(fixture.nativeElement.querySelector('.lc-textarea-required-indicator')).toBeNull();
   });
 
-  it('valueChange stays subscribable as a class property; setInput(value) does not emit, writeValue once per change', () => {
+  it('value stays a subscribable model; setInput(value) does not emit, a set value once per change', () => {
     const fixture = TestBed.createComponent(TextareaComponent);
     const changes: string[] = [];
-    fixture.componentInstance.valueChange.subscribe((v) => changes.push(v));
+    fixture.componentInstance.value.subscribe((v) => changes.push(v));
     fixture.componentRef.setInput('value', 'Vorgabe');
     fixture.detectChanges();
     expect(changes).toEqual([]);
-    fixture.componentInstance.writeValue('x');
-    fixture.componentInstance.writeValue('x');
+    fixture.componentInstance.value.set('x');
+    fixture.componentInstance.value.set('x');
     expect(changes).toEqual(['x']);
   });
 });

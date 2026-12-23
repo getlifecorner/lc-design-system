@@ -7,7 +7,7 @@ import { compile } from 'sass';
 import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component';
 
 /**
- * Request 068 (design §2, §3A, §6, §9): usm-x rows 53–59 and 68 on `lc-menu`:
+ * Request 068 (design §2, §3A, §6, §9): on `lc-menu`:
  * the overlay `anchor`, `maxHeight`, `loading`, `ariaLabel`, item `tooltip`,
  * `disabledReason`, `emphasis`, `swatch`, dividers inside a section and
  * `preventDefault` on every handled key.
@@ -26,7 +26,7 @@ const ITEMS: MenuItem[] = [
     ],
   },
   { id: 'hell', label: 'Hell', type: 'radio', radioGroup: 'theme', checked: true, swatch: ['#ffffff', '#111827'] },
-  { id: 'blau', label: 'Blau', swatch: 'var(--color-primary)', tooltip: 'Im Formular öffnen' },
+  { id: 'blau', label: 'Blau', swatch: 'var(--lc-mark)', tooltip: 'Im Formular öffnen' },
 ];
 
 @Component({
@@ -196,7 +196,7 @@ describe('MenuComponent 3.48 (request 068)', () => {
       expect(open1.classList.contains('lc-menu__item--emphasis')).toBe(true);
       expect(Array.from(open1.attributes).map((a) => a.name)).not.toContain('aria-current');
       const css = compile(resolve(__dirname, 'menu.component.scss')).css.replace(/\s+/g, ' ');
-      expect(css).toContain('.lc-menu__item--emphasis .lc-menu__item-label { font-weight: var(--font-weight-bold); }');
+      expect(css).toContain('.lc-menu__item--emphasis .lc-menu__item-label { font-weight: var(--lc-font-weight-bold); }');
     });
   });
 
@@ -258,7 +258,7 @@ describe('MenuComponent 3.48 (request 068)', () => {
       expect(swatch.nextElementSibling?.classList.contains('lc-menu__item-content')).toBe(true);
       expect(swatch.style.background).toContain('linear-gradient(90deg');
       const blau = item('Blau').querySelector('.lc-menu__item-swatch') as HTMLElement;
-      expect(blau.getAttribute('style')).toContain('var(--color-primary)');
+      expect(blau.getAttribute('style')).toContain('var(--lc-mark)');
       expect(item('Öffnen').querySelector('.lc-menu__item-swatch')).toBeNull();
     });
   });

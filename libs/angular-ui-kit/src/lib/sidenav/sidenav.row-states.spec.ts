@@ -73,7 +73,7 @@ const LINK = (id: string, extra: Partial<NavigationItem> = {}): NavigationItem =
   ...extra,
 });
 
-/** Request 064 (3.44): usm-x row 14 (AC-3…7) and backlog 064-n2 (AC-32). */
+/** Request 064 (3.44): (AC-3…7) and backlog 064-n2 (AC-32). */
 describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -328,14 +328,14 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
     });
 
     it('brandSubtitle joins the link name; brandLetter sets the tile', () => {
-      host.brandName.set('USM X');
+      host.brandName.set('Sample Co');
       host.brandSubtitle.set('Customizing');
       host.brandLetter.set('X');
       set([LINK('Klassen')]);
       const brand = el().querySelector('a.lc-sidenav__brand') as HTMLElement;
-      expect(name(brand)).toBe('USM X Customizing');
+      expect(name(brand)).toBe('Sample Co Customizing');
       expect(brand.querySelector('.lc-sidenav__brand-tile')?.textContent?.trim()).toBe('X');
-      expect(brand.querySelector('.lc-sidenav__brand-name--one-line')?.textContent).toBe('USM X');
+      expect(brand.querySelector('.lc-sidenav__brand-name--one-line')?.textContent).toBe('Sample Co');
     });
   });
 

@@ -60,7 +60,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-container [size]="size" [noPadding]="noPadding">
-      <div style="background: var(--color-surface-secondary); padding: 24px; border-radius: 8px; border: 1px dashed var(--color-border-strong);">Content inside a <strong>{{size}}</strong> container</div>
+      <div style="background: var(--lc-sunken); padding: 24px; border-radius: 8px; border: 1px dashed var(--lc-field-line);">Content inside a <strong>{{size}}</strong> container</div>
     </lc-container>`,
   }),
 };
@@ -69,24 +69,24 @@ export const AllSizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 12px; background: var(--color-neutral-50); padding: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 12px; background: var(--lc-sunken); padding: 16px;">
         <lc-container size="sm">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">sm — max-width: 640px</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">sm — max-width: 640px</div>
         </lc-container>
         <lc-container size="md">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">md — max-width: 768px</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">md — max-width: 768px</div>
         </lc-container>
         <lc-container size="lg">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">lg — max-width: 1024px (default)</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">lg — max-width: 1024px (default)</div>
         </lc-container>
         <lc-container size="xl">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">xl — max-width: 1280px</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">xl — max-width: 1280px</div>
         </lc-container>
         <lc-container size="xxl">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">xxl — max-width: 1536px (--lc-content-max-width)</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">xxl — max-width: 1536px (--lc-content-max-width)</div>
         </lc-container>
         <lc-container size="full">
-          <div style="background: var(--color-surface-secondary); padding: 12px; border-radius: 6px; border: 1px dashed var(--color-border-strong); font-size: 13px;">full — 100% width</div>
+          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">full — 100% width</div>
         </lc-container>
       </div>`,
   }),
@@ -98,7 +98,7 @@ export const NoPadding: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-container [size]="size" [noPadding]="noPadding">
-      <div style="background: var(--color-surface-secondary); padding: 24px; border: 1px dashed var(--color-border-strong);">This container has no horizontal padding — content extends to the edges.</div>
+      <div style="background: var(--lc-sunken); padding: 24px; border: 1px dashed var(--lc-field-line);">This container has no horizontal padding — content extends to the edges.</div>
     </lc-container>`,
   }),
 };
@@ -107,21 +107,21 @@ export const PageLayout: Story = {
   name: 'Page Layout (Composition)',
   render: () => ({
     template: `
-      <div style="background: var(--color-surface-sunken); padding: 24px 0;">
+      <div style="background: var(--lc-sunken); padding: 24px 0;">
         <lc-container size="lg">
           <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Project Dashboard</h2>
-          <p style="margin: 0 0 16px; color: var(--color-text-secondary); font-size: 14px;">Overview of your project metrics and recent activity.</p>
+          <p style="margin: 0 0 16px; color: var(--lc-ink-2); font-size: 14px;">Overview of your project metrics and recent activity.</p>
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: var(--elevation-1);">
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Tasks</div>
+            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Tasks</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">42</div>
             </div>
-            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: var(--elevation-1);">
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Completed</div>
+            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Completed</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">28</div>
             </div>
-            <div style="background: var(--color-surface); padding: 20px; border-radius: 8px; box-shadow: var(--elevation-1);">
-              <div style="font-size: 12px; color: var(--color-text-secondary);">Team</div>
+            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
+              <div style="font-size: 12px; color: var(--lc-ink-2);">Team</div>
               <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">7</div>
             </div>
           </div>

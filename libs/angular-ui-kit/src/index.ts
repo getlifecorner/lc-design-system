@@ -5,18 +5,17 @@
  * `@lifecorner/angular-ui-kit` re-exports every public secondary entry
  * (`@lifecorner/angular-ui-kit/<entry>`, one per folder of `src/lib/`). Import
  * from the secondary entries to keep unused parts out of an app and to let lazy
- * routes take kit parts with them (since 3.5); this entry keeps working
- * unchanged.
+ * routes take kit parts with them.
  *
- * To use global styles, import in your Angular application's styles.scss:
- * @import '@lifecorner/angular-ui-kit/styles/index.scss';
+ * The global styles, once in the app's global stylesheet:
+ * @use '@lifecorner/angular-ui-kit/styles';
  */
 
 // ============================================================================
-// Design Tokens
+// Shared types
 // ============================================================================
-// Import all generated token constants (colors, spacing, typography, etc.)
-export * from '@lifecorner/angular-ui-kit/tokens';
+// The words for a meaning (`tone`)
+export * from '@lifecorner/angular-ui-kit/tone';
 
 // ============================================================================
 // Theme System
@@ -111,9 +110,6 @@ export * from '@lifecorner/angular-ui-kit/progress-bar';
 
 // Divider Component
 export * from '@lifecorner/angular-ui-kit/divider';
-
-// Disclosure Component (since 3.59): native details/summary, no JavaScript
-export * from '@lifecorner/angular-ui-kit/disclosure';
 
 // Search Input Component
 export * from '@lifecorner/angular-ui-kit/search-input';
@@ -272,9 +268,6 @@ export * from '@lifecorner/angular-ui-kit/slider';
 // Number Input Component
 export * from '@lifecorner/angular-ui-kit/number-input';
 
-// Callout Component
-export * from '@lifecorner/angular-ui-kit/callout';
-
 // Next Step Card Component
 export * from '@lifecorner/angular-ui-kit/next-step-card';
 
@@ -322,9 +315,6 @@ export * from '@lifecorner/angular-ui-kit/area-chart';
 
 // Heatmap Component
 export * from '@lifecorner/angular-ui-kit/heatmap';
-
-// Pie Chart Component
-export * from '@lifecorner/angular-ui-kit/pie-chart';
 
 // Radar Chart Component
 export * from '@lifecorner/angular-ui-kit/radar-chart';

@@ -18,8 +18,7 @@ export const DEFAULT_AVATAR_STATUS_LABELS: Readonly<AvatarStatusLabels> = {
 };
 
 /**
- * How the browser loads the image (since 3.11.2). The same union as
- * `CharacterLoading`, kept separate because entries don't import each other.
+ * How the browser loads the image (since 3.11.2).
  * - `eager`: no attribute, the browser default.
  * - `lazy`: `loading="lazy"`, for an avatar below the fold.
  */
@@ -30,7 +29,7 @@ const AVATAR_PX: Readonly<Record<AvatarSize, number>> = { xs: 24, sm: 32, md: 40
 
 /**
  * Background of the initials. `default` is the neutral kit avatar; `member-1`
- * … `member-6` are the member colours (`--color-member-1` … `-6`: teal, rust,
+ * … `member-6` are the member colours (`--lc-member-1` … `-6`: teal, rust,
  * violet, sage, berry, slate) with white initials, each at least 4.5:1.
  * Assign them per person in a stable order (e.g. join order) and always show
  * the name or initials beside the colour — colour is never the only cue.
@@ -47,8 +46,8 @@ export type AvatarColor =
 /**
  * What `lc-avatar` shows with no image and no name (since 3.15).
  * - `initials`: "?"
- * - `person`: a person symbol on a neutral disc (`--color-neutral-300`, glyph
- *   `--color-neutral-700`; `color` is ignored while it shows)
+ * - `person`: a person symbol on a neutral disc (`--lc-hairline`, glyph
+ * `--lc-ink-2`; `color` is ignored while it shows)
  */
 export type AvatarFallback = 'initials' | 'person';
 
@@ -101,12 +100,6 @@ export function avatarInitials(name: string | undefined): string {
 }
 
 /**
- * Kit-internal name of {@link avatarInitials}.
- * @deprecated Since 3.45: use `avatarInitials`.
- */
-export const ɵavatarInitials = avatarInitials;
-
-/**
  * Avatar component for circular user representation.
  *
  * Features:
@@ -137,13 +130,22 @@ export const ɵavatarInitials = avatarInitials;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarComponent {
-  /** Image source URL */
+  /**
+   * Image source URL
+   * @default undefined
+   */
   src = input<string>();
 
-  /** Alt text for the image */
+  /**
+   * Alt text for the image
+   * @default undefined
+   */
   alt = input<string>();
 
-  /** Full name for generating initials */
+  /**
+   * Full name for generating initials
+   * @default undefined
+   */
   name = input<string>();
 
   /**
@@ -189,8 +191,8 @@ export class AvatarComponent {
    * colours (since 3.45) set `--lc-avatar-bg` and `--lc-avatar-color` on the
    * avatar or an ancestor; they replace the disc and initials colour of any
    * `color` (not of the `person` fallback). Defaults: neutral
-   * `--color-surface-hover` / `--color-text-secondary`, member
-   * `--color-member-N` / `--color-on-member`. Pick a pair at 4.5:1 or more.
+   * `--lc-hover` / `--lc-ink-2`, member
+   * `--lc-member-N` / `--lc-on-member`. Pick a pair at 4.5:1 or more.
    * @default 'default'
    */
   color = input<AvatarColor>('default');
@@ -198,8 +200,10 @@ export class AvatarComponent {
   /**
    * Draw a ring in the page colour around the avatar (3 px; 2 px for `xs` and
    * `sm`), so stacked or overlapping avatars stay apart. The ring colour is
-   * `--lc-avatar-ring-color` (default `--color-background`); set it to the
+   * `--lc-avatar-ring-color` (default `--lc-sheet`); set it to the
    * surface the avatar sits on.
+   
+   * @default false
    */
   ring = input<boolean>(false);
 
@@ -207,6 +211,8 @@ export class AvatarComponent {
    * Hide the avatar from assistive technology (no `img` role, no label), for
    * avatars inside a control that has its own accessible name — e.g. a menu
    * button labelled "Menu for Ben Ito".
+   
+   * @default false
    */
   decorative = input<boolean>(false);
 

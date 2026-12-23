@@ -1,7 +1,9 @@
 import { Injectable, PLATFORM_ID, inject, signal, Signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
+/** What a toast means. */
+export type ToastTone = Extract<Tone, 'success' | 'warning' | 'danger' | 'info'>;
 export type ToastPosition =
   | 'top-left'
   | 'top-center'
@@ -17,7 +19,12 @@ export interface ToastAction {
 
 export interface ToastConfig {
   message: string;
-  variant?: ToastVariant;
+  /**
+   * What the toast means: its colour, its icon, and whether a screen reader is
+   * interrupted (`danger` and `warning`).
+   * @default 'info'
+   */
+  tone?: ToastTone;
   /**
    * Where the toast shows. Since 4.0 at the bottom centre, where it covers
    * neither the page's title nor the buttons beside it (before: `'top-right'`).
@@ -49,7 +56,7 @@ export interface Toast extends Required<Omit<ToastConfig, 'action'>> {
  * showSuccess() {
  *   this.toastService.show({
  *     message: 'Changes saved successfully!',
- *     variant: 'success',
+ *     tone: 'success',
  *     duration: 3000
  *   });
  * }
@@ -86,7 +93,7 @@ export class ToastService {
     const toast: Toast = {
       id: this.generateId(),
       message: config.message,
-      variant: config.variant || 'info',
+      tone: config.tone || 'info',
       position: config.position || 'bottom-center',
       duration: config.duration !== undefined ? config.duration : 3000,
       showCloseButton: config.showCloseButton !== undefined ? config.showCloseButton : true,

@@ -5,10 +5,10 @@ import { AvatarComponent, type AvatarShape, type AvatarSize } from './avatar.com
 import { AvatarGroupComponent } from '../avatar-group/avatar-group.component';
 
 /**
- * Request 068 (3.48, design §2, §3, §5): `lc-avatar` `shape="square"`
- * (usm-x row 65) and `AvatarGroupItem.bg` / `fg` (usm-x row 66).
+ * (3.48): `lc-avatar` `shape="square"`
+ * and `AvatarGroupItem.bg` / `fg`.
  */
-describe('lc-avatar shape (3.48, usm-x row 65)', () => {
+describe('lc-avatar shape (3.48)', () => {
   const render = (inputs: Record<string, unknown>) => {
     TestBed.configureTestingModule({ imports: [AvatarComponent] });
     const fixture = TestBed.createComponent(AvatarComponent);
@@ -52,7 +52,7 @@ describe('lc-avatar shape (3.48, usm-x row 65)', () => {
   });
 });
 
-describe('AvatarGroupItem bg / fg (3.48, usm-x row 66)', () => {
+describe('AvatarGroupItem bg / fg (3.48)', () => {
   const render = (avatars: unknown[]) => {
     TestBed.configureTestingModule({ imports: [AvatarGroupComponent] });
     const fixture = TestBed.createComponent(AvatarGroupComponent);

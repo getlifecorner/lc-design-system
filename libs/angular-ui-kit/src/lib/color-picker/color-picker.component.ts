@@ -3,13 +3,17 @@ import {
   Component,
   ElementRef,
   input,
+  model,
   output,
   computed,
-  signal,
-  forwardRef,
+  inject,
+  viewChild,
   viewChildren,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+
+const DEFAULT_COLOR = '#3b82f6';
 
 const DEFAULT_SWATCHES = [
   '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6',
@@ -21,16 +25,11 @@ const DEFAULT_SWATCHES = [
 @Component({
   selector: 'lc-color-picker',
   standalone: true,
+  imports: [FieldErrorComponent],
   templateUrl: './color-picker.component.html',
   styleUrls: ['./color-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ColorPickerComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
 /**
  * Color picker component for selecting colors from swatches or custom input.
@@ -40,14 +39,15 @@ const DEFAULT_SWATCHES = [
  * - Native browser color picker integration
  * - Hex color text input with validation
  * - Disabled state support
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
- * <lc-color-picker label="Brand Color" [showInput]="true" />
+ * <lc-color-picker label="Brand Color" [showInput]="true" [(value)]="color" />
  * ```
  */
-export class ColorPickerComponent implements ControlValueAccessor {
+export class ColorPickerComponent implements FormValueControl<string> {
   private static nextId = 0;
 
   /** Label text */
@@ -71,20 +71,56 @@ export class ColorPickerComponent implements ControlValueAccessor {
   /** Accessible name of the swatch group (after `label` and a dash when set). */
   swatchesAriaLabel = input('Color swatches');
 
-  /** Emits the selected color hex value */
-  colorChange = output<string>();
+  /**
+   * The colour as `#rrggbb`, two-way (since 4.0): `[(value)]="color"`. Emits
+   * `valueChange` when the user picks or types a colour; a value written by the
+   * page or a form does not emit.
+   * @default '#3b82f6'
+   */
+  readonly value = model<string>(DEFAULT_COLOR);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /** Per-instance id wiring the label to the native colour input. */
   readonly inputId = `lc-color-picker-${++ColorPickerComponent.nextId}`;
 
-  protected value = signal('#3b82f6');
+  protected readonly errorId = `${this.inputId}-error`;
 
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /** The colour in use; a form writes `null` for an empty field. */
+  protected readonly current = computed(() => this.value() ?? DEFAULT_COLOR);
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly nativeInput = viewChild<ElementRef<HTMLInputElement>>('nativeInput');
   private readonly swatchButtons = viewChildren<ElementRef<HTMLButtonElement>>('swatchBtn');
 
   /**
@@ -92,29 +128,25 @@ export class ColorPickerComponent implements ControlValueAccessor {
    * selected one, or the first when the current colour is not in the palette.
    */
   protected readonly focusableSwatchIndex = computed(() => {
-    const index = this.swatches().indexOf(this.value());
+    const index = this.swatches().indexOf(this.current());
     return index >= 0 ? index : 0;
   });
 
   protected pickerClasses = computed(() => {
     const classes = ['color-picker'];
-    if (this.isDisabled()) classes.push('color-picker--disabled');
+    if (this.disabled()) classes.push('color-picker--disabled');
+    if (this.formError().shown) classes.push('color-picker--error');
     return classes.join(' ');
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (val: string) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
   protected selectSwatch(color: string): void {
-    if (this.isDisabled()) return;
-    this.setValue(color);
+    if (this.disabled()) return;
+    this.value.set(color);
   }
 
   /** Arrow keys / Home / End move selection (and focus) through the palette like a radiogroup. */
   protected onSwatchKeydown(event: KeyboardEvent, index: number): void {
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     const count = this.swatches().length;
     let next: number;
     switch (event.key) {
@@ -142,7 +174,7 @@ export class ColorPickerComponent implements ControlValueAccessor {
 
   protected onNativeInput(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.setValue(target.value);
+    this.value.set(target.value);
   }
 
   protected onHexInput(event: Event): void {
@@ -150,34 +182,21 @@ export class ColorPickerComponent implements ControlValueAccessor {
     let val = target.value.trim();
     if (!val.startsWith('#')) val = '#' + val;
     if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-      this.setValue(val);
+      this.value.set(val);
     }
   }
 
-  protected onBlur(): void {
-    this.onTouched();
+  /** Marks the control touched once the focus leaves the picker (not when it moves between its parts). */
+  protected onBlur(event: FocusEvent): void {
+    if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
-  private setValue(color: string): void {
-    this.value.set(color);
-    this.colorChange.emit(color);
-    this.onChange(color);
-  }
-
-  // ControlValueAccessor
-  writeValue(val: string): void {
-    this.value.set(val ?? '#3b82f6');
-  }
-
-  registerOnChange(fn: (val: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.nativeInput()?.nativeElement.focus(options);
   }
 }

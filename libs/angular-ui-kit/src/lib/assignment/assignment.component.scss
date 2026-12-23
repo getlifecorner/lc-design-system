@@ -16,7 +16,7 @@
 }
 
 .lc-assignment {
-  --_field: max(44px, var(--size-interactive-md-height));
+  --_field: max(44px, var(--lc-control-height));
   --_item: 44px;
   --_item-sample: 44px;
   --_pool-top: var(--lc-assignment-pool-top, calc(var(--_lc-app-shell-header, 0px) + 8px));
@@ -24,20 +24,20 @@
 
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-md, var(--spacing-4));
+  gap: var(--lc-gap);
   min-inline-size: 0;
-  color: var(--color-text-primary);
-  font-family: var(--font-family-sans);
+  color: var(--lc-ink);
+  font-family: var(--lc-font-sans);
   isolation: isolate;
 }
 
 .lc-assignment--lg {
-  --_field: max(44px, var(--size-interactive-lg-height));
+  --_field: max(44px, var(--lc-control-height-lg));
 }
 
 .lc-assignment__heading {
-  font-size: var(--typography-font-size-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.5rem;
   overflow-wrap: anywhere;
 }
@@ -47,16 +47,16 @@
 .lc-assignment__pool {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
   min-inline-size: 0;
-  padding-block-end: var(--lc-density-padding-sm, var(--spacing-3));
-  background-color: var(--color-surface);
-  border-block-end: 1px solid var(--color-border);
+  padding-block-end: var(--lc-card-padding-sm);
+  background-color: var(--lc-surface);
+  border-block-end: 1px solid var(--lc-hairline);
 }
 
 // An item dragged out of a slot can be dropped here, which empties the slot. An outline moves no box.
 .lc-assignment__pool--target {
-  outline: 2px dashed var(--color-primary-500);
+  outline: 2px dashed var(--lc-focus);
   outline-offset: 4px;
 }
 
@@ -66,9 +66,9 @@
 
 .lc-assignment__hint {
   display: grid;
-  margin-block-start: calc(-1 * var(--lc-density-gap-sm, var(--spacing-2)));
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  margin-block-start: calc(-1 * var(--lc-gap-sm));
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
 
   > span {
@@ -90,10 +90,10 @@
 .lc-assignment__search-icon {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: var(--spacing-3);
+  inset-inline-start: var(--lc-space-3);
   display: flex;
   align-items: center;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   pointer-events: none;
 }
 
@@ -103,23 +103,23 @@
   inline-size: 100%;
   block-size: var(--_field);
   padding-block: 0;
-  padding-inline: 2.25rem var(--spacing-3);
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-2);
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-md);
+  padding-inline: 2.25rem var(--lc-space-3);
+  color: var(--lc-ink);
+  background-color: var(--lc-field);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-font-size-sm);
 
   &::placeholder {
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-3);
     opacity: 1;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 0;
-    border-color: var(--color-primary-500);
+    border-color: var(--lc-mark);
   }
 }
 
@@ -127,7 +127,7 @@
 .lc-assignment__items {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
   min-block-size: min(3.5rem, 100%);
   margin: -4px;
   padding: 4px;
@@ -143,9 +143,9 @@
 }
 
 .lc-assignment__none {
-  padding-block: var(--spacing-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  padding-block: var(--lc-space-3);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
 }
 
@@ -153,15 +153,15 @@
 .lc-assignment__ghost {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--_item, 2.5rem);
   padding: 3px 12px;
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-2);
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-sm);
+  color: var(--lc-ink);
+  background-color: var(--lc-field);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-badge);
   font: inherit;
   text-align: start;
 }
@@ -174,7 +174,7 @@
   -webkit-touch-callout: none;
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   @include mix.focus-ring;
@@ -187,9 +187,9 @@
 // 2 px of edge without moving the text: 1 px border and 1 px inside it.
 .lc-assignment__item--picked,
 .lc-assignment__item--picked:hover {
-  background-color: var(--color-primary-subtle);
-  border-color: var(--color-primary-500);
-  box-shadow: inset 0 0 0 1px var(--color-primary-500);
+  background-color: var(--lc-selected);
+  border-color: var(--lc-mark);
+  box-shadow: inset 0 0 0 1px var(--lc-mark);
 }
 
 .lc-assignment__item--dragged,
@@ -204,11 +204,11 @@
   align-items: center;
   justify-content: center;
   inline-size: 16px;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
 }
 
 .lc-assignment__item--picked .lc-assignment__mark {
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 }
 
 .lc-assignment__grip {
@@ -223,7 +223,7 @@
 
 .lc-assignment__label {
   display: block;
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -232,8 +232,8 @@
 .lc-assignment__sample {
   display: block;
   overflow: hidden;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
+  color: var(--lc-ink-3);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -241,8 +241,8 @@
 
 .lc-assignment__count {
   flex: none;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1rem;
 }
@@ -254,9 +254,9 @@
   left: 0;
   inline-size: max-content;
   max-inline-size: 20rem;
-  font-family: var(--font-family-sans);
-  border-color: var(--color-primary-500);
-  box-shadow: var(--elevation-3);
+  font-family: var(--lc-font-sans);
+  border-color: var(--lc-mark);
+  box-shadow: var(--lc-shadow-float);
   pointer-events: none;
 }
 
@@ -269,7 +269,7 @@
 .lc-assignment__slots {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--spacing-2);
+  column-gap: var(--lc-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -283,13 +283,13 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  row-gap: var(--spacing-2);
+  row-gap: var(--lc-space-2);
   align-items: start;
   margin: 0;
-  padding-block: var(--lc-density-padding-md, var(--spacing-4));
+  padding-block: var(--lc-card-padding);
 
   & + & {
-    border-block-start: 1px solid var(--color-border);
+    border-block-start: 1px solid var(--lc-hairline);
   }
 }
 
@@ -301,20 +301,20 @@
 }
 
 .lc-assignment__slot-label {
-  font-size: var(--typography-font-size-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.5rem;
 }
 
 .lc-assignment__required {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
 }
 
 .lc-assignment__description {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
 }
 
@@ -336,20 +336,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
   box-sizing: border-box;
   block-size: var(--_field);
-  padding: 0 var(--spacing-3);
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  padding: 0 var(--lc-space-3);
+  border-radius: var(--lc-radius-control);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.25rem;
 }
 
 .lc-assignment__target {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-primary-500);
+  color: var(--lc-ink);
+  background-color: var(--lc-surface);
+  border: 2px solid var(--lc-mark);
   font-family: inherit;
   cursor: pointer;
   touch-action: manipulation;
@@ -361,13 +361,13 @@
 .lc-assignment__target:hover,
 .lc-assignment__target--over {
   // The tint is translucent in the dark theme, and the select lies underneath.
-  background-image: linear-gradient(var(--color-primary-subtle), var(--color-primary-subtle));
+  background-image: linear-gradient(var(--lc-selected), var(--lc-selected));
 }
 
 .lc-assignment__blocked {
-  color: var(--color-text-tertiary);
-  background-color: var(--color-surface-2);
-  border: 1px dashed var(--color-field-border);
+  color: var(--lc-ink-3);
+  background-color: var(--lc-field);
+  border: 1px dashed var(--lc-field-line);
   cursor: not-allowed;
 }
 
@@ -421,7 +421,7 @@
     justify-content: center;
     inline-size: 2.25rem;
     block-size: var(--_field);
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
     cursor: grab;
   }
 
@@ -459,14 +459,14 @@
 
 @media (max-width: 1023.98px) {
   .lc-assignment__entry {
-    max-inline-size: clamp(8rem, 50% - var(--lc-density-gap-sm, var(--spacing-2)) / 2, 14rem);
+    max-inline-size: clamp(8rem, 50% - var(--lc-gap-sm) / 2, 14rem);
   }
 
   // The sm field is 44 px high here, so its × takes the md rules of lc-select: taps on 44 × 44 px.
   :host ::ng-deep .lc-assignment--sm .lc-select--sm {
     &:has(.lc-select__clear) {
       padding-right: calc(
-        var(--spacing-3) + 1.25rem + var(--spacing-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
+        var(--lc-space-3) + 1.25rem + var(--lc-space-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
           max(0px, (44px - 1.5rem) / 2)
       );
     }
@@ -487,19 +487,19 @@
 
 @media (min-width: 1024px) {
   .lc-assignment {
-    --_field: var(--size-interactive-md-height);
+    --_field: var(--lc-control-height);
     --_item: 2.5rem;
     --_item-sample: 3.25rem;
   }
 
   .lc-assignment--sm {
-    --_field: var(--size-interactive-sm-height);
+    --_field: var(--lc-control-height-sm);
     --_item: 2rem;
     --_item-sample: 2.75rem;
   }
 
   .lc-assignment--lg {
-    --_field: var(--size-interactive-lg-height);
+    --_field: var(--lc-control-height-lg);
     --_item: 3rem;
     --_item-sample: 3.75rem;
   }
@@ -512,7 +512,7 @@
     .lc-assignment {
       display: grid;
       grid-template-columns: var(--lc-assignment-pool-width, clamp(15rem, 28%, 20rem)) minmax(0, 1fr);
-      gap: var(--lc-density-gap-lg, var(--spacing-6));
+      gap: var(--lc-gap-lg);
       align-items: start;
     }
 
@@ -523,7 +523,7 @@
 
     .lc-assignment__items {
       flex-flow: column nowrap;
-      gap: var(--lc-density-gap-xs, var(--spacing-1));
+      gap: var(--lc-gap-xs);
     }
 
     .lc-assignment__entry {
@@ -533,7 +533,7 @@
 
     .lc-assignment__slots {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      column-gap: var(--spacing-3);
+      column-gap: var(--lc-space-3);
     }
 
     .lc-assignment__slots--action {
@@ -541,7 +541,7 @@
     }
 
     .lc-assignment__slot {
-      padding-block: var(--lc-density-padding-sm, var(--spacing-3));
+      padding-block: var(--lc-card-padding-sm);
     }
 
     .lc-assignment__slot-text {

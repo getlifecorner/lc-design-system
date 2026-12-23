@@ -1,6 +1,6 @@
 # LifeCorner Design System
 
-`@lifecorner/angular-ui-kit`: about 110 standalone Angular components, built with Angular 22 for apps on Angular 21 and 22 (peer range `^21.0.0 || ^22.0.0`), styled with SCSS and design tokens. The docs (Storybook), an MCP endpoint (`/mcp`) and a demo app (`/demo/`) run at `design.lifecorner.de`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
+`@lifecorner/angular-ui-kit`: more than 100 standalone Angular components, built with Angular 22 for apps on Angular 22 (peer range `^22.0.0`; apps on Angular 21 stay on 3.x), styled with SCSS and CSS custom properties. The docs (Storybook), an MCP endpoint (`/mcp`) and a demo app (`/demo/`) run at `design.lifecorner.de`. Consuming projects such as life-os (the LifeCorner app and website) report what they miss as **gaps** with IDs from their UX concepts (G-13, LK-7, SI-8). The kit closes a gap; a consumer never rebuilds it locally.
 
 Everything in this repository is written in English: code, docs, commits, changelog and the request documents.
 
@@ -10,12 +10,12 @@ Everything in this repository is written in English: code, docs, commits, change
 |---|---|
 | Unit tests (Jest) | `npx nx run angular-ui-kit:test` (one file: `--testFile=hero.component.spec.ts`) |
 | Lint | `npx nx run angular-ui-kit:lint` |
-| Build the library | `npx nx run angular-ui-kit:build` (production; runs `build:tokens` first) → `dist/libs/angular-ui-kit` |
+| Build the library | `npx nx run angular-ui-kit:build` (production) → `dist/libs/angular-ui-kit` |
 | Storybook | `npx nx run angular-ui-kit:storybook` (port 4400) · static: `npx nx run angular-ui-kit:build-storybook` → `dist/storybook/angular-ui-kit` |
 | Story screenshots and measurements | `node tools/agents/story-shots.mjs --list=<filter>` · `--stories=<id>[,…] [--widths=360,1024,1280] [--themes=light,dark] [--full] [--measure='<JS>'] [--out=<dir>]` (after the static Storybook build) |
 | Tool tests (MCP manifest extractor) | `npm run test:tools` |
-| Consumer check on Angular 21 and 22 (AOT, strictTemplates, prerender) | `node tools/compat/check-angular-majors.mjs [--only=22]` (after the library build; several minutes, needs the network) |
-| Design tokens | `npm run build:tokens` (`libs/angular-ui-kit/tokens.json` → `src/styles/tokens/`, `src/lib/tokens/`) |
+| Consumer check on Angular 22.0 and the newest 22 (AOT, strictTemplates, prerender) | `node tools/compat/check-angular-majors.mjs [--only=22]` (after the library build; several minutes, needs the network) |
+| Migration to a new major | `npm run test:tools` · by hand on a project: `node libs/angular-ui-kit/schematics/v4/cli.js <dir>` (what `ng update` runs) |
 | Demo app | `npx nx run demo:build` (links the built library, prerenders under `/demo/` → `dist/demo`) · dev server: `npx nx run demo:serve` (port 4300) |
 | Demo guard | `npx nx run demo:guard` (after build-storybook and `node tools/generate-components-manifest.mjs`: coverage, selectors, docs links, imports, styles, prerendered pages) |
 | Demo screenshots and measurements | `node tools/agents/story-shots.mjs --demo [--routes=/,/overview,…] [--langs=en,de] [--net] [--axe] [--measure=…]` (after the demo build) |
@@ -26,7 +26,8 @@ Use the `npx nx run angular-ui-kit:<target>` form: the project settings allow ex
 
 - `libs/angular-ui-kit/src/lib/<component>/`: `<name>.component.{ts,html,scss,spec.ts}`, `<name>.stories.ts`, and an `index.ts` that is the folder's public API. The theme service is in `lib/theme/`, and internal helpers are in `lib/internal/{overlay,chart,url}/`.
 - **Entry points (since 3.5):** each folder is a secondary entry `@lifecorner/angular-ui-kit/<folder>` through a one-line stub `libs/angular-ui-kit/<folder>/ng-package.json`. Imports across folders use the package path, never a relative path; a relative path fails the build with TS6059. `src/index.ts` (the primary entry) only re-exports the public entries. A new folder therefore needs a stub, an `index.ts` and a line in `src/index.ts`.
-- `libs/angular-ui-kit/src/styles/`: the global styles. The semantic colour tokens for both themes are in `_theme-light.scss` and `_theme-dark.scss`, and their contrast is asserted in `theme-contrast.spec.ts`. The other global files are `_typography.scss`, `_utilities.scss` and `_horizon.scss`.
+- `libs/angular-ui-kit/src/styles/`: the foundation, in three levels. `_scales.scss` holds the base values (colour scales from `--lc-brand`, spaces, sizes), `_roles.scss` and `_measures.scss` give them a job for both themes, the frame and the density, and the components read only roles and their own hooks (`--lc-<component>-…`). `_tones.scss` maps a `tone` to its colours, `_mixins.scss` holds what several components share. The specs beside them check the whole kit at once: contrast in both themes (`role-contrast`, `component-pairs`), that components read only roles (`only-roles`), focus marks, touch targets, 200 % text.
+- `libs/angular-ui-kit/schematics/`: the migration that `ng update` and `nx migrate` run for a major version. Its tables (`v4/api.js`, `v4/tokens.js`) are the list of what was renamed; a rename in the kit gets a row there and a test in `tools/migrate/`.
 - `libs/angular-ui-kit/src/docs/*.mdx`: the token and guideline pages in Storybook.
 - `libs/angular-ui-kit/CHANGELOG.md`: the consumers' changelog, also served by the MCP (`get_changelog`).
 - `README.md` (root) and `libs/angular-ui-kit/README.md`: both list the components.
@@ -38,7 +39,7 @@ Use the `npx nx run angular-ui-kit:<target>` form: the project settings allow ex
 ## Conventions
 
 - **Angular:** standalone components, `ChangeDetectionStrategy.OnPush`, signal APIs (`input()`, `input.required()`, `model()`, `output()`, `computed()`), selector `lc-<name>`, class `<Name>Component`. Value sets are exported union types (`HeroSize`). Every input has JSDoc with `@default`, because the MCP shows it to consumers.
-- **Styles:** use tokens, never raw colours (`var(--color-…)`, the spacing, radius and typography tokens). Class names follow BEM (`hero__body`, `hero--lg`). A public CSS hook is named `--lc-<component>-<property>` and has a documented default. Both themes, `forced-colors` and `prefers-reduced-motion` must work. A layout should hold in prerendered HTML before JavaScript runs.
+- **Styles:** use the foundation's roles, never raw colours or fixed sizes (`var(--lc-…)`; `only-roles.spec.ts` rejects a name that doesn't exist). `tone` says what something means (`primary`, `success`, `warning`, `danger`, `info`, `neutral`), `variant` says its form. Class names follow BEM (`hero__body`, `hero--lg`). A public CSS hook is named `--lc-<component>-<property>` and has a documented default. Both themes, `forced-colors` and `prefers-reduced-motion` must work. A layout should hold in prerendered HTML before JavaScript runs.
 - **Accessibility:** WCAG 2.2 AA. Contrast is computed, not estimated (4.5:1 for text, 3:1 for large text and UI boundaries). Touch targets are at least 44 px, with `:focus-visible` and correct semantics.
 - **Mobile first:** design at 360 px first, then check 1024 and 1280 px (and 1920 px for page-level layouts). German strings are long, so check them.
 - **Texts:** every built-in text can be changed through a `locale` or label input, with English defaults and German verified.

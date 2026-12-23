@@ -1,25 +1,25 @@
 .lc-confirm__header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--lc-gap-sm);
 
   h2 {
     margin: 0;
-    font-size: var(--font-size-lg, 1.125rem);
-    font-weight: var(--font-weight-semibold, 600);
-    color: var(--color-text-primary);
+    font-size: var(--lc-heading);
+    font-weight: var(--lc-font-weight-semibold);
+    color: var(--lc-ink);
   }
 }
 
 .lc-confirm__message {
   margin: 0;
-  color: var(--color-text-secondary, #4b5563);
-  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text);
   line-height: 1.6;
 }
 
 .lc-confirm__preview {
-  margin-top: 1rem;
+  margin-top: var(--lc-gap);
 
   &:empty {
     display: none;
@@ -27,11 +27,11 @@
 }
 
 .lc-confirm__require-text {
-  margin-top: 1rem;
+  margin-top: var(--lc-gap);
 }
 
 .lc-confirm__footer {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--lc-gap-sm);
   justify-content: flex-end;
 }

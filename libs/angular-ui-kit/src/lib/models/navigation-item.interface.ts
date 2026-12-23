@@ -1,3 +1,4 @@
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import type { ItemRowState } from './item-row-state.interface';
 
 /**
@@ -93,8 +94,8 @@ export interface NavigationItem extends ItemRowState {
   badge?: {
     /** Text or number to display inside the badge */
     value: string | number;
-    /** Badge color variant */
-    variant?: 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info';
+    /** Tone of the badge; a `neutral` count is a plain number. @default 'neutral' */
+    tone?: Tone;
     /**
      * Read after the label instead of the sidenav's `badgeAriaLabel`
      * (since 3.44), e.g. "56/60" → "56 von 60 geladen".

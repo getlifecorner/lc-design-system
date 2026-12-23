@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .lc-verification-code-input {
   display: flex;
   flex-direction: column;
@@ -6,14 +8,13 @@
 }
 
 .lc-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-primary);
   text-align: center;
+
+  @include mix.field-label;
 }
 
 .lc-required {
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
   margin-left: 0.25rem;
 }
 
@@ -30,59 +31,59 @@
 .lc-digit-input {
   width: 3rem;
   height: 3.5rem;
-  font-size: 1.5rem;
+  font-size: var(--lc-font-size-2xl);
   font-weight: 600;
   text-align: center;
-  // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
-  border: 2px solid var(--color-field-border);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11).
+  border: 2px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-field);
+  color: var(--lc-ink);
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: 0.2s;
   transition-timing-function: ease;
 
-  // A 2 px outline on the border (F-15): a filled digit already has the
+  // A 2 px outline on the border: a filled digit already has the
   // primary border, so the 20 % halo (1.28:1 light) was its only cue.
   &:focus {
-    border-color: var(--color-primary-500);
-    outline: 2px solid var(--color-primary-500);
+    border-color: var(--lc-mark);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 0;
   }
 
   &:disabled {
-    background-color: var(--color-surface-muted);
-    color: var(--color-text-disabled);
+    background-color: var(--lc-sunken);
+    color: var(--lc-ink-off);
     cursor: not-allowed;
   }
 
   &.lc-digit-input-error {
-    border-color: var(--color-error-600);
+    border-color: var(--lc-tone-danger);
 
     &:focus {
-      outline-color: var(--color-error-600);
+      outline-color: var(--lc-tone-danger);
     }
   }
 
   &.lc-digit-input-filled {
-    border-color: var(--color-primary-500);
-    background-color: var(--color-primary-subtle);
+    border-color: var(--lc-mark);
+    background-color: var(--lc-selected);
   }
 }
 
 .lc-error {
-  font-size: 0.875rem;
-  color: var(--color-text-error);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-tone-danger);
   text-align: center;
 }
 
 .lc-hint {
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
   text-align: center;
 }
 
-/* Phones: 44 × 48 px boxes (touch target), 8 px apart — 6 boxes are 304 px (3.3, SI-4; were 40 px) */
+/* Phones: 44 × 48 px boxes (touch target), 8 px apart — 6 boxes are 304 px (3.3; were 40 px) */
 @media (max-width: 480px) {
   .lc-digit-inputs {
     gap: 0.5rem;
@@ -95,7 +96,7 @@
   .lc-digit-input {
     width: 2.75rem;
     height: 3rem;
-    font-size: 1.25rem;
+    font-size: var(--lc-font-size-xl);
   }
 }
 

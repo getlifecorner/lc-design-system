@@ -149,7 +149,7 @@ describe('FooterComponent', () => {
     it('dark variant uses no theme-inverting neutral tokens for surface or ink', () => {
       const dark = block('&--dark {');
       expect(dark).not.toMatch(/var\(--color-neutral-/);
-      expect(dark).not.toMatch(/var\(--color-surface-sunken/);
+      expect(dark).not.toMatch(/var\(--lc-sunken/);
       expect(dark).not.toMatch(/var\(--color-text-/);
     });
 
@@ -274,15 +274,15 @@ describe('FooterComponent', () => {
       // Tertiary (#6b7280) measures 4.39:1 on the light page background
       // (#f3f4f6) — below 4.5:1 for 14 px text. Secondary measures 6.87:1.
       const link = scss.slice(scss.indexOf('&__link {'), scss.indexOf('&__external-icon'));
-      expect(link).toMatch(/color:\s*var\(--color-text-secondary\)/);
-      expect(link).not.toMatch(/--color-text-tertiary/);
+      expect(link).toMatch(/color:\s*var\(--lc-ink-2\)/);
+      expect(link).not.toMatch(/--lc-ink-3/);
       const copyright = scss.slice(scss.indexOf('&__copyright {'));
-      expect(copyright.slice(0, copyright.indexOf('}'))).toMatch(/var\(--color-text-secondary\)/);
+      expect(copyright.slice(0, copyright.indexOf('}'))).toMatch(/var\(--lc-ink-2\)/);
     });
 
     it('gives every link a 44 px minimum height', () => {
       const link = scss.slice(scss.indexOf('&__link {'), scss.indexOf('&__external-icon'));
-      expect(link).toMatch(/min-height:\s*var\(--size-min-touch-height, 2\.75rem\)/);
+      expect(link).toMatch(/min-height:\s*var\(--lc-touch\)/);
     });
   });
 });

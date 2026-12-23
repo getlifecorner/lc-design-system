@@ -2,6 +2,74 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - 2026-12-23
+
+One look for all components, one name for each thing, and one brand colour to set. The components are built for Signal Forms, components that did the same are merged, and a command does most of the move. This release has API breaks and needs Angular 22; apps on Angular 21 stay on 3.x. The way over is described in *Guides/Moving to 4.0*.
+
+### Added
+
+- **One brand colour**: `--lc-brand` on `:root` is enough. The kit computes shades, tints, the frame, the focus ring and the dark theme from it and holds the contrast itself. A spec checks nine brand colours, among them a bright yellow, a near white and a black, in both themes and with both frames: text reaches 4.5:1 on every ground, icons, field lines and focus rings 3:1.
+- **A profile per project**: `data-lc-frame="brand | light"` on `<html>` sets a coloured or a light header and navigation, `data-lc-density="compact | roomy"` the density, `--lc-radius` the corners. `compact` (the default) is for tools: a table row has 42 px and a button 36 px. `roomy` is for websites: 56 and 44 px. On touch screens every control has at least 44 px in both.
+- **Six area colours**: `accent` 1 to 6 on `lc-tab`, `lc-progress-bar`, `lc-progress-ring`, `lc-bar-list`, `lc-icon-tile` and on navigation items gives an area of an app its colour, the same one everywhere (`--lc-area-1` to `-6`).
+- **`.lc-band`**: paints a ground in the brand colour. Everything on it reads the colours for a dark ground, so buttons, links, badges and focus rings need no variant of their own. `lc-hero`, `lc-footer`, `lc-summary-band` and the frame of `lc-app-shell` do it by themselves; `.lc-surface` inside returns to the page's colours.
+- **`lc-action-bar`** (new entry `action-bar`): the actions of a long page or form in one bar at the lower edge of the window. `message` is a live region, for example "3 unsaved changes". A control that takes the focus stops above the bar, and the toasts at the bottom stand on it.
+- **`lc-summary-band`** (new entry `summary-band`): the most important number of a page on one area in the brand colour, with a progress bar and up to four more figures. `layout="split"` puts the figures beside the number.
+- **`lc-bar-list`** (new entry `bar-list`): how a total spreads over a few names, one row each with a bar and the number. With `selectable` a row is a toggle, so the card is the filter of the list below it. A row has 24 px beside a mouse and 44 px to touch.
+- **`lc-icon-tile`** (new entry `icon-tile`): an icon on a small square in an area colour, in front of a category or a table group.
+- **`lc-table` as a list on phones**: give the columns a place with `phone: 'title' | 'detail' | 'meta'`, and below 560 px of its own width the table is a list with a title, a detail line and a small line per row. `hideBelow: 'sm' | 'md' | 'lg'` drops a column below 560, 760 or 900 px of the table's width instead.
+- **`lc-table loadOnScroll`**: one list instead of pages. The table starts with `pageSize` rows and adds as many whenever its end comes near. `[(visibleRows)]` brings a reader back to the same place after a detail page. The rows come from `data`; the table loads nothing from a server.
+- **`lc-table`: `framed`** (the table as a card), **`a[lcTableRowLink]`** (the link that opens the row, with the whole row as its target), **`[lcTableSelectionBar]`** (your actions for the selected rows), `phoneSelect`, `selectionLabel` and `selectionSkipLabel`. `selectRowAriaLabel` also takes a function, so every checkbox can name its row.
+- **`lc-tabs variant="pill"`**: tabs as boxes, for records that stay open side by side. `group` puts neighbours into one box, `closable` and `(closed)` close a tab with the pointer or the Delete key, `accent` colours its icon.
+- **Every field component**: `value` as a two-way model (`checked` on `lc-checkbox` and `lc-switch`), and `errors`, `touched`, `invalid` and `(touch)` for Signal Forms. The error text of the schema shows in the field once it was left.
+- **More inputs**: `variant="separate | outlined | plain"` on `lc-accordion-group`, `form` on `lc-button` (submits a form that stands elsewhere), `fullWidth` on `lc-menu`, `inputmode` on `lc-input`, `indeterminate` on `lc-progress-ring`, `emphasized` and `variant="plain"` on `lc-stacked-bar-chart`, `actionTone` on `lc-list`, `required` on `lc-number-input`, `firstDayOfWeek` on `lc-datepicker`.
+- **Docs**: *Guides/Moving to 4.0*, and *Design tokens* in three levels: base values, roles, hooks of single components.
+
+### Changed
+
+- **`tone` says what something means, `variant` says which form it has**, on every component. The tones are `neutral`, `primary`, `success`, `warning`, `danger`, `info` and `pending`. `error`, `destructive`, `negative` and `critical` are `danger`, `default` and `secondary` are `neutral`, `positive` is `success`. This replaces `variant`, `color`, `severity` and `sentiment` where they stood for a meaning.
+- **Custom properties** have one name each, starting with `--lc-`. The names of 3.x (`--color-…`, `--spacing-…`, `--font-size-…`, `--border-radius-…`, `--elevation-…`) are gone, and so are the TypeScript constants of `@lifecorner/angular-ui-kit/tokens`.
+- **The look**: cards have a hairline and a 20 px corner instead of a shadow, controls a 12 px corner, messages a box around the icon. Shadows are left for what floats: menus, dialogs, toasts. The kit uses the system font; set `--lc-font-sans` for your own.
+- **The dark theme** is a petrol blue with lighter cards: `#0d2e3c` for the page and `#1c3f4f` for a card. It stays the same with any brand colour.
+- **Fields don't implement `ControlValueAccessor` any more.** `[formField]`, `[formControl]`, `formControlName` and `[(ngModel)]` all work without it.
+- **Merged components**: `lc-callout` is `lc-alert`, `lc-disclosure` and `lc-disclosure-group` are `lc-accordion` and `lc-accordion-group`, `lc-pie-chart` is `lc-donut-chart` with `[thickness]="1"`, and `lc-progress-bar variant="circular"` is `lc-progress-ring`.
+- **English texts by default** in `lc-chat`, `lc-choice-prompt`, `lc-gantt-chart`, `lc-markdown` and the tree rows of `lc-table`, which were German. Dates in `lc-calendar`, `lc-chat`, `lc-date-range-picker`, `lc-datepicker`, `lc-gantt-chart` and `lc-notification-center` follow the closest `lang` of the page; `locale` wins.
+- **`lc-datepicker`** starts the week on Monday, and `(dateChange)` and `(stringValueChange)` fire only when the date is another one.
+- **`lc-number-input valueType="string"`**: `(valueChange)` gives the string, the same value the form holds.
+- **`lc-app-shell`**: from 1024 px the header stays at the top, and the navigation starts below it and fills the window, also on a short page.
+- **`lc-filter-bar`**: a filter of the type `toggle` is an `lc-toggle-group`, so its options are radio buttons (`role="radio"`, `aria-checked`) instead of buttons with `aria-pressed`. Its labels are in sentence case.
+- **Fields side by side stand on one line**: every field of a size has the same height, the same place for its text and the same label. In 3.x `lc-combobox` and `lc-number-input` were 2 px and `lc-password-input` 6 px higher than `lc-input`.
+- **`lc-logo` and the logos of `lc-header` and `lc-sidenav`** follow the ground: in the frame in the brand colour and on a `.lc-band` they show `logoDarkSrc` on a light page too. Set the dark files, or `data-lc-frame="light"`.
+- **`lc-kanban-board`** has no inset at its sides any more, so the first column lines up with the heading above it.
+
+### Removed
+
+- `lc-character` and the horizon (`horizon` and `horizonPlacement` on `lc-app-shell`, `.lc-horizon`): brand elements of one product. The files of 3.65 can be taken over.
+- The button variants `inverse`, `inverse-outline` and `inverse-ghost`: use `primary`, `outline` and `ghost` inside `.lc-band`.
+- `surface` on `lc-modal` and `lc-drawer`, `selectedIndexInput` on `lc-tabs`, `touchTarget` on `lc-toggle-group`, `requiredAriaLabel` on `lc-input` and `lc-textarea`, `autoSubmit` on `lc-verification-code-input`, and every input that 3.x marked as deprecated.
+
+### Fixed
+
+- **`lc-section`**: `spacing` and `background` work. They were classes without an effect, so a section had no space above and below it and no ground; `spacing="none"` keeps it as it was.
+- **Focus behind sticky parts**: in `lc-app-shell` a control that takes the focus, and an anchor that is scrolled to, stops below the sticky header and above the fixed bottom navigation (WCAG 2.4.11).
+- **`lc-date-range-picker`** keeps the range it had when it is closed after the first day; before, the form held a range with a start and no end.
+
+### Compatibility
+
+- **API breaks**, all named above and in *Guides/Moving to 4.0*. Peer range `^22.0.0` for `@angular/*`; no new runtime dependency.
+- Every page looks different. Take new baselines for visual tests; section 5 of the guide says what is meant to change.
+
+### Migration
+
+- `ng update @lifecorner/angular-ui-kit@4`, or `nx migrate @lifecorner/angular-ui-kit@4`, `npm install` and `nx migrate --run-migrations`. The command changes templates, TypeScript, CSS and SCSS and writes what needs a decision to `kit-4-migration.md`, with file and line. In two applications it changed 107 and 368 files and left 21 and 26 points.
+- Bring the app to Angular 22 and the last 3.x first, and commit before you run it.
+
+### Known
+
+- Beside `[formControl]` and `formControlName` Angular doesn't run the attributes `required`, `minlength`, `maxlength`, `pattern` and `email` of a kit field. Set the validators on the control; the command lists the places.
+- `minDate()` and `maxDate()` of a schema validate, but don't close days in `lc-datepicker`. Set its `minDate` and `maxDate` too.
+- `control.reset(null)` on a field that is already empty leaves text that was typed but not accepted in `lc-combobox` and `lc-number-input`.
+- The value of `lc-date-range-picker` has no `aria-required`: its two buttons can't carry it. Say it in the label.
+
 ## [3.65.0] - 2026-12-22
 
 A component that assigns items to slots, tables with a sticky first column and bars in their cells, marks for targets and terms, a denser menu, page columns and a horizon band for desktop pages, and fixes for controls and charts that were too small or too wide on a phone. The old docs host is retired. No API breaks; the visual baselines that move are named under *Compatibility*.

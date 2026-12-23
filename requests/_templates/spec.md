@@ -28,7 +28,7 @@ Always covered unless not applicable: 360 px and desktop widths · light and dar
 
 ## Constraints
 
-- Peer range `^21.0.0 || ^22.0.0` unchanged, no new runtime dependency, no API break (unless major and decided by the owner).
+- Peer range `^22.0.0` unchanged, no new runtime dependency, no API break (unless major and decided by the owner).
 
 ## Assumptions
 

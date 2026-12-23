@@ -86,7 +86,7 @@ export const FiltersDe: StoryObj<BarListComponent & { status: BarListItem[]; pri
       { label: 'Erledigt', value: 18, color: 'var(--lc-tone-success)' },
     ],
     priority: [
-      { label: 'Kritisch', value: 0, color: 'var(--lc-tone-error)' },
+      { label: 'Kritisch', value: 0, color: 'var(--lc-tone-danger)' },
       { label: 'Hoch', value: 22, accent: 2 },
       { label: 'Mittel', value: 75, accent: 4 },
       { label: 'Niedrig', value: 31, accent: 0 },

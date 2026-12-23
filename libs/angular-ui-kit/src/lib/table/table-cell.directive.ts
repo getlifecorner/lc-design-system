@@ -7,7 +7,7 @@ import { Directive, input, TemplateRef, inject } from '@angular/core';
  * ```html
  * <lc-table [columns]="columns" [data]="data">
  *   <ng-template lcTableCell="status" let-row>
- *     <lc-badge [variant]="row.status">{{ row.status }}</lc-badge>
+ *     <lc-badge [tone]="row.tone">{{ row.status }}</lc-badge>
  *   </ng-template>
  * </lc-table>
  * ```

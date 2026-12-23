@@ -30,7 +30,7 @@ class AsideHostComponent {
 })
 class PlainHostComponent {}
 
-/** Request 064 (3.44): usm-x rows 16 and 25 (AC-8…11). */
+/** Request 064 (3.44): (AC-8…11). */
 describe('lc-page-header title-aside and hooks (3.44)', () => {
   it.each([1, 2, 3] as const)('AC-9: title-aside is beside the h%s, outside it: the heading is named by the title (and suffix) only', (level) => {
     const fixture = TestBed.createComponent(AsideHostComponent);
@@ -67,25 +67,27 @@ describe('lc-page-header title-aside and hooks (3.44)', () => {
 
     it('AC-9/AC-11: the aside is a wrapping chip row whose order and line come from the hook (default 0); empty hides it', () => {
       expect(rule('.lc-page-header__title-aside')).toBe(
-        'display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--lc-density-gap-sm, 0.5rem); ' +
+        'display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--lc-gap-sm); ' +
           'order: var(--lc-page-header-title-aside-below, 0); min-inline-size: calc(var(--lc-page-header-title-aside-below, 0) * 100%);',
       );
       expect(rule('.lc-page-header__title-aside:empty')).toBe('display: none;');
     });
 
-    it('4.0: on a phone, actions that wrap start at the edge of the title; chips beside the title keep the 3.x alignment', () => {
+    it('4.0: on a phone, wrapped actions go after the subtitle; chips beside the title keep the 3.x row', () => {
       const phone = css.slice(css.indexOf('@media (max-width: 767.98px)')).replace(/\s+/g, ' ');
       const row = '.lc-page-header__title-row:not(:has(> .lc-page-header__title-aside:not(:empty)))';
-      expect(phone).toContain(`${row} > .lc-page-header__title { flex: 1 1 auto; }`);
-      expect(phone).toContain(`${row} > .lc-page-header__actions { margin-inline-start: 0; justify-content: flex-start; }`);
+      expect(phone).toContain(`${row} { display: contents; }`);
+      expect(phone).toContain(`${row} > .lc-page-header__actions { order: 2; margin-inline-start: 0; justify-content: flex-start; }`);
+      expect(phone).toContain('.lc-page-header__subtitle { order: 1; }');
     });
 
     it('AC-8/AC-10: the hooks are read, never declared', () => {
       expect(css).not.toMatch(/--lc-page-header-(overline-color|title-font-size|title-aside-below):/);
-      // 3.65 (090 AC-42): 8 with the rule of `title-compact`; it was 7.
-      expect(css.match(/var\(--lc-page-header-title-font-size, /g)).toHaveLength(8);
+      // 4.0: one rule per size (default, compact, secondary, comfortable,
+      // title-compact, display, auth); `title` is gone.
+      expect(css.match(/var\(--lc-page-header-title-font-size, /g)).toHaveLength(7);
       expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(
-        'font-size: var(--lc-page-header-title-font-size, var(--lc-title, var(--font-size-2xl, 1.5rem)));',
+        'font-size: var(--lc-page-header-title-font-size, var(--lc-title)); line-height: var(--lc-title-line-height); letter-spacing: var(--lc-title-letter-spacing);',
       );
     });
   });

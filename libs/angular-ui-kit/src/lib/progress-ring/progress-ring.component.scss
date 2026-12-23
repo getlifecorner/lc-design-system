@@ -1,22 +1,64 @@
-:host { display: inline-flex; }
-.lc-progress-ring { overflow: visible; }
+@use '../../styles/tones';
+@use '../../styles/progress';
+
+:host {
+  display: inline-flex;
+}
+
+.lc-progress-ring {
+  overflow: visible;
+}
+
+@include tones.each('.lc-progress-ring', neutral primary success warning danger info);
+@include progress.fills('.lc-progress-ring');
+
 .lc-progress-ring__track {
-  stroke: var(--color-surface-hover);
+  stroke: var(--_track, var(--lc-track));
 }
+
 .lc-progress-ring__value {
+  stroke: var(--_tone);
   transition: stroke-dashoffset 0.4s ease;
-  // The arcs take the progress-bar inks: 3:1 against the track in both themes.
-  &--primary { stroke: var(--color-primary-500); }
-  // Request 036: the inverted dark secondary-600 was 1.07:1 from info.
-  &--secondary { stroke: var(--color-secondary-graphic); }
-  &--success { stroke: var(--color-on-success-subtle); }
-  &--warning { stroke: var(--color-on-warning-subtle); }
-  &--error { stroke: var(--color-on-error-subtle); }
-  &--info { stroke: var(--color-on-info-subtle); }
-  // 3.53 (request 074, designsprache-2 row 6): neither good nor bad.
-  &--neutral { stroke: var(--color-neutral-graphic); }
 }
+
 .lc-progress-ring__text {
-  font-weight: 700;
-  fill: var(--color-text-primary);
+  fill: var(--lc-ink);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+// The number stands in a ring of a fixed size, so its size is fixed too: the ring
+// does not grow with the text.
+.lc-progress-ring--xs .lc-progress-ring__text { font-size: 0.5rem; }
+.lc-progress-ring--sm .lc-progress-ring__text { font-size: var(--lc-font-size-2xs); }
+.lc-progress-ring--lg .lc-progress-ring__text { font-size: var(--lc-font-size-xl); }
+
+// The whole drawing turns: the arc's own `transform` attribute stays untouched.
+.lc-progress-ring--indeterminate {
+  animation: lc-progress-ring-turn 1.5s linear infinite;
+}
+
+@keyframes lc-progress-ring-turn {
+  to { transform: rotate(360deg); }
+}
+
+// Reduced motion: a ring of 12 dashes that stands still reads as busy, not as a
+// value. CSS beats the dash attributes of the circle.
+@media (prefers-reduced-motion: reduce) {
+  .lc-progress-ring--indeterminate {
+    animation: none;
+
+    .lc-progress-ring__value {
+      stroke-dasharray: var(--_lc-progress-ring-dash) var(--_lc-progress-ring-dash);
+      stroke-dashoffset: 0;
+      stroke-linecap: butt;
+    }
+  }
+}
+
+// Forced colours: strokes are not forced, so the ring takes the system's own.
+@media (forced-colors: active) {
+  .lc-progress-ring__track { stroke: GrayText; }
+  .lc-progress-ring__value { stroke: Highlight; }
+  .lc-progress-ring__text { fill: CanvasText; }
 }

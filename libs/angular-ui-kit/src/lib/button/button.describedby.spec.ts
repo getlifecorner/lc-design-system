@@ -141,9 +141,9 @@ describe('ButtonComponent ariaDescribedBy (3.26, request 041)', () => {
     const plain = TestBed.createComponent(ButtonComponent);
     plain.detectChanges();
     const el = (plain.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement;
-    expect(el.getAttributeNames()).toEqual(['type', 'aria-disabled', 'aria-busy', 'class']);
+    expect(el.getAttributeNames().sort()).toEqual(['aria-busy', 'aria-disabled', 'class', 'type']);
     expect(el.getAttribute('aria-disabled')).toBe('false');
     expect(el.getAttribute('aria-busy')).toBe('false');
-    expect(el.className).toBe('btn btn-primary btn-md');
+    expect([...el.classList].sort()).toEqual(['btn', 'btn-md', 'btn-primary']);
   });
 });

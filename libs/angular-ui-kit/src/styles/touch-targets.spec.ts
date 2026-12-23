@@ -1,0 +1,146 @@
+import { resolve } from 'path';
+import { compile } from 'sass';
+import { componentSheets, rulesOf, valuesOf, type CssRule } from '../testing/css-rules';
+
+/**
+ * The areas to touch. A control that stays smaller than 44 px gets a transparent
+ * `::before` around it, so the visible box keeps its size; a dense toolbar has real
+ * 44 px buttons. Read from the compiled SCSS, jsdom has no layout.
+ */
+const TOUCH = 'var(--lc-touch)';
+const root = (value: string): number => (value.endsWith('rem') ? parseFloat(value) * 16 : parseFloat(value));
+
+/** An inset that makes the area at least 44 px, whatever the size of the control … */
+const GROWS = /^min\((?:0px|-[\d.]+rem), \(100% - (?:44px|var\(--lc-touch\))\) \/ 2\)$/;
+/** … or exactly 44 px, from the middle or from a fixed size of the control. */
+const CENTRED = /^calc\(50% - var\(--lc-touch\) \/ 2\)$/;
+const FROM_SIZE = /^calc\(\(([\d.]+)rem - var\(--lc-touch\)\) \/ 2\)$/;
+
+interface HitArea {
+  readonly file: string;
+  readonly host: string;
+  readonly rule: CssRule;
+}
+
+const areas: HitArea[] = componentSheets.flatMap((file) =>
+  rulesOf(file)
+    .filter((rule) => rule.body['position'] === 'absolute' && /--lc-touch|44px/.test(JSON.stringify(rule.body)))
+    .flatMap((rule) => rule.selectors.filter((selector) => /::(?:before|after)$/.test(selector)).map((selector) => ({ file, host: selector.replace(/::\w+$/, ''), rule }))),
+);
+
+/** The classes of the last part of a selector, with the block of each modifier. */
+function classesOf(selector: string): Set<string> {
+  const last = selector.replace(/:not\([^)]*\)/g, '').split(/[\s>+~]+/).pop() ?? '';
+  return new Set([...last.matchAll(/\.([\w-]+)/g)].flatMap(([, name]) => [name, name.replace(/--[\w-]+$/, '')]));
+}
+
+describe('hit areas around small controls', () => {
+  it('are found', () => {
+    expect(areas.length).toBeGreaterThan(30);
+  });
+
+  it('are 44 px or the control’s own size in both directions', () => {
+    const wrong = areas.filter(({ file, host, rule }) => {
+      const { inset, top, bottom } = rule.body;
+      const inline = inset ?? rule.body['inset-inline'];
+      const block = inset ?? rule.body['inset-block'] ?? (top === bottom ? top : undefined);
+      return [inline, block].some((value, axis) => {
+        if (value === undefined) return true;
+        const [, size] = value.match(FROM_SIZE) ?? [];
+        // Built on a fixed size: the control has to have exactly this one.
+        if (size) return valuesOf(file, host)[axis === 0 ? 'width' : 'height'] !== `${size}rem`;
+        return !GROWS.test(value) && !CENTRED.test(value);
+      });
+    });
+    expect(wrong.map(({ file, host, rule }) => [file, host, rule.body])).toEqual([]);
+  });
+
+  it('paint nothing', () => {
+    const allowed = /^(?:content|position|inset(?:-inline|-block)?|top|bottom|z-index|border-radius)$/;
+    expect(areas.filter(({ rule }) => rule.body['content'] !== '""' || Object.keys(rule.body).some((name) => !allowed.test(name))).map(({ host, rule }) => [host, rule.body])).toEqual([]);
+  });
+
+  // Without it the area is placed in the next positioned ancestor and covers that one.
+  it('belong to a positioned control', () => {
+    const isPositioned = (rule: CssRule): boolean => /^(?:relative|absolute|sticky|fixed)$/.test(rule.body['position'] ?? '');
+    const free = areas.filter(({ file, host }) => {
+      const classes = classesOf(host);
+      const names = (selector: string): boolean => {
+        const own = [...classesOf(selector)];
+        return selector === host || (own.length > 0 && !/::(?!ng-deep)/.test(selector) && own.every((name) => classes.has(name)));
+      };
+      return !rulesOf(file).some((rule) => isPositioned(rule) && rule.selectors.some(names));
+    });
+    // The select inside an assignment brings its position from its own sheet.
+    expect(isPositioned(rulesOf('select/select.component.scss').find((rule) => rule.selectors.includes('.lc-select__clear')) as CssRule)).toBe(true);
+    expect(free.map(({ host }) => host)).toEqual([':host ::ng-deep .lc-assignment--sm .lc-select--sm .lc-select__clear']);
+  });
+});
+
+describe('the touch measures of the foundation', () => {
+  // The measures are one mixin for a phone and a coarse pointer: every control height
+  // (the md field, the buttons, the rows) becomes 44 px, the focusable rows 48 px.
+  it('below 1024 px and on a coarse pointer every control height is 44 px, and the large one 48 px', () => {
+    const text = compile(resolve(__dirname, '_foundation.scss')).css;
+    const at = text.indexOf('@media (max-width: 1023.98px), (pointer: coarse)');
+    expect(at).toBeGreaterThan(-1);
+    const block = text.slice(at, text.indexOf('}\n}', at));
+    expect(block).toMatch(/--lc-control-height: 44px;/);
+    expect(block).toMatch(/--lc-control-height-(?:xs|sm): 44px;/);
+    expect(block).toMatch(/--lc-control-height-lg: 48px;/);
+    expect(block).toMatch(/--lc-row-height: 48px;/);
+  });
+});
+
+describe('controls whose neighbours leave no room for 44 px', () => {
+  // WCAG 2.5.8: 24 px. The row of chips above and below starts right after it.
+  it('the × of a tag has 24 px around its 16 px', () => {
+    const file = 'tag-input/tag-input.component.scss';
+    const { width, height, position } = valuesOf(file, '.lc-tag-input__tag-remove');
+    expect([width, height, position]).toEqual(['16px', '16px', 'relative']);
+    const { inset } = valuesOf(file, '.lc-tag-input__tag-remove::before');
+    expect(root(width) - 2 * root(inset)).toBe(24);
+  });
+
+  // A box and no `::before`: checkers read the size of the element itself. The margin
+  // takes the 2 px back, so the hover fill (content-box) and the layout stay at 20 px.
+  it('the × of a select is a 24 px box that takes 20 px in the layout', () => {
+    const file = 'select/select.component.scss';
+    const clear = valuesOf(file, '.lc-select__clear');
+    expect([root(clear['width']), root(clear['height'])]).toEqual([24, 24]);
+    expect(root(clear['width']) + 2 * root(clear['margin'])).toBe(20);
+    expect(root(clear['padding'])).toBe(-root(clear['margin']));
+    expect(clear['background-clip']).toBe('content-box');
+    expect(valuesOf(file, '.lc-select__clear:focus-visible')['outline-offset']).toBe('0');
+    expect(valuesOf(file, '.lc-select__clear:hover')['background-clip']).toBeUndefined();
+  });
+});
+
+describe('dense toolbars', () => {
+  // 4.0: as high as an sm control: 32 px beside a mouse, 44 px to touch.
+  it('the buttons of the rich-text editor follow the sm control, 44 px to touch', () => {
+    const SM = 'var(--lc-control-height-sm)';
+    const file = 'rich-text-editor/rich-text-editor.component.scss';
+    const button = valuesOf(file, '.lc-rich-text-editor__toolbar-btn');
+    expect([button['width'], button['height']]).toEqual([SM, SM]);
+    const mode = valuesOf(file, '.lc-rich-text-editor__mode-btn');
+    expect([mode['min-width'], mode['min-height']]).toEqual([SM, SM]);
+  });
+
+  it('the tools of the document viewer are 44 px, and its toolbar wraps instead of overflowing', () => {
+    const file = 'document-viewer/document-viewer.component.scss';
+    const button = valuesOf(file, '.doc-viewer__btn');
+    expect([button['width'], button['height']]).toEqual([TOUCH, TOUCH]);
+    expect(valuesOf(file, '.doc-viewer__toolbar')['flex-wrap']).toBe('wrap');
+    expect(valuesOf(file, '.doc-viewer__toolbar-left')).toMatchObject({ flex: '1 1 10rem', 'min-width': '0' });
+    expect(valuesOf(file, '.doc-viewer__toolbar-right')).toMatchObject({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end', 'flex-shrink': '1', 'min-width': '0' });
+  });
+
+  // A row that scrolls cuts off what stands out of it, so it is as high as the areas.
+  it('the filters of the notification center and the levels of the log stand in rows that hold their areas', () => {
+    const pill = (padding: number, border: number): number => 11 * 1.5 + 2 * (padding + border);
+    const filters = parseFloat(valuesOf('notification-center/notification-center.component.scss', '.lc-nc__filters')['padding']);
+    expect(pill(4, 1) + 2 * filters).toBeGreaterThanOrEqual(44);
+    expect(valuesOf('log-viewer/log-viewer.component.scss', '.lc-log-viewer__toolbar')['padding']).toBe('0.5rem');
+  });
+});

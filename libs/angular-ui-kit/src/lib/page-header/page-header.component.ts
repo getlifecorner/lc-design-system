@@ -14,20 +14,19 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
  * Visual size of the page header.
  * - `compact`     — dense data-tool pages and section headings (18 px)
  * - `secondary` — a second title under the page's main one, e.g. the other
- *                   language of a bilingual page (20 px, `--font-size-xl`; the
+ *                   language of a bilingual page (20 px, `--lc-font-size-xl`; the
  *                   `compact` spacing; since 3.9)
- * - `default`     — standard app pages (24 px)
+ * - `default`     — standard app pages: the page title on the responsive title
+ *                   scale (`--lc-title`, 27 px on phones, larger from 1024 px)
  * - `comfortable` — landing-page hero feel (30 px)
- * - `title`       — the "Weite" page title: 32 px on phones, 40 / 44 / 48 px
- *                   from 1024 / 1440 / 1920 px (`--font-size-title`)
  * - `title-compact` — the look of `title` with 32 px at every window width
  *                   (since 3.65)
  * - `display`     — the display greeting: 40 px on phones, 52 / 56 / 60 / 72 px
- *                   from 1024 / 1280 / 1440 / 1920 px (`--font-size-display`)
+ *                   from 1024 / 1280 / 1440 / 1920 px (`--lc-display`)
  * - `auth`        — the sign-in and registration `<h1>`: 30 px, 34 px from
- *                   1024 px (`--font-size-auth-title`)
+ *                   1024 px (`--lc-auth-title`)
  */
-export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable' | 'title' | 'title-compact' | 'display' | 'auth';
+export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable' | 'title-compact' | 'display' | 'auth';
 
 /**
  * Space above the page header's content (since 3.15).
@@ -66,7 +65,7 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  * heading reads the title first and the overline next.
  *
  * CSS hooks (since 3.44): `--lc-page-header-overline-color` (default
- * `--color-overline`), `--lc-page-header-title-font-size` (default: the size's
+ * `--lc-mark`), `--lc-page-header-title-font-size` (default: the size's
  * value; for `default` the density's page title, 23 px compact and 32 px roomy),
  * `--lc-page-header-title-aside-below` (`0`|`1`, default `0`). Since 4.0:
  * `--lc-page-header-padding-block` and `--lc-page-header-padding-inline`
@@ -90,7 +89,7 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  * >
  *   <lc-breadcrumbs slot="breadcrumbs" [items]="crumbs" />
  *   <lc-chip slot="title-suffix" size="sm">Beta</lc-chip>
- *   <lc-chip slot="title-suffix" size="sm" variant="success">Ready</lc-chip>
+ *   <lc-chip slot="title-suffix" size="sm" tone="success">Ready</lc-chip>
  *   <lc-button slot="actions" variant="primary">New report</lc-button>
  *   <lc-chip slot="meta">12 active</lc-chip>
  * </lc-page-header>
@@ -122,6 +121,8 @@ export class PageHeaderComponent {
   /**
    * Optional leading icon (Tabler icon name) rendered as a brand tile to the
    * left of the title block, mirroring `lc-card`'s header icon. Purely additive.
+   *
+   * @default undefined
    */
   icon = input<string | undefined>(undefined);
 
@@ -136,18 +137,25 @@ export class PageHeaderComponent {
   /**
    * Size of the leading icon tile.
    * @default 'md'
+   *
+   * @default 'md'
    */
   iconSize = input<'sm' | 'md'>('md');
 
-  /** Short supporting line below the title. */
+  /**
+   * Short supporting line below the title.
+   * @default undefined
+   */
   subtitle = input<string | undefined>(undefined);
 
   /**
    * Short label shown above the title (e.g. the date on a daily view, a
    * section name): uppercase through CSS (write it in sentence case), bold,
-   * letter spacing 0.12 em, in `--color-overline`; 13 px on phones, 14 / 15 /
+   * letter spacing 0.12 em, in `--lc-mark`; 13 px on phones, 14 / 15 /
    * 16 px from 1024 / 1440 / 1920 px. Rendered right after the heading in the
    * DOM, so the heading is read first.
+   *
+   * @default undefined
    */
   overline = input<string | undefined>(undefined);
 
@@ -162,10 +170,10 @@ export class PageHeaderComponent {
    * - `compact`     — dense data-tool pages and section headings (18 px)
    * - `secondary`   — a second title under the main one, e.g. the other
    *                   language of a bilingual page (20 px, compact spacing)
-   * - `default`     — standard app pages (24 px)
+   * - `default`     — standard app pages: the title on the responsive title scale
+   *                   (`--lc-title`), with its line height and tracking
    * - `comfortable` — landing-page hero feel (30 px)
-   * - `title`       — page title on the responsive title scale, 32–48 px
-   * - `title-compact` — the look of `title` with 32 px at every window width
+   * - `title-compact` — the title at 32 px at every window width (since 3.65),
    *                   (since 3.65), for dense app pages
    * - `display`     — the display greeting, 40–72 px, weight 700
    * - `auth`        — the sign-in and registration `<h1>`, 30 / 34 px
@@ -176,10 +184,15 @@ export class PageHeaderComponent {
   /**
    * Whether to render a divider line below the header.
    * @default false
+   *
+   * @default false
    */
   showDivider = input<boolean>(false);
 
-  /** Optional badge text next to the title (e.g. `Beta`). */
+  /**
+   * Optional badge text next to the title (e.g. `Beta`).
+   * @default undefined
+   */
   badge = input<string | undefined>(undefined);
 
   /**
@@ -201,12 +214,11 @@ export class PageHeaderComponent {
   paddingTop = input<PageHeaderPaddingTop>('default');
 
   /**
-   * Classes of the heading: the global type-scale class (`lc-title`,
-   * `lc-display`, `lc-auth-title`) joins the component class for the 3.3 sizes.
+   * Classes of the heading: the global type-scale class (`lc-display`,
+   * `lc-auth-title`) joins the component class for those sizes.
    */
   protected titleClasses = computed(() => {
     const scale: Partial<Record<PageHeaderSize, string>> = {
-      title: 'lc-title',
       display: 'lc-display',
       auth: 'lc-auth-title',
     };

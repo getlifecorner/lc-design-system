@@ -13,7 +13,7 @@
     <!-- Panel. Focus moves in on open and back to the opener when the panel
          is torn down (cdkTrapFocusAutoCapture); focus is only trapped while
          the backdrop makes the page behind inert. -->
-    <aside
+    <div
       [class]="panelClasses()"
       [style.width]="widthValue()"
       role="dialog"
@@ -51,6 +51,6 @@
       <div class="lc-drawer__body">
         <ng-content />
       </div>
-    </aside>
+    </div>
   </div>
 }

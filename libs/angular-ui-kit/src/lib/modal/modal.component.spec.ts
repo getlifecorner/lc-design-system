@@ -437,7 +437,7 @@ describe('ModalComponent', () => {
       expect(closeBtn.nativeElement.getAttribute('aria-label')).toBeTruthy();
     });
 
-    it('hides the close icon from assistive technology; closeAriaLabel names the button (request 023 AC-9, svg-img-alt)', () => {
+    it('hides the close icon from assistive technology; closeAriaLabel names the button', () => {
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
       const button: HTMLButtonElement = fixture.debugElement.query(By.css('.lc-modal__close')).nativeElement;

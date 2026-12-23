@@ -4,14 +4,15 @@ import {
   ElementRef,
   afterNextRender,
   computed,
-  forwardRef,
   input,
   linkedSignal,
+  model,
   output,
-  signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 let nextUniqueId = 0;
 
@@ -30,7 +31,8 @@ export type VerificationCodeInputGap = 'default' | 'compact';
  * - `clear()` empties the boxes after a wrong code and focuses box 1
  * - Phones (below 480 px): 44 × 48 px boxes, 8 px apart (6 boxes = 304 px)
  * - Accessible ARIA attributes (labelled group, linked hint and error)
- * - Reactive Forms ControlValueAccessor implementation
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  * - `complete` emits exactly once when all digits are entered
  *
  * Usage:
@@ -47,18 +49,21 @@ export type VerificationCodeInputGap = 'default' | 'compact';
   selector: 'lc-verification-code-input',
   standalone: true,
   imports: [],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => VerificationCodeInputComponent),
-      multi: true,
-    },
-  ],
   templateUrl: './verification-code-input.component.html',
   styleUrls: ['./verification-code-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class VerificationCodeInputComponent implements ControlValueAccessor {
+export class VerificationCodeInputComponent implements FormValueControl<string> {
+  /**
+   * The entered digits, two-way bindable since 4.0 (`[(value)]`): `''` until
+   * the first digit, shorter than `length` until the last. Emits `valueChange`
+   * for every digit the user enters or deletes; a value written by a bound form
+   * does not emit. Everything except digits is ignored when it is written.
+   * @default ''
+   */
+  readonly value = model<string>('');
+
   /** Group label rendered above the digit inputs */
   readonly label = input<string>('Verification Code');
 
@@ -94,15 +99,37 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
    */
   readonly invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (since 3.42): the error borders and `aria-invalid`. */
-  protected readonly isInvalid = computed(() => !!this.error() || this.invalid());
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the boxes once the user has been in it. A
+   * set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
 
   /**
-   * @deprecated `complete` always emits exactly once when the last digit is
-   * entered — bind `(complete)` to auto-submit. Kept so existing bindings
-   * keep compiling; it no longer changes behaviour.
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
    */
-  readonly autoSubmit = input<boolean>(false);
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
+
+  /** An own `error`, or an error of the form: the error borders and `aria-invalid`. */
+  protected readonly isInvalid = computed(() => !!this.error() || this.formError().shown);
 
   /**
    * Hint text below the inputs. Defaults to "Enter the N-digit code";
@@ -132,14 +159,22 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
 
   private readonly digitInputs = viewChildren<ElementRef<HTMLInputElement>>('digitInput');
 
-  /** One entry per digit; resets when `length` changes */
-  readonly digits = linkedSignal<string[]>(() => Array<string>(this.length()).fill(''));
+  private readonly digitGroup = viewChild<ElementRef<HTMLElement>>('digitGroup');
 
-  // Internal disabled state (for ControlValueAccessor)
-  private readonly formDisabled = signal<boolean>(false);
-
-  /** Computed disabled state from both input and form control */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /**
+   * One entry per box. It follows `value`, but keeps the gaps the user left
+   * (`['1', '', '3']` for `'13'`), and empties when `length` changes.
+   */
+  readonly digits = linkedSignal<{ value: string; length: number }, string[]>({
+    source: () => ({ value: this.value() ?? '', length: this.length() }),
+    computation: ({ value, length }, previous) => {
+      const resized = !!previous && previous.source.length !== length;
+      if (previous && !resized && previous.value.join('') === value) return previous.value;
+      const stale = resized && previous.source.value === value;
+      const chars = stale ? '' : value.replace(/\D/g, '');
+      return Array.from({ length }, (_, i) => chars[i] ?? '');
+    },
+  });
 
   readonly code = computed(() => this.digits().join(''));
 
@@ -152,15 +187,10 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
 
   readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.error()) ids.push(this.errorId);
+    if (this.shownError()) ids.push(this.errorId);
     if (this.hintText()) ids.push(this.hintId);
     return ids.length ? ids.join(' ') : null;
   });
-
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: string) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
 
   constructor() {
     afterNextRender(() => {
@@ -171,32 +201,14 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
   }
 
   /**
-   * ControlValueAccessor: Write value from form control
+   * Moves the focus to the first empty box, or to the first one of a complete
+   * code (since 4.0): Angular's forms call it to lead to the first field with an
+   * error.
+   * @param options Passed to the native `focus()`.
    */
-  writeValue(value: string | null | undefined): void {
-    const chars = (value ?? '').replace(/\D/g, '').slice(0, this.length()).split('');
-    this.digits.set(Array.from({ length: this.length() }, (_, i) => chars[i] ?? ''));
-  }
-
-  /**
-   * ControlValueAccessor: Register onChange callback
-   */
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  /**
-   * ControlValueAccessor: Register onTouched callback
-   */
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  /**
-   * ControlValueAccessor: Set disabled state
-   */
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  focus(options?: FocusOptions): void {
+    const empty = this.digits().indexOf('');
+    this.digitInputs()[Math.max(empty, 0)]?.nativeElement.focus(options);
   }
 
   /**
@@ -205,11 +217,10 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
    * without moving the focus.
    */
   clear(): void {
-    this.digits.set(Array<string>(this.length()).fill(''));
+    this.setDigits(Array<string>(this.length()).fill(''));
     for (const box of this.digitInputs()) {
       box.nativeElement.value = '';
     }
-    this.onChange('');
     this.focusInput(0);
   }
 
@@ -272,12 +283,17 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
     }
   }
 
+  /** The focus moved out of a box: the visit ends when it leaves the whole group. */
+  protected onFocusOut(event: FocusEvent): void {
+    if (focusLeft(event, this.digitGroup()?.nativeElement)) this.touch.emit();
+  }
+
   /**
    * Handle paste event (split the pasted code across the inputs)
    */
   onPaste(event: ClipboardEvent): void {
     event.preventDefault();
-    if (this.isDisabled()) {
+    if (this.disabled()) {
       return;
     }
     const pasted = (event.clipboardData?.getData('text') || '').replace(/\D/g, '');
@@ -294,21 +310,25 @@ export class VerificationCodeInputComponent implements ControlValueAccessor {
     for (let i = 0; i < count; i++) {
       next[start + i] = chars[i];
     }
-    this.digits.set(next);
-    this.onChange(this.code());
+    this.setDigits(next);
 
     // Focus the slot after the last written digit (or stay on the last one)
     this.focusInput(Math.min(start + count, len - 1));
 
     if (this.isComplete()) {
-      this.onTouched();
+      this.touch.emit();
       this.complete.emit(this.code());
     }
   }
 
   private setDigit(index: number, digit: string): void {
-    this.digits.update((digits) => digits.map((d, i) => (i === index ? digit : d)));
-    this.onChange(this.code());
+    this.setDigits(this.digits().map((d, i) => (i === index ? digit : d)));
+  }
+
+  /** Shows `digits` and reports the code to the form and to `valueChange`. */
+  private setDigits(digits: string[]): void {
+    this.digits.set(digits);
+    this.value.set(digits.join(''));
   }
 
   /**

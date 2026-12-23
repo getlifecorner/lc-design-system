@@ -43,14 +43,14 @@
   >
     <!-- Arrow markers for cross-reference edges -->
     <defs>
-      <marker id="arrow-default"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-text-secondary)"/></marker>
-      <marker id="arrow-blocks"   markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-on-error-subtle)"/></marker>
-      <marker id="arrow-references" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-on-info-subtle)"/></marker>
-      <marker id="arrow-requires" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-on-warning-subtle)"/></marker>
-      <marker id="arrow-extends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-on-primary-subtle)"/></marker>
-      <marker id="arrow-implements" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-on-success-subtle)"/></marker>
-      <marker id="arrow-uses"     markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-text-tertiary)"/></marker>
-      <marker id="arrow-depends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--color-text-secondary)"/></marker>
+      <marker id="arrow-default"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-2)"/></marker>
+      <marker id="arrow-blocks"   markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-danger)"/></marker>
+      <marker id="arrow-references" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-info)"/></marker>
+      <marker id="arrow-requires" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-warning)"/></marker>
+      <marker id="arrow-extends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-on-selected)"/></marker>
+      <marker id="arrow-implements" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-success)"/></marker>
+      <marker id="arrow-uses"     markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-depends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-2)"/></marker>
     </defs>
 
     <!-- Edges. Their labels are deliberately NOT drawn here — see below. -->
@@ -79,8 +79,8 @@
         @if (node.truncated) {
           <title>{{ node.label }}</title>
         }
-        <!-- Opaque backdrop. The status fills are translucent tints (in the dark
-             theme --color-success-50 & co. resolve to rgba(…, 0.18)), so without
+        <!-- Opaque backdrop. The tone's fills are translucent tints (in the dark
+             theme --lc-tone-success-soft & co. resolve to rgba(…, 0.18)), so without
              something solid beneath them the edges routed under a node show
              straight through it. This keeps the tint compositing against the
              viewer's own surface instead of against whatever passes behind. -->
@@ -100,7 +100,7 @@
           [attr.height]="node.height"
           rx="6" ry="6"
           [attr.fill]="getNodeBg(node)"
-          [attr.stroke]="selectedNodeId() === node.id ? 'var(--color-primary-500)' : getNodeBorder(node)"
+          [attr.stroke]="selectedNodeId() === node.id ? 'var(--lc-mark)' : getNodeBorder(node)"
           stroke-width="1.5"
         />
         <!-- One <tspan> per wrapped line, each restarting at the box's centre; the
@@ -142,7 +142,7 @@
                 [attr.cx]="node.x + node.width + 10"
                 [attr.cy]="node.y + node.height / 2"
                 r="8"
-                fill="var(--color-neutral-100)" stroke="var(--color-field-border)" stroke-width="1"
+                fill="var(--lc-sunken)" stroke="var(--lc-field-line)" stroke-width="1"
               />
               <text
                 [attr.x]="node.x + node.width + 10"
@@ -155,7 +155,7 @@
                 [attr.cx]="node.x + node.width / 2"
                 [attr.cy]="node.y + node.height + 10"
                 r="8"
-                fill="var(--color-neutral-100)" stroke="var(--color-field-border)" stroke-width="1"
+                fill="var(--lc-sunken)" stroke="var(--lc-field-line)" stroke-width="1"
               />
               <text
                 [attr.x]="node.x + node.width / 2"
@@ -221,7 +221,7 @@
 @if (selectedNode(); as node) {
   <div class="dep-viewer__detail">
     <div class="dep-viewer__detail-header">
-      <span class="dep-viewer__detail-status dep-viewer__detail-status--{{ node.status }}">●</span>
+      <span class="dep-viewer__detail-status dep-viewer__detail-status--{{ node.tone }}">●</span>
       <strong>{{ node.label }}</strong>
       @if (node.type) {
         <span class="dep-viewer__detail-type">{{ node.type }}</span>

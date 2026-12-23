@@ -8,9 +8,8 @@ import { CardClickTarget, CardComponent, CardHeaderSize } from './card.component
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 064 (3.44): usm-x row 24 (AC-20: `clickTarget`, `truncateTitle`) and
- * row 17 (AC-12 tile tokens, AC-13 divider hook and body-less head, AC-14
- * `headerSize`).
+ * 3.44: `clickTarget="heading"` and `truncateTitle` (AC-12 tile tokens, AC-13
+ * divider hook and body-less head, AC-14 `headerSize`).
  */
 @Component({
   standalone: true,
@@ -43,7 +42,7 @@ class HostComponent {
   clicks = 0;
 }
 
-describe('lc-card 3.44 (request 064)', () => {
+describe('lc-card 3.44', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
 
@@ -159,12 +158,12 @@ describe('lc-card 3.44 (request 064)', () => {
       return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
     };
 
-    it('AC-12: the subtle tile reads --color-brand-tile-subtle, no literal; brand reads the derived tokens', () => {
+    it('AC-12: the subtle tile reads --lc-selected, no literal; brand reads the derived tokens', () => {
       expect(rule('.card__icon--subtle')).toBe(
-        'background-color: var(--color-brand-tile-subtle); color: var(--color-primary-500); border: 1px solid var(--color-border-strong);',
+        'background-color: var(--lc-selected); color: var(--lc-mark); border: 1px solid var(--lc-field-line);',
       );
       expect(rule('.card__icon--brand')).toBe(
-        'background-image: var(--gradient-brand-tile); color: var(--color-on-primary, #fff); box-shadow: var(--shadow-brand-glow);',
+        'background-image: linear-gradient(var(--lc-fill), var(--lc-fill)); color: var(--lc-on-fill);',
       );
     });
 
@@ -175,7 +174,7 @@ describe('lc-card 3.44 (request 064)', () => {
         'border-bottom: 1px solid var(--lc-card-divider-color, transparent);',
       );
       const footers = [...css.matchAll(/\n:host ::ng-deep \[card-footer\],\n:host ::ng-deep \.card-footer \{([^}]*)\}/g)].map((m) => m[1].trim());
-      expect(footers[1]).toBe('border-top-color: var(--lc-card-divider-color, var(--color-divider, #e5e7eb));');
+      expect(footers[1]).toBe('border-top-color: var(--lc-card-divider-color, var(--lc-divider));');
     });
 
     it('AC-13: a titled card without body and footer draws no rule and no space below its head', () => {

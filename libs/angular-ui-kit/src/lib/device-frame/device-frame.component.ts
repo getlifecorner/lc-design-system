@@ -14,8 +14,8 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
  * app screenshots on a website, a `<video>` of a flow, any element.
  *
  * Features:
- * - The host is the frame: black glass (`$color-neutral-900` in both themes)
- *   inside a 1 px rim in `--color-field-border`, which keeps the frame's edge
+ * - The host is the frame: dark glass in both themes (the code-block roles)
+ *   inside a 1 px rim in `--lc-field-line`, which keeps the frame's edge
  *   at 3:1 or more against every page and surface in light and dark.
  * - The media fills the screen's width and keeps its own ratio (no crop, no
  *   stretch); the screen's concentric radius clips it. Give an `<img>` its
@@ -27,22 +27,20 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
  * - Not interactive: no role, no Tab stop, no name. Screen readers read only
  *   the projected media (the image's `alt`).
  * - CSS hooks (set them on the host or any ancestor):
- *   `--lc-device-frame-width` (200px / 248px / 320px),
- *   `--lc-device-frame-bezel` (6 / 8 / 10 px, including the rim; a bare `0` works),
- *   `--lc-device-frame-radius` (24 / 32 / 42 px; the screen gets the radius
- *   less the bezel), `--lc-device-frame-bezel-color` (#111827),
- *   `--lc-device-frame-rim-color` (`--color-field-border`; keep it at 3:1 to
- *   the page), `--lc-device-frame-notch-color` (#374151),
- *   `--lc-device-frame-shadow` (`--elevation-2`; `none` turns it off) and
- *   `--lc-device-frame-screen-bg` (`--color-surface`, shows until the media
- *   has loaded).
+ *   `--lc-device-frame-width` (the width of the size step),
+ *   `--lc-device-frame-bezel` (the bezel including the rim; a bare `0` works),
+ *   `--lc-device-frame-radius` (the screen gets the radius less the bezel),
+ *   `--lc-device-frame-bezel-color` (`--lc-code`),
+ *   `--lc-device-frame-rim-color` (`--lc-field-line`; keep it at 3:1 to the page),
+ *   `--lc-device-frame-notch-color` (`--lc-code-line`),
+ *   `--lc-device-frame-shadow` (none by default; `none` is the flat look),
+ *   `--lc-device-frame-screen-bg` (`--lc-surface`, shows until the media has loaded).
  * - `device="laptop"` (since 3.40): a lid with the same rim, bezel and screen
  *   over a wider base with a hinge notch, drawn by the host's
- *   `::before`/`::after` (no extra DOM). Widths 320 / 480 / 640 px, lid radius
- *   10 / 12 / 18 px. More hooks: `--lc-device-frame-base-color` (#374151, both
- *   themes), `--lc-device-frame-overhang` (the base's overhang per side: 12 /
- *   16 / 24 px) and `--lc-device-frame-base-height` (8 / 12 / 16 px); both
- *   lengths take a bare `0`. `notch` is phone only and ignored on a laptop.
+ *   `::before`/`::after` (no extra DOM). More hooks: `--lc-device-frame-base-color`
+ *   (`--lc-code-line`), `--lc-device-frame-overhang` (the base's overhang per side)
+ *   and `--lc-device-frame-base-height`; both lengths take a bare `0`.
+ *   `notch` is phone only and ignored on a laptop.
  *
  * @example
  * ```html
@@ -79,9 +77,8 @@ export class DeviceFrameComponent {
 
   /**
    * Width step (never wider than the container). Phone: `sm` 200 px, `md`
-   * 248 px, `lg` 320 px; bezel (6 / 8 / 10 px) and corner radius (24 / 32 /
-   * 42 px) grow with it. Laptop: `sm` 320 px, `md` 480 px, `lg` 640 px, the
-   * same bezels, lid radius 10 / 12 / 18 px.
+   * 248 px, `lg` 320 px; the bezel (6 / 8 / 10 px) and the corner grow with it.
+   * Laptop: `sm` 320 px, `md` 480 px, `lg` 640 px, the same bezels.
    * @default 'md'
    */
   readonly size = input<DeviceFrameSize>('md');

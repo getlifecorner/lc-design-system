@@ -15,7 +15,7 @@ export type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full';
  * `sm…xl` map onto the 640/768/1024/1280px screen scale, `xxl` caps at the
  * `--lc-content-max-width` token (1536px) — the widest step before `full`, for
  * data-dense pages that `xl` squeezes but `full` stretches across ultrawide
- * displays. Padding follows the `--lc-density-padding-*` tokens and steps up at
+ * displays. Padding follows the `--lc-card-padding-*` tokens and steps up at
  * 640px / 1024px; below 481 px the gutter doesn't grow with the text size
  * (since 3.60.1).
  *
@@ -36,8 +36,21 @@ export type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'full';
   },
 })
 export class ContainerComponent {
+  /**
+   * Maximum width of the content column: `sm`, `md`, `lg`, `xl`, `xxl` (the
+   * `--lc-content-max-width` token) or `full` (no cap).
+   * @default 'lg'
+   */
   readonly size = input<ContainerSize>('lg');
+  /**
+   * Removes the horizontal padding, so the content reaches the edges.
+   * @default false
+   */
   readonly noPadding = input<boolean>(false);
+  /**
+   * Vertical padding only (no horizontal one changes); ignored with `noPadding`.
+   * @default false
+   */
   readonly paddingY = input<boolean>(false);
 
   readonly classes = computed(() => {

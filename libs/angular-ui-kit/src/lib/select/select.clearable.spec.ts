@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { SelectComponent, type SelectOption } from './select.component';
 
 /**
- * 3.39 (request 059, finance-intelligence services-prove row 1, AC-19, AC-20,
+ * 3.39 (AC-19, AC-20,
  * design D-5): `clearable` (default true) leaves out the clear button for
  * selects that always have a value, and xs/sm/md reserve the button's room
  * only while it is in the DOM (folds 057-n1). jsdom has no layout: the text
@@ -49,7 +49,7 @@ describe('lc-select — clearable (3.39, request 059)', () => {
   const render = (set: (h: Host) => void = () => undefined) => {
     set(fixture.componentInstance);
     fixture.detectChanges();
-    select().writeValue('cost');
+    select().value.set('cost');
     fixture.detectChanges();
   };
 
@@ -128,7 +128,7 @@ describe('lc-select — clearable (3.39, request 059)', () => {
 
   describe('AC-19 / 057-n1: the room for the button at xs/sm/md', () => {
     const css = compile(resolve(__dirname, 'select.component.scss')).css;
-    const ROOM = 'padding-right: calc(var(--spacing-3) + 1.25rem + var(--spacing-1) + 1.5rem - 0.125rem + var(--spacing-1));';
+    const ROOM = 'padding-right: calc(var(--lc-space-3) + 1.25rem + var(--lc-space-1) + 1.5rem - 0.125rem + var(--lc-space-1));';
 
     it('62 px only while the button is in the DOM, one rule for the three sizes', () => {
       expect(css).toContain(

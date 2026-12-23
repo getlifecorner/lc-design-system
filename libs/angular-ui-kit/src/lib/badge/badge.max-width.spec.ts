@@ -9,7 +9,7 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { BadgeComponent } from './badge.component';
 
 /**
- * 3.49 (request 069, usm-x row 72, design D-7, §3C): the projected content
+ * 3.49: the projected content
  * sits in one inline label (`.lc-badge__label`), so mixed content keeps its
  * spaces; a projected `lc-icon` keeps its own slot before it. `maxWidth`
  * cuts the label with an ellipsis and gives the badge the whole text as
@@ -21,8 +21,8 @@ const NAME = 'USM-1209 Zeitbuchung: Quartalsabschluss Kostenstellenplanung';
   imports: [BadgeComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-badge class="mixed" variant="info" [rounded]="true" [dot]="true" [maxWidth]="maxWidth()" [wrap]="wrap()">Aufnahme läuft in <strong>{{ name() }}</strong></lc-badge>
-    <lc-badge class="seal" variant="success" size="sm">
+    <lc-badge class="mixed" tone="info" [rounded]="true" [dot]="true" [maxWidth]="maxWidth()" [wrap]="wrap()">Aufnahme läuft in <strong>{{ name() }}</strong></lc-badge>
+    <lc-badge class="seal" tone="success" size="sm">
       @if (seal()) {
         <lc-icon name="check" size="xs" [decorative]="true" />
       }
@@ -39,7 +39,7 @@ class HostComponent {
   readonly seal = signal(true);
 }
 
-describe('lc-badge label and maxWidth (3.49, request 069)', () => {
+describe('lc-badge label and maxWidth (3.49)', () => {
   const css = '\n' + compile(resolve(__dirname, 'badge.component.scss')).css;
   const rule = (selector: string) => {
     const start = css.indexOf(`\n${selector} {`);

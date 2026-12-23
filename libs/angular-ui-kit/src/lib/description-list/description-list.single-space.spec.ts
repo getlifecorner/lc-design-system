@@ -3,13 +3,13 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.39 (request 059, finance-intelligence services-prove bug, AC-17, D-7): a
+ * 3.39: a
  * row's text has exactly one space between its parts. 3.37 put a space
  * between dt and leader and another between leader and dd, and the dd kept
  * the template's spaces round its text, so „Gesamtkosten Ist   522.530,00 €“.
  * The rows are compared as exact strings, as a consumer's spec does.
  */
-describe('lc-description-list — single spaces in the text (3.39, request 059)', () => {
+describe('lc-description-list — single spaces in the text (3.39)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -30,8 +30,8 @@ describe('lc-description-list — single spaces in the text (3.39, request 059)'
     { term: 'Gesamtkosten Ist', value: '522.530,00 €', total: true },
   ];
   const KINDS: DescriptionListItem[] = [
-    { term: 'Zustand', value: '', badge: 'Geladen', badgeVariant: 'success' },
-    { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' },
+    { term: 'Zustand', value: '', badge: 'Geladen', badgeTone: 'success' },
+    { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' },
     { term: 'Access', value: 'Token stored · read only', valueSuffix: 'x' },
     { term: 'Beleg', value: 'Details', href: '#beleg', valueSuffix: 'ansehen' },
     { term: 'Letzter Lauf', value: 'heute 06:00', datetime: '2026-11-09T06:00:00+01:00', valueSuffix: '(automatisch)' },

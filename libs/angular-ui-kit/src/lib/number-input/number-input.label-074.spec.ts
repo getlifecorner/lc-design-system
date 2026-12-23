@@ -3,7 +3,7 @@ import { compile } from 'sass';
 
 /**
  * 3.53 (request 074, backlog 073-n2, AC-10): the number-input label takes the
- * select/combobox label ink (`--color-text-primary`, was secondary), and a
+ * select/combobox label ink (`--lc-ink`, was secondary), and a
  * labelled number input drops its inline baseline gap (`vertical-align: top`),
  * so its label top is the host top as with the other two labels. Geometry is
  * measured in the browser (build.md); this pins the rules.
@@ -20,7 +20,7 @@ describe('lc-number-input label (3.53, request 074)', () => {
   // 4.0: every field label has one size and one ink, from the profile's levels.
   it('the label: the small text size, 500, the second ink', () => {
     expect(body('.number-input__label')).toBe(
-      'font-size: var(--lc-text-small, var(--typography-font-size-sm, 0.875rem)); font-weight: var(--typography-font-weight-medium, 500); color: var(--lc-ink-2, var(--color-text-primary));',
+      'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); color: var(--lc-ink-2);',
     );
   });
 

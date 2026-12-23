@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
   position: relative;
@@ -5,10 +7,18 @@
 
 .lc-tag-input__label {
   display: block;
-  margin-bottom: 4px;
-  font-size: var(--typography-font-size-sm, 0.875rem);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  margin-bottom: 0.375rem;
+
+  @include mix.field-label;
+}
+
+.lc-tag-input__field {
+  position: relative;
+}
+
+.lc-tag-input__required {
+  color: var(--lc-tone-danger);
+  margin-inline-start: var(--lc-space-1);
 }
 
 .lc-tag-input__container {
@@ -16,29 +26,42 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 6px 8px;
-  min-height: 40px;
+  box-sizing: border-box;
+  // As high as an md field; the text starts where it does in lc-input. Tags in
+  // more than one row keep 4 px to the edge.
+  min-height: var(--lc-control-height);
+  padding: 3px calc(var(--lc-control-height) * 0.42);
   // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--border-radius-md);
-  background: var(--color-surface-2);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-field);
   cursor: text;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s;
 
-  // Not while focused (request 042, F-19): the hover rule is more specific
-  // than `--focused`, so a focused field under the pointer lost its colour.
+  // Not while focused: the hover rule is more specific than `--focused`.
   &:hover:not(.lc-tag-input__container--focused) {
-    border-color: var(--color-text-secondary);
+    border-color: var(--lc-ink-2);
   }
 
   &--focused {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 2px rgba(32, 132, 151, 0.25);
+    border-color: var(--lc-mark);
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 0;
+  }
+
+  // The error state: the boundary takes the danger tone; the message says it too.
+  &--error,
+  &--error:hover:not(.lc-tag-input__container--focused) {
+    border-color: var(--lc-tone-danger);
+  }
+
+  &--error.lc-tag-input__container--focused {
+    outline-color: var(--lc-tone-danger);
   }
 
   &--disabled {
     opacity: 0.6;
-    background: var(--color-surface-muted);
+    background: var(--lc-sunken);
     cursor: default;
   }
 }
@@ -48,18 +71,16 @@
   align-items: center;
   gap: 2px;
   padding: 2px 8px;
-  border-radius: var(--border-radius-full);
+  border-radius: var(--lc-radius-full);
   // 3.33 (request 052, D-8): half a one-line chip (0.5lh + padding-block 2 +
   // border 1 = 12.8 px at 100 %). A one-line chip stays a pill; a wrapped chip
   // becomes a rounded rectangle whose text keeps the one-line clearance from
   // the curve. Browsers without `lh` keep the pill above.
   border-radius: calc(0.5lh + 3px);
-  background: rgba(32, 132, 151, 0.16);
-  border: 1px solid var(--color-border-strong);
-  // The subtle ink (request 043, F-26): 7.18:1 light on the tint (primary-500
-  // was 3.43:1, axe color-contrast); dark is the same value as before (6.34:1).
-  color: var(--color-on-primary-subtle);
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  background: var(--lc-selected);
+  border: 1px solid var(--lc-field-line);
+  color: var(--lc-on-selected);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.4;
   user-select: none;
 }
@@ -88,10 +109,11 @@
   background: transparent;
   color: currentColor;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--lc-font-size-sm);
   line-height: 1;
   padding: 0;
-  opacity: 0.7;
+  // Not lower: the × keeps 3:1 on the tag.
+  opacity: 0.75;
   transition: opacity 0.1s, background 0.1s;
 
   // Hit area 24 × 24 px (WCAG 2.5.8 by size, request 043 F-22, design D-3),
@@ -105,14 +127,13 @@
 
   &:hover {
     opacity: 1;
-    background: rgba(32, 132, 151, 0.2);
+    background: color-mix(in oklab, currentColor 15%, transparent);
   }
 
-  // Request 042 (F-18): it had no focus style. Full opacity on focus: the rest
-  // opacity 0.7 dims the ring.
+  // Full opacity: the ring would be dimmed too.
   &:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -130,12 +151,13 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: var(--typography-font-size-sm, 0.875rem);
-  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--lc-field-text);
+  color: var(--lc-ink);
   padding: 2px 0;
 
   &::placeholder {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 
   &:read-only {
@@ -152,36 +174,31 @@
   margin: 4px 0 0;
   padding: 4px 0;
   list-style: none;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-surface);
-  background-image: var(--gradient-surface);
-  box-shadow: var(--elevation-4);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-surface);
+
+  box-shadow: var(--lc-shadow-float);
   max-height: 180px;
   overflow-y: auto;
 }
 
 .lc-tag-input__suggestion {
   padding: 6px 12px;
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   cursor: pointer;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 
   // Hover and keyboard highlight look the same; hover also moves the highlight.
   &:hover,
   &--active {
-    background: var(--color-surface-hover);
-    color: var(--color-text-primary);
+    background: var(--lc-hover);
+    color: var(--lc-ink);
   }
 }
 
-// Since 3.64: below 1024 px the field is as high as an md field there (44 px;
-// 40 px from 1024 px), and a suggestion is a 44 px target (33 px from 1024 px).
+// Since 3.64: below 1024 px a suggestion is a 44 px target (33 px from 1024 px).
 @media (max-width: 1023.98px) {
-  .lc-tag-input__container {
-    min-block-size: var(--size-interactive-md-height, 40px);
-  }
-
   .lc-tag-input__suggestion {
     display: flex;
     align-items: center;

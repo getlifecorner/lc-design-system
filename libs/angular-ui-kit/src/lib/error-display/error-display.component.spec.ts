@@ -97,23 +97,12 @@ describe('ErrorDisplayComponent', () => {
     });
   });
 
-  describe('Severity Mapping', () => {
-    it('should map error severity to error variant', () => {
-      fixture.componentRef.setInput('severity', 'error');
+  describe('Tone', () => {
+    it.each(['danger', 'warning', 'info'] as const)('passes the %s tone to the alert', (tone) => {
+      fixture.componentRef.setInput('message', 'Test error');
+      fixture.componentRef.setInput('tone', tone);
       fixture.detectChanges();
-      expect(component['alertVariant']()).toBe('error');
-    });
-
-    it('should map warning severity to warning variant', () => {
-      fixture.componentRef.setInput('severity', 'warning');
-      fixture.detectChanges();
-      expect(component['alertVariant']()).toBe('warning');
-    });
-
-    it('should map info severity to info variant', () => {
-      fixture.componentRef.setInput('severity', 'info');
-      fixture.detectChanges();
-      expect(component['alertVariant']()).toBe('info');
+      expect(fixture.nativeElement.querySelector('lc-alert').classList).toContain(`lc-alert--${tone}`);
     });
   });
 
@@ -124,20 +113,20 @@ describe('ErrorDisplayComponent', () => {
       expect(component['errorTitle']()).toBe('Custom Title');
     });
 
-    it('should default to "Error" for error severity', () => {
-      fixture.componentRef.setInput('severity', 'error');
+    it('should default to "Error" for the danger tone', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       expect(component['errorTitle']()).toBe('Error');
     });
 
-    it('should default to "Warning" for warning severity', () => {
-      fixture.componentRef.setInput('severity', 'warning');
+    it('should default to "Warning" for the warning tone', () => {
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
       expect(component['errorTitle']()).toBe('Warning');
     });
 
-    it('should default to "Information" for info severity', () => {
-      fixture.componentRef.setInput('severity', 'info');
+    it('should default to "Information" for the info tone', () => {
+      fixture.componentRef.setInput('tone', 'info');
       fixture.detectChanges();
       expect(component['errorTitle']()).toBe('Information');
     });

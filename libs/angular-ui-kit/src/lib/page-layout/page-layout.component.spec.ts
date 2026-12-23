@@ -163,7 +163,7 @@ describe('PageLayoutComponent', () => {
 
     it('draws its focus ring inside, because the shell clips', () => {
       const css = compile(resolve(__dirname, 'page-layout.component.scss')).css;
-      expect(css).toMatch(/\.lc-page-layout__body:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;/);
+      expect(css).toMatch(/\.lc-page-layout__body:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/);
       expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-page-layout__body:focus-visible \{\s*outline-color: Highlight;/);
     });
   });

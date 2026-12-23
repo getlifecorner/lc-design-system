@@ -1,16 +1,8 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, computed } from '@angular/core';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type StatusDotTone =
-  | 'done'
-  | 'run'
-  | 'wait'
-  | 'blocked'
-  | 'open'
-  // A priority or severity in four steps (since 4.0)
-  | 'critical'
-  | 'high'
-  | 'medium'
-  | 'low';
+/** Tone of a dot. `high` and `medium` are the two steps of a priority between `danger` and `neutral`. */
+export type StatusDotTone = Tone | 'high' | 'medium';
 export type StatusDotSize = 'sm' | 'md';
 
 /**
@@ -18,9 +10,8 @@ export type StatusDotSize = 'sm' | 'md';
  * boards to signal an item's state at a glance.
  *
  * Features:
- * - Five semantic tones: done (success), run (brand teal), wait (warning),
- *   blocked (error), open (neutral)
- * - A priority in four steps (since 4.0): critical, high, medium, low
+ * - The seven tones of the kit (`tone`)
+ * - A priority in four steps: danger, high, medium, neutral
  * - Optional pulse animation for "in progress" states (static under
  *   prefers-reduced-motion)
  * - Decorative by default (aria-hidden); pass `label` to expose the state
@@ -28,8 +19,8 @@ export type StatusDotSize = 'sm' | 'md';
  *
  * @example
  * ```html
- * <lc-status-dot tone="run" [pulse]="true" label="In Arbeit" />
- * <lc-status-dot tone="blocked" />
+ * <lc-status-dot tone="primary" [pulse]="true" label="In progress" />
+ * <lc-status-dot tone="danger" />
  * ```
  */
 @Component({
@@ -42,10 +33,16 @@ export type StatusDotSize = 'sm' | 'md';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusDotComponent {
-  /** Semantic tone of the dot */
-  readonly tone = input<StatusDotTone>('open');
+  /**
+   * What the dot says.
+   * @default 'neutral'
+   */
+  readonly tone = input<StatusDotTone>('neutral');
 
-  /** Size of the dot (sm = 6px for dense list rows, md = 8px) */
+  /**
+   * Size of the dot: `sm` 6 px for dense list rows, `md` 8 px.
+   * @default 'md'
+   */
   readonly size = input<StatusDotSize>('md');
 
   /**
@@ -56,8 +53,9 @@ export class StatusDotComponent {
   readonly pulse = input(false);
 
   /**
-   * Accessible label for the state (e.g. "In Arbeit"). Without it the dot is
+   * Accessible label for the state (e.g. "In progress"). Without it the dot is
    * treated as decorative and hidden from assistive technology.
+   * @default ''
    */
   readonly label = input('');
 

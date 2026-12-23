@@ -1,28 +1,27 @@
 /**
  * Foundation (4.0): one profile per project, everything else is derived.
  *
- * Level 1, the profile. Five settings, set by the project:
- *   --lc-brand                        the brand colour (any CSS colour)
- *   --lc-radius                       the corner of controls (0 to 16px)
+ * Level 1, the base values. A project sets its profile:
+ *   --lc-brand                        the brand colour (any CSS colour), on `:root`
+ *   --lc-radius                       the corner of controls (0 to 16px), on `:root`
  *   <html data-lc-frame="…">          brand (default) | light
- *   <html data-lc-density="…">        compact (default) | roomy
+ *   <html data-lc-density="…">        compact (default) | roomy, also on a part of a page
  *   the area colours                  `accent` 1 to 6 on navigation items and tabs
+ * and reads the scales (`--lc-space-*`, `--lc-font-size-*`, `_scales.scss`).
  *
- * Level 2, the roles (`--lc-*`). Each is defined once for both themes with
- * `light-dark()` and computed from the profile; a foundation spec computes the
- * contrast of every pair, also for customer colours.
+ * Level 2, the roles and measures (`_roles.scss`, `_measures.scss`). Each value has
+ * one name and is computed from the profile; `role-contrast.spec.ts` and
+ * `band.spec.ts` compute the contrast of every pair, also for customer colours.
  *
- * Level 3, the tokens the components read (`--color-*`, `--border-radius-*`,
- * `--size-interactive-*`). They keep their 3.x names and point to the roles.
+ * Level 3, the hooks of a component (`--lc-<component>-*`), documented with it.
  *
- * Cascade: the 3.x themes are in the layer `lc.base`, this file is in
- * `lc.foundation`. A project's own `:root { … }` is in no layer and wins in both
- * themes, whatever the order of the files.
+ * Everything here is in the layer `lc.foundation`. A project's own `:root { … }` is in
+ * no layer and wins, whatever the order of the files.
  */
 
-@use 'sass:list';
-
-$areas: 1 2 3 4 5 6;
+@use './roles' as roles;
+@use './scales' as scales;
+@use './measures' as measures;
 
 // ── Roles that keep the page's theme inside the frame ────────────────────
 // The frame (header and side navigation) is dark in both themes, so its
@@ -71,12 +70,19 @@ $areas: 1 2 3 4 5 6;
   initial-value: rgba(255, 255, 255, 0.48);
 }
 
-@each $n in $areas {
+@each $n in roles.$areas {
   @property --lc-frame-area-#{$n} {
     syntax: '<color>';
     inherits: true;
     initial-value: #ffffff;
   }
+}
+
+// The page's sheet, for a shape on a band that shows it (the hero's curved edge).
+@property --_lc-page-sheet {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
 }
 
 // Angular 22.2 inlines the critical CSS with beasties 0.5.4, which writes a
@@ -88,491 +94,141 @@ $areas: 1 2 3 4 5 6;
   --_lc-after-property: 0;
 }
 
-// ── Level 2: roles ───────────────────────────────────────────────────────
-@mixin roles {
-  // Text
-  --lc-ink: light-dark(#101b20, #eef4f6);
-  --lc-ink-2: light-dark(#47555c, #c0cdd3);
-  --lc-ink-3: light-dark(#586770, #aebdc4);
-  --lc-ink-off: light-dark(#7d8a91, #8597a1);
+// The parts with roles of their own. The frame: header and side navigation;
+// `.lc-frame` is for a shell that is not lc-app-shell. A band: `.lc-band` on any
+// coloured area that is dark in both themes. Both classes paint their ground, since
+// their light text needs it; an own `background` outside of a layer wins.
+$frame: '.lc-app-shell__nav, .lc-app-shell__header, .lc-frame';
 
-  // The dark theme's grounds: a petrol blue, whatever the brand colour is.
-  --lc-ground-0: oklch(0.245 0.05 222);
-  --lc-ground-1: oklch(0.285 0.045 228);
-  --lc-ground-2: oklch(0.35 0.049 230);
-  --lc-ground-field: oklch(0.297 0.043 228);
-  --lc-ground-line: oklch(0.42 0.05 230);
-
-  // From the brand colour
-  --lc-fill: oklch(from var(--lc-brand) min(l, 0.5) c h);
-  --lc-fill-hover: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.05) c h);
-  --lc-fill-active: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.1) c h);
-  --lc-on-fill: #ffffff;
-  --lc-mark: light-dark(oklch(from var(--lc-brand) min(l, 0.48) c h), oklch(from var(--lc-brand) 0.835 calc(c * 0.7) h));
-  --lc-mark-hover: light-dark(oklch(from var(--lc-brand) calc(min(l, 0.48) - 0.08) c h), oklch(from var(--lc-brand) 0.88 calc(c * 0.6) h));
-
-  // Grounds, from the back to the front
-  --lc-sheet: light-dark(color-mix(in oklab, var(--lc-brand) 4%, #ffffff), var(--lc-ground-1));
-  --lc-surface: light-dark(#ffffff, var(--lc-ground-2));
-  --lc-field: light-dark(#ffffff, var(--lc-ground-field));
-  --lc-selected: color-mix(in oklab, var(--lc-mark) 10%, var(--lc-surface));
-  --lc-hover: color-mix(in oklab, var(--lc-mark) 6%, var(--lc-surface));
-
-  // Lines
-  --lc-hairline: light-dark(color-mix(in oklab, var(--lc-brand) 20%, #ffffff), var(--lc-ground-line));
-  --lc-divider: light-dark(color-mix(in oklab, var(--lc-brand) 13%, #ffffff), var(--lc-ground-line));
-  --lc-field-line: light-dark(#6f7d84, #97a8b1);
-
-  // Status tones: text, icon and dot. The soft ground behind them is mixed below.
-  --lc-tone-success: light-dark(#2f6b2a, #a9d18a);
-  --lc-tone-warning: light-dark(#855000, #f3bd62);
-  --lc-tone-error: light-dark(#a81e1e, #ffaba6);
-  --lc-tone-info: light-dark(#1f5dba, #9cc4fa);
-  --lc-tone-pending: light-dark(#5a43b5, #c3b7f8);
-  --lc-tone-high: light-dark(#b34713, #f7ab87);
-  --lc-tone-medium: light-dark(#a37d00, #e8c547);
-  --lc-tone-neutral: light-dark(#6f7d84, #97a8b1);
-
-  // An icon on a full tone (messages)
-  --lc-on-tone: light-dark(#ffffff, var(--lc-ground-0));
-
-  // Area colours for icons, bars and dots (3:1), never for text
-  --lc-area-0: light-dark(#808d94, #8597a1);
-  --lc-area-1: light-dark(#0a8a9f, #2fa5b8);
-  --lc-area-2: light-dark(#e0581f, #e96f3a);
-  --lc-area-3: light-dark(#6a4fd0, #9a86ee);
-  --lc-area-4: light-dark(#b98000, #cb8d18);
-  --lc-area-5: light-dark(#2a72d8, #4a93ee);
-  --lc-area-6: light-dark(#d94f8a, #e5689c);
-
-  // An icon on a full area colour
-  --lc-on-area: light-dark(#ffffff, var(--lc-ground-0));
-
-  // The summary band: one area in the brand colour, the same in both themes
-  --lc-band-1: oklch(from var(--lc-brand) 0.32 calc(c * 0.85) h);
-  --lc-band-2: oklch(from var(--lc-brand) 0.43 calc(c * 1.05) h);
-  --lc-band-glow: oklch(from var(--lc-brand) 0.465 calc(c * 1.25) h);
-  --lc-band-tile: rgba(255, 255, 255, 0.09);
-  --lc-band-track: rgba(255, 255, 255, 0.22);
-
-  // The point that says "something waits for you"
-  --lc-attention: #ffc04d;
-  --lc-on-attention: #2b1d00;
-
-  // Corners, all from the one radius
-  --lc-radius-control: var(--lc-radius);
-  --lc-radius-card: calc(var(--lc-radius) * 1.667);
-  --lc-radius-badge: calc(var(--lc-radius) * 0.667);
-  --lc-radius-sheet: min(var(--lc-radius-card), 20px);
-
-  --lc-shadow-float: 0 2px 4px light-dark(rgba(16, 40, 48, 0.08), rgba(0, 0, 0, 0.4)),
-    0 18px 40px -14px light-dark(rgba(16, 40, 48, 0.35), rgba(0, 0, 0, 0.8));
-}
-
-// Frame in the brand colour: the same dark frame in both themes.
-@mixin frame-brand {
-  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.72) h), var(--lc-ground-0));
-  --lc-frame-ink: #ffffff;
-  --lc-frame-ink-2: #d3e2e5;
-  --lc-frame-selected: rgba(255, 255, 255, 0.141);
-  --lc-frame-selected-ink: #ffffff;
-  --lc-frame-line: light-dark(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.2));
-  --lc-frame-field-line: light-dark(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.4));
-  --lc-frame-edge: transparent;
-  --lc-frame-area-1: light-dark(#79cbdb, #2fa5b8);
-  --lc-frame-area-2: light-dark(#ffa37a, #e96f3a);
-  --lc-frame-area-3: light-dark(#c1b4ff, #9a86ee);
-  --lc-frame-area-4: light-dark(#edba6e, #cb8d18);
-  --lc-frame-area-5: light-dark(#83bdff, #4a93ee);
-  --lc-frame-area-6: light-dark(#ff9dc4, #e5689c);
-}
-
-// Light frame: a tint of the brand colour, the sheet is white.
-@mixin frame-light {
-  --lc-frame: light-dark(color-mix(in oklab, var(--lc-brand) 6%, #ffffff), color-mix(in oklab, var(--lc-ground-0) 55%, var(--lc-ground-1)));
-  --lc-frame-ink: var(--lc-ink);
-  --lc-frame-ink-2: var(--lc-ink-2);
-  --lc-frame-selected: light-dark(color-mix(in oklab, var(--lc-brand) 14%, #ffffff), color-mix(in oklab, var(--lc-fill) 40%, var(--lc-ground-1)));
-  --lc-frame-selected-ink: var(--lc-mark);
-  --lc-frame-line: var(--lc-hairline);
-  --lc-frame-field-line: var(--lc-field-line);
-  --lc-frame-edge: var(--lc-hairline);
-  --lc-sheet: light-dark(#ffffff, var(--lc-ground-1));
-
-  // A step darker than on a card: the selected entry's tint is under them.
-  --lc-frame-area-1: light-dark(#08788b, #45b4c6);
-  --lc-frame-area-2: light-dark(#c74a14, #f08355);
-  --lc-frame-area-3: light-dark(#6a4fd0, #a795f2);
-  --lc-frame-area-4: light-dark(#946600, #dba03a);
-  --lc-frame-area-5: light-dark(#2566c4, #63a4f2);
-  --lc-frame-area-6: light-dark(#c03b76, #ec7dac);
-}
-
-// ── Level 2: measures ────────────────────────────────────────────────────
-@mixin density-compact {
-  --lc-control-height: 36px;
-  --lc-control-height-small: 32px;
-  --lc-row-height: 42px;
-  --lc-nav-item-height: 42px;
-  --lc-nav-item-height-nested: 36px;
-  --lc-card-padding: 17px;
-  --lc-page-padding: 22px;
-  --lc-gap: 14px;
-  --lc-cell-padding: 5px;
-  --lc-text: 0.875rem;
-  --lc-text-small: 0.8125rem;
-  --lc-field-text: var(--lc-text);
-  --lc-field-text-small: var(--lc-text-small);
-  --lc-heading: 1rem;
-  --lc-title: 1.4375rem;
-}
-
-@mixin density-roomy {
-  --lc-control-height: 44px;
-  --lc-control-height-small: 38px;
-  --lc-row-height: 56px;
-  --lc-nav-item-height: 46px;
-  --lc-nav-item-height-nested: 40px;
-  --lc-card-padding: 22px;
-  --lc-page-padding: 27px;
-  --lc-gap: 20px;
-  --lc-cell-padding: 8px;
-  --lc-text: 0.9375rem;
-  --lc-text-small: 0.875rem;
-  --lc-field-text: var(--lc-text);
-  --lc-field-text-small: var(--lc-text-small);
-  --lc-heading: 1.0625rem;
-  --lc-title: 2rem;
-}
-
-// Below 1024 px and on a touch screen: at least 44 px to touch, in both densities.
-@mixin density-touch {
-  --lc-control-height: 44px;
-  --lc-control-height-small: 44px;
-  --lc-row-height: 48px;
-  --lc-nav-item-height: 44px;
-  --lc-nav-item-height-nested: 44px;
-  --lc-text: 0.9375rem;
-  --lc-text-small: 0.8125rem;
-  // Safari on iOS zooms the page when a field below 16 px gets the focus.
-  --lc-field-text: 1rem;
-  --lc-field-text-small: 1rem;
-}
-
-@mixin measures-to-tokens {
-  --border-radius-sm: var(--lc-radius-badge);
-  --border-radius-md: var(--lc-radius-control);
-  --border-radius-lg: var(--lc-radius-card);
-  --border-radius-xl: var(--lc-radius-card);
-  --border-radius-2xl: var(--lc-radius-card);
-
-  --size-interactive-sm-height: var(--lc-control-height-small);
-  --size-interactive-md-height: var(--lc-control-height);
-  --size-interactive-md-padding: 0 calc(var(--lc-control-height) * 0.42);
-  --size-interactive-md-font-size: var(--lc-text);
-
-  --lc-density-gap-sm: calc(var(--lc-gap) * 0.5);
-  --lc-density-gap-md: var(--lc-gap);
-  --lc-density-padding-md: var(--lc-card-padding);
-  --lc-density-section-gap: calc(var(--lc-gap) * 1.6);
-}
-
-// ── Level 3: the tokens the components read ──────────────────────────────
-@mixin tokens {
-  // Brand ramp: 500 to 700 carry text and icons in both themes.
-  --color-primary-50: light-dark(oklch(from var(--lc-brand) 0.975 calc(c * 0.12) h), oklch(from var(--lc-brand) 0.27 calc(c * 0.5) h));
-  --color-primary-100: light-dark(oklch(from var(--lc-brand) 0.945 calc(c * 0.22) h), oklch(from var(--lc-brand) 0.33 calc(c * 0.6) h));
-  --color-primary-200: light-dark(oklch(from var(--lc-brand) 0.89 calc(c * 0.42) h), oklch(from var(--lc-brand) 0.41 calc(c * 0.75) h));
-  --color-primary-300: light-dark(oklch(from var(--lc-brand) 0.82 calc(c * 0.62) h), oklch(from var(--lc-brand) 0.5 calc(c * 0.9) h));
-  --color-primary-400: light-dark(oklch(from var(--lc-brand) 0.7 calc(c * 0.85) h), oklch(from var(--lc-brand) 0.62 c h));
-  --color-primary-500: light-dark(oklch(from var(--lc-brand) 0.52 c h), oklch(from var(--lc-brand) 0.76 calc(c * 0.9) h));
-  --color-primary-600: var(--lc-mark);
-  --color-primary-700: var(--lc-mark-hover);
-  --color-primary-800: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.8) h), oklch(from var(--lc-brand) 0.92 calc(c * 0.4) h));
-  --color-primary-900: light-dark(oklch(from var(--lc-brand) 0.22 calc(c * 0.6) h), oklch(from var(--lc-brand) 0.96 calc(c * 0.2) h));
-
-  --color-primary: var(--lc-mark);
-  --color-primary-fill: var(--lc-fill);
-  --color-primary-fill-hover: var(--lc-fill-hover);
-  --color-primary-fill-active: var(--lc-fill-active);
-  --color-on-primary: var(--lc-on-fill);
-  --color-secondary-fill: light-dark(#4a5b64, #4e6470);
-  --color-secondary-fill-hover: light-dark(#3d4d55, #435865);
-  --color-secondary-fill-active: light-dark(#314048, #394c58);
-  --color-on-secondary: #ffffff;
-  --color-link: var(--lc-mark);
-  --color-link-hover: var(--lc-mark-hover);
-  --color-primary-subtle: var(--lc-selected);
-  --color-on-primary-subtle: var(--lc-mark);
-  --color-primary-wash: transparent;
-  --lc-button-outline-bg: var(--lc-surface);
-  --color-overline: var(--lc-mark);
-  --color-brand-tile-subtle: var(--lc-selected);
-  --gradient-brand-tile: linear-gradient(135deg, var(--lc-fill), var(--lc-fill));
-  --gradient-text: linear-gradient(100deg, var(--lc-mark), var(--lc-mark));
-
-  // Neutral ramp in the hue of the grounds, so nothing turns grey or brown.
-  --color-neutral-50: light-dark(oklch(0.985 0.004 222), oklch(0.27 0.035 226));
-  --color-neutral-100: light-dark(oklch(0.965 0.006 222), oklch(0.32 0.04 228));
-  --color-neutral-200: light-dark(oklch(0.92 0.01 222), oklch(0.4 0.045 230));
-  --color-neutral-300: light-dark(oklch(0.86 0.014 222), oklch(0.5 0.04 230));
-  --color-neutral-400: light-dark(oklch(0.7 0.018 222), oklch(0.62 0.035 228));
-  --color-neutral-500: light-dark(oklch(0.55 0.02 222), oklch(0.73 0.03 226));
-  --color-neutral-600: light-dark(oklch(0.44 0.022 222), oklch(0.8 0.025 224));
-  --color-neutral-700: light-dark(oklch(0.36 0.024 222), oklch(0.87 0.018 222));
-  --color-neutral-800: light-dark(oklch(0.27 0.022 222), oklch(0.93 0.01 222));
-  --color-neutral-900: light-dark(oklch(0.21 0.02 222), oklch(0.965 0.006 222));
-  --color-neutral-graphic: var(--lc-field-line);
-
-  // Grounds
-  --color-background: var(--lc-sheet);
-  --color-background-low: light-dark(color-mix(in oklab, var(--lc-brand) 7%, #ffffff), var(--lc-ground-0));
-  --color-background-primary: var(--lc-surface);
-  --app-background-image: none;
-  --color-surface: var(--lc-surface);
-  --color-surface-raised: var(--lc-surface);
-  --color-surface-2: var(--lc-field);
-  --color-surface-sunken: light-dark(color-mix(in oklab, var(--lc-brand) 5%, #ffffff), var(--lc-ground-field));
-  --color-surface-secondary: var(--color-surface-sunken);
-  --color-surface-muted: light-dark(color-mix(in oklab, var(--lc-brand) 3%, #ffffff), var(--lc-ground-field));
-  --color-surface-hover: var(--lc-hover);
-  --color-surface-selected: var(--lc-selected);
-  --color-on-surface-selected: var(--lc-mark);
-  --color-sidebar: var(--lc-frame);
-  --gradient-surface: linear-gradient(var(--lc-surface), var(--lc-surface));
-  --accent-line: linear-gradient(transparent, transparent);
-  --color-skeleton: light-dark(rgba(16, 40, 48, 0.08), rgba(238, 244, 246, 0.1));
-  --color-skeleton-highlight: light-dark(rgba(16, 40, 48, 0.04), rgba(238, 244, 246, 0.18));
-
-  // Text
-  --color-text-primary: var(--lc-ink);
-  --color-text-secondary: var(--lc-ink-2);
-  --color-text-tertiary: var(--lc-ink-3);
-  --color-text-disabled: var(--lc-ink-off);
-
-  // Lines
-  --color-border: var(--lc-hairline);
-  --color-border-strong: var(--lc-field-line);
-  --color-border-subtle: var(--lc-divider);
-  --color-divider: var(--lc-divider);
-  --color-hairline: var(--lc-hairline);
-  --color-field-border: var(--lc-field-line);
-
-  // Status
-  @each $tone in success warning error info {
-    --color-#{$tone}: var(--lc-tone-#{$tone});
-    --color-#{$tone}-default: var(--lc-tone-#{$tone});
-    --color-#{$tone}-dark: var(--lc-tone-#{$tone});
-    --color-#{$tone}-light: color-mix(in oklab, var(--lc-tone-#{$tone}) 30%, var(--lc-surface));
-    --color-#{$tone}-subtle: #{soft-ground($tone)};
-    --color-on-#{$tone}-subtle: var(--lc-tone-#{$tone});
-    --color-#{$tone}-50: var(--color-#{$tone}-subtle);
-    --color-#{$tone}-100: color-mix(in oklab, var(--lc-tone-#{$tone}) 18%, var(--lc-surface));
-    --color-#{$tone}-500: var(--lc-tone-#{$tone});
-    --color-#{$tone}-600: var(--lc-tone-#{$tone});
-    --color-#{$tone}-700: var(--lc-tone-#{$tone});
-  }
-
-  --color-text-success: var(--lc-tone-success);
-  --color-text-warning: var(--lc-tone-warning);
-  --color-text-error: var(--lc-tone-error);
-  --color-warning-strong: var(--lc-tone-warning);
-  --color-danger: var(--lc-tone-error);
-  --color-error-fill: #b3261e;
-  --color-error-fill-hover: #9c1f18;
-  --color-error-fill-active: #851912;
-  --color-on-error: #ffffff;
-  --color-on-warning: #2b1d00;
-
-  // Shadows only for what floats; a card has its hairline.
-  --elevation-1: 0 0 transparent;
-  --elevation-2: 0 0 transparent;
-  --elevation-3: var(--lc-shadow-float);
-  --elevation-4: var(--lc-shadow-float);
-  --shadow-brand-glow: 0 0 transparent;
-  --shadow-glow: 0 0 transparent;
-  --shadow-floating-bar: var(--lc-shadow-float);
-  --shadow-auth-card: var(--lc-shadow-float);
-  --color-floating-bar-surface: var(--lc-surface);
-  --color-floating-bar-border: var(--lc-hairline);
-}
-
-@function soft-ground($tone) {
-  @return 'light-dark(color-mix(in oklab, var(--lc-tone-#{$tone}) 11%, var(--lc-surface)), color-mix(in oklab, var(--lc-ink) 9%, var(--lc-surface)))';
-}
-
-// The summary band (lc-summary-band) is dark in both themes: the frame's roles
-// with the band's values, so `frame-tokens` fits every part in it.
-@mixin band {
-  // Lighter than on the frame: they also stand on a figure over the glow.
-  --lc-frame: var(--lc-band-2);
-  --lc-frame-ink: #ffffff;
-  --lc-frame-ink-2: #e6f2f5;
-  --lc-frame-selected: rgba(255, 255, 255, 0.141);
-  --lc-frame-selected-ink: #ffffff;
-  --lc-frame-line: rgba(255, 255, 255, 0.32);
-  --lc-frame-field-line: rgba(255, 255, 255, 0.66);
-  --lc-frame-area-1: #8ad5e4;
-  --lc-frame-area-2: #ffb492;
-  --lc-frame-area-3: #cdc3ff;
-  --lc-frame-area-4: #f2c582;
-  --lc-frame-area-5: #9bcaff;
-  --lc-frame-area-6: #ffb0cf;
-  --lc-tone-error: #ffb8b3;
-}
-
-/// The tokens inside the frame: everything on it reads the frame's roles.
-@mixin frame-tokens {
-  // `color` is inherited as a finished colour, so the frame sets its own.
-  color: var(--lc-frame-ink);
-
-  --lc-ink: var(--lc-frame-ink);
-  --lc-ink-2: var(--lc-frame-ink-2);
-  --lc-ink-3: var(--lc-frame-ink-2);
-  --lc-hairline: var(--lc-frame-line);
-  --lc-divider: var(--lc-frame-line);
-  --lc-field-line: var(--lc-frame-field-line);
-  --color-sidebar: var(--lc-frame);
-  --color-background: var(--lc-frame);
-  --color-surface: var(--lc-frame);
-  --color-surface-2: transparent;
-  --color-surface-raised: var(--lc-frame);
-  --color-surface-hover: color-mix(in oklab, var(--lc-frame-selected) 60%, transparent);
-  --color-surface-selected: var(--lc-frame-selected);
-  --color-on-surface-selected: var(--lc-frame-selected-ink);
-  --color-text-primary: var(--lc-frame-ink);
-  --color-text-secondary: var(--lc-frame-ink-2);
-  --color-text-tertiary: var(--lc-frame-ink-2);
-  --color-link: var(--lc-frame-ink);
-  --color-primary: var(--lc-frame-ink);
-  --color-primary-500: var(--lc-frame-ink);
-  --color-border: var(--lc-frame-line);
-  --color-border-strong: var(--lc-frame-field-line);
-  --color-divider: var(--lc-frame-line);
-  --color-field-border: var(--lc-frame-field-line);
-  --lc-button-outline-bg: transparent;
-  --lc-mark: var(--lc-frame-ink);
-  --lc-selected: var(--lc-frame-selected);
-  --lc-hover: color-mix(in oklab, var(--lc-frame-selected) 60%, transparent);
-  // The parts of the frame are one surface: no lines between them.
-  --lc-header-border: transparent;
-  --lc-sidenav-border: transparent;
-  // Only the light frame has a line towards the sheet.
-  --lc-sidenav-edge: var(--lc-frame-edge);
-
-  @each $n in $areas {
-    --lc-area-#{$n}: var(--lc-frame-area-#{$n});
-  }
-}
+// What paints a surface of its own in there gets the page's roles again: a menu that
+// opens in the header, a card on a band. `.lc-surface` marks an own part like that.
+$surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-step-card)';
 
 @layer lc.foundation {
+  // `--_lc-scheme` remembers the page's theme below a part that is always dark.
   :root {
-    --lc-brand: #1a6a79;
-    --lc-radius: 12px;
-    --font-family-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+    --_lc-scheme: dark;
+    color-scheme: var(--_lc-scheme);
 
-    color-scheme: dark;
+    --_lc-page-sheet: var(--lc-sheet);
 
-    @include roles;
-    @include frame-brand;
-    @include density-compact;
-    @include tokens;
-    @include measures-to-tokens;
+    @include scales.profile;
+    @include scales.scales;
+    @include roles.roles;
+    @include roles.frame-brand;
+    @include measures.compact;
   }
 
   :root.light {
-    color-scheme: light;
+    --_lc-scheme: light;
   }
 
   :root.system {
-    color-scheme: light dark;
+    --_lc-scheme: light dark;
   }
 
   :root[data-lc-frame='light'] {
-    @include frame-light;
+    @include roles.frame-light;
   }
 
-  :root[data-lc-density='roomy'] {
-    @include density-roomy;
+  // Both densities also fit a part of a page: a dense table in a roomy one.
+  [data-lc-density='compact'] {
+    @include measures.compact;
+  }
+
+  [data-lc-density='roomy'] {
+    @include measures.roomy;
   }
 
   @media (max-width: 1023.98px), (pointer: coarse) {
     :root,
-    :root[data-lc-density] {
-      @include density-touch;
+    [data-lc-density] {
+      @include measures.touch;
     }
   }
 
   // A phone gives its width to the content.
   @media (max-width: 767.98px) {
     :root,
-    :root[data-lc-density] {
+    [data-lc-density] {
       --lc-page-padding: 16px;
     }
 
     // A German page title of one word fits a 360 px screen.
-    :root[data-lc-density='roomy'] {
+    [data-lc-density='roomy'] {
       --lc-title: 1.6875rem;
     }
   }
 
-  // Parts of a page that keep one theme. 3.x writes its colours on these
-  // elements, so the roles are written there again, and `color-scheme` picks
-  // the side.
+  @media (min-width: 1024px) {
+    :root {
+      @include scales.display-1024;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :root {
+      @include scales.display-1280;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    :root {
+      @include scales.display-1440;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    :root {
+      @include scales.display-1920;
+    }
+  }
+
+  // Parts of a page that keep one theme: the roles are declared there again,
+  // and `color-scheme` picks the side.
   .lc-theme-light,
-  .lc-theme-dark,
-  .lc-header--light,
-  .lc-header--dark {
-    @include roles;
-    @include tokens;
-  }
-
-  .lc-theme-light,
-  .lc-header--light {
-    color-scheme: light;
-  }
-
-  .lc-theme-dark,
-  .lc-header--dark {
-    color-scheme: dark;
-  }
-
-  // The frame. `.lc-frame` is for a shell that is not lc-app-shell.
-  .lc-app-shell__nav,
-  .lc-app-shell__header,
-  .lc-frame {
-    @include frame-tokens;
-  }
-
-  :root:not([data-lc-frame='light']) :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame) {
-    color-scheme: dark;
-  }
-
-  .lc-summary-band {
-    color-scheme: dark;
-
-    @include band;
-    @include frame-tokens;
-  }
-
-  // A menu opened in the frame floats above the page: the page's roles again.
-  :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
-    @include roles;
-    @include tokens;
-
+  .lc-theme-dark {
+    --_lc-page-sheet: var(--lc-sheet);
     color: var(--lc-ink);
+    color-scheme: var(--_lc-scheme);
+
+    @include roles.roles;
   }
 
-  :root[data-lc-frame='light'] :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
-    --lc-sheet: light-dark(#ffffff, var(--lc-ground-1));
+  .lc-theme-light {
+    --_lc-scheme: light;
   }
 
-  :root.light :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
-    color-scheme: light;
+  .lc-theme-dark {
+    --_lc-scheme: dark;
   }
 
-  :root.system :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
-    color-scheme: light dark;
+  #{$frame} {
+    @include roles.frame;
+  }
+
+  :root:not([data-lc-frame='light']) :is(#{$frame}) {
+    color-scheme: dark;
+  }
+
+  .lc-frame {
+    background: var(--lc-frame);
+  }
+
+  .lc-band {
+    color: var(--lc-ink);
+    color-scheme: dark;
+    background: linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2));
+
+    @include roles.band;
+    @include roles.frame(var(--lc-band-1));
+  }
+
+  #{$surfaces} {
+    color: var(--lc-ink);
+    color-scheme: var(--_lc-scheme);
+
+    @include roles.roles;
   }
 
   // The header stays at the top from 1024 px: a focused control or an anchor

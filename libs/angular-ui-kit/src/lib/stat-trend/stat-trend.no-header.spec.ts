@@ -3,8 +3,8 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { StatTrendComponent } from './stat-trend.component';
 
-/** Request 064 (usm-x row 23, AC-19): no header row without a label and an icon. */
-describe('lc-stat-trend without a header (AC-19)', () => {
+/**: no header row without a label and an icon. */
+describe('lc-stat-trend without a header ', () => {
   function render(inputs: Record<string, unknown>): HTMLElement {
     TestBed.configureTestingModule({
       imports: [StatTrendComponent],
@@ -34,7 +34,7 @@ describe('lc-stat-trend without a header (AC-19)', () => {
     const el = render({ value: '1', ...inputs });
     const header = el.querySelector('.lc-stat-trend__header') as HTMLElement;
     expect([...header.children].map((c) => [...c.classList].find((k) => k.startsWith('lc-stat-trend__')))).toEqual(parts);
-    // S1 (request 031): one space, the header's next sibling and the row's previous one.
+    // S1: one space, the header's next sibling and the row's previous one.
     const row = el.querySelector('.lc-stat-trend__row') as HTMLElement;
     expect((header.nextSibling as Text).data).toBe(' ');
     expect(row.previousSibling).toBe(header.nextSibling);

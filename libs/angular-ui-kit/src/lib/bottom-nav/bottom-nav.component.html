@@ -33,7 +33,7 @@
     <lc-icon [name]="entry.item.icon" size="md" [decorative]="true" class="lc-bottom-nav__icon" />
     @if (entry.item.badge; as badge) {
       <span class="lc-bottom-nav__badge">
-        <lc-badge [variant]="badge.variant || 'default'" size="xs" [rounded]="true">{{ badge.value }}</lc-badge>
+        <lc-badge [tone]="badge.tone || 'neutral'" size="xs" [rounded]="true">{{ badge.value }}</lc-badge>
       </span>
     }
   </span>

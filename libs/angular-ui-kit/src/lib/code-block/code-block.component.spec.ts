@@ -151,17 +151,18 @@ describe('CodeBlockComponent', () => {
     });
   });
 
-  // ── Theme-independent chrome ink ─────────────────────────────────────
-  // The block is always a dark surface; its chrome must not follow the page
-  // ink/border tokens (which turn dark in the light theme → sub-3:1 contrast).
+  // ── Theme-independent chrome ─────────────────────────────────────────
+  // The block is always a dark surface: its SCSS includes the code surface,
+  // which points the page roles at the code palette in both themes.
 
   describe('styles', () => {
     const scss = readFileSync(resolve(__dirname, 'code-block.component.scss'), 'utf-8');
 
-    it('uses component-local light-on-dark ink instead of page ink tokens', () => {
-      expect(scss).not.toMatch(/--color-text-(primary|secondary|tertiary|disabled)/);
-      expect(scss).toMatch(/--lc-code-block-muted:\s*#/);
-      expect(scss).toMatch(/\.code-block[\s\S]*__line-number[\s\S]*color:\s*var\(--lc-code-block-muted\)/);
+    it('takes the code palette through the shared surface, not page colours', () => {
+      expect(scss).not.toMatch(/--color-/);
+      expect(scss).toMatch(/@use '\.\.\/\.\.\/styles\/code';/);
+      expect(scss).toMatch(/@include code\.surface;/);
+      expect(scss).toMatch(/\.code-block[\s\S]*__line-number[\s\S]*color:\s*var\(--lc-ink-3\)/);
     });
 
     it('gives the copy button a 44 px target (AC-9) without a taller header', () => {
@@ -173,9 +174,9 @@ describe('CodeBlockComponent', () => {
       expect(header).toMatch(/padding: 0 0\.25rem 0 1rem;/);
     });
 
-    it('does not draw the light-theme page border around the dark box', () => {
-      expect(scss).not.toMatch(/var\(--color-border\)/);
-      expect(scss).toMatch(/border:\s*1px solid var\(--lc-code-block-border\)/);
+    it('draws its box edge and header rule as 1 px lines in the roles the code surface remaps', () => {
+      expect(scss).toMatch(/border: 1px solid;/);
+      expect(scss).toMatch(/border-bottom: 1px solid var\(--lc-hairline\);/);
     });
   });
 });

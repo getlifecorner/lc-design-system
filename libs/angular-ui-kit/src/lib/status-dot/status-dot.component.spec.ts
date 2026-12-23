@@ -23,12 +23,12 @@ describe('StatusDotComponent', () => {
   });
 
   describe('Tones', () => {
-    it('should default to the open tone', () => {
-      expect(dot().classList.contains('lc-status-dot--open')).toBe(true);
+    it('should default to the neutral tone', () => {
+      expect(dot().classList.contains('lc-status-dot--neutral')).toBe(true);
     });
 
-    // 4.0: four steps of a priority
-    it.each(['done', 'run', 'wait', 'blocked', 'open', 'critical', 'high', 'medium', 'low'] as const)('should apply the %s tone class', (tone) => {
+    // The seven tones of the kit, then the two steps of a priority between danger and neutral.
+    it.each(['neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending', 'high', 'medium'] as const)('should apply the %s tone class', (tone) => {
       fixture.componentRef.setInput('tone', tone);
       fixture.detectChanges();
       expect(dot().classList.contains(`lc-status-dot--${tone}`)).toBe(true);
@@ -66,10 +66,10 @@ describe('StatusDotComponent', () => {
     });
 
     it('should expose the label via role=img and aria-label', () => {
-      fixture.componentRef.setInput('label', 'In Arbeit');
+      fixture.componentRef.setInput('label', 'In progress');
       fixture.detectChanges();
       expect(dot().getAttribute('role')).toBe('img');
-      expect(dot().getAttribute('aria-label')).toBe('In Arbeit');
+      expect(dot().getAttribute('aria-label')).toBe('In progress');
       expect(dot().hasAttribute('aria-hidden')).toBe(false);
     });
   });

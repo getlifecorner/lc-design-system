@@ -37,26 +37,54 @@ export interface RadarChartSeries {
  * ```
  */
 export class RadarChartComponent {
+  /**
+   * The series to draw: each one a polygon over the axes, with its own colour.
+   */
   series = input.required<RadarChartSeries[]>();
-  /** Axis labels. */
+  /**
+   * Axis labels.
+   * @default []
+   */
   axes = input<string[]>([]);
-  /** Max value for each axis. */
+  /**
+   * Max value for each axis.
+   * @default 100
+   */
   max = input<number>(100);
-  /** SVG size in pixels. */
+  /**
+   * SVG size in pixels.
+   * @default 250
+   */
   size = input<number>(250);
-  /** Number of concentric grid rings. */
+  /**
+   * Number of concentric grid rings.
+   * @default 4
+   */
   rings = input<number>(4);
-  /** Show axis labels. */
+  /**
+   * Show axis labels.
+   * @default true
+   */
   showLabels = input<boolean>(true);
-  /** Fill opacity for series polygons. */
+  /**
+   * Fill opacity for series polygons.
+   * @default 0.15
+   */
   fillOpacity = input<number>(0.15);
-  /** Show legend. */
+  /**
+   * Show legend.
+   * @default false
+   */
   showLegend = input<boolean>(false);
-  /** Formats values in the generated accessible summary. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats values in the generated accessible summary. Defaults to a float-safe `String(value)`.
+   * @default formatChartValue
+   */
   formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
    * Accessible name of the chart. Defaults to a generated summary listing each
    * series with its per-axis values.
+   * @default ''
    */
   ariaLabel = input<string>('');
 

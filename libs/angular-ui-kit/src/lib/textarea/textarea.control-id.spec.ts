@@ -5,11 +5,10 @@ import { TextareaComponent } from './textarea.component';
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.12 (request 016, life-os contact form): `controlId` (G-CF4), the
- * decorative `*` with the same 4 px gap as lc-input (G-CF3, G-CF6), and
- * `announceError` (G-CF7).
+ * `controlId`, the decorative `*` with the same 4 px gap as lc-input, and
+ * `announceError`.
  */
-describe('TextareaComponent 3.12: controlId, asterisk, announceError (G-CF4, G-CF6, G-CF7)', () => {
+describe('TextareaComponent: controlId, asterisk, announceError', () => {
   let fixture: ComponentFixture<TextareaComponent>;
 
   beforeEach(async () => {
@@ -68,12 +67,11 @@ describe('TextareaComponent 3.12: controlId, asterisk, announceError (G-CF4, G-C
   });
 
   describe('AC-5, AC-6: the * is decorative', () => {
-    it('requiredAriaLabel has no effect; the name is the label, the state comes from required', () => {
-      fixture = render({ label: 'Nachricht', required: true, requiredAriaLabel: 'Pflichtfeld' });
+    it('the name is the label, the state comes from required', () => {
+      fixture = render({ label: 'Nachricht', required: true });
       const star = root().querySelector('.lc-textarea-required-indicator');
       expect(star?.getAttribute('aria-hidden')).toBe('true');
       expect(star?.hasAttribute('aria-label')).toBe(false);
-      expect(root().innerHTML).not.toContain('Pflichtfeld');
       expect(textarea().required).toBe(true);
       expect(textarea().getAttribute('aria-required')).toBe('true');
       expect(computedName(root(), textarea())).toBe('Nachricht');
@@ -108,9 +106,9 @@ describe('TextareaComponent 3.12: controlId, asterisk, announceError (G-CF4, G-C
       loadPaths: [resolve(__dirname, '../../styles')],
     }).css;
 
-    it('spaces the * by --spacing-1 (4 px) on the inline-start side, as lc-input', () => {
+    it('spaces the * by --lc-space-1 (4 px) on the inline-start side, as lc-input', () => {
       const rule = css.match(/\.lc-textarea-required-indicator\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(rule).toMatch(/margin-inline-start:\s*var\(--spacing-1\)/);
+      expect(rule).toMatch(/margin-inline-start:\s*var\(--lc-space-1\)/);
     });
   });
 });

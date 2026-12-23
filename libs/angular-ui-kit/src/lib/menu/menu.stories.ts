@@ -59,7 +59,7 @@ const meta: Meta<MenuComponent> = {
     items: {
       control: 'object',
       description:
-        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `busy` (spinner, `aria-busy`, not activatable), `badgeVariant` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
+        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `busy` (spinner, `aria-busy`, not activatable), `badgeTone` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
       table: { defaultValue: { summary: '[]' } },
     },
     anchor: {
@@ -154,7 +154,7 @@ export const Default: Story = {
       { id: 'profile', label: 'Profile', icon: 'user' },
       { id: 'settings', label: 'Settings', icon: 'cog-6-tooth' },
       { id: 'help', label: 'Help & Support', icon: 'help-circle', dividerAfter: true },
-      { id: 'logout', label: 'Sign Out', icon: 'arrow-right-on-rectangle', variant: 'danger' },
+      { id: 'logout', label: 'Sign Out', icon: 'arrow-right-on-rectangle', tone: 'danger' },
     ],
   },
   render: (args) => ({
@@ -162,7 +162,7 @@ export const Default: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 280px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Account ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Account ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -178,7 +178,7 @@ export const WithDividers: Story = {
       { id: 'duplicate', label: 'Duplicate', icon: 'document-duplicate' },
       { id: 'move', label: 'Move to…', icon: 'folder', dividerAfter: true },
       { id: 'archive', label: 'Archive', icon: 'archive-box' },
-      { id: 'delete', label: 'Delete', icon: 'trash', variant: 'danger' },
+      { id: 'delete', label: 'Delete', icon: 'trash', tone: 'danger' },
     ],
   },
   render: (args) => ({
@@ -186,7 +186,7 @@ export const WithDividers: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 300px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Actions ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Actions ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -209,7 +209,7 @@ export const WithDisabled: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">More ▾</button>
+          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">More ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -224,7 +224,7 @@ export const FileMenu: Story = {
       { id: 'open', label: 'Open', icon: 'folder-open' },
       { id: 'rename', label: 'Rename', icon: 'pencil' },
       { id: 'download', label: 'Download', icon: 'arrow-down-tray', dividerAfter: true },
-      { id: 'move', label: 'Move to Trash', icon: 'trash', variant: 'danger' },
+      { id: 'move', label: 'Move to Trash', icon: 'trash', tone: 'danger' },
     ],
   },
   render: (args) => ({
@@ -232,7 +232,7 @@ export const FileMenu: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; font-size: 18px;">⋮</button>
+          <button trigger style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer; font-size: 18px;">⋮</button>
         </lc-menu>
       </div>`,
   }),
@@ -249,7 +249,7 @@ export const CompactSize: Story = {
       { id: 'cut', label: 'Cut', icon: 'scissors' },
       { id: 'copy', label: 'Copy', icon: 'document-duplicate' },
       { id: 'paste', label: 'Paste', icon: 'clipboard-document', dividerAfter: true },
-      { id: 'delete', label: 'Delete', icon: 'trash', variant: 'danger' },
+      { id: 'delete', label: 'Delete', icon: 'trash', tone: 'danger' },
     ],
   },
   render: (args) => ({
@@ -257,7 +257,7 @@ export const CompactSize: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 220px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size" [minWidth]="minWidth">
-          <button trigger style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; font-size: 14px;">Edit ▾</button>
+          <button trigger style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer; font-size: 14px;">Edit ▾</button>
         </lc-menu>
       </div>`,
   }),
@@ -287,7 +287,7 @@ const VIEW_SECTIONS = [
 
 /** A trigger drawn with the kit's tokens, so it follows a theme scope. */
 const TOKEN_TRIGGER =
-  'min-height: 44px; padding: 8px 12px; border-radius: var(--border-radius-md); border: 1px solid var(--color-field-border); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer;';
+  'min-height: 44px; padding: 8px 12px; border-radius: var(--lc-radius-control); border: 1px solid var(--lc-field-line); background: var(--lc-surface); color: var(--lc-ink); font: inherit; cursor: pointer;';
 
 export const SectionsDe: Story = {
   name: 'Sections (DE)',
@@ -333,7 +333,7 @@ export const LightPanelInDarkScope: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--border-radius-lg); background: var(--color-sidebar);">
+      <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--lc-radius-card); background: var(--lc-frame);">
         <lc-menu class="lc-theme-light" [items]="items" [isOpen]="isOpen" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
           <button trigger type="button" class="lc-theme-dark" style="${TOKEN_TRIGGER}">Bereich ▾</button>
         </lc-menu>
@@ -420,7 +420,7 @@ const ROW_ACTIONS: MenuItem[] = [
   { id: 'open', label: 'Öffnen', icon: 'external-link' },
   { id: 'copy', label: 'Kopieren', icon: 'document-duplicate' },
   { id: 'move', label: 'Verschieben …', icon: 'arrow-right', dividerAfter: true },
-  { id: 'delete', label: 'Löschen', icon: 'trash', variant: 'danger' },
+  { id: 'delete', label: 'Löschen', icon: 'trash', tone: 'danger' },
 ];
 
 const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 2026', 'Verträge', 'Lieferanten', 'Projekte', 'Papierkorb'];
@@ -437,7 +437,7 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
         <ul
           #rail
           aria-label="Ordner"
-          style="width: 240px; height: 300px; overflow: auto; margin: 0; padding: 4px 0; list-style: none; border: 1px solid var(--color-border-strong); border-radius: var(--border-radius-lg); background: var(--color-surface-2); color: var(--color-text-primary);"
+          style="width: 240px; height: 300px; overflow: auto; margin: 0; padding: 4px 0; list-style: none; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-card); background: var(--lc-field); color: var(--lc-ink);"
         >
           @for (row of rows; track row) {
             <li
@@ -459,7 +459,7 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
             </li>
           }
         </ul>
-        <p style="max-width: 32ch; margin: 0; color: var(--color-text-secondary);">
+        <p style="max-width: 32ch; margin: 0; color: var(--lc-ink-2);">
           „⋯“ öffnet das Menü an der Schaltfläche, ein Rechtsklick (oder Umschalt+F10) auf eine Zeile an der Zeile.
         </p>
       </div>
@@ -686,7 +686,7 @@ const LOADED_ACTIONS: MenuItem[] = [
         (closed)="open.set(false)"
       >
         <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="toggle()">Aktionen ▾</button>
-        <div footer style="padding: 4px 16px 0; border-top: 1px solid var(--color-divider);">
+        <div footer style="padding: 4px 16px 0; border-top: 1px solid var(--lc-divider);">
           <button type="button" style="${TOKEN_TRIGGER} margin-top: 4px;" (click)="load()">Erneut laden</button>
         </div>
       </lc-menu>
@@ -829,9 +829,9 @@ const ACCOUNT: MenuItem[] = [
         (closed)="open.set(false)"
       >
         <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Marlene Lindqvist ▾</button>
-        <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--color-divider); margin-bottom: 8px;">
-          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Marlene Lindqvist</div>
-          <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">erika.mustermann&#64;example.de</div>
+        <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
+          <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
+          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">erika.mustermann&#64;example.de</div>
         </div>
       </lc-menu>
     </div>
@@ -862,7 +862,7 @@ export const AccountMenuSwatches: Story = {
 
 /** A panel box for the inline stories: the page's surface, a hairline, rounded. */
 const PANEL_BOX =
-  'box-sizing: border-box; width: min(100%, 20.5rem); padding: 8px 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); color: var(--color-text-primary);';
+  'box-sizing: border-box; width: min(100%, 20.5rem); padding: 8px 0; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); color: var(--lc-ink);';
 
 const INLINE_ITEMS: MenuItem[] = [
   { id: 'profile', label: 'Profile', icon: 'user' },
@@ -876,7 +876,7 @@ const INLINE_ITEMS: MenuItem[] = [
       { id: 'billing', label: 'Billing', metadata: { badge: '2' } },
     ],
   },
-  { id: 'logout', label: 'Sign out', icon: 'arrow-right-on-rectangle', variant: 'danger' },
+  { id: 'logout', label: 'Sign out', icon: 'arrow-right-on-rectangle', tone: 'danger' },
 ];
 
 /** Since 3.50: the menu in the page. */
@@ -909,7 +909,7 @@ const ACCOUNT_PANEL: MenuItem[] = [
   { id: 'shortcuts', label: 'Tastenkürzel anzeigen', control: 'shortcuts' },
   // Since 3.51: the second part is named „Konto“
   { id: 'profile', label: 'Profil', current: true, partLabel: 'Konto' },
-  { id: 'logout', label: 'Abmelden', variant: 'danger' },
+  { id: 'logout', label: 'Abmelden', tone: 'danger' },
 ];
 
 @Component({
@@ -920,12 +920,12 @@ const ACCOUNT_PANEL: MenuItem[] = [
   template: `
     <div lang="de" style="${PANEL_BOX}">
       <lc-menu [inline]="true" [items]="items()" ariaLabel="Darstellung" (itemToggle)="items.set(apply(items(), $event))">
-        <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--color-divider); margin-bottom: 8px;">
-          <div style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">Marlene Lindqvist</div>
-          <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">erika.mustermann&#64;example.de</div>
+        <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
+          <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
+          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">erika.mustermann&#64;example.de</div>
         </div>
         <ng-template lcMenuControl="density" let-labelId="labelId">
-          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [touchTarget]="true" [ariaLabelledBy]="labelId" />
+          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />
         </ng-template>
         <ng-template lcMenuControl="sounds">
           <lc-switch ariaLabel="Töne" [checked]="sounds()" (checkedChange)="sounds.set($event)" />
@@ -958,7 +958,7 @@ export const AccountPanel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: the account panel as one inline menu. The identity is the `[header]`; „Hell“ and „Dunkel“ are radio items with a swatch (a `role="menu"` named „Darstellung“); „Dichte“, „Töne“ and „Tastenkürzel anzeigen“ are control rows (`MenuItem.control` + `ng-template[lcMenuControl]`): an `lc-toggle-group` with `touchTarget` and two `lc-switch`, outside `role="menu"`, at least 44 px high, the label before the control (the toggle group is named by the row label through `labelId`); „Profil“ (`current`: bar and semibold) and „Abmelden“ are the second menu part, named „Konto“ by `partLabel` on „Profil“ (since 3.51). Tab: radio part → toggle group → switch → switch → second part (one stop per part); the arrows stay inside a part. At 360 px the toggle group fits beside „Dichte“; a longer label would put it on the next line (8 px below).',
+          'Since 3.50: the account panel as one inline menu. The identity is the `[header]`; „Hell“ and „Dunkel“ are radio items with a swatch (a `role="menu"` named „Darstellung“); „Dichte“, „Töne“ and „Tastenkürzel anzeigen“ are control rows (`MenuItem.control` + `ng-template[lcMenuControl]`): an `lc-toggle-group` and two `lc-switch`, outside `role="menu"`, at least 44 px high, the label before the control (the toggle group is named by the row label through `labelId`); „Profil“ (`current`: bar and semibold) and „Abmelden“ are the second menu part, named „Konto“ by `partLabel` on „Profil“ (since 3.51). Tab: radio part → toggle group → switch → switch → second part (one stop per part); the arrows stay inside a part. At 360 px the toggle group fits beside „Dichte“; a longer label would put it on the next line (8 px below).',
       },
     },
   },
@@ -972,12 +972,12 @@ export const AccountPanel: Story = {
 const STATES: MenuItem[] = [
   { id: 'objekttypen', label: 'Objekttypen', current: true, attrs: { id: 'menu-objekttypen', 'data-testid': 'objekttypen' } },
   { id: 'zaehler', label: 'Zähler', busy: true, metadata: { badge: '4' } },
-  { id: 'pruefungen', label: 'Prüfungen', badgeVariant: 'warning', metadata: { badge: '12' }, dividerAfter: true },
-  { id: 'default', label: 'Entwürfe', badgeVariant: 'default', metadata: { badge: '3' } },
-  { id: 'primary', label: 'Neu', badgeVariant: 'primary', metadata: { badge: '5' } },
-  { id: 'success', label: 'Freigegeben', badgeVariant: 'success', metadata: { badge: '28' } },
-  { id: 'error', label: 'Fehlerhafte Zuordnungen', badgeVariant: 'error', metadata: { badge: '1' } },
-  { id: 'info', label: 'Hinweise', badgeVariant: 'info', metadata: { badge: '7' } },
+  { id: 'pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' }, dividerAfter: true },
+  { id: 'default', label: 'Entwürfe', badgeTone: 'neutral', metadata: { badge: '3' } },
+  { id: 'primary', label: 'Neu', badgeTone: 'primary', metadata: { badge: '5' } },
+  { id: 'success', label: 'Freigegeben', badgeTone: 'success', metadata: { badge: '28' } },
+  { id: 'error', label: 'Fehlerhafte Zuordnungen', badgeTone: 'danger', metadata: { badge: '1' } },
+  { id: 'info', label: 'Hinweise', badgeTone: 'info', metadata: { badge: '7' } },
   { id: 'plain', label: 'Ohne Variante', metadata: { badge: '9' } },
 ];
 
@@ -990,7 +990,7 @@ export const CurrentBusyAndBadges: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 3.75:1 light, 5.77:1 dark on the fill). „Zähler“ is `busy`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeVariant` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
+          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 5.41:1 light, 5.57:1 dark on the fill). „Zähler“ is `busy`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeTone` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
       },
     },
   },
@@ -1028,7 +1028,7 @@ const NESTED: MenuItem[] = [
         ],
       },
       { id: 'zaehler', label: 'Zähler' },
-      { id: 'pruefungen', label: 'Prüfungen', badgeVariant: 'warning', metadata: { badge: '12' } },
+      { id: 'pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' } },
     ],
   },
   { id: 'export', label: 'Exportieren' },
@@ -1150,7 +1150,7 @@ const POPUP_CONTROLS: MenuItem[] = [
       >
         <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Ansicht ▾</button>
         <ng-template lcMenuControl="density" let-labelId="labelId">
-          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [touchTarget]="true" [ariaLabelledBy]="labelId" />
+          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />
         </ng-template>
         <ng-template lcMenuControl="sounds">
           <lc-switch ariaLabel="Töne" [checked]="sounds()" (checkedChange)="sounds.set($event)" />
@@ -1180,7 +1180,7 @@ export const PopupControlRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.51: `popupControls` draws the `control` entries of a popup menu as control rows, as `inline` does: „Dichte“ (an `lc-toggle-group` sm with `touchTarget`, named by the row label) and „Töne“ (an `lc-switch`) sit between two `role="menu"` parts, outside them, at least 44 px high. The first part („Hell“, „Dunkel“, named „Darstellung“ by `ariaLabel`) keeps the radio slot; the second („Profil“, „Abmelden“) is named „Konto“ by `partLabel`. Keyboard: the arrows stay inside a part; Tab walks radio part → toggle group → switch → second part, and Tab on „Profil“ (Shift+Tab on the first part) closes the menu as Tab always did. A click in a control keeps the menu open; Escape closes it and returns the focus to „Ansicht“. `minWidth="280px"`; at 360 px the panel (at most 320 px) holds „Dichte“ and the 172 px toggle group on one line.',
+          'Since 3.51: `popupControls` draws the `control` entries of a popup menu as control rows, as `inline` does: „Dichte“ (an `lc-toggle-group` sm, named by the row label) and „Töne“ (an `lc-switch`) sit between two `role="menu"` parts, outside them, at least 44 px high. The first part („Hell“, „Dunkel“, named „Darstellung“ by `ariaLabel`) keeps the radio slot; the second („Profil“, „Abmelden“) is named „Konto“ by `partLabel`. Keyboard: the arrows stay inside a part; Tab walks radio part → toggle group → switch → second part, and Tab on „Profil“ (Shift+Tab on the first part) closes the menu as Tab always did. A click in a control keeps the menu open; Escape closes it and returns the focus to „Ansicht“. `minWidth="280px"`; at 360 px the panel (at most 320 px) holds „Dichte“ and the 172 px toggle group on one line.',
       },
     },
   },
@@ -1256,7 +1256,7 @@ export const LongWordLabel: Story = {
         { id: 'profile', label: 'Profil', icon: 'user' },
         { id: 'authority', label: 'Grundstücksverkehrsgenehmigungszuständigkeit', icon: 'document-text' },
         { id: 'settings', label: 'Einstellungen und Benachrichtigungen', icon: 'cog-6-tooth', dividerAfter: true },
-        { id: 'logout', label: 'Abmelden', icon: 'arrow-right-on-rectangle', variant: 'danger' },
+        { id: 'logout', label: 'Abmelden', icon: 'arrow-right-on-rectangle', tone: 'danger' },
       ],
     },
     template: `

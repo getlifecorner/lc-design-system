@@ -19,9 +19,10 @@
     @if (multiple()) {
       @for (sel of selectedMultiple(); track sel.value) {
         <lc-chip
-          [removable]="!isDisabled()"
+          [removable]="!disabled()"
           size="sm"
           (remove)="removeSelected(sel)"
+          (focusout)="onPartBlur($event)"
         >{{ sel.label }}</lc-chip>
       }
     }
@@ -33,7 +34,7 @@
       [id]="inputId"
       [placeholder]="multiple() && selectedMultiple().length > 0 ? '' : placeholder()"
       [value]="query()"
-      [disabled]="isDisabled()"
+      [disabled]="disabled()"
       role="combobox"
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="isOpen() ? listboxId : null"
@@ -46,7 +47,7 @@
       autocomplete="off"
       (input)="onInputChange($event)"
       (focus)="onInputFocus()"
-      (blur)="onInputBlur()"
+      (blur)="onInputBlur($event)"
       (keydown)="onKeydown($event)"
     />
 
@@ -56,9 +57,10 @@
       <button
         type="button"
         class="lc-combobox__clear"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         (mousedown)="$event.preventDefault()"
         (click)="onClearClick()"
+        (blur)="onPartBlur($event)"
         [attr.aria-label]="clearAriaLabel()"
       >
         <lc-icon name="x-mark" size="xs" [decorative]="true" />
@@ -79,7 +81,6 @@
     <div
       #dropdownEl
       class="lc-combobox__dropdown"
-      [class.lc-panel-on-band]="panelOnBand()"
       [style.--_lc-combobox-field-width.px]="fieldWidth()"
       role="listbox"
       [id]="listboxId"
@@ -140,15 +141,15 @@
     </div>
   </ng-template>
 
-  @if (helperText() && !error()) {
+  @if (helperText() && !shownError()) {
     <span class="lc-combobox__helper" [id]="inputId + '-helper'">{{ helperText() }}</span>
   }
-  @if (error()) {
+  @if (shownError()) {
     @if (announceError()) {
-      <span class="lc-combobox__error" [id]="inputId + '-error'" role="alert">{{ error() }}</span>
+      <span class="lc-combobox__error" [id]="inputId + '-error'" role="alert">{{ shownError() }}</span>
     } @else {
       <!-- Since 3.36 (announceError=false): read with the field through aria-describedby, not announced. -->
-      <span class="lc-combobox__error" [id]="inputId + '-error'">{{ error() }}</span>
+      <span class="lc-combobox__error" [id]="inputId + '-error'">{{ shownError() }}</span>
     }
   }
 </div>

@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
 import { RouterLink, type Params, type QueryParamsHandling } from '@angular/router';
-import { BadgeComponent, BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
@@ -77,6 +77,8 @@ export type TabAccent = 1 | 2 | 3 | 4 | 5 | 6;
 export class TabComponent {
   /**
    * Tab label displayed in tab button
+   *
+   * @default ''
    */
   readonly label = input('');
 
@@ -97,6 +99,8 @@ export class TabComponent {
   /**
    * Optional badge content shown after the label (e.g. a count or "New").
    * `0` is rendered; `undefined`, `null`, and `''` hide the badge.
+   *
+   * @default undefined
    */
   readonly badge = input<string | number | undefined | null>();
 
@@ -104,7 +108,7 @@ export class TabComponent {
    * Badge color variant
    * @default 'default'
    */
-  readonly badgeVariant = input<BadgeVariant>('default');
+  readonly badgeTone = input<BadgeTone>('neutral');
 
   /**
    * `mode="links"` (since 3.44): the tab's router link (`RouterLink` commands),
@@ -168,10 +172,10 @@ export class TabComponent {
   readonly disabledReason = input('');
 
   /**
-   * Since 3.48: quiet ink (tertiary, weight 400; 5.84:1 light, 7.31:1 dark on
+   * Since 3.48: quiet ink (tertiary, weight 400; 5.52:1 light, 7.38:1 dark on
    * the page) for a tab that names a place edited elsewhere. It is still
    * selectable; the selected look wins. Since 3.50 hover keeps the muted ink
-   * (5.30:1 light, 6.65:1 dark on the hover fill); focus is as before.
+   * (5.36:1 light, 5.14:1 dark on the hover fill); focus is as before.
    * @default false
    */
   readonly muted = input(false);
@@ -269,7 +273,7 @@ export class TabComponent {
  * ```html
  * <lc-tabs [(selectedIndex)]="active">
  *   <lc-tab label="Account">Account settings</lc-tab>
- *   <lc-tab label="Inbox" [badge]="12" badgeVariant="primary">Messages</lc-tab>
+ *   <lc-tab label="Inbox" [badge]="12" badgeTone="primary">Messages</lc-tab>
  *   <lc-tab label="Security">Security settings</lc-tab>
  * </lc-tabs>
  * ```
@@ -301,12 +305,6 @@ export class TabsComponent {
    * @default 0
    */
   readonly selectedIndex = model(0);
-
-  /**
-   * Legacy one-way input for the selected index.
-   * @deprecated Bind `[selectedIndex]` / `[(selectedIndex)]` instead.
-   */
-  readonly selectedIndexInput = input<number | undefined>(undefined);
 
   /**
    * What the tabs render (since 3.44). `'links'`: a tab list of links for
@@ -433,16 +431,6 @@ export class TabsComponent {
   private readonly injector = inject(Injector);
 
   constructor() {
-    // Mirror the deprecated one-way input into the model. `model.set` is a
-    // no-op (no emit) when the value is unchanged, so binding the same index
-    // does not fire `selectedIndexChange`.
-    effect(() => {
-      const legacy = this.selectedIndexInput();
-      if (legacy !== undefined) {
-        untracked(() => this.selectedIndex.set(legacy));
-      }
-    });
-
     // Keep the selection valid when tabs are removed at runtime: falling off
     // the end would leave no panel visible and no tab reachable via Tab.
     effect(() => {

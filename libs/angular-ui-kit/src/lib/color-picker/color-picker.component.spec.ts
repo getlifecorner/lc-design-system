@@ -13,7 +13,7 @@ import { ColorPickerComponent } from './color-picker.component';
       [swatches]="swatches()"
       [showInput]="showInput()"
       [disabled]="disabled()"
-      (colorChange)="onColor($event)"
+      (valueChange)="onColor($event)"
     />
   `,
 })

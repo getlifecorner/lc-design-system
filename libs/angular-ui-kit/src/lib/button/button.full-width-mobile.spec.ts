@@ -86,12 +86,13 @@ describe('fullWidth="mobile" (3.60, request 083)', () => {
   it('CSS: full width below 481 px only, right after .btn-full-width at its weight', () => {
     expect(css).toMatch(/\n@media \(max-width: 480\.98px\) \{\s*\.btn-full-width-mobile \{\s*width: 100%;\s*\}\s*\}/);
     const fw = css.indexOf('\n.btn-full-width {');
-    const mobile = css.indexOf('\n@media (max-width: 480.98px)');
+    // The size mixins have their own 480.98 px queries; this is the one that holds .btn-full-width-mobile.
+    const mobile = css.search(/\n@media \(max-width: 480\.98px\) \{\s*\.btn-full-width-mobile/);
     expect(fw).toBeGreaterThan(-1);
     // Nothing between the two rules.
     expect(css.slice(fw, mobile).match(/\{/g)).toHaveLength(1);
     // iconOnly sizes (0,2,0) out-weigh the one-class rule, as they out-weigh .btn-full-width.
-    expect(css).toMatch(/\n\.btn-icon-only\.btn-lg \{[^}]*width: calc/);
+    expect(css).toMatch(/\n\.btn-lg\.btn-icon-only \{[^}]*width: var\(--lc-control-height-lg\)/);
     expect(css.match(/btn-full-width-mobile/g)).toHaveLength(1);
   });
 
@@ -102,7 +103,7 @@ describe('fullWidth="mobile" (3.60, request 083)', () => {
       expect([file, at > -1]).toEqual([file, true]);
       const doc = ts.slice(ts.lastIndexOf('/**', at), at).replace(/\s*\n\s*\*\s?/g, ' ');
       // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
-      expect(doc).toContain("`'mobile'` (since 3.60): full width below 481 px viewport width, natural width from 481 px");
+      expect(doc).toContain("`'mobile'`: only below 481 px viewport width (a media query, so prerendered HTML is right).");
       expect(doc).toContain('@default false');
     }
     expect(readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8')).toContain("export type ButtonFullWidth = boolean | 'mobile';");
@@ -115,7 +116,7 @@ describe('--lc-btn-flush-min-height (3.60, request 083)', () => {
   it('is read only by the flush rule, with the 44 px default and a 24 px floor', () => {
     const start = css.indexOf(`\n${flush} {`);
     const body = css.slice(start, css.indexOf('}', start));
-    expect(body).toContain('min-height: max(24px, var(--lc-btn-flush-min-height, var(--size-min-touch-height, 2.75rem)));');
+    expect(body).toContain('min-height: max(24px, var(--lc-btn-flush-min-height, var(--lc-touch)));');
     expect(css.match(/--lc-btn-flush-min-height/g)).toHaveLength(1);
   });
 });

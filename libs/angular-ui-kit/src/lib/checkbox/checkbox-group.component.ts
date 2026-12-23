@@ -3,12 +3,15 @@ import {
   Component,
   computed,
   contentChildren,
+  ElementRef,
   forwardRef,
+  inject,
   input,
   model,
-  signal,
+  output,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { CheckboxComponent, CheckboxSize } from './checkbox.component';
 import { CHECKBOX_GROUP, CheckboxGroupContext } from './checkbox-group.token';
 
@@ -21,7 +24,8 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
  * by its `<legend>`, with group help text and one group error, both linked by
  * `aria-describedby`. The group passes its `size`, `disabled` and invalid state
  * to every checkbox inside and holds the `value`s of the checked ones
- * (`[(value)]` or a form control on the group).
+ * (`[(value)]`, `[formField]`, `[formControl]` or `[(ngModel)]` on the group;
+ * since 4.0 as a `FormValueControl`).
  *
  * Always set `legend` (hide it with `legendHidden`): it is the group's name.
  * `required` marks the group, not the checkboxes (a required checkbox must be
@@ -30,7 +34,7 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
  * @example
  * ```html
  * <lc-checkbox-group legend="Rollen" helpText="Mehrere Rollen sind möglich." [required]="true"
- *                    requiredAriaLabel="Pflichtfeld" [error]="rolesError" [(value)]="roles">
+ *                    requiredAriaLabel="required" [error]="rolesError" [(value)]="roles">
  *   <lc-checkbox value="administration" label="Administration" />
  *   <lc-checkbox value="controlling" label="Controlling" />
  *   <lc-checkbox value="cfo" label="CFO" />
@@ -42,12 +46,10 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
   templateUrl: './checkbox-group.component.html',
   styleUrl: './checkbox-group.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    { provide: CHECKBOX_GROUP, useExisting: forwardRef(() => CheckboxGroupComponent) },
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CheckboxGroupComponent), multi: true },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
+  providers: [{ provide: CHECKBOX_GROUP, useExisting: forwardRef(() => CheckboxGroupComponent) }],
 })
-export class CheckboxGroupComponent implements CheckboxGroupContext, ControlValueAccessor {
+export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueControl<string[]> {
   /**
    * The group's question, rendered as the `<legend>` (its accessible name).
    * @default ''
@@ -122,30 +124,65 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, ControlValu
   /**
    * The `value`s of the checked checkboxes, in the order of the checkboxes
    * (two-way bindable, or a form control on the group). Checkboxes without a
-   * `value` are not part of it. Emits `valueChange` on every toggle and every form write.
+   * `value` are not part of it. Emits `valueChange` when the user toggles a checkbox;
+   * a value written by the page or a form does not emit (since 4.0).
    * @default []
    */
   readonly value = model<string[]>([]);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the checkboxes once the user has been in
+   * it. A set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error state of every checkbox. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   readonly groupId = `lc-checkbox-group-${nextUniqueId++}`;
   readonly helpId = `${this.groupId}-help`;
   readonly errorId = `${this.groupId}-error`;
 
   private readonly checkboxes = contentChildren(CheckboxComponent, { descendants: true });
-  private readonly formDisabled = signal(false);
-  private onChange: (value: string[]) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The one message of the group: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   readonly groupSize = computed(() => this.size());
-  readonly groupDisabled = computed(() => this.disabled() || this.formDisabled());
-  readonly groupInvalid = computed(() => !!this.error());
+  readonly groupDisabled = computed(() => this.disabled());
+  readonly groupInvalid = computed(() => !!this.error() || this.formError().shown);
   readonly groupReadonly = computed(() => this.readonly());
-  readonly selectedValues = computed<readonly string[]>(() => this.value());
+  readonly selectedValues = computed<readonly string[]>(() => this.value() ?? []);
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
     if (this.helpText()) ids.push(this.helpId);
-    if (this.error()) ids.push(this.errorId);
+    if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });
 
@@ -157,7 +194,7 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, ControlValu
    */
   toggle(value: string, checked: boolean): void {
     if (this.groupDisabled() || !value) return;
-    const current = this.value();
+    const current = this.selectedValues();
     const own = this.checkboxes()
       .map((box) => box.value())
       .filter((v) => v !== '');
@@ -167,26 +204,20 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, ControlValu
     if (checked && !known.has(value)) rest.push(value);
     const next = [...new Set([...own.filter(isOn), ...rest])];
     this.value.set(next);
-    this.onChange(next);
   }
 
-  touch(): void {
-    this.onTouched();
+  /** Called by a checkbox that loses the focus: the group is left only when the focus goes elsewhere. */
+  optionBlurred(event: Event): void {
+    if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
-  writeValue(value: string[] | null | undefined): void {
-    this.value.set(Array.isArray(value) ? [...value] : []);
-  }
-
-  registerOnChange(fn: (value: string[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus to the first checkbox (to the chosen one, if any; since 4.0):
+   * Angular's forms call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    const boxes = this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:not(:disabled)');
+    (Array.from(boxes).find((box) => box.checked) ?? boxes[0])?.focus(options);
   }
 }

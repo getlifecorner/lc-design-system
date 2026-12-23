@@ -125,7 +125,7 @@ export const FiveCauses: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: five causes in a fluid chart. At 360 px (328 px wide) „Periodi-/sierung“ and „Nicht/erklärt“ wrap and „Nicht/eingetr…“ is cut with its `<title>`; from 1024 px every label fits on one line and the chart keeps its 250 px. Since 3.48: this is the supported narrow case: below about 480 px show at most five bars. With nine bars at 360 px each column is about 30 px, so value labels overlap and categories keep 2–3 letters; group the small causes into one bar, or show a table there.',
+          'Five causes in a fluid chart. At 360 px (328 px wide) „Periodi-/sierung“ and „Nicht/erklärt“ wrap and „Nicht/eingetr…“ is cut with its `<title>`; from 1024 px every label fits on one line and the chart keeps its 250 px. Since 3.48: this is the supported narrow case: below about 480 px show at most five bars. With nine bars at 360 px each column is about 30 px, so value labels overlap and categories keep 2–3 letters; group the small causes into one bar, or show a table there.',
       },
     },
   },

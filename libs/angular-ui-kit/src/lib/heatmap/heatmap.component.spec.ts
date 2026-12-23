@@ -48,13 +48,13 @@ describe('HeatmapComponent', () => {
 
     it('blends each cell from colorMin to colorMax', () => {
       fixture.componentRef.setInput('data', [[0, 5, 10]]);
-      fixture.componentRef.setInput('colorMin', 'var(--color-warning-50)');
-      fixture.componentRef.setInput('colorMax', 'var(--color-error-default)');
+      fixture.componentRef.setInput('colorMin', 'var(--lc-tone-warning-soft)');
+      fixture.componentRef.setInput('colorMax', 'var(--lc-tone-danger)');
       fixture.detectChanges();
       const fills = cells().map((c) => c.getAttribute('fill')!);
-      expect(fills[0]).toBe('color-mix(in srgb, var(--color-error-default) 0%, var(--color-warning-50))');
-      expect(fills[1]).toBe('color-mix(in srgb, var(--color-error-default) 50%, var(--color-warning-50))');
-      expect(fills[2]).toBe('color-mix(in srgb, var(--color-error-default) 100%, var(--color-warning-50))');
+      expect(fills[0]).toBe('color-mix(in srgb, var(--lc-tone-danger) 0%, var(--lc-tone-warning-soft))');
+      expect(fills[1]).toBe('color-mix(in srgb, var(--lc-tone-danger) 50%, var(--lc-tone-warning-soft))');
+      expect(fills[2]).toBe('color-mix(in srgb, var(--lc-tone-danger) 100%, var(--lc-tone-warning-soft))');
       for (const c of cells()) expect(c.hasAttribute('opacity')).toBe(false);
     });
 
@@ -62,8 +62,8 @@ describe('HeatmapComponent', () => {
       fixture.componentRef.setInput('data', [[0, 10]]);
       fixture.componentRef.setInput('showValues', true);
       fixture.detectChanges();
-      expect(values()[0].getAttribute('fill')).toBe('var(--color-text-primary)');
-      expect(values()[1].getAttribute('fill')).toBe('var(--color-surface)');
+      expect(values()[0].getAttribute('fill')).toBe('var(--lc-ink)');
+      expect(values()[1].getAttribute('fill')).toBe('var(--lc-surface)');
     });
 
     it('formats cell values through formatValue', () => {

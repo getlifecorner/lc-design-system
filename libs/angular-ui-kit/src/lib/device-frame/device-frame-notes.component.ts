@@ -29,7 +29,7 @@ export type DeviceFrameNotesSide = 'start' | 'end';
  * - CSS hooks: `--lc-device-frame-notes-width` (16rem, the notes column beside
  *   the frame), `--lc-device-frame-notes-overlap` (overhang + bezel − 2 px:
  *   phone 4 / 6 / 8 px, laptop 16 / 22 / 32 px; keep it below that) and
- *   `--lc-device-frame-notes-gap` (`var(--spacing-3)`, between the notes and
+ * `--lc-device-frame-notes-gap` (`var(--lc-space-3)`, between the notes and
  *   between frame and stacked notes).
  *
  * @example

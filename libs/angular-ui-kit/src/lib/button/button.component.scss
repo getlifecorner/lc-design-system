@@ -1,38 +1,29 @@
-// Import color tokens for dark mode overrides
-@use '../../styles/tokens/colors' as *;
 @use '../../styles/mixins' as mix;
 
-// Button Component Styles
+// lc-button and a[lcButton]: `variant` is the form, `tone` the meaning. A variant reads
+// the private colours below, a tone replaces them.
+//
+//   --_fill, --_fill-hover, --_fill-active, --_on-fill   the filled forms
+//   --_ink, --_ink-hover, --_line, --_soft, --_soft-active   outline, ghost, link
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-2);
-  font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
+  gap: var(--lc-space-2);
+  font-family: var(--lc-font-sans);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-tight);
   border: 1px solid transparent;
-  // 4.0: the corner of all controls (the pill of 3.x: `--lc-button-radius: 9999px`).
-  border-radius: var(--lc-button-radius, var(--border-radius-md));
+  border-radius: var(--lc-button-radius, var(--lc-radius-control));
   cursor: pointer;
-  // Only colours and the shadow animate (3.11.2, G-41): with `all`, the first
-  // layout inside lc-next-step-card animated padding and font size, so the
-  // CTAs grew for 150 ms and the card height depended on timing (+26 px at
-  // 360 px). Size, opacity and the focus outline now change at once. The same
-  // list as `.btn.btn-inline`.
+  // Only colours and the shadow animate: a size that animates moves the page.
   transition-property: color, background-color, border-color, box-shadow;
-  transition-duration: var(--animation-duration-base);
-  transition-timing-function: var(--animation-timing-ease);
-  // Labels wrap instead of overflowing (3.3, SI-7; WCAG 1.4.4 and 1.4.10): a
-  // nowrap label wider than the viewport broke reflow at 320 px or 200 % text,
-  // e.g. long German labels. Centred lines; a single word wider than the
-  // button breaks rather than spilling out. A label that fits stays on one
-  // line, so nothing changes where there is room.
-  // Hook `--lc-btn-overflow-wrap` (3.11, AS-30), default `break-word`: set to
-  // `anywhere` on a wrapping row or a column, a one-word label wider than its
-  // line breaks inside the word and the button stays inside its container.
-  // Not the default, because in a non-wrapping row `anywhere` lets a one-word
-  // button shrink with its neighbours ("Bearbeiten" 116.7 → 93.8 px wide).
+  transition-duration: var(--lc-duration);
+  transition-timing-function: var(--lc-ease);
+  // Labels wrap instead of overflowing (WCAG 1.4.4, 1.4.10). `--lc-btn-overflow-wrap:
+  // anywhere` on a wrapping row also breaks a single word that is wider than its line;
+  // not the default, because in a row that doesn't wrap the button would then shrink.
   white-space: normal;
   text-align: center;
   overflow-wrap: var(--lc-btn-overflow-wrap, break-word);
@@ -40,348 +31,166 @@
 
   @include mix.focus-ring;
 
-  // `loading` (3.17) looks like `disabled` but isn't natively disabled: the
-  // button keeps focus (`aria-disabled`), so the look comes from the class.
-  // Hover and active rules exclude both with `:not(:disabled, .btn-loading)`,
-  // which keeps their (0,1,0) weight inside `:not`.
+  // Disabled and loading look the same. Both keep receiving pointer events, so the
+  // tooltip of `disabledReason` can appear.
   &:disabled,
   &.btn-loading {
     opacity: 0.5;
     cursor: not-allowed;
-    // Contract: the disabled button keeps receiving pointer events so the
-    // `disabledReason` tooltip (title attribute) can appear over it.
-    // Never set pointer-events: none here.
     pointer-events: auto;
+  }
+
+  // At 50 % the focus ring fades too: a focused loading button is opaque, the spinner
+  // says that it is busy.
+  &.btn-loading:focus-visible {
+    opacity: 1;
   }
 }
 
-// A focused loading button (3.17): the 0.5 opacity also fades the ring, so it
-// takes the text colour (light 3.36:1 at least, dark 4.45:1; the teal ring
-// was 1.96:1 in light). Same geometry as the .btn ring.
-.btn.btn-loading:focus-visible {
-  outline-color: var(--color-text-primary);
-}
-
-// a[lcButton] — the host is the link itself.
-// - No underline, also in apps that do not load the kit reset; the link
-//   variant keeps its hover underline (its selector is more specific).
-// - Labels wrap like every button label (see .btn). A row of links still
-//   wraps item by item first.
 a.btn {
   text-decoration: none;
 }
 
-// Variants
-.btn-primary {
-  background-color: var(--color-primary-fill);
-  color: var(--color-on-primary);
+// ── Forms ────────────────────────────────────────────────────────────────
+
+.btn-primary,
+.btn-secondary {
+  background-color: var(--_fill);
+  color: var(--_on-fill);
 
   &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-primary-fill-hover);
+    background-color: var(--_fill-hover);
   }
 
   &:active:not(:disabled, .btn-loading) {
-    background-color: var(--color-primary-fill-active);
+    background-color: var(--_fill-active);
   }
+}
+
+.btn-primary {
+  --_fill: var(--lc-fill);
+  --_fill-hover: var(--lc-fill-hover);
+  --_fill-active: var(--lc-fill-active);
+  --_on-fill: var(--lc-on-fill);
 }
 
 .btn-secondary {
-  background-color: var(--color-secondary-fill);
-  color: var(--color-on-secondary);
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-secondary-fill-hover);
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: var(--color-secondary-fill-active);
-  }
+  --_fill: var(--lc-fill-neutral);
+  --_fill-hover: var(--lc-fill-neutral-hover);
+  --_fill-active: var(--lc-fill-neutral-active);
+  --_on-fill: var(--lc-on-dark);
 }
 
+// The quiet button beside a filled one: a field's line (3:1), hover tints the ground.
 .btn-outline {
-  // DS2.0: translucent teal pill with a strong teal-tinted border (pitch style).
-  // 3.44 (usm-x row 26): the ground is the --color-primary-wash token (6 % of
-  // the light primary, rgba(132, 199, 212, .06) in both themes), so a customer
-  // theme or a scoped accent reaches it; hook --lc-button-outline-bg.
-  // 4.0: a quiet button beside a filled one: field border (3:1), and hover
-  // only tints the ground instead of filling the button.
-  background-color: var(--lc-button-outline-bg, var(--color-primary-wash));
-  border-color: var(--color-field-border);
-  color: var(--color-text-primary);
+  --_ink: var(--lc-ink);
+  --_ink-hover: var(--_ink);
+  --_line: var(--lc-field-line);
+  --_soft: var(--lc-hover);
+  --_soft-active: var(--lc-selected);
+
+  background-color: var(--lc-button-outline-bg, transparent);
+  border-color: var(--_line);
+  color: var(--_ink);
 
   &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-surface-hover);
+    background-color: var(--_soft);
+    color: var(--_ink-hover);
   }
 
   &:active:not(:disabled, .btn-loading) {
-    background-color: var(--color-surface-selected);
-  }
-}
-
-// Outline, tone="primary" (3.15): text and border in the primary colour on the
-// outline tint. Text 7.86–8.81:1 light, 10.90–12.58:1 dark; border ≥ 5.34 / 9.28
-// against the page. Hover keeps text and border on the selected tint (7.85 /
-// 10.57); active is primary-200 without the outline's brightness filter.
-.btn-outline.btn-tone-primary {
-  border-color: var(--color-primary-600);
-  color: var(--color-primary-700);
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-surface-selected);
-    border-color: var(--color-primary-600);
-    color: var(--color-primary-700);
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: var(--color-primary-200);
-    filter: none;
+    background-color: var(--_soft-active);
   }
 }
 
 .btn-ghost {
+  --_ink: var(--lc-ink-2);
+  --_ink-hover: var(--lc-ink);
+  --_soft: var(--lc-hover);
+  --_soft-active: var(--lc-selected);
+
   background-color: var(--lc-button-ghost-bg, transparent);
-  color: var(--lc-button-ghost-fg, var(--color-text-secondary));
+  color: var(--lc-button-ghost-fg, var(--_ink));
 
   &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--lc-button-ghost-hover-bg, var(--color-surface-hover));
-    color: var(--lc-button-ghost-hover-fg, var(--lc-button-ghost-fg, var(--color-text-primary)));
+    background-color: var(--lc-button-ghost-hover-bg, var(--_soft));
+    color: var(--lc-button-ghost-hover-fg, var(--lc-button-ghost-fg, var(--_ink-hover)));
   }
 
   &:active:not(:disabled, .btn-loading) {
-    background-color: var(--lc-button-ghost-active-bg, var(--color-surface-selected));
+    background-color: var(--lc-button-ghost-active-bg, var(--_soft-active));
   }
 }
 
 .btn-link {
+  --_ink: var(--lc-mark);
+  --_ink-hover: var(--lc-mark-hover);
+
   background-color: transparent;
-  color: var(--lc-button-link-fg, var(--color-primary-600));
-  padding: 0;
+  color: var(--lc-button-link-fg, var(--_ink));
   border: none;
 
   &:hover:not(:disabled, .btn-loading) {
-    color: var(--lc-button-link-hover-fg, var(--color-primary-700));
+    color: var(--lc-button-link-hover-fg, var(--_ink-hover));
     text-decoration: underline;
   }
 
   &:active:not(:disabled, .btn-loading) {
-    color: var(--lc-button-link-active-fg, var(--color-primary-800));
+    color: var(--lc-button-link-active-fg, var(--_ink-hover));
   }
 }
 
-.btn-danger {
-  background-color: var(--color-error-fill);
-  color: var(--color-on-error);
+// ── Tones ────────────────────────────────────────────────────────────────
+// After the forms: at the same weight they replace the form's own colours.
 
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-error-fill-hover);
-  }
+.btn-tone-primary {
+  --_fill: var(--lc-fill);
+  --_fill-hover: var(--lc-fill-hover);
+  --_fill-active: var(--lc-fill-active);
+  --_on-fill: var(--lc-on-fill);
+  --_ink: var(--lc-mark);
+  --_ink-hover: var(--lc-mark-hover);
+  --_line: var(--lc-mark);
+  --_soft: var(--lc-selected);
+  --_soft-active: var(--lc-hairline);
+}
 
-  &:active:not(:disabled, .btn-loading) {
-    background-color: var(--color-error-fill-active);
+.btn-tone-neutral {
+  --_fill: var(--lc-fill-neutral);
+  --_fill-hover: var(--lc-fill-neutral-hover);
+  --_fill-active: var(--lc-fill-neutral-active);
+  --_on-fill: var(--lc-on-dark);
+  --_ink: var(--lc-ink);
+  --_ink-hover: var(--lc-ink);
+  --_line: var(--lc-field-line);
+}
+
+// Amber carries dark text: white on it has 1.7:1.
+.btn-tone-warning {
+  --_fill: var(--lc-attention);
+  --_on-fill: var(--lc-on-attention);
+}
+
+@each $tone in success danger info {
+  .btn-tone-#{$tone} {
+    --_fill: var(--lc-fill-#{$tone});
+    --_on-fill: var(--lc-on-dark);
   }
 }
 
-// Amber carries dark ink, not white (white on #e1a040 is 2.26:1, dark is
-// ~7.9:1). Hover/active shift brightness rather than swapping in a darker
-// amber: darkening the fill under dark ink would walk the contrast back down,
-// and flipping the ink colour on hover reads as a different button.
-.btn-warning {
-  background-color: $color-warning-default;
-  color: var(--color-on-warning);
-
-  &:hover:not(:disabled, .btn-loading) {
-    filter: brightness(1.05);
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    filter: brightness(0.94);
+@each $tone in success warning danger info {
+  .btn-tone-#{$tone} {
+    --_fill-hover: oklch(from var(--_fill) calc(l - 0.05) c h);
+    --_fill-active: oklch(from var(--_fill) calc(l - 0.1) c h);
+    --_ink: var(--lc-tone-#{$tone});
+    --_ink-hover: var(--lc-tone-#{$tone});
+    --_line: var(--lc-tone-#{$tone});
+    --_soft: var(--lc-tone-#{$tone}-soft);
+    --_soft-active: var(--lc-tone-#{$tone}-line);
   }
 }
 
-.btn-info {
-  background-color: $color-info-default;
-  color: var(--color-neutral-white);
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: $color-info-dark;
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: $color-info-dark;
-    filter: brightness(0.85);
-  }
-}
-
-// Inverse (3.13, G-WL1): a white pill with dark ink and a white focus ring,
-// for dark, coloured or image backgrounds that don't follow the theme, such as
-// the default lc-hero bands. On the teal band no other variant had a boundary
-// (every fill reached 1.00:1 somewhere, the teal ring 1.00 / 2.06). The values
-// are the same in both themes, because the bands are: on every band the label
-// reads 13.17:1 on the pill, the pill and the two-tone ring at least 4.58:1. Hook
-// `--lc-button-inverse-fg` (default #0d353d, $color-primary-800) sets the ink;
-// keep it at 4.5:1 on white.
-.btn-inverse {
-  background-color: var(--color-neutral-white);
-  color: var(--lc-button-inverse-fg, #{$color-primary-800});
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: $color-primary-50;
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: $color-primary-100;
-  }
-
-  // After the .btn focus ring at equal specificity, so the ring turns white.
-  // 3.36 (request 056, D-9): a 2 px $color-neutral-900 band between the pill
-  // and the white ring (WCAG technique C40), so the white ring alone never has
-  // to carry the boundary on a light band: the two-tone ring is at least
-  // 4.58:1 on every band. At rest nothing changes.
-  &:focus-visible {
-    outline-color: var(--color-neutral-white);
-    box-shadow: 0 0 0 2px $color-neutral-900;
-  }
-}
-
-// Inverse outline (3.36, request 056, monatsstand row 2): the quieter action
-// beside `inverse` on a dark band that doesn't follow the theme (lc-hero).
-// A 50 % $color-neutral-900 scrim under white text and a two-tone keyline: the
-// 1 px white border and a 1 px $color-neutral-900 shadow outside it. Text at
-// least 9.30:1, border and two-tone ring at least 4.58:1 on all nine bands.
-// The `.btn` box, so the heights equal
-// `inverse` at every size. Hover .62, active .74; the focus ring is the
-// inverse one (white ring over a 2 px band). The same in both themes.
-.btn-inverse-outline {
-  background-color: rgba($color-neutral-900, 0.5);
-  border-color: var(--color-neutral-white);
-  color: var(--color-neutral-white);
-  box-shadow: 0 0 0 1px $color-neutral-900;
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: rgba($color-neutral-900, 0.62);
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: rgba($color-neutral-900, 0.74);
-  }
-
-  &:focus-visible {
-    outline-color: var(--color-neutral-white);
-    box-shadow: 0 0 0 2px $color-neutral-900;
-  }
-}
-
-// Inverse ghost (3.56, request 077, G-OP19): the text link on the same bands
-// and on a dark header (`theme="dark"`). White label and icons, no fill or
-// border at rest; hover and active add a 24 % / 36 % $color-neutral-900 tint
-// and an underline (more than colour alone), the inverse two-tone ring. Text
-// at least 4.58:1 at rest, 6.41 on hover, 7.62 active on the nine bands; ring
-// white 4.58 / #111827 3.77 or more. The `.btn` box, so the heights equal
-// `inverse` at every size. The same in both themes.
-.btn-inverse-ghost {
-  background-color: transparent;
-  color: var(--color-neutral-white);
-
-  &:hover:not(:disabled, .btn-loading) {
-    background-color: rgba($color-neutral-900, 0.24);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.0625em);
-    text-underline-offset: 0.15em;
-  }
-
-  &:active:not(:disabled, .btn-loading) {
-    background-color: rgba($color-neutral-900, 0.36);
-    text-decoration: underline;
-    text-decoration-thickness: max(1px, 0.0625em);
-    text-underline-offset: 0.15em;
-  }
-
-  &:focus-visible {
-    outline-color: var(--color-neutral-white);
-    box-shadow: 0 0 0 2px $color-neutral-900;
-  }
-}
-
-// In forced colours the transparent border becomes the boundary.
-@media (forced-colors: active) {
-  .btn-inverse {
-    border-color: ButtonText;
-  }
-
-  a.btn-inverse {
-    border-color: LinkText;
-  }
-
-  .btn-inverse:focus-visible {
-    outline-color: Highlight;
-  }
-
-  .btn-inverse-outline {
-    border-color: ButtonText;
-  }
-
-  a.btn-inverse-outline {
-    border-color: LinkText;
-  }
-
-  .btn-inverse-outline:focus-visible {
-    outline-color: Highlight;
-  }
-
-  // 3.56: inverse-ghost keeps the system text colours; only its ring.
-  .btn-inverse-ghost:focus-visible {
-    outline-color: Highlight;
-  }
-}
-
-// A focused loading inverse button (3.17): at 50 % no ring colour reaches 3:1
-// on the hero bands, so it is opaque while focused and keeps the white ring.
-.btn.btn-inverse.btn-loading:focus-visible {
-  opacity: 1;
-  outline-color: var(--color-neutral-white);
-}
-
-// The same for a focused loading inverse outline (3.36): (0,4,0) beats
-// `.btn.btn-loading:focus-visible` (0,3,0), whose text-colour ring is meant
-// for light grounds.
-.btn.btn-inverse-outline.btn-loading:focus-visible {
-  opacity: 1;
-  outline-color: var(--color-neutral-white);
-}
-
-// And for a focused loading inverse ghost (3.56).
-.btn.btn-inverse-ghost.btn-loading:focus-visible {
-  opacity: 1;
-  outline-color: var(--color-neutral-white);
-}
-
-// 3.58.1 (request 080, kit-gap-hero-focus-ring): a primary button on an lc-hero
-// band. The primary-500 ring read 1.05–2.03:1 on the bands (aurora 1.42) and
-// 1.42 on the fill. The outline takes the band's ink (`--_lc-hero-ink`: white,
-// neutral-800 on the light variant) and a 3 px white shadow fills the 2 px
-// offset gap and runs 1 px under the outline (no seam). White on the dark bands
-// at least 4.58:1, neutral-800 on the pastels 10.57, the white gap on the fill
-// 6.21 (hover 9.13, active 13.17); the same in both themes. Not inside
-// `[hero-media]`: light cards there keep the default ring. (0,4,1) beats
-// `.btn.btn-loading:focus-visible`; a focused loading CTA is opaque, as inverse.
-lc-hero .btn.btn-primary:not([hero-media] *):focus-visible {
-  outline-color: var(--_lc-hero-ink);
-  box-shadow: 0 0 0 3px var(--color-neutral-white);
-}
-
-lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
-  opacity: 1;
-}
-
-@media (forced-colors: active) {
-  lc-hero .btn.btn-primary:not([hero-media] *):focus-visible {
-    outline-color: Highlight;
-    box-shadow: none;
-  }
-}
-
-// Forced colours (3.17): a loading button looks like a natively disabled one
-// (GrayText); while focused it is opaque with the Highlight ring.
+// Forced colours: a loading button looks like a disabled one.
 @media (forced-colors: active) {
   .btn.btn-loading {
     color: GrayText;
@@ -389,113 +198,54 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 
   .btn.btn-loading:focus-visible {
-    opacity: 1;
-    outline-color: Highlight;
-  }
-
-  .btn.btn-inverse.btn-loading:focus-visible {
-    outline-color: Highlight;
-  }
-
-  .btn.btn-inverse-outline.btn-loading:focus-visible {
-    outline-color: Highlight;
-  }
-
-  .btn.btn-inverse-ghost.btn-loading:focus-visible {
     outline-color: Highlight;
   }
 }
 
-// Sizes
+// ── Sizes: the heights of the fields beside them, from the density ──────
+
+@mixin size($height, $inline, $max, $font) {
+  min-height: $height;
+  padding: 0.25rem calc(#{$height} * #{$inline});
+  font-size: $font;
+
+  // On a phone the side padding stops at its value at a 16 px root, so larger text
+  // doesn't take the label's width.
+  @media (max-width: 480.98px) {
+    padding-inline: min(calc(#{$height} * #{$inline}), #{$max});
+  }
+
+  &.btn-icon-only {
+    padding: 0;
+    width: $height;
+    height: $height;
+  }
+}
+
 .btn-xs {
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: var(--font-size-xs);
+  @include size(var(--lc-control-height-xs), 0.33, 12px, var(--lc-font-size-xs));
 }
 
-// 4.0: sm, md and lg have the height of the fields beside them, from the
-// density (`--lc-control-height`: 36 px compact, 44 px roomy and on touch).
 .btn-sm {
-  min-height: var(--lc-control-height-small, 2rem);
-  padding: 0.25rem calc(var(--lc-control-height-small, 2rem) * 0.38);
-  font-size: var(--lc-text-small, var(--font-size-sm));
+  @include size(var(--lc-control-height-sm), 0.38, 12px, var(--lc-text-sm));
 }
 
 .btn-md {
-  min-height: var(--lc-control-height, 2.25rem);
-  padding: 0.375rem calc(var(--lc-control-height, 2.25rem) * 0.42);
-  font-size: var(--lc-text, var(--font-size-sm));
+  @include size(var(--lc-control-height), 0.42, 16px, var(--lc-text));
 }
 
 .btn-lg {
-  min-height: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
-  padding: 0.5rem calc(var(--lc-control-height, 2.25rem) * 0.55);
-  font-size: calc(var(--lc-text, var(--font-size-sm)) + 0.0625rem);
+  @include size(var(--lc-control-height-lg), 0.5, 24px, calc(var(--lc-text) + 0.0625rem));
 }
 
-// Icon-only buttons (square shape, equal padding)
-.btn-icon-only {
-  &.btn-xs {
-    padding: var(--spacing-1);
-    width: calc(var(--spacing-1) * 2 + 1em);
-    height: calc(var(--spacing-1) * 2 + 1em);
-  }
-
-  &.btn-sm {
-    padding: 0;
-    width: var(--lc-control-height-small, 2rem);
-    height: var(--lc-control-height-small, 2rem);
-  }
-
-  &.btn-md {
-    padding: 0;
-    width: var(--lc-control-height, 2.25rem);
-    height: var(--lc-control-height, 2.25rem);
-  }
-
-  &.btn-lg {
-    padding: 0;
-    width: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
-    height: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
-  }
-}
-
-// Full Width
 .btn-full-width {
   width: 100%;
 }
 
-// 3.60 (request 083, life-os G-WP1, D-11): `fullWidth="mobile"` is full width
-// below 481 px viewport width and natural from 481 px (the mail rule). A media
-// query, so prerendered HTML is right before JavaScript. Same weight as
-// `.btn-full-width`, right after it: `iconOnly` (0,2,0) and `inline` keep their
-// precedence.
+// `fullWidth="mobile"`: a media query, so prerendered HTML is right before JavaScript.
 @media (max-width: 480.98px) {
   .btn-full-width-mobile {
     width: 100%;
-  }
-}
-
-// 3.60.1 (request 084, life-os G-WP7, D-9): below 481 px the side padding
-// stops at its value at a 16 px root, as the card padding does, so larger text
-// doesn't take the label's width ("Startseite" at 200 % text: 96 of 246 px
-// were padding). The block padding, and so the height, keeps following the
-// text. Here, after the size rules and before the shapes: `iconOnly`, `inline`,
-// `flush` and `row` keep their own padding.
-@media (max-width: 480.98px) {
-  .btn-xs {
-    padding-inline: min(var(--spacing-2), 8px);
-  }
-
-  .btn-sm {
-    padding-inline: min(var(--spacing-3), 12px);
-  }
-
-  .btn-md {
-    padding-inline: min(var(--spacing-4), 16px);
-  }
-
-  .btn-lg {
-    padding-inline: min(var(--spacing-6), 24px);
   }
 }
 
@@ -514,18 +264,12 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   vertical-align: baseline;
   white-space: normal;
   text-align: inherit;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--lc-radius-badge);
 }
 
-// The inline link's non-colour cue (3.6, AS-19; WCAG 1.4.1, axe
-// link-in-text-block): in running text the link differs from the copy by an
-// underline at rest, not by colour alone (2.86:1 light / 1.47:1 dark against
-// the body text, below 3:1). `.btn.btn-inline` outranks `a.btn`'s reset. The
-// line is decoration, so line boxes and wrapping stay as before; it stays on
-// hover (thicker), focus, disabled and in forced colours. The thickness
-// changes without a transition. Hook: `--lc-btn-inline-text-decoration`
-// (default `underline`); `none` for a non-text use such as a linked counter
-// in a table cell — hover then underlines as before.
+// In running text the link differs from the copy by an underline, not by colour alone
+// (WCAG 1.4.1). `--lc-btn-inline-text-decoration: none` for a use that isn't text, such
+// as a linked figure in a table cell; hover then underlines.
 .btn.btn-inline {
   text-decoration: var(--lc-btn-inline-text-decoration, underline);
   text-decoration-thickness: max(1px, 0.0625em);
@@ -537,60 +281,40 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 }
 
-// Flush link (3.9, AS-26): a link-variant button that sits flush with the
-// content edge, e.g. "Resend code" under a paragraph. Only the inline padding
-// goes; the block padding (and so the height) stays, and the box never gets
-// smaller than the 44 × 44 px target, even for a two-letter label. The label
-// and every wrapped line start at the edge. Hook: `--lc-btn-flush-align`
-// (`start` by default, or `end`) picks the edge; `end` puts every line at the
-// end edge, for a link at the end of a row (`justify-content: space-between`).
-// It inherits, so set it on the link, the `lc-button` host or an ancestor.
-// 3.60 (request 083, finligence services-prove row 2, D-9): the minimum
-// height reads the hook `--lc-btn-flush-min-height` (default the 44 px touch
-// height); `0` lets the link be as high as its text and block padding, lower
-// than a bordered button; the height tokens of the size rules match that button.
-// 24 px floor (WCAG 2.5.8). It inherits like the align hook.
-// The small radius shapes the focus ring around the text (it reaches 4 px
-// past the edge: leave that room). (0,3,0) beats the size classes. With
-// `inline` the inline variant wins: it is excluded here, since a <button>
-// lays out as inline-block even with `display: inline` and would take the
-// minimum box.
+// Flush link: a link button that starts at the content's edge, e.g. "Send again" below a
+// paragraph. Only the padding at the sides goes; the target stays at least 44 × 44 px.
+// `--lc-btn-flush-align` (`start` | `end`) picks the edge. `--lc-btn-flush-min-height`
+// lowers the height, never below 24 px (WCAG 2.5.8). Not with `inline`.
 .btn-link.btn-flush:not(.btn-icon-only, .btn-inline) {
   padding-inline: 0;
-  min-width: var(--size-min-touch-width, 2.75rem);
-  min-height: max(24px, var(--lc-btn-flush-min-height, var(--size-min-touch-height, 2.75rem)));
+  min-width: var(--lc-touch);
+  min-height: max(24px, var(--lc-btn-flush-min-height, var(--lc-touch)));
   justify-content: var(--lc-btn-flush-align, start);
   text-align: var(--lc-btn-flush-align, start);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--lc-radius-badge);
 }
 
-// Row shape (3.44, usm-x row 27): the button is the body of a row, and the
-// row container paints rest, hover and selection. Full width, start-aligned,
-// the container's font and ink, no fill, border or hover/active fill in any
-// variant, the small radius and an inset ring (2 px at -2 px: not clipped by a
-// row's `overflow: hidden`). `inline`, `flush`, `iconOnly` and `fullWidth`
-// are not applied with it (the template drops their classes); (0,2,0) beats
-// the variant and size rules. Hooks: --lc-button-row-padding (default 8/12)
-// and --lc-button-row-min-height (default 44px).
+// Row shape: the button is the body of a row, and the row paints rest, hover and
+// selection. The ring is inside, so `overflow: hidden` doesn't clip it. Hooks:
+// `--lc-button-row-padding` (8px 12px), `--lc-button-row-min-height` (44px).
 .btn.btn-row {
   display: flex;
   width: 100%;
   min-height: var(--lc-button-row-min-height, 44px);
-  padding: var(--lc-button-row-padding, var(--spacing-2) var(--spacing-3));
+  padding: var(--lc-button-row-padding, var(--lc-space-2) var(--lc-space-3));
   justify-content: flex-start;
   text-align: start;
   font: inherit;
   color: inherit;
   background-color: transparent;
   border-width: 0;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--lc-radius-badge);
 
   &:focus-visible {
     outline-offset: -2px;
   }
 }
 
-// Every variant's hover and active rule is at most (0,4,0) and earlier.
 .btn.btn-row:is(:hover, :active):not(:disabled, .btn-loading) {
   color: inherit;
   background-color: transparent;
@@ -622,11 +346,8 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   align-items: center;
 }
 
-// Short label (3.56, request 077, G-OP17): `shortLabel` wraps the label in
-// `.btn__label` and adds an `aria-hidden` `.btn__label-short`. Below a 768 px
-// viewport the short text shows and the full label is visually hidden but
-// still read (the kit's .sr-only declarations), so the accessible name is the
-// full label at every width. A viewport query: right in prerendered HTML.
+// Short label: below 768 px the short text shows, and the full label is hidden from
+// view but still read. A media query, so prerendered HTML is right.
 .btn__label-short {
   display: none;
 }
@@ -649,28 +370,23 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 }
 
-// 3.48 (request 068, usm-x row 70): `ariaPressed` true on an outline or ghost
-// button draws a pressed look: the selected tint, primary ink and a 2 px
-// primary border (1 px + an inset 1 px). Ink 7.85:1 light, 10.57:1 dark on the
-// fill; border 6.21 / 11.78 against the page. Hooks: --lc-button-pressed-bg,
-// -fg, -border, --lc-button-pressed-hover-bg. Off (`false`), `mixed` and the
-// other variants are unchanged. At the end, so it wins over tone="primary".
+// Pressed toggle (`ariaPressed` true on an outline or ghost button): the selected tint
+// and a 2 px line. Hooks: `--lc-button-pressed-bg`, `-fg`, `-border`, `-hover-bg`.
 .btn-outline[aria-pressed="true"],
 .btn-ghost[aria-pressed="true"] {
-  background-color: var(--lc-button-pressed-bg, var(--color-surface-selected));
-  border-color: var(--lc-button-pressed-border, var(--color-primary-600));
-  box-shadow: inset 0 0 0 1px var(--lc-button-pressed-border, var(--color-primary-600));
-  color: var(--lc-button-pressed-fg, var(--color-primary-700));
+  background-color: var(--lc-button-pressed-bg, var(--lc-selected));
+  border-color: var(--lc-button-pressed-border, var(--lc-mark));
+  box-shadow: inset 0 0 0 1px var(--lc-button-pressed-border, var(--lc-mark));
+  color: var(--lc-button-pressed-fg, var(--lc-mark-hover));
 
   &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--lc-button-pressed-hover-bg, var(--color-primary-200));
-    border-color: var(--lc-button-pressed-border, var(--color-primary-600));
-    color: var(--lc-button-pressed-fg, var(--color-primary-700));
+    background-color: var(--lc-button-pressed-hover-bg, var(--lc-hairline));
+    border-color: var(--lc-button-pressed-border, var(--lc-mark));
+    color: var(--lc-button-pressed-fg, var(--lc-mark-hover));
   }
 }
 
-// Forced colours: the pressed button is Highlight (not a tint alone), also on
-// hover; its ring Highlight on the Canvas around it.
+// A tint alone is gone in forced colours.
 @media (forced-colors: active) {
   .btn-outline[aria-pressed="true"],
   .btn-ghost[aria-pressed="true"],
@@ -689,11 +405,8 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 }
 
-// hitArea="touch" (since 3.64): below 1024 px a ::before of at least 44 × 44 px,
-// centred on the button, takes taps and clicks as the button. It paints nothing
-// (also in forced colours), so look, layout and focus ring stay the button's.
-// Percentages refer to the padding box: the 1 px border lies inside the 44 px.
-// 44 CSS px, not the rem token: enlarged text grows the button, not the layer.
+// hitArea="touch": below 1024 px an unseen layer of at least 44 × 44 px takes taps as the
+// button. In px on purpose: larger text grows the button, not the layer.
 @media (max-width: 1023.98px) {
   .btn.btn-hit-touch {
     position: relative;

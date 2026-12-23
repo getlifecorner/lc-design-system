@@ -1,27 +1,28 @@
 <svg
-  [attr.width]="svgSize()" [attr.height]="svgSize()" [attr.viewBox]="viewBox()"
-  class="lc-progress-ring"
+  [attr.width]="edge()" [attr.height]="edge()" [attr.viewBox]="'0 0 ' + edge() + ' ' + edge()"
+  [class]="classes()"
   role="progressbar"
-  [attr.aria-valuenow]="clampedValue()"
+  [attr.aria-valuenow]="indeterminate() ? null : clampedValue()"
   aria-valuemin="0"
   aria-valuemax="100"
   [attr.aria-label]="ariaLabel()"
+  [style.--_lc-progress-ring-dash]="dash()"
 >
   <circle
     [attr.cx]="center()" [attr.cy]="center()" [attr.r]="radius()"
-    [attr.stroke-width]="strokeW()"
+    [attr.stroke-width]="stroke()"
     fill="none" class="lc-progress-ring__track"
   />
   <circle
     [attr.cx]="center()" [attr.cy]="center()" [attr.r]="radius()"
-    [attr.stroke-width]="strokeW()"
+    [attr.stroke-width]="stroke()"
     [attr.stroke-dasharray]="circumference()" [attr.stroke-dashoffset]="dashOffset()"
     fill="none" stroke-linecap="round"
-    [class]="'lc-progress-ring__value lc-progress-ring__value--' + color()"
+    class="lc-progress-ring__value"
     [attr.transform]="'rotate(-90 ' + center() + ' ' + center() + ')'"
   />
-  @if (shouldShowValue()) {
-    <text [attr.x]="center()" [attr.y]="center()" text-anchor="middle" dominant-baseline="central" class="lc-progress-ring__text" [style.font-size]="fontSize()">
+  @if (showValue() && !indeterminate()) {
+    <text [attr.x]="center()" [attr.y]="center()" text-anchor="middle" dominant-baseline="central" class="lc-progress-ring__text">
       {{ displayValue() }}
     </text>
   }

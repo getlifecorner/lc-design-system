@@ -17,24 +17,13 @@ import type { ButtonFullWidth, ButtonHitArea, ButtonSize, ButtonTone, ButtonVari
  * `aria-*`) passes through untouched, and the component adds no event
  * listeners: after server-side rendering or prerendering the markup is a plain
  * `<a class="btn btn-primary btn-md" href="…">` that works without JavaScript.
- * For a description, set `aria-describedby` on the anchor itself; unlike
- * `lc-button` there is no `ariaDescribedBy` input (since 3.26). `routerLink`
- * can sit on the same anchor for in-app navigation.
+ * `routerLink` can sit on the same anchor for in-app navigation.
  *
- * Same variants, sizes and modifiers as `lc-button` (it shares its stylesheet).
- * Use `size="lg"` (48.5 px) where the link must meet the 44 px touch target. A link
- * cannot be disabled or busy — render plain text or an `lc-button` for those
- * states. An `iconOnly` link needs an `aria-label`.
- *
- * CSS hook `--lc-btn-overflow-wrap` (`break-word | anywhere`, default
- * `break-word`): `anywhere` lets a single word wider than the button's line
- * break inside the word, so the button stays inside its container (WCAG 1.4.10
- * at 320 px or 200 % text). Set it on the button, the `lc-button` host or an
- * ancestor that is a wrapping row or a column. In a non-wrapping row it lets a
- * one-word button shrink with its neighbours, which is why the default stays
- * `break-word`. The kit sets it in `lc-footer`'s link row, the page-header
- * actions, the next-step-card's narrow actions, the narrow alert's actions and
- * the `lc-hero` body and footer slot (since 3.56).
+ * Same forms, tones, sizes and modifiers as `lc-button` (it shares its stylesheet). A
+ * link can't be disabled or busy: render plain text or an `lc-button` for that. An
+ * `iconOnly` link needs an `aria-label`.
+ * Labels wrap instead of overflowing. `--lc-btn-overflow-wrap: anywhere` on a wrapping
+ * row of links also breaks a single word that is wider than its line.
  *
  * @example
  * ```html
@@ -50,9 +39,6 @@ import type { ButtonFullWidth, ButtonHitArea, ButtonSize, ButtonTone, ButtonVari
   // An attribute selector on purpose: the anchor must stay the element in the
   // DOM so native link behaviour and attributes are untouched.
   selector: 'a[lcButton]',
-  // Since 3.56: with a short label the label is wrapped, so CSS can swap the
-  // two below 768 px; the default content is projected once, through #label.
-  // Whitespace-only text between the tags is dropped by the compiler.
   imports: [NgTemplateOutlet],
   template: `
     <ng-content select="[slot='icon-before']" />
@@ -76,91 +62,61 @@ import type { ButtonFullWidth, ButtonHitArea, ButtonSize, ButtonTone, ButtonVari
 })
 export class ButtonLinkComponent {
   /**
-   * Visual variant. `inverse` is a white pill with dark ink and a white focus
-   * ring for dark, coloured or image backgrounds that don't follow the theme,
-   * such as the default `lc-hero` bands (primary, neutral, info, accent-purple,
-   * accent-violet). It looks the same in both themes. Not for light backgrounds
-   * or `variant="light"` heroes. CSS hook `--lc-button-inverse-fg` (default
-   * `#0d353d`) sets its ink; keep 4.5:1 on white. `inverse-outline`
-   * (since 3.36) is the quieter link beside it on the same bands: white text
-   * and keyline on a dark translucent fill, the same sizes and height.
-   * `inverse-ghost` (since 3.56) is the text link on the same bands and on a
-   * dark header (`theme="dark"`): white label and icons, no fill or border at
-   * rest; hover and active add a 24 % / 36 % #111827 tint and an underline; the
-   * inverse focus ring. Same sizes and heights (lg 48.5 px). Not for light
-   * bands.
+   * The form: `primary` is filled in the brand colour, `secondary` filled in grey,
+   * `outline` has a line, `ghost` neither, `link` looks like a link. On a band
+   * (`lc-hero`, `lc-summary-band`, an own area with the class `lc-band`) the same
+   * forms are white.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');
   /**
-   * Colour tone of `variant="outline"`, as on `lc-button`: `'primary'` sets
-   * text and border to the primary colour (`--color-primary-700` / `-600`;
-   * hover `--color-surface-selected`, active `--color-primary-200`). Other
-   * variants ignore it.
-   * @default 'neutral'
+   * The meaning, on every form: it colours the fill of `primary` and `secondary`, and the
+   * text and the line of the others. Unset: the form's own look.
+   * @default undefined
    */
-  readonly tone = input<ButtonTone>('neutral');
-  /** Size, as on `lc-button`. `lg` (48.5 px high) meets the 44 px touch target. */
+  readonly tone = input<ButtonTone | undefined>(undefined);
+  /**
+   * Height and text size, as on `lc-button`.
+   * @default 'md'
+   */
   readonly size = input<ButtonSize>('md');
   /**
-   * Stretches the link to its container's width. `'mobile'` (since 3.60): full
-   * width below 481 px viewport width, natural width from 481 px (the mail
-   * rule); CSS only (a media query), so prerendered HTML is right before
-   * JavaScript runs. Ignored with `shape="row"`; `iconOnly` keeps its square
-   * size and `inline` its text flow, as with `true`.
+   * As wide as the container. `'mobile'`: only below 481 px viewport width (a media
+   * query, so prerendered HTML is right). `iconOnly` and `inline` keep their size.
    * @default false
    */
   readonly fullWidth = input<ButtonFullWidth>(false);
-  /** Square icon-only link. Give the anchor an `aria-label`. */
+  /**
+   * Square link with an icon as its content; set `aria-label` on the anchor.
+   * @default false
+   */
   readonly iconOnly = input(false);
   /**
-   * Flow with the surrounding text instead of forming a pill (inherits font
-   * size, weight and line-height). Pair with `variant="link"`.
+   * Text that flows with the copy around it. Pair with `variant="link"`.
+   * @default false
    */
   readonly inline = input(false);
   /**
-   * Drop the inline padding so a `variant="link"` link sits flush with the
-   * content edge: the label starts at the edge, and the link keeps its height
-   * and a 44 × 44 px minimum target. At the end edge of a row, set the CSS hook
-   * `--lc-btn-flush-align: end` (default `start`) on the link or an ancestor:
-   * every line of the label then ends at the edge. Since 3.60: the CSS hook
-   * `--lc-btn-flush-min-height` (default `var(--size-min-touch-height,
-   * 2.75rem)`, 44 px) sets the minimum height; `0` makes it as high as its text
-   * and block padding, lower than a bordered button of the same size; as high
-   * as that button (since 4.0): sm `var(--lc-control-height-small)`, md
-   * `var(--lc-control-height)`, lg `calc(var(--lc-control-height) + 0.5rem)`,
-   * in every density. It never goes below 24 px (WCAG 2.5.8). It
-   * inherits: set it on the link or an ancestor, inside your own media query
-   * for desktop-only use. Ignored on other variants and with `iconOnly`
-   * (since 3.9).
+   * A `variant="link"` button that starts at the content's edge: no padding at the sides,
+   * the target stays at least 44 × 44 px. `--lc-btn-flush-align: end` for the end edge of
+   * a row; `--lc-btn-flush-min-height` lowers the height (never below 24 px); the height of a bordered button is `var(--lc-control-height-sm)` (sm), `var(--lc-control-height)` (md) and `var(--lc-control-height-lg)` (lg). Ignored on
+   * other variants and with `iconOnly`.
    * @default false
    */
   readonly flush = input(false);
   /**
-   * Shorter visible label below 768 px (since 3.56), e.g. "Frühzugang" for
-   * "Frühzugang anfragen". CSS only (viewport query), so it holds in prerendered
-   * HTML. The accessible name stays the full label (or `aria-label`) at every
-   * width: the short text is `aria-hidden`, and below 768 px the full label is
-   * visually hidden but still read. Use a word of the full label; for an
-   * abbreviation ("EN" for "English") set an `aria-label` that contains both,
-   * e.g. "Open this page in English, EN" (WCAG 2.5.3; not in parentheses, which
-   * label-in-name checks such as axe drop). Ignored with `iconOnly`; blank = no
-   * short label.
+   * Shorter visible label below 768 px, e.g. "Early access" for "Ask for early access".
+   * The accessible name stays the full label, so use a word of it; for an abbreviation
+   * set an accessible name that contains both ("Open this page in English, EN", WCAG
+   * 2.5.3). CSS only. Ignored with `iconOnly`.
    * @default ''
    */
   readonly shortLabel = input('');
 
   /**
-   * Hit area below 1024 px viewport width (since 3.64). `'touch'` extends the
-   * area that takes taps and clicks to at least 44 × 44 px, centred on the
-   * button, without changing its look or the layout: `sm` (35.5 px high) gains
-   * 4.25 px above and below, `md` (42 px) 1 px, an icon-only `sm` (30 px) 7 px
-   * on every side. From 1024 px, and where the button is 44 px or more, the
-   * area is the button. Buttons closer than 44 px share the overlap
-   * `44 − (size + gap)` and the later button takes it, so give every button of
-   * a row the same value. An ancestor with `overflow: hidden` clips the
-   * extension. Ignored with `shape="row"`, `inline` and on a flush link, which
-   * keep their own target. `'visual'`: the area is the button.
+   * Area that takes taps below 1024 px viewport width. `'touch'`: at least 44 × 44 px,
+   * without changing the look or the layout, for a button that is lower. Buttons closer
+   * than 44 px share the overlap; the later one takes it. An ancestor with `overflow: hidden` clips the extension. Ignored with `inline` and on a flush link.
    * @default 'visual'
    */
   readonly hitArea = input<ButtonHitArea>('visual');
@@ -170,14 +126,15 @@ export class ButtonLinkComponent {
 
   /** Classes on the anchor; merged with the consumer's own `class`. */
   protected readonly hostClasses = computed(() => {
+    const tone = this.tone();
     const classes = ['btn', `btn-${this.variant()}`, `btn-${this.size()}`];
+    if (tone) classes.push(`btn-tone-${tone}`);
     if (this.iconOnly()) classes.push('btn-icon-only');
     if (this.fullWidth() === true) classes.push('btn-full-width');
     if (this.fullWidth() === 'mobile') classes.push('btn-full-width-mobile');
     if (this.inline()) classes.push('btn-inline');
     if (this.flush()) classes.push('btn-flush');
-    if (this.variant() === 'outline' && this.tone() === 'primary') classes.push('btn-tone-primary');
-    // Since 3.64: not on `inline` or a flush link, which keep their own target.
+    // `inline` and a flush link keep their own target.
     if (
       this.hitArea() === 'touch' &&
       !this.inline() &&

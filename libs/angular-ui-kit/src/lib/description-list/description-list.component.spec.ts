@@ -100,7 +100,7 @@ describe('DescriptionListComponent', () => {
     host.clickable.set(true);
     fixture.detectChanges();
     row = hostElement.querySelector<HTMLElement>('.lc-dl__row') as HTMLElement;
-    // 3.25 (F-17): the row keeps the dl group (no role, no tab stop); a
+    // 3.25: the row keeps the dl group (no role, no tab stop); a
     // native button inside its dd is the keyboard target (was role="button"
     // and tabindex="0" on the row).
     expect(row.hasAttribute('role')).toBe(false);
@@ -146,7 +146,7 @@ describe('DescriptionListComponent', () => {
     expect(hostElement.querySelector('.lc-dl')?.classList).toContain('lc-dl--sep-none');
   });
 
-  describe('3.3: long values and machine-readable times (AC-10, HS-3)', () => {
+  describe('long values and machine-readable times', () => {
     it('renders a value with datetime inside <time datetime>', () => {
       host.items.set([
         { term: 'Beigetreten', value: 'heute 18:05', datetime: '2026-10-12T18:05:00+02:00' },
@@ -172,7 +172,7 @@ describe('DescriptionListComponent', () => {
       expect(value).toMatch(/overflow-wrap:\s*anywhere/);
     });
 
-    it('resets the browser margin of term and value (BA-8)', () => {
+    it('resets the browser margin of term and value', () => {
       const css = compile(join(__dirname, 'description-list.component.scss')).css;
       const block = (selector: string) => {
         const start = css.indexOf(`${selector} {`);
@@ -185,7 +185,7 @@ describe('DescriptionListComponent', () => {
       expect(block('.lc-dl__value')).toMatch(/[\s{;]margin:\s*0;/);
     });
 
-    it('keeps the default markup: dl > row > dt, hidden leader, dd (BA-8 is style-only)', () => {
+    it('keeps the default markup: dl > row > dt, hidden leader, dd (margins are style-only)', () => {
       const dl = hostElement.querySelector('dl') as HTMLElement;
       expect(Array.from(dl.classList).sort()).toEqual([
         'lc-dl',

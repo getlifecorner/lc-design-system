@@ -1,166 +1,93 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { Sheet, label } from '../../.storybook/blocks.mdx';
 
 <Meta title="Design Tokens/Typography" />
 
 # Typography
 
-The type system defines consistent font sizes, weights, and line heights.
+The kit uses the system font of the reader's device: it loads no font file, and nothing jumps while a page
+appears. All sizes are in `rem` and grow with the reader's text size.
 
-## Font Families
+## Text in an app
 
-| Token | Value |
-|---|---|
-| `fontFamily-base` | -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, ... sans-serif |
-| `fontFamily-mono` | 'SF Mono', Monaco, Inconsolata, ... monospace |
+These measures follow the [density](?path=/docs/design-tokens-spacing--docs). Use them first.
 
-## Font Sizes
+| Token | `compact` | `roomy` | Use |
+|---|---|---|---|
+| `--lc-text` | 14px | 15px | Body text, the text of controls and rows |
+| `--lc-text-sm` | 13px | 14px | Notes, hints, labels |
+| `--lc-heading` | 16px | 17px | The title of a card or a section |
+| `--lc-title` | 23px | 32px (27px below 768 px) | The title of a page |
 
-<div style={{ display: 'grid', gap: '16px', marginBottom: '32px' }}>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>xs</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>12px</span>
-    <span style={{ fontSize: '0.75rem' }}>The quick brown fox jumps over the lazy dog</span>
+On a touch screen `--lc-text` is 15px and `--lc-text-sm` 13px in both densities, and the text of a field is 16px.
+
+## Titles
+
+Put the class on the real heading element. The classes set size, line height, letter spacing, weight and colour,
+and no margins.
+
+| Class | Size | Use |
+|---|---|---|
+| `.lc-display` | 40px, and 52, 56, 60, 72px from 1024, 1280, 1440, 1920 px | The one large line of a website or an overview |
+| `.lc-title` | `--lc-title` | The title of any other page. `lc-page-header` has it built in |
+| `.lc-auth-title` | 30px, 34px from 1024 px | Sign-in, registration, invitation |
+| `.lc-overline` | 13px, uppercase, `--lc-mark` | The line above a title: a date, a section |
+
+<Sheet>
+  <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 8 }}>
+    <div className="lc-display">Good morning, Marlene</div>
+    <div className="lc-overline">Wednesday, 15 October</div>
   </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>sm</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>14px</span>
-    <span style={{ fontSize: '0.875rem' }}>The quick brown fox jumps over the lazy dog</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>base</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>16px</span>
-    <span style={{ fontSize: '1rem' }}>The quick brown fox jumps over the lazy dog</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>lg</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>18px</span>
-    <span style={{ fontSize: '1.125rem' }}>The quick brown fox jumps over the lazy dog</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>20px</span>
-    <span style={{ fontSize: '1.25rem' }}>The quick brown fox jumps over the lazy dog</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>2xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>24px</span>
-    <span style={{ fontSize: '1.5rem' }}>The quick brown fox jumps over the lazy dog</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>3xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>30px</span>
-    <span style={{ fontSize: '1.875rem' }}>The quick brown fox jumps</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>4xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>36px</span>
-    <span style={{ fontSize: '2.25rem' }}>The quick brown fox</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>5xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>48px</span>
-    <span style={{ fontSize: '3rem' }}>The quick brown</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>6xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>60px</span>
-    <span style={{ fontSize: '3.75rem', lineHeight: 1.05 }}>The quick</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '60px', fontSize: '12px' }}>7xl</code>
-    <span style={{ width: '60px', fontSize: '12px', color: '#6B7280' }}>72px</span>
-    <span style={{ fontSize: '4.5rem', lineHeight: 1.02 }}>The quick</span>
-  </div>
-</div>
-
-`--font-size-7xl` (72 px, since 3.3) is the display size from 1920 px.
-
-## Page titles (since 3.3)
-
-A scale for a page's own heading that **grows with the viewport**: one token,
-the right size on a phone and on a wide screen. Weight 700 (the kit maximum)
-for display, title and auth title.
-
-| Token | Phone (360) | 1024 | 1280 | 1440 | 1920 | Use |
-|---|---|---|---|---|---|---|
-| `--font-size-display` | 40 | 52 | 56 | 60 (`6xl`) | 72 (`7xl`) | the one big greeting of an overview page; line height 1.05 → 1.02 and letter spacing −0.035 → −0.04 em from 1024 |
-| `--font-size-title` | 32 | 40 | 40 | 44 | 48 | every other page title; line height 1.08, letter spacing −0.03 em |
-| `--font-size-auth-title` | 30 | 34 | 34 | 34 | 34 | the `<h1>` of sign-in, registration and invitation pages; line height 1.12 |
-| `--font-size-overline` | 13 | 14 | 14 | 15 | 16 | the line above a title (a date, a section name); 700, uppercase, letter spacing 0.12 em, `--color-overline` |
-
-Companion tokens: `--line-height-display`, `--line-height-title`,
-`--line-height-auth-title`, `--line-height-overline`, `--letter-spacing-display`,
-`--letter-spacing-title`, `--letter-spacing-auth-title`, `--letter-spacing-overline`.
-
-### Classes
-
-Put a class on the real heading element. The classes set size, line height,
-letter spacing, weight and ink, no margins.
-
-| Class | Sets |
-|---|---|
-| `.lc-display` | display step, bold, `--color-text-primary` |
-| `.lc-title` | title step, bold, `--color-text-primary` |
-| `.lc-auth-title` | auth-title step, bold, `--color-text-primary` |
-| `.lc-overline` | overline step, bold, uppercase (through CSS: the text stays in sentence case for screen readers and translations), `--color-overline` |
+</Sheet>
 
 ```html
-<!-- The date above the greeting, the greeting first in the DOM (one h1 per page) -->
-<div style="display: flex; flex-direction: column-reverse; gap: 12px">
+<!-- The title comes first in the DOM, the line above it is only drawn there -->
+<div style="display: flex; flex-direction: column-reverse; gap: 8px">
   <h1 class="lc-display">Good morning, Marlene</h1>
   <p class="lc-overline">Wednesday, 15 October</p>
 </div>
 ```
 
-<div style={{ display: 'flex', flexDirection: 'column-reverse', gap: '12px', padding: '24px', marginBottom: '32px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #D7EBEF' }}>
-  <div style={{ fontSize: '40px', lineHeight: 1.05, letterSpacing: '-0.035em', fontWeight: 700, color: '#111827' }}>Good morning, Marlene</div>
-  <div style={{ fontSize: '13px', lineHeight: 1.3, letterSpacing: '0.12em', fontWeight: 700, textTransform: 'uppercase', color: '#144F5B' }}>Wednesday, 15 October</div>
-</div>
+Uppercase comes from CSS: the text stays in sentence case for screen readers and translations. Each class has its
+tokens (`--lc-display`, `--lc-display-line-height`, `--lc-display-letter-spacing`, and the same for the other
+three) for a title that can't take the class.
 
-## Font Weights
+## The scale
 
-<div style={{ display: 'grid', gap: '12px', marginBottom: '32px' }}>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '100px', fontSize: '12px' }}>normal (400)</code>
-    <span style={{ fontWeight: 400, fontSize: '18px' }}>LifeCorner Design System</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '100px', fontSize: '12px' }}>medium (500)</code>
-    <span style={{ fontWeight: 500, fontSize: '18px' }}>LifeCorner Design System</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '100px', fontSize: '12px' }}>semibold (600)</code>
-    <span style={{ fontWeight: 600, fontSize: '18px' }}>LifeCorner Design System</span>
-  </div>
-  <div style={{ display: 'flex', alignItems: 'baseline', gap: '24px' }}>
-    <code style={{ width: '100px', fontSize: '12px' }}>bold (700)</code>
-    <span style={{ fontWeight: 700, fontSize: '18px' }}>LifeCorner Design System</span>
-  </div>
-</div>
+Fixed sizes, for what the measures above don't cover.
 
-## Line Heights
+<Sheet>
+  <div style={{ display: 'grid', gap: 12 }}>
+    {[
+      ['2xs', 11], ['xs', 12], ['sm', 14], ['base', 16], ['lg', 18], ['xl', 20], ['2xl', 24], ['3xl', 30], ['4xl', 36], ['5xl', 48], ['6xl', 60], ['7xl', 72],
+    ].map(([step, px]) => (
+      <div key={step} style={{ display: 'flex', alignItems: 'baseline', gap: 16, overflow: 'hidden' }}>
+        <span style={{ ...label, flex: 'none', width: 150 }}>--lc-font-size-{step}</span>
+        <span style={{ flex: 'none', width: 48, fontSize: 13, color: 'var(--lc-ink-2)' }}>{px} px</span>
+        <span style={{ fontSize: `var(--lc-font-size-${step})`, lineHeight: 1.1, whiteSpace: 'nowrap' }}>Library roof</span>
+      </div>
+    ))}
+  </div>
+</Sheet>
 
-| Token | Value | Usage |
+`--lc-font-size-2xs` is the smallest size for text that people read: counts, ticks, captions in a tight place.
+`--lc-font-size-3xs` (10px) is only for the ticks of the charts, which calculate with it.
+
+## Weight, line height, font
+
+| Token | Value | Use |
 |---|---|---|
-| `tight` | 1.25 | Headings, compact text |
-| `normal` | 1.5 | Body text (default) |
-| `relaxed` | 1.75 | Long-form reading text |
-| `base` | `var(--line-height-normal)` (1.5) | 3.48: the line of form text (`lc-textarea`, `lc-list` labels); both themes |
-
-## Usage
-
-```css
-font-size: var(--font-size-base);
-font-weight: var(--font-weight-semibold);
-line-height: var(--line-height-normal);
-
-/* a page title outside lc-page-header */
-font-size: var(--font-size-title);
-```
+| `--lc-font-weight-normal` | 400 | Body text |
+| `--lc-font-weight-medium` | 500 | Labels |
+| `--lc-font-weight-semibold` | 600 | Buttons, titles of cards, the current entry |
+| `--lc-font-weight-bold` | 700 | Page titles, the heaviest weight |
+| `--lc-line-height-tight` | 1.25 | Titles, single lines |
+| `--lc-line-height-normal` | 1.5 | Body text |
+| `--lc-line-height-relaxed` | 1.75 | Long texts to read |
+| `--lc-font-sans` | the system font | Everything |
+| `--lc-font-mono` | the system's code font | Code, numbers of a ticket, keys |
 
 ```html
-<!-- Typography component -->
-<lc-typography variant="h1">Heading</lc-typography>
+<lc-typography variant="h2">Heading</lc-typography>
 <lc-typography variant="body1">Body text</lc-typography>
-<lc-typography variant="caption">Caption</lc-typography>
 ```

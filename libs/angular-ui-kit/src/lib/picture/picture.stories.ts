@@ -8,7 +8,7 @@ import { CardComponent } from '../card/card.component';
  * `type: 'image/avif'` the browser still picks and decodes it.
  */
 function shot(label: string, theme: 'light' | 'dark' = 'light', width = 720): string {
-  // Every candidate keeps the 6 : 13 ratio of the 720 × 1560 shot.
+  // Every candidate keeps the 6: 13 ratio of the 720 × 1560 shot.
   const height = Math.round(((width * 13) / 6) * 1000) / 1000;
   const c =
     theme === 'light'
@@ -223,7 +223,7 @@ export const InACard: Story = {
     docs: {
       description: {
         story:
-          'The figure pattern: a `<figure>` holds an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with the picture, and a `<figcaption>` that says what the image is for, not what it shows (that is the `alt`). `--lc-picture-radius: calc(var(--border-radius-xl) - 1px)` rounds the image inside the card\'s 1 px border; without it the picture draws no radius.',
+          'The figure pattern: a `<figure>` holds an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with the picture, and a `<figcaption>` that says what the image is for, not what it shows (that is the `alt`). `--lc-picture-radius: calc(var(--lc-radius-card) - 1px)` rounds the image inside the card\'s 1 px border; without it the picture draws no radius.',
       },
     },
   },
@@ -232,9 +232,9 @@ export const InACard: Story = {
     template: `
       <figure lang="de" style="max-width: 248px; margin: 0; display: flex; flex-direction: column; gap: 8px;">
         <lc-card variant="outlined" padding="none" borderRadius="xl">
-          <lc-picture [src]="light" [darkSrc]="dark" [alt]="alt" width="360" height="780" style="--lc-picture-radius: calc(var(--border-radius-xl) - 1px);" />
+          <lc-picture [src]="light" [darkSrc]="dark" [alt]="alt" width="360" height="780" style="--lc-picture-radius: calc(var(--lc-radius-card) - 1px);" />
         </lc-card>
-        <figcaption style="font-size: var(--font-size-sm); line-height: 1.5; color: var(--color-text-secondary);">Jeden Tag sehen, was zählt.</figcaption>
+        <figcaption style="font-size: var(--lc-font-size-sm); line-height: 1.5; color: var(--lc-ink-2);">Jeden Tag sehen, was zählt.</figcaption>
       </figure>`,
   }),
 };

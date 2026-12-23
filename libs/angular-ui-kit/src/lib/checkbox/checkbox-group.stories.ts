@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { FormControl as NgFormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
+import { moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, within } from 'storybook/test';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
@@ -23,8 +26,8 @@ named by its \`<legend>\`, with one help text below the legend and one error bel
 ones: \`[(value)]\` or a form control on the group (\`[formControl]\`, \`formControlName\`, \`ngModel\`).
 
 \`\`\`html
-<lc-checkbox-group legend="Rollen" helpText="Mehrere Rollen sind möglich." [required]="true"
-                   requiredAriaLabel="Pflichtfeld" [error]="rolesError" [(value)]="roles">
+<lc-checkbox-group legend="Roles" helpText="More than one role is possible." [required]="true"
+                   requiredAriaLabel="required" [error]="rolesError" [(value)]="roles">
   <lc-checkbox value="administration" label="Administration" />
   <lc-checkbox value="controlling" label="Controlling" />
   <lc-checkbox value="cfo" label="CFO" />
@@ -113,13 +116,13 @@ a checkbox wins over the group's.
     },
   },
   args: {
-    legend: 'Rollen',
+    legend: 'Roles',
     legendHidden: false,
-    helpText: 'Mehrere Rollen sind möglich.',
+    helpText: 'More than one role is possible.',
     error: '',
     required: false,
     requiredIndicator: true,
-    requiredAriaLabel: 'Pflichtfeld',
+    requiredAriaLabel: 'required',
     disabled: false,
     readonly: false,
     orientation: 'vertical',
@@ -147,7 +150,7 @@ export const Default: Story = {
     docs: { description: { story: 'The role choice of "Benutzer anlegen": three roles that combine, `md` at desktop width.' } },
   },
   play: async ({ canvasElement }) => {
-    const group = within(canvasElement).getByRole('group', { name: 'Rollen' });
+    const group = within(canvasElement).getByRole('group', { name: 'Roles' });
     await expect(within(group).getAllByRole('checkbox')).toHaveLength(3);
   },
 };
@@ -160,16 +163,16 @@ export const WithError: Story = {
       },
     },
   },
-  args: { required: true, error: 'Wählen Sie mindestens eine Rolle.', value: [] },
+  args: { required: true, error: 'Choose at least one role.', value: [] },
 };
 
 export const Required: Story = {
   parameters: {
-    docs: { description: { story: '`*` after the legend; the group is named "Rollen Pflichtfeld". The checkboxes stay optional.' } },
+    docs: { description: { story: '`*` after the legend; the group is named "Roles required". The checkboxes stay optional.' } },
   },
   args: { required: true },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('group', { name: 'Rollen Pflichtfeld' })).toBeTruthy();
+    await expect(within(canvasElement).getByRole('group', { name: 'Roles required' })).toBeTruthy();
   },
 };
 
@@ -193,12 +196,12 @@ export const Readonly: Story = {
     props: { roles: ['lesen', 'bearbeiten'], projectRoles: ['lesen'] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
-        <lc-checkbox-group legend="Rollen" [readonly]="true" [(value)]="roles">
+        <lc-checkbox-group legend="Roles" [readonly]="true" [(value)]="roles">
           <lc-checkbox value="lesen" label="Lesen"></lc-checkbox>
           <lc-checkbox value="bearbeiten" label="Bearbeiten"></lc-checkbox>
           <lc-checkbox value="verwalten" label="Verwalten"></lc-checkbox>
         </lc-checkbox-group>
-        <lc-checkbox-group legend="Projektrollen" [(value)]="projectRoles">
+        <lc-checkbox-group legend="Project roles" [(value)]="projectRoles">
           <lc-checkbox value="lesen" label="Lesen" [readonly]="true"></lc-checkbox>
           <lc-checkbox value="bearbeiten" label="Bearbeiten"></lc-checkbox>
           <lc-checkbox value="verwalten" label="Verwalten"></lc-checkbox>
@@ -256,7 +259,7 @@ export const FormControl: Story = {
                            requiredAriaLabel="Pflichtfeld" [formControl]="control"
                            [error]="control.touched && control.invalid ? 'Wählen Sie mindestens eine Rolle.' : ''">${CHILDREN}
         </lc-checkbox-group>
-        <p data-testid="value" style="margin: 16px 0 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Wert: {{ control.value.join(', ') }}</p>
+        <p data-testid="value" style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Wert: {{ control.value.join(', ') }}</p>
       </div>
     `,
   }),
@@ -265,4 +268,40 @@ export const FormControl: Story = {
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Administration' }));
     await expect(canvas.getByTestId('value')).toHaveTextContent('Wert: administration, controlling');
   },
+};
+
+/** Signal Forms: `[formField]` on the group binds the array value; `required` on the schema. */
+@Component({
+  selector: 'lc-story-checkbox-group-signal-form',
+  imports: [CheckboxComponent, CheckboxGroupComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-checkbox-group legend="Roles" helpText="More than one role is possible." [formField]="f.roles">
+      <lc-checkbox value="administration" label="Administration" />
+      <lc-checkbox value="controlling" label="Controlling" />
+      <lc-checkbox value="cfo" label="CFO" />
+    </lc-checkbox-group>
+    <p data-testid="value" style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Value: {{ model().roles.join(', ') || 'none' }}</p>
+  `,
+})
+class CheckboxGroupSignalFormStoryComponent {
+  readonly model = signal({ roles: [] as string[] });
+  readonly f = form(this.model, (p) => {
+    required(p.roles, { message: 'Choose at least one role' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [CheckboxGroupSignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: the group takes part in Signal Forms with `[formField]`. The value is the array of the checked `value`s; the schema sets `required`, and the error shows once the user has left the group without a choice.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-checkbox-group-signal-form />' }),
 };

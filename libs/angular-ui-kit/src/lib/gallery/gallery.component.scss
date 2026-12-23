@@ -14,40 +14,36 @@
 
   &__filter-btn {
     padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-neutral-200);
-    border-radius: 999px;
+    border: 1px solid var(--lc-divider);
+    border-radius: var(--lc-radius-full);
     background: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-family: var(--typography-font-family, sans-serif);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-font-size-sm);
+    font-family: var(--lc-font-sans);
     cursor: pointer;
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 0.15s;
     transition-timing-function: ease;
 
-    // Request 043 (F-26): the link ink, 6.21:1 light and 11.78:1 dark (the
-    // primary-500 hover ink was 4.36:1 in light).
     &:hover {
-      border-color: var(--color-primary-300);
-      color: var(--color-link);
+      border-color: var(--lc-mark);
+      color: var(--lc-mark);
     }
 
-    // The fill pair (request 043, F-26): white on --color-primary-fill is
-    // 6.21:1 in both themes (white on primary-500 was 4.36 light, 1.89 dark);
-    // the primary-500 rim keeps 3:1 against the page (4.36 / 9.95).
+    // The fill pair: white on --lc-fill keeps 4.5:1 in both themes; the rim
+    // keeps 3:1 against the page.
     &--active {
-      background: var(--color-primary-fill);
-      border-color: var(--color-primary-500);
-      color: var(--color-on-primary);
+      background: var(--lc-fill);
+      border-color: var(--lc-mark);
+      color: var(--lc-on-fill);
 
       &:hover {
-        background: var(--color-primary-fill-hover);
-        border-color: var(--color-primary-600);
-        color: var(--color-on-primary);
+        background: var(--lc-fill-hover);
+        border-color: var(--lc-mark);
+        color: var(--lc-on-fill);
       }
     }
 
-    // Request 042 (F-18): it had no focus style.
     @include mix.focus-ring;
   }
 
@@ -64,8 +60,8 @@
   &__item {
     position: relative;
     overflow: hidden;
-    border-radius: 0.5rem;
-    background: var(--color-neutral-100);
+    border-radius: var(--lc-radius-control);
+    background: var(--lc-sunken);
 
 
     &--clickable {
@@ -76,7 +72,7 @@
       }
 
       &:focus-visible {
-        outline: 2px solid var(--color-primary-500);
+        outline: 2px solid var(--lc-focus);
         outline-offset: 2px;
       }
     }
@@ -92,9 +88,9 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg,
-      var(--color-neutral-100) 25%,
-      var(--color-neutral-200) 50%,
-      var(--color-neutral-100) 75%
+      var(--lc-sunken) 25%,
+      var(--lc-divider) 50%,
+      var(--lc-sunken) 75%
     );
     background-size: 200% 100%;
     animation: gallery-shimmer 1.5s ease-in-out infinite;
@@ -119,10 +115,11 @@
     bottom: 0;
     left: 0;
     right: 0;
-    padding: 0.5rem 0.75rem;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-    color: #fff;
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    // The shade is full where the text starts: white on it keeps 6:1 on a white image.
+    padding: 1rem 0.75rem 0.5rem;
+    background: linear-gradient(transparent, rgb(from var(--lc-scrim) r g b / 0.7) 1rem);
+    color: var(--lc-on-dark);
+    font-size: var(--lc-font-size-xs);
     line-height: 1.4;
   }
 
@@ -146,7 +143,7 @@
   &__lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgb(from var(--lc-scrim) r g b / 0.92);
   }
 
   &__lightbox-toolbar {
@@ -162,9 +159,9 @@
   }
 
   &__lightbox-counter {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-family: var(--typography-font-family, sans-serif);
+    color: color-mix(in srgb, var(--lc-on-dark) 75%, transparent);
+    font-size: var(--lc-font-size-sm);
+    font-family: var(--lc-font-sans);
     user-select: none;
   }
 
@@ -177,8 +174,8 @@
   &__lightbox-zoom {
     min-width: 3rem;
     text-align: center;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    color: color-mix(in srgb, var(--lc-on-dark) 75%, transparent);
+    font-size: var(--lc-font-size-xs);
     user-select: none;
   }
 
@@ -189,21 +186,21 @@
     width: 2.25rem;
     height: 2.25rem;
     border: none;
-    border-radius: 0.375rem;
+    border-radius: var(--lc-radius-badge);
     background: transparent;
-    color: rgba(255, 255, 255, 0.7);
+    color: color-mix(in srgb, var(--lc-on-dark) 75%, transparent);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
+      background: color-mix(in srgb, var(--lc-on-dark) 15%, transparent);
+      color: var(--lc-on-dark);
     }
 
     &:focus-visible {
-      outline: 2px solid #fff;
+      outline: 2px solid var(--lc-on-dark);
       outline-offset: 2px;
-      color: #fff;
+      color: var(--lc-on-dark);
     }
   }
 
@@ -219,17 +216,17 @@
     height: 3rem;
     border: none;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
+    background: var(--lc-scrim);
+    color: var(--lc-on-dark);
     cursor: pointer;
     transition: background-color 0.15s ease;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.8);
+      background: rgb(from var(--lc-scrim) r g b / 0.8);
     }
 
     &:focus-visible {
-      outline: 2px solid #fff;
+      outline: 2px solid var(--lc-on-dark);
       outline-offset: 2px;
     }
 
@@ -257,10 +254,9 @@
     max-height: 80vh;
     overflow: auto;
 
-    // Zoomed in it is a tab stop. The ring lies on the image: --color-primary-fill
-    // has 3:1 against white (6.21) and black (3.38) in both themes, where the white
-    // ring of the buttons vanishes on a light image.
-    @include mix.focus-ring($color: var(--color-primary-fill), $offset: -2px);
+    // Zoomed in it is a tab stop. The ring lies around the image, on the dark
+    // backdrop, so it shows whatever the image looks like.
+    @include mix.focus-ring($color: var(--lc-on-dark));
   }
 
   &__lightbox-image {
@@ -280,9 +276,9 @@
     right: 0;
     text-align: center;
     padding: 1rem;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-family: var(--typography-font-family, sans-serif);
+    color: color-mix(in srgb, var(--lc-on-dark) 90%, transparent);
+    font-size: var(--lc-font-size-sm);
+    font-family: var(--lc-font-sans);
     z-index: 2;
   }
 }
@@ -292,7 +288,7 @@
   100% { background-position: -200% 0; }
 }
 
-// Forced colours: the ring is Highlight (request 042).
+// Forced colours: the ring is Highlight.
 @media (forced-colors: active) {
   .gallery__filter-btn:focus-visible,
   .gallery__lightbox-content:focus-visible {

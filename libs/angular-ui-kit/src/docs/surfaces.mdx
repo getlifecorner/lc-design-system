@@ -1,0 +1,83 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Themes, label } from '../../.storybook/blocks.mdx';
+
+<Meta title="Design Tokens/Surfaces" />
+
+# Surfaces
+
+A page has two layers: the sheet, and the cards on it. A hairline separates them. Only what floats above the
+page has a shadow.
+
+<Themes>
+  <div style={{ padding: 'var(--lc-card-padding)', background: 'var(--lc-surface)', border: '1px solid var(--lc-hairline)', borderRadius: 'var(--lc-radius-card)', color: 'var(--lc-ink)', fontSize: 14 }}>
+    A card: `--lc-surface`, `--lc-hairline`, `--lc-radius-card`
+  </div>
+  <div style={{ padding: 'var(--lc-card-padding)', background: 'var(--lc-surface)', border: '1px solid var(--lc-hairline)', borderRadius: 'var(--lc-radius-control)', boxShadow: 'var(--lc-shadow-float)', color: 'var(--lc-ink)', fontSize: 14 }}>
+    A menu: `--lc-shadow-float`
+  </div>
+</Themes>
+
+```scss
+.panel {
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+}
+```
+
+[`lc-card`](?path=/docs/components-card--docs) does the same and adds a header, actions and a link for the
+whole card.
+
+## Corners
+
+One value sets them all: `--lc-radius` on `:root`, 12px by default. `0` gives square corners everywhere, except
+on what is round.
+
+<Themes>
+  {[
+    ['control', 'Buttons, fields, menus'],
+    ['card', 'Cards, tables, dialogs'],
+    ['badge', 'Badges, chips, small buttons'],
+    ['mark', 'Check boxes, inline code'],
+    ['sheet', 'The page inside the frame'],
+    ['full', 'Avatars, dots, switches'],
+  ].map(([name, use]) => (
+    <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span aria-hidden="true" style={{ flex: 'none', width: 56, height: 44, background: 'var(--lc-selected)', border: '1px solid var(--lc-mark)', borderRadius: `var(--lc-radius-${name})` }}></span>
+      <span>
+        <span style={{ ...label, display: 'block', color: 'var(--lc-ink)' }}>--lc-radius-{name}</span>
+        <span style={{ fontSize: 13, color: 'var(--lc-ink-2)' }}>{use}</span>
+      </span>
+    </div>
+  ))}
+</Themes>
+
+| Token | Value at 12px | Follows `--lc-radius` |
+|---|---|---|
+| `--lc-radius-control` | 12px | the same |
+| `--lc-radius-card` | 20px | × 1.667 |
+| `--lc-radius-badge` | 8px | × 0.667 |
+| `--lc-radius-mark` | 4px | × 0.333 |
+| `--lc-radius-sheet` | 20px | as a card, 20px at most |
+| `--lc-radius-full` | round | no |
+
+## Shadow
+
+`--lc-shadow-float` is the only shadow. It belongs to what floats: menus, popovers, dialogs, drawers, toasts and
+what stands out on purpose, such as `<lc-card variant="raised">` for a sign-in form. A card that rests on the page
+has none, also when it is hovered.
+
+## Order of the layers
+
+| Layer | `z-index` |
+|---|---|
+| Fixed head and columns of a table | 1 to 3 |
+| A fixed toolbar | 10 |
+| The action bar | 20 |
+| The header of the app, the bottom navigation | 900 |
+| Dialog | 1000 |
+| Drawer | 1100 |
+| Toast | 1200 |
+| Menu, gallery at full size | 9999 |
+
+Keep an own fixed element of a page below 900.

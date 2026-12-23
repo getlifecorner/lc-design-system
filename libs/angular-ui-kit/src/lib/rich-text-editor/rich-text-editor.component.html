@@ -1,6 +1,10 @@
-<div class="lc-rich-text-editor" [class.lc-rich-text-editor--disabled]="isDisabled()">
+<div
+  class="lc-rich-text-editor"
+  [class.lc-rich-text-editor--disabled]="disabled()"
+  [class.lc-rich-text-editor--error]="formError().shown"
+>
   <!-- Toolbar -->
-  <div class="lc-rich-text-editor__toolbar">
+  <div #toolbarArea class="lc-rich-text-editor__toolbar" (focusout)="onBlur($event)">
     <div class="lc-rich-text-editor__toolbar-actions">
       @for (action of toolbar().actions; track action) {
         <button
@@ -11,7 +15,11 @@
           [disabled]="!editable()"
           (click)="onToolbarAction(action)"
         >
-          {{ getActionLabel(action) }}
+          @if (actionIcons[action]; as icon) {
+            <lc-icon [name]="icon" size="sm" [decorative]="true" />
+          } @else {
+            {{ getActionLabel(action) }}
+          }
         </button>
       }
     </div>
@@ -21,7 +29,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'rich'"
         [attr.aria-pressed]="activeMode() === 'rich'"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         (click)="switchMode('rich')"
         [attr.title]="richModeTitle()"
       >{{ richModeLabel() }}</button>
@@ -30,7 +38,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'markdown'"
         [attr.aria-pressed]="activeMode() === 'markdown'"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         (click)="switchMode('markdown')"
         [attr.title]="markdownModeTitle()"
       >{{ markdownModeLabel() }}</button>
@@ -39,7 +47,7 @@
         class="lc-rich-text-editor__mode-btn"
         [class.active]="activeMode() === 'split'"
         [attr.aria-pressed]="activeMode() === 'split'"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         (click)="switchMode('split')"
         [attr.title]="splitModeTitle()"
       >{{ splitModeLabel() }}</button>
@@ -62,12 +70,15 @@
           #richArea
           class="lc-rich-text-editor__rich"
           [attr.contenteditable]="editable() ? 'true' : 'false'"
-          [attr.aria-disabled]="isDisabled() ? 'true' : null"
-          [attr.aria-readonly]="readonly() && !isDisabled() ? 'true' : null"
+          [attr.aria-disabled]="disabled() ? 'true' : null"
+          [attr.aria-readonly]="readonly() && !disabled() ? 'true' : null"
           [attr.data-placeholder]="placeholder()"
           [class.lc-rich-text-editor__rich--empty]="!markdown()"
           (input)="onRichInput()"
-          (blur)="onBlur()"
+          (blur)="onBlur($event)"
+          [attr.aria-required]="required() ? 'true' : null"
+          [attr.aria-invalid]="formError().shown ? 'true' : null"
+          [attr.aria-describedby]="formError().message ? errorId : null"
           role="textbox"
           aria-multiline="true"
           [attr.aria-label]="placeholder()"
@@ -79,10 +90,13 @@
           class="lc-rich-text-editor__textarea"
           [placeholder]="placeholder()"
           [value]="markdown()"
-          [disabled]="isDisabled()"
+          [disabled]="disabled()"
           [readOnly]="readonly()"
           (input)="onMarkdownInput($event)"
-          (blur)="onBlur()"
+          (blur)="onBlur($event)"
+          [attr.aria-required]="required() ? 'true' : null"
+          [attr.aria-invalid]="formError().shown ? 'true' : null"
+          [attr.aria-describedby]="formError().message ? errorId : null"
           spellcheck="false"
           [attr.aria-label]="markdownEditorAriaLabel()"
         ></textarea>
@@ -94,10 +108,13 @@
             class="lc-rich-text-editor__textarea lc-rich-text-editor__split-editor"
             [placeholder]="placeholder()"
             [value]="markdown()"
-            [disabled]="isDisabled()"
+            [disabled]="disabled()"
             [readOnly]="readonly()"
             (input)="onMarkdownInput($event)"
-            (blur)="onBlur()"
+            (blur)="onBlur($event)"
+            [attr.aria-required]="required() ? 'true' : null"
+          [attr.aria-invalid]="formError().shown ? 'true' : null"
+            [attr.aria-describedby]="formError().message ? errorId : null"
             spellcheck="false"
             [attr.aria-label]="markdownEditorAriaLabel()"
           ></textarea>
@@ -118,3 +135,7 @@
     </div>
   }
 </div>
+
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+}

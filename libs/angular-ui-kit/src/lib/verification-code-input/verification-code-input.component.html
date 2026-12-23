@@ -10,6 +10,7 @@
   }
 
   <div
+    #digitGroup
     [id]="groupId"
     class="lc-digit-inputs"
     [class.lc-digit-inputs--compact]="gap() === 'compact'"
@@ -17,6 +18,7 @@
     [attr.aria-labelledby]="label() ? labelId : null"
     [attr.aria-describedby]="describedBy()"
     (paste)="onPaste($event)"
+    (focusout)="onFocusOut($event)"
   >
     @for (digit of digits(); track $index; let i = $index) {
       <input
@@ -25,12 +27,12 @@
         inputmode="numeric"
         [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
         [value]="digit"
-        [disabled]="isDisabled()"
+        [disabled]="disabled()"
         [required]="required()"
         [attr.aria-label]="digitLabel(i)"
         [attr.aria-required]="required() || null"
         [attr.aria-invalid]="isInvalid() ? 'true' : null"
-        [attr.aria-describedby]="error() ? errorId : null"
+        [attr.aria-describedby]="shownError() ? errorId : null"
         (input)="onDigitInput($event, i)"
         (keydown)="onKeyDown($event, i)"
         class="lc-digit-input"
@@ -40,9 +42,9 @@
     }
   </div>
 
-  @if (error()) {
+  @if (shownError()) {
     <div [id]="errorId" class="lc-error" role="alert">
-      {{ error() }}
+      {{ shownError() }}
     </div>
   }
 

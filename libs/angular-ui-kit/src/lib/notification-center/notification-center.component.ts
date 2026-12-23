@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  inject,
   input,
   signal,
   computed,
@@ -15,15 +17,19 @@ import {
   ICON_INFORMATION_CIRCLE,
 } from '@lifecorner/angular-ui-kit/icons';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
+import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type NotificationType = 'info' | 'success' | 'warning' | 'error';
+/** What a notification means. */
+export type NotificationTone = Extract<Tone, 'info' | 'success' | 'warning' | 'danger'>;
 export type NotificationPriority = 'low' | 'normal' | 'high' | 'urgent';
 
 export interface Notification {
   id: string;
   title: string;
   message?: string;
-  type?: NotificationType;
+  /** What it means: picks the icon and the filter. @default 'info' */
+  tone?: NotificationTone;
   priority?: NotificationPriority;
   timestamp: Date;
   read?: boolean;
@@ -33,11 +39,11 @@ export interface Notification {
   actionUrl?: string;
 }
 
-const TYPE_ICONS: Record<NotificationType, string> = {
+const TONE_ICONS: Record<NotificationTone, string> = {
   info: 'information-circle',
   success: 'check-circle',
   warning: 'exclamation-triangle',
-  error: 'x-circle',
+  danger: 'x-circle',
 };
 
 const PRIORITY_LABELS: Record<NotificationPriority, string> = {
@@ -62,6 +68,8 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
   },
 })
 export class NotificationCenterComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly notifications = input.required<Notification[]>();
   /**
    * Heading of the panel. Since 3.55: the host keeps no `title` attribute, so a
@@ -75,8 +83,12 @@ export class NotificationCenterComponent {
   readonly emptyMessage = input('No notifications');
   readonly maxHeight = input('480px');
   readonly groupByCategory = input(false);
-  /** Locale used for absolute dates (older than a week). */
-  readonly dateLocale = input('de-DE');
+  /**
+   * BCP 47 locale of the dates (older than a week). Empty: the language of the
+   * page (the closest `lang`), else English.
+   * @default ''
+   */
+  readonly dateLocale = input('');
 
   /** Label of the mark-all-read action. */
   readonly markAllReadLabel = input('Mark all read');
@@ -141,7 +153,7 @@ export class NotificationCenterComponent {
   readonly markAllRead = output<void>();
   readonly clearAll = output<void>();
 
-  protected activeFilter = signal<NotificationType | 'all'>('all');
+  protected activeFilter = signal<NotificationTone | 'all'>('all');
   protected searchQuery = signal('');
 
   protected readonly unreadCount = computed(() =>
@@ -154,7 +166,7 @@ export class NotificationCenterComponent {
     const query = this.searchQuery().toLowerCase().trim();
 
     if (filter !== 'all') {
-      items = items.filter(n => n.type === filter);
+      items = items.filter(n => n.tone === filter);
     }
 
     if (query) {
@@ -195,17 +207,17 @@ export class NotificationCenterComponent {
     const items = this.notifications();
     return {
       all: items.length,
-      info: items.filter(n => n.type === 'info').length,
-      success: items.filter(n => n.type === 'success').length,
-      warning: items.filter(n => n.type === 'warning').length,
-      error: items.filter(n => n.type === 'error').length,
+      info: items.filter(n => n.tone === 'info').length,
+      success: items.filter(n => n.tone === 'success').length,
+      warning: items.filter(n => n.tone === 'warning').length,
+      danger: items.filter(n => n.tone === 'danger').length,
     };
   });
 
   protected readonly hasNotifications = computed(() => this.filteredNotifications().length > 0);
 
-  protected getTypeIcon(type?: NotificationType): string {
-    return type ? TYPE_ICONS[type] : 'information-circle';
+  protected toneIcon(tone?: NotificationTone): string {
+    return tone ? TONE_ICONS[tone] : 'information-circle';
   }
 
   protected getPriorityLabel(priority?: NotificationPriority): string {
@@ -231,10 +243,10 @@ export class NotificationCenterComponent {
     if (hours < 24) return this.hoursAgoLabel().replace('{n}', String(hours));
     const days = Math.floor(hours / 24);
     if (days < 7) return this.daysAgoLabel().replace('{n}', String(days));
-    return date.toLocaleDateString(this.dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return date.toLocaleDateString(localeFor(this.dateLocale(), this.host.nativeElement), { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
-  protected setFilter(filter: NotificationType | 'all'): void {
+  protected setFilter(filter: NotificationTone | 'all'): void {
     this.activeFilter.set(filter);
   }
 

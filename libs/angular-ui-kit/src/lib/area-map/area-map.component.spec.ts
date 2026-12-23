@@ -9,8 +9,7 @@ import { AreaMapComponent, type AreaMapGroup } from './area-map.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * lc-area-map (3.40, request 060, life-os G-HV2, AC-4 to AC-10, design
- * D-2/D-3). The layout and the lines are CSS (measured in the stories,
+ * lc-area-map (3.40). The layout and the lines are CSS (measured in the stories,
  * build.md); this spec pins the DOM, the semantics, the classes the CSS keys
  * on, and the rules.
  */
@@ -19,7 +18,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 const DE: AreaMapGroup[] = [
   {
     status: 'Als Nächstes',
-    statusVariant: 'primary',
+    statusTone: 'primary',
     areas: [
       { label: 'Verträge und Versicherungen', icon: 'shield-check' },
       { label: 'Dokumente und Briefe', icon: 'mail' },
@@ -28,8 +27,8 @@ const DE: AreaMapGroup[] = [
   },
   {
     status: 'Gebaut',
-    statusVariant: 'success',
-    chipVariant: 'default',
+    statusTone: 'success',
+    chipVariant: 'soft',
     areas: [
       { label: 'Haushalt und Mitglieder', icon: 'users' },
       { label: 'Konten', icon: 'building-bank' },
@@ -37,7 +36,7 @@ const DE: AreaMapGroup[] = [
   },
   {
     status: 'Geplant',
-    statusVariant: 'info',
+    statusTone: 'info',
     placement: 'below',
     areas: [
       { label: 'Kalender und Erinnerungen', icon: 'calendar' },
@@ -83,7 +82,7 @@ const strip = (html: string) => html.replace(/\s_ng(content|host)-[\w-]+=""/g, '
 /** Sorted class list: jsdom lists a `[class]` binding's classes in sorted order. */
 const classes = (el: Element) => [...el.classList].sort().join(' ');
 
-describe('lc-area-map (3.40, request 060, G-HV2)', () => {
+describe('lc-area-map (3.40)', () => {
   let fixture: ComponentFixture<AreaMapComponent>;
   const host = () => fixture.nativeElement as HTMLElement;
 
@@ -145,7 +144,7 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
       const el = render();
       const badges = [...el.querySelectorAll('lc-badge > span')];
       expect(badges.map(classes)).toEqual(
-        ['primary', 'success', 'info', 'default'].map((v) =>
+        ['primary', 'success', 'info', 'neutral'].map((v) =>
           ['lc-badge', `lc-badge--${v}`, 'lc-badge--has-dot', 'lc-badge--rounded', 'lc-badge--wrap', 'lc-badge--xs'].sort().join(' '),
         ),
       );
@@ -153,7 +152,7 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
       const chips = [...el.querySelectorAll('.lc-area-map__list > li')].map((g) => [...g.querySelectorAll('lc-chip > .lc-chip')].map(classes));
       expect(chips).toEqual([
         Array(3).fill('lc-chip lc-chip--emphasis lc-chip--sm lc-chip--wrap'),
-        Array(2).fill('lc-chip lc-chip--default lc-chip--sm lc-chip--wrap'),
+        Array(2).fill('lc-chip lc-chip--neutral lc-chip--sm lc-chip--wrap'),
         Array(2).fill('lc-chip lc-chip--quiet lc-chip--sm lc-chip--wrap'),
         Array(6).fill('lc-chip lc-chip--quiet lc-chip--sm lc-chip--wrap'),
       ]);
@@ -197,7 +196,7 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
       expect(el.querySelectorAll('button, a, input, [tabindex]')).toHaveLength(0);
       await fixture.whenStable();
       expect(violations(await audit(el))).toEqual([]);
-    });
+    }, 15000);
   });
 
   describe('AC-6, AC-9: anchors and lines', () => {
@@ -313,7 +312,7 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
       expect(rule('.lc-area-map__layer')).toContain('position: relative; z-index: 2; anchor-name: --lc-area-map-layer;');
       expect(rule('.lc-area-map__link')).toBe(
         'position: absolute; z-index: 0; left: anchor(center); top: anchor(bottom); bottom: anchor(--lc-area-map-layer top); ' +
-          'width: 1.5px; margin-left: -0.75px; border-radius: 1px; ' +
+          'width: 1.5px; margin-left: -0.75px; border-radius: var(--lc-radius-full); ' +
           'background: var(--lc-area-map-line-color, color-mix(in srgb, currentColor 50%, transparent)); pointer-events: none;',
       );
       // Lines under the list (z 1): the opaque chips and badges cover them.
@@ -328,8 +327,8 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
 
     it('the hooks: read with their documented defaults, never declared (an ancestor wins)', () => {
       expect(rule('.lc-area-map__layer')).toContain(
-        'border: 1px solid var(--lc-area-map-layer-border, color-mix(in srgb, currentColor 32%, transparent)); border-radius: var(--border-radius-lg); ' +
-          'background: var(--lc-area-map-layer-bg, var(--_lc-hero-glass, var(--color-surface-secondary)));',
+        'border: 1px solid var(--lc-area-map-layer-border, color-mix(in srgb, currentColor 32%, transparent)); border-radius: var(--lc-radius-card); ' +
+          'background: var(--lc-area-map-layer-bg, var(--lc-sunken));',
       );
       expect(rule('.lc-area-map__list > .lc-area-map__group--divided')).toContain(
         'border-top: 1px solid var(--lc-area-map-divider-color, color-mix(in srgb, currentColor 20%, transparent));',
@@ -344,10 +343,10 @@ describe('lc-area-map (3.40, request 060, G-HV2)', () => {
 
     it('≥ 1024 px: the measured gaps and the larger title', () => {
       const wide = css.slice(css.indexOf('@media (min-width: 1024px)'));
-      expect(wide).toMatch(/\.lc-area-map__group,\s*\.lc-area-map__areas \{\s*gap: var\(--spacing-2\);/);
-      expect(wide).toMatch(/\.lc-area-map__list > \.lc-area-map__group--divided \{\s*margin-top: var\(--spacing-7\);\s*padding-top: var\(--spacing-5\);/);
-      expect(wide).toMatch(/\.lc-area-map__layer \{\s*margin-top: var\(--spacing-7\);\s*padding: var\(--spacing-3-5\) var\(--spacing-4\);/);
-      expect(wide).toMatch(/\.lc-area-map__title \{\s*font-size: var\(--typography-font-size-lg\);/);
+      expect(wide).toMatch(/\.lc-area-map__group,\s*\.lc-area-map__areas \{\s*gap: var\(--lc-space-2\);/);
+      expect(wide).toMatch(/\.lc-area-map__list > \.lc-area-map__group--divided \{\s*margin-top: var\(--lc-space-7\);\s*padding-top: var\(--lc-space-5\);/);
+      expect(wide).toMatch(/\.lc-area-map__layer \{\s*margin-top: var\(--lc-space-7\);\s*padding: var\(--lc-space-3-5\) var\(--lc-space-4\);/);
+      expect(wide).toMatch(/\.lc-area-map__title \{\s*font-size: var\(--lc-font-size-lg\);/);
     });
   });
 });

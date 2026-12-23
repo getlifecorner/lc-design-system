@@ -9,7 +9,7 @@ import { DeviceFrameComponent, type DeviceFrameDevice, type DeviceFrameSize } fr
 import { DeviceFrameNotesComponent, type DeviceFrameNotesSide } from './device-frame-notes.component';
 
 /**
- * lc-device-frame-notes (3.55, request 076, G-OP11, design D-10): AC-15 and
+ * lc-device-frame-notes (3.55): AC-15 and
  * AC-16. The geometry (note ∩ screen = 0, 2 px of bezel, stacked at 360 px)
  * is measured in the story shots; here the DOM, the stylesheet's selectors
  * after Angular's style shim, and the switch arithmetic per device and size.
@@ -33,7 +33,7 @@ class HostComponent {
   readonly size = signal<DeviceFrameSize>('sm');
 }
 
-describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
+describe('DeviceFrameNotesComponent (3.55)', () => {
   function render() {
     TestBed.configureTestingModule({ imports: [HostComponent] });
     const fixture = TestBed.createComponent(HostComponent);
@@ -46,7 +46,7 @@ describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
     return { host, set };
   }
 
-  describe('DOM (AC-15, AC-16)', () => {
+  describe('DOM ', () => {
     it('projects the frame, then the notes, as the host\'s own children (frame first in both layouts)', () => {
       const { host, set } = render();
       expect(host.className).toBe('lc-device-frame-notes');
@@ -81,7 +81,7 @@ describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
     });
   });
 
-  describe('stylesheet (D-10)', () => {
+  describe('stylesheet ', () => {
     const css = compile(resolve(__dirname, 'device-frame-notes.component.scss')).css;
     // The shim pads combinators with several spaces: one space each.
     const scoped = encapsulateStyle(css, 'c1').replace(/[ \t]+/g, ' ');
@@ -95,14 +95,14 @@ describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
     it('the host is a wrapping, centring flex row and an inline-size container', () => {
       const host = rule('[_nghost-c1]');
       expect(host).toContain('display: flex; flex-wrap: wrap; justify-content: center; align-items: center;');
-      expect(host).toContain('row-gap: var(--lc-device-frame-notes-gap, var(--spacing-3));');
+      expect(host).toContain('row-gap: var(--lc-device-frame-notes-gap, var(--lc-space-3));');
       expect(host).toContain('container-type: inline-size;');
       expect(host).toContain(
         '--_lc-device-frame-notes-wide: clamp(0px, (100cqi - var(--_lc-device-frame-notes-room)) * 10000 + 10000px, 10000px);',
       );
     });
 
-    it('reads the projected frame through :has(), left unscoped by the shim, and styles the slots as direct children', () => {
+    it('reads the projected frame through:has(), left unscoped by the shim, and styles the slots as direct children', () => {
       for (const frame of ['sm', 'lg', 'laptop', 'laptop.lc-device-frame--sm', 'laptop.lc-device-frame--lg']) {
         expect(scoped).toContain(`[_nghost-c1]:has(> lc-device-frame.lc-device-frame--${frame}) {`);
       }
@@ -123,7 +123,7 @@ describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
     });
 
     // design §3: side by side from frame + 16rem − (overhang + bezel − 2 px), with the frame's own defaults.
-    const SPACING: Record<string, number> = { 'spacing-1-5': 6, 'spacing-2': 8, 'spacing-2-5': 10, 'spacing-3': 12, 'spacing-4': 16, 'spacing-6': 24 };
+    const SPACING: Record<string, number> = { 'lc-space-1-5': 6, 'lc-space-2': 8, 'lc-space-2-5': 10, 'lc-space-3': 12, 'lc-space-4': 16, 'lc-space-6': 24 };
     const px = (value: string) => (value.endsWith('px') ? parseFloat(value) : SPACING[(value.match(/var\(--([\w-]+)\)/) ?? [])[1]]);
     const defaults = (selector: string, name: string) => {
       const m = rule(selector).match(new RegExp(`--_lc-device-frame-notes-${name}: var\\(--lc-device-frame-[\\w-]+, (.+?)\\);`));
@@ -138,7 +138,7 @@ describe('DeviceFrameNotesComponent (3.55, G-OP11)', () => {
       ['laptop md', ['laptop'], 22, 714],
       ['laptop lg', ['lg', 'laptop', 'laptop.lc-device-frame--lg'], 32, 864],
     ])('%s: overlap %s px, side by side from %s px', (_, rules, overlap, room) => {
-      // The cascade of the :has() rules for this frame, in stylesheet order (each later one wins).
+      // The cascade of the:has() rules for this frame, in stylesheet order (each later one wins).
       const value = { 'frame-width': defaults('[_nghost-c1]', 'frame-width'), bezel: defaults('[_nghost-c1]', 'bezel'), overhang: 0 };
       for (const r of rules as string[]) {
         const selector = `[_nghost-c1]:has(> lc-device-frame.lc-device-frame--${r})`;

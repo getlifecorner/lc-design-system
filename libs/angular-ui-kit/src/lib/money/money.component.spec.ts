@@ -6,28 +6,28 @@ import { MoneyComponent } from './money.component';
 import { formatMoney, moneyDirection, moneyMinorUnits, type MoneySignDisplay } from './money-format';
 import { computedName } from '../../testing/axe-jsdom';
 
-/** 3.16 (BA-4, request 022): `lc-money` and `formatMoney`. Node runs the server's `Intl`. */
+/** 3.16: `lc-money` and `formatMoney`. Node runs the server's `Intl`. */
 const MINUS = '−';
 const NBSP = ' ';
 
-describe('formatMoney (3.16, BA-4)', () => {
+describe('formatMoney (3.16)', () => {
   const text = (minor: number, currency: string, locale: string, signDisplay?: MoneySignDisplay) =>
     formatMoney(minor, currency, { locale, signDisplay })?.text;
   const spoken = (minor: number, currency: string, locale: string, signDisplay?: MoneySignDisplay) =>
     formatMoney(minor, currency, { locale, signDisplay })?.spoken;
 
-  it('formats EUR in de-DE with U+2212 and a no-break space (AC-10)', () => {
+  it('formats EUR in de-DE with U+2212 and a no-break space ', () => {
     expect(text(-4217, 'EUR', 'de-DE')).toBe(`${MINUS}42,17${NBSP}€`);
     expect(text(4217, 'EUR', 'de-DE')).toBe(`42,17${NBSP}€`);
   });
 
-  it('formats EUR and USD in en-GB and en-US as Intl does (AC-10)', () => {
+  it('formats EUR and USD in en-GB and en-US as Intl does ', () => {
     expect(text(-4217, 'EUR', 'en-GB')).toBe(`${MINUS}€42.17`);
     expect(text(-4217, 'USD', 'en-US')).toBe(`${MINUS}$42.17`);
     expect(text(4217, 'USD', 'en-GB')).toBe('US$42.17');
   });
 
-  it('follows the ISO 4217 minor units, not a fixed 100 (AC-9)', () => {
+  it('follows the ISO 4217 minor units, not a fixed 100 ', () => {
     expect(moneyMinorUnits('EUR')).toBe(2);
     expect(moneyMinorUnits('jpy')).toBe(0);
     expect(moneyMinorUnits('KWD')).toBe(3);
@@ -50,7 +50,7 @@ describe('formatMoney (3.16, BA-4)', () => {
     expect(text(-5, 'KWD', 'en-US')).toBe(`${MINUS}KWD${NBSP}0.005`);
   });
 
-  it('groups large values by the locale and stays exact up to the safe-integer limit (AC-10)', () => {
+  it('groups large values by the locale and stays exact up to the safe-integer limit ', () => {
     expect(text(123456789, 'EUR', 'de-DE')).toBe(`1.234.567,89${NBSP}€`);
     expect(text(123456789, 'EUR', 'en-GB')).toBe('€1,234,567.89');
     expect(text(99999999999999, 'EUR', 'de-DE')).toBe(`999.999.999.999,99${NBSP}€`);
@@ -76,7 +76,7 @@ describe('formatMoney (3.16, BA-4)', () => {
     expect(formatMoney(-4217, 'USD')?.text).toBe(`${MINUS}$42.17`);
   });
 
-  it('speaks the amount in words (AC-11)', () => {
+  it('speaks the amount in words ', () => {
     expect(spoken(-4217, 'EUR', 'de-DE')).toBe('minus 42,17 Euro');
     expect(spoken(-4217, 'EUR', 'en-GB')).toBe('minus 42.17 euros');
     expect(spoken(-4217, 'USD', 'en-US')).toBe('minus 42.17 US dollars');
@@ -98,7 +98,7 @@ describe('formatMoney (3.16, BA-4)', () => {
     expect(formatMoney(100, 'EUR', { locale: 'de-DE', signDisplay: 'always', plusLabel: 'mehr' })?.spoken).toBe('mehr 1,00 Euro');
   });
 
-  it('sets ltr for LTR locales and rtl for the RTL primary subtags (AC-12)', () => {
+  it('sets ltr for LTR locales and rtl for the RTL primary subtags ', () => {
     expect(moneyDirection('de-DE')).toBe('ltr');
     expect(moneyDirection('en')).toBe('ltr');
     expect(moneyDirection('he-IL')).toBe('rtl');
@@ -120,7 +120,7 @@ class MoneyHostComponent {
   sign: MoneySignDisplay = 'auto';
 }
 
-describe('MoneyComponent (3.16, BA-4)', () => {
+describe('MoneyComponent (3.16)', () => {
   let warn: jest.SpyInstance;
 
   beforeEach(() => {
@@ -137,7 +137,7 @@ describe('MoneyComponent (3.16, BA-4)', () => {
     return { el, host: el.querySelector('lc-money') as HTMLElement };
   };
 
-  it('renders the visible amount aria-hidden in a dir isolate and the words in a hidden span (AC-11, AC-12)', () => {
+  it('renders the visible amount aria-hidden in a dir isolate and the words in a hidden span ', () => {
     const { host } = render();
     expect(host.className).toBe('lc-money');
     const [amount, words] = [...host.children] as HTMLElement[];
@@ -153,12 +153,12 @@ describe('MoneyComponent (3.16, BA-4)', () => {
     expect(host.getAttributeNames().filter((n) => n.startsWith('aria') || n === 'role')).toEqual([]);
   });
 
-  it('reads once, in words, inside a sentence (AC-11)', () => {
+  it('reads once, in words, inside a sentence ', () => {
     const { el } = render();
     expect(computedName(el, el.querySelector('p') as HTMLElement).replace(/\s+/g, ' ')).toBe('Saldo minus 42,17 Euro heute');
   });
 
-  it('formats en-US with the English words (AC-11)', () => {
+  it('formats en-US with the English words ', () => {
     const { host } = render({ locale: 'en-US', currency: 'USD' });
     expect(host.querySelector('.lc-money__amount')?.textContent).toBe(`${MINUS}$42.17`);
     expect(host.querySelector('.lc-money__spoken')?.textContent).toBe('minus 42.17 US dollars');
@@ -196,7 +196,7 @@ describe('MoneyComponent (3.16, BA-4)', () => {
   });
 });
 
-describe('MoneyComponent styles (3.16, AC-12, AC-13)', () => {
+describe('MoneyComponent styles (3.16)', () => {
   const css = compile(resolve(__dirname, 'money.component.scss')).css;
 
   it('uses tabular figures, never wraps and sets no colour or font (inherits)', () => {

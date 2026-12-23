@@ -68,13 +68,13 @@ describe('ActionBarComponent', () => {
     expect(region?.querySelector('lc-status-dot')).toBeNull();
   });
 
-  it('shows the tone as a decorative dot, and an error in the error colour', () => {
-    const { el, set } = render({ message: 'Two fields are not saved yet', messageTone: 'wait' });
-    expect(el.querySelector('.lc-status-dot--wait')?.getAttribute('aria-hidden')).toBe('true');
-    expect(el.querySelector('.lc-action-bar__message--blocked')).toBeNull();
+  it('shows the tone as a decorative dot; danger also sets the message in the danger colour (4.0 tones)', () => {
+    const { el, set } = render({ message: 'Two fields are not saved yet', messageTone: 'pending' });
+    expect(el.querySelector('.lc-status-dot--pending')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.lc-action-bar__message--danger')).toBeNull();
 
-    set({ message: 'One entry is missing', messageTone: 'blocked' });
-    expect(el.querySelector('.lc-action-bar__message--blocked .lc-status-dot--blocked')).not.toBeNull();
+    set({ message: 'One entry is missing', messageTone: 'danger' });
+    expect(el.querySelector('.lc-action-bar__message--danger .lc-status-dot--danger')).not.toBeNull();
   });
 
   it('is a group only with a name', () => {

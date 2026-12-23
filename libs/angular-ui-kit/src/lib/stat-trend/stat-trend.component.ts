@@ -6,20 +6,21 @@ import {
   computed,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { SparklineComponent, SparklineColor } from '@lifecorner/angular-ui-kit/sparkline';
+import { SparklineComponent, SparklineTone } from '@lifecorner/angular-ui-kit/sparkline';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export type StatTrendDirection = 'up' | 'down' | 'neutral';
 
-/** Whether a change is good or bad for the reader, independent of its direction. */
-export type StatTrendSentiment = 'positive' | 'negative' | 'neutral';
+/** Whether a change is good (`success`) or bad (`danger`) for the reader, independent of its direction. */
+export type StatTrendTone = Extract<Tone, 'success' | 'danger' | 'neutral'>;
 
 /** Where the header `icon` sits (since 3.52): at the end of the header, or right after the label. */
 export type StatTrendIconPlacement = 'end' | 'after-label';
 
 /**
  * Words of the screen-reader text that `lc-stat-trend` adds to the change when
- * `sentiment` is set (", up, unfavourable"). Override single keys via `labels`.
+ * `tone` is set (", up, unfavourable"). Override single keys via `labels`.
  */
 export interface StatTrendLabels {
   /** Direction up. EN "up", DE "gestiegen". */
@@ -28,11 +29,11 @@ export interface StatTrendLabels {
   down: string;
   /** Direction neutral. EN "unchanged", DE "unverändert". */
   unchanged: string;
-  /** Sentiment positive. EN "favourable", DE "günstig". */
-  positive: string;
-  /** Sentiment negative. EN "unfavourable", DE "ungünstig". */
-  negative: string;
-  /** Sentiment neutral. EN "neutral", DE "neutral". */
+  /** Tone success. EN "favourable", DE "günstig". */
+  success: string;
+  /** Tone danger. EN "unfavourable", DE "ungünstig". */
+  danger: string;
+  /** Tone neutral. EN "neutral", DE "neutral". */
   neutral: string;
 }
 
@@ -40,8 +41,8 @@ const DEFAULT_LABELS: StatTrendLabels = {
   up: 'up',
   down: 'down',
   unchanged: 'unchanged',
-  positive: 'favourable',
-  negative: 'unfavourable',
+  success: 'favourable',
+  danger: 'unfavourable',
   neutral: 'neutral',
 };
 
@@ -63,13 +64,13 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * Features:
  * - Value display with label and optional icon
  * - Change percentage with auto-detected trend direction (up/down/neutral)
- * - Color-coded trend indicator (green for up, red for down), or by `sentiment`
+ * - Color-coded trend indicator (green for up, red for down), or by `tone`
  *   when a rise is bad (costs) or a fall is good (churn)
  * - Optional embedded sparkline chart
- * - Configurable sparkline color theme
+ * - A tone for the sparkline (`sparklineTone`)
  *
- * With `sentiment` set, the arrow is hidden from screen readers and a visually
- * hidden text names the direction and the sentiment ("+3.1 %, up, unfavourable"),
+ * With `tone` set, the arrow is hidden from screen readers and a visually
+ * hidden text names the direction and what it means ("+3.1 %, up, unfavourable"),
  * so the meaning never rests on colour alone. Translate it with `labels`.
  *
  * Header arrangement (since 3.52): `fullWidth` lets the tile fill its
@@ -88,46 +89,61 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * @example
  * ```html
  * <lc-stat-trend label="Revenue" value="$42,350" change="+12.5%" [sparklineData]="data" />
- * <lc-stat-trend label="Costs" value="€48.2m" change="+3.1%" sentiment="negative" />
+ * <lc-stat-trend label="Costs" value="€48.2m" change="+3.1%" tone="danger" />
  * <lc-stat-trend label="Open measures" value="27" icon="info-circle" iconPlacement="after-label" fullWidth>
- *   <lc-badge stat-trend-end variant="warning" size="sm" [rounded]="true">&ngsp;Partly done</lc-badge>
+ * <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true">&ngsp;Partly done</lc-badge>
  * </lc-stat-trend>
  * ```
  */
 export class StatTrendComponent {
-  /** Main KPI label. */
+  /**
+   * Main KPI label.
+   * @default ''
+   */
   label = input<string>('');
 
   /** Main KPI value to display. */
   value = input.required<string>();
 
-  /** Change value text, e.g. "+12%" or "-3.5%". */
+  /**
+   * Change value text, e.g. "+12%" or "-3.5%".
+   * @default ''
+   */
   change = input<string>('');
 
-  /** Trend direction for color coding. Auto-detected from change if not set. */
+  /**
+   * Trend direction for color coding. Auto-detected from change if not set.
+   * @default undefined
+   */
   direction = input<StatTrendDirection | undefined>(undefined);
 
   /**
    * Whether the change is good or bad, independent of its direction (a rise in
-   * costs is negative). Colours the change and the default sparkline; the arrow
+   * costs is bad). Colours the change and the default sparkline; the arrow
    * keeps the direction. Unset: derived from the direction.
    * @default undefined
    */
-  sentiment = input<StatTrendSentiment | undefined>(undefined);
+  tone = input<StatTrendTone | undefined>(undefined);
 
   /**
-   * Words of the screen-reader text added to the change when `sentiment` is set.
+   * Words of the screen-reader text added to the change when `tone` is set.
    * Missing keys fall back to the English defaults (up, down, unchanged,
    * favourable, unfavourable, neutral).
    * @default {}
    */
   labels = input<Partial<StatTrendLabels>>({});
 
-  /** Sparkline data points. If empty, no sparkline is shown. */
+  /**
+   * Sparkline data points. If empty, no sparkline is shown.
+   * @default []
+   */
   sparklineData = input<number[]>([]);
 
-  /** Color of the sparkline. Auto-matched to trend direction if not set. */
-  sparklineColor = input<SparklineColor | undefined>(undefined);
+  /**
+   * Tone of the sparkline. Unset: it follows `tone`, else the direction.
+   * @default undefined
+   */
+  sparklineTone = input<SparklineTone | undefined>(undefined);
 
   /**
    * Accessible name and tooltip of the sparkline (since 3.64), for example
@@ -136,7 +152,10 @@ export class StatTrendComponent {
    */
   sparklineAriaLabel = input<string>('');
 
-  /** Optional icon name (Tabler icon). */
+  /**
+   * Optional icon name (Tabler icon).
+   * @default ''
+   */
   icon = input<string>('');
 
   /**
@@ -167,8 +186,8 @@ export class StatTrendComponent {
   });
 
   protected readonly trendColorClass = computed(() => {
-    const sentiment = this.sentiment();
-    if (sentiment) return `lc-stat-trend__change--${sentiment}`;
+    const tone = this.tone();
+    if (tone) return `lc-stat-trend__change--${tone}`;
     const map: Record<StatTrendDirection, string> = {
       up: 'lc-stat-trend__change--up',
       down: 'lc-stat-trend__change--down',
@@ -177,24 +196,9 @@ export class StatTrendComponent {
     return map[this.resolvedDirection()];
   });
 
-  protected readonly resolvedSparklineColor = computed<SparklineColor>(() => {
-    const c = this.sparklineColor();
-    if (c) return c;
-    const sentiment = this.sentiment();
-    if (sentiment) {
-      const bySentiment: Record<StatTrendSentiment, SparklineColor> = {
-        positive: 'success',
-        negative: 'error',
-        neutral: 'info',
-      };
-      return bySentiment[sentiment];
-    }
-    const map: Record<StatTrendDirection, SparklineColor> = {
-      up: 'success',
-      down: 'error',
-      neutral: 'info',
-    };
-    return map[this.resolvedDirection()];
+  protected readonly resolvedSparklineTone = computed<SparklineTone>(() => {
+    const tone = this.tone() ?? ({ up: 'success', down: 'danger', neutral: 'neutral' } as const)[this.resolvedDirection()];
+    return this.sparklineTone() ?? (tone === 'neutral' ? 'info' : tone);
   });
 
   protected readonly trendIcon = computed(() => {
@@ -206,14 +210,14 @@ export class StatTrendComponent {
     return map[this.resolvedDirection()];
   });
 
-  /** ", up, unfavourable": rendered only when `sentiment` is set. */
+  /** ", up, unfavourable": rendered only when `tone` is set. */
   protected readonly srText = computed(() => {
-    const sentiment = this.sentiment();
-    if (!sentiment) return '';
+    const tone = this.tone();
+    if (!tone) return '';
     const text: StatTrendLabels = { ...DEFAULT_LABELS, ...this.labels() };
     const dir = this.resolvedDirection();
     const direction = dir === 'neutral' ? text.unchanged : text[dir];
-    return `, ${direction}, ${text[sentiment]}`;
+    return `, ${direction}, ${text[tone]}`;
   });
 
   protected readonly hasSparkline = computed(() => this.sparklineData().length >= 2);

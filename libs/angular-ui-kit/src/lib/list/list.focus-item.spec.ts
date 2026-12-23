@@ -4,7 +4,7 @@ import { ListComponent, type ListItem, type ListItemPart, type ListSize } from '
 import { ListItemTemplateDirective } from './list-item-template.directive';
 
 /**
- * 3.34 (request 054, monatsstand row 3, AC-11 to AC-13): `focusItem(id, part)`
+ * 3.34: `focusItem(id, part)`
  * focuses a row's button or link, or its action, after the next render, and
  * does nothing when the item or the part doesn't exist.
  */
@@ -26,21 +26,20 @@ class TemplateHost {
 }
 
 /**
- * A clickable row's button: the `role="button"` row, or (3.37, request 057,
- * F-2) the native button of a row with an action, which is no longer nested
+ * A clickable row's button: the `role="button"` row, or the native button of a row with an action, which is no longer nested
  * in a `role="button"`.
  */
 const ROW_BUTTON = '[role="button"], .lc-list__item-button';
 
 const history: ListItem[] = [
-  { id: 'sep', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeVariant: 'primary', action: 'Details', actionAriaLabel: 'Details zu September 2026 · Fassung 1' },
+  { id: 'sep', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeTone: 'primary', action: 'Details', actionAriaLabel: 'Details zu September 2026 · Fassung 1' },
   { id: 'aug2', label: 'August 2026 · Fassung 2', action: 'Details', actionAriaLabel: 'Details zu August 2026 · Fassung 2' },
   { id: 'aug1', label: 'August 2026 · Fassung 1', badge: 'Ersetzt', action: 'Details', actionAriaLabel: 'Details zu August 2026 · Fassung 1' },
   { id: 'jul', label: 'Juli 2026 · Fassung 1', disabled: true, action: 'Details' },
   { id: 'jun', label: 'Juni 2026 · Fassung 1' },
 ];
 
-describe('ListComponent — focusItem() (3.34, request 054)', () => {
+describe('ListComponent — focusItem() (3.34)', () => {
   let fixture: ComponentFixture<ListComponent>;
   let el: HTMLElement;
   let outside: HTMLButtonElement;
@@ -80,7 +79,7 @@ describe('ListComponent — focusItem() (3.34, request 054)', () => {
     fixture?.destroy();
   });
 
-  describe('AC-11: the part is focused', () => {
+  describe('the part is focused', () => {
     it("'action' focuses that row's action button, after the next render", async () => {
       await create({ items: history, showDividers: true, actionVariant: 'outline', actionSize: 'lg' });
       fixture.componentInstance.focusItem('aug2', 'action');
@@ -147,7 +146,7 @@ describe('ListComponent — focusItem() (3.34, request 054)', () => {
     });
   });
 
-  describe('AC-12: nothing to focus — no throw, the focus stays', () => {
+  describe('nothing to focus — no throw, the focus stays', () => {
     const cases: Array<[string, Record<string, unknown>, string, ListItemPart]> = [
       ['an unknown id', { items: history, clickable: true }, 'nope', 'row'],
       ['an unknown id for the action', { items: history }, 'nope', 'action'],

@@ -10,19 +10,19 @@
 .lc-stacked-bar-chart__svg { overflow: visible; }
 
 .lc-stacked-bar-chart__axis {
-  stroke: var(--color-border);
+  stroke: var(--lc-hairline);
   stroke-width: 1;
 }
 
 .lc-stacked-bar-chart__grid {
-  stroke: var(--color-border);
+  stroke: var(--lc-hairline);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
 
 .lc-stacked-bar-chart__grid-label {
-  font-size: 0.625rem;
-  fill: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-3xs);
+  fill: var(--lc-ink-3);
 }
 
 .lc-stacked-bar-chart__segment {
@@ -31,28 +31,28 @@
 }
 
 .lc-stacked-bar-chart__label {
-  font-size: 0.6875rem;
-  fill: var(--color-text-secondary);
+  font-size: var(--lc-font-size-2xs);
+  fill: var(--lc-ink-2);
 }
 
 // Segment values sit on the segment fill, whose token resolves differently per
 // theme, so the ink can't be picked from the fill: primary text with a halo in
 // the page surface (`paint-order: stroke`) reads on any fill in both themes.
 .lc-stacked-bar-chart__segment-value {
-  font-size: 0.625rem;
+  font-size: var(--lc-font-size-3xs);
   font-weight: 600;
-  fill: var(--color-text-primary);
+  fill: var(--lc-ink);
   paint-order: stroke;
-  stroke: var(--color-surface);
+  stroke: var(--lc-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
   pointer-events: none;
 }
 
 .lc-stacked-bar-chart__total {
-  font-size: 0.625rem;
+  font-size: var(--lc-font-size-3xs);
   font-weight: 600;
-  fill: var(--color-text-secondary);
+  fill: var(--lc-ink-2);
 }
 
 .lc-stacked-bar-chart__legend {
@@ -72,18 +72,18 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
 }
 
 .lc-stacked-bar-chart__legend-dot {
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 2px;
+  border-radius: var(--lc-radius-mark);
   flex-shrink: 0;
 }
 
 .lc-stacked-bar-chart__legend-text {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 // 3.36 (request 056, cockpit row 2): `variant="band"`. The bar fills the
@@ -96,7 +96,7 @@
 }
 
 .lc-stacked-bar-chart__band-gap {
-  stroke: var(--lc-stacked-bar-chart-band-gap-color, var(--color-surface));
+  stroke: var(--lc-stacked-bar-chart-band-gap-color, var(--lc-surface));
   stroke-width: var(--lc-stacked-bar-chart-band-gap, 2px);
 }
 
@@ -110,26 +110,26 @@
 // two parts; half of it lies on either side of an edge.
 .lc-stacked-bar-chart__svg--plain {
   .lc-stacked-bar-chart__segment {
-    stroke: var(--lc-stacked-bar-chart-band-gap-color, var(--color-surface));
+    stroke: var(--lc-stacked-bar-chart-band-gap-color, var(--lc-surface));
     stroke-width: var(--lc-stacked-bar-chart-band-gap, 2px);
     rx: 3px;
   }
 
   .lc-stacked-bar-chart__label,
   .lc-stacked-bar-chart__total {
-    font-size: 0.75rem;
-    font-weight: var(--font-weight-normal);
+    font-size: var(--lc-font-size-xs);
+    font-weight: var(--lc-font-weight-normal);
     font-variant-numeric: tabular-nums;
   }
 }
 
 .lc-stacked-bar-chart__svg .lc-stacked-bar-chart__text--strong {
-  fill: var(--color-text-primary);
-  font-weight: var(--font-weight-bold);
+  fill: var(--lc-ink);
+  font-weight: var(--lc-font-weight-bold);
 }
 
 .lc-stacked-bar-chart__legend-value {
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

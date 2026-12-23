@@ -13,6 +13,6 @@ export class AssignmentValueDirective implements OnChanges {
   readonly lcAssignmentValue = input.required<{ readonly item: { readonly key: string } | null }>();
 
   ngOnChanges(): void {
-    this.select.writeValue(this.lcAssignmentValue().item?.key ?? null);
+    this.select.value.set(this.lcAssignmentValue().item?.key ?? null);
   }
 }

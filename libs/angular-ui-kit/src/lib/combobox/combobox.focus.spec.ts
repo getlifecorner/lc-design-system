@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ComboboxComponent, type ComboboxOption } from './combobox.component';
 
 /**
- * 3.35 (request 055, monatsstand-prove row 1, AC-2, AC-3, AC-6): `focus()`
+ * 3.35 (AC-2, AC-3, AC-6): `focus()`
  * moves the focus into the field's `<input>`, e.g. when "Monat einfrieren"
  * opens. Like a user's focus it opens the list only with `openOnFocus`.
  */

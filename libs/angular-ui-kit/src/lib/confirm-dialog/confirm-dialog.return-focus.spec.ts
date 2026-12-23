@@ -6,7 +6,7 @@ import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { ConfirmService } from './confirm.service';
 
 /**
- * 3.34 (request 054, monatsstand row 1, AC-7): `returnFocusTo` is passed to
+ * `returnFocusTo` is passed to
  * `lc-modal`; the focus returns after confirm, cancel, Escape and ×. The
  * tests start with `body` active, as after a WebKit tap.
  */
@@ -17,7 +17,7 @@ import { ConfirmService } from './confirm.service';
     <button type="button" class="trigger">Fassung löschen</button>
     <lc-confirm-dialog
       [open]="open()"
-      variant="destructive"
+      tone="danger"
       title="Fassung löschen?"
       message="August 2026 · Fassung 1 wird für alle gelöscht."
       confirmLabel="Löschen"
@@ -41,7 +41,7 @@ const footerButton = (label: string) =>
   Array.from(document.querySelectorAll<HTMLButtonElement>('.lc-confirm__footer button')).find((b) => b.textContent?.includes(label)) as HTMLButtonElement;
 const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
-describe('ConfirmDialogComponent — returnFocusTo (3.34, request 054)', () => {
+describe('ConfirmDialogComponent — returnFocusTo', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [Host],

@@ -97,12 +97,12 @@ describe('StatTrendComponent', () => {
   });
 
   /**
-   * Request 031 (gap file cockpit-2026-11-01 row 2, WCAG 2.5.3): one space
+   * (WCAG 2.5.3): one space
    * between header and row (S1), value and pill (S2), row and sparkline (S3),
    * so text-reading tools get "Label Value" instead of "LabelValue".
    */
-  describe('separators (031)', () => {
-    const DE = { up: 'gestiegen', negative: 'ungünstig' };
+  describe('separators', () => {
+    const DE = { up: 'gestiegen', danger: 'ungünstig' };
 
     function render(inputs: Record<string, unknown>): HTMLElement {
       for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
@@ -140,13 +140,13 @@ describe('StatTrendComponent', () => {
       expect(value.nextSibling?.nextSibling).toBe(el.querySelector('.lc-stat-trend__change'));
     });
 
-    it('with sentiment, the hidden words still follow the change without a space', () => {
-      const el = render({ label: 'Gesamtkosten Plan 2026', value: '571.000,00 €', change: '+3,1 %', sentiment: 'negative', labels: DE });
+    it('with tone, the hidden words still follow the change without a space', () => {
+      const el = render({ label: 'Gesamtkosten Plan 2026', value: '571.000,00 €', change: '+3,1 %', tone: 'danger', labels: DE });
       expect(text(el)).toBe('Gesamtkosten Plan 2026 571.000,00 € ↑ +3,1 %, gestiegen, ungünstig');
     });
 
     it('separates the row from the sparkline with one space (S3)', () => {
-      const el = render({ label: 'Kosten', value: '48,2 Mio. €', change: '+3,1 %', sentiment: 'negative', labels: DE, sparklineData: [1, 2, 3] });
+      const el = render({ label: 'Kosten', value: '48,2 Mio. €', change: '+3,1 %', tone: 'danger', labels: DE, sparklineData: [1, 2, 3] });
       const sparkline = el.querySelector('lc-sparkline') as HTMLElement;
       expect((sparkline.previousSibling as Text).data).toBe(' ');
       expect(text(el)).toMatch(/^Kosten 48,2 Mio\. € ↑ \+3,1 %, gestiegen, ungünstig Sparkline: /);
@@ -169,7 +169,7 @@ describe('StatTrendComponent', () => {
     });
 
     // Unchanged default rendering: the same elements and classes as 3.22.0, one separator.
-    // 3.44 (request 064, usm-x row 23, AC-19): a tile with neither label nor icon no
+    // 3.44: a tile with neither label nor icon no
     // longer renders the empty header row (was `['lc-stat-trend__header', 'lc-stat-trend__row']`
     // with an empty header); the rest of this pin is unchanged.
     it('renders the default tile as before apart from S1 (no empty header since 3.44)', () => {

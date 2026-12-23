@@ -1,0 +1,100 @@
+/**
+ * Level 2 of the tokens: the measures. They follow the density of the nearest
+ * `[data-lc-density]`, the page's or a part's. This file holds only mixins;
+ * `_foundation.scss` puts them on the elements.
+ */
+
+@mixin compact {
+  --lc-control-height-xs: 24px;
+  --lc-control-height-sm: 32px;
+  --lc-control-height: 36px;
+  --lc-control-height-lg: 44px;
+  --lc-row-height: 42px;
+  --lc-nav-item-height: 42px;
+  --lc-nav-item-height-nested: 36px;
+  --lc-cell-padding: 5px;
+
+  // Between things
+  --lc-gap-xs: 4px;
+  --lc-gap-sm: 7px;
+  --lc-gap: 14px;
+  --lc-gap-lg: 24px;
+  --lc-gap-xl: 32px;
+
+  // Inside a card, a section, a toolbar
+  --lc-card-padding-xs: 8px;
+  --lc-card-padding-sm: 12px;
+  --lc-card-padding: 17px;
+  --lc-card-padding-lg: 24px;
+  --lc-card-padding-xl: 32px;
+  --lc-page-padding: 22px;
+
+  --lc-text: 0.875rem;
+  --lc-text-sm: 0.8125rem;
+  --lc-heading: 1rem;
+  --lc-title: 1.4375rem;
+
+  @include derived;
+}
+
+@mixin roomy {
+  --lc-control-height-xs: 28px;
+  --lc-control-height-sm: 38px;
+  --lc-control-height: 44px;
+  --lc-control-height-lg: 52px;
+  --lc-row-height: 56px;
+  --lc-nav-item-height: 46px;
+  --lc-nav-item-height-nested: 40px;
+  --lc-cell-padding: 8px;
+  --lc-gap-xs: 6px;
+  --lc-gap-sm: 10px;
+  --lc-gap: 20px;
+  --lc-gap-lg: 28px;
+  --lc-gap-xl: 40px;
+  --lc-card-padding-xs: 10px;
+  --lc-card-padding-sm: 14px;
+  --lc-card-padding: 22px;
+  --lc-card-padding-lg: 30px;
+  --lc-card-padding-xl: 40px;
+  --lc-page-padding: 27px;
+  --lc-text: 0.9375rem;
+  --lc-text-sm: 0.875rem;
+  --lc-heading: 1.0625rem;
+  --lc-title: 2rem;
+
+  @include derived;
+}
+
+// What follows from the measures above. A custom property is computed where it
+// is declared, so these are declared with every density.
+@mixin derived {
+  --lc-section-gap: calc(var(--lc-gap) * 1.6);
+
+  // Fields have a height, so their padding is only the one at the sides.
+  --lc-control-padding-xs: 0 0.5rem;
+  --lc-control-padding-sm: 0 0.75rem;
+  --lc-control-padding: 0 calc(var(--lc-control-height) * 0.42);
+  --lc-control-padding-lg: 0 1.25rem;
+  --lc-field-text-xs: 0.75rem;
+  --lc-field-text-sm: var(--lc-text-sm);
+  --lc-field-text: var(--lc-text);
+  --lc-field-text-lg: 1rem;
+}
+
+// Below 1024 px and on a touch screen: at least 44 px to touch, in both densities.
+@mixin touch {
+  --lc-control-height-xs: 44px;
+  --lc-control-height-sm: 44px;
+  --lc-control-height: 44px;
+  --lc-control-height-lg: 48px;
+  --lc-row-height: 48px;
+  --lc-nav-item-height: 44px;
+  --lc-nav-item-height-nested: 44px;
+  --lc-text: 0.9375rem;
+  --lc-text-sm: 0.8125rem;
+  // Safari on iOS zooms the page when a field below 16 px gets the focus.
+  --lc-field-text-xs: 1rem;
+  --lc-field-text-sm: 1rem;
+  --lc-field-text: 1rem;
+  --lc-field-text-lg: 1rem;
+}

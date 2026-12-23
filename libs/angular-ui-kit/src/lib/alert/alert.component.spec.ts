@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AlertComponent, AlertVariant } from './alert.component';
+import { AlertComponent, AlertTone } from './alert.component';
 import { IconComponent } from '../icon/icon.component';
 import { compile } from 'sass';
 import { join } from 'path';
@@ -51,19 +51,19 @@ describe('AlertComponent', () => {
     });
 
     it('should render success variant', () => {
-      fixture.componentRef.setInput('variant', 'success');
+      fixture.componentRef.setInput('tone', 'success');
       fixture.detectChanges();
       expect(alertElement.classList).toContain('lc-alert--success');
     });
 
-    it('should render error variant', () => {
-      fixture.componentRef.setInput('variant', 'error');
+    it('should render danger variant', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
-      expect(alertElement.classList).toContain('lc-alert--error');
+      expect(alertElement.classList).toContain('lc-alert--danger');
     });
 
     it('should render warning variant', () => {
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
       expect(alertElement.classList).toContain('lc-alert--warning');
     });
@@ -76,21 +76,21 @@ describe('AlertComponent', () => {
     });
 
     it('should render default icon based on variant (success)', () => {
-      fixture.componentRef.setInput('variant', 'success');
+      fixture.componentRef.setInput('tone', 'success');
       fixture.detectChanges();
       const icon = fixture.debugElement.query(By.css('.lc-alert__icon'));
       expect(icon).toBeTruthy();
     });
 
-    it('should render default icon based on variant (error)', () => {
-      fixture.componentRef.setInput('variant', 'error');
+    it('should render default icon based on variant (danger)', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       const icon = fixture.debugElement.query(By.css('.lc-alert__icon'));
       expect(icon).toBeTruthy();
     });
 
     it('should render default icon based on variant (warning)', () => {
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
       const icon = fixture.debugElement.query(By.css('.lc-alert__icon'));
       expect(icon).toBeTruthy();
@@ -194,7 +194,7 @@ describe('AlertComponent', () => {
       @Component({
         standalone: true,
         imports: [AlertComponent],
-        template: `<lc-alert variant="error" message="Loading failed">
+        template: `<lc-alert tone="danger" message="Loading failed">
           <button slot="action" type="button">Retry</button>
         </lc-alert>`,
         changeDetection: ChangeDetectionStrategy.OnPush,
@@ -225,15 +225,15 @@ describe('AlertComponent', () => {
   });
 
   describe('Accessibility', () => {
-    it('should have role="status" for info / success and role="alert" for error / warning', () => {
+    it('should have role="status" for info / success and role="alert" for danger / warning', () => {
       expect(alertElement.getAttribute('role')).toBe('status');
-      fixture.componentRef.setInput('variant', 'success');
+      fixture.componentRef.setInput('tone', 'success');
       fixture.detectChanges();
       expect(alertElement.getAttribute('role')).toBe('status');
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
       expect(alertElement.getAttribute('role')).toBe('alert');
-      fixture.componentRef.setInput('variant', 'error');
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       expect(alertElement.getAttribute('role')).toBe('alert');
     });
@@ -249,9 +249,9 @@ describe('AlertComponent', () => {
       expect(fixture.nativeElement.querySelector('.lc-alert__container')).toBeTruthy();
     });
 
-    // 3.3 (AS-5): the variant icon is named only through iconAriaLabel.
+    // the variant icon is named only through iconAriaLabel.
     it('labels the variant icon via iconAriaLabel and hides the close icon from AT', () => {
-      fixture.componentRef.setInput('variant', 'error');
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.componentRef.setInput('iconAriaLabel', 'Fehler');
       fixture.componentRef.setInput('dismissible', true);
       fixture.detectChanges();
@@ -264,8 +264,8 @@ describe('AlertComponent', () => {
       expect(alertElement.getAttribute('aria-live')).toBe('polite');
     });
 
-    it('should have aria-live="assertive" for error/warning', () => {
-      fixture.componentRef.setInput('variant', 'error');
+    it('should have aria-live="assertive" for danger/warning', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       expect(alertElement.getAttribute('aria-live')).toBe('assertive');
     });
@@ -303,19 +303,19 @@ describe('AlertComponent', () => {
     const variantIcon = (): IconComponent =>
       fixture.debugElement.query(By.css('.lc-alert__icon lc-icon')).componentInstance as IconComponent;
 
-    it.each<AlertVariant>(['info', 'success', 'warning', 'error'])(
+    it.each<AlertTone>(['info', 'success', 'warning', 'danger'])(
       'renders the %s icon as decorative by default, without an English name',
       (variant) => {
-        fixture.componentRef.setInput('variant', variant);
+        fixture.componentRef.setInput('tone', variant);
         fixture.detectChanges();
         expect(variantIcon().decorative()).toBe(true);
         expect(variantIcon().ariaLabel()).toBeUndefined();
-        expect(alertElement.innerHTML).not.toMatch(/aria-label="(Info|Success|Warning|Error)"/);
+        expect(alertElement.innerHTML).not.toMatch(/aria-label="(Info|Success|Warning|Danger)"/);
       },
     );
 
     it('names the icon with iconAriaLabel', () => {
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.componentRef.setInput('iconAriaLabel', 'Warnung');
       fixture.detectChanges();
       expect(variantIcon().decorative()).toBe(false);

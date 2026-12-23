@@ -9,7 +9,7 @@ import {
 } from './next-step-card.component';
 
 /**
- * 3.16 (BA-5, request 022): `actionsStyle="equal"`, two answers of the same
+ * 3.16: `actionsStyle="equal"`, two answers of the same
  * weight for the one-time health question „Gesundheitsbuchungen teilen?“.
  */
 @Component({
@@ -48,7 +48,7 @@ class EqualHostComponent {
   secondaryClicks = 0;
 }
 
-describe('NextStepCardComponent actionsStyle (3.16, BA-5)', () => {
+describe('NextStepCardComponent actionsStyle (3.16)', () => {
   let fixture: ComponentFixture<EqualHostComponent>;
   let host: EqualHostComponent;
   let warn: jest.SpyInstance;
@@ -68,7 +68,7 @@ describe('NextStepCardComponent actionsStyle (3.16, BA-5)', () => {
 
   afterEach(() => warn.mockRestore());
 
-  it('renders both answers as outline buttons in the primary tone at the same size, primary first (AC-15)', () => {
+  it('renders both answers as outline buttons in the primary tone at the same size, primary first ', () => {
     fixture.detectChanges();
     const [first, second] = buttons();
     expect(buttons()).toHaveLength(2);
@@ -89,7 +89,7 @@ describe('NextStepCardComponent actionsStyle (3.16, BA-5)', () => {
     expect(actions().querySelector('lc-icon[name="chevron-right"], lc-icon')).toBeNull();
   });
 
-  it('keeps firing primaryClick and secondaryClick (AC-15)', () => {
+  it('keeps firing primaryClick and secondaryClick ', () => {
     fixture.detectChanges();
     buttons()[0].click();
     buttons()[1].click();
@@ -98,7 +98,7 @@ describe('NextStepCardComponent actionsStyle (3.16, BA-5)', () => {
     expect(host.secondaryClicks).toBe(2);
   });
 
-  it('keeps primaryDisabled with its reason on the primary answer (AC-15)', () => {
+  it('keeps primaryDisabled with its reason on the primary answer ', () => {
     host.primaryDisabled = true;
     fixture.detectChanges();
     const [first, second] = buttons();
@@ -107,14 +107,14 @@ describe('NextStepCardComponent actionsStyle (3.16, BA-5)', () => {
     expect(second.disabled).toBe(false);
   });
 
-  it('keeps primaryLoading on the primary answer (AC-15)', () => {
+  it('keeps primaryLoading on the primary answer ', () => {
     host.primaryLoading = true;
     fixture.detectChanges();
     expect(buttons()[0].getAttribute('aria-busy')).toBe('true');
     expect(buttons()[1].getAttribute('aria-busy')).toBe('false');
   });
 
-  it('keeps announce on the title (AC-15)', () => {
+  it('keeps announce on the title ', () => {
     host.announce = true;
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-next-step-card__title')?.getAttribute('aria-live')).toBe('polite');

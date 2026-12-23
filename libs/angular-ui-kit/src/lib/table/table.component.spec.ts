@@ -775,7 +775,7 @@ describe('TableComponent', () => {
   describe('Row Actions', () => {
     const actions = [
       { key: 'approve', label: 'Freigeben', variant: 'primary' as const },
-      { key: 'reject', label: 'Ablehnen', variant: 'danger' as const },
+      { key: 'reject', label: 'Ablehnen', tone: 'danger' as const },
     ];
 
     beforeEach(() => {

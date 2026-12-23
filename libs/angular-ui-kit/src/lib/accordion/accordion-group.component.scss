@@ -1,7 +1,21 @@
-@use '../../styles/tokens/colors';
-
 :host {
+  display: block;
+}
+
+// Every item its own frame.
+:host(.lc-accordion-group--separate) {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--lc-gap-sm);
+}
+
+// One frame around all items; they draw the dividers between them.
+:host(.lc-accordion-group--outlined) {
+  border: 1px solid var(--lc-accordion-border, var(--lc-hairline));
+  border-radius: var(--lc-radius-card);
+  background: var(--lc-surface);
+}
+
+:host(.lc-accordion-group--plain) {
+  border-block: 1px solid var(--lc-accordion-border, var(--lc-hairline));
 }

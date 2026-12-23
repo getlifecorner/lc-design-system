@@ -14,10 +14,10 @@
 // The hooks are read with their defaults as fallbacks (never declared here),
 // so a plain `lc-bottom-nav { --lc-bottom-nav-bg: … }` in the app wins.
 .lc-bottom-nav {
-  --_fg: var(--lc-bottom-nav-fg, var(--color-text-secondary));
-  --_current-bg: var(--lc-bottom-nav-current-bg, var(--color-surface-selected));
-  --_current-fg: var(--lc-bottom-nav-current-fg, var(--color-on-surface-selected, var(--color-link)));
-  --_hover-bg: var(--lc-bottom-nav-hover-bg, var(--color-surface-hover));
+  --_fg: var(--lc-bottom-nav-fg, var(--lc-ink-2));
+  --_current-bg: var(--lc-bottom-nav-current-bg, var(--lc-selected));
+  --_current-fg: var(--lc-bottom-nav-current-fg, var(--lc-on-selected));
+  --_hover-bg: var(--lc-bottom-nav-hover-bg, var(--lc-hover));
 
   box-sizing: border-box;
   background-color: var(--lc-bottom-nav-bg, var(--_bg));
@@ -25,8 +25,8 @@
 
   // ── docked (AS-1): spans the bottom edge, pads the safe-area inset ──
   &--docked {
-    --_bg: var(--color-surface);
-    border-top: 1px solid var(--lc-bottom-nav-border, var(--color-border));
+    --_bg: var(--lc-surface);
+    border-top: 1px solid var(--lc-bottom-nav-border, var(--lc-hairline));
     padding-bottom: env(safe-area-inset-bottom, 0px);
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
@@ -34,10 +34,10 @@
 
   // ── floating (LK-5): inset pill, 16 px from the sides and above the inset ──
   &--floating {
-    --_bg: var(--color-floating-bar-surface, var(--color-surface));
-    border: 1px solid var(--lc-bottom-nav-border, var(--color-floating-bar-border, var(--color-border)));
+    --_bg: var(--lc-surface);
+    border: 1px solid var(--lc-bottom-nav-border, var(--lc-hairline));
     border-radius: var(--lc-bottom-nav-radius, 20px);
-    box-shadow: var(--lc-bottom-nav-shadow, var(--shadow-floating-bar, 0 10px 30px -10px rgba(13, 53, 61, 0.28)));
+    box-shadow: var(--lc-bottom-nav-shadow, var(--lc-shadow-float));
   }
 
   &--fixed {
@@ -94,7 +94,7 @@
   padding-inline: 0;
   box-sizing: border-box;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--lc-radius-card);
   background: transparent;
   color: var(--_fg);
   font-family: inherit;
@@ -103,7 +103,7 @@
   -webkit-tap-highlight-color: transparent;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
   }
 
@@ -125,7 +125,7 @@
   // Never wider than its column (54 px with five floating items at 320 px).
   max-width: 100%;
   height: 32px;
-  border-radius: 9999px;
+  border-radius: var(--lc-radius-full);
   background-color: transparent;
   transition: background-color 0.2s ease;
 
@@ -159,9 +159,9 @@
 
   max-width: calc(100% + var(--_reach));
   margin-inline: calc(var(--_reach) / -2);
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
-  font-weight: var(--font-weight-medium, 500);
+  font-weight: var(--lc-font-weight-medium);
   text-align: center;
   // Always visible; a label that does not fit wraps at word boundaries (and
   // hyphenates by the page language), at 200 % text too — never clipped. A
@@ -244,18 +244,6 @@
   }
 }
 
-// On the current pill the badge's translucent fill lay over the pill tint: in
-// dark, warning measured 4.03:1 (floating) and 4.26:1 (docked), success 4.49:1
-// (050-f1). The bar colour under its own fill makes it pixel-for-pixel a badge
-// on the bar (warning 5.17 / 5.55). Set on the inner `.lc-badge`: the
-// `lc-badge` host is a 24 px line box round the 20 px badge (request 051).
-// 3.42: the badge keeps its variant fill in `--_lc-badge-bg`; a set
-// `--lc-badge-bg` wins, as on the badge itself.
-.lc-bottom-nav__item--current .lc-bottom-nav__badge ::ng-deep .lc-badge {
-  background-image: linear-gradient(var(--lc-badge-bg, var(--_lc-badge-bg)), var(--lc-badge-bg, var(--_lc-badge-bg)));
-  background-color: var(--lc-bottom-nav-bg, var(--_bg));
-}
-
 .lc-bottom-nav__sr-only {
   position: absolute;
   width: 1px;
@@ -279,7 +267,7 @@
 // 12 px story label („Dokumente“ 66.2) fits its column at 12 px.
 @container lc-bottom-nav-entry (width < 67px) {
   .lc-bottom-nav__label {
-    font-size: var(--font-size-2xs, 0.6875rem);
+    font-size: var(--lc-font-size-2xs);
   }
 }
 

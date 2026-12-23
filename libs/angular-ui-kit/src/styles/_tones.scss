@@ -1,0 +1,42 @@
+/**
+ * The tones of a component: `tone` says what something means, and each tone sets the
+ * same private properties, so a component writes its rules once.
+ *
+ *   @include tones.each('.badge');   → `.badge--success { --_tone: …; … }`
+ *
+ * `--_tone` text, icon and line · `--_tone-soft` a quiet ground · `--_tone-line` its edge ·
+ * `--_tone-fill` a full ground under `--lc-on-fill`
+ */
+
+/// The value of the `tone` input to the names of the roles.
+$tones: neutral primary success warning danger info pending;
+
+/// The private properties of one tone: `--_tone` (text, icon, dot, bar), `--_tone-soft`
+/// (the ground below it) and `--_tone-line` (its border).
+@mixin tone($tone) {
+  @if $tone == primary {
+    --_tone: var(--lc-mark);
+    --_tone-soft: var(--lc-selected);
+    --_tone-line: color-mix(in oklab, var(--lc-mark) 30%, var(--lc-surface));
+    --_tone-fill: var(--lc-fill);
+  } @else if $tone == neutral {
+    --_tone: var(--lc-ink-2);
+    --_tone-soft: var(--lc-tone-neutral-soft);
+    --_tone-line: var(--lc-tone-neutral-line);
+    --_tone-fill: var(--lc-fill-neutral);
+  } @else {
+    --_tone: var(--lc-tone-#{$tone});
+    --_tone-soft: var(--lc-tone-#{$tone}-soft);
+    --_tone-line: var(--lc-tone-#{$tone}-line);
+    --_tone-fill: var(--lc-fill-#{$tone});
+  }
+}
+
+/// One modifier class per tone: `#{$block}--#{$tone}`.
+@mixin each($block, $only: $tones) {
+  @each $tone in $only {
+    #{$block}--#{$tone} {
+      @include tone($tone);
+    }
+  }
+}

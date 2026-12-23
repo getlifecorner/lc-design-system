@@ -1,0 +1,86 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design Tokens/Overview" />
+
+# Design tokens
+
+A token is a CSS custom property that starts with `--lc-`. Every value has one name, and the kit's
+components read only these names. An app does the same: it uses tokens in its own styles, never a raw
+colour or a copied number.
+
+## Three levels
+
+| Level | What it is | Examples | Who sets it |
+|---|---|---|---|
+| **1. Base values** | The brand colour, the corner and the scales for type and space | `--lc-brand`, `--lc-radius`, `--lc-font-size-lg`, `--lc-space-4` | The app sets `--lc-brand` and `--lc-radius`. The scales are fixed |
+| **2. Roles and measures** | What a value is for. The roles follow the theme and the brand colour, the measures follow the density | `--lc-ink`, `--lc-surface`, `--lc-tone-danger`, `--lc-gap`, `--lc-control-height` | The kit |
+| **3. Component hooks** | One measure or colour of one component | `--lc-<component>-<property>` | The app, on the component or around it, when a page needs it |
+
+Use the highest level that says what you mean: `--lc-gap` between two cards, not `--lc-space-4`. The names
+that start with `--_lc-` or `--_` are private and change without notice.
+
+## The profile of an app
+
+Four settings make the kit fit an app. They go to one place, and no component needs to know about them.
+
+```html
+<html class="light" data-lc-frame="light" data-lc-density="roomy">
+```
+
+```css
+:root {
+  --lc-brand: #0b5d4b;
+  --lc-radius: 12px;
+}
+```
+
+| Setting | Values | Default | What it changes |
+|---|---|---|---|
+| Theme: a class on `<html>` | `light`, `dark`, `system` | `dark` | Light, dark, or what the reader's system asks for |
+| `data-lc-frame` on `<html>` | `brand`, `light` | `brand` | Header and side navigation in a dark shade of the brand colour, or in a light one |
+| `data-lc-density` on `<html>` or on a part of a page | `compact`, `roomy` | `compact` | Heights, gaps and paddings: 42 px or 56 px for a table row |
+| `--lc-brand` on `:root` | Any colour | `#1a6a79` | Buttons, links, selection, frame, bands and the light grounds |
+| `--lc-radius` on `:root` | A length | `12px` | The corner of buttons and fields. Cards, badges and marks follow it |
+
+`compact` fits tools that people work in all day, `roomy` fits websites and apps with little on a page.
+On a touch screen and below 1024 px both give every control at least 44 px.
+
+## One brand colour
+
+`--lc-brand` is the only colour an app gives. The kit computes the others from it with CSS, in the
+browser: there is no palette to generate and no build step. The result is held to a contrast, whatever the
+colour is: a yellow brand gives buttons in a dark yellow under white text, not white text on yellow.
+
+The specs of the kit compute the contrast for the default colour and for eight others, among them
+yellow, magenta, near white and near black, in both themes and both frames. See
+[Colours](?path=/docs/design-tokens-colors--docs).
+
+## In your own styles
+
+```scss
+.offer {
+  display: grid;
+  gap: var(--lc-gap);
+  padding: var(--lc-card-padding);
+  color: var(--lc-ink);
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+}
+
+.offer__price {
+  font-size: var(--lc-font-size-2xl);
+  color: var(--lc-tone-success);
+}
+```
+
+The kit's foundation is in the cascade layer `lc.foundation`, so a rule of your app wins without a more
+specific selector.
+
+## All pages
+
+- [Colours](?path=/docs/design-tokens-colors--docs): text, grounds, lines, meaning, areas, frame and band
+- [Spacing and density](?path=/docs/design-tokens-spacing--docs): the scale, the measures and when to use which
+- [Typography](?path=/docs/design-tokens-typography--docs): sizes, titles and classes
+- [Surfaces](?path=/docs/design-tokens-surfaces--docs): lines, corners, shadow and layers
+- [Sizes and motion](?path=/docs/design-tokens-sizes-motion--docs): control heights, touch, content width and transitions

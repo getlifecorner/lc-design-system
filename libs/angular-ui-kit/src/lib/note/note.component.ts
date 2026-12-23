@@ -5,29 +5,28 @@ export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
  * An example note (since 3.55): a title, a detail line and an optional example
- * chip on a card with a large shadow, e.g. the notes beside the phone in a website
- * hero ("Kündigen bis 31. Januar · Gewächshaus-Mietvertrag").
+ * chip on a card with a hairline, e.g. the notes beside the phone in a website
+ * hero ("Angebot gilt bis 31. Januar · Dachgarten Hof Nord").
  *
  * Features:
  * - A plain block (`div`), so a page can put several in a `ul role="list"`
  *   (one `li` each). The title is a paragraph unless `headingLevel` is set.
  * - `example` shows a chip (`exampleLabel`, default `'Example'`, German
  *   `'Beispiel'`) above the title, read first.
- * - Follows the theme; inside `lc-hero` it takes the light palette in both
- *   themes, so it stays a white card on every band.
+ * - Follows the theme. On a band (`lc-hero`, a `.lc-band`) it returns to the
+ * page's theme, as a card does (the `lc-surface` class).
  * - The host keeps no `title` attribute, so the `title` input shows no
- *   browser tooltip.
+ * browser tooltip.
  * - Beside an `lc-device-frame`, use `lc-device-frame-notes`
  *   (`@lifecorner/angular-ui-kit/device-frame`): the notes overlap the
  *   frame's bezel where there is room and stack below it on a phone.
- * - CSS hooks: `--lc-note-bg` (`var(--color-surface-raised)`),
- *   `--lc-note-shadow` (`var(--elevation-4)`; `none` turns it off),
- *   `--lc-note-radius` (`var(--border-radius-md)`).
+ * - CSS hooks: `--lc-note-bg` (`var(--lc-surface)`) and
+ * `--lc-note-radius` (`var(--lc-radius-card)`).
  *
  * @example
  * ```html
  * <ul role="list" aria-label="Beispiele">
- *   <li><lc-note title="Kündigen bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
+ * <li><lc-note title="Angebot gilt bis 31. Januar" detail="Dachgarten Hof Nord" example exampleLabel="Beispiel" /></li>
  * </ul>
  * ```
  */

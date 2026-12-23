@@ -11,30 +11,29 @@
  * The hooks are never declared here: each is read once into a private
  * `--_lc-header-*` value with the variant default as its fallback (request
  * 064, row 4). A hook declared on the element itself could never be set from
- * an ancestor. theme="dark|light" only change the fallbacks; theme="auto"
- * follows the global theme; variant="transparent" declares its own values.
+ * an ancestor. theme="dark|light" put the header into that theme's colours
+ * (`.lc-theme-dark`, `.lc-theme-light`); theme="auto" follows the page or the
+ * app shell's frame; variant="transparent" declares its own values.
  */
 
 @use '../../styles/mixins' as mix;
 
 .lc-header {
-  // DS2.0 dark-first: default header tokens follow the semantic surface tokens.
-  // `.lc-header--light` opts back into a light bar.
-  --_lc-header-bg: var(--lc-header-bg, var(--color-surface));
-  --_lc-header-fg: var(--lc-header-fg, var(--color-text-primary));
-  --_lc-header-fg-secondary: var(--lc-header-fg-secondary, var(--color-text-secondary));
-  --_lc-header-border: var(--lc-header-border, var(--color-border));
-  --_lc-header-hover-bg: var(--lc-header-hover-bg, var(--color-surface-hover));
-  --_lc-header-trigger-border: var(--lc-header-trigger-border, var(--color-border));
-  --_lc-header-trigger-fg: var(--lc-header-trigger-fg, var(--color-text-secondary));
+  --_lc-header-bg: var(--lc-header-bg, var(--lc-surface));
+  --_lc-header-fg: var(--lc-header-fg, var(--lc-ink));
+  --_lc-header-fg-secondary: var(--lc-header-fg-secondary, var(--lc-ink-2));
+  --_lc-header-border: var(--lc-header-border, var(--lc-hairline));
+  --_lc-header-hover-bg: var(--lc-header-hover-bg, var(--lc-hover));
+  --_lc-header-trigger-border: var(--lc-header-trigger-border, var(--lc-hairline));
+  --_lc-header-trigger-fg: var(--lc-header-trigger-fg, var(--lc-ink-2));
 
   // Horizontal padding lives in a var so the hamburger slot below can
   // compensate it exactly (including the responsive value).
-  --lc-header-padding-x: var(--lc-density-padding-lg, var(--spacing-6));
+  --lc-header-padding-x: var(--lc-card-padding-lg);
   // The row gap, read once (3.56, request 077, D-5): the phone end-slot rule
   // below 480 px narrows it, and the hamburger, brand, title and end group
   // that compensate the gap follow.
-  --_lc-header-gap: var(--lc-density-gap-md, var(--spacing-4));
+  --_lc-header-gap: var(--lc-gap);
 
   display: flex;
   align-items: center;
@@ -64,7 +63,7 @@
 
   @media (max-width: 768px) {
     // In line with the page below it (4.0).
-    --lc-header-padding-x: var(--lc-page-padding, var(--lc-density-padding-md, var(--spacing-4)));
+    --lc-header-padding-x: var(--lc-page-padding);
   }
 }
 
@@ -96,7 +95,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--lc-header-nav-gap, var(--spacing-1));
+  gap: 0 var(--lc-header-nav-gap, var(--lc-space-1));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -107,23 +106,23 @@
 }
 
 // Hooks (3.56, request 077, G-OP22): --lc-header-nav-gap (default
-// var(--spacing-1), 4 px) between the links and --lc-header-nav-link-padding-x
-// (default var(--spacing-3), 12 px) inside each, e.g. var(--spacing-2) keeps a
+// var(--lc-space-1), 4 px) between the links and --lc-header-nav-link-padding-x
+// (default var(--lc-space-3), 12 px) inside each, e.g. var(--lc-space-2) keeps a
 // German five-link row at 1024 px on one line (963 → 923 px of 960). Every
 // link keeps at least 44 × 44 px, its label centred.
 .lc-header__nav-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  // 44 px touch target (WCAG 2.5.5 / the kit's --size-min-touch-height).
-  min-height: var(--size-min-touch-height, 2.75rem);
-  min-width: var(--size-min-touch-width, 2.75rem);
-  padding: 0 var(--lc-header-nav-link-padding-x, var(--spacing-3));
-  border-radius: var(--border-radius-md);
+  // 44 px touch target (WCAG 2.5.5 / the kit's --lc-touch).
+  min-height: var(--lc-touch);
+  min-width: var(--lc-touch);
+  padding: 0 var(--lc-header-nav-link-padding-x, var(--lc-space-3));
+  border-radius: var(--lc-radius-control);
   color: var(--_lc-header-fg-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-tight);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-tight);
   text-decoration: none;
   transition: color 0.15s ease, background-color 0.15s ease;
 
@@ -133,7 +132,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--_lc-header-ring, var(--color-primary-500));
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
@@ -153,7 +152,7 @@
     flex-basis: 100%;
     // Line the first link's text up with the brand above it (it follows the
     // link padding hook, 3.56).
-    margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));
+    margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));
   }
 
   .lc-header--has-nav .lc-header__nav--inline {
@@ -192,40 +191,6 @@
     }
   }
 }
-
-// ── Dark theme variant ─────────────────────────────────────────────────────
-// LITERAL dark values, not the semantic tokens: those flip with the root
-// theme, so under a light root `theme="dark"` rendered a *light* bar (the
-// values were identical to the default block). Hard-coded, `theme="dark"`
-// gives a dark header on a light page — the two-tone shell — without an
-// app-side override.
-.lc-header--dark {
-  --_lc-header-bg: var(--lc-header-bg, #070e15); // $color-sidebar-dark
-  --_lc-header-fg: var(--lc-header-fg, #f1f6f8);
-  --_lc-header-fg-secondary: var(--lc-header-fg-secondary, #c4d2d9);
-  --_lc-header-border: var(--lc-header-border, rgba(255, 255, 255, 0.08));
-  --_lc-header-hover-bg: var(--lc-header-hover-bg, rgba(132, 199, 212, 0.06));
-  --_lc-header-trigger-border: var(--lc-header-trigger-border, rgba(255, 255, 255, 0.08));
-  --_lc-header-trigger-fg: var(--lc-header-trigger-fg, #c4d2d9);
-}
-
-// ── Light theme variant (explicit) ──
-.lc-header--light {
-  --_lc-header-bg: var(--lc-header-bg, #ffffff);
-  --_lc-header-fg: var(--lc-header-fg, #111827);
-  --_lc-header-fg-secondary: var(--lc-header-fg-secondary, #4b5563);
-  --_lc-header-border: var(--lc-header-border, #e5e7eb);
-  --_lc-header-hover-bg: var(--lc-header-hover-bg, #f3f4f6);
-  --_lc-header-trigger-border: var(--lc-header-trigger-border, #e5e7eb);
-  --_lc-header-trigger-fg: var(--lc-header-trigger-fg, #374151);
-  // The header's own rings keep the light primary on a dark page (request
-  // 042: the dark --color-primary-500 measured 1.89:1 on this white bar).
-  --_lc-header-ring: #208497;
-}
-
-// DS2.0: the default header tokens are already dark-first (semantic surface
-// tokens), so no global-context override is needed — only .lc-header--light
-// opts out.
 
 // Hamburger menu button — the sidebar toggle. When the header spans above an
 // lc-sidenav, the toggle should sit ON the sidenav's icon column, not float in
@@ -286,7 +251,7 @@ $hamburger-glyph: 24px;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--lc-space-3);
   width: min-content;
   max-width: calc(100% - var(--_lc-header-gap));
   min-width: 0;
@@ -311,9 +276,9 @@ $hamburger-glyph: 24px;
   flex-shrink: 0;
 
   &:focus-visible {
-    outline: 2px solid var(--_lc-header-ring, var(--color-primary-500));
+    outline: 2px solid var(--lc-focus);
     outline-offset: 4px;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
   }
 }
 
@@ -336,7 +301,7 @@ $hamburger-glyph: 24px;
 // keeps the longest word as that minimum and breaks only a word wider than
 // its row (a long title at 320 px and 200 % text).
 .lc-header__title {
-  font-size: 1.25rem;
+  font-size: var(--lc-font-size-xl);
   font-weight: 700;
   color: var(--_lc-header-fg);
   margin: 0;
@@ -346,7 +311,7 @@ $hamburger-glyph: 24px;
   transition: color 0.2s ease;
 
   @media (max-width: 640px) {
-    font-size: 1.125rem;
+    font-size: var(--lc-font-size-lg);
   }
 }
 
@@ -364,7 +329,7 @@ $hamburger-glyph: 24px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 0.8125rem;
+  font-size: var(--lc-text-sm);
   line-height: 1.3;
   font-weight: 500;
   color: var(--_lc-header-fg-secondary);
@@ -372,7 +337,7 @@ $hamburger-glyph: 24px;
   transition: color 0.2s ease;
 
   @media (min-width: 1024px) {
-    font-size: var(--font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
   }
 }
 
@@ -418,15 +383,15 @@ $hamburger-glyph: 24px;
 // inline and row buttons keep their own box. (0,4,1) beats the size classes.
 @media (max-width: 479.98px) {
   .lc-header:has(> .lc-header__end > [slot='end']) {
-    --_lc-header-gap: var(--spacing-2);
+    --_lc-header-gap: var(--lc-space-2);
   }
 
   .lc-header__end > a.btn[slot='end']:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),
   .lc-header__end > lc-button[slot='end'] > .btn:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row) {
-    min-height: var(--size-min-touch-height, 2.75rem);
-    min-width: var(--size-min-touch-width, 2.75rem);
-    padding: var(--spacing-2-5) var(--spacing-3);
-    font-size: var(--font-size-base);
+    min-height: var(--lc-touch);
+    min-width: var(--lc-touch);
+    padding: var(--lc-space-2-5) var(--lc-space-3);
+    font-size: var(--lc-font-size-base);
   }
 }
 
@@ -441,11 +406,11 @@ $hamburger-glyph: 24px;
   flex-direction: column;
   align-items: flex-end;
   gap: 0.0625rem;
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--lc-space-2) var(--lc-space-3);
   background: transparent;
   border: none;
   cursor: pointer;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
   color: var(--_lc-header-trigger-fg);
   transition: background-color 0.2s ease, color 0.2s ease;
   max-width: 220px;
@@ -460,7 +425,7 @@ $hamburger-glyph: 24px;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--_lc-header-ring, var(--color-primary-500));
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
@@ -489,7 +454,7 @@ $hamburger-glyph: 24px;
 .lc-header__context-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-1-5);
+  gap: var(--lc-space-1-5);
   min-width: 0;
   max-width: 100%;
 
@@ -504,7 +469,7 @@ $hamburger-glyph: 24px;
 .lc-header__context-badge {
   display: inline-flex;
   flex-shrink: 0;
-  margin-block: calc(0.65 * var(--font-size-sm) - 0.75rem);
+  margin-block: calc(0.65 * var(--lc-font-size-sm) - 0.75rem);
 }
 
 // 3.33 (request 052, app-shell row 1): `contextPlacement="below"` (the class
@@ -537,10 +502,10 @@ $hamburger-glyph: 24px;
     .lc-header__context-info {
       display: flex;
       order: 2;
-      flex: 1 0 calc(100% + 2 * var(--spacing-3));
-      margin: 0 calc(-1 * var(--spacing-3)) var(--spacing-2);
+      flex: 1 0 calc(100% + 2 * var(--lc-space-3));
+      margin: 0 calc(-1 * var(--lc-space-3)) var(--lc-space-2);
       max-width: none;
-      min-height: var(--size-min-touch-height, 2.75rem);
+      min-height: var(--lc-touch);
       align-items: flex-start;
       justify-content: center;
       text-align: start;
@@ -549,7 +514,7 @@ $hamburger-glyph: 24px;
 }
 
 .lc-header__context-label {
-  font-size: var(--font-size-xs);
+  font-size: var(--lc-font-size-xs);
   font-weight: 500;
   color: var(--_lc-header-fg-secondary);
   text-transform: uppercase;
@@ -558,7 +523,7 @@ $hamburger-glyph: 24px;
 }
 
 .lc-header__context-name {
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
   color: var(--_lc-header-fg);
   line-height: 1.3;
@@ -568,26 +533,13 @@ $hamburger-glyph: 24px;
   max-width: 100%;
 }
 
-// Force icon/button colors in dark header
-.lc-header--dark,
-html.dark .lc-header:not(.lc-header--light),
-:root.dark .lc-header:not(.lc-header--light),
-.dark .lc-header:not(.lc-header--light) {
-  .lc-header__theme-toggle,
-  .lc-header__hamburger,
-  .lc-header__profile-trigger {
-    lc-icon, .lc-icon, svg {
-      color: var(--_lc-header-trigger-fg);
-    }
-  }
-
-  // Map header tokens onto ghost-button tokens so .btn-ghost picks them up
-  lc-button {
-    --lc-button-ghost-fg: var(--_lc-header-trigger-fg);
-    --lc-button-ghost-hover-bg: var(--_lc-header-hover-bg);
-    --lc-button-ghost-hover-fg: var(--_lc-header-fg);
-    --lc-button-ghost-active-bg: var(--_lc-header-hover-bg);
-  }
+// The header's own buttons take its hooks.
+.lc-header__theme-toggle,
+.lc-header__hamburger {
+  --lc-button-ghost-fg: var(--_lc-header-trigger-fg);
+  --lc-button-ghost-hover-bg: var(--_lc-header-hover-bg);
+  --lc-button-ghost-hover-fg: var(--_lc-header-fg);
+  --lc-button-ghost-active-bg: var(--_lc-header-hover-bg);
 }
 
 // Profile menu container. At least 44 px high in every density (AS-2; it was
@@ -595,13 +547,13 @@ html.dark .lc-header:not(.lc-header--light),
 .lc-header__profile-trigger {
   display: flex;
   align-items: center;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
-  min-height: var(--size-min-touch-height, 2.75rem);
+  gap: var(--lc-gap-sm);
+  min-height: var(--lc-touch);
   box-sizing: border-box;
-  padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--spacing-3);
+  padding: var(--lc-card-padding-xs) var(--lc-space-3);
   background: transparent;
   border: 1px solid var(--_lc-header-trigger-border);
-  border-radius: var(--border-radius-full);
+  border-radius: var(--lc-radius-full);
   cursor: pointer;
   color: var(--_lc-header-trigger-fg);
   transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -612,7 +564,7 @@ html.dark .lc-header:not(.lc-header--light),
   }
 
   &:focus-visible {
-    outline: 2px solid var(--_lc-header-ring, var(--color-primary-500));
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -668,11 +620,11 @@ html.dark .lc-header:not(.lc-header--light),
 
 // Menu header (email display)
 .lc-menu__header {
-  padding: var(--spacing-3) var(--spacing-4);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary, #6b7280);
-  border-bottom: 1px solid var(--color-divider, #e5e7eb);
-  margin-bottom: var(--spacing-1);
+  padding: var(--lc-space-3) var(--lc-space-4);
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-ink-2);
+  border-bottom: 1px solid var(--lc-divider);
+  margin-bottom: var(--lc-space-1);
   word-break: break-word;
 }
 
@@ -684,10 +636,10 @@ html.dark .lc-header:not(.lc-header--light),
 .lc-header__menu-header {
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-3);
-  padding: var(--lc-density-padding-md, var(--spacing-4));
-  border-bottom: 1px solid var(--color-divider, #e5e7eb);
-  margin-bottom: var(--spacing-1);
+  gap: var(--lc-space-3);
+  padding: var(--lc-card-padding);
+  border-bottom: 1px solid var(--lc-divider);
+  margin-bottom: var(--lc-space-1);
 }
 
 .lc-header__menu-user-info {
@@ -698,16 +650,16 @@ html.dark .lc-header:not(.lc-header--light),
 // Name and email wrap instead of ending in "…" (AS-2): names at spaces and
 // hyphens, emails anywhere — the menu is at most min(18rem, 100vw − 2rem).
 .lc-header__menu-user-name {
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   overflow-wrap: break-word;
   line-height: 1.4;
 }
 
 .lc-header__menu-user-email {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary, #6b7280);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
@@ -732,7 +684,7 @@ html.dark .lc-header:not(.lc-header--light),
   flex: 1 0 100%;
   min-width: 0;
   // Air between the row and the page's sheet below the header.
-  margin-block-end: var(--spacing-3);
+  margin-block-end: var(--lc-space-3);
 }
 
 // Print (071, AC-20): the header is not printed, like lc-sidenav and
@@ -751,6 +703,6 @@ html.dark .lc-header:not(.lc-header--light),
 @media (max-width: 480.98px) {
   .lc-header__context-info--row,
   .lc-header--has-nav .lc-header__nav {
-    --spacing-3: #{mix.capped(0.75rem)};
+    --lc-space-3: #{mix.capped(0.75rem)};
   }
 }

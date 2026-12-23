@@ -7,7 +7,7 @@ import { ToastOutletComponent } from '../toast/toast-outlet.component';
 /**
  * 3.28 (request 045, AS-34): lc-app-shell tells lc-toast-outlet where its
  * header ends and where the shown bar starts. The outlet sits after
- * `</lc-app-shell>`, as in life-os, so nothing inherits: the values travel
+ * `</lc-app-shell>`, so nothing inherits: the values travel
  * through OverlayInsetsService. jsdom has no layout, so a ResizeObserver stub
  * plays the browser (as in app-shell.bar-height.spec.ts).
  */

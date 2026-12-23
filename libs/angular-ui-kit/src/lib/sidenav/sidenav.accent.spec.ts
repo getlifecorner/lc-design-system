@@ -17,7 +17,7 @@ const ITEMS: NavigationItem[] = [
     badge: { value: 8 },
     children: [
       { id: 'open', label: 'Open', icon: 'inbox', href: '#open', badge: { value: 5 } },
-      { id: 'waiting', label: 'Waiting', icon: 'clock', href: '#waiting', badge: { value: 3, variant: 'warning', ariaLabel: '3 waiting for you' } },
+      { id: 'waiting', label: 'Waiting', icon: 'clock', href: '#waiting', badge: { value: 3, tone: 'warning', ariaLabel: '3 waiting for you' } },
     ],
   },
   { id: 'projects', label: 'Projects', icon: 'folder', accent: 4, children: [{ id: 'all', label: 'All', icon: 'list', href: '#all' }] },

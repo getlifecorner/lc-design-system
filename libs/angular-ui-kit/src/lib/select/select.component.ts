@@ -19,8 +19,7 @@ import { FormsModule } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
-import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface SelectOption {
   value: string | number;
@@ -72,6 +71,7 @@ interface VisibleSelectGroup {
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
 export class SelectComponent implements FormValueControl<SelectValue> {
   private static nextId = 0;
@@ -263,12 +263,6 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly isOpen = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
 
-  /** Disabled state pushed in by the forms API (setDisabledState). */
-  private readonly formDisabled = signal<boolean>(false);
-
-  /** Effective disabled state: the `disabled` input OR the form control's disabled state. */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /**
@@ -277,13 +271,6 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * every opening; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? closestLang(this.host.nativeElement) : null));
-
-  /**
-   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
-   * while the host sits on an `lc-hero` band, as the field does; the overlay
-   * renders outside the hero. `false` while closed.
-   */
-  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
    * The trigger's width in px while the dropdown is open (since 3.33), read at
@@ -407,7 +394,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly selectClasses = computed(() => {
     const classes = ['lc-select', `lc-select--${this.variant()}`, `lc-select--${this.size()}`];
 
-    if (this.isDisabled()) {
+    if (this.disabled()) {
       classes.push('lc-select--disabled');
     }
 
@@ -429,10 +416,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   // Private properties
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: SelectValue) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
+
+  /** The focus went to `<body>` while the list was open: `close()` decides whether the visit ended. */
+  private leftWhileOpen = false;
 
   // Public methods
   /**
@@ -448,7 +434,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * Nothing when disabled.
    */
   protected onLabelClick(): void {
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     this.selectTrigger()?.nativeElement.focus();
   }
 
@@ -465,7 +451,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * Toggle dropdown open/closed
    */
   toggle(): void {
-    if (this.isDisabled() || this.loading()) {
+    if (this.disabled() || this.loading()) {
       return;
     }
     if (this.isOpen()) {
@@ -479,10 +465,11 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * Open dropdown
    */
   open(): void {
-    if (this.isDisabled() || this.loading() || this.isOpen()) {
+    if (this.disabled() || this.loading() || this.isOpen()) {
       return;
     }
     this.isOpen.set(true);
+    this.leftWhileOpen = false;
     // Since 4.0 the arrow keys start at the chosen option (APG combobox), not above the first one.
     const chosen = this.multiple() ? -1 : this.filteredOptions().findIndex((option) => !option.disabled && this.isSelected(option));
     if (chosen >= 0) {
@@ -511,6 +498,10 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     this.isOpen.set(false);
     this.searchQuery.set('');
     this.highlightedIndex.set(-1);
+    if (this.leftWhileOpen && !this.selectTrigger()?.nativeElement.contains(this.document.activeElement)) {
+      this.touch.emit();
+    }
+    this.leftWhileOpen = false;
     this.closed.emit();
   }
 
@@ -533,11 +524,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
           : [...currentArray, option.value] // Select
       ) as SelectValue;
       this.value.set(newValue);
-      this.onChange(newValue);
       this.selectionChange.emit(newValue);
     } else {
       this.value.set(option.value);
-      this.onChange(option.value);
       this.selectionChange.emit(option.value);
       this.close(true);
     }
@@ -577,10 +566,8 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   clear(): void {
     if (this.multiple()) {
       this.value.set([]);
-      this.onChange([]);
     } else {
       this.value.set(null);
-      this.onChange(null);
     }
     this.selectionChange.emit(this.value());
   }
@@ -589,7 +576,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * Handle keyboard navigation (trigger and search input share this handler)
    */
   onKeyDown(event: KeyboardEvent): void {
-    if (this.isDisabled() || this.loading()) {
+    if (this.disabled() || this.loading()) {
       return;
     }
 
@@ -675,10 +662,19 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   }
 
   /**
-   * Handle blur event
+   * The focus left the trigger, the clear button or the open list. The visit
+   * ends (`touch`) when it leaves all of them: moving into the list's search
+   * field does not, and a tap on an option, which drops the focus to `<body>`,
+   * counts only if it is not back on the trigger when the list closes.
    */
-  onBlur(): void {
-    this.onTouched();
+  onBlur(event?: FocusEvent): void {
+    if (!focusLeft(event, this.selectTrigger()?.nativeElement, this.dropdownPanel()?.nativeElement)) {
+      return;
+    }
+    if (this.isOpen() && !event?.relatedTarget) {
+      this.leftWhileOpen = true;
+      return;
+    }
     this.touch.emit();
   }
 
@@ -699,23 +695,6 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     if (event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       this.close(true);
     }
-  }
-
-  // ControlValueAccessor implementation
-  writeValue(value: SelectValue): void {
-    this.value.set(value);
-  }
-
-  registerOnChange(fn: (value: SelectValue) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
   }
 
   // Private helper methods

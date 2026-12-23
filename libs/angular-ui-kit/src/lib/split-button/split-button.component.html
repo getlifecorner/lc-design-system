@@ -33,9 +33,8 @@
     <button
       trigger
       type="button"
-      class="btn btn-hit-touch lc-split-button__caret btn-{{ variant() }} btn-{{ size() }}"
-      [class.btn-loading]="caretInert()"
-      [class.btn-tone-primary]="variant() === 'outline' && tone() === 'primary'"
+      class="btn btn-hit-touch lc-split-button__caret"
+      [class]="caretClasses()"
       [disabled]="caretDisabled()"
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"

@@ -10,12 +10,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  // 3.45 (usm-x row 37): an app's identity colours. Read here with the old
-  // value as fallback and never declared by the kit, so they work on the
-  // avatar or on any ancestor. Pick a pair at 4.5:1 or more.
-  background-color: var(--lc-avatar-bg, var(--color-surface-hover));
-  color: var(--lc-avatar-color, var(--color-text-secondary));
-  font-weight: var(--typography-font-weight-medium, 500);
+  // 3.45: an app's identity colours. Read here with the kit's value as fallback,
+  // never declared by the kit, so they work on the avatar or on any ancestor. Pick a pair at 4.5:1 or more.
+  // The default disc is a step darker than a hover, so it also shows on the page's ground.
+  background-color: var(--lc-avatar-bg, var(--lc-hairline));
+  color: var(--lc-avatar-color, var(--lc-ink));
+  font-weight: var(--lc-font-weight-medium);
   line-height: 1;
   overflow: hidden;
   flex-shrink: 0;
@@ -39,13 +39,13 @@
     text-transform: uppercase;
   }
 
-  // 3.50 (request 071, usm-x row 81): three `letters` (e.g. "CRM") at 0.75 em
-  // fit the disc and the square at every size.
+  // 3.50: three `letters` (e.g. "CRM") at 0.75 em fit the disc and the square at
+  // every size.
   &__initials--3 {
     font-size: 0.75em;
   }
 
-  // 3.59 (request 082 X-1, WCAG 1.4.1 / 1.4.11): a status avatar doesn't clip,
+  // 3.59, WCAG 1.4.1 / 1.4.11: a status avatar doesn't clip,
   // so the dot shows whole over the disc's edge (it was cut to a sliver).
   // Image, initials and person glyph need no clip.
   &--with-status {
@@ -54,10 +54,10 @@
 
   // The dot: ink `--_lc-avatar-dot`, ring and cut-outs `--_lc-avatar-dot-gap`
   // (private). A shape per status, so it reads without hue: online solid,
-  // away crescent, busy bar, offline hollow. Every ink ≥ 5.29:1 light,
-  // ≥ 6.70 dark against the ring (`theme-contrast.spec.ts`, request 082 X-1).
+  // away crescent, busy bar, offline hollow. The inks are checked against the ring in
+  // role-contrast.spec.ts.
   &__status {
-    --_lc-avatar-dot-gap: var(--color-surface);
+    --_lc-avatar-dot-gap: var(--lc-surface);
     position: absolute;
     bottom: 0;
     right: 0;
@@ -67,12 +67,12 @@
     border: 2px solid var(--_lc-avatar-dot-gap);
 
     &--online {
-      --_lc-avatar-dot: var(--color-text-success);
+      --_lc-avatar-dot: var(--lc-tone-success);
       background: var(--_lc-avatar-dot);
     }
 
     &--offline {
-      --_lc-avatar-dot: var(--color-text-tertiary);
+      --_lc-avatar-dot: var(--lc-ink-3);
       background: radial-gradient(
         circle closest-side,
         var(--_lc-avatar-dot-gap) calc(50% - 0.5px),
@@ -81,7 +81,7 @@
     }
 
     &--away {
-      --_lc-avatar-dot: var(--color-text-warning);
+      --_lc-avatar-dot: var(--lc-tone-warning);
       background:
         radial-gradient(
           circle at 20% 20%,
@@ -92,7 +92,7 @@
     }
 
     &--busy {
-      --_lc-avatar-dot: var(--color-error-500);
+      --_lc-avatar-dot: var(--lc-tone-danger);
       background:
         linear-gradient(var(--_lc-avatar-dot-gap), var(--_lc-avatar-dot-gap)) center / 64% 30% no-repeat,
         var(--_lc-avatar-dot);
@@ -103,7 +103,7 @@
   &--xs {
     width: 1.5rem;
     height: 1.5rem;
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
 
     .lc-avatar__status {
       width: 0.5rem;
@@ -115,7 +115,7 @@
   &--sm {
     width: 2rem;
     height: 2rem;
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
 
     .lc-avatar__status {
       width: 0.625rem;
@@ -127,7 +127,7 @@
   &--md {
     width: 2.5rem;
     height: 2.5rem;
-    font-size: var(--typography-font-size-base, 1rem);
+    font-size: var(--lc-font-size-base);
 
     .lc-avatar__status {
       width: 0.75rem;
@@ -139,7 +139,7 @@
   &--lg {
     width: 3rem;
     height: 3rem;
-    font-size: var(--typography-font-size-lg, 1.125rem);
+    font-size: var(--lc-font-size-lg);
 
     .lc-avatar__status {
       width: 0.875rem;
@@ -151,7 +151,7 @@
   &--xl {
     width: 4rem;
     height: 4rem;
-    font-size: var(--typography-font-size-xl, 1.25rem);
+    font-size: var(--lc-font-size-xl);
 
     .lc-avatar__status {
       width: 1.125rem;
@@ -161,45 +161,35 @@
   }
 }
 
-// ── Member colours (LK-7) ─────────────────────────────────────────────────
-// White initials on six fixed hues, the same in light and dark (4.62–8.87:1).
-// The fallbacks are the token values, so the colours hold before the app
-// loads the kit's theme files.
-$lc-avatar-member-colors: (
-  1: #1a6a79, // teal
-  2: #b04a22, // rust-600
-  3: #4e3f84, // violet
-  4: #5f7150, // sage
-  5: #9e3846, // berry
-  6: #5a798c, // slate
-);
+// ── Member colours ────────────────────────────────────────────────────────
+// White initials on the six member roles, the same in light and dark.
 
 .lc-avatar--member {
-  color: var(--lc-avatar-color, var(--color-on-member, #ffffff));
-  font-weight: var(--typography-font-weight-bold, 700);
+  color: var(--lc-avatar-color, var(--lc-on-member));
+  font-weight: var(--lc-font-weight-bold);
   letter-spacing: 0.02em;
 
   // Bold initials read larger: one step below the neutral avatar's size.
-  &.lc-avatar--xs { font-size: 0.625rem; }
-  &.lc-avatar--sm { font-size: 0.75rem; }
-  &.lc-avatar--md { font-size: 0.875rem; }
-  &.lc-avatar--lg { font-size: 1rem; }
-  &.lc-avatar--xl { font-size: 1.25rem; }
+  &.lc-avatar--xs { font-size: var(--lc-font-size-2xs); }
+  &.lc-avatar--sm { font-size: var(--lc-font-size-xs); }
+  &.lc-avatar--md { font-size: var(--lc-font-size-sm); }
+  &.lc-avatar--lg { font-size: var(--lc-font-size-base); }
+  &.lc-avatar--xl { font-size: var(--lc-font-size-xl); }
 }
 
-@each $index, $hex in $lc-avatar-member-colors {
+@for $index from 1 through 6 {
   .lc-avatar--member-#{$index} {
-    background-color: var(--lc-avatar-bg, var(--color-member-#{$index}, #{$hex}));
+    background-color: var(--lc-avatar-bg, var(--lc-member-#{$index}));
   }
 }
 
 // ── Person fallback (3.15) ────────────────────────────────────────────────
 // No name and no image with `fallback="person"`: the kit's user glyph at 60 %
-// of the box on a neutral disc (glyph 7.00:1 light, 6.10:1 dark). After the
+// of the box on a neutral disc. After the
 // base rule, so it wins its background at equal specificity.
 .lc-avatar--person {
-  background-color: var(--color-neutral-300);
-  color: var(--color-neutral-700);
+  background-color: var(--lc-hairline);
+  color: var(--lc-ink-2);
 }
 
 .lc-avatar__person {
@@ -219,8 +209,7 @@ $lc-avatar-member-colors: (
 }
 
 // Forced colours: the gradients would be forced to `none`, so the dot keeps
-// its own colours, CanvasText ink on a Canvas ring, and its shape (request 082
-// X-1). After the modifier rules, so it wins at equal weight.
+// its own colours, CanvasText ink on a Canvas ring, and its shape. After the modifier rules, so it wins at equal weight.
 @media (forced-colors: active) {
   .lc-avatar__status {
     forced-color-adjust: none;
@@ -229,19 +218,19 @@ $lc-avatar-member-colors: (
   }
 }
 
-// ── Ring (LK-7): a gap to whatever the avatar overlaps ────────────────────
+// ── Ring: a gap to whatever the avatar overlaps ────────────────────
 // A box-shadow, so it adds no layout size and is not clipped by the avatar's
 // own `overflow: hidden`.
 .lc-avatar--ring {
-  box-shadow: 0 0 0 var(--lc-avatar-ring-width, 3px) var(--lc-avatar-ring-color, var(--color-background));
+  box-shadow: 0 0 0 var(--lc-avatar-ring-width, 3px) var(--lc-avatar-ring-color, var(--lc-sheet));
 
   &.lc-avatar--xs,
   &.lc-avatar--sm {
-    box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--color-background));
+    box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--lc-sheet));
   }
 }
 
-// ── Square (3.48, request 068, usm-x row 65) ──────────────────────────────
+// ── Square (3.48) ──────────────────────────────
 // A thing (a ticket, a CI) wears a rounded square beside round people: 25 %
 // of the box (xs 6, sm 8, md 10, lg 12, xl 16 px). The image, the ring (a
 // box-shadow) and the person glyph's box follow the radius; the status dot

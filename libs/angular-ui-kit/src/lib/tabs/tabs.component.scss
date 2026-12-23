@@ -4,8 +4,8 @@
 
   &__container {
     display: flex;
-    // 3.48 (usm-x row 52): `--lc-tabs-gap` (list to panel), read here, never declared
-    gap: var(--lc-tabs-gap, var(--lc-density-gap-md, var(--spacing-4)));
+    // 3.48: `--lc-tabs-gap` (list to panel), read here, never declared
+    gap: var(--lc-tabs-gap, var(--lc-gap));
 
     &--horizontal {
       flex-direction: column;
@@ -18,18 +18,18 @@
 
   &__list {
     display: flex;
-    gap: var(--lc-density-gap-sm, var(--spacing-2));
-    border-bottom: 1px solid var(--color-divider);
+    gap: var(--lc-gap-sm);
+    border-bottom: 1px solid var(--lc-divider);
     
     &.lc-tabs--horizontal {
       flex-direction: row;
-      border-bottom: 1px solid var(--color-divider);
+      border-bottom: 1px solid var(--lc-divider);
     }
 
     &.lc-tabs--vertical {
       flex-direction: column;
       border-bottom: none;
-      border-right: 1px solid var(--color-divider);
+      border-right: 1px solid var(--lc-divider);
       min-width: 200px;
     }
   }
@@ -46,40 +46,40 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--lc-density-gap-sm, var(--spacing-2));
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-md, var(--spacing-4));
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
+    gap: var(--lc-gap-sm);
+    padding: var(--lc-card-padding-xs) var(--lc-card-padding);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink-2);
     border-bottom: 2px solid transparent;
     transition:
-      color var(--animation-duration-base) var(--animation-timing-ease),
-      background-color var(--animation-duration-base) var(--animation-timing-ease),
-      border-color var(--animation-duration-base) var(--animation-timing-ease);
+      color var(--lc-duration) var(--lc-ease),
+      background-color var(--lc-duration) var(--lc-ease),
+      border-color var(--lc-duration) var(--lc-ease);
     white-space: nowrap;
 
     &:hover:not(&--disabled) {
-      color: var(--color-text-primary);
-      background-color: var(--color-surface-hover);
+      color: var(--lc-ink);
+      background-color: var(--lc-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
 
     &--selected {
-      // Ink, not fill: --color-primary-500 measures 4.37:1 on a light surface,
+      // Ink, not fill: --lc-mark measures 4.37:1 on a light surface,
       // just under the text threshold. The -subtle ink is the same hue a step
       // darker in light, and stays the bright teal in dark.
-      color: var(--color-on-primary-subtle);
-      border-bottom-color: var(--color-primary-500);
-      font-weight: var(--font-weight-semibold);
+      color: var(--lc-on-selected);
+      border-bottom-color: var(--lc-mark);
+      font-weight: var(--lc-font-weight-semibold);
     }
 
     &--disabled {
-      color: var(--color-text-disabled);
+      color: var(--lc-ink-off);
       cursor: not-allowed;
       opacity: 0.5;
     }
@@ -101,7 +101,7 @@
     // weight). It used to come first, so every vertical tab drew a transparent
     // line (3.44, review 064 r2). The forced-colours rules below still win.
     .lc-tabs--vertical &--selected {
-      border-right: 2px solid var(--color-primary-500);
+      border-right: 2px solid var(--lc-mark);
     }
   }
 
@@ -109,7 +109,7 @@
     // The badge keeps the button's baseline stable; font-weight stays constant
     // so selecting a tab (semibold label) doesn't reflow the badge.
     flex-shrink: 0;
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--lc-font-weight-medium);
   }
 
   &__panels {
@@ -119,9 +119,9 @@
 
   &__panel {
     display: none;
-    // 3.48 (usm-x row 52): `--lc-tabs-panel-padding` (`0` for a pane that is a card)
-    padding: var(--lc-tabs-panel-padding, var(--lc-density-padding-md, var(--spacing-4)));
-    animation: fadeIn var(--animation-duration-base) var(--animation-timing-ease);
+    // 3.48: `--lc-tabs-panel-padding` (`0` for a pane that is a card)
+    padding: var(--lc-tabs-panel-padding, var(--lc-card-padding));
+    animation: fadeIn var(--lc-duration) var(--lc-ease);
 
     &--active {
       display: block;
@@ -134,7 +134,7 @@
     // Request 042 (F-18): the panel is a tab stop (`tabindex="0"`) and had no
     // focus style. Inset, because panels often sit flush in a card.
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: -2px;
     }
   }
@@ -181,7 +181,7 @@
   outline-offset: -2px;
 }
 
-// `mode="links"` (3.44, usm-x row 11): the tabs are links with the tab look.
+// `mode="links"`(3.44): the tabs are links with the tab look.
 a.lc-tabs__tab {
   text-decoration: none;
 }
@@ -248,7 +248,7 @@ a.lc-tabs__tab {
   .lc-tabs__container--vertical > .lc-tabs__list.lc-tabs--vertical {
     min-width: 0;
     border-right: none;
-    border-bottom: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--lc-divider);
   }
 
   .lc-tabs__container--vertical > .lc-tabs__list.lc-tabs--vertical > .lc-tabs__tab {
@@ -257,7 +257,7 @@ a.lc-tabs__tab {
   }
 
   .lc-tabs__container--vertical > .lc-tabs__list.lc-tabs--vertical > .lc-tabs__tab--selected {
-    border-inline-start-color: var(--color-primary-500);
+    border-inline-start-color: var(--lc-mark);
   }
 
   // As 3.44's forced-colours rule: only the selected tab shows its line.
@@ -276,18 +276,18 @@ a.lc-tabs__tab {
 // ground instead of a line; tabs of one `group` share a box. On the frame
 // (`lc-app-shell` header) the same tokens give the frame's colours.
 .lc-tabs__list.lc-tabs__list--pill {
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
   border: 0;
   scrollbar-width: none;
 
   .lc-tabs__group {
-    --_radius: var(--lc-tabs-radius, var(--border-radius-md));
+    --_radius: var(--lc-tabs-radius, var(--lc-radius-control));
 
     display: inline-flex;
     flex: none;
     gap: 2px;
     padding: 3px;
-    border: 1px solid var(--lc-field-line, var(--color-field-border));
+    border: 1px solid var(--lc-field-line);
     border-radius: calc(var(--_radius) + 3px);
   }
 
@@ -298,11 +298,11 @@ a.lc-tabs__tab {
   }
 
   .lc-tabs__tab {
-    min-block-size: calc(var(--lc-control-height, 2.25rem) - 4px);
+    min-block-size: calc(var(--lc-control-height) - 4px);
     padding: 0 0.75rem;
     border: 0;
     border-radius: var(--_radius);
-    font-size: var(--lc-text, var(--font-size-sm));
+    font-size: var(--lc-text);
     font-weight: 560;
   }
 
@@ -311,12 +311,12 @@ a.lc-tabs__tab {
   }
 
   .lc-tabs__item:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   .lc-tabs__item--selected,
   .lc-tabs__item--selected:hover {
-    background-color: var(--lc-selected, var(--color-primary-subtle));
+    background-color: var(--lc-selected);
   }
 
   .lc-tabs__item--closable .lc-tabs__tab {
@@ -324,7 +324,7 @@ a.lc-tabs__tab {
   }
 
   .lc-tabs__tab--selected {
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
     font-weight: 640;
   }
 
@@ -339,12 +339,12 @@ a.lc-tabs__tab {
     align-self: stretch;
     inline-size: 1.75rem;
     border-radius: var(--_radius);
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
     cursor: pointer;
 
     &:hover {
-      color: var(--color-text-primary);
-      background-color: var(--color-surface-hover);
+      color: var(--lc-ink);
+      background-color: var(--lc-hover);
     }
   }
 }
@@ -369,25 +369,25 @@ a.lc-tabs__tab {
   }
 }
 
-// 3.48 (request 068, usm-x rows 50 and 69): a muted tab names a place edited
+// 3.48(request 068): a muted tab names a place edited
 // elsewhere: tertiary ink, weight 400 (5.84:1 light, 7.31:1 dark on the page).
 // The selected look wins. A hint is a quiet 12 px second text after the label.
 .lc-tabs__tab--muted:not(.lc-tabs__tab--selected) {
-  color: var(--color-text-tertiary);
-  font-weight: var(--font-weight-normal);
+  color: var(--lc-ink-3);
+  font-weight: var(--lc-font-weight-normal);
 }
 
-// 3.50 (request 071, usm-x row 85): hover keeps the muted ink (the hover fill
+// 3.50(request 071): hover keeps the muted ink (the hover fill
 // stays; 5.30:1 light, 6.65:1 dark on the fill over the page). Same weight as
 // the tab's hover rule, written after it.
 .lc-tabs__tab--muted:not(.lc-tabs__tab--selected):hover {
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
 }
 
 .lc-tabs__hint {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-ink-3);
 }
 
 // A disabled tab with a reason takes the focus: its ring is drawn at full

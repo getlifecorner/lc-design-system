@@ -8,7 +8,7 @@ import { ICON_HEART } from '@lifecorner/angular-ui-kit/icons';
 import { ChipComponent } from './chip.component';
 
 /**
- * lc-chip `wrap` (3.40, request 060, life-os G-HV3, AC-11, AC-12): a long
+ * lc-chip `wrap` (3.40): a long
  * label wraps onto centred lines instead of running out of its container at
  * 320 px and 200 % text (WCAG 1.4.10), as lc-badge `wrap` (3.11). Opt-in:
  * without it the chip renders exactly as in 3.39. The layout is CSS (measured
@@ -18,7 +18,7 @@ import { ChipComponent } from './chip.component';
   imports: [ChipComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-chip variant="info" icon="heart" [removable]="removable()" [clickable]="clickable()" [wrap]="wrap()">
+    <lc-chip tone="info" icon="heart" [removable]="removable()" [clickable]="clickable()" [wrap]="wrap()">
       Gesundheit, Fitness, Ernährung
     </lc-chip>
     <lc-chip wrap>Attribut</lc-chip>
@@ -43,7 +43,7 @@ function rule(selector: string): string {
 /** Markup without Angular's attributes and comments. */
 const strip = (html: string) => html.replace(/\s_ng(content|host)-[\w-]+=""/g, '').replace(/<!--[^]*?-->/g, '');
 
-describe('lc-chip wrap (3.40, G-HV3)', () => {
+describe('lc-chip wrap (3.40)', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideLcIcons([ICON_HEART])] }));
 
   function render(init: Partial<{ removable: boolean; clickable: boolean; wrap: boolean }> = {}) {
@@ -66,7 +66,7 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
       const chip = TestBed.createComponent(ChipComponent);
       chip.detectChanges();
       expect(chip.componentInstance.wrap()).toBe(false);
-      expect(chip.componentInstance.chipClasses()).toBe('lc-chip lc-chip--default lc-chip--md');
+      expect(chip.componentInstance.chipClasses()).toBe('lc-chip lc-chip--neutral lc-chip--md');
     });
 
     // The 3.39 markup of the three shells (chip template unchanged in 3.40).
@@ -96,7 +96,7 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
     it('takes the bare attribute form (booleanAttribute)', () => {
       const { fixture } = render();
       const chips = (fixture.nativeElement as HTMLElement).querySelectorAll('lc-chip');
-      expect((chips[1].firstElementChild as HTMLElement).className).toBe('lc-chip lc-chip--default lc-chip--md lc-chip--wrap');
+      expect(classes(chips[1].firstElementChild as HTMLElement)).toEqual(['lc-chip', 'lc-chip--md', 'lc-chip--neutral', 'lc-chip--wrap']);
     });
 
     it('keeps one line and the fixed heights in the base and size rules', () => {
@@ -106,7 +106,7 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
       expect(rule('.lc-chip--sm')).toMatch(/height:\s*1\.5rem/);
       expect(rule('.lc-chip--md')).toMatch(/height:\s*2rem/);
       expect(rule('.lc-chip--lg')).toMatch(/height:\s*2\.5rem/);
-      expect(base).toMatch(/border-radius:\s*var\(--border-radius-full, 9999px\)/);
+      expect(base).toMatch(/border-radius:\s*var\(--lc-radius-full\)/);
     });
 
     it('documents the input with @default false', () => {
@@ -128,7 +128,7 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
       expect(wrap).toMatch(/max-width:\s*100%/);
       expect(wrap).toMatch(/white-space:\s*normal/);
       expect(wrap).toMatch(/text-align:\s*center/);
-      expect(wrap).toMatch(/line-height:\s*var\(--line-height-tight, 1\.25\)/);
+      expect(wrap).toMatch(/line-height:\s*var\(--lc-line-height-tight\)/);
       expect(wrap).toMatch(/overflow-wrap:\s*anywhere/);
       expect(wrap).toMatch(/hyphens:\s*auto/);
       expect(wrap).toMatch(/hyphenate-limit-chars:\s*12 4 3/);
@@ -147,7 +147,7 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
       expect(sized).toMatch(/height:\s*auto/);
       expect(sized).toContain(`min-height: ${height};`);
       // Sass drops the redundant calc() inside max(); the math is the same.
-      expect(sized).toContain(`padding-block: max(0px, (${height} - 2px) / 2 - var(--line-height-tight, 1.25) * 0.5em);`);
+      expect(sized).toContain(`padding-block: max(0px, (${height} - 2px) / 2 - var(--lc-line-height-tight) * 0.5em);`);
       expect(sized).toContain(`border-radius: ${radius};`);
     });
 
@@ -157,8 +157,8 @@ describe('lc-chip wrap (3.40, G-HV3)', () => {
     });
 
     it('keeps the 20 px icon and the 1em × on the centre of the first line', () => {
-      expect(rule('.lc-chip--wrap .lc-chip__icon')).toContain('margin-block: calc((var(--line-height-tight, 1.25) * 1em - 20px) / 2);');
-      expect(rule('.lc-chip--wrap .lc-chip__delete')).toContain('margin-block-start: calc((var(--line-height-tight, 1.25) - 1) * 0.5em);');
+      expect(rule('.lc-chip--wrap .lc-chip__icon')).toContain('margin-block: calc((var(--lc-line-height-tight) * 1em - 20px) / 2);');
+      expect(rule('.lc-chip--wrap .lc-chip__delete')).toContain('margin-block-start: calc((var(--lc-line-height-tight) - 1) * 0.5em);');
     });
 
     it('keeps the border, the colours and the inline padding', () => {

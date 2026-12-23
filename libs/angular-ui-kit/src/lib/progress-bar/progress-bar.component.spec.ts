@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { ProgressBarComponent, ProgressBarColor, ProgressBarSize } from './progress-bar.component';
+import { ProgressBarComponent, ProgressBarTone, ProgressBarSize } from './progress-bar.component';
 
 @Component({
   standalone: true,
@@ -10,9 +10,8 @@ import { ProgressBarComponent, ProgressBarColor, ProgressBarSize } from './progr
   template: `
     <lc-progress-bar
       [value]="value"
-      [color]="color"
+      [tone]="color"
       [size]="size"
-      [variant]="variant"
       [showLabel]="showLabel"
       [indeterminate]="indeterminate"
       [ariaLabel]="ariaLabel"
@@ -21,9 +20,8 @@ import { ProgressBarComponent, ProgressBarColor, ProgressBarSize } from './progr
 })
 class TestHostComponent {
   value = 50;
-  color: ProgressBarColor = 'primary';
+  color: ProgressBarTone = 'primary';
   size: ProgressBarSize = 'md';
-  variant: 'linear' | 'circular' = 'linear';
   showLabel = false;
   indeterminate = false;
   ariaLabel = 'Progress';
@@ -137,23 +135,8 @@ describe('ProgressBarComponent', () => {
     });
   });
 
-  describe('Circular variant', () => {
-    beforeEach(() => {
-      host.variant = 'circular';
-    });
-
-    it('should render circular SVG', () => {
-      fixture.detectChanges();
-      expect(fixture.debugElement.query(By.css('.progress-bar-circular__svg'))).toBeTruthy();
-    });
-
-    it('should show label in circular mode', () => {
-      host.showLabel = true;
-      host.value = 80;
-      fixture.detectChanges();
-      const label = fixture.debugElement.query(By.css('.progress-bar-circular__label'));
-      expect(label).toBeTruthy();
-      expect(label.nativeElement.textContent.trim()).toBe('80%');
-    });
+  it('has no circular variant: the ring is lc-progress-ring', () => {
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.css('.progress-bar-circular'))).toBeNull();
   });
 });

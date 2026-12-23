@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "move-to-4": {
+      "version": "4.0.0",
+      "description": "Moves templates, code and styles to the names of 4.0 and lists what needs a decision.",
+      "factory": "./v4/index.js"
+    }
+  }
+}

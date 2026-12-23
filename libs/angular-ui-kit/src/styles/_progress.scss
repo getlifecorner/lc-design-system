@@ -1,0 +1,23 @@
+/**
+ * The fill and the track of a value from 0 to 100: `lc-progress-bar`,
+ * `lc-progress-ring` and every other component that draws a share.
+ */
+
+/// `neutral` as a fill: a share that is neither good nor bad, 3:1 against the track
+/// and the surface. As a tone it is a text colour, which is too heavy for a bar.
+/// `accent-0…6`: the colour of an area, with a tint of the same colour as its track.
+@mixin fills($block) {
+  #{$block}--neutral {
+    --_tone: var(--lc-field-line);
+  }
+
+  @for $n from 0 through 6 {
+    #{$block}--accent-#{$n} {
+      --_tone: var(--lc-area-#{$n});
+      --_track: light-dark(
+        color-mix(in oklab, var(--lc-area-#{$n}) 17%, var(--lc-surface)),
+        color-mix(in oklab, var(--lc-ink) 15%, var(--lc-surface))
+      );
+    }
+  }
+}

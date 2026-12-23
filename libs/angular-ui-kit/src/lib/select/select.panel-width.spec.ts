@@ -54,9 +54,9 @@ describe('lc-select — panel at least field-wide (3.33, 050-n4)', () => {
     const css = compile(resolve(__dirname, 'select.component.scss')).css;
     const at = css.indexOf('\n.lc-select__dropdown {');
     const body = css.slice(at, css.indexOf('}', at));
-    expect(body).toMatch(/min-width: max\(200px, var\(--_lc-select-field-width, 0px\)\);\s*max-width: calc\(100vw - 2 \* var\(--spacing-2\)\);\s*max-height: 320px;/);
+    expect(body).toMatch(/min-width: max\(200px, var\(--_lc-select-field-width, 0px\)\);\s*max-width: calc\(100vw - 2 \* var\(--lc-space-2\)\);\s*max-height: 320px;/);
     // The panel keeps its absolute position and its 4 px gap (select is not in AC-19).
     expect(body).toMatch(/position: absolute;/);
-    expect(body).toMatch(/margin-top: var\(--spacing-1\);/);
+    expect(body).toMatch(/margin-top: var\(--lc-space-1\);/);
   });
 });

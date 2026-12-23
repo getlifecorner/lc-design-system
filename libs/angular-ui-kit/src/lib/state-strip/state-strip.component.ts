@@ -9,34 +9,35 @@ import {
   viewChildren,
 } from '@angular/core';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-/** State of one run in `lc-state-strip` (since 3.36). */
-export type StateStripState = 'success' | 'warning' | 'error' | 'neutral';
+/** Tone of one run in `lc-state-strip`: how it ended. */
+export type StateStripTone = Extract<Tone, 'success' | 'warning' | 'danger' | 'neutral'>;
 
-/** One run of `lc-state-strip`: its state, and a `label` that names it („Mo 06.10., 06:00“). */
+/** One run of `lc-state-strip`: its tone, and a `label` that names it („Mo 06.10., 06:00“). */
 export interface StateStripSegment {
-  state: StateStripState;
+  tone: StateStripTone;
   label: string;
 }
 
-/** The words of the four states, for the counts and the segment names. */
-export type StateStripLabels = Record<StateStripState, string>;
+/** The words of the four tones, for the counts and the segment names. */
+export type StateStripLabels = Record<StateStripTone, string>;
 
 /** English state words of `lc-state-strip`; pass `stateLabels` for another language. */
 export const DEFAULT_STATE_STRIP_LABELS: Readonly<StateStripLabels> = {
   success: 'succeeded',
   warning: 'with warnings',
-  error: 'failed',
+  danger: 'failed',
   neutral: 'pending',
 };
 
 /** The order of the counts in the accessible name. */
-const STATES: readonly StateStripState[] = ['success', 'warning', 'error', 'neutral'];
+const TONES: readonly StateStripTone[] = ['success', 'warning', 'danger', 'neutral'];
 
 /**
  * The states of the last runs at a glance (since 3.36): one segment per run,
- * oldest first. The state is a shape, not only a colour: success a block in the
- * upper half, error one in the lower half, warning a centred block, neutral a
+ * oldest first. The tone is a shape, not only a colour: success a block in the
+ * upper half, danger one in the lower half, warning a centred block, neutral a
  * flat dash, so the strip reads without hue and in forced colours.
  *
  * Accessibility: an APG single-row grid. The strip is named by `ariaLabel` and
@@ -57,7 +58,7 @@ const STATES: readonly StateStripState[] = ['success', 'warning', 'error', 'neut
  * ```html
  * <lc-state-strip
  *   ariaLabel="Letzte 10 Ladeläufe"
- *   [stateLabels]="{ success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' }"
+ * [stateLabels]="{ success: 'geladen', warning: 'teilweise geladen', danger: 'fehlgeschlagen', neutral: 'ausstehend' }"
  *   [segments]="runs"
  * />
  * ```
@@ -97,7 +98,7 @@ export class StateStripComponent {
    * The state words for the counts and the segment names, over the English
    * defaults (`DEFAULT_STATE_STRIP_LABELS`: succeeded, with warnings, failed,
    * pending). German: `{ success: 'geladen', warning: 'teilweise geladen',
-   * error: 'fehlgeschlagen', neutral: 'ausstehend' }`. A state left out, or
+   * danger: 'fehlgeschlagen', neutral: 'ausstehend' }`. A state left out, or
    * given as `undefined`, `''` or only spaces, keeps its English word
    * (since 3.59).
    * @default {}
@@ -110,30 +111,30 @@ export class StateStripComponent {
   private readonly words = computed<StateStripLabels>(() => {
     const given = this.stateLabels() ?? {};
     const words = { ...DEFAULT_STATE_STRIP_LABELS };
-    for (const state of STATES) {
-      const word = given[state];
+    for (const tone of TONES) {
+      const word = given[tone];
       if (typeof word === 'string' && word.trim() !== '') {
-        words[state] = word;
+        words[tone] = word;
       }
     }
     return words;
   });
 
-  /** One entry per segment: its state (unknown states draw as neutral) and its name. */
+  /** One entry per segment: its tone (an unknown one draws as neutral) and its name. */
   protected readonly cells = computed(() => {
     const words = this.words();
     return (this.segments() ?? []).map((segment) => {
-      const state: StateStripState = STATES.includes(segment.state) ? segment.state : 'neutral';
-      return { state, name: nameWithText(segment.label ?? '', words[state]) };
+      const tone: StateStripTone = TONES.includes(segment.tone) ? segment.tone : 'neutral';
+      return { tone, name: nameWithText(segment.label ?? '', words[tone]) };
     });
   });
 
   /** The strip's name: `ariaLabel`, then the count per state (0 left out). */
   protected readonly gridLabel = computed(() => {
     const words = this.words();
-    const counts = STATES.map((state) => [state, this.cells().filter((c) => c.state === state).length] as const)
+    const counts = TONES.map((tone) => [tone, this.cells().filter((c) => c.tone === tone).length] as const)
       .filter(([, count]) => count > 0)
-      .map(([state, count]) => `${count} ${words[state]}`)
+      .map(([tone, count]) => `${count} ${words[tone]}`)
       .join(', ');
     const label = this.ariaLabel().trim();
     return label ? `${label}, ${counts}` : counts;

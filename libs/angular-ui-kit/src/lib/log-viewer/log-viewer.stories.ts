@@ -5,7 +5,7 @@ import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
 import { LogViewerComponent, LogLine } from './log-viewer.component';
 
 const meta: Meta<LogViewerComponent> = {
-  title: 'Data Display/LogViewer',
+  title: 'Data Display/Log Viewer',
   component: LogViewerComponent,
   parameters: {
     docs: {
@@ -165,7 +165,7 @@ export const FlexParent: Story = {
     props: { ...args, lines: generateLogs(500) },
     template: `
       <div style="display: flex; flex-direction: column; height: 60vh; gap: 8px;">
-        <p style="margin: 0; font: 13px/1.4 var(--font-family-sans)">The viewer below uses <code>height="100%"</code> and grows with its flex parent.</p>
+        <p style="margin: 0; font: 13px/1.4 var(--lc-font-sans)">The viewer below uses <code>height="100%"</code> and grows with its flex parent.</p>
         <lc-log-viewer
           style="display: block; flex: 1; min-height: 0;"
           [lines]="lines"
@@ -247,7 +247,7 @@ export const TextHierarchy: Story = {
     docs: {
       description: {
         story:
-          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--color-text-secondary`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--color-text-tertiary`; the terminal uses Subtext0 `#a6adc8` and Overlay2 `#9399b2`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. Since 3.25: every built-in string is German here; Tab shows a 2 px `--color-primary-500` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 4.36 / 9.12:1 on the toolbar and 4.02 / 9.28:1 on the terminal toolbar (light / dark), at least 3.49 / 7.47 on the line tints; `Highlight` in forced colours (the 20 % halo measured 1.28 / 1.50).',
+          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--lc-ink-2`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--lc-ink-3`; the terminal uses `--lc-code-ink-2` and `--lc-code-ink-3`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. Since 3.25: every built-in string is German here; Tab shows a 2 px `--lc-mark` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 6.30:1 light and 6.87:1 dark on the toolbar, at least 5.28:1 on the line tints; `Highlight` in forced colours.',
       },
     },
   },
@@ -321,7 +321,7 @@ export const AnsiGrayOnEveryLine: Story = {
     docs: {
       description: {
         story:
-          'Since 3.23.1 gray ANSI text reaches 4.5:1 on every line. Light log (Catppuccin Latte): Subtext1 `#5c5f77`, 6.25:1 on the surface and 4.63:1 on the worst line tint (was Overlay0 `#9ca0b0`, 2.60 / 1.92); it now matches bright white. Terminal and dark log (Mocha): Overlay2 `#9399b2`, 5.81:1 on the terminal and 4.61:1 on its worst line, 4.55:1 on the worst dark log line (was Overlay0 `#6c7086`, 3.35 / 2.66 / 2.63). The other ANSI colours are unchanged. A search match is an opaque marker with its own ink (7.85:1, terminal 12.90:1), over any ANSI colour.',
+          'Since 3.23.1 gray ANSI text reaches 4.5:1 on every line. In the log the ANSI colours are the inks and tones of the page, in the terminal the code colours of the kit (`--lc-code-*`). A search match is an opaque marker with its own ink (10.08:1), over any ANSI colour.',
       },
     },
   },
@@ -340,7 +340,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.02:1 light, 9.12:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
+          'The error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--lc-mark`, 2 px outside (6.30:1 light, 6.87:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
       },
     },
   },
@@ -421,7 +421,7 @@ export const OutputRegionFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--color-primary-500` (4.36:1 light, 9.12:1 dark on the surface; 3.75:1 on the terminal), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
+          'Since 3.27.1: the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--lc-mark` (6.30:1 light, 6.87:1 dark on the surface; the terminal has its own light ring), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
       },
     },
   },

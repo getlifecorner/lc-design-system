@@ -1,18 +1,18 @@
 # @lifecorner/angular-ui-kit
 
-Angular UI component library for the **LifeCorner Design System** — 111 accessible, themeable Angular standalone components (for apps on Angular 21 and 22) with signal-based inputs, OnPush change detection, light/dark themes, and a full density token system (`compact` / `cosy` / `comfortable`).
-
-## Resources
+More than 110 accessible Angular components for apps and websites, in one look: standalone, signals, `OnPush`,
+Signal Forms, light and dark, compact or roomy, in your brand colour. For Angular 22.
 
 | | |
 |---|---|
-| 📖 **Live documentation & Storybook** | https://design.lifecorner.de |
-| 🧪 **Demo app** | https://design.lifecorner.de/demo/ (a sample company's workspace built from the kit) |
-| 🤖 **MCP server for AI agents** | https://design.lifecorner.de/mcp |
-| 📦 **npm package** | https://www.npmjs.com/package/@lifecorner/angular-ui-kit |
-| 🐙 **Source code** | https://github.com/getlifecorner/lc-design-system |
+| **Documentation and Storybook** | https://design.lifecorner.de |
+| **Demo app** | https://design.lifecorner.de/demo/ (a sample company's workspace built from the kit) |
+| **MCP server for AI agents** | https://design.lifecorner.de/mcp |
+| **npm package** | https://www.npmjs.com/package/@lifecorner/angular-ui-kit |
+| **Source code** | https://github.com/getlifecorner/lc-design-system |
 
-> **Renamed in 3.3.0.** Up to 3.2.x this package was `@life-cockpit/angular-ui-kit` (now deprecated). Replace the import and `@use` paths with `@lifecorner/angular-ui-kit`; the `lc-` selectors, `LC_*` tokens and the API stay the same. Since 3.64 the docs site and the MCP endpoint are on `design.lifecorner.de`.
+**Coming from 3.x?** `ng update @lifecorner/angular-ui-kit@4` renames what has a new name and lists the rest. The guide
+*Moving to 4.0* in the documentation says what changed. Apps on Angular 21 stay on 3.x.
 
 ## Installation
 
@@ -20,217 +20,203 @@ Angular UI component library for the **LifeCorner Design System** — 111 access
 npm install @lifecorner/angular-ui-kit
 ```
 
-### Peer Dependencies
-
-Make sure these are installed in your project:
-
-```bash
-npm install @angular/cdk @angular/common @angular/core @angular/forms @angular/platform-browser @angular/router rxjs
-```
+Peer dependencies: `@angular/core`, `common`, `forms`, `router`, `platform-browser` and `cdk` 22, and `rxjs` 7.
+`mermaid` is optional; only `lc-markdown`, `lc-chat` and `lc-document-viewer` load it, for diagrams.
 
 ## Setup
 
-Import the global styles in your `styles.scss`:
+The global styles, once in `styles.scss`:
 
 ```scss
 @use '@lifecorner/angular-ui-kit/styles';
 ```
 
-Every built-in text is an input (English or German defaults), and components that
-format dates take a `locale` — see **Internationalization** in the docs.
+The profile of your app, on the root element:
 
-## Usage
-
-Import components from their secondary entries, `@lifecorner/angular-ui-kit/<entry>`
-(the component's folder name):
-
-```typescript
-import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
-import { CardComponent } from '@lifecorner/angular-ui-kit/card';
-
-@Component({
-  standalone: true,
-  imports: [ButtonComponent, CardComponent],
-  template: `
-    <lc-card>
-      <lc-button variant="primary">Click me</lc-button>
-    </lc-card>
-  `,
-})
-export class MyComponent {}
+```html
+<html class="system" lang="en" data-lc-frame="light" data-lc-density="roomy">
 ```
 
-Since 3.5 every component (or small group, such as `app-shell` with `lc-app-page`)
-is its own entry, so an app bundles only what it imports and lazy routes take kit
-parts with them. `@lifecorner/angular-ui-kit` keeps working unchanged and
-re-exports every entry. `mermaid` is needed only by the `markdown`, `chat` and
-`document-viewer` entries and the primary entry. With a Trusted Types CSP, add
-`lc-icon` to `trusted-types`. See **Installation** in the docs for the entry table
-and the CSP notes.
-
-## Components
-
-### General
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| Accordion | `lc-accordion` | Expandable/collapsible panels with optional rich header template (`lcAccordionHeader`) and lazy/deferred body (`lcAccordionContent` + `[lazy]`/`[destroyOnClose]`) |
-| Button | `lc-button` | Primary, secondary, and text buttons; `shortLabel` (a shorter visible label below 768 px, the name stays the full label) and `variant="inverse-ghost"` (a text link on dark bands) since 3.56; `fullWidth="mobile"` (full width below 481 px) and the flush-link height hook `--lc-btn-flush-min-height` since 3.60 |
-| Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (since 3.56), `fullWidth="mobile"` (since 3.60) |
-| Disclosure | `lc-disclosure`, `lc-disclosure-group` | A question and its answer on a native `<details>` / `<summary>`: opens and closes without JavaScript (click, Enter, Space; prerendered HTML too), the question as a heading inside the summary, `open` for the initial state, the look of `lc-accordion`; the group draws one frame with dividers, items stay independent, e.g. a website FAQ (since 3.59) |
-| Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`); `focusTitle()` also focuses an untitled card that is the button (since 3.60) |
-| Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
-| Icon | `lc-icon` | Tabler SVG icons; fail-loud on unknown names (dev warning + visible placeholder, optional `[strict]` throw); exports `ICON_NAMES` / `isValidIconName` / `ICON_ALIASES` (+ `icon-names.json`) for static checking; tree-shakable glyphs: `provideLcIcons([ICON_HOME, …])` with the constants of `@lifecorner/angular-ui-kit/icons` |
-| Logo | `lc-logo` | LifeCorner logo: the emblem and the LifeCorner lockup, with dark and small drawings |
-| Markdown | `lc-markdown` | GFM renderer (tables with alignment, task lists, autolinks, code/mermaid) with in-place change highlighting |
-| Note | `lc-note` | An example note: title, detail and an optional example chip on a card with a large shadow; a plain block for a `ul`, a white card in `lc-hero` in both themes (since 3.55) |
-| Menu | `lc-menu` | Dropdown menu |
-| Split button | `lc-split-button` | A face that runs the default action and a menu caret (`lc-menu`) in one outline; two real buttons, `aria-haspopup="menu"`, primary/secondary/outline, sm/md/lg (since 3.44) |
-| Typography | `lc-typography` | Text with preset styles |
-
-### Form
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| Assignment | `lc-assignment` | Assigns the items of a pool to named slots, such as the columns of a file to the fields of a form: by dragging, by tapping, by keyboard or with a select per slot; one item per slot, samples, search, blocked slots, errors per slot (since 3.65) |
-| Checkbox | `lc-checkbox` | Checkbox input |
-| Checkbox Group | `lc-checkbox-group` | `<fieldset>` with a legend, one help text and one error around `lc-checkbox`es; `size` for all, 44 px `lg` rows; the checked values as an array via `[(value)]` or a form control (since 3.41) |
-| Combobox | `lc-combobox` | Async autocomplete with single/multiple selection |
-| Copy Field | `lc-copy-field` | A value to copy (link, token, command): wraps, 48.5 px copy button, one polite announcement |
-| Datepicker | `lc-datepicker` | Date selection |
-| Email Input | `lc-email-input` | Email-specific input |
-| Input | `lc-input` | Text input field |
-| Password Input | `lc-password-input` | Password input with toggle |
-| Provider Button | `lc-provider-button` | "Sign in with Google" drawn to Google's branding guidelines (light, dark, neutral; no Google script) |
-| Radio | `lc-radio` | Radio button |
-| Radio Group | `lc-radio-group` | `<fieldset>` with a legend, one help text and one error around `lc-radio`s; `[(value)]` or a form control |
-| Select | `lc-select` | Dropdown select; `ariaDescribedBy` adds your own description to the trigger (since 3.65) |
-| Switch | `lc-switch` | Toggle switch; `labelPosition` puts the label on its side, also in RTL (fixed in 3.60) |
-| Textarea | `lc-textarea` | Multi-line text input |
-| Verification Code | `lc-verification-code-input` | OTP/code input |
-
-### Layout
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| App Shell | `lc-app-shell` | The app frame, phone first, with the document scrolling: header, docked side navigation from 1024 px, bottom bar below, footer, optional horizon (`horizonPlacement="top"` puts it at the page's start from 1024 px, since 3.65) |
-| Action Bar | `lc-action-bar` | The buttons of a long form or a detail page, fixed at the lower edge of the window, with one line that says what is still open; focused fields and toasts stay above it, and on a phone the buttons fill the row (since 4.0) |
-| App Page | `lc-app-page` | A page in the shell: `<main>` at a reading width and an optional right column docked to the window's edge from 1280 px; `columns` lays its sections out side by side from 1024 px (since 3.65) |
-| Container | `lc-container` | Page container with max-width |
-| Drawer | `lc-drawer` | Slide-in side panel |
-| Page Header | `lc-page-header` | Page title with overline, subtitle and actions; `title`, `title-compact` (since 3.65), `display` and `auth` sizes; `focusTitle()` (since 3.60) |
-| Section | `lc-section` | Content section |
-| Spacer | `lc-spacer` | Spacing utility |
-| Stack | `lc-stack` | Flex layout utility |
-
-### Navigation
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| Bottom Nav | `lc-bottom-nav` | Bottom navigation bar for phones and tablets (links, `aria-current`), docked or floating |
-| Breadcrumbs | `lc-breadcrumbs` | Breadcrumb navigation |
-| Command Palette | `lc-command-palette` | A search field over grouped results in a top-anchored dialog: keyboard across groups, async groups (loading, error with retry, empty), highlighted matches, an optional `mod+k` shortcut; shows what the app passes, fetches nothing (since 3.45) |
-| Footer | `lc-footer` | Site or app footer with labelled link sections |
-| Header | `lc-header` | App shell or public-site header: plain `homeHref`, labelled `navItems`, `[slot='end']`, translatable labels; below 480 px 44 px end-slot buttons and 8 px gaps, nav hooks `--lc-header-nav-gap` and `--lc-header-nav-link-padding-x` (since 3.56) |
-| Pagination | `lc-pagination` | Page navigation |
-| Sidenav | `lc-sidenav` | Side navigation; docked, drawer, or transparent with pill items; `itemSize="sm"` for 36 px rows with a mouse and a slot at the bottom, `[sidenav-bottom]` (since 3.65) |
-| Sidenav Placeholder | `lc-sidenav-placeholder` | Inert skeleton with the docked sidenav's boxes, the `@placeholder` of a deferred `lc-sidenav` (no layout shift; phones never load the sidenav) |
-| Tabs | `lc-tabs` | Tab navigation |
-
-### Data Display
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| Area Map | `lc-area-map` | Status groups of areas (a badge and wrapping chips each) with CSS-only lines into one layer bar with a figure, title and line; quieter groups under a divider; for a hero's media slot, no JS, no inline style (since 3.40) |
-| Avatar | `lc-avatar` | User avatar; six member colours and a ring |
-| Avatar Group | `lc-avatar-group` | Stacked avatars, e.g. a project team's member row |
-| Badge | `lc-badge` | Status badge |
-| Chip | `lc-chip` | Tag/label chip; `wrap` for long labels, `emphasis` / `quiet` variants and an on-band palette in `lc-hero` (since 3.40) |
-| Description List | `lc-description-list` | Key/value metadata (`<dl>`) with rows/stacked layout, optional dotted leaders and per-row emphasis/links; muted `termLines` under a term (since 3.60) |
-| Device Frame Notes | `lc-device-frame-notes` | Notes on the edge of an `lc-device-frame`: beside it over the bezel (never the screen) where there is room, stacked below on a phone; CSS only (since 3.55, entry `device-frame`) |
-| Device Frame | `lc-device-frame` | A phone bezel (since 3.39) or a laptop (since 3.40) around projected media (app screenshots): sizes, optional notch, a 3:1 rim in both themes, CSS hooks |
-| Empty State | `lc-empty-state` | Placeholder for empty content |
-| Field Group | `lc-field-group` | Grouped form fields |
-| Filter Bar | `lc-filter-bar` | Filter controls |
-| List | `lc-list` | List display; `reserveChevron` keeps the chevron's room on plain rows (since 3.60) |
-| Log Viewer | `lc-log-viewer` | Streaming log/terminal viewer with virtualization |
-| Metric Card | `lc-metric-card` | KPI/metric display |
-| Money | `lc-money` | An amount in minor units: locale, ISO 4217 minor units, U+2212 minus, tabular figures, spoken text; `formatMoney()` for formatters (since 3.16) |
-| Picture | `lc-picture` | Responsive image: `<picture>` with AVIF/WebP sources, light/dark variants without JS, `srcset`/`sizes`, required `alt`, `width` and `height` (since 3.39) |
-| Pipeline | `lc-pipeline` | Status timeline of connected process nodes; per-node status (complete/current/pending/warning/error) with captions, horizontal/vertical |
-| Skeleton | `lc-skeleton` | Loading placeholder |
-| Spinner | `lc-spinner` | Loading indicator |
-| Steps | `lc-steps` | A static numbered list (`ol`) with 48 px circles and dashed connectors, vertical below `--lc-steps-breakpoint` and horizontal from it without JavaScript; nothing interactive (since 3.55) |
-| Month Grid | `lc-month-grid` | The twelve months of a year at a glance: covered, missing or before tracking, as a shape and a word, 3 / 6 / 12 columns, one Tab stop with arrow keys (since 3.61) |
-| State Strip | `lc-state-strip` | The states of the last runs at a glance: one segment per run, the state as a shape, a keyboard grid named with the counts per state (since 3.36) |
-| Stepper | `lc-stepper` | Step-by-step progress |
-| Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates; sticky first columns, a `bar` column on one scale and content in the head (`lcTableHead`) since 3.65 |
-| Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (since 3.45, entry `table`) |
-| Bar List | `lc-bar-list` | How a total spreads over a few names: a name, a bar and the number per row, plain, as links or as the filter of a list (since 4.0) |
-| Icon Tile | `lc-icon-tile` | An icon on a small square in one of the project's six area colours, in front of the name of a category, a list row or a table group; decorative (since 4.0) |
-| Summary Band | `lc-summary-band` | The most important number or sentence of a page on one area in the brand colour, with a bar, up to four figures and slots for a button and a hint; the same in both themes (since 4.0) |
-| Target Bar | `lc-target-bar` | A bullet chart in one line: the value as a solid bar, a striped forecast and a tick for the target, with a line under the track where the forecast passes it; spoken as one sentence (since 3.65) |
-| Term Band | `lc-term-band` | A term on an axis of months, with open ends, an arrow where it runs on past the period, markers such as a notice date, and today, for a table column or a list; spoken as one sentence (since 3.65) |
-| Term Scale | `lc-term-scale` | The axis of months for the head of a column of `lc-term-band`s (since 3.65, entry `term-band`) |
-| Timeline | `lc-timeline` | Ordered list of events with times (`<time datetime>`); `focusItem(idOrIndex)` (since 3.60) |
-| Toggle Group | `lc-toggle-group` | Segmented toggle |
-
-### Feedback
-
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| Alert | `lc-alert` | Inline alert message |
-| Callout | `lc-callout` | Highlighted note in running content |
-| Confirm Dialog | `lc-confirm-dialog` | Confirmation dialog with text-match support |
-| Error Display | `lc-error-display` | Error state display |
-| Modal | `lc-modal` | Dialog/modal window; bottom sheet on phones (`placement`) |
-| Next-Step Card | `lc-next-step-card` | The one next step with its actions; `soft` variant for the "Weite" look, `layout="row"` puts it in one line from 704 px (since 3.65) |
-| Toast | `lc-toast` | Notification toast |
-| Toast Outlet | `lc-toast-outlet` | Renders the `ToastService` queue per position inside persistent live regions — place it once in the app shell |
-| Tooltip | `lcTooltip` | Tooltip directive |
-
-### Services
-
-| Service | Description |
-|---------|-------------|
-| `ConfirmService` | Imperative confirm/destructive/warning dialogs returning `Promise<boolean>` |
-| `ThemeService` | Toggle light/dark theme; persists the choice (`localStorage` key `lc-theme`) and adopts a `dark`/`light`/`system` class already on `<html>` at startup (`system` follows the OS without a script) |
-| `ToastService` | `show({ message, variant, … })` — rendered by `<lc-toast-outlet />` |
-
-## Theming
-
-The library supports light and dark themes:
-
-```typescript
-import { ThemeService } from '@lifecorner/angular-ui-kit';
-
-@Component({ ... })
-export class AppComponent {
-  private themeService = inject(ThemeService);
-
-  toggleTheme() {
-    this.themeService.toggleTheme();
-  }
+```css
+:root {
+  --lc-brand: #0b5d4b;
 }
 ```
 
-`lc-header`'s theme button toggles the service itself (set `[autoToggleTheme]="false"`
-to handle `(themeToggleClick)` in the app instead).
+| Setting | Values | Default |
+|---|---|---|
+| Theme (class) | `light`, `dark`, `system` | `dark` |
+| `data-lc-frame` | `brand`: header and navigation in the brand colour · `light` | `brand` |
+| `data-lc-density` | `compact` for tools · `roomy` for websites; also on a part of a page | `compact` |
+| `--lc-brand` | One colour. Shades, dark mode and contrast follow from it | `#1a6a79` |
+| `--lc-radius` | The corner of the controls | `12px` |
 
-### Toasts
+## Usage
 
-```html
-<!-- once, e.g. in the app shell -->
-<lc-toast-outlet />
-```
+Import each component from its own entry, `@lifecorner/angular-ui-kit/<entry>`. An app then bundles only what it
+imports, and lazy routes take their components with them.
 
 ```typescript
-inject(ToastService).show({ message: 'Saved', variant: 'success' });
+import { Component, signal } from '@angular/core';
+import { form, FormField, required } from '@angular/forms/signals';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+import { InputComponent } from '@lifecorner/angular-ui-kit/input';
+
+@Component({
+  selector: 'app-project',
+  imports: [FormField, ButtonComponent, CardComponent, InputComponent],
+  template: `
+    <lc-card title="New project">
+      <lc-input label="Name" [formField]="project.name" />
+      <lc-button variant="primary">Create</lc-button>
+    </lc-card>
+  `,
+})
+export class ProjectComponent {
+  protected readonly project = form(signal({ name: '' }), (path) => required(path.name));
+}
 ```
 
-## Branding (custom logo)
+Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 
-`lc-logo`, `lc-header` and `lc-sidenav` accept custom logo URLs so you can drop your own brand into the shell:
+**Three words come back everywhere:** `variant` is the form of a component, `tone` its meaning (`neutral`, `primary`,
+`success`, `warning`, `danger`, `info`, `pending`), and `size` its size.
+
+**Texts:** every built-in text is an input with an English default. Dates follow the `lang` of the page.
+
+**Security:** with a Trusted Types policy, add `lc-icon` to `trusted-types`.
+
+## Components
+
+### Actions and basics
+
+| Component | What it is for |
+|---|---|
+| `lc-button` | A button: `variant` is its form, `tone` its meaning, `shortLabel` a shorter label for phones |
+| `a[lcButton]` | The same look on a native link |
+| `lc-split-button` | A main action and a menu with its alternatives in one outline |
+| `lc-menu` | A menu with icons, groups, submenus, radio and checkbox items |
+| `lc-toggle-group` | A few options side by side, one is on |
+| `lc-toolbar` | Tools in one row, one Tab stop with arrow keys |
+| `lc-action-bar` | The buttons of a long form, fixed at the lower edge, with one line that says what is still open |
+| `lc-copy-field` | A value to copy, such as a link or a command |
+| `lc-icon`, `lc-icon-tile` | An icon from the Tabler set; an icon on a square in an area colour |
+| `lc-typography` | Text in one of the kit's styles |
+| `lc-logo` | The built-in logo or your own |
+| `lc-provider-button` | “Sign in with Google” by Google's branding guidelines, without a Google script |
+
+### Forms
+
+| Component | What it is for |
+|---|---|
+| `lc-input`, `lc-textarea` | One line, several lines |
+| `lc-number-input`, `lc-email-input`, `lc-password-input`, `lc-search-input`, `lc-verification-code-input` | A number with steps, an address, a password with a reveal button, a search, a code in boxes |
+| `lc-select`, `lc-combobox`, `lc-tag-input` | One of a list, a search in a long or remote list, several words |
+| `lc-checkbox`, `lc-checkbox-group`, `lc-switch` | On or off, alone or as a group with a legend |
+| `lc-radio-group`, `lc-radio` | One of a few, all visible |
+| `lc-datepicker`, `lc-date-range-picker` | A day, a span of days |
+| `lc-slider`, `lc-rating`, `lc-color-picker` | A value on a track, stars, a colour |
+| `lc-file-upload` | Files by dragging or choosing, with progress and errors |
+| `lc-rich-text-editor` | Formatted text |
+| `lc-field-group`, `lc-filter-bar` | Fields that belong together, the filters above a list |
+| `lc-assignment` | Assigns items to slots, such as the columns of a file to the fields of a form |
+| `lc-choice-prompt` | A question with a few prepared answers |
+
+### Page and layout
+
+| Component | What it is for |
+|---|---|
+| `lc-app-shell`, `lc-app-page` | The frame of an app: header, side navigation, bottom bar; a page in it with an optional column |
+| `lc-page-header`, `lc-section`, `lc-container` | A page's title and actions, a part of a page, a maximum width |
+| `lc-page-layout`, `lc-split-pane` | Full-height work views, two panes with a handle |
+| `lc-stack`, `lc-spacer`, `lc-divider` | Distances and lines |
+| `lc-hero`, `lc-steps`, `lc-note`, `lc-device-frame`, `lc-device-frame-notes` | The parts of a website: the opening, numbered steps, an example note, a phone or a laptop around a picture |
+| `lc-picture`, `lc-gallery` | A responsive image with light and dark variants, several images with a large view |
+
+### Navigation
+
+| Component | What it is for |
+|---|---|
+| `lc-header`, `lc-footer` | The top and the end of an app or a website |
+| `lc-sidenav`, `lc-sidenav-placeholder` | The side navigation with levels, collapsible to icons; its placeholder while it loads |
+| `lc-bottom-nav` | The bar at the lower edge of a phone |
+| `lc-tabs`, `lc-breadcrumbs`, `lc-pagination` | Views of one thing, the way back, pages of a list |
+| `lc-command-palette` | A search over pages and actions, by keyboard |
+| `lc-stepper` | The steps of a form or a process |
+
+### Content and data
+
+| Component | What it is for |
+|---|---|
+| `lc-card`, `lc-summary-band`, `lc-next-step-card` | A card; the most important number of a page on a coloured area; the one next step |
+| `lc-table`, `th[lcSortableHead]` | A table with sorting, selection, sticky and bar columns, own cells and loading on scroll; its head cell for a table of your own |
+| `lc-list`, `lc-description-list`, `lc-tree-view` | Rows, terms with their values, a hierarchy |
+| `lc-accordion`, `lc-accordion-group` | Parts that open and close, without JavaScript too |
+| `lc-badge`, `lc-chip`, `lc-status-dot`, `lc-state-strip`, `lc-stat-trend` | A state, a tag or filter, a state in one dot, the states of the last runs, a change |
+| `lc-avatar`, `lc-avatar-group` | A person, several people |
+| `lc-money` | An amount with its currency, spoken correctly |
+| `lc-timeline`, `lc-stage-list`, `lc-pipeline` | Events in time, the stages of a run, connected process steps |
+| `lc-kanban-board`, `lc-calendar`, `lc-gantt-chart`, `lc-month-grid`, `lc-term-band`, `lc-term-scale` | Planning: cards in columns, appointments, tasks on a time axis, twelve months, a term with its axis |
+
+### Charts
+
+| Component | What it is for |
+|---|---|
+| `lc-bar-chart`, `lc-stacked-bar-chart`, `lc-bar-list` | Amounts side by side, in parts, as rows with a name |
+| `lc-line-chart`, `lc-area-chart`, `lc-sparkline` | A course over time, large or in a line of text |
+| `lc-donut-chart`, `lc-radar-chart`, `lc-scatter-plot`, `lc-heatmap`, `lc-funnel-chart`, `lc-waterfall-chart` | Shares, profiles, relations, density, losses per step, a sum with its parts |
+| `lc-progress-bar`, `lc-progress-ring`, `lc-gauge`, `lc-target-bar` | How far, how much of a limit, a value against its target |
+| `lc-area-map` | Groups of areas with their state, connected to one layer |
+
+### Messages and dialogs
+
+| Component | What it is for |
+|---|---|
+| `lc-alert` | A message in the page, or a hint in a text |
+| `lc-toast`, `lc-toast-outlet` | A short message at the edge of the window, sent with `ToastService` |
+| `lc-modal`, `lc-drawer`, `lc-confirm-dialog` | A dialog (a sheet from below on phones), a panel from the side, a question before an action |
+| `lc-popover`, `[lcTooltip]` | More about one element, on a click or on hover and focus |
+| `lc-empty-state`, `lc-error-display`, `lc-skeleton`, `lc-spinner` | Nothing there yet, something went wrong, still loading |
+| `lc-notification-center` | The list of messages behind a bell |
+
+### Documents, code and chat
+
+| Component | What it is for |
+|---|---|
+| `lc-chat` | A conversation with streaming, attachments and your own message templates |
+| `lc-markdown`, `lc-document-viewer` | Formatted text with tables, code and diagrams; a document with its outline |
+| `lc-code-block`, `lc-diff-viewer`, `lc-log-viewer` | Code, a comparison of two versions, a running log |
+| `lc-dependency-viewer` | What depends on what, as a graph |
+
+## Services
+
+| Service | What it does |
+|---|---|
+| `ThemeService` | `setTheme('light' \| 'dark')`, `toggleTheme()`, `useSystemPreference()`. It remembers the choice and adopts a class that is already on `<html>` |
+| `ToastService` | `show({ message: 'Saved', tone: 'success' })`, shown by one `<lc-toast-outlet />` in the app |
+| `ConfirmService` | `confirm()` and `destructive()` open a dialog and return a `Promise<boolean>` |
+
+## Your own styles
+
+Use the kit's custom properties, and a part of yours follows theme, density and brand:
+
+```scss
+.usage {
+  padding: var(--lc-card-padding);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+  background: var(--lc-surface);
+  color: var(--lc-ink);
+}
+```
+
+On a coloured ground of your own, put the class `lc-band` on the element: buttons, links, badges and lines inside
+adapt to it. The documentation lists all properties under *Design Tokens*.
+
+## Your own logo
+
+`lc-logo`, `lc-header` and `lc-sidenav` take the addresses of your own logo:
 
 ```html
 <lc-header
@@ -255,58 +241,6 @@ bootstrapApplication(AppComponent, {
 ```
 
 Or copy the assets from `node_modules/@lifecorner/angular-ui-kit/src/assets/` to your app's public `/assets/` folder (e.g. via the `assets` array in `angular.json`).
-
-## Chat with Rich Content
-
-The Chat component supports custom message templates for embedding any component inside chat bubbles:
-
-```typescript
-import { ChatComponent, ChatMessage, DiffViewerComponent } from '@lifecorner/angular-ui-kit';
-
-@Component({
-  imports: [ChatComponent, DiffViewerComponent],
-  template: `
-    <lc-chat [messages]="messages" title="Assistant">
-      <ng-template #messageTemplate let-msg>
-        {{ msg.content }}
-        @if (msg.data?.diff) {
-          <lc-diff-viewer
-            [oldText]="msg.data.oldText"
-            [newText]="msg.data.newText"
-            mode="inline"
-          />
-        }
-      </ng-template>
-    </lc-chat>
-  `,
-})
-export class SpecAuthorComponent {
-  messages: ChatMessage[] = [
-    { id: '1', role: 'agent', content: 'Ziel ausgefüllt:', name: 'Agent',
-      data: { diff: true, oldText: '## Ziel\n\n_TBD_', newText: '## Ziel\n\nOnboarding-Plattform' } },
-  ];
-}
-```
-
-## Design Tokens
-
-Design tokens for colors, spacing, typography, elevation, and more are available as TypeScript constants:
-
-```typescript
-import { ColorTokens, SpacingTokens } from '@lifecorner/angular-ui-kit';
-```
-
-### Density
-
-All components react to a density token cascade. Set the density on any ancestor element (or `<html>`) and every descendant component adapts paddings, gaps and font sizes:
-
-```html
-<div data-density="compact"> <!-- 'compact' | 'cosy' (default) | 'comfortable' -->
-  <lc-card>...</lc-card>
-</div>
-```
-
-See the *Design Tokens → Density* section on https://design.lifecorner.de for the full token reference.
 
 ## MCP Server for AI Agents
 
@@ -352,19 +286,6 @@ Add to your `.vscode/mcp.json` (or workspace `settings.json`):
 | `get_changelog` | Returns the changelog for the latest releases |
 
 With the MCP server connected, your agent will *never invent props or variants* — it always grounds answers in the published component documentation.
-
-## Development
-
-```bash
-# Run unit tests
-nx test angular-ui-kit
-
-# Build the library
-nx build angular-ui-kit
-
-# Run Storybook
-nx storybook angular-ui-kit
-```
 
 ## License
 

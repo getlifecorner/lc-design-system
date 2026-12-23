@@ -2,11 +2,11 @@ import { compile } from 'sass';
 import { join } from 'path';
 
 /**
- * 3.3 (AC-10): lc-list texts wrap long unbroken values (an e-mail address, a
+ * 3.3: lc-list texts wrap long unbroken values (an e-mail address, a
  * device name) instead of overflowing the row. jsdom applies no stylesheets,
  * so the contract is read from the compiled CSS.
  */
-describe('lc-list text styles (AC-10)', () => {
+describe('lc-list text styles', () => {
   const css = compile(join(__dirname, 'list.component.scss'), {
     loadPaths: [join(__dirname, '../../styles')],
   }).css;

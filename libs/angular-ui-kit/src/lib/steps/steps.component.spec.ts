@@ -137,13 +137,13 @@ describe('StepsComponent (3.55, G-OP8)', () => {
     it('48 px circles with a 2 px border and dashed 2 px connectors in theme tokens', () => {
       const node = rule('.lc-steps__node');
       expect(node).toContain('inline-size: 3rem; block-size: 3rem;');
-      expect(node).toContain('border: 2px solid var(--color-primary-500);');
-      expect(node).toContain('background: var(--color-primary-subtle); color: var(--color-on-primary-subtle);');
+      expect(node).toContain('border: 2px solid var(--lc-mark);');
+      expect(node).toContain('background: var(--lc-selected); color: var(--lc-on-selected);');
       expect(rule('.lc-steps__step:not(:last-child)::before')).toContain(
-        'border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--color-border-strong);',
+        'border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--lc-field-line);',
       );
       expect(rule('.lc-steps__step:not(:last-child)::after')).toContain(
-        'border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--color-border-strong);',
+        'border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--lc-field-line);',
       );
     });
 

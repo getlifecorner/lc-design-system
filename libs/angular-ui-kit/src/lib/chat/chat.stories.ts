@@ -35,10 +35,10 @@ const multiUserMessages: ChatMessage[] = [
 const statusMessages: ChatMessage[] = [
   { id: '1', role: 'user', content: 'Lege bitte ein neues Dokument an.', name: 'Alex Example', timestamp: t(6) },
   { id: '2', role: 'agent', content: 'Klar, ich lege das Dokument an und fülle die Standardabschnitte aus.', name: 'Assistant', timestamp: t(5) },
-  { id: '3', role: 'system', content: 'Einstellungen aktualisiert', status: 'info', timestamp: t(4) },
-  { id: '4', role: 'agent', content: 'Dokument erstellt und gespeichert.', name: 'Assistant', status: 'success', timestamp: t(3) },
-  { id: '5', role: 'agent', content: 'Limit erreicht — neuer Versuch in 5 s …', name: 'Assistant', status: 'warning', timestamp: t(2) },
-  { id: '6', role: 'agent', content: 'Dienst nicht erreichbar — die Verbindung ist fehlgeschlagen.', name: 'Assistant', status: 'error', timestamp: t(1) },
+  { id: '3', role: 'system', content: 'Einstellungen aktualisiert', tone: 'info', timestamp: t(4) },
+  { id: '4', role: 'agent', content: 'Dokument erstellt und gespeichert.', name: 'Assistant', tone: 'success', timestamp: t(3) },
+  { id: '5', role: 'agent', content: 'Limit erreicht — neuer Versuch in 5 s …', name: 'Assistant', tone: 'warning', timestamp: t(2) },
+  { id: '6', role: 'agent', content: 'Dienst nicht erreichbar — die Verbindung ist fehlgeschlagen.', name: 'Assistant', tone: 'danger', timestamp: t(1) },
 ];
 
 const meta: Meta<ChatComponent> = {
@@ -93,9 +93,13 @@ See the *With File Upload* story for a full example.
 field from outside, e.g. after opening an \`lc-modal\` with the chat.
 
 **3.53 keyboard:** the message history is a named region (\`role="region"\`, \`regionLabel\`,
-default „Message history“) and a tab stop before the composer, so arrow keys, Page Up/Down,
+default "Message history") and a tab stop before the composer, so arrow keys, Page Up/Down,
 Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring inside its edge
 (\`Highlight\` in forced colours); a mouse click shows none.
+
+**Texts:** every built-in text (\`placeholder\`, \`inputLabel\`, \`sendAriaLabel\`, \`stopLabel\`, the status
+labels, …) is English by default. The German stories set them and \`locale="de-DE"\` themselves; the
+English stories need no labels.
 `,
       },
     },
@@ -245,7 +249,7 @@ export const Empty: Story = {
   render: () => ({
     template: `
       <div style="height: 500px;">
-        <lc-chat title="Neuer Chat" [messages]="[]" placeholder="Stelle eine Frage…"></lc-chat>
+        <lc-chat title="New chat" [messages]="[]" placeholder="Ask a question…"></lc-chat>
       </div>
     `,
     moduleMetadata: { imports: [ChatComponent] },
@@ -330,7 +334,7 @@ export const Borderless: Story = {
   name: 'Borderless (flush)',
   render: () => ({
     template: `
-      <div style="height: 500px; border: 1px dashed var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="height: 500px; border: 1px dashed var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-chat [showHeader]="false" [bordered]="false" [messages]="messages"></lc-chat>
       </div>
     `,
@@ -544,7 +548,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--color-primary-500`, 2 px outside (3.70:1 light, 6.13:1 dark on a user bubble; 4.17:1 / 7.57:1 on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--lc-mark`, 2 px outside (5.45:1 light, 6.67:1 dark on a user bubble; 6.30:1 / 8.39:1 on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -571,7 +575,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: the send and attach buttons (32 px) have a 44 × 44 px hit area each (WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--color-on-primary-subtle`: 7.00:1 in light on its 18 % tint (was 3.34), 5.11:1 in dark (unchanged). Fixed message times, so the shot is stable.',
+          'Since 3.27.1: the send and attach buttons (32 px) have a 44 × 44 px hit area each (WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--lc-on-selected`: 4.82:1 in light and 5.48:1 in dark on its 18 % tint. Fixed message times, so the shot is stable.',
       },
     },
   },
@@ -609,7 +613,7 @@ export const PendingAttachments: Story = {
   render: () => ({
     template: `
       <div lang="de" style="height: 560px;">
-        <lc-chat title="Assistent" [messages]="messages" [allowFileUpload]="true" accept="image/*,.pdf"></lc-chat>
+        <lc-chat ${chatDe} [messages]="messages" [allowFileUpload]="true" accept="image/*,.pdf"></lc-chat>
       </div>
     `,
     props: {
@@ -628,7 +632,7 @@ export const PendingAttachments: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: the wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 30 px high; the name gives way with "…"); the *EN* story keeps „240.0 KB“. Since 3.27.2: four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
+          'The wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 30 px high; the name gives way with "…"); the *EN* story keeps „240.0 KB“. Since 3.27.2: four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
       },
     },
   },
@@ -681,9 +685,13 @@ const questionMessages: ChatMessage[] = [
   { id: 'q2', role: 'agent', content: 'Im Oktober 2026 lagen die IT-Kosten bei 4,82 Mio. € und damit 3,1 % über dem Plan.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 16) },
 ];
 
-/** German composer texts. */
+/**
+ * German built-in texts and the locale of the German stories, as static
+ * attributes: `${chatDe}` in a template. Message times and the counter's digits
+ * follow `locale` (de-DE).
+ */
 const chatDe =
-  'title="Support" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" streamingLabel="Antwort wird geschrieben …" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
+  'locale="de-DE" title="Support" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" streamingLabel="Antwort wird geschrieben …" stopLabel="Antwort stoppen" statusInfoLabel="Info:" statusSuccessLabel="Erfolgreich:" statusWarningLabel="Warnung:" statusErrorLabel="Fehler:" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
 
 /** Types `text` into the story's composer the way the browser reports it (one input event). */
 const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
@@ -829,7 +837,7 @@ export const HistoryRegionDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 (WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
+          'Since 3.53 (WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--lc-mark` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
       },
     },
   },
@@ -859,7 +867,7 @@ export const HistoryRegionDe: Story = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 12px; height: 560px;">
-      <lc-chat ${chatDe} stopLabel="Antwort stoppen" [stoppable]="true" [isStreaming]="streaming()"
+      <lc-chat ${chatDe} [stoppable]="true" [isStreaming]="streaming()"
                [messages]="messages()" (stopRequest)="stop()" style="flex: 1 1 auto; min-height: 0;"></lc-chat>
       <div>
         <lc-button variant="secondary" size="sm" [disabled]="streaming()" (clicked)="start()">Neue Antwort starten</lc-button>
@@ -915,7 +923,7 @@ export const StopStreamingDe: Story = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 12px; height: 560px;">
-      <lc-chat ${chatDe} stopLabel="Antwort stoppen" actionSize="touch" [stoppable]="true" [stopActive]="running()"
+      <lc-chat ${chatDe} actionSize="touch" [stoppable]="true" [stopActive]="running()"
                [disabled]="running()" [messages]="messages()" (stopRequest)="stop()" style="flex: 1 1 auto; min-height: 0;"></lc-chat>
       <div>
         <lc-button variant="secondary" size="sm" [disabled]="running()" (clicked)="start()">Lauf neu starten</lc-button>
@@ -942,8 +950,8 @@ class ChatStopActiveDemoComponent {
       ...questionMessages,
       { id: 'q3', role: 'user', content: 'Lies bitte die drei Lieferscheine vom November ein.', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 4, 9, 18) },
       running
-        ? { id: 'run', role: 'agent', status: 'info', content: 'Ich lese die Lieferscheine … (Schritt 2 von 4: Buchungen erkennen)', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) }
-        : { id: 'run', role: 'agent', status: 'warning', content: 'Abgebrochen. Bereits gelesene Buchungen sind verworfen.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
+        ? { id: 'run', role: 'agent', tone: 'info', content: 'Ich lese die Lieferscheine … (Schritt 2 von 4: Buchungen erkennen)', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 18) }
+        : { id: 'run', role: 'agent', tone: 'warning', content: 'Abgebrochen. Bereits gelesene Buchungen sind verworfen.', name: 'Assistent', timestamp: new Date(2026, 11, 4, 9, 19) },
     ];
   }
 }
@@ -1080,12 +1088,12 @@ const noAvatarMessages: ChatMessage[] = [
     role: 'agent',
     content: 'Abgebrochen. Bis hierher belegt: Die IT-Kosten lagen im Oktober bei 4,82 Mio. €, 3,1 % über dem Plan.',
     name: 'Assistent',
-    status: 'info',
+    tone: 'info',
     timestamp: new Date(2026, 11, 16, 9, 1),
   },
   { id: 'n3', role: 'user', content: 'Und wie viel davon entfällt auf die Dachbegrünung?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 11, 16, 9, 2) },
-  { id: 'n4', role: 'agent', content: 'Diese Antwort konnte ich nicht mit Zahlen belegen.', name: 'Assistent', status: 'info', timestamp: new Date(2026, 11, 16, 9, 3) },
-  { id: 'n5', role: 'agent', content: 'Die Verbindung ist abgebrochen. Bitte fragen Sie erneut.', name: 'Assistent', status: 'error', timestamp: new Date(2026, 11, 16, 9, 4) },
+  { id: 'n4', role: 'agent', content: 'Diese Antwort konnte ich nicht mit Zahlen belegen.', name: 'Assistent', tone: 'info', timestamp: new Date(2026, 11, 16, 9, 3) },
+  { id: 'n5', role: 'agent', content: 'Die Verbindung ist abgebrochen. Bitte fragen Sie erneut.', name: 'Assistent', tone: 'danger', timestamp: new Date(2026, 11, 16, 9, 4) },
 ];
 
 /** Since 3.62: status answers without avatars draw no connector line. */
@@ -1127,15 +1135,15 @@ export const PaddingHooksDe: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
         <figure style="margin: 0; min-width: 0;">
-          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Standard (12 px)</figcaption>
+          <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Standard (12 px)</figcaption>
           <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
         </figure>
         <figure style="margin: 0; min-width: 0;">
-          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">16 px am Element</figcaption>
+          <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">16 px am Element</figcaption>
           <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false" style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"></lc-chat></div>
         </figure>
         <figure style="margin: 0; min-width: 0;">
-          <figcaption style="margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">16 px am Vorfahren</figcaption>
+          <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">16 px am Vorfahren</figcaption>
           <div style="height: 360px; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
         </figure>
       </div>
@@ -1152,13 +1160,13 @@ export const MessageFooterTouchDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.64: two `sm` actions in `#messageFooter` with `hitArea="touch"` (an outline „Aufgabe öffnen“ and a ghost „Im Plan zeigen“), under a 16 px answer (`--lc-chat-bubble-font`). Below 1024 px each takes taps on a 44 px high area centred on the 35.5 px button; the footer row keeps its height and the answer its look. The chat itself needs no new input: `actionSize="touch"` covers its own attach, send and stop buttons.',
+          'Since 3.64: two `sm` actions in `#messageFooter` with `hitArea="touch"` (an outline „Aufgabe öffnen“ and a ghost „Im Plan zeigen“), under a 16 px answer (`--lc-chat-bubble-font`). Below 1024 px each takes taps on a 44 px high area; the answer keeps its look. The chat itself needs no new input: `actionSize="touch"` covers its own attach, send and stop buttons.',
       },
     },
   },
   render: () => ({
     template: `
-      <div lang="de" style="height: 520px; --lc-chat-bubble-font: var(--font-size-base);">
+      <div lang="de" style="height: 520px; --lc-chat-bubble-font: var(--lc-font-size-base);">
         <lc-chat ${chatDe} [messages]="messages">
           <ng-template #messageFooter let-msg>
             @if (msg.role === 'agent') {

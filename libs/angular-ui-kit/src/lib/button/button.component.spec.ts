@@ -52,27 +52,27 @@ describe('ButtonComponent', () => {
       expect(buttonElement.classList).toContain('btn-link');
     });
 
-    it('should render danger variant', () => {
-      fixture.componentRef.setInput('variant', 'danger');
+    it('should render the danger meaning as a tone class, not as a variant', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
-      expect(buttonElement.classList).toContain('btn-danger');
+      expect(buttonElement.classList).toContain('btn-tone-danger');
+      expect(buttonElement.classList).toContain('btn-primary');
     });
 
-    // 3.13 (G-WL1): the same list as a[lcButton] (button-link.component.spec.ts).
-    it.each(['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse'])(
+    it.each(['primary', 'secondary', 'outline', 'ghost', 'link'])(
       'sets exactly one variant class for %s',
       (variant) => {
         fixture.componentRef.setInput('variant', variant);
         fixture.detectChanges();
         const variantClasses = [...buttonElement.classList].filter((c) =>
-          /^btn-(primary|secondary|outline|ghost|link|danger|warning|info|inverse)$/.test(c),
+          /^btn-(primary|secondary|outline|ghost|link)$/.test(c),
         );
         expect(variantClasses).toEqual([`btn-${variant}`]);
       },
     );
 
-    it('the default button has exactly the classes of 3.12', () => {
-      expect([...buttonElement.classList]).toEqual(['btn', 'btn-primary', 'btn-md']);
+    it('the default button has no tone class: absent tone means neutral', () => {
+      expect([...buttonElement.classList].sort()).toEqual(['btn', 'btn-md', 'btn-primary']);
     });
   });
 

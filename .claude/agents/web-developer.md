@@ -22,7 +22,7 @@ The AC table of `spec.md` and `design.md` (on later rounds, only the findings in
 
 - **Component:** follow the conventions in `CLAUDE.md`: standalone, OnPush, signal inputs, union types, and JSDoc with `@default` on every input. Defaults render exactly as before.
 - **Public API:** export new components, directives and types in the folder's `index.ts`. A new folder also gets its entry stub and a line in `src/index.ts` (see *Entry points* in `CLAUDE.md`).
-- **Styles:** use tokens only. New primitive tokens go in `tokens.json`, followed by `npm run build:tokens`. New semantic colours go in both theme files, with their contrast in `theme-contrast.spec.ts`. Prefer pure CSS where it works (`:has()`, container or media queries), so the layout holds in prerendered HTML.
+- **Styles:** use the foundation's roles only (`libs/angular-ui-kit/src/styles/`: `_scales.scss` → `_roles.scss`, `_measures.scss` → component hooks). A new role gets its value for both themes and its contrast in `role-contrast.spec.ts`; a new colour pair of a component goes into `component-pairs.spec.ts`. Prefer pure CSS where it works (`:has()`, container or media queries), so the layout holds in prerendered HTML.
 - **Stories:** every story `design.md` lists, with the exact story names, plus argTypes with a description and a default.
 - **Tests:** cover each AC that a unit test can check. Add a test that pins the unchanged default rendering. Never weaken an existing assertion; if one has to change, explain why in `build.md`.
 - **Docs:** the component lists in both READMEs for a new component, and `src/docs/*.mdx` for new tokens or global classes.

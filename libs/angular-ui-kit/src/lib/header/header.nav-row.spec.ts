@@ -8,7 +8,7 @@ import { ThemeService } from '../theme/theme.service';
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.59 (request 082 C, life-os UX review 2026-12-08, WCAG 2.4.3): below
+ * 3.59 (WCAG 2.4.3): below
  * 1024 px the nav is its own row under the brand and the end group, so the
  * header renders it twice: `--inline` after the brand (shown from 1024 px) and
  * `--row` after the end group (shown below). CSS shows one copy per width; the
@@ -174,7 +174,7 @@ describe('lc-header nav on two rows (3.59, request 082 C)', () => {
       const media = css.indexOf('\n@media (max-width: 1023.98px) {');
       expect(media).toBeGreaterThan(-1);
       expect(rule('  .lc-header--has-nav .lc-header__nav', media)).toBe(
-        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--spacing-3)));',
+        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));',
       );
       expect(rule('  .lc-header--has-nav .lc-header__nav--inline', media)).toBe('display: none;');
       expect(rule('  .lc-header--has-nav .lc-header__nav--row', media)).toBe('display: flex;');

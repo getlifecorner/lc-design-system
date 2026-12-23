@@ -22,10 +22,10 @@
 
 .lc-menu__dropdown {
   position: absolute;
-  background-color: var(--color-surface); background-image: var(--gradient-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--border-radius-lg, 0.5rem);
-  box-shadow: var(--elevation-4);
+  background-color: var(--lc-surface);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-card);
+  box-shadow: var(--lc-shadow-float);
   // 4.0: inset items with their own corner.
   padding: 0.375rem;
   z-index: 9999;
@@ -33,22 +33,22 @@
 
   // Position variants
   &--bottom-left {
-    top: calc(100% + var(--spacing-2));
+    top: calc(100% + var(--lc-space-2));
     left: 0;
   }
 
   &--bottom-right {
-    top: calc(100% + var(--spacing-2));
+    top: calc(100% + var(--lc-space-2));
     right: 0;
   }
 
   &--top-left {
-    bottom: calc(100% + var(--spacing-2));
+    bottom: calc(100% + var(--lc-space-2));
     left: 0;
   }
 
   &--top-right {
-    bottom: calc(100% + var(--spacing-2));
+    bottom: calc(100% + var(--lc-space-2));
     right: 0;
   }
 }
@@ -63,39 +63,39 @@
 .lc-menu__item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--lc-space-3);
   width: 100%;
-  min-height: var(--lc-control-height, 2.25rem);
+  min-height: var(--lc-control-height);
   padding: 0.375rem 0.75rem;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
   background: transparent;
   border: none;
   text-align: left;
   text-decoration: none;
-  color: var(--color-text-primary);
-  font-size: var(--lc-text, var(--font-size-sm));
-  font-family: var(--font-family-base);
+  color: var(--lc-ink);
+  font-size: var(--lc-text);
+  font-family: var(--lc-font-sans);
   cursor: pointer;
   transition: background-color 0.2s ease;
 
   &:hover:not(&--disabled) {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   // 3.19 (request 024, 020 review S2): the text token reaches 4.5:1 on the
-  // menu in both themes (--color-error was 2.06:1 in dark), the hover tint is
+  // menu in both themes (--lc-tone-danger was 2.06:1 in dark), the hover tint is
   // its subtle partner.
   &--danger {
-    color: var(--color-text-error);
+    color: var(--lc-tone-danger);
 
     &:hover:not(.lc-menu__item--disabled) {
-      background-color: var(--color-error-subtle);
+      background-color: var(--lc-tone-danger-soft);
     }
   }
 
@@ -109,121 +109,121 @@
 .lc-menu__item-content {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-xs, var(--spacing-1));
+  gap: var(--lc-gap-xs);
   flex: 1;
 }
 
 .lc-menu__item-label {
   font-size: inherit;
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-tight);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-tight);
   // 3.53 (072-n3): a single over-long word wraps instead of being clipped.
   overflow-wrap: anywhere;
 }
 
 .lc-menu__item-subtitle {
-  font-size: var(--lc-text-small, var(--font-size-xs));
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-tight);
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
+  line-height: var(--lc-line-height-tight);
 }
 
 .lc-menu__item-badge {
-  padding: var(--spacing-1) var(--spacing-2);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-700);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  border-radius: var(--border-radius-full);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  background-color: var(--lc-selected);
+  color: var(--lc-mark-hover);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
+  border-radius: var(--lc-radius-full);
   line-height: 1;
 }
 
 .lc-menu__divider {
-  margin: var(--spacing-2) 0;
+  margin: var(--lc-space-2) 0;
   border: none;
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--lc-divider);
 }
 
 // ── Size variants ───────────────────────────────
 .lc-menu__dropdown--sm {
-  padding: var(--spacing-1, 0.25rem) 0;
+  padding: var(--lc-space-1) 0;
 
   .lc-menu__item {
-    gap: var(--lc-density-gap-sm, var(--spacing-2));
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
-    font-size: var(--font-size-sm);
+    gap: var(--lc-gap-sm);
+    padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
+    font-size: var(--lc-font-size-sm);
   }
 
   .lc-menu__item-label {
-    font-size: var(--font-size-sm);
+    font-size: var(--lc-font-size-sm);
   }
 
   .lc-menu__item-subtitle {
-    font-size: var(--font-size-xs);
+    font-size: var(--lc-font-size-xs);
   }
 
   .lc-menu__item-badge {
-    font-size: 0.625rem;
-    padding: 1px var(--spacing-1);
+    font-size: var(--lc-font-size-2xs);
+    padding: 1px var(--lc-space-1);
   }
 
   .lc-menu__divider {
-    margin: var(--spacing-1) 0;
+    margin: var(--lc-space-1) 0;
   }
 }
 
 .lc-menu__dropdown--lg {
   .lc-menu__item {
-    gap: var(--lc-density-gap-md, var(--spacing-4));
-    padding: var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-5);
-    font-size: var(--font-size-lg);
+    gap: var(--lc-gap);
+    padding: var(--lc-card-padding) var(--lc-space-5);
+    font-size: var(--lc-font-size-lg);
   }
 
   .lc-menu__item-label {
-    font-size: var(--font-size-lg);
+    font-size: var(--lc-font-size-lg);
   }
 }
 
-// ── Sections (3.43, request 063, usm-x row 12) ──
+// ── Sections(3.43, request 063) ──
 // The heading uses the sidenav section-title recipe: small semibold text in
 // the secondary ink, since 4.0 as written. Not interactive, and
 // long German words wrap. md 8/16/4 around an 18 px line = 30 px; the inline
 // padding matches the items, so the heading and the item text share an edge.
 .lc-menu__section-heading {
-  padding: var(--spacing-2) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1);
-  font-size: var(--lc-text-small, var(--font-size-xs));
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-normal);
+  padding: var(--lc-space-2) var(--lc-card-padding) var(--lc-space-1);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
   overflow-wrap: break-word;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   cursor: default;
 }
 
 // `indentChildren`: one step more at the start (md 16 → 32 px).
 .lc-menu__section--indented .lc-menu__item {
-  padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--spacing-4));
+  padding-inline-start: calc(var(--lc-card-padding) + var(--lc-space-4));
 }
 
 .lc-menu__dropdown--sm {
   .lc-menu__section-heading {
-    padding: var(--spacing-1) var(--lc-density-padding-sm, var(--spacing-3)) var(--spacing-0-5);
+    padding: var(--lc-space-1) var(--lc-card-padding-sm) var(--lc-space-0-5);
   }
 
   .lc-menu__section--indented .lc-menu__item {
-    padding-inline-start: calc(var(--lc-density-padding-sm, var(--spacing-3)) + var(--spacing-3));
+    padding-inline-start: calc(var(--lc-card-padding-sm) + var(--lc-space-3));
   }
 }
 
 .lc-menu__dropdown--lg {
   .lc-menu__section-heading {
-    padding: var(--spacing-2) var(--spacing-5) var(--spacing-1);
+    padding: var(--lc-space-2) var(--lc-space-5) var(--lc-space-1);
   }
 
   .lc-menu__section--indented .lc-menu__item {
-    padding-inline-start: calc(var(--spacing-5) + var(--spacing-5));
+    padding-inline-start: calc(var(--lc-space-5) + var(--lc-space-5));
   }
 }
 
-// ── Checkbox and radio items (3.45, request 065, usm-x row 31) ──
+// ── Checkbox and radio items(3.45, request 065) ──
 // A 20 px indicator slot at the start (a 16 px check or a dot of radius 4,
 // both currentColor, so forced colours draw them in the item's ink). In a menu
 // with any toggle every other item starts after the same slot, so all labels
@@ -254,20 +254,20 @@
 // the panel selector; a popup keeps the panel class.
 .lc-menu__dropdown--has-toggles .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__items--has-toggles .lc-menu__item:not(.lc-menu__item--toggle) {
-  padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + 1.25rem + var(--spacing-3));
+  padding-inline-start: calc(var(--lc-card-padding) + 1.25rem + var(--lc-space-3));
 }
 
 .lc-menu__dropdown--has-toggles.lc-menu__dropdown--sm .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__dropdown--sm .lc-menu__items--has-toggles .lc-menu__item:not(.lc-menu__item--toggle) {
-  padding-inline-start: calc(var(--lc-density-padding-sm, var(--spacing-3)) + 1.25rem + var(--lc-density-gap-sm, var(--spacing-2)));
+  padding-inline-start: calc(var(--lc-card-padding-sm) + 1.25rem + var(--lc-gap-sm));
 }
 
 .lc-menu__dropdown--has-toggles.lc-menu__dropdown--lg .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__dropdown--lg .lc-menu__items--has-toggles .lc-menu__item:not(.lc-menu__item--toggle) {
-  padding-inline-start: calc(var(--spacing-5) + 1.25rem + var(--lc-density-gap-md, var(--spacing-4)));
+  padding-inline-start: calc(var(--lc-space-5) + 1.25rem + var(--lc-gap));
 }
 
-// ── 3.48 (request 068, usm-x rows 53–56, 68) ──
+// ── 3.48(request 068) ──
 // A capped or overlay panel is a column whose item list scrolls; the header,
 // the footer and the busy row keep their height.
 .lc-menu__dropdown--scroll {
@@ -292,7 +292,7 @@
   position: relative;
   inset: auto;
   z-index: auto;
-  margin-block: var(--spacing-2);
+  margin-block: var(--lc-space-2);
   max-height: calc(100dvh - 32px);
 }
 
@@ -301,7 +301,7 @@
   max-height: calc(100dvh - 16px);
 }
 
-// 3.49 (request 069, usm-x row 73, design §3D): with `maxHeight="room"` an
+// 3.49(request 069, design §3D): with `maxHeight="room"` an
 // overlay panel at an element keeps its 8 px gap on the anchor's side only,
 // so the pane (gap + panel) is exactly as tall as the room allows. The height
 // itself is inline (the measured room). A room panel never transitions: under
@@ -313,11 +313,11 @@
 }
 
 .lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-below {
-  margin-block: var(--spacing-2) 0;
+  margin-block: var(--lc-space-2) 0;
 }
 
 .lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-above {
-  margin-block: 0 var(--spacing-2);
+  margin-block: 0 var(--lc-space-2);
 }
 
 // A disabled item with a reason keeps its focus and hover (for the tooltip):
@@ -335,7 +335,7 @@
 }
 
 .lc-menu__item--emphasis .lc-menu__item-label {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--lc-font-weight-bold);
 }
 
 // A colour sample (a theme): 20 px, a 1 px rim (4.63:1 or more on the panel),
@@ -344,7 +344,7 @@
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
-  border: 1px solid var(--color-field-border);
+  border: 1px solid var(--lc-field-line);
   border-radius: 50%;
   forced-color-adjust: none;
 }
@@ -363,12 +363,12 @@
 .lc-menu__loading {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
   min-height: 2.75rem;
-  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-density-padding-md, var(--spacing-4));
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-tight);
+  padding: var(--lc-card-padding-sm) var(--lc-card-padding);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-tight);
 }
 
 .lc-menu__loading-spinner {
@@ -378,14 +378,14 @@
 
 .lc-menu__dropdown--sm .lc-menu__loading {
   min-height: 2.25rem;
-  padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
+  padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
 }
 
 .lc-menu__dropdown--lg .lc-menu__loading {
-  padding: var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-5);
+  padding: var(--lc-card-padding) var(--lc-space-5);
 }
 
-// ── 3.50 (request 071, usm-x rows 77, 78) ──
+// ── 3.50(request 071) ──
 // `inline`: the menu in the page. The host and the wrapper are blocks, the
 // panel takes its container's width with no frame of its own and no slide-in.
 :host(.lc-menu-host--inline) {
@@ -416,35 +416,35 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--spacing-3);
-  row-gap: var(--spacing-2);
+  column-gap: var(--lc-space-3);
+  row-gap: var(--lc-space-2);
   box-sizing: border-box;
   min-height: 2.75rem;
-  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-density-padding-md, var(--spacing-4));
+  padding: var(--lc-card-padding-sm) var(--lc-card-padding);
 }
 
 .lc-menu__control-label {
   flex: 1 1 auto;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-tight);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-tight);
 }
 
 .lc-menu__dropdown--sm .lc-menu__control {
-  padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
+  padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
 }
 
 .lc-menu__dropdown--sm .lc-menu__control-label {
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-font-size-sm);
 }
 
 .lc-menu__dropdown--lg .lc-menu__control {
-  padding: var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-5);
+  padding: var(--lc-card-padding) var(--lc-space-5);
 }
 
 .lc-menu__dropdown--lg .lc-menu__control-label {
-  font-size: var(--font-size-lg);
+  font-size: var(--lc-font-size-lg);
 }
 
 // `current`: the selected fill (kept on hover) and a semibold label, so the
@@ -452,15 +452,15 @@
 // lc-sidenav. A disabled item shows the disabled look.
 .lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason) {
   position: relative;
-  background-color: var(--color-surface-selected);
+  background-color: var(--lc-selected);
 
   .lc-menu__item-label {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--lc-font-weight-semibold);
   }
 }
 
 .lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason):hover {
-  background-color: var(--color-surface-selected);
+  background-color: var(--lc-selected);
 }
 
 // `busy`: a 16 px spinner in the badge's place, a progress cursor, no
@@ -487,18 +487,18 @@
   border: 0;
 }
 
-// `badgeVariant`: an lc-badge (xs, 20 px high, as the plain badge) that never
+// `badgeTone`: an lc-badge (xs, 20 px high, as the plain badge) that never
 // shrinks or wraps.
-.lc-menu__item-badge-variant {
+.lc-menu__item-badge-tone {
   display: inline-flex;
   flex-shrink: 0;
 }
 
-// Since 4.0 a plain count (`default`) is a number, not a pill, as in lc-sidenav.
-.lc-menu__item-badge-variant--count {
+// Since 4.0 a plain count (`neutral`) is a number, not a pill, as in lc-sidenav.
+.lc-menu__item-badge-tone--count {
   --lc-badge-bg: transparent;
   --lc-badge-border: transparent;
-  --lc-badge-fg: var(--color-text-secondary);
+  --lc-badge-fg: var(--lc-ink-2);
 }
 
 // Sections inside sections, to any depth: heading and items one step further
@@ -506,46 +506,46 @@
 // 1 / 2 / 3). A nested heading is 12 px semibold, without capitals.
 .lc-menu__section--nested {
   > .lc-menu__section-heading {
-    padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--_lc-menu-depth, 1) * var(--spacing-4));
+    padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4));
     letter-spacing: 0;
     text-transform: none;
   }
 
   .lc-menu__item {
-    padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--_lc-menu-depth, 1) * var(--spacing-4));
+    padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4));
   }
 }
 
 .lc-menu__dropdown--sm .lc-menu__section--nested {
   > .lc-menu__section-heading,
   .lc-menu__item {
-    padding-inline-start: calc(var(--lc-density-padding-sm, var(--spacing-3)) + var(--_lc-menu-depth, 1) * var(--spacing-3));
+    padding-inline-start: calc(var(--lc-card-padding-sm) + var(--_lc-menu-depth, 1) * var(--lc-space-3));
   }
 }
 
 .lc-menu__dropdown--lg .lc-menu__section--nested {
   > .lc-menu__section-heading,
   .lc-menu__item {
-    padding-inline-start: calc(var(--spacing-5) + var(--_lc-menu-depth, 1) * var(--spacing-5));
+    padding-inline-start: calc(var(--lc-space-5) + var(--_lc-menu-depth, 1) * var(--lc-space-5));
   }
 }
 
 // With toggles, the other items of a nested section keep the indicator slot.
 .lc-menu__dropdown--has-toggles .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__items--has-toggles .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle) {
-  padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--_lc-menu-depth, 1) * var(--spacing-4) + 1.25rem + var(--spacing-3));
+  padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4) + 1.25rem + var(--lc-space-3));
 }
 
 .lc-menu__dropdown--has-toggles.lc-menu__dropdown--sm .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__dropdown--sm .lc-menu__items--has-toggles .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle) {
   padding-inline-start: calc(
-    var(--lc-density-padding-sm, var(--spacing-3)) + var(--_lc-menu-depth, 1) * var(--spacing-3) + 1.25rem + var(--lc-density-gap-sm, var(--spacing-2))
+    var(--lc-card-padding-sm) + var(--_lc-menu-depth, 1) * var(--lc-space-3) + 1.25rem + var(--lc-gap-sm)
   );
 }
 
 .lc-menu__dropdown--has-toggles.lc-menu__dropdown--lg .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle),
 .lc-menu__dropdown--lg .lc-menu__items--has-toggles .lc-menu__section--nested .lc-menu__item:not(.lc-menu__item--toggle) {
-  padding-inline-start: calc(var(--spacing-5) + var(--_lc-menu-depth, 1) * var(--spacing-5) + 1.25rem + var(--lc-density-gap-md, var(--spacing-4)));
+  padding-inline-start: calc(var(--lc-space-5) + var(--_lc-menu-depth, 1) * var(--lc-space-5) + 1.25rem + var(--lc-gap));
 }
 
 // ── 3.51 (request 072) ──
@@ -554,18 +554,18 @@
 // anchor on either side (a flipped panel keeps the gap), never above or below.
 .lc-menu__dropdown--right-start {
   top: 0;
-  left: calc(100% + var(--spacing-2));
+  left: calc(100% + var(--lc-space-2));
 }
 
 .lc-menu__dropdown--left-start {
   top: 0;
-  right: calc(100% + var(--spacing-2));
+  right: calc(100% + var(--lc-space-2));
 }
 
 .lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--right-start,
 .lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--left-start {
   margin-block: 0;
-  margin-inline: var(--spacing-2);
+  margin-inline: var(--lc-space-2);
 }
 
 // Control rows in a popup (backlog 071-n4, `popupControls`): the body holds

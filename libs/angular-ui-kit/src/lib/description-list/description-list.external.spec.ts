@@ -11,13 +11,13 @@ import { IconComponent } from '../icon/icon.component';
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.49 (request 069, finance-intelligence vertraege row 1, design D-1…D-4):
+ * 3.49:
  * `DescriptionListItem.external` opens `href` in a new tab with a decorative
  * icon and the hidden `externalLinkHint`, in all 4 links of the template;
- * without it the link is 3.48's. AC-5 (backlog 068-n2): the separator of a
+ * without it the link is 3.48's. The separator of a
  * clickable non-total row is a straight pseudo-element border.
  */
-describe('DescriptionListComponent — external links (3.49, request 069)', () => {
+describe('DescriptionListComponent — external links (3.49)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -49,13 +49,13 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
   /** One item per link place of the template: plain, badge, icon, icon + badge; total and clickable below. */
   const shapes: [string, DescriptionListItem][] = [
     ['plain', { term: 'Vertragsdokument', value: 'Rahmenvertrag 2026', href, external: true }],
-    ['badge', { term: 'Fassung', value: '3', badge: 'Unterschrieben', badgeVariant: 'success', href, external: true }],
+    ['badge', { term: 'Fassung', value: '3', badge: 'Unterschrieben', badgeTone: 'success', href, external: true }],
     ['icon', { term: 'Rechnung', value: 'RE-2026-0412', icon: 'file-text', href, external: true }],
     ['icon + badge', { term: 'Anlage', value: '2', badge: 'Geprüft', icon: 'check', href, external: true }],
     ['total', { term: 'Gesamtwert', value: '214.300,00 €', total: true, href, external: true }],
   ];
 
-  describe('AC-1: target and rel in every link place', () => {
+  describe('target and rel in every link place', () => {
     it.each(
       (['rows', 'stacked'] as DescriptionListLayout[]).flatMap((layout) => shapes.map(([name, item]) => ({ layout, name, item }))),
     )('$layout · $name: target="_blank", rel="noopener noreferrer"', ({ layout, item }) => {
@@ -80,7 +80,7 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
     });
   });
 
-  describe('AC-2: a decorative external-link icon after the value, glued to its last word', () => {
+  describe('a decorative external-link icon after the value, glued to its last word', () => {
     it.each(shapes.map(([name, item]) => ({ name, item })))('$name: link > text, then glue > 0 px space, hint, icon', ({ item }) => {
       render([item], { totalAriaLabel: 'Summe' });
       const [link] = links();
@@ -114,7 +114,7 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
 
     it('rules: a nowrap glue that holds the hidden text; a 1em icon on the line box, 4 px after the word; no colour of its own', () => {
       expect(ruleBody('.lc-dl__external')).toBe('position: relative; white-space: nowrap;');
-      expect(ruleBody('lc-icon.lc-dl__external-icon')).toBe('--lc-icon-size: 1em; height: 1lh; vertical-align: top; margin-inline-start: var(--spacing-1);');
+      expect(ruleBody('lc-icon.lc-dl__external-icon')).toBe('--lc-icon-size: 1em; height: 1lh; vertical-align: top; margin-inline-start: var(--lc-space-1);');
       const block = css.slice(css.indexOf('\n.lc-dl__external {'), css.indexOf('\n.lc-dl__sep {'));
       expect(block).not.toMatch(/color|forced/);
       // After the item icon rules, before the 3.37 separator and the narrow rows.
@@ -122,10 +122,10 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
       expect(css.indexOf('\n.lc-dl__external {')).toBeLessThan(css.indexOf('\n.lc-dl__sep {'));
     });
 
-    it('D-3: in rows an external value keeps 6em of text (basis + 1em + 4 px; with an item icon + 2)', () => {
-      expect(ruleBody('.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--external')).toBe('flex-basis: min(100%, 7em + var(--spacing-1));');
+    it('in rows an external value keeps 6em of text (basis + 1em + 4 px; with an item icon + 2)', () => {
+      expect(ruleBody('.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--external')).toBe('flex-basis: min(100%, 7em + var(--lc-space-1));');
       expect(ruleBody('.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--icon.lc-dl__value--external')).toBe(
-        'flex-basis: min(100%, 8em + 2 * var(--spacing-1));',
+        'flex-basis: min(100%, 8em + 2 * var(--lc-space-1));',
       );
       render([shapes[0][1], shapes[2][1], { term: 'Intern', value: 'Akte', href: '#akte' }, { term: 'Ohne Link', value: 'x', external: true }]);
       // jsdom lists a `[class]` binding's classes sorted.
@@ -138,7 +138,7 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
     });
   });
 
-  describe('AC-3: the hint ends the name, as hidden text inside the link', () => {
+  describe('the hint ends the name, as hidden text inside the link', () => {
     it('default „(opens in a new tab)“: the link reads value + space + hint, no aria-label', () => {
       render([shapes[0][1]]);
       const [link] = links();
@@ -162,7 +162,7 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
     });
   });
 
-  describe('AC-4: ignored without href; without external the link is 3.48’s', () => {
+  describe('ignored without href; without external the link is 3.48’s', () => {
     it('external without href renders the plain value, no glue', () => {
       render([{ term: 'Status', value: 'aktiv', external: true }]);
       expect(root.querySelector('a, .lc-dl__external, lc-icon')).toBeNull();
@@ -178,13 +178,13 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
     });
   });
 
-  describe('AC-5: a straight separator under clickable non-total rows (backlog 068-n2)', () => {
+  describe('a straight separator under clickable non-total rows', () => {
     const sel = (sep: string) => `.lc-dl--rows.lc-dl--sep-${sep} .lc-dl__row.lc-dl__row--clickable:not(.lc-dl__row--total, :last-child)`;
 
     it('the row gives its border to a pseudo-element at the same place: 1 px, across the row', () => {
       expect(ruleBody(`${sel('line')},\n${sel('divider')}`)).toBe('border-bottom: 0; margin-bottom: 1px;');
       expect(ruleBody(`${sel('line')}::after,\n${sel('divider')}::after`)).toBe(
-        'content: ""; position: absolute; inset-inline: 0; bottom: -1px; border-bottom: 1px solid var(--color-divider); pointer-events: none;',
+        'content: ""; position: absolute; inset-inline: 0; bottom: -1px; border-bottom: 1px solid var(--lc-divider); pointer-events: none;',
       );
       // The divider's own rule: the last one with that selector (it also ends the shared list).
       const at = css.lastIndexOf(`\n${sel('divider')}::after {`);
@@ -195,7 +195,7 @@ describe('DescriptionListComponent — external links (3.49, request 069)', () =
       const at = css.indexOf(`\n${sel('line')},`);
       expect(at).toBeGreaterThan(css.indexOf('\n.lc-dl__row--total.lc-dl__row--clickable::after {'));
       expect(at).toBeLessThan(css.indexOf('\n.lc-dl--rows > .lc-dl__row {'));
-      expect(css).toMatch(/\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row \{\s*border-bottom: 1px solid var\(--color-divider\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row \{\s*border-bottom: 1px solid var\(--lc-divider\);\s*\}/);
     });
 
     it('reaches clickable rows that are neither a total nor the last', () => {

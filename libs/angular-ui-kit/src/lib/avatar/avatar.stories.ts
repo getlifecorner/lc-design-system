@@ -12,6 +12,7 @@ const meta: Meta<AvatarComponent> = {
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
+      table: { defaultValue: { summary: 'md' } },
       description: 'Controls the avatar dimensions from 24px (xs) to 64px (xl)',
     },
     status: {
@@ -39,7 +40,7 @@ const meta: Meta<AvatarComponent> = {
     ring: {
       control: 'boolean',
       description:
-        'A ring in the page colour around the avatar (3 px; 2 px for xs/sm) so stacked avatars stay apart. Colour: `--lc-avatar-ring-color` (default `--color-background`)',
+        'A ring in the page colour around the avatar (3 px; 2 px for xs/sm) so stacked avatars stay apart. Colour: `--lc-avatar-ring-color` (default `--lc-sheet`)',
       table: { defaultValue: { summary: 'false' } },
     },
     loading: {
@@ -53,7 +54,7 @@ const meta: Meta<AvatarComponent> = {
       control: 'inline-radio',
       options: ['initials', 'person'],
       description:
-        "Since 3.15: what shows without an image and without a `name`. `'initials'`: \"?\" (as before). `'person'`: a person glyph (60 % of the circle, `--color-neutral-700` on `--color-neutral-300`; 7.00:1 light, 6.10:1 dark), neutral whatever the `color`. A `name` still shows its initials; a failed image falls back to the person",
+        "Since 3.15: what shows without an image and without a `name`. `'initials'`: \"?\" (as before). `'person'`: a person glyph (60 % of the circle, `--lc-ink-2` on `--lc-hairline`), neutral whatever the `color`. A `name` still shows its initials; a failed image falls back to the person",
       table: { defaultValue: { summary: "'initials'" } },
     },
     shape: {
@@ -120,23 +121,23 @@ export const AllSizes: Story = {
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="text-align: center;">
           <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xs</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">xs</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Ben Ito" size="sm"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">sm</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">sm</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Clara Bennett" size="md"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">md</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">md</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Jonas Weber" size="lg"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">lg</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">lg</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Nora Castellan" size="xl"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xl</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">xl</div>
         </div>
       </div>`,
   }),
@@ -149,19 +150,19 @@ export const StatusVariants: Story = {
       <div style="display: flex; align-items: center; gap: 24px;">
         <div style="text-align: center;">
           <lc-avatar name="Online User" size="lg" status="online"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Online</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">Online</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Away User" size="lg" status="away"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Away</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">Away</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Busy User" size="lg" status="busy"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Busy</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">Busy</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar name="Offline User" size="lg" status="offline"></lc-avatar>
-          <div style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Offline</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">Offline</div>
         </div>
       </div>`,
   }),
@@ -176,28 +177,28 @@ export const TeamList: Story = {
           <lc-avatar name="Marlene Lindqvist" size="md" status="online"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Marlene Lindqvist</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary);">Product Manager</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2);">Product Manager</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Ben Ito" size="md" status="busy"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Ben Ito</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary);">Senior Engineer</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2);">Senior Engineer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Aylin Demir" size="md" status="away"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Aylin Demir</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary);">UX Designer</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2);">UX Designer</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px;">
           <lc-avatar name="Jonas Weber" size="md" status="offline"></lc-avatar>
           <div>
             <div style="font-weight: 500;">Jonas Weber</div>
-            <div style="font-size: 12px; color: var(--color-text-secondary);">QA Engineer</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2);">QA Engineer</div>
           </div>
         </div>
       </div>`,
@@ -209,10 +210,10 @@ export const AvatarStack: Story = {
   render: () => ({
     template: `
       <div style="display: flex;">
-        <lc-avatar name="User One" size="md" style="margin-left: 0; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="User Two" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="User Three" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
-        <lc-avatar name="+5" size="md" style="margin-left: -8px; border: 2px solid var(--color-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User One" size="md" style="margin-left: 0; border: 2px solid var(--lc-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User Two" size="md" style="margin-left: -8px; border: 2px solid var(--lc-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="User Three" size="md" style="margin-left: -8px; border: 2px solid var(--lc-surface); border-radius: 50%;"></lc-avatar>
+        <lc-avatar name="+5" size="md" style="margin-left: -8px; border: 2px solid var(--lc-surface); border-radius: 50%;"></lc-avatar>
       </div>`,
   }),
 };
@@ -248,23 +249,23 @@ export const ImageSizes: Story = {
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="text-align: center;">
           <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="xs"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xs</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">xs</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="sm"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">sm</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">sm</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="md"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">md</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">md</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="lg"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">lg</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">lg</div>
         </div>
         <div style="text-align: center;">
           <lc-avatar src="/sample/portrait.svg" alt="Clara Bennett" size="xl"></lc-avatar>
-          <div style="margin-top: 4px; font-size: 11px; color: var(--color-text-secondary);">xl</div>
+          <div style="margin-top: 4px; font-size: 11px; color: var(--lc-ink-2);">xl</div>
         </div>
       </div>`,
   }),
@@ -334,7 +335,7 @@ export const IdentityColours: Story = {
     docs: {
       description: {
         story:
-          'Row 1: the hooks on each avatar (`style="--lc-avatar-bg: …; --lc-avatar-color: …"`): `--color-secondary-fill` + `--color-on-secondary` (4.62:1), `--color-surface-selected` + `--color-on-surface-selected` (7.85:1 light, 8.14:1 dark). Row 2: the same pair on a wrapper, so every avatar inside takes it, also one with `color="member-3"` (the hooks win over a member colour). Row 3: no hooks, the defaults (neutral, member-1). The `person` fallback keeps its neutral disc. Pick a pair at 4.5:1 or more.',
+          'Row 1: the hooks on each avatar (`style="--lc-avatar-bg: …; --lc-avatar-color: …"`): `--lc-fill-neutral` + `--lc-on-fill`, `--lc-selected` + `--lc-on-selected`. Row 2: the same pair on a wrapper, so every avatar inside takes it, also one with `color="member-3"` (the hooks win over a member colour). Row 3: no hooks, the defaults (neutral, member-1). The `person` fallback keeps its neutral disc. Pick a pair at 4.5:1 or more.',
       },
     },
     controls: { include: [] },
@@ -343,10 +344,10 @@ export const IdentityColours: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-          <lc-avatar size="lg" name="Marlene Lindqvist" style="--lc-avatar-bg: var(--color-secondary-fill); --lc-avatar-color: var(--color-on-secondary);" />
-          <lc-avatar size="lg" name="Ben Ito" style="--lc-avatar-bg: var(--color-surface-selected); --lc-avatar-color: var(--color-on-surface-selected);" />
+          <lc-avatar size="lg" name="Marlene Lindqvist" style="--lc-avatar-bg: var(--lc-fill-neutral); --lc-avatar-color: var(--lc-on-fill);" />
+          <lc-avatar size="lg" name="Ben Ito" style="--lc-avatar-bg: var(--lc-selected); --lc-avatar-color: var(--lc-on-selected);" />
         </div>
-        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; --lc-avatar-bg: var(--color-surface-selected); --lc-avatar-color: var(--color-on-surface-selected);">
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; --lc-avatar-bg: var(--lc-selected); --lc-avatar-color: var(--lc-on-selected);">
           <lc-avatar size="lg" name="Aylin Demir" />
           <lc-avatar size="lg" name="Jonas Weber" color="member-3" />
           <lc-avatar size="lg" fallback="person" />
@@ -379,11 +380,11 @@ export const InitialsRule: Story = {
       })),
     },
     template: `
-      <ul style="display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--color-text-primary); font-size: 14px;">
+      <ul style="display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--lc-ink); font-size: 14px;">
         @for (row of rows; track $index) {
           <li style="display: flex; align-items: center; gap: 12px;">
             <lc-avatar size="md" [name]="row.name" [decorative]="true" />
-            <code style="color: var(--color-text-secondary);">"{{ row.name }}"</code> → <strong>{{ row.initials }}</strong>
+            <code style="color: var(--lc-ink-2);">"{{ row.name }}"</code> → <strong>{{ row.initials }}</strong>
           </li>
         }
       </ul>`,
@@ -477,7 +478,7 @@ export const StatusLabelsDe: Story = {
             <lc-avatar [name]="person.name" size="lg" [status]="person.status" [statusLabels]="labels"></lc-avatar>
             <div>
               <div style="font-weight: 500;">{{ person.name }}</div>
-              <div style="font-size: 12px; color: var(--color-text-secondary);">{{ person.role }}</div>
+              <div style="font-size: 12px; color: var(--lc-ink-2);">{{ person.role }}</div>
             </div>
           </div>
         }
@@ -507,7 +508,7 @@ export const StatusSizes: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(4, minmax(64px, max-content)); gap: 16px 24px; align-items: center; justify-items: center;">
         @for (status of statuses; track status) {
-          <div style="font-size: 12px; color: var(--color-text-secondary);">{{ headers[status] }}</div>
+          <div style="font-size: 12px; color: var(--lc-ink-2);">{{ headers[status] }}</div>
         }
         @for (size of sizes; track size) {
           @for (status of statuses; track status) {
@@ -518,7 +519,7 @@ export const StatusSizes: Story = {
           <lc-avatar size="lg" shape="square" [name]="names[status]" [status]="status"></lc-avatar>
         }
         @for (status of statuses; track status) {
-          <lc-avatar size="lg" style="--lc-avatar-bg: var(--color-member-3); --lc-avatar-color: var(--color-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
+          <lc-avatar size="lg" style="--lc-avatar-bg: var(--lc-member-3); --lc-avatar-color: var(--lc-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
         }
         @for (status of statuses; track status) {
           <lc-avatar size="lg" src="/sample/portrait.svg" alt="Clara Bennett" [name]="names[status]" [status]="status"></lc-avatar>

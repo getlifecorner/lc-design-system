@@ -15,7 +15,7 @@
     [class.input-md]="size() === 'md'"
     [class.input-lg]="size() === 'lg'"
     [class.input-invalid]="hasError"
-    [class.input-disabled]="isDisabled"
+    [class.input-disabled]="disabled()"
     [class.input-readonly]="readonly()"
     [class.input-readonly-wrap]="wrapsReadonlyValue()"
   >
@@ -47,9 +47,9 @@
       #inputRef
       [id]="inputId"
       [type]="type()"
-      [value]="value() ?? ''"
+      [value]="text()"
       [placeholder]="placeholder()"
-      [disabled]="isDisabled"
+      [disabled]="disabled()"
       [readonly]="readonly()"
       [required]="required()"
       [hidden]="wrapsReadonlyValue()"
@@ -59,6 +59,7 @@
       [attr.autocapitalize]="autocapitalize() ?? null"
       [attr.spellcheck]="spellcheck() === undefined ? null : spellcheck() ? 'true' : 'false'"
       [attr.enterkeyhint]="enterkeyhint() ?? null"
+      [attr.inputmode]="inputmode() ?? null"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-required]="required() || undefined"
       [attr.aria-invalid]="hasError || undefined"

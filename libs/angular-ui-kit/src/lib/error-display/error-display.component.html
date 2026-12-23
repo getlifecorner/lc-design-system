@@ -1,6 +1,6 @@
 @if (visible() && errorMessage()) {
   <lc-alert
-    [variant]="alertVariant()"
+    [tone]="tone()"
     [title]="errorTitle()"
     [message]="errorMessage()"
     [dismissible]="dismissible()"

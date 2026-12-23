@@ -1,27 +1,23 @@
-@use '../../styles/tokens/colors' as *;
-@use '../../styles/tokens/spacing' as *;
-@use '../../styles/tokens/typography' as *;
-@use '../../styles/tokens/border-radius' as *;
-@use '../../styles/tokens/elevation' as *;
+@use '../../styles/tones';
 
-// A standalone toast is a block card of at most 400 px (3.19.1, request 025).
+// A standalone toast is a block card of at most 400 px.
 // `:host` never applied here: the component uses `ViewEncapsulation.None`.
 // Toasts inside `lc-toast-outlet` are excluded: the outlet sizes its stack.
 lc-toast:not(lc-toast-outlet lc-toast) {
   display: block;
   width: 100%;
   max-width: 400px;
-  margin-bottom: var(--spacing-2);
+  margin-bottom: var(--lc-space-2);
 }
 
 .lc-toast {
   // Since 4.0 a card with a hairline; the tone is in the icon's box, not in a
   // stripe on the left.
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-lg);
-  background-color: var(--color-surface);
-  box-shadow: var(--lc-shadow-float, var(--elevation-3));
-  color: var(--color-text-primary);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-surface);
+  box-shadow: var(--lc-shadow-float);
+  color: var(--lc-ink);
   animation: slideIn 0.15s ease-out;
   pointer-events: auto;
 }
@@ -29,7 +25,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 .lc-toast__container {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--lc-space-3);
   padding: 0.75rem 0.875rem;
 }
 
@@ -39,7 +35,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
   background-color: var(--_tone);
   color: var(--lc-on-tone);
 }
@@ -47,8 +43,8 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 .lc-toast__message {
   flex: 1;
   min-width: 0;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-normal);
   overflow-wrap: break-word;
   // Long compounds break at a syllable with a hyphen (needs `lang`), as in
   // lc-alert. The limit keeps short English words on one line.
@@ -56,7 +52,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   hyphenate-limit-chars: 12 4 3;
 }
 
-// Close and action are 44 px tap targets (3.19, request 024). Negative
+// Close and action are 44 px tap targets. Negative
 // margins keep the toast, the message and the icon where they were; the
 // rings sit inside the boxes, so they never touch the toast border.
 .lc-toast__action {
@@ -64,22 +60,22 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--size-min-touch-width, 2.75rem);
-  min-height: var(--size-min-touch-height, 2.75rem);
+  min-width: var(--lc-touch);
+  min-height: var(--lc-touch);
   // Centred on the old box (one line plus its 4 px paddings).
-  margin-block: min(0px, calc((1lh + 2 * var(--spacing-1) - var(--size-min-touch-height, 2.75rem)) / 2));
+  margin-block: min(0px, calc((1lh + 2 * var(--lc-space-1) - var(--lc-touch)) / 2));
   background: transparent;
-  color: var(--color-link);
+  color: var(--lc-mark);
   border: none;
   cursor: pointer;
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-sm);
+  padding: var(--lc-space-1) var(--lc-space-2);
+  border-radius: var(--lc-radius-badge);
+  font-size: var(--lc-font-size-sm);
   font-weight: 640;
   transition: background-color 0.15s ease-in-out;
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
@@ -90,25 +86,25 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 
 .lc-toast__close {
   flex-shrink: 0;
-  width: var(--size-min-touch-width, 2.75rem);
-  height: var(--size-min-touch-height, 2.75rem);
+  width: var(--lc-touch);
+  height: var(--lc-touch);
   background: transparent;
-  // The × and its currentColor focus ring (3.19.2, request 026). Without a
+  // The × and its currentColor focus ring. Without a
   // colour the button took the UA's black buttontext: 1.47 / 1.22:1 in dark.
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   border: none;
   cursor: pointer;
   padding: 0;
   // The 20 px icon keeps its slot in the row.
-  margin: calc((20px - var(--size-min-touch-height, 2.75rem)) / 2);
-  border-radius: var(--border-radius-sm);
+  margin: calc((20px - var(--lc-touch)) / 2);
+  border-radius: var(--lc-radius-badge);
   transition: background-color 0.15s ease-in-out;
   display: flex;
   align-items: center;
   justify-content: center;
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
@@ -118,11 +114,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 }
 
 // The tone of the icon's box
-@each $variant in success, error, warning, info {
-  .lc-toast--#{$variant} {
-    --_tone: var(--color-#{$variant});
-  }
-}
+@include tones.each('.lc-toast', success warning danger info);
 
 // Animations
 @keyframes slideIn {

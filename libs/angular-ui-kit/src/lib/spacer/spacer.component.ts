@@ -29,6 +29,11 @@ export type SpacerSize = 'auto' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   },
 })
 export class SpacerComponent {
+  /**
+   * `auto` grows to fill the free space of a flex parent; `xs` … `xl` are fixed
+   * spaces from the density scale (`--lc-gap-*`, `md` is `--lc-gap`).
+   * @default 'auto'
+   */
   readonly size = input<SpacerSize>('auto');
 
   readonly classes = computed(() => {

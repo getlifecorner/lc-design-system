@@ -1,60 +1,65 @@
-<div [class]="accordionClasses()">
-  <!-- The heading wrapper gives the disclosure button a heading level (WAI-ARIA accordion pattern). -->
-  <div class="lc-accordion__heading" role="heading" [attr.aria-level]="headingLevel()">
-    <button
-      class="lc-accordion__header"
-      type="button"
-      [id]="headerId"
-      [attr.aria-expanded]="expanded()"
-      [attr.aria-controls]="panelId"
-      [attr.aria-label]="headerAriaLabel()"
-      [attr.aria-labelledby]="headerLabelledBy()"
-      [attr.aria-disabled]="disabled()"
-      [disabled]="disabled()"
-      (click)="toggle()"
-      (keydown)="onKeydown($event)"
-    >
-      @if (headerTemplate(); as header) {
-        <!-- The label starts the name and the template's text follows it, so
-             the name contains what is shown (WCAG 2.5.3). -->
-        @if (richHeaderLabel()) {
-          <span hidden [id]="headerId + '-label'">{{ richHeaderLabel() }},</span>
-        }
-        <span class="lc-accordion__header-content" [attr.id]="richHeaderLabel() ? headerId + '-content' : null">
-          <ng-container *ngTemplateOutlet="header.template"></ng-container>
-        </span>
-      } @else {
-        <span class="lc-accordion__title">{{ title() }}</span>
-      }
-      <lc-icon
-        class="lc-accordion__icon"
-        name="chevron-down"
-        size="sm"
-        [decorative]="true"
-      ></lc-icon>
-    </button>
-  </div>
-
-  <!--
-    A collapsed panel is `inert`: its eagerly projected body stays in the DOM
-    (for the height animation) but is neither focusable nor exposed to AT.
-  -->
-  <div
-    class="lc-accordion__panel"
-    [id]="panelId"
-    role="region"
-    [attr.aria-labelledby]="headerLabelledBy() ?? headerId"
-    [attr.aria-hidden]="!expanded()"
-    [attr.inert]="expanded() ? null : ''"
+<!-- Native details/summary: it opens and closes without JavaScript, the closed
+     body is out of the tab order, and the browser's page search opens it. -->
+<details
+  [class]="accordionClasses()"
+  [attr.name]="group()?.exclusiveName()"
+  [attr.open]="openAttribute()"
+  (toggle)="onToggle($event)"
+>
+  <summary
+    class="lc-accordion__header"
+    [id]="headerId"
+    [attr.aria-label]="headerAriaLabel()"
+    [attr.aria-labelledby]="headerLabelledBy()"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.tabindex]="disabled() ? -1 : null"
+    (click)="onHeaderClick($event)"
   >
-    <div class="lc-accordion__body">
-      @if (contentTemplate(); as content) {
-        @if (shouldRenderBody()) {
-          <ng-container *ngTemplateOutlet="content.template"></ng-container>
-        }
-      } @else {
-        <ng-content></ng-content>
+    <!-- The label starts the name and the template's text follows it, so the
+         name contains what is shown (WCAG 2.5.3). -->
+    @if (richHeaderLabel()) {
+      <span hidden [id]="headerId + '-label'">{{ richHeaderLabel() }},</span>
+    }
+    @switch (headingLevel()) {
+      @case (1) {
+        <h1 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h1>
       }
-    </div>
+      @case (2) {
+        <h2 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h2>
+      }
+      @case (4) {
+        <h4 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h4>
+      }
+      @case (5) {
+        <h5 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h5>
+      }
+      @case (6) {
+        <h6 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h6>
+      }
+      @default {
+        <h3 class="lc-accordion__heading"><ng-container [ngTemplateOutlet]="heading" /></h3>
+      }
+    }
+    <lc-icon class="lc-accordion__icon" name="chevron-down" size="sm" [decorative]="true" />
+  </summary>
+
+  <div class="lc-accordion__body">
+    @if (contentTemplate(); as content) {
+      @if (shouldRenderBody()) {
+        <ng-container [ngTemplateOutlet]="content.template" />
+      }
+    } @else {
+      <ng-content />
+    }
   </div>
-</div>
+</details>
+
+<ng-template #heading>
+  @if (headerTemplate(); as header) {
+    <span class="lc-accordion__header-content" [attr.id]="richHeaderLabel() ? headerId + '-content' : null">
+      <ng-container [ngTemplateOutlet]="header.template" />
+    </span>
+  } @else {
+    <span class="lc-accordion__title">{{ title() }}</span>
+  }
+</ng-template>

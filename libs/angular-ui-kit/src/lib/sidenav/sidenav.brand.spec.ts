@@ -36,19 +36,6 @@ function ruleOf(css: string, selector: string): string {
   return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
 }
 
-/** WCAG contrast of two #rrggbb colours. */
-function contrast(a: string, b: string): number {
-  const lum = (hex: string) => {
-    const [r, g, bl] = [1, 3, 5].map((i) => {
-      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 /** Request 019 (G2): the text brand, the collapse button and the theme-hook fix. */
 describe('SidenavComponent text brand (019)', () => {
   let fixture: ComponentFixture<SidenavComponent>;
@@ -73,7 +60,7 @@ describe('SidenavComponent text brand (019)', () => {
   });
 
   describe('AC-9: the default renders as before', () => {
-    it('renders no brand, no collapse row and no theme class on the host by default', () => {
+    it('renders no brand, no collapse row and no theme class (only the frame) on the host by default', () => {
       render(docked);
       const aside = el.querySelector('aside') as HTMLElement;
       // 3.47 (067 design §3, AC-S1): + the `[sidenav-top]` slot's wrapper,
@@ -89,7 +76,8 @@ describe('SidenavComponent text brand (019)', () => {
       expect(aside.querySelector('.lc-sidenav__top')?.childNodes).toHaveLength(0);
       expect(aside.querySelector('.lc-sidenav__bottom')?.childNodes).toHaveLength(0);
       expect(el.querySelector('.lc-sidenav__brand, .lc-sidenav__logo, .lc-sidenav__collapse-row')).toBeNull();
-      expect([...el.classList].sort()).toEqual(['lc-sidenav-container', 'lc-sidenav-container--docked', 'lc-sidenav-container--open']);
+      // `theme="auto"` takes the frame's roles on the host (lc-frame), and nothing else.
+      expect([...el.classList].sort()).toEqual(['lc-frame', 'lc-sidenav-container', 'lc-sidenav-container--docked', 'lc-sidenav-container--open']);
     });
 
     it('keeps the image logo block with showLogo, and brandIcon alone renders nothing', () => {
@@ -101,7 +89,7 @@ describe('SidenavComponent text brand (019)', () => {
 
   describe('AC-10: one link, decorative tile, the name as text', () => {
     it('renders a router link to "/" with the tile aria-hidden and the name as its text', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', brandIcon: 'presentation-chart-line' });
+      render({ ...docked, brandName: 'Farnholm', brandIcon: 'presentation-chart-line' });
       const block = el.querySelector('.lc-sidenav__logo.lc-sidenav__logo--brand.lc-sidenav__logo--size-md') as HTMLElement;
       expect(block).not.toBeNull();
       const links = block.querySelectorAll('a');
@@ -111,13 +99,13 @@ describe('SidenavComponent text brand (019)', () => {
       expect(link.classList).toContain('lc-sidenav__brand');
       expect(link.getAttribute('href')).toBe('/');
       expect(link.hasAttribute('aria-label')).toBe(false);
-      expect(link.textContent?.trim()).toBe('Finance Intelligence');
+      expect(link.textContent?.trim()).toBe('Farnholm');
       const tile = link.querySelector('.lc-sidenav__brand-tile') as HTMLElement;
       expect(tile.getAttribute('aria-hidden')).toBe('true');
       const icon = fixture.debugElement.query(By.css('.lc-sidenav__brand-tile lc-icon')).injector.get(IconComponent);
       expect(icon.name()).toBe('presentation-chart-line');
       expect(icon.decorative()).toBe(true);
-      expect(link.querySelector('.lc-sidenav__brand-name')?.textContent).toBe('Finance Intelligence');
+      expect(link.querySelector('.lc-sidenav__brand-name')?.textContent).toBe('Farnholm');
       // The brand sits before the navigation landmark; 3.47 (067 AC-S1): only
       // the empty `[sidenav-top]` wrapper between them.
       expect(block.nextElementSibling?.className).toBe('lc-sidenav__top');
@@ -126,10 +114,10 @@ describe('SidenavComponent text brand (019)', () => {
     });
 
     it('uses a plain href with brandHref and brandAriaLabel as the accessible name', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', brandHref: '/de/', brandAriaLabel: 'Finance Intelligence – Startseite' });
+      render({ ...docked, brandName: 'Farnholm', brandHref: '/de/', brandAriaLabel: 'Farnholm – Startseite' });
       const link = el.querySelector('.lc-sidenav__brand') as HTMLAnchorElement;
       expect(link.getAttribute('href')).toBe('/de/');
-      expect(link.getAttribute('aria-label')).toBe('Finance Intelligence – Startseite');
+      expect(link.getAttribute('aria-label')).toBe('Farnholm – Startseite');
     });
 
     it('shows the first letter, upper-cased, without brandIcon', () => {
@@ -139,10 +127,10 @@ describe('SidenavComponent text brand (019)', () => {
     });
 
     it('sits on the logo block, at least 44 px high, its height following logoSize', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', logoSize: 'lg' });
+      render({ ...docked, brandName: 'Farnholm', logoSize: 'lg' });
       expect(el.querySelector('.lc-sidenav__logo--brand')?.classList).toContain('lc-sidenav__logo--size-lg');
       const css = compile(resolve(__dirname, 'sidenav.component.scss')).css;
-      expect(ruleOf(css, '.lc-sidenav__brand')).toContain('min-height: var(--size-min-touch-height, 2.75rem)');
+      expect(ruleOf(css, '.lc-sidenav__brand')).toContain('min-height: var(--lc-touch)');
       // 3.47 (067 AC-S10): 64 px is now the fallback of `--lc-sidenav-brand-height`.
       expect(ruleOf(css, '.lc-sidenav__logo--size-md')).toContain('min-height: var(--lc-sidenav-brand-height, 64px)');
     });
@@ -150,21 +138,21 @@ describe('SidenavComponent text brand (019)', () => {
 
   describe('AC-12: the rail and the collapse button', () => {
     it('keeps the link and hides only the name visually when collapsed', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', collapsed: true });
+      render({ ...docked, brandName: 'Farnholm', collapsed: true });
       const link = el.querySelector('.lc-sidenav__brand') as HTMLAnchorElement;
       expect(link.tagName).toBe('A');
       expect(link.getAttribute('href')).toBe('/');
-      expect(link.getAttribute('data-tooltip')).toBe('Finance Intelligence');
+      expect(link.getAttribute('data-tooltip')).toBe('Farnholm');
       expect(link.hasAttribute('title')).toBe(false);
       const name = link.querySelector('.lc-sidenav__brand-name') as HTMLElement;
       expect(name.classList).toContain('lc-sidenav__sr-only');
-      expect(name.textContent).toBe('Finance Intelligence');
+      expect(name.textContent).toBe('Farnholm');
       render({ collapsed: false });
       expect(name.classList).not.toContain('lc-sidenav__sr-only');
     });
 
     it('renders the collapse button last in the rail, only with showCollapseToggle and only docked', () => {
-      render({ ...docked, brandName: 'Finance Intelligence' });
+      render({ ...docked, brandName: 'Farnholm' });
       expect(el.querySelector('.lc-sidenav__collapse-row')).toBeNull();
       render({ showCollapseToggle: true });
       const aside = el.querySelector('aside') as HTMLElement;
@@ -175,7 +163,7 @@ describe('SidenavComponent text brand (019)', () => {
     });
 
     it('toggles the rail, switches its label and chevron and keeps the same button (focus stays)', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', showCollapseToggle: true });
+      render({ ...docked, brandName: 'Farnholm', showCollapseToggle: true });
       const button = el.querySelector('.lc-sidenav__collapse-toggle') as HTMLButtonElement;
       const chevron = () => fixture.debugElement.query(By.css('.lc-sidenav__collapse-toggle lc-icon')).injector.get(IconComponent);
       expect(button.getAttribute('type')).toBe('button');
@@ -210,7 +198,7 @@ describe('SidenavComponent text brand (019)', () => {
     });
 
     it('the brand never toggles the rail', () => {
-      render({ ...docked, brandName: 'Finance Intelligence', showCollapseToggle: true });
+      render({ ...docked, brandName: 'Farnholm', showCollapseToggle: true });
       (el.querySelector('.lc-sidenav__brand') as HTMLElement).click();
       expect(fixture.componentInstance.collapsed()).toBe(false);
     });
@@ -241,54 +229,48 @@ describe('SidenavComponent text brand (019)', () => {
 
     it('fills the tile through the documented hooks with theme-stable defaults', () => {
       const tile = ruleOf(css, '.lc-sidenav__brand-tile');
-      expect(tile).toContain('background-color: var(--lc-sidenav-brand-tile-bg, var(--color-primary-fill))');
-      expect(tile).toContain('color: var(--lc-sidenav-brand-tile-fg, var(--color-on-primary))');
+      expect(tile).toContain('background-color: var(--lc-sidenav-brand-tile-bg, var(--lc-fill))');
+      expect(tile).toContain('color: var(--lc-sidenav-brand-tile-fg, var(--lc-on-fill))');
       expect(tile).toContain('width: 32px');
-      // 020: hooks are no longer declared on `:host`, so ancestor values reach
+      // The hooks are read, never declared on `:host`, so ancestor values reach
       // the rail; the read falls back to the theme's private variable.
       expect(ruleOf(css, '.lc-sidenav__brand')).toContain('color: var(--lc-sidenav-fg-active, var(--_lc-sidenav-t-fg-active))');
-      // 3.47 (067 AC-S8): the ring reads `--lc-sidenav-focus-ring` first; the
-      // fallback is the 3.46 value unchanged.
       expect(css).toMatch(
-        /\n\.lc-sidenav__brand:focus-visible \{\s*outline: 2px solid var\(--lc-sidenav-focus-ring, var\(--_lc-sidenav-t-accent, var\(--color-primary-500\)\)\);\s*outline-offset: 2px;/,
+        /\n\.lc-sidenav__brand:focus-visible \{\s*outline: 2px solid var\(--lc-sidenav-focus-ring, var\(--lc-focus\)\);\s*outline-offset: 2px;/,
       );
     });
 
-    it('draws the active bar through --lc-sidenav-active-indicator (default: the theme accent, then primary-500)', () => {
-      expect(css).toContain(
-        'box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, var(--_lc-sidenav-t-accent, var(--color-primary-500)))',
-      );
-      expect(css).not.toMatch(/box-shadow: inset 2px 0 0 var\(--color-primary-500\)/);
+    // 4.0: the current entry is a tinted field in heavier type with no bar; the
+    // bar appears only where `--lc-sidenav-active-indicator` is set. The rail's
+    // current item uses the same marking.
+    it('draws the active bar only through --lc-sidenav-active-indicator (none by default)', () => {
+      expect(css).toContain('box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent)');
+      expect(css).not.toMatch(/box-shadow: inset 2px 0 0 var\(--lc-mark\)/);
     });
 
     // Review r1 (F1): a `theme="light"` rail on a dark page kept the page's
-    // #84c7d4 ring (1.89:1 on #fff) and bar (1.76:1 on #f0f8fa).
-    it('reads the theme accent in every focus ring of the rail', () => {
+    // ring. Every ring reads the public focus hook first, then the role.
+    it('reads the public focus ring hook first in every focus ring of the rail', () => {
       const outlines = css.match(/outline: 2px solid [^;]+;/g) ?? [];
-      // 3.45 (065, AC-39): +1, the foldable section's button, on the same accent.
+      // 3.45 (065, AC-39): the foldable section's button is one of them.
       expect(outlines).toHaveLength(9);
-      // 3.47 (067 AC-S8): every ring reads the public `--lc-sidenav-focus-ring`
-      // first, then the same theme accent as before.
       for (const o of outlines) {
-        expect(o).toMatch(/^outline: 2px solid var\(--lc-sidenav-focus-ring, var\(--_lc-sidenav-t-accent, var\(--color-primary-500[,)]/);
+        expect(o).toMatch(/^outline: 2px solid var\(--lc-sidenav-focus-ring, var\(--lc-focus\)\);/);
       }
     });
 
-    it('gives only the light theme an accent, at least 3:1 on its rail and its current item', () => {
-      const light = ruleOf(css, ':host(.lc-sidenav-container--light)');
-      expect(light).toContain('--_lc-sidenav-t-accent: #208497');
-      expect(light).toContain('--_lc-sidenav-t-bg: #ffffff');
-      expect(light).toContain('--_lc-sidenav-t-active-bg: #f0f8fa');
-      expect(ruleOf(css, ':host(.lc-sidenav-container--dark)')).not.toContain('--_lc-sidenav-t-accent');
-      expect(contrast('#208497', '#ffffff')).toBeCloseTo(4.37, 2);
-      expect(contrast('#208497', '#f0f8fa')).toBeCloseTo(4.06, 2);
-      expect(Math.min(contrast('#208497', '#ffffff'), contrast('#208497', '#f0f8fa'))).toBeGreaterThanOrEqual(3);
+    // 4.0: the themes set only the rail's ground; ink, hairline and the current
+    // item come from the roles, which hold their contrast (role-contrast.spec.ts).
+    it('gives the light and the dark theme their own ground, and no other colour', () => {
+      expect(ruleOf(css, ':host(.lc-theme-light)')).toContain('--_lc-sidenav-t-bg: var(--lc-surface);');
+      expect(ruleOf(css, ':host(.lc-theme-dark)')).toContain('--_lc-sidenav-t-bg: var(--lc-ground-0);');
+      expect(ruleOf(css, ':host(.lc-theme-dark)')).not.toContain('--_lc-sidenav-t-fg');
     });
 
     it('outlines the tile and the current item in forced colours', () => {
       const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
       expect(forced).toMatch(/\.lc-sidenav__brand-tile \{\s*border: 1px solid CanvasText;\s*color: CanvasText;/);
-      expect(forced).toMatch(/\.lc-sidenav__nav-item\[aria-current=page\]:not\(:focus-visible\) \{\s*outline: 1px solid Highlight;/);
+      expect(forced).toMatch(/\.lc-sidenav__nav-item\[aria-current=['"]?page['"]?\]:not\(:focus-visible\) \{\s*outline: 1px solid Highlight;/);
     });
 
     it('keeps the brand name to two lines that wrap long words (AC-14)', () => {
@@ -304,24 +286,17 @@ describe('SidenavComponent text brand (019)', () => {
 
     it('binds the theme as a host class', () => {
       render({ ...docked, theme: 'dark' });
-      expect(el.classList).toContain('lc-sidenav-container--dark');
+      expect(el.classList).toContain('lc-theme-dark');
       expect(el.querySelector('aside')?.classList).toContain('lc-sidenav--dark');
       render({ theme: 'light' });
-      expect(el.classList).toContain('lc-sidenav-container--light');
-      expect(el.classList).not.toContain('lc-sidenav-container--dark');
+      expect(el.classList).toContain('lc-theme-light');
+      expect(el.classList).not.toContain('lc-theme-dark');
     });
 
-    it('sets only private variables for the theme, which each public hook reads first', () => {
-      const dark = ruleOf(css, ':host(.lc-sidenav-container--dark)');
-      expect(dark).toContain('--_lc-sidenav-t-bg: #070e15');
-      expect(dark).not.toMatch(/\s--lc-sidenav-/);
-      expect(ruleOf(css, ':host(.lc-sidenav-container--light)')).toContain('--_lc-sidenav-t-bg: #ffffff');
-      // 020: hooks are no longer declared on `:host`, so ancestor values reach
-      // the rail. The host holds each hook's auto default as the private
-      // variable, which every read of the hook falls back to.
+    it('sets only private variables on the host, which each public hook reads first', () => {
       const host = ruleOf(css, ':host');
       for (const hook of ['bg', 'fg', 'fg-active', 'border', 'hover-bg', 'section-fg', 'active-bg', 'active-fg', 'active-icon']) {
-        expect(host).toContain(`--_lc-sidenav-t-${hook}: var(--color-`);
+        expect(host).toContain(`--_lc-sidenav-t-${hook}: var(--`);
         expect(host).not.toContain(`--lc-sidenav-${hook}:`);
         expect(css).toContain(`var(--lc-sidenav-${hook}, var(--_lc-sidenav-t-${hook}`);
       }
@@ -333,7 +308,7 @@ describe('SidenavComponent text brand (019)', () => {
       const placeholder = TestBed.createComponent(SidenavPlaceholderComponent);
       placeholder.componentRef.setInput('theme', 'dark');
       placeholder.detectChanges();
-      expect((placeholder.nativeElement as HTMLElement).classList).toContain('lc-sidenav-container--dark');
+      expect((placeholder.nativeElement as HTMLElement).classList).toContain('lc-theme-dark');
     });
   });
 });

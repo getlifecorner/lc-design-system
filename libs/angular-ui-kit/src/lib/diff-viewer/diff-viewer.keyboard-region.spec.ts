@@ -194,18 +194,19 @@ describe('lc-diff-viewer keyboard regions (3.53, X-7)', () => {
       for (const s of ['.lc-diff__body', '.lc-diff__pane']) expect(rule(s)).not.toMatch(/outline|radius|isolation|z-index/);
     });
 
-    it('the ring follows the root corners: 0 0 7 7 inline, 0 0 0 7 / 0 0 7 0 side by side, logical for RTL', () => {
+    it('the ring follows the root corners (control radius less the 1 px edge): inline and side by side, logical for RTL', () => {
       // The first `.lc-diff__body:focus-visible` rule is the ring (focus-ring mixin); the corners follow it.
+      const inner = 'calc(var(--lc-radius-control) - 1px)';
       const corners = css.slice(css.lastIndexOf('\n.lc-diff__body:focus-visible {'));
-      expect(corners.slice(0, corners.indexOf('}'))).toMatch(/\{\s*border-end-start-radius: 7px;\s*border-end-end-radius: 7px;\s*$/);
-      expect(rule('.lc-diff__pane--left:focus-visible')).toMatch(/^\s*\.lc-diff__pane--left:focus-visible \{\s*border-end-start-radius: 7px;\s*$/);
-      expect(rule('.lc-diff__pane--right:focus-visible')).toMatch(/^\s*\.lc-diff__pane--right:focus-visible \{\s*border-end-end-radius: 7px;\s*$/);
+      expect(corners.slice(0, corners.indexOf('}'))).toMatch(new RegExp(`\\{\\s*border-end-start-radius: ${inner.replace(/[()]/g, '\\$&')};\\s*border-end-end-radius: ${inner.replace(/[()]/g, '\\$&')};\\s*$`));
+      expect(rule('.lc-diff__pane--left:focus-visible')).toMatch(/^\s*\.lc-diff__pane--left:focus-visible \{\s*border-end-start-radius: calc/);
+      expect(rule('.lc-diff__pane--right:focus-visible')).toMatch(/^\s*\.lc-diff__pane--right:focus-visible \{\s*border-end-end-radius: calc/);
       expect(css).not.toMatch(/border-(bottom|top)-(left|right)-radius/);
     });
 
-    it('the root still clips at 8 px and its colour pins are untouched', () => {
-      expect(rule('.lc-diff')).toMatch(/border-radius: 8px;[\s\S]*overflow: hidden;/);
-      expect(rule('.lc-diff__line--added')).toMatch(/background: var\(--color-success-subtle\);/);
+    it('the root clips at the control radius and its colour pins are untouched', () => {
+      expect(rule('.lc-diff')).toMatch(/border-radius: var\(--lc-radius-control\);[\s\S]*overflow: hidden;/);
+      expect(rule('.lc-diff__line--added')).toMatch(/background: var\(--lc-tone-success-soft\);/);
     });
   });
 });

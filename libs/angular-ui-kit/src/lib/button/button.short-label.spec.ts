@@ -80,7 +80,7 @@ describe('lc-button / a[lcButton] shortLabel (3.56, G-OP17)', () => {
       const short = b.querySelector('.btn__label-short') as HTMLElement;
       expect(short.textContent).toBe('Warteliste');
       expect(short.getAttribute('aria-hidden')).toBe('true');
-      expect(b.className).toBe('btn btn-primary btn-lg');
+      expect([...b.classList].sort()).toEqual(['btn', 'btn-lg', 'btn-primary']);
     });
 
     it('a[lcButton]: the same two spans; classes and native attributes unchanged', () => {
@@ -126,10 +126,10 @@ describe('lc-button / a[lcButton] shortLabel (3.56, G-OP17)', () => {
       // size classes' side padding (pinned in `styles/density.large-text.spec.ts`).
       // 3.64 (request 089, AC-7): + the `hitArea="touch"` query (1023.98 px), appended
       // last, which holds only `.btn.btn-hit-touch` (pinned in `button.hit-area.spec.ts`).
-      expect(css.match(/@media \([^)]*width/g)).toEqual(['@media (max-width', '@media (max-width', '@media (max-width', '@media (max-width']);
+      // Four size mixins (xs to lg) each add a 480.98 px query for the side padding, then
+      // the `fullWidth="mobile"` query, the 767.98 px swap and the 1023.98 px hit area.
       expect(css.match(/@media \(max-width: [\d.]+px\)/g)).toEqual([
-        '@media (max-width: 480.98px)',
-        '@media (max-width: 480.98px)',
+        ...Array<string>(5).fill('@media (max-width: 480.98px)'),
         '@media (max-width: 767.98px)',
         '@media (max-width: 1023.98px)',
       ]);
@@ -233,7 +233,7 @@ describe('default rendering without shortLabel (AC-4, D-3)', () => {
     const host = el.querySelector('lc-button') as HTMLElement;
     const a = el.querySelector('a') as HTMLElement;
     expect(html(host)).toBe(
-      '<lc-button variant="ghost" size="lg"><button type="button" aria-disabled="false" aria-busy="false" class="btn btn-ghost btn-lg">' +
+      '<lc-button variant="ghost" size="lg"><button class="btn btn-ghost btn-lg" type="button" aria-disabled="false" aria-busy="false">' +
         '<span slot="icon-before">*</span> Weiter <span slot="icon-after">&gt;</span></button></lc-button>',
     );
     expect(html(a)).toBe('<a lcbutton="" href="/en/" hreflang="en" class="btn btn-md btn-primary">English</a>');

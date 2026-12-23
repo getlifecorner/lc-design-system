@@ -8,30 +8,37 @@
   class="lc-drp__field"
   cdkOverlayOrigin
   #fieldOrigin="cdkOverlayOrigin"
-  [class.lc-drp__field--disabled]="isDisabled()"
+  [class.lc-drp__field--disabled]="disabled()"
+  [class.lc-drp__field--error]="formError().shown"
 >
   <button
     #triggerEl
     type="button"
     class="lc-drp__trigger"
     [id]="triggerId"
-    [class.lc-drp__trigger--disabled]="isDisabled()"
-    [disabled]="isDisabled()"
+    [class.lc-drp__trigger--disabled]="disabled()"
+    [disabled]="disabled()"
     aria-haspopup="dialog"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-controls]="isOpen() ? panelId : null"
     [attr.aria-labelledby]="label() ? labelId + ' ' + valueId : null"
+    [attr.aria-invalid]="formError().shown ? true : null"
+    [attr.aria-describedby]="formError().message ? errorId : null"
     (click)="toggle()"
+    (blur)="onFieldBlur($event)"
   >
     <lc-icon class="lc-drp__icon" name="calendar" size="sm" [decorative]="true" />
     <span class="lc-drp__value" [id]="valueId" [class.lc-drp__value--placeholder]="!displayValue()">
       {{ displayValue() || placeholder() }}
     </span>
   </button>
-  @if (displayValue() && !isDisabled()) {
-    <button type="button" class="lc-drp__clear" (click)="clearRange($event)" [attr.aria-label]="clearAriaLabel()">×</button>
+  @if (displayValue() && !disabled()) {
+    <button type="button" class="lc-drp__clear" (click)="clearRange($event)" (blur)="onFieldBlur($event)" [attr.aria-label]="clearAriaLabel()">×</button>
   }
 </div>
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+}
 
 <!-- Since 3.65 the panel opens in the overlay layer, as lc-datepicker's: no dialog
      body, drawer or scroll box cuts it. -->
@@ -52,7 +59,6 @@
   <div
     #panelEl
     class="lc-drp__dropdown"
-    [class.lc-panel-on-band]="panelOnBand()"
     role="dialog"
     tabindex="-1"
     cdkTrapFocus

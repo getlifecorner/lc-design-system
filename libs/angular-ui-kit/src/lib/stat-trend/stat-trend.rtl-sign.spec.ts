@@ -4,17 +4,17 @@ import { compile } from 'sass';
 import { StatTrendComponent } from './stat-trend.component';
 
 /**
- * 3.53 (request 074, backlog 073-n1, AC-9, review r1 F-1): in RTL the change
+ * 3.53: in RTL the change
  * pill lays out left to right (`direction` inherits into the anonymous flex
  * item that holds the text, in every engine), so "+12.5%" keeps the sign in
  * front; `order: 1` puts the icon back at the RTL start. CSS only, RTL only:
  * the DOM and the text are unchanged. The visual order is measured in the
  * browser (build.md).
  */
-describe('lc-stat-trend change sign in RTL (3.53, request 074)', () => {
+describe('lc-stat-trend change sign in RTL (3.53)', () => {
   const css = compile(resolve(__dirname, 'stat-trend.component.scss')).css;
 
-  it('two rules, keyed to :dir(rtl), before the 3.52 host rules', () => {
+  it('two rules, keyed to:dir(rtl), before the 3.52 host rules', () => {
     expect(css).toMatch(/\n\.lc-stat-trend__change:dir\(rtl\) \{\s*direction: ltr;\s*\}\n\n\.lc-stat-trend__change:dir\(rtl\) > \.lc-stat-trend__icon \{\s*order: 1;\s*\}/);
     expect(css.match(/:dir\(rtl\)/g)).toHaveLength(2);
     expect(css.match(/\border:/g)).toHaveLength(1);

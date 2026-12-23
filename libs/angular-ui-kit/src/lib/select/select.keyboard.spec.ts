@@ -67,7 +67,7 @@ describe('lc-select — clear and search by keyboard (3.65)', () => {
     host = fixture.componentInstance;
     set(host);
     fixture.detectChanges();
-    select().writeValue(value);
+    select().value.set(value);
     fixture.detectChanges();
   };
 

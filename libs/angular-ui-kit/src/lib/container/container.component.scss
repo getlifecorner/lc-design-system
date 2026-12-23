@@ -9,18 +9,18 @@
   margin-inline: auto;
   // Horizontal padding steps up with the viewport (was px-4 / sm:px-6 / lg:px-8)
   // and follows the density scale.
-  padding-inline: var(--lc-density-padding-md, 1rem);
+  padding-inline: var(--lc-card-padding);
 }
 
 @media (min-width: 640px) {
   :host {
-    padding-inline: var(--lc-density-padding-lg, 1.5rem);
+    padding-inline: var(--lc-card-padding-lg);
   }
 }
 
 @media (min-width: 1024px) {
   :host {
-    padding-inline: var(--lc-density-padding-xl, 2rem);
+    padding-inline: var(--lc-card-padding-xl);
   }
 }
 
@@ -41,12 +41,10 @@
   max-width: 1280px;
 }
 
-// `xxl` reads the --lc-content-max-width token so the cap has a single source
-// of truth that an app shell can reference (or override) and stay in lockstep
-// with the container. The fallback keeps xxl working when the DS global styles
-// aren't imported.
+// `xxl` reads the --lc-content-max-width token (set by the kit's global styles,
+// 1536 px) so the cap has a single source that an app shell can override.
 :host(.container-xxl) {
-  max-width: var(--lc-content-max-width, 1536px);
+  max-width: var(--lc-content-max-width);
 }
 
 :host(.container-full) {
@@ -60,5 +58,5 @@
 }
 
 :host(.container--padding-y) {
-  padding-block: var(--lc-density-padding-lg, 1.5rem);
+  padding-block: var(--lc-card-padding-lg);
 }

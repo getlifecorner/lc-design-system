@@ -5,18 +5,20 @@ import {
   SecurityContext,
   computed,
   effect,
-  forwardRef,
   inject,
   input,
   linkedSignal,
+  model,
   output,
-  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { DomSanitizer } from '@angular/platform-browser';
+import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ICON_LINK, ICON_PHOTO } from '@lifecorner/angular-ui-kit/icons';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { isSafeImageUrl, isSafeLinkUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
 
@@ -111,8 +113,8 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
  * - `markdown`: Raw markdown editing with syntax highlighting
  * - `split`: Side-by-side markdown and preview
  *
- * Implements ControlValueAccessor for reactive form integration.
- * The value is always stored as Markdown.
+ * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ * (since 4.0 as a `FormValueControl`). The value is always Markdown.
  *
  * The built-in markdown → HTML conversion escapes the source before it applies
  * any markup and only lets http(s)/mailto/tel and relative URLs through as
@@ -131,19 +133,23 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
 @Component({
   selector: 'lc-rich-text-editor',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FieldErrorComponent, IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_LINK, ICON_PHOTO])],
   templateUrl: './rich-text-editor.component.html',
   styleUrl: './rich-text-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RichTextEditorComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class RichTextEditorComponent implements ControlValueAccessor {
+export class RichTextEditorComponent implements FormValueControl<string> {
+  private static nextId = 0;
+
+  /**
+   * The text as Markdown, two-way bindable since 4.0 (`[(value)]`). Emits
+   * `valueChange` for every change the user makes.
+   * @default ''
+   */
+  readonly value = model<string>('');
+
   /** Editor mode */
   mode = input<RichTextEditorMode>('rich');
 
@@ -227,27 +233,65 @@ export class RichTextEditorComponent implements ControlValueAccessor {
   /** Unit after the character count (`showWordCount`). */
   charactersLabel = input('characters');
 
-  /** Emitted on every content change */
-  readonly contentChange = output<string>();
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Whether a value is required (since 4.0): sets `aria-required="true"` on the
+   * editing surfaces. A rich text field has no label of its own, so no `*` shows.
+   * Under `[formField]` the schema's required rule sets it instead.
+   * @default false
+   */
+  readonly required = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   private readonly editorArea = viewChild<ElementRef<HTMLTextAreaElement>>('editorArea');
   private readonly richArea = viewChild<ElementRef<HTMLDivElement>>('richArea');
+  private readonly toolbarArea = viewChild<ElementRef<HTMLElement>>('toolbarArea');
   private readonly sanitizer = inject(DomSanitizer);
 
-  /** Internal markdown value */
-  protected markdown = signal('');
+  /** id of the error message, for `aria-describedby`. */
+  protected readonly errorId = `lc-rich-text-editor-${++RichTextEditorComponent.nextId}-error`;
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The markdown in use; a form writes `null` for an empty field. */
+  protected readonly markdown = computed(() => this.value() ?? '');
+
+  /** The rich area that holds the text, and the markdown it shows. */
+  private shown?: { area: HTMLElement; markdown: string };
 
   /** Current active mode: follows the `mode` input until the user toggles it. */
   protected activeMode = linkedSignal<RichTextEditorMode>(() => this.mode());
 
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
-
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
   /** Whether the content can currently be edited at all. */
-  protected readonly editable = computed(() => !this.isDisabled() && !this.readonly());
+  protected readonly editable = computed(() => !this.disabled() && !this.readonly());
 
   /** Word count */
   protected wordCount = computed(() => {
@@ -266,49 +310,33 @@ export class RichTextEditorComponent implements ControlValueAccessor {
    */
   protected renderedHtml = computed(() => this.sanitizeHtml(this.markdownToHtml(this.markdown())));
 
-  // CVA
-  private onChange: (value: string) => void = () => { /* set by registerOnChange */ };
-  private onTouched: () => void = () => { /* set by registerOnTouched */ };
-
   constructor() {
     // The rich area lives inside an `@switch`, so it comes and goes with the
     // mode. Whenever it (re)appears, it starts empty and has to be filled from
-    // the markdown — including the very first time, which is after any
-    // `writeValue` a form control performs before the view exists. Only the
-    // element's presence is tracked: re-rendering on every markdown change would
-    // wipe the caret while the user types in it.
+    // the markdown, and again when the value changes from outside. What the user
+    // types is in the area already: rendering it again would wipe the caret.
     effect(() => {
-      const el = this.richArea()?.nativeElement;
-      if (el) untracked(() => this.renderRich(el));
+      const area = this.richArea()?.nativeElement;
+      const markdown = this.markdown();
+      if (!area || (this.shown?.area === area && this.shown.markdown === markdown)) return;
+      untracked(() => {
+        area.innerHTML = this.renderedHtml();
+        this.shown = { area, markdown };
+      });
     });
   }
 
-  // -- ControlValueAccessor --
-  writeValue(value: string | null | undefined): void {
-    this.markdown.set(value || '');
-    const el = this.richArea()?.nativeElement;
-    if (el) this.renderRich(el);
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    (this.richArea() ?? this.editorArea())?.nativeElement.focus(options);
   }
 
   // -- Mode switching --
   protected switchMode(mode: RichTextEditorMode): void {
-    if (this.activeMode() === 'rich' && mode !== 'rich') {
-      // Sync rich content to markdown before the rich area is torn down.
-      const el = this.richArea()?.nativeElement;
-      if (el) this.markdown.set(this.htmlToMarkdown(el.innerHTML));
-    }
     // Entering rich mode: the effect in the constructor renders the markdown
     // into the freshly created rich area.
     this.activeMode.set(mode);
@@ -487,8 +515,7 @@ export class RichTextEditorComponent implements ControlValueAccessor {
     }
 
     const newText = text.substring(0, start) + insertion + text.substring(end);
-    this.markdown.set(newText);
-    this.emitChange(newText);
+    this.value.set(newText);
 
     setTimeout(() => {
       textarea.focus();
@@ -498,30 +525,25 @@ export class RichTextEditorComponent implements ControlValueAccessor {
 
   // -- Content input handlers --
   protected onMarkdownInput(event: Event): void {
-    const value = (event.target as HTMLTextAreaElement).value;
-    this.markdown.set(value);
-    this.emitChange(value);
+    this.value.set((event.target as HTMLTextAreaElement).value);
   }
 
   protected onRichInput(): void {
     this.syncFromRich();
   }
 
-  protected onBlur(): void {
-    this.onTouched();
+  /** Marks the control touched once the focus leaves the field (not when it moves to the toolbar and back). */
+  protected onBlur(event: FocusEvent): void {
+    const own = [this.toolbarArea(), this.richArea(), this.editorArea()].map((part) => part?.nativeElement);
+    if (focusLeft(event, ...own)) this.touch.emit();
   }
 
   private syncFromRich(): void {
     const el = this.richArea()?.nativeElement;
     if (!el) return;
     const md = this.htmlToMarkdown(el.innerHTML);
-    this.markdown.set(md);
-    this.emitChange(md);
-  }
-
-  /** Puts the current markdown into the rich area, as sanitised HTML. */
-  private renderRich(el: HTMLDivElement): void {
-    el.innerHTML = this.renderedHtml();
+    this.shown = { area: el, markdown: md };
+    this.value.set(md);
   }
 
   /**
@@ -532,18 +554,16 @@ export class RichTextEditorComponent implements ControlValueAccessor {
     return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
   }
 
-  private emitChange(value: string): void {
-    this.onChange(value);
-    this.contentChange.emit(value);
-  }
-
   private getSelection(): string {
     return window.getSelection()?.toString() || '';
   }
 
   // -- Toolbar label helpers --
+  /** The actions no letter or sign stands for. */
+  protected readonly actionIcons: Partial<Record<ToolbarAction, string>> = { link: 'link', image: 'photo' };
+
   protected getActionLabel(action: ToolbarAction): string {
-    const labels: Record<ToolbarAction, string> = {
+    const labels: Partial<Record<ToolbarAction, string>> = {
       bold: 'B',
       italic: 'I',
       underline: 'U',
@@ -556,11 +576,9 @@ export class RichTextEditorComponent implements ControlValueAccessor {
       blockquote: '"',
       code: '<>',
       codeblock: '{ }',
-      link: '🔗',
-      image: '🖼',
       hr: '—',
     };
-    return labels[action] || action;
+    return labels[action] ?? '';
   }
 
   protected getActionTitle(action: ToolbarAction): string {

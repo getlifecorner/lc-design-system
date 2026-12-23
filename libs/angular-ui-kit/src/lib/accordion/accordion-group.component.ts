@@ -1,23 +1,67 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  computed,
   input,
   contentChildren,
   effect,
   untracked,
 } from '@angular/core';
 import { AccordionComponent } from './accordion.component';
+import { ACCORDION_GROUP, type AccordionGroupRef } from './accordion-group.token';
 
+/** Frame of `lc-accordion-group`. */
+export type AccordionGroupVariant = 'separate' | 'outlined' | 'plain';
+
+let groupUid = 0;
+
+/**
+ * Several `lc-accordion` items that belong together, e.g. an FAQ. One item is
+ * open at a time, or several with `[multi]="true"`; both also work without
+ * JavaScript.
+ *
+ * The group has no role and is no landmark: put its heading (e.g. an `h2`)
+ * before it, the items are the next level (`headingLevel`).
+ *
+ * @example
+ * ```html
+ * <h2>Frequently asked questions</h2>
+ * <lc-accordion-group variant="outlined" [multi]="true">
+ *   <lc-accordion title="How long does delivery take?">Two to four days …</lc-accordion>
+ *   <lc-accordion title="How do I return an order?">Within 30 days …</lc-accordion>
+ * </lc-accordion-group>
+ * ```
+ */
 @Component({
   selector: 'lc-accordion-group',
   standalone: true,
-  template: '<ng-content></ng-content>',
+  template: '<ng-content />',
   styleUrl: './accordion-group.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ACCORDION_GROUP, useExisting: AccordionGroupComponent }],
+  host: {
+    '[class]': "'lc-accordion-group lc-accordion-group--' + variant()",
+  },
 })
-export class AccordionGroupComponent {
-  /** When false (default), only one accordion can be expanded at a time. */
+export class AccordionGroupComponent implements AccordionGroupRef {
+  /**
+   * Whether several items can be open. By default opening one closes the others.
+   * @default false
+   */
   readonly multi = input<boolean>(false);
+
+  /**
+   * `'separate'`: every item keeps its own `variant`, with a gap between them.
+   * `'outlined'`: one card around all items with 1 px dividers. `'plain'`: only
+   * the dividers, with a rule above the first and below the last item.
+   * @default 'separate'
+   */
+  readonly variant = input<AccordionGroupVariant>('separate');
+
+  private readonly name = `lc-accordion-group-${groupUid++}`;
+
+  /** The items share a `name` when one is open at a time: the browser then closes the others itself. */
+  readonly exclusiveName = computed(() => (this.multi() ? null : this.name));
 
   readonly accordions = contentChildren(AccordionComponent);
 

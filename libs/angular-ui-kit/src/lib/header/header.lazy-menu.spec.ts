@@ -8,7 +8,7 @@ import * as ts from 'typescript';
 import { HeaderComponent } from './header.component';
 
 /**
- * 3.55 (request 076, item 6, life-os kit-gap-header-menu; design D-15 … D-20):
+ * 3.55 (design D-15 … D-20):
  * `lc-header` loads its user menu (`lc-menu` with the CDK overlay and
  * `lc-tooltip`) lazily. Until then a look-alike trigger stands in.
  */

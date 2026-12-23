@@ -6,7 +6,7 @@ import { provideLcIcons, type LcIconDefinition } from '@lifecorner/angular-ui-ki
 import { NotificationCenterComponent, type Notification } from './notification-center.component';
 
 /**
- * 3.48 (request 068, backlog 067-n5): fixed timestamps a minute apart, newest
+ * fixed timestamps a minute apart, newest
  * first. The list sorts newest first; five `new Date()` calls tied in the
  * same millisecond and kept this order, but under load they crossed a
  * millisecond, a later item sorted first and the order assertion failed.
@@ -22,10 +22,10 @@ const at = (minutesAgo: number) => new Date(NOW - minutesAgo * 60_000);
 })
 class NcIconHostComponent {
   readonly notifications = signal<Notification[]>([
-    { id: '1', title: 'Deploy success', type: 'success', timestamp: at(0), read: false },
-    { id: '2', title: 'Error in pipeline', type: 'error', timestamp: at(1), read: false },
-    { id: '3', title: 'Disk warning', type: 'warning', timestamp: at(2), read: true },
-    { id: '4', title: 'New comment', type: 'info', timestamp: at(3), read: true },
+    { id: '1', title: 'Deploy success', tone: 'success', timestamp: at(0), read: false },
+    { id: '2', title: 'Error in pipeline', tone: 'danger', timestamp: at(1), read: false },
+    { id: '3', title: 'Disk warning', tone: 'warning', timestamp: at(2), read: true },
+    { id: '4', title: 'New comment', tone: 'info', timestamp: at(3), read: true },
     { id: '5', title: 'No type', timestamp: at(4), read: true },
   ]);
 }
@@ -69,7 +69,7 @@ describe('NotificationCenterComponent — the icons are decorative (024)', () =>
     const icons = [...el.querySelectorAll<HTMLElement>('.lc-nc__item-icon')];
     expect(icons.map((icon) => icon.className.match(/lc-nc__item-icon--\w+/)?.[0])).toEqual([
       'lc-nc__item-icon--success',
-      'lc-nc__item-icon--error',
+      'lc-nc__item-icon--danger',
       'lc-nc__item-icon--warning',
       'lc-nc__item-icon--info',
       'lc-nc__item-icon--info',

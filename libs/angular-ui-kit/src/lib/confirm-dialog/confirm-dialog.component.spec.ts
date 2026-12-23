@@ -34,13 +34,13 @@ describe('ConfirmDialogComponent', () => {
   });
 
   it('should use destructive icon for destructive variant', () => {
-    fixture.componentRef.setInput('variant', 'destructive');
+    fixture.componentRef.setInput('tone', 'danger');
     fixture.detectChanges();
     expect(component['resolvedIcon']()).toBe('exclamation-triangle');
   });
 
   it('should use warning icon for warning variant', () => {
-    fixture.componentRef.setInput('variant', 'warning');
+    fixture.componentRef.setInput('tone', 'warning');
     fixture.detectChanges();
     expect(component['resolvedIcon']()).toBe('exclamation-circle');
   });
@@ -92,7 +92,7 @@ describe('ConfirmDialogComponent', () => {
 
     it('should NOT confirm when Enter is pressed on the cancel button', () => {
       fixture.componentRef.setInput('open', true);
-      fixture.componentRef.setInput('variant', 'destructive');
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       const confirmedSpy = jest.fn();
       component.confirmed.subscribe(confirmedSpy);

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, forwardRef, input, model, signal } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, inject, input, model, output } from '@angular/core';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { RADIO_GROUP, RadioGroupContext } from './radio-group.token';
 
 let nextUniqueId = 0;
@@ -10,8 +11,8 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal';
  * A group of `lc-radio`s: a native `<fieldset>` named by its `<legend>`, with
  * group help text and one group error, both linked by `aria-describedby`. The
  * group gives every radio inside the same `name`, `required`, `disabled` and
- * invalid state, and holds the selected value (`[(value)]` or a form control on
- * the group).
+ * invalid state, and holds the selected value (`[(value)]`, `[formField]`,
+ * `[formControl]` or `[(ngModel)]` on the group; since 4.0 as a `FormValueControl`).
  *
  * @example
  * ```html
@@ -27,12 +28,10 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal';
   templateUrl: './radio-group.component.html',
   styleUrl: './radio-group.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    { provide: RADIO_GROUP, useExisting: forwardRef(() => RadioGroupComponent) },
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RadioGroupComponent), multi: true },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
+  providers: [{ provide: RADIO_GROUP, useExisting: forwardRef(() => RadioGroupComponent) }],
 })
-export class RadioGroupComponent implements RadioGroupContext, ControlValueAccessor {
+export class RadioGroupComponent implements RadioGroupContext, FormValueControl<string> {
   /** The group's question, rendered as the `<legend>` (its accessible name). */
   readonly legend = input<string>('');
 
@@ -73,53 +72,85 @@ export class RadioGroupComponent implements RadioGroupContext, ControlValueAcces
   /** `vertical` (default) or `horizontal` (wraps). */
   readonly orientation = input<RadioGroupOrientation>('vertical');
 
-  /** The selected value (two-way bindable); `''` = none. */
+  /**
+   * The selected value (two-way bindable); `''` = none. Emits `valueChange` when
+   * the user selects a radio; a value written by the page or a form does not emit.
+   * @default ''
+   */
   readonly value = model<string>('');
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the options once the user has been in it.
+   * A set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error state of every radio. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   readonly groupId = `lc-radio-group-${nextUniqueId++}`;
   readonly helpId = `${this.groupId}-help`;
   readonly errorId = `${this.groupId}-error`;
 
-  private readonly formDisabled = signal(false);
-  private onChange: (value: string) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The one message of the group: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   readonly groupName = computed(() => this.name() || this.groupId);
-  readonly selectedValue = computed(() => this.value());
-  readonly groupDisabled = computed(() => this.disabled() || this.formDisabled());
+  readonly selectedValue = computed(() => this.value() ?? '');
+  readonly groupDisabled = computed(() => this.disabled());
   readonly groupRequired = computed(() => this.required());
-  readonly groupInvalid = computed(() => !!this.error());
+  readonly groupInvalid = computed(() => !!this.error() || this.formError().shown);
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
     if (this.helpText()) ids.push(this.helpId);
-    if (this.error()) ids.push(this.errorId);
+    if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });
 
   select(value: string): void {
     if (this.groupDisabled()) return;
     this.value.set(value);
-    this.onChange(value);
   }
 
-  touch(): void {
-    this.onTouched();
+  /** Called by a radio that loses the focus: the group is left only when the focus goes elsewhere. */
+  optionBlurred(event: Event): void {
+    if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
-  writeValue(value: string | null | undefined): void {
-    this.value.set(value ?? '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus to the first radio (to the chosen one, if any; since 4.0):
+   * Angular's forms call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    const boxes = this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]:not(:disabled)');
+    (Array.from(boxes).find((box) => box.checked) ?? boxes[0])?.focus(options);
   }
 }

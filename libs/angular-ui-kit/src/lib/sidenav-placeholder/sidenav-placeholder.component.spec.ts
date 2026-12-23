@@ -144,6 +144,7 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       expect(boxes(placeholder())).toEqual(boxes(real()));
       const rail = (host: HTMLElement) => host.querySelector('.lc-sidenav') as HTMLElement;
       expect(rail(placeholder()).className).toBe(rail(real()).className);
+      expect(placeholder().classList.contains('lc-frame')).toBe(real().classList.contains('lc-frame'));
       expect(rail(placeholder()).style.width).toBe(rail(real()).style.width);
     });
 

@@ -1,7 +1,7 @@
 // lc-stack
 //
 // Pure CSS — no Tailwind dependency. Gap values come from the
-// --lc-density-gap-* tokens so an ancestor `data-density` rescales the
+// --lc-gap-* tokens so an ancestor `data-density` rescales the
 // rhythm of every stack on the page.
 
 :host {
@@ -13,12 +13,12 @@
 :host(.stack-direction-horizontal) { flex-direction: row; }
 
 // ── Gap (density-driven) ─────────────────────────────────────────────────
-:host(.stack-gap-none) { gap: var(--lc-density-gap-none, 0); }
-:host(.stack-gap-xs)   { gap: var(--lc-density-gap-xs, 0.25rem); }
-:host(.stack-gap-sm)   { gap: var(--lc-density-gap-sm, 0.5rem); }
-:host(.stack-gap-md)   { gap: var(--lc-density-gap-md, 1rem); }
-:host(.stack-gap-lg)   { gap: var(--lc-density-gap-lg, 1.5rem); }
-:host(.stack-gap-xl)   { gap: var(--lc-density-gap-xl, 2rem); }
+:host(.stack-gap-none) { gap: 0; }
+:host(.stack-gap-xs)   { gap: var(--lc-gap-xs); }
+:host(.stack-gap-sm)   { gap: var(--lc-gap-sm); }
+:host(.stack-gap-md)   { gap: var(--lc-gap); }
+:host(.stack-gap-lg)   { gap: var(--lc-gap-lg); }
+:host(.stack-gap-xl)   { gap: var(--lc-gap-xl); }
 
 // ── Alignment ────────────────────────────────────────────────────────────
 :host(.stack-align-start)    { align-items: flex-start; }

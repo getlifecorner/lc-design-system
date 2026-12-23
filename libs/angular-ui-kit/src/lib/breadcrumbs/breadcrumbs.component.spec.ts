@@ -370,10 +370,10 @@ describe('BreadcrumbsComponent', () => {
 
     it('should only reference existing transition / spacing tokens', () => {
       expect(scss).not.toMatch(/--transition-(fast|normal|slow)/);
-      // the token is `--spacing-0-5`; the escaped Tailwind spelling doesn't exist
-      expect(scss).not.toContain('--spacing-0\\.5');
-      expect(scss).toContain('var(--spacing-0-5)');
-      expect(scss).toContain('var(--animation-duration-base)');
+      // the token is `--lc-space-0-5`; the escaped Tailwind spelling doesn't exist
+      expect(scss).not.toContain('--lc-space-0\\.5');
+      expect(scss).toContain('var(--lc-space-0-5)');
+      expect(scss).toContain('var(--lc-duration)');
     });
   });
 

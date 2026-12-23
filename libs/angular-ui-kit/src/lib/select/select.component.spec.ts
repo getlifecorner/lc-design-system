@@ -55,7 +55,6 @@ describe('SelectComponent', () => {
 
     it('should not be disabled by default', () => {
       expect(component.disabled()).toBe(false);
-      expect(component.isDisabled()).toBe(false);
     });
 
     it('should not have error state by default', () => {
@@ -355,83 +354,38 @@ describe('SelectComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should write value', () => {
-      component.writeValue('2');
+  describe('value model and touch (4.0)', () => {
+    it('takes the value through the value model', () => {
+      component.value.set('2');
       expect(component.value()).toBe('2');
     });
 
-    it('should write null value', () => {
+    it('clears the value when the model is set to null', () => {
       component.selectOption({ value: '1', label: 'Option 1' });
-      component.writeValue(null);
+      component.value.set(null);
       expect(component.value()).toBeNull();
     });
 
-    it('should register onChange callback', () => {
+    it('emits the chosen value through value.subscribe', () => {
       const onChange = jest.fn();
-      component.registerOnChange(onChange);
+      component.value.subscribe(onChange);
 
       component.selectOption({ value: '1', label: 'Option 1' });
       expect(onChange).toHaveBeenCalledWith('1');
     });
 
-    it('should register onTouched callback', () => {
+    it('emits touch on blur', () => {
       const onTouched = jest.fn();
-      component.registerOnTouched(onTouched);
+      component.touch.subscribe(onTouched);
 
       component.onBlur();
       expect(onTouched).toHaveBeenCalled();
     });
 
-    it('should set disabled state without touching the disabled input', () => {
-      component.setDisabledState(true);
-      expect(component.isDisabled()).toBe(true);
+    it('keeps the disabled input as the only source of disabled', () => {
       expect(component.disabled()).toBe(false);
-
-      component.setDisabledState(false);
-      expect(component.isDisabled()).toBe(false);
-    });
-
-    it('should OR the form disabled state with the disabled input', () => {
       setInput('disabled', true);
-      component.setDisabledState(false);
-      expect(component.isDisabled()).toBe(true);
-    });
-  });
-
-  describe('Reactive Forms Integration', () => {
-    it('should work with FormControl', () => {
-      const control = new FormControl('2');
-      component.writeValue(control.value);
-
-      expect(component.value()).toBe('2');
-    });
-
-    it('should update FormControl on selection', () => {
-      const control = new FormControl('');
-      let capturedValue: SelectValue = null;
-
-      component.registerOnChange((value) => {
-        capturedValue = value;
-        control.setValue(value as string);
-      });
-
-      component.selectOption({ value: '1', label: 'Option 1' });
-
-      expect(capturedValue).toBe('1');
-      expect(control.value).toBe('1');
-    });
-
-    it('should mark as touched on blur', () => {
-      const control = new FormControl('');
-
-      component.registerOnTouched(() => {
-        control.markAsTouched();
-      });
-
-      component.onBlur();
-
-      expect(control.touched).toBe(true);
+      expect(component.disabled()).toBe(true);
     });
   });
 
@@ -513,7 +467,7 @@ describe('SelectComponent', () => {
     it('should mark the selected option and set aria-multiselectable in multiple mode', () => {
       setInput('options', threeOptions);
       setInput('multiple', true);
-      component.writeValue(['2']);
+      component.value.set(['2']);
       component.open();
       fixture.detectChanges();
 
@@ -835,15 +789,15 @@ describe('SelectComponent in a reactive form', () => {
 });
 
 describe('select.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'select.component.scss'), 'utf-8');
     const rule = scss.match(/^\.lc-select \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'select.component.scss'), 'utf-8');
     const rule = scss.match(/^\.lc-select \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });

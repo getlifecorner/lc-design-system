@@ -1,17 +1,22 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
   computed,
-  forwardRef,
+  effect,
   input,
+  model,
   output,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_EYE, ICON_EYE_SLASH } from '@lifecorner/angular-ui-kit/icons';
 import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
 import type { InputAutocapitalize, InputEnterKeyHint } from '@lifecorner/angular-ui-kit/input';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 let nextUniqueId = 0;
 
@@ -56,7 +61,8 @@ export type PasswordStrengthMode = 'composition' | 'length';
  * - Visual strength meter bar with color coding
  * - Validation feedback (length, uppercase, lowercase, digit, symbol)
  * - Accessible ARIA attributes
- * - Reactive Forms ControlValueAccessor implementation
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * Strength levels (share of the 5 requirements met):
  * - Weak: < 40%
@@ -89,18 +95,21 @@ export type PasswordStrengthMode = 'composition' | 'length';
   standalone: true,
   imports: [IconComponent, AlertComponent],
   viewProviders: [ɵprovideKitIcons([ICON_EYE, ICON_EYE_SLASH])],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PasswordInputComponent),
-      multi: true,
-    },
-  ],
   templateUrl: './password-input.component.html',
   styleUrls: ['./password-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class PasswordInputComponent implements ControlValueAccessor {
+// `name` may be unset here (no attribute); Angular's type wants a string.
+export class PasswordInputComponent implements Omit<FormValueControl<string>, 'name'> {
+  /**
+   * The password, two-way bindable since 4.0 (`[(value)]`). Emits `valueChange`
+   * for every change the user makes; a value written by a bound form does not
+   * emit.
+   * @default ''
+   */
+  readonly value = model<string>('');
+
   /** Label text (displayed above the input) */
   readonly label = input<string>('Password');
 
@@ -139,8 +148,37 @@ export class PasswordInputComponent implements ControlValueAccessor {
    */
   readonly invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
-  protected readonly isInvalid = computed(() => !!this.error() || this.invalid());
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it. A
+   * set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
+
+  /** An own `error`, or an error of the form: the error border and `aria-invalid`. */
+  protected readonly isInvalid = computed(() => !!this.error() || this.formError().shown);
 
   /** Help below the field, e.g. the password rule; linked by `aria-describedby`. The error replaces it. */
   readonly helperText = input<string>();
@@ -236,21 +274,23 @@ export class PasswordInputComponent implements ControlValueAccessor {
   readonly helperId = `${this.inputId}-helper`;
   readonly strengthId = `${this.inputId}-strength`;
 
+  private readonly field = viewChild<ElementRef<HTMLElement>>('field');
+  private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+
   // Internal state
-  readonly value = signal<string>('');
   readonly isPasswordVisible = signal<boolean>(false);
 
-  // Internal disabled state (for ControlValueAccessor)
-  private readonly formDisabled = signal<boolean>(false);
+  /** The password as text: a form may hold `null` until the user types. */
+  protected readonly password = computed(() => this.value() ?? '');
 
-  /** Computed disabled state from both input and form control */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /** The password whose strength was reported last. */
+  private reported = '';
 
   /** The length rule: `minLength`, else 8. */
   readonly requiredLength = computed(() => this.minLength() ?? DEFAULT_MIN_LENGTH);
 
   readonly requirements = computed<PasswordRequirement[]>(() => {
-    const password = this.value();
+    const password = this.password();
     const checks: Array<[string, boolean]> = [[this.minLengthRequirementLabel(), password.length >= this.requiredLength()]];
     if (this.strengthMode() === 'composition') {
       checks.push(
@@ -286,44 +326,27 @@ export class PasswordInputComponent implements ControlValueAccessor {
 
   readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.error()) ids.push(this.errorId);
+    if (this.shownError()) ids.push(this.errorId);
     else if (this.helperText()) ids.push(this.helperId);
     if (this.showStrengthMeter()) ids.push(this.strengthId);
     return ids.length ? ids.join(' ') : null;
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: string) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
-  /**
-   * ControlValueAccessor: Write value from form control
-   */
-  writeValue(value: string | null | undefined): void {
-    this.value.set(value || '');
-    this.strengthChange.emit(this.strength());
+  constructor() {
+    // A password written from outside (a form, `[value]`) reports its strength too.
+    effect(() => {
+      const password = this.password();
+      if (password !== this.reported) untracked(() => this.reportStrength(password));
+    });
   }
 
   /**
-   * ControlValueAccessor: Register onChange callback
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
    */
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  /**
-   * ControlValueAccessor: Register onTouched callback
-   */
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  /**
-   * ControlValueAccessor: Set disabled state
-   */
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  focus(options?: FocusOptions): void {
+    this.passwordInput()?.nativeElement.focus(options);
   }
 
   /**
@@ -339,15 +362,19 @@ export class PasswordInputComponent implements ControlValueAccessor {
   onInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.value.set(input.value);
-    this.onChange(input.value);
-    this.strengthChange.emit(this.strength());
+    this.reportStrength(input.value);
   }
 
   /**
-   * Handle blur event
+   * The focus left the input or the eye button: the visit ends when it leaves both.
    */
-  onBlur(): void {
-    this.onTouched();
+  onBlur(event?: FocusEvent): void {
+    if (focusLeft(event, this.field()?.nativeElement)) this.touch.emit();
+  }
+
+  private reportStrength(password: string): void {
+    this.reported = password;
+    this.strengthChange.emit(this.strength());
   }
 
   /** 3.2 scoring: the share of the five rules met. */
@@ -370,7 +397,7 @@ export class PasswordInputComponent implements ControlValueAccessor {
 
   /** NIST scoring: the length against `minLength` (score 0–4 like the four levels). */
   private lengthStrength(): PasswordStrength {
-    const length = this.value().length;
+    const length = this.password().length;
     const min = this.requiredLength();
     const percentage = Math.min(100, Math.round((length / (2 * min)) * 100));
 

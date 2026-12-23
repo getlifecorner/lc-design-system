@@ -1,11 +1,11 @@
 @use '../../styles/mixins' as mix;
 
 .lc-diff {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-control);
   overflow: hidden;
   font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-  font-size: 0.75rem;
+  font-size: var(--lc-font-size-xs);
   line-height: 1.5;
 }
 
@@ -13,27 +13,27 @@
   display: flex;
   gap: 8px;
   padding: 6px 12px;
-  background: var(--color-surface-2);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--lc-field);
+  border-bottom: 1px solid var(--lc-hairline);
 }
 
 .lc-diff__stat {
-  font-size: 0.6875rem;
+  font-size: var(--lc-font-size-2xs);
   font-weight: 600;
 
   // Status inks: 4.5:1 on the header in both themes.
-  &--add { color: var(--color-on-success-subtle); }
-  &--del { color: var(--color-on-error-subtle); }
+  &--add { color: var(--lc-tone-success); }
+  &--del { color: var(--lc-tone-danger); }
 }
 
 .lc-diff__headers,
 .lc-diff__pane-header {
   padding: 4px 12px;
-  background: var(--color-surface-2);
-  font-size: 0.6875rem;
+  background: var(--lc-field);
+  font-size: var(--lc-font-size-2xs);
   font-weight: 600;
-  color: var(--color-text-secondary);
-  border-bottom: 1px solid var(--color-border);
+  color: var(--lc-ink-2);
+  border-bottom: 1px solid var(--lc-hairline);
 }
 
 // 3.53 (review 074 X-7): the scrollers are named tab stops. `display: grid`
@@ -48,8 +48,8 @@
 // The ring's bottom corners follow the root's (8 px, 7 inside its 1 px
 // border); without this the root's `overflow: hidden` cuts them.
 .lc-diff__body:focus-visible {
-  border-end-start-radius: 7px;
-  border-end-end-radius: 7px;
+  border-end-start-radius: calc(var(--lc-radius-control) - 1px);
+  border-end-end-radius: calc(var(--lc-radius-control) - 1px);
 }
 
 .lc-diff__side-by-side {
@@ -64,17 +64,17 @@
   @include mix.focus-ring($offset: -2px);
 
   &--left {
-    border-right: 1px solid var(--color-border);
+    border-right: 1px solid var(--lc-hairline);
   }
 }
 
 // Logical, so RTL's flipped columns keep the outer corner.
 .lc-diff__pane--left:focus-visible {
-  border-end-start-radius: 7px;
+  border-end-start-radius: calc(var(--lc-radius-control) - 1px);
 }
 
 .lc-diff__pane--right:focus-visible {
-  border-end-end-radius: 7px;
+  border-end-end-radius: calc(var(--lc-radius-control) - 1px);
 }
 
 // Forced colours: the rings are Highlight (request 042).
@@ -93,15 +93,15 @@
   // The subtle tints keep the line numbers and the +/− prefix at 4.5:1
   // (the -50 step is the saturated -light colour in light: numbers were 2.93).
   &--added {
-    background: var(--color-success-subtle);
+    background: var(--lc-tone-success-soft);
   }
 
   &--removed {
-    background: var(--color-error-subtle);
+    background: var(--lc-tone-danger-soft);
   }
 
   &--empty {
-    background: var(--color-surface-2);
+    background: var(--lc-field);
   }
 }
 
@@ -110,7 +110,7 @@
   width: 36px;
   text-align: right;
   padding-right: 8px;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   user-select: none;
 
   &--left { width: 36px; }
@@ -121,30 +121,30 @@
   flex-shrink: 0;
   width: 16px;
   text-align: center;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   user-select: none;
   font-weight: 600;
 
   // The +/− marker is a glyph (3:1) on its line tint, in the status ink.
-  .lc-diff__line--added & { color: var(--color-on-success-subtle); }
-  .lc-diff__line--removed & { color: var(--color-on-error-subtle); }
+  .lc-diff__line--added & { color: var(--lc-tone-success); }
+  .lc-diff__line--removed & { color: var(--lc-tone-danger); }
 }
 
 .lc-diff__content {
   flex: 1;
   white-space: pre;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 }
 
 .lc-diff__file-label {
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .lc-diff__too-large {
   margin: 0;
   padding: 12px;
-  font-family: var(--font-family-sans, sans-serif);
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-2);
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
+  background: var(--lc-field);
 }

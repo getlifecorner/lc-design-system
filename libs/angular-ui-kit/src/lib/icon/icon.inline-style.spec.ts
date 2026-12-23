@@ -135,16 +135,16 @@ describe('lc-icon without inline styles (3.11.1, G-37)', () => {
     });
 
     it('a custom colour is a style on the svg only (the documented exception)', () => {
-      const fixture = render({ name: 'check', color: 'var(--color-primary-500)' });
+      const fixture = render({ name: 'check', color: 'var(--lc-mark)' });
       expect(styled(fixture)).toEqual([svgOf(fixture)]);
-      expect(svgOf(fixture)?.style.color).toBe('var(--color-primary-500)');
+      expect(svgOf(fixture)?.style.color).toBe('var(--lc-mark)');
     });
   });
 
   describe('AC-5: a custom colour goes through CSSOM only', () => {
     it.each([
       ['#FF5733', 'rgb(255, 87, 51)'],
-      ['var(--color-primary-500)', 'var(--color-primary-500)'],
+      ['var(--lc-mark)', 'var(--lc-mark)'],
     ])('%s colours the svg, written without setAttribute("style")', (color, expected) => {
       const setAttribute = jest.spyOn(Element.prototype, 'setAttribute');
       const inline = render({ name: 'home', color });
@@ -219,7 +219,7 @@ describe('lc-icon without inline styles (3.11.1, G-37)', () => {
       ['', true],
       ['  ', true],
       ['#FF5733', false],
-      ['var(--color-primary-500)', false],
+      ['var(--lc-mark)', false],
       ['inherit', false],
     ])('isDefaultIconColor(%j) is %s', (color, expected) => {
       expect(isDefaultIconColor(color)).toBe(expected);

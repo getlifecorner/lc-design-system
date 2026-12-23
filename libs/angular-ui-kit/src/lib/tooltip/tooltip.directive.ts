@@ -33,15 +33,15 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         display: block;
         /* Inverted surface: reads as a tooltip in both themes and keeps AAA
            contrast — near-white on the dark theme, near-black on the light one. */
-        background-color: var(--color-text-primary);
-        color: var(--color-surface);
+        background-color: var(--lc-ink);
+        color: var(--lc-surface);
         padding: 0.5rem 0.75rem;
-        border-radius: var(--border-radius-md, 0.375rem);
-        font-size: var(--font-size-sm, 0.875rem);
+        border-radius: var(--lc-radius-control);
+        font-size: var(--lc-font-size-sm);
         line-height: 1.25rem;
         max-width: 300px;
         word-wrap: break-word;
-        box-shadow: var(--elevation-2);
+        box-shadow: 0 0 transparent;
       }
 
       .lc-tooltip-inner {
@@ -442,7 +442,7 @@ export class TooltipDirective implements OnDestroy {
 
   /**
    * The described element: the host if it is a control, else the control inside
-   * it that has focus (since 3.33, a host with several controls), else the
+   * it that has focus, else the
    * first control inside it, else the host.
    */
   private resolveControl(): HTMLElement {

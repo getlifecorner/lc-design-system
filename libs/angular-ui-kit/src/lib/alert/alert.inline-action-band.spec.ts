@@ -2,7 +2,7 @@ import { join } from 'path';
 import { compile } from 'sass';
 
 /**
- * 3.35 (request 055, 054-n1, AC-13): from 16rem to 30rem inside the border an
+ * from 16rem to 30rem inside the border an
  * inline button action takes its own row below the text, so at 360 px the
  * message keeps 226 px beside the × instead of about 70. jsdom has no
  * container queries, so this pins the compiled rules; the boxes are measured
@@ -54,7 +54,7 @@ describe('AlertComponent 3.35: inline button actions below 30rem (054-n1)', () =
     expect(action).toMatch(/flex:\s*1 1 100%;/);
     expect(action).toMatch(/align-self:\s*auto;/);
     expect(action).toMatch(/min-width:\s*0;/);
-    expect(action).toMatch(/margin-top:\s*var\(--spacing-1\);/);
+    expect(action).toMatch(/margin-top:\s*var\(--lc-space-1\);/);
     // The button keeps its natural width: nothing stretches it.
     expect(band).not.toMatch(/width:\s*100%/);
     expect(rules(band).filter((r) => /lc-button|\.btn\s*$|\.btn\s*>/.test(r.selector))).toEqual([]);
@@ -62,7 +62,7 @@ describe('AlertComponent 3.35: inline button actions below 30rem (054-n1)', () =
 
   // Changed in 4.0: the icon stands in a box of 36 px (24 px before).
   it('lines the action up with the text when the icon shows (36 px box + gap)', () => {
-    expect(body(INDENT)).toMatch(/^\s*padding-inline-start:\s*calc\(36px \+ var\(--spacing-3\)\);\s*$/);
+    expect(body(INDENT)).toMatch(/^\s*padding-inline-start:\s*calc\(36px \+ var\(--lc-space-3\)\);\s*$/);
   });
 
   it('has exactly these four rules, and leaves stacked alerts and text links to their own rules', () => {

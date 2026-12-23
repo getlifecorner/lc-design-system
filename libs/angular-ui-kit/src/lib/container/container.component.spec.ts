@@ -141,10 +141,8 @@ describe('ContainerComponent', () => {
       );
     });
 
-    it('should cap xxl via the --lc-content-max-width token', () => {
-      expect(scss).toMatch(
-        /:host\(\.container-xxl\)\s*\{[^}]*max-width:\s*var\(--lc-content-max-width,\s*1536px\)/,
-      );
+    it('should cap xxl via the --lc-content-max-width token (4.0: no literal fallback)', () => {
+      expect(scss).toMatch(/:host\(\.container-xxl\)\s*\{[^}]*max-width:\s*var\(--lc-content-max-width\)/);
     });
 
     it('should not cap full', () => {
@@ -153,11 +151,11 @@ describe('ContainerComponent', () => {
 
     it('should centre the host and pad it from density tokens', () => {
       expect(scss).toMatch(/:host\s*\{[^}]*margin-inline:\s*auto/);
-      expect(scss).toMatch(/:host\s*\{[^}]*padding-inline:\s*var\(--lc-density-padding-md/);
-      expect(scss).toMatch(/@media \(min-width: 640px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-density-padding-lg/);
-      expect(scss).toMatch(/@media \(min-width: 1024px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-density-padding-xl/);
+      expect(scss).toMatch(/:host\s*\{[^}]*padding-inline:\s*var\(--lc-card-padding/);
+      expect(scss).toMatch(/@media \(min-width: 640px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-lg/);
+      expect(scss).toMatch(/@media \(min-width: 1024px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-xl/);
       expect(scss).toMatch(/:host\(\.container--no-padding\)\s*\{[^}]*padding-inline:\s*0/);
-      expect(scss).toMatch(/:host\(\.container--padding-y\)\s*\{[^}]*padding-block:\s*var\(--lc-density-padding-lg/);
+      expect(scss).toMatch(/:host\(\.container--padding-y\)\s*\{[^}]*padding-block:\s*var\(--lc-card-padding-lg/);
     });
   });
 

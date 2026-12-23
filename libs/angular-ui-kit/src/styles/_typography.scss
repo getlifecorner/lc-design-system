@@ -1,152 +1,74 @@
 /**
- * Typography Styles
- * Based on design system typography scale
+ * Element styles for text, and the title classes for headings outside the kit's
+ * components.
  */
 
-:root {
-  // Font families
-  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  --font-family-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', 'Droid Sans Mono',
-    'Source Code Pro', monospace;
-
-  // Font sizes
-  --font-size-xs: 0.75rem; // 12px
-  --font-size-sm: 0.875rem; // 14px
-  --font-size-base: 1rem; // 16px
-  --font-size-lg: 1.125rem; // 18px
-  --font-size-xl: 1.25rem; // 20px
-  --font-size-2xl: 1.5rem; // 24px
-  --font-size-3xl: 1.875rem; // 30px
-  --font-size-4xl: 2.25rem; // 36px
-  --font-size-5xl: 3rem; // 48px
-  --font-size-6xl: 3.75rem; // 60px
-  --font-size-7xl: 4.5rem; // 72px
-
-  // Page-title scale (since 3.3). Each step grows with the viewport (see the media
-  // queries below), so one token gives the right size on every device. display the
-  // overview greeting: 40 · 52 (1024) · 56 (1280) · 60 (1440) · 72 (1920) title
-  // every other page title: 32 · 40 · 40 · 44 · 48 auth-title the sign-in and
-  // registration <h1>: 30 · 34 (from 1024) overline the line above a title (a date,
-  // a section): 13 · 14 · 14 · 15 · 16 Weight 700 (the kit maximum) for display,
-  // title and auth-title.
-  --font-size-display: 2.5rem; // 40px
-  --font-size-title: 2rem; // 32px
-  --font-size-auth-title: 1.875rem; // 30px
-  --font-size-overline: 0.8125rem; // 13px
-  --line-height-display: 1.05;
-  --line-height-title: 1.08;
-  --line-height-auth-title: 1.12;
-  --line-height-overline: 1.3;
-  --letter-spacing-display: -0.035em;
-  --letter-spacing-title: -0.03em;
-  --letter-spacing-auth-title: -0.03em;
-  --letter-spacing-overline: 0.12em;
-
-  // Line heights
-  --line-height-tight: 1.25;
-  --line-height-normal: 1.5;
-  --line-height-relaxed: 1.75;
-
-  // Font weights
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  @media (min-width: 1024px) {
-    --font-size-display: 3.25rem; // 52px
-    --font-size-title: 2.5rem; // 40px
-    --font-size-auth-title: 2.125rem; // 34px
-    --font-size-overline: 0.875rem; // 14px
-    --line-height-display: 1.02;
-    --letter-spacing-display: -0.04em;
-  }
-
-  @media (min-width: 1280px) {
-    --font-size-display: 3.5rem; // 56px
-  }
-
-  @media (min-width: 1440px) {
-    --font-size-display: var(--font-size-6xl); // 60px
-    --font-size-title: 2.75rem; // 44px
-    --font-size-overline: 0.9375rem; // 15px
-  }
-
-  @media (min-width: 1920px) {
-    --font-size-display: var(--font-size-7xl); // 72px
-    --font-size-title: 3rem; // 48px
-    --font-size-overline: 1rem; // 16px
-  }
+// Enlarged text: a private switch, read through the mixin `enlarged-text`. 1px
+// from a 20 px root (125 %, Chrome's "Large"), else 0px, so a rule behind it can
+// never change a layout at 100 % text. Registered, so it computes to a length that
+// a style query can compare. On `body`, not `:root`: there WebKit resolves `rem`
+// to 0 px in a registered property.
+@property --_lc-text-enlarged {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
 body {
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-primary, #111827);
+  --_lc-text-enlarged: clamp(0px, (1rem - 20px) * 1000 + 1px, 1px);
+
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-font-size-base);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-ink);
 }
 
-// Heading styles
+// Headings: the same sizes as the kit's page header, sections and cards.
 h1 {
-  font-size: var(--font-size-5xl);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--lc-title);
+  line-height: var(--lc-title-line-height);
+  letter-spacing: var(--lc-title-letter-spacing);
+  font-weight: var(--lc-font-weight-bold);
 }
 
 h2 {
-  font-size: var(--font-size-4xl);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--lc-font-size-xl);
+  line-height: var(--lc-line-height-tight);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 h3 {
-  font-size: var(--font-size-3xl);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--lc-heading);
+  line-height: var(--lc-line-height-tight);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
-h4 {
-  font-size: var(--font-size-2xl);
-  line-height: var(--line-height-normal);
-  font-weight: var(--font-weight-semibold);
-}
-
-h5 {
-  font-size: var(--font-size-xl);
-  line-height: var(--line-height-normal);
-  font-weight: var(--font-weight-medium);
-}
-
+h4,
+h5,
 h6 {
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-normal);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
-// Code styles
 code {
-  font-family: var(--font-family-mono);
+  font-family: var(--lc-font-mono);
   font-size: 0.875em;
   padding: 0.125rem 0.25rem;
-  // A recessed surface that follows the theme (the neutral scale inverts in
-  // dark, so neutral-100 would turn near-black there).
-  background-color: var(--color-surface-sunken);
-  color: var(--color-text-primary);
-  border-radius: 0.25rem;
+  background-color: var(--lc-sunken);
+  color: var(--lc-ink);
+  border-radius: var(--lc-radius-mark);
 }
 
+// Dark in both themes, the same ground as lc-code-block.
 pre {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-sm);
-  padding: 1rem;
-  // A terminal-dark block in BOTH themes — the same surface lc-code-block uses.
-  // Literal values on purpose: neutral-900/-50 invert with the theme and made
-  // every <pre> (lc-code-block's body included) light on the dark theme.
-  background-color: #0c1722;
-  color: #eef4f6;
-  border-radius: 0.5rem;
+  font-family: var(--lc-font-mono);
+  font-size: var(--lc-text-sm);
+  padding: var(--lc-card-padding);
+  background-color: var(--lc-code);
+  color: var(--lc-code-ink);
+  border-radius: var(--lc-radius-control);
   overflow-x: auto;
 
   code {
@@ -156,68 +78,59 @@ pre {
   }
 }
 
-// Small text
 small {
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-text-sm);
 }
 
-// Strong and bold
 strong,
 b {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--lc-font-weight-bold);
 }
 
-// Emphasis
 em,
 i {
   font-style: italic;
 }
 
-// ============================================================================
-// Page-title classes (since 3.3)
-// ============================================================================
-// For a page's own heading outside lc-page-header (the overview greeting, an
-// auth page). Each class sets size, line height, letter spacing and weight from the
-// scale above and grows with the viewport. Put the class on the real heading
-// element (`<h1 class="lc-display">`); the classes carry no margins.
-
-// The overview greeting: the one display-size heading of the app.
-.lc-display {
-  font-size: var(--font-size-display);
-  line-height: var(--line-height-display);
-  letter-spacing: var(--letter-spacing-display);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  overflow-wrap: break-word;
-}
-
-// Every other page title.
-.lc-title {
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-title);
-  letter-spacing: var(--letter-spacing-title);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  overflow-wrap: break-word;
-}
-
-// The sign-in, registration and invitation pages' <h1>.
+// Title classes for a heading outside lc-page-header: size, line height, letter
+// spacing and weight. Put them on the real heading element
+// (`<h1 class="lc-display">`); they carry no margins.
+.lc-display,
+.lc-title,
 .lc-auth-title {
-  font-size: var(--font-size-auth-title);
-  line-height: var(--line-height-auth-title);
-  letter-spacing: var(--letter-spacing-auth-title);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-ink);
   overflow-wrap: break-word;
 }
 
-// The line above a title: a date, a section name. Uppercase through CSS, so
-// the text stays in sentence case for screen readers and translations.
+// The largest title: a greeting, the first line of a website.
+.lc-display {
+  font-size: var(--lc-display);
+  line-height: var(--lc-display-line-height);
+  letter-spacing: var(--lc-display-letter-spacing);
+}
+
+// The title of a page in an app. It follows the density.
+.lc-title {
+  font-size: var(--lc-title);
+  line-height: var(--lc-title-line-height);
+  letter-spacing: var(--lc-title-letter-spacing);
+}
+
+// The title of a sign-in, registration or invitation page.
+.lc-auth-title {
+  font-size: var(--lc-auth-title);
+  line-height: var(--lc-auth-title-line-height);
+  letter-spacing: var(--lc-auth-title-letter-spacing);
+}
+
+// The line above a title: a date, a section name. Uppercase through CSS, so the
+// text stays in sentence case for screen readers and translations.
 .lc-overline {
-  font-size: var(--font-size-overline);
-  line-height: var(--line-height-overline);
-  letter-spacing: var(--letter-spacing-overline);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--lc-overline);
+  line-height: var(--lc-overline-line-height);
+  letter-spacing: var(--lc-overline-letter-spacing);
+  font-weight: var(--lc-font-weight-bold);
   text-transform: uppercase;
-  color: var(--color-overline);
+  color: var(--lc-mark);
 }

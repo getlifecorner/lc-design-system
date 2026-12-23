@@ -6,7 +6,7 @@ import { InteractivityChecker } from '@angular/cdk/a11y';
 import { DrawerComponent } from './drawer.component';
 
 /**
- * 3.35 (request 055, 054-n3, AC-14): `returnFocusTo` gives the focus to the
+ * `returnFocusTo` gives the focus to the
  * named element once the drawer has slid out (250 ms). The tests start with
  * `body` active, as after a WebKit tap, which doesn't focus the button.
  */
@@ -30,7 +30,7 @@ class Host {
 // jsdom has no layout, so the CDK would consider nothing tabbable.
 const TABBABLE = 'button, input, [tabindex]';
 
-describe('DrawerComponent — returnFocusTo (3.35, request 055)', () => {
+describe('DrawerComponent — returnFocusTo', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const el = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T;
@@ -203,7 +203,7 @@ describe('DrawerComponent — returnFocusTo (3.35, request 055)', () => {
     });
   });
 
-  describe('unset, nothing changes (3.34)', () => {
+  describe('unset, nothing changes', () => {
     it('null: the captured element gets the focus (body after a WebKit tap)', async () => {
       await openWithBodyActive(null);
       el<HTMLButtonElement>('.lc-drawer__close').click();

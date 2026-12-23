@@ -1,4 +1,4 @@
-const { RENAMED, RAMPS, DROPPED, LEFT, PALETTE } = require('./tokens.js');
+const { RENAMED, RAMPS, DROPPED, LEFT, HOOKS, PALETTE } = require('./tokens.js');
 
 /** A whole custom property name; `--color-primary-500` never matches inside `--my--color-primary-500`. */
 const NAME = /(?<![\w-])--[a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*(-?)(?=([^\w-]|$))/g;
@@ -60,20 +60,20 @@ function lineOf(text, index) {
 }
 
 /**
- * Renames the kit's custom properties in any text: SCSS, CSS, templates, TypeScript, docs.
+ * Finds the kit's custom properties in any text: SCSS, CSS, templates, TypeScript, docs.
  *
  * @param {string} text
- * @param {(entry: { line: number, name: string, message: string }) => void} [report] what a person has to decide
- * @returns {string}
+ * @param {(entry: { index: number, name: string, message: string }) => void} [report] what a person has to decide
+ * @returns {[number, number, string][]}
  */
-function renameVariables(text, report) {
-  if (!text.includes('--')) return text;
+function variableEdits(text, report) {
   const edits = [];
+  if (!text.includes('--')) return edits;
   for (const match of text.matchAll(NAME)) {
     const name = match[0];
     const index = match.index;
     const end = index + name.length;
-    const tell = (message) => report?.({ line: lineOf(text, index), name, message });
+    const tell = (message) => report?.({ index, name, message });
 
     if (match[1] === '-' || /^(?:\$\{|#\{)/.test(text.slice(end, end + 2))) {
       const prefix = PREFIXES[name];
@@ -86,6 +86,10 @@ function renameVariables(text, report) {
     const defines = /^\s*:(?!:)/.test(text.slice(end, end + 8)) && /(?:^|[;{}\s"'`])$/.test(text.slice(Math.max(0, index - 1), index));
     if (LEFT.test(name)) {
       tell('left the kit with the horizon and the character; take it over from 3.65 if you still use it');
+      continue;
+    }
+    if (name in HOOKS) {
+      tell(HOOKS[name]);
       continue;
     }
     if (defines && PALETTE.test(name)) {
@@ -102,13 +106,22 @@ function renameVariables(text, report) {
     }
 
     let next = RENAMED[name];
-    const kind = next || name in RAMPS ? kindOf(propertyAt(text, index)) : 'any';
+    const property = next || name in RAMPS ? propertyAt(text, index) : null;
+    const kind = kindOf(property);
     if (name in RAMPS) next = RAMPS[name][kind];
     if (!next) continue;
     if (kind === 'focus' && /^--lc-(?:mark|mark-hover|fill)$/.test(next)) next = '--lc-focus';
-    edits.push([index, end, next]);
+    // A gradient became one colour, and `background-image` takes no colour.
+    const image = name.startsWith('--gradient-') && /background-?image$/i.test(property ?? '') && callAround(text, index, end);
+    if (image) edits.push([image.start, image.end, `linear-gradient(var(${next}), var(${next}))`]);
+    else edits.push([index, end, next]);
   }
-  return collapse(apply(text, edits));
+  return edits;
+}
+
+/** The text with the names of 4.0. */
+function renameVariables(text, report) {
+  return collapse(apply(text, variableEdits(text, report)));
 }
 
 /** The `var( … )` around a name, when the name is its first argument. */
@@ -141,4 +154,4 @@ function collapse(text) {
   return out;
 }
 
-module.exports = { renameVariables, kindOf, propertyAt, applyEdits: apply, lineOf };
+module.exports = { variableEdits, renameVariables, collapse, kindOf, propertyAt, applyEdits: apply, lineOf };

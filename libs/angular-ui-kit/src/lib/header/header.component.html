@@ -1,7 +1,7 @@
 <header
   class="lc-header"
-  [class.lc-header--dark]="theme() === 'dark'"
-  [class.lc-header--light]="theme() === 'light'"
+  [class.lc-theme-dark]="theme() === 'dark'"
+  [class.lc-theme-light]="theme() === 'light'"
   [class.lc-header--size-sm]="size() === 'sm'"
   [class.lc-header--size-md]="size() === 'md'"
   [class.lc-header--size-lg]="size() === 'lg'"
@@ -338,7 +338,7 @@
     <!-- Since 3.36: name and state badge on one row; the name keeps its ellipsis. -->
     <span class="lc-header__context-row">
       <span class="lc-header__context-name" [attr.title]="contextName()">{{ contextName() }}</span>&ngsp;
-      <lc-badge class="lc-header__context-badge" size="sm" [rounded]="true" [variant]="badge.variant ?? 'default'">{{ badge.label }}</lc-badge>
+      <lc-badge class="lc-header__context-badge" size="sm" [rounded]="true" [tone]="badge.tone ?? 'neutral'">{{ badge.label }}</lc-badge>
     </span>
   } @else {
     <span class="lc-header__context-name" [attr.title]="contextName()">{{ contextName() }}</span>

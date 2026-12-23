@@ -15,6 +15,18 @@ export function sortNavigationItems(items: readonly NavigationItem[]): Navigatio
 }
 
 /**
+ * The rail's entries by `displayOrder` (since 4.0). Equal or missing values keep
+ * the array order, so the rail needs no unique numbers.
+ */
+export function sortRailNavigationItems(items: readonly NavigationItem[]): NavigationItem[] {
+  const order = (item: NavigationItem): number => (Number.isFinite(item.displayOrder) ? item.displayOrder : Number.POSITIVE_INFINITY);
+  return [...items].sort((a, b) => {
+    const diff = order(a) - order(b);
+    return Number.isNaN(diff) ? 0 : diff;
+  });
+}
+
+/**
  * Every item rendered as a link, in display order (depth first): simple items,
  * the children of a group, the children of a section, and the children of a
  * section's sub-group. Since 3.47: groups nest to any depth, so a group's child

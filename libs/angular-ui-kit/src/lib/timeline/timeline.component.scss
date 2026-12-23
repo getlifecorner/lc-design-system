@@ -1,24 +1,11 @@
 @use '../../styles/mixins' as mix;
-
-// Marker colours are runtime tokens (not compiled Sass constants) so they
-// follow the active theme. 3.45: success and warning use the text inks
-// (light 5.30 / 6.03 on the page, 4.55 / 5.18 on the selected fill; the
-// `-default` fills had 2.72 / 2.26, below WCAG 1.4.11).
-$timeline-colors: (
-  'primary': var(--color-primary-500),
-  'secondary': var(--color-secondary-500),
-  'success': var(--color-text-success),
-  'warning': var(--color-text-warning),
-  'error': var(--color-error-default),
-  'info': var(--color-info-default),
-  'neutral': var(--color-text-tertiary),
-);
+@use '../../styles/tones';
 
 :host {
   display: block;
 }
 
-// The root is an <ol> of <li>s (3.3, G-11): no list markers or indents.
+// The root is an <ol> of <li>s (3.3): no list markers or indents.
 .timeline {
   margin: 0;
   padding: 0;
@@ -52,7 +39,7 @@ $timeline-colors: (
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    background: var(--color-surface);
+    background: var(--lc-surface);
     z-index: 1;
   }
 
@@ -72,7 +59,7 @@ $timeline-colors: (
     top: 2rem;
     bottom: 0;
     width: 1px;
-    background: var(--color-border);
+    background: var(--lc-hairline);
   }
 
   .timeline__content {
@@ -118,7 +105,7 @@ $timeline-colors: (
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    background: var(--color-surface);
+    background: var(--lc-surface);
     z-index: 1;
   }
 
@@ -138,21 +125,21 @@ $timeline-colors: (
     left: calc(50% + 1rem);
     right: -1rem;
     height: 1px;
-    background: var(--color-border);
+    background: var(--lc-hairline);
   }
 
   .timeline__content {
     margin-top: 0.5rem;
   }
 
-  // 3.46 (backlog 065-n1): the title (and its badge) centred over the marker.
+  // 3.46: the title (and its badge) centred over the marker.
   // A header with meta keeps the title at the start and the meta at the end.
   .timeline__header {
     justify-content: center;
   }
 }
 
-// 3.46 (request 066, 065-s1, WCAG 2.1.1): a horizontal list that overflows
+// 3.46 (WCAG 2.1.1): a horizontal list that overflows
 // without selectable items is a named tab stop (the arrow keys scroll it
 // natively). The ring sits outside: the list has no padding and its markers
 // touch its top edge, so an inset ring would cover them. Highlight in forced
@@ -168,14 +155,20 @@ $timeline-colors: (
 }
 
 // ---------------------------------------------------------------------------
-// Color variants
+// Tones
 // ---------------------------------------------------------------------------
-@each $name, $clr in $timeline-colors {
-  .timeline__marker--#{$name} {
-    .timeline__dot { background-color: $clr; }
-    .timeline__icon { color: $clr; }
-    border: 2px solid $clr;
-  }
+@include tones.each('.timeline__marker');
+
+.timeline__marker {
+  border: 2px solid var(--_tone);
+}
+
+.timeline__dot {
+  background-color: var(--_tone);
+}
+
+.timeline__icon {
+  color: var(--_tone);
 }
 
 // Running entries pulse their marker content — opacity only, so no extra
@@ -217,17 +210,17 @@ $timeline-colors: (
   margin: 0;
   font-family: inherit;
   line-height: inherit;
-  font-size: 0.875rem;
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 
-  // 3.60 (request 083, D-13): focused by `focusItem()` after a keyboard
+  // 3.60: focused by `focusItem()` after a keyboard
   // action (`tabindex="-1"`); the card title's ring (an outline: no layout
   // shift). Nothing matches at rest.
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
 
     // An outline on a non-focused element turns CanvasText in forced
     // colours; the focused title gets the system focus colour.
@@ -240,18 +233,18 @@ $timeline-colors: (
 .timeline__title-mono {
   margin-left: 0.25rem;
   padding: 0.0625rem 0.3125rem;
-  background: var(--color-surface-hover);
-  border-radius: var(--border-radius-sm, 0.25rem);
-  font-family: var(--typography-font-family-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
+  background: var(--lc-hover);
+  border-radius: var(--lc-radius-badge);
+  font-family: var(--lc-font-mono);
+  font-size: var(--lc-font-size-xs);
   font-weight: 400;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .timeline__meta {
   margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
   white-space: nowrap;
 }
 
@@ -266,20 +259,20 @@ $timeline-colors: (
 
 .timeline__description {
   margin: 0.25rem 0 0;
-  font-size: 0.8125rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-3);
   line-height: 1.5;
 }
 
 .timeline__timestamp {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
 }
 
 // ---------------------------------------------------------------------------
-// Selectable (3.45, request 065, usm-x row 36)
+// Selectable (3.45)
 // ---------------------------------------------------------------------------
 // The title is a button; its ::before draws the item's box (behind the
 // content, the item isolates it) and its ::after is a transparent hit area
@@ -295,7 +288,7 @@ $timeline-colors: (
     padding: 0.25rem;
   }
 
-  // A focused item scrolls into view with its box outset (review r3 M6).
+  // A focused item scrolls into view with its box outset.
   .timeline__item {
     --_lc-tl-gap: 1.5rem;
     isolation: isolate;
@@ -346,7 +339,7 @@ $timeline-colors: (
     content: '';
     position: absolute;
     inset: -0.25rem -0.5rem calc(var(--_lc-tl-gap) - 0.25rem);
-    border-radius: var(--border-radius-md);
+    border-radius: var(--lc-radius-control);
   }
 
   &::before {
@@ -358,7 +351,7 @@ $timeline-colors: (
   }
 
   &:hover::before {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
@@ -366,7 +359,7 @@ $timeline-colors: (
   }
 
   &:focus-visible::before {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
   }
 }
@@ -388,13 +381,13 @@ $timeline-colors: (
 // Selected: the selected surface and a 3 px bar at the inline start
 // (vertical) or the block end (horizontal).
 .timeline__item--selected .timeline__button::before {
-  background-color: var(--color-surface-selected);
-  border-inline-start: 3px solid var(--color-primary-500);
+  background-color: var(--lc-selected);
+  border-inline-start: 3px solid var(--lc-mark);
 }
 
 .timeline--horizontal .timeline__item--selected .timeline__button::before {
   border-inline-start: 0;
-  border-block-end: 3px solid var(--color-primary-500);
+  border-block-end: 3px solid var(--lc-mark);
 }
 
 @media (forced-colors: active) {

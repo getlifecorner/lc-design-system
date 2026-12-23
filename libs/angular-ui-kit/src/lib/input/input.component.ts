@@ -1,24 +1,25 @@
-/* eslint-disable @typescript-eslint/member-ordering */
 import {
   Component,
   computed,
   input,
   model,
   output,
-  signal,
   viewChild,
   ElementRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
-import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Values of the native `autocapitalize` attribute. */
 export type InputAutocapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
 
 /** Values of the native `enterkeyhint` attribute (label of the on-screen keyboard's Enter key). */
 export type InputEnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+
+/** Values of the native `inputmode` attribute (which on-screen keyboard opens). */
+export type InputInputMode = 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
 
 /** Counter for generated ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextUniqueId = 0;
@@ -35,7 +36,7 @@ let nextUniqueId = 0;
  * - Helper text support
  * - Disabled and readonly states (read-only values can wrap: `readonlyWrap`)
  * - Input purpose and keyboard hints: `autocomplete`, `name`, `autocapitalize`,
- *   `spellcheck`, `enterkeyhint`
+ *   `spellcheck`, `enterkeyhint`, `inputmode`
  * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`)
  *
  * @example
@@ -49,6 +50,7 @@ let nextUniqueId = 0;
   templateUrl: './input.component.html',
   styleUrl: './input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
 export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
@@ -98,7 +100,9 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   readonly readonlyWrap = input<boolean>(false);
 
   /**
-   * Whether the input is required
+   * Whether the input is required. With Signal Forms the schema's `required()`
+   * sets it. Beside `[formControl]` and `formControlName` it only marks the
+   * field: add `Validators.required` to the control.
    * @default false
    */
   readonly required = input<boolean>(false);
@@ -223,14 +227,13 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   readonly enterkeyhint = input<InputEnterKeyHint>();
 
   /**
-   * Deprecated, no effect since 3.12. The `*` is decorative and hidden from
-   * assistive technology, because the native `required` state is announced
-   * already, in the screen reader's language; a name on the `*` made the field
-   * say "required" twice. Kept so existing bindings compile.
-   * @deprecated No effect since 3.12: the native `required` state is announced instead.
-   * @default 'required'
+   * Native `inputmode` (since 4.0): the on-screen keyboard for the value, e.g.
+   * `numeric` for a code or a postcode that stays text, `decimal` for an
+   * amount. It changes only the keyboard, not what the field accepts. Unset = no
+   * attribute, so the keyboard follows `type`.
+   * @default undefined
    */
-  readonly requiredAriaLabel = input('required');
+  readonly inputmode = input<InputInputMode>();
 
   /**
    * Id of the native `<input>`. The label's `for`, the error (`<id>-error`),
@@ -296,12 +299,8 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputRef');
   private readonly readonlyValueElement = viewChild<ElementRef<HTMLElement>>('readonlyValueRef');
 
-  // Internal disabled state (for ControlValueAccessor)
-  private readonly _formDisabled = signal<boolean>(false);
-
-  // ControlValueAccessor callbacks
-  private onChange: (value: string) => void = () => { /* set by registerOnChange */ };
-  private onTouched: () => void = () => { /* set by registerOnTouched */ };
+  /** The value as text: a form may hold `null` until the user types. */
+  protected readonly text = computed(() => this.value() ?? '');
 
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
@@ -330,18 +329,10 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   });
 
   /**
-   * Computed disabled state from both input and form control
-   */
-  protected get isDisabled(): boolean {
-    return this.disabled() || this._formDisabled();
-  }
-
-  /**
    * Gets current character count
    */
   protected get charCount(): number {
-    // A form may hold `null` until the user types.
-    return (this.value() ?? '').length;
+    return this.text().length;
   }
 
   /**
@@ -384,24 +375,6 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    */
   public clear(): void {
     this.value.set('');
-    this.onChange('');
-  }
-
-  // ControlValueAccessor implementation
-  writeValue(value: string | null): void {
-    this.value.set(value || '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this._formDisabled.set(isDisabled);
   }
 
   /**
@@ -412,7 +385,6 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
     const newValue = target.value;
     // model.set() emits `valueChange` exactly once per actual change
     this.value.set(newValue);
-    this.onChange(newValue);
   }
 
   /**
@@ -426,7 +398,6 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * Handles input blur
    */
   protected onBlur(): void {
-    this.onTouched();
     this.touch.emit();
     this.blurred.emit();
   }

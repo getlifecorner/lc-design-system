@@ -138,7 +138,7 @@ describe('MarkdownComponent', () => {
       expect(el().textContent).toContain('go');
     });
 
-    // The URL parser drops these characters, so the scheme is read without them (since 3.65).
+    // The URL parser drops these characters, so the scheme is read without them.
     describe.each([true, false])('a scheme with characters the URL parser drops (sanitize=%s)', (sanitize) => {
       it.each([
         ['a tab', 'java\tscript:alert(1)'],
@@ -361,14 +361,14 @@ describe('MarkdownComponent', () => {
       expect(component.changedCount()).toBe(0);
     });
 
-    it('adds a screen-reader "geändert" affordance to changed blocks', () => {
+    it('adds a screen-reader "(changed)" affordance to changed blocks', () => {
       enableHighlight('Neuer Absatz', 'Alter Absatz');
       const mark = changed()[0];
       const sr = mark.querySelector('.lc-markdown__sr-only');
-      expect(sr?.textContent).toContain('geändert');
+      expect(sr?.textContent).toContain('(changed)');
       // Polite live-region summary is present.
       const status = el().querySelector('[role="status"][aria-live="polite"]');
-      expect(status?.textContent).toContain('geändert');
+      expect(status?.textContent).toContain('section changed');
     });
 
     it('emits changesHighlighted with the changed-block count', () => {

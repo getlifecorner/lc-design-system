@@ -29,7 +29,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
   // glyph) to the Tabler keys: 133 → 137; the 133 of 3.5.1 keep their order.
   // 3.22 (BA-6, BA-7) appended 7 keys with 6 filled glyphs: 137 → 150; the 137 keep their order.
   // 3.40 (G-HV1) appended shopping-bag, target, heart and gift with 2 filled glyphs: 150 → 156; the 150 keep their order.
-  // 3.42 (062 AC-13, usm-x row 2) added the hand-picked minus (outline + solid) after plus: 156 → 158. Hand-picked
+  // 3.42(062 AC-13) added the hand-picked minus (outline + solid) after plus: 156 → 158. Hand-picked
   // glyphs come first, so every Tabler index below moved by 2 (133 → 135, 137 → 139, 150 → 152).
   // 3.61 (085 AC-1) appended the Tabler key arrow-up (outline only): 158 → 159; the 158 keep their order.
   // 3.64 (089 review r1 G-1) appended 8 Tabler keys with 3 filled glyphs: 159 → 170; the 159 keep their order.

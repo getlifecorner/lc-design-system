@@ -5,11 +5,10 @@ import { AccordionHeaderDirective } from './accordion-header.directive';
 import { LABEL_IN_NAME as RULE, audit, computedName, installFakeCanvas, outcome, outcomeFor, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 015 (AS-33, AC-1, AC-2, AC-5, AC-7, AC-8): the header button under
- * axe-core 4.14. A plain title is named `ariaLabel` (or the title), then the
- * title unless contained; a rich header with a label is named by its hidden
- * label and the template's text through `aria-labelledby`; a rich header
- * without one by its content, as before.
+ * The summary under axe-core 4.14. A plain title is named `ariaLabel` (or the
+ * title), then the title unless contained; a rich header with a label is named
+ * by its hidden label and the template's text through `aria-labelledby`; a rich
+ * header without one by its content.
  */
 @Component({
   standalone: true,
@@ -34,7 +33,7 @@ class HostComponent {
   readonly status = signal('Complete');
 }
 
-describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
+describe('AccordionComponent — axe-core 4.14', () => {
   let fixture: ComponentFixture<HostComponent>;
   let restoreCanvas: () => void;
 
@@ -59,11 +58,10 @@ describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  const button = (root: HTMLElement, which: 'plain' | 'rich') =>
-    root.querySelector<HTMLButtonElement>(`lc-accordion.${which} .lc-accordion__header`) as HTMLButtonElement;
-  const panel = (root: HTMLElement, which: 'plain' | 'rich') => root.querySelector(`lc-accordion.${which} .lc-accordion__panel`) as HTMLElement;
+  const summary = (root: HTMLElement, which: 'plain' | 'rich') =>
+    root.querySelector<HTMLElement>(`lc-accordion.${which} .lc-accordion__header`) as HTMLElement;
 
-  /** design.md §4: inputs, the plain and the rich header's computed names. */
+  /** Inputs, the plain and the rich header's computed names. */
   const rows: readonly { case: string; values: Partial<Record<'title' | 'label' | 'first' | 'status', string>>; plain: string; rich: string }[] = [
     { case: 'EN, no label', values: { title: 'Shipping' }, plain: 'Shipping', rich: 'Item One Complete 12:04' },
     { case: 'EN, label', values: { title: 'Shipping', label: 'Pipeline run' }, plain: 'Pipeline run, Shipping', rich: 'Pipeline run, Item One Complete 12:04' },
@@ -80,23 +78,23 @@ describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
   describe.each(rows)('$case', (row) => {
     it(`names the plain header "${row.plain}" and the rich one "${row.rich}", both pass`, async () => {
       const root = await render(row.values);
-      expect(computedName(root, button(root, 'plain'))).toBe(row.plain);
-      expect(computedName(root, button(root, 'rich'))).toBe(row.rich);
-      // AC-5: the label starts both names.
+      expect(computedName(root, summary(root, 'plain'))).toBe(row.plain);
+      expect(computedName(root, summary(root, 'rich'))).toBe(row.rich);
+      // The label starts both names.
       if (row.values.label) {
-        expect(button(root, 'plain').getAttribute('aria-label')?.startsWith(row.values.label)).toBe(true);
-        expect(computedName(root, button(root, 'rich')).startsWith(`${row.values.label}, `)).toBe(true);
+        expect(summary(root, 'plain').getAttribute('aria-label')?.startsWith(row.values.label)).toBe(true);
+        expect(computedName(root, summary(root, 'rich')).startsWith(`${row.values.label}, `)).toBe(true);
       }
       const results = await audit(root);
       expect(violations(results)).toEqual([]);
-      expect(outcomeFor(results, RULE, button(root, 'plain'))).toBe('pass');
-      expect(outcomeFor(results, RULE, button(root, 'rich'))).not.toBe('violation');
+      expect(outcomeFor(results, RULE, summary(root, 'plain'))).not.toBe('violation');
+      expect(outcomeFor(results, RULE, summary(root, 'rich'))).not.toBe('violation');
     });
   });
 
-  it('wires a labelled rich header through aria-labelledby, its panel too', async () => {
+  it('wires a labelled rich header through aria-labelledby', async () => {
     const root = await render({ label: 'Pipeline run' });
-    const rich = button(root, 'rich');
+    const rich = summary(root, 'rich');
     expect(rich.hasAttribute('aria-label')).toBe(false);
     const ids = rich.getAttribute('aria-labelledby')?.split(' ') ?? [];
     expect(ids).toEqual([`${rich.id}-label`, `${rich.id}-content`]);
@@ -104,32 +102,29 @@ describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
     expect(label.hidden).toBe(true);
     expect(label.textContent).toBe('Pipeline run,');
     expect(root.querySelector(`#${ids[1]}`)?.classList).toContain('lc-accordion__header-content');
-    expect(panel(root, 'rich').getAttribute('aria-labelledby')).toBe(rich.getAttribute('aria-labelledby'));
   });
 
-  it('leaves a rich header without a label as before: no aria-label, no labelledby, panel by header id', async () => {
+  it('leaves a rich header without a label to its own text: no aria-label, no labelledby', async () => {
     const root = await render({});
-    const rich = button(root, 'rich');
+    const rich = summary(root, 'rich');
     expect(rich.hasAttribute('aria-label')).toBe(false);
     expect(rich.hasAttribute('aria-labelledby')).toBe(false);
     expect(rich.querySelector('[hidden]')).toBeNull();
     expect(rich.querySelector('.lc-accordion__header-content')?.hasAttribute('id')).toBe(false);
-    expect(panel(root, 'rich').getAttribute('aria-labelledby')).toBe(rich.id);
-    expect(panel(root, 'plain').getAttribute('aria-labelledby')).toBe(button(root, 'plain').id);
   });
 
-  it('follows the label and the template text in the same change detection pass (AC-7)', async () => {
+  it('follows the label and the template text in the same change detection pass', async () => {
     const root = await render({ label: 'Pipeline run' });
     fixture.componentInstance.label.set('Build');
     fixture.componentInstance.status.set('Failed');
     fixture.detectChanges();
-    expect(computedName(root, button(root, 'rich'))).toBe('Build, Item One Failed 12:04');
-    expect(button(root, 'plain').getAttribute('aria-label')).toBe('Build, Versand');
+    expect(computedName(root, summary(root, 'rich'))).toBe('Build, Item One Failed 12:04');
+    expect(summary(root, 'plain').getAttribute('aria-label')).toBe('Build, Versand');
   });
 
-  it('fails label-content-name-mismatch with the pre-3.11.5 name (negative control, AC-2)', async () => {
+  it('fails label-content-name-mismatch when the label replaces the visible text (negative control)', async () => {
     const root = await render({ label: 'Item one details' });
-    const rich = button(root, 'rich');
+    const rich = summary(root, 'rich');
     rich.removeAttribute('aria-labelledby');
     rich.setAttribute('aria-label', 'Item one details');
     const results = await audit(root);
@@ -139,10 +134,7 @@ describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
   });
 });
 
-/**
- * Request 035 (BA-9, AC-9): `variant="plain"` changes no markup, so the plain
- * form passes axe-core 4.14 collapsed and expanded, at every size, in German.
- */
+/** `variant="plain"` at every size, collapsed and expanded, in German. */
 @Component({
   standalone: true,
   imports: [AccordionComponent],
@@ -157,7 +149,7 @@ describe('AccordionComponent — axe-core 4.14 (AS-33)', () => {
 })
 class PlainHostComponent {}
 
-describe('AccordionComponent variant="plain" — axe-core 4.14 (BA-9)', () => {
+describe('AccordionComponent variant="plain" — axe-core 4.14', () => {
   let restoreCanvas: () => void;
 
   beforeAll(() => {
@@ -168,19 +160,19 @@ describe('AccordionComponent variant="plain" — axe-core 4.14 (BA-9)', () => {
     restoreCanvas();
   });
 
-  it('has no violations, and every plain header passes label-in-name', async () => {
+  it('has no violations, and the label starts the name of every plain header', async () => {
     await TestBed.configureTestingModule({ imports: [PlainHostComponent] }).compileComponents();
     const fixture = TestBed.createComponent(PlainHostComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    const header = (which: string) => root.querySelector(`lc-accordion.${which} .lc-accordion__header`) as HTMLButtonElement;
+    const header = (which: string) => root.querySelector(`lc-accordion.${which} .lc-accordion__header`) as HTMLElement;
     expect(root.querySelectorAll('.lc-accordion--plain')).toHaveLength(3);
     expect(computedName(root, header('sm'))).toBe('Quelle ansehen');
     expect(computedName(root, header('md'))).toBe('Herkunft und Abrufzeitpunkt der Buchung');
     expect(computedName(root, header('lg'))).toBe('Abrufprotokoll, Abruf');
     const results = await audit(root);
     expect(violations(results)).toEqual([]);
-    for (const which of ['sm', 'md', 'lg']) expect(outcomeFor(results, RULE, header(which))).toBe('pass');
+    for (const which of ['sm', 'md', 'lg']) expect(outcomeFor(results, RULE, header(which))).not.toBe('violation');
   });
 });

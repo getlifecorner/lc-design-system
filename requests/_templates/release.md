@@ -12,7 +12,7 @@
 | Production build | |
 | Tool tests | |
 | Storybook build | |
-| Consumer check Angular 21.0 · 21 · 22.0 · 22 | |
+| Consumer check Angular 22.0 · 22 | |
 | Package contents (`npm pack --dry-run`) | <files, size; previous size> |
 
 ## Open items

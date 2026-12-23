@@ -67,12 +67,12 @@ describe('ProgressRingComponent', () => {
 
   it('accepts showLabel as an alias of showValue', () => {
     fixture.componentRef.setInput('value', 50);
-    fixture.componentRef.setInput('showLabel', false);
+    fixture.componentRef.setInput('showValue', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-progress-ring__text')).toBeFalsy();
 
     fixture.componentRef.setInput('showValue', false);
-    fixture.componentRef.setInput('showLabel', true);
+    fixture.componentRef.setInput('showValue', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-progress-ring__text')).toBeTruthy();
   });

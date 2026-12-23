@@ -650,11 +650,11 @@ describe('assignment.component.scss', () => {
 
   it('gives every target 44 px below 1024 px in all sizes', () => {
     const base = css.slice(0, css.indexOf('@media (min-width: 1024px)'));
-    expect(base).toContain('--_field: max(44px, var(--size-interactive-md-height))');
+    expect(base).toContain('--_field: max(44px, var(--lc-control-height))');
     expect(base).toContain('--_item: 44px');
     const desktop = block('@media (min-width: 1024px)');
-    expect(desktop).toMatch(/\.lc-assignment--sm \{\s*--_field: var\(--size-interactive-sm-height\);\s*--_item: 2rem;\s*--_item-sample: 2\.75rem;/);
-    expect(desktop).toMatch(/\.lc-assignment--lg \{\s*--_field: var\(--size-interactive-lg-height\);\s*--_item: 3rem;\s*--_item-sample: 3\.75rem;/);
+    expect(desktop).toMatch(/\.lc-assignment--sm \{\s*--_field: var\(--lc-control-height-sm\);\s*--_item: 2rem;\s*--_item-sample: 2\.75rem;/);
+    expect(desktop).toMatch(/\.lc-assignment--lg \{\s*--_field: var\(--lc-control-height-lg\);\s*--_item: 3rem;\s*--_item-sample: 3\.75rem;/);
   });
 
   it('keeps the sticky pool to 40 % of the window and off low windows', () => {

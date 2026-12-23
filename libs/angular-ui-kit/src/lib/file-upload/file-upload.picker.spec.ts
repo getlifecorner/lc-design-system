@@ -7,7 +7,7 @@ import { FileUploadComponent, FileUploadFile, FileUploadRejection, FileUploadVar
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.63 (request 087 AC-13…AC-18, life-os ST-10): `variant="picker"` draws
+ * 3.63 (AC-13…AC-18): `variant="picker"` draws
  * nothing but the hidden input; the page's own button calls `open()`. The
  * checks are the zone's; each pick stands alone; every rejection carries its
  * localized `message`.

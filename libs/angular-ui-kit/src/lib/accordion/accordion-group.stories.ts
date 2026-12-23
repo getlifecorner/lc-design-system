@@ -5,33 +5,47 @@ import { AccordionHeaderDirective } from './accordion-header.directive';
 import { AccordionContentDirective } from './accordion-content.directive';
 import { BadgeComponent } from '../badge/badge.component';
 
-/**
- * Accordion Group manages multiple accordion panels, supporting exclusive
- * (single-open) or multi-open mode. Wrap `<lc-accordion>` children inside
- * `<lc-accordion-group>` for coordinated expand/collapse behavior.
- */
+const FAQ_EN = [
+  { q: 'Who can see my projects?', a: 'Only you and the people you invite to your workspace.' },
+  { q: 'Where is the data stored?', a: 'On servers in Germany. Backups stay in the same region.' },
+  { q: 'Can I export a project?', a: 'Yes, as CSV or PDF, from the menu of the project.' },
+  { q: 'What does the Starter plan include?', a: 'Three projects with ten tasks each, without a time limit.' },
+];
+
+const FAQ_DE = [
+  { q: 'Wer kann meine Projekte sehen?', a: 'Nur du und die Menschen, die du in deinen Arbeitsbereich einlädst.' },
+  { q: 'Wo liegen die Daten?', a: 'Auf Servern in Deutschland. Auch die Sicherungen bleiben dort.' },
+  { q: 'Wie läuft die Datenschutzgrundverordnungskonformitätsprüfung ab?', a: 'Du findest alles unter Dachbegrünungskategorienverwaltungseinstellungen, dort kannst du jede Kategorie prüfen.' },
+  { q: 'Kann ich ein Projekt exportieren?', a: 'Ja, als CSV oder PDF, im Menü des Projekts.' },
+];
+
+/** Several `lc-accordion` items that belong together, e.g. an FAQ. */
 const meta: Meta<AccordionGroupComponent> = {
   title: 'Components/Accordion Group',
   component: AccordionGroupComponent,
   argTypes: {
     multi: {
       control: 'boolean',
+      description: 'Whether several items can be open. By default opening one closes the others',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    variant: {
+      control: 'radio',
+      options: ['separate', 'outlined', 'plain'],
       description:
-        'When false (default), only one accordion can be open at a time. When true, multiple can be open simultaneously.',
+        "`'separate'`: every item keeps its own `variant`, with a gap between them. `'outlined'`: one card with 1 px dividers. `'plain'`: only the dividers, with a rule above the first and below the last item",
+      table: { defaultValue: { summary: "'separate'" } },
     },
   },
   parameters: {
     docs: {
       description: {
         component: `
-Accordion Group wraps multiple \`<lc-accordion>\` components and coordinates their expand/collapse behavior.
+Several \`lc-accordion\` items that belong together. One is open at a time, or several with
+\`[multi]="true"\`; both also work before JavaScript runs, because the items share a \`name\`.
 
-**Key Features:**
-- Single-expand mode (default): opening one closes the others
-- Multi-expand mode: all panels can be open independently
-- \`collapseAll()\` / \`expandAll()\` programmatic API
-- Works with all accordion variants and sizes
-- Single-open is preserved across **dynamic** child lists (\`@for\`) — see *Rich Header List*
+The group has no role and is no landmark: put its heading before it, the items are the next level.
+\`collapseAll()\` and \`expandAll()\` set all of them. Items from an \`@for\` that change later are followed.
 `,
       },
     },
@@ -50,13 +64,13 @@ export const Default: Story = {
     template: `
       <lc-accordion-group [multi]="multi">
         <lc-accordion title="Section 1" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Content of section 1. Opening another section will close this one.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Content of section 1. Opening another section will close this one.</p>
         </lc-accordion>
         <lc-accordion title="Section 2">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Content of section 2.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Content of section 2.</p>
         </lc-accordion>
         <lc-accordion title="Section 3">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Content of section 3.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Content of section 3.</p>
         </lc-accordion>
       </lc-accordion-group>`,
   }),
@@ -71,40 +85,57 @@ export const MultiExpand: Story = {
     template: `
       <lc-accordion-group [multi]="multi">
         <lc-accordion title="Section 1" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">This panel can stay open while others open too.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">This panel can stay open while others open too.</p>
         </lc-accordion>
         <lc-accordion title="Section 2" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Multiple panels open simultaneously.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Multiple panels open simultaneously.</p>
         </lc-accordion>
         <lc-accordion title="Section 3">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Click to expand — others stay open.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Click to expand — others stay open.</p>
         </lc-accordion>
       </lc-accordion-group>`,
   }),
 };
 
-export const FAQ: Story = {
-  name: 'FAQ (Single Expand)',
+export const FaqOutlined: Story = {
+  name: 'FAQ in One Card',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: '`variant="outlined"`: one card, 1 px dividers. The questions are `h3` under the `h2` of the section.' } },
+  },
   render: () => ({
+    props: { faq: FAQ_EN },
     moduleMetadata: { imports: [AccordionGroupComponent, AccordionComponent] },
     template: `
-      <div style="max-width: 640px;">
-        <h3 style="margin: 0 0 16px; font-size: 18px; font-weight: 600;">Frequently Asked Questions</h3>
-        <lc-accordion-group>
-          <lc-accordion title="How do I reset my password?">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Go to Settings → Security → Change Password. You'll receive a confirmation email with a reset link valid for 24 hours.</p>
-          </lc-accordion>
-          <lc-accordion title="Can I export my data?">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Yes! Navigate to Settings → Data → Export. You can export as CSV, JSON, or PDF.</p>
-          </lc-accordion>
-          <lc-accordion title="What payment methods do you accept?">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">We accept Visa, Mastercard, American Express, and PayPal. Annual plans also support bank transfer.</p>
-          </lc-accordion>
-          <lc-accordion title="Is there a free plan?">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Yes — the Starter plan is free forever with up to 3 projects and 10 tasks per project.</p>
-          </lc-accordion>
+      <section lang="en" style="max-width: 640px;" aria-labelledby="faq-outlined">
+        <h2 id="faq-outlined" style="margin: 0 0 16px;">Frequently asked questions</h2>
+        <lc-accordion-group variant="outlined" [multi]="true">
+          @for (item of faq; track item.q; let first = $first) {
+            <lc-accordion [title]="item.q" [expanded]="first">{{ item.a }}</lc-accordion>
+          }
         </lc-accordion-group>
-      </div>`,
+      </section>`,
+  }),
+};
+
+export const FaqPlain: Story = {
+  name: 'FAQ Without a Frame (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: '`variant="plain"`: only the dividers, flush with the heading, in German. One answer is open at a time. The long words hyphenate at 360 px and nothing scrolls sideways.' } },
+  },
+  render: () => ({
+    props: { faq: FAQ_DE },
+    moduleMetadata: { imports: [AccordionGroupComponent, AccordionComponent] },
+    template: `
+      <section lang="de" style="max-width: 640px;" aria-labelledby="faq-plain">
+        <h2 id="faq-plain" style="margin: 0 0 16px;">Häufige Fragen</h2>
+        <lc-accordion-group variant="plain">
+          @for (item of faq; track item.q; let first = $first) {
+            <lc-accordion [title]="item.q" [expanded]="first">{{ item.a }}</lc-accordion>
+          }
+        </lc-accordion-group>
+      </section>`,
   }),
 };
 
@@ -126,10 +157,10 @@ export const FlatVariant: Story = {
             </div>
           </lc-accordion>
           <lc-accordion title="Privacy" variant="flat">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Control who can see your profile and activity.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">Control who can see your profile and activity.</p>
           </lc-accordion>
           <lc-accordion title="Appearance" variant="flat">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Customize theme, font size, and layout.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">Customize theme, font size, and layout.</p>
           </lc-accordion>
         </lc-accordion-group>
       </div>`,
@@ -143,13 +174,13 @@ export const WithDisabled: Story = {
     template: `
       <lc-accordion-group>
         <lc-accordion title="Available Section" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">This section is accessible.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">This section is accessible.</p>
         </lc-accordion>
         <lc-accordion title="Locked Section (Upgrade Required)" [disabled]="true">
           <p style="margin: 0;">This content requires a premium plan.</p>
         </lc-accordion>
         <lc-accordion title="Another Section">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Click to expand.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Click to expand.</p>
         </lc-accordion>
       </lc-accordion-group>`,
   }),
@@ -181,36 +212,36 @@ export const RichHeaderList: Story = {
           <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item One</span>&ngsp;
-              <lc-badge variant="success" size="sm">Complete</lc-badge>&ngsp;
-              <span style="color: var(--lc-color-neutral-500); font-weight: 400;">Meta · detail · info</span>&ngsp;
-              <span style="margin-left: auto; color: var(--lc-color-neutral-500); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
+              <lc-badge tone="success" size="sm">Complete</lc-badge>&ngsp;
+              <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
+              <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
             </ng-template>
             <ng-template lcAccordionContent>
-              <p style="margin: 0; color: var(--lc-color-neutral-600);">Body for item one — created lazily on first open.</p>
+              <p style="margin: 0; color: var(--lc-ink-2);">Body for item one — created lazily on first open.</p>
             </ng-template>
           </lc-accordion>
 
           <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item Two</span>&ngsp;
-              <lc-badge variant="info" size="sm">Running</lc-badge>&ngsp;
-              <span style="color: var(--lc-color-neutral-500); font-weight: 400;">Meta · detail · info</span>&ngsp;
-              <span style="margin-left: auto; color: var(--lc-color-neutral-500); font-weight: 400; font-variant-numeric: tabular-nums;">12:07</span>
+              <lc-badge tone="info" size="sm">Running</lc-badge>&ngsp;
+              <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
+              <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:07</span>
             </ng-template>
             <ng-template lcAccordionContent>
-              <p style="margin: 0; color: var(--lc-color-neutral-600);">Body for item two — created lazily on first open.</p>
+              <p style="margin: 0; color: var(--lc-ink-2);">Body for item two — created lazily on first open.</p>
             </ng-template>
           </lc-accordion>
 
           <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item Three</span>&ngsp;
-              <lc-badge variant="error" size="sm">Failed</lc-badge>&ngsp;
-              <span style="color: var(--lc-color-neutral-500); font-weight: 400;">Meta · detail · info</span>&ngsp;
-              <span style="margin-left: auto; color: var(--lc-color-neutral-500); font-weight: 400; font-variant-numeric: tabular-nums;">12:09</span>
+              <lc-badge tone="danger" size="sm">Failed</lc-badge>&ngsp;
+              <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
+              <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:09</span>
             </ng-template>
             <ng-template lcAccordionContent>
-              <p style="margin: 0; color: var(--lc-color-neutral-600);">Body for item three — created lazily on first open.</p>
+              <p style="margin: 0; color: var(--lc-ink-2);">Body for item three — created lazily on first open.</p>
             </ng-template>
           </lc-accordion>
         </lc-accordion-group>

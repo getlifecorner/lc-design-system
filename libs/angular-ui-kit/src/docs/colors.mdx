@@ -1,465 +1,192 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { Themes, Swatch, Ink } from '../../.storybook/blocks.mdx';
 
 <Meta title="Design Tokens/Colors" />
 
-# Colors
+# Colours
 
-The LifeCorner Design System color palette is built on a semantic structure with Primary, Secondary, Neutral, and Status colors.
+A colour token says what the colour is for, not which colour it is. All of them follow the theme, and
+most follow the brand colour. The samples on this page read the live tokens.
 
-## Primary Scale
-
-The main brand color `#208497` as a 10-step scale.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ background: '#F0F8FA', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>50</div>
-    <div style={{ marginTop: 4 }}>#F0F8FA</div>
-  </div>
-  <div style={{ background: '#E0F1F4', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>100</div>
-    <div style={{ marginTop: 4 }}>#E0F1F4</div>
-  </div>
-  <div style={{ background: '#C1E3E9', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>200</div>
-    <div style={{ marginTop: 4 }}>#C1E3E9</div>
-  </div>
-  <div style={{ background: '#A3D5DF', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>300</div>
-    <div style={{ marginTop: 4 }}>#A3D5DF</div>
-  </div>
-  <div style={{ background: '#84C7D4', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>400</div>
-    <div style={{ marginTop: 4 }}>#84C7D4</div>
-  </div>
-  <div style={{ background: '#208497', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>500</div>
-    <div style={{ marginTop: 4 }}>#208497</div>
-  </div>
-  <div style={{ background: '#1A6A79', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>600</div>
-    <div style={{ marginTop: 4 }}>#1A6A79</div>
-  </div>
-  <div style={{ background: '#144F5B', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>700</div>
-    <div style={{ marginTop: 4 }}>#144F5B</div>
-  </div>
-  <div style={{ background: '#0D353D', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>800</div>
-    <div style={{ marginTop: 4 }}>#0D353D</div>
-  </div>
-  <div style={{ background: '#071A1F', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>900</div>
-    <div style={{ marginTop: 4 }}>#071A1F</div>
-  </div>
-</div>
-
-## Secondary Scale
-
-The supporting color `#7097AF` for complementary UI elements.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ background: '#F5F8F9', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>50</div>
-    <div style={{ marginTop: 4 }}>#F5F8F9</div>
-  </div>
-  <div style={{ background: '#EBF1F3', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>100</div>
-    <div style={{ marginTop: 4 }}>#EBF1F3</div>
-  </div>
-  <div style={{ background: '#D7E3E7', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>200</div>
-    <div style={{ marginTop: 4 }}>#D7E3E7</div>
-  </div>
-  <div style={{ background: '#C3D5DB', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>300</div>
-    <div style={{ marginTop: 4 }}>#C3D5DB</div>
-  </div>
-  <div style={{ background: '#AFC7CF', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>400</div>
-    <div style={{ marginTop: 4 }}>#AFC7CF</div>
-  </div>
-  <div style={{ background: '#7097AF', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>500</div>
-    <div style={{ marginTop: 4 }}>#7097AF</div>
-  </div>
-  <div style={{ background: '#5A798C', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>600</div>
-    <div style={{ marginTop: 4 }}>#5A798C</div>
-  </div>
-  <div style={{ background: '#435B69', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>700</div>
-    <div style={{ marginTop: 4 }}>#435B69</div>
-  </div>
-  <div style={{ background: '#2D3C46', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>800</div>
-    <div style={{ marginTop: 4 }}>#2D3C46</div>
-  </div>
-  <div style={{ background: '#161E23', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>900</div>
-    <div style={{ marginTop: 4 }}>#161E23</div>
-  </div>
-</div>
-
-## Neutral Scale
-
-Gray tones for text, backgrounds, and borders.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ background: '#F9FAFB', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', border: '1px solid #E5E7EB' }}>
-    <div style={{ fontWeight: 600 }}>50</div>
-    <div style={{ marginTop: 4 }}>#F9FAFB</div>
-  </div>
-  <div style={{ background: '#F3F4F6', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>100</div>
-    <div style={{ marginTop: 4 }}>#F3F4F6</div>
-  </div>
-  <div style={{ background: '#E5E7EB', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>200</div>
-    <div style={{ marginTop: 4 }}>#E5E7EB</div>
-  </div>
-  <div style={{ background: '#D1D5DB', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>300</div>
-    <div style={{ marginTop: 4 }}>#D1D5DB</div>
-  </div>
-  <div style={{ background: '#9CA3AF', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center' }}>
-    <div style={{ fontWeight: 600 }}>400</div>
-    <div style={{ marginTop: 4 }}>#9CA3AF</div>
-  </div>
-  <div style={{ background: '#6B7280', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>500</div>
-    <div style={{ marginTop: 4 }}>#6B7280</div>
-  </div>
-  <div style={{ background: '#4B5563', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>600</div>
-    <div style={{ marginTop: 4 }}>#4B5563</div>
-  </div>
-  <div style={{ background: '#374151', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>700</div>
-    <div style={{ marginTop: 4 }}>#374151</div>
-  </div>
-  <div style={{ background: '#1F2937', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>800</div>
-    <div style={{ marginTop: 4 }}>#1F2937</div>
-  </div>
-  <div style={{ background: '#111827', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>900</div>
-    <div style={{ marginTop: 4 }}>#111827</div>
-  </div>
-</div>
-
-## Status Colors
-
-Semantic colors for feedback and states.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ textAlign: 'center' }}>
-    <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '13px' }}>Success</div>
-    <div style={{ background: '#CDD6C2', padding: '12px', borderRadius: '8px 8px 0 0', fontSize: '11px' }}>Light #CDD6C2</div>
-    <div style={{ background: '#8EA475', padding: '12px', fontSize: '11px', color: 'white' }}>Default #8EA475</div>
-    <div style={{ background: '#5F7150', padding: '12px', borderRadius: '0 0 8px 8px', fontSize: '11px', color: 'white' }}>Dark #5F7150</div>
-  </div>
-  <div style={{ textAlign: 'center' }}>
-    <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '13px' }}>Error</div>
-    <div style={{ background: '#F7A1A1', padding: '12px', borderRadius: '8px 8px 0 0', fontSize: '11px' }}>Light #F7A1A1</div>
-    <div style={{ background: '#9D0E0E', padding: '12px', fontSize: '11px', color: 'white' }}>Default #9D0E0E</div>
-    <div style={{ background: '#6B0909', padding: '12px', borderRadius: '0 0 8px 8px', fontSize: '11px', color: 'white' }}>Dark #6B0909</div>
-  </div>
-  <div style={{ textAlign: 'center' }}>
-    <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '13px' }}>Warning</div>
-    <div style={{ background: '#F1D3A7', padding: '12px', borderRadius: '8px 8px 0 0', fontSize: '11px' }}>Light #F1D3A7</div>
-    <div style={{ background: '#E1A040', padding: '12px', fontSize: '11px' }}>Default #E1A040</div>
-    <div style={{ background: '#9B6B2B', padding: '12px', borderRadius: '0 0 8px 8px', fontSize: '11px', color: 'white' }}>Dark #9B6B2B</div>
-  </div>
-  <div style={{ textAlign: 'center' }}>
-    <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '13px' }}>Info</div>
-    <div style={{ background: '#B8CEE0', padding: '12px', borderRadius: '8px 8px 0 0', fontSize: '11px' }}>Light #B8CEE0</div>
-    <div style={{ background: '#3B6588', padding: '12px', fontSize: '11px', color: 'white' }}>Default #3B6588</div>
-    <div style={{ background: '#27445C', padding: '12px', borderRadius: '0 0 8px 8px', fontSize: '11px', color: 'white' }}>Dark #27445C</div>
-  </div>
-</div>
-
-## Accent Colors
-
-Additional colors for data visualization and categorization.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px' }}>
-  <div style={{ background: '#DF792E', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Orange</div>
-    <div style={{ marginTop: 4 }}>#DF792E</div>
-  </div>
-  <div style={{ background: '#866AA0', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Purple</div>
-    <div style={{ marginTop: 4 }}>#866AA0</div>
-  </div>
-  <div style={{ background: '#9E3846', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Red</div>
-    <div style={{ marginTop: 4 }}>#9E3846</div>
-  </div>
-  <div style={{ background: '#C6592E', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Rust</div>
-    <div style={{ marginTop: 4 }}>#C6592E</div>
-  </div>
-  <div style={{ background: '#4E3F84', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Violet</div>
-    <div style={{ marginTop: 4 }}>#4E3F84</div>
-  </div>
-  <div style={{ background: '#867200', padding: '16px 12px', borderRadius: '8px', fontSize: '12px', textAlign: 'center', color: 'white' }}>
-    <div style={{ fontWeight: 600 }}>Yellow</div>
-    <div style={{ marginTop: 4 }}>#867200 · dark #E8C547</div>
-  </div>
-</div>
-
-Since 3.43, `--color-accent-yellow` is a yellow between warning and neutral for
-severity scales. It is the only accent with a value per theme: light
-`#867200` (4.75:1 on white), dark `#e8c547` (10.28:1 on the surface). Use it as an
-ink, border or mark; its tint is 16 %
-(`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`), on which
-`--color-text-primary` reaches 14.46:1 (light) and 11.20:1 (dark). No component
-variant uses it: give an `lc-alert` the yellow through its hooks
-(`--lc-alert-icon`, the ground of the icon's box, and if needed
-`--lc-alert-border` and `--lc-alert-bg`).
-
-## Semantic ink tokens
-
-Use these for text instead of the raw scales: the `--color-primary-*` and
-`--color-neutral-*` custom properties **invert** in the dark palette, the
-semantic tokens are tuned per palette. Ratios are WCAG contrast on the page
-background (`--color-background`) / on a card (`--color-surface`); in light both
-are white since 3.3. "Worst case" is the lowest ratio over every "Weite"
-surface (sky, soft fills, muted tile, land, selected pill; see below).
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-text-primary` | `#111827` — 17.74:1 (worst case 15.25:1) | `#f1f6f8` — 17.29:1 / 15.85:1 (12.63:1) | body text, headings |
-| `--color-text-secondary` | `#4b5563` — 7.56:1 (6.50:1) | `#c4d2d9` — 12.17:1 / 11.16:1 (8.89:1) | secondary text **and small links** (footer, nav) |
-| `--color-text-tertiary` | `#5c6672` — 5.84:1 (5.02:1) | `#93a4ad` — 7.31:1 / 6.71:1 (5.34:1) | meta text, on every surface. Since 3.3; it was `#6b7280`, which failed on the light page and the tints (4.16–4.44:1) |
-| `--color-link` | `#1a6a79` — 6.21:1 (5.34:1) | `#a3d5df` — 11.78:1 / 10.81:1 (8.61:1) | links in running text — **always underlined** (color alone fails WCAG 1.4.1) |
-| `--color-link-hover` | `#144f5b` — 9.13:1 | `#c1e3e9` — 13.84:1 / 12.69:1 | hovered links |
-| `--color-overline` | `#144f5b` — 7.85:1 worst case | `#84c7d4` — 7.27:1 worst case | the line above a title (a date, a section name); see `.lc-overline` |
-| `--color-on-surface-selected` on `--color-surface-selected` | `#144f5b` on `#e0f1f4` — 7.85:1 | `#a3d5df` on `rgba(32,132,151,.24)` — 9.00:1 (8.14:1 over a card) | the current navigation item and its pill |
-| `--color-on-primary` on `--color-primary-fill` | `#ffffff` on `#1a6a79` — 6.21:1 | same — 6.21:1 | primary buttons, the focused skip link |
-
-The ratios are checked by `src/styles/theme-contrast.spec.ts` against the compiled themes.
-
-### Ink on the status tints
-
-`--color-on-{primary,success,warning,error,info}-subtle` on the matching
-`--color-*-subtle` tint reach 4.5:1 over every surface (badges, alerts). Since
-3.3 the light warning ink is `#855a22` (5.52:1; `#9b6b2b` was 4.25:1) and the
-dark success ink is `#a9bb93` (at least 5.17:1; `#8ea475` was about 4.4:1 on a
-card).
-
-Since 3.20 the lc-toast and lc-alert variant icons use these inks, at least
-4.38:1 (light) and 4.97:1 (dark); the plain `--color-{success,…}` are fills for
-rails and borders.
-
-Since 3.21.1 the status foregrounds of lc-notification-center, lc-card,
-lc-markdown, lc-status-dot, lc-pipeline, lc-file-upload, lc-rating,
-lc-log-viewer, lc-diff-viewer, lc-dependency-viewer, lc-kanban-board and
-lc-progress-bar use these inks too, and the card and notification chips sit on
-the matching `--color-*-subtle` tint.
-
-### Borders
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-border` | `#d7ebef` | `rgba(132,199,212,.14)` | the outer edge of cards and panels — decorative. Since 3.3 a teal hairline (was `#d1d5db` / `rgba(255,255,255,.08)`) |
-| `--color-hairline` | `#d7ebef` | `rgba(132,199,212,.14)` | lines between list rows, a docked panel's edge |
-| `--color-field-border` | `#6b7280` — 4.83:1 on white | `#93a4ad` — 6.71:1 on a card | **form field boundaries** (WCAG 1.4.11 asks 3:1): inputs, selects, text areas |
-| `--color-divider` | `#e5e7eb` | `rgba(255,255,255,.06)` | dividers inside a surface |
-
-### Data marks
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-secondary-graphic` | `#5a798c` — 4.19:1 on the `--color-surface-hover` track, 4.41:1 on the page | `#7097af` — 4.05:1 / 4.59:1; 1.92:1 apart from `--color-info` | secondary data marks (WCAG 1.4.11 asks 3:1): the `secondary` progress-bar fill and progress-ring arc. Not a text colour. Since 3.23.1 |
-| `--color-neutral-graphic` | `#6b7280` — 4.39:1 on the `--color-surface-hover` track, 4.83:1 on the surface | `#93a4ad` — 4.92:1 on the track over a raised card, 5.56:1 on the raised surface | neutral data marks (3:1): the `neutral` progress-bar fill and progress-ring arc, a share that is neither good nor bad. Not a text colour. Since 3.53 |
-
-## Themes: light, dark and following the OS
-
-The palette is chosen by a class on `<html>`:
-
-| Root class | Palette |
-|---|---|
-| none | dark (Design System 2.0 is dark-first) |
-| `dark` | dark |
-| `light` | light |
-| `system` (since 3.3) | follows the OS through `prefers-color-scheme` — light or dark from the first paint, **no script, nothing stored**; switches live when the OS setting changes. Adds `color-scheme: light dark`, so the browser's own controls follow too |
-
-`ThemeService` mirrors a `system` root (`currentTheme`, `isDark`, the meta
-theme-color) without adding a class; `setTheme()` replaces `system` with the
-chosen class. For the browser bar without JavaScript, give the page two meta
-tags: `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`
-and `content="#0a121b"` for `dark`.
-
-### Theme scopes (since 3.43)
-
-A part of the page can take the other theme, for example a light menu inside a
-dark rail:
-
-| Class / mixin | Gives the element and its subtree |
-|---|---|
-| `.lc-theme-light` | the full light colour set (the values of `:root.light`), `color: var(--color-text-primary)` and `color-scheme: light` |
-| `.lc-theme-dark` | the full dark colour set (the values of `:root.dark`), `color: var(--color-text-primary)` and `color-scheme: dark` |
-| `@include light-theme-tokens` (from `_theme-light.scss`) | every light token (colours, spacing, type) on a selector of your own |
-| `@include dark-theme-tokens` (from `_theme-dark.scss`) | every dark token, the same way |
-
-Scopes nest: `<nav class="lc-theme-dark">` → `<lc-menu class="lc-theme-light">` →
-`<button trigger class="lc-theme-dark">`. A scope paints no background; the
-components inside paint their own (a menu panel, a card). Derived tokens such as
-`--color-primary` resolve where they are declared, so use a scope class or mixin
-rather than overriding single tokens.
-
-### Tokens derived from the primary scale (since 3.44)
-
-Four tokens are derived from the `--color-primary-*` scale, so a customer theme
-written on `<html>` or a `.lc-theme-*` scope recolours what reads them. They
-render the same colours as before in both themes (the dark scale is inverted,
-so each theme picks the step that holds the same raw colour):
-
-| Token | Light | Dark | Read by |
-|---|---|---|---|
-| `--color-primary-wash` | 6 % of `-400` = `rgba(132,199,212,.06)` | 6 % of `-500`, the same colour | `lc-button variant="outline"` ground (hook `--lc-button-outline-bg`) |
-| `--color-brand-tile-subtle` | 14 % of `-500` = `rgba(32,132,151,.14)` | 14 % of `-400`, the same colour | the `subtle` icon tile of `lc-card` and `lc-page-header` |
-| `--gradient-brand-tile` | `-400 → -600` (`#84c7d4 → #1a6a79`) | `-500 → -300`, the same colours | the `brand` icon tile |
-| `--shadow-brand-glow` | 1 px, 18 % of `-500` | 1 px, 30 % of `-500` | the brand tile, a selected card |
-
-Text on the wash keeps its contrast: text-primary 17.12:1 light, 15.71:1 (page)
-/ 14.17:1 (card) dark (`theme-contrast.spec.ts`). A **subtree** accent (a
-settings area in violet) re-points `--color-primary-300…600` **and**
-re-declares these four tokens on the same element, because they resolve where
-they are declared; re-pointing only the scale on a subtree changes nothing.
-
-### Component hooks of 3.44
-
-| Hook | Default | Where |
-|---|---|---|
-| `--lc-button-outline-bg` | `var(--color-primary-wash)` | ground of `lc-button variant="outline"` |
-| `--lc-button-row-padding` · `--lc-button-row-min-height` | `var(--spacing-2) var(--spacing-3)` · `44px` | `lc-button shape="row"` |
-| `--lc-badge-gap` | `0`; `0.4em` with `icon` | space between dot, icon and label of `lc-badge`; set on any ancestor |
-| `--lc-card-divider-color` | head `--color-border`, `[card-header]` / `[card-footer]` `--color-divider` | every `lc-card` rule |
-| `--lc-page-header-overline-color` | `var(--color-overline)` | `lc-page-header` overline |
-| `--lc-page-header-title-font-size` | the size's value (24 px for `default`) | `lc-page-header` title |
-| `--lc-page-header-title-aside-below` | `0` | `1`: the `title-aside` slot wraps under the title row before the actions |
-| `--lc-modal-top-offset` | `10dvh` (at least safe area + 16 px) | `lc-modal placement="top"` |
-| `--lc-list-column-width` · `--lc-list-column-gap` · `--lc-list-indent-step` | `18rem` · `var(--spacing-6)` · sm 28 / md 32 / lg 36 px | `lc-list` `multiColumn` and `indent` |
-
-## "Weite": the app look (since 3.3)
-
-A white sky, cards on it with a teal hairline, soft tinted cards for the next
-step, and one decorative horizon closing a page. Teal is the only action
-colour; member colours appear only on avatars.
-
-### Page sky
-
-Apply the sky on the app shell or `<body>` with **two** properties (the dark
-value is a list of layers):
+## The brand colour
 
 ```css
-body {
-  background-color: var(--color-background);
-  background-image: var(--app-background-image);
+:root {
+  --lc-brand: #0b5d4b;
 }
 ```
 
-`lc-app-shell` paints the sky itself through two public hooks (since 3.14). Set them
-on `lc-app-shell` or any ancestor:
+One colour for the whole app, on `:root`. Everything below that says "brand" is computed from it. A single
+page that needs another colour uses a [band](#frame-and-band).
 
-| Hook | Default | What |
-|---|---|---|
-| `--lc-app-shell-bg` | `var(--color-background)` | the page colour behind everything |
-| `--lc-app-shell-bg-image` | `var(--app-background-image, none)` | a layer over the page colour |
+## Text
 
-A tinted page, for example behind white elevated cards, takes the land's
-colours from top to bottom. The horizon's land still paints over it, in both
-themes:
+<Themes>
+  <Ink token="ink">Titles and body text</Ink>
+  <Ink token="ink-2">Secondary text and small links</Ink>
+  <Ink token="ink-3">Notes, dates and placeholders</Ink>
+  <Ink token="ink-off">Text of a disabled control</Ink>
+  <Ink token="mark">Links, the current entry, icons in the brand colour</Ink>
+</Themes>
+
+`--lc-ink`, `--lc-ink-2`, `--lc-ink-3` and `--lc-mark` reach 4.5:1 on every ground below. `--lc-ink-off` is only for
+disabled controls. A link in running text stays underlined: colour alone doesn't mark it (WCAG 1.4.1).
+`--lc-mark-hover` is the hovered link.
+
+## Grounds and lines
+
+<Themes>
+  <Swatch token="sheet" on="ink">The page</Swatch>
+  <Swatch token="surface" on="ink">Cards, tables, dialogs and menus</Swatch>
+  <Swatch token="sunken" on="ink">A quiet part of a card: a table head, a code line</Swatch>
+  <Swatch token="field" on="ink">Input fields</Swatch>
+  <Swatch token="hover" on="ink">The entry under the pointer</Swatch>
+  <Swatch token="selected" on="on-selected">The current or selected entry, with `--lc-on-selected`</Swatch>
+  <Swatch token="track">The empty part of a bar</Swatch>
+</Themes>
+
+<Themes>
+  <Swatch token="hairline">Around cards and tables</Swatch>
+  <Swatch token="divider">Between the rows of a list</Swatch>
+  <Swatch token="field-line">Around fields: 3:1, because the line is what shows the field</Swatch>
+</Themes>
+
+Cards are separated from the page by a hairline, not by a shadow. `--lc-hairline` and `--lc-divider` are
+decoration and stay below 3:1, so a line that has to be seen takes `--lc-field-line`.
+
+## Fills
+
+<Themes>
+  <Swatch token="fill" on="on-fill">The main action, in the brand colour</Swatch>
+  <Swatch token="fill-hover" on="on-fill">Hovered; `--lc-fill-active` is pressed</Swatch>
+  <Swatch token="fill-neutral" on="on-fill">A strong neutral ground</Swatch>
+  <Swatch token="fill-danger" on="on-fill">An action that deletes; also `success`, `warning`, `info`, `pending`</Swatch>
+  <Swatch token="attention" on="on-attention">A count that waits for someone</Swatch>
+</Themes>
+
+`--lc-on-fill` reaches 4.5:1 on every fill, also with a light brand colour: the kit darkens the fill as far
+as white text needs it.
+
+## Meaning
+
+The same words as the `tone` input of the components. Each tone has a text colour, a soft ground and the line
+of that ground.
+
+<Themes>
+  <Swatch token="tone-success-soft" on="tone-success">success: done, paid, healthy</Swatch>
+  <Swatch token="tone-warning-soft" on="tone-warning">warning: look at it soon</Swatch>
+  <Swatch token="tone-danger-soft" on="tone-danger">danger: failed, overdue, will be deleted</Swatch>
+  <Swatch token="tone-info-soft" on="tone-info">info: good to know</Swatch>
+  <Swatch token="tone-pending-soft" on="tone-pending">pending: waits for someone or something</Swatch>
+  <Swatch token="tone-neutral-soft" on="ink-2">neutral: no meaning</Swatch>
+</Themes>
+
+| Token | Use |
+|---|---|
+| `--lc-tone-<tone>` | Text, icon, dot or bar. 4.5:1 on the page, on a card and on its own soft ground |
+| `--lc-tone-<tone>-soft` | The quiet ground below it |
+| `--lc-tone-<tone>-line` | The line around that ground |
+| `--lc-fill-<tone>` | A full ground under `--lc-on-fill` |
+| `--lc-tone-high`, `--lc-tone-medium` | The two steps between danger and neutral, for a scale of severities |
+
+Colour is never the only sign of a meaning: put a word or an icon with it.
+
+## Area colours
+
+Six colours that tell things apart without judging them: the areas of an app, the categories of a list, the
+series of a chart. Components take them as `accent` `1` to `6`.
+
+<Themes>
+  <Swatch token="area-1" on="on-area">`accent="1"`</Swatch>
+  <Swatch token="area-2" on="on-area">`accent="2"`</Swatch>
+  <Swatch token="area-3" on="on-area">`accent="3"`</Swatch>
+  <Swatch token="area-4" on="on-area">`accent="4"`</Swatch>
+  <Swatch token="area-5" on="on-area">`accent="5"`</Swatch>
+  <Swatch token="area-6" on="on-area">`accent="6"`</Swatch>
+</Themes>
+
+They reach 3:1 on the grounds, which is enough for an icon, a dot, a bar or a chart and **not for text**.
+An icon on a full area colour takes `--lc-on-area`. Keep one colour per area in the whole app, and always write
+the name beside it.
+
+The six colours for people are on [their own page](?path=/story/design-tokens-member-colours--palette).
+
+## Frame and band
+
+**The frame** is the header and the side navigation. `data-lc-frame` on `<html>` picks a dark shade of the
+brand colour (`brand`) or a light one (`light`). Below `lc-app-shell` this needs nothing; a shell of your own
+puts the class `lc-frame` on its header and navigation.
+
+**A band** is a coloured area with light text: a hero, the head of an overview, the end of a website. Put the
+class `lc-band` on it. It is dark in both themes, and its colour is the brand colour or `--lc-band-color`.
+Both classes paint the ground and set the text colour; a `background` of your own replaces the ground.
+
+<div className="lc-band" style={{ margin: '16px 0 32px', padding: 24, borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)' }}>
+  <div style={{ fontSize: 18, fontWeight: 700 }}>Good morning, Marlene</div>
+  <div style={{ marginTop: 4, fontSize: 14, color: 'var(--lc-ink-2)' }}>Three projects need you today</div>
+</div>
+
+```html
+<section class="lc-band" style="--lc-band-color: #5a43b5">
+  <h1 class="lc-title">Good morning, Marlene</h1>
+  <lc-button tone="primary">Open the first one</lc-button>
+</section>
+```
+
+Inside the frame and inside a band the roles have other values: `--lc-ink` is white on a band, and the main
+button is white with text in the band's colour. A component therefore needs no variant for a dark ground. A part that has the page's ground again,
+such as a menu that opens in the header, gets the class `lc-surface`; `lc-card` does this by itself.
+
+| Token | Use |
+|---|---|
+| `--lc-frame`, `--lc-frame-ink`, `--lc-frame-ink-2` | Ground and text of the frame |
+| `--lc-frame-selected`, `--lc-frame-selected-ink` | The current entry of the navigation |
+| `--lc-frame-line`, `--lc-frame-field-line`, `--lc-frame-edge` | Lines, the search field and the outer edge |
+| `--lc-frame-area-1` … `-6` | The area colours in the frame |
+| `--lc-band-1`, `--lc-band-2`, `--lc-band-glow` | The two ends of a band's gradient and the light in it |
+
+## Code
+
+Code blocks, logs and terminals are dark in both themes: `--lc-code` (ground), `--lc-code-raised`,
+`--lc-code-line`, `--lc-code-ink`, `--lc-code-ink-2`, `--lc-code-ink-3`, and `--lc-code-red`, `-orange`,
+`-yellow`, `-green`, `-cyan`, `-blue`, `-violet` for the parts of the code.
+
+## Themes
+
+The theme is a class on `<html>`: `light`, `dark` or `system`. Without a class the page is dark.
+
+```ts
+import { ThemeService } from '@lifecorner/angular-ui-kit/theme';
+
+private readonly theme = inject(ThemeService);
+
+this.theme.setTheme('light'); // is remembered for the next visit
+this.theme.useSystemPreference(); // follows the reader's system from now on
+```
+
+Part of a page can keep one theme, for example a preview of a printed page:
+
+```html
+<div class="lc-theme-light">…</div>
+```
+
+To follow the theme in your own styles, use a token. For the rare value that has none:
 
 ```css
-lc-app-shell {
-  --lc-app-shell-bg-image: linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3));
+.map {
+  filter: brightness(1);
+  background: light-dark(#eef2f0, #1b2a30);
 }
 ```
 
-| Token | Light | Dark |
-|---|---|---|
-| `--color-background` | `#ffffff` (was `#f3f4f6`) | `#0a121b` |
-| `--color-background-low` | `#f6fafb` — the sky at the horizon | `#0f1c26` |
-| `--app-background-image` | `linear-gradient(180deg, #ffffff 55%, #f6fafb)` (was `none`) | teal glow top left (0.20), violet glow bottom right (0.14, was 0.18) |
+`light-dark()` reads the `color-scheme`, which the kit sets for the page, the frame, a band and the two theme
+classes. A rule below `html.dark` misses a page that has no class or `system`.
 
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ height: '96px', borderRadius: '8px', border: '1px solid #D7EBEF', background: 'linear-gradient(180deg, #FFFFFF 55%, #F6FAFB)', padding: '12px', fontSize: '12px', color: '#111827' }}>Light sky</div>
-  <div style={{ height: '96px', borderRadius: '8px', backgroundColor: '#0A121B', backgroundImage: 'radial-gradient(400px 260px at 12% -10%, rgba(32,132,151,.20), transparent 60%), radial-gradient(300px 240px at 110% 120%, rgba(78,63,132,.14), transparent 55%)', padding: '12px', fontSize: '12px', color: '#F1F6F8' }}>Night sky</div>
-</div>
+The colour of the browser's own bar is up to the app: `<meta name="theme-color">` takes a plain colour, not a
+variable. The dark page is `#0d2e3c`; the light page is white with 4 % of the brand colour.
 
-### Surfaces and fills
+## How the contrast is checked
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-surface` | `#ffffff` | `#101c26` (was `#14222e`) | content cards, panels, fields — on the sky with the hairline border |
-| `--color-next-step-soft-neutral` | `#f2f6f7` | `#13202a` | soft next-step card, neutral tone |
-| `--color-next-step-soft-primary` | `#e6f3f6` | `#11313b` | soft next-step card, primary tone |
-| `--color-next-step-soft-success` | `#eef4ea` | `#13241f` | soft next-step card, success tone |
-| `--color-next-step-soft-warning` | `#fdf4e4` | `rgba(225,160,64,.12)` | soft next-step card, warning tone |
-| `--color-bubble` · `--color-bubble-ring` · `--color-bubble-icon` | `#ffffff` · `#c1e3e9` · `#1a6a79` (6.21:1) | `#0a121b` · `rgba(132,199,212,.35)` · `#84c7d4` (9.95:1) | the icon bubble on a soft card |
-| `--color-surface-selected` | `#e0f1f4` (was `#f0f8fa`) | `rgba(32,132,151,.24)` (was `.12`) | the current navigation item, a selected row |
-| `--color-muted-tile` · `--color-muted-tile-border` · `--color-muted-tile-icon` | `#f6f9fa` · `#e3eef1` · `#6b7280` | `#0f1a23` · `rgba(132,199,212,.10)` · `#93a4ad` | a dashed "coming soon" tile; its text in secondary ink (7.14:1 / 11.38:1) |
-| `--color-floating-bar-surface` · `--color-floating-bar-border` | `#ffffff` · `#e5e7eb` | `#14222e` (a step above the cards) · `rgba(255,255,255,.08)` | the floating bottom bar |
-| `--shadow-floating-bar` | `0 10px 30px -10px rgba(13,53,61,.28)` | `0 14px 36px -12px rgba(0,0,0,.6)` | the floating bottom bar |
-| `--shadow-auth-card` | `0 1px 2px rgba(16,24,40,.04), 0 30px 60px -30px rgba(13,53,61,.25)` | `0 30px 60px -30px rgba(0,0,0,.7)` | the sign-in card on desktop |
-| `--color-skeleton` · `--color-skeleton-highlight` | `#e6eff1` · `#f2f7f8` | `rgba(132,199,212,.07)` · `rgba(132,199,212,.13)` | `lc-skeleton`'s fill and shimmer |
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '32px' }}>
-  <div style={{ background: '#F2F6F7', padding: '16px 12px', borderRadius: '16px', fontSize: '12px', color: '#111827' }}><div style={{ fontWeight: 600 }}>soft-neutral</div><div>#F2F6F7</div></div>
-  <div style={{ background: '#E6F3F6', padding: '16px 12px', borderRadius: '16px', fontSize: '12px', color: '#111827' }}><div style={{ fontWeight: 600 }}>soft-primary</div><div>#E6F3F6</div></div>
-  <div style={{ background: '#E0F1F4', padding: '16px 12px', borderRadius: '9999px', fontSize: '12px', color: '#144F5B', textAlign: 'center' }}><div style={{ fontWeight: 600 }}>surface-selected</div><div>#E0F1F4</div></div>
-  <div style={{ background: '#F6F9FA', border: '1px dashed #E3EEF1', padding: '16px 12px', borderRadius: '16px', fontSize: '12px', color: '#4B5563' }}><div style={{ fontWeight: 600 }}>muted-tile</div><div>#F6F9FA</div></div>
-</div>
-
-### Horizon
-
-The `.lc-horizon` page block (see **Design Tokens / Horizon**) draws from these
-tokens; dark values give the night horizon with the same geometry. All are
-decorative: no text sits on the sun, only a compact footer on the land
-(`--color-link` 5.50:1 light, 10.42:1 dark).
-
-| Token | Light | Dark |
-|---|---|---|
-| `--color-horizon-line` | `#84c7d4` | `rgba(132,199,212,.55)` |
-| `--color-land-1` · `-2` · `-3` (top to bottom) | `#e9f3f5` · `#f4f8f9` · `#fafcfc` | `#102029` · `#0c1821` · `#0a131c` |
-| `--color-sun-1` · `-2` · `-3` (centre to rim) | `#d3ecf0` · `#c6e5eb` · `#b3dbe2` | `#173842` · `#1a3e49` · `#1f4955` |
-| `--color-sun-ring` | `#e0f1f4` | `rgba(132,199,212,.16)` |
-| `--color-sun-halo` | `rgba(163,213,223,.30)` | `rgba(32,132,151,.22)` |
-
-## Member colours
-
-One colour per team member, assigned in join order and stable while the
-person is a member: `--color-member-1` … `--color-member-6`, the same in both
-themes, with **white initials** (`--color-on-member`). Colour is never the only
-cue: the initials and the name always sit beside it. Use them only on avatars.
-
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', marginBottom: '16px' }}>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#1A6A79', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>JA</div><div style={{ fontWeight: 600 }}>member-1</div><div>teal #1A6A79</div><div>6.21:1</div></div>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#B04A22', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>TE</div><div style={{ fontWeight: 600 }}>member-2</div><div>rust-600 #B04A22</div><div>5.46:1</div></div>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#4E3F84', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>LB</div><div style={{ fontWeight: 600 }}>member-3</div><div>violet #4E3F84</div><div>8.87:1</div></div>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#5F7150', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>RE</div><div style={{ fontWeight: 600 }}>member-4</div><div>sage #5F7150</div><div>5.30:1</div></div>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#9E3846', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>KW</div><div style={{ fontWeight: 600 }}>member-5</div><div>berry #9E3846</div><div>6.76:1</div></div>
-  <div style={{ textAlign: 'center', fontSize: '12px' }}><div style={{ width: '56px', height: '56px', margin: '0 auto 8px', borderRadius: '9999px', background: '#5A798C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '18px' }}>NU</div><div style={{ fontWeight: 600 }}>member-6</div><div>slate #5A798C</div><div>4.62:1</div></div>
-</div>
-
-Member 2 is a darker rust step: the kit's `accent-rust` `#C6592E` gives white
-initials only 4.31:1. In TypeScript: `ColorMember1` … `ColorMember6`.
-
-## Usage in CSS
-
-```css
-/* As CSS Custom Properties */
-color: var(--color-primary-500);
-background: var(--color-neutral-50);
-border-color: var(--color-neutral-200);
-```
-
-## Usage in TypeScript
-
-```typescript
-import { ColorPrimary500, ColorNeutral50 } from '@lifecorner/angular-ui-kit';
-```
+`src/styles/role-contrast.spec.ts` computes every pair of a text and a ground from the stylesheet, for nine
+brand colours, both themes and both frames. `src/styles/band.spec.ts` does the same for the bands. A new role gets its line
+there before a component uses it. Raw colours in a component's stylesheet fail `only-roles.spec.ts`.

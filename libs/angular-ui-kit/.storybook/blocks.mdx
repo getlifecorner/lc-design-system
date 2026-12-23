@@ -1,0 +1,59 @@
+{/* Shared blocks of the token pages in src/docs. Every sample reads the live tokens, so a page can't show an old value. */}
+
+export const label = { fontFamily: 'var(--lc-font-mono)', fontSize: 12, lineHeight: 1.4, overflowWrap: 'anywhere' };
+
+export const Themes = ({ children, frame }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, margin: '16px 0 32px' }}>
+    {['light', 'dark'].map((theme) => (
+      <div
+        key={theme}
+        className={`lc-theme-${theme}`}
+        style={{ padding: 18, background: 'var(--lc-sheet)', border: '1px solid var(--lc-hairline)', borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)' }}
+      >
+        <div style={{ marginBottom: 12, fontSize: 13, fontWeight: 600, color: 'var(--lc-ink)' }}>{theme === 'light' ? 'Light' : 'Dark'}</div>
+        <div style={{ display: 'grid', gap: 10 }}>{children}</div>
+      </div>
+    ))}
+  </div>
+);
+
+export const Swatch = ({ token, on, children }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <span
+      aria-hidden="true"
+      style={{
+        flex: 'none',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 56,
+        height: 36,
+        fontSize: 14,
+        fontWeight: 600,
+        background: `var(--lc-${token})`,
+        color: on ? `var(--lc-${on})` : 'transparent',
+        border: '1px solid var(--lc-hairline)',
+        borderRadius: 'var(--lc-radius-badge)',
+      }}
+    >
+      {on ? 'Aa' : ''}
+    </span>
+    <span style={{ minWidth: 0 }}>
+      <span style={{ ...label, display: 'block', color: 'var(--lc-ink)' }}>--lc-{token}</span>
+      {children && <span style={{ display: 'block', fontSize: 13, lineHeight: 1.4, color: 'var(--lc-ink-2)' }}>{children}</span>}
+    </span>
+  </div>
+);
+
+export const Ink = ({ token, children }) => (
+  <div style={{ color: `var(--lc-${token})`, fontSize: 15, lineHeight: 1.5 }}>
+    <span style={{ ...label, display: 'block' }}>--lc-{token}</span>
+    {children}
+  </div>
+);
+
+export const Sheet = ({ children, style }) => (
+  <div style={{ margin: '16px 0 32px', padding: 18, background: 'var(--lc-surface)', color: 'var(--lc-ink)', border: '1px solid var(--lc-hairline)', borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)', ...style }}>
+    {children}
+  </div>
+);

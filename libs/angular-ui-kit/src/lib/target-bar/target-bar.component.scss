@@ -36,8 +36,8 @@
   display: block;
   block-size: 8px;
   overflow: hidden;
-  border-radius: var(--border-radius-full);
-  background-color: var(--color-surface-hover);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-track);
 
   .lc-target-bar--sm > & {
     block-size: 6px;
@@ -91,7 +91,7 @@
 
 .lc-target-bar__chevron {
   fill: none;
-  stroke: var(--color-surface);
+  stroke: var(--lc-surface);
   stroke-width: 1.5px;
 
   @media (forced-colors: active) {

@@ -51,15 +51,15 @@ export const Sizes: Story = {
       <div style="display: flex; align-items: center; gap: 32px;">
         <div style="text-align: center;">
           <lc-spinner size="sm"></lc-spinner>
-          <p style="margin: 8px 0 0; font-size: 12px; color: var(--color-text-secondary);">Small</p>
+          <p style="margin: 8px 0 0; font-size: 12px; color: var(--lc-ink-2);">Small</p>
         </div>
         <div style="text-align: center;">
           <lc-spinner size="md"></lc-spinner>
-          <p style="margin: 8px 0 0; font-size: 12px; color: var(--color-text-secondary);">Medium</p>
+          <p style="margin: 8px 0 0; font-size: 12px; color: var(--lc-ink-2);">Medium</p>
         </div>
         <div style="text-align: center;">
           <lc-spinner size="lg"></lc-spinner>
-          <p style="margin: 8px 0 0; font-size: 12px; color: var(--color-text-secondary);">Large</p>
+          <p style="margin: 8px 0 0; font-size: 12px; color: var(--lc-ink-2);">Large</p>
         </div>
       </div>`,
   }),
@@ -93,17 +93,17 @@ export const InlineXs: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px; font-size: 14px; line-height: 21px; color: var(--color-text-primary);">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px; font-size: 14px; line-height: 21px; color: var(--lc-ink);">
         <div>Synchronisiere Projekte <lc-spinner size="xs" loadingLabel="Wird geladen"></lc-spinner></div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; border: 1px solid var(--lc-hairline); border-radius: 8px;">
           <span>Belege werden geladen …</span>
           <lc-spinner size="xs" loadingLabel="Wird geladen"></lc-spinner>
         </div>
-        <div style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--color-border); border-radius: 8px;">
+        <div style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--lc-hairline); border-radius: 8px;">
           <lc-spinner size="xs" loadingLabel="Wird geladen"></lc-spinner>
         </div>
-        <div style="display: flex; border-bottom: 1px solid var(--color-border);">
-          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 4px; border-bottom: 2px solid var(--color-primary-600); margin-bottom: -1px; font-weight: 600;">
+        <div style="display: flex; border-bottom: 1px solid var(--lc-hairline);">
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 4px; border-bottom: 2px solid var(--lc-mark); margin-bottom: -1px; font-weight: 600;">
             Buchungen <lc-spinner size="xs" loadingLabel="Wird geladen"></lc-spinner>
           </span>
         </div>
@@ -120,7 +120,7 @@ export const InlineWithButton: Story = {
       <div style="display: flex; align-items: center; gap: 12px;">
         <lc-button variant="primary" [disabled]="true">Submitting...</lc-button>
         <lc-spinner size="sm"></lc-spinner>
-        <span style="font-size: 14px; color: var(--color-text-secondary);">Please wait</span>
+        <span style="font-size: 14px; color: var(--lc-ink-2);">Please wait</span>
       </div>`,
   }),
 };

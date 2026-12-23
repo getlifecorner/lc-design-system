@@ -1,4 +1,4 @@
-<div class="lc-nc">
+<div class="lc-nc lc-surface">
   <!-- Header -->
   <div class="lc-nc__header">
     <div class="lc-nc__header-left">
@@ -38,14 +38,14 @@
         [attr.aria-pressed]="activeFilter() === 'all'"
         (click)="setFilter('all')"
       >{{ filterAllLabel() }} ({{ filterCounts().all }})</button>
-      @if (filterCounts().error > 0) {
+      @if (filterCounts().danger > 0) {
         <button
           type="button"
-          class="lc-nc__filter lc-nc__filter--error"
-          [class.lc-nc__filter--active]="activeFilter() === 'error'"
-          [attr.aria-pressed]="activeFilter() === 'error'"
-          (click)="setFilter('error')"
-        >{{ filterErrorLabel() }} ({{ filterCounts().error }})</button>
+          class="lc-nc__filter lc-nc__filter--danger"
+          [class.lc-nc__filter--active]="activeFilter() === 'danger'"
+          [attr.aria-pressed]="activeFilter() === 'danger'"
+          (click)="setFilter('danger')"
+        >{{ filterErrorLabel() }} ({{ filterCounts().danger }})</button>
       }
       @if (filterCounts().warning > 0) {
         <button
@@ -101,7 +101,7 @@
               [class.lc-nc__item--urgent]="n.priority === 'urgent'"
               (click)="onClick(n)"
             >
-              <lc-icon [name]="getTypeIcon(n.type)" size="sm" class="lc-nc__item-icon" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.type || 'info')" [decorative]="true"></lc-icon>
+              <lc-icon [name]="toneIcon(n.tone)" size="sm" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.tone || 'info')" [decorative]="true"></lc-icon>
               <div class="lc-nc__item-body">
                 <div class="lc-nc__item-header">
                   <button type="button" class="lc-nc__item-title">{{ n.title }}</button>

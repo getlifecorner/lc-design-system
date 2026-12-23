@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { RadioComponent } from './radio.component';
+import { RadioGroupComponent } from './radio-group.component';
 
 /** Three radios sharing a name without any form binding (the way stories are written). */
 @Component({
@@ -24,15 +25,17 @@ class UnboundGroupHostComponent {
   readonly log = jest.fn();
 }
 
-/** Radios driven by a single reactive FormControl. */
+/** A radio group bound to a reactive FormControl (since 4.0 the group is the form field). */
 @Component({
   standalone: true,
-  imports: [RadioComponent, ReactiveFormsModule],
+  imports: [RadioComponent, RadioGroupComponent, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-radio name="plan" value="a" label="A" [formControl]="control" />
-    <lc-radio name="plan" value="b" label="B" [formControl]="control" />
-    <lc-radio name="plan" value="c" label="C" [formControl]="control" />
+    <lc-radio-group legend="Plan" name="plan" [formControl]="control">
+      <lc-radio value="a" label="A" />
+      <lc-radio value="b" label="B" />
+      <lc-radio value="c" label="C" />
+    </lc-radio-group>
   `,
 })
 class FormGroupHostComponent {
@@ -111,7 +114,7 @@ describe('RadioComponent', () => {
 
     it('should reflect checked state', () => {
       fixture.componentRef.setInput('value', 'test');
-      component.writeValue('test');
+      component.checked.set(true);
       fixture.detectChanges();
       expect(inputElement.checked).toBe(true);
       expect(component.checked()).toBe(true);
@@ -122,19 +125,10 @@ describe('RadioComponent', () => {
       fixture.componentRef.setInput('value', 'test-value');
       fixture.detectChanges();
 
-      // Register onChange callback that simulates form control behavior
-      let formValue = '';
-      component.registerOnChange((value: string) => {
-        formValue = value;
-        // Simulate form control calling writeValue on all radios
-        component.writeValue(value);
-      });
-
       expect(component.checked()).toBe(false);
       inputElement.click();
       fixture.detectChanges();
       expect(component.checked()).toBe(true);
-      expect(formValue).toBe('test-value');
     });
 
     it('should emit checkedChange event', () => {
@@ -338,103 +332,23 @@ describe('RadioComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should implement ControlValueAccessor', () => {
-      expect(typeof component.writeValue).toBe('function');
-      expect(typeof component.registerOnChange).toBe('function');
-      expect(typeof component.registerOnTouched).toBe('function');
-      expect(typeof component.setDisabledState).toBe('function');
-    });
-
-    it('should write boolean value', () => {
-      // Set a value for the radio first
-      fixture.componentRef.setInput('value', 'test');
-      // Write the same value to mark it as checked
-      component.writeValue('test');
+  describe('Checked model (since 4.0: a single radio is no form field)', () => {
+    it('shows the checked model and clears it', () => {
+      component.checked.set(true);
       fixture.detectChanges();
-      expect(component.checked()).toBe(true);
       expect(inputElement.checked).toBe(true);
+      component.checked.set(false);
+      fixture.detectChanges();
+      expect(inputElement.checked).toBe(false);
     });
 
-    it('should write string value matching component value', () => {
-      fixture.componentRef.setInput('value', 'option-a');
-      component.writeValue('option-a');
+    it('is disabled by its disabled input', () => {
+      fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
-      expect(component.checked()).toBe(true);
-    });
-
-    it('should not check when value does not match', () => {
-      fixture.componentRef.setInput('value', 'option-a');
-      component.writeValue('option-b');
-      fixture.detectChanges();
-      expect(component.checked()).toBe(false);
-    });
-
-    it('should handle null value', () => {
-      component.writeValue(null);
-      fixture.detectChanges();
-      expect(component.checked()).toBe(false);
-    });
-
-    it('should call onChange callback with value', () => {
-      fixture.componentRef.setInput('value', 'test-value');
-      const onChange = jest.fn();
-      component.registerOnChange(onChange);
-
-      inputElement.click();
-      fixture.detectChanges();
-
-      expect(onChange).toHaveBeenCalledWith('test-value');
-    });
-
-    it('should call onTouched callback', () => {
-      const onTouched = jest.fn();
-      component.registerOnTouched(onTouched);
-
-      inputElement.dispatchEvent(new Event('blur'));
-      fixture.detectChanges();
-
-      expect(onTouched).toHaveBeenCalled();
-    });
-
-    it('should disable via CVA', () => {
-      component.setDisabledState(true);
-      fixture.detectChanges();
-      expect(component.isDisabled()).toBe(true);
       expect(inputElement.disabled).toBe(true);
-    });
-  });
-
-  describe('Reactive Forms Integration', () => {
-    it('should work with FormControl', () => {
-      fixture.componentRef.setInput('value', 'option-a');
-      const control = new FormControl('');
-      component.writeValue(control.value);
-      component.registerOnChange((value: string) => control.setValue(value));
-
-      inputElement.click();
+      fixture.componentRef.setInput('disabled', false);
       fixture.detectChanges();
-
-      expect(control.value).toBe('option-a');
-    });
-
-    it('should update when FormControl value changes', () => {
-      fixture.componentRef.setInput('value', 'option-a');
-      const control = new FormControl('option-a');
-      component.registerOnChange((value: string) => control.setValue(value));
-
-      component.writeValue('option-a');
-      fixture.detectChanges();
-
-      expect(component.checked()).toBe(true);
-    });
-
-    it('should disable when FormControl disabled', () => {
-      const control = new FormControl({ value: '', disabled: true });
-      component.setDisabledState(control.disabled);
-      fixture.detectChanges();
-
-      expect(component.isDisabled()).toBe(true);
+      expect(inputElement.disabled).toBe(false);
     });
   });
 
@@ -454,18 +368,18 @@ describe('RadioComponent', () => {
   describe('Visual Feedback', () => {
     it('should have checked CSS class when checked', () => {
       fixture.componentRef.setInput('value', 'test');
-      component.writeValue('test');
+      component.checked.set(true);
       fixture.detectChanges();
       expect(labelElement.classList).toContain('radio-checked');
     });
 
     it('should remove checked CSS class when unchecked', () => {
       fixture.componentRef.setInput('value', 'test');
-      component.writeValue('test');
+      component.checked.set(true);
       fixture.detectChanges();
       expect(labelElement.classList).toContain('radio-checked');
 
-      component.writeValue('other');
+      component.checked.set(false);
       fixture.detectChanges();
       expect(labelElement.classList).not.toContain('radio-checked');
     });
@@ -559,13 +473,8 @@ describe('RadioComponent', () => {
       expect(component.isDisabled()).toBe(true);
     });
 
-    it('should stay disabled while either the input or the form disables it', () => {
+    it('should follow the disabled input both ways', () => {
       fixture.componentRef.setInput('disabled', true);
-      component.setDisabledState(true);
-      fixture.detectChanges();
-      expect(inputElement.disabled).toBe(true);
-
-      component.setDisabledState(false);
       fixture.detectChanges();
       expect(inputElement.disabled).toBe(true);
 
@@ -574,11 +483,11 @@ describe('RadioComponent', () => {
       expect(inputElement.disabled).toBe(false);
     });
 
-    it('should let a form write override a checked input binding', () => {
+    it('should let the checked model override a checked input binding', () => {
       fixture.componentRef.setInput('checked', true);
       fixture.componentRef.setInput('value', 'a');
       fixture.detectChanges();
-      component.writeValue('b');
+      component.checked.set(false);
       fixture.detectChanges();
       expect(inputElement.checked).toBe(false);
     });
@@ -722,7 +631,7 @@ describe('RadioComponent group bound to a FormControl', () => {
   });
 });
 
-describe('RadioComponent forced colours (3.42, request 062 r1, AC-22)', () => {
+describe('RadioComponent forced colours (3.42)', () => {
   it('draws the dot in CanvasText, GrayText when disabled (Canvas circle stays)', () => {
     const css = compile(resolve(__dirname, 'radio.component.scss')).css;
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'));

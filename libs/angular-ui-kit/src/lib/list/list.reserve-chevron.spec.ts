@@ -9,7 +9,7 @@ import { ListItemTemplateDirective } from './list-item-template.directive';
 import { audit, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.60 (request 083, finance-intelligence services row 1, AC-14, AC-15, D-8):
+ * 3.60:
  * `reserveChevron` keeps the chevron's room at the end of rows that show
  * none: the same `lc-icon.lc-list__chevron`, hidden by
  * `lc-list__chevron--reserved`. Off (default): the DOM is as before.
@@ -56,7 +56,7 @@ class PlainHost {
 
 type Inputs = Partial<{ items: ListItem[]; showChevron: boolean; reserveChevron: boolean }>;
 
-describe('ListComponent — reserveChevron (3.60, request 083)', () => {
+describe('ListComponent — reserveChevron (3.60)', () => {
   let restoreCanvas: () => void;
   beforeAll(() => (restoreCanvas = installFakeCanvas()));
   afterAll(() => restoreCanvas());
@@ -76,7 +76,7 @@ describe('ListComponent — reserveChevron (3.60, request 083)', () => {
   };
   const rows = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('.lc-list__item')];
 
-  it('off (default): the DOM equals the unbound list, comment anchors included (AC-15)', () => {
+  it('off (default): the DOM equals the unbound list, comment anchors included', () => {
     expect(html(TemplateHost)).toBe(html(UnboundTemplateHost));
     expect(html(TemplateHost, { showChevron: false })).toBe(html(UnboundTemplateHost, { showChevron: false }));
   });
@@ -96,7 +96,7 @@ describe('ListComponent — reserveChevron (3.60, request 083)', () => {
     host.destroy();
   });
 
-  it('the room is the same icon, hidden: aria-hidden svg, no text, no tabindex, name unchanged (AC-14)', () => {
+  it('the room is the same icon, hidden: aria-hidden svg, no text, no tabindex, name unchanged', () => {
     const host = render(TemplateHost, { reserveChevron: true });
     const el = host.nativeElement as HTMLElement;
     const plain = rows(el)[1];

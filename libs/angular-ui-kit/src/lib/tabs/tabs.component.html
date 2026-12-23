@@ -88,7 +88,7 @@
           @if (tab.hasBadge()) {
             <lc-badge
               class="lc-tabs__badge"
-              [variant]="tab.badgeVariant()"
+              [tone]="tab.badgeTone()"
               size="xs"
               [rounded]="true"
               >{{ tab.badge() }}</lc-badge
@@ -126,7 +126,7 @@
     &ngsp;<span class="lc-tabs__hint">{{ tab.hint() }}</span>&ngsp;
   }
   @if (tab.hasBadge()) {
-    <lc-badge class="lc-tabs__badge" [variant]="tab.badgeVariant()" size="xs" [rounded]="true">{{ tab.badge() }}</lc-badge>
+    <lc-badge class="lc-tabs__badge" [tone]="tab.badgeTone()" size="xs" [rounded]="true">{{ tab.badge() }}</lc-badge>
   }
 </ng-template>
 

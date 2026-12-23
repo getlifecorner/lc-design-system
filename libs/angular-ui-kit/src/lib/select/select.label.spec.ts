@@ -6,7 +6,7 @@ import { SelectComponent, type SelectOption } from './select.component';
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.52 (request 073, finance-intelligence simulation row 1, AC-14 … AC-18,
+ * 3.52 (AC-14 … AC-18,
  * design D-6, D-7): `label` shows a visible label above the trigger and names
  * it through `aria-labelledby` (a `div role="combobox"` is not labelable, so
  * the label has no `for`); `ariaLabel` wins when both are set. `required`
@@ -217,13 +217,13 @@ describe('lc-select — label (3.52, request 073)', () => {
 
     it('the label: the shared field label of 4.0 (small text, weight 500, second ink), 2 px above the 4 px wrapper gap, hyphenates', () => {
       expect(rule('.lc-select__label')).toBe(
-        'font-size: var(--lc-text-small, var(--font-size-sm)); font-weight: var(--font-weight-medium); line-height: var(--line-height-normal); color: var(--lc-ink-2, var(--color-text-primary)); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
+        'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
       );
-      expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-density-gap-xs, var(--spacing-1));');
+      expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-gap-xs);');
     });
 
     it('the *: error-600 with a 4 px start margin', () => {
-      expect(rule('.lc-select__required')).toBe('color: var(--color-error-600); margin-inline-start: var(--spacing-1);');
+      expect(rule('.lc-select__required')).toBe('color: var(--lc-tone-danger); margin-inline-start: var(--lc-space-1);');
     });
   });
 });

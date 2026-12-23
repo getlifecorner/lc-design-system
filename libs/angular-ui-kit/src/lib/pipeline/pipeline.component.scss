@@ -5,30 +5,30 @@
 .lc-pipeline {
   --lc-pipeline-node-size: 1.75rem;
   --lc-pipeline-line-weight: 2px;
-  --lc-pipeline-gap: var(--spacing-2);
-  --lc-pipeline-line: var(--color-border-strong);
-  --lc-pipeline-line-done: var(--color-primary-500);
+  --lc-pipeline-gap: var(--lc-space-2);
+  --lc-pipeline-line: var(--lc-field-line);
+  --lc-pipeline-line-done: var(--lc-mark);
   // Public theming hooks for the marker node (stable API — override from the
   // outside instead of piercing .lc-pipeline__marker/__node):
-  --lc-pipeline-node-bg: var(--color-surface);
-  --lc-pipeline-node-fg: var(--color-text-tertiary);
+  --lc-pipeline-node-bg: var(--lc-surface);
+  --lc-pipeline-node-fg: var(--lc-ink-3);
   // 3.63 (request 087 AC-24): the node border only pending nodes keep is the
   // field border (4.83 / 7.31 on the background); border-strong was 1.60 / 1.86.
-  --lc-pipeline-node-border: var(--color-field-border);
+  --lc-pipeline-node-border: var(--lc-field-line);
 
   // Compact spine: smaller nodes, thinner connectors, tighter grid. The label
   // and caption drop a step so the whole chain reads as a dense status strip.
   &--size-sm {
     --lc-pipeline-node-size: 1.25rem;
     --lc-pipeline-line-weight: 1px;
-    --lc-pipeline-gap: var(--spacing-1);
+    --lc-pipeline-gap: var(--lc-space-1);
 
     .lc-pipeline__label {
-      font-size: var(--font-size-xs);
+      font-size: var(--lc-font-size-xs);
     }
 
     .lc-pipeline__caption {
-      font-size: var(--font-size-2xs, 0.6875rem);
+      font-size: var(--lc-font-size-xs);
     }
 
     .lc-pipeline__node lc-icon {
@@ -60,9 +60,9 @@
     width: 100%;
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
   }
 
@@ -84,7 +84,7 @@
     justify-content: center;
     width: var(--lc-pipeline-node-size);
     height: var(--lc-pipeline-node-size);
-    border-radius: var(--border-radius-full);
+    border-radius: var(--lc-radius-full);
     background-color: var(--lc-pipeline-node-bg);
     border: var(--lc-pipeline-line-weight) solid var(--lc-pipeline-node-border);
     color: var(--lc-pipeline-node-fg);
@@ -98,15 +98,15 @@
 
   &__label {
     display: block;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-semibold);
+    color: var(--lc-ink);
   }
 
   &__caption {
     display: block;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     line-height: 1.35;
   }
 
@@ -144,8 +144,8 @@
     }
 
     .lc-pipeline__text {
-      margin-top: var(--spacing-2);
-      padding-right: var(--spacing-3);
+      margin-top: var(--lc-space-2);
+      padding-right: var(--lc-space-3);
     }
 
     // A label or caption wider than its column breaks inside the column
@@ -166,14 +166,14 @@
     .lc-pipeline__step {
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--spacing-3);
-      padding-bottom: var(--spacing-4);
+      gap: var(--lc-space-3);
+      padding-bottom: var(--lc-space-4);
     }
 
     .lc-pipeline__hit {
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--spacing-3);
+      gap: var(--lc-space-3);
     }
 
     .lc-pipeline__connector {
@@ -199,11 +199,11 @@
   // A step colors the connector leaving it as "done" once it is complete.
   &__step--complete {
     .lc-pipeline__node {
-      background-color: var(--color-primary-500);
-      border-color: var(--color-primary-500);
+      background-color: var(--lc-mark);
+      border-color: var(--lc-mark);
       // The surface knocks the check out of the fill: white was 1.89:1 on the
       // dark theme's primary-500; the surface is 9.12:1 (light unchanged, white).
-      color: var(--color-surface);
+      color: var(--lc-surface);
     }
     .lc-pipeline__connector {
       background-color: var(--lc-pipeline-line-done);
@@ -212,9 +212,8 @@
 
   &__step--current {
     .lc-pipeline__node {
-      border-color: var(--color-primary-500);
-      color: var(--color-primary-500);
-      box-shadow: var(--shadow-brand-glow);
+      border-color: var(--lc-mark);
+      color: var(--lc-mark);
     }
     .lc-pipeline__connector {
       background-color: var(--lc-pipeline-line-done);
@@ -224,15 +223,15 @@
   // Status inks: border and glyph reach 3:1 on the surface in both themes.
   &__step--warning {
     .lc-pipeline__node {
-      border-color: var(--color-on-warning-subtle);
-      color: var(--color-on-warning-subtle);
+      border-color: var(--lc-tone-warning);
+      color: var(--lc-tone-warning);
     }
   }
 
   &__step--error {
     .lc-pipeline__node {
-      border-color: var(--color-on-error-subtle);
-      color: var(--color-on-error-subtle);
+      border-color: var(--lc-tone-danger);
+      color: var(--lc-tone-danger);
     }
   }
 
@@ -241,7 +240,7 @@
       border-style: dashed;
     }
     .lc-pipeline__label {
-      color: var(--color-text-secondary);
+      color: var(--lc-ink-2);
     }
   }
 }
@@ -271,13 +270,13 @@
 
 .lc-pipeline--progress {
   .lc-pipeline__label {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--lc-font-weight-medium);
     overflow-wrap: anywhere;
     hyphens: auto;
   }
 
   .lc-pipeline__step--current .lc-pipeline__label {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--lc-font-weight-semibold);
   }
 }
 
@@ -290,8 +289,8 @@
       flex: 0 0 auto;
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--spacing-3);
-      padding-bottom: var(--spacing-4);
+      gap: var(--lc-space-3);
+      padding-bottom: var(--lc-space-4);
     }
 
     .lc-pipeline__connector {

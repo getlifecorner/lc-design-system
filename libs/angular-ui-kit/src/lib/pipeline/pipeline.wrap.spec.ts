@@ -28,7 +28,7 @@ describe('pipeline: horizontal labels break inside their column (3.64, request 0
   });
 
   it('the progress rule (3.63) is unchanged', () => {
-    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--font-weight-medium\);[^}]*overflow-wrap: anywhere;[^}]*hyphens: auto;/);
+    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;[^}]*hyphens: auto;/);
     expect(css.match(/overflow-wrap: anywhere;/g)).toHaveLength(2);
   });
 });

@@ -1,27 +1,24 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   input,
+  model,
   output,
   computed,
-  signal,
-  forwardRef,
+  viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 @Component({
   selector: 'lc-slider',
   standalone: true,
+  imports: [FieldErrorComponent],
   templateUrl: './slider.component.html',
   styleUrls: ['./slider.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => SliderComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
 /**
  * Slider component for selecting a numeric value within a range.
@@ -31,21 +28,22 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
  * - Visual fill track indicating current position
  * - Optional value label display
  * - Disabled state support
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
- * <lc-slider label="Volume" [min]="0" [max]="100" [showValue]="true" />
+ * <lc-slider label="Volume" [min]="0" [max]="100" [showValue]="true" [(value)]="volume" />
  * ```
  */
-export class SliderComponent implements ControlValueAccessor {
+export class SliderComponent implements Omit<FormValueControl<number>, 'min' | 'max'> {
   private static nextId = 0;
 
   /** Minimum value */
-  min = input<number>(0);
+  min = input<number, number | undefined>(0, { transform: (value) => value ?? 0 });
 
   /** Maximum value */
-  max = input<number>(100);
+  max = input<number, number | undefined>(100, { transform: (value) => value ?? 100 });
 
   /** Step increment */
   step = input<number>(1);
@@ -59,77 +57,94 @@ export class SliderComponent implements ControlValueAccessor {
   /** Disabled state */
   disabled = input<boolean>(false);
 
-  /** Emits the current value on change */
-  valueChange = output<number>();
+  /**
+   * The value, two-way (since 4.0): `[(value)]="volume"`. Emits `valueChange`
+   * while the user moves the thumb; a value written by the page or a form does
+   * not emit. Outside `[min, max]` the slider shows the nearest end.
+   * @default 0
+   */
+  readonly value = model<number>(0);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /** Per-instance id wiring the label to the range input. */
   readonly inputId = `lc-slider-${++SliderComponent.nextId}`;
+  protected readonly errorId = `${this.inputId}-error`;
 
-  /** Last value written by the user or the form; `null` until one arrives. */
-  private readonly rawValue = signal<number | null>(null);
+  private readonly rangeInput = viewChild<ElementRef<HTMLInputElement>>('rangeInput');
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
   /**
    * The value the template and fill track show — always inside `[min, max]`,
    * mirroring what the native range input clamps to. Without this, `min="10"`
-   * would show a "0" label over a track filled to −10%.
+   * would show a "0" label over a track filled to −10%. A form writes `null` for an
+   * empty field: the slider then stands at `min`.
    */
-  protected readonly value = computed(() => {
+  protected readonly shownValue = computed(() => {
     const minV = this.min();
     const maxV = this.max();
-    return Math.min(maxV, Math.max(minV, this.rawValue() ?? minV));
+    return Math.min(maxV, Math.max(minV, this.value() ?? minV));
   });
-
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
-
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** Percentage for fill track */
   protected fillPercentage = computed(() => {
     const minV = this.min();
     const maxV = this.max();
     if (maxV === minV) return 0;
-    return ((this.value() - minV) / (maxV - minV)) * 100;
+    return ((this.shownValue() - minV) / (maxV - minV)) * 100;
   });
 
   protected sliderClasses = computed(() => {
     const classes = ['slider'];
-    if (this.isDisabled()) classes.push('slider--disabled');
+    if (this.disabled()) classes.push('slider--disabled');
+    if (this.formError().shown) classes.push('slider--error');
     return classes.join(' ');
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (val: number) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
   onInput(event: Event): void {
     const target = event.target as HTMLInputElement;
-    const val = Number(target.value);
-    this.rawValue.set(val);
-    this.valueChange.emit(val);
-    this.onChange(val);
+    this.value.set(Number(target.value));
   }
 
   onBlur(): void {
-    this.onTouched();
+    this.touch.emit();
   }
 
-  // ControlValueAccessor
-  writeValue(val: number | null): void {
-    this.rawValue.set(val);
-  }
-
-  registerOnChange(fn: (val: number) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.rangeInput()?.nativeElement.focus(options);
   }
 }

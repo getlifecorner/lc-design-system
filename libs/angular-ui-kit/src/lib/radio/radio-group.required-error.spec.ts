@@ -23,8 +23,8 @@ class HostComponent {
   readonly required = signal(true);
 }
 
-/** Request 065, backlog 061-n3 (AC-36): required marker and error placed like lc-checkbox-group. */
-describe('lc-radio-group required marker and error placement (3.45)', () => {
+/** Required marker and error placed like lc-checkbox-group. */
+describe('lc-radio-group required marker and error placement', () => {
   function render(setup?: (host: HostComponent) => void) {
     TestBed.configureTestingModule({ imports: [HostComponent] });
     const fixture = TestBed.createComponent(HostComponent);
@@ -57,6 +57,6 @@ describe('lc-radio-group required marker and error placement (3.45)', () => {
   it('styles: the required text is visually hidden; the error sits 8 px below the options', () => {
     const css = compile(resolve(__dirname, 'radio-group.component.scss')).css;
     expect(css).toMatch(/\.lc-radio-group__required-text \{\s*position: absolute;\s*width: 1px;\s*height: 1px;/);
-    expect(css).toMatch(/\.lc-radio-group__error \{\s*margin: var\(--spacing-2, 0\.5rem\) 0 0;\s*color: var\(--color-text-error\);/);
+    expect(css).toMatch(/\.lc-radio-group__error \{\s*margin: var\(--lc-space-2\) 0 0;\s*font-size: var\(--lc-font-size-xs\);\s*line-height: 1\.25rem;\s*color: var\(--lc-tone-danger\);/);
   });
 });

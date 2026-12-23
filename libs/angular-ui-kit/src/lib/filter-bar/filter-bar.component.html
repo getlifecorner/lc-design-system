@@ -25,24 +25,15 @@
         }
 
         @case ('toggle') {
-          <div
+          <lc-toggle-group
             class="lc-filter-bar__toggle-group"
-            role="group"
-            [attr.aria-labelledby]="filter.label ? labelId(filter.key) : null"
-            [attr.aria-label]="filter.label ? null : filter.key"
-          >
-            @for (opt of filter.options; track opt.value) {
-              <button
-                type="button"
-                [class]="getToggleClasses(filter.key, opt)"
-                [disabled]="opt.disabled ?? false"
-                [attr.aria-pressed]="isToggleActive(filter.key, opt.value)"
-                (click)="onFilterChange(filter.key, opt.value)"
-              >
-                {{ opt.label }}
-              </button>
-            }
-          </div>
+            [size]="size() === 'sm' ? 'sm' : 'md'"
+            [options]="filter.options ?? noOptions"
+            [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
+            [ariaLabel]="filter.label ? undefined : filter.key"
+            [selected]="getValue(filter.key)"
+            (selectionChange)="onFilterChange(filter.key, $event)"
+          />
         }
 
         @case ('search') {

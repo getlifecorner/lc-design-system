@@ -20,11 +20,10 @@ describe('lc-markdown prose styles (G-8)', () => {
     expect(link).not.toMatch(/text-decoration:\s*none/);
   });
 
-  it('colors links with the theme-aware link token, not the inverting primary scale', () => {
+  it('colors links with the theme-aware mark role, overridable through the link hook', () => {
     const link = rule('.lc-markdown a');
-    expect(link).toMatch(/color:\s*var\(--lc-markdown-link-color, var\(--color-link/);
-    expect(link).not.toMatch(/--color-primary-600/);
-    expect(rule('.lc-markdown a:hover')).toMatch(/var\(--color-link-hover/);
+    expect(link).toMatch(/color:\s*var\(--lc-markdown-link-color, var\(--lc-mark\)\)/);
+    expect(rule('.lc-markdown a:hover')).toMatch(/var\(--lc-mark-hover/);
   });
 
   it('hyphenates prose and breaks unbreakable strings instead of overflowing', () => {

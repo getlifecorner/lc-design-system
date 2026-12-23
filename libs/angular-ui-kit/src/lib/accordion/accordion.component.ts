@@ -1,9 +1,12 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
+  type OnInit,
   input,
   model,
   computed,
+  inject,
   signal,
   contentChild,
   effect,
@@ -13,9 +16,10 @@ import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/ico
 import { ICON_CHEVRON_DOWN } from '@lifecorner/angular-ui-kit/icons';
 import { AccordionHeaderDirective } from './accordion-header.directive';
 import { AccordionContentDirective } from './accordion-content.directive';
+import { ACCORDION_GROUP } from './accordion-group.token';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
 
-/** Unique id source for header/panel wiring (aria-controls / aria-labelledby). */
+/** Unique id source for the header and the parts that name it. */
 let accordionUid = 0;
 
 /** Where the disclosure chevron sits relative to the header content. */
@@ -24,37 +28,47 @@ export type AccordionChevronPosition = 'leading' | 'trailing';
 /** Visual variant of `lc-accordion`. */
 export type AccordionVariant = 'outlined' | 'flat' | 'plain';
 
+/** Height of the header and size of the texts. */
+export type AccordionSize = 'sm' | 'md' | 'lg';
+
+/** Level of the heading around the title. */
+export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
 /**
- * Accordion component for collapsible content sections.
+ * A section that opens and closes, e.g. a question of an FAQ or a group of
+ * settings. Since 4.0 a native `<details>`: it works in prerendered HTML
+ * without JavaScript and replaces `lc-disclosure`.
  *
  * Features:
- * - Expandable/collapsible content panels
- * - Two-way binding for expanded state
- * - Animated expand/collapse transitions
- * - Plain-string `title` **or** a rich projected header (`lcAccordionHeader`)
- * - Eager `<ng-content>` body **or** lazy/destroyable template body
- *   (`lcAccordionContent` + `[lazy]` / `[destroyOnClose]`)
- * - Accessible: header is a real `<button>` inside a heading with
- *   `aria-expanded` / `aria-controls`, keyboard support and a visible focus
- *   ring; the collapsed panel is `inert` (not focusable, hidden from AT)
+ * - Two-way binding of the state (`[(expanded)]`)
+ * - Plain `title` **or** a rich projected header (`lcAccordionHeader`)
+ * - Body in the page from the start (`<ng-content>`, for search engines and the
+ *   browser's page search, which opens the section), or a lazy or destroyable
+ *   one (`lcAccordionContent` + `[lazy]` / `[destroyOnClose]`)
+ * - Accessible: the header is the native `<summary>` with a real heading
+ *   (`headingLevel`) in it; the closed body is out of the tab order
+ * - CSS hooks, set on the host or an ancestor: `--lc-accordion-border` (frame
+ *   and divider colour, `var(--lc-hairline)`), `--lc-accordion-header-bg`,
+ *   `-header-fg`, `-header-border`, `-header-hover-bg`, `-header-padding`,
+ *   `-header-bleed` (`plain` only) and `--lc-accordion-body-padding`
  *
- * @example Plain (unchanged, fully backward compatible)
+ * @example
  * ```html
- * <lc-accordion title="Section Title" [(expanded)]="isOpen">
- *   <p>Collapsible content here</p>
+ * <lc-accordion title="How do I return an order?" [(expanded)]="isOpen">
+ *   <p>Send it back within 30 days …</p>
  * </lc-accordion>
  * ```
  *
- * @example Rich header + lazy body
+ * @example Rich header and lazy body
  * ```html
  * <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
  *   <ng-template lcAccordionHeader>
- *     <span class="title">Item label</span>&ngsp;
- *     <lc-badge variant="success" size="sm">Done</lc-badge>&ngsp;
- *     <span style="margin-left: auto;">12:04</span>
+ *     <span>Order 1042</span>&ngsp;
+ *     <lc-badge tone="success" size="sm">Sent</lc-badge>&ngsp;
+ *     <span style="margin-inline-start: auto">12:04</span>
  *   </ng-template>
  *   <ng-template lcAccordionContent>
- *     <expensive-panel />
+ *     <app-order-details />
  *   </ng-template>
  * </lc-accordion>
  * ```
@@ -73,7 +87,7 @@ export type AccordionVariant = 'outlined' | 'flat' | 'plain';
     '[attr.title]': 'null',
   },
 })
-export class AccordionComponent {
+export class AccordionComponent implements OnInit {
   /**
    * Title displayed in the accordion header. Optional: when a
    * `lcAccordionHeader` template is projected it takes precedence, and `title`
@@ -85,7 +99,7 @@ export class AccordionComponent {
   readonly title = input<string>('');
 
   /**
-   * Start of the header button's accessible name; falls back to `title`. A
+   * Start of the header's accessible name; falls back to `title`. A
    * plain `title` is appended unless contained (WCAG 2.5.3 Label in Name).
    * With an `lcAccordionHeader` template, the name is this label (or `title`)
    * followed by the template's text, through `aria-labelledby`. Separate the
@@ -95,7 +109,11 @@ export class AccordionComponent {
    */
   readonly ariaLabel = input<string>('');
 
-  /** Whether the accordion is expanded (two-way binding) */
+  /**
+   * Whether the section is open (two-way binding). `true` renders
+   * `<details open>`, also in prerendered HTML.
+   * @default false
+   */
   readonly expanded = model<boolean>(false);
 
   /**
@@ -106,43 +124,51 @@ export class AccordionComponent {
    * focus ring reach 8 px past that edge (`--lc-accordion-header-bleed`), so
    * keep that much room before a clipping or scrolling edge (`overflow: hidden`
    * or `overflow-x: auto`). The hook takes a length; `0px` puts them on the
-   * edge.
+   * edge. In an `lc-accordion-group` with a frame of its own (`variant`
+   * `outlined` or `plain`) the group's frame counts.
    * @default 'outlined'
    */
   readonly variant = input<AccordionVariant>('outlined');
 
-  /** Size of the header */
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /**
+   * Height, inset and text size. On a touch screen every header is at least
+   * 44 px high.
+   * @default 'md'
+   */
+  readonly size = input<AccordionSize>('md');
 
-  /** Whether the accordion is disabled */
+  /**
+   * The reader can't open or close it, and the header leaves the tab order.
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
   /**
-   * Heading level (1–6) announced for the header button, so the accordion
-   * fits into the surrounding document outline.
+   * The heading element (`h1`–`h6`) that holds the title in the header, so the
+   * accordion fits into the outline of the page.
    * @default 3
    */
-  readonly headingLevel = input<1 | 2 | 3 | 4 | 5 | 6>(3);
+  readonly headingLevel = input<AccordionHeadingLevel>(3);
 
   /**
-   * Where the disclosure chevron sits. `'trailing'` (default) preserves the
-   * original layout. `'leading'` puts the chevron first so a right-aligned
-   * header element (e.g. a timestamp using `margin-left: auto`) stays pinned to
-   * the right edge.
+   * Where the chevron sits. `'leading'` puts it first, so a header element at
+   * the end (e.g. a time with `margin-inline-start: auto`) stays on the edge.
+   * @default 'trailing'
    */
   readonly chevronPosition = input<AccordionChevronPosition>('trailing');
 
   /**
    * When `true`, a `lcAccordionContent` body is not instantiated until the
-   * panel is first expanded; once created it is kept in the DOM on collapse.
-   * Default `false` = today's behavior (projected immediately). Has no effect
-   * on default `<ng-content>` bodies, which Angular always projects eagerly.
+   * section is first opened; once created it stays in the page. Has no effect
+   * on an `<ng-content>` body, which Angular always creates at once.
+   * @default false
    */
   readonly lazy = input<boolean>(false);
 
   /**
-   * When `true`, a `lcAccordionContent` body is destroyed on collapse and
-   * recreated on the next open. Takes precedence over {@link lazy}.
+   * When `true`, a `lcAccordionContent` body is destroyed on closing and
+   * created again on the next opening. Takes precedence over {@link lazy}.
+   * @default false
    */
   readonly destroyOnClose = input<boolean>(false);
 
@@ -152,9 +178,22 @@ export class AccordionComponent {
   /** Lazy/deferred body template, if projected via `lcAccordionContent`. */
   readonly contentTemplate = contentChild(AccordionContentDirective);
 
-  /** Stable ids wiring the header button to its panel for screen readers. */
-  protected readonly headerId = `lc-accordion-header-${accordionUid}`;
-  protected readonly panelId = `lc-accordion-panel-${accordionUid++}`;
+  /** Id of the header; the parts of a labelled rich header derive theirs. */
+  protected readonly headerId = `lc-accordion-header-${accordionUid++}`;
+
+  private readonly nearestGroup = inject(ACCORDION_GROUP, { optional: true });
+
+  /** The group this is an item of, not the one around its parent accordion. */
+  protected readonly group = computed(() =>
+    this.nearestGroup?.accordions().includes(this) ? this.nearestGroup : null,
+  );
+
+  /** Opened by the reader in prerendered HTML, before Angular took over. */
+  private readonly openBeforeHydration =
+    (inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.firstElementChild as HTMLDetailsElement | null)?.open ?? false;
+
+  /** What the last render wrote into `open`. */
+  private renderedOpen = false;
 
   /** Latches to `true` the first time the panel is opened (for lazy bodies). */
   private readonly hasBeenOpened = signal(false);
@@ -168,6 +207,10 @@ export class AccordionComponent {
     });
   }
 
+  ngOnInit(): void {
+    if (this.openBeforeHydration) this.expanded.set(true);
+  }
+
   /**
    * Label that starts a rich header's name (`ariaLabel`, else `title`); empty
    * without a header template.
@@ -177,12 +220,12 @@ export class AccordionComponent {
   );
 
   /**
-   * Accessible label of a plain header button (WCAG 2.5.3 Label in Name): the
-   * explicit override, else the title, then the visible title unless contained.
-   * A rich header has none: it is named by its content.
+   * Accessible label of a plain header (WCAG 2.5.3 Label in Name): the
+   * override, then the visible title unless contained. Without an override the
+   * title names it, as the template's text names a rich header.
    */
   protected readonly headerAriaLabel = computed(() =>
-    this.headerTemplate() ? null : nameWithText(this.ariaLabel() || this.title(), this.title()) || null,
+    this.headerTemplate() || !this.ariaLabel().trim() ? null : nameWithText(this.ariaLabel(), this.title()),
   );
 
   /** A labelled rich header: its hidden label, then the template's text. */
@@ -202,32 +245,36 @@ export class AccordionComponent {
     return true;
   });
 
-  /** Computed CSS classes */
-  protected accordionClasses = computed(() => {
+  protected readonly accordionClasses = computed(() => {
+    const frame = this.group()?.variant() ?? 'separate';
     const classes = [
       'lc-accordion',
-      `lc-accordion--${this.variant()}`,
+      `lc-accordion--${frame === 'separate' ? this.variant() : frame}`,
       `lc-accordion--${this.size()}`,
       `lc-accordion--chevron-${this.chevronPosition()}`,
     ];
+    if (frame !== 'separate') classes.push('lc-accordion--grouped');
     if (this.expanded()) classes.push('lc-accordion--expanded');
     if (this.disabled()) classes.push('lc-accordion--disabled');
     return classes.join(' ');
   });
 
-  /** Toggle expanded state */
-  protected toggle(): void {
-    if (!this.disabled()) {
-      this.expanded.update((v) => !v);
-    }
+  protected openAttribute(): '' | null {
+    this.renderedOpen = this.expanded();
+    return this.renderedOpen ? '' : null;
   }
 
-  /** Handle keyboard events for accessibility */
-  protected onKeydown(event: KeyboardEvent): void {
-    if (this.disabled()) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.toggle();
-    }
+  /** Angular opens and closes it, so the model changes with the click (also from Enter and Space). */
+  protected onHeaderClick(event: Event): void {
+    event.preventDefault();
+    if (!this.disabled()) this.expanded.update((open) => !open);
+  }
+
+  /** The browser opened or closed it: page search, a link into the body, the group's `name`. */
+  protected onToggle(event: Event): void {
+    const open = (event.target as HTMLDetailsElement).open;
+    if (open === this.renderedOpen) return;
+    this.renderedOpen = open;
+    this.expanded.set(open);
   }
 }

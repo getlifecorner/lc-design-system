@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { type ChartTone, formatChartValue, joinParts, percentOf } from '@lifecorner/angular-ui-kit/internal/chart';
 
 /**
- * Tone of a part of `lc-target-bar`: `'primary'`, `'secondary'`, `'success'`,
- * `'warning'`, `'error'`, `'info'` or `'neutral'`.
+ * Tone of a part of `lc-target-bar`: `'neutral'`, `'primary'`, `'success'`,
+ * `'warning'`, `'danger'` or `'info'`.
  */
 export type TargetBarTone = ChartTone;
 

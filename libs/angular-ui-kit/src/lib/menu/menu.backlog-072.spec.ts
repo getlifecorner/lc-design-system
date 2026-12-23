@@ -199,7 +199,7 @@ describe('lc-menu backlog rows of request 072 (3.51)', () => {
       host.items.set([{ id: 'a', label: 'Eins' }]);
       host.position.set('left-start');
       await open();
-      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--left-start']);
+      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--left-start', 'lc-surface']);
     });
 
     it('at a point: the point positions, no side class', async () => {
@@ -428,7 +428,7 @@ describe('lc-menu backlog rows of request 072 (3.51)', () => {
       expect(menus()).toHaveLength(1);
       expect(menus()[0].getAttribute('aria-label')).toBe('Darstellung');
       expect(menus()[0].hasAttribute('aria-labelledby')).toBe(false);
-      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--bottom-right']);
+      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--bottom-right', 'lc-surface']);
       expect(panel()?.querySelector('.lc-menu__body')).toBeNull();
     });
   });
@@ -442,11 +442,11 @@ describe('lc-menu backlog rows of request 072 (3.51)', () => {
     };
 
     it('side panels: beside the trigger, top aligned, 8 px; in the overlay 8 px inline margins only', () => {
-      expect(rule('.lc-menu__dropdown--right-start')).toBe('top: 0; left: calc(100% + var(--spacing-2));');
-      expect(rule('.lc-menu__dropdown--left-start')).toBe('top: 0; right: calc(100% + var(--spacing-2));');
+      expect(rule('.lc-menu__dropdown--right-start')).toBe('top: 0; left: calc(100% + var(--lc-space-2));');
+      expect(rule('.lc-menu__dropdown--left-start')).toBe('top: 0; right: calc(100% + var(--lc-space-2));');
       expect(
         rule('.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--right-start,\n.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--left-start'),
-      ).toBe('margin-block: 0; margin-inline: var(--spacing-2);');
+      ).toBe('margin-block: 0; margin-inline: var(--lc-space-2);');
       // after the overlay rule of the same weight's margin-block (0,2,0 < 0,3,0)
       expect(css.indexOf('\n.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--right-start')).toBeGreaterThan(
         css.indexOf('\n.lc-menu__dropdown.lc-menu__dropdown--overlay {'),

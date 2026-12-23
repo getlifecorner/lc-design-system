@@ -4,7 +4,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { GalleryComponent, GalleryItem } from './gallery.component';
 
 /**
- * 3.35 (request 055, AC-14, design D-1): the lightbox returns the focus to
+ * 3.35: the lightbox returns the focus to
  * the thumbnail that opened it also when a tap didn't focus it (WebKit), so
  * `lc-gallery` needs no `returnFocusTo`. Each test starts with `body` active
  * and opens with `HTMLElement.click()`, which focuses nothing.
@@ -23,7 +23,7 @@ class Host {
   ];
 }
 
-describe('GalleryComponent — focus return after a tap (3.35, request 055)', () => {
+describe('GalleryComponent — focus return after a tap (3.35)', () => {
   let fixture: ComponentFixture<Host>;
   const root = () => fixture.nativeElement as HTMLElement;
   const thumbs = () => [...root().querySelectorAll<HTMLElement>('.gallery__item')];

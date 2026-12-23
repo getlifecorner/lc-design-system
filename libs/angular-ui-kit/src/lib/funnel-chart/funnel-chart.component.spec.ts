@@ -128,10 +128,10 @@ describe('FunnelChartComponent', () => {
     });
 
     it('falls back to primary text with a surface halo on token fills', () => {
-      host.steps.set([{ label: 'A', value: 100 }, { label: 'B', value: 40, color: 'var(--color-info-default)' }]);
+      host.steps.set([{ label: 'A', value: 100 }, { label: 'B', value: 40, color: 'var(--lc-tone-info)' }]);
       fixture.detectChanges();
       for (const t of [...labels(), ...values()]) {
-        expect(t.getAttribute('fill')).toBe('var(--color-text-primary)');
+        expect(t.getAttribute('fill')).toBe('var(--lc-ink)');
         expect(t.classList.contains('lc-funnel-chart__text--halo')).toBe(true);
       }
     });

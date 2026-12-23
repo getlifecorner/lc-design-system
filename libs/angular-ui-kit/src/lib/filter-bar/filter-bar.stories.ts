@@ -24,7 +24,7 @@ const meta: Meta<FilterBarComponent> = {
 Filter bar component for composable data filtering.
 
 **Key Features:**
-- Select dropdowns, toggle groups, and search inputs
+- Select dropdowns, toggle groups (since 4.0 an \`lc-toggle-group\`: one choice, moved with the arrow keys), and search inputs
 - Declarative filter configuration via FilterConfig array
 - Two-way filter values binding
 - Responsive horizontal flex layout
@@ -105,15 +105,15 @@ export const AboveTable: Story = {
         <lc-filter-bar [filters]="filters" size="sm"></lc-filter-bar>
         <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
           <thead>
-            <tr style="border-bottom: 2px solid var(--color-border);">
+            <tr style="border-bottom: 2px solid var(--lc-hairline);">
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Name</th>
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Email</th>
               <th style="padding: 8px 12px; text-align: left; font-size: 13px;">Role</th>
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Marlene</td><td style="padding: 8px 12px; font-size: 13px;">marlene&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
-            <tr style="border-bottom: 1px solid var(--color-border);"><td style="padding: 8px 12px; font-size: 13px;">Ben</td><td style="padding: 8px 12px; font-size: 13px;">ben&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Marlene</td><td style="padding: 8px 12px; font-size: 13px;">marlene&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
+            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Ben</td><td style="padding: 8px 12px; font-size: 13px;">ben&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
             <tr><td style="padding: 8px 12px; font-size: 13px;">Aylin</td><td style="padding: 8px 12px; font-size: 13px;">aylin&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
           </tbody>
         </table>
@@ -127,7 +127,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the active toggle is focused as Tab would focus it (in the story view). Toggle buttons show the kit ring inside their edge (2 px `--color-primary-500`, 2 px inset, because the group clips): 3.96:1 light, 9.04:1 dark on the group, 4.17:1 / 7.57:1 on the active button; `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the active toggle is focused as Tab would focus it (in the story view). The options show the ring of `lc-toggle-group` inside their edge (2 px, 6.30:1 light and 6.87:1 dark on the active one); `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -142,6 +142,6 @@ export const KeyboardFocus: Story = {
   },
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
-    canvasElement.querySelector<HTMLElement>('.lc-filter-bar__toggle-btn--active')?.focus({ preventScroll: true });
+    canvasElement.querySelector<HTMLElement>('.lc-filter-bar__toggle-group [aria-checked="true"]')?.focus({ preventScroll: true });
   },
 };

@@ -24,7 +24,7 @@
         <path [attr.d]="ser.lineD" [attr.stroke]="ser.color" [attr.stroke-width]="strokeWidth()" fill="none" stroke-linecap="round" stroke-linejoin="round" class="lc-area-chart__line" />
       }
       @for (pt of ser.points; track $index) {
-        <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3" [attr.fill]="ser.color" stroke="var(--color-surface)" stroke-width="1.5" class="lc-area-chart__dot" />
+        <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3" [attr.fill]="ser.color" stroke="var(--lc-surface)" stroke-width="1.5" class="lc-area-chart__dot" />
       }
     }
   </svg>

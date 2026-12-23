@@ -82,7 +82,7 @@ describe('HeaderComponent — app shell (AS-2, AS-3, LK-8)', () => {
     });
 
     it('gives the avatar trigger 48 px and the icon trigger at least 44 px in every density', () => {
-      expect(rule('.lc-header__profile-trigger')).toMatch(/min-height: var\(--size-min-touch-height, 2\.75rem\)/);
+      expect(rule('.lc-header__profile-trigger')).toMatch(/min-height: var\(--lc-touch\)/);
       const avatarRule = rule('.lc-header__profile-trigger--avatar');
       expect(avatarRule).toMatch(/width: 3rem/);
       expect(avatarRule).toMatch(/height: 3rem/);

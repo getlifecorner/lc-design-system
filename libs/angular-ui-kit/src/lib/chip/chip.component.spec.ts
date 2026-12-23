@@ -67,14 +67,14 @@ describe('ChipComponent', () => {
   });
 
   describe('Variant Input', () => {
-    it('should have default variant', () => {
-      expect(component.variant()).toBe('default');
-      const chip = chipElement.querySelector('.lc-chip--default');
+    it('should have the soft variant and the neutral tone by default', () => {
+      expect(component.variant()).toBe('soft');
+      const chip = chipElement.querySelector('.lc-chip--neutral');
       expect(chip).toBeTruthy();
     });
 
     it('should apply primary variant', () => {
-      fixture.componentRef.setInput('variant', 'primary');
+      fixture.componentRef.setInput('tone', 'primary');
       fixture.detectChanges();
 
       const chip = chipElement.querySelector('.lc-chip--primary');
@@ -82,7 +82,7 @@ describe('ChipComponent', () => {
     });
 
     it('should apply success variant', () => {
-      fixture.componentRef.setInput('variant', 'success');
+      fixture.componentRef.setInput('tone', 'success');
       fixture.detectChanges();
 
       const chip = chipElement.querySelector('.lc-chip--success');
@@ -90,23 +90,23 @@ describe('ChipComponent', () => {
     });
 
     it('should apply warning variant', () => {
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
 
       const chip = chipElement.querySelector('.lc-chip--warning');
       expect(chip).toBeTruthy();
     });
 
-    it('should apply error variant', () => {
-      fixture.componentRef.setInput('variant', 'error');
+    it('should apply the danger tone', () => {
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
 
-      const chip = chipElement.querySelector('.lc-chip--error');
+      const chip = chipElement.querySelector('.lc-chip--danger');
       expect(chip).toBeTruthy();
     });
 
     it('should apply info variant', () => {
-      fixture.componentRef.setInput('variant', 'info');
+      fixture.componentRef.setInput('tone', 'info');
       fixture.detectChanges();
 
       const chip = chipElement.querySelector('.lc-chip--info');
@@ -390,7 +390,7 @@ describe('ChipComponent', () => {
 
   describe('CSS Classes Computed', () => {
     it('should combine multiple classes correctly', () => {
-      fixture.componentRef.setInput('variant', 'primary');
+      fixture.componentRef.setInput('tone', 'primary');
       fixture.componentRef.setInput('size', 'lg');
       fixture.componentRef.setInput('removable', true);
       fixture.detectChanges();

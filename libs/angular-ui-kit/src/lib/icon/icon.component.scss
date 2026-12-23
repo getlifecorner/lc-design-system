@@ -1,4 +1,4 @@
-// 3.43 (request 063, usm-x row 18): `--lc-icon-size` on the `lc-icon`
+// 3.43(request 063): `--lc-icon-size` on the `lc-icon`
 // element sizes its box (e.g. 18px in a dense rail). Registered as not
 // inherited, so a value on a container does not reach the icons inside
 // (Firefox < 128 has no @property: there it inherits). The host hands it to

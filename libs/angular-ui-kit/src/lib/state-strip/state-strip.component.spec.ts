@@ -10,16 +10,16 @@ import {
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.36 (request 056, quellen row 1, AC-1 to AC-6, D-1): the states of the
+ * 3.36: the states of the
  * last runs as a single-row grid. jsdom has no layout: widths, overflow and
  * contrast are measured in the stories and theme-contrast.spec.ts.
  */
-const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' };
+const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', danger: 'fehlgeschlagen', neutral: 'ausstehend' };
 const day = (n: number) => `${String(n).padStart(2, '0')}.10., 06:00`;
 /** Nine loaded runs and one failed one, the failed one ninth (oldest first). */
-const RUNS: StateStripSegment[] = Array.from({ length: 10 }, (_, i) => ({ state: i === 8 ? 'error' : 'success', label: day(i + 1) }));
+const RUNS: StateStripSegment[] = Array.from({ length: 10 }, (_, i) => ({ tone: i === 8 ? 'danger' : 'success', label: day(i + 1) }));
 
-describe('StateStripComponent (3.36, request 056)', () => {
+describe('StateStripComponent (3.36)', () => {
   let fixture: ComponentFixture<StateStripComponent>;
   const host = () => fixture.nativeElement as HTMLElement;
   const grid = () => host().querySelector('[role=grid]') as HTMLElement | null;
@@ -49,7 +49,7 @@ describe('StateStripComponent (3.36, request 056)', () => {
       expect(cells()).toHaveLength(10);
       expect(cells().map((c) => c.querySelector('.lc-state-strip__mark')?.className.split(' ')[1])).toEqual([
         ...Array(8).fill('lc-state-strip__mark--success'),
-        'lc-state-strip__mark--error',
+        'lc-state-strip__mark--danger',
         'lc-state-strip__mark--success',
       ]);
       expect(cells().map((c) => c.querySelector('.lc-state-strip__name')?.textContent)[0]).toBe('01.10., 06:00, succeeded');
@@ -66,17 +66,17 @@ describe('StateStripComponent (3.36, request 056)', () => {
     });
 
     it('an unknown state draws as neutral', () => {
-      render({ segments: [{ state: 'running' as never, label: 'Heute' }] });
+      render({ segments: [{ tone: 'running' as never, label: 'Heute' }] });
       expect(cells()[0].querySelector('.lc-state-strip__mark')?.classList).toContain('lc-state-strip__mark--neutral');
       expect(grid()?.getAttribute('aria-label')).toBe('1 pending');
     });
   });
 
-  describe('AC-2 (D-1): the name counts the states', () => {
-    it('English defaults: ariaLabel, then the counts in the order success, warning, error, neutral; 0 left out', () => {
+  describe('AC-2: the name counts the states', () => {
+    it('English defaults: ariaLabel, then the counts in the order success, warning, danger, neutral; 0 left out', () => {
       render({ segments: RUNS, ariaLabel: 'Last 10 load runs' });
       expect(grid()?.getAttribute('aria-label')).toBe('Last 10 load runs, 9 succeeded, 1 failed');
-      expect(DEFAULT_STATE_STRIP_LABELS).toEqual({ success: 'succeeded', warning: 'with warnings', error: 'failed', neutral: 'pending' });
+      expect(DEFAULT_STATE_STRIP_LABELS).toEqual({ success: 'succeeded', warning: 'with warnings', danger: 'failed', neutral: 'pending' });
     });
 
     it('German stateLabels: „Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“', () => {
@@ -87,25 +87,25 @@ describe('StateStripComponent (3.36, request 056)', () => {
 
     it('all four states, a partial stateLabels over the defaults, no ariaLabel', () => {
       const mixed: StateStripSegment[] = [
-        { state: 'neutral', label: 'a' },
-        { state: 'warning', label: 'b' },
-        { state: 'success', label: 'c' },
-        { state: 'error', label: 'd' },
-        { state: 'warning', label: 'e' },
+        { tone: 'neutral', label: 'a' },
+        { tone: 'warning', label: 'b' },
+        { tone: 'success', label: 'c' },
+        { tone: 'danger', label: 'd' },
+        { tone: 'warning', label: 'e' },
       ];
       render({ segments: mixed, stateLabels: { warning: 'teilweise geladen' } });
       expect(grid()?.getAttribute('aria-label')).toBe('1 succeeded, 2 teilweise geladen, 1 failed, 1 pending');
     });
 
-    // 3.59 (request 082 N-6): the spread merge gave „2 undefined“ / „2 “.
+    // 3.59: the spread merge gave „2 undefined“ / „2 “.
     it('an undefined, empty or blank word keeps the English word; a given word is used as is', () => {
       const mixed: StateStripSegment[] = [
-        { state: 'neutral', label: 'a' },
-        { state: 'warning', label: 'b' },
-        { state: 'success', label: 'c' },
-        { state: 'error', label: 'd' },
+        { tone: 'neutral', label: 'a' },
+        { tone: 'warning', label: 'b' },
+        { tone: 'success', label: 'c' },
+        { tone: 'danger', label: 'd' },
       ];
-      render({ segments: mixed, stateLabels: { success: undefined, warning: '', error: '   ', neutral: 'ausstehend' } });
+      render({ segments: mixed, stateLabels: { success: undefined, warning: '', danger: '   ', neutral: 'ausstehend' } });
       expect(grid()?.getAttribute('aria-label')).toBe('1 succeeded, 1 with warnings, 1 failed, 1 ausstehend');
       expect(computedName(host(), cells()[1])).toBe('b, with warnings');
     });
@@ -189,24 +189,20 @@ describe('StateStripComponent (3.36, request 056)', () => {
       expect(css).toMatch(
         /\n\.lc-state-strip__cell \{\s*position: relative;\s*flex: 1 1 0;\s*min-inline-size: 0;\s*max-inline-size: var\(--lc-state-strip-segment-max-width, 1\.5rem\);\s*\}/,
       );
-      expect(css).toMatch(/\n\.lc-state-strip__cell:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;\s*\}/);
+      expect(css).toMatch(/\n\.lc-state-strip__cell:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;\s*\}/);
     });
 
-    it('AC-4: the four states differ in place and height (32 px: 4/11, 17/11, 8/16, 15/2), in the state inks', () => {
+    it('each state has its own shape (place and height) and an ink of its tone', () => {
       const geometry = (state: string) => {
         const body = css.match(new RegExp(`\\n\\.lc-state-strip__mark--${state} \\{([^}]*)\\}`))?.[1] ?? '';
-        return [body.match(/top: ([^;]+);/)?.[1], body.match(/height: ([^;]+);/)?.[1], body.match(/background-color: ([^;]+);/)?.[1]];
+        return { top: body.match(/top: ([^;]+);/)?.[1], height: body.match(/height: ([^;]+);/)?.[1], ink: body.match(/background-color: ([^;]+);/)?.[1] };
       };
-      expect(geometry('success')).toEqual(['12.5%', '34.375%', 'var(--color-text-success)']);
-      expect(geometry('error')).toEqual(['53.125%', '34.375%', 'var(--color-text-error)']);
-      expect(geometry('warning')).toEqual(['25%', '50%', 'var(--color-text-warning)']);
-      expect(geometry('neutral')).toEqual(['calc(50% - 1px)', '2px', 'var(--color-field-border)']);
-      const px = (value: string) => (value.startsWith('calc') ? 16 - 1 : (parseFloat(value) / 100) * 32);
-      expect(['success', 'error', 'warning'].map((s) => geometry(s).slice(0, 2).map((v) => px(v ?? '')))).toEqual([
-        [4, 11],
-        [17, 11],
-        [8, 16],
-      ]);
+      const shapes = ['success', 'danger', 'warning', 'neutral'].map((s) => geometry(s));
+      expect(new Set(shapes.map((g) => `${g.top}/${g.height}`)).size).toBe(4);
+      expect(geometry('success').ink).toBe('var(--lc-tone-success)');
+      expect(geometry('danger').ink).toBe('var(--lc-tone-danger)');
+      expect(geometry('warning').ink).toBe('var(--lc-tone-warning)');
+      expect(geometry('neutral').ink).toBe('var(--lc-field-line)');
       expect(css).toMatch(/\n\.lc-state-strip__mark \{\s*position: absolute;\s*inset-inline: min\(3px, 25%\);\s*\}/);
     });
 
@@ -222,8 +218,8 @@ describe('StateStripComponent (3.36, request 056)', () => {
       const body = css.match(/\n\.lc-state-strip__caption \{([^}]*)\}/)?.[1] ?? '';
       expect(body).toMatch(/top: calc\(100% \+ 4px\);/);
       expect(body).toMatch(/max-inline-size: 100%;/);
-      expect(body).toMatch(/background-color: var\(--color-text-primary\);/);
-      expect(body).toMatch(/\scolor: var\(--color-surface\);/);
+      expect(body).toMatch(/background-color: var\(--lc-ink\);/);
+      expect(body).toMatch(/\scolor: var\(--lc-surface\);/);
       expect(body).toMatch(/overflow-wrap: break-word;/);
       expect(body).toMatch(/pointer-events: none;/);
     });

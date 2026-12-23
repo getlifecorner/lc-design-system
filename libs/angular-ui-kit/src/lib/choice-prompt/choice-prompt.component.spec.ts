@@ -78,7 +78,7 @@ describe('ChoicePromptComponent', () => {
     const buttons = optionButtons();
     expect(buttons[0].dataset['optionId']).toBe('b');
     expect(buttons[0].querySelector('.lc-choice-prompt__badge')?.textContent?.trim()).toBe(
-      'Empfehlung',
+      'Recommended',
     );
     expect(buttons[1].querySelector('.lc-choice-prompt__badge')).toBeNull();
   });

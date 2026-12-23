@@ -1,52 +1,46 @@
-// th[lcSortableHead] (3.45, usm-x row 33): lc-table's header cell on an app's
-// own <th>, from the same mixins as lc-table's head. The thead's surface-2
-// fill and 2 px border-strong rule sit on the cell here.
+// th[lcSortableHead]: lc-table's header cell on an app's own <th>, from the
+// same mixins as lc-table's head. The head's surface (`--lc-field`) and its
+// 1 px rule (`--lc-field-line`) sit on the cell here.
 @use 'sortable-head';
 
-// 3.48 (request 068, usm-x row 60): the padding and the rule read hooks over
-// the same values (`--lc-sortable-head-padding-block`, `-padding-inline`,
-// `--lc-sortable-head-border-bottom`); the sortable 32 px arrow reserve stays.
-// The shared mixins are untouched, so lc-table's compiled head is unchanged.
+// Hooks: the padding and the rule read `--lc-sortable-head-padding-block`,
+// `--lc-sortable-head-padding-inline` and `--lc-sortable-head-border-bottom`.
+// The arrow reserve reads `--lc-sortable-head-unsorted-reserve` (32 px).
 :host {
   @include sortable-head.head-cell;
-  // 3.51 (request 072, backlog 071-n6): `left` in LTR as before; RTL sets the
-  // private value to `right` below. Same weight as before, so an app class on
-  // the <th> still wins.
+  // `left` in LTR; RTL sets the private value to `right` below. An app class
+  // on the <th> still wins at the same weight.
   text-align: var(--_lc-sortable-head-align, left);
-  padding-block: var(--lc-sortable-head-padding-block, var(--lc-density-padding-sm, var(--spacing-3)));
-  padding-inline: var(--lc-sortable-head-padding-inline, var(--lc-density-padding-md, var(--spacing-4)));
-  background-color: var(--color-surface-2);
-  border-bottom: var(--lc-sortable-head-border-bottom, 2px solid var(--color-border-strong));
+  padding-block: var(--lc-sortable-head-padding-block, var(--lc-card-padding-sm));
+  padding-inline: var(--lc-sortable-head-padding-inline, var(--lc-card-padding));
+  background-color: var(--lc-field);
+  border-bottom: var(--lc-sortable-head-border-bottom, 1px solid var(--lc-field-line));
 }
 
-// 3.51 (backlog 071-n6): in RTL the head aligns to the inline start (right).
 :host(:dir(rtl)) {
   --_lc-sortable-head-align: right;
 }
 
 :host(.lc-sortable-head--sm) {
   @include sortable-head.size-sm;
-  padding-block: var(--lc-sortable-head-padding-block, var(--lc-density-padding-xs, var(--spacing-2)));
-  padding-inline: var(--lc-sortable-head-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
-  font-size: var(--typography-font-size-xs);
+  padding-block: var(--lc-sortable-head-padding-block, var(--lc-card-padding-xs));
+  padding-inline: var(--lc-sortable-head-padding-inline, var(--lc-card-padding-sm));
+  font-size: var(--lc-font-size-xs);
 }
 
 :host(.lc-sortable-head--lg) {
   @include sortable-head.size-lg;
-  padding-block: var(--lc-sortable-head-padding-block, var(--lc-density-padding-md, var(--spacing-4)));
-  padding-inline: var(--lc-sortable-head-padding-inline, var(--spacing-5));
-  font-size: var(--typography-font-size-base);
+  padding-block: var(--lc-sortable-head-padding-block, var(--lc-card-padding));
+  padding-inline: var(--lc-sortable-head-padding-inline, var(--lc-space-5));
+  font-size: var(--lc-font-size-base);
 }
 
-// 3.50 (request 071, usm-x row 82, backlog 068-n1): the sortable-cell values
-// with the arrow reserve on the inline end (logical, so it follows `dir`),
-// read from `--lc-sortable-head-unsorted-reserve` (default 32 px) while the
-// head is neither sorted nor busy; sorted and busy heads keep 32 px for the
-// arrow and the ring. lc-table keeps the shared mixin (its CSS is pinned).
+// A sortable head: the inline end keeps room for the arrow (32 px, logical, so
+// it follows `dir`) while the head is neither sorted nor busy.
 :host(.lc-sortable-head--sortable) {
   cursor: pointer;
   position: relative;
-  padding-inline-end: var(--lc-sortable-head-unsorted-reserve, var(--spacing-8));
+  padding-inline-end: var(--lc-sortable-head-unsorted-reserve, var(--lc-space-8));
   transition: background-color 0.2s ease;
 
   &:focus-visible {
@@ -66,41 +60,42 @@
 // are only set on a sortable head.
 :host(.lc-sortable-head--sorted),
 :host(.lc-sortable-head--busy) {
-  padding-inline-end: var(--spacing-8);
+  padding-inline-end: var(--lc-space-8);
 }
 
-// The arrow, 12 px from the inline end, centred (lc-table: the mixin).
+// The arrow, 12 px from the inline end, centred.
 .sort-indicator {
   position: absolute;
-  inset-inline-end: var(--spacing-3);
+  inset-inline-end: var(--lc-space-3);
   top: 50%;
   transform: translateY(-50%);
-  font-size: var(--typography-font-size-xs);
-  color: var(--color-primary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-mark);
 }
 
-// End-aligned: the arrow is placed before the label against the label box.
+// End-aligned: the figures end at the inline end. The arrow sits before the
+// label, against the label's box; the reserve is on the start side, and the
+// cell keeps its own end padding of each size.
 :host(.lc-sortable-head--end) {
   @include sortable-head.end-cell;
 }
 
 :host(.lc-sortable-head--end.lc-sortable-head--sortable) {
-  @include sortable-head.sortable-end-cell;
-  // 3.50: the reserve (on the start side here) reads the hook while unsorted.
-  padding-inline-start: var(--lc-sortable-head-unsorted-reserve, var(--spacing-8));
+  padding-inline-start: var(--lc-sortable-head-unsorted-reserve, var(--lc-space-8));
+  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--lc-card-padding));
+}
+
+:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--sm) {
+  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--lc-card-padding-sm));
+}
+
+:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--lg) {
+  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--lc-space-5));
 }
 
 :host(.lc-sortable-head--end.lc-sortable-head--sorted),
 :host(.lc-sortable-head--end.lc-sortable-head--busy) {
-  padding-inline-start: var(--spacing-8);
-}
-
-:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--sm) {
-  padding-inline-end: var(--lc-density-padding-sm, var(--spacing-3));
-}
-
-:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--lg) {
-  padding-inline-end: var(--spacing-5);
+  padding-inline-start: var(--lc-space-8);
 }
 
 :host(.lc-sortable-head--end) .lc-sortable-head__label {
@@ -130,24 +125,9 @@
   }
 }
 
-// 3.48 (usm-x row 60): the inline-end padding of a sortable end header (its
-// own padding; the reserve is on the start side) reads the inline hook too.
-:host(.lc-sortable-head--end.lc-sortable-head--sortable) {
-  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--lc-density-padding-md, var(--spacing-4)));
-}
-
-:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--sm) {
-  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
-}
-
-:host(.lc-sortable-head--end.lc-sortable-head--sortable.lc-sortable-head--lg) {
-  padding-inline-end: var(--lc-sortable-head-padding-inline, var(--spacing-5));
-}
-
-// `busy`: a 12 px ring (2 px, a 3/4 arc, primary ink: 4.18:1 light, 7.58:1
-// dark on the head) in the arrow's slot, 12 px from the end; static under
-// reduced motion. Forced colours: a full CanvasText ring. 3.50 (backlog
-// 068-n1): placed and cut with logical properties, so in RTL it sits over the
+// `busy`: a 12 px ring (2 px, a 3/4 arc, `--lc-mark`) in the arrow's slot,
+// 12 px from the end; static under reduced motion. Forced colours: a full
+// CanvasText ring. Placed with logical properties, so in RTL it sits over the
 // reserve at the inline end.
 :host(.lc-sortable-head--busy) {
   cursor: progress;
@@ -156,12 +136,12 @@
 .lc-sortable-head__busy {
   position: absolute;
   top: 50%;
-  inset-inline-end: var(--spacing-3);
+  inset-inline-end: var(--lc-space-3);
   box-sizing: border-box;
   width: 0.75rem;
   height: 0.75rem;
   margin-top: -0.375rem;
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--lc-mark);
   border-inline-end-color: transparent;
   border-radius: 50%;
   animation: lc-sortable-head-spin 0.8s linear infinite;
@@ -169,7 +149,7 @@
 
 :host(.lc-sortable-head--end) .lc-sortable-head__busy {
   inset-inline-end: auto;
-  inset-inline-start: var(--spacing-3);
+  inset-inline-start: var(--lc-space-3);
 }
 
 @keyframes lc-sortable-head-spin {

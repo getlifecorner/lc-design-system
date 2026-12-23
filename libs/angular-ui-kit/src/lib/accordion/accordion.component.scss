@@ -1,348 +1,272 @@
-@use '../../styles/tokens/colors';
+@use '../../styles/mixins' as mix;
+
+// An accordion can sit in the body of another one. Its size and variant are
+// private properties that every accordion sets itself, and its state reaches
+// its own parts through child selectors, so nothing of the outer one applies.
+//
+// Public hooks, read here and never declared, so an ancestor can set them:
+//   --lc-accordion-border            frame and divider colour
+//   --lc-accordion-header-bg         header ground (e.g. the current section)
+//   --lc-accordion-header-fg         header text colour
+//   --lc-accordion-header-border     header border shorthand
+//   --lc-accordion-header-hover-bg   header ground under the pointer
+//   --lc-accordion-header-padding    header padding shorthand
+//   --lc-accordion-header-bleed      `plain`: how far the hover ground and the
+//                                    ring reach past the text (8 px)
+//   --lc-accordion-body-padding      body padding shorthand
 
 :host {
   display: block;
 }
 
 .lc-accordion {
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-  transition: box-shadow 200ms ease, border-color 200ms ease;
+  --_lc-accordion-radius: 0px;
 
-  // Variants
-  // Public theming hook: --lc-accordion-border recolors the container border
-  // (e.g. a tinted frame for the "current" section).
-  &--outlined {
-    border: 1px solid var(--lc-accordion-border, var(--color-border));
-    background: var(--color-surface);
-    box-shadow: var(--elevation-1);
-
-    &:hover:not(.lc-accordion--disabled) {
-      box-shadow: var(--elevation-1);
-    }
-  }
-
-  &--flat {
-    border: none;
-    background: transparent;
-  }
-
-  // Disabled
-  &--disabled {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  // Heading wrapper — purely semantic, no box of its own.
-  &__heading {
-    display: block;
-    margin: 0;
-  }
-
-  // Header
-  // Public theming hooks (stable API — set them on the host or any ancestor):
-  //   --lc-accordion-header-bg        header background (e.g. a subtle tint
-  //                                   for the "current" section)
-  //   --lc-accordion-header-fg        header text color
-  //   --lc-accordion-header-border    border shorthand (e.g. inset accent)
-  //   --lc-accordion-header-hover-bg  hover background
-  //   --lc-accordion-header-padding   padding shorthand (wins over sizes)
-  &__header {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: var(--lc-accordion-header-padding, 0.875rem 1.125rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--lc-accordion-header-fg, var(--color-text-primary));
-    background: var(--lc-accordion-header-bg, transparent);
-    border: var(--lc-accordion-header-border, none);
-    border-radius: 0;
-    cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
-
-    &:hover {
-      background-color: var(--lc-accordion-header-hover-bg, var(--color-surface-hover));
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: -2px;
-      border-radius: var(--border-radius-md);
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-    }
-  }
-
-  // Size variants
-  // 3.46 (request 066, kosten row 4): every modifier reaches only its own
-  // parts through a child chain, so an accordion in the body of another one
-  // keeps its own size, chevron and open state. The intermediate parts are in
-  // :where(), one per level, so each rule keeps its weight and order.
-  &--sm > :where(.lc-accordion__heading) > &__header {
-    padding: var(--lc-accordion-header-padding, 0.625rem 0.875rem);
-    font-size: 0.8125rem;
-  }
-
-  &--md > :where(.lc-accordion__heading) > &__header {
-    padding: var(--lc-accordion-header-padding, 0.875rem 1.125rem);
-    font-size: 0.9375rem;
-  }
-
-  &--lg > :where(.lc-accordion__heading) > &__header {
-    padding: var(--lc-accordion-header-padding, 1.125rem 1.375rem);
-    font-size: 1.0625rem;
-  }
-
-  // Title
-  &__title {
-    flex: 1;
-    text-align: left;
-  }
-
-  // Rich projected header (lcAccordionHeader) — takes the full available width
-  // so a trailing element can be right-aligned via `margin-left: auto`.
-  &__header-content {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    align-items: center;
-    gap: 0.75rem;
-    text-align: left;
-    font-weight: inherit;
-  }
-
-  // Chevron icon — smooth rotation
-  &__icon {
-    flex-shrink: 0;
-    color: var(--color-text-secondary);
-    transition: transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), color 200ms ease;
-  }
-
-  // Chevron placement. Trailing (default) keeps the original layout; leading
-  // moves it to the front so a right-aligned header element (e.g. a timestamp)
-  // is not pushed inward.
-  &--chevron-leading > :where(.lc-accordion__heading) > :where(.lc-accordion__header) > &__icon {
-    order: -1;
-  }
-
-  &__header:hover &__icon {
-    color: var(--color-text-primary);
-  }
-
-  &--expanded > :where(.lc-accordion__heading) > :where(.lc-accordion__header) > &__icon {
-    transform: rotate(-180deg);
-  }
-
-  // Panel wrapper — CSS grid for smooth height animation
-  &__panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    overflow: hidden;
-  }
-
-  &--expanded > &__panel {
-    grid-template-rows: 1fr;
-  }
-
-  // Body
-  &__body {
-    min-height: 0;
-    overflow: hidden;
-    padding: 0 1.125rem;
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.6;
-    opacity: 0;
-    transform: translateY(-4px);
-    // Collapsed body is also invisible (belt and braces next to `inert`), but
-    // only once the collapse animation has finished — hence the delayed
-    // visibility transition.
-    visibility: hidden;
-    transition: opacity 200ms ease 50ms, transform 200ms ease 50ms, padding 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s linear 300ms;
-  }
-
-  // Public theming hook: --lc-accordion-body-padding sets the *expanded*
-  // body padding (wins over sizes). The collapsed state keeps zero vertical
-  // padding on purpose — the grid-row collapse animation depends on it.
-  &--expanded > :where(.lc-accordion__panel) > &__body {
-    padding: var(--lc-accordion-body-padding, 0.875rem 1.125rem 1rem);
-    opacity: 1;
-    transform: translateY(0);
-    visibility: visible;
-    transition: opacity 250ms ease 80ms, transform 250ms ease 80ms, padding 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s;
-  }
-
-  &--sm > :where(.lc-accordion__panel) > &__body {
-    padding: 0 0.875rem;
-    font-size: 0.8125rem;
-  }
-
-  &--sm#{&}--expanded > :where(.lc-accordion__panel) > &__body {
-    padding: var(--lc-accordion-body-padding, 0.625rem 0.875rem 0.75rem);
-  }
-
-  &--lg > :where(.lc-accordion__panel) > &__body {
-    padding: 0 1.375rem;
-    font-size: 0.9375rem;
-  }
-
-  &--lg#{&}--expanded > :where(.lc-accordion__panel) > &__body {
-    padding: var(--lc-accordion-body-padding, 1rem 1.375rem 1.25rem);
-  }
+  margin: 0;
 }
 
-// Plain variant (3.23, BA-9): no border, background or inline inset, so the
-// title, chevron and body line up with the content edge of the sheet or card
-// around them. The header keeps its block padding and a 44 px minimum height,
-// and paints its hover background and focus ring on a `::before` bleed box that
-// reaches past the text into the gutter, so neither touches the glyphs.
-// Public theming hook (plain only, read here, never declared on the host):
-//   --lc-accordion-header-bleed  how far the hover background and focus ring
-//                                reach past the text on both inline sides
-//                                (default var(--spacing-2), 8 px; a length or
-//                                percentage; `0` and `0px` put the box on the
-//                                header). From 4px the ring keeps 2 px from the
-//                                glyphs; 0 puts it on the text.
-// --lc-accordion-header-bg, -hover-bg and -border paint the bleed box instead of
-// the button. In --lc-accordion-header-padding / --lc-accordion-body-padding set
-// only block values: an inline value moves the text off the edge. These rules
-// come after the size rules and are at least as specific, so they win at every
-// size. 3.46 (request 066): child chains with :where(), as above, so a nested
-// accordion reads only its own variant.
+.lc-accordion--sm {
+  --_lc-accordion-height: var(--lc-control-height);
+  --_lc-accordion-block: 0.375rem;
+  --_lc-accordion-inline: var(--lc-card-padding-sm);
+  --_lc-accordion-text: var(--lc-text-sm);
+  --_lc-accordion-body-text: var(--lc-text-sm);
+}
+
+.lc-accordion--md {
+  --_lc-accordion-height: var(--lc-control-height-lg);
+  --_lc-accordion-block: 0.5rem;
+  --_lc-accordion-inline: var(--lc-card-padding);
+  --_lc-accordion-text: var(--lc-text);
+  --_lc-accordion-body-text: var(--lc-text);
+}
+
+.lc-accordion--lg {
+  --_lc-accordion-height: calc(var(--lc-control-height-lg) + var(--lc-gap));
+  --_lc-accordion-block: 0.75rem;
+  --_lc-accordion-inline: var(--lc-card-padding-lg);
+  --_lc-accordion-text: var(--lc-heading);
+  --_lc-accordion-body-text: var(--lc-text);
+}
+
+.lc-accordion--outlined:not(.lc-accordion--grouped) {
+  --_lc-accordion-radius: calc(var(--lc-radius-card) - 1px);
+
+  border: 1px solid var(--lc-accordion-border, var(--lc-hairline));
+  border-radius: var(--lc-radius-card);
+  background: var(--lc-surface);
+}
+
+.lc-accordion--flat {
+  --_lc-accordion-radius: var(--lc-radius-control);
+}
+
 .lc-accordion--plain {
-  border: none;
-  background: transparent;
-  // The bleed box reaches past the inline edges.
-  overflow: visible;
+  --_lc-accordion-inline: 0px;
 }
 
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header {
-  position: relative;
-  isolation: isolate;
-  min-height: var(--size-min-touch-height, 2.75rem);
-  background: transparent;
-  border: none;
+// In a group with one frame: a divider above every item but the first.
+:host(:not(:first-child)) > .lc-accordion--grouped {
+  border-top: 1px solid var(--lc-accordion-border, var(--lc-hairline));
 }
 
-.lc-accordion--plain.lc-accordion--sm > :where(.lc-accordion__heading) > .lc-accordion__header {
-  padding: var(--lc-accordion-header-padding, 0.625rem 0);
+:host(:first-child) > .lc-accordion--outlined.lc-accordion--grouped,
+:host(:last-child) > .lc-accordion--outlined.lc-accordion--grouped {
+  --_lc-accordion-radius: calc(var(--lc-radius-card) - 1px);
 }
 
-.lc-accordion--plain.lc-accordion--md > :where(.lc-accordion__heading) > .lc-accordion__header {
-  padding: var(--lc-accordion-header-padding, 0.875rem 0);
+// --- Header ---
+
+.lc-accordion__header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--lc-card-padding-sm);
+  min-height: var(--_lc-accordion-height);
+  padding: var(--lc-accordion-header-padding, var(--_lc-accordion-block) var(--_lc-accordion-inline));
+  border: var(--lc-accordion-header-border, none);
+  // No overflow: hidden on the frame, which would cut the focus ring.
+  border-radius: var(--_lc-accordion-radius);
+  background: var(--lc-accordion-header-bg, transparent);
+  color: var(--lc-accordion-header-fg, var(--lc-ink));
+  font-size: var(--_lc-accordion-text);
+  font-weight: 600;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background-color: var(--lc-accordion-header-hover-bg, var(--lc-hover));
+  }
+
+  @include mix.focus-ring($offset: -2px);
 }
 
-.lc-accordion--plain.lc-accordion--lg > :where(.lc-accordion__heading) > .lc-accordion__header {
-  padding: var(--lc-accordion-header-padding, 1.125rem 0);
+.lc-accordion[open] > .lc-accordion__header {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
-// The button itself stays transparent and ring-less; the bleed box takes both.
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header:hover {
-  background-color: transparent;
+:host(:not(:last-child)) > .lc-accordion--grouped > .lc-accordion__header {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header:focus-visible {
-  outline: none;
+:host(:not(:first-child)) > .lc-accordion--grouped > .lc-accordion__header {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
-// Private and registered, so a unitless `0` (a valid <length>) still gives a
-// 0 px bleed: unregistered, calc(-1 * 0) is a number, inset-inline is dropped
-// and the box is 0 px wide (no ring, no hover fill; request 038). The public
-// hook stays unregistered and keeps its token default. A value that is not a
-// length or percentage computes to 0px, so the ring never disappears. Without
-// @property (Firefox < 128) this is the plain calc again: write 0px there.
+.lc-accordion--disabled > .lc-accordion__header {
+  color: var(--lc-ink-off);
+  pointer-events: none;
+}
+
+.lc-accordion__heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: start;
+}
+
+// A long (German) title wraps and hyphenates long compounds (with `lang`).
+.lc-accordion__title,
+.lc-accordion__body {
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-accordion__title {
+  display: block;
+}
+
+// A projected header takes the full width, so its last part can move to the
+// end with `margin-inline-start: auto`.
+.lc-accordion__header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-card-padding-sm);
+  min-width: 0;
+}
+
+.lc-accordion__icon {
+  flex-shrink: 0;
+  color: var(--lc-ink-3);
+}
+
+.lc-accordion--chevron-leading > .lc-accordion__header > .lc-accordion__icon {
+  order: -1;
+}
+
+.lc-accordion[open] > .lc-accordion__header > .lc-accordion__icon {
+  transform: rotate(180deg);
+}
+
+.lc-accordion--disabled > .lc-accordion__header > .lc-accordion__icon {
+  color: inherit;
+}
+
+// --- Body ---
+
+.lc-accordion__body {
+  padding: var(
+    --lc-accordion-body-padding,
+    var(--lc-gap-xs) var(--_lc-accordion-inline) max(var(--_lc-accordion-inline), var(--lc-card-padding-sm))
+  );
+  color: var(--lc-ink-2);
+  font-size: var(--_lc-accordion-body-text);
+  line-height: 1.6;
+}
+
+// --- Plain ---
+
+// No frame and no inline inset: title, chevron and body line up with the
+// content around them. The hover ground and the ring sit on a box that reaches
+// past the text, so neither touches the letters.
+
+// Registered, so a unitless `0` still gives a box of the header's size:
+// unregistered, calc(-1 * 0) is a number and drops inset-inline.
 @property --_lc-accordion-header-bleed {
   syntax: '<length-percentage>';
   inherits: false;
   initial-value: 0px;
 }
 
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header::before {
-  --_lc-accordion-header-bleed: var(--lc-accordion-header-bleed, var(--spacing-2));
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline: calc(-1 * var(--_lc-accordion-header-bleed));
-  z-index: -1;
-  border: var(--lc-accordion-header-border, none);
-  border-radius: var(--border-radius-md);
-  background: var(--lc-accordion-header-bg, transparent);
-  transition: background-color 150ms ease;
+.lc-accordion--plain > .lc-accordion__header {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  background: transparent;
+
+  &::before {
+    --_lc-accordion-header-bleed: var(--lc-accordion-header-bleed, var(--lc-space-2));
+
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--_lc-accordion-header-bleed));
+    z-index: -1;
+    border: var(--lc-accordion-header-border, none);
+    border-radius: var(--lc-radius-control);
+    background: var(--lc-accordion-header-bg, transparent);
+  }
+
+  &:hover::before {
+    background-color: var(--lc-accordion-header-hover-bg, var(--lc-hover));
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::before {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: -2px;
+  }
 }
 
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header:hover::before {
-  background-color: var(--lc-accordion-header-hover-bg, var(--color-surface-hover));
-}
+// --- Motion ---
 
-.lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header:focus-visible::before {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .lc-accordion {
+    interpolate-size: allow-keywords;
+  }
 
-// A long (German) title wraps inside the header and hyphenates long compounds.
-.lc-accordion--plain > :where(.lc-accordion__heading) > :where(.lc-accordion__header) > .lc-accordion__title {
-  min-width: 0;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
-  text-align: start;
-}
+  .lc-accordion__header,
+  .lc-accordion--plain > .lc-accordion__header::before {
+    transition: background-color var(--lc-duration) ease;
+  }
 
-// The collapse still clips vertically (0fr row), while focus rings of body
-// content that sits at the edge are not cut on the inline sides.
-.lc-accordion--plain > .lc-accordion__panel {
-  overflow-x: visible;
-  overflow-y: clip;
-}
+  .lc-accordion__icon {
+    transition: transform var(--lc-duration) ease;
+  }
 
-// Collapsed: no padding at all, so the inline start never moves while the
-// block padding animates in.
-.lc-accordion--plain > :where(.lc-accordion__panel) > .lc-accordion__body {
-  padding: 0;
-  overflow-x: visible;
-  overflow-y: clip;
-}
+  // The height follows where the browser can animate it; the others open at once.
+  // `clip` on the block axis only, so rings at the inline edges stay whole.
+  .lc-accordion::details-content {
+    overflow-y: clip;
+    block-size: 0;
+    transition:
+      block-size var(--lc-duration) ease,
+      content-visibility var(--lc-duration) allow-discrete;
+  }
 
-.lc-accordion--plain.lc-accordion--sm.lc-accordion--expanded > :where(.lc-accordion__panel) > .lc-accordion__body {
-  padding: var(--lc-accordion-body-padding, 0.625rem 0 0.75rem);
-}
-
-.lc-accordion--plain.lc-accordion--md.lc-accordion--expanded > :where(.lc-accordion__panel) > .lc-accordion__body {
-  padding: var(--lc-accordion-body-padding, 0.875rem 0 1rem);
-}
-
-.lc-accordion--plain.lc-accordion--lg.lc-accordion--expanded > :where(.lc-accordion__panel) > .lc-accordion__body {
-  padding: var(--lc-accordion-body-padding, 1rem 0 1.25rem);
-}
-
-// The global reduced-motion rule only shortens durations and keeps the body's
-// delays: the plain form drops its transitions outright.
-@media (prefers-reduced-motion: reduce) {
-  .lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header,
-  .lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header::before,
-  .lc-accordion--plain > :where(.lc-accordion__heading) > :where(.lc-accordion__header) > .lc-accordion__icon,
-  .lc-accordion--plain > .lc-accordion__panel,
-  .lc-accordion--plain > :where(.lc-accordion__panel) > .lc-accordion__body {
-    transition: none;
+  .lc-accordion[open]::details-content {
+    block-size: auto;
   }
 }
 
 @media (forced-colors: active) {
-  .lc-accordion--plain > :where(.lc-accordion__heading) > .lc-accordion__header:focus-visible::before {
+  .lc-accordion__header:focus-visible,
+  .lc-accordion--plain > .lc-accordion__header:focus-visible::before {
     outline-color: Highlight;
-  }
-}
-
-// Since 3.65: below 1024 px an `sm` header is at least 44 px high (40 before).
-@media (max-width: 1023.98px) {
-  .lc-accordion--sm > :where(.lc-accordion__heading) > .lc-accordion__header {
-    box-sizing: border-box;
-    min-block-size: 44px;
   }
 }

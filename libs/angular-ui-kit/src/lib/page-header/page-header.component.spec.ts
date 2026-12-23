@@ -213,7 +213,6 @@ describe('PageHeaderComponent', () => {
     });
 
     it.each<[PageHeaderSize, string]>([
-      ['title', 'lc-title'],
       ['display', 'lc-display'],
       ['auth', 'lc-auth-title'],
     ])('applies size %s as a modifier and the global %s class on the heading', (size, cls) => {
@@ -250,11 +249,11 @@ describe('PageHeaderComponent', () => {
         expect(o).toMatch(/order:\s*-1/);
         expect(o).toMatch(/flex:\s*1 0 100%/);
         expect(o).toMatch(/text-transform:\s*uppercase/);
-        expect(o).toMatch(/font-weight:\s*var\(--font-weight-bold, 700\)/);
-        expect(o).toMatch(/letter-spacing:\s*var\(--letter-spacing-overline, 0\.12em\)/);
-        expect(o).toMatch(/font-size:\s*var\(--font-size-overline, 0\.8125rem\)/);
+        expect(o).toMatch(/font-weight:\s*var\(--lc-font-weight-bold\)/);
+        expect(o).toMatch(/letter-spacing:\s*var\(--lc-overline-letter-spacing\)/);
+        expect(o).toMatch(/font-size:\s*var\(--lc-overline\)/);
         // 3.44 (request 064, AC-8): the overline hook comes first, the old ink is its fallback.
-        expect(o).toMatch(/color:\s*var\(--lc-page-header-overline-color, var\(--color-overline/);
+        expect(o).toMatch(/color:\s*var\(--lc-page-header-overline-color, var\(--lc-mark/);
       });
 
       it('hyphenates a long title in the page language instead of cutting a word without a hyphen', () => {
@@ -286,9 +285,9 @@ describe('PageHeaderComponent', () => {
       });
 
       it.each([
-        ['title', '--font-size-title, 2rem'],
-        ['display', '--font-size-display, 2.5rem'],
-        ['auth', '--font-size-auth-title, 1.875rem'],
+        ['default', '--lc-title'],
+        ['display', '--lc-display'],
+        ['auth', '--lc-auth-title'],
       ])('puts size %s on the responsive scale token', (size, token) => {
         // 3.44 (request 064, AC-10): behind the title-size hook.
         expect(rule(`.lc-page-header--size-${size} .lc-page-header__title`)).toContain(

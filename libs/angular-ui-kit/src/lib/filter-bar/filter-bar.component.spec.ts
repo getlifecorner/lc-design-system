@@ -74,8 +74,10 @@ describe('FilterBarComponent', () => {
     expect(items.length).toBe(3);
   });
 
-  it('should render toggle buttons', () => {
-    const buttons = fixture.nativeElement.querySelectorAll('.lc-filter-bar__toggle-btn');
+  // 4.0: a toggle filter is an `lc-toggle-group` (one choice: radiogroup and
+  // radios instead of a group of pressed buttons), so it looks and moves like one.
+  it('should render toggle options', () => {
+    const buttons = fixture.nativeElement.querySelectorAll('.lc-filter-bar__toggle-group [role="radio"]');
     expect(buttons.length).toBe(3);
   });
 
@@ -111,20 +113,6 @@ describe('FilterBarComponent', () => {
     expect(spy).toHaveBeenCalledWith({ status: 'active', category: 'forex' });
   });
 
-  it('should check toggle active state correctly', () => {
-    fixture.componentRef.setInput('values', { status: 'active' });
-    fixture.detectChanges();
-    expect(component.isToggleActive('status', 'active')).toBe(true);
-    expect(component.isToggleActive('status', 'all')).toBe(false);
-  });
-
-  it('should apply active class to active toggle', () => {
-    fixture.componentRef.setInput('values', { status: 'active' });
-    fixture.detectChanges();
-    const classes = component.getToggleClasses('status', { value: 'active', label: 'Active' });
-    expect(classes).toContain('lc-filter-bar__toggle-btn--active');
-  });
-
   it('should reflect an external search value into the search field', () => {
     const input: HTMLInputElement = fixture.nativeElement.querySelector('.lc-filter-bar__search input');
     fixture.componentRef.setInput('values', { search: 'from outside' });
@@ -158,15 +146,14 @@ describe('FilterBarComponent', () => {
     expect(next).toEqual([{ value: 'x', label: 'X' }]);
   });
 
-  it('should expose the toggle group with role=group and aria-pressed buttons', () => {
+  it('should name the toggle group by its label and check the current option', () => {
     fixture.componentRef.setInput('values', { status: 'active' });
     fixture.detectChanges();
-    const group: HTMLElement = fixture.nativeElement.querySelector('.lc-filter-bar__toggle-group');
-    expect(group.getAttribute('role')).toBe('group');
+    const group: HTMLElement = fixture.nativeElement.querySelector('.lc-filter-bar__toggle-group [role="radiogroup"]');
     const label = fixture.nativeElement.querySelector(`#${group.getAttribute('aria-labelledby')}`);
     expect(label.textContent.trim()).toBe('Status');
-    const pressed = Array.from(group.querySelectorAll('button')).map((b) => b.getAttribute('aria-pressed'));
-    expect(pressed).toEqual(['false', 'true', 'false']);
+    const checked = Array.from(group.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked'));
+    expect(checked).toEqual(['false', 'true', 'false']);
   });
 });
 
@@ -194,7 +181,7 @@ describe('FilterBarComponent in a host', () => {
   });
 
   it('should fall back to aria-label for an unlabelled toggle group', () => {
-    const groups: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.lc-filter-bar__toggle-group'));
+    const groups: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.lc-filter-bar__toggle-group [role="radiogroup"]'));
     expect(groups[1].getAttribute('aria-label')).toBe('unlabelled');
     expect(groups[1].hasAttribute('aria-labelledby')).toBe(false);
   });
@@ -212,14 +199,14 @@ describe('FilterBarComponent in a host', () => {
     expect(input.value).toBe('');
   });
 
-  it('should emit toggle changes and mark the pressed button', () => {
+  it('should emit toggle changes and check the chosen option', () => {
     const buttons: HTMLButtonElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('.lc-filter-bar__toggle-group button'),
     );
     buttons[1].click();
     fixture.detectChanges();
     expect(host.values()['state']).toBe('on');
-    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
-    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[1].getAttribute('aria-checked')).toBe('true');
+    expect(buttons[0].getAttribute('aria-checked')).toBe('false');
   });
 });

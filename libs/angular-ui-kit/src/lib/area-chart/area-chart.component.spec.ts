@@ -104,7 +104,7 @@ describe('AreaChartComponent', () => {
       fixture.componentRef.setInput('showDots', true);
       fixture.detectChanges();
       expect(texts('.lc-area-chart__axis-label').pop()).toBe('100%');
-      expect(fixture.nativeElement.querySelector('.lc-area-chart__dot').getAttribute('stroke')).toBe('var(--color-surface)');
+      expect(fixture.nativeElement.querySelector('.lc-area-chart__dot').getAttribute('stroke')).toBe('var(--lc-surface)');
     });
   });
 

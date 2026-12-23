@@ -4,7 +4,7 @@ import { resolve } from 'path';
 import { SkeletonComponent, SkeletonVariant } from './skeleton.component';
 
 /**
- * `--lc-skeleton-height` (3.9, AS-27, request 006): the fill's height from
+ * `--lc-skeleton-height`: the fill's height from
  * CSS. jsdom applies no stylesheets, so the rule is read from the compiled CSS
  * and the measured heights come from the story (height-from-container).
  */
@@ -45,7 +45,7 @@ describe('lc-skeleton --lc-skeleton-height (AS-27)', () => {
 
     it.each([
       ['line', { width: '100%', height: '0.875rem', 'border-radius': '0.25rem' }, '100%'],
-      // 3.22.2 (request 032): the circle's 40px is on the host only; the fill spans it.
+      // the circle's 40px is on the host only; the fill spans it.
       ['circle', { width: '100%', height: '40px', 'border-radius': '50%' }, '40px'],
       ['rect', { width: '100%', height: '100px', 'border-radius': '0.5rem' }, '100%'],
     ] as const)('%s defaults: the same inline styles and host width', (variant: SkeletonVariant, style, width) => {

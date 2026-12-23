@@ -9,7 +9,7 @@ import { IconComponent } from '../icon/icon.component';
 import { AlertActionsLayout, AlertComponent } from './alert.component';
 
 /**
- * 3.13.1 (request 018, G-WL4): lc-alert in a narrow container. In
+ * lc-alert in a narrow container. In
  * `lc-next-step-card` `[slot='body']` at 320 px and 200 % text the alert is
  * 123 px wide and long words ran past it. Every alert is now a size container;
  * below 16rem inside the border a narrow layout (TD-1) applies, with word
@@ -20,7 +20,7 @@ import { AlertActionsLayout, AlertComponent } from './alert.component';
   imports: [AlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-alert variant="error" [title]="title()" message="Wir haben nichts gespeichert." [actionsLayout]="layout()" [dismissible]="true">
+    <lc-alert tone="danger" [title]="title()" message="Wir haben nichts gespeichert." [actionsLayout]="layout()" [dismissible]="true">
       <a slot="action" href="mailto:kontakt@beispiel.example">kontakt@beispiel.example</a>
     </lc-alert>
   `,
@@ -101,12 +101,12 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
   });
 
   describe('AC-4: the narrow layout (TD-1)', () => {
-    it('makes the container a wrapping row with one density step less padding (tokens only)', () => {
+    it('makes the container a wrapping row with the compact card padding (tokens only)', () => {
       const rule = ruleIn(narrow, '.lc-alert__container');
       expect(rule).toMatch(/flex-wrap:\s*wrap;/);
-      expect(rule).toMatch(/column-gap:\s*var\(--spacing-3\);/);
-      expect(rule).toMatch(/row-gap:\s*var\(--spacing-1\);/);
-      expect(rule).toMatch(/padding:\s*var\(--lc-density-padding-sm, var\(--spacing-3\)\);/);
+      expect(rule).toMatch(/column-gap:\s*var\(--lc-space-3\);/);
+      expect(rule).toMatch(/row-gap:\s*var\(--lc-space-1\);/);
+      expect(rule).toMatch(/padding:\s*var\(--lc-card-padding-sm\);/);
       const declarations = narrow.slice(narrow.indexOf('{'));
       expect(declarations).not.toMatch(/\d(px|rem)\s*[;)]/);
       expect(declarations).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
@@ -135,14 +135,14 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
       expect(rule).toMatch(/order:\s*1;/);
       expect(rule).toMatch(/flex:\s*1 1 100%;/);
       expect(rule).toMatch(/max-width:\s*none;/);
-      expect(rule).toMatch(/margin-top:\s*var\(--spacing-3\);/);
+      expect(rule).toMatch(/margin-top:\s*var\(--lc-space-3\);/);
       expect(rule).toMatch(/padding-inline-start:\s*0;/);
       expect(rule).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
     });
 
     it('caps the link min-width at the line and pushes the × to the row end, after the base rules (R2)', () => {
       expect(ruleIn(narrow, '.lc-alert__action > a:where(:not(.btn))')).toMatch(
-        /min-width:\s*min\(var\(--size-min-touch-width\), 100%\);/,
+        /min-width:\s*min\(var\(--lc-touch\), 100%\);/,
       );
       expect(ruleIn(narrow, '.lc-alert__close')).toMatch(/margin-inline-start:\s*auto;/);
       expect(css.indexOf(NARROW)).toBeGreaterThan(css.indexOf('\n.lc-alert__close {'));
@@ -155,17 +155,16 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
   });
 
   describe('default rendering unchanged (AC-7)', () => {
-    // Changed in 4.0: the title is centred on the icon box, so it has the text's
-    // line height and no margin of its own.
+    // the container takes the card padding; the title keeps the text's line height.
     it('keeps the wide 3.13 rules for container and content', () => {
       expect(baseRule('.lc-alert__container')).toMatch(
-        /\{\s*display:\s*flex;\s*align-items:\s*flex-start;\s*gap:\s*var\(--spacing-3\);\s*padding:\s*var\(--lc-density-padding-md, var\(--spacing-4\)\);\s*\}/,
+        /\{\s*display:\s*flex;\s*align-items:\s*flex-start;\s*gap:\s*var\(--lc-space-3\);\s*padding:\s*var\(--lc-card-padding\);\s*\}/,
       );
       expect(baseRule('.lc-alert__title')).toMatch(
-        /\{\s*font-weight:\s*var\(--font-weight-semibold\);\s*font-size:\s*var\(--font-size-sm\);\s*line-height:\s*var\(--line-height-normal\);\s*\}/,
+        /\{\s*font-weight:\s*var\(--lc-font-weight-semibold\);\s*font-size:\s*var\(--lc-font-size-sm\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
       );
       expect(baseRule('.lc-alert__content')).toMatch(
-        /\{\s*font-size:\s*var\(--font-size-sm\);\s*line-height:\s*var\(--line-height-normal\);\s*\}/,
+        /\{\s*font-size:\s*var\(--lc-font-size-sm\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
       );
     });
   });
@@ -225,7 +224,7 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
     });
 
     it('keeps the host classes: no new class for the narrow layout', () => {
-      expect(render('Nicht eingetragen').className).toBe('lc-alert lc-alert--error lc-alert--with-icon');
+      expect(render('Nicht eingetragen').className).toBe('lc-alert lc-alert--danger lc-alert--with-icon');
     });
   });
 });

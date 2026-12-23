@@ -79,7 +79,7 @@ export const MultipleSeries: Story = {
 export const Filled: Story = {
   args: {
     series: [
-      { label: 'Users', data: [100, 150, 130, 180, 220, 200, 260, 300], color: 'var(--color-primary-500)' },
+      { label: 'Users', data: [100, 150, 130, 180, 220, 200, 260, 300], color: 'var(--lc-mark)' },
     ],
     labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
     filled: true,
@@ -140,12 +140,12 @@ export const GapsAndForecast: Story = {
   },
   args: {
     series: [
-      { label: 'Plan', data: PLAN, color: 'var(--color-secondary-500)', dotted: true },
-      { label: 'Actual', data: [38, 41, 43, null, 45, null, 44, 49, 50, 52, null, null], color: 'var(--color-primary-500)' },
+      { label: 'Plan', data: PLAN, color: 'var(--lc-tone-neutral)', dotted: true },
+      { label: 'Actual', data: [38, 41, 43, null, 45, null, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
       {
         label: 'Forecast',
         data: [null, null, null, null, null, null, null, null, null, 52, 54, 55],
-        color: 'var(--color-primary-500)',
+        color: 'var(--lc-mark)',
         dashed: true,
       },
     ],
@@ -163,18 +163,18 @@ export const GapsAndForecastDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: the „Kosten“ chart in German. *Ist* runs through October, *Prognose* is dashed from October to December, *Plan* is dotted all year (since 3.45, before, solid). The chart has no locale input: the German name comes through `ariaLabel`.',
+          'The „Kosten“ chart in German. *Ist* runs through October, *Prognose* is dashed from October to December, *Plan* is dotted all year (since 3.45, before, solid). The chart has no locale input: the German name comes through `ariaLabel`.',
       },
     },
   },
   args: {
     series: [
-      { label: 'Plan', data: PLAN, color: 'var(--color-secondary-500)', dotted: true },
-      { label: 'Ist', data: [38, 41, 43, 40, 45, 47, 44, 49, 50, 52, null, null], color: 'var(--color-primary-500)' },
+      { label: 'Plan', data: PLAN, color: 'var(--lc-tone-neutral)', dotted: true },
+      { label: 'Ist', data: [38, 41, 43, 40, 45, 47, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
       {
         label: 'Prognose',
         data: [null, null, null, null, null, null, null, null, null, 52, 54, 55],
-        color: 'var(--color-primary-500)',
+        color: 'var(--lc-mark)',
         dashed: true,
       },
     ],
@@ -189,7 +189,7 @@ export const GapsAndForecastDe: Story = {
     props: args,
     template: `
       <figure lang="de" style="margin: 0;">
-        <figcaption style="margin: 0 0 8px; font-size: var(--typography-font-size-sm); font-weight: var(--typography-font-weight-semibold); color: var(--color-text-primary);">Kosten in Tsd. €</figcaption>
+        <figcaption style="margin: 0 0 8px; font-size: var(--lc-font-size-sm); font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Kosten in Tsd. €</figcaption>
         <lc-line-chart
           [series]="series"
           [labels]="labels"

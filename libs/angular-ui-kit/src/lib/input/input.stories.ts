@@ -70,7 +70,7 @@ validation, accessibility, and customization features.
 - \`required\` without the asterisk (\`requiredIndicator\`); the \`*\` is decorative, the native required state is announced
 - Since 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and errors without
   \`role="alert"\` under an \`lc-alert\` summary (\`announceError\`)
-- ControlValueAccessor for Angular forms integration
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 
 **Autofill (WCAG 1.3.5 Identify Input Purpose):** set \`autocomplete\` on every field that
 collects data about the person — \`name\`, \`email\`, \`username\`, \`tel\` … On a sign-in
@@ -159,12 +159,6 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
       control: 'number',
       description: 'Remaining characters from which the count is announced. Unset = the last 10 % of `maxLength` (at least 1)',
     },
-    requiredAriaLabel: {
-      control: 'text',
-      description:
-        'Deprecated, no effect (since 3.12): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` said "required" twice)',
-      table: { defaultValue: { summary: 'required' } },
-    },
     controlId: {
       control: 'text',
       description:
@@ -244,7 +238,7 @@ export const Disabled: Story = {
 };
 
 export const Readonly: Story = {
-  args: { label: 'API Key', readonly: true },
+  args: { label: 'Customer number', value: 'FH-2026-0412', readonly: true },
 };
 
 export const Sizes: Story = {
@@ -268,9 +262,9 @@ export const LoginForm: Story = {
   },
   render: () => ({
     template: `
-      <div style="max-width: 360px; padding: 24px; border: 1px solid var(--color-border); border-radius: 12px;">
+      <div style="max-width: 360px; padding: 24px; border: 1px solid var(--lc-hairline); border-radius: 12px;">
         <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 600;">Welcome back</h2>
-        <p style="margin: 0 0 20px; font-size: 14px; color: var(--color-text-secondary);">Sign in to your account</p>
+        <p style="margin: 0 0 20px; font-size: 14px; color: var(--lc-ink-2);">Sign in to your account</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-input label="Email" type="email" placeholder="you@company.com" iconBefore="envelope" [required]="true"></lc-input>
           <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
@@ -344,7 +338,7 @@ export const InvalidWithoutMessage: Story = {
     docs: {
       description: {
         story:
-          'Since 3.42: `invalid` marks a field invalid without printing a message: the error border (`--color-error-600`) and `aria-invalid="true"`, with `aria-describedby` unchanged. Here two empty mandatory fields and one summary below the form that names and links them, so the error is not shown by colour alone (WCAG 1.4.1, 3.3.1). A set `error` still implies `invalid`; with both, the message shows once. The same input is on `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input`.',
+          'Since 3.42: `invalid` marks a field invalid without printing a message: the error border (`--lc-tone-danger`) and `aria-invalid="true"`, with `aria-describedby` unchanged. Here two empty mandatory fields and one summary below the form that names and links them, so the error is not shown by colour alone (WCAG 1.4.1, 3.3.1). A set `error` still implies `invalid`; with both, the message shows once. The same input is on `lc-email-input`, `lc-password-input`, `lc-number-input`, `lc-combobox` and `lc-verification-code-input`.',
       },
     },
   },
@@ -355,7 +349,7 @@ export const InvalidWithoutMessage: Story = {
       <div lang="de" style="max-width: 560px; display: flex; flex-direction: column; gap: 16px;">
         <lc-input label="Kostenstelle" controlId="invalid-cost-centre" [required]="true" [invalid]="invalid"></lc-input>
         <lc-input label="Projektnummer" controlId="invalid-project" [required]="true" [invalid]="invalid"></lc-input>
-        <lc-alert variant="error" title="Bitte füllen Sie zwei Pflichtfelder aus">
+        <lc-alert tone="danger" title="Bitte füllen Sie zwei Pflichtfelder aus">
           <ul style="list-style: none; margin: 4px 0 0; padding: 0">
             <li><a lcButton variant="link" size="sm" [flush]="true" href="#invalid-cost-centre">Kostenstelle</a></li>
             <li><a lcButton variant="link" size="sm" [flush]="true" href="#invalid-project">Projektnummer</a></li>
@@ -376,7 +370,7 @@ export const ErrorSummary: Story = {
   render: () => ({
     template: `
       <div style="max-width: 560px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-alert variant="error" title="Bitte prüfen Sie zwei Angaben">
+        <lc-alert tone="danger" title="Bitte prüfen Sie zwei Angaben">
           <ul style="list-style: none; margin: 4px 0 0; padding: 0">
             <li><a lcButton variant="link" size="sm" [flush]="true" href="#contact-email">E-Mail-Adresse</a></li>
             <li><a lcButton variant="link" size="sm" [flush]="true" href="#contact-message">Nachricht</a></li>
@@ -431,7 +425,7 @@ export const ErrorStateOnHover: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (8.39:1 light, 9.47:1 dark on the page); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--color-text-secondary` (7.55:1 light, 12.16:1 dark): textarea and datepicker used `--color-primary-400`, 1.89:1 in light, below the 3:1 a field boundary needs. Focus still wins over hover.',
+          'Since 3.27.1: lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (6.91:1 light, 7.89:1 dark on the page); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--lc-ink-2` (7.28:1 light, 8.76:1 dark): before, textarea and datepicker fell below the 3:1 a field boundary needs. Focus still wins over hover.',
       },
     },
   },
@@ -461,7 +455,7 @@ export const RequiredAsterisk: Story = {
   name: 'Required Asterisk',
   render: () => ({
     template: `
-      <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
+      <div lang="de" style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
         <lc-input size="xs" label="Name" [required]="true"></lc-input>
         <lc-input size="sm" label="E-Mail-Adresse" type="email" [required]="true"></lc-input>
         <lc-input size="md" label="Telefonnummer" type="tel" [required]="true"></lc-input>

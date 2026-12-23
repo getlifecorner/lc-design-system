@@ -490,7 +490,7 @@ describe('GalleryComponent', () => {
   });
 
   /**
-   * 3.64 (request 089, review r2 D-5): a zoomed-in image is a named tab stop that
+   * 3.64: a zoomed-in image is a named tab stop that
    * the arrow keys scroll; the zoom changes its layout size.
    */
   describe('lightbox zoom (3.64)', () => {

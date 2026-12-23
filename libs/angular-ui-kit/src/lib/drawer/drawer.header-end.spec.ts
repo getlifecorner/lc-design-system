@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { DrawerComponent } from './drawer.component';
 
 /**
- * 3.61 (request 085 AC-19, AC-20, finance-intelligence fragen-2026-12-15
+ * (request 085 AC-19, AC-20, finance-intelligence fragen-2026-12-15
  * row 7): `[drawer-header-end]` between the heading and ×.
  */
 @Component({
@@ -26,7 +26,7 @@ class HostComponent {
   readonly slot = signal(true);
 }
 
-describe('DrawerComponent [drawer-header-end] (3.61)', () => {
+describe('DrawerComponent [drawer-header-end]', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [HostComponent] }));
 
   function render(setup?: (h: HostComponent) => void) {

@@ -11,13 +11,13 @@
   &__overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0);
+    background: transparent;
     transition: background 0.25s ease;
     pointer-events: auto;
     cursor: pointer;
 
     &--visible {
-      background: rgba(0, 0, 0, 0.45);
+      background: var(--lc-scrim);
     }
   }
 
@@ -27,23 +27,23 @@
     bottom: 0;
     display: flex;
     flex-direction: column;
-    background-color: var(--color-surface); background-image: var(--gradient-surface);
-    box-shadow: var(--elevation-4);
+    background-color: var(--lc-surface);
+    box-shadow: var(--lc-shadow-float);
     pointer-events: auto;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.25s cubic-bezier;
     max-width: 90vw;
     overflow: hidden;
 
     &--right {
       right: 0;
       transform: translateX(100%);
-      border-left: 1px solid var(--color-border-strong);
+      border-left: 1px solid var(--lc-field-line);
     }
 
     &--left {
       left: 0;
       transform: translateX(-100%);
-      border-right: 1px solid var(--color-border-strong);
+      border-right: 1px solid var(--lc-field-line);
     }
 
     &--open {
@@ -55,29 +55,29 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-3);
-    // 3.63 (fragen row 17): the inline padding is a hook, read on the header,
+    gap: var(--lc-space-3);
+    // the inline padding is a hook, read on the header,
     // so it works on the host or any ancestor.
     padding: 1rem var(--lc-drawer-header-padding-inline, 1.25rem);
-    border-bottom: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--lc-divider);
     flex-shrink: 0;
   }
 
   // A long (German) heading wraps and hyphenates instead of running under
-  // the close button (3.19.1, request 025).
+  // the close button.
   &__heading {
     margin: 0;
     min-width: 0;
-    font-size: 1rem;
+    font-size: var(--lc-font-size-base);
     font-weight: 600;
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
     letter-spacing: -0.01em;
     overflow-wrap: break-word;
     hyphens: auto;
     hyphenate-limit-chars: 12 4 3;
   }
 
-  // The close button is a 44 × 44 tap target (3.19.1, request 025, as in
+  // The close button is a 44 × 44 tap target (as in
   // lc-modal and lc-toast). The negative margin keeps its old 32 px slot, so
   // the header height and the icon position stay as they were.
   &__close {
@@ -85,24 +85,24 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: var(--size-min-touch-width, 2.75rem);
-    height: var(--size-min-touch-height, 2.75rem);
-    margin: calc((2rem - var(--size-min-touch-height, 2.75rem)) / 2);
+    width: var(--lc-touch);
+    height: var(--lc-touch);
+    margin: calc((2rem - var(--lc-touch)) / 2);
     padding: 0;
     background: none;
     border: none;
-    border-radius: var(--border-radius-md, 0.375rem);
-    color: var(--color-text-tertiary);
+    border-radius: var(--lc-radius-control);
+    color: var(--lc-ink-3);
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
 
     &:hover {
-      background: var(--color-surface-hover);
-      color: var(--color-text-primary);
+      background: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500, #208497);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
 
@@ -132,7 +132,7 @@
 /* DS2.0: the drawer reads its surface/text/border from semantic tokens (already
    dark-first), so no per-theme override is needed. */
 
-/* ── [drawer-header-end] (3.61, request 085 AC-19/20, fragen-2026-12-15 row 7) ──
+/* ── [drawer-header-end] ──
    A small action or a quiet figure between the heading and ×. On one line it
    stands at the end, on the heading's baseline; when narrow it wraps to a line
    of its own at the start. × leaves the flow (absolute, top end, its 32 px
@@ -167,9 +167,3 @@
   min-width: 0;
 }
 
-/* ── surface="plain" (3.63, request 087 AC-32, fragen-2026-12-15 row 17) ──
-   Only --color-surface, no gradient, so a chat inside stands on the same
-   ground. Forced colours drop the gradient anyway (Canvas). */
-.lc-drawer__panel--plain {
-  background-image: none;
-}

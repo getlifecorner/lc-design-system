@@ -12,7 +12,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 const ITEMS: MenuItem[] = [
   { id: 'save-as', label: 'Speichern unter …' },
   { id: 'template', label: 'Als Vorlage speichern', disabled: true },
-  { id: 'discard', label: 'Verwerfen', variant: 'danger' },
+  { id: 'discard', label: 'Verwerfen', tone: 'danger' },
 ];
 
 @Component({
@@ -46,7 +46,7 @@ class HostComponent {
   picked: string[] = [];
 }
 
-/** Request 064 (3.44, usm-x row 30, AC-25/AC-26): lc-split-button. */
+/** Request 064(3.44, AC-25/AC-26): lc-split-button. */
 describe('lc-split-button (3.44)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;

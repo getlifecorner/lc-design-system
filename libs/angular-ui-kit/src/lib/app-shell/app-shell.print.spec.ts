@@ -2,7 +2,7 @@ import { compile } from 'sass';
 import { join } from 'path';
 
 /**
- * Request 071 (3.50, finance-intelligence app-shell-2026-11-20 row 1, AC-20):
+ * 3.50 (AC-20):
  * a page in lc-app-shell prints as content only. `lc-header` hides itself in
  * `@media print` (as lc-sidenav and lc-bottom-nav already did); the shell
  * drops the screen height, the bottom bar's clearance and the sky image. The
@@ -53,7 +53,7 @@ describe('print rules of lc-app-shell and lc-header (3.50)', () => {
     // the screen rules that would keep a nav column in print
     expect(screen.slice(docked)).toMatch(/\.lc-app-shell \{\s*grid-template-columns: var\(--_nav-width\) minmax\(0, 1fr\);/);
     expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) \{\s*grid-template-areas: "nav header" "nav body" "end end" "footer footer";/);
-    expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) > \.lc-app-shell__nav \{[^}]*display: grid;/);
+    expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) > \.lc-app-shell__nav \{[^}]*grid-row: 1\/-1;/);
     expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) > \.lc-app-shell__footer \{[^}]*padding-left: var\(--_nav-width\);/);
     expect(at).toBeGreaterThan(docked);
   });

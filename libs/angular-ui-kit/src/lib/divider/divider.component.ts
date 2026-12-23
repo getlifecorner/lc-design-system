@@ -52,8 +52,9 @@ export class DividerComponent {
    */
   spacing = input<DividerSpacing>('md');
 
-  /**
+    /**
    * Optional inline text label (e.g. "OR", "Section").
+   * @default undefined
    */
   label = input<string | undefined>(undefined);
 

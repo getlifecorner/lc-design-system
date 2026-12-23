@@ -42,10 +42,31 @@ export type BreadcrumbSize = 'sm' | 'md' | 'lg';
  * ```
  */
 export class BreadcrumbsComponent {
+  /**
+   * The crumbs, from the root to the current page (the last one is not a link).
+   * @default []
+   */
   readonly items = input<BreadcrumbItem[]>([]);
+  /**
+   * Text drawn between two crumbs (decorative).
+   * @default '/'
+   */
   readonly separator = input('/');
+  /**
+   * Past this count the middle crumbs collapse into an ellipsis; the first and
+   * the last crumb stay. `0` shows all.
+   * @default 0
+   */
   readonly maxItems = input(0);
+  /**
+   * Text size of the crumbs.
+   * @default 'md'
+   */
   readonly size = input<BreadcrumbSize>('md');
+  /**
+   * Accessible name of the `<nav>` landmark.
+   * @default 'Breadcrumbs'
+   */
   readonly ariaLabel = input('Breadcrumbs');
 
   /**

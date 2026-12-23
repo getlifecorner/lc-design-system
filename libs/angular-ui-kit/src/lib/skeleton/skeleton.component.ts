@@ -15,7 +15,7 @@ const SKELETON_DEFAULTS: Record<SkeletonVariant, { w: string; h: string; r: stri
  * Features:
  * - Variant shapes (text, rect, circle)
  * - Shimmer animation effect; a static fill under `prefers-reduced-motion`
- * - Colours from `--color-skeleton` / `--color-skeleton-highlight`, overridable
+ * - Colours from `--lc-skeleton` / `--lc-skeleton-shine`, overridable
  *   with the `--lc-skeleton-bg` / `--lc-skeleton-highlight` hooks
  * - Custom width, height, and border radius
  * - `--lc-skeleton-height` hook: the height from CSS (a container query, `cqi`),
@@ -39,8 +39,7 @@ const SKELETON_DEFAULTS: Record<SkeletonVariant, { w: string; h: string; r: stri
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     // The host takes the width once, so the skeleton sizes correctly inside
-    // flex layouts and never shrinks below it; the fill spans it (3.22.2:
-    // before, the fill took the width again, so a percentage applied twice).
+    // flex layouts and never shrinks below it; the fill spans it. A percentage is applied once, not twice.
     '[style.width]': 'hostWidth()',
     '[style.flex-shrink]': '"0"',
   },

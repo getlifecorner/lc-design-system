@@ -5,7 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SearchInputComponent } from './search-input.component';
 
 /**
- * Request 068 (3.48, usm-x row 62, design §2, §9): a clear (× or Escape)
+ * 3.48: a clear (× or Escape)
  * emits `''` at once and cancels the pending debounced value, also when `''`
  * was the last emitted value.
  */

@@ -174,13 +174,21 @@ export class AppPageComponent {
   /**
    * Widest the page content gets (CSS length; `none` for no cap). The default
    * keeps lines readable on wide screens: the page gains air, not line length.
+   *
+   * @default '880px'
    */
   readonly contentMaxWidth = input('880px');
 
-  /** Id of the heading that names the right column (`aria-labelledby`). */
+  /**
+   * Id of the heading that names the right column (`aria-labelledby`).
+   * @default ''
+   */
   readonly asideLabelledby = input('');
 
-  /** Accessible name of the right column when it has no visible heading. */
+  /**
+   * Accessible name of the right column when it has no visible heading.
+   * @default ''
+   */
   readonly asideAriaLabel = input('');
 
   /**
@@ -197,7 +205,7 @@ export class AppPageComponent {
   /**
    * Horizontal page padding. `'default'`: 24/32/48/56/72/96 px from
    * 0/640/1024/1280/1440/1920 px. `'header'`: the same padding as `lc-header`
-   * (16 px up to 768 px, 24 px above, from `--lc-density-padding-md`/`-lg`),
+   * (16 px up to 768 px, 24 px above, from `--lc-card-padding`/`-lg`),
    * so the content lines up with the header title and the user menu. Combine
    * it with `contentMaxWidth="none"` (or a page narrower than the cap).
    * `--lc-app-page-padding-x` wins over both.

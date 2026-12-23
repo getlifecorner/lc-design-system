@@ -1,0 +1,255 @@
+/**
+ * Level 2 of the tokens: the roles. Each says what a colour is for, is defined once
+ * for both themes with `light-dark()` and is computed from the profile. This file
+ * holds only mixins; `_foundation.scss` puts them on the elements.
+ */
+
+$areas: 1 2 3 4 5 6;
+$tones: success warning danger info pending high medium neutral;
+
+// The soft ground and the line of each tone, mixed from the surface below them.
+// Included again wherever the surface or the ink changes (frame, band).
+@mixin tone-grounds($ground: var(--lc-surface)) {
+  @each $tone in $tones {
+    --lc-tone-#{$tone}-soft: light-dark(color-mix(in oklab, var(--lc-tone-#{$tone}) 11%, #{$ground}), color-mix(in oklab, var(--lc-ink) 9%, #{$ground}));
+    --lc-tone-#{$tone}-line: color-mix(in oklab, var(--lc-tone-#{$tone}) 30%, #{$ground});
+  }
+}
+
+@mixin roles {
+  // Text
+  --lc-ink: light-dark(#101b20, #eef4f6);
+  --lc-ink-2: light-dark(#47555c, #c0cdd3);
+  --lc-ink-3: light-dark(#586770, #aebdc4);
+  --lc-ink-off: light-dark(#7d8a91, #8597a1);
+
+  // The dark theme's grounds: a petrol blue, whatever the brand colour is.
+  --lc-ground-0: oklch(0.245 0.05 222);
+  --lc-ground-1: oklch(0.285 0.045 228);
+  --lc-ground-2: oklch(0.35 0.049 230);
+  --lc-ground-field: oklch(0.297 0.043 228);
+  --lc-ground-line: oklch(0.42 0.05 230);
+
+  // From the brand colour
+  --lc-fill: oklch(from var(--lc-brand) min(l, 0.5) c h);
+  --lc-fill-hover: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.05) c h);
+  --lc-fill-active: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.1) c h);
+  --lc-on-fill: #ffffff;
+  // Text on a ground that is dark in both themes: neutral and danger fills, scrims
+  --lc-on-dark: #ffffff;
+  --lc-mark: light-dark(oklch(from var(--lc-brand) min(l, 0.48) c h), oklch(from var(--lc-brand) 0.835 calc(c * 0.7) h));
+  --lc-mark-hover: light-dark(oklch(from var(--lc-brand) calc(min(l, 0.48) - 0.08) c h), oklch(from var(--lc-brand) 0.88 calc(c * 0.6) h));
+
+  // The keyboard focus ring
+  --lc-focus: var(--lc-mark);
+
+  // Fills with white text that don't carry the brand colour
+  --lc-fill-neutral: light-dark(#4a5b64, #4e6470);
+  --lc-fill-neutral-hover: light-dark(#3d4d55, #435865);
+  --lc-fill-neutral-active: light-dark(#314048, #394c58);
+  --lc-fill-success: #2f6b2a;
+  --lc-fill-warning: #8a5300;
+  --lc-fill-danger: #b3261e;
+  --lc-fill-info: #1f5dba;
+  --lc-fill-pending: #5a43b5;
+
+  // Grounds, from the back to the front
+  --lc-sheet: light-dark(var(--_lc-sheet-light, color-mix(in oklab, var(--lc-brand) 4%, #ffffff)), var(--lc-ground-1));
+  --lc-surface: light-dark(#ffffff, var(--lc-ground-2));
+  --lc-field: light-dark(#ffffff, var(--lc-ground-field));
+  --lc-sunken: light-dark(color-mix(in oklab, var(--lc-brand) 5%, #ffffff), var(--lc-ground-field));
+  --lc-selected: color-mix(in oklab, var(--lc-mark) 10%, var(--lc-surface));
+  --lc-on-selected: var(--lc-mark);
+  --lc-hover: color-mix(in oklab, var(--lc-mark) 6%, var(--lc-surface));
+  // The empty part of a bar, a slider or a ring
+  --lc-track: light-dark(color-mix(in oklab, var(--lc-brand) 13%, #ffffff), var(--lc-ground-line));
+  --lc-skeleton: light-dark(rgba(16, 40, 48, 0.08), rgba(238, 244, 246, 0.1));
+  --lc-skeleton-shine: light-dark(rgba(16, 40, 48, 0.04), rgba(238, 244, 246, 0.18));
+
+  // Lines
+  --lc-hairline: light-dark(color-mix(in oklab, var(--lc-brand) 20%, #ffffff), var(--lc-ground-line));
+  --lc-divider: light-dark(color-mix(in oklab, var(--lc-brand) 13%, #ffffff), var(--lc-ground-line));
+  --lc-field-line: light-dark(#6f7d84, #97a8b1);
+
+  // Tones: text, icon and dot. `tone-grounds` mixes the soft ground and the line.
+  // `high`, `medium` and `neutral` are for dots and bars only (3:1), never for text.
+  --lc-tone-success: light-dark(#2f6b2a, #a9d18a);
+  --lc-tone-warning: light-dark(#855000, #f3bd62);
+  --lc-tone-danger: light-dark(#a81e1e, #ffaba6);
+  --lc-tone-info: light-dark(#1e5cb8, #9cc4fa);
+  --lc-tone-pending: light-dark(#5a43b5, #c3b7f8);
+  --lc-tone-high: light-dark(#b34713, #f7ab87);
+  --lc-tone-medium: light-dark(#a37d00, #e8c547);
+  --lc-tone-neutral: light-dark(#6f7d84, #97a8b1);
+
+  @include tone-grounds;
+
+  // An icon on a full tone (messages)
+  --lc-on-tone: light-dark(#ffffff, var(--lc-ground-0));
+
+  // Area colours for icons, bars and dots (3:1), never for text
+  --lc-area-0: light-dark(#77848b, #8597a1);
+  --lc-area-1: light-dark(#0a8a9f, #2fa5b8);
+  --lc-area-2: light-dark(#dd551b, #eb713c);
+  --lc-area-3: light-dark(#6a4fd0, #9a86ee);
+  --lc-area-4: light-dark(#b07700, #cb8d18);
+  --lc-area-5: light-dark(#2a72d8, #4d96f1);
+  --lc-area-6: light-dark(#d94f8a, #e76a9e);
+
+  // An icon on a full area colour
+  --lc-on-area: light-dark(#ffffff, var(--lc-ground-0));
+
+  // One colour per person, with white initials; the same in both themes
+  --lc-member-1: #1a6a79;
+  --lc-member-2: #b04a22;
+  --lc-member-3: #4e3f84;
+  --lc-member-4: #5f7150;
+  --lc-member-5: #9e3846;
+  --lc-member-6: #5a798c;
+  --lc-on-member: #ffffff;
+
+  // Code and terminal output: dark in both themes
+  --lc-code: #0c1722;
+  --lc-code-raised: #172632;
+  --lc-code-line: #2b3d49;
+  --lc-code-ink: #eef4f6;
+  --lc-code-ink-2: #c4d2d9;
+  --lc-code-ink-3: #93a4ad;
+  --lc-code-red: #ff9f97;
+  --lc-code-orange: #f7b087;
+  --lc-code-yellow: #f0cc6c;
+  --lc-code-green: #a5d68a;
+  --lc-code-cyan: #7fd3e3;
+  --lc-code-blue: #93c2ff;
+  --lc-code-violet: #c9bbff;
+
+  // What lies over the page behind a dialog, and over a picture
+  --lc-scrim: rgba(8, 24, 30, 0.55);
+
+  // The point that says "something waits for you"
+  --lc-attention: #ffc04d;
+  --lc-on-attention: #2b1d00;
+
+  // Corners, all from the one radius
+  --lc-radius-control: var(--lc-radius);
+  --lc-radius-card: calc(var(--lc-radius) * 1.667);
+  --lc-radius-badge: calc(var(--lc-radius) * 0.667);
+  // Small marks: a checkbox, a key cap, a swatch, the end of a bar
+  --lc-radius-mark: calc(var(--lc-radius) * 0.333);
+  --lc-radius-sheet: min(var(--lc-radius-card), 20px);
+  --lc-radius-full: 9999px;
+
+  --lc-shadow-float: 0 2px 4px light-dark(rgba(16, 40, 48, 0.08), rgba(0, 0, 0, 0.4)),
+    0 18px 40px -14px light-dark(rgba(16, 40, 48, 0.35), rgba(0, 0, 0, 0.8));
+}
+
+// Frame in the brand colour: the same dark frame in both themes.
+@mixin frame-brand {
+  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.72) h), var(--lc-ground-0));
+  --lc-frame-ink: #ffffff;
+  --lc-frame-ink-2: #d3e2e5;
+  --lc-frame-selected: rgba(255, 255, 255, 0.141);
+  --lc-frame-selected-ink: #ffffff;
+  --lc-frame-line: light-dark(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.2));
+  --lc-frame-field-line: light-dark(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.4));
+  --lc-frame-edge: transparent;
+  --lc-frame-area-1: light-dark(#79cbdb, #2fa5b8);
+  --lc-frame-area-2: light-dark(#ffa37a, #eb713c);
+  --lc-frame-area-3: light-dark(#c1b4ff, #9a86ee);
+  --lc-frame-area-4: light-dark(#edba6e, #cb8d18);
+  --lc-frame-area-5: light-dark(#83bdff, #4d96f1);
+  --lc-frame-area-6: light-dark(#ff9dc4, #e76a9e);
+}
+
+// Light frame: a tint of the brand colour, the sheet is white.
+@mixin frame-light {
+  --lc-frame: light-dark(color-mix(in oklab, var(--lc-brand) 6%, #ffffff), color-mix(in oklab, var(--lc-ground-0) 55%, var(--lc-ground-1)));
+  --lc-frame-ink: var(--lc-ink);
+  --lc-frame-ink-2: var(--lc-ink-2);
+  --lc-frame-selected: light-dark(color-mix(in oklab, var(--lc-brand) 14%, #ffffff), color-mix(in oklab, var(--lc-fill) 40%, var(--lc-ground-1)));
+  --lc-frame-selected-ink: var(--lc-mark);
+  --lc-frame-line: var(--lc-hairline);
+  --lc-frame-field-line: var(--lc-field-line);
+  --lc-frame-edge: var(--lc-hairline);
+  --_lc-sheet-light: #ffffff;
+
+  // A step darker than on a card: the selected entry's tint is under them.
+  --lc-frame-area-1: light-dark(#08788b, #45b4c6);
+  --lc-frame-area-2: light-dark(#c74a14, #f08355);
+  --lc-frame-area-3: light-dark(#6a4fd0, #a795f2);
+  --lc-frame-area-4: light-dark(#946600, #dba03a);
+  --lc-frame-area-5: light-dark(#2566c4, #63a4f2);
+  --lc-frame-area-6: light-dark(#c03b76, #ec7dac);
+}
+
+// A band: a coloured area that is dark in both themes (lc-summary-band, lc-hero, a
+// dark footer). The frame's roles with the band's values, so `frame` fits every part
+// in it. Its colour is the brand colour or `--lc-band-color`.
+@mixin band {
+  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(c * 0.85) h);
+  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(c * 1.05) h);
+  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) 0.465 calc(c * 1.25) h);
+  --lc-band-tile: rgba(255, 255, 255, 0.09);
+
+  // Lighter than on the frame: they also stand on a figure over the glow.
+  --lc-frame: var(--lc-band-2);
+  --lc-frame-ink: #ffffff;
+  --lc-frame-ink-2: #e6f2f5;
+  --lc-frame-selected: rgba(255, 255, 255, 0.11);
+  --lc-frame-selected-ink: #ffffff;
+  --lc-frame-line: rgba(255, 255, 255, 0.32);
+  --lc-frame-field-line: rgba(255, 255, 255, 0.66);
+  --lc-frame-area-1: #8ad5e4;
+  --lc-frame-area-2: #ffb898;
+  --lc-frame-area-3: #cdc3ff;
+  --lc-frame-area-4: #f2c582;
+  --lc-frame-area-5: #9bcaff;
+  --lc-frame-area-6: #ffb0cf;
+  --lc-tone-success: #b6dc9b;
+  --lc-tone-danger: #ffb8b3;
+  --lc-tone-info: #b5d3fc;
+  --lc-tone-pending: #d5ccfb;
+
+  // The main action is a white button with the band's colour as its text.
+  --lc-fill: #ffffff;
+  --lc-fill-hover: color-mix(in oklab, var(--lc-band-2) 12%, #ffffff);
+  --lc-fill-active: color-mix(in oklab, var(--lc-band-2) 22%, #ffffff);
+  --lc-on-fill: var(--lc-band-1);
+  --lc-track: rgba(255, 255, 255, 0.22);
+}
+
+/// Everything in the frame reads the frame's colours through the same roles. On a
+/// band the soft grounds are mixed from its darker end, so their text keeps 4.5:1.
+@mixin frame($tone-ground: var(--lc-surface)) {
+  // `color` is inherited as a finished colour, so the frame sets its own.
+  color: var(--lc-frame-ink);
+
+  --lc-ink: var(--lc-frame-ink);
+  --lc-ink-2: var(--lc-frame-ink-2);
+  --lc-ink-3: var(--lc-frame-ink-2);
+  --lc-mark: var(--lc-frame-ink);
+  --lc-mark-hover: var(--lc-frame-ink);
+  --lc-focus: var(--lc-frame-ink);
+  --lc-sheet: var(--lc-frame);
+  --lc-surface: var(--lc-frame);
+  --lc-field: transparent;
+  --lc-sunken: color-mix(in oklab, var(--lc-frame-ink) 7%, transparent);
+  --lc-hover: color-mix(in oklab, var(--lc-frame-selected) 60%, transparent);
+  --lc-selected: var(--lc-frame-selected);
+  --lc-on-selected: var(--lc-frame-selected-ink);
+  --lc-hairline: var(--lc-frame-line);
+  --lc-divider: var(--lc-frame-line);
+  --lc-field-line: var(--lc-frame-field-line);
+  --lc-button-outline-bg: transparent;
+  // The parts of the frame are one surface: no lines between them.
+  --lc-header-border: transparent;
+  --lc-sidenav-border: transparent;
+  // Only the light frame has a line towards the sheet.
+  --lc-sidenav-edge: var(--lc-frame-edge);
+
+  @include tone-grounds($tone-ground);
+
+  @each $n in $areas {
+    --lc-area-#{$n}: var(--lc-frame-area-#{$n});
+  }
+}

@@ -50,13 +50,22 @@ export class StepperComponent {
   /** Step definitions */
   readonly steps = input.required<readonly StepperStep[]>();
 
-  /** Active step index (0-based, two-way binding) */
+    /**
+   * Index of the active step (two-way bindable).
+   * @default 0
+   */
   readonly activeStep = model<number>(0);
 
-  /** Whether completed steps can be clicked to navigate back */
+    /**
+   * Whether completed steps can be clicked to navigate back.
+   * @default true
+   */
   readonly linear = input<boolean>(true);
 
-  /** Orientation */
+    /**
+   * Layout of the steps.
+   * @default 'horizontal'
+   */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
 
   /**

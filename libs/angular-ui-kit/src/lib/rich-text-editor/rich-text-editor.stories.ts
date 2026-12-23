@@ -1,3 +1,6 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
+import { moduleMetadata } from '@storybook/angular';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { RichTextEditorComponent } from './rich-text-editor.component';
@@ -15,7 +18,7 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
 - 3 editing modes: Rich (WYSIWYG), Markdown (raw), and Split (side-by-side)
 - Customizable toolbar with formatting actions (bold, italic, headings, lists, code, links, etc.)
 - Built-in Markdown-to-HTML rendering (no external dependencies)
-- Reactive Forms integration via ControlValueAccessor
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Word and character count display
 - Configurable min/max height
 - Disabled and readonly states
@@ -55,6 +58,32 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
     },
   },
 };
+
+/** A Signal Form (since 4.0): `[formField]` binds the Markdown, the state and the errors. */
+@Component({
+  selector: 'lc-story-rich-text-form',
+  imports: [RichTextEditorComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 480px">
+      <lc-rich-text-editor [formField]="f.body" [minHeight]="140" />
+      <p style="margin: 0">Saved length: {{ model().body.length }} characters</p>
+    </div>`,
+})
+class RichTextFormStoryComponent {
+  protected readonly model = signal({ body: '' });
+  protected readonly f = form(this.model, (p) => {
+    required(p.body, { message: 'Write the description.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required)',
+  decorators: [moduleMetadata({ imports: [RichTextFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-rich-text-form />' }),
+};
+
 
 export default meta;
 type Story = StoryObj<RichTextEditorComponent>;
@@ -173,7 +202,7 @@ export const Disabled: Story = {
     docs: {
       description: {
         story:
-          'Disabled state prevents all interaction. Since 3.65 the content and the counts stay readable: the tertiary ink on the second surface, 5.58:1 in light and 5.56:1 in dark (a 0.6 opacity took them below 4.5:1), and the three mode buttons are natively disabled like the toolbar, so no Tab stop is left.',
+          'Disabled state prevents all interaction. Since 3.65 the content and the counts stay readable: the tertiary ink on the second surface, 5.43:1 in light and 7.08:1 in dark (a 0.6 opacity took them below 4.5:1), and the three mode buttons are natively disabled like the toolbar, so no Tab stop is left.',
       },
     },
   },
@@ -215,7 +244,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--color-primary-500` (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 4.36:1 / 9.12:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
+          'Since 3.27: the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--lc-mark` (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 5.85:1 / 8.39:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
       },
     },
   },
@@ -231,14 +260,14 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** Since 3.27.1: 44 px buttons, the field frame and the pressed mode, in German. */
+/** Since 3.27.1: 44 px buttons to touch, the field frame and the pressed mode, in German. */
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every built-in text German. The 14 toolbar buttons are 44 × 44 px (were 32) and the mode buttons at least 44 px high (were 26), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The toolbar is 201 px high at 360 px (was 113) and 61 px from 1024 px (was 49); the German modes fit at 320 px. The frame is the field boundary `--color-field-border`: 4.83:1 in light and 7.31:1 in dark on the page (`--color-border` was 1.23 / 1.29). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark). Since 3.64 the link dialog (`linkPromptLabel`) and the sample texts of the Markdown toolbar (`insertTexts`) are German too: „Fett“ without a selection inserts `**fetter Text**`.',
+          'Since 3.27.1: every built-in text German. The 14 toolbar buttons and the mode buttons are 44 px high to touch and 32 px beside a mouse (38 px in the roomy density), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The German modes fit at 320 px. The frame is the field boundary `--lc-field-line`: 4.01:1 in light and 5.80:1 in dark on the page (before, a hairline below 3:1). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark). Since 3.64 the link dialog (`linkPromptLabel`) and the sample texts of the Markdown toolbar (`insertTexts`) are German too: „Fett“ without a selection inserts `**fetter Text**`.',
       },
     },
   },

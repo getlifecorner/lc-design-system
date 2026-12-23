@@ -1,4 +1,7 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { ColorPickerComponent } from './color-picker.component';
 
 const meta: Meta<ColorPickerComponent> = {
@@ -20,12 +23,38 @@ Color picker component for selecting colors from swatches or custom input.
 - Native browser color picker integration, labelled by \`label\`
 - Hex color text input with validation
 - Disabled state support
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },
   },
 };
+
+/** A Signal Form (since 4.0): `[formField]` binds the value, the state and the errors. */
+@Component({
+  selector: 'lc-story-color-form',
+  imports: [ColorPickerComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 360px">
+      <lc-color-picker label="Brand colour" [formField]="f.colour" />
+      <p style="margin: 0">Saved colour: {{ model().colour || 'none' }}</p>
+    </div>`,
+})
+class ColorPickerFormStoryComponent {
+  protected readonly model = signal({ colour: '' });
+  protected readonly f = form(this.model, (p) => {
+    required(p.colour, { message: 'Pick a colour for the brand.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required)',
+  decorators: [moduleMetadata({ imports: [ColorPickerFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-color-form />' }),
+};
+
 
 export default meta;
 type Story = StoryObj<ColorPickerComponent>;
@@ -61,7 +90,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the native colour input is focused as Tab would focus it (in the story view). It shows the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the native colour input is focused as Tab would focus it (in the story view). It shows the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

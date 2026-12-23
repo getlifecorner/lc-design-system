@@ -41,6 +41,7 @@ import {
   navigationLinks,
   navigationPath,
   sortNavigationItems,
+  sortRailNavigationItems,
 } from '@lifecorner/angular-ui-kit/internal/navigation';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_DOWN, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
@@ -59,9 +60,9 @@ export type SidenavPosition = 'left' | 'right';
 export type SidenavMode = 'drawer' | 'docked';
 
 /**
- * Surface of the docked sidenav: `default` is the rail on `--color-sidebar`
+ * Surface of the docked sidenav: `default` is the rail on `--lc-frame`
  * with a border; `transparent` has no background and no border and draws the
- * items as 48 px pills (the side navigation on the page, "Weite"). A drawer
+ * items as 48 px pills (the side navigation on the page). A drawer
  * keeps its surface in both.
  */
 export type SidenavVariant = 'default' | 'transparent';
@@ -117,7 +118,7 @@ function findNavigationItem(items: readonly NavigationItem[], id: string): Navig
 /** Since 4.0: the first entry at any depth whose `warning` badge asks for attention. */
 function waitingItem(items: readonly NavigationItem[]): NavigationItem | null {
   for (const item of items) {
-    if (item.badge?.variant === 'warning') return item;
+    if (item.badge?.tone === 'warning') return item;
     const found = waitingItem(item.children ?? []);
     if (found) return found;
   }
@@ -167,15 +168,15 @@ interface LabelPart {
  *   value on the element wins over an ancestor's, and both win over `theme`
  *   (since 3.14). Set the same ones for `lc-sidenav-placeholder`, e.g. on a
  *   shared ancestor; `--lc-sidenav-active-indicator` (the current item's 2 px
- *   bar, default `--color-primary-500`; on a `theme="light"` rail #208497 on
+ *   bar, default `--lc-mark`; on a `theme="light"` rail #208497 on
  *   any page, like its focus rings), `--lc-sidenav-brand-tile-bg` (default
- *   `--color-primary-fill`) and `--lc-sidenav-brand-tile-fg` (default
- *   `--color-on-primary`) can be set on any ancestor
+ *   `--lc-fill`) and `--lc-sidenav-brand-tile-fg` (default
+ *   `--lc-on-fill`) can be set on any ancestor
  * - `variant="transparent"`: no rail background or border, items as 48 px
- *   pills with 16 px labels, the current one on `--color-surface-selected`
+ *   pills with 16 px labels, the current one on `--lc-selected`
  * - Items are at least 44 px high in every density (36 px with
  *   `itemSize="sm"` and a mouse, see below); the current item's ink is
- *   `--color-on-surface-selected` (AA on the selected tint)
+ *   `--lc-on-selected` (AA on the selected tint)
  * - Accessible: the inner `<nav>` is the navigation landmark; in drawer mode
  *   the panel is a modal dialog (`role="dialog"`, focus moved to the close
  *   button on open, trapped while open, restored on close); `returnFocusTo`
@@ -285,11 +286,12 @@ interface LabelPart {
     '[class.lc-sidenav-container]': 'true',
     '[class.lc-sidenav-container--docked]': "effectiveMode() === 'docked'",
     '[class.lc-sidenav-container--open]': 'isOpen()',
-    // `theme` on the host: the themed values are private host variables
-    // that the public `--lc-sidenav-*` hooks fall back to, so an app's hooks
-    // on `lc-sidenav` win over `theme="dark"` / `"light"`.
-    '[class.lc-sidenav-container--light]': "theme() === 'light'",
-    '[class.lc-sidenav-container--dark]': "theme() === 'dark'",
+    // `theme="auto"` takes the frame's roles, so it reads the same without an app shell.
+    // On the page (docked and transparent) the rail has no ground of its own, so
+    // it keeps the inks of what is behind it; in the app shell that is the frame.
+    '[class.lc-frame]': "theme() === 'auto' && !(variant() === 'transparent' && effectiveMode() === 'docked')",
+    '[class.lc-theme-light]': "theme() === 'light'",
+    '[class.lc-theme-dark]': "theme() === 'dark'",
   },
 })
 export class SidenavComponent implements OnDestroy {
@@ -302,7 +304,10 @@ export class SidenavComponent implements OnDestroy {
    */
   private readonly routerUrl = signal(this.router.url);
 
-  /** Whether the sidenav is collapsed to icon-only rail (two-way bindable) */
+  /**
+   * Whether the sidenav is collapsed to icon-only rail (two-way bindable)
+   * @default false
+   */
   readonly collapsed = model(false);
 
   /**
@@ -315,13 +320,25 @@ export class SidenavComponent implements OnDestroy {
    */
   readonly showLogo = input(false);
 
-  /** Custom URL for the full brand logo (forwarded to inner `<lc-logo>`). */
+  /**
+   * Custom URL for the full brand logo (forwarded to inner `<lc-logo>`).
+   * @default ''
+   */
   readonly logoSrc = input('');
-  /** Custom URL for the emblem-only brand logo. */
+  /**
+   * Custom URL for the emblem-only brand logo.
+   * @default ''
+   */
   readonly logoEmblemSrc = input('');
-  /** Optional dark-theme URL for the full brand logo. */
+  /**
+   * Optional dark-theme URL for the full brand logo.
+   * @default ''
+   */
   readonly logoDarkSrc = input('');
-  /** Optional dark-theme URL for the emblem-only brand logo. */
+  /**
+   * Optional dark-theme URL for the emblem-only brand logo.
+   * @default ''
+   */
   readonly logoDarkEmblemSrc = input('');
   /**
    * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded
@@ -362,7 +379,10 @@ export class SidenavComponent implements OnDestroy {
   readonly logoEmblemSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
     transform: toIntrinsicSize,
   });
-  /** Alt text for the brand logo. */
+  /**
+   * Alt text for the brand logo.
+   * @default ''
+   */
   readonly logoAlt = input('');
 
   /**
@@ -406,7 +426,8 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * Accessible name of the brand link. Empty: the brand name. Start it with
-   * the visible name, e.g. `'Farnholm Workspace – home'`.
+   * the visible name, e.g. `'Farnholm Workspace – home'`: the name also has to
+   * hold the letter of the tile, which is all the collapsed rail shows.
    * @default ''
    */
   readonly brandAriaLabel = input('');
@@ -513,13 +534,22 @@ export class SidenavComponent implements OnDestroy {
    */
   readonly expandAriaLabel = input('Expand navigation');
 
-  /** Whether the sidenav is open */
+  /**
+   * Whether the sidenav is open
+   * @default false
+   */
   readonly isOpen = input(false);
 
-  /** Display mode: 'drawer' (overlay) or 'docked' (persistent sidebar) */
+  /**
+   * Display mode: 'drawer' (overlay) or 'docked' (persistent sidebar)
+   * @default 'drawer'
+   */
   readonly mode = input<SidenavMode>('drawer');
 
-  /** Mobile breakpoint in pixels. Below this width, docked mode switches to drawer. */
+  /**
+   * Mobile breakpoint in pixels. Below this width, docked mode switches to drawer.
+   * @default 768
+   */
   readonly mobileBreakpoint = input(768);
 
   /** Whether the viewport is below the mobile breakpoint */
@@ -536,19 +566,30 @@ export class SidenavComponent implements OnDestroy {
   private mediaQuery: MediaQueryList | null = null;
   private mediaHandler = (e: MediaQueryListEvent) => this.isMobile.set(e.matches);
 
-  /** Position of the sidenav (left or right) */
+  /**
+   * Position of the sidenav (left or right)
+   * @default 'left'
+   */
   readonly position = input<SidenavPosition>('left');
 
-  /** Width of the sidenav drawer */
+  /**
+   * Width of the sidenav drawer
+   * @default '320px'
+   */
   readonly width = input('320px');
 
   /**
    * ARIA label of the navigation landmark (the inner `<nav>`) and, in drawer
    * mode, of the dialog panel.
+   *
+   * @default 'Side navigation'
    */
   readonly ariaLabel = input('Side navigation');
 
-  /** Whether to show the overlay backdrop */
+  /**
+   * Whether to show the overlay backdrop
+   * @default true
+   */
   readonly hasOverlay = input(true);
 
   /**
@@ -575,9 +616,8 @@ export class SidenavComponent implements OnDestroy {
    * a child with children or `hasChildren` is a group of its own), `isSection`
    * (renders `label` as a section headline over its `children`), `collapsible`
    * (since 3.45: a section heading becomes a disclosure button, see
-   * `collapsedSections`), `badge` (`{ value: string | number; variant?:
-   * 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info';
-   * ariaLabel?: string; tooltip?: string }`; on the rail a value longer than 2
+   * `collapsedSections`), `badge` (`{ value: string | number; tone?:
+   * Tone; ariaLabel?: string; tooltip?: string }`; on the rail a value longer than 2
    * characters shows as a dot), `action` (`{ icon: string; ariaLabel?: string
    * }`, a button that emits `itemAction`), `requiredRole` (for the app's own
    * filtering; not evaluated here). Since 3.44: `kind` (`'link'` or
@@ -613,7 +653,7 @@ export class SidenavComponent implements OnDestroy {
    * named by the entry's label, at most `--lc-sidenav-rail-menu-max-width` wide
    * (read when it opens, default `20rem`). Map: `label`, `icon`, `disabled` /
    * `disabledReason`, `tooltip`, `busy`, `hint` (subtitle), `badge` (value,
-   * variant), current (`current` or the current `route` / `matchRoutes`; the
+   * tone), current (`current` or the current `route` / `matchRoutes`; the
    * group then gets `aria-current="true"`), nested groups and sections as
    * sections. A link child navigates with the router and emits `itemClicked`;
    * an action child emits `itemClicked`. Escape closes; the focus returns to
@@ -668,14 +708,19 @@ export class SidenavComponent implements OnDestroy {
    */
   readonly activeRoute = input('');
 
-  /** Theme variant for the sidenav */
+  /**
+   * Theme variant for the sidenav
+   * @default 'auto'
+   */
   readonly theme = input<'light' | 'dark' | 'auto'>('auto');
 
   /**
    * Surface of the docked sidenav: `default` (the rail with background and
    * border) or `transparent` (no background, no border, items as 48 px pills
    * with radius full and 16 px labels; the current one on
-   * `--color-surface-selected`). A drawer keeps its surface.
+   * `--lc-selected`). A drawer keeps its surface.
+   *
+   * @default 'default'
    */
   readonly variant = input<SidenavVariant>('default');
 
@@ -687,16 +732,28 @@ export class SidenavComponent implements OnDestroy {
    */
   readonly itemSize = input<SidenavItemSize>('md');
 
-  /** Accessible name of the logo button that collapses/expands the sidebar. */
+  /**
+   * Accessible name of the logo button that collapses/expands the sidebar.
+   * @default 'Toggle sidebar'
+   */
   readonly toggleAriaLabel = input('Toggle sidebar');
 
-  /** Accessible name of the collapse button. Empty: "Collapse navigation to the left/right" by `position`. */
+  /**
+   * Accessible name of the collapse button. Empty: "Collapse navigation to the left/right" by `position`.
+   * @default ''
+   */
   readonly collapseAriaLabel = input('');
 
-  /** Tooltip of the collapse button. */
+  /**
+   * Tooltip of the collapse button.
+   * @default 'Collapse sidebar'
+   */
   readonly collapseTitle = input('Collapse sidebar');
 
-  /** Accessible name of the close button (drawer mode). */
+  /**
+   * Accessible name of the close button (drawer mode).
+   * @default 'Close navigation'
+   */
   readonly closeAriaLabel = input('Close navigation');
 
   /**
@@ -871,10 +928,14 @@ export class SidenavComponent implements OnDestroy {
    */
   readonly railItemClick = output<NavigationRailItemEvent>();
 
-  /** Since 3.50: `railItems` by `displayOrder`, or `null`. */
+  /**
+   * Since 3.50: `railItems` by `displayOrder`, or `null`. Since 4.0 the order
+   * needs no unique numbers: equal or missing `displayOrder` values keep the
+   * array order.
+   */
   protected readonly sortedRailItems = computed(() => {
     const rail = this.railItems();
-    return rail ? sortNavigationItems(rail) : null;
+    return rail ? sortRailNavigationItems(rail) : null;
   });
 
   /** Since 3.50: the docked, collapsed rail (where `[sidenav-rail-top]` and `railItems` show). */
@@ -1356,7 +1417,7 @@ export class SidenavComponent implements OnDestroy {
    * badge; `null` off the rail and when the group has such a badge itself.
    */
   protected railAttention(item: NavigationItem): NavigationItem | null {
-    if (!this.isRail() || item.badge?.variant === 'warning') return null;
+    if (!this.isRail() || item.badge?.tone === 'warning') return null;
     return waitingItem(item.children ?? []);
   }
 
@@ -1591,7 +1652,7 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * Since 3.51: rail group entries as menu entries: label, icon, disabled /
-   * reason, tooltip, busy, hint (subtitle), badge (value, variant), current;
+   * reason, tooltip, busy, hint (subtitle), badge (value, tone), current;
    * nested groups and sections become sections.
    */
   private toMenuItems(items: readonly NavigationItem[], current: NavigationItem | null): MenuItem[] {
@@ -1610,7 +1671,7 @@ export class SidenavComponent implements OnDestroy {
         if (item.hint) entry.metadata.subtitle = item.hint;
         if (item.badge) entry.metadata.badge = String(item.badge.value);
       }
-      if (item.badge) entry.badgeVariant = item.badge.variant ?? 'default';
+      if (item.badge) entry.badgeTone = item.badge.tone ?? 'neutral';
       if (item.current || item === current) entry.current = true;
       return entry;
     });

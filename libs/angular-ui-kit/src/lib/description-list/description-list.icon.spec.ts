@@ -10,12 +10,12 @@ import { IconComponent } from '../icon/icon.component';
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.46 (request 066, finance-intelligence kosten row 3): `DescriptionListItem.icon`
+ * 3.46: `DescriptionListItem.icon`
  * draws a decorative kit icon before the value, in one inline-flex row with it
- * (design D-1), in the value's ink at 1em. Without `icon` the DOM is the 3.45
- * one, comment anchors included (D-2).
+ * in the value's ink at 1em. Without `icon` the DOM is the 3.45 one, comment
+ * anchors included.
  */
-describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
+describe('DescriptionListComponent — item icon (3.46)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
   let root: HTMLElement;
 
@@ -48,10 +48,10 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
   };
 
-  describe('AC-1: without icon, the 3.45 DOM', () => {
+  describe('without icon, the 3.45 DOM', () => {
     const anchors = (n: number) => '<!--container-->'.repeat(n);
     // Captured from the 3.45 template (main d6cdc79) with the same items.
-    // 3.49 (request 069, design §9 AC-4): the link holds the `external` @if,
+    // 3.49: the link holds the `external` @if,
     // so one comment anchor follows its text; attributes and text are 3.45's.
     it.each([
       ['plain', { term: 'Plain', value: 'Wert' }, `<dd class="lc-dl__value lc-dl__value--default">${anchors(3)}Wert${anchors(3)}</dd>`],
@@ -78,9 +78,9 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
 
     it('a badge item: the 3.45 dd apart from comment anchors', () => {
-      render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' }]);
-      // 3.49 (request 069, badge D-7): the badge's text sits in its label element.
-      // 3.54 (request 075, review F-1, design D-7): an empty lc-dl__badge-space
+      render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' }]);
+      // 3.49: the badge's text sits in its label element.
+      // 3.54: an empty lc-dl__badge-space
       // after the value replaces the badge's 6 px margin, so a wrapped badge starts flush.
       expect(ddHtml(dds()[0], false)).toBe(
         '<dd class="lc-dl__value lc-dl__value--default"><span class="lc-dl__badge-value">1</span><span class="lc-dl__badge-space"></span><lc-badge class="lc-dl__badge lc-dl__badge--after-value"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><span class="lc-badge__label"> Freigegeben</span></span></lc-badge></dd>',
@@ -95,7 +95,7 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
   });
 
-  describe('AC-2: before the value, in one row with it', () => {
+  describe('before the value, in one row with it', () => {
     it.each([
       ['rows', 'md'],
       ['rows', 'sm'],
@@ -114,7 +114,7 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
       expect(text.textContent).toBe('6,7 % über Budget');
       expect(row.childNodes.length).toBe(2);
       // The value's colour: the icon sits inside the dd that carries the emphasis.
-      // r1 (D-7): an icon item's dd also carries `lc-dl__value--icon` (its `rows` basis);
+      // An icon item's dd also carries `lc-dl__value--icon` (its `rows` basis);
       // jsdom lists a `[class]` binding's classes sorted.
       expect(dd.className).toBe('lc-dl__value lc-dl__value--icon lc-dl__value--strong');
       const instance = fixture.debugElement.query(By.directive(IconComponent)).componentInstance as IconComponent;
@@ -122,7 +122,7 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
 
     it('rules: an inline-flex baseline row with a 4 px gap; a 1em icon on the first line box; a shrinking text', () => {
-      expect(ruleBody('.lc-dl__icon-row')).toBe('display: inline-flex; align-items: baseline; gap: var(--spacing-1); max-width: 100%; vertical-align: top;');
+      expect(ruleBody('.lc-dl__icon-row')).toBe('display: inline-flex; align-items: baseline; gap: var(--lc-space-1); max-width: 100%; vertical-align: top;');
       expect(ruleBody('lc-icon.lc-dl__icon')).toBe('--lc-icon-size: 1em; align-self: flex-start; height: 1lh; flex-shrink: 0;');
       expect(ruleBody('.lc-dl__icon-text')).toBe('min-width: 0;');
       // Between the 3.36 rules and the 3.37 separator (which stays right before the narrow rows).
@@ -132,19 +132,19 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
       expect(css.slice(css.indexOf('\n.lc-dl__icon-row {'), css.indexOf('\n.lc-dl__sep {'))).not.toMatch(/color|forced/);
     });
 
-    it('r1, D-6: in rows an inline nowrap row glues the icon 4 px before line 1; the text wraps as before', () => {
+    it('in rows an inline nowrap row glues the icon 4 px before line 1; the text wraps as before', () => {
       expect(ruleBody('.lc-dl--rows .lc-dl__icon-row')).toBe('display: inline; white-space: nowrap; vertical-align: baseline;');
       expect(ruleBody('.lc-dl--rows .lc-dl__icon-text')).toBe('white-space: normal;');
-      expect(ruleBody('.lc-dl--rows lc-icon.lc-dl__icon')).toBe('vertical-align: top; margin-inline-end: var(--spacing-1);');
+      expect(ruleBody('.lc-dl--rows lc-icon.lc-dl__icon')).toBe('vertical-align: top; margin-inline-end: var(--lc-space-1);');
       // After the base rules they override (higher weight anyway), before the 3.37 separator.
       expect(css.indexOf('\n.lc-dl--rows .lc-dl__icon-row {')).toBeGreaterThan(css.indexOf('\n.lc-dl__icon-text {'));
       expect(css.indexOf('\n.lc-dl--rows lc-icon.lc-dl__icon {')).toBeLessThan(css.indexOf('\n.lc-dl__sep {'));
     });
 
-    it('r1, D-7: in rows an icon value keeps 6em of text: basis min(100%, 7em + 4 px) at (0,4,0), before the 3.39 basis', () => {
+    it('in rows an icon value keeps 6em of text: basis min(100%, 7em + 4 px) at (0,4,0), before the 3.39 basis', () => {
       const d7 = '.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--icon';
       // Sass drops the inner calc() inside min().
-      expect(ruleBody(d7)).toBe('flex-basis: min(100%, 7em + var(--spacing-1));');
+      expect(ruleBody(d7)).toBe('flex-basis: min(100%, 7em + var(--lc-space-1));');
       expect(css.indexOf(`\n${d7} {`)).toBeLessThan(css.indexOf('\n.lc-dl__sep {'));
       // The 3.39 basis it beats by weight, not by order: (0,3,0), unchanged.
       expect(css).toMatch(/\n\.lc-dl--rows > \.lc-dl__row > \.lc-dl__term,\s*\.lc-dl--rows > \.lc-dl__row > \.lc-dl__value \{\s*flex-basis: min\(100%, 6em\);\s*\}/);
@@ -169,12 +169,12 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
   });
 
-  describe('AC-3: decorative, adds no text', () => {
+  describe('decorative, adds no text', () => {
     const shapes: DescriptionListItem[] = [
       { term: 'Abweichung', value: '6,7 % über Budget' },
       { term: 'Beleg', value: 'FC-2026-0412', href: '#fc' },
       { term: 'Abgleich', value: 'heute 06:00', datetime: '2026-11-18T06:00:00+01:00', valueSuffix: 'automatisch' },
-      { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' },
+      { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' },
       { term: 'Überschreitung gesamt', value: '+12.400,00 €', total: true, valueSuffix: 'brutto' },
     ];
 
@@ -200,11 +200,11 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
   });
 
-  describe('AC-4: next to a badge, a link, a time, in a total and a clickable row', () => {
+  describe('next to a badge, a link, a time, in a total and a clickable row', () => {
     it('badge: icon, value, badge in that order, all in the icon row', () => {
-      render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success', icon: 'check' }]);
+      render([{ term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success', icon: 'check' }]);
       const text = root.querySelector('.lc-dl__icon-text') as HTMLElement;
-      // 3.54 (request 075, review F-1, design D-7): the empty badge space between value and badge (the text below is unchanged).
+      // 3.54: the empty badge space between value and badge (the text below is unchanged).
       expect([...text.children].map((c) => c.className.split(' ')[0])).toEqual(['lc-dl__badge-value', 'lc-dl__badge-space', 'lc-dl__badge']);
       expect(dds()[0].textContent).toBe('1 Freigegeben');
     });
@@ -255,7 +255,7 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
     });
   });
 
-  describe('AC-6: unknown names and axe', () => {
+  describe('unknown names and axe', () => {
     let restoreCanvas: () => void;
     beforeAll(() => {
       restoreCanvas = installFakeCanvas();
@@ -279,7 +279,7 @@ describe('DescriptionListComponent — item icon (3.46, request 066)', () => {
       render(
         [
           { term: 'Abweichung zum Budget', value: '6,7 % über Budget', icon: 'arrow-up', emphasis: 'strong' },
-          { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success', icon: 'check' },
+          { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success', icon: 'check' },
           { term: 'Letzter Abgleich', value: 'heute 06:00', datetime: '2026-11-18T06:00:00+01:00', valueSuffix: 'automatisch', icon: 'clock' },
           { term: 'Überschreitung gesamt', value: '+12.400,00 €', total: true, icon: 'arrow-up' },
         ],

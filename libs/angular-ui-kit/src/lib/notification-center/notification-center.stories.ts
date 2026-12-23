@@ -7,39 +7,39 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
 const sampleNotifications: Notification[] = [
   {
     id: '1', title: 'Deployment successful', message: 'v2.3.1 has been deployed to production.',
-    type: 'success', priority: 'normal', timestamp: ago(3), read: false, category: 'CI/CD',
+    tone: 'success', priority: 'normal', timestamp: ago(3), read: false, category: 'CI/CD',
   },
   {
     id: '2', title: 'Build failed', message: 'Pipeline #1847 failed at test stage. 3 tests failed.',
-    type: 'error', priority: 'urgent', timestamp: ago(12), read: false, category: 'CI/CD',
+    tone: 'danger', priority: 'urgent', timestamp: ago(12), read: false, category: 'CI/CD',
     actionLabel: 'View logs',
   },
   {
     id: '3', title: 'New comment on PR #142',
     message: 'Mika: "Looks good, just one small suggestion on the validation logic."',
-    type: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Code Review',
+    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Code Review',
     actionLabel: 'Reply',
   },
   {
     id: '4', title: 'Disk usage warning',
     message: 'Server db-primary is using 87% of disk space.',
-    type: 'warning', priority: 'high', timestamp: ago(120), read: true, category: 'Infrastructure',
+    tone: 'warning', priority: 'high', timestamp: ago(120), read: true, category: 'Infrastructure',
     actionLabel: 'Check',
   },
   {
     id: '5', title: 'Security scan complete',
     message: 'No vulnerabilities found in the latest scan.',
-    type: 'success', priority: 'low', timestamp: ago(240), read: true, category: 'Security',
+    tone: 'success', priority: 'low', timestamp: ago(240), read: true, category: 'Security',
   },
   {
     id: '6', title: 'New team member joined',
     message: 'Mika Jansen has been added to the development team.',
-    type: 'info', priority: 'low', timestamp: ago(1440), read: true, category: 'Team',
+    tone: 'info', priority: 'low', timestamp: ago(1440), read: true, category: 'Team',
   },
   {
     id: '7', title: 'Scheduled maintenance',
     message: 'Database maintenance window: Saturday 02:00-04:00 UTC.',
-    type: 'warning', priority: 'normal', timestamp: ago(2880), read: true, category: 'Infrastructure',
+    tone: 'warning', priority: 'normal', timestamp: ago(2880), read: true, category: 'Infrastructure',
   },
 ];
 
@@ -141,12 +141,12 @@ export const ErrorsOnly: Story = {
     notifications: [
       {
         id: '1', title: 'Build failed', message: 'Pipeline error in test stage.',
-        type: 'error', priority: 'urgent', timestamp: ago(5), read: false,
+        tone: 'danger', priority: 'urgent', timestamp: ago(5), read: false,
         actionLabel: 'View logs',
       },
       {
         id: '2', title: 'API timeout', message: 'Payment service is not responding.',
-        type: 'error', priority: 'high', timestamp: ago(15), read: false,
+        tone: 'danger', priority: 'high', timestamp: ago(15), read: false,
         actionLabel: 'Check status',
       },
     ],
@@ -158,7 +158,7 @@ export const PriorityOnUnreadRows: Story = {
     docs: {
       description: {
         story:
-          'Priority and category chips on unread rows, with German labels. Since 3.22.4 a chip on an unread row paints its tint over an opaque `--color-surface`, so the teal row does not show through: the "Hoch" chip reads 5.55:1 in dark (was 3.67) and 5.52:1 in light, the same on every row of the panel gradient. Since 3.23.1 the message and time of an unread row use `--color-text-secondary`: 7.05:1 in dark (was 4.23 with the tertiary ink) and 6.49:1 in light. Every built-in text is German.',
+          'Priority and category chips on unread rows, with German labels. A chip on an unread row paints its tint over an opaque `--lc-surface`, so the row does not show through: the "Hoch" chip reads 5.65:1 in light and 5.18:1 in dark. Since 3.23.1 the message and time of an unread row use `--lc-ink-2`: 6.63:1 in light and 5.58:1 in dark. Every built-in text is German.',
       },
     },
   },
@@ -166,27 +166,27 @@ export const PriorityOnUnreadRows: Story = {
     notifications: [
       {
         id: 'p1', title: 'Deployment fehlgeschlagen', message: 'Pipeline #2210 ist in der Teststufe abgebrochen.',
-        type: 'error', priority: 'urgent', timestamp: ago(5), read: false, category: 'CI/CD',
+        tone: 'danger', priority: 'urgent', timestamp: ago(5), read: false, category: 'CI/CD',
       },
       {
         id: 'p2', title: 'Speicherplatz knapp', message: 'Server db-primary nutzt 91 % des Speichers.',
-        type: 'warning', priority: 'high', timestamp: ago(20), read: false, category: 'Infrastruktur',
+        tone: 'warning', priority: 'high', timestamp: ago(20), read: false, category: 'Infrastruktur',
       },
       {
         id: 'p3', title: 'Zertifikat läuft bald ab', message: 'Das TLS-Zertifikat für api.example.com läuft in 7 Tagen ab.',
-        type: 'warning', priority: 'high', timestamp: ago(50), read: false, category: 'Sicherheit',
+        tone: 'warning', priority: 'high', timestamp: ago(50), read: false, category: 'Sicherheit',
       },
       {
         id: 'p4', title: 'Rechnung überfällig', message: 'Die Rechnung RE-1042 ist seit 3 Tagen fällig.',
-        type: 'warning', priority: 'high', timestamp: ago(180), read: true, category: 'Abrechnung',
+        tone: 'warning', priority: 'high', timestamp: ago(180), read: true, category: 'Abrechnung',
       },
       {
         id: 'p5', title: 'Neuer Kommentar zu PR #142', message: 'Mika: „Sieht gut aus, nur ein kleiner Vorschlag zur Validierung.“',
-        type: 'info', priority: 'normal', timestamp: ago(300), read: true, category: 'Code-Review',
+        tone: 'info', priority: 'normal', timestamp: ago(300), read: true, category: 'Code-Review',
       },
       {
         id: 'p6', title: 'Neues Teammitglied', message: 'Mika Jansen wurde dem Entwicklungsteam hinzugefügt.',
-        type: 'info', priority: 'low', timestamp: ago(1500), read: false, category: 'Team',
+        tone: 'info', priority: 'low', timestamp: ago(1500), read: false, category: 'Team',
       },
     ],
     showPriority: true,
@@ -230,7 +230,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the second filter chip is focused as Tab would focus it (in the story view). Filter chips and the header actions ("Mark all read") show the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the panel), `Highlight` in forced colours; the pressed chip keeps its forced-colours outline unless focused. A mouse click shows none (`:focus-visible`).',
+          'The second filter chip is focused as Tab would focus it (in the story view). Filter chips and the header actions ("Mark all read") show the kit ring: 2 px `--lc-mark`, 2 px outside (4.17:1 light, 7.57:1 dark on the panel), `Highlight` in forced colours; the pressed chip keeps its forced-colours outline unless focused. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -258,11 +258,11 @@ export const TouchTargets: Story = {
   },
   args: {
     notifications: [
-      { id: 't1', title: 'Deployment fehlgeschlagen', message: 'Pipeline #2210 ist in der Teststufe abgebrochen.', type: 'error', timestamp: ago(0), read: false },
-      { id: 't2', title: 'Speicherplatz knapp', message: 'Server db-primary nutzt 91 % des Speichers.', type: 'warning', timestamp: ago(20), read: false },
-      { id: 't3', title: 'Sicherung abgeschlossen', message: 'Die nächtliche Sicherung wurde erfolgreich erstellt.', type: 'success', timestamp: ago(180), read: true },
-      { id: 't4', title: 'Neuer Kommentar', message: 'Marlene hat die Rechnung RE-1042 kommentiert.', type: 'info', timestamp: ago(300), read: true },
-      { id: 't5', title: 'Neues Teammitglied', message: 'Ben wurde dem Team hinzugefügt.', type: 'info', timestamp: ago(1500), read: false },
+      { id: 't1', title: 'Deployment fehlgeschlagen', message: 'Pipeline #2210 ist in der Teststufe abgebrochen.', tone: 'danger', timestamp: ago(0), read: false },
+      { id: 't2', title: 'Speicherplatz knapp', message: 'Server db-primary nutzt 91 % des Speichers.', tone: 'warning', timestamp: ago(20), read: false },
+      { id: 't3', title: 'Sicherung abgeschlossen', message: 'Die nächtliche Sicherung wurde erfolgreich erstellt.', tone: 'success', timestamp: ago(180), read: true },
+      { id: 't4', title: 'Neuer Kommentar', message: 'Marlene hat die Rechnung RE-1042 kommentiert.', tone: 'info', timestamp: ago(300), read: true },
+      { id: 't5', title: 'Neues Teammitglied', message: 'Ben wurde dem Team hinzugefügt.', tone: 'info', timestamp: ago(1500), read: false },
     ],
     maxHeight: '420px',
     title: 'Benachrichtigungen',

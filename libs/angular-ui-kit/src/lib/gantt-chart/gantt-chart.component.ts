@@ -1,15 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  inject,
   input,
   output,
   computed,
 } from '@angular/core';
+import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export interface GanttDependency {
   from: string;
   to: string;
 }
+
+/** Tone of a task's bar. */
+export type GanttTaskTone = Exclude<Tone, 'pending'>;
 
 export interface GanttTask {
   id: string;
@@ -17,7 +24,8 @@ export interface GanttTask {
   start: Date | string;
   end: Date | string;
   progress?: number;
-  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+  /** What the bar says. @default 'primary' */
+  tone?: GanttTaskTone;
   group?: string;
 }
 
@@ -27,7 +35,7 @@ interface NormalizedTask {
   start: Date;
   end: Date;
   progress: number;
-  color: string;
+  tone: GanttTaskTone;
   group: string;
 }
 
@@ -37,7 +45,6 @@ interface BarLayout {
   width: number;
   top: number;
   progress: number;
-  colorClass: string;
 }
 
 interface DepLine {
@@ -83,29 +90,53 @@ export class GanttChartComponent {
   /** Tasks to display. */
   tasks = input.required<GanttTask[]>();
 
-  /** Dependency links between tasks. */
+  /**
+   * Dependency links between tasks.
+   * @default []
+   */
   dependencies = input<GanttDependency[]>([]);
 
-  /** Row height in px. */
+  /**
+   * Row height in px.
+   * @default 40
+   */
   rowHeight = input<number>(40);
 
-  /** Width of the label column in px. */
+  /**
+   * Width of the label column in px.
+   * @default 200
+   */
   labelWidth = input<number>(200);
 
-  /** Column width per day in px. */
+  /**
+   * Column width per day in px.
+   * @default 36
+   */
   dayWidth = input<number>(36);
 
-  /** Show today marker. */
+  /**
+   * Show today marker.
+   * @default true
+   */
   showToday = input<boolean>(true);
 
-  /** BCP 47 locale used for the month header labels. */
-  locale = input<string>('de-DE');
+  /**
+   * BCP 47 locale of the dates. Empty: the language of the page (the closest `lang`), else English.
+   * @default ''
+   */
+  locale = input<string>('');
 
-  /** Header text of the task label column. */
-  labelsHeader = input<string>('Aufgaben');
+  /**
+   * Header text of the task label column.
+   * @default 'Tasks'
+   */
+  labelsHeader = input<string>('Tasks');
 
   /** Emits when a task bar is clicked / activated via keyboard. */
   taskClick = output<GanttTask>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
 
   private readonly normalizedTasks = computed((): NormalizedTask[] =>
     this.tasks().map(t => ({
@@ -114,7 +145,7 @@ export class GanttChartComponent {
       start: t.start instanceof Date ? t.start : new Date(t.start),
       end: t.end instanceof Date ? t.end : new Date(t.end),
       progress: t.progress ?? 0,
-      color: t.color ?? 'primary',
+      tone: t.tone ?? 'primary',
       group: t.group ?? '',
     }))
   );
@@ -157,7 +188,7 @@ export class GanttChartComponent {
         left: i * dw,
         label: d.getDate(),
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.locale(), { month: 'short' }) : null,
+        monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.lang(), { month: 'short' }) : null,
       };
     });
   });
@@ -165,7 +196,7 @@ export class GanttChartComponent {
   protected readonly monthHeaders = computed(() => {
     const cols = this.dayColumns();
     const dw = this.dayWidth();
-    const locale = this.locale();
+    const locale = this.lang();
     const months: { label: string; left: number; width: number }[] = [];
     let current: { label: string; left: number; count: number } | null = null;
 
@@ -197,7 +228,6 @@ export class GanttChartComponent {
         width: duration * dw,
         top: i * rh,
         progress: Math.min(Math.max(t.progress, 0), 100),
-        colorClass: t.color,
       };
     });
   });

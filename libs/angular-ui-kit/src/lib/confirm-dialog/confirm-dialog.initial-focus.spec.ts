@@ -7,7 +7,7 @@ import { ConfirmDialogComponent, type ConfirmDialogInitialFocus, type RequireTex
 import { ConfirmService } from './confirm.service';
 
 /**
- * 3.53 (request 074, finance-intelligence benutzer-2026-12-04 row 1, AC-22):
+ * 3.53:
  * `initialFocus` 'first' | 'cancel' | 'confirm', also in `ConfirmOptions`.
  */
 @Component({
@@ -17,7 +17,7 @@ import { ConfirmService } from './confirm.service';
     <button type="button" class="trigger">Zugriff entziehen</button>
     <lc-confirm-dialog
       [open]="open()"
-      variant="destructive"
+      tone="danger"
       title="Zugriff entziehen?"
       message="Jana Berger verliert den Zugriff."
       confirmLabel="Entziehen"
@@ -46,7 +46,7 @@ const q = <T extends HTMLElement>(selector: string) => document.querySelector(se
 const footerButton = (label: string) =>
   Array.from(document.querySelectorAll<HTMLButtonElement>('.lc-confirm__footer button')).find((b) => b.textContent?.includes(label)) as HTMLButtonElement;
 
-describe('ConfirmDialogComponent — initialFocus (3.53, request 074)', () => {
+describe('ConfirmDialogComponent — initialFocus', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [Host],

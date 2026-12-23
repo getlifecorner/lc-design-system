@@ -33,9 +33,9 @@ sanitized by default (\`sanitize\`); links honor \`linkTarget\` / \`baseUrl\` an
 
 **Readable prose** (see *Readable Prose*):
 - Links are **underlined by default** — told apart from the text by color alone they fail
-  WCAG 1.4.1 — in the theme-aware \`--color-link\` / \`--color-link-hover\` tokens (light
-  \`#1a6a79\`: 6.21:1 on the page and on a card; dark \`#a3d5df\`: 11.78:1 /
-  10.81:1).
+  WCAG 1.4.1 — in the theme-aware \`--lc-mark\` / \`--lc-mark-hover\` tokens (light
+  \`#186978\`: 5.95:1 on the page, 6.30:1 on a card; dark \`#a1d3de\`: 8.74:1 /
+  6.87:1).
 - \`hyphens: auto\` hyphenates long words in the page language — set \`lang\` on \`<html>\`
   (or on \`lc-markdown\`) — and \`overflow-wrap: anywhere\` breaks URLs and IDs that cannot
   be hyphenated, so prose never scrolls sideways on a phone. Code is never hyphenated;
@@ -170,7 +170,7 @@ Dokumente – und zeigen dir **Vermittlungsprämien**, Kündigungsfristen und di
 https://example.org/eine/sehr/lange/adresse/die/nicht/getrennt/werden/kann.`,
     },
     template: `
-      <div lang="de" style="max-width: 320px; border: 1px dashed var(--color-border); padding: 12px;">
+      <div lang="de" style="max-width: 320px; border: 1px dashed var(--lc-hairline); padding: 12px;">
         <lc-markdown [content]="content" />
       </div>`,
   }),
@@ -193,6 +193,26 @@ export const ChangeHighlighting: Story = {
       },
     },
   },
+};
+
+/** The change marks and the Mermaid texts in German: `changedMarkerLabel` and the other built-in texts are English by default. */
+export const ChangeHighlightingDe: Story = {
+  name: 'Change Highlighting (DE)',
+  render: () => ({
+    props: {
+      previous: '## Vorgehen\n\nDie Prüfung läuft in drei Schritten.\n\n- Angebot einholen\n- Vertrag prüfen',
+      current: '## Vorgehen\n\nDie Prüfung läuft in drei Schritten, ab Januar in vier.\n\n- Angebot einholen\n- Vertrag prüfen\n- Freigabe dokumentieren',
+    },
+    template: `
+      <div lang="de" style="max-width: 360px;">
+        <lc-markdown
+          [content]="current" [previousContent]="previous" [highlightChanges]="true"
+          changedMarkerLabel="(geändert)" changedSummaryOneLabel="Abschnitt geändert" changedSummaryManyLabel="Abschnitte geändert"
+          mermaidLoadingLabel="Mermaid-Diagramm wird gerendert …" mermaidErrorLabel="Das Mermaid-Diagramm konnte nicht gerendert werden."
+          mermaidUnavailableLabel="Die Mermaid-Laufzeit ist nicht verfügbar."
+        />
+      </div>`,
+  }),
 };
 
 export const ChangeHighlightingInteractive: Story = {
@@ -226,9 +246,9 @@ export const ChangeHighlightingInteractive: Story = {
           <button
             type="button"
             (click)="applyEdit()"
-            style="padding:6px 12px; border-radius:8px; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text-primary); cursor:pointer;"
+            style="padding:6px 12px; border-radius:8px; border:1px solid var(--lc-hairline); background:var(--lc-surface); color:var(--lc-ink); cursor:pointer;"
           >Apply edit</button>
-          <span style="font-family:monospace; color:var(--color-text-secondary);">
+          <span style="font-family:monospace; color:var(--lc-ink-2);">
             changed blocks: {{ lastCount }}
           </span>
         </div>
@@ -390,8 +410,8 @@ const listPairsTemplate = `
       { caption: captions[2], md: tight, variant: 'chat' },
       { caption: captions[3], md: loose, variant: 'chat' }
     ]; track card.caption) {
-      <section class="story-list-card" style="border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: 12px; background: var(--color-surface); min-width: 0;">
-        <h3 style="margin: 0 0 8px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">{{ card.caption }}</h3>
+      <section class="story-list-card" style="border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); padding: 12px; background: var(--lc-surface); min-width: 0;">
+        <h3 style="margin: 0 0 8px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">{{ card.caption }}</h3>
         <lc-markdown [content]="card.md" [variant]="$any(card.variant)" />
       </section>
     }

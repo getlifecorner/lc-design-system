@@ -9,7 +9,6 @@ import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
 import * as ICONS from '@lifecorner/angular-ui-kit/icons';
 import { AccordionComponent } from '@lifecorner/angular-ui-kit/accordion';
 import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
-import { CalloutComponent } from '@lifecorner/angular-ui-kit/callout';
 import { ChatComponent } from '@lifecorner/angular-ui-kit/chat';
 import { DateRangePickerComponent } from '@lifecorner/angular-ui-kit/date-range-picker';
 import { DocumentViewerComponent } from '@lifecorner/angular-ui-kit/document-viewer';
@@ -59,25 +58,20 @@ const NOT_ICONS: Record<string, string> = {
   // 3.44 (request 064): lc-badge renders an `icon` input, so it is scanned now.
   // 3.65: lc-assignment's `done` is the end of a drag, not a glyph.
   'assignment/assignment-drag.ts: done': 'drag state',
-  'badge/badge.component.ts: error': 'badge variant',
-  'card/card.component.ts: error': 'badge variant',
   'chat/chat.component.html: user': 'message role',
   'chat/chat.component.html: file': 'input type',
   'chat/chat.component.ts: user': 'message role',
-  'chip/chip.component.ts: error': 'chip variant',
   // 3.61 (request 085): lc-file-upload's `done` is a file state, not a glyph.
   'file-upload/file-upload.component.html: done': 'file state',
   'file-upload/file-upload.component.ts: done': 'file state',
   'input/input.component.ts: done': 'enterkeyhint value',
   'input/input.component.ts: password': 'input type',
   'input/input.component.ts: search': 'enterkeyhint value',
-  'list/list.component.ts: error': 'badge variant',
   'log-viewer/log-viewer.component.html: error': 'log level',
   'log-viewer/log-viewer.component.ts: error': 'log level',
   'password-input/password-input.component.html: password': 'input type',
   'pipeline/pipeline.component.ts: error': 'step status (its glyph is x)',
-  'stat-trend/stat-trend.component.ts: error': 'colour name',
-  'timeline/timeline.component.ts: error': 'colour name',
+  'rich-text-editor/rich-text-editor.component.ts: code': 'toolbar action',
 };
 
 const variantKey = (variant: string, name: string) => `${variant}:${name}`;
@@ -265,16 +259,16 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
       expect(rendered.length).toBeGreaterThanOrEqual(atLeast);
     }
 
-    it.each(['info', 'success', 'warning', 'error'])('lc-alert (%s, dismissible): status glyph and x-mark', (variant) => {
-      expectOwnGlyphs(render(AlertComponent, { variant, dismissible: true }), 2);
+    it.each(['info', 'success', 'warning', 'danger'])('lc-alert (%s, dismissible): status glyph and x-mark', (tone) => {
+      expectOwnGlyphs(render(AlertComponent, { tone, dismissible: true }), 2);
     });
 
-    it.each(['info', 'success', 'warning', 'error', 'neutral'])('lc-callout (%s, dismissible): status glyph and x-mark', (variant) => {
-      expectOwnGlyphs(render(CalloutComponent, { variant, dismissible: true }), 2);
+    it.each(['info', 'success', 'warning', 'danger', 'neutral'])('lc-alert (%s, dismissible): status glyph and x-mark', (tone) => {
+      expectOwnGlyphs(render(AlertComponent, { tone, dismissible: true }), 2);
     });
 
-    it.each(['info', 'success', 'warning', 'error'])('lc-toast (%s): status glyph and x-mark', (variant) => {
-      const toast = { id: 't', message: 'Gespeichert', variant, duration: 0, showCloseButton: true, title: '' };
+    it.each(['info', 'success', 'warning', 'danger'])('lc-toast (%s): status glyph and x-mark', (tone) => {
+      const toast = { id: 't', message: 'Gespeichert', tone, duration: 0, showCloseButton: true, position: 'bottom-center', action: undefined };
       expectOwnGlyphs(render(ToastComponent, { toast }), 2);
     });
 
@@ -367,21 +361,21 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
     });
 
     it('lc-notification-center: one status glyph per type', () => {
-      const notifications = (['info', 'success', 'warning', 'error'] as const).map((type, i) => ({
+      const notifications = (['info', 'success', 'warning', 'danger'] as const).map((tone, i) => ({
         id: String(i),
-        title: type,
-        type,
+        title: tone,
+        tone,
         timestamp: new Date(2026, 9, 17),
       }));
       expectOwnGlyphs(render(NotificationCenterComponent, { notifications }), 4);
     });
 
     it('lc-chat: one status glyph per semantic status', () => {
-      const messages = (['info', 'success', 'warning', 'error'] as const).map((status, i) => ({
+      const messages = (['info', 'success', 'warning', 'danger'] as const).map((tone, i) => ({
         id: String(i),
         role: 'agent',
-        content: status,
-        status,
+        content: tone,
+        tone,
       }));
       expectOwnGlyphs(render(ChatComponent, { messages }), 4);
     });

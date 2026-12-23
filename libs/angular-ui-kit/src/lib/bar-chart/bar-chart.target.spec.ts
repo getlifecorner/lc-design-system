@@ -158,9 +158,9 @@ describe('BarChartComponent target and noValue (3.65)', () => {
   describe('legend', () => {
     it('off by default; names value and target with a swatch and a tick', () => {
       expect(render({ data: YEAR }).all('.lc-bar-chart__legend')).toHaveLength(0);
-      const { texts, all } = render({ data: YEAR, showLegend: true, color: 'var(--color-primary-500)', valueLegend: 'Ist', targetLegend: 'Plan' });
+      const { texts, all } = render({ data: YEAR, showLegend: true, color: 'var(--lc-mark)', valueLegend: 'Ist', targetLegend: 'Plan' });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Ist', 'Plan']);
-      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--color-primary-500)');
+      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--lc-mark)');
       expect(all('.lc-bar-chart__legend-tick')).toHaveLength(1);
       expect(all('[role="img"] .lc-bar-chart__legend')).toHaveLength(0);
     });
@@ -168,13 +168,13 @@ describe('BarChartComponent target and noValue (3.65)', () => {
     it('bars in several colours: a neutral swatch; no targets: no tick entry', () => {
       const { texts, all } = render({ data: [{ value: 1 }, { value: 2 }], showLegend: true });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Value']);
-      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--color-neutral-graphic)');
+      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--lc-field-line)');
     });
   });
 
   it('the tick is a line in the text colour with a halo; forced colours CanvasText on Canvas', () => {
-    expect(css).toMatch(/\.lc-bar-chart__target \{\s*fill: var\(--color-text-primary\);/);
-    expect(css).toMatch(/stroke: var\(--color-surface\);\s*stroke-width: 3px;\s*paint-order: stroke;/);
+    expect(css).toMatch(/\.lc-bar-chart__target \{\s*fill: var\(--lc-ink\);/);
+    expect(css).toMatch(/stroke: var\(--lc-surface\);\s*stroke-width: 3px;\s*paint-order: stroke;/);
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-bar-chart__target \{\s*fill: CanvasText;/);
   });
 });

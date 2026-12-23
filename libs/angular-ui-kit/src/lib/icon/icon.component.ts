@@ -233,7 +233,7 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  * <lc-icon name="arrow-right" color="#FF5733" />
  *
  * <!-- With CSS variable color -->
- * <lc-icon name="star" color="var(--color-primary-500)" />
+ * <lc-icon name="star" color="var(--lc-mark)" />
  *
  * <!-- With accessibility label -->
  * <lc-icon name="user" ariaLabel="User profile" />
@@ -272,9 +272,9 @@ export class IconComponent {
   /** Whether the container was written once; until then a pending icon leaves a prerendered `<svg>` alone. */
   private rendered = false;
 
-  /**
-  * Icon name from Tabler Icons library
-   * @example "user", "check", "arrow-right"
+    /**
+   * Name of the glyph in the icon registry (register it with `provideLcIcons`).
+   * @default ''
    */
   readonly name = input<string>('');
 
@@ -308,7 +308,7 @@ export class IconComponent {
    * attribute**, so it works under a `style-src 'self'` CSP (since 3.11.1).
    *
    * Any other value, a CSS colour (`#FF5733`, `rgb(…)`) or a variable
-   * (`var(--color-primary-500)`), becomes the `<svg>`'s inline `color`, set
+   * (`var(--lc-mark)`), becomes the `<svg>`'s inline `color`, set
    * through CSSOM, which such a CSP allows in the browser. In prerendered HTML
    * it is a `style` attribute, which that CSP blocks until the app hydrates,
    * so the icon shows the parent's colour until then. Under a strict CSP,
@@ -319,9 +319,9 @@ export class IconComponent {
    */
   readonly color = input<string>('currentColor');
 
-  /**
-   * Accessible label for screen readers
-   * Required if icon has semantic meaning
+    /**
+   * Accessible name when the icon carries meaning; without it the icon is not announced.
+   * @default undefined
    */
   readonly ariaLabel = input<string>();
 

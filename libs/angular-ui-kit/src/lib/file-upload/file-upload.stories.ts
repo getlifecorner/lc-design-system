@@ -85,7 +85,7 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       control: 'inline-radio',
       options: ['surface', 'light', 'dark', 'checkered'],
       description:
-        'Since 3.49: ground of the preview: `surface` (page theme), `light`, `dark` (the dark rail, `--color-sidebar`, in both themes), `checkered` (transparency, with an image only).',
+        'Since 3.49: ground of the preview: `surface` (page theme), `light`, `dark` (the dark rail, `--lc-frame`, in both themes), `checkered` (transparency, with an image only).',
       table: { defaultValue: { summary: "'surface'" } },
     },
     imageHint: {
@@ -328,7 +328,7 @@ export const TypeRejectedOnDrop: Story = {
           (filesSelected)="$event.length && status.set('')"
           (fileRejected)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
         />
-        <p role="status" style="margin: var(--spacing-2) 0 0; font-size: 0.875rem; color: var(--color-text-error);">{{ status() }}</p>
+        <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -358,7 +358,7 @@ export const SizeRejected: Story = {
           (filesSelected)="$event.length && status.set('')"
           (fileRejected)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
         />
-        <p role="status" style="margin: var(--spacing-2) 0 0; font-size: 0.875rem; color: var(--color-text-error);">{{ status() }}</p>
+        <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -392,7 +392,7 @@ export const GermanLocale: Story = {
           (filesSelected)="$event.length && status.set('')"
           (fileRejected)="status.set($event.code === 'type' ? '„' + $event.file.name + '“ ist keine CSV-Datei.' : '„' + $event.file.name + '“ ist größer als 20,0 MB.')"
         />
-        <p role="status" style="margin: var(--spacing-2) 0 0; font-size: 0.875rem; color: var(--color-text-error);">{{ status() }}</p>
+        <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -406,7 +406,7 @@ export const RemoveTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: each remove button keeps its 20 px circle but takes taps on a 44 × 44 px area centred on it (WCAG 2.5.8); the rows stay 42 px high and the areas of neighbouring rows don\'t overlap. Each button is named after its file: `removeFileAriaLabel` plus the file name ("Remove file bericht-2026.csv"). The story drops three files and focuses the second remove button as Tab would (in the story view): the kit ring, 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the row), `Highlight` in forced colours.',
+          'Since 3.27: each remove button keeps its 20 px circle but takes taps on a 44 × 44 px area centred on it (WCAG 2.5.8); the rows stay 42 px high and the areas of neighbouring rows don\'t overlap. Each button is named after its file: `removeFileAriaLabel` plus the file name ("Remove file bericht-2026.csv"). The story drops three files and focuses the second remove button as Tab would (in the story view): the kit ring, 2 px `--lc-mark`, 2 px outside (6.30:1 light, 8.39:1 dark on the row), `Highlight` in forced colours.',
       },
     },
   },
@@ -468,7 +468,7 @@ export const Image: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49 (the logo in the settings): `variant="image"` shows the current image (`imageSrc`) in a 160 × 96 tile (`--lc-file-upload-image-width` / `-height`, `--lc-file-upload-image-radius`), `object-fit: contain` on the chosen ground, with „Replace image“ (outline, 48.5 px) and „Remove image“ (ghost) beside it; at 360 px they wrap under the tile. Choose opens the hidden native input (`accept` empty = `image/*`); a drop on the tile works too. The story plays the app: a chosen file is shown as an object URL, remove clears it (the focus moves to the choose button). The hint, accepted and max lines and the rejection describe the choose button. The kit never stores or uploads.',
+          'Since 3.49 (the logo in the settings): `variant="image"` shows the current image (`imageSrc`) in a 160 × 96 tile (`--lc-file-upload-image-width` / `-height`, `--lc-file-upload-image-radius`), `object-fit: contain` on the chosen ground, with „Replace image“ (outline, `lg`) and „Remove image“ (ghost) beside it; at 360 px they wrap under the tile. Choose opens the hidden native input (`accept` empty = `image/*`); a drop on the tile works too. The story plays the app: a chosen file is shown as an object URL, remove clears it (the focus moves to the choose button). The hint, accepted and max lines and the rejection describe the choose button. The kit never stores or uploads.',
       },
     },
   },
@@ -507,7 +507,7 @@ export const ImageBackgrounds: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49: `imageBackground` sets the ground to judge the logo on, with tokens only: `surface` (the page theme\'s surface), `light` (white in both themes, a `.lc-theme-light` scope), `dark` (the dark rail, `--color-sidebar` #070e15 in both themes, a `.lc-theme-dark` scope whose border marks the edge on a dark page) and `checkered` (transparency checks in `--color-neutral-300` and the surface; the empty tile shows the surface). The last field shows the rail\'s white silhouette with `--lc-file-upload-image-filter: brightness(0) invert(1)`.',
+          'Since 3.49: `imageBackground` sets the ground to judge the logo on, with tokens only: `surface` (the page theme\'s surface), `light` (white in both themes, a `.lc-theme-light` scope), `dark` (the dark rail, `--lc-frame` #070e15 in both themes, a `.lc-theme-dark` scope whose border marks the edge on a dark page) and `checkered` (transparency checks in `--lc-hairline` and the surface; the empty tile shows the surface). The last field shows the rail\'s white silhouette with `--lc-file-upload-image-filter: brightness(0) invert(1)`.',
       },
     },
   },
@@ -516,23 +516,23 @@ export const ImageBackgrounds: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 24px;">
         <div>
-          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">surface</p>
+          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);">surface</p>
           <lc-file-upload variant="image" [imageSrc]="logo" imageBackground="surface" />
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">light</p>
+          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);">light</p>
           <lc-file-upload variant="image" [imageSrc]="logo" imageBackground="light" />
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">dark</p>
+          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);">dark</p>
           <lc-file-upload variant="image" [imageSrc]="logo" imageBackground="dark" />
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">checkered</p>
+          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);">checkered</p>
           <lc-file-upload variant="image" [imageSrc]="logo" imageBackground="checkered" />
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">dark + --lc-file-upload-image-filter: brightness(0) invert(1)</p>
+          <p style="margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);">dark + --lc-file-upload-image-filter: brightness(0) invert(1)</p>
           <lc-file-upload variant="image" [imageSrc]="logo" imageBackground="dark" style="--lc-file-upload-image-filter: brightness(0) invert(1);" />
         </div>
       </div>`,
@@ -586,7 +586,7 @@ export const ImageRejectedGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49: the story drops `logo-gross.png` (200 KB, `image/png`) on the tile of an 85 KB field. `fileRejected` emits `code: "size"`, the image stays, `filesSelected` is not emitted, and „Diese Datei ist zu groß. Höchstens: 85,0 KB“ appears under the field in `--color-text-error` (`role="alert"`, announced; cleared by an accepted file or remove; the same rejection again is announced again). Beside it a `disabled` field: both buttons disabled, drops ignored, the tile not dimmed so the image stays judgeable.',
+          'Since 3.49: the story drops `logo-gross.png` (200 KB, `image/png`) on the tile of an 85 KB field. `fileRejected` emits `code: "size"`, the image stays, `filesSelected` is not emitted, and „Diese Datei ist zu groß. Höchstens: 85,0 KB“ appears under the field in `--lc-tone-danger` (`role="alert"`, announced; cleared by an accepted file or remove; the same rejection again is announced again). Beside it a `disabled` field: both buttons disabled, drops ignored, the tile not dimmed so the image stays judgeable.',
       },
     },
   },
@@ -611,8 +611,8 @@ const WHITE_LOGO =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect x="2" y="6" width="28" height="28" rx="7" fill="#ffffff"/><rect x="38" y="11" width="78" height="8" rx="4" fill="#ffffff"/><rect x="38" y="24" width="54" height="6" rx="3" fill="#ffffff"/></svg>',
   );
 
-const GROUP_LABEL = 'margin: 0 0 12px; font-size: 0.875rem; font-weight: 600; color: var(--color-text-primary);';
-const CAPTION = 'margin: 0 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);';
+const GROUP_LABEL = 'margin: 0 0 12px; font-size: 0.875rem; font-weight: 600; color: var(--lc-ink);';
+const CAPTION = 'margin: 0 0 8px; font-size: 0.75rem; color: var(--lc-ink-2);';
 const GRID = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 24px;';
 
 /** Since 3.49.1: a white logo on the light, dark and checkered grounds, EN and DE, plus an empty dark field. */
@@ -866,11 +866,11 @@ export const OwnOpenButtonDe: Story = {
       <lc-file-upload #upload variant="picker" accept=".pdf" [multiple]="true" [maxFiles]="12" [maxSizeBytes]="5242880"
                       [rejectEmptyFiles]="true" [rejectionLabels]="labels"
                       (filesSelected)="picked.set($event)" (fileRejected)="rejected.update((r) => [...r, $event])" />
-      <p style="margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+      <p style="margin: 0; color: var(--lc-ink-2); font-size: var(--lc-font-size-sm);">
         {{ picked().length ? 'Gewählt: ' + names(picked()) : 'Noch keine Lieferscheine gewählt.' }}
       </p>
       @if (rejected().length) {
-        <ul style="margin: 0; padding-left: 1.25rem; color: var(--color-text-primary); font-size: var(--font-size-sm);">
+        <ul style="margin: 0; padding-left: 1.25rem; color: var(--lc-ink); font-size: var(--lc-font-size-sm);">
           @for (r of rejected(); track $index) {
             <li>{{ r.file.name }}: {{ r.message }}</li>
           }

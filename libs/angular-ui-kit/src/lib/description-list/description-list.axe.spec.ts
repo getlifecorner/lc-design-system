@@ -4,7 +4,7 @@ import { DescriptionListComponent, DescriptionListItem, DescriptionListLayout } 
 import { audit, computedName, installFakeCanvas, outcome, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 039 (F-17, AC-7) under axe-core 4.14: clickable rows keep the
+ * Under axe-core 4.14: clickable rows keep the
  * description-list group. Before 3.25 the row was a `role="button"` div,
  * which made its `dt` and `dd` presentational children (`definition-list`
  * and `dlitem` failed in the browser, design 039 §6).
@@ -25,7 +25,7 @@ class Host {
   readonly clickable = signal(true);
 }
 
-describe('DescriptionListComponent clickable rows — axe-core 4.14 (F-17)', () => {
+describe('DescriptionListComponent clickable rows — axe-core 4.14', () => {
   let fixture: ComponentFixture<Host>;
   let restoreCanvas: () => void;
 

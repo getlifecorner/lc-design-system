@@ -1,5 +1,5 @@
-@use '../../styles/tokens/colors';
 @use '../../styles/mixins' as mix;
+@use '../../styles/tones';
 
 :host {
   display: block;
@@ -11,9 +11,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  transition: box-shadow 150ms ease-in-out, transform 150ms ease-in-out,
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
+  transition: transform 150ms ease-in-out,
     border-color 150ms ease-in-out;
 
   &__body {
@@ -23,94 +23,78 @@
   }
 
   // Variants
-  // Elevated is the default DS2.0 surface: gradient fill, hairline border,
-  // soft layered shadow, and a teal accent line along the top edge.
-  &-elevated {
-    @include mix.card-surface($radius: null, $level: 1, $accent-line: true);
-
-    &:hover {
-      box-shadow: var(--elevation-2);
-    }
-  }
-
+  // Elevated and outlined are the same surface: a hairline, no shadow.
+  &-elevated,
   &-outlined {
-    background-image: none;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--lc-hairline);
   }
 
-  &-flat {
-    background-image: none;
+  &-elevated {
+    overflow: hidden;
   }
 
-  // The sign-in card (3.3, LK-9): plain surface, hairline, the long soft
-  // auth shadow; no gradient and no accent line.
+  // Raised: the flat card of the sign-in look, a hairline and no shadow (4.0).
   &-raised {
-    background-image: none;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-auth-card, var(--elevation-3));
+    border: 1px solid var(--lc-hairline);
   }
 
-  // The muted "coming soon" tile (3.3, LK-10): never interactive, so no
-  // hover, focus or press state is defined for it (`clickable` is ignored).
+  // The muted "coming soon" tile: never interactive, so no hover, focus or
+  // press state is defined for it (`clickable` is ignored).
   &-dashed {
-    background-color: var(--color-muted-tile, var(--color-surface-muted));
-    background-image: none;
-    border: 1px dashed var(--color-muted-tile-border, var(--color-border));
-    box-shadow: none;
-    color: var(--color-text-secondary);
+    background-color: var(--lc-sunken);
+    border: 1px dashed var(--lc-hairline);
+    color: var(--lc-ink-2);
   }
 
-  // Padding sizes — driven by density tokens so an ancestor `data-density`
-  // automatically rescales every card on the page. Falls back to spacing
-  // tokens so the visual default is identical to before.
+  // Padding sizes: the measures of the density.
   &-padding {
     &-none {
       padding: 0;
     }
 
     &-xs {
-      padding: var(--lc-density-padding-xs, var(--spacing-2));
+      padding: var(--lc-card-padding-xs);
     }
 
     &-sm {
-      padding: var(--lc-density-padding-sm, var(--spacing-3));
+      padding: var(--lc-card-padding-sm);
     }
 
     &-md {
-      padding: var(--lc-density-padding-md, var(--spacing-4));
+      padding: var(--lc-card-padding);
     }
 
     &-lg {
-      padding: var(--lc-density-padding-lg, var(--spacing-6));
+      padding: var(--lc-card-padding-lg);
     }
   }
 
-  // Border radius sizes (DS2.0 token scale)
+  // Corner sizes
   &-radius {
     &-none {
-      border-radius: var(--border-radius-none);
+      border-radius: 0;
     }
 
     &-sm {
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
 
     // 4.0: the card corner of the project's radius (it was the control's).
     &-md {
-      border-radius: var(--lc-radius-card, var(--border-radius-md));
+      border-radius: var(--lc-radius-card);
     }
 
     &-lg {
-      border-radius: var(--border-radius-lg);
+      border-radius: var(--lc-radius-card);
     }
 
-    // 24 px — the "Weite" content card (3.3, LK-9).
+    // The content card's corner (3.3).
     &-xl {
-      border-radius: var(--border-radius-xl, 1.5rem);
+      border-radius: var(--lc-radius-card);
     }
 
     &-full {
-      border-radius: var(--border-radius-full);
+      border-radius: var(--lc-radius-full);
     }
   }
 
@@ -122,8 +106,8 @@
     user-select: none;
 
     &:hover {
-      background-color: var(--color-surface-hover);
-      border-color: var(--color-border-strong);
+      background-color: var(--lc-hover);
+      border-color: var(--lc-field-line);
     }
 
     &:active {
@@ -135,14 +119,14 @@
     @include mix.focus-ring;
   }
 
-  // Link card (3.24): the anchor's ::after covers the card, so the whole card
+  // Link card (3.24): the anchor's::after covers the card, so the whole card
   // is the link; `isolation` keeps its z-index inside the card.
   &-linked {
     isolation: isolate;
 
     // The focus-ring mixin's values, on the card instead of the anchor.
     &:has(.card__link:focus-visible) {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
 
       // Forced colours turn an outline on a non-focused element into
@@ -170,13 +154,8 @@
 
   // Selected state
   &-selected {
-    border: 1px solid var(--color-primary);
-    background-color: var(--color-surface-selected);
-    box-shadow: var(--shadow-brand-glow);
-
-    &.card-elevated {
-      box-shadow: var(--shadow-brand-glow), var(--elevation-2);
-    }
+    border: 1px solid var(--lc-mark);
+    background-color: var(--lc-selected);
   }
 
   // Built-in title section
@@ -184,7 +163,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--lc-density-gap-md, var(--spacing-4));
+    gap: var(--lc-gap);
     // 4.0: no line under the head unless `--lc-card-divider-color` asks for one
     // (the footer keeps its line); head and content stand 13 px apart.
     margin-bottom: 6px;
@@ -192,8 +171,7 @@
     border-bottom: 1px solid var(--lc-card-divider-color, transparent);
   }
 
-  // Leading brand-tile icon (optional). Mirrors --gradient-brand-tile so it
-  // reads as the recognizable teal square used across DS2.0 headers.
+  // Leading icon tile (optional).
   &__icon {
     flex-shrink: 0;
     display: inline-flex;
@@ -201,30 +179,27 @@
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: var(--border-radius-md);
+    border-radius: var(--lc-radius-control);
 
     // Compact chip for dense card headers. The inner icon already drops to
     // `xs` in the template, so the tile just needs to shrink.
     &--size-sm {
       width: 1.75rem;
       height: 1.75rem;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
 
     &--brand {
-      background-image: var(--gradient-brand-tile);
-      color: var(--color-on-primary, #fff);
-      box-shadow: var(--shadow-brand-glow);
+      background-image: linear-gradient(var(--lc-fill), var(--lc-fill));
+      color: var(--lc-on-fill);
     }
 
-    // 3.44 (usm-x row 17): the ground is a theme token derived from the
-    // primary scale (rgba(32, 132, 151, .14) in both themes), so a customer
-    // theme or a scoped accent recolours the tile; the brand tile's gradient
-    // and glow tokens are derived the same way.
+    // 3.44: the ground is a theme token derived from the brand, so a
+    // project's brand or a scoped accent recolours the tile.
     &--subtle {
-      background-color: var(--color-brand-tile-subtle);
-      color: var(--color-primary-500);
-      border: 1px solid var(--color-border-strong);
+      background-color: var(--lc-selected);
+      color: var(--lc-mark);
+      border: 1px solid var(--lc-field-line);
     }
   }
 
@@ -258,18 +233,18 @@
   &__title {
     margin: 0;
     font-weight: 600;
-    font-size: var(--lc-card-title-size, var(--lc-heading, var(--font-size-lg, 1.125rem)));
+    font-size: var(--lc-card-title-size, var(--lc-heading));
     line-height: 1.3;
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
     hyphens: auto;
     hyphenate-limit-chars: 12 4 3;
 
-    // 3.54 (request 075, D-3): focused by `focusTitle()` after a keyboard
+    // 3.54: focused by `focusTitle()` after a keyboard
     // action; the next-step card's title ring (an outline: no layout shift).
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
 
       // An outline on a non-focused element turns CanvasText in forced
       // colours; the focused heading gets the system focus colour.
@@ -286,50 +261,22 @@
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
+    border-radius: var(--lc-radius-full);
+    font-size: var(--lc-font-size-xs);
     font-weight: 600;
     line-height: 1;
 
-    // Translucent semantic tints — read well on both light and dark surfaces.
-    &--default {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-secondary);
-      border: 1px solid var(--color-border);
-    }
-
-    // The lc-badge primary pair (4.5:1 also on a selected card); the border is
-    // the primary step, 3:1 against every card fill.
-    &--primary {
-      background-color: var(--color-primary-subtle);
-      color: var(--color-on-primary-subtle);
-      border: 1px solid var(--color-primary-500);
-    }
-
-    // Status chips: ink on the subtle tint (the badge pair), 4.5:1 in both themes.
-    &--success {
-      background-color: var(--color-success-subtle);
-      color: var(--color-on-success-subtle);
-    }
-
-    &--warning {
-      background-color: var(--color-warning-subtle);
-      color: var(--color-on-warning-subtle);
-    }
-
-    &--error {
-      background-color: var(--color-error-subtle);
-      color: var(--color-on-error-subtle);
-    }
+    background-color: var(--_tone-soft);
+    color: var(--_tone);
   }
 
-  // 3.53 (request 074, designsprache-2 row 3): public hook
+  // 3.53: public hook
   // `--lc-card-subtitle-size`, default 13 px as before;
-  // `var(--typography-font-size-xs)` sets the 12 px step of the type scale.
+  // `var(--lc-font-size-xs)` sets the 12 px step of the type scale.
   &__subtitle {
     margin: 0.25rem 0 0;
     font-size: var(--lc-card-subtitle-size, 0.8125rem);
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
     line-height: 1.4;
   }
 
@@ -349,24 +296,24 @@
 
 // Support for named content projection sections.
 // Use [card-header] / [card-footer] attributes on a wrapper element, or the
-// .card-header / .card-footer class — both get built-in spacing and dividers
+//.card-header /.card-footer class — both get built-in spacing and dividers
 // so consumers don't need to add their own margins.
 :host ::ng-deep [card-header],
 :host ::ng-deep .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
   margin-bottom: 6px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--lc-card-divider-color, transparent);
   font-weight: 600;
-  font-size: var(--lc-heading, 1.125rem);
-  color: var(--color-text-primary);
+  font-size: var(--lc-heading);
+  color: var(--lc-ink);
 }
 
 :host ::ng-deep .card-content {
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 }
 
 :host ::ng-deep [card-footer],
@@ -374,27 +321,27 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
-  margin-top: var(--lc-density-padding-md, var(--spacing-4));
-  padding-top: var(--lc-density-padding-sm, var(--spacing-3));
-  border-top: 1px solid var(--color-divider, #e5e7eb);
-  color: var(--color-text-secondary);
+  gap: var(--lc-gap-sm);
+  margin-top: var(--lc-card-padding);
+  padding-top: var(--lc-card-padding-sm);
+  border-top: 1px solid var(--lc-divider);
+  color: var(--lc-ink-2);
 }
 
-// 3.44 (usm-x row 17): the footer rule reads the divider hook too. A separate
+// 3.44: the footer rule reads the divider hook too. A separate
 // rule of the same weight, so the 3.29 footer rule stays as it was.
 :host ::ng-deep [card-footer],
 :host ::ng-deep .card-footer {
-  border-top-color: var(--lc-card-divider-color, var(--color-divider, #e5e7eb));
+  border-top-color: var(--lc-card-divider-color, var(--lc-divider));
 }
 
-// Equal footer (3.29, CC-2, `footerLayout="equal"`): two answers of equal
+// Equal footer (3.29, `footerLayout="equal"`): two answers of equal
 // weight. The host is a size container, so the layout follows the card's own
 // width, not the viewport (lc-next-step-card TD-1); a size container has no
 // intrinsic width, so the host takes its parent's full width. Below 30rem the
 // children stack full width, from 30rem they share the row at equal width.
 // Gap, margins, padding and divider stay those of the default footer rule.
-// `> .card >` keeps the footers of nested cards out.
+// `>.card >` keeps the footers of nested cards out.
 :host(.lc-card--footer-equal) {
   container: lc-card / inline-size;
   inline-size: 100%;
@@ -453,7 +400,7 @@
     inline-size: 100%;
     block-size: 100%;
     padding-inline: 8px;
-    border-radius: min(var(--border-radius-full), var(--border-radius-xl));
+    border-radius: min(var(--lc-radius-full), var(--lc-radius-card));
     white-space: normal;
   }
 }
@@ -476,10 +423,10 @@
 
 // Icons in the dashed tile are decorative and quieter than its text.
 :host ::ng-deep .card-dashed lc-icon {
-  color: var(--color-muted-tile-icon, var(--color-text-tertiary));
+  color: var(--lc-ink-3);
 }
 
-// ── Collapsible (3.36, request 056, regeln row 1) ──────────────────────────
+// ── Collapsible (3.36) ──────────────────────────
 // The head is the toggle: the button inside the heading stretches its
 // ::after over the head (the link-card pattern of 3.24), so the icon tile,
 // subtitle and chevron toggle too; the header action is lifted above it. At
@@ -493,7 +440,7 @@
   cursor: pointer;
 
   &:has(.card__toggle:focus-visible) {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
 
     // An outline on a non-focused element turns CanvasText in forced
@@ -504,7 +451,7 @@
   }
 
   &:hover .card__chevron {
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
   }
 }
 
@@ -535,7 +482,7 @@
 // The state sign: chevron-down, turned up while open (as lc-accordion).
 .card__chevron {
   flex-shrink: 0;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   transform: rotate(-180deg);
   transition: transform 200ms ease;
 
@@ -548,10 +495,10 @@
   }
 }
 
-// ── Dense head (3.44, usm-x row 17, `headerSize="sm"`) ─────────────────────
+// ── Dense head (3.44, `headerSize="sm"`) ─────────────────────
 // 4 px padding and 4 px margin below the head (md: 6 / 6). A collapsible
 // head may be 32 px high; its toggle's hit area reaches 6 px above and 7 px
-// below it (the ::after sits in the padding box, inside the 1 px rule), so the
+// below it (the::after sits in the padding box, inside the 1 px rule), so the
 // target stays 44 px (measured 44.4 on a 32.4 px head). Before the closed
 // rule, which wins.
 .card-header-sm .card__header {
@@ -584,7 +531,7 @@
   display: none;
 }
 
-// ── A titled card without body and footer (3.44, usm-x row 17) ─────────────
+// ── A titled card without body and footer (3.44) ─────────────
 // The head draws no rule and no space below it, as the closed head. CSS only
 // (`:has`), so it holds in prerendered HTML. `::ng-deep` keeps the projected
 // footer unscoped; `:host >` keeps nested cards out.
@@ -594,9 +541,9 @@
   border-bottom: 0;
 }
 
-// ── Button in the heading (3.44, usm-x row 24, `clickTarget="heading"`) ────
+// ── Button in the heading (3.44, `clickTarget="heading"`) ────
 // The link card's stretched control as a <button>: it keeps the title's look,
-// its ::after (from .card__link) covers the card, and the card draws the ring.
+// its::after (from.card__link) covers the card, and the card draws the ring.
 .card__link--button {
   margin: 0;
   padding: 0;
@@ -607,9 +554,9 @@
   cursor: pointer;
 }
 
-// ── One-line title (3.44, usm-x row 24, `truncateTitle`) ───────────────────
+// ── One-line title (3.44, `truncateTitle`) ───────────────────
 // The heading and the link, button or toggle inside it end in an ellipsis;
-// neither is positioned, so their overflow never clips the stretched ::after.
+// neither is positioned, so their overflow never clips the stretched::after.
 // The badge beside the title never shrinks.
 .card-truncate-title .card__title {
   min-width: 0;
@@ -630,9 +577,9 @@
   flex-shrink: 0;
 }
 
-// ── Large text on a phone (3.60.1, request 084, WCAG 1.4.4) ────────────────
+// ── Large text on a phone (3.60.1, WCAG 1.4.4) ────────────────
 @media (max-width: 480.98px) {
-  // D-10 (life-os G-WP6, for the card's own title): at large text a word wider
+  // D-10 (for the card's own title): at large text a word wider
   // than its column breaks instead of leaving the card or covering the
   // chevron. At a 16 px root the limit is 100vw, so nothing changes there;
   // 3rem is the floor: a column squeezed by an action never gets one letter
@@ -649,10 +596,10 @@
   // Without an action its empty slot costs the title no gap. 0 up to a 16 px
   // root (also below it, where `16px - 1rem` is positive), the whole gap at 200 %.
   .card__header-action:empty {
-    margin-inline-start: clamp(-1 * var(--lc-density-gap-md, var(--spacing-4)), (16px - 1rem) * 100, 0px);
+    margin-inline-start: clamp(-1 * var(--lc-gap), (16px - 1rem) * 100, 0px);
   }
 
-  // `truncateTitle` (D-7): the badge left a truncated title 24 px (cosy) or
+  // `truncateTitle`: the badge left a truncated title 24 px (cosy) or
   // nothing (comfortable) at 200 % text. The title asks for six times what the
   // root has grown: 0 px at 100 % (same width, badge in the same place), 96 px
   // at 200 %, and the badge wraps under it when it no longer fits.
@@ -668,14 +615,14 @@
   }
 }
 
-// ── Head that wraps (3.50, request 071, usm-x row 86, `headerActionWrap`) ──
+// ── Head that wraps (3.50, `headerActionWrap`) ──
 // The title column asks for `--lc-card-header-title-min` (12rem) and takes
 // all free room on its line (the large grow factor); when the action doesn't
 // fit beside that, it wraps onto a line of its own and fills it. Wide cards
 // keep one line. CSS only, so it holds in prerendered HTML.
 .card-header-wrap .card__header {
   flex-wrap: wrap;
-  row-gap: var(--spacing-3);
+  row-gap: var(--lc-space-3);
 }
 
 .card-header-wrap .card__header-left {
@@ -688,19 +635,19 @@
   max-width: 100%;
 }
 
-// 3.60 (request 083, finligence datenlandkarte-prove row 1, D-3): action and
+// 3.60: action and
 // chevron wrap as one unit. The action reserves the chevron's room (gap +
 // 20 px icon) in its end margin, and the chevron's negative start margin
 // pulls it into that room: its outer size plus gap is 0, so it always fits on
 // the action's line and never stands alone. Margins are no hit area, so the
-// chevron spot stays part of the toggle's ::after. Wide heads and heads
+// chevron spot stays part of the toggle's::after. Wide heads and heads
 // without an action keep their geometry (the sum is unchanged).
 .card-header-wrap.card-collapsible .card__header-action {
-  margin-inline-end: calc(var(--lc-density-gap-md, var(--spacing-4)) + 20px);
+  margin-inline-end: calc(var(--lc-gap) + 20px);
 }
 
 .card-header-wrap.card-collapsible .card__chevron {
-  margin-inline-start: calc(-1 * (var(--lc-density-gap-md, var(--spacing-4)) + 20px));
+  margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));
 }
 
 // Since 3.65: below 1024 px the toggle's layer over a head of 44 px with a
@@ -712,19 +659,19 @@
   }
 }
 
-// ── Head at enlarged text (3.60.1, request 084, D-14, WCAG 1.4.4) ──────────
+// ── Head at enlarged text (3.60.1, WCAG 1.4.4) ──────────
 // From a 20 px root, at every width: icon, title column, action and chevron
 // wrap inside the head, and the badge wraps under the title. Before, a badge
 // ended up to 188 px past the card and an action lay on the title at 200 %
-// text. Nothing here applies at 100 % text (the switch in _density.scss).
+// text. Nothing here applies at 100 % text (the switch in _typography.scss).
 $gap: var(--_lc-card-head-gap);
 
 @include mix.enlarged-text {
   .card__header {
-    --_lc-card-head-gap: var(--lc-density-gap-md, var(--spacing-4));
+    --_lc-card-head-gap: var(--lc-gap);
 
     flex-wrap: wrap;
-    gap: var(--spacing-3) $gap;
+    gap: var(--lc-space-3) $gap;
   }
 
   // 8rem: about the longest word that never hyphenates (11 letters). The large
@@ -802,7 +749,9 @@ $gap: var(--_lc-card-head-gap);
   // On a phone the gap beside the title stops at 16 px, like the insets.
   @media (max-width: 480.98px) {
     .card__header {
-      --_lc-card-head-gap: min(var(--lc-density-gap-md, var(--spacing-4)), 16px);
+      --_lc-card-head-gap: min(var(--lc-gap), 16px);
     }
   }
 }
+
+@include tones.each('.card__badge');

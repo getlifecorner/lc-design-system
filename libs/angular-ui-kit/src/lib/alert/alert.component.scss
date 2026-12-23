@@ -1,24 +1,32 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/tones';
 
-// Every alert is a size container (3.13.1, G-WL4), so the narrow layout below
+// Every alert is a size container, so the narrow layout below
 // follows the alert's own width, not the viewport. The host is a full-width
 // block, so containment does not change its size in block, flex or grid flow;
 // in a shrink-to-fit box (inline-block, float, `fit-content`, an `auto` grid
 // track) it no longer takes its width from its text.
+//
+// Since 4.0 every alert is a card with a hairline; only the icon's box carries
+// the tone. The public hooks --lc-alert-bg, -border, -fg, -icon and -on-icon are
+// read here and never declared by the kit, so a value on the alert or any
+// ancestor wins. --lc-alert-icon is the ground of the box, --lc-alert-on-icon the
+// icon on it.
 .lc-alert {
   display: block;
   width: 100%;
   container: lc-alert / inline-size;
+  border: 1px solid var(--lc-alert-border, var(--lc-hairline));
   border-radius: var(--lc-radius-card);
-  border-width: 1px;
-  border-style: solid;
+  background-color: var(--lc-alert-bg, var(--lc-surface));
+  color: var(--lc-alert-fg, var(--lc-ink));
   transition: opacity 0.15s ease-in-out;
 
   &--hidden {
     display: none;
   }
 
-  // 3.43 (request 063, usm-x row 7): `role="alertdialog"` focuses the host
+  // `role="alertdialog"` focuses the host
   // (tabindex -1); the kit's 2 px ring shows it.
   &[role='alertdialog'] {
     @include mix.focus-ring;
@@ -28,11 +36,13 @@
 .lc-alert__container {
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-3);
-  padding: var(--lc-density-padding-md, var(--spacing-4));
+  gap: var(--lc-space-3);
+  padding: var(--lc-card-padding);
 }
 
-// Since 4.0 the variant's colour is the ground of a 36 px box around a 20 px
+@include tones.each('.lc-alert', neutral success warning danger info);
+
+// Since 4.0 the tone is the ground of a 36 px box around a 20 px
 // icon, as in the toast. The alert itself is a plain card, so its text and links
 // keep the contrast of a card. Pixels, not rem: the box keeps its size at 200 %
 // text, and the actions below line up with the text at any text size.
@@ -42,7 +52,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-alert-icon, var(--_tone));
   color: var(--lc-alert-on-icon, var(--lc-on-tone));
 }
 
@@ -58,21 +69,26 @@
 }
 
 .lc-alert__title {
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  font-weight: var(--lc-font-weight-semibold);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-normal);
 }
 
 .lc-alert__content {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-normal);
+
+  // One projected paragraph is the message, not a block with space around it.
+  > p:only-child {
+    margin: 0;
+  }
 }
 
 .lc-alert__title + .lc-alert__content {
-  color: var(--lc-alert-fg, var(--color-text-secondary));
+  color: var(--lc-alert-fg, var(--lc-ink-2));
 }
 
-// Stacked actions (3.3, AS-11): the actions take their own row below the
+// Stacked actions: the actions take their own row below the
 // title and message (aligned with the text when the icon shows). Below 576 px
 // of alert width — about a 640 px phone or tablet screen minus the page
 // gutters — one per line at full width, 8 px apart; from there side by side
@@ -96,8 +112,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--spacing-2, 0.5rem);
-    margin-top: var(--spacing-1, 0.25rem);
+    gap: var(--lc-space-2);
+    margin-top: var(--lc-space-1);
 
     > lc-button > .btn {
       width: 100%;
@@ -107,7 +123,7 @@
   &.lc-alert--with-icon .lc-alert__action {
     // the icon's box (36 px at any text size) + the container gap; 3.12: px, not
     // rem, so at 200 % text the actions still line up with the text
-    padding-inline-start: calc(36px + var(--spacing-3, 0.75rem));
+    padding-inline-start: calc(36px + var(--lc-space-3));
   }
 }
 
@@ -135,7 +151,7 @@
   }
 }
 
-// Text link in the action slot (3.12, G-CF8): the one way forward when it is a
+// Text link in the action slot: the one way forward when it is a
 // place, not a command, e.g. the address on a 503 / 429 page. A box of at least
 // 44 × 44 px (WCAG 2.5.8 without the inline exception), the text flush with the
 // body text, link colour, an underline at rest that thickens on hover (as
@@ -150,29 +166,28 @@ $text-link: 'a:where(:not(.btn))';
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  min-width: var(--size-min-touch-width);
-  min-height: var(--size-min-touch-height);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-normal);
-  color: var(--color-link);
+  min-width: var(--lc-touch);
+  min-height: var(--lc-touch);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-mark);
   text-align: start;
   text-decoration-line: underline;
   text-decoration-thickness: max(1px, 0.0625em);
   text-underline-offset: 0.15em;
   overflow-wrap: anywhere;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--lc-radius-badge);
 
   &:hover {
-    color: var(--color-link-hover);
+    color: var(--lc-mark-hover);
     text-decoration-thickness: max(2px, 0.125em);
   }
 
   @include mix.focus-ring;
 }
 
-// The alert is a size container once it holds such a link (3.12; since 3.13.1
-// every alert is one, the declaration stays).
+// The alert is a size container; every alert is one, the declaration stays.
 .lc-alert:has(> .lc-alert__container > .lc-alert__action > #{$text-link}) {
   container: lc-alert / inline-size;
 }
@@ -197,17 +212,17 @@ $text-link: 'a:where(:not(.btn))';
       order: 1;
       flex: 1 1 100%;
       max-width: none;
-      margin-top: var(--spacing-1);
+      margin-top: var(--lc-space-1);
     }
   }
 
   .lc-alert--with-icon:not(.lc-alert--actions-stacked) .lc-alert__action:has(> #{$text-link}) {
     // the icon's box (36 px at any text size) + the container gap
-    padding-inline-start: calc(36px + var(--spacing-3));
+    padding-inline-start: calc(36px + var(--lc-space-3));
   }
 }
 
-// Inline button actions (3.35, 054-n1): from 16rem to 30rem inside the border
+// Inline button actions: from 16rem to 30rem inside the border
 // (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button beside
 // the text and the × left the message about 70 px, one word per line. As the
 // link above, the action drops to its own row below the text, lined up with
@@ -230,7 +245,7 @@ $text-link: 'a:where(:not(.btn))';
       flex: 1 1 100%;
       align-self: auto;
       min-width: 0;
-      margin-top: var(--spacing-1);
+      margin-top: var(--lc-space-1);
     }
   }
 
@@ -238,7 +253,7 @@ $text-link: 'a:where(:not(.btn))';
     .lc-alert__container:not(:has(> .lc-alert__action > #{$text-link}))
     > .lc-alert__action {
     // the icon's box (36 px at any text size) + the container gap
-    padding-inline-start: calc(36px + var(--spacing-3));
+    padding-inline-start: calc(36px + var(--lc-space-3));
   }
 }
 
@@ -246,23 +261,23 @@ $text-link: 'a:where(:not(.btn))';
   flex-shrink: 0;
   background: transparent;
   border: none;
-  // The glyph takes the variant's text colour (3.34): the UA `buttontext`
+  // The glyph takes the alert's text colour: the UA `buttontext`
   // black was 1.15–1.39:1 on the dark tints (WCAG 1.4.11).
   color: inherit;
   cursor: pointer;
-  padding: var(--spacing-1);
-  margin: calc(var(--spacing-1) * -1);
-  border-radius: var(--border-radius-sm);
+  padding: var(--lc-space-1);
+  margin: calc(var(--lc-space-1) * -1);
+  border-radius: var(--lc-radius-badge);
   transition: background-color 0.15s ease-in-out;
   display: flex;
   align-items: center;
   justify-content: center;
-  // The 44 × 44 hit area below is centred on the 28 px box (3.34).
+  // The 44 × 44 hit area below is centred on the 28 px box.
   position: relative;
 
-  // A transparent 44 × 44 px hit area (3.34): the box, its margin and its
+  // A transparent 44 × 44 px hit area: the box, its margin and its
   // paint stay as they are, so the alert's look and height don't change. CSS
-  // px, not `--size-min-touch-height`: that token is 88 px at 200 % text and
+  // px, not `--lc-touch`: that token is 88 px at 200 % text and
   // would cover the action beside the ×.
   &::before {
     content: '';
@@ -271,7 +286,7 @@ $text-link: 'a:where(:not(.btn))';
   }
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   @include mix.focus-ring;
@@ -280,10 +295,10 @@ $text-link: 'a:where(:not(.btn))';
 // The × stands level with the middle of the icon's box: a 20 px glyph plus its
 // padding, centred on 36 px.
 .lc-alert--with-icon > .lc-alert__container > .lc-alert__close {
-  margin-block-start: calc(8px - var(--spacing-1));
+  margin-block-start: calc(8px - var(--lc-space-1));
 }
 
-// ── Narrow layout (3.13.1, G-WL4): below 16rem inside the border ───────────
+// ── Narrow layout: below 16rem inside the border ───────────
 // Alerts under 258 px at 100 % text and 514 px at 200 % (rem follows the root
 // text size; the query measures the content box, 2 px inside the border).
 // As `lc-next-step-card` TD-1 and AS-32: the body dissolves, so icon and title
@@ -292,15 +307,15 @@ $text-link: 'a:where(:not(.btn))';
 // actions take full-width rows below (`order: 1`, the 3.3 mechanism; DOM and
 // focus order are unchanged), and the padding drops one density step.
 // Word breaking stays inside this query: in the wide layout `hyphens` and
-// `break-word` would re-break existing alerts (measured in request 018).
+// `break-word` would re-break existing alerts.
 // This block comes after `.lc-alert__close`, so the × margin and the link's
 // min-width cap win by source order.
 @container lc-alert (width < 16rem) {
   .lc-alert__container {
     flex-wrap: wrap;
-    column-gap: var(--spacing-3);
-    row-gap: var(--spacing-1);
-    padding: var(--lc-density-padding-sm, var(--spacing-3));
+    column-gap: var(--lc-space-3);
+    row-gap: var(--lc-space-1);
+    padding: var(--lc-card-padding-sm);
   }
 
   .lc-alert__body {
@@ -346,37 +361,18 @@ $text-link: 'a:where(:not(.btn))';
     min-width: 0;
     max-width: none;
     align-self: auto;
-    margin-top: var(--spacing-3);
+    margin-top: var(--lc-space-3);
     padding-inline-start: 0;
     --lc-btn-overflow-wrap: anywhere;
   }
 
   // 2.75rem is 88 px at 200 % text, wider than the narrowest line.
   .lc-alert__action > #{$text-link} {
-    min-width: min(var(--size-min-touch-width), 100%);
+    min-width: min(var(--lc-touch), 100%);
   }
 
   .lc-alert__close {
     margin-inline-start: auto;
-  }
-}
-
-// Since 4.0 every variant is a card with a hairline; only the icon's box carries
-// the colour. The public hooks --lc-alert-bg, -border, -fg, -icon and -on-icon
-// are read here and never declared by the kit, so a value on the alert or any
-// ancestor wins. --lc-alert-icon is the ground of the box, --lc-alert-on-icon
-// the icon on it.
-$alert-variants: success, error, warning, info;
-
-@each $variant in $alert-variants {
-  .lc-alert--#{$variant} {
-    background-color: var(--lc-alert-bg, var(--color-surface));
-    border-color: var(--lc-alert-border, var(--color-border));
-    color: var(--lc-alert-fg, var(--color-text-primary));
-
-    .lc-alert__icon {
-      background-color: var(--lc-alert-icon, var(--color-#{$variant}));
-    }
   }
 }
 
@@ -396,20 +392,15 @@ $alert-variants: success, error, warning, info;
   }
 }
 
-// 3.62: `surface="solid"` for an alert that floats over scrolling content. It
+// `surface="solid"` for an alert that floats over scrolling content. It
 // stands on the opaque floating-bar surface; a --lc-alert-bg is a one-colour
 // image over it, so nothing of the page shows through even where that colour is
 // translucent. The shadow is the floating bar's (hook --lc-alert-shadow, read
-// only here). (0,2,0) beats the variant rule.
+// only here).
 .lc-alert--solid {
-  box-shadow: var(--lc-alert-shadow, var(--shadow-floating-bar));
-}
-
-@each $variant in $alert-variants {
-  .lc-alert--solid.lc-alert--#{$variant} {
-    background-color: var(--color-floating-bar-surface, var(--color-surface));
-    background-image: linear-gradient(var(--lc-alert-bg, transparent), var(--lc-alert-bg, transparent));
-  }
+  background-color: var(--lc-surface);
+  background-image: linear-gradient(var(--lc-alert-bg, transparent), var(--lc-alert-bg, transparent));
+  box-shadow: var(--lc-alert-shadow, var(--lc-shadow-float));
 }
 
 // Forced colours: Canvas with the system-colour border, no image.

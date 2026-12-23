@@ -5,7 +5,7 @@ import { ButtonComponent } from '../button/button.component';
 import { TooltipDirective } from './tooltip.directive';
 
 /**
- * 3.33 (request 052, 051-n1, AC-28): on a host with several controls the
+ * on a host with several controls the
  * control that has focus is described, and `aria-describedby` moves with the
  * focus while the tooltip stays shown. Single-control hosts and `lc-button`
  * keep their 3.32 behaviour (tooltip.focus.spec.ts).
@@ -28,7 +28,7 @@ import { TooltipDirective } from './tooltip.directive';
 })
 class Host {}
 
-describe('lcTooltip — a host with two controls (3.33, 051-n1)', () => {
+describe('lcTooltip — a host with two controls', () => {
   let fixture: ComponentFixture<Host>;
   const byId = (id: string) => document.getElementById(id) as HTMLElement;
   const directiveOf = (id: string): TooltipDirective => fixture.debugElement.query(By.css(`#${id}`)).injector.get(TooltipDirective);

@@ -133,7 +133,7 @@ export const LocalesAndCurrencies: Story = {
   render: () => ({
     props: { locales: LOCALES, currencies: CURRENCIES, amounts: AMOUNTS },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 24px; font-size: 14px; color: var(--color-text-primary);">
+      <div style="display: flex; flex-direction: column; gap: 24px; font-size: 14px; color: var(--lc-ink);">
         @for (locale of locales; track locale) {
           <div style="overflow-x: auto;" tabindex="0" role="region" [attr.aria-label]="'Amounts in ' + locale">
             <table style="border-collapse: collapse;" [attr.lang]="locale">
@@ -172,7 +172,7 @@ export const SignDisplay: Story = {
   render: () => ({
     props: { modes: SIGN_MODES, amounts: [-4217, 0, 4217] },
     template: `
-      <table lang="de" style="border-collapse: collapse; font-size: 14px; color: var(--color-text-primary);">
+      <table lang="de" style="border-collapse: collapse; font-size: 14px; color: var(--lc-ink);">
         <tbody>
           @for (mode of modes; track mode) {
             <tr>
@@ -200,7 +200,7 @@ export const TabularFigures: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 16px; color: var(--color-text-primary);">
+      <div lang="de" style="display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 16px; color: var(--lc-ink);">
         <lc-money [amountMinor]="111111" currency="EUR" locale="de-DE" />
         <lc-money [amountMinor]="888888" currency="EUR" locale="de-DE" />
         <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" />
@@ -221,11 +221,11 @@ export const InTextAndRtl: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 328px; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">
+      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 328px; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">
         <p lang="de" style="margin: 0;">
           Der Stand der Baustellenkasse liegt heute bei <lc-money [amountMinor]="-4217" currency="EUR" locale="de-DE" />, nach der Zahlung der Substratrechnung über <lc-money [amountMinor]="123456" currency="EUR" locale="de-DE" />.
         </p>
-        <p lang="en" style="margin: 0; color: var(--color-text-secondary); font-size: 14px;">
+        <p lang="en" style="margin: 0; color: var(--lc-ink-2); font-size: 14px;">
           The petty cash today is at <lc-money [amountMinor]="-4217" currency="EUR" locale="en-GB" /> after the substrate invoice of <lc-money [amountMinor]="123456" currency="EUR" locale="en-GB" />.
         </p>
         <p dir="rtl" lang="he" style="margin: 0;">
@@ -248,7 +248,7 @@ export const Range: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">
         <p lang="en" style="margin: 0;"><code>en-US</code> <lc-money [amountMinor]="999" [rangeToMinor]="1299" currency="EUR" locale="en-US" /></p>
         <p lang="de" style="margin: 0;"><code>de-DE</code> <lc-money [amountMinor]="999" [rangeToMinor]="1299" currency="EUR" locale="de-DE" /></p>
         <p lang="fr" style="margin: 0;"><code>fr-FR</code> <lc-money [amountMinor]="999" [rangeToMinor]="1299" currency="EUR" locale="fr-FR" /></p>
@@ -350,12 +350,12 @@ export const WholeUnitsDe: Story = {
   render: () => ({
     props: { rows: WHOLE_ROWS },
     template: `
-      <table lang="de" style="border-collapse: collapse; font-size: 14px; color: var(--color-text-primary);">
+      <table lang="de" style="border-collapse: collapse; font-size: 14px; color: var(--lc-ink);">
         <thead>
           <tr>
-            <th scope="col" style="text-align: start; padding: 4px 12px 4px 0; color: var(--color-text-secondary); font-weight: 500;">Betrag</th>
-            <th scope="col" style="text-align: end; padding: 4px 12px; color: var(--color-text-secondary); font-weight: 500;">minor</th>
-            <th scope="col" style="text-align: end; padding: 4px 0 4px 12px; color: var(--color-text-secondary); font-weight: 500;">whole</th>
+            <th scope="col" style="text-align: start; padding: 4px 12px 4px 0; color: var(--lc-ink-2); font-weight: 500;">Betrag</th>
+            <th scope="col" style="text-align: end; padding: 4px 12px; color: var(--lc-ink-2); font-weight: 500;">minor</th>
+            <th scope="col" style="text-align: end; padding: 4px 0 4px 12px; color: var(--lc-ink-2); font-weight: 500;">whole</th>
           </tr>
         </thead>
         <tbody>

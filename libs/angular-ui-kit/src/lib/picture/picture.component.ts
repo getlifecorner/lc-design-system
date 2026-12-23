@@ -70,7 +70,7 @@ function toIntrinsicPx(value: number | string): number | undefined {
  * - No border, radius or shadow of its own. The image is at most as wide as
  *   its container and keeps its ratio (`height: auto`).
  * - CSS hooks (read at the `<img>`): `--lc-picture-radius` (0px), e.g.
- *   `calc(var(--border-radius-xl) - 1px)` in an outlined `xl` card, and
+ * `calc(var(--lc-radius-card) - 1px)` in an outlined `xl` card, and
  *   `--lc-picture-min-width` (0px; `100%` fills a container wider than
  *   `width`, as `lc-device-frame` does).
  *

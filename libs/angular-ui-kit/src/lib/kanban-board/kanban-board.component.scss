@@ -6,7 +6,8 @@
 .lc-kanban {
   display: flex;
   gap: 16px;
-  padding: 8px;
+  // Since 4.0 the columns line up with the page: no inset at the sides.
+  padding-block: 8px;
   min-height: 200px;
 }
 
@@ -16,20 +17,20 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface-2);
-  border-radius: 8px;
+  background: var(--lc-field);
+  border-radius: var(--lc-radius-control);
   padding: 8px;
   transition: background 0.15s, box-shadow 0.15s;
 
   &--drop-target {
-    background: var(--color-primary-50);
-    box-shadow: inset 0 0 0 2px var(--color-primary-300);
+    background: var(--lc-selected);
+    box-shadow: inset 0 0 0 2px var(--lc-mark);
   }
 
   // The subtle error wash (request 043, F-27): the column title reads 6.58:1
-  // in light (--color-error-50, #f7a1a1, gave 3.80); dark is the same colour.
+  // in light (--lc-tone-danger-soft, #f7a1a1, gave 3.80); dark is the same colour.
   &--over-limit {
-    background: var(--color-error-subtle);
+    background: var(--lc-tone-danger-soft);
   }
 
 }
@@ -39,9 +40,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 4px 8px;
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 
 }
 
@@ -57,20 +58,20 @@
 }
 
 .lc-kanban__column-count {
-  font-size: 0.6875rem;
-  background: var(--color-surface-hover);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-2xs);
+  background: var(--lc-hover);
+  color: var(--lc-ink-2);
   padding: 1px 6px;
-  border-radius: 10px;
+  border-radius: var(--lc-radius-full);
   font-weight: 500;
 }
 
 .lc-kanban__column-limit {
-  font-size: 0.6875rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-2xs);
+  color: var(--lc-ink-3);
 
   &--over {
-    color: var(--color-on-error-subtle);
+    color: var(--lc-tone-danger);
     font-weight: 700;
   }
 }
@@ -84,25 +85,21 @@
 }
 
 .lc-kanban__card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-badge);
   padding: 10px;
   cursor: grab;
-  transition: box-shadow 0.15s, opacity 0.15s;
-
-  &:hover {
-    box-shadow: var(--elevation-1);
-  }
+  transition: opacity 0.15s;
 
   // A 2 px ring (request 042): the 20 % halo measured 1.28:1 and vanished in
   // forced colours. The border change stays. Inset (review r1): an outside ring
   // sat on the column tint (2.19:1 on an over-limit column, light); inside it
   // always sits on the card surface (4.36:1 light, 9.12:1 dark).
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
-    border-color: var(--color-primary-500);
+    border-color: var(--lc-mark);
   }
 
   &--dragging {
@@ -126,16 +123,16 @@
 }
 
 .lc-kanban__card-title {
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 
 }
 
 .lc-kanban__card-desc {
   margin: 4px 0 0;
-  font-size: 0.75rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -160,20 +157,20 @@
 .lc-kanban__card-label {
   display: inline-block;
   padding: 1px 8px;
-  border-radius: var(--border-radius-full);
-  font-size: 0.625rem;
+  border-radius: var(--lc-radius-full);
+  font-size: var(--lc-font-size-2xs);
   font-weight: 600;
   // The label color (from data) drives a translucent tint + readable ink,
   // so any arbitrary label color stays legible on the dark card surface.
-  --label-color: var(--color-primary-500);
+  --label-color: var(--lc-mark);
   background: color-mix(in srgb, var(--label-color) 20%, transparent);
   border: 1px solid color-mix(in srgb, var(--label-color) 45%, transparent);
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
 }
 
 .lc-kanban__card-assignee {
-  font-size: 0.6875rem;
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-2xs);
+  color: var(--lc-ink-3);
   font-weight: 500;
 }
 
@@ -182,10 +179,10 @@
   align-items: center;
   justify-content: center;
   min-height: 60px;
-  border: 2px dashed var(--color-border);
-  border-radius: 6px;
-  font-size: 0.75rem;
-  color: var(--color-text-tertiary);
+  border: 2px dashed var(--lc-hairline);
+  border-radius: var(--lc-radius-badge);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
 }
 
 // Forced colours: the ring is Highlight (request 042).

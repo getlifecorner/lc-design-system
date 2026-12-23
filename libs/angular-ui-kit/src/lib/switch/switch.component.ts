@@ -1,33 +1,39 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  ElementRef,
   computed,
-  forwardRef,
   input,
-  linkedSignal,
+  model,
   output,
-  signal,
+  viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormCheckboxControl } from '@angular/forms/signals';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 let nextUniqueId = 0;
+
+/** Tone of a switch that is on. */
+export type SwitchTone = Exclude<Tone, 'pending'>;
 
 /**
  * Switch component for boolean toggle functionality.
  *
  * Features:
- * - Color variants (primary, secondary, success, warning, danger)
+ * - A tone for the switch that is on (`tone`)
  * - Size options (sm, md, lg)
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
  * - Help text below the label, linked by `aria-describedby` (`helpText`, since 3.16)
  * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
  * - Rows with a label or help text are at least 44 px high
- *   (`--lc-switch-min-height`, default `var(--size-min-touch-height)`; `0`
+ *   (`--lc-switch-min-height`, default `var(--lc-touch)`; `0`
  *   restores the 3.15 rows of 21/24/28 px)
  * - Keyboard toggle support
  * - Disabled and required states
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormCheckboxControl`)
  *
  * @example
  * ```html
@@ -37,23 +43,18 @@ let nextUniqueId = 0;
 @Component({
   selector: 'lc-switch',
   standalone: true,
-  imports: [],
+  imports: [FieldErrorComponent],
   templateUrl: './switch.component.html',
   styleUrl: './switch.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => SwitchComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class SwitchComponent implements ControlValueAccessor {
+export class SwitchComponent implements FormCheckboxControl {
   /**
-   * Visual variant of the switch
+   * Tone of the track while the switch is on.
+   * @default 'primary'
    */
-  readonly variant = input<'primary' | 'secondary' | 'success' | 'warning' | 'danger'>('primary');
+  readonly tone = input<SwitchTone>('primary');
 
   /**
    * Size of the switch
@@ -61,9 +62,41 @@ export class SwitchComponent implements ControlValueAccessor {
   readonly size = input<'sm' | 'md' | 'lg'>('md');
 
   /**
-   * Whether the switch is checked (template-driven usage; forms write via `writeValue`)
+   * Whether the switch is on, two-way (since 4.0): `[(checked)]="notify"`. Emits
+   * `checkedChange` when the user toggles it; a value written by the page or a
+   * form does not emit.
+   * @default false
    */
-  readonly checked = input<boolean>(false);
+  readonly checked = model<boolean>(false);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the switch once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Whether the switch is disabled
@@ -117,46 +150,42 @@ export class SwitchComponent implements ControlValueAccessor {
    */
   readonly describedBy = input<string>('');
 
-  /**
-   * Emitted when checked state changes
-   */
-  readonly checkedChange = output<boolean>();
-
   /** Per-instance id so the visible `<label for>` points at this switch. */
   readonly switchId = `lc-switch-${nextUniqueId++}`;
 
   /** id of the rendered help text (only while `helpText` is set). */
   readonly helpTextId = computed(() => (this.helpText() ? `${this.switchId}-help` : null));
 
-  /** `aria-describedby` of the switch: the help id, then `describedBy` (null when both are empty). */
-  readonly describedByIds = computed(() => [this.helpTextId(), this.describedBy().trim()].filter(Boolean).join(' ') || null);
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  protected readonly errorId = `${this.switchId}-error`;
 
-  /**
-   * Effective checked state: follows the `checked` input, overridden by
-   * form writes (`writeValue`) and user toggles.
-   */
-  readonly checkedState = linkedSignal(() => this.checked());
+  /** `aria-describedby` of the switch: the help id, then `describedBy`, then the form's error (null when all are empty). */
+  readonly describedByIds = computed(
+    () =>
+      [this.helpTextId(), this.describedBy().trim(), this.formError().message ? this.errorId : null]
+        .filter(Boolean)
+        .join(' ') || null,
+  );
 
-  // Internal disabled state (for ControlValueAccessor)
-  private readonly formDisabled = signal<boolean>(false);
-
-  /**
-   * Computed disabled state from both input and form control
-   */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  private readonly button = viewChild<ElementRef<HTMLButtonElement>>('button');
 
   /**
    * Computed classes for the switch element
    */
   readonly switchClasses = computed(() => {
-    const classes = ['lc-switch', `lc-switch--${this.variant()}`, `lc-switch--${this.size()}`];
+    const classes = ['lc-switch', `lc-switch--${this.tone()}`, `lc-switch--${this.size()}`];
 
-    if (this.checkedState()) {
+    if (this.checked()) {
       classes.push('lc-switch--checked');
     }
 
-    if (this.isDisabled()) {
+    if (this.disabled()) {
       classes.push('lc-switch--disabled');
+    }
+
+    if (this.formError().shown) {
+      classes.push('lc-switch--error');
     }
 
     if (this.loading()) {
@@ -166,24 +195,16 @@ export class SwitchComponent implements ControlValueAccessor {
     return classes.join(' ');
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (value: boolean) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
   /**
    * Toggle the switch state
    */
   toggle(): void {
-    if (this.isDisabled() || this.loading()) {
+    if (this.disabled() || this.loading()) {
       return;
     }
 
-    const next = !this.checkedState();
-    this.checkedState.set(next);
-    this.onChange(next);
-    this.onTouched();
-    this.checkedChange.emit(next);
+    this.checked.set(!this.checked());
+    this.touch.emit();
   }
 
   /**
@@ -193,20 +214,16 @@ export class SwitchComponent implements ControlValueAccessor {
     this.toggle();
   }
 
-  // ControlValueAccessor implementation
-  writeValue(value: boolean | null | undefined): void {
-    this.checkedState.set(!!value);
+  onBlur(): void {
+    this.touch.emit();
   }
 
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus to the switch (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.button()?.nativeElement.focus(options);
   }
 }

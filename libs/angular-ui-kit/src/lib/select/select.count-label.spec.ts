@@ -30,30 +30,30 @@ describe('SelectComponent selectedCountLabel (3.53, AC-1, AC-3)', () => {
 
   it('defaults to exactly "N selected" (unchanged output)', () => {
     expect(component.selectedCountLabel()).toBe('{n} selected');
-    component.writeValue(['1', '2']);
+    component.value.set(['1', '2']);
     fixture.detectChanges();
     expect(valueText()).toBe('2 selected');
-    component.writeValue(['1', '2', '3']);
+    component.value.set(['1', '2', '3']);
     fixture.detectChanges();
     expect(valueText()).toBe('3 selected');
   });
 
   it('keeps the label for one value and the placeholder for none', () => {
     setInput('selectedCountLabel', '{n} ausgewählt');
-    component.writeValue(['2']);
+    component.value.set(['2']);
     fixture.detectChanges();
     expect(valueText()).toBe('Option 2');
-    component.writeValue([]);
+    component.value.set([]);
     fixture.detectChanges();
     expect(valueText()).toBe('Choose');
-    component.writeValue(null);
+    component.value.set(null);
     fixture.detectChanges();
     expect(valueText()).toBe('Choose');
   });
 
   it('renders the German text with the count where the string puts it', () => {
     setInput('selectedCountLabel', '{n} ausgewählt');
-    component.writeValue(['1', '3']);
+    component.value.set(['1', '3']);
     fixture.detectChanges();
     expect(valueText()).toBe('2 ausgewählt');
     setInput('selectedCountLabel', 'Auswahl: {n} von 3 ({n})');
@@ -62,14 +62,14 @@ describe('SelectComponent selectedCountLabel (3.53, AC-1, AC-3)', () => {
 
   it('shows a string without {n} as is', () => {
     setInput('selectedCountLabel', 'Mehrere');
-    component.writeValue(['1', '2']);
+    component.value.set(['1', '2']);
     fixture.detectChanges();
     expect(valueText()).toBe('Mehrere');
   });
 
   it('keeps the count text in the trigger accessible text (no aria-hidden)', () => {
     setInput('selectedCountLabel', '{n} ausgewählt');
-    component.writeValue(['1', '2']);
+    component.value.set(['1', '2']);
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
     const value = trigger.querySelector('.lc-select__value') as HTMLElement;
@@ -82,7 +82,7 @@ describe('SelectComponent selectedCountLabel (3.53, AC-1, AC-3)', () => {
   it('leaves single selects alone', () => {
     setInput('multiple', false);
     setInput('selectedCountLabel', '{n} ausgewählt');
-    component.writeValue('3');
+    component.value.set('3');
     fixture.detectChanges();
     expect(valueText()).toBe('Option 3');
   });

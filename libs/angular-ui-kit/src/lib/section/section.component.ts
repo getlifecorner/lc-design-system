@@ -1,7 +1,8 @@
 import { Component, input, computed, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 
 export type SectionSpacing = 'none' | 'sm' | 'md' | 'lg' | 'xl';
-export type SectionBackground = 'none' | 'gray' | 'primary' | 'secondary';
+/** Background preset: none, the sunken page tone, or the selected tint (4.0 roles). */
+export type SectionBackground = 'none' | 'sunken' | 'selected';
 
 @Component({
   selector: 'lc-section',
@@ -16,21 +17,38 @@ export type SectionBackground = 'none' | 'gray' | 'primary' | 'secondary';
  *
  * Features:
  * - Configurable vertical spacing (none, sm, md, lg, xl)
- * - Background color options (none, gray, primary, secondary)
+ * - Background presets (none, sunken, selected): roles, so both themes follow
  * - Independent horizontal and vertical padding control
- * - Density-aware: paddings come from `--lc-density-padding-*`, so a single
- *   `data-density` on an ancestor rescales every section on the page.
+ * - Density-aware: paddings come from `--lc-card-padding-*`, so a single
+ *   `data-lc-density` on an ancestor rescales every section on the page.
  * - No Tailwind dependency — styling lives in the component's own SCSS.
  *
  * @example
  * ```html
- * <lc-section spacing="lg" background="gray">Content</lc-section>
+ * <lc-section spacing="lg" background="sunken">Content</lc-section>
  * ```
  */
 export class SectionComponent {
+  /**
+   * Vertical padding: `none`, `sm`, `md`, `lg`, `xl` (`--lc-card-padding-*`).
+   * @default 'md'
+   */
   spacing = input<SectionSpacing>('md');
+  /**
+   * Background: `none` (transparent), `sunken` (`--lc-sunken`) or `selected`
+   * (the selected tint, `--lc-selected`).
+   * @default 'none'
+   */
   background = input<SectionBackground>('none');
+  /**
+   * Removes the horizontal padding.
+   * @default false
+   */
   noPaddingX = input<boolean>(false);
+  /**
+   * Removes the vertical padding.
+   * @default false
+   */
   noPaddingY = input<boolean>(false);
 
   @HostBinding('class')

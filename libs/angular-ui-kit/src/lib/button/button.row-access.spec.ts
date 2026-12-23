@@ -30,7 +30,7 @@ class HostComponent {
   readonly shortcuts = signal('');
 }
 
-/** Request 064: row shape (usm-x row 27, AC-22), access keys (row 29, AC-24), outline ground (row 26, AC-21). */
+/** Request 064: row shape, access keys (row 29, AC-24), outline ground (row 26, AC-21). */
 describe('lc-button shape, access keys and outline ground (3.44)', () => {
   function render(init: Partial<{ variant: ButtonVariant; shape: ButtonShape; accessKey: string; shortcuts: string }> = {}) {
     const fixture = TestBed.createComponent(HostComponent);
@@ -92,21 +92,21 @@ describe('lc-button shape, access keys and outline ground (3.44)', () => {
           'display: flex;',
           'width: 100%;',
           'min-height: var(--lc-button-row-min-height, 44px);',
-          'padding: var(--lc-button-row-padding, var(--spacing-2) var(--spacing-3));',
+          'padding: var(--lc-button-row-padding, var(--lc-space-2) var(--lc-space-3));',
           'justify-content: flex-start;',
           'text-align: start;',
           'font: inherit;',
           'color: inherit;',
           'background-color: transparent;',
           'border-width: 0;',
-          'border-radius: var(--border-radius-sm);',
+          'border-radius: var(--lc-radius-badge);',
         ].join(' '),
       );
     });
 
     it('draws the focus ring inset (2 px at -2 px)', () => {
       expect(rule('.btn.btn-row:focus-visible')).toBe('outline-offset: -2px;');
-      expect(rule('.btn:focus-visible')).toMatch(/outline: 2px solid var\(--color-primary-500\)/);
+      expect(rule('.btn:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\)/);
     });
 
     it('suppresses every variant hover/active fill at (0,4,0), after them', () => {
@@ -130,7 +130,7 @@ describe('lc-button shape, access keys and outline ground (3.44)', () => {
     it('has no literal colour in the outline rule: the hook over --color-primary-wash', () => {
       const start = css.indexOf('\n.btn-outline {');
       const outline = css.slice(start, css.indexOf('}', start));
-      expect(outline).toContain('background-color: var(--lc-button-outline-bg, var(--color-primary-wash));');
+      expect(outline).toContain('background-color: var(--lc-button-outline-bg, transparent);');
       expect(outline).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     });
   });

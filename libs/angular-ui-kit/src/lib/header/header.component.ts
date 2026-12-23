@@ -32,7 +32,7 @@ import { AvatarColor, AvatarComponent, AvatarFallback, avatarInitials } from '@l
 import { MenuComponent } from '@lifecorner/angular-ui-kit/menu';
 import type { MenuItem } from '@lifecorner/angular-ui-kit/menu';
 import { ThemeService } from '@lifecorner/angular-ui-kit/theme';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { containsWords, labelWords, nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { toIntrinsicSize } from '@lifecorner/angular-ui-kit/internal/image';
 
@@ -50,9 +50,9 @@ export interface HeaderNavItem {
 export type HeaderTitleTag = 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div';
 
 /**
- * Surface of the header: `default` is the bar on `--color-surface` with a
+ * Surface of the header: `default` is the bar on `--lc-surface` with a
  * bottom border; `transparent` has no background and no border, for a header
- * that sits on the page ("Weite").
+ * that sits on the page.
  */
 export type HeaderVariant = 'default' | 'transparent';
 
@@ -73,13 +73,13 @@ export type HeaderContextPlacement = 'inline' | 'below';
 /**
  * State of the header's context (since 3.36, `contextBadge`): an `lc-badge`
  * (`sm`, rounded) inside the context button after `contextName`, e.g. `{ label:
- * 'Freigegeben', variant: 'success' }`. Keep the label to one or two words.
+ * 'Freigegeben', tone: 'success' }`. Keep the label to one or two words.
  */
 export interface HeaderContextBadge {
   /** Visible badge text; it ends the button's accessible name. */
   label: string;
-  /** Badge variant, as `lc-badge`. @default 'default' */
-  variant?: BadgeVariant;
+  /** Tone of the badge. @default 'neutral' */
+  tone?: BadgeTone;
 }
 
 /**
@@ -127,19 +127,17 @@ export interface HeaderContextBadge {
  *   compact); the header padding stays. At 320 px or 200 % text the end group
  *   still takes a second row. From 480 px nothing changes.
  * - Nav spacing hooks (since 3.56): `--lc-header-nav-gap` (default
- *   `var(--spacing-1)`, 4 px) between the nav links and
- *   `--lc-header-nav-link-padding-x` (default `var(--spacing-3)`, 12 px) inside
+ *   `var(--lc-space-1)`, 4 px) between the nav links and
+ *   `--lc-header-nav-link-padding-x` (default `var(--lc-space-3)`, 12 px) inside
  *   each, set on `lc-header` or an ancestor. With
- *   `--lc-header-nav-link-padding-x: var(--spacing-2)` a German row (logo xs,
+ *   `--lc-header-nav-link-padding-x: var(--lc-space-2)` a German row (logo xs,
  *   five links, "English" and "Frühzugang anfragen" lg) needs 955 instead of 995
  *   px of 960 at 1024 px (comfortable) and stays one 57 px row. Every link
  *   keeps at least 44 × 44 px; below 1024 px the nav row's offset follows the
  *   padding, so the first label still lines up with the brand.
- * - On a dark band (since 3.56): use `theme="dark"` (the header re-declares the
- *   dark palette, so ghost links read 12.53:1) or, on a band colour set through
- *   `--lc-header-bg`, `a[lcButton] variant="inverse-ghost"`: white text without
- *   fill or border, the inverse focus ring.
- * App shell ("Weite", since 3.3):
+ * - On a dark ground: `theme="dark"`, or the class `lc-band` for a band in the
+ *   brand colour; links and buttons in it take the band's colours.
+ * App shell (since 3.3):
  * - `variant="transparent"`: no background and no border, the header sits on
  *   the page (pair it with `[sticky]="false"`, a header without a surface
  *   cannot stay over scrolling text).
@@ -262,6 +260,10 @@ export interface HeaderContextBadge {
   },
 })
 export class HeaderComponent {
+  /**
+   * Colour theme of the bar: `dark` on a dark ground, `light` on a light one, `auto` as the page or the frame.
+   * @default 'auto'
+   */
   readonly theme = input<'light' | 'dark' | 'auto'>('auto');
   /**
    * Shows the full lockup instead of the emblem: any non-empty value, e.g.
@@ -276,15 +278,29 @@ export class HeaderComponent {
    * it shows the full lockup. (It used to additionally require `logo` or
    * `title`, so `showLogo` alone rendered an empty 0px-wide brand area with no
    * error — an app could end up with no branding at all and no clue why.)
+   *
+   * @default true
    */
   readonly showLogo = input(true);
-  /** Custom URL for the full brand logo (forwarded to inner `<lc-logo>`). */
+  /**
+   * Custom URL for the full brand logo (forwarded to inner `<lc-logo>`).
+   * @default ''
+   */
   readonly logoSrc = input('');
-  /** Custom URL for the emblem-only brand logo. */
+  /**
+   * Custom URL for the emblem-only brand logo.
+   * @default ''
+   */
   readonly logoEmblemSrc = input('');
-  /** Optional dark-theme URL for the full brand logo. */
+  /**
+   * Optional dark-theme URL for the full brand logo.
+   * @default ''
+   */
   readonly logoDarkSrc = input('');
-  /** Optional dark-theme URL for the emblem-only brand logo. */
+  /**
+   * Optional dark-theme URL for the emblem-only brand logo.
+   * @default ''
+   */
   readonly logoDarkEmblemSrc = input('');
   /**
    * Intrinsic width in px of your `logoSrc` file (and `logoDarkSrc`), forwarded
@@ -325,7 +341,10 @@ export class HeaderComponent {
   readonly logoEmblemSrcHeight = input<number | undefined, number | string | null | undefined>(undefined, {
     transform: toIntrinsicSize,
   });
-  /** Alt text for the brand logo (forwarded to inner `<lc-logo>`). */
+  /**
+   * Alt text for the brand logo (forwarded to inner `<lc-logo>`).
+   * @default ''
+   */
   readonly logoAlt = input('');
   /**
    * While `title` is shown, the logo's `alt` is empty, so the brand is read
@@ -338,12 +357,17 @@ export class HeaderComponent {
   protected readonly logoAltText = computed(() =>
     this.logoDecorative() && this.title() ? '' : this.logoAlt() || this.title() || 'Logo',
   );
-  /** Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md`. */
+  /**
+   * Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md`.
+   * @default 'md'
+   */
   readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
   /**
    * Overall header height. Useful to align the header with a sidebar brand block.
    * Maps to the same `min-height` scale the sidenav logo area uses:
    * `sm` 56px · `md` 64px (default) · `lg` 80px · `xl` 112px.
+   *
+   * @default 'md'
    */
   readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
   /**
@@ -354,22 +378,36 @@ export class HeaderComponent {
    */
   readonly title = input('');
   /**
-   * Surface: `default` (the bar on `--color-surface` with a bottom border) or
+   * Surface: `default` (the bar on `--lc-surface` with a bottom border) or
    * `transparent` (no background, no border — the header sits on the page).
+   *
+   * @default 'default'
    */
   readonly variant = input<HeaderVariant>('default');
   /**
    * Element for the title. `h1` keeps the app-shell behaviour; on a site whose
    * pages carry their own `<h1>`, use `span` (or `p`/`div`).
+   *
+   * @default 'h1'
    */
   readonly titleTag = input<HeaderTitleTag>('h1');
   /**
    * Second line under the title (e.g. the team name). One line, cut
    * with "…" when it does not fit; the full text is its `title` attribute.
    * Shown as typed.
+   *
+   * @default ''
    */
   readonly subtitle = input('');
+  /**
+   * E-mail of the signed-in person, shown in the account menu; empty: none.
+   * @default ''
+   */
   readonly userEmail = input('');
+  /**
+   * Name of the signed-in person, shown in the account menu and on the account button; empty: none.
+   * @default ''
+   */
   readonly userName = input('');
   /**
    * What the account-menu button shows: `icon` (user icon and chevron) or
@@ -378,9 +416,15 @@ export class HeaderComponent {
    * @default 'icon'
    */
   readonly userMenuTrigger = input<HeaderUserMenuTrigger>('icon');
-  /** Photo for the account avatar (trigger and menu header); initials when empty or broken. */
+  /**
+   * Photo for the account avatar (trigger and menu header); initials when empty or broken.
+   * @default ''
+   */
   readonly userAvatarSrc = input('');
-  /** Colour of the account avatar's initials: `default` or a member colour `member-1` … `member-6`. */
+  /**
+   * Colour of the account avatar's initials: `default` or a member colour `member-1` … `member-6`.
+   * @default 'default'
+   */
   readonly userAvatarColor = input<AvatarColor>('default');
   /**
    * Passed to the trigger avatar and the menu avatar as `fallback`
@@ -389,24 +433,47 @@ export class HeaderComponent {
    * @default 'initials'
    */
   readonly userAvatarFallback = input<AvatarFallback>('initials');
+  /**
+   * Shows the menu button that opens the side navigation (phones and narrow windows).
+   * @default false
+   */
   readonly showHamburger = input(false);
   /**
    * Open state of the sidenav the hamburger controls. When bound, the toggle
    * announces it via `aria-expanded`; leave `undefined` when the header does
    * not know (the attribute is then omitted rather than lying).
+   *
+   * @default undefined
    */
   readonly sidenavOpen = input<boolean | undefined>(undefined);
-  /** DOM id of the sidenav the hamburger controls (`aria-controls`). */
+  /**
+   * DOM id of the sidenav the hamburger controls (`aria-controls`).
+   * @default ''
+   */
   readonly sidenavId = input('');
+  /**
+   * Shows the theme button (light and dark).
+   * @default false
+   */
   readonly showThemeButton = input(false);
   /**
    * Whether the theme button toggles the `ThemeService` itself before emitting
    * `themeToggleClick`. Set to `false` when the app owns the theme switch and
    * toggles in the `(themeToggleClick)` handler — otherwise both would toggle
    * and the click would be a no-op.
+   *
+   * @default true
    */
   readonly autoToggleTheme = input(true);
+  /**
+   * Name of the current context (a workspace or project), shown next to the title; empty: none.
+   * @default ''
+   */
   readonly contextName = input('');
+  /**
+   * Label before the context name, e.g. `Workspace`; empty: none.
+   * @default ''
+   */
   readonly contextLabel = input('');
   /**
    * Where the context button sits up to 640 px (since 3.33). `'inline'`: in the
@@ -419,7 +486,7 @@ export class HeaderComponent {
   readonly contextPlacement = input<HeaderContextPlacement>('inline');
   /**
    * State of the context (since 3.36): an `lc-badge` (`sm`, rounded) inside the
-   * context button after `contextName`, e.g. `{ label: 'Freigegeben', variant:
+   * context button after `contextName`, e.g. `{ label: 'Freigegeben', tone:
    * 'success' }`, wherever the button shows (`inline` and `below`, every size).
    * Its label ends the button's accessible name („Monatsstand wählen,
    * Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, WCAG 2.5.3) unless
@@ -430,7 +497,15 @@ export class HeaderComponent {
    * @default undefined
    */
   readonly contextBadge = input<HeaderContextBadge | undefined>(undefined);
+  /**
+   * Size of the account menu.
+   * @default 'sm'
+   */
   readonly menuSize = input<'sm' | 'md' | 'lg'>('sm');
+  /**
+   * Shows the profile entry in the account menu.
+   * @default true
+   */
   readonly showProfileMenuItem = input(true);
   /**
    * Render the account menu (avatar trigger with Profile/Logout). Since 3.55:
@@ -444,6 +519,8 @@ export class HeaderComponent {
    * Plain URL for the brand link. When set, the brand is a native
    * `<a href>` — no router needed (static or prerendered sites). Empty keeps
    * `routerLink="/"`.
+   *
+   * @default ''
    */
   readonly homeHref = input('');
   /**
@@ -467,15 +544,26 @@ export class HeaderComponent {
    * Main navigation links, rendered as `<nav><ul><li><a href>` with
    * `aria-current="page"` on the current one. On screens below 1024 px the
    * navigation takes a second row and wraps.
+   *
+   * @default []
    */
   readonly navItems = input<readonly HeaderNavItem[]>([]);
-  /** Keep the header at the top while scrolling (`position: sticky`). */
+  /**
+   * Keep the header at the top while scrolling (`position: sticky`).
+   * @default true
+   */
   readonly sticky = input(true);
 
   // Labels (defaults are English; translate them in the app).
-  /** Accessible name of the brand link. */
+  /**
+   * Accessible name of the brand link.
+   * @default 'Go to home'
+   */
   readonly homeAriaLabel = input('Go to home');
-  /** Accessible name of the hamburger button. */
+  /**
+   * Accessible name of the hamburger button.
+   * @default 'Toggle sidebar menu'
+   */
   readonly hamburgerAriaLabel = input('Toggle sidebar menu');
   /**
    * Accessible name of the account menu trigger. With `userMenuTrigger="avatar"`
@@ -487,11 +575,20 @@ export class HeaderComponent {
    * @default 'Open user menu'
    */
   readonly userMenuAriaLabel = input('Open user menu');
-  /** Accessible name of the `<nav>` around `navItems`. */
+  /**
+   * Accessible name of the `<nav>` around `navItems`.
+   * @default 'Main navigation'
+   */
   readonly navAriaLabel = input('Main navigation');
-  /** Label of the theme button while the light theme is active. */
+  /**
+   * Label of the theme button while the light theme is active.
+   * @default 'Switch to dark mode'
+   */
   readonly themeToDarkAriaLabel = input('Switch to dark mode');
-  /** Label of the theme button while the dark theme is active. */
+  /**
+   * Label of the theme button while the dark theme is active.
+   * @default 'Switch to light mode'
+   */
   readonly themeToLightAriaLabel = input('Switch to light mode');
   /**
    * Start of the context button's accessible name. The visible `contextLabel`
@@ -500,9 +597,15 @@ export class HeaderComponent {
    * @default 'Context info'
    */
   readonly contextAriaLabel = input('Context info');
-  /** Label of the Profile entry in the account menu. */
+  /**
+   * Label of the Profile entry in the account menu.
+   * @default 'Profile'
+   */
   readonly profileLabel = input('Profile');
-  /** Label of the Logout entry in the account menu. */
+  /**
+   * Label of the Logout entry in the account menu.
+   * @default 'Logout'
+   */
   readonly logoutLabel = input('Logout');
 
   /**
@@ -705,7 +808,7 @@ export class HeaderComponent {
       id: 'logout',
       label: this.logoutLabel(),
       icon: 'arrow-right-start-on-rectangle',
-      variant: 'danger',
+      tone: 'danger',
     });
 
     return items;

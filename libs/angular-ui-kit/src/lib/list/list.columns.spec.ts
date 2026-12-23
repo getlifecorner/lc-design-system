@@ -33,7 +33,7 @@ const ROWS: ListItem[] = [
   { id: 'c', label: 'Monatsbericht' },
 ];
 
-/** Request 065, backlog 064-n4 (AC-42) and 064-n5 (AC-43): headings stay with their rows in columns. */
+/** Headings stay with their rows in columns. */
 describe('lc-list multiColumn groups (3.45)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;

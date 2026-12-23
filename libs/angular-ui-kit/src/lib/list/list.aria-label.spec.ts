@@ -3,14 +3,13 @@ import { ListComponent, type ListItem } from './list.component';
 import { LABEL_IN_NAME, axe, computedName, installFakeCanvas, outcome } from '../../testing/axe-jsdom';
 
 /**
- * 3.39 (request 059, finance-intelligence stammdaten-prove row 1, AC-14 to
- * AC-16, design D-6): `ListItem.ariaLabel` names the row's control — the
+ * 3.39: `ListItem.ariaLabel` names the row's control — the
  * `<a>` of an `href` row, the `role="button"` row, the split row's button —
  * for jump marks such as „Zu Lücken, 3 offen“. Without it the href and
  * `role="button"` rows render as in 3.38.
  */
 const JUMP: ListItem[] = [
-  { id: 'gaps', label: 'Lücken', badge: '3 offen', badgeVariant: 'warning', href: '#luecken', ariaLabel: 'Zu Lücken, 3 offen' },
+  { id: 'gaps', label: 'Lücken', badge: '3 offen', badgeTone: 'warning', href: '#luecken', ariaLabel: 'Zu Lücken, 3 offen' },
   { id: 'maps', label: 'Zuordnungen', badge: 'keine', href: '#zuordnungen', ariaLabel: 'Zu Zuordnungen, keine' },
 ];
 const ROWS: ListItem[] = [
@@ -24,7 +23,7 @@ const attrs = (el: Element) =>
     .filter((n) => !n.startsWith('_ng'))
     .sort();
 
-describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
+describe('lc-list — ListItem.ariaLabel (3.39)', () => {
   let fixture: ComponentFixture<ListComponent>;
   let warn: jest.SpyInstance;
 
@@ -47,7 +46,7 @@ describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
   };
   const rows = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[role="list"] > [role="listitem"]')];
 
-  describe('AC-14: the name of each row kind', () => {
+  describe('the name of each row kind', () => {
     it('href row: aria-label on the <a>', () => {
       const el = render(JUMP);
       const links = [...el.querySelectorAll('a.lc-list__item')];
@@ -78,7 +77,7 @@ describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
       expect([...el.querySelectorAll('a')].map((a) => a.getAttribute('aria-label'))).toEqual(['Zu A', null]);
     });
 
-    it('057-n5: a split row without ariaLabel reads label, subtitle, description, badge, metadata joined by ", ", not the action', () => {
+    it('a split row without ariaLabel reads label, subtitle, description, badge, metadata joined by ", ", not the action', () => {
       const el = render(
         [{ id: 'x', label: ' SAP-Ist ', subtitle: 'Einzelposten', description: '', badge: 'Geladen', metadata: 'Heute, 06:00', action: 'Laden' }],
         { clickable: true },
@@ -89,7 +88,7 @@ describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
     });
   });
 
-  describe('AC-15: without ariaLabel the href and role="button" rows are as in 3.38', () => {
+  describe('without ariaLabel the href and role="button" rows are as in 3.38', () => {
     it('href row: class and href only (aria-current when selected)', () => {
       const el = render([{ id: 'a', label: 'A', href: '#a' }, { id: 'b', label: 'B', href: '#b', selected: true }]);
       const [a, b] = [...el.querySelectorAll('a.lc-list__item')];
@@ -109,7 +108,7 @@ describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
     });
   });
 
-  describe('AC-16: rows with no control', () => {
+  describe('rows with no control', () => {
     it('a plain row: no aria-label is rendered, and a dev warning names the row', () => {
       const el = render([{ id: 'p', label: 'Stammdaten', badge: 'vollständig', ariaLabel: 'Zu Stammdaten, vollständig' }]);
       expect(el.querySelectorAll('[aria-label]')).toHaveLength(0);
@@ -172,7 +171,7 @@ describe('lc-list — ListItem.ariaLabel (3.39, request 059)', () => {
     });
   });
 
-  describe('AC-14: word breaks in the visible text of a named row', () => {
+  describe('word breaks in the visible text of a named row', () => {
     it('with ariaLabel each text part starts with a space; the text reads „ Lücken 3 offen“', () => {
       const el = render([{ id: 'x', label: 'Lücken', subtitle: 'seit gestern', description: 'Konten ohne Zuordnung', badge: '3 offen', metadata: '06:00', href: '#x', ariaLabel: 'Zu Lücken' }]);
       const link = el.querySelector('a') as HTMLElement;

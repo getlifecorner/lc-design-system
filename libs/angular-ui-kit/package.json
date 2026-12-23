@@ -1,6 +1,6 @@
 {
   "name": "@lifecorner/angular-ui-kit",
-  "version": "3.65.0",
+  "version": "4.0.0",
   "description": "LifeCorner Design System – Angular UI component library",
   "license": "MIT",
   "repository": {
@@ -9,12 +9,12 @@
   },
   "keywords": ["angular", "design-system", "angular-ui-kit", "components", "lifecorner"],
   "peerDependencies": {
-    "@angular/cdk": "^21.0.0 || ^22.0.0",
-    "@angular/common": "^21.0.0 || ^22.0.0",
-    "@angular/core": "^21.0.0 || ^22.0.0",
-    "@angular/forms": "^21.0.0 || ^22.0.0",
-    "@angular/platform-browser": "^21.0.0 || ^22.0.0",
-    "@angular/router": "^21.0.0 || ^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/router": "^22.0.0",
     "mermaid": "^11.0.0",
     "rxjs": "^7.8.0"
   },
@@ -24,6 +24,9 @@
     }
   },
   "sideEffects": ["**/*.css", "**/*.scss"],
+  "ng-update": {
+    "migrations": "./schematics/migrations.json"
+  },
   "exports": {
     ".": {
       "types": "./types/lifecorner-angular-ui-kit.d.ts",

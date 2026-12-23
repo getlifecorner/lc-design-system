@@ -18,7 +18,7 @@ import { DateRangePickerComponent, DateRange } from './date-range-picker.compone
     [minDate]="minDate()"
     [maxDate]="maxDate()"
     [locale]="locale()"
-    (rangeChange)="lastRange = $event"
+    (valueChange)="lastRange = $event"
   />`,
 })
 class TestHost {
@@ -318,7 +318,8 @@ describe('DateRangePickerComponent with FormControl', () => {
     const { control } = fixture.componentInstance;
     control.setValue({ start: new Date(2024, 0, 3), end: new Date(2024, 0, 9) });
     fixture.detectChanges();
-    expect(el.querySelector('.lc-drp__value')?.textContent).toContain('03.01.2024');
+    // Without a locale the field is English (4.0).
+    expect(el.querySelector('.lc-drp__value')?.textContent).toContain('01/03/2024');
 
     (el.querySelector('.lc-drp__trigger') as HTMLElement).click();
     fixture.detectChanges();
@@ -333,16 +334,16 @@ describe('DateRangePickerComponent with FormControl', () => {
 });
 
 describe('date-range-picker.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'date-range-picker.component.scss'), 'utf-8');
     const rule = scss.match(/&__field \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'date-range-picker.component.scss'), 'utf-8');
     const rule = scss.match(/&__field \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });
 
@@ -457,7 +458,7 @@ describe('date-range-picker.component 3.65: the panel in the overlay layer', () 
  * so the focus goes back to the trigger, as in lc-select and lc-datepicker (WCAG 2.4.3).
  */
 describe('date-range-picker.component 3.65: the focus after the clear button', () => {
-  const RANGE = `[ngModel]="range" (rangeChange)="onChange($event)"`;
+  const RANGE = `[ngModel]="range" (valueChange)="onChange($event)"`;
 
   @Component({
     imports: [DateRangePickerComponent, FormsModule],
@@ -517,7 +518,7 @@ describe('date-range-picker.component 3.65: the focus after the clear button', (
     }
   });
 
-  it('stays where a rangeChange handler put it', async () => {
+  it('stays where a valueChange handler put it', async () => {
     const fixture = await render(PlainHost);
     fixture.componentInstance.onChange = () => query('#next').focus();
     const clear = query('.lc-drp__clear');

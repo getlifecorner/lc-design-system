@@ -4,8 +4,8 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { ListComponent, ListItem } from './list.component';
 
-/** LK-7: the avatar colour of list items (the member list on Today and Household). */
-describe('ListComponent avatar colour (LK-7)', () => {
+/** The avatar colour of list items: the six member colours, with their initials. */
+describe('ListComponent avatar colour', () => {
   let fixture: ComponentFixture<ListComponent>;
 
   const avatars = () => Array.from(fixture.nativeElement.querySelectorAll('.lc-list__avatar')) as HTMLElement[];
@@ -45,9 +45,9 @@ describe('ListComponent avatar colour (LK-7)', () => {
     expect(second.textContent?.trim()).toBe('TE');
   });
 
-  it('reads the colours from the member tokens with white initials', () => {
+  it('reads the colours from the member tokens with the on-member ink', () => {
     const scss = readFileSync(resolve(__dirname, 'list.component.scss'), 'utf-8');
-    expect(scss).toMatch(/background-color: var\(--color-member-#\{\$index\}, #\{\$hex\}\)/);
-    expect(scss).toMatch(/\.lc-list__avatar--member \.lc-list__avatar-initials \{[^}]*color: var\(--color-on-member, #ffffff\)/s);
+    expect(scss).toMatch(/background-color: var\(--lc-member-#\{\$index\}\)/);
+    expect(scss).toMatch(/\.lc-list__avatar--member \.lc-list__avatar-initials \{[^}]*color: var\(--lc-on-member\)/s);
   });
 });

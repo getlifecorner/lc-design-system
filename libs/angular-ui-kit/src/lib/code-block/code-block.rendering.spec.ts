@@ -88,19 +88,6 @@ function normalise(k: Node36[]): Node36[] {
   return out;
 }
 
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 describe('CodeBlockComponent rendering (3.6.1, AS-20)', () => {
   beforeEach(async () => {
@@ -285,20 +272,14 @@ describe('CodeBlockComponent rendering (3.6.1, AS-20)', () => {
     });
   });
 
-  describe('AC-15: comments in the muted ink, AA on the block', () => {
+  describe('AC-15: comments in the muted role', () => {
     const scss = readFileSync(resolve(__dirname, 'code-block.component.scss'), 'utf-8');
-    const value = (name: string) => scss.match(new RegExp(`--lc-code-block-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? '';
 
-    it('token-comment uses var(--lc-code-block-muted), still italic', () => {
+    // The contrast of the code palette is rated centrally (log-viewer.palette.spec).
+    it('token-comment uses the muted role --lc-ink-3, still italic', () => {
       const rule = scss.match(/\.token-comment \{([^}]*)/)?.[1] ?? '';
-      expect(rule).toMatch(/color:\s*var\(--lc-code-block-muted\);/);
+      expect(rule).toMatch(/color:\s*var\(--lc-ink-3\);/);
       expect(rule).toMatch(/font-style:\s*italic;/);
-    });
-
-    it('reaches at least 4.5:1 on the code background (7.02:1)', () => {
-      const ratio = contrast(value('muted'), value('bg'));
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-      expect(ratio.toFixed(2)).toBe('7.02');
     });
   });
 });

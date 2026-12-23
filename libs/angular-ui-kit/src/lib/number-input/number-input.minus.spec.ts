@@ -5,7 +5,7 @@ import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
 import { NumberInputComponent } from './number-input.component';
 
 /**
- * 3.42 (request 062 AC-13, usm-x row 2): the decrement button rendered
+ * 3.42 (AC-13): the decrement button rendered
  * `<lc-icon name="minus">` but registered only `ICON_PLUS`, so an app that
  * serves no `/tabler-icons/` saw the placeholder. Both glyphs are registered now.
  */

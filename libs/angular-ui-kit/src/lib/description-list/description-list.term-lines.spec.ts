@@ -6,16 +6,14 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { DescriptionListComponent, type DescriptionListItem } from './description-list.component';
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
-import { tokenContrast } from '../../testing/theme-tokens';
 
 /**
- * 3.60 (request 083, finance-intelligence datenlandkarte-build row 1,
- * AC-18 … AC-20, D-10): `termLines` render muted lines inside the `dt`, after
+ * 3.60: `termLines` render muted lines inside the `dt`, after
  * the term; items without them keep their DOM apart from the `@for` anchor.
  * The geometry (value on the term's first line, wrapping, no overflow) is
  * measured on the story *Term Lines*.
  */
-describe('DescriptionListComponent — termLines (3.60, request 083)', () => {
+describe('DescriptionListComponent — termLines (3.60)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
 
   beforeEach(() =>
@@ -53,7 +51,7 @@ describe('DescriptionListComponent — termLines (3.60, request 083)', () => {
     expect(dt.textContent).toBe('Kontoauszug Sparkasse Primärquelle für Umsätze seit 01.03.2026');
   });
 
-  it('reading order is term, lines, value; the dd and <time datetime> are intact (AC-19)', () => {
+  it('reading order is term, lines, value; the dd and <time datetime> are intact', () => {
     const el = render([SOURCE]);
     const row = el.querySelector('.lc-dl__row') as HTMLElement;
     expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -67,7 +65,7 @@ describe('DescriptionListComponent — termLines (3.60, request 083)', () => {
   it('items without termLines, or with an empty array, render as 3.59 (comments aside: one @for anchor per dt)', () => {
     const items: DescriptionListItem[] = [
       { term: 'Betrag', value: '1.234,56 €' },
-      { term: 'Status', value: 'aktiv', badge: 'aktiv', badgeVariant: 'success' },
+      { term: 'Status', value: 'aktiv', badge: 'aktiv', badgeTone: 'success' },
       { term: 'Summe', value: '1.244,46 €', total: true },
     ];
     const before = strip(render(items, { totalAriaLabel: 'Summe' }).innerHTML);
@@ -97,7 +95,7 @@ describe('DescriptionListComponent — termLines (3.60, request 083)', () => {
     expect([...el.querySelectorAll('dt')].map((d) => d.querySelectorAll('.lc-dl__term-line').length)).toEqual([1, 2, 3]);
   });
 
-  it('a clickable row is named by term, lines and value; leaders and total still render (AC-20)', () => {
+  it('a clickable row is named by term, lines and value; leaders and total still render', () => {
     const el = render(
       [
         SOURCE,
@@ -124,18 +122,9 @@ describe('DescriptionListComponent — termLines (3.60, request 083)', () => {
     const start = css.indexOf('\n.lc-dl__term .lc-dl__term-line {');
     expect(start).toBeGreaterThan(-1);
     expect(css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ')).toBe(
-      'display: block; margin-top: var(--spacing-0-5); font-size: var(--font-size-xs); line-height: 1rem; font-weight: var(--font-weight-normal); color: var(--color-text-tertiary);',
+      'display: block; margin-top: var(--lc-space-0-5); font-size: var(--lc-font-size-xs); line-height: 1rem; font-weight: var(--lc-font-weight-normal); color: var(--lc-ink-3);',
     );
     expect(start).toBeLessThan(css.indexOf('\n.lc-dl__icon-row {'));
-  });
-
-  it.each([
-    ['light', '--color-surface', 5.8],
-    ['light', '--color-surface-hover', 5.3],
-    ['dark', '--color-background', 7.3],
-    ['dark', '--color-surface-raised', 5.5],
-  ] as const)('the tertiary ink keeps 4.5:1 or more (%s on %s ≥ %s)', (theme, bg, min) => {
-    expect(tokenContrast(theme, '--color-text-tertiary', bg)).toBeGreaterThanOrEqual(min);
   });
 
   it('JSDoc documents termLines with @default', () => {

@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { StateStripComponent, type StateStripLabels, type StateStripSegment, type StateStripState } from './state-strip.component';
+import { StateStripComponent, type StateStripLabels, type StateStripSegment, type StateStripTone } from './state-strip.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 
 /** German state words for a card of a data source. */
-const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' };
+const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', danger: 'fehlgeschlagen', neutral: 'ausstehend' };
 
 /** Runs on consecutive days at 06:00, oldest first. */
-const runs = (states: StateStripState[], de = false): StateStripSegment[] =>
-  states.map((state, i) => ({
-    state,
+const runs = (tones: StateStripTone[], de = false): StateStripSegment[] =>
+  tones.map((tone, i) => ({
+    tone,
     label: de ? `${String((i % 28) + 1).padStart(2, '0')}.10., 06:00` : `Oct ${(i % 28) + 1}, 6:00`,
   }));
 
 /** Nine loaded runs and one failed one (the ninth). */
-const NINE_ONE: StateStripState[] = [...Array(8).fill('success'), 'error', 'success'];
+const NINE_ONE: StateStripTone[] = [...Array(8).fill('success'), 'danger', 'success'];
 
 const meta: Meta<StateStripComponent> = {
   title: 'Data Display/State Strip',
@@ -28,7 +28,7 @@ const meta: Meta<StateStripComponent> = {
 The states of the last runs at a glance (since 3.36): one segment per run, oldest first.
 
 **Key Features:**
-- The state is a shape, not only a colour: success a block in the upper half, error one in the lower half,
+- The state is a shape, not only a colour: success a block in the upper half, danger one in the lower half,
   warning a centred block, neutral a flat dash, in the kit's state inks (3:1 on every page and surface in both themes)
 - An APG single-row grid: one Tab stop (the newest run first), Arrow Left/Right, Home and End move between the runs;
   each run is a grid cell named by its \`label\` and state word
@@ -47,7 +47,7 @@ The states of the last runs at a glance (since 3.36): one segment per run, oldes
   argTypes: {
     segments: {
       control: 'object',
-      description: 'The runs `{ state, label }[]`, oldest first, one segment each. Empty renders nothing (no box, no accessibility node)',
+      description: 'The runs `{ tone, label }[]`, oldest first, one segment each. Empty renders nothing (no box, no accessibility node)',
       table: { defaultValue: { summary: '[]' } },
     },
     ariaLabel: {
@@ -82,7 +82,7 @@ export const Default: Story = {
 export const AllStates: Story = {
   name: 'All States',
   args: {
-    segments: runs(['neutral', 'neutral', 'neutral', 'success', 'success', 'success', 'warning', 'warning', 'error', 'error']),
+    segments: runs(['neutral', 'neutral', 'neutral', 'success', 'success', 'success', 'warning', 'warning', 'danger', 'danger']),
     ariaLabel: 'Last 10 load runs',
     stateLabels: {},
   },
@@ -90,7 +90,7 @@ export const AllStates: Story = {
     docs: {
       description: {
         story:
-          'The four states differ in more than hue: pending is a flat dash in the middle, succeeded a block in the upper half, with warnings a taller centred block, failed a block in the lower half. Inks: `--color-text-success`, `--color-text-warning`, `--color-text-error`, `--color-field-border`, each at least 3:1 on the page and the surfaces in both themes. In forced colours the shapes stay (CanvasText, pending GrayText).',
+          'The four states differ in more than hue: pending is a flat dash in the middle, succeeded a block in the upper half, with warnings a taller centred block, failed a block in the lower half. Inks: `--lc-tone-success`, `--lc-tone-warning`, `--lc-tone-danger`, `--lc-field-line`, each at least 3:1 on the page and the surfaces in both themes. In forced colours the shapes stay (CanvasText, pending GrayText).',
       },
     },
   },
@@ -110,7 +110,7 @@ export const German: Story = {
     props: {
       ...args,
       facts: [
-        { term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeVariant: 'success' },
+        { term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeTone: 'success' },
         { term: 'Letzter Lauf', value: 'heute 06:00' },
       ],
     },
@@ -133,7 +133,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The failed ninth run focused, as after Tab (the newest run) and Arrow Left: a 2 px `--color-primary-500` ring inside the cell (3.97:1 light, 7.58:1 dark) and its name in the caption below the strip, which wraps inside the strip\'s width. Escape hides the caption; Home and End go to the first and last run.',
+          'The failed ninth run focused, as after Tab (the newest run) and Arrow Left: a 2 px `--lc-focus` ring inside the cell and its name in the caption below the strip, which wraps inside the strip\'s width. Escape hides the caption; Home and End go to the first and last run.',
       },
     },
   },
@@ -166,8 +166,8 @@ export const ManySegments: Story = {
   render: (args) => ({
     props: {
       ...args,
-      thirty: runs(Array.from({ length: 30 }, (_, i) => (i % 9 === 4 ? 'error' : i % 7 === 2 ? 'warning' : 'success'))),
-      sixty: runs(Array.from({ length: 60 }, (_, i) => (i % 11 === 6 ? 'error' : i % 5 === 1 ? 'warning' : i < 4 ? 'neutral' : 'success'))),
+      thirty: runs(Array.from({ length: 30 }, (_, i) => (i % 9 === 4 ? 'danger' : i % 7 === 2 ? 'warning' : 'success'))),
+      sixty: runs(Array.from({ length: 60 }, (_, i) => (i % 11 === 6 ? 'danger' : i % 5 === 1 ? 'warning' : i < 4 ? 'neutral' : 'success'))),
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px; max-width: 328px;">
@@ -189,7 +189,7 @@ export const Empty: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <p style="margin: 0 0 8px; color: var(--color-text-secondary);">No runs yet: the strip below renders nothing.</p>
+      <p style="margin: 0 0 8px; color: var(--lc-ink-2);">No runs yet: the strip below renders nothing.</p>
       <lc-state-strip [segments]="segments" [ariaLabel]="ariaLabel" [stateLabels]="stateLabels" />`,
   }),
 };

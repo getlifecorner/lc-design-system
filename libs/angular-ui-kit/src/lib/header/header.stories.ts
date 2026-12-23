@@ -49,7 +49,7 @@ const meta: Meta<HeaderComponent> = {
       control: 'select',
       options: ['default', 'transparent'],
       description:
-        '`default`: the bar on `--color-surface` with a bottom border. `transparent`: no background, no border — the header sits on the page; pair it with `[sticky]="false"`',
+        '`default`: the bar on `--lc-surface` with a bottom border. `transparent`: no background, no border — the header sits on the page; pair it with `[sticky]="false"`',
       table: { defaultValue: { summary: 'default' } },
     },
     userMenuTrigger: {
@@ -271,7 +271,7 @@ AppHeaderComponent - Global application header for the app shell
 - The \`ThemeService\` — which reads and writes the theme class and \`localStorage\` —
   is only created when \`showThemeButton\` is on.
 
-**App shell ("Weite", since 3.3)** (see the *App Shell* stories):
+**App shell (since 3.3)** (see the *App Shell* stories):
 - \`variant="transparent"\` — no background and no border; use it with \`[sticky]="false"\`.
 - \`userMenuTrigger="avatar"\` — the account button is the person's initials avatar
   (\`userAvatarColor\`, \`userAvatarSrc\`) in a 48 px round button; the icon trigger is
@@ -292,14 +292,14 @@ AppHeaderComponent - Global application header for the app shell
 
 **Theming Tokens:** \`--lc-header-bg\`, \`--lc-header-fg\`, \`--lc-header-fg-secondary\`, \`--lc-header-border\`, \`--lc-header-hover-bg\`, \`--lc-header-trigger-border\`, \`--lc-header-trigger-fg\`
 
-**Nav spacing (since 3.56):** \`--lc-header-nav-gap\` (default \`var(--spacing-1)\`, 4 px) between the nav links,
-\`--lc-header-nav-link-padding-x\` (default \`var(--spacing-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
+**Nav spacing (since 3.56):** \`--lc-header-nav-gap\` (default \`var(--lc-space-1)\`, 4 px) between the nav links,
+\`--lc-header-nav-link-padding-x\` (default \`var(--lc-space-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
 padding a German five-link row fits one line at 1024 px (see *One Row at 1024 (DE)*).
 
 **Phone end slot (since 3.56):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
 buttons become 44 px touch buttons (16 px label); with \`shortLabel\` (below 768 px) logo \`xs\`, "EN" and
 "Frühzugang" share one row at 360 px (see *Public Site with Short Labels*). On a dark band: \`theme="dark"\` or
-\`variant="inverse-ghost"\` links (see *On a Dark Band*).
+links on a band: the \`lc-band\` class on the ground makes them take the band's ink (see *On a Dark Band*).
 `,
       },
     },
@@ -340,7 +340,7 @@ export const AboveSidenav: Story = {
       ],
     },
     template: `
-      <div style="display: flex; flex-direction: column; height: 480px; border: 1px solid var(--color-border);">
+      <div style="display: flex; flex-direction: column; height: 480px; border: 1px solid var(--lc-hairline);">
         <lc-header ${SAMPLE_MARK}
           title="Farnholm"
           [showHamburger]="true"
@@ -360,7 +360,7 @@ export const AboveSidenav: Story = {
             activeRoute="/projects"
             width="280px"
           ></lc-sidenav>
-          <div style="flex: 1; background: var(--color-background);"></div>
+          <div style="flex: 1; background: var(--lc-sheet);"></div>
         </div>
       </div>`,
   }),
@@ -417,14 +417,14 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-header-bg`, `--lc-header-fg`, `--lc-header-fg-secondary`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--color-primary-fill-active` → `--color-primary-fill`; white text 13.18:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
+          'Since 3.44: `--lc-header-bg`, `--lc-header-fg`, `--lc-header-fg-secondary`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--lc-fill-active` → `--lc-fill`; white text 9.35:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
-        <div style="--lc-header-bg: linear-gradient(90deg, var(--color-primary-fill-active), var(--color-primary-fill)); --lc-header-fg: var(--color-on-primary); --lc-header-fg-secondary: var(--color-on-primary); --lc-header-trigger-fg: var(--color-on-primary); --lc-header-border: transparent;">
+        <div style="--lc-header-bg: linear-gradient(90deg, var(--lc-fill-active), var(--lc-fill)); --lc-header-fg: var(--lc-on-fill); --lc-header-fg-secondary: var(--lc-on-fill); --lc-header-trigger-fg: var(--lc-on-fill); --lc-header-border: transparent;">
           <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
         </div>
         <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
@@ -450,7 +450,7 @@ export const UnderAModal: Story = {
     template: `
       <div lang="de">
         <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" userName="Marlene Lindqvist" />
-        <p style="padding: 16px; margin: 0; color: var(--color-text-secondary);">Seiteninhalt unter dem Kopf.</p>
+        <p style="padding: 16px; margin: 0; color: var(--lc-ink-2);">Seiteninhalt unter dem Kopf.</p>
         <lc-modal [open]="open" (openChange)="open = $event" size="md" ariaLabelledBy="under-modal-title" closeAriaLabel="Schließen">
           <div slot="header"><h2 id="under-modal-title">Fenster öffnen</h2></div>
           <div slot="body"><p style="margin: 0;">Der Kopf liegt unter dem Schleier.</p></div>
@@ -466,7 +466,7 @@ export const ThemeScope: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page (primary 6.21:1, outline 17.12:1, link 6.21:1; the outline and link text were 1.05:1 and 1.59:1); in a light page the dark header matches a dark page (6.21 / 16.32 / 12.13:1, were 1.00 and 3.12:1; header ring 10.25:1). A root-level token override does not reach inside a themed header.',
+          'Since 3.27.1: a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page, and in a light page the dark header a dark one (text and links at least 7:1, the ring at least 3:1). A root-level token override does not reach inside a themed header.',
       },
     },
   },
@@ -535,7 +535,7 @@ export const LogoSizes: Story = {
       <div style="display: flex; flex-direction: column; gap: 12px;">
         @for (size of sizes; track size) {
           <div>
-            <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 24px 4px;">logoSize="{{ size }}"</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2); margin: 0 24px 4px;">logoSize="{{ size }}"</div>
             <lc-header ${SAMPLE_MARK}
               title="Farnholm"
               subtitle="Design System"
@@ -693,7 +693,7 @@ export const OnADarkBand: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: a `theme="dark"` header on the band colour (`--lc-header-bg: var(--color-primary-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="inverse-ghost"`: white text without fill or border, a tint and an underline on hover and press, the inverse focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. A header on an *auto* theme with a dark `--lc-header-bg` keeps light-surface colours for `ghost`: use `theme="dark"` or `inverse-ghost` there. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
+          'Since 3.56: a `theme="dark"` header on the band colour (`--lc-header-bg: var(--lc-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="ghost"`: on a dark ground white text without fill or border, a tint and an underline on hover and press, a light focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. The header takes its text colours from `theme`, not from `--lc-header-bg`: a dark ground of your own needs `theme="dark"`. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
       },
     },
   },
@@ -705,8 +705,8 @@ export const OnADarkBand: Story = {
           <div [attr.lang]="page.lang">
             <lc-header ${SAMPLE_LOGO} theme="dark" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                        homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav"
-                       style="--lc-header-bg: var(--color-primary-fill-active); --lc-header-border: transparent;">
-              <a slot="end" lcButton variant="inverse-ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other"
+                       style="--lc-header-bg: var(--lc-fill-active); --lc-header-border: transparent;">
+              <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other"
                  [attr.lang]="page.other" [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
               <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
             </lc-header>
@@ -714,7 +714,7 @@ export const OnADarkBand: Story = {
               <p style="margin: 0;">{{ page.body }}</p>
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; --lc-btn-overflow-wrap: anywhere;">
                 <a lcButton variant="primary" size="lg" href="#fruehzugang">{{ page.cta }}</a>
-                <a lcButton variant="inverse-ghost" size="lg" href="#so-gehts">
+                <a lcButton variant="ghost" size="lg" href="#so-gehts">
                   {{ page.how }}
                   <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
                 </a>
@@ -726,8 +726,10 @@ export const OnADarkBand: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('link', { name: "So funktioniert's" }).classList.contains('btn-inverse-ghost')).toBe(true);
-    await expect(canvas.getByRole('link', { name: 'Open this page in English, EN' }).classList.contains('btn-inverse-ghost')).toBe(true);
+    // The nav and the hero link to the same section; the hero's one is the button.
+    const how = canvas.getAllByRole('link', { name: "So funktioniert's" });
+    await expect(how.filter((link) => link.classList.contains('btn-ghost'))).toHaveLength(1);
+    await expect(canvas.getByRole('link', { name: 'Open this page in English, EN' }).classList.contains('btn-ghost')).toBe(true);
   },
 };
 
@@ -739,7 +741,7 @@ export const OneRowAt1024De: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `data-density="comfortable"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 995 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--spacing-2)` (8 px instead of 12) on the header: the row needs 955 (DE) / 940.11 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 979). View it at 1024 px.',
+          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 995 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--lc-space-2)` (8 px instead of 12) on the header: the row needs 955 (DE) / 940.11 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 979). View it at 1024 px.',
       },
     },
   },
@@ -747,15 +749,15 @@ export const OneRowAt1024De: Story = {
     props: {
       rows: [
         { key: 'A', caption: 'A · no setting (DE)', style: '', page: onePagerPages[0] },
-        { key: 'B', caption: 'B · --lc-header-nav-link-padding-x: var(--spacing-2) (DE)', style: '--lc-header-nav-link-padding-x: var(--spacing-2)', page: onePagerPages[0] },
-        { key: 'C', caption: 'C · --lc-header-nav-link-padding-x: var(--spacing-2) (EN)', style: '--lc-header-nav-link-padding-x: var(--spacing-2)', page: onePagerPages[1] },
+        { key: 'B', caption: 'B · --lc-header-nav-link-padding-x: var(--lc-space-2) (DE)', style: '--lc-header-nav-link-padding-x: var(--lc-space-2)', page: onePagerPages[0] },
+        { key: 'C', caption: 'C · --lc-header-nav-link-padding-x: var(--lc-space-2) (EN)', style: '--lc-header-nav-link-padding-x: var(--lc-space-2)', page: onePagerPages[1] },
       ],
     },
     template: `
-      <div data-density="comfortable" style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px;">
+      <div data-lc-density="roomy" style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px;">
         @for (row of rows; track row.key) {
           <div [attr.lang]="row.page.lang">
-            <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 32px 4px;">{{ row.caption }}</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2); margin: 0 32px 4px;">{{ row.caption }}</div>
             <lc-header ${SAMPLE_LOGO} [attr.data-row]="row.key" [style]="row.style" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false"
                        [showUserMenu]="false" homeHref="#start" [homeAriaLabel]="row.page.home" [navAriaLabel]="row.page.navLabel"
                        [navItems]="row.page.nav">
@@ -795,7 +797,7 @@ export const TranslatedLabels: Story = {
   },
 };
 
-/** The app frame on a phone ("Weite"): transparent header, long customer name, the user's initials avatar. */
+/** The app frame on a phone: transparent header, long customer name, the user's initials avatar. */
 export const AppShellPhone: Story = {
   name: 'App Shell on a Phone (transparent, avatar)',
   parameters: {
@@ -827,7 +829,7 @@ export const AppShellPhone: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="width: 360px; max-width: calc(100% - 2px); height: 420px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
+      <div style="width: 360px; max-width: calc(100% - 2px); height: 420px; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px;">
         <lc-header ${SAMPLE_MARK}
           [title]="title" [titleTag]="titleTag" [subtitle]="subtitle" [size]="size" [logoSize]="logoSize"
           [variant]="variant" [sticky]="sticky" [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor"
@@ -867,7 +869,7 @@ export const ContextBelow: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
+      <div style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--lc-sheet);">
         <lc-header lang="de" size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
                    title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" contextName="September 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen"
@@ -901,12 +903,12 @@ export const ContextBadge: Story = {
   render: (args) => ({
     props: {
       ...args,
-      released: { label: 'Freigegeben', variant: 'success' },
+      released: { label: 'Freigegeben', tone: 'success' },
       replaced: { label: 'Ersetzt' },
-      draft: { label: 'Entwurf', variant: 'warning' },
+      draft: { label: 'Entwurf', tone: 'warning' },
     },
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--lc-sheet);">
         <lc-header size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
                    title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" contextName="Oktober 2026 · Fassung 1" contextAriaLabel="Monatsstand wählen"
@@ -966,7 +968,7 @@ export const HamburgerFocusReturn: Story = {
       ],
     },
     template: `
-      <div lang="de" style="min-height: 100vh; background: var(--color-background);">
+      <div lang="de" style="min-height: 100vh; background: var(--lc-sheet);">
         <lc-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Projektraum" titleTag="span" [showUserMenu]="false"
                    [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
                    [sidenavOpen]="navOpen" sidenavId="story-drawer-nav"
@@ -987,7 +989,7 @@ const snapshotChoicesFor = (month: string) =>
     { id: '2026-09-1', label: 'September 2026 · Fassung 1' },
     { id: '2026-08-2', label: 'August 2026 · Fassung 2' },
     { id: '2026-07-1', label: 'Juli 2026 · Fassung 1' },
-  ].map((row) => (row.label === month ? { ...row, selected: true, badge: 'Gewählt', badgeVariant: 'primary' as const } : row));
+  ].map((row) => (row.label === month ? { ...row, selected: true, badge: 'Gewählt', badgeTone: 'primary' as const } : row));
 
 /**
  * Since 3.34: after a choice in the sheet the context button opened, the focus
@@ -1013,7 +1015,7 @@ export const FocusContext: Story = {
       snapshotChoicesFor,
     },
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--lc-sheet);">
         <lc-header #h1 size="sm" variant="transparent" [sticky]="false" [showLogo]="false"
                    title="Farnholm Projektraum" titleTag="span" contextPlacement="below"
                    contextLabel="Monatsstand" [contextName]="month" contextAriaLabel="Monatsstand wählen"
@@ -1052,7 +1054,7 @@ const textSizeArgType = {
  * page keeps 100 %. The frame is fluid: the screenshot width is the viewport.
  */
 const largeText = (content = '', lang = 'en') => `
-  <div lang="${lang}" [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding-bottom: 1rem;">
+  <div lang="${lang}" [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding-bottom: 1rem;">
     ${content}
   </div>
   <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
@@ -1192,10 +1194,10 @@ export const AvatarTriggerNames: Story = {
   render: () => ({
     props: { rows: avatarTriggerNameRows },
     template: `
-      <div style="display: flex; flex-direction: column; gap: 12px; background: var(--color-background);">
+      <div style="display: flex; flex-direction: column; gap: 12px; background: var(--lc-sheet);">
         @for (row of rows; track row.caption) {
           <div>
-            <div style="font-size: 12px; color: var(--color-text-secondary); margin: 0 24px 4px;">{{ row.caption }}</div>
+            <div style="font-size: 12px; color: var(--lc-ink-2); margin: 0 24px 4px;">{{ row.caption }}</div>
             <lc-header ${SAMPLE_MARK}
               [attr.lang]="row.lang"
               variant="transparent"
@@ -1243,7 +1245,7 @@ export const AvatarPersonFallback: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div lang="de" style="max-width: 640px; height: 320px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px;">
+      <div lang="de" style="max-width: 640px; height: 320px; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px;">
         <lc-header ${SAMPLE_MARK}
           [title]="title" [titleTag]="titleTag" [size]="size" [showLogo]="showLogo" [variant]="variant" [sticky]="sticky"
           [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor" [userAvatarFallback]="userAvatarFallback"
@@ -1297,7 +1299,7 @@ export const MiddleSlotAndMenuEntries: Story = {
           profileLabel="Profil" logoutLabel="Abmelden" [homeLink]="homeLink" [userMenuItems]="userMenuItems"
           (userMenuItemClick)="userMenuItemClick($event)">
           <button slot="middle" type="button" class="story-search-trigger"
-            style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: 14px;">
+            style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink-2); font: inherit; font-size: 14px;">
             Suchen <kbd style="font: inherit; font-size: 12px;">⌘K</kbd>
           </button>
         </lc-header>
@@ -1307,7 +1309,9 @@ export const MiddleSlotAndMenuEntries: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: /Menü für Marlene Lindqvist/ }));
-    await expect(canvas.getByRole('menuitem', { name: 'Einstellungen' })).toBeTruthy();
+    // The menu opens in an overlay, outside the story's canvas element.
+    // lc-menu loads on the first click, so its items come a moment later.
+    await expect(await within(document.body).findByRole('menuitem', { name: 'Einstellungen' })).toBeTruthy();
   },
 };
 
@@ -1377,7 +1381,7 @@ export const TabOrderOnTwoRows: Story = {
   render: () => ({
     props: { page: onePagerPages[0] },
     template: `
-      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--color-background);">
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--lc-sheet);">
         <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                    homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
           <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"

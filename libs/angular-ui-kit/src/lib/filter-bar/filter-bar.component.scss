@@ -1,5 +1,3 @@
-@use '../../styles/mixins' as mix;
-
 .lc-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -9,16 +7,15 @@
   &__item {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    // The label stands 6 px above the field, like the label of a select.
+    gap: 0.375rem;
   }
 
   &__label {
-    font-size: var(--font-size-xs, 0.75rem);
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-
+    font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-medium);
+    line-height: var(--lc-line-height-normal);
+    color: var(--lc-ink-2);
   }
 
   &__select {
@@ -26,82 +23,12 @@
     min-width: 140px;
   }
 
-  // ── Toggle Group ────────────────────────────────────────
   &__toggle-group {
-    display: inline-flex;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-surface-hover);
-    overflow: hidden;
-
-  }
-
-  &__toggle-btn {
-    padding: 0.5rem 0.75rem;
-    font-size: var(--font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-secondary);
-    transition: color 0.15s ease, background-color 0.15s ease;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-text-primary);
-      background-color: var(--color-surface-hover);
-    }
-
-    // Request 042 (F-18): it had no focus style. Inset, because the group
-    // clips (`overflow: hidden`, 0 px room).
-    @include mix.focus-ring($offset: -2px);
-
-    &--active {
-      background-color: var(--color-surface-2);
-      color: var(--color-text-primary);
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-
-    }
-
-    &--disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-
-    & + & {
-      border-left: 1px solid var(--color-border);
-
-    }
+    display: block;
   }
 
   &__search {
     display: block;
     min-width: 200px;
-  }
-
-  // ── Size variants ───────────────────────────────────────
-  &--sm {
-    .lc-filter-bar__select,
-    .lc-filter-bar__toggle-btn {
-      padding-top: 0.375rem;
-      padding-bottom: 0.375rem;
-      font-size: var(--font-size-xs, 0.75rem);
-    }
-  }
-}
-
-// Forced colours: the ring is Highlight (request 042).
-@media (forced-colors: active) {
-  .lc-filter-bar__toggle-btn:focus-visible {
-    outline-color: Highlight;
-  }
-}
-
-// Since 3.65: below 1024 px a toggle is at least 44 × 44 px (37 high, `sm` 30
-// before). It grows, because the group clips a hit layer.
-@media (max-width: 1023.98px) {
-  .lc-filter-bar__toggle-btn {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    min-inline-size: 44px;
   }
 }

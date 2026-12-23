@@ -80,8 +80,8 @@ export const CustomColors: Story = {
     data: [[8, 3, 5], [2, 9, 1], [4, 6, 7]],
     rowLabels: ['A', 'B', 'C'],
     colLabels: ['X', 'Y', 'Z'],
-    colorMin: 'var(--color-warning-50)',
-    colorMax: 'var(--color-error-default)',
+    colorMin: 'var(--lc-tone-warning-soft)',
+    colorMax: 'var(--lc-tone-danger)',
     showValues: true,
     cellSize: 40,
   },
@@ -94,7 +94,7 @@ export const CompactGrid: Story = {
     cellSize: 14,
     cellGap: 2,
     cellRadius: 2,
-    colorMax: 'var(--color-success-default)',
+    colorMax: 'var(--lc-tone-success)',
   },
 };
 

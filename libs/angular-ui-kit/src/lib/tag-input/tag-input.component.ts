@@ -2,40 +2,105 @@ import {
   ChangeDetectionStrategy,
   Component,
   input,
+  model,
   signal,
   computed,
+  inject,
   output,
-  forwardRef,
   ElementRef,
   viewChild,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+
+/**
+ * A field for a list of short texts: Enter or a comma adds a tag, Backspace in
+ * the empty field removes the last one, `suggestions` complete it.
+ *
+ * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ * (since 4.0 as a `FormValueControl`).
+ *
+ * @example
+ * ```html
+ * <lc-tag-input label="Topics" [suggestions]="topics" [(value)]="chosen" />
+ * ```
+ */
 
 @Component({
   selector: 'lc-tag-input',
   standalone: true,
+  imports: [FieldErrorComponent],
   templateUrl: './tag-input.component.html',
   styleUrls: ['./tag-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => TagInputComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class TagInputComponent implements ControlValueAccessor {
+export class TagInputComponent implements FormValueControl<string[]> {
   private static nextId = 0;
 
+  /**
+   * Text of the input while it is empty. Without a `label` it also names the field
+   * for assistive technology.
+   * @default 'Add tag…'
+   */
   readonly placeholder = input('Add tag…');
+
+  /**
+   * Most tags the field takes; the input is read-only once it is reached.
+   * @default Infinity
+   */
   readonly maxTags = input(Infinity);
+
+  /**
+   * Whether a tag may be added a second time.
+   * @default false
+   */
   readonly allowDuplicates = input(false);
+
+  /**
+   * Whether each tag has a remove button.
+   * @default true
+   */
   readonly removable = input(true);
+
+  /**
+   * Disables the field and its tags.
+   * @default false
+   */
   readonly disabled = input(false);
+
+  /**
+   * Which keys add a tag: Enter, a comma, or both.
+   * @default 'both'
+   */
   readonly separator = input<'enter' | 'comma' | 'both'>('both');
+
+  /**
+   * Tags offered while typing: the ones that match the typed text, chosen with the arrow keys.
+   * @default []
+   */
   readonly suggestions = input<string[]>([]);
+
+  /**
+   * Visible label above the field; it also names the field for assistive technology.
+   * @default ''
+   */
   readonly label = input('');
+
+  /**
+   * Whether a value is required (since 4.0): sets `aria-required="true"` on the
+   * input and, with `label` and `requiredIndicator`, a `*` after the label.
+   * Under `[formField]` the schema's required rule sets it instead.
+   * @default false
+   */
+  readonly required = input<boolean>(false);
+
+  /**
+   * Shows the `*` after the label of a required field (since 4.0). No effect
+   * without `label` or without `required`.
+   * @default true
+   */
+  readonly requiredIndicator = input<boolean>(true);
 
   /** Placeholder once `maxTags` is reached; `{max}` is replaced by the limit. */
   readonly maxTagsReachedLabel = input('Maximum of {max} tags reached');
@@ -46,14 +111,60 @@ export class TagInputComponent implements ControlValueAccessor {
   /** Accessible name of the suggestion list when no `label` is set. */
   readonly suggestionsAriaLabel = input('Suggestions');
 
+  /**
+   * The tags, two-way (since 4.0): `[(value)]="topics"`. Emits `valueChange`
+   * with a new array when the user adds or removes one; a value written by the
+   * page or a form does not emit.
+   * @default []
+   */
+  readonly value = model<string[]>([]);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
+  /** Emitted with the new tag when the user adds one. */
   readonly tagAdded = output<string>();
+
+  /** Emitted with the removed tag when the user removes one. */
   readonly tagRemoved = output<string>();
 
   /** Per-instance id wiring the label, the suggestion listbox and its options to the input. */
   readonly inputId = `lc-tag-input-${++TagInputComponent.nextId}`;
   protected readonly listboxId = `${this.inputId}-listbox`;
 
-  protected tags = signal<string[]>([]);
+  protected readonly errorId = `${this.inputId}-error`;
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The tags in use; a form writes `null` for an empty field. */
+  protected readonly tags = computed<string[]>(() => this.value() ?? []);
   protected inputValue = signal('');
   protected focused = signal(false);
 
@@ -63,12 +174,7 @@ export class TagInputComponent implements ControlValueAccessor {
   /** Set by Escape; hides the list until the text changes again. */
   private readonly suggestionsDismissed = signal(false);
 
-  /** Disabled through the form control (`setDisabledState`), as opposed to the input. */
-  private readonly formDisabled = signal(false);
-
-  /** Disabled by either route — the one flag the template consults. */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('inputEl');
 
   protected readonly filteredSuggestions = computed(() => {
@@ -97,25 +203,13 @@ export class TagInputComponent implements ControlValueAccessor {
     return this.tags().length ? '' : this.placeholder();
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onChange: (val: string[]) => void = () => {};
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  private onTouched: () => void = () => {};
-
-  writeValue(value: string[] | null): void {
-    this.tags.set(value ?? []);
-  }
-
-  registerOnChange(fn: (val: string[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.inputEl()?.nativeElement.focus(options);
   }
 
   protected optionId(index: number): string {
@@ -127,17 +221,15 @@ export class TagInputComponent implements ControlValueAccessor {
     if (!tag || !this.canAdd()) return;
     if (!this.allowDuplicates() && this.tags().includes(tag)) return;
 
-    this.tags.update(t => [...t, tag]);
+    this.value.set([...this.tags(), tag]);
     this.inputValue.set('');
     this.activeIndex.set(-1);
-    this.onChange(this.tags());
     this.tagAdded.emit(tag);
   }
 
   protected removeTag(index: number): void {
     const removed = this.tags()[index];
-    this.tags.update(t => t.filter((_, i) => i !== index));
-    this.onChange(this.tags());
+    this.value.set(this.tags().filter((_, i) => i !== index));
     this.tagRemoved.emit(removed);
   }
 
@@ -199,12 +291,18 @@ export class TagInputComponent implements ControlValueAccessor {
     this.focused.set(true);
   }
 
-  protected onBlur(): void {
+  /** Leaving the text field turns what is typed into a tag. */
+  protected onBlur(event: FocusEvent): void {
     this.focused.set(false);
     this.activeIndex.set(-1);
-    this.onTouched();
     const val = this.inputValue();
     if (val.trim()) this.addTag(val);
+    this.onPartBlur(event);
+  }
+
+  /** Marks the control touched once the focus leaves the field (not when it moves to a tag's button). */
+  protected onPartBlur(event: FocusEvent): void {
+    if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
   protected selectSuggestion(value: string): void {

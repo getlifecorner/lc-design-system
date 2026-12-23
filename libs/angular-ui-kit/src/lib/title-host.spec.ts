@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { AccordionComponent } from './accordion/accordion.component';
 import { AlertComponent } from './alert/alert.component';
 import { ButtonComponent } from './button/button.component';
-import { CalloutComponent } from './callout/callout.component';
 import { CardComponent } from './card/card.component';
 import { ChatComponent } from './chat/chat.component';
 import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
@@ -23,7 +22,7 @@ import { PageHeaderComponent } from './page-header/page-header.component';
 @Component({
   standalone: true,
   imports: [
-    AccordionComponent, AlertComponent, ButtonComponent, CalloutComponent, CardComponent, ChatComponent,
+    AccordionComponent, AlertComponent, ButtonComponent, CardComponent, ChatComponent,
     ConfirmDialogComponent, ErrorDisplayComponent, HeaderComponent, NotificationCenterComponent, PageHeaderComponent,
   ],
   template: `
@@ -31,7 +30,6 @@ import { PageHeaderComponent } from './page-header/page-header.component';
     <lc-alert title="Probe" message="Body" />
     <lc-button title="Probe">Go</lc-button>
     <lc-button id="bound-button" [title]="bound()">Go</lc-button>
-    <lc-callout title="Probe">Body</lc-callout>
     <lc-card title="Probe">Body</lc-card>
     <lc-chat title="Probe" [messages]="[]" />
     <lc-confirm-dialog title="Probe" message="Sure?" [open]="true" />
@@ -46,7 +44,7 @@ class TitleHostsComponent {
 }
 
 const TAGS = [
-  'lc-accordion', 'lc-alert', 'lc-button', 'lc-callout', 'lc-card', 'lc-chat', 'lc-confirm-dialog',
+  'lc-accordion', 'lc-alert', 'lc-button', 'lc-card', 'lc-chat', 'lc-confirm-dialog',
   'lc-error-display', 'lc-header', 'lc-notification-center', 'lc-page-header',
 ];
 

@@ -8,17 +8,17 @@ import {
   computed,
   afterRenderEffect,
   effect,
-  forwardRef,
   ElementRef,
   viewChild,
   HostListener,
   inject,
   isDevMode,
+  linkedSignal,
   model,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { Observable, Subject, catchError, debounce, defer, of, switchMap, timer } from 'rxjs';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
@@ -26,7 +26,7 @@ import { ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface ComboboxOption {
   value: string;
@@ -37,7 +37,8 @@ export interface ComboboxOption {
   disabled?: boolean;
 }
 
-export type ComboboxValue = ComboboxOption | ComboboxOption[] | null;
+/** The `value` of the chosen option: an array with `multiple`, `null` without a choice (since 4.0). */
+export type ComboboxValue = string | string[] | null;
 
 export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -50,9 +51,10 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
  * ancestors (cards, modals, table cells). The dropdown takes the `lang` of the
  * host's closest `[lang]` (since 3.30.2).
  *
- * The selection is two-way bindable by an option's `value` string
- * (`[(selectedValue)]`, single mode), next to the `valueChange` output with
- * the option object and the forms binding.
+ * The selection is the `value` string of the option (`[(value)]`), an array of
+ * them with `multiple`. It works in every Angular form: `[formField]`,
+ * `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`). The option
+ * object of a choice comes with `optionSelected`.
  *
  * `focus()` (since 3.35) moves the focus into the field's `<input>` when a form
  * opens or after a rejected save (WCAG 2.4.3); it opens the list as a user's
@@ -63,7 +65,7 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
  * <lc-combobox
  *   label="Assign to user"
  *   [loadOptions]="searchUsers"
- *   [(selectedValue)]="assigneeId"
+ *   [(value)]="assigneeId"
  *   allowCreate
  * />
  * ```
@@ -76,15 +78,9 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
   templateUrl: './combobox.component.html',
   styleUrls: ['./combobox.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ComboboxComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class ComboboxComponent implements ControlValueAccessor {
+export class ComboboxComponent<T extends string | string[] = string> implements FormValueControl<T | null> {
   private static nextId = 0;
 
   /** Per-instance ids so label/listbox/options can be linked via ARIA */
@@ -99,7 +95,11 @@ export class ComboboxComponent implements ControlValueAccessor {
   private readonly elRef = inject(ElementRef);
   private readonly querySubject = new Subject<string>();
 
-  /** Sync options */
+  /**
+   * The options to choose from. With `loadOptions` they only give the label of a
+   * `value` that the page or a form wrote (since 4.0).
+   * @default []
+   */
   readonly options = input<ComboboxOption[]>([]);
 
   /** Async option loader */
@@ -140,17 +140,46 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly error = input<string>();
 
   /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it. A
+   * set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
+  /**
    * Marks the field invalid without a message (since 3.42): error border and
    * `aria-invalid="true"`; `aria-describedby` stays as it is. For a form that
    * lists its errors once (an error summary that names and links the field), so
    * the error is not shown by colour alone. A set `error` implies it; with
-   * both, the message shows once.
+   * both, the message shows once. Angular's forms set it (since 4.0).
    * @default false
    */
   readonly invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
-  protected readonly isInvalid = computed(() => !!this.error() || this.invalid());
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** `error`, `invalid` (since 3.42) or an error of the bound form: the error border and `aria-invalid`. */
+  protected readonly isInvalid = computed(() => !!this.error() || this.formError().shown);
+
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   /**
    * Announce the error message the moment it appears (`role="alert"` on the
@@ -183,8 +212,7 @@ export class ComboboxComponent implements ControlValueAccessor {
    * `false` for required single choices such as a status: no button is
    * rendered, the input reaches the frame's end padding, and the tab order
    * loses that stop. Typing still filters, choosing another option replaces the
-   * value, and `clear()`, `writeValue(null)` and `[(selectedValue)]` still
-   * clear it. No effect with `multiple` (chips keep their ×).
+   * value, and `clear()` and `[(value)]` still clear it. No effect with `multiple` (chips keep their ×).
    * @default true
    */
   readonly clearable = input(true, { transform: booleanAttribute });
@@ -210,43 +238,31 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly openOnFocus = input<boolean>(true);
 
   /**
-   * The `value` of the selected option, two-way (since 3.29):
-   * `[(selectedValue)]="month"`. Shows the matching option's label (from
-   * `options`, or the current selection); an unknown value shows an empty field
-   * and is filled in when `options` with it arrive. Page writes (including back
-   * to `null`) select or clear silently: no `selectedValueChange`, no
-   * `valueChange`, no forms `onChange`. Every user choice or clear emits
-   * `selectedValueChange`, next to the unchanged `valueChange` (the option
-   * object). Single mode only: ignored with `multiple` (a dev warning). Use it
-   * or a forms binding, not both.
+   * The `value` of the chosen option, two-way (since 4.0): `[(value)]="month"`,
+   * the option's `value` string. With `multiple` an array of them,
+   * `null` without a choice. Shows the label from `options`; a value they don't
+   * hold yet shows an empty field (no chip) and is filled in when they do.
+   * Emits `valueChange` on every choice, removal and clear of the user; a value
+   * written by the page or a form does not emit. The option object comes with
+   * `optionSelected`.
    * @default null
    */
-  readonly selectedValue = model<string | null>(null);
-
-  /** Value change event */
-  readonly valueChange = output<ComboboxValue>();
+  readonly value = model<T | null>(null);
 
   /** Query change event */
   readonly queryChange = output<string>();
 
-  /** Option selected event */
+  /** The option object the user chose, after `valueChange`. */
   readonly optionSelected = output<ComboboxOption>();
 
   /** Created event (allowCreate) */
   readonly created = output<string>();
 
   /** Internal state */
-  protected query = signal('');
   protected isOpen = signal(false);
   protected highlightedIndex = signal(-1);
   protected asyncOptions = signal<ComboboxOption[]>([]);
   protected isLoading = signal(false);
-
-  /** Disabled via `setDisabledState` (reactive forms) */
-  private readonly formDisabled = signal(false);
-
-  /** Effective disabled state: `disabled` input OR form control disabled */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /**
    * `lang` of the open dropdown (since 3.30.2, WCAG 3.1.2): the overlay renders
@@ -255,13 +271,6 @@ export class ComboboxComponent implements ControlValueAccessor {
    * is open; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = openPanelLang(this.isOpen);
-
-  /**
-   * Since 3.60: the open panel takes the light palette (`lc-panel-on-band`)
-   * while the host sits on an `lc-hero` band, as the field does; the overlay
-   * renders outside the hero. `false` while closed.
-   */
-  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
 
   /**
    * The field's width in px while the list is open (since 3.33), read at every
@@ -285,15 +294,34 @@ export class ComboboxComponent implements ControlValueAccessor {
     { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
   ];
 
-  /** Selected values */
-  protected selectedSingle = signal<ComboboxOption | null>(null);
-  protected selectedMultiple = signal<ComboboxOption[]>([]);
+  /** The chosen values as a list, also those `options` don't hold (yet). */
+  private readonly values = computed<readonly string[]>(() => {
+    const value: ComboboxValue = this.value();
+    if (this.multiple()) return Array.isArray(value) ? value : [];
+    return typeof value === 'string' ? [value] : [];
+  });
 
-  /** The last `selectedValue` the component applied or emitted: a different one is a page write. */
-  private seenSelectedValue: string | null = null;
+  /**
+   * The options of `values`: from `options`, else the one chosen before (a
+   * loader's results and a list the page filters no longer hold it).
+   */
+  private readonly selection = linkedSignal<{ values: readonly string[]; options: ComboboxOption[] }, ComboboxOption[]>({
+    source: () => ({ values: this.values(), options: this.options() }),
+    computation: ({ values, options }, previous) =>
+      values.flatMap((value) => {
+        const isIt = (option: ComboboxOption) => option.value === value;
+        return options.find(isIt) ?? previous?.value.find(isIt) ?? [];
+      }),
+  });
+  protected readonly selectedMultiple = computed(() => (this.multiple() ? this.selection() : []));
+  protected readonly selectedSingle = computed(() => (this.multiple() ? null : (this.selection()[0] ?? null)));
 
-  /** A page-written `selectedValue` no option matched yet: selected silently once `options` hold it. */
-  private pendingSelectedValue: string | null = null;
+  /** The text in the field: what the user types; the label of the choice whenever that changes. */
+  private readonly selectedLabel = computed(() => this.selectedSingle()?.label ?? '');
+  protected readonly query = linkedSignal<{ value: string | undefined; label: string }, string>({
+    source: () => ({ value: this.multiple() ? undefined : this.values()[0], label: this.selectedLabel() }),
+    computation: ({ label }) => label,
+  });
 
   /** Resolved visible options */
   protected visibleOptions = computed(() => {
@@ -317,7 +345,7 @@ export class ComboboxComponent implements ControlValueAccessor {
 
     // Remove already selected in multiple mode
     if (this.multiple()) {
-      const selected = new Set(this.selectedMultiple().map((s) => s.value));
+      const selected = new Set(this.values());
       opts = opts.filter((o) => !selected.has(o.value));
     }
 
@@ -370,7 +398,7 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   /** ids referenced by aria-describedby (helper / error) */
   protected readonly describedBy = computed(() => {
-    if (this.error()) return `${this.inputId}-error`;
+    if (this.shownError()) return `${this.inputId}-error`;
     if (this.helperText()) return `${this.inputId}-helper`;
     return null;
   });
@@ -378,7 +406,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   /** Container classes */
   protected containerClasses = computed(() => {
     const classes = [`lc-combobox`, `lc-combobox--${this.size()}`];
-    if (this.isDisabled()) classes.push('lc-combobox--disabled');
+    if (this.disabled()) classes.push('lc-combobox--disabled');
     if (this.isInvalid()) classes.push('lc-combobox--error');
     if (this.isOpen()) classes.push('lc-combobox--open');
     return classes.join(' ');
@@ -387,10 +415,6 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected optionId(index: number): string {
     return `${this.listboxId}-opt-${index}`;
   }
-
-  // ControlValueAccessor
-  private onChange: (value: ComboboxValue) => void = () => { /* set by registerOnChange */ };
-  private onTouched: () => void = () => { /* set by registerOnTouched */ };
 
   constructor() {
     // Async loading pipe. `debounce` (not `debounceTime`) reads the signal per
@@ -428,72 +452,30 @@ export class ComboboxComponent implements ControlValueAccessor {
       });
     });
 
-    // `selectedValue` (since 3.29): a page write selects or clears silently; an
-    // unknown value waits for `options` that hold it. The component's own
-    // writes (user choice, clear) are already applied, so they are skipped.
+    // A field that is disabled while its list is open closes it.
     effect(() => {
-      const value = this.selectedValue();
-      const options = this.options();
-      untracked(() => {
-        if (value !== this.seenSelectedValue) {
-          this.seenSelectedValue = value;
-          if (!this.multiple()) {
-            this.applySelectedValue(value, options);
-          } else if (value !== null && isDevMode()) {
-            console.warn('[lc-combobox] selectedValue is ignored with multiple');
-          }
-        } else if (this.pendingSelectedValue !== null && !this.multiple()) {
-          this.applySelectedValue(this.pendingSelectedValue, options);
+      if (this.disabled()) untracked(() => this.isOpen.set(false));
+    });
+
+    // The one part of the change to 4.0 the compiler can't see: values that come from data.
+    if (isDevMode()) {
+      effect(() => {
+        const value: unknown = this.value();
+        if ((Array.isArray(value) ? value : [value]).some((item) => typeof item === 'object' && item !== null)) {
+          console.warn('[lc-combobox] `value` holds option objects: since 4.0 it is the `value` string of the option, with `multiple` an array of them.');
         }
       });
-    });
-  }
-
-  /** Shows the option with `value` (or clears for `null`) without emitting anything. */
-  private applySelectedValue(value: string | null, options: ComboboxOption[]): void {
-    this.pendingSelectedValue = null;
-    if (value === null) {
-      this.selectedSingle.set(null);
-      this.query.set('');
-      return;
-    }
-    if (this.selectedSingle()?.value === value) return;
-    const match = options.find((o) => o.value === value) ?? null;
-    if (!match) this.pendingSelectedValue = value;
-    this.selectedSingle.set(match);
-    this.query.set(match ? match.label : '');
-  }
-
-  /** Emits a user's single choice or clear through `selectedValueChange` (not in `multiple` mode). */
-  private emitSelectedValue(value: string | null): void {
-    if (this.multiple()) return;
-    this.pendingSelectedValue = null;
-    this.seenSelectedValue = value;
-    this.selectedValue.set(value);
-  }
-
-  writeValue(value: ComboboxValue): void {
-    if (this.multiple()) {
-      this.selectedMultiple.set(Array.isArray(value) ? value : []);
-    } else {
-      const single = value && !Array.isArray(value) ? value : null;
-      this.pendingSelectedValue = null;
-      this.selectedSingle.set(single);
-      this.query.set(single ? single.label : '');
     }
   }
 
-  registerOnChange(fn: (value: ComboboxValue) => void): void {
-    this.onChange = fn;
+  /** Writes the user's choice; the only place that emits `valueChange`. */
+  private commit(values: readonly string[]): void {
+    this.value.set((this.multiple() ? values : (values[0] ?? null)) as T | null);
   }
 
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
-    if (isDisabled) this.isOpen.set(false);
+  /** Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. */
+  reset(): void {
+    this.query.set(this.selectedLabel());
   }
 
   /**
@@ -524,19 +506,11 @@ export class ComboboxComponent implements ControlValueAccessor {
     this.query.set('');
     this.highlightedIndex.set(-1);
     this.isOpen.set(false);
-    const value: ComboboxValue = this.multiple() ? [] : null;
-    if (this.multiple()) {
-      this.selectedMultiple.set([]);
-    } else {
-      this.selectedSingle.set(null);
-    }
-    this.onChange(value);
-    this.valueChange.emit(value);
-    this.emitSelectedValue(null);
+    this.commit([]);
   }
 
   protected onClearClick(): void {
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     this.clear();
     this.inputEl()?.nativeElement.focus();
   }
@@ -563,7 +537,7 @@ export class ComboboxComponent implements ControlValueAccessor {
    * frame also opens the list, which focus alone no longer does.
    */
   protected onFrameClick(event: MouseEvent): void {
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     const onInput = event.target === this.inputEl()?.nativeElement;
     if (!onInput) {
       if (this.hitsFrameControl(event)) return;
@@ -591,15 +565,20 @@ export class ComboboxComponent implements ControlValueAccessor {
     if (this.openOnFocus()) this.openIfAny();
   }
 
-  /** Opens the list when there is something to show: a long enough query, or options. */
+  /** Opens the list when there is something to show: a long enough query, or options (a loader's come with the query). */
   private openIfAny(): void {
-    if (this.query().length >= this.minChars() || this.options().length > 0) {
+    if (this.query().length >= this.minChars() || (!this.loadOptions() && this.options().length > 0)) {
       this.isOpen.set(true);
     }
   }
 
-  protected onInputBlur(): void {
-    this.onTouched();
+  /** Marks the control touched when the focus leaves the field, not when it moves to a chip or the clear button. */
+  protected onPartBlur(event: Event): void {
+    if (focusLeft(event, this.inputWrapper()?.nativeElement)) this.touch.emit();
+  }
+
+  protected onInputBlur(event: Event): void {
+    this.onPartBlur(event);
     // Delay to allow click on dropdown
     setTimeout(() => this.isOpen.set(false), 200);
   }
@@ -660,17 +639,13 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   protected selectOption(option: ComboboxOption): void {
     if (this.multiple()) {
-      this.selectedMultiple.update((sel) => [...sel, option]);
+      this.selection.update((chosen) => [...chosen, option]);
       this.query.set('');
-      const value = this.selectedMultiple();
-      this.onChange(value);
-      this.valueChange.emit(value);
+      this.commit([...this.values(), option.value]);
     } else {
-      this.selectedSingle.set(option);
+      this.selection.set([option]);
+      this.commit([option.value]);
       this.query.set(option.label);
-      this.onChange(option);
-      this.valueChange.emit(option);
-      this.emitSelectedValue(option.value);
     }
     this.optionSelected.emit(option);
     this.isOpen.set(false);
@@ -678,13 +653,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   }
 
   protected removeSelected(option: ComboboxOption): void {
-    if (this.isDisabled()) return;
-    this.selectedMultiple.update((sel) =>
-      sel.filter((s) => s.value !== option.value)
-    );
-    const value = this.selectedMultiple();
-    this.onChange(value);
-    this.valueChange.emit(value);
+    if (this.disabled()) return;
+    this.commit(this.values().filter((value) => value !== option.value));
     this.inputEl()?.nativeElement.focus();
   }
 

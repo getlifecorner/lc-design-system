@@ -40,7 +40,7 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   // joins below 12rem, where a word at 200 % text is wider than the footer.
   it('is set to anywhere in exactly six places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56), the narrow equal-inline card footer (3.65)', () => {
     const setters = stylesheets()
-      .filter((f) => /--lc-btn-overflow-wrap:/.test(readFileSync(join(lib, f), 'utf-8')))
+      .filter((f) => /--lc-btn-overflow-wrap:\s*anywhere/.test(readFileSync(join(lib, f), 'utf-8')))
       .map((f) => f.split('\\').join('/'));
     expect(setters).toEqual([
       'alert/alert.component.scss',
@@ -106,27 +106,8 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
 
   // 3.56 (request 077 E-1): the list names the hero, so the sentence changed.
   it.each(['button.component.ts', 'button-link.component.ts'])('documents the hook in the class JSDoc of %s', (file) => {
-    const source = readFileSync(resolve(__dirname, file), 'utf-8').replace(/\s*\n\s*\*\s?/g, ' ');
-    expect(source).toContain('CSS hook `--lc-btn-overflow-wrap` (`break-word | anywhere`, default `break-word`)');
-    // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
-    expect(source).toContain(
-      "The kit sets it in `lc-footer`'s link row, the page-header actions, the next-step-card's narrow actions, the narrow alert's actions and the `lc-hero` body and footer slot (since 3.56).",
-    );
-  });
-
-  // 3.56 (review r2, S-2): the bullet also names the limit. In a flex row
-  // without `flex-wrap` that is too narrow for its labels, `anywhere` lowers
-  // each button's min-content, so a one-word button shrinks with its
-  // neighbours at 100 % too (360 px: "Warteliste" 135 × 49 → 93 × 94).
-  it('documents the hero default, the opt-out and the non-wrapping-row limit in the lc-hero class JSDoc (3.56)', () => {
-    // A bullet's continuation lines are indented, so every run of spaces joins.
-    const source = readFileSync(resolve(lib, 'hero/hero.component.ts'), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
-    // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
-    expect(source).toContain(
-      'Buttons in the body and in `[hero-footer]` break inside a word instead of leaving the band at 200 % text on a phone (since 3.56): the hero sets `--lc-btn-overflow-wrap: anywhere` there. To opt out, set `--lc-btn-overflow-wrap: break-word` on your action row.',
-    );
-    expect(source).toContain(
-      "A row that doesn't wrap and is too narrow for its labels now also lets a one-word button shrink with its neighbours at 100 % text; give action rows `flex-wrap: wrap`.",
-    );
+    const source = readFileSync(resolve(__dirname, file), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
+    expect(source).toContain('`--lc-btn-overflow-wrap: anywhere` on a wrapping row of');
+    expect(source).toContain('`--lc-btn-overflow-wrap: anywhere`');
   });
 });

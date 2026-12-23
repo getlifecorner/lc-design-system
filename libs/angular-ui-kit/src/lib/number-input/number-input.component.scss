@@ -1,21 +1,23 @@
 .number-input {
+  --_height: var(--lc-control-height);
+
   display: inline-flex;
   flex-direction: column;
   gap: 0.375rem;
 
   // 4.0: the label of every other field, in its size and colour.
   &__label {
-    font-size: var(--lc-text-small, var(--typography-font-size-sm, 0.875rem));
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--lc-ink-2, var(--color-text-primary));
+    font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink-2);
   }
 
   &__required {
-    color: var(--color-error-600);
-    margin-inline-start: var(--spacing-1);
+    color: var(--lc-tone-danger);
+    margin-inline-start: var(--lc-space-1);
   }
 
-  // 3.53 (073-n2): a labelled number input drops its baseline gap, so the
+  // 3.53: a labelled number input drops its baseline gap, so the
   // label top is the host top, as with the select and combobox labels.
   &:has(> .number-input__label) {
     vertical-align: top;
@@ -27,20 +29,24 @@
     // 3.29 (request 046, D-5): content-wide under a label wider than the
     // control, instead of stretching past the + button.
     align-self: flex-start;
+    // 4.0: as high as lc-input, border included; the steppers and the value fill it.
+    box-sizing: border-box;
+    height: var(--_height);
     // 3.3 (SI-8): the field boundary needs 3:1 against the page (WCAG 1.4.11).
-    border: 1px solid var(--color-field-border);
-    border-radius: var(--border-radius-md);
+    border: 1px solid var(--lc-field-line);
+    border-radius: var(--lc-radius-control);
     overflow: hidden;
-    background: var(--color-surface-2);
+    background: var(--lc-field);
     transition: border-color 0.15s ease;
 
     &:hover {
-      border-color: var(--color-text-secondary);
+      border-color: var(--lc-ink-2);
     }
 
     &:focus-within {
-      border-color: var(--color-primary-500);
-      box-shadow: 0 0 0 3px rgba(32, 132, 151, 0.2);
+      border-color: var(--lc-mark);
+      outline: 2px solid var(--lc-focus);
+      outline-offset: 0;
     }
   }
 
@@ -48,19 +54,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    // 4.0: a square of the md field's height, which follows the density.
-    width: var(--size-interactive-md-height, 2.5rem);
-    height: var(--size-interactive-md-height, 2.5rem);
+    align-self: stretch;
+    width: var(--_height);
     border: none;
     background: transparent;
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
     cursor: pointer;
     flex-shrink: 0;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-primary);
+      background-color: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
     &:disabled {
@@ -71,16 +76,16 @@
     // Request 042 (F-18): only the field's ring showed, not which stepper.
     // Inset, because the field clips (`overflow: hidden`, 0 px room).
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: -2px;
     }
 
     &--decrement {
-      border-right: 1px solid var(--color-border);
+      border-right: 1px solid var(--lc-hairline);
     }
 
     &--increment {
-      border-left: 1px solid var(--color-border);
+      border-left: 1px solid var(--lc-hairline);
     }
   }
 
@@ -94,13 +99,14 @@
     border: none;
     outline: none;
     background: transparent;
-    font-size: var(--lc-field-text, var(--typography-font-size-base, 1rem));
+    font-size: var(--lc-field-text);
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-primary);
-    padding: 0.5rem 0.25rem;
+    color: var(--lc-ink);
+    align-self: stretch;
+    padding: 0 0.25rem;
 
     &::placeholder {
-      color: var(--color-text-tertiary);
+      color: var(--lc-ink-3);
     }
 
     &:disabled {
@@ -113,9 +119,12 @@
   // aligns to the end, next to it.
   &__suffix {
     flex-shrink: 0;
-    padding-inline: 0.25em var(--spacing-2);
-    font-size: var(--lc-field-text, var(--typography-font-size-base, 1rem));
-    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding-inline: 0.25em var(--lc-space-2);
+    font-size: var(--lc-field-text);
+    color: var(--lc-ink-2);
   }
 
   &__control:has(.number-input__suffix) .number-input__input {
@@ -124,30 +133,9 @@
   }
 
   // 3.29 (request 046, AC-16): sizes as lc-input; `md` keeps the rules above
-  // (no class). Square steppers of the field's height, the field stretched to it.
-  &--xs,
-  &--sm,
-  &--lg {
-    .number-input__input,
-    .number-input__suffix {
-      align-self: stretch;
-    }
-
-    .number-input__input {
-      padding-block: 0;
-    }
-
-    .number-input__suffix {
-      display: flex;
-      align-items: center;
-    }
-  }
-
+  // (no class).
   &--xs {
-    .number-input__button {
-      width: var(--size-interactive-xs-height);
-      height: var(--size-interactive-xs-height);
-    }
+    --_height: var(--lc-control-height-xs);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 3rem);
@@ -155,15 +143,12 @@
 
     .number-input__input,
     .number-input__suffix {
-      font-size: var(--size-interactive-xs-font-size);
+      font-size: var(--lc-field-text-xs);
     }
   }
 
   &--sm {
-    .number-input__button {
-      width: var(--size-interactive-sm-height);
-      height: var(--size-interactive-sm-height);
-    }
+    --_height: var(--lc-control-height-sm);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 3.5rem);
@@ -171,15 +156,12 @@
 
     .number-input__input,
     .number-input__suffix {
-      font-size: var(--size-interactive-sm-font-size);
+      font-size: var(--lc-field-text-sm);
     }
   }
 
   &--lg {
-    .number-input__button {
-      width: var(--size-interactive-lg-height);
-      height: var(--size-interactive-lg-height);
-    }
+    --_height: var(--lc-control-height-lg);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 4.5rem);
@@ -187,56 +169,32 @@
 
     .number-input__input,
     .number-input__suffix {
-      font-size: var(--size-interactive-lg-font-size);
+      font-size: var(--lc-field-text-lg);
     }
   }
-
-  // 3.47 (request 067, kosten row 5): `showSteppers=false`. The value box is
-  // the whole field, as high as the steppers were (xs 24, sm 32, md 40,
-  // lg 44 px); without the height the field shrank to its text (xs 20, sm 23,
-  // lg 29).
-  &--no-steppers &__input {
-    height: var(--size-interactive-md-height, 2.5rem);
-    padding-block: 0;
-  }
-
-  &--no-steppers.number-input--xs &__input {
-    height: var(--size-interactive-xs-height);
-  }
-
-  &--no-steppers.number-input--sm &__input {
-    height: var(--size-interactive-sm-height);
-  }
-
-  &--no-steppers.number-input--lg &__input {
-    height: var(--size-interactive-lg-height);
-  }
-
   &__helper,
   &__error {
     margin: 0;
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
     line-height: 1.4;
   }
 
   &__helper {
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 
   &__error {
-    color: var(--color-text-error);
+    color: var(--lc-tone-danger);
   }
 
   &--error &__control {
-    border-color: var(--color-error-600);
+    border-color: var(--lc-tone-danger);
 
-    // The border keeps its colour on focus, so a 2 px outline in it marks
-    // focus (F-15, lc-input's error pattern): the 20 % halo measured 1.45:1.
+    // The border keeps its colour on focus, so a 2 px outline in it marks focus.
     &:focus-within {
-      border-color: var(--color-error-600);
-      outline: 2px solid var(--color-error-600);
+      border-color: var(--lc-tone-danger);
+      outline: 2px solid var(--lc-tone-danger);
       outline-offset: 0;
-      box-shadow: none;
     }
   }
 
@@ -246,34 +204,15 @@
   }
 }
 
-// Since 3.64: below 1024 px the md control and its steppers follow the md
-// field token (44 px there, 40 px from 1024 px). xs, sm and lg keep their
-// rules (they out-weigh these).
-@media (max-width: 1023.98px) {
-  .number-input__button {
-    width: var(--size-interactive-md-height, 2.5rem);
-    height: var(--size-interactive-md-height, 2.5rem);
-  }
-
-  .number-input--no-steppers .number-input__input {
-    height: var(--size-interactive-md-height, 2.5rem);
-  }
-
-  // The md value box fills the control's height (44 px), as xs, sm and lg do.
-  .number-input__input {
-    align-self: stretch;
+// To touch (as the measures) the frame is 2 px higher, so the steppers in it keep 44 px.
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .number-input__control {
+    height: calc(var(--_height) + 2px);
   }
 }
 
 @media (forced-colors: active) {
-  // 3.48 (request 068, 067-n3): the focus halo is a box-shadow, which forced
-  // colours drop, so a focused field showed no focus: a 2 px Highlight
-  // outline, as the error state's.
-  .number-input__control:focus-within {
-    outline: 2px solid Highlight;
-    outline-offset: 0;
-  }
-
+  .number-input__control:focus-within,
   .number-input--error .number-input__control:focus-within,
   .number-input__button:focus-visible {
     outline-color: Highlight;

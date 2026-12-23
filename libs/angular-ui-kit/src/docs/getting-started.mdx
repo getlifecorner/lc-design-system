@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Installation
 
-> **See it in an app first (since 3.64):** the <a href="/demo/" target="_top">demo app</a> is a sample company's workspace built from the kit's components: a start page, an overview with charts, a project list and project pages, settings, light and dark, English and German. Its <a href="/demo/components" target="_top">component overview</a> shows where each component appears and links back to its docs.
+> **See it in an app first:** the <a href="/demo/" target="_top">demo app</a> is a sample company's workspace built from the kit's components: a start page, an overview with charts, a project list and project pages, settings, light and dark, English and German. Its <a href="/demo/components" target="_top">component overview</a> shows where each component appears and links back to its docs.
 
 ## 1. Install the package
 
@@ -12,61 +12,80 @@ import { Meta } from '@storybook/addon-docs/blocks';
 npm install @lifecorner/angular-ui-kit
 ```
 
-> **Renamed in 3.3.0.** Up to 3.2.x the package was `@life-cockpit/angular-ui-kit`. Replace that path in imports and `@use` rules; selectors, tokens and the API stay the same.
+Coming from version 3? [Moving to 4.0](?path=/docs/guides-moving-to-4-0--docs) has the command that does most of
+the work.
 
-## 2. Include styles
+## 2. Include the styles
 
-In your `styles.scss` (or via `angular.json` under `styles`):
+Once, in the app's global `styles.scss`:
 
 ```scss
 @use '@lifecorner/angular-ui-kit/styles';
 ```
 
-Or individually — name the partial file with its underscore and extension (the
-package's `exports` map points straight at the files):
+This brings the tokens, the element styles, the helper classes and the styles of the CDK's overlays.
 
-```scss
-@use '@lifecorner/angular-ui-kit/styles/_theme-light.scss';
-@use '@lifecorner/angular-ui-kit/styles/_theme-dark.scss';
-@use '@lifecorner/angular-ui-kit/styles/_reset.scss';
-@use '@lifecorner/angular-ui-kit/styles/_typography.scss';
-@use '@lifecorner/angular-ui-kit/styles/_density.scss';
-@use '@lifecorner/angular-ui-kit/styles/_utilities.scss';
-@import '@angular/cdk/overlay-prebuilt.css'; // overlays: select, datepicker, menu, tooltip …
+## 3. Set the profile
+
+Theme, frame, density and brand colour are set in one place and hold for the whole app:
+
+```html
+<html class="light" data-lc-frame="light" data-lc-density="roomy">
 ```
 
-## 3. Use components
+```css
+:root {
+  --lc-brand: #0b5d4b;
+}
+```
+
+| Setting | Values | Default |
+|---|---|---|
+| Theme: a class on `<html>` | `light`, `dark`, `system` (follows the reader's system, no script needed) | `dark` |
+| `data-lc-frame` | `brand` (dark header and navigation), `light` | `brand` |
+| `data-lc-density` | `compact` (tools), `roomy` (websites) | `compact` |
+| `--lc-brand` | Any colour | `#1a6a79` |
+| `--lc-radius` | A length | `12px` |
+
+Everything else follows from these. See [Design tokens](?path=/docs/design-tokens-overview--docs).
+
+## 4. Use components
 
 All components are **standalone**. Import each one from its **secondary entry**,
 `@lifecorner/angular-ui-kit/<entry>`:
 
 ```typescript
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 
 @Component({
-  selector: 'app-my-page',
-  standalone: true,
-  imports: [ButtonComponent, InputComponent, CardComponent],
+  selector: 'app-project',
+  imports: [FormField, ButtonComponent, InputComponent, CardComponent],
   template: `
     <lc-card>
-      <lc-input label="Name" placeholder="John Doe"></lc-input>
-      <lc-button variant="primary" (clicked)="onSubmit()">
-        Save
-      </lc-button>
+      <lc-input label="Name" [formField]="project.name" />
+      <lc-button variant="primary" (clicked)="save()">Save</lc-button>
     </lc-card>
   `,
 })
-export class MyPageComponent {
-  onSubmit() {
-    console.log('Submitted!');
+export class ProjectComponent {
+  protected readonly project = form(signal({ name: 'Library roof' }), (path) => required(path.name));
+
+  protected save(): void {
+    submit(this.project, async () => {
+      // send this.project().value()
+    });
   }
 }
 ```
 
-**Why secondary entries (since 3.5).** Each entry is its own module in the package, so
+The fields work with Angular's Signal Forms (`[formField]`), and also with `[formControl]` and `[(ngModel)]`: value,
+state and errors arrive in the field without more code.
+
+**Why secondary entries.** Each entry is its own module in the package, so
 your bundler keeps only the entries you use, and a lazy route takes the entries
 only it uses into its own chunk instead of the initial one. The entry is the
 component's folder name: `lc-icon` → `/icon`, `lc-sidenav` → `/sidenav`, the
@@ -87,7 +106,6 @@ These are the ones whose entry isn't their own name:
 | `ConfirmService` | `@lifecorner/angular-ui-kit/confirm-dialog` |
 | `NavigationItem` | `@lifecorner/angular-ui-kit/models` |
 | `ThemeService` and its types | `@lifecorner/angular-ui-kit/theme` |
-| the token constants (`Color*`, `Spacing*`, …) | `@lifecorner/angular-ui-kit/tokens` |
 | `ICON_NAMES`, `isValidIconName` | `@lifecorner/angular-ui-kit/icon-names` |
 
 Every component's documentation (and the MCP's `get-documentation`) shows its
@@ -104,7 +122,7 @@ entry `@lifecorner/angular-ui-kit`, because they reach `lc-markdown`'s lazy
 `import('mermaid')`. An app without `mermaid` imports from the other entries, or
 keeps `externalDependencies: ["mermaid"]` in its build options for the primary entry.
 
-## 4. Provide HttpClient (for Icons)
+## 5. Provide HttpClient (for icons)
 
 The `IconComponent` loads SVGs that aren't inline via HTTP. The common icons are
 inline and need no request, but `lc-icon` still injects `HttpClient`, so make sure
@@ -119,9 +137,9 @@ export const appConfig = {
 };
 ```
 
-## 5. Content Security Policy
+## 6. Content Security Policy
 
-`lc-icon` works under Trusted Types (since 3.5). If your CSP enforces them
+`lc-icon` works under Trusted Types. If your CSP enforces them
 (`require-trusted-types-for 'script'`), add `lc-icon` to the `trusted-types`
 directive:
 
@@ -139,120 +157,49 @@ require-trusted-types-for 'script'; trusted-types angular lc-icon
 - **Not yet under Trusted Types:** `lc-markdown`, `lc-code-block`, `lc-log-viewer`,
   `lc-rich-text-editor` and `lc-document-viewer` still need `angular#unsafe-bypass`.
 - `lc-provider-button` draws Google's mark from a data URI, so the CSP needs
-  `img-src data:` (as before).
+  `img-src data:`.
 
-## 6. Theming
+## 7. Header, navigation and logo
 
-Components use CSS Custom Properties. Choose a theme by setting a CSS class on `:root` or `<body>`:
+`lc-app-shell` places the header, the side navigation and the bottom navigation. Their colours come from the
+[frame](?path=/docs/design-tokens-colors--docs) of the profile, so most apps set nothing here.
 
-```html
-<!-- Light theme -->
-<html class="light">
+`lc-header` and `lc-sidenav` have a `theme` input (`light`, `dark`, `auto`) for a page that needs one of them in a
+fixed theme. For one colour there are hooks; set them on the component or on any element above it:
 
-<!-- Dark theme (also what a root without a theme class gets) -->
-<html class="dark">
+| Header | Side navigation | What it is |
+|---|---|---|
+| `--lc-header-bg` | `--lc-sidenav-bg` | The ground; a gradient works |
+| `--lc-header-fg` | `--lc-sidenav-fg` | Text and icons |
+| `--lc-header-fg-secondary` | `--lc-sidenav-section-fg` | Subtitle; title of a section |
+| `--lc-header-hover-bg` | `--lc-sidenav-hover-bg` | The entry under the pointer |
+| `--lc-header-border` | `--lc-sidenav-border` | Lines |
+| `--lc-header-trigger-border`, `--lc-header-trigger-fg` | | The profile button |
+| | `--lc-sidenav-active-bg`, `-active-fg`, `-active-icon` | The current entry |
+| | `--lc-sidenav-badge-ring` | The ring of a badge on the collapsed navigation |
+| `--lc-header-z` | | The layer of the fixed header, 900 |
 
-<!-- Follow the OS setting, no script needed -->
-<html class="system">
-```
-
-## 7. Component Theming (Header, Sidenav, Logo)
-
-Some components support an explicit `theme` input, allowing them to have a dark or light appearance **independently** of the global page theme.
-
-### Header
-
-```html
-<!-- Follows global theme (default) -->
-<lc-header [theme]="'auto'" [title]="'My App'"></lc-header>
-
-<!-- Always dark, regardless of page theme -->
-<lc-header [theme]="'dark'" [title]="'My App'"></lc-header>
-
-<!-- Always light -->
-<lc-header [theme]="'light'" [title]="'My App'"></lc-header>
-```
-
-The header reads these CSS hooks, which you can set without touching global neutrals. Since 3.44 they can be set on the `lc-header` element **or any ancestor** (`:root`, the app shell) and win over the `theme` defaults; `variant="transparent"` still declares its own.
-
-| Token | Purpose |
-|---|---|
-| `--lc-header-bg` | Background, painted with `background` since 3.44, so a gradient works |
-| `--lc-header-fg` | Primary text/icon color |
-| `--lc-header-fg-secondary` | Secondary text (subtitle, email) |
-| `--lc-header-border` | Bottom border color |
-| `--lc-header-hover-bg` | Hover background |
-| `--lc-header-trigger-border` | Profile button border |
-| `--lc-header-trigger-fg` | Profile button icon color |
-| `--lc-header-z` | Stack level of the sticky header (since 3.44, default `900`): below `lc-modal` (999/1000), the drawer (1100) and toasts (1200) |
-
-```css
-/* since 3.44: a petrol gradient bar set on the app shell */
-.app-shell {
-  --lc-header-bg: linear-gradient(90deg, var(--color-primary-fill-active), var(--color-primary-fill));
-  --lc-header-fg: var(--color-on-primary);
-  --lc-header-fg-secondary: var(--color-on-primary);
-  --lc-header-trigger-fg: var(--color-on-primary);
-  --lc-header-border: transparent;
-}
-```
-
-### Sidenav
+`lc-logo` shows the LifeCorner logo, the emblem or the emblem with the name. It has its own drawings for light and
+dark and a small emblem for 32 px and below, so nothing is recoloured:
 
 ```html
-<!-- Always dark sidenav with light page -->
-<lc-sidenav [theme]="'dark'" [isOpen]="true" mode="docked"></lc-sidenav>
+<lc-logo variant="full" size="md" />
+<lc-logo variant="emblem" size="sm" />
+<lc-logo variant="full" colorMode="dark" /> <!-- the drawing for a dark ground -->
 ```
 
-Colour hooks. Set them on `lc-sidenav` or any ancestor (since 3.15): a value on the element wins over an ancestor's, and both win over `theme`. `lc-sidenav-placeholder` reads the same hooks, so one rule on an ancestor of both recolours the rail and its placeholder alike.
-
-| Token | Purpose |
-|---|---|
-| `--lc-sidenav-bg` | Background color |
-| `--lc-sidenav-fg` | Item text color |
-| `--lc-sidenav-fg-active` | Active/hover text color |
-| `--lc-sidenav-border` | Border color |
-| `--lc-sidenav-hover-bg` | Item hover background |
-| `--lc-sidenav-section-fg` | Section title color |
-| `--lc-sidenav-active-bg` | Current item background |
-| `--lc-sidenav-active-fg` | Current item text color |
-| `--lc-sidenav-active-icon` | Current item icon color |
-| `--lc-sidenav-badge-ring` | Backdrop and ring of a badge on the collapsed rail (default: the rail background) |
-
-```css
-/* A petrol rail for the sidenav and its placeholder; theme-stable tokens only */
-.app-nav {
-  --lc-sidenav-bg: var(--color-primary-fill-active);
-  --lc-sidenav-border: transparent;
-}
-```
-
-### Logo
-
-`lc-logo` shows the LifeCorner logo: Edu, the emblem, and the LifeCorner lockup. It ships its own drawings for light and dark and a small emblem for 32 px and below, so nothing is inverted or recoloured.
-
-```html
-<!-- Follows the app theme: light, dark, or the OS under <html class="system"> (default) -->
-<lc-logo variant="full" size="md"></lc-logo>
-
-<!-- Always the dark drawing, e.g. on a dark hero -->
-<lc-logo [colorMode]="'dark'" variant="full" size="md"></lc-logo>
-
-<!-- Emblem only; xs and sm use the small drawing -->
-<lc-logo variant="emblem" size="sm"></lc-logo>
-```
-
-Copy the package's `src/assets/` folder to your app's public `/assets/` (or set `LC_LOGO_BASE_PATH`). The logo is flat and fixed: never animate, rotate, recolour or distort it.
+Copy the package's `src/assets/` folder to your app's public `/assets/`, or set `LC_LOGO_BASE_PATH`. The logo is
+fixed: never animate, turn, recolour or stretch it. Your own logo goes into the `logoSrc` input of `lc-header` and
+`lc-sidenav`.
 
 ## Prerequisites
 
 | Dependency | Version |
 |---|---|
-| Angular (`core`, `common`, `forms`, `router`, `platform-browser`, `cdk`) | 21 or 22 (`^21.0.0 \|\| ^22.0.0`) |
-| TypeScript | the version your Angular major requires (5.9 for 21, 6.0 for 22) |
-| Node.js | the version your Angular CLI requires (Angular 22: `^22.22.3 \|\| ^24.15.0 \|\| >=26`) |
-| mermaid (optional) | `^11` — only for diagrams in `lc-markdown`; needed to build with the `markdown`, `chat` or `document-viewer` entry or the primary entry (see *mermaid* above) |
+| Angular (`core`, `common`, `forms`, `router`, `platform-browser`, `cdk`) | 22 (`^22.0.0`) |
+| TypeScript | the version Angular 22 requires (6.0) |
+| Node.js | `^22.22.3 \|\| ^24.15.0 \|\| >=26` |
+| mermaid (optional) | `^11`, only for diagrams in `lc-markdown`; see *mermaid* above |
 
-The package is built with Angular 22 in partial-compilation mode; every release is
-checked by building and prerendering a consumer app on Angular 21.0, the latest 21,
-22.0 and the latest 22 (`tools/compat/check-angular-majors.mjs`).
+An app on Angular 21 stays on version 3 of the kit. Every release is checked by building and prerendering an app
+on Angular 22.0 and on the latest 22.

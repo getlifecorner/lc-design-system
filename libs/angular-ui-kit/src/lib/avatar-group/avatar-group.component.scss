@@ -12,7 +12,7 @@
   &__item,
   &__overflow {
     margin-left: calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
-    border: var(--_border) solid var(--color-surface);
+    border: var(--_border) solid var(--lc-surface);
     border-radius: 50%;
     position: relative;
 
@@ -25,40 +25,40 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--color-surface-hover);
-    color: var(--color-text-secondary);
-    font-weight: var(--typography-font-weight-medium, 500);
+    background-color: var(--lc-hairline);
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-medium);
     flex-shrink: 0;
     user-select: none;
 
     &--xs {
       width: 1.5rem;
       height: 1.5rem;
-      font-size: var(--typography-font-size-xs, 0.65rem);
+      font-size: var(--lc-font-size-xs);
     }
 
     &--sm {
       width: 2rem;
       height: 2rem;
-      font-size: var(--typography-font-size-xs, 0.75rem);
+      font-size: var(--lc-font-size-xs);
     }
 
     &--md {
       width: 2.5rem;
       height: 2.5rem;
-      font-size: var(--typography-font-size-sm, 0.875rem);
+      font-size: var(--lc-font-size-sm);
     }
 
     &--lg {
       width: 3rem;
       height: 3rem;
-      font-size: var(--typography-font-size-base, 1rem);
+      font-size: var(--lc-font-size-base);
     }
 
     &--xl {
       width: 4rem;
       height: 4rem;
-      font-size: var(--typography-font-size-lg, 1.125rem);
+      font-size: var(--lc-font-size-lg);
     }
   }
 
@@ -81,7 +81,7 @@
     --_overlap: 0.75rem;
   }
 
-  // ── Ring (LK-7): the avatars carry a page-coloured ring, no border ──────
+  // ── Ring: the avatars carry a page-coloured ring, no border ──────
   &--ring {
     .avatar-group__item,
     .avatar-group__overflow {
@@ -89,12 +89,12 @@
     }
 
     .avatar-group__overflow {
-      box-shadow: 0 0 0 var(--lc-avatar-ring-width, 3px) var(--lc-avatar-ring-color, var(--color-background));
+      box-shadow: 0 0 0 var(--lc-avatar-ring-width, 3px) var(--lc-avatar-ring-color, var(--lc-sheet));
     }
 
     &.avatar-group--xs .avatar-group__overflow,
     &.avatar-group--sm .avatar-group__overflow {
-      box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--color-background));
+      box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--lc-sheet));
     }
   }
 }

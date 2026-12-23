@@ -5,7 +5,7 @@ import { AXE_TAGS, audit, violations } from '../../testing/axe-jsdom';
 import { TableComponent, type RowToggleEvent, type TableColumn } from './table.component';
 
 /**
- * Request 063 (kosten-2026-11-17 row 1, design §2/§6/§9): `hasChildrenKey`
+ * `hasChildrenKey`
  * marks a tree row as expandable before its children are loaded. The table
  * only shows the chevron; the page adds the children after `rowToggle`.
  */
@@ -23,7 +23,7 @@ const planItems = [
   { id: 'p2', parentId: 'b2', name: 'Grafik-Lizenzen', plan: '30.000' },
 ];
 
-describe('TableComponent lazy tree rows (3.43, request 063)', () => {
+describe('TableComponent lazy tree rows (3.43)', () => {
   let fixture: ComponentFixture<TableComponent>;
   const el = (): HTMLElement => fixture.nativeElement;
   const rows = () => Array.from(el().querySelectorAll<HTMLTableRowElement>('tbody tr'));
@@ -61,24 +61,24 @@ describe('TableComponent lazy tree rows (3.43, request 063)', () => {
     expect(fixture.componentInstance.hasChildrenKey()).toBeUndefined();
   });
 
-  it('AC-5: without hasChildrenKey a truthy field adds no chevron (default unchanged)', () => {
+  it('without hasChildrenKey a truthy field adds no chevron (default unchanged)', () => {
     setUp({ hasChildrenKey: undefined });
     expect(el().querySelectorAll('.lc-table__chevron-btn')).toHaveLength(0);
     expect(rows().map((r) => r.getAttribute('aria-expanded'))).toEqual([null, null, null]);
     expect(el().querySelectorAll('.lc-table__row--group')).toHaveLength(0);
   });
 
-  it('AC-1: a lazy row shows the chevron collapsed, also with defaultExpanded true', () => {
+  it('a lazy row shows the chevron collapsed, also with defaultExpanded true', () => {
     setUp();
     expect(fixture.componentInstance.defaultExpanded()).toBe(true);
     expect(rows().map((r) => r.getAttribute('aria-expanded'))).toEqual(['false', 'false', null]);
     expect(chevron('Lizenzen')?.getAttribute('aria-expanded')).toBe('false');
-    expect(chevron('Lizenzen')?.getAttribute('aria-label')).toBe('Aufklappen: Lizenzen');
+    expect(chevron('Lizenzen')?.getAttribute('aria-label')).toBe('Expand: Lizenzen');
     expect(chevron('Beratung')).toBeNull();
     expect(row('Lizenzen').classList.contains('lc-table__row--group')).toBe(true);
   });
 
-  it('AC-2: opening emits rowToggle once, adds no row; children added later render indented with no second emit', () => {
+  it('opening emits rowToggle once, adds no row; children added later render indented with no second emit', () => {
     setUp();
     (chevron('Lizenzen') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -101,7 +101,7 @@ describe('TableComponent lazy tree rows (3.43, request 063)', () => {
     expect(toggles).toHaveLength(1);
   });
 
-  it('AC-3: ArrowRight opens, ArrowRight on an open row without children does nothing, ArrowLeft closes', () => {
+  it('ArrowRight opens, ArrowRight on an open row without children does nothing, ArrowLeft closes', () => {
     setUp();
     const open = key('Lizenzen', 'ArrowRight');
     expect(open.defaultPrevented).toBe(true);
@@ -119,7 +119,7 @@ describe('TableComponent lazy tree rows (3.43, request 063)', () => {
     expect(row('Lizenzen').getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('AC-3: Enter emits rowClick and the chevron closes an open lazy row', () => {
+  it('Enter emits rowClick and the chevron closes an open lazy row', () => {
     setUp();
     const clicks: unknown[] = [];
     fixture.componentInstance.rowClick.subscribe((r) => clicks.push(r));
@@ -135,7 +135,7 @@ describe('TableComponent lazy tree rows (3.43, request 063)', () => {
     ]);
   });
 
-  it('AC-4: preloaded children follow defaultExpanded; removing them leaves the chevron (collapsed when never toggled)', () => {
+  it('preloaded children follow defaultExpanded; removing them leaves the chevron (collapsed when never toggled)', () => {
     setUp({ data: [...budgets, ...planItems] });
     expect(row('Lizenzen').getAttribute('aria-expanded')).toBe('true');
     expect(rows()).toHaveLength(5);
@@ -147,7 +147,7 @@ describe('TableComponent lazy tree rows (3.43, request 063)', () => {
     expect(row('Lizenzen').getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('AC-4: a row the user opened stays open when its children are removed', () => {
+  it('a row the user opened stays open when its children are removed', () => {
     setUp({ data: [...budgets, ...planItems], defaultExpanded: false });
     (chevron('Lizenzen') as HTMLButtonElement).click();
     fixture.detectChanges();

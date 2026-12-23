@@ -5,25 +5,30 @@ import {
   HostListener,
   afterRenderEffect,
   computed,
-  forwardRef,
+  effect,
+  inject,
   input,
+  linkedSignal,
+  model,
   output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule, type ConnectedPosition, type ViewportMargin } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
-import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { localeFor, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface DateRange {
   start: Date | null;
   end: Date | null;
 }
+
+const NO_RANGE: DateRange = { start: null, end: null };
 
 /**
  * Under the field; above it when there is no room below. The 4 px between them are the
@@ -46,23 +51,30 @@ const PANEL_MARGIN: ViewportMargin = { start: 8, top: 4 };
 /** Monday..Sunday of a known week — only used to derive localised weekday names */
 const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
 
+/**
+ * A field for a start and an end date with one calendar for both. The value
+ * changes when both dates are chosen; closing the calendar after the first one
+ * keeps the range from before.
+ *
+ * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ * (since 4.0 as a `FormValueControl`).
+ *
+ * @example
+ * ```html
+ * <lc-date-range-picker label="Period" [(value)]="period" />
+ * ```
+ */
 @Component({
   selector: 'lc-date-range-picker',
   standalone: true,
-  imports: [IconComponent, OverlayModule, A11yModule],
+  imports: [IconComponent, OverlayModule, A11yModule, FieldErrorComponent],
   viewProviders: [ɵprovideKitIcons([ICON_CALENDAR])],
   templateUrl: './date-range-picker.component.html',
   styleUrls: ['./date-range-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => DateRangePickerComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class DateRangePickerComponent implements ControlValueAccessor {
+export class DateRangePickerComponent implements FormValueControl<DateRange> {
   private static nextId = 0;
 
   /** Per-instance ids for label ↔ trigger ↔ panel ARIA wiring */
@@ -70,22 +82,47 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   readonly labelId = `${this.triggerId}-label`;
   readonly valueId = `${this.triggerId}-value`;
   readonly panelId = `${this.triggerId}-panel`;
+  protected readonly errorId = `${this.triggerId}-error`;
 
   private readonly triggerEl = viewChild<ElementRef<HTMLButtonElement>>('triggerEl');
   private readonly panelEl = viewChild<ElementRef<HTMLElement>>('panelEl');
 
-  readonly label = input('');
-  readonly placeholder = input('Select date range');
-  readonly disabled = input(false);
-  readonly minDate = input<Date | null>(null);
-  readonly maxDate = input<Date | null>(null);
   /**
-   * BCP 47 locale for the displayed dates, month title and weekday headers. Also
-   * the open panel's `lang` when the host has no `[lang]` ancestor
-   * (since 3.30.2).
-   * @default 'de-DE'
+   * Visible label above the field; it also names the field for assistive technology.
+   * @default ''
    */
-  readonly locale = input('de-DE');
+  readonly label = input('');
+
+  /**
+   * Text of the field while no range is chosen.
+   * @default 'Select date range'
+   */
+  readonly placeholder = input('Select date range');
+
+  /**
+   * Disables the field and its calendar.
+   * @default false
+   */
+  readonly disabled = input(false);
+
+  /**
+   * The earliest day that can be chosen; days before it are disabled in the calendar.
+   * @default null
+   */
+  readonly minDate = input<Date | null>(null);
+
+  /**
+   * The latest day that can be chosen; days after it are disabled in the calendar.
+   * @default null
+   */
+  readonly maxDate = input<Date | null>(null);
+
+  /**
+   * BCP 47 locale of the displayed dates, the month title and the weekday
+   * headers. Empty: the language of the page (the closest `lang`), else English.
+   * @default ''
+   */
+  readonly locale = input('');
 
   /** Accessible name of the clear button. */
   readonly clearAriaLabel = input('Clear');
@@ -108,22 +145,74 @@ export class DateRangePickerComponent implements ControlValueAccessor {
    */
   readonly selectEndLabel = input('Select end date');
 
-  readonly rangeChange = output<DateRange>();
+  /**
+   * The chosen range, two-way (since 4.0): `[(value)]="period"`. Emits
+   * `valueChange` when both dates are chosen and when the range is cleared; a
+   * value written by the page or a form does not emit.
+   * @default { start: null, end: null }
+   */
+  readonly value = model<DateRange>(NO_RANGE);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   protected isOpen = signal(false);
-  protected range = signal<DateRange>({ start: null, end: null });
-  protected selecting = signal<'start' | 'end'>('start');
+
+  /** The start date chosen in the open calendar, until the end date follows. */
+  private readonly draftStart = signal<Date | null>(null);
+
+  /** What the calendar shows: the range being chosen, else the value (a form writes `null` when empty). */
+  protected readonly range = computed<DateRange>(() => {
+    const start = this.draftStart();
+    return start ? { start, end: null } : (this.value() ?? NO_RANGE);
+  });
+  protected readonly selecting = computed<'start' | 'end'>(() => (this.draftStart() ? 'end' : 'start'));
   protected hoveredDate = signal<Date | null>(null);
-  protected viewingMonth = signal(new Date());
 
-  /** Disabled via `setDisabledState` (reactive forms) */
-  private readonly formDisabled = signal(false);
+  /** The month in view: the one of the start date, then where the user turned to. */
+  protected readonly viewingMonth = linkedSignal<number | null, Date>({
+    source: () => this.value()?.start?.getTime() ?? null,
+    computation: (time, previous) => {
+      if (time === null) return previous?.value ?? new Date();
+      const start = new Date(time);
+      return new Date(start.getFullYear(), start.getMonth(), 1);
+    },
+  });
 
-  /** Effective disabled state: `disabled` input OR form control disabled */
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
   protected readonly panelPositions = PANEL_POSITIONS;
   protected readonly panelMargin = PANEL_MARGIN;
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
 
   /** `lang` of the host's place in the page, while the panel is open. */
   private readonly hostLang = openPanelLang(this.isOpen);
@@ -134,19 +223,13 @@ export class DateRangePickerComponent implements ControlValueAccessor {
    * without any it takes `locale`. `null` while closed.
    */
   protected readonly panelLang = computed(() =>
-    this.isOpen() ? this.hostLang() ?? (this.locale() || null) : null
+    this.isOpen() ? this.hostLang() ?? this.lang() : null
   );
-
-  /** The light palette for a field on an `lc-hero` band, as `lc-datepicker` (since 3.65). */
-  protected readonly panelOnBand = openPanelOnBand(this.isOpen);
-
-  private onChange: (val: DateRange) => void = () => { /* set by registerOnChange */ };
-  private onTouched: () => void = () => { /* set by registerOnTouched */ };
 
   protected readonly displayValue = computed(() => {
     const r = this.range();
     if (!r.start) return '';
-    const locale = this.locale();
+    const locale = this.lang();
     const fmt = (d: Date) => d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
     if (!r.end) return fmt(r.start) + ' – …';
     return `${fmt(r.start)} – ${fmt(r.end)}`;
@@ -154,19 +237,19 @@ export class DateRangePickerComponent implements ControlValueAccessor {
 
   protected readonly monthLabel = computed(() => {
     const d = this.viewingMonth();
-    return d.toLocaleDateString(this.locale(), { month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(this.lang(), { month: 'long', year: 'numeric' });
   });
 
   /** Monday-first weekday headers in the configured locale (e.g. Mo…So / Mon…Sun) */
   protected readonly weekdays = computed(() => {
-    const locale = this.locale();
+    const locale = this.lang();
     // some ICU builds abbreviate with a trailing period ("Mo.") — keep the compact form
     return REFERENCE_WEEK.map((d) => d.toLocaleDateString(locale, { weekday: 'short' }).replace(/\.$/, ''));
   });
 
   protected readonly calendarDays = computed(() => {
     const viewing = this.viewingMonth();
-    const locale = this.locale();
+    const locale = this.lang();
     const year = viewing.getFullYear();
     const month = viewing.getMonth();
     const firstDay = new Date(year, month, 1);
@@ -217,30 +300,34 @@ export class DateRangePickerComponent implements ControlValueAccessor {
         target?.focus();
       });
     });
+
+    // A field that is disabled while its calendar is open closes it.
+    effect(() => {
+      if (this.disabled()) untracked(() => this.isOpen.set(false));
+    });
   }
 
-  writeValue(value: DateRange | null): void {
-    this.range.set(value ?? { start: null, end: null });
-    if (value?.start) {
-      this.viewingMonth.set(new Date(value.start.getFullYear(), value.start.getMonth(), 1));
-    }
+  /**
+   * Moves the focus to the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.triggerEl()?.nativeElement.focus(options);
   }
 
-  registerOnChange(fn: (val: DateRange) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
-    if (isDisabled) this.isOpen.set(false);
+  /** Marks the control touched when the focus leaves the closed field; an open calendar reports it on close. */
+  protected onFieldBlur(event: FocusEvent): void {
+    if (!this.isOpen() && focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
   protected toggle(): void {
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     if (this.isOpen()) {
       this.close();
       return;
     }
-    this.selecting.set('start');
+    this.draftStart.set(null);
     this.hoveredDate.set(null);
     this.isOpen.set(true);
   }
@@ -253,7 +340,8 @@ export class DateRangePickerComponent implements ControlValueAccessor {
     const active = document.activeElement;
     const returnFocus = !active || active === document.body || !!this.panelEl()?.nativeElement.contains(active);
     this.isOpen.set(false);
-    this.onTouched();
+    this.draftStart.set(null);
+    this.touch.emit();
     if (returnFocus) this.triggerEl()?.nativeElement.focus();
   }
 
@@ -282,20 +370,14 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   protected selectDate(date: Date): void {
     if (this.isDateDisabled(date)) return;
 
-    const current = this.range();
-    if (this.selecting() === 'start') {
-      this.range.set({ start: date, end: null });
-      this.selecting.set('end');
-    } else {
-      if (date < current.start!) {
-        this.range.set({ start: date, end: current.start });
-      } else {
-        this.range.set({ start: current.start, end: date });
-      }
-      this.selecting.set('start');
-      this.emitRange();
-      this.close();
+    const start = this.draftStart();
+    if (!start) {
+      this.draftStart.set(date);
+      return;
     }
+    this.value.set(date < start ? { start: date, end: start } : { start, end: date });
+    this.draftStart.set(null);
+    this.close();
   }
 
   protected onDayHover(date: Date): void {
@@ -333,13 +415,11 @@ export class DateRangePickerComponent implements ControlValueAccessor {
    */
   protected clearRange(event: Event): void {
     event.stopPropagation();
-    if (this.isDisabled()) return;
+    if (this.disabled()) return;
     const button = event.currentTarget;
-    this.range.set({ start: null, end: null });
-    const r = { start: null, end: null };
-    this.onChange(r);
-    this.rangeChange.emit(r);
-    // Never take the focus from an element a `rangeChange` handler focused.
+    this.draftStart.set(null);
+    this.value.set({ ...NO_RANGE });
+    // Never take the focus from an element a `valueChange` handler focused.
     const active = document.activeElement;
     if (active === button || !active || active === document.body) {
       this.triggerEl()?.nativeElement.focus();
@@ -363,11 +443,5 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   private sameDay(a: Date | null, b: Date | null): boolean {
     if (!a || !b) return false;
     return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  }
-
-  private emitRange(): void {
-    const r = this.range();
-    this.onChange(r);
-    this.rangeChange.emit(r);
   }
 }

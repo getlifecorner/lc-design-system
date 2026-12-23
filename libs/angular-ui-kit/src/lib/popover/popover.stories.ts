@@ -3,8 +3,8 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, viewChildren } from 
 import { PopoverComponent } from './popover.component';
 
 const TRIGGER_STYLE =
-  'min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-field-border); border-radius: var(--border-radius-md); background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer;';
-const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-primary);';
+  'min-height: 44px; padding: 8px 16px; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-control); background: var(--lc-surface); color: var(--lc-ink); font: inherit; cursor: pointer;';
+const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--lc-ink);';
 
 /** Since 3.45: `align` and the viewport shift at the 360 px edges, opened at load. */
 @Component({
@@ -63,12 +63,12 @@ class PopoverPlacementDemoComponent implements AfterViewInit {
         <a
           popover-trigger
           href="#ticket-4711"
-          style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--border-radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border-strong); color: var(--color-text-primary); text-decoration: none; font: inherit;"
+          style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--lc-radius-full); background: var(--lc-field); border: 1px solid var(--lc-field-line); color: var(--lc-ink); text-decoration: none; font: inherit;"
           >Ticket 4711</a
         >
         <div popover-content style="width: 16rem;">
           <p style="${NOTE_STYLE}"><strong>Drucker im 3. OG</strong></p>
-          <p style="${NOTE_STYLE} color: var(--color-text-secondary);">Offen · Priorität hoch · seit 4 Tagen</p>
+          <p style="${NOTE_STYLE} color: var(--lc-ink-2);">Offen · Priorität hoch · seit 4 Tagen</p>
         </div>
       </lc-popover>
     </div>
@@ -153,7 +153,7 @@ type Story = StoryObj<PopoverComponent>;
 const panelStyle =
   'padding: 8px 0; display: flex; flex-direction: column;';
 const itemStyle =
-  'padding: 6px 16px; font-size: 14px; cursor: pointer; color: var(--color-text-primary);';
+  'padding: 6px 16px; font-size: 14px; cursor: pointer; color: var(--lc-ink);';
 
 export const Default: Story = {
   args: { position: 'bottom', trigger: 'click', showArrow: true },
@@ -162,7 +162,7 @@ export const Default: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [trigger]="trigger" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">
             Open Popover
           </button>
           <div popover-content>
@@ -170,7 +170,7 @@ export const Default: Story = {
               <div style="${itemStyle}">Edit</div>
               <div style="${itemStyle}">Duplicate</div>
               <div style="${itemStyle}">Archive</div>
-              <div style="${itemStyle}; color: var(--color-text-error);">Delete</div>
+              <div style="${itemStyle}; color: var(--lc-tone-danger);">Delete</div>
             </div>
           </div>
         </lc-popover>
@@ -185,11 +185,11 @@ export const HoverTrigger: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [trigger]="trigger" [showArrow]="showArrow">
-          <span popover-trigger style="text-decoration: underline; cursor: help; color: var(--color-link);">
+          <span popover-trigger style="text-decoration: underline; cursor: help; color: var(--lc-mark);">
             Hover me for details
           </span>
           <div popover-content>
-            <p style="margin: 0; font-size: 14px; color: var(--color-text-primary);">
+            <p style="margin: 0; font-size: 14px; color: var(--lc-ink);">
               This popover appears on hover and disappears when you move away.
             </p>
           </div>
@@ -203,19 +203,19 @@ export const Positions: Story = {
     template: `
       <div style="padding: 120px; display: flex; gap: 80px; justify-content: center; flex-wrap: wrap;">
         <lc-popover position="top">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Top</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Top</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Top popover</p></div>
         </lc-popover>
         <lc-popover position="bottom">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Bottom</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Bottom</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Bottom popover</p></div>
         </lc-popover>
         <lc-popover position="left">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Left</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Left</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Left popover</p></div>
         </lc-popover>
         <lc-popover position="right">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">Right</button>
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Right</button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Right popover</p></div>
         </lc-popover>
       </div>`,
@@ -229,11 +229,11 @@ export const NoArrow: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;">
+          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">
             No Arrow
           </button>
           <div popover-content>
-            <p style="margin: 0; font-size: 14px; color: var(--color-text-primary);">
+            <p style="margin: 0; font-size: 14px; color: var(--lc-ink);">
               A popover without the arrow indicator.
             </p>
           </div>

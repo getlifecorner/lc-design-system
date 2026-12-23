@@ -49,7 +49,7 @@ export type SummaryBandLayout = 'stacked' | 'split';
   templateUrl: './summary-band.component.html',
   styleUrl: './summary-band.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-summary-band' },
+  host: { class: 'lc-summary-band lc-band' },
 })
 export class SummaryBandComponent {
   /**

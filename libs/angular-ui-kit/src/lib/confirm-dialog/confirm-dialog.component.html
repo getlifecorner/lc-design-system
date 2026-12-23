@@ -53,7 +53,8 @@
     </lc-button>
     <lc-button
       #confirmButton
-      [variant]="confirmButtonVariant()"
+      variant="primary"
+      [tone]="tone()"
       hitArea="touch"
       [size]="buttonSize()"
       [disabled]="!confirmAllowed()"

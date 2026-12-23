@@ -1,5 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { ChipComponent, type ChipVariant } from '@lifecorner/angular-ui-kit/chip';
 
 /** Where a status group of `lc-area-map` sits: over the layer (with lines) or under the divider. */
@@ -17,14 +17,14 @@ export interface AreaMapArea {
 export interface AreaMapGroup {
   /** The badge text, e.g. "Next" or "Gebaut". */
   status: string;
-  /** Badge colour. Default `'default'`. */
-  statusVariant?: BadgeVariant;
+  /** Tone of the badge. Default `'neutral'`. */
+  statusTone?: BadgeTone;
   /** The areas, in order. */
   areas: readonly (string | AreaMapArea)[];
   /** Default `'above'`: over the layer, with a line from each chip. `'below'`: under the divider, no lines. */
   placement?: AreaMapPlacement;
   /**
-   * Chip colour. Default `'emphasis'` above and `'quiet'` below. Above the
+   * How the chips look. Default `'emphasis'` above and `'quiet'` below. Above the
    * layer, use an opaque variant (any but `'quiet'`), or the lines show
    * through the chips.
    */
@@ -45,7 +45,7 @@ interface RenderedArea {
 
 interface RenderedGroup {
   readonly status: string;
-  readonly statusVariant: BadgeVariant;
+  readonly statusTone: BadgeTone;
   readonly chipVariant: ChipVariant;
   readonly classes: string;
   readonly areas: readonly RenderedArea[];
@@ -73,12 +73,12 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
  *   item with its badge and a list of areas), then the layer as a named
  *   `role="group"`. The lines are `aria-hidden`; nothing is focusable.
  * - In `lc-hero` the chips and badges take the on-band palette and the layer
- *   a dark glass (white text 6.40:1 or more on all nine bands).
+ *   a light veil (white text 6.52:1 or more on all nine bands).
  * - Limits: 11 groups (the grid's 12 row tracks hold them and the layer) and
  *   8 lines; further chips of `above` groups render without a line.
  * - CSS hooks (on the host or any ancestor): `--lc-area-map-line-color`
  *   (`currentColor` at 50 %), `--lc-area-map-layer-bg` (in a hero its glass,
- *   else `--color-surface-secondary`), `--lc-area-map-layer-border`
+ *   else `--lc-sunken`), `--lc-area-map-layer-border`
  *   (`currentColor` at 32 %), `--lc-area-map-divider-color` (`currentColor`
  *   at 20 %).
  *
@@ -152,7 +152,7 @@ export class AreaMapComponent {
     for (const group of above) {
       rendered.push({
         status: group.status,
-        statusVariant: group.statusVariant ?? 'default',
+        statusTone: group.statusTone ?? 'neutral',
         chipVariant: group.chipVariant ?? 'emphasis',
         classes: `lc-area-map__group${rowClass(++row)}`,
         areas: group.areas.map((area) => {
@@ -165,7 +165,7 @@ export class AreaMapComponent {
     below.forEach((group, i) =>
       rendered.push({
         status: group.status,
-        statusVariant: group.statusVariant ?? 'default',
+        statusTone: group.statusTone ?? 'neutral',
         chipVariant: group.chipVariant ?? 'quiet',
         classes: `lc-area-map__group lc-area-map__group--below${i === 0 ? ' lc-area-map__group--divided' : ''}${rowClass(++row)}`,
         areas: group.areas.map((area) => ({ ...toArea(area), classes: 'lc-area-map__area' })),

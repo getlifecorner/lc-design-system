@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
 }
@@ -13,10 +15,9 @@
   // A floated-free legend that lays out like a label (no fieldset notch).
   display: block;
   padding: 0;
-  margin-bottom: var(--spacing-2, 0.5rem);
-  font-size: var(--font-size-sm, 0.875rem);
-  font-weight: var(--font-weight-medium, 500);
-  color: var(--color-text-primary);
+  margin-bottom: var(--lc-space-2);
+
+  @include mix.field-label;
 
   &--hidden {
     position: absolute;
@@ -32,12 +33,12 @@
 }
 
 .lc-radio-group__required {
-  color: var(--color-text-error);
-  margin-left: var(--spacing-0-5, 0.125rem);
+  color: var(--lc-tone-danger);
+  margin-left: var(--lc-space-0-5);
 }
 
-// 3.45 (backlog 061-n3): the hidden "required" after the hidden *, as
-// lc-checkbox-group (an aria-label on a bare span was not read everywhere).
+// The hidden "required" after the hidden *, as in lc-checkbox-group (an
+// aria-label on a bare span is not read everywhere).
 .lc-radio-group__required-text {
   position: absolute;
   width: 1px;
@@ -50,22 +51,19 @@
   border: 0;
 }
 
-.lc-radio-group__help,
-.lc-radio-group__error {
-  margin: 0 0 var(--spacing-2, 0.5rem);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
+// Help below the legend, the one error below the options (as lc-checkbox-group).
 .lc-radio-group__help {
-  color: var(--color-text-secondary);
+  margin: 0 0 var(--lc-space-2);
+  font-size: var(--lc-font-size-xs);
+  line-height: 1.25rem;
+  color: var(--lc-ink-2);
 }
 
-// Help below the legend, the one error below the options (3.45, as
-// lc-checkbox-group).
 .lc-radio-group__error {
-  margin: var(--spacing-2, 0.5rem) 0 0;
-  color: var(--color-text-error);
+  margin: var(--lc-space-2) 0 0;
+  font-size: var(--lc-font-size-xs);
+  line-height: 1.25rem;
+  color: var(--lc-tone-danger);
 }
 
 .lc-radio-group__options {
@@ -75,13 +73,13 @@
   // meet the 24 px target spacing of WCAG 2.5.8.
   &--vertical {
     flex-direction: column;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
   }
 
   &--horizontal {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: var(--lc-density-gap-lg, 1.5rem);
-    row-gap: var(--lc-density-gap-sm, 0.5rem);
+    column-gap: var(--lc-gap-lg);
+    row-gap: var(--lc-gap-sm);
   }
 }

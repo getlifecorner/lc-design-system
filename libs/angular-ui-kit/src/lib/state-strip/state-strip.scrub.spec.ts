@@ -5,20 +5,20 @@ import { StateStripComponent, type StateStripLabels, type StateStripSegment } fr
 import { audit, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.37 (request 057, 056 S-1, design D-9): dense strips (30 / 60 runs at
+ * 3.37: dense strips (30 / 60 runs at
  * 360 px: cells of 10.92 / 5.45 px) get a pointer path that needs no 24 px
  * cell. One transparent layer over the row, hidden from assistive tech,
  * picks the run under the pointer; releasing focuses it. jsdom has no
  * layout, so the cell boxes are given here; the story measures them.
  */
-const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', error: 'fehlgeschlagen', neutral: 'ausstehend' };
+const GERMAN: StateStripLabels = { success: 'geladen', warning: 'teilweise geladen', danger: 'fehlgeschlagen', neutral: 'ausstehend' };
 const WIDTH = 10.92;
 const RUNS: StateStripSegment[] = Array.from({ length: 30 }, (_, i) => ({
-  state: i % 7 === 3 ? 'error' : 'success',
+  tone: i % 7 === 3 ? 'danger' : 'success',
   label: `Lauf ${i + 1}`,
 }));
 
-describe('StateStripComponent — pointer path for dense strips (3.37, request 057)', () => {
+describe('StateStripComponent — pointer path for dense strips (3.37)', () => {
   let fixture: ComponentFixture<StateStripComponent>;
   const host = () => fixture.nativeElement as HTMLElement;
   const row = () => host().querySelector('[role=row]') as HTMLElement;
@@ -129,7 +129,7 @@ describe('StateStripComponent — pointer path for dense strips (3.37, request 0
     const css = compile(resolve(__dirname, 'state-strip.component.scss')).css;
     expect(css).toMatch(/\n\.lc-state-strip__row \{\s*position: relative;\s*\}/);
     expect(css).toMatch(/\n\.lc-state-strip__scrub \{\s*position: absolute;\s*inset: 0;\s*touch-action: pan-y pinch-zoom;\s*\}/);
-    expect(css).toMatch(/\n\.lc-state-strip__cell--hovered \{\s*background-color: var\(--color-surface-hover\);\s*\}/);
-    expect(css).toMatch(/\n\.lc-state-strip__cell:hover \{\s*background-color: var\(--color-surface-hover\);\s*\}/);
+    expect(css).toMatch(/\n\.lc-state-strip__cell--hovered \{\s*background-color: var\(--lc-hover\);\s*\}/);
+    expect(css).toMatch(/\n\.lc-state-strip__cell:hover \{\s*background-color: var\(--lc-hover\);\s*\}/);
   });
 });

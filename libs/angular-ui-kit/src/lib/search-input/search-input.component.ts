@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   effect,
+  inject,
   input,
   model,
   output,
@@ -10,9 +11,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import type { FormValueControl } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_SEARCH, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import { FieldValidatorsDirective, focusLeft } from '@lifecorner/angular-ui-kit/internal/forms';
 import { Subject, debounce, distinctUntilChanged, filter, of, timer } from 'rxjs';
 
 export type SearchInputSize = 'sm' | 'md' | 'lg';
@@ -54,7 +57,9 @@ let nextUniqueId = 0;
  * - Multiple size variants (sm, md, lg)
  * - Disabled state support
  * - Submit event on Enter key
- * - Two-way bindable `value` so a parent can preset or reset the query
+ * - Two-way bindable `value` so a parent can preset or reset the query; since
+ *   4.0 also `[formField]`, `[formControl]` and `[(ngModel)]` (undebounced). The
+ *   field shows no error of a form
  * - Since 3.64: below 1024 px the `md` field is 44 px high, and a tap on the
  *   frame (icon, padding) puts the cursor into the field
  *
@@ -76,12 +81,13 @@ let nextUniqueId = 0;
   templateUrl: './search-input.component.html',
   styleUrls: ['./search-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
   host: {
     // Since 3.64: a tap on the frame (icon, padding) focuses the field.
     '(click)': 'onFrameClick($event)',
   },
 })
-export class SearchInputComponent {
+export class SearchInputComponent implements FormValueControl<string> {
   /**
    * id of the native input (lets a parent `<label for>` point at it).
    * @default generated
@@ -208,7 +214,14 @@ export class SearchInputComponent {
    */
   readonly searchSubmit = output<string>();
 
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
+
   protected readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('searchInputEl');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** id of the hidden `description` text. */
   protected readonly descriptionId = computed(() => `${this.inputId()}-description`);
@@ -246,13 +259,28 @@ export class SearchInputComponent {
     // the pipe silently so it becomes the dedupe baseline (and cancels a pending
     // debounce) without echoing a searchChange back.
     effect(() => {
-      const value = this.value();
+      // A form writes `null` for an empty field.
+      const value = this.value() ?? '';
       untracked(() => {
         if (value !== this.lastPushed) {
           this.push(value, { immediate: true, silent: true });
         }
       });
     });
+  }
+
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.inputRef()?.nativeElement.focus(options);
+  }
+
+  /** Marks the control touched once the focus leaves the field (not when it moves to the ×). */
+  protected onBlur(event: FocusEvent): void {
+    if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
   }
 
   protected onInput(event: Event): void {
@@ -263,7 +291,7 @@ export class SearchInputComponent {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
-      this.searchSubmit.emit(this.value());
+      this.searchSubmit.emit(this.value() ?? '');
     } else if (event.key === 'Escape' && this.clearOnEscape() && this.value() && !event.isComposing) {
       // Consumed, so the native type="search" clear doesn't run as well and a
       // dialog around the field stays open.

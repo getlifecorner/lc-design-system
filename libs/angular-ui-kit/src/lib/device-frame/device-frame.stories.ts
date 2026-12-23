@@ -41,19 +41,19 @@ const meta: Meta<DeviceFrameComponent> = {
 A phone bezel around projected media (since 3.39), for app screenshots on a website.
 
 **Key Features:**
-- The host is the frame: black glass (#111827) in both themes inside a 1 px rim in \`--color-field-border\`,
-  which keeps the frame's edge at 3:1 or more on every page and surface (light 4.39–4.83:1, dark 5.56–7.31:1)
+- The host is the frame: dark glass (the code-block roles) in both themes inside a 1 px rim in \`--lc-field-line\`,
+  which keeps the frame's edge at 3:1 or more on every page and surface (light 3.94–4.24:1, dark 4.56–5.80:1)
 - The media fills the screen's width and keeps its own ratio; the concentric screen radius clips it. An \`lc-picture\` or
   an \`<img width height>\` reserves the box before it loads, also in prerendered HTML
-- \`size\`: \`sm\` 200, \`md\` 248, \`lg\` 320 px (never wider than the container); bezel 6 / 8 / 10 px, radius 24 / 32 / 42 px
+- \`size\`: \`sm\` 200, \`md\` 248, \`lg\` 320 px (never wider than the container); bezel 6 / 8 / 10 px, radius from the card corner up
 - \`notch\`: a decorative camera pill in a three-bezel top, never over the media
 - Not interactive: no role, no Tab stop, no name; screen readers read only the media's \`alt\`
 - CSS hooks: \`--lc-device-frame-width\`, \`-bezel\`, \`-radius\`, \`-bezel-color\`, \`-rim-color\`, \`-notch-color\`,
-  \`-shadow\` (\`--elevation-2\`), \`-screen-bg\` (\`--color-surface\`); set them on the host or any ancestor
+  \`-shadow\` (none), \`-screen-bg\` (\`--lc-surface\`); set them on the host or any ancestor
 - Forced colours: a \`CanvasText\` border, no shadow
 - \`device="laptop"\` (since 3.40): a lid with the same rim, bezel and screen over a wider base with a hinge notch,
   drawn by the host's pseudo-elements (no extra DOM). \`sm\` 320, \`md\` 480, \`lg\` 640 px; more hooks
-  \`--lc-device-frame-base-color\` (#374151), \`-overhang\` (12 / 16 / 24 px) and \`-base-height\` (8 / 12 / 16 px). \`notch\` is phone only
+  \`--lc-device-frame-base-color\` (the code line), \`-overhang\` and \`-base-height\` (12 / 16 / 24 px and 8 / 12 / 16 px). \`notch\` is phone only
 `,
       },
     },
@@ -70,7 +70,7 @@ A phone bezel around projected media (since 3.39), for app screenshots on a webs
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description:
-        'Width step (never wider than the container). Phone: `sm` 200 px, `md` 248 px, `lg` 320 px; bezel and radius grow with it. Laptop: `sm` 320 px, `md` 480 px, `lg` 640 px, lid radius 10 / 12 / 18 px',
+        'Width step (never wider than the container). Phone: `sm` 200 px, `md` 248 px, `lg` 320 px; bezel and radius grow with it. Laptop: `sm` 320 px, `md` 480 px, `lg` 640 px, the lid corner follows the size',
       table: { defaultValue: { summary: "'md'" } },
     },
     notch: {
@@ -91,7 +91,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'An `lc-picture` with a light and a dark file (360 × 780, a 720 × 1560 shot at 2x) in the `md` frame: 248 px wide, the screen 232 × 502.67 px with a 24 px radius, the frame 518.67 px high. The picture follows the app theme; the rim is `--color-field-border`.',
+          'An `lc-picture` with a light and a dark file (360 × 780, a 720 × 1560 shot at 2x) in the `md` frame: 248 px wide, the screen 232 × 502.67 px with a 24 px radius, the frame 518.67 px high. The picture follows the app theme; the rim is `--lc-field-line`.',
       },
     },
   },
@@ -113,7 +113,7 @@ export const Sizes: Story = {
     docs: {
       description: {
         story:
-          '`sm` (200 px, bezel 6, radius 24, screen 188 × 407.33), `md` (248 px, bezel 8, radius 32, screen 232 × 502.67) and `lg` (320 px, bezel 10, radius 42, screen 300 × 650), bottom-aligned in a wrapping row. A frame is never wider than its container: `lg` fits the 328 px of a 360 px page.',
+          '`sm` (200 px, bezel 6), `md` (248 px, bezel 8) and `lg` (320 px, bezel 10), each with its screen inside the bezel, bottom-aligned in a wrapping row. A frame is never wider than its container: `lg` fits the 328 px of a 360 px page.',
       },
     },
   },
@@ -137,7 +137,7 @@ export const Notch: Story = {
     docs: {
       description: {
         story:
-          '`notch`: the top bezel is three bezels deep (24 px at `md`) and holds a pill 26 % of the frame wide and one bezel high, in #374151. It is decorative (`aria-hidden`) and never covers the screen; the frame grows by two bezels (534.67 px at `md`).',
+          '`notch`: the top bezel is three bezels deep and holds a pill 26 % of the frame wide and one bezel high, in the code line colour. It is decorative (`aria-hidden`) and never covers the screen; the frame grows by two bezels.',
       },
     },
   },
@@ -196,10 +196,10 @@ const ROW = [
 const ROW_STYLE = `
   <style>
     .shots__row { display: flex; gap: 16px; margin-inline: -16px; padding: 4px 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
-    .shots__row:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+    .shots__row:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: -2px; }
     .shots__figure { flex: 0 0 248px; margin: 0; display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; }
     .shots__slot { block-size: 535px; display: flex; align-items: flex-end; }
-    .shots__caption { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; color: var(--color-text-secondary); }
+    .shots__caption { margin: 0; font-size: var(--lc-font-size-sm); line-height: 1.5; color: var(--lc-ink-2); }
     @media (min-width: 1024px) {
       .shots__row { margin-inline: 0; padding: 0; overflow-x: visible; max-inline-size: 928px; }
       .shots__row:focus-visible { outline-offset: 2px; }
@@ -233,7 +233,7 @@ export const ScreenshotRow: Story = {
                   <lc-picture [src]="s.light" [darkSrc]="s.dark" [alt]="s.alt" width="360" [height]="s.height" />
                 </lc-device-frame>
               </div>
-              <div><lc-badge size="xs" [variant]="s.variant" [rounded]="true">{{ s.badge }}</lc-badge></div>
+              <div><lc-badge size="xs" [tone]="s.variant" [rounded]="true">{{ s.badge }}</lc-badge></div>
               <figcaption class="shots__caption">{{ s.caption }}</figcaption>
             </figure>
           }
@@ -249,7 +249,7 @@ export const CardAndFrame: Story = {
     docs: {
       description: {
         story:
-          'Both compositions of a 360 × 780 shot at 248 px in a wrapping row: at 360 px the frame sits below the card, from a 512 px container (2 × 248 + 16, a 544 px page) the two sit side by side. First an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with `--lc-picture-radius: calc(var(--border-radius-xl) - 1px)` on the picture, then the `md` frame. Without the hook `lc-picture` draws no radius or border.',
+          'Both compositions of a 360 × 780 shot at 248 px in a wrapping row: at 360 px the frame sits below the card, from a 512 px container (2 × 248 + 16, a 544 px page) the two sit side by side. First an outlined `lc-card` (`padding="none"`, `borderRadius="xl"`) with `--lc-picture-radius: calc(var(--lc-radius-card) - 1px)` on the picture, then the `md` frame. Without the hook `lc-picture` draws no radius or border.',
       },
     },
   },
@@ -259,15 +259,15 @@ export const CardAndFrame: Story = {
       <div lang="de" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
         <figure style="flex: 0 0 248px; margin: 0; display: flex; flex-direction: column; gap: 8px;">
           <lc-card variant="outlined" padding="none" borderRadius="xl">
-            <lc-picture [src]="home.light" [darkSrc]="home.dark" [alt]="alt" width="360" height="780" style="--lc-picture-radius: calc(var(--border-radius-xl) - 1px);" />
+            <lc-picture [src]="home.light" [darkSrc]="home.dark" [alt]="alt" width="360" height="780" style="--lc-picture-radius: calc(var(--lc-radius-card) - 1px);" />
           </lc-card>
-          <figcaption style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Übergang: lc-card</figcaption>
+          <figcaption style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Übergang: lc-card</figcaption>
         </figure>
         <figure style="flex: 0 0 248px; margin: 0; display: flex; flex-direction: column; gap: 8px;">
           <lc-device-frame>
             <lc-picture [src]="home.light" [darkSrc]="home.dark" [alt]="alt" width="360" height="780" />
           </lc-device-frame>
-          <figcaption style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">lc-device-frame</figcaption>
+          <figcaption style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">lc-device-frame</figcaption>
         </figure>
       </div>`,
   }),
@@ -280,7 +280,7 @@ export const CustomBezel: Story = {
     docs: {
       description: {
         story:
-          'The hooks. Left: set on a wrapper (an ancestor wins over the size defaults): light glass `--lc-device-frame-bezel-color: var(--color-surface-2)`, rim `var(--color-text-secondary)`, radius 40px, shadow `none`, width 280px. Right: on the host, `--lc-device-frame-bezel: 0` (a bare zero works): only the 1 px rim is left.',
+          'The hooks. Left: set on a wrapper (an ancestor wins over the size defaults): light glass `--lc-device-frame-bezel-color: var(--lc-field)`, rim `var(--lc-ink-2)`, radius 40px, shadow `none`, width 280px. Right: on the host, `--lc-device-frame-bezel: 0` (a bare zero works): only the 1 px rim is left.',
       },
     },
   },
@@ -288,7 +288,7 @@ export const CustomBezel: Story = {
     props: { home: HOME, alt: HOME_ALT },
     template: `
       <div lang="de" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
-        <div style="--lc-device-frame-bezel-color: var(--color-surface-2); --lc-device-frame-rim-color: var(--color-text-secondary); --lc-device-frame-radius: 40px; --lc-device-frame-shadow: none; --lc-device-frame-width: 280px;">
+        <div style="--lc-device-frame-bezel-color: var(--lc-field); --lc-device-frame-rim-color: var(--lc-ink-2); --lc-device-frame-radius: 40px; --lc-device-frame-shadow: none; --lc-device-frame-width: 280px;">
           <lc-device-frame>
             <lc-picture [src]="home.light" [darkSrc]="home.dark" [alt]="alt" width="360" height="780" />
           </lc-device-frame>
@@ -319,7 +319,7 @@ export const AnyMedia: Story = {
           <img [src]="home" [alt]="alt" width="360" height="780" />
         </lc-device-frame>
         <lc-device-frame>
-          <div style="padding: 16px; color: var(--color-text-primary);">
+          <div style="padding: 16px; color: var(--lc-ink);">
             <h3 style="margin: 0 0 8px;">Übersicht</h3>
             <p style="margin: 0;">Nichts zu tun. Alle Projekte sind auf dem Stand von heute, 06:00.</p>
           </div>
@@ -359,7 +359,7 @@ export const Laptop: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--color-field-border` (4.83:1 light, 7.31:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in #374151 in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
+          'Since 3.40: `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in #374151 in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
       },
     },
   },
@@ -430,7 +430,7 @@ export const LaptopHooks: Story = {
     docs: {
       description: {
         story:
-          'The hooks on a laptop. Left: set on a wrapper (an ancestor wins over the size defaults): base `--lc-device-frame-base-color: var(--color-neutral-500)`, overhang 32px, base height 20px, light glass `--lc-device-frame-bezel-color: var(--color-surface-2)`, rim `var(--color-text-secondary)`, shadow `none`. Right: on the host, `--lc-device-frame-overhang: 0` and `--lc-device-frame-base-height: 0` (bare zeros work): the lid alone.',
+          'The hooks on a laptop. Left: set on a wrapper (an ancestor wins over the size defaults): base `--lc-device-frame-base-color: var(--lc-ink-3)`, overhang 32px, base height 20px, light glass `--lc-device-frame-bezel-color: var(--lc-field)`, rim `var(--lc-ink-2)`, shadow `none`. Right: on the host, `--lc-device-frame-overhang: 0` and `--lc-device-frame-base-height: 0` (bare zeros work): the lid alone.',
       },
     },
   },
@@ -438,7 +438,7 @@ export const LaptopHooks: Story = {
     props: { shot: DESKTOP, alt: DESKTOP_ALT },
     template: `
       <div lang="de" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
-        <div style="--lc-device-frame-base-color: var(--color-neutral-500); --lc-device-frame-overhang: 32px; --lc-device-frame-base-height: 20px; --lc-device-frame-bezel-color: var(--color-surface-2); --lc-device-frame-rim-color: var(--color-text-secondary); --lc-device-frame-shadow: none;">
+        <div style="--lc-device-frame-base-color: var(--lc-ink-3); --lc-device-frame-overhang: 32px; --lc-device-frame-base-height: 20px; --lc-device-frame-bezel-color: var(--lc-field); --lc-device-frame-rim-color: var(--lc-ink-2); --lc-device-frame-shadow: none;">
           <lc-device-frame device="laptop" size="sm">
             <lc-picture [src]="shot.light" [darkSrc]="shot.dark" [alt]="alt" width="1280" height="800" />
           </lc-device-frame>

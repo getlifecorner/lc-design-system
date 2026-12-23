@@ -11,7 +11,7 @@ import {
 } from './datepicker.component';
 
 /**
- * Request 068 (3.48, usm-x row 67, design §3B): `mode` `time` / `datetime`
+ * 3.48: `mode` `time` / `datetime`
  * and `valueType="string"` with ISO 8601 local text and validators.
  */
 @Component({

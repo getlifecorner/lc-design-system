@@ -4,30 +4,34 @@
   }
   <div class="color-picker__preview-row">
     <input
+      #nativeInput
       type="color"
       [id]="inputId"
       class="color-picker__native"
-      [value]="value()"
-      [disabled]="isDisabled()"
+      [value]="current()"
+      [disabled]="disabled()"
       (input)="onNativeInput($event)"
-      (blur)="onBlur()"
+      (blur)="onBlur($event)"
       [attr.aria-label]="label() ? null : ariaLabel()"
+      [attr.aria-describedby]="formError().message ? errorId : null"
     />
     <span
       class="color-picker__swatch-preview"
-      [style.background-color]="value()"
+      [style.background-color]="current()"
       aria-hidden="true"
     ></span>
     @if (showInput()) {
       <input
         type="text"
         class="color-picker__hex-input"
-        [value]="value()"
-        [disabled]="isDisabled()"
+        [value]="current()"
+        [disabled]="disabled()"
         maxlength="7"
         (input)="onHexInput($event)"
-        (blur)="onBlur()"
+        (blur)="onBlur($event)"
         [attr.aria-label]="(label() ? label() + ' – ' : '') + hexAriaLabel()"
+        [attr.aria-invalid]="formError().shown ? true : null"
+        [attr.aria-describedby]="formError().message ? errorId : null"
       />
     }
   </div>
@@ -36,6 +40,7 @@
       class="color-picker__swatches"
       role="radiogroup"
       [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
+      [attr.aria-invalid]="formError().shown ? true : null"
     >
       @for (swatch of swatches(); track swatch; let i = $index) {
         <button
@@ -43,18 +48,21 @@
           type="button"
           class="color-picker__swatch"
           role="radio"
-          [class.color-picker__swatch--selected]="swatch === value()"
+          [class.color-picker__swatch--selected]="swatch === current()"
           [class.color-picker__swatch--light]="swatch === '#ffffff'"
           [style.background-color]="swatch"
-          [disabled]="isDisabled()"
+          [disabled]="disabled()"
           [tabindex]="i === focusableSwatchIndex() ? 0 : -1"
           [attr.aria-label]="swatch"
-          [attr.aria-checked]="swatch === value()"
+          [attr.aria-checked]="swatch === current()"
           (click)="selectSwatch(swatch)"
           (keydown)="onSwatchKeydown($event, i)"
-          (blur)="onBlur()"
+          (blur)="onBlur($event)"
         ></button>
       }
     </div>
+  }
+  @if (formError().message; as message) {
+    <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
   }
 </div>

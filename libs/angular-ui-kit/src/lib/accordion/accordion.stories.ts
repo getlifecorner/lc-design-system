@@ -17,32 +17,34 @@ const meta: Meta<AccordionComponent> = {
   title: 'Components/Accordion',
   component: AccordionComponent,
   argTypes: {
-    title: { description: 'Header text displayed in the toggle button' },
+    title: { description: 'Text of the header' },
     variant: {
       control: 'select',
       options: ['outlined', 'flat', 'plain'],
       description:
-        'Visual style — `outlined` adds a border, `flat` blends with the page, `plain` also drops the inline inset so the text lines up with the content around it',
+        '`outlined` is a card, `flat` has no frame, `plain` also has no inline inset, so its text lines up with the content around it. In a group with `outlined` or `plain` the group decides',
       table: { defaultValue: { summary: "'outlined'" } },
     },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Controls padding and font size of the header',
+      description: 'Padding and type size',
+      table: { defaultValue: { summary: "'md'" } },
     },
     expanded: { description: 'Whether the content section is visible (supports two-way binding)' },
-    disabled: { description: 'Prevents the accordion from being toggled' },
+    disabled: { description: 'Keeps the item as it is and takes its header out of the tab order' },
     headingLevel: {
       control: 'select',
       options: [1, 2, 3, 4, 5, 6],
-      description: 'Heading level announced for the header button (WAI-ARIA accordion pattern)',
+      description: 'Level of the heading (`h1` to `h6`) in the header',
       table: { defaultValue: { summary: '3' } },
     },
     chevronPosition: {
       control: 'select',
       options: ['leading', 'trailing'],
       description:
-        'Where the disclosure chevron sits. `trailing` (default) keeps the original layout; `leading` frees the right edge for a right-aligned header element.',
+        'Side of the chevron. `leading` frees the end for an element of the header, e.g. a time',
+      table: { defaultValue: { summary: "'trailing'" } },
     },
     lazy: {
       control: 'boolean',
@@ -56,7 +58,7 @@ const meta: Meta<AccordionComponent> = {
     },
     ariaLabel: {
       description:
-        "Start of the header button's accessible name; falls back to `title`. A plain `title` is appended unless contained; with a rich template, the template's text follows it (`aria-labelledby`), so set it only for context the template doesn't show.",
+        "Start of the header's accessible name; falls back to `title`. A plain `title` is appended unless contained; with a rich template, the template's text follows it (`aria-labelledby`), so set it only for context the template doesn't show.",
       table: { defaultValue: { summary: "''" } },
     },
   },
@@ -65,18 +67,18 @@ const meta: Meta<AccordionComponent> = {
     docs: {
       description: {
         component: `
-Accordion component for collapsible content sections.
+A section that opens and closes, on the browser's own \`<details>\` and \`<summary>\`: it also
+works before JavaScript runs, the page search of the browser finds and opens a closed item,
+and Enter, Space and screen readers need nothing else.
 
-**Key Features:**
-- Expandable/collapsible content panels
-- Two-way binding for expanded state
-- Animated expand/collapse transitions
-- Plain-string \`title\` **or** a rich projected header via \`<ng-template lcAccordionHeader>\`
-- Eager \`<ng-content>\` body **or** lazy / destroyable template body via \`<ng-template lcAccordionContent>\` + \`[lazy]\` / \`[destroyOnClose]\`
-- Configurable chevron side (\`chevronPosition\`) so right-aligned header elements stay pinned
-- Plain: \`variant="plain"\` drops the border, background and inline inset, so title, chevron and body line up with the content edge of a sheet or card; the hover background and focus ring reach 8 px into the gutter (\`--lc-accordion-header-bleed\`, a length; \`0px\` puts them on the edge), so keep 8 px of room before a clipping or scrolling edge (an \`overflow: hidden\` or \`overflow-x: auto\` box without inline padding)
-- Accessible: real \`<button>\` header with \`aria-expanded\` / \`aria-controls\`, keyboard support and focus ring
-- Since 3.46: an accordion in the body of another one keeps its own variant, size, chevron and open state (see *Verschachtelt*, *Nested Variants*)
+- \`title\` as text, or a header of your own with \`<ng-template lcAccordionHeader>\`
+- The body is always in the page. With \`<ng-template lcAccordionContent>\` and \`[lazy]\` or
+  \`[destroyOnClose]\` it is built on opening; such a body needs JavaScript.
+- \`[(expanded)]\` is the state; the title is a heading (\`headingLevel\`)
+- \`variant="plain"\` lines title, chevron and body up with the text around them; the hover ground
+  and the focus ring reach 8 px past it (\`--lc-accordion-header-bleed\`)
+- Several items that belong together, e.g. an FAQ: \`lc-accordion-group\`
+- An accordion in the body of another one keeps its own variant, size and state
 
 **Rich header + lazy body**
 
@@ -84,7 +86,7 @@ Accordion component for collapsible content sections.
 <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
   <ng-template lcAccordionHeader>
     <span>Item label</span>&ngsp;
-    <lc-badge variant="success" size="sm">Done</lc-badge>&ngsp;
+    <lc-badge tone="success" size="sm">Done</lc-badge>&ngsp;
     <span style="margin-left: auto;">12:04</span>
   </ng-template>
   <ng-template lcAccordionContent>
@@ -93,15 +95,10 @@ Accordion component for collapsible content sections.
 </lc-accordion>
 \`\`\`
 
-**A11y constraint:** because the header is itself a \`<button>\`, the \`lcAccordionHeader\`
-template must contain **no nested interactive elements** (no button / link / input) —
-text, badges and other non-interactive nodes only. The button is named by the template's
-text, so separate its parts with \`&ngsp;\` to keep them words; \`ariaLabel\` (or \`title\`)
-comes first in the name, so set it only for context the template doesn't show (WCAG 2.5.3
-Label in Name).
-
-Fully backward compatible: without \`lcAccordionHeader\` / \`lcAccordionContent\` / the new
-inputs, the accordion behaves exactly as before (\`title\` + eager \`<ng-content>\` body).
+**No controls in the header:** the header itself is the control, so \`lcAccordionHeader\` holds text,
+badges and other content that isn't interactive. The text names the header, so separate its parts
+with \`&ngsp;\`. \`ariaLabel\` (or \`title\`) comes first in the name: set it only for context that
+the template doesn't show.
 `,
       },
     },
@@ -116,7 +113,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-accordion [title]="title" [variant]="variant" [size]="size" [disabled]="disabled" [expanded]="expanded">
-      <p style="margin: 0; color: var(--lc-color-neutral-600);">Farnholm plans, builds and cares for roof gardens and courtyards. It keeps projects, costs and documents together in one place.</p>
+      <p style="margin: 0; color: var(--lc-ink-2);">Farnholm plans, builds and cares for roof gardens and courtyards. It keeps projects, costs and documents together in one place.</p>
     </lc-accordion>`,
   }),
 };
@@ -126,7 +123,7 @@ export const Expanded: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-accordion [title]="title" [variant]="variant" [size]="size" [expanded]="expanded">
-      <div style="color: var(--lc-color-neutral-600);">
+      <div style="color: var(--lc-ink-2);">
         <p style="margin: 0 0 8px;">Follow these steps to get up and running:</p>
         <ol style="margin: 0; padding-left: 20px;">
           <li>Create your account</li>
@@ -145,7 +142,7 @@ export const FlatVariant: Story = {
   render: (args) => ({
     props: args,
     template: `<lc-accordion [title]="title" [variant]="variant" [size]="size" [expanded]="expanded">
-      <p style="margin: 0; color: var(--lc-color-neutral-600);">Flat accordions have no border and blend seamlessly into the surrounding content. Ideal for settings pages and nested layouts.</p>
+      <p style="margin: 0; color: var(--lc-ink-2);">Flat accordions have no border and blend seamlessly into the surrounding content. Ideal for settings pages and nested layouts.</p>
     </lc-accordion>`,
   }),
 };
@@ -166,38 +163,14 @@ export const Sizes: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <lc-accordion title="Small Accordion" size="sm" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Compact size for dense UIs like sidebars and mobile views.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Compact size for dense UIs like sidebars and mobile views.</p>
         </lc-accordion>
         <lc-accordion title="Medium Accordion (Default)" size="md" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Standard size suitable for most content sections.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Standard size suitable for most content sections.</p>
         </lc-accordion>
         <lc-accordion title="Large Accordion" size="lg" [expanded]="true">
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Larger touch targets and more breathing room for prominent sections.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Larger touch targets and more breathing room for prominent sections.</p>
         </lc-accordion>
-      </div>`,
-  }),
-};
-
-export const FAQPage: Story = {
-  name: 'FAQ Page (Composition)',
-  render: () => ({
-    template: `
-      <div style="max-width: 640px;">
-        <h3 style="margin: 0 0 16px; font-size: 18px; font-weight: 600;">Frequently Asked Questions</h3>
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          <lc-accordion title="How do I reset my password?" variant="outlined">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Go to Settings → Security → Change Password. You'll receive a confirmation email with a reset link valid for 24 hours.</p>
-          </lc-accordion>
-          <lc-accordion title="Can I export my data?" variant="outlined">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Yes! Navigate to Settings → Data → Export. You can export as CSV, JSON, or PDF. Exports are processed in the background and you'll be notified when ready.</p>
-          </lc-accordion>
-          <lc-accordion title="What payment methods do you accept?" variant="outlined">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">We accept Visa, Mastercard, American Express, and PayPal. Annual plans also support bank transfer. All payments are processed securely through Stripe.</p>
-          </lc-accordion>
-          <lc-accordion title="Is there a free plan?" variant="outlined">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Yes — the Starter plan is free forever and includes up to 3 projects, 10 tasks per project, and basic reporting. Upgrade anytime for unlimited access.</p>
-          </lc-accordion>
-        </div>
       </div>`,
   }),
 };
@@ -232,7 +205,7 @@ export const SettingsPanel: Story = {
             </div>
           </lc-accordion>
           <lc-accordion title="Danger Zone" variant="flat">
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">Deleting your account is permanent and cannot be undone. All data will be lost.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">Deleting your account is permanent and cannot be undone. All data will be lost.</p>
           </lc-accordion>
         </div>
       </div>`,
@@ -257,11 +230,11 @@ export const RichHeader: Story = {
         <lc-accordion variant="outlined" chevronPosition="leading" ariaLabel="Pipeline run">
           <ng-template lcAccordionHeader>
             <span style="font-weight: 600;">Item One</span>&ngsp;
-            <lc-badge variant="success" size="sm">Complete</lc-badge>&ngsp;
-            <span style="color: var(--lc-color-neutral-500); font-weight: 400;">Meta · detail · info</span>&ngsp;
-            <span style="margin-left: auto; color: var(--lc-color-neutral-500); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
+            <lc-badge tone="success" size="sm">Complete</lc-badge>&ngsp;
+            <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
+            <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
           </ng-template>
-          <p style="margin: 0; color: var(--lc-color-neutral-600);">Body content revealed on expand. The header above is fully projected, while the chevron, keyboard handling and focus ring are owned by the component.</p>
+          <p style="margin: 0; color: var(--lc-ink-2);">Body content revealed on expand. The header above is fully projected, while the chevron, keyboard handling and focus ring are owned by the component.</p>
         </lc-accordion>
       </div>`,
   }),
@@ -281,7 +254,7 @@ export const LazyBody: Story = {
       <div style="max-width: 560px;">
         <lc-accordion title="Deferred section" variant="outlined" [lazy]="true">
           <ng-template lcAccordionContent>
-            <p style="margin: 0; color: var(--lc-color-neutral-600);">This paragraph is only instantiated the first time the panel opens, then kept mounted. Swap in any expensive component here.</p>
+            <p style="margin: 0; color: var(--lc-ink-2);">This paragraph is only instantiated the first time the panel opens, then kept mounted. Swap in any expensive component here.</p>
           </ng-template>
         </lc-accordion>
       </div>`,
@@ -302,7 +275,7 @@ export const PlainVariant: Story = {
   render: (args) => ({
     props: args,
     template: `<div style="max-width: 560px;">
-      <p style="margin: 0 0 4px; font-size: 14px; color: var(--color-text-secondary);">Booked on 2 Nov 2026 to the Ostkai courtyard project.</p>
+      <p style="margin: 0 0 4px; font-size: 14px; color: var(--lc-ink-2);">Booked on 2 Nov 2026 to the Ostkai courtyard project.</p>
       <lc-accordion [title]="title" [variant]="variant" [size]="size" [disabled]="disabled" [expanded]="expanded" [chevronPosition]="chevronPosition">
         <p style="margin: 0;">Farnholm keeps the imported raw data for 90 days, then only the booking itself.</p>
       </lc-accordion>
@@ -316,7 +289,7 @@ export const PlainSizes: Story = {
     docs: {
       description: {
         story:
-          'The plain form at `sm`, `md` and `lg`, then `chevronPosition="leading"`: no inline padding at any size, collapsed or expanded, and every header at least 44 px high (`sm` included). The chevron sits at the end edge, or at the start edge when leading, 12 px from the title.',
+          'The plain form at `sm`, `md` and `lg`, then `chevronPosition="leading"`: no inline padding at any size, open or closed.',
       },
     },
   },
@@ -346,7 +319,7 @@ export const PlainInCard: Story = {
     docs: {
       description: {
         story:
-          'Plain accordions inside `lc-card padding="lg"`, in German. The description list, the header titles, the body text and the flush link all start at the content edge of the card; the long title wraps inside the header and keeps the chevron at the end edge.',
+          'Plain accordions in `lc-card padding="lg"`, in German. The description list, the titles, the body and the link all start at the content edge of the card; the long title wraps and keeps the chevron at the end.',
       },
     },
   },
@@ -377,13 +350,13 @@ export const PlainInCard: Story = {
 
 /** Since 3.46: budgets inside their cost centre. */
 export const Nested: Story = {
-  name: 'Verschachtelt',
+  name: 'Nested (DE)',
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          'Since 3.46: budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="leading"`, in German. Before 3.46 a closed child in an open parent took the parent\'s open state: a 36 px body, a chevron pointing up, and a body that stayed after closing. Now each accordion reads only its own state: a closed child is as high as its head with its chevron pointing down, the open child („Budget Cloud-Dienste“) shows its own body, and the closed parent „Kostenstelle 4712“ hides its open child. The children are indented 32 px, so their chevrons line up with the parent\'s title. Each head is a tab stop in DOM order while its parent is open, and its `aria-expanded` follows its own state.',
+          'Budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="leading"`, in German. Every item keeps its own state.',
       },
     },
   },
@@ -424,7 +397,7 @@ export const NestedVariants: Story = {
     docs: {
       description: {
         story:
-          'Since 3.46: three open parents, each holding children of another variant, size and chevron side. Every title names its configuration. A closed child keeps its own head padding (sm 10, md 14, lg 18 px), its own chevron side and a chevron pointing down, and no body; the open `outlined · sm` child shows its own body padding. Nothing of the parent reaches into the child.',
+          'Three open parents, each with children of another variant, size and chevron side. Every title names its configuration; no child takes anything from its parent.',
       },
     },
   },

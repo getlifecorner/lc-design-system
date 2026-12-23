@@ -3,8 +3,7 @@ import { MoneyComponent } from './money.component';
 import { formatMoney, formatMoneyRange, type MoneyFormatOptions } from './money-format';
 
 /**
- * 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 1,
- * AC-23): `precision: 'whole'` on `formatMoney`, `formatMoneyRange` and
+ * 3.53: `precision: 'whole'` on `formatMoney`, `formatMoneyRange` and
  * `lc-money`. Node runs the server's `Intl`.
  */
 const MINUS = String.fromCharCode(0x2212);
@@ -12,7 +11,7 @@ const NBSP = String.fromCharCode(0xa0);
 const de = (minor: number, options: MoneyFormatOptions = {}, currency = 'EUR') =>
   formatMoney(minor, currency, { locale: 'de-DE', precision: 'whole', ...options });
 
-describe('formatMoney precision (3.53, request 074)', () => {
+describe('formatMoney precision (3.53)', () => {
   it('whole: the design cases, text and spoken alike', () => {
     expect(de(52253040)).toEqual({ text: `522.530${NBSP}€`, spoken: '522.530 Euro' });
     expect(de(123747050)).toEqual({ text: `1.237.471${NBSP}€`, spoken: '1.237.471 Euro' });
@@ -63,7 +62,7 @@ describe('formatMoney precision (3.53, request 074)', () => {
   });
 });
 
-describe('lc-money precision (3.53, request 074)', () => {
+describe('lc-money precision (3.53)', () => {
   const render = (inputs: Record<string, unknown>) => {
     const fixture = TestBed.createComponent(MoneyComponent);
     for (const [name, value] of Object.entries({ currency: 'EUR', locale: 'de-DE', ...inputs })) fixture.componentRef.setInput(name, value);

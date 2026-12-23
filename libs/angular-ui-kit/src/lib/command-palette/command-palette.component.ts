@@ -24,7 +24,7 @@ import { ICON_ARROW_PATH, ICON_EXCLAMATION_CIRCLE } from '@lifecorner/angular-ui
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 
 /** One result of `lc-command-palette` (since 3.45). */
 export interface CommandPaletteItem<T = unknown> {
@@ -56,10 +56,10 @@ export interface CommandPaletteItem<T = unknown> {
    */
   badge?: string;
   /**
-   * Since 3.48: variant of `badge`.
-   * @default 'default'
+   * Tone of `badge`.
+   * @default 'neutral'
    */
-  badgeVariant?: BadgeVariant;
+  badgeTone?: BadgeTone;
   /** Anything the app needs back in `itemSelect`. */
   data?: T;
 }

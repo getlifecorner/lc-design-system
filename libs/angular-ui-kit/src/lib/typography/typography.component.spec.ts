@@ -326,16 +326,16 @@ describe('TypographyComponent', () => {
       }
     });
 
-    it('should use ink tokens for the status colours', () => {
-      expect(scss).toMatch(/lc-typography--color-error\s*\{[^}]*var\(--color-text-error\)/);
-      expect(scss).toMatch(/lc-typography--color-success\s*\{[^}]*var\(--color-text-success\)/);
-      expect(scss).toMatch(/lc-typography--color-warning\s*\{[^}]*var\(--color-text-warning\)/);
+    it('should use the tone roles for the status colours (4.0: danger, not error)', () => {
+      expect(scss).toMatch(/lc-typography--color-danger\s*\{[^}]*var\(--lc-tone-danger\)/);
+      expect(scss).toMatch(/lc-typography--color-success\s*\{[^}]*var\(--lc-tone-success\)/);
+      expect(scss).toMatch(/lc-typography--color-warning\s*\{[^}]*var\(--lc-tone-warning\)/);
       expect(scss).not.toMatch(/color:\s*var\(--color-(error|success|warning|info)\)/);
     });
 
     it('should use the font-family token instead of a literal font', () => {
       expect(scss).not.toContain('Open Sans');
-      expect(scss).toMatch(/font-family:\s*var\(--font-family-base/);
+      expect(scss).toMatch(/font-family:\s*var\(--lc-font-sans/);
     });
   });
 });

@@ -5,8 +5,7 @@ import { compile } from 'sass';
 import { TableComponent, type TableColumn } from './table.component';
 
 /**
- * 3.61 (request 085 AC-4…AC-7, finance-intelligence kosten-prove-2026-12-14
- * row 1): `currentRowKey` marks the row a jump landed on with
+ * 3.61: `currentRowKey` marks the row a jump landed on with
  * `aria-current="true"` and a 3 px bar at its start. Not selection.
  */
 const columns: TableColumn[] = [
@@ -51,7 +50,7 @@ class HostComponent {
   readonly paginate = signal(false);
 }
 
-describe('TableComponent currentRowKey (3.61, request 085)', () => {
+describe('TableComponent currentRowKey (3.61)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -67,7 +66,7 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     fixture.detectChanges();
   });
 
-  it('AC-4: exactly the row whose id equals the key (as text, number id) has aria-current="true"', () => {
+  it('exactly the row whose id equals the key (as text, number id) has aria-current="true"', () => {
     expect(marked()).toHaveLength(1);
     expect(marked()[0].getAttribute('aria-current')).toBe('true');
     expect(name(marked()[0])).toBe('Stadtwerke Beispielstadt');
@@ -76,7 +75,7 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     expect(marked().map(name)).toEqual(['Druckerei Süd KG']);
   });
 
-  it('AC-6: a new key moves the mark without recreating rows; selection and focus stay', () => {
+  it('a new key moves the mark without recreating rows; selection and focus stay', () => {
     host.selectable.set(true);
     fixture.detectChanges();
     const before = rows();
@@ -101,19 +100,19 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     ['undefined', undefined],
     ['null', null],
     ["''", ''],
-  ])('AC-6: %s marks nothing and throws nothing', (_label, key) => {
+  ])('%s marks nothing and throws nothing', (_label, key) => {
     host.current.set(key);
     expect(() => fixture.detectChanges()).not.toThrow();
     expect(marked()).toEqual([]);
   });
 
-  it('AC-6: without idKey nothing is marked', () => {
+  it('without idKey nothing is marked', () => {
     host.idKey.set(undefined);
     expect(() => fixture.detectChanges()).not.toThrow();
     expect(marked()).toEqual([]);
   });
 
-  it('AC-6: sorting moves the mark with its row', () => {
+  it('sorting moves the mark with its row', () => {
     table().handleSort('amount');
     fixture.detectChanges();
     expect(rows().map(name)[0]).toBe('Stadtwerke Beispielstadt');
@@ -124,7 +123,7 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     expect(name(marked()[0])).toBe('Stadtwerke Beispielstadt');
   });
 
-  it('AC-6: filtering out the row hides the mark; clearing it brings the mark back', () => {
+  it('filtering out the row hides the mark; clearing it brings the mark back', () => {
     host.filterable.set(true);
     fixture.detectChanges();
     const t = table() as unknown as { onFilterChange(k: string, v: string): void };
@@ -136,7 +135,7 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     expect(marked().map(name)).toEqual(['Stadtwerke Beispielstadt']);
   });
 
-  it('AC-6: paging shows the mark only on the page of its row', () => {
+  it('paging shows the mark only on the page of its row', () => {
     host.paginate.set(true);
     host.current.set('100630');
     fixture.detectChanges();
@@ -147,7 +146,7 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     expect(marked().map(name)).toEqual(['Cloud Hosting AG']);
   });
 
-  it('AC-5: tree mode marks the row (role row) like a flat one', () => {
+  it('tree mode marks the row (role row) like a flat one', () => {
     host.parentKey.set('parent');
     host.data.set([
       { key: 'g1', name: 'Energie', amount: 0 },
@@ -159,19 +158,19 @@ describe('TableComponent currentRowKey (3.61, request 085)', () => {
     expect(marked()[0].textContent).toContain('Stadtwerke Beispielstadt');
   });
 
-  it('AC-7: without the input no row has aria-current', () => {
+  it('without the input no row has aria-current', () => {
     host.current.set(undefined);
     fixture.detectChanges();
     for (const r of rows()) expect(r.hasAttribute('aria-current')).toBe(false);
   });
 });
 
-describe('TableComponent current-row styles (3.61, AC-4, AC-5)', () => {
+describe('TableComponent current-row styles (3.61)', () => {
   const css = compile(resolve(__dirname, 'table.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
 
   it('draws a 3 px primary-600 inset bar on the first cell, on the right in RTL', () => {
-    expect(css).toMatch(/\.lc-table tbody tr\[aria-current=['"]?true['"]?\] > :first-child \{\s*box-shadow: inset 3px 0 0 var\(--color-primary-600\);\s*\}/);
-    expect(css).toMatch(/\.lc-table tbody tr\[aria-current=['"]?true['"]?\] > :first-child:where\(:dir\(rtl\)\) \{\s*box-shadow: inset -3px 0 0 var\(--color-primary-600\);\s*\}/);
+    expect(css).toMatch(/\.lc-table tbody tr\[aria-current=['"]?true['"]?\] > :first-child \{\s*box-shadow: inset 3px 0 0 var\(--lc-mark\);\s*\}/);
+    expect(css).toMatch(/\.lc-table tbody tr\[aria-current=['"]?true['"]?\] > :first-child:where\(:dir\(rtl\)\) \{\s*box-shadow: inset -3px 0 0 var\(--lc-mark\);\s*\}/);
   });
 
   it('uses Highlight in forced colours (shadows are dropped there)', () => {

@@ -11,7 +11,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { InputComponent } from './input.component';
 
 /**
- * 3.42 (request 062 AC-16, AC-17, usm-x row 9, design D-8): `invalid` on every
+ * 3.42: `invalid` on every
  * field whose `error` is a message string. Error look and `aria-invalid`
  * without a message; the message and `aria-describedby` follow `error` only.
  */
@@ -35,7 +35,7 @@ const ROWS: Row[] = [
   { name: 'lc-verification-code-input', component: VerificationCodeInputComponent, inputs: {}, invalidLook: '.lc-digit-input-error', control: 'input', message: '.lc-error' },
 ];
 
-describe('invalid without a message (3.42, request 062)', () => {
+describe('invalid without a message (3.42)', () => {
   const render = (row: Row, extra: Record<string, unknown> = {}) => {
     TestBed.configureTestingModule({
       imports: [row.component],

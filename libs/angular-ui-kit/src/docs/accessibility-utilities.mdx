@@ -44,9 +44,9 @@ top-left above everything else (above the sticky `lc-header`, z-index 1100).
 </body>
 ```
 
-- **Contrast:** `--color-on-primary` on `--color-primary-fill` — white on `#1a6a79`,
+- **Contrast:** `--lc-on-fill` on `--lc-fill` — white on `#1a6a79`,
   **6.21:1** in both palettes (WCAG 1.4.3 asks 4.5:1).
-- **Size:** at least **44 px** high (`--size-min-touch-height`).
+- **Size:** at least **44 px** high (`--lc-touch`).
 - **Focus:** an inset 2 px ring in the ink color, visible on the fill.
 - **No JavaScript:** a plain fragment link; works in prerendered pages.
 - `tabindex="-1"` on `<main>` makes browsers move focus (not only the scroll
@@ -55,9 +55,9 @@ top-left above everything else (above the sticky `lc-header`, z-index 1100).
 
 Try it: click into the box below and press <kbd>Tab</kbd>.
 
-<div className="sb-unstyled" style={{ position: 'relative', height: '96px', overflow: 'hidden', border: '1px dashed var(--color-border)', borderRadius: '8px', marginBottom: '24px' }}>
+<div className="sb-unstyled" style={{ position: 'relative', height: '96px', overflow: 'hidden', border: '1px dashed var(--lc-hairline)', borderRadius: '8px', marginBottom: '24px' }}>
   <a className="skip-to-content" href="#skip-demo-main">Skip to content</a>
-  <div id="skip-demo-main" tabIndex={-1} style={{ padding: '56px 16px 16px', color: 'var(--color-text-secondary)', fontSize: '14px' }}>
+  <div id="skip-demo-main" tabIndex={-1} style={{ padding: '56px 16px 16px', color: 'var(--lc-ink-2)', fontSize: '14px' }}>
     Main content of the demo
   </div>
 </div>

@@ -259,7 +259,7 @@ describe('DocumentViewerComponent', () => {
     expect(fixture.nativeElement.querySelector('.doc-viewer__error')?.textContent).toContain('cannot be displayed');
   });
 
-  // The URL parser drops these characters, so the scheme is read without them (since 3.65).
+  // The URL parser drops these characters, so the scheme is read without them.
   describe.each([
     ['a tab', 'java\tscript:alert(1)'],
     ['a line break', 'java\nscript:alert(1)'],
@@ -561,10 +561,10 @@ describe('DocumentViewerComponent', () => {
       it('the ring is inset and follows the frame\'s corners; the document lies under it', () => {
         expect(css).toMatch(/\.doc-viewer__content \{[^}]*isolation: isolate;/);
         expect(css).toMatch(
-          /\.doc-viewer__content:focus-visible, \.doc-viewer__image-container:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;/,
+          /\.doc-viewer__content:focus-visible, \.doc-viewer__image-container:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/,
         );
-        expect(css).toMatch(/border-end-start-radius: 7px;\s*border-end-end-radius: 7px;/);
-        expect(css).toMatch(/\.doc-viewer__content:first-child:focus-visible,[^{]*\{\s*border-radius: 7px;/);
+        expect(css).toMatch(/border-end-start-radius: calc\(var\(--lc-radius-control\) - 1px\);\s*border-end-end-radius: calc\(var\(--lc-radius-control\) - 1px\);/);
+        expect(css).toMatch(/\.doc-viewer__content:first-child:focus-visible,[^{]*\{\s*border-radius: calc\(var\(--lc-radius-control\) - 1px\);/);
         for (const part of ['markdown', 'text']) expect(css).toMatch(new RegExp(`\\.doc-viewer__${part} \\{\\s*position: relative;\\s*z-index: -1;`));
         const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
         expect(forced).toMatch(/\.doc-viewer__content:focus-visible,\s*\.doc-viewer__image-container:focus-visible \{\s*outline-color: Highlight;/);

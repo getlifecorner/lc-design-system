@@ -21,7 +21,7 @@ const CONFIRMATION_MS = 2000;
 
 /**
  * A value to copy — an invitation link, a token, a command: the value
- * read-only and wrapping (never clipped), a 48.5 px copy button, and one
+ * read-only and wrapping (never clipped), a copy button as high as the field, and one
  * polite announcement after copying. If the clipboard refuses, the value is
  * selected so the person can copy it by hand.
  *

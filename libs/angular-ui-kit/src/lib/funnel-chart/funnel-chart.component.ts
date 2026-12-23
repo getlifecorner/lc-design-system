@@ -28,14 +28,14 @@ export interface FunnelStep {
  * dark theme (the scales invert there).
  */
 const DEFAULT_COLORS = [
-  'var(--color-primary-500)',
-  'var(--color-primary-600)',
-  'var(--color-primary-700)',
-  'var(--color-secondary-500)',
-  'var(--color-secondary-600)',
-  'var(--color-secondary-700)',
-  'var(--color-success-default)',
-  'var(--color-warning-default)',
+  'var(--lc-mark)',
+  'var(--lc-mark)',
+  'var(--lc-mark-hover)',
+  'var(--lc-tone-neutral)',
+  'var(--lc-tone-neutral)',
+  'var(--lc-tone-neutral)',
+  'var(--lc-tone-success)',
+  'var(--lc-tone-warning)',
 ];
 
 /** viewBox width used until the container has been measured. */
@@ -81,6 +81,9 @@ export class FunnelChartComponent {
     });
   }
 
+  /**
+   * Steps of the funnel, from the first (widest) to the last.
+   */
   readonly steps = input.required<FunnelStep[]>();
   /**
    * Intrinsic chart width in pixels. The chart fills its container (the SVG is
@@ -88,18 +91,43 @@ export class FunnelChartComponent {
    * `width` is the viewBox width until the container has been measured and,
    * when set, the host's `max-width`, so the chart never grows past it. Leave
    * unset for a fully fluid chart.
+   * @default undefined
    */
   readonly width = input<number | undefined>(undefined);
+  /**
+   * Height of the chart in pixels.
+   * @default 300
+   */
   readonly height = input(300);
+  /**
+   * Show the step labels.
+   * @default true
+   */
   readonly showLabels = input(true);
+  /**
+   * Show the value of each step.
+   * @default true
+   */
   readonly showValues = input(true);
+  /**
+   * Show each step's share of the first step.
+   * @default true
+   */
   readonly showPercentage = input(true);
+  /**
+   * `vertical` (steps stacked top to bottom) or `horizontal` (steps left to right).
+   * @default 'vertical'
+   */
   readonly orientation = input<'vertical' | 'horizontal'>('vertical');
-  /** Formats step values. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats step values. Defaults to a float-safe `String(value)`.
+   * @default formatChartValue
+   */
   readonly formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
    * Accessible name of the chart. Defaults to a generated summary listing
    * every step's label, value and share of the first step.
+   * @default ''
    */
   readonly ariaLabel = input<string>('');
 
@@ -172,7 +200,7 @@ export class FunnelChartComponent {
       return {
         path,
         color,
-        ink: ink ?? 'var(--color-text-primary)',
+        ink: ink ?? 'var(--lc-ink)',
         halo: ink === null,
         label: step.label,
         value: values[i],

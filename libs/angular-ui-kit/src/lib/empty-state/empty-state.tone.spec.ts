@@ -48,7 +48,7 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
     expect(root().querySelector('.empty-state__icon')).toBeNull();
     const instance = fixture.debugElement.query(By.directive(IconComponent)).componentInstance as IconComponent;
     expect(instance.size()).toBe('xl');
-    expect(instance.color()).toBe('var(--color-text-tertiary)');
+    expect(instance.color()).toBe('var(--lc-ink-3)');
   });
 
   it('AC-7: the primary tone puts a decorative md icon into an aria-hidden circle, without inline colour', () => {
@@ -87,32 +87,32 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
       return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
     };
 
-    // 3.61 (request 085, 084-B2, AC-41): 3rem became 48px, identical at 100 %
+    // 3rem became 48px, identical at 100 %
     // text, so the circle keeps 48 : 24 with the px icon at every text size.
     it('AC-7: a 48 px circle from tokens only', () => {
       const circle = rule('.empty-state__icon--primary');
       expect(circle).not.toMatch(/rem/);
-      for (const d of ['width: 48px', 'height: 48px', 'border-radius: var(--border-radius-full)', 'background-color: var(--color-primary-100)', 'color: var(--color-primary-700)']) {
+      for (const d of ['width: 48px', 'height: 48px', 'border-radius: var(--lc-radius-full)', 'background-color: var(--lc-selected)', 'color: var(--lc-mark-hover)']) {
         expect(circle).toContain(d);
       }
       expect(circle).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
     });
 
     it('AC-9: the state-page scale — 16/24 message, 20 px heading, 16 px under the icon, 24 px before the action', () => {
-      expect(rule('.empty-state--message-md')).toContain('gap: var(--spacing-2)');
-      expect(css).toMatch(/\.empty-state--message-md > lc-icon,\s*\.empty-state--message-md > \.empty-state__icon \{\s*margin-bottom: var\(--spacing-2\);/);
+      expect(rule('.empty-state--message-md')).toContain('gap: var(--lc-space-2)');
+      expect(css).toMatch(/\.empty-state--message-md > lc-icon,\s*\.empty-state--message-md > \.empty-state__icon \{\s*margin-bottom: var\(--lc-space-2\);/);
       const message = rule('.empty-state--message-md .empty-state__message');
-      for (const d of ['max-width: 32rem', 'font-size: var(--font-size-base)', 'line-height: var(--line-height-normal)', 'overflow-wrap: break-word']) {
+      for (const d of ['max-width: 32rem', 'font-size: var(--lc-font-size-base)', 'line-height: var(--lc-line-height-normal)', 'overflow-wrap: break-word']) {
         expect(message).toContain(d);
       }
-      expect(rule('.empty-state--message-md .empty-state__heading')).toContain('font-size: var(--font-size-xl)');
+      expect(rule('.empty-state--message-md .empty-state__heading')).toContain('font-size: var(--lc-font-size-xl)');
       expect(css).toMatch(
-        /\.empty-state--message-md \.empty-state__message:not\(:last-child\),\s*\.empty-state--message-md \.empty-state__heading:not\(:last-child\):not\(:has\(\+ \.empty-state__message\)\) \{\s*margin-bottom: var\(--spacing-4\);/,
+        /\.empty-state--message-md \.empty-state__message:not\(:last-child\),\s*\.empty-state--message-md \.empty-state__heading:not\(:last-child\):not\(:has\(\+ \.empty-state__message\)\) \{\s*margin-bottom: var\(--lc-space-4\);/,
       );
     });
 
     it('keeps the 3.14 message size for the default (14 px)', () => {
-      expect(rule('.empty-state__message')).toContain('font-size: 0.875rem');
+      expect(rule('.empty-state__message')).toContain('font-size: var(--lc-font-size-sm);');
     });
   });
 });

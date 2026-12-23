@@ -20,18 +20,21 @@
 
   <!-- Native button: labelable (label for/id works), focusable and Space/Enter toggle it without custom key handling -->
   <button
+    #button
     type="button"
     [id]="switchId"
     [class]="switchClasses()"
     role="switch"
-    [attr.aria-checked]="checkedState()"
+    [attr.aria-checked]="!!checked()"
     [attr.aria-label]="ariaLabel() || null"
     [attr.aria-describedby]="describedByIds()"
     [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="formError().shown || null"
     [attr.aria-busy]="loading() || null"
-    [attr.aria-disabled]="loading() && !isDisabled() ? true : null"
-    [disabled]="isDisabled()"
+    [attr.aria-disabled]="loading() && !disabled() ? true : null"
+    [disabled]="disabled()"
     (click)="onClick()"
+    (blur)="onBlur()"
   >
     <span class="lc-switch-track">
       <span class="lc-switch-thumb">
@@ -55,3 +58,7 @@
     }
   }
 </div>
+
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+}

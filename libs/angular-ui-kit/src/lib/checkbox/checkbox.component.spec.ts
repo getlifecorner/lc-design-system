@@ -2,7 +2,21 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { CheckboxComponent } from './checkbox.component';
+
+@Component({
+  imports: [CheckboxComponent, FormField],
+  template: `<lc-checkbox label="Accept" [formField]="f.accepted" />`,
+})
+class SignalCheckboxHost {
+  readonly model = signal({ accepted: false });
+  readonly locked = signal(false);
+  readonly f = form(this.model, (p) => {
+    required(p.accepted, { message: 'Accept the terms' });
+    disabled(p.accepted, () => this.locked());
+  });
+}
 
 @Component({
   standalone: true,
@@ -324,83 +338,42 @@ describe('CheckboxComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should implement ControlValueAccessor', () => {
-      expect(typeof component.writeValue).toBe('function');
-      expect(typeof component.registerOnChange).toBe('function');
-      expect(typeof component.registerOnTouched).toBe('function');
-      expect(typeof component.setDisabledState).toBe('function');
+  describe('Signal Forms ([formField])', () => {
+    it('writes the user change into the model', () => {
+      const host = TestBed.createComponent(SignalCheckboxHost);
+      host.detectChanges();
+      (host.nativeElement as HTMLElement).querySelector('input')!.click();
+      host.detectChanges();
+      expect(host.componentInstance.model().accepted).toBe(true);
     });
 
-    it('should write value', () => {
-      component.writeValue(true);
-      fixture.detectChanges();
-      expect(component.checked()).toBe(true);
-      expect(inputElement.checked).toBe(true);
+    it('shows a model value that is set later', () => {
+      const host = TestBed.createComponent(SignalCheckboxHost);
+      host.detectChanges();
+      host.componentInstance.model.set({ accepted: true });
+      host.detectChanges();
+      expect((host.nativeElement as HTMLElement).querySelector('input')!.checked).toBe(true);
     });
 
-    it('should handle null value', () => {
-      component.writeValue(null);
-      fixture.detectChanges();
-      expect(component.checked()).toBe(false);
+    it('shows the required message only after the user has left the field', async () => {
+      const host = TestBed.createComponent(SignalCheckboxHost);
+      host.detectChanges();
+      const input = (host.nativeElement as HTMLElement).querySelector('input')!;
+      expect(input.getAttribute('aria-invalid')).toBeNull();
+      input.dispatchEvent(new Event('blur'));
+      await host.whenStable();
+      host.detectChanges();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect((host.nativeElement as HTMLElement).textContent).toContain('Accept the terms');
     });
 
-    it('should call onChange callback', () => {
-      const onChange = jest.fn();
-      component.registerOnChange(onChange);
-
-      inputElement.click();
-      fixture.detectChanges();
-
-      expect(onChange).toHaveBeenCalledWith(true);
-    });
-
-    it('should call onTouched callback', () => {
-      const onTouched = jest.fn();
-      component.registerOnTouched(onTouched);
-
-      inputElement.dispatchEvent(new Event('blur'));
-      fixture.detectChanges();
-
-      expect(onTouched).toHaveBeenCalled();
-    });
-
-    it('should disable via CVA', () => {
-      component.setDisabledState(true);
-      fixture.detectChanges();
-      expect(component.isDisabled()).toBe(true);
-      expect(inputElement.disabled).toBe(true);
-    });
-  });
-
-  describe('Reactive Forms Integration', () => {
-    it('should work with FormControl', () => {
-      const control = new FormControl(false);
-      component.writeValue(control.value);
-      component.registerOnChange((value: boolean) => control.setValue(value));
-
-      inputElement.click();
-      fixture.detectChanges();
-
-      expect(control.value).toBe(true);
-    });
-
-    it('should update when FormControl value changes', () => {
-      const control = new FormControl(false);
-      component.registerOnChange((value: boolean) => control.setValue(value));
-
-      component.writeValue(true);
-      fixture.detectChanges();
-
-      expect(component.checked()).toBe(true);
-    });
-
-    it('should disable when FormControl disabled', () => {
-      const control = new FormControl({ value: false, disabled: true });
-      component.setDisabledState(control.disabled);
-      fixture.detectChanges();
-
-      expect(component.isDisabled()).toBe(true);
+    it('follows the disabled state of the schema', () => {
+      const host = TestBed.createComponent(SignalCheckboxHost);
+      host.detectChanges();
+      const input = (host.nativeElement as HTMLElement).querySelector('input')!;
+      host.componentInstance.locked.set(true);
+      host.detectChanges();
+      expect(input.disabled).toBe(true);
     });
   });
 
@@ -504,13 +477,8 @@ describe('CheckboxComponent', () => {
       expect(component.isDisabled()).toBe(true);
     });
 
-    it('should stay disabled while either the input or the form disables it', () => {
+    it('should follow the disabled input', () => {
       fixture.componentRef.setInput('disabled', true);
-      component.setDisabledState(true);
-      fixture.detectChanges();
-      expect(inputElement.disabled).toBe(true);
-
-      component.setDisabledState(false);
       fixture.detectChanges();
       expect(inputElement.disabled).toBe(true);
 

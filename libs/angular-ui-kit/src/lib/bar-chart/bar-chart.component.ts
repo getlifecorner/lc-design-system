@@ -552,7 +552,7 @@ export class BarChartComponent {
   protected readonly legendColor = computed(() => {
     const single = this.color();
     const colors = new Set((this.data() ?? []).flatMap((item, i) => (item.noValue ? [] : [single || item.color || chartColor(i)])));
-    return colors.size === 1 ? [...colors][0] : 'var(--color-neutral-graphic)';
+    return colors.size === 1 ? [...colors][0] : 'var(--lc-field-line)';
   });
 
   /**

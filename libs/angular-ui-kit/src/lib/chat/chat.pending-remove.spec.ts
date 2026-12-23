@@ -22,7 +22,7 @@ const fills = (selector: string, text = css.replace(forcedBlock, '')): Record<st
   expect([selector, found.length > 0]).toEqual([selector, true]);
   return Object.assign({}, ...found.map((r) => decls(r.body)));
 };
-const TOUCH = 'var(--size-min-touch-height, 2.75rem)';
+const TOUCH = 'var(--lc-touch)';
 
 describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
   it('AC-1: a positioned 20 px button with a transparent ::before of exactly 44 × 44 px, centred', () => {
@@ -58,11 +58,11 @@ describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
       'align-items': 'center',
       gap: '0.375rem',
       padding: '0.25rem 0.375rem 0.25rem 0.5rem',
-      background: 'var(--color-surface)',
-      border: '1px solid var(--color-border)',
-      'border-radius': 'var(--border-radius-md, 0.5rem)',
-      'font-size': 'var(--font-size-xs, 0.75rem)',
-      color: 'var(--color-text-primary)',
+      background: 'var(--lc-surface)',
+      border: '1px solid var(--lc-hairline)',
+      'border-radius': 'var(--lc-radius-control)',
+      'font-size': 'var(--lc-font-size-xs)',
+      color: 'var(--lc-ink)',
       'max-width': '16rem',
     });
     expect(fills('.lc-chat__pending-name')).toEqual({ overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap', 'max-width': '9rem' });
@@ -70,14 +70,14 @@ describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
 
   it('AC-3: the ring stays on the 20 px button (kit ring) and turns Highlight in forced colours', () => {
     const ring = fills('.lc-chat__pending-remove:focus-visible');
-    expect([ring.outline, ring['outline-offset']]).toEqual(['2px solid var(--color-primary-500)', '2px']);
+    expect([ring.outline, ring['outline-offset']]).toEqual(['2px solid var(--lc-focus)', '2px']);
     const forced = [...css.matchAll(forcedBlock)].map((m) => m[1]).join('\n');
     expect(fills('.lc-chat__pending-remove:focus-visible', forced)).toEqual({ 'outline-color': 'Highlight' });
   });
 
   it('AC-1: the hover fill and colours of the button are unchanged', () => {
-    expect(fills('.lc-chat__pending-remove:hover')).toEqual({ background: 'var(--color-surface-hover)', color: 'var(--color-text-primary)' });
+    expect(fills('.lc-chat__pending-remove:hover')).toEqual({ background: 'var(--lc-hover)', color: 'var(--lc-ink)' });
     const button = fills('.lc-chat__pending-remove');
-    expect([button.background, button.color, button.border, button.cursor]).toEqual(['transparent', 'var(--color-text-tertiary)', 'none', 'pointer']);
+    expect([button.background, button.color, button.border, button.cursor]).toEqual(['transparent', 'var(--lc-ink-3)', 'none', 'pointer']);
   });
 });

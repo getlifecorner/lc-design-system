@@ -1,10 +1,26 @@
+@use '../../styles/tones';
+
 /**
  * Status Dot Component Styles
  *
- * Traffic-light atom for item states. The dot paints in `currentColor`, so a
- * tone class only needs to set `color` — and the pulse ring automatically
- * matches the tone in both themes.
+ * Traffic-light atom for item states. The dot paints in `currentColor`, so the
+ * pulse ring always matches its tone.
  */
+
+// Every tone: at least 3:1 on every ground of both themes.
+@include tones.each('.lc-status-dot');
+
+.lc-status-dot--neutral {
+  --_tone: var(--lc-tone-neutral);
+}
+
+.lc-status-dot--high {
+  --_tone: var(--lc-tone-high);
+}
+
+.lc-status-dot--medium {
+  --_tone: var(--lc-tone-medium);
+}
 
 lc-status-dot {
   display: inline-flex;
@@ -15,7 +31,8 @@ lc-status-dot {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  border-radius: var(--border-radius-full, 9999px);
+  border-radius: var(--lc-radius-full);
+  color: var(--_tone);
   background-color: currentColor;
 
   // Sizes
@@ -27,44 +44,6 @@ lc-status-dot {
   &--md {
     width: 0.5rem;
     height: 0.5rem;
-  }
-
-  // Tones (status inks: 3:1 on the surface and the page in both themes)
-  &--done {
-    color: var(--color-on-success-subtle);
-  }
-
-  &--run {
-    color: var(--color-primary-500);
-  }
-
-  &--wait {
-    color: var(--color-on-warning-subtle);
-  }
-
-  &--blocked {
-    color: var(--color-on-error-subtle);
-  }
-
-  &--open {
-    color: var(--color-text-tertiary, var(--color-text-secondary));
-  }
-
-  // Priority (4.0): at least 3:1 on every ground of both themes.
-  &--critical {
-    color: var(--lc-tone-error, var(--color-on-error-subtle));
-  }
-
-  &--high {
-    color: var(--lc-tone-high, var(--color-on-warning-subtle));
-  }
-
-  &--medium {
-    color: var(--lc-tone-medium, var(--color-primary-500));
-  }
-
-  &--low {
-    color: var(--lc-tone-neutral, var(--color-text-tertiary));
   }
 
   // Pulse — an expanding, fading ring in the tone's color behind the dot.

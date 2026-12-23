@@ -6,7 +6,7 @@ import { PageHeaderComponent } from './page-header.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.60 (request 083, finance-intelligence app-shell row 1, AC-9, AC-10):
+ * 3.60 (AC-9, AC-10):
  * `focusTitle()` gives the title heading `tabindex="-1"` and focuses it at
  * every level; without a title it does nothing.
  */
@@ -98,7 +98,7 @@ describe('PageHeaderComponent focused title ring (3.60, request 083, D-13)', () 
 
   it('is a 2 px primary outline on :focus-visible only, offset 2 px, radius sm; Highlight in forced colours', () => {
     expect(css).toContain(
-      '.lc-page-header__title:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; border-radius: var(--border-radius-sm); }',
+      '.lc-page-header__title:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; border-radius: var(--lc-radius-badge); }',
     );
     expect(css).toMatch(/@media \(forced-colors: active\) \{ \.lc-page-header__title:focus-visible \{ outline-color: Highlight; \} \}/);
   });

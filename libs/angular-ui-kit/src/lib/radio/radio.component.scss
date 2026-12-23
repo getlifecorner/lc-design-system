@@ -12,14 +12,14 @@
   cursor: pointer;
   user-select: none;
   position: relative;
-  font-family: var(--font-family-sans);
-  color: var(--color-text-primary);
+  font-family: var(--lc-font-sans);
+  color: var(--lc-ink);
   transition: opacity 150ms ease-in-out;
 
   &:hover:not(.radio-disabled) {
     .radio-circle {
-      border-color: var(--color-primary-600);
-      background-color: var(--color-primary-400);
+      border-color: var(--lc-mark);
+      background-color: var(--lc-mark);
     }
   }
 
@@ -28,16 +28,16 @@
     opacity: 0.5;
 
     .radio-circle {
-      background-color: var(--color-neutral-100);
-      border-color: var(--color-neutral-300);
+      background-color: var(--lc-sunken);
+      border-color: var(--lc-hairline);
     }
   }
 
-  // 3.42 (as lc-checkbox, 061-s3): error-600 is 7.21:1 or more on the dark
-  // pages (--color-error was 1.71–2.24:1); light keeps its value.
+  // 3.42 (as lc-checkbox): error-600 is 7.21:1 or more on the dark
+  // pages (--lc-tone-danger was 1.71–2.24:1); light keeps its value.
   &.radio-error {
     .radio-circle {
-      border-color: var(--color-error-600);
+      border-color: var(--lc-tone-danger);
     }
   }
 }
@@ -55,12 +55,12 @@
   border-width: 0;
 
   &:focus + .radio-circle {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &:focus-visible + .radio-circle {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -70,11 +70,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  // 3.3 (SI-8): the circle is the control's boundary, 3:1 against the page
+  // 3.3: the circle is the control's boundary, 3:1 against the page
   // (WCAG 1.4.11); neutral-400 was 2.5:1 on white.
-  border: 2px solid var(--color-field-border);
+  border: 2px solid var(--lc-field-line);
   border-radius: 50%;
-  background-color: var(--color-surface);
+  background-color: var(--lc-field);
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-in-out;
@@ -83,12 +83,12 @@
   // primary-fill / on-primary keep the dot legible in both themes
   // (primary-500 + white is ~1.9:1 in dark)
   .radio-checked & {
-    background-color: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
+    background-color: var(--lc-fill);
+    border-color: var(--lc-fill);
   }
 
   .radio-error & {
-    border-color: var(--color-error-600);
+    border-color: var(--lc-tone-danger);
   }
 
   .radio-disabled & {
@@ -100,7 +100,7 @@
   width: 50%;
   height: 50%;
   border-radius: 50%;
-  background-color: var(--color-on-primary);
+  background-color: var(--lc-on-fill);
   opacity: 0;
   transform: scale(0);
   transition-property: color, background-color, opacity, transform;
@@ -119,22 +119,22 @@
 }
 
 .radio-help-text {
-  font-size: 0.875rem;
+  font-size: var(--lc-font-size-xs);
   line-height: 1.25rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   margin-top: 0.25rem;
   margin-left: calc(var(--radio-size) + 0.5rem);
 }
 
 .radio-error-message {
-  font-size: 0.875rem;
+  font-size: var(--lc-font-size-xs);
   line-height: 1.25rem;
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
   margin-top: 0.25rem;
   margin-left: calc(var(--radio-size) + 0.5rem);
 }
 
-// Size variants. 3.42 (as lc-checkbox, 061-n1): the size is set on the label's
+// Size variants. 3.42 (as lc-checkbox): the size is set on the label's
 // following siblings too, so the help and error text start under the label text.
 .radio-xs,
 .radio-xs ~ * {
@@ -142,7 +142,7 @@
 }
 
 .radio-xs {
-  font-size: 0.875rem; // 14px
+  font-size: var(--lc-text-sm);
 
   .radio-circle {
     width: var(--radio-size);
@@ -156,7 +156,7 @@
 }
 
 .radio-sm {
-  font-size: 0.875rem; // 14px
+  font-size: var(--lc-text-sm);
 
   .radio-circle {
     width: var(--radio-size);
@@ -170,7 +170,7 @@
 }
 
 .radio-md {
-  font-size: 1rem; // 16px
+  font-size: var(--lc-text);
   align-items: center;
 
   .radio-circle {
@@ -185,8 +185,8 @@
 }
 
 .radio-lg {
-  font-size: 1.125rem; // 18px
-  // 3.3 (AC-6): the whole label row is a 44 px touch target (was about 27 px).
+  font-size: var(--lc-field-text-lg);
+  // 3.3: the whole label row is a 44 px touch target (was about 27 px).
   min-height: 2.75rem;
 
   .radio-circle {
@@ -198,7 +198,7 @@
 // Required indicator
 .radio-required .radio-label-text::after {
   content: ' *';
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
 }
 
 // Animation for state changes
@@ -219,7 +219,7 @@
   }
 }
 
-// 3.42 (062 r1, as lc-checkbox, AC-22): forced colours turn both the circle and
+// 3.42 (as lc-checkbox): forced colours turn both the circle and
 // the dot (a background) into Canvas, so a checked radio looked unchecked. The
 // dot is CanvasText, GrayText when disabled.
 @media (forced-colors: active) {

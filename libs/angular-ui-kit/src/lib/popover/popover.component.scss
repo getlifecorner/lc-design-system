@@ -1,5 +1,3 @@
-@use '../../styles/tokens/colors';
-
 :host {
   display: inline-block;
   position: relative;
@@ -14,7 +12,7 @@
     cursor: pointer;
   }
 
-  // 3.45: `--_lc-popover-shift` moves the panel along its side into the
+  // `--_lc-popover-shift` moves the panel along its side into the
   // viewport and `--_lc-popover-arrow` points the arrow at the trigger's
   // centre; both are set by the component after opening (0 / 50 % unset).
   &__panel {
@@ -25,11 +23,11 @@
     // 2 × 12 px padding + 2 × 1 px border).
     max-inline-size: calc(100vw - 2.5rem - 2px);
     padding: 0.75rem;
-    background-color: var(--color-surface); background-image: var(--gradient-surface);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--elevation-4);
-    // 3.45: a static `align="end"` / `"center"` on the host is a presentational
+    background-color: var(--lc-surface);
+    border: 1px solid var(--lc-field-line);
+    border-radius: var(--lc-radius-card);
+    box-shadow: var(--lc-shadow-float);
+    // a static `align="end"` / `"center"` on the host is a presentational
     // hint (`text-align`) in Chrome; the panel content always starts.
     text-align: start;
     animation: popover-enter 150ms ease-out;
@@ -65,8 +63,8 @@
       position: absolute;
       width: 0.5rem;
       height: 0.5rem;
-      background-color: var(--color-surface); background-image: var(--gradient-surface);
-      border: 1px solid var(--color-border-strong);
+      background-color: var(--lc-surface);
+      border: 1px solid var(--lc-field-line);
       transform: rotate(45deg);
     }
 
@@ -104,7 +102,7 @@
   }
 }
 
-// ── 3.45 (request 065, usm-x row 35) ───────────────────────────────────────
+// ── 3.45 ───────────────────────────────────────
 // `align`: the panel's start / end edge on the trigger's (top and bottom
 // panels); left and right panels line up their top / bottom edges.
 .popover__panel--align-start.popover__panel--bottom,
@@ -175,7 +173,7 @@
 }
 
 // The entrance animates `scale` and `opacity`, so it never overrides the
-// position's `transform` (before 3.45, left and right panels jumped).
+// position's `transform`.
 @keyframes popover-enter {
   from {
     opacity: 0;

@@ -5,7 +5,7 @@ import { DateRangePickerComponent } from './date-range-picker.component';
 /**
  * 3.30.2 (request 049, follow-up 048-f1, WCAG 3.1.2 Language of Parts): the open
  * panel speaks the language of the host's place in the page; only without any
- * `[lang]` it takes `locale` (default `de-DE`). Design 049 §1, §9; AC-5, AC-6.
+ * `[lang]` it takes `locale`; without either it is English.
  * Since 3.65 (request 090, AC-46) it renders in the overlay layer, where no
  * `[lang]` ancestor reaches it, so it carries the attribute itself.
  */
@@ -36,7 +36,7 @@ const attributeNames = (el: Element): string =>
     .sort()
     .join(' ');
 
-describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
+describe('lc-date-range-picker panel language', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -78,10 +78,10 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
   });
 
   describe('AC-5: without any [lang] the panel takes locale', () => {
-    it('is lang="de-DE" with the default locale', () => {
+    it('is lang="en" with the default locale', () => {
       create();
       toggle();
-      expect(panel()?.getAttribute('lang')).toBe('de-DE');
+      expect(panel()?.getAttribute('lang')).toBe('en');
       expect(panel()?.closest('[lang]')).toBe(panel());
     });
 
@@ -96,7 +96,7 @@ describe('lc-date-range-picker 3.30.2 panel language (request 049)', () => {
     it('takes a wrapper lang that appeared while closed at the next opening', () => {
       create();
       toggle();
-      expect(panel()?.getAttribute('lang')).toBe('de-DE');
+      expect(panel()?.getAttribute('lang')).toBe('en');
       toggle();
       expect(panel()).toBeNull();
       host.lang.set('fr');

@@ -5,7 +5,7 @@ import { ModalComponent } from './modal.component';
 import { OverlayStackService } from '../internal/overlay/overlay-stack.service';
 
 /**
- * 3.34 (request 054, monatsstand row 1, AC-1 to AC-4): `returnFocusTo` gives
+ * `returnFocusTo` gives
  * the focus to the named element after the dialog closed. The tests start
  * with `body` active, as after a WebKit tap, which doesn't focus the button.
  */
@@ -50,7 +50,7 @@ class NestedHost {
 // jsdom has no layout, so the CDK would consider nothing tabbable.
 const TABBABLE = 'button, input, [tabindex]';
 
-describe('ModalComponent — returnFocusTo (3.34, request 054)', () => {
+describe('ModalComponent — returnFocusTo', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const el = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T;

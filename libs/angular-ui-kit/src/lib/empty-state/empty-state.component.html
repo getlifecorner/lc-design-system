@@ -5,7 +5,7 @@
   @if (icon() && iconTone() === 'primary') {
     <span class="empty-state__icon empty-state__icon--primary" aria-hidden="true"><lc-icon [name]="icon()!" size="md" [decorative]="true" /></span>
   } @else if (icon()) {
-    <lc-icon [name]="icon()!" size="xl" color="var(--color-text-tertiary)" [decorative]="true" />
+    <lc-icon [name]="icon()!" size="xl" color="var(--lc-ink-3)" [decorative]="true" />
   }
   @if (heading()) {
     @switch (headingLevel()) {

@@ -40,12 +40,12 @@ const QUESTION_TEXTS = {
     <div [attr.lang]="lang()" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
       <lc-button variant="outline" (click)="ask()">{{ texts().opener }}</lc-button>
       @if (open()) {
-        <lc-alert role="alertdialog" variant="warning" [title]="texts().title" [message]="texts().message" actionsLayout="stacked">
+        <lc-alert role="alertdialog" tone="warning" [title]="texts().title" [message]="texts().message" actionsLayout="stacked">
           <lc-button slot="action" variant="outline" (click)="answer(false)">{{ texts().cancel }}</lc-button>
           <lc-button slot="action" variant="primary" (click)="answer(true)">{{ texts().confirm }}</lc-button>
         </lc-alert>
       }
-      <p role="status" style="margin: 0; font-size: var(--typography-font-size-sm); color: var(--color-text-secondary);">{{ status() }}</p>
+      <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">{{ status() }}</p>
     </div>
   `,
 })
@@ -78,7 +78,7 @@ The Alert component displays inline notifications and messages.
 Use it to inform users about important state changes, errors, warnings, or confirmations.
 
 **Key Features:**
-- 4 semantic variants (success, error, warning, info)
+- Five tones: success, warning, danger, info, and neutral for a hint in a text
 - Optional title and icon
 - Dismissible option with close button; since 3.34: it takes taps on 44 × 44 px, keeps its 28 px box, and its glyph is in the text colour
 - Action slot (\`slot="action"\`) for a button right of the body, e.g. retry;
@@ -98,11 +98,11 @@ Use it to inform users about important state changes, errors, warnings, or confi
     },
   },
   argTypes: {
-    variant: {
+    tone: {
       control: 'select',
-      options: ['success', 'error', 'warning', 'info'],
-      description: 'Semantic variant determining color and default icon',
-      table: { defaultValue: { summary: 'info' } },
+      options: ['neutral', 'success', 'warning', 'danger', 'info'],
+      description: 'What the message means: colour of the icon box and the default icon',
+      table: { defaultValue: { summary: "'info'" } },
     },
     title: { control: 'text', description: 'Optional bold title' },
     message: { control: 'text', description: 'Alert message (alternative to ng-content)' },
@@ -129,10 +129,10 @@ Use it to inform users about important state changes, errors, warnings, or confi
     },
     surface: {
       control: 'inline-radio',
-      options: ['tint', 'solid'],
+      options: ['card', 'solid'],
       description:
-        'Since 3.62: `AlertSurface`. `tint`: the alert in the page, a card with a hairline. `solid`: for an alert that floats over scrolling content, e.g. a bar above the bottom nav: the opaque `--color-floating-bar-surface` with the floating bar\'s shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`; `none` drops it). A translucent `--lc-alert-bg` is laid over it.',
-      table: { defaultValue: { summary: 'tint' } },
+        '`AlertSurface`. `tint`: the alert in the page, a card with a hairline. `solid`: for an alert that floats over scrolling content, e.g. a bar above the bottom nav: the opaque `--lc-surface` with the floating bar\'s shadow (`--lc-shadow-float`, hook `--lc-alert-shadow`; `none` drops it). A translucent `--lc-alert-bg` is laid over it.',
+      table: { defaultValue: { summary: 'card' } },
     },
   },
 };
@@ -141,26 +141,26 @@ export default meta;
 type Story = StoryObj<AlertComponent>;
 
 export const Info: Story = {
-  args: { variant: 'info', title: 'New Feature Available', message: 'You can now export your data as CSV. Check the settings page for more options.' },
+  args: { tone: 'info', title: 'New Feature Available', message: 'You can now export your data as CSV. Check the settings page for more options.' },
 };
 
 export const Success: Story = {
-  args: { variant: 'success', title: 'Payment Successful', message: 'Your subscription has been renewed. Next billing date: May 15, 2026.' },
+  args: { tone: 'success', title: 'Payment Successful', message: 'Your subscription has been renewed. Next billing date: May 15, 2026.' },
 };
 
 export const Warning: Story = {
-  args: { variant: 'warning', title: 'Storage Almost Full', message: 'You have used 90% of your storage quota. Consider upgrading your plan or deleting unused files.' },
+  args: { tone: 'warning', title: 'Storage Almost Full', message: 'You have used 90% of your storage quota. Consider upgrading your plan or deleting unused files.' },
 };
 
 export const Error: Story = {
-  args: { variant: 'error', title: 'Connection Failed', message: 'Unable to reach the server. Please check your internet connection and try again.' },
+  args: { tone: 'danger', title: 'Connection Failed', message: 'Unable to reach the server. Please check your internet connection and try again.' },
 };
 
 export const Dismissible: Story = {
   parameters: {
     docs: { description: { story: 'Dismissible alerts show a close button. The `dismissed` event fires when clicked; bind `[(visible)]` to show the alert again later.' } },
   },
-  args: { variant: 'info', title: 'Cookie Consent', message: 'We use cookies to improve your experience. By continuing, you agree to our privacy policy.', dismissible: true },
+  args: { tone: 'info', title: 'Cookie Consent', message: 'We use cookies to improve your experience. By continuing, you agree to our privacy policy.', dismissible: true },
 };
 
 export const WithAction: Story = {
@@ -175,7 +175,7 @@ export const WithAction: Story = {
   decorators: [moduleMetadata({ imports: [ButtonComponent] })],
   render: () => ({
     template: `
-      <lc-alert variant="error" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden.">
+      <lc-alert tone="danger" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden.">
         <lc-button slot="action" variant="outline" size="sm">Erneut versuchen</lc-button>
       </lc-alert>`,
   }),
@@ -185,24 +185,43 @@ export const WithoutTitle: Story = {
   parameters: {
     docs: { description: { story: 'Alerts work without a title for simpler messages.' } },
   },
-  args: { variant: 'success', message: 'Your changes have been saved.' },
+  args: { tone: 'success', message: 'Your changes have been saved.' },
 };
 
 export const WithoutIcon: Story = {
-  args: { variant: 'info', title: 'Note', message: 'This alert has no icon for a minimal look.', showIcon: false },
+  args: { tone: 'info', title: 'Note', message: 'This alert has no icon for a minimal look.', showIcon: false },
 };
 
 export const AllVariants: Story = {
   parameters: {
-    docs: { description: { story: 'Side-by-side comparison of all alert variants.' } },
+    docs: { description: { story: 'All tones.' } },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <lc-alert variant="info" title="Information">This is a general informational message for the user.</lc-alert>
-        <lc-alert variant="success" title="Success">The operation completed successfully.</lc-alert>
-        <lc-alert variant="warning" title="Warning">Please review the following items before proceeding.</lc-alert>
-        <lc-alert variant="error" title="Error">Something went wrong. Please try again later.</lc-alert>
+        <lc-alert tone="info" title="Information">This is a general informational message for the user.</lc-alert>
+        <lc-alert tone="success" title="Success">The operation completed successfully.</lc-alert>
+        <lc-alert tone="warning" title="Warning">Please review the following items before proceeding.</lc-alert>
+        <lc-alert tone="danger" title="Error">Something went wrong. Please try again later.</lc-alert>
+        <lc-alert tone="neutral" title="Good to know">Maintenance contracts are taken over from the projects.</lc-alert>
+      </div>`,
+  }),
+};
+
+/** A hint in a text column: no state, an icon of its own with a translated name. */
+export const Hint: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: '`tone="neutral"` for a hint that reports no state, here with its own `icon` and a German name for it (`iconAriaLabel`); below without a title.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 12px; max-width: 640px;">
+        <lc-alert tone="neutral" icon="light-bulb" iconAriaLabel="Tipp" title="Gut zu wissen">Pflegeverträge werden aus den Projekten übernommen.</lc-alert>
+        <lc-alert tone="neutral">Ein einfacher Hinweis ohne Titel.</lc-alert>
       </div>`,
   }),
 };
@@ -214,7 +233,7 @@ export const FormValidation: Story = {
   render: () => ({
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-alert variant="error" title="Please fix the following errors:">
+        <lc-alert tone="danger" title="Please fix the following errors:">
           <ul style="margin: 4px 0 0; padding-left: 16px; font-size: 14px;">
             <li>Email address is required</li>
             <li>Password must be at least 8 characters</li>
@@ -234,12 +253,12 @@ export const StackedActions: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         <div style="max-width: 312px;">
-          <lc-alert variant="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." [showIcon]="false" actionsLayout="stacked">
+          <lc-alert tone="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." [showIcon]="false" actionsLayout="stacked">
             <lc-button slot="action" variant="outline" size="lg">Zweiten Passkey einrichten</lc-button>
             <lc-button slot="action" variant="ghost" size="lg">Später</lc-button>
           </lc-alert>
         </div>
-        <lc-alert variant="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." iconAriaLabel="Warnung" actionsLayout="stacked">
+        <lc-alert tone="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." iconAriaLabel="Warnung" actionsLayout="stacked">
           <lc-button slot="action" variant="outline" size="lg">Zweiten Passkey einrichten</lc-button>
           <lc-button slot="action" variant="ghost" size="lg">Später</lc-button>
         </lc-alert>
@@ -263,16 +282,16 @@ export const LinkAction: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <lc-alert variant="info" title="Lieber direkt?" message="Sie können uns auch ohne das Formular erreichen." [dismissible]="true" closeAriaLabel="Hinweis schließen">
+        <lc-alert tone="info" title="Lieber direkt?" message="Sie können uns auch ohne das Formular erreichen." [dismissible]="true" closeAriaLabel="Hinweis schließen">
           ${CONTACT_LINK}
         </lc-alert>
-        <lc-alert variant="success" title="Nachricht gesendet" message="Wir antworten in der Regel innerhalb von zwei Werktagen.">
+        <lc-alert tone="success" title="Nachricht gesendet" message="Wir antworten in der Regel innerhalb von zwei Werktagen.">
           ${CONTACT_LINK}
         </lc-alert>
-        <lc-alert variant="warning" title="Zu viele Anfragen" message="Bitte versuchen Sie es in einer Stunde noch einmal.">
+        <lc-alert tone="warning" title="Zu viele Anfragen" message="Bitte versuchen Sie es in einer Stunde noch einmal.">
           ${CONTACT_LINK}
         </lc-alert>
-        <lc-alert variant="error" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden.">
+        <lc-alert tone="danger" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden.">
           ${CONTACT_LINK}
         </lc-alert>
       </div>`,
@@ -289,16 +308,16 @@ export const LinkActionStacked: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <lc-alert variant="info" title="Lieber direkt?" message="Sie können uns auch ohne das Formular erreichen." actionsLayout="stacked">
+        <lc-alert tone="info" title="Lieber direkt?" message="Sie können uns auch ohne das Formular erreichen." actionsLayout="stacked">
           ${SHORT_LINK}
         </lc-alert>
-        <lc-alert variant="success" title="Nachricht gesendet" message="Wir antworten in der Regel innerhalb von zwei Werktagen." actionsLayout="stacked">
+        <lc-alert tone="success" title="Nachricht gesendet" message="Wir antworten in der Regel innerhalb von zwei Werktagen." actionsLayout="stacked">
           ${SHORT_LINK}
         </lc-alert>
-        <lc-alert variant="warning" title="Zu viele Anfragen" message="Bitte versuchen Sie es in einer Stunde noch einmal." actionsLayout="stacked">
+        <lc-alert tone="warning" title="Zu viele Anfragen" message="Bitte versuchen Sie es in einer Stunde noch einmal." actionsLayout="stacked">
           ${CONTACT_LINK}
         </lc-alert>
-        <lc-alert variant="error" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden." actionsLayout="stacked">
+        <lc-alert tone="danger" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden." actionsLayout="stacked">
           <lc-button slot="action" variant="outline" size="lg">Erneut senden</lc-button>
           ${CONTACT_LINK}
         </lc-alert>
@@ -324,7 +343,7 @@ const TEXT_SIZE_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-stor
 /** One 123 px box (the alert in `lc-next-step-card` `[slot='body']` at 320 px and 200 % text). */
 const narrowBox = (lang = 'de', title = '', message = '') => `
   <div lang="${lang}" style="width: 123px;">
-    <lc-alert variant="error" title="${title}" message="${message}" />
+    <lc-alert tone="danger" title="${title}" message="${message}" />
   </div>`;
 
 /**
@@ -378,19 +397,19 @@ export const NarrowLayout: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-alert variant="error" title="Nicht eingetragen" message="Wir haben nichts gespeichert. Versuch es später noch einmal." />
-        <lc-alert variant="info" title="Benachrichtigungseinstellungen gespeichert" message="Sie gelten ab sofort auf allen Geräten." [dismissible]="true" closeAriaLabel="Hinweis schließen" />
-        <lc-alert variant="error" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden.">
+        <lc-alert tone="danger" title="Nicht eingetragen" message="Wir haben nichts gespeichert. Versuch es später noch einmal." />
+        <lc-alert tone="info" title="Benachrichtigungseinstellungen gespeichert" message="Sie gelten ab sofort auf allen Geräten." [dismissible]="true" closeAriaLabel="Hinweis schließen" />
+        <lc-alert tone="danger" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden.">
           <lc-button slot="action" variant="outline" size="sm">Erneut versuchen</lc-button>
         </lc-alert>
-        <lc-alert variant="error" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden.">
+        <lc-alert tone="danger" title="Senden gerade nicht möglich" message="Wir können Ihre Nachricht gerade nicht senden.">
           ${CONTACT_LINK}
         </lc-alert>
-        <lc-alert variant="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." iconAriaLabel="Warnung" actionsLayout="stacked">
+        <lc-alert tone="warning" title="Du hast nur einen Passkey" message="Ohne einen zweiten kommst du nicht mehr in dein Konto, wenn dieses Gerät fehlt." iconAriaLabel="Warnung" actionsLayout="stacked">
           <lc-button slot="action" variant="outline" size="lg">Zweiten Passkey einrichten</lc-button>
           <lc-button slot="action" variant="ghost" size="lg">Später</lc-button>
         </lc-alert>
-        <lc-alert variant="success" message="Ihre Änderungen wurden gespeichert." />
+        <lc-alert tone="success" message="Ihre Änderungen wurden gespeichert." />
       </div>
       ${TEXT_SIZE_STYLE}`,
   }),
@@ -399,7 +418,7 @@ export const NarrowLayout: LargeTextStory = {
 /** The first alert of the side column, in a box of the given width (the threshold). */
 const thresholdBox = (width = '257px') => `
   <div style="width: ${width};">
-    <lc-alert variant="info" title="Export ready" message="Your CSV file is ready to download." />
+    <lc-alert tone="info" title="Export ready" message="Your CSV file is ready to download." />
   </div>`;
 
 /**
@@ -421,12 +440,12 @@ export const NarrowColumn: Story = {
     template: `
       <div lang="en" style="display: flex; flex-direction: column; gap: 16px;">
         <div style="width: 240px; display: flex; flex-direction: column; gap: 16px;">
-          <lc-alert variant="info" title="Export ready" message="Your CSV file is ready to download." />
-          <lc-alert variant="warning" title="Storage almost full" message="You have used 90% of your quota." [dismissible]="true" />
-          <lc-alert variant="error" title="Connection failed" message="Unable to reach the server.">
+          <lc-alert tone="info" title="Export ready" message="Your CSV file is ready to download." />
+          <lc-alert tone="warning" title="Storage almost full" message="You have used 90% of your quota." [dismissible]="true" />
+          <lc-alert tone="danger" title="Connection failed" message="Unable to reach the server.">
             <lc-button slot="action" variant="outline" size="sm">Retry</lc-button>
           </lc-alert>
-          <lc-alert variant="success" message="Your changes have been saved." />
+          <lc-alert tone="success" message="Your changes have been saved." />
         </div>
         ${thresholdBox('257px')}
         ${thresholdBox('258px')}
@@ -439,7 +458,7 @@ const GONE_NOTE = 'Den gewählten Entwurf gibt es nicht mehr, gezeigt wird Septe
 
 /** A dismissible alert with the German close name; `extra` adds attributes, `content` the action slot. */
 const closable = (extra = '', content = '') => `
-  <lc-alert variant="info" ${extra} [dismissible]="true" closeAriaLabel="Hinweis schließen">${content}</lc-alert>`;
+  <lc-alert tone="info" ${extra} [dismissible]="true" closeAriaLabel="Hinweis schließen">${content}</lc-alert>`;
 
 /**
  * Since 3.34: the × of a dismissible alert keeps its 28 px box and look, and
@@ -452,7 +471,7 @@ export const CloseTarget: Story = {
     docs: {
       description: {
         story:
-          'Since 3.34: the × of a dismissible alert still paints a 28 × 28 px box (36 × 36 px at 200 % text), but a transparent area centred on it takes taps and clicks on 44 × 44 px. The glyph is in the text colour (`--color-text-primary`) instead of the browser\'s button black, so in light and dark it is at least 13.66:1 at rest and 9.45:1 on hover (it was 1.15–1.39:1 in dark). The box, hover fill, focus ring and the height of every alert are unchanged. Where the area meets the action beside the ×, it touches it without covering it; in a compact alert below 16rem it reaches 3 px past the border. With a title and icon, a note without a title, without an icon, beside a button, beside a link, with stacked actions, then a 240 px column with the default density and with `data-density="compact"`.',
+          'The × of a dismissible alert still paints a 28 × 28 px box (36 × 36 px at 200 % text), but a transparent area centred on it takes taps and clicks on 44 × 44 px. The glyph is in the text colour (`--lc-ink`) instead of the browser\'s button black, so in light and dark it is at least 14.66:1 at rest in light and 7.99:1 in dark. The box, hover fill, focus ring and the height of every alert are unchanged. Where the area meets the action beside the ×, it touches it without covering it; in a compact alert below 16rem it reaches 3 px past the border. With a title and icon, a note without a title, without an icon, beside a button, beside a link, with stacked actions, then a 240 px column with the default density and with `data-density="compact"`.',
       },
     },
   },
@@ -473,7 +492,7 @@ export const CloseTarget: Story = {
         )}
         <div style="width: 240px; display: flex; flex-direction: column; gap: 16px;">
           ${closable(`message="${GONE_NOTE}"`)}
-          <div data-density="compact">${closable(`message="${GONE_NOTE}"`)}</div>
+          <div data-lc-density="compact">${closable(`message="${GONE_NOTE}"`)}</div>
         </div>
       </div>`,
   }),
@@ -481,7 +500,7 @@ export const CloseTarget: Story = {
 
 /** The first alert of *Inline Action, Narrow (since 3.35)*: an error with a small retry button and the ×. */
 const RETRY_ALERT = `
-  <lc-alert variant="error" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden." [dismissible]="true" closeAriaLabel="Hinweis schließen">
+  <lc-alert tone="danger" title="Laden fehlgeschlagen" message="Die Vorhaben-Liste konnte nicht geladen werden." [dismissible]="true" closeAriaLabel="Hinweis schließen">
     <lc-button slot="action" variant="outline" size="sm">Erneut versuchen</lc-button>
   </lc-alert>`;
 
@@ -506,14 +525,14 @@ export const InlineActionNarrow: Story = {
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
           ${RETRY_ALERT}
-          <lc-alert variant="warning" title="Entwurf nicht gespeichert">
+          <lc-alert tone="warning" title="Entwurf nicht gespeichert">
             <lc-button slot="action" variant="outline" size="md">Jetzt speichern</lc-button>
           </lc-alert>
-          <lc-alert variant="info" message="Für Oktober 2026 gibt es eine neue Fassung." [dismissible]="true" closeAriaLabel="Hinweis schließen">
+          <lc-alert tone="info" message="Für Oktober 2026 gibt es eine neue Fassung." [dismissible]="true" closeAriaLabel="Hinweis schließen">
             <lc-button slot="action" variant="outline" size="lg">Neue Fassung ansehen</lc-button>
           </lc-alert>
         </div>
-        <lc-alert lang="en" variant="error" title="Connection lost" message="We couldn't reach the server." [dismissible]="true" closeAriaLabel="Dismiss">
+        <lc-alert lang="en" tone="danger" title="Connection lost" message="We couldn't reach the server." [dismissible]="true" closeAriaLabel="Dismiss">
           <lc-button slot="action" variant="outline" size="sm">Try again</lc-button>
         </lc-alert>
         <div lang="de" style="width: 481px; max-width: 100%;">${RETRY_ALERT}
@@ -581,9 +600,9 @@ const CUSTOM_COLOR_STYLES = `
       --lc-alert-icon: #a38fc4;
     }
     ::ng-deep .story-alert-medium {
-      --lc-alert-bg: color-mix(in srgb, var(--color-accent-yellow) 16%, transparent);
-      --lc-alert-border: var(--color-accent-yellow);
-      --lc-alert-icon: var(--color-accent-yellow);
+      --lc-alert-bg: color-mix(in srgb, var(--lc-area-4) 16%, transparent);
+      --lc-alert-border: var(--lc-area-4);
+      --lc-alert-icon: var(--lc-area-4);
     }
   </style>`;
 
@@ -594,15 +613,15 @@ export const CustomColorsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four variants lack. Unset, each is the variant value. Since 4.0 `--lc-alert-icon` is the ground of the icon\'s box and `--lc-alert-on-icon` the icon on it. „In Aufnahme“ is the consumer\'s violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses the new token `--color-accent-yellow` (light `#867200`, dark `#e8c547`) with its 16 % tint (`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`). The text stays `--color-text-primary`. In forced colours the 1 px border stays. No variant was added: the role and the icon come from the variant you pick.',
+          '`--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four variants lack. Unset, each is the variant value. Since 4.0 `--lc-alert-icon` is the ground of the icon\'s box and `--lc-alert-on-icon` the icon on it. „In Aufnahme“ is the consumer\'s violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses the new token `--lc-area-4` (light `#867200`, dark `#e8c547`) with its 16 % tint (`color-mix(in srgb, var(--lc-area-4) 16%, transparent)`). The text stays `--lc-ink`. In forced colours the 1 px border stays. No variant was added: the role and the icon come from the variant you pick.',
       },
     },
   },
   render: () => ({
     template: `${CUSTOM_COLOR_STYLES}
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-alert class="story-alert-recording" variant="info" icon="player-record" title="In Aufnahme" message="Ihr Vorgang wird gerade aufgenommen. Änderungen anderer erscheinen erst danach."></lc-alert>
-        <lc-alert class="story-alert-medium" variant="info" icon="alert-circle" title="Mittel – Wartung geplant" message="Am Samstag zwischen 6 und 8 Uhr ist der Katalog nur lesbar."></lc-alert>
+        <lc-alert class="story-alert-recording" tone="info" icon="player-record" title="In Aufnahme" message="Ihr Vorgang wird gerade aufgenommen. Änderungen anderer erscheinen erst danach."></lc-alert>
+        <lc-alert class="story-alert-medium" tone="info" icon="alert-circle" title="Mittel – Wartung geplant" message="Am Samstag zwischen 6 und 8 Uhr ist der Katalog nur lesbar."></lc-alert>
       </div>`,
   }),
 };
@@ -647,13 +666,13 @@ const FLOATING_TEXTS = {
 const FLOATING_STYLES = `
   <style>
     ::ng-deep .story-float-page { padding: 16px 16px 240px; min-height: 2000px; box-sizing: border-box; }
-    ::ng-deep .story-float-page h1 { margin: 0 0 12px; font-size: var(--font-size-2xl); }
+    ::ng-deep .story-float-page h1 { margin: 0 0 12px; font-size: var(--lc-font-size-2xl); }
     ::ng-deep .story-float-page p { margin: 0 0 16px; max-width: 40rem; }
-    ::ng-deep .story-float-figure { height: 220px; margin: 0 0 16px; border-radius: var(--border-radius-md);
-      background: repeating-linear-gradient(45deg, var(--color-primary-700) 0 8px, var(--color-warning-default) 8px 16px); }
-    ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; background: var(--color-text-primary); }
+    ::ng-deep .story-float-figure { height: 220px; margin: 0 0 16px; border-radius: var(--lc-radius-control);
+      background: repeating-linear-gradient(45deg, var(--lc-mark-hover) 0 8px, var(--lc-tone-warning) 8px 16px); }
+    ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; background: var(--lc-ink); }
     ::ng-deep .story-float-table { width: 100%; border-collapse: collapse; }
-    ::ng-deep .story-float-table td { padding: 12px 8px; border-bottom: 1px solid var(--color-border); }
+    ::ng-deep .story-float-table td { padding: 12px 8px; border-bottom: 1px solid var(--lc-hairline); }
     ::ng-deep .story-float-stack { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       display: flex; flex-direction: column; gap: 8px; z-index: 10; }
     @media (min-width: 1024px) {
@@ -676,7 +695,7 @@ const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
     </table>
     <p style="margin-top: 16px;">{{ t.p }}</p>
     <div class="story-float-stack">
-      <lc-alert [variant]="variant" [surface]="surface" [title]="t.title" [message]="t.message" [dismissible]="true" [closeAriaLabel]="t.close">
+      <lc-alert [tone]="variant" [surface]="surface" [title]="t.title" [message]="t.message" [dismissible]="true" [closeAriaLabel]="t.close">
         <lc-button slot="action" variant="outline" size="sm">{{ t.cancel }}</lc-button>
       </lc-alert>
       <lc-bottom-nav variant="floating" [fixed]="false" [ariaLabel]="t.navLabel" [items]="t.nav" activeRoute="/" />
@@ -684,11 +703,11 @@ const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
   </div>`;
 
 const FLOATING_DOCS =
-  'Since 3.62: an alert in a bar above the bottom nav floats over a page that scrolls under it. With `surface="solid"` (this story\'s default) it stands on the opaque `--color-floating-bar-surface` with the floating bar\'s shadow, so the bar reads as one layer with the bottom nav. `tint` is the same card without the shadow. The stack is the app\'s: `position: fixed`, 16 px from the sides and the bottom (plus the safe area), 8 px gap; from 1024 px at most 560 px, centred.';
+  'An alert in a bar above the bottom nav floats over a page that scrolls under it. With `surface="solid"` (this story\'s default) it stands on the opaque `--lc-surface` with the floating bar\'s shadow, so the bar reads as one layer with the bottom nav. `tint` is the same card without the shadow. The stack is the app\'s: `position: fixed`, 16 px from the sides and the bottom (plus the safe area), 8 px gap; from 1024 px at most 560 px, centred.';
 
 export const FloatingOverAScrollingPage: Story = {
   decorators: [moduleMetadata({ imports: [ButtonComponent, BottomNavComponent] })],
-  args: { surface: 'solid', variant: 'info' },
+  args: { surface: 'solid', tone: 'info' },
   parameters: {
     layout: 'fullscreen',
     controls: { include: ['surface', 'variant'] },
@@ -700,7 +719,7 @@ export const FloatingOverAScrollingPage: Story = {
 export const FloatingOverAScrollingPageDE: Story = {
   name: 'Floating Over A Scrolling Page DE',
   decorators: [moduleMetadata({ imports: [ButtonComponent, BottomNavComponent] })],
-  args: { surface: 'solid', variant: 'info' },
+  args: { surface: 'solid', tone: 'info' },
   parameters: {
     layout: 'fullscreen',
     controls: { include: ['surface', 'variant'] },
@@ -713,26 +732,26 @@ const SOLID_STYLES = `
   <style>
     ::ng-deep .story-solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
     ::ng-deep .story-solid-grid figure { margin: 0; min-width: 0; }
-    ::ng-deep .story-solid-grid figcaption { margin: 0 0 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
-    ::ng-deep .story-solid-panel { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--border-radius-md); }
+    ::ng-deep .story-solid-grid figcaption { margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); }
+    ::ng-deep .story-solid-panel { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--lc-radius-control); }
     ::ng-deep .story-solid-panel--black { background: #000; }
     ::ng-deep .story-solid-panel--white { background: #fff; }
     ::ng-deep .story-solid-panel--stripes {
-      background: repeating-linear-gradient(45deg, var(--color-primary-700) 0 8px, var(--color-warning-default) 8px 16px);
+      background: repeating-linear-gradient(45deg, var(--lc-mark-hover) 0 8px, var(--lc-tone-warning) 8px 16px);
     }
     ::ng-deep .story-solid-hook-translucent {
-      --lc-alert-bg: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
-      --lc-alert-border: var(--color-primary-500);
-      --lc-alert-icon: var(--color-on-primary-subtle);
+      --lc-alert-bg: color-mix(in srgb, var(--lc-mark) 14%, transparent);
+      --lc-alert-border: var(--lc-mark);
+      --lc-alert-icon: var(--lc-on-selected);
     }
-    ::ng-deep .story-solid-hook-opaque { --lc-alert-bg: var(--color-surface-sunken); }
+    ::ng-deep .story-solid-hook-opaque { --lc-alert-bg: var(--lc-sunken); }
   </style>`;
 
 const SOLID_VARIANTS = `
-  <lc-alert variant="info" [surface]="surface" title="Info" message="Nothing of the page shows through." />
-  <lc-alert variant="success" [surface]="surface" title="Success" message="Nothing of the page shows through." />
-  <lc-alert variant="warning" [surface]="surface" title="Warning" message="Nothing of the page shows through." />
-  <lc-alert variant="error" [surface]="surface" title="Error" message="Nothing of the page shows through." />`;
+  <lc-alert tone="info" [surface]="surface" title="Info" message="Nothing of the page shows through." />
+  <lc-alert tone="success" [surface]="surface" title="Success" message="Nothing of the page shows through." />
+  <lc-alert tone="warning" [surface]="surface" title="Warning" message="Nothing of the page shows through." />
+  <lc-alert tone="danger" [surface]="surface" title="Error" message="Nothing of the page shows through." />`;
 
 export const SolidSurface: Story = {
   args: { surface: 'solid' },
@@ -741,7 +760,7 @@ export const SolidSurface: Story = {
     docs: {
       description: {
         story:
-          'Since 3.62: `surface="solid"` on a black, a white and a striped page: each alert\'s pixels are the same on all three (`--color-floating-bar-surface`, shadow `--shadow-floating-bar`). The *Stripes, tint* panel shows the default without a shadow. *Hooks*: a translucent `--lc-alert-bg` (the primary at 14 %, with `--lc-alert-border` and `--lc-alert-icon`) is laid over the opaque surface too; an opaque one (`--color-surface-sunken`) shows as set. In forced colours the box is Canvas with its system-colour border.',
+          '`surface="solid"` on a black, a white and a striped page: each alert\'s pixels are the same on all three (`--lc-surface`, shadow `--lc-shadow-float`). The *Stripes, tint* panel shows the default without a shadow. *Hooks*: a translucent `--lc-alert-bg` (the primary at 14 %, with `--lc-alert-border` and `--lc-alert-icon`) is laid over the opaque surface too; an opaque one (`--lc-sunken`) shows as set. In forced colours the box is Canvas with its system-colour border.',
       },
     },
   },
@@ -753,14 +772,14 @@ export const SolidSurface: Story = {
         <figure><figcaption>White</figcaption><div class="story-solid-panel story-solid-panel--white">${SOLID_VARIANTS}</div></figure>
         <figure><figcaption>Stripes</figcaption><div class="story-solid-panel story-solid-panel--stripes">${SOLID_VARIANTS}</div></figure>
         <figure><figcaption>Stripes, tint</figcaption><div class="story-solid-panel story-solid-panel--stripes">
-          <lc-alert variant="info" surface="tint" title="Info" message="The alert in the page." />
-          <lc-alert variant="success" surface="tint" title="Success" message="The alert in the page." />
-          <lc-alert variant="warning" surface="tint" title="Warning" message="The alert in the page." />
-          <lc-alert variant="error" surface="tint" title="Error" message="The alert in the page." />
+          <lc-alert tone="info" surface="card" title="Info" message="The alert in the page." />
+          <lc-alert tone="success" surface="card" title="Success" message="The alert in the page." />
+          <lc-alert tone="warning" surface="card" title="Warning" message="The alert in the page." />
+          <lc-alert tone="danger" surface="card" title="Error" message="The alert in the page." />
         </div></figure>
         <figure><figcaption>Hooks</figcaption><div class="story-solid-panel story-solid-panel--stripes">
-          <lc-alert class="story-solid-hook-translucent" variant="info" [surface]="surface" title="Translucent --lc-alert-bg" message="Laid over the opaque surface." />
-          <lc-alert class="story-solid-hook-opaque" variant="info" [surface]="surface" title="Opaque --lc-alert-bg" message="Shows as set." />
+          <lc-alert class="story-solid-hook-translucent" tone="info" [surface]="surface" title="Translucent --lc-alert-bg" message="Laid over the opaque surface." />
+          <lc-alert class="story-solid-hook-opaque" tone="info" [surface]="surface" title="Opaque --lc-alert-bg" message="Shows as set." />
         </div></figure>
       </div>`,
   }),

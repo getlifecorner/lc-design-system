@@ -6,7 +6,7 @@
 .lc-stage-list {
   --lc-stage-gap: 0.875rem;
   --lc-stage-bar-height: 8px;
-  --lc-stage-font-size: 0.9375rem;
+  --lc-stage-font-size: var(--lc-text);
 
   display: flex;
   flex-direction: column;
@@ -16,7 +16,7 @@
   &--sm {
     --lc-stage-gap: 0.625rem;
     --lc-stage-bar-height: 6px;
-    --lc-stage-font-size: 0.875rem;
+    --lc-stage-font-size: var(--lc-text-sm);
   }
 }
 
@@ -43,8 +43,8 @@
   cursor: pointer;
 
   &:focus-visible {
-    border-radius: 0.375rem;
-    outline: 2px solid var(--lc-focus-ring-color, var(--color-primary-500));
+    border-radius: var(--lc-radius-badge);
+    outline: 2px solid var(--lc-focus-ring-color, var(--lc-focus));
     outline-offset: 2px;
   }
 }
@@ -60,9 +60,9 @@
   flex-shrink: 0;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--lc-radius-full);
   margin-top: 0.32rem;
-  background-color: var(--lc-stage-color, var(--lc-color-primary-500, var(--color-primary-500)));
+  background-color: var(--lc-stage-color, var(--lc-color-primary-500, var(--lc-mark)));
 }
 
 .lc-stage-list__label-wrap {
@@ -74,15 +74,15 @@
 }
 
 .lc-stage-list__label {
-  color: var(--lc-color-text, var(--color-text-primary));
+  color: var(--lc-color-text, var(--lc-ink));
   font-size: var(--lc-stage-font-size);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .lc-stage-list__hint {
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -90,7 +90,7 @@
 .lc-stage-list__value {
   margin-left: auto;
   padding-left: 0.75rem;
-  color: var(--lc-color-text, var(--color-text-primary));
+  color: var(--lc-color-text, var(--lc-ink));
   font-size: var(--lc-stage-font-size);
   font-weight: 600;
   line-height: 1.35;
@@ -102,21 +102,21 @@
 .lc-stage-list__track {
   width: 100%;
   height: var(--lc-stage-bar-height);
-  border-radius: 999px;
-  background-color: var(--lc-color-surface-alt, var(--color-surface-hover, rgba(148, 163, 184, 0.18)));
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-surface-alt, var(--lc-hover));
   overflow: hidden;
 }
 
 .lc-stage-list__fill {
   height: 100%;
   border-radius: inherit;
-  background-color: var(--lc-stage-color, var(--lc-color-primary-500, var(--color-primary-500)));
+  background-color: var(--lc-stage-color, var(--lc-color-primary-500, var(--lc-mark)));
   transition: width 0.3s ease;
 }
 
 .lc-stage-list__empty {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

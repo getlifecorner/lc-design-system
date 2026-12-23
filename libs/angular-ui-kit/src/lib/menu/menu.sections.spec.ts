@@ -8,7 +8,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { MenuComponent, type MenuItem } from './menu.component';
 
 /**
- * Request 063 (usm-x row 12, design §2/§3/§6/§9): `MenuItem.children` makes
+ * Request 063: `MenuItem.children` makes
  * an item a section with a heading; `indentChildren` indents its items.
  */
 const SECTIONS: MenuItem[] = [
@@ -27,7 +27,7 @@ const SECTIONS: MenuItem[] = [
     label: 'Exportieren',
     indentChildren: true,
     children: [
-      // 3.50 (request 071, usm-x row 78, AC-9): a member's `children` are no
+      // 3.50(request 071, AC-9): a member's `children` are no
       // longer ignored but nest as a section (menu.nested.spec.ts), so this
       // member lost the `children` that only proved them ignored.
       { id: 'csv', label: 'Als CSV-Datei', href: '#csv' },
@@ -171,22 +171,22 @@ describe('MenuComponent sections (3.43, request 063)', () => {
 
     it('the heading: small semibold text in secondary ink, 8/16/4 at md (4.0: no capitals)', () => {
       expect(body('.lc-menu__section-heading')).toBe(
-        'padding: var(--spacing-2) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1); font-size: var(--lc-text-small, var(--font-size-xs)); font-weight: var(--font-weight-semibold); line-height: var(--line-height-normal); overflow-wrap: break-word; color: var(--color-text-secondary); cursor: default;',
+        'padding: var(--lc-space-2) var(--lc-card-padding) var(--lc-space-1); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; color: var(--lc-ink-2); cursor: default;',
       );
       expect(body('.lc-menu__dropdown--sm .lc-menu__section-heading')).toBe(
-        'padding: var(--spacing-1) var(--lc-density-padding-sm, var(--spacing-3)) var(--spacing-0-5);',
+        'padding: var(--lc-space-1) var(--lc-card-padding-sm) var(--lc-space-0-5);',
       );
     });
 
     it('the indent: one step more at the start per size (md 32, sm 24, lg 40 px)', () => {
       expect(body('.lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + var(--spacing-4));',
+        'padding-inline-start: calc(var(--lc-card-padding) + var(--lc-space-4));',
       );
       expect(body('.lc-menu__dropdown--sm .lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-density-padding-sm, var(--spacing-3)) + var(--spacing-3));',
+        'padding-inline-start: calc(var(--lc-card-padding-sm) + var(--lc-space-3));',
       );
       expect(body('.lc-menu__dropdown--lg .lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--spacing-5) + var(--spacing-5));',
+        'padding-inline-start: calc(var(--lc-space-5) + var(--lc-space-5));',
       );
     });
   });

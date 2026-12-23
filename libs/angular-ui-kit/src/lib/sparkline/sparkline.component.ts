@@ -11,8 +11,10 @@ import {
 } from '@angular/core';
 import { linearPath, smoothPath } from '@lifecorner/angular-ui-kit/internal/chart';
 import { ChartValueFormatter, formatChartValue, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type SparklineColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+/** Tone of the line. */
+export type SparklineTone = Exclude<Tone, 'pending'>;
 export type SparklineCurve = 'linear' | 'smooth';
 
 @Component({
@@ -32,14 +34,14 @@ export type SparklineCurve = 'linear' | 'smooth';
  * Features:
  * - Linear or smooth curve interpolation
  * - Optional area fill below the line
- * - Color theme variants (primary, secondary, success, warning, error)
+ * - A tone for the line (`tone`)
  * - Optional end-dot indicator
  * - Fixed `width` × `height` inline box, or `fluid` to fill the container
  * - Lightweight SVG rendering
  *
  * @example
  * ```html
- * <lc-sparkline [data]="[10, 25, 15, 30, 20]" color="primary" [filled]="true" />
+ * <lc-sparkline [data]="[10, 25, 15, 30, 20]" tone="primary" [filled]="true" />
  * ```
  */
 export class SparklineComponent {
@@ -60,67 +62,69 @@ export class SparklineComponent {
   /** Data points to plot. */
   data = input.required<number[]>();
 
-  /** Stroke color theme. */
-  color = input<SparklineColor>('primary');
+  /**
+   * Tone of the line, its area and its end dot.
+   * @default 'primary'
+   */
+  tone = input<SparklineTone>('primary');
 
   /**
    * Width of the sparkline in pixels. The host is an inline-block of exactly
    * this width unless `fluid` is set, in which case the sparkline fills its
    * container and `width` only serves as the viewBox width until the container
    * has been measured.
+   * @default 120
    */
   width = input<number>(120);
 
-  /** Height of the SVG in pixels. */
+  /**
+   * Height of the SVG in pixels.
+   * @default 32
+   */
   height = input<number>(32);
 
-  /** Stroke width in pixels. */
+  /**
+   * Stroke width in pixels.
+   * @default 2
+   */
   strokeWidth = input<number>(2);
 
-  /** Show a filled area under the line. */
+  /**
+   * Show a filled area under the line.
+   * @default false
+   */
   filled = input<boolean>(false);
 
-  /** Curve interpolation mode. */
+  /**
+   * Curve interpolation mode.
+   * @default 'smooth'
+   */
   curve = input<SparklineCurve>('smooth');
 
-  /** Show a dot on the last data point. */
+  /**
+   * Show a dot on the last data point.
+   * @default false
+   */
   showEndDot = input<boolean>(false);
 
-  /** Stretch to the container width instead of the fixed `width`. */
+  /**
+   * Stretch to the container width instead of the fixed `width`.
+   * @default false
+   */
   fluid = input<boolean>(false);
 
-  /** Formats values in the generated accessible summary. Defaults to a float-safe `String(value)`. */
+  /**
+   * Formats values in the generated accessible summary. Defaults to a float-safe `String(value)`.
+   * @default formatChartValue
+   */
   formatValue = input<ChartValueFormatter>(formatChartValue);
 
   /**
    * Accessible name of the sparkline. Defaults to a generated summary such as
    * "Sparkline: 10 points, min 4, max 18, last 18".
+   * @default ''
    */
   ariaLabel = input<string>('');
-
-  protected readonly colorVar = computed(() => {
-    const map: Record<SparklineColor, string> = {
-      primary: 'var(--color-primary-500)',
-      secondary: 'var(--color-secondary-500)',
-      success: 'var(--color-success-default)',
-      warning: 'var(--color-warning-default)',
-      error: 'var(--color-error-default)',
-      info: 'var(--color-info-default)',
-    };
-    return map[this.color()];
-  });
-
-  protected readonly fillColorVar = computed(() => {
-    const map: Record<SparklineColor, string> = {
-      primary: 'var(--color-primary-100)',
-      secondary: 'var(--color-secondary-100)',
-      success: 'var(--color-success-light)',
-      warning: 'var(--color-warning-light)',
-      error: 'var(--color-error-light)',
-      info: 'var(--color-info-light)',
-    };
-    return map[this.color()];
-  });
 
   private readonly values = computed(() => (this.data() ?? []).map((v) => toFinite(v)));
 

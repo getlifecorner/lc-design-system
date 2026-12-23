@@ -147,8 +147,8 @@ describe('RichTextEditorComponent pressed mode (request 044, F-29)', () => {
       expect(normal).not.toContain('aria-pressed');
       const active = rulesOf(normal).filter((r) => r.selectors.includes('.lc-rich-text-editor__mode-btn.active'));
       expect(Object.assign({}, ...active.map((r) => decls(r.body)))).toEqual({
-        'background-color': 'var(--color-primary-fill)',
-        color: 'var(--color-on-primary)',
+        'background-color': 'var(--lc-fill)',
+        color: 'var(--lc-on-fill)',
       });
     });
   });

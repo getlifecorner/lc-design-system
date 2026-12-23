@@ -13,9 +13,6 @@
 // `@include docked.*` sits exactly where its rules stood, so this compiled
 // CSS is the same as before, and lc-sidenav-placeholder shares the boxes.
 
-// Container
-@include docked.container;
-
 // Overlay backdrop (drawer mode only)
 .lc-sidenav__overlay {
   position: fixed;
@@ -23,9 +20,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  // 3.47 (usm-x row 43): the public hook `--lc-sidenav-backdrop`, read here
+  // 3.47: the public hook `--lc-sidenav-backdrop`, read here
   // (set it on any ancestor); the literal is its fallback.
-  background-color: var(--lc-sidenav-backdrop, rgba(0, 0, 0, 0.5));
+  background-color: var(--lc-sidenav-backdrop, var(--lc-scrim));
   opacity: 0;
   animation: fadeIn 0.3s ease-out forwards;
   z-index: 1000;
@@ -77,8 +74,8 @@
       // Label tooltip beside the rail — also on keyboard focus, a rail with
       // hidden labels is otherwise unusable without a mouse. It floats over
       // the content area, so it takes the semantic surface tokens (which
-      // follow the root theme like that area does), NOT --color-neutral-*:
-      // the neutral scale inverts in dark and rendered white-on-white.
+      // follow the root theme like that area does), not the neutral ink scale:
+      // that one inverts in dark and rendered white-on-white.
       // 3.33 (request 052, 050-n5, D-7): the text comes from `data-tooltip`,
       // since a badged item no longer carries `title` (it was its
       // description, repeating the label); the empty alt text keeps the
@@ -93,13 +90,12 @@
         transform: translateY(-50%);
         margin-left: 8px;
         padding: 4px 10px;
-        background-color: var(--color-surface-raised);
-        color: var(--color-text-primary);
-        border: 1px solid var(--color-border);
-        box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-        font-size: 0.75rem;
+        background-color: var(--lc-surface);
+        color: var(--lc-ink);
+        border: 1px solid var(--lc-hairline);
+        font-size: var(--lc-font-size-xs);
         white-space: nowrap;
-        border-radius: 4px;
+        border-radius: var(--lc-radius-mark);
         z-index: 1002;
         pointer-events: none;
       }
@@ -127,7 +123,7 @@
       // badge.
       display: flex;
       margin-left: 0;
-      border-radius: var(--border-radius-full, 9999px);
+      border-radius: var(--lc-radius-full);
       background-color: var(--lc-sidenav-badge-ring, var(--lc-sidenav-bg, var(--_lc-sidenav-t-bg)));
       box-shadow: 0 0 0 2px var(--lc-sidenav-badge-ring, var(--lc-sidenav-bg, var(--_lc-sidenav-t-bg)));
       // Never swallow hover from the item — the collapsed rail shows its label
@@ -155,9 +151,9 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 4px;
-    border-radius: var(--border-radius-sm, 0.25rem);
+    border-radius: var(--lc-radius-badge);
   }
 }
 
@@ -183,7 +179,7 @@
 // 40 + gap 12 = 68 px. Physical, as the close button's own `right: 1rem` (it
 // stays right in RTL). A collapsed rail and the text brand keep their padding.
 .lc-sidenav--drawer:not(.lc-sidenav--collapsed) .lc-sidenav__logo:not(.lc-sidenav__logo--brand) {
-  padding-right: calc(var(--spacing-4) + 2.5rem + var(--spacing-3));
+  padding-right: calc(var(--lc-space-4) + 2.5rem + var(--lc-space-3));
 }
 
 .lc-sidenav__logo-toggle {
@@ -193,7 +189,7 @@
   width: 1.875rem;
   height: 1.875rem;
   border: none;
-  border-radius: var(--border-radius-md, 0.375rem);
+  border-radius: var(--lc-radius-control);
   background: transparent;
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   opacity: 0.8;
@@ -207,7 +203,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    opacity: 1;
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
   }
 }
@@ -224,24 +221,24 @@
   justify-content: center;
   background: none;
   border: none;
-  border-radius: var(--border-radius-md, 0.375rem);
-  color: var(--color-text-secondary);
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-ink-2);
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
   z-index: 1;
 
   &:hover {
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    background-color: var(--lc-surface);
+    color: var(--lc-ink);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500, rgb(59, 130, 246))));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
   }
 
   &:active {
-    background-color: var(--color-border);
+    background-color: var(--lc-hairline);
   }
 
   svg {
@@ -258,9 +255,9 @@
   @include docked.item;
   text-decoration: none;
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
-  border-radius: var(--border-radius-md, 0.375rem);
+  border-radius: var(--lc-radius-control);
   transition: background-color 0.2s ease, color 0.2s ease;
-  font-size: var(--lc-text, 0.875rem);
+  font-size: var(--lc-text);
   font-weight: 530;
   cursor: pointer;
 
@@ -274,7 +271,7 @@
   // app's attribute, not the sidenav's).
   @at-root .lc-sidenav__nav-item:focus-visible,
     ::ng-deep .lc-sidenav__rail-item:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
   }
 
@@ -335,7 +332,7 @@
 }
 
 // Since 4.0 a plain count is a number at the row's end, and only what waits for
-// the reader (`variant: 'warning'`) has a ground.
+// the reader (`tone: 'warning'`) has a ground.
 .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-badge--count {
   --lc-badge-bg: transparent;
   --lc-badge-border: transparent;
@@ -345,9 +342,9 @@
 }
 
 .lc-sidenav__nav-badge--attention {
-  --lc-badge-bg: var(--lc-attention, #ffc04d);
+  --lc-badge-bg: var(--lc-attention);
   --lc-badge-border: transparent;
-  --lc-badge-fg: var(--lc-on-attention, #2b1d00);
+  --lc-badge-fg: var(--lc-on-attention);
 
   font-variant-numeric: tabular-nums;
 }
@@ -364,7 +361,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background-color: var(--lc-attention, #ffc04d);
+  background-color: var(--lc-attention);
   box-shadow: 0 0 0 2px var(--lc-sidenav-badge-ring, var(--lc-sidenav-bg, var(--_lc-sidenav-t-bg)));
   pointer-events: none;
 }
@@ -388,7 +385,7 @@
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
-  font-size: 10px;
+  font-size: var(--lc-font-size-2xs);
   font-weight: 600;
   line-height: 1;
   // The rail-colored ring above is what separates the badge from the glyph;
@@ -436,7 +433,7 @@
 @include docked.children;
 
 .lc-sidenav__nav-item--child {
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
 }
 
 @include docked.label;
@@ -474,7 +471,7 @@
   padding: 0;
   background: transparent;
   border: none;
-  border-radius: var(--border-radius-sm, 0.25rem);
+  border-radius: var(--lc-radius-badge);
   color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -485,7 +482,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
     opacity: 1;
   }
@@ -501,16 +498,16 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--color-surface);
-    border-radius: var(--border-radius-sm, 0.25rem);
+    background: var(--lc-surface);
+    border-radius: var(--lc-radius-badge);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: var(--border-radius-sm, 0.25rem);
+    background: var(--lc-hairline);
+    border-radius: var(--lc-radius-badge);
 
     &:hover {
-      background: var(--color-surface-hover);
+      background: var(--lc-hover);
     }
   }
 }
@@ -566,9 +563,9 @@
   a,
   button {
     &:focus-visible {
-      outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500, rgb(59, 130, 246))));
+      outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm, 0.25rem);
+      border-radius: var(--lc-radius-badge);
     }
   }
 }
@@ -585,7 +582,7 @@
   .lc-sidenav__nav-item--active,
   .lc-sidenav__nav-item[aria-current='page'] {
     box-shadow: none;
-    font-weight: var(--font-weight-semibold, 600);
+    font-weight: var(--lc-font-weight-semibold);
 
     .lc-sidenav__nav-icon ::ng-deep svg {
       stroke-width: 2.2;
@@ -601,20 +598,20 @@
 // on the transparent rail) and the name, at most two lines. The brand never
 // toggles; the collapse button sits at the bottom of the rail.
 .lc-sidenav__logo--brand {
-  gap: var(--spacing-1, 0.25rem);
-  padding-inline: var(--spacing-2, 0.5rem);
+  gap: var(--lc-space-1);
+  padding-inline: var(--lc-space-2);
 }
 
 .lc-sidenav__brand {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3, 0.75rem);
+  gap: var(--lc-space-3);
   flex: 1 1 auto;
   min-width: 0;
-  min-height: var(--size-min-touch-height, 2.75rem);
+  min-height: var(--lc-touch);
   box-sizing: border-box;
-  padding: var(--spacing-1-5, 0.375rem) var(--spacing-2, 0.5rem) var(--spacing-1-5, 0.375rem) var(--spacing-1, 0.25rem);
-  border-radius: var(--border-radius-md, 0.75rem);
+  padding: var(--lc-space-1-5) var(--lc-space-2) var(--lc-space-1-5) var(--lc-space-1);
+  border-radius: var(--lc-radius-control);
   color: var(--lc-sidenav-fg-active, var(--_lc-sidenav-t-fg-active));
   text-decoration: none;
   transition: background-color 0.2s ease;
@@ -624,7 +621,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
   }
 }
@@ -637,11 +634,11 @@
   width: 32px;
   height: 32px;
   box-sizing: border-box;
-  border-radius: var(--border-radius-sm, 0.625rem);
-  background-color: var(--lc-sidenav-brand-tile-bg, var(--color-primary-fill));
-  color: var(--lc-sidenav-brand-tile-fg, var(--color-on-primary));
-  font-size: var(--font-size-base, 1rem);
-  font-weight: var(--font-weight-bold, 700);
+  border-radius: var(--lc-radius-badge);
+  background-color: var(--lc-sidenav-brand-tile-bg, var(--lc-fill));
+  color: var(--lc-sidenav-brand-tile-fg, var(--lc-on-fill));
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-bold);
   line-height: 1;
 }
 
@@ -653,9 +650,9 @@
   overflow: hidden;
   overflow-wrap: break-word;
   hyphens: auto;
-  font-size: var(--font-size-base, 1rem);
-  font-weight: var(--font-weight-semibold, 600);
-  line-height: var(--line-height-tight, 1.25);
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-tight);
 }
 
 // The collapse button (`showCollapseToggle`): last in the rail, on the icon
@@ -665,7 +662,7 @@
   flex-shrink: 0;
   margin-top: auto;
   border-top: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border));
-  padding: var(--spacing-2, 0.5rem) calc(var(--lc-sidenav-nav-padding-x) - 2px);
+  padding: var(--lc-space-2) calc(var(--lc-sidenav-nav-padding-x) - 2px);
 }
 
 .lc-sidenav__collapse-toggle {
@@ -673,11 +670,11 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: var(--size-min-touch-width, 2.75rem);
-  height: var(--size-min-touch-height, 2.75rem);
+  width: var(--lc-touch);
+  height: var(--lc-touch);
   padding: 0;
   border: none;
-  border-radius: var(--border-radius-md, 0.75rem);
+  border-radius: var(--lc-radius-control);
   background: transparent;
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   cursor: pointer;
@@ -688,22 +685,22 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: 2px;
   }
 }
 
 .lc-sidenav--transparent {
   .lc-sidenav__logo--brand {
-    padding-inline: var(--spacing-6, 1.5rem) var(--spacing-4, 1rem);
+    padding-inline: var(--lc-space-6) var(--lc-space-4);
   }
 
   .lc-sidenav__brand {
-    padding: var(--spacing-1-5, 0.375rem) var(--spacing-2, 0.5rem) var(--spacing-1-5, 0.375rem) var(--spacing-2-5, 0.625rem);
+    padding: var(--lc-space-1-5) var(--lc-space-2) var(--lc-space-1-5) var(--lc-space-2-5);
   }
 
   .lc-sidenav__collapse-row {
-    padding: var(--spacing-2, 0.5rem) var(--spacing-7, 1.75rem);
+    padding: var(--lc-space-2) var(--lc-space-7);
   }
 }
 
@@ -718,7 +715,7 @@
   .lc-sidenav__brand {
     position: relative;
     flex: none;
-    padding: var(--spacing-1-5, 0.375rem);
+    padding: var(--lc-space-1-5);
 
     &:hover::after,
     &:focus-visible::after {
@@ -729,20 +726,19 @@
       transform: translateY(-50%);
       margin-left: 8px;
       padding: 4px 10px;
-      background-color: var(--color-surface-raised);
-      color: var(--color-text-primary);
-      border: 1px solid var(--color-border);
-      box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-      font-size: 0.75rem;
+      background-color: var(--lc-surface);
+      color: var(--lc-ink);
+      border: 1px solid var(--lc-hairline);
+      font-size: var(--lc-font-size-xs);
       white-space: nowrap;
-      border-radius: 4px;
+      border-radius: var(--lc-radius-mark);
       z-index: 1002;
       pointer-events: none;
     }
   }
 
   .lc-sidenav__collapse-row {
-    padding: var(--spacing-2, 0.5rem) 0;
+    padding: var(--lc-space-2) 0;
     justify-content: center;
   }
 }
@@ -757,12 +753,12 @@
   .lc-sidenav__logo--brand ~ .lc-sidenav__close {
     top: calc((var(--lc-sidenav-brand-height, 64px) - 44px) / 2);
     right: 10px;
-    width: var(--size-min-touch-width, 2.75rem);
-    height: var(--size-min-touch-height, 2.75rem);
+    width: var(--lc-touch);
+    height: var(--lc-touch);
   }
 
   .lc-sidenav__logo--brand ~ .lc-sidenav__nav {
-    padding-top: var(--spacing-4, 1rem);
+    padding-top: var(--lc-space-4);
   }
 }
 
@@ -779,7 +775,7 @@
   border: 0;
 }
 
-// ── Row states, hints, children on demand (3.44, usm-x row 14) ────────────
+// ── Row states, hints, children on demand(3.44) ────────────
 // Action items are <button>s with the link items' look. `:where()` keeps the
 // reset at zero weight, so the current look's fill still applies.
 :where(button.lc-sidenav__nav-item) {
@@ -847,7 +843,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   text-align: end;
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: var(--lc-font-size-xs);
   font-weight: 400;
   color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
 }
@@ -861,7 +857,7 @@
 }
 
 // Muted (dimmed but clickable): the section ink and regular weight at rest.
-// 3.47 (usm-x row 43): its own hook `--lc-sidenav-muted-fg`, falling back to
+// 3.47: its own hook `--lc-sidenav-muted-fg`, falling back to
 // the section ink.
 .lc-sidenav__nav-item--muted:not(:hover, .lc-sidenav__nav-item--active, [aria-current='page']) {
   color: var(--lc-sidenav-muted-fg, var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg)));
@@ -873,7 +869,7 @@
 .lc-sidenav__nav-loading {
   @include docked.item;
   color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
 }
 
 // Brand with a second line (`brandSubtitle`): one line each, same block height.
@@ -893,9 +889,9 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: var(--lc-font-size-xs);
   font-weight: 400;
-  line-height: var(--line-height-tight, 1.25);
+  line-height: var(--lc-line-height-tight);
   color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
 }
 
@@ -911,13 +907,13 @@
 .lc-sidenav__section-toggle {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2, 0.5rem);
+  gap: var(--lc-space-2);
   width: 100%;
-  min-height: var(--lc-nav-item-height-nested, 2.75rem);
+  min-height: var(--lc-nav-item-height-nested);
   margin: 0;
   padding: 0 var(--lc-sidenav-item-padding-x);
   border: 0;
-  border-radius: var(--border-radius-md, 0.375rem);
+  border-radius: var(--lc-radius-control);
   background: none;
   color: inherit;
   font: inherit;
@@ -931,7 +927,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--lc-sidenav-focus-ring, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
     outline-offset: -2px;
   }
 }
@@ -969,7 +965,7 @@
   user-select: none;
 }
 
-// ── USM X fifth batch (3.47, usm-x rows 38–46) ───────────────────────────
+// ── Sample Co fifth batch(3.47) ───────────────────────────
 // Row 38: the `[sidenav-top]` slot between the brand and the items, on the
 // nav's gutter, scrolling with the items. Projected children carry no
 // `_ngcontent`, so only the wrapper is styled; it is written on one line, so
@@ -977,12 +973,12 @@
 .lc-sidenav__top {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2, 0.5rem);
+  gap: var(--lc-space-2);
   flex-shrink: 0;
   // Since 4.0 `--lc-sidenav-top` is the room above the slot; an app shell with
   // `navPlacement="full-height"` sets it, so the first row (44 px) and the
   // header's row share one centre line.
-  padding: var(--lc-sidenav-top, var(--lc-density-padding-md, 1rem)) var(--lc-sidenav-nav-padding-x) 0;
+  padding: var(--lc-sidenav-top, var(--lc-card-padding)) var(--lc-sidenav-nav-padding-x) 0;
 
   &:empty {
     display: none;
@@ -997,17 +993,17 @@
 }
 
 .lc-sidenav--drawer .lc-sidenav__logo--brand ~ .lc-sidenav__top {
-  padding-top: var(--lc-density-padding-md, 1rem);
+  padding-top: var(--lc-card-padding);
 }
 
 // The nav after a filled slot keeps the slot's gap (also over the drawer's
 // 4rem and the transparent variant's 3rem).
 .lc-sidenav__top:not(:empty) ~ .lc-sidenav__nav {
-  padding-top: var(--lc-density-padding-md, 1rem);
+  padding-top: var(--lc-card-padding);
 }
 
 .lc-sidenav--transparent .lc-sidenav__top {
-  padding-inline: var(--spacing-6, 1.5rem);
+  padding-inline: var(--lc-space-6);
 }
 
 .lc-sidenav--collapsed .lc-sidenav__top {
@@ -1055,12 +1051,12 @@
 .lc-sidenav__mark {
   background: none;
   color: inherit;
-  font-weight: var(--font-weight-bold, 700);
+  font-weight: var(--lc-font-weight-bold);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-// ── USM X seventh batch (3.50, request 071, usm-x rows 74–76) ────────────
+// ── Sample Co seventh batch(3.50, request 071) ────────────
 // Row 74: the `[sidenav-rail-top]` slot, on the collapsed rail only (the
 // wrapper renders only there), between the brand and the items: centred on
 // the 56 px rail, its children at most 44 px wide (x 6 … 50). Written on one
@@ -1069,16 +1065,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-2, 0.5rem);
+  gap: var(--lc-space-2);
   flex-shrink: 0;
-  padding: var(--lc-sidenav-top, var(--spacing-2, 0.5rem)) var(--spacing-1-5, 0.375rem) 0;
+  padding: var(--lc-sidenav-top, var(--lc-space-2)) var(--lc-space-1-5) 0;
 
   &:empty {
     display: none;
   }
 
   > ::ng-deep * {
-    max-inline-size: var(--size-min-touch-width, 2.75rem);
+    max-inline-size: var(--lc-touch);
   }
 }
 
@@ -1152,23 +1148,23 @@
   gap: 0.625rem;
   min-width: 14rem;
   padding: 0.375rem 0.75rem 0.5rem;
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
+  color: var(--lc-ink);
+  font-weight: var(--lc-font-weight-semibold);
 
   lc-icon {
     display: inline-grid;
     place-items: center;
     width: 1.625rem;
     height: 1.625rem;
-    border-radius: var(--border-radius-sm);
-    background-color: color-mix(in oklab, var(--_lc-sidenav-accent, var(--color-primary)) 16%, transparent);
-    color: var(--_lc-sidenav-accent, var(--color-primary));
+    border-radius: var(--lc-radius-badge);
+    background-color: color-mix(in oklab, var(--_lc-sidenav-accent, var(--lc-mark)) 16%, transparent);
+    color: var(--_lc-sidenav-accent, var(--lc-mark));
   }
 }
 
 .lc-sidenav__rail-menu-count {
   margin-inline-start: auto;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1197,7 +1193,7 @@
 .lc-sidenav--collapsed .lc-sidenav__nav--rail-template {
   align-items: center;
   gap: 2px;
-  padding: var(--spacing-2, 0.5rem) var(--spacing-1-5, 0.375rem);
+  padding: var(--lc-space-2) var(--lc-space-1-5);
 }
 
 // `lc-sidenav__rail-item` on an app's link or button: the rail item's look.
@@ -1210,11 +1206,11 @@
   justify-content: center;
   flex: none;
   box-sizing: border-box;
-  inline-size: var(--size-min-touch-width, 2.75rem);
-  block-size: var(--size-min-touch-height, 2.75rem);
+  inline-size: var(--lc-touch);
+  block-size: var(--lc-touch);
   padding: 0;
   border: 0;
-  border-radius: var(--border-radius-md, 0.375rem);
+  border-radius: var(--lc-radius-control);
   background: none;
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   font: inherit;
@@ -1228,12 +1224,14 @@
   color: var(--lc-sidenav-fg-active, var(--_lc-sidenav-t-fg-active));
 }
 
+// The current rail item is marked as the open rail's current entry: the tinted
+// field and heavier type, and a bar only where the hook sets one (4.0).
 ::ng-deep .lc-sidenav__rail-item[aria-current='page'],
 ::ng-deep .lc-sidenav__rail-item[aria-current='true'] {
   background-color: var(--lc-sidenav-active-bg, var(--_lc-sidenav-t-active-bg));
   color: var(--lc-sidenav-active-fg, var(--_lc-sidenav-t-active-fg));
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+  font-weight: 640;
+  box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent);
 }
 
 // The label tooltip from `data-tooltip`, as the rail items'.
@@ -1247,13 +1245,12 @@
   transform: translateY(-50%);
   margin-left: 8px;
   padding: 4px 10px;
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-  font-size: 0.75rem;
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
+  border: 1px solid var(--lc-hairline);
+  font-size: var(--lc-font-size-xs);
   white-space: nowrap;
-  border-radius: 4px;
+  border-radius: var(--lc-radius-mark);
   z-index: 1002;
   pointer-events: none;
 }
@@ -1282,12 +1279,11 @@
   box-sizing: border-box;
   margin: 0;
   padding: 4px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-primary);
-  box-shadow: var(--elevation-2, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-  font-size: 0.75rem;
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-mark);
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-xs);
   white-space: nowrap;
   max-inline-size: calc(100vw - 16px);
   overflow: hidden;
@@ -1341,7 +1337,6 @@
 
 // Print styles
 @media print {
-  .lc-sidenav-container,
   .lc-sidenav__overlay,
   .lc-sidenav {
     display: none;
@@ -1379,7 +1374,7 @@
   box-sizing: border-box;
   margin-block-start: auto;
   padding: 8px;
-  border-block-start: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, var(--color-border)));
+  border-block-start: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, var(--lc-hairline)));
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
 
   &:empty {
@@ -1407,12 +1402,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-2, 0.5rem);
-  padding-inline: var(--spacing-1-5, 0.375rem);
+  gap: var(--lc-space-2);
+  padding-inline: var(--lc-space-1-5);
 
+  // No overflow here: a popup of the companion (an account menu) opens over the
+  // rail and must not be clipped by its box.
   > ::ng-deep * {
-    max-inline-size: var(--size-min-touch-width, 2.75rem);
-    overflow: hidden;
+    max-inline-size: var(--lc-touch);
   }
 }
 

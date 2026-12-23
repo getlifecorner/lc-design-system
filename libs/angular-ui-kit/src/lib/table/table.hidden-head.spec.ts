@@ -8,8 +8,7 @@ import { TableComponent, type TableAction, type TableColumn } from './table.comp
 import { audit, outcome, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 068 (3.48, design §2, §3, §9): finance-intelligence row 7
- * (`showActionsLabel`) and usm-x row 60 (sortable head hooks and `busy`).
+ * 3.48: `showActionsLabel`, and the sortable head hooks and `busy`.
  */
 const COLUMNS: TableColumn[] = [
   { key: 'position', label: 'Position', sortable: true },
@@ -87,7 +86,7 @@ describe('lc-table showActionsLabel (3.48, F7)', () => {
     expect(head().className).toBe('lc-table__actions-cell lc-table__actions-cell--start');
   });
 
-  it('false: the head is the hidden span’s containing block, so the span can’t widen the page (review r1, F-1)', () => {
+  it('false: the head is the hidden span’s containing block, so the span can’t widen the page', () => {
     host.show.set(false);
     fixture.detectChanges();
     expect(head().classList).toContain('lc-table__actions-cell--label-hidden');
@@ -145,7 +144,7 @@ describe('lc-table showActionsLabel (3.48, F7)', () => {
   });
 });
 
-describe('th[lcSortableHead] busy and hooks (3.48, usm-x row 60)', () => {
+describe('th[lcSortableHead] busy and hooks (3.48)', () => {
   let fixture: ComponentFixture<HeadHost>;
   let host: HeadHost;
   const th = (i: number): HTMLTableCellElement => fixture.nativeElement.querySelectorAll('th')[i];
@@ -191,23 +190,23 @@ describe('th[lcSortableHead] busy and hooks (3.48, usm-x row 60)', () => {
   describe('stylesheet', () => {
     const css = compile(resolve(__dirname, 'sortable-head.component.scss')).css.replace(/\s+/g, ' ');
 
-    it('the hooks fall back to today’s values (md 12/16, sm 8/12, lg 16/20, 2 px rule)', () => {
+    it('the hooks fall back to today’s values (md 12/16, sm 8/12, lg 16/20, 1 px rule)', () => {
       expect(css).toMatch(
-        /:host \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-density-padding-sm, var\(--spacing-3\)\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--lc-density-padding-md, var\(--spacing-4\)\)\);[^}]*border-bottom: var\(--lc-sortable-head-border-bottom, 2px solid var\(--color-border-strong\)\);/,
+        /:host \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-card-padding-sm\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--lc-card-padding\)\);[^}]*border-bottom: var\(--lc-sortable-head-border-bottom, 1px solid var\(--lc-field-line\)\);/,
       );
-      expect(css).toMatch(/:host\(\.lc-sortable-head--sm\) \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-density-padding-xs, var\(--spacing-2\)\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--lc-density-padding-sm, var\(--spacing-3\)\)\);/);
-      expect(css).toMatch(/:host\(\.lc-sortable-head--lg\) \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-density-padding-md, var\(--spacing-4\)\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--spacing-5\)\);/);
+      expect(css).toMatch(/:host\(\.lc-sortable-head--sm\) \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-card-padding-xs\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--lc-card-padding-sm\)\);/);
+      expect(css).toMatch(/:host\(\.lc-sortable-head--lg\) \{[^}]*padding-block: var\(--lc-sortable-head-padding-block, var\(--lc-card-padding\)\); padding-inline: var\(--lc-sortable-head-padding-inline, var\(--lc-space-5\)\);/);
       // the 32 px arrow reserve comes later and wins at the same weight
       expect(css.indexOf(':host(.lc-sortable-head--sortable) {')).toBeGreaterThan(css.indexOf(':host(.lc-sortable-head--lg) {'));
       expect(css).not.toMatch(/--lc-sortable-head-[a-z-]+:/);
     });
 
     it('the ring: 12 px, 2 px, 3/4 arc, primary; static under reduced motion; CanvasText in forced colours', () => {
-      // 3.50 (request 071, backlog 068-n1, AC-22): `right` and
+      // 3.50: `right` and
       // `border-right-color` became `inset-inline-end` and
       // `border-inline-end-color` (same values; in RTL the ring sits over the reserve).
       expect(css).toContain(
-        '.lc-sortable-head__busy { position: absolute; top: 50%; inset-inline-end: var(--spacing-3); box-sizing: border-box; width: 0.75rem; height: 0.75rem; margin-top: -0.375rem; border: 2px solid var(--color-primary); border-inline-end-color: transparent; border-radius: 50%; animation: lc-sortable-head-spin 0.8s linear infinite; }',
+        '.lc-sortable-head__busy { position: absolute; top: 50%; inset-inline-end: var(--lc-space-3); box-sizing: border-box; width: 0.75rem; height: 0.75rem; margin-top: -0.375rem; border: 2px solid var(--lc-mark); border-inline-end-color: transparent; border-radius: 50%; animation: lc-sortable-head-spin 0.8s linear infinite; }',
       );
       expect(css).toContain('@media (prefers-reduced-motion: reduce) { .lc-sortable-head__busy { animation: none; } }');
       expect(css).toContain('@media (forced-colors: active) { .lc-sortable-head__busy { border-color: CanvasText; } }');

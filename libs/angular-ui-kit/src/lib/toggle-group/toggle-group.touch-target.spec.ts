@@ -6,22 +6,15 @@ import { ToggleGroupComponent, ToggleOption } from './toggle-group.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 071 (3.50, finance-intelligence vertraege-prove-2026-11-19 row 2,
- * AC-19): `touchTarget` gives each option a hit area of at least 44 × 44 px
- * without changing the look of sm/md/lg; the default renders as before.
+ * Touch target (4.0, WCAG 2.5.5): on a coarse pointer each option is a hit area of
+ * at least `--lc-touch` (44 px) without changing the look of sm/md/lg. There is no
+ * input for it since 4.0: the rule is the default, not an opt-in.
  */
 @Component({
   imports: [ToggleGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-toggle-group
-      [options]="options"
-      [(selected)]="selected"
-      [size]="size()"
-      [touchTarget]="touch()"
-      ariaLabel="Status"
-    />
-    <lc-toggle-group [options]="options" ariaLabel="Plain" />
+    <lc-toggle-group [options]="options" [(selected)]="selected" [size]="size()" ariaLabel="Status" />
   `,
 })
 class HostComponent {
@@ -32,48 +25,46 @@ class HostComponent {
   ];
   readonly selected = signal('all');
   readonly size = signal<'sm' | 'md' | 'lg'>('lg');
-  readonly touch = signal(true);
 }
 
-describe('lc-toggle-group touchTarget (3.50)', () => {
+describe('lc-toggle-group touch target (4.0)', () => {
   const css = '\n' + compile(join(__dirname, 'toggle-group.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css;
   const rule = (selector: string): string => {
     const start = css.indexOf(`\n${selector} {`);
     expect([selector, start > -1]).toEqual([selector, true]);
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
   };
+  /** The coarse-pointer block of the group (the touch target), flattened to one line. */
+  const coarse = (): string => {
+    const start = css.indexOf('@media (pointer: coarse)');
+    expect(start).toBeGreaterThan(-1);
+    return css.slice(start, css.indexOf('\n}', start)).replace(/\s+/g, ' ');
+  };
 
   function render() {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
-    const [touch, plain] = Array.from(fixture.nativeElement.querySelectorAll('.lc-toggle-group')) as HTMLElement[];
-    return { fixture, touch, plain };
+    const group = fixture.nativeElement.querySelector('.lc-toggle-group') as HTMLElement;
+    return { fixture, group };
   }
 
-  it('default: the group keeps exactly its old classes (no touch modifier)', () => {
-    const { plain } = render();
-    expect(plain.className).toBe('lc-toggle-group lc-toggle-group--md');
+  it('renders the size class only: the touch target is not a class', () => {
+    const { group } = render();
+    expect([...group.classList].sort()).toEqual(['lc-toggle-group', 'lc-toggle-group--lg']);
+    expect(css).not.toContain('lc-toggle-group--touch');
   });
 
-  it.each(['sm', 'md', 'lg'] as const)('on (%s): adds lc-toggle-group--touch beside the size class', (size) => {
-    const { fixture, touch } = render();
+  it.each(['sm', 'md', 'lg'] as const)('%s keeps its size class and gets no extra class', (size) => {
+    const { fixture, group } = render();
     fixture.componentInstance.size.set(size);
     fixture.detectChanges();
-    // NgClass re-adds the changed classes, so compare the set, not the order.
-    expect([...touch.classList].sort()).toEqual(['lc-toggle-group', `lc-toggle-group--${size}`, 'lc-toggle-group--touch'].sort());
-  });
-
-  it('switching it off removes the modifier again', () => {
-    const { fixture, touch } = render();
-    fixture.componentInstance.touch.set(false);
-    fixture.detectChanges();
-    expect(touch.className).toBe('lc-toggle-group lc-toggle-group--lg');
+    expect([...group.classList].sort()).toEqual(['lc-toggle-group', `lc-toggle-group--${size}`].sort());
   });
 
   it('keeps radiogroup semantics, the roving tabindex and the arrow keys', async () => {
-    const { fixture, touch } = render();
-    expect(touch.getAttribute('role')).toBe('radiogroup');
-    const buttons = Array.from(touch.querySelectorAll('button')) as HTMLButtonElement[];
+    const { fixture, group } = render();
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    const buttons = Array.from(group.querySelectorAll('button')) as HTMLButtonElement[];
     expect(buttons.map((b) => [b.getAttribute('role'), b.getAttribute('tabindex')])).toEqual([
       ['radio', '0'],
       ['radio', '-1'],
@@ -86,27 +77,29 @@ describe('lc-toggle-group touchTarget (3.50)', () => {
     expect(violations(await audit(fixture.nativeElement))).toEqual([]);
   });
 
-  it('CSS: options are positioned and at least 44 px wide, label centred', () => {
+  it('CSS: options are positioned; on a coarse pointer they are at least --lc-touch wide, label centred', () => {
     expect(rule('.lc-toggle-group__btn')).toContain('position: relative;');
-    expect(rule('.lc-toggle-group--touch .lc-toggle-group__btn')).toBe('min-inline-size: 44px; justify-content: center;');
-    // 4.0: the options are plates on a tinted ground, so the group never clips.
+    expect(coarse()).toContain('min-inline-size: var(--lc-touch);');
+    expect(coarse()).toContain('justify-content: center;');
+    // The look is the group's: the options are plates on a tinted ground, so the group never clips.
     expect(rule('.lc-toggle-group')).not.toContain('overflow');
   });
 
-  it('CSS: a transparent extension covers the group padding and reaches 44 px with touchTarget', () => {
-    // 4.0: without touchTarget an option is as tall as the group, which is as tall as the control.
+  it('CSS: a transparent extension covers the group padding and reaches the touch height on a coarse pointer', () => {
     expect(rule('.lc-toggle-group__btn::before')).toBe('content: ""; position: absolute; inset-block: -3px; inset-inline: 0;');
     expect(rule('.lc-toggle-group')).toContain('padding: 3px;');
-    expect(rule('.lc-toggle-group--touch .lc-toggle-group__btn::before')).toBe('inset-block: min(-3px, (100% - 44px) / 2);');
+    expect(coarse()).toContain('inset-block: min(-3px, (100% - var(--lc-touch)) / 2);');
   });
 
-  it('CSS: sm and md take their height from the density, less the 2 × 3 px of the group (4.0)', () => {
+  it('CSS: every size takes its height from the density, less the 2 × 3 px of the group (4.0)', () => {
     expect(rule('.lc-toggle-group--sm .lc-toggle-group__btn')).toBe(
-      'min-height: calc(var(--lc-control-height-small, 2rem) - 6px); padding: 0 0.625rem; font-size: var(--lc-text-small, 0.8125rem);',
+      'min-height: calc(var(--lc-control-height-sm) - 6px); padding: 0 0.625rem; font-size: var(--lc-text-sm);',
     );
     expect(rule('.lc-toggle-group--md .lc-toggle-group__btn')).toBe(
-      'min-height: calc(var(--lc-control-height, 2.25rem) - 6px); padding: 0 0.875rem; font-size: var(--lc-text, 0.875rem);',
+      'min-height: calc(var(--lc-control-height) - 6px); padding: 0 0.875rem; font-size: var(--lc-text);',
     );
-    expect(rule('.lc-toggle-group--lg .lc-toggle-group__btn')).toBe('padding: 0.5rem 1rem; font-size: var(--typography-font-size-base, 1rem);');
+    expect(rule('.lc-toggle-group--lg .lc-toggle-group__btn')).toBe(
+      'min-height: calc(var(--lc-control-height-lg) - 6px); padding: 0 1rem; font-size: var(--lc-font-size-base);',
+    );
   });
 });

@@ -7,9 +7,8 @@ import { compile } from 'sass';
 import { NumberInputComponent, type NumberInputValueType } from './number-input.component';
 
 /**
- * Request 068 (3.48, 067-s2 and 067-n3, design §9): a locale whose group
- * separator is `.` or `,` reads the typed separators as a whole; a focused
- * field shows a Highlight outline in forced colours.
+ * A locale whose group separator is `.` or `,` reads the typed separators as a
+ * whole; a focused field shows a Highlight outline in forced colours.
  */
 @Component({
   standalone: true,
@@ -23,7 +22,7 @@ class HostComponent {
   readonly control = new FormControl<number | string | null>(null);
 }
 
-describe('lc-number-input grouping separators (3.48, 067-s2)', () => {
+describe('lc-number-input grouping separators', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   const field = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
@@ -48,21 +47,21 @@ describe('lc-number-input grouping separators (3.48, 067-s2)', () => {
   afterEach(() => fixture?.destroy());
 
   it.each<[string, string, number, string]>([
-    ['de-DE', '2.960,00', 2960, '2960'],
-    ['de-DE', '1.234', 1234, '1234'],
-    ['de-DE', '12.345.678', 12345678, '12345678'],
-    ['de-DE', '1.234,5', 1234.5, '1234,5'],
-    ['de-DE', '7.5', 7.5, '7,5'],
+    ['de-DE', '2.960,00', 2960, '2960,00'],
+    ['de-DE', '1.234', 1234, '1234,00'],
+    ['de-DE', '12.345.678', 12345678, '12345678,00'],
+    ['de-DE', '1.234,5', 1234.5, '1234,50'],
+    ['de-DE', '7.5', 7.5, '7,50'],
     ['de-DE', '1.23', 1.23, '1,23'],
-    ['de-DE', '0.500', 0.5, '0,5'],
-    ['de-DE', '7,5', 7.5, '7,5'],
-    ['de-DE', '-1.234', -1234, '-1234'],
-    ['en-US', '1,234', 1234, '1234'],
-    ['en-US', '1,234.50', 1234.5, '1234.5'],
-    ['en-US', '7,5', 7.5, '7.5'],
-    ['en-US', '7.5', 7.5, '7.5'],
+    ['de-DE', '0.500', 0.5, '0,50'],
+    ['de-DE', '7,5', 7.5, '7,50'],
+    ['de-DE', '-1.234', -1234, '-1234,00'],
+    ['en-US', '1,234', 1234, '1234.00'],
+    ['en-US', '1,234.50', 1234.5, '1234.50'],
+    ['en-US', '7,5', 7.5, '7.50'],
+    ['en-US', '7.5', 7.5, '7.50'],
     ['', '1.234', 1.234, '1.234'],
-    ['', '1,5', 1.5, '1.5'],
+    ['', '1,5', 1.5, '1.50'],
     ['fr-FR', '1.234', 1.234, '1,234'],
     ['de-CH', '1.234', 1.234, '1.234'],
   ])('%s: typed %p → %p, shown %p after blur', (locale, text, value, shown) => {
@@ -79,7 +78,7 @@ describe('lc-number-input grouping separators (3.48, 067-s2)', () => {
     type('2.960,00');
     expect(field().value).toBe('2.960,00');
     blur();
-    expect(field().value).toBe('2960');
+    expect(field().value).toBe('2960,00');
   });
 
   it('de-DE: pasted text is read the same way (letters dropped)', () => {
@@ -101,11 +100,11 @@ describe('lc-number-input grouping separators (3.48, 067-s2)', () => {
   });
 });
 
-describe('lc-number-input forced colours (3.48, 067-n3)', () => {
+describe('lc-number-input forced colours', () => {
   it('a focused field shows a 2 px Highlight outline, as the error state', () => {
     const css = compile(resolve(__dirname, 'number-input.component.scss')).css;
     const forced = css.slice(css.indexOf('@media (forced-colors: active)')).replace(/\s+/g, ' ');
-    expect(forced).toMatch(/^@media \(forced-colors: active\) \{ \.number-input__control:focus-within \{ outline: 2px solid Highlight; outline-offset: 0; \}/);
+    expect(forced).toMatch(/\.number-input__control:focus-within, \.number-input--error \.number-input__control:focus-within, \.number-input__button:focus-visible \{ outline-color: Highlight/);
     expect(forced).toContain('.number-input--error .number-input__control:focus-within, .number-input__button:focus-visible { outline-color: Highlight; }');
   });
 });

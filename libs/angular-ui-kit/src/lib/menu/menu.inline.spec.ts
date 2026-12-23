@@ -9,7 +9,7 @@ import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component'
 import { MenuControlDirective } from './menu-control.directive';
 
 /**
- * Request 071 (3.50, usm-x row 77, AC-6, AC-7): `inline` puts the menu in the
+ * Request 071(3.50, AC-6, AC-7): `inline` puts the menu in the
  * page: the panel always renders, without trigger slot, overlay, frame or
  * closing; `role="menu"`, the roving tabindex and the arrows stay. Control
  * rows (`MenuItem.control` + `ng-template[lcMenuControl]`) sit between menu
@@ -107,7 +107,7 @@ describe('lc-menu inline and control rows (3.50)', () => {
       expect(document.querySelector('.cdk-overlay-container .lc-menu__dropdown')).toBeNull();
       expect(el().querySelector('lc-menu')?.classList.contains('lc-menu-host--inline')).toBe(true);
       // review F-1: inline, the indicator slot is a class of each part, not of the panel
-      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--inline']);
+      expect([...(panel() as HTMLElement).classList].sort()).toEqual(['lc-menu__dropdown', 'lc-menu__dropdown--inline', 'lc-surface']);
     });
 
     it('ignores position, minWidth, maxWidth, maxHeight and anchor', () => {
@@ -333,13 +333,13 @@ describe('lc-menu inline and control rows (3.50)', () => {
 
     it('control row: flex, wrap, centre, gap 12 / row-gap 8, min-height 44, item padding; label 16/500 primary', () => {
       expect(rule('.lc-menu__control')).toBe(
-        'display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--spacing-3); row-gap: var(--spacing-2); box-sizing: border-box; min-height: 2.75rem; padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-density-padding-md, var(--spacing-4));',
+        'display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--lc-space-3); row-gap: var(--lc-space-2); box-sizing: border-box; min-height: 2.75rem; padding: var(--lc-card-padding-sm) var(--lc-card-padding);',
       );
       expect(rule('.lc-menu__control-label')).toBe(
-        'flex: 1 1 auto; color: var(--color-text-primary); font-size: var(--font-size-base); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight);',
+        'flex: 1 1 auto; color: var(--lc-ink); font-size: var(--lc-font-size-base); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-tight);',
       );
-      expect(rule('.lc-menu__dropdown--sm .lc-menu__control')).toBe('padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));');
-      expect(rule('.lc-menu__dropdown--lg .lc-menu__control')).toBe('padding: var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-5);');
+      expect(rule('.lc-menu__dropdown--sm .lc-menu__control')).toBe('padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);');
+      expect(rule('.lc-menu__dropdown--lg .lc-menu__control')).toBe('padding: var(--lc-card-padding) var(--lc-space-5);');
     });
   });
 });

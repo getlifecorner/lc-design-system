@@ -4,7 +4,7 @@ import { PopoverComponent, PopoverPanelRole, PopoverTriggerKind } from './popove
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 068 (3.48, usm-x row 64, design §2, §6): `panelRole="tooltip"`
+ * Request 068: `panelRole="tooltip"`
  * keeps a long-press panel a tooltip; the trigger's own click is untouched.
  */
 @Component({
@@ -27,7 +27,7 @@ class Host {
   opened = 0;
 }
 
-describe('lc-popover panelRole (3.48)', () => {
+describe('lc-popover panelRole', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const link = (): HTMLAnchorElement => fixture.nativeElement.querySelector('[popover-trigger]');

@@ -4,19 +4,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TextareaComponent } from './textarea.component';
 
 /**
- * 3.59 (request 082 N-3, obs. 9): the helper or error text starts on the
- * footer's top in every lc-textarea, as in lc-input. The message column takes
+ * The helper or error text starts on the footer's top in every lc-textarea,
+ * as in lc-input. The message column takes
  * the counter's font size in every footer, so the strut of the inherited
  * (larger) size no longer pushes the text down: beside the counter the text
- * tops were 5 px apart on a 16 px page (2 / 6 px inside an lc-hero at
- * 360 / 1280 px); without a counter the text sat 6 px below the footer top
- * (lc-input: 1). The footer has no modifier class: the rule is unconditional.
+ * tops were 5 px apart on a 16 px page (2 / 6 px in a
+ * card at 360 / 1280 px); without a counter the text sat 6 px below the footer
+ * top (lc-input: 1). The footer has no modifier class: the rule is unconditional.
  *
- * 3.59 (request 082 N-4): the footer sits `--lc-density-gap-xs` (4 px) below the
- * field, as in lc-input; it was the wrapper's shared 8 px gap. The label keeps
- * its 8 px (`--lc-density-gap-sm`) to the field.
+ * The footer sits `--lc-gap-xs` (4 px) below the field, as in lc-input. The
+ * label keeps its 6 px to the field.
  */
-describe('TextareaComponent footer alignment (3.59, request 082 N-3, obs. 9, N-4)', () => {
+describe('TextareaComponent footer alignment', () => {
   let fixture: ComponentFixture<TextareaComponent>;
   let style: HTMLStyleElement;
   const css = compile(resolve(__dirname, 'textarea.component.scss')).css;
@@ -49,26 +48,26 @@ describe('TextareaComponent footer alignment (3.59, request 082 N-3, obs. 9, N-4
     render(inputs);
     expect(footer().className).toBe('lc-textarea-footer');
     expect(messages().querySelector(text)).not.toBeNull();
-    expect(getComputedStyle(messages()).fontSize).toBe('var(--font-size-xs)');
+    expect(getComputedStyle(messages()).fontSize).toBe('var(--lc-font-size-xs)');
   });
 
   it('the counter alone: its empty message column has no height and the same font size', () => {
     render({ showCharacterCount: true, maxLength: 200 });
     expect(footer().className).toBe('lc-textarea-footer');
     expect(messages().childElementCount).toBe(0);
-    expect(getComputedStyle(messages()).fontSize).toBe('var(--font-size-xs)');
+    expect(getComputedStyle(messages()).fontSize).toBe('var(--lc-font-size-xs)');
   });
 
   it('SCSS: one unconditional rule gives the message column the counter font size', () => {
-    expect(flat).toContain('.lc-textarea-messages { flex: 1; font-size: var(--font-size-xs); }');
+    expect(flat).toContain('.lc-textarea-messages { flex: 1; font-size: var(--lc-font-size-xs); }');
     expect(flat.match(/[^}]*lc-textarea-messages[^{]*\{/g)?.map((s) => s.trim())).toEqual(['.lc-textarea-messages {']);
     expect(flat).not.toContain('--with-count');
     // The counter keeps the size the message column takes.
-    expect(flat).toMatch(/\.lc-textarea-char-count, \.lc-textarea-character-count \{ font-size: var\(--font-size-xs\);/);
+    expect(flat).toMatch(/\.lc-textarea-char-count, \.lc-textarea-character-count \{ font-size: var\(--lc-font-size-xs\);/);
     expect(flat).toContain('.lc-textarea-footer { display: flex; justify-content: space-between; align-items: flex-start;');
   });
 
-  describe('N-4: field → footer 4 px as lc-input, label → field 6 px as in every field (4.0, it was 8 px)', () => {
+  describe('field to footer 4 px as lc-input, label to field 6 px', () => {
     const wrapper = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-textarea-wrapper') as HTMLElement;
     const label = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-textarea-label') as HTMLElement;
 
@@ -77,22 +76,22 @@ describe('TextareaComponent footer alignment (3.59, request 082 N-3, obs. 9, N-4
       ['an error', { error: true, errorMessage: 'Bitte eine Nachricht eingeben.' }],
       ['the counter', { showCharacterCount: true, maxLength: 200 }],
       ['a helper text beside the counter', { helperText: 'Höchstens 200 Zeichen.', showCharacterCount: true, maxLength: 200 }],
-    ])('with %s the footer starts --lc-density-gap-xs below the field; the wrapper has no gap', (_name, inputs) => {
+    ])('with %s the footer starts --lc-gap-xs below the field; the wrapper has no gap', (_name, inputs) => {
       render({ label: 'Nachricht', ...inputs });
-      expect(getComputedStyle(footer()).marginBlockStart).toBe('var(--lc-density-gap-xs, var(--spacing-1))');
+      expect(getComputedStyle(footer()).marginBlockStart).toBe('var(--lc-gap-xs)');
       expect(getComputedStyle(label()).marginBlockEnd).toBe('0.375rem');
       expect(getComputedStyle(wrapper()).gap).toBe('');
       // Field, footer: nothing else in the column takes a gap.
       expect([...wrapper().children].map((c) => c.className)).toEqual(['lc-textarea-label', 'lc-textarea-input-wrapper', 'lc-textarea-footer']);
     });
 
-    it('SCSS: the footer gap is the density token of lc-input, the label gap its 4 + 2 px', () => {
+    it('SCSS: the footer gap is the token of lc-input, the label gap 6 px', () => {
       expect(flat).toContain('.lc-textarea-wrapper { display: flex; flex-direction: column; width: 100%; }');
       expect(flat).toContain('.lc-textarea-label { margin-block-end: 0.375rem;');
-      expect(flat).toMatch(/\.lc-textarea-footer \{[^}]*margin-block-start: var\(--lc-density-gap-xs, var\(--spacing-1\)\);[^}]*\}/);
+      expect(flat).toMatch(/\.lc-textarea-footer \{[^}]*margin-block-start: var\(--lc-gap-xs\);[^}]*\}/);
       // lc-input: the same 4 px from its wrapper gap.
       const input = compile(resolve(__dirname, '../input/input.component.scss')).css.replace(/\s+/g, ' ');
-      expect(input).toMatch(/\.input-wrapper \{[^}]*gap: var\(--lc-density-gap-xs, var\(--spacing-1\)\);/);
+      expect(input).toMatch(/\.input-wrapper \{[^}]*gap: var\(--lc-gap-xs\);/);
     });
   });
 });

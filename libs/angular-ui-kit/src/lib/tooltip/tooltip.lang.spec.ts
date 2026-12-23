@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TooltipDirective } from './tooltip.directive';
 
 /**
- * 3.31 (request 050, follow-up 049-f1, WCAG 3.1.2 Language of Parts): the
+ * the
  * tooltip renders in a CDK overlay under `<body>`, outside the host's `lang`,
  * so the tooltip element (the `aria-describedby` target) takes the host's
  * closest `[lang]`, read at every show. Design 050 §1, §9; AC-3.
@@ -30,7 +30,7 @@ const attributeNames = (el: Element): string =>
     .sort()
     .join(' ');
 
-describe('lcTooltip 3.31 tooltip language (request 050)', () => {
+describe('lcTooltip 3.31 tooltip language', () => {
   let fixture: ComponentFixture<Host>;
   let directive: TooltipDirective;
   let button: HTMLButtonElement;

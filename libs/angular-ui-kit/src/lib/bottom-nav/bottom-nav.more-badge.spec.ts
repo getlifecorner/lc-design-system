@@ -4,8 +4,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { BottomNavComponent, type BottomNavBadge, type BottomNavItem } from './bottom-nav.component';
 
 /**
- * 3.31 (request 050, Finance Intelligence spec 010, stammdaten-2026-11-05
- * row 1): the kit-made "More" entry takes a badge through `moreBadge`, drawn
+ * 3.31: the kit-made "More" entry takes a badge through `moreBadge`, drawn
  * and read like an item badge. Design 050 §1, §2, §6; AC-5, AC-6, AC-7, AC-12.
  */
 const cockpit: BottomNavItem = { id: 'cockpit', label: 'Cockpit', icon: 'presentation-chart-line', route: '/cockpit' };
@@ -97,11 +96,11 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
   });
 
   describe('AC-5: the badge on the More entry', () => {
-    const badge: BottomNavBadge = { value: 3, variant: 'primary' };
+    const badge: BottomNavBadge = { value: 3, tone: 'primary' };
 
     it('shows it on overflow, with the markup and classes of an item badge', () => {
       set({
-        items: [{ ...cockpit, badge: { value: 2, variant: 'primary' } }, ...areas(5)],
+        items: [{ ...cockpit, badge: { value: 2, tone: 'primary' } }, ...areas(5)],
         moreRoute: '/more',
         moreBadge: badge,
       });
@@ -119,7 +118,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
     });
 
     it('shows it with showMore on a button More entry too', () => {
-      set({ items: [cockpit, kosten], showMore: true, moreBadge: { value: 1, variant: 'warning' } });
+      set({ items: [cockpit, kosten], showMore: true, moreBadge: { value: 1, tone: 'warning' } });
       const button = more();
       expect(button.tagName).toBe('BUTTON');
       expect(button.querySelector('.lc-bottom-nav__badge lc-badge')?.textContent?.trim()).toBe('1');
@@ -128,7 +127,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
 
     it('draws the default variant without one', () => {
       set({ items: [cockpit, kosten], showMore: true, moreRoute: '/mehr', moreBadge: { value: '9+' } });
-      expect(more().querySelector('.lc-badge')?.classList).toContain('lc-badge--default');
+      expect(more().querySelector('.lc-badge')?.classList).toContain('lc-badge--neutral');
       expect(more().querySelector('lc-badge')?.textContent?.trim()).toBe('9+');
     });
 
@@ -159,7 +158,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
         showMore: true,
         moreLabel: 'Mehr',
         moreRoute: '/mehr',
-        moreBadge: { value: 1, variant: 'warning' },
+        moreBadge: { value: 1, tone: 'warning' },
         badgeAriaLabel: '{value} offen',
       });
       const link = more();
@@ -172,7 +171,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
     });
 
     it('uses the default "{value} new"', () => {
-      set({ items: [cockpit, ...areas(5)], moreRoute: '/more', moreBadge: { value: 3, variant: 'primary' } });
+      set({ items: [cockpit, ...areas(5)], moreRoute: '/more', moreBadge: { value: 3, tone: 'primary' } });
       expect(spokenParts(more())).toEqual(['More', '3 new']);
     });
 
@@ -192,7 +191,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
   describe('AC-7: no summing', () => {
     it('shows only the moreBadge value, not the hidden destinations’ badges', () => {
       const hidden = areas(5).map((item, i) => ({ ...item, badge: { value: i + 1 } }));
-      set({ items: [cockpit, ...hidden], moreRoute: '/more', moreBadge: { value: 4, variant: 'primary' } });
+      set({ items: [cockpit, ...hidden], moreRoute: '/more', moreBadge: { value: 4, tone: 'primary' } });
       expect(entries().map((e) => e.querySelector('.lc-bottom-nav__label')?.textContent?.trim())).toEqual([
         'Cockpit',
         'Area 1',
@@ -219,7 +218,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
         showMore: true,
         moreRoute: '/mehr',
         activeRoute: '/mehr',
-        moreBadge: { value: 3, variant: 'primary' },
+        moreBadge: { value: 3, tone: 'primary' },
       });
       const link = more();
       expect(link.getAttribute('tabindex')).toBeNull();

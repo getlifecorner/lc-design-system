@@ -4,11 +4,10 @@ import { compile } from 'sass';
 import { TableComponent } from './table.component';
 
 /**
- * 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 2,
- * AC-26): `headStyle` 'caps' (default, as before) | 'sentence'. The
+ * 3.53: `headStyle` 'caps' (default, as before) | 'sentence'. The
  * sortable-head byte pin stays (the rule is appended after it).
  */
-describe('lc-table headStyle (3.53, request 074)', () => {
+describe('lc-table headStyle (3.53)', () => {
   const css = compile(resolve(__dirname, 'table.component.scss')).css;
 
   const render = (headStyle?: string) => {
@@ -32,7 +31,7 @@ describe('lc-table headStyle (3.53, request 074)', () => {
     expect(el.querySelector('thead th .lc-table__sort-label')?.textContent?.trim()).toBe('Abweichung vom Budget in €');
   });
 
-  // Review r1 F-2: `text-wrap: balance` keeps a unit („in €“) with its word.
+  // `text-wrap: balance` keeps a unit („in €“) with its word.
   it('one rule after the pinned part: sentence case, normal spacing, balanced wrapping', () => {
     const at = css.indexOf('\n.lc-table--head-sentence thead tr th {');
     expect(at).toBeGreaterThan(css.search(/\n\.lc-table__sr-only \{/));

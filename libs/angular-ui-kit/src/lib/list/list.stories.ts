@@ -45,14 +45,20 @@ const meta: Meta<ListComponent> = {
     },
     actionVariant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description: 'Since 3.3: variant of the built-in row action (`ListItem.action`).',
       table: { defaultValue: { summary: 'ghost' } },
+    },
+    actionTone: {
+      control: 'select',
+      options: [undefined, 'primary', 'success', 'warning', 'danger', 'info'],
+      description: 'Since 4.0: meaning of the built-in row action, for example `danger` for *Remove*. Left out, the action has none.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     actionSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Since 3.3: size of the built-in row action — `xs` (since 3.2, about 25 px) … `lg` (48.5 px, the 44 px touch target).',
+      description: 'Since 3.3: size of the built-in row action — `xs` (24 px, since 3.2) to `lg` (44 px); to touch all are at least 44 px.',
       table: { defaultValue: { summary: 'xs' } },
     },
     showChevron: {
@@ -86,7 +92,7 @@ const meta: Meta<ListComponent> = {
     multiColumn: {
       control: 'boolean',
       description:
-        'Since 3.44: a vertical list flows into as many columns as fit (`--lc-list-column-width`, default 18rem; `--lc-list-column-gap`, default `--spacing-6`). Rows never split, a heading stays with its first row; reading order is down each column',
+        'Since 3.44: a vertical list flows into as many columns as fit (`--lc-list-column-width`, default 18rem; `--lc-list-column-gap`, default `--lc-space-6`). Rows never split, a heading stays with its first row; reading order is down each column',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -245,21 +251,21 @@ export const WithBadges: Story = {
   name: 'With Badges',
   args: {
     items: [
-      { label: 'Inbox', icon: 'inbox', badge: '24', badgeVariant: 'primary' },
-      { label: 'Drafts', icon: 'document', badge: '3', badgeVariant: 'default' },
-      { label: 'Sent', icon: 'paper-airplane', badge: '142', badgeVariant: 'success' },
-      { label: 'Spam', icon: 'shield-exclamation', badge: '7', badgeVariant: 'error' },
+      { label: 'Inbox', icon: 'inbox', badge: '24', badgeTone: 'primary' },
+      { label: 'Drafts', icon: 'document', badge: '3', badgeTone: 'neutral' },
+      { label: 'Sent', icon: 'paper-airplane', badge: '142', badgeTone: 'success' },
+      { label: 'Spam', icon: 'shield-exclamation', badge: '7', badgeTone: 'danger' },
     ],
     showDividers: true,
   },
 };
 
 const sourceStatusItems = [
-  { id: 'catalogue', label: 'Servicekatalog', subtitle: 'Heute, 08:12', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const },
-  { id: 'crm', label: 'CRM-Export', subtitle: 'Vor 9 Tagen', icon: 'document', badge: 'Veraltet', badgeVariant: 'warning' as const },
-  { id: 'erp', label: 'ERP-Schnittstelle', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
-  { id: 'stock', label: 'Lagerbestand', subtitle: 'Noch nie geladen', icon: 'archive-box', badge: 'Neu', badgeVariant: 'primary' as const },
-  { id: 'manual', label: 'Manuelle Liste', subtitle: 'Nicht veröffentlicht', icon: 'document-text', badge: 'Entwurf', badgeVariant: 'default' as const },
+  { id: 'catalogue', label: 'Servicekatalog', subtitle: 'Heute, 08:12', icon: 'server', badge: 'Geladen', badgeTone: 'success' as const },
+  { id: 'crm', label: 'CRM-Export', subtitle: 'Vor 9 Tagen', icon: 'document', badge: 'Veraltet', badgeTone: 'warning' as const },
+  { id: 'erp', label: 'ERP-Schnittstelle', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
+  { id: 'stock', label: 'Lagerbestand', subtitle: 'Noch nie geladen', icon: 'archive-box', badge: 'Neu', badgeTone: 'primary' as const },
+  { id: 'manual', label: 'Manuelle Liste', subtitle: 'Nicht veröffentlicht', icon: 'document-text', badge: 'Entwurf', badgeTone: 'neutral' as const },
 ];
 
 export const StatusBadges: Story = {
@@ -269,8 +275,8 @@ export const StatusBadges: Story = {
       description: {
         story:
           'Source states as badges, in the default and the `card` variant (since 3.17): every badge text reaches at least 4.5:1 ' +
-          'on the list, card and hover backgrounds in both themes (success 4.85:1 light and 5.17:1 dark, warning 5.52:1 and 4.61:1, ' +
-          'error 6.33:1 and 7.17:1). The badges use the `lc-badge` subtle token pairs.',
+          'on the list, card and hover backgrounds in both themes (success 5.45:1 light and 5.14:1 dark, warning 5.65:1 and 5.18:1, ' +
+          'danger 6.13:1 and 4.91:1). The badges use the soft token pairs of `lc-badge`.',
       },
     },
   },
@@ -308,7 +314,7 @@ export const RichItems: Story = {
         description: 'Update all components to the new design tokens and add dark mode support.',
         avatar: 'DS',
         badge: 'In Progress',
-        badgeVariant: 'warning' as const,
+        badgeTone: 'warning' as const,
         metadata: 'Due Apr 30',
       },
       {
@@ -317,7 +323,7 @@ export const RichItems: Story = {
         description: 'Connect the frontend to the new REST API endpoints with proper error handling.',
         avatar: 'AI',
         badge: 'Done',
-        badgeVariant: 'success' as const,
+        badgeTone: 'success' as const,
         metadata: 'Completed',
       },
       {
@@ -326,7 +332,7 @@ export const RichItems: Story = {
         description: 'Conduct usability tests with 10 participants across three user personas.',
         avatar: 'UT',
         badge: 'Planned',
-        badgeVariant: 'primary' as const,
+        badgeTone: 'primary' as const,
         metadata: 'May 15',
       },
     ],
@@ -374,7 +380,7 @@ export const NotificationList: Story = {
         subtitle: 'Aylin replied to your design review',
         icon: 'chat-bubble-left',
         badge: 'New',
-        badgeVariant: 'primary' as const,
+        badgeTone: 'primary' as const,
         metadata: '2 min ago',
         selected: true,
       },
@@ -383,7 +389,7 @@ export const NotificationList: Story = {
         subtitle: 'Pipeline #1247 completed successfully',
         icon: 'check-circle',
         badge: 'Success',
-        badgeVariant: 'success' as const,
+        badgeTone: 'success' as const,
         metadata: '15 min ago',
       },
       {
@@ -391,7 +397,7 @@ export const NotificationList: Story = {
         subtitle: 'Staging environment deployment error',
         icon: 'exclamation-triangle',
         badge: 'Error',
-        badgeVariant: 'error' as const,
+        badgeTone: 'danger' as const,
         metadata: '1 hour ago',
       },
     ],
@@ -416,8 +422,8 @@ export const LargeSize: Story = {
   name: 'Large Size',
   args: {
     items: [
-      { label: 'Premium Plan', subtitle: '$29/month', description: 'Unlimited projects, priority support, and advanced analytics.', icon: 'star', badge: 'Popular', badgeVariant: 'primary' as const },
-      { label: 'Business Plan', subtitle: '$79/month', description: 'Everything in Premium plus SSO, audit logs, and SLA.', icon: 'building-office', badge: 'Best Value', badgeVariant: 'success' as const },
+      { label: 'Premium Plan', subtitle: '$29/month', description: 'Unlimited projects, priority support, and advanced analytics.', icon: 'star', badge: 'Popular', badgeTone: 'primary' as const },
+      { label: 'Business Plan', subtitle: '$79/month', description: 'Everything in Premium plus SSO, audit logs, and SLA.', icon: 'building-office', badge: 'Best Value', badgeTone: 'success' as const },
       { label: 'Enterprise', subtitle: 'Custom pricing', description: 'Dedicated infrastructure, custom integrations, and 24/7 support.', icon: 'globe-alt', action: 'Contact Sales' },
     ],
     size: 'lg',
@@ -440,7 +446,7 @@ export const MemberAvatars: Story = {
         avatar: 'ML',
         avatarColor: 'member-1' as const,
         badge: 'Du',
-        badgeVariant: 'primary' as const,
+        badgeTone: 'primary' as const,
       },
       { label: 'Ben Ito', subtitle: 'Mitglied seit 12. Okt. 2026', avatar: 'BI', avatarColor: 'member-2' as const },
       { label: 'Aylin Demir', subtitle: 'Wartet auf Bestätigung', avatar: 'AD', avatarColor: 'member-3' as const },
@@ -450,7 +456,7 @@ export const MemberAvatars: Story = {
   },
 };
 
-/** Since 3.3: 48.5 px outline actions with a name per row („iPhone · Safari entfernen“). */
+/** Since 3.3: large outline actions with a name per row („iPhone · Safari entfernen“). */
 export const RowActionsWithNames: Story = {
   name: 'Row actions with names (since 3.3)',
   args: {
@@ -460,6 +466,21 @@ export const RowActionsWithNames: Story = {
     ],
     actionVariant: 'outline',
     actionSize: 'lg',
+    showDividers: true,
+  },
+};
+
+/** Since 4.0: a row action that removes something says so with `actionTone="danger"`. */
+export const DangerRowActions: Story = {
+  name: 'Danger row actions',
+  args: {
+    items: [
+      { id: 'a', label: 'Clara Bennett', subtitle: 'Can edit · Innenhof Ostkai', icon: 'user', action: 'Remove', actionAriaLabel: 'Remove Clara Bennett' },
+      { id: 'b', label: 'Ben Ito', subtitle: 'Can read · Innenhof Ostkai', icon: 'user', action: 'Remove', actionAriaLabel: 'Remove Ben Ito' },
+    ],
+    actionVariant: 'ghost',
+    actionTone: 'danger',
+    actionSize: 'sm',
     showDividers: true,
   },
 };
@@ -500,10 +521,10 @@ export const LinkRows: Story = {
           <ng-template lcListItem let-item>
             <lc-avatar [name]="item.customer" size="sm" [decorative]="true" />
             <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere;">
-              <span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
-              <span style="font-size: var(--font-size-sm); color: var(--color-text-tertiary);">{{ item.subtitle }}</span>
+              <span style="font-weight: var(--lc-font-weight-medium); color: var(--lc-ink);">{{ item.label }}</span>
+              <span style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-3);">{{ item.subtitle }}</span>
             </span>
-            <span style="font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">
+            <span style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">
               <lc-money [amountMinor]="item.budget" currency="EUR" locale="de-DE" />
             </span>
           </ng-template>
@@ -513,7 +534,7 @@ export const LinkRows: Story = {
 };
 
 const snapshotChoices = [
-  { id: '2026-09-1', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeVariant: 'primary' as const },
+  { id: '2026-09-1', label: 'September 2026 · Fassung 1', selected: true, badge: 'Gewählt', badgeTone: 'primary' as const },
   { id: '2026-08-2', label: 'August 2026 · Fassung 2' },
   { id: '2026-07-1', label: 'Juli 2026 · Fassung 1' },
 ];
@@ -539,11 +560,11 @@ export const CurrentChoice: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
         <section aria-labelledby="choice-heading">
-          <h2 id="choice-heading" style="margin: 0 0 8px; font-size: var(--font-size-lg);">Monatsstand wählen</h2>
+          <h2 id="choice-heading" style="margin: 0 0 8px; font-size: var(--lc-font-size-lg);">Monatsstand wählen</h2>
           <lc-list [items]="snapshotChoices" [clickable]="true" [showDividers]="true" (itemClick)="itemClick($event)" />
         </section>
         <section aria-labelledby="choice-links-heading">
-          <h2 id="choice-links-heading" style="margin: 0 0 8px; font-size: var(--font-size-lg);">Monatsstand öffnen</h2>
+          <h2 id="choice-links-heading" style="margin: 0 0 8px; font-size: var(--lc-font-size-lg);">Monatsstand öffnen</h2>
           <lc-list [items]="snapshotLinks" [showDividers]="true" (linkClick)="linkClick($event)" />
         </section>
       </div>`,
@@ -552,7 +573,7 @@ export const CurrentChoice: Story = {
 
 /** The history of the monthly snapshots, each row with its „Details“ action. */
 const snapshotHistory = [
-  { id: 'h-2026-09-1', label: 'September 2026 · Fassung 1', badge: 'Gewählt', badgeVariant: 'primary' as const, selected: true },
+  { id: 'h-2026-09-1', label: 'September 2026 · Fassung 1', badge: 'Gewählt', badgeTone: 'primary' as const, selected: true },
   { id: 'h-2026-08-2', label: 'August 2026 · Fassung 2' },
   { id: 'h-2026-08-1', label: 'August 2026 · Fassung 1', badge: 'Ersetzt' },
 ].map((item) => ({ ...item, action: 'Details', actionAriaLabel: `Details zu ${item.label}` }));
@@ -576,12 +597,12 @@ export const FocusItem: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
         <section aria-labelledby="history-heading">
-          <h2 id="history-heading" style="margin: 0 0 8px; font-size: var(--font-size-lg);">Verlauf</h2>
+          <h2 id="history-heading" style="margin: 0 0 8px; font-size: var(--lc-font-size-lg);">Verlauf</h2>
           <lc-list #historyList [items]="historyItems" [showDividers]="true" actionVariant="outline" actionSize="lg"
                    (actionClick)="opener = historyList; detail = $event; part = 'action'; sheetOpen = true" />
         </section>
         <section aria-labelledby="choice-heading">
-          <h2 id="choice-heading" style="margin: 0 0 8px; font-size: var(--font-size-lg);">Monatsstand wählen</h2>
+          <h2 id="choice-heading" style="margin: 0 0 8px; font-size: var(--lc-font-size-lg);">Monatsstand wählen</h2>
           <lc-list #choiceList [items]="choiceItems" size="sm" [clickable]="true" [showDividers]="true"
                    (itemClick)="opener = choiceList; detail = $event; part = 'row'; sheetOpen = true" />
         </section>
@@ -590,7 +611,7 @@ export const FocusItem: Story = {
                 placement="auto" size="sm" ariaLabelledBy="focus-item-sheet-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="focus-item-sheet-title">Details</h2></div>
         <div slot="body">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">{{ detail?.label }}</p>
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">{{ detail?.label }}</p>
         </div>
         <div slot="footer" style="display: flex; flex-direction: column; width: 100%;">
           <lc-button variant="outline" size="lg" [fullWidth]="true" (click)="sheetOpen = false; opener.focusItem(detail.id, part)">Schließen</lc-button>
@@ -680,7 +701,7 @@ Here the handler logs the link and prevents the navigation.
     template: `
       <div lang="de" style="max-width: 480px;">
         <lc-list [items]="items" [showDividers]="showDividers" (linkClick)="openProject($event)" />
-        <p style="margin-top: 1rem; font-family: monospace; color: var(--color-text-secondary);">
+        <p style="margin-top: 1rem; font-family: monospace; color: var(--lc-ink-2);">
           Router-Ziel: <strong>{{ lastLink }}</strong>
         </p>
       </div>`,
@@ -689,8 +710,8 @@ Here the handler logs the link and prevents the navigation.
 
 /** The rows of the *Chevron Rows* story. */
 const chevronSources = [
-  { id: 'actuals', label: 'Ist-Werte (Kostenstellen-Einzelposten, Buchungskreis 1000)', subtitle: 'Heute, 06:00', icon: 'server', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden', actionAriaLabel: 'Ist-Werte laden' },
-  { id: 'services', label: 'FH-Leistungsverrechnung', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
+  { id: 'actuals', label: 'Ist-Werte (Kostenstellen-Einzelposten, Buchungskreis 1000)', subtitle: 'Heute, 06:00', icon: 'server', badge: 'Geladen', badgeTone: 'success' as const, action: 'Laden', actionAriaLabel: 'Ist-Werte laden' },
+  { id: 'services', label: 'FH-Leistungsverrechnung', subtitle: 'Gestern, 23:40', icon: 'server', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
   { id: 'plan', label: 'Planwerte 2026', subtitle: 'Noch nie geladen', icon: 'document-text', badge: 'Ausstehend', disabled: true },
 ];
 
@@ -703,7 +724,7 @@ export const ChevronRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--color-text-tertiary`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
+          'Since 3.36: `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--lc-ink-3`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
       },
     },
   },
@@ -711,8 +732,8 @@ export const ChevronRows: Story = {
     props: {
       showChevron: args.showChevron,
       sources: chevronSources,
-      links: chevronSources.slice(0, 2).map(({ id, label, subtitle, icon, badge, badgeVariant }) => ({ id, label, subtitle, icon, badge, badgeVariant, href: `#quelle-${id}` })),
-      plain: chevronSources.slice(0, 2).map(({ id, label, subtitle, icon, badge, badgeVariant }) => ({ id, label, subtitle, icon, badge, badgeVariant })),
+      links: chevronSources.slice(0, 2).map(({ id, label, subtitle, icon, badge, badgeTone }) => ({ id, label, subtitle, icon, badge, badgeTone, href: `#quelle-${id}` })),
+      plain: chevronSources.slice(0, 2).map(({ id, label, subtitle, icon, badge, badgeTone }) => ({ id, label, subtitle, icon, badge, badgeTone })),
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
@@ -725,9 +746,9 @@ export const ChevronRows: Story = {
 
 /** The posts of the *Template Chevron Rows* story. */
 const templatePosts = [
-  { id: 'roofs', label: 'Dachbegrünungsbetrieb', status: 'offen', tone: 'open', amount: '12.400,00 €' },
-  { id: 'liz', label: 'Lizenzen Arbeitsplatz', status: 'in Prüfung', tone: 'wait', amount: '8.150,00 €' },
-  { id: 'rue', label: 'Instandhaltungsrücklagenverwaltung Dachbewässerungsinfrastruktur', status: 'offen', tone: 'open', amount: '1.250.000,00 €' },
+  { id: 'roofs', label: 'Dachbegrünungsbetrieb', status: 'offen', tone: 'neutral', amount: '12.400,00 €' },
+  { id: 'liz', label: 'Lizenzen Arbeitsplatz', status: 'in Prüfung', tone: 'warning', amount: '8.150,00 €' },
+  { id: 'rue', label: 'Instandhaltungsrücklagenverwaltung Dachbewässerungsinfrastruktur', status: 'offen', tone: 'neutral', amount: '1.250.000,00 €' },
 ];
 
 /** Since 3.54: template rows end with the chevron too. */
@@ -740,7 +761,7 @@ export const TemplateChevronRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.54: `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--color-text-tertiary`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
+          'Since 3.54: `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--lc-ink-3`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
       },
     },
   },
@@ -759,22 +780,22 @@ export const TemplateChevronRows: Story = {
         <lc-list [items]="posts" [clickable]="true" [showDividers]="true" [showChevron]="showChevron">
           <ng-template lcListItem let-item>
             <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; hyphens: auto; overflow-wrap: anywhere;">
-              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--color-text-secondary);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
-            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--lc-font-weight-medium); color: var(--lc-ink);">{{ item.label }}</span>
+            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">{{ item.amount }}</span>
           </ng-template>
         </lc-list>
         <lc-list [items]="stands" size="sm" [showDividers]="true" [showChevron]="showChevron">
           <ng-template lcListItem let-item>
             <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
-              <span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>&ngsp;<span style="font-size: var(--font-size-sm); color: var(--color-text-tertiary);">{{ item.subtitle }}</span>
+              <span style="font-weight: var(--lc-font-weight-medium); color: var(--lc-ink);">{{ item.label }}</span>&ngsp;<span style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-3);">{{ item.subtitle }}</span>
             </span>
           </ng-template>
         </lc-list>
         <lc-list [items]="posts" [showDividers]="true" [showChevron]="showChevron">
           <ng-template lcListItem let-item>
             <span style="display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; hyphens: auto; overflow-wrap: anywhere;">
-              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--color-text-secondary);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--font-weight-medium); color: var(--color-text-primary);">{{ item.label }}</span>
-            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);"><lc-status-dot [tone]="item.tone" />{{ item.status }}</span>&ngsp;<span style="font-weight: var(--lc-font-weight-medium); color: var(--lc-ink);">{{ item.label }}</span>
+            </span>&ngsp;<span style="white-space: nowrap; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">{{ item.amount }}</span>
           </ng-template>
         </lc-list>
         <lc-list [items]="kitPosts" [clickable]="true" [showDividers]="true" [showChevron]="showChevron" />
@@ -808,14 +829,14 @@ export const GermanLabels: Story = {
 
 /** Since 3.39: jump marks named by `ariaLabel`. */
 const jumpLinks = [
-  { id: 'gaps', label: 'Lücken', badge: '3 offen', badgeVariant: 'warning' as const, href: '#luecken', ariaLabel: 'Zu Lücken, 3 offen' },
+  { id: 'gaps', label: 'Lücken', badge: '3 offen', badgeTone: 'warning' as const, href: '#luecken', ariaLabel: 'Zu Lücken, 3 offen' },
   { id: 'maps', label: 'Zuordnungen', badge: 'keine', href: '#zuordnungen', ariaLabel: 'Zu Zuordnungen, keine' },
 ];
 const jumpRows = [
-  { id: 'rules', label: 'Prüfregeln', badge: '2 offen', badgeVariant: 'warning' as const, ariaLabel: 'Zu Prüfregeln, 2 offen' },
-  { id: 'actuals', label: 'Ist-Werte', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeVariant: 'success' as const, action: 'Laden' },
+  { id: 'rules', label: 'Prüfregeln', badge: '2 offen', badgeTone: 'warning' as const, ariaLabel: 'Zu Prüfregeln, 2 offen' },
+  { id: 'actuals', label: 'Ist-Werte', subtitle: 'Heute, 06:00', badge: 'Geladen', badgeTone: 'success' as const, action: 'Laden' },
 ];
-const jumpPlain = [{ id: 'master', label: 'Stammdaten', badge: 'vollständig', badgeVariant: 'success' as const, ariaLabel: 'Zu Stammdaten, vollständig' }];
+const jumpPlain = [{ id: 'master', label: 'Stammdaten', badge: 'vollständig', badgeTone: 'success' as const, ariaLabel: 'Zu Stammdaten, vollständig' }];
 
 export const JumpMarks: Story = {
   name: 'Jump Marks',
@@ -890,7 +911,7 @@ export const TooltipsAndReasons: Story = {
   render: () => ({
     props: {
       clickable: [
-        { id: 'a', label: 'Incidents', icon: 'bell', badge: '12', badgeVariant: 'warning', tooltip: 'Zuletzt geladen heute, 06:00', badgeTooltip: '12 offen, davon 3 überfällig' },
+        { id: 'a', label: 'Incidents', icon: 'bell', badge: '12', badgeTone: 'warning', tooltip: 'Zuletzt geladen heute, 06:00', badgeTooltip: '12 offen, davon 3 überfällig' },
         { id: 'b', label: 'Planwerte', icon: 'chart-bar', disabled: true, disabledReason: 'Planwerte erst ab 1. Dezember' },
       ],
       links: [
@@ -911,9 +932,9 @@ export const TooltipsAndReasons: Story = {
 /** The rows of the *Headings In Columns* story. */
 const columnRows = [
   { id: 'h1', label: 'Arbeit', heading: true },
-  { id: 'inc', label: 'Incidents', href: '#incidents', icon: 'bell', badge: '12', badgeVariant: 'warning' as const },
+  { id: 'inc', label: 'Incidents', href: '#incidents', icon: 'bell', badge: '12', badgeTone: 'warning' as const },
   { id: 'open', label: 'Offen', href: '#offen', icon: 'file', badge: '5', indent: 1 },
-  { id: 'late', label: 'Überfällig', href: '#ueberfaellig', icon: 'clock', badge: '2', badgeVariant: 'error' as const, indent: 1 },
+  { id: 'late', label: 'Überfällig', href: '#ueberfaellig', icon: 'clock', badge: '2', badgeTone: 'danger' as const, indent: 1 },
   { id: 'kst', label: 'Kostenstellen', href: '#kostenstellen', icon: 'building-bank', badge: '48' },
   { id: 'lv', label: 'Leistungsverrechnung', href: '#leistungsverrechnung', icon: 'arrow-path', badge: '7' },
   { id: 'h2', label: 'Einstellungen', heading: true },
@@ -1009,7 +1030,7 @@ export const ReserveChevron: Story = {
         @for (size of ['md', 'sm']; track size) {
           <lc-list [items]="rows" [size]="size" [showDividers]="true" [showChevron]="true" [reserveChevron]="reserveChevron">
             <ng-template lcListItem let-item>
-              <span style="flex: 1; min-width: 0; hyphens: auto; overflow-wrap: anywhere; color: var(--color-text-primary);">{{ item.label }}</span>&ngsp;<span class="amount" style="white-space: nowrap; font-weight: var(--font-weight-semibold); color: var(--color-text-primary);">{{ item.amount }}</span>
+              <span style="flex: 1; min-width: 0; hyphens: auto; overflow-wrap: anywhere; color: var(--lc-ink);">{{ item.label }}</span>&ngsp;<span class="amount" style="white-space: nowrap; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">{{ item.amount }}</span>
             </ng-template>
           </lc-list>
         }

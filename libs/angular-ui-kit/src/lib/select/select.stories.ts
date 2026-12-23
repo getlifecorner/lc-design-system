@@ -1,6 +1,9 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
-import { fn, expect, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent } from 'storybook/test';
 import { SelectComponent } from './select.component';
 import { ComboboxComponent } from '../combobox/combobox.component';
 import { NumberInputComponent } from '../number-input/number-input.component';
@@ -92,7 +95,7 @@ Select component for dropdown option selection.
 - Size presets (xs, sm, md, lg)
 - Keyboard navigation support
 - CDK overlay positioning
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Since 3.39: \`clearable="false"\` leaves out the clear button for selects that always have a value; xs, sm and md
   reserve the button's room only while it is shown (see *Without Clear Button*)
 - Since 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
@@ -104,6 +107,36 @@ Select component for dropdown option selection.
     },
   },
 };
+
+/** A Signal Form (since 4.0): `[formField]` binds the value, the state and the errors. */
+@Component({
+  selector: 'lc-story-select-form',
+  imports: [SelectComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 320px">
+      <lc-select label="Team" placeholder="Choose a team" [options]="teams" [formField]="f.team" />
+      <p style="margin: 0">Saved team: {{ model().team ?? 'none' }}</p>
+    </div>`,
+})
+class SelectFormStoryComponent {
+  protected readonly teams = [
+    { value: 'office', label: 'Office services' },
+    { value: 'it', label: 'IT support' },
+  ];
+  protected readonly model = signal<{ team: string | null }>({ team: null });
+  protected readonly f = form(this.model, (p) => {
+    required(p.team, { message: 'Choose a team.' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form (required)',
+  decorators: [moduleMetadata({ imports: [SelectFormStoryComponent] })],
+  parameters: { controls: { disable: true } },
+  render: () => ({ template: '<lc-story-select-form />' }),
+};
+
 
 export default meta;
 type Story = StoryObj<SelectComponent>;
@@ -230,7 +263,7 @@ export const GroupedOptionsDe: Story = {
     docs: {
       description: {
         story:
-          'The customer filter of the Services page (since 3.42): three groups, each with a header (12 px, semibold, uppercase, `--color-text-tertiary`: 5.58:1 or more light, 5.65:1 dark) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
+          'The customer filter of the Services page (since 3.42): three groups, each with a header (12 px, semibold, uppercase, `--lc-ink-3`: 5.85:1 light, 5.80:1 dark) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
       },
     },
   },
@@ -253,7 +286,7 @@ export const GroupedOptionsSearchDe: Story = {
     docs: {
       description: {
         story:
-          'The same filter searched for „stadt“ (since 3.42): groups without hits are hidden (Kundenart), the others keep their headers. The story opens the panel and types (in the story view).',
+          'The same filter searched for „stadt“ (since 3.42): groups without hits are hidden, and only the group with a hit keeps its header. The story opens the panel and types (in the story view).',
       },
     },
   },
@@ -270,7 +303,8 @@ export const GroupedOptionsSearchDe: Story = {
     const search = document.querySelector<HTMLInputElement>('.lc-select__search-input');
     if (search) {
       await userEvent.type(search, 'stadt');
-      await expect(document.querySelectorAll('.lc-select__group')).toHaveLength(2);
+      // Only „Stadtbücherei Talbrück“ matches: its group is the one left.
+      await expect(document.querySelectorAll('.lc-select__group')).toHaveLength(1);
     }
   },
 };
@@ -328,7 +362,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 7.57:1 dark on the field), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too.',
+          'Since 3.27: a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: 2 px `--lc-focus`, 2 px outside (6.30:1 light, 8.39:1 dark on the field), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too.',
       },
     },
   },
@@ -457,7 +491,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--color-border` under the pointer, 1.23:1 light, 1.29:1 dark): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. Error keeps `--color-error-600` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. Error keeps `--lc-tone-danger` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
       },
     },
   },
@@ -631,7 +665,7 @@ export const LabelStatesDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.52: the visible `label` at xs, sm, md and lg, with `required` (`*`), an error and its message, a helper text, disabled, searchable (the search field keeps its `searchAriaLabel` „Szenario suchen“) and multiple. The label keeps its 14 px and its 6 px to the trigger in every size, stays `--color-text-primary` with an error and when disabled, and a long label such as „Simulationsszenario auswählen“ wraps at spaces (a single compound hyphenates under `lang="de"`) without clipping.',
+          'Since 3.52: the visible `label` at xs, sm, md and lg, with `required` (`*`), an error and its message, a helper text, disabled, searchable (the search field keeps its `searchAriaLabel` „Szenario suchen“) and multiple. The label keeps its 14 px and its 6 px to the trigger in every size, stays `--lc-ink` with an error and when disabled, and a long label such as „Simulationsszenario auswählen“ wraps at spaces (a single compound hyphenates under `lang="de"`) without clipping.',
       },
     },
   },
@@ -764,7 +798,7 @@ export const DescribedBy: Story = {
         <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px;">
           <span>
             <strong id="described-label" style="display: block;">Project</strong>
-            <span id="described-text" style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Decides who sees the task.</span>
+            <span id="described-text" style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Decides who sees the task.</span>
           </span>
           <lc-select ariaLabel="Project" ariaDescribedBy="described-text" placeholder="Choose a project" [options]="projectOptions" [error]="true" errorMessage="Choose a project"></lc-select>
         </div>

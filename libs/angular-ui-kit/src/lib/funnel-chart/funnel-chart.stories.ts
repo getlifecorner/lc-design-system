@@ -79,10 +79,10 @@ export const CustomColors: Story = {
   },
   args: {
     steps: [
-      { label: 'Awareness', value: 10000, color: 'var(--color-info-default)' },
-      { label: 'Interest', value: 6000, color: 'var(--color-secondary-500)' },
-      { label: 'Decision', value: 2500, color: 'var(--color-secondary-600)' },
-      { label: 'Action', value: 1000, color: 'var(--color-secondary-700)' },
+      { label: 'Awareness', value: 10000, color: 'var(--lc-tone-info)' },
+      { label: 'Interest', value: 6000, color: 'var(--lc-tone-neutral)' },
+      { label: 'Decision', value: 2500, color: 'var(--lc-tone-neutral)' },
+      { label: 'Action', value: 1000, color: 'var(--lc-tone-neutral)' },
     ],
     width: 400,
     height: 300,

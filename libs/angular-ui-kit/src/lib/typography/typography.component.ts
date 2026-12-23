@@ -14,7 +14,7 @@ import { NgTemplateOutlet } from '@angular/common';
  * - Semantic variants (h1–h6, body1, body2, caption, overline)
  * - Automatic HTML element mapping per variant
  * - Text alignment options (left, center, right, justify)
- * - Color variants (primary, secondary, success, warning, error, info)
+ * - Color variants (primary, secondary, success, warning, danger, info)
  * - Font weight overrides (regular, medium, semibold, bold)
  * - Text transform (uppercase, lowercase, capitalize)
  * - Line clamping for text truncation
@@ -72,7 +72,7 @@ export class TypographyComponent {
    * Text color using semantic color tokens
    * @default 'primary'
    */
-  color = input<'primary' | 'secondary' | 'disabled' | 'error' | 'success' | 'warning' | 'info'>(
+  color = input<'primary' | 'secondary' | 'disabled' | 'danger' | 'success' | 'warning' | 'info'>(
     'primary',
   );
 

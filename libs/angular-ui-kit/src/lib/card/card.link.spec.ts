@@ -7,9 +7,9 @@ import { CardComponent, CardHeadingLevel, CardVariant } from './card.component';
 import { audit, axe, computedName, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 037 (3.24, quellen row 1): the link mode of `lc-card`. `href` or
+ * (3.24): the link mode of `lc-card`. `href` or
  * `route` (+ `queryParams`) make the built-in title an `<a>` inside its
- * heading; the anchor's ::after covers the card (design 037 §1–§3).
+ * heading; the anchor's::after covers the card.
  */
 @Component({
   standalone: true,
@@ -76,7 +76,7 @@ function roleOf(root: Element, el: Element): string | null {
   }
 }
 
-describe('lc-card link mode (3.24, request 037)', () => {
+describe('lc-card link mode (3.24)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
   let warn: jest.SpyInstance;
@@ -107,10 +107,10 @@ describe('lc-card link mode (3.24, request 037)', () => {
     });
 
     it('renders route + queryParams through the router', () => {
-      host.route.set('/quellen/usm');
+      host.route.set('/quellen/projekte');
       host.queryParams.set({ ansicht: 'laeufe' });
       fixture.detectChanges();
-      expect(link()?.getAttribute('href')).toBe('/quellen/usm?ansicht=laeufe');
+      expect(link()?.getAttribute('href')).toBe('/quellen/projekte?ansicht=laeufe');
       host.route.set(['/quellen', 'sap-ist']);
       host.queryParams.set(null);
       fixture.detectChanges();
@@ -139,7 +139,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
       expect(fixture.nativeElement.querySelector('h3.card__title')?.textContent).toBe('SAP-Ist');
     });
 
-    it('never links the dashed tile (AC-5)', () => {
+    it('never links the dashed tile ', () => {
       host.variant.set('dashed');
       host.href.set('/x');
       host.route.set('/y');
@@ -240,7 +240,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
   describe('AC-3: one navigation, the link\'s own', () => {
     it('never emits cardClick or prevents a click or Enter on an href card', () => {
       host.clickable.set(true);
-      host.href.set('#/quellen/usm');
+      host.href.set('#/quellen/projekte');
       fixture.detectChanges();
       const a = link() as HTMLAnchorElement;
       const click = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -258,13 +258,13 @@ describe('lc-card link mode (3.24, request 037)', () => {
     it('navigates once through the router on a plain click of a route card', () => {
       const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
       host.clickable.set(true);
-      host.route.set('/quellen/usm');
+      host.route.set('/quellen/projekte');
       host.queryParams.set({ ansicht: 'laeufe' });
       fixture.detectChanges();
       const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
       (link() as HTMLAnchorElement).dispatchEvent(click);
       expect(navigate).toHaveBeenCalledTimes(1);
-      expect(String(navigate.mock.calls[0][0])).toBe('/quellen/usm?ansicht=laeufe');
+      expect(String(navigate.mock.calls[0][0])).toBe('/quellen/projekte?ansicht=laeufe');
       expect(click.defaultPrevented).toBe(true);
       expect(host.clicks).toBe(0);
     });
@@ -276,7 +276,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
       ['middle button', { button: 1 }],
     ])('leaves a %s click on a route card to the browser', (_, init) => {
       const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-      host.route.set('/quellen/usm');
+      host.route.set('/quellen/projekte');
       fixture.detectChanges();
       const click = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
       (link() as HTMLAnchorElement).dispatchEvent(click);
@@ -297,7 +297,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
   describe('AC-11: default rendering unchanged', () => {
     // The 3.23.1 template rendered side by side with this one over 86 input
     // combinations gave the same DOM (build 037); these two pin it.
-    // 3.38 (request 058, 057-s1, AC-1): the one-space text nodes between the
+    // 3.38: the one-space text nodes between the
     // card's parts are new (word breaks in the card's text; they render
     // nothing); without them the markup is the 3.23.1 one, element for element.
     const titled =
@@ -335,7 +335,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
     });
   });
 
-  describe('stylesheet (AC-4, AC-5)', () => {
+  describe('stylesheet ', () => {
     // jsdom applies no stylesheets: read the contract from the compiled CSS.
     const css = compile(join(__dirname, 'card.component.scss'), {
       loadPaths: [join(__dirname, '../../styles')],
@@ -354,19 +354,19 @@ describe('lc-card link mode (3.24, request 037)', () => {
     it('gives a link card the clickable hover, press and cursor (one rule each)', () => {
       expect(body('.card-clickable, .card-linked')).toMatch(/cursor:\s*pointer;\s*user-select:\s*none/);
       expect(body('.card-clickable:hover, .card-linked:hover')).toMatch(
-        /background-color:\s*var\(--color-surface-hover\);\s*border-color:\s*var\(--color-border-strong\)/,
+        /background-color:\s*var\(--lc-hover\);\s*border-color:\s*var\(--lc-field-line\)/,
       );
       expect(body('.card-clickable:active, .card-linked:active')).toMatch(/transform:\s*scale\(0\.98\)/);
     });
 
-    it('keeps the hover rule before .card-selected, as in 3.23.1', () => {
+    it('keeps the hover rule before.card-selected, as in 3.23.1', () => {
       expect(at('.card-clickable:hover, .card-linked:hover')).toBeLessThan(at('.card-selected'));
     });
 
     it('draws the focus-ring values on the card when its anchor has focus', () => {
-      expect(body('.card-clickable:focus-visible')).toMatch(/outline:\s*2px solid var\(--color-primary-500\);\s*outline-offset:\s*2px/);
+      expect(body('.card-clickable:focus-visible')).toMatch(/outline:\s*2px solid var\(--lc-focus\);\s*outline-offset:\s*2px/);
       expect(body('.card-linked:has(.card__link:focus-visible)')).toMatch(
-        /outline:\s*2px solid var\(--color-primary-500\);\s*outline-offset:\s*2px/,
+        /outline:\s*2px solid var\(--lc-focus\);\s*outline-offset:\s*2px/,
       );
       expect(body('.card-linked')).toMatch(/isolation:\s*isolate/);
     });
@@ -377,7 +377,7 @@ describe('lc-card link mode (3.24, request 037)', () => {
       );
     });
 
-    it('draws no UA underline, colour or ring on the anchor and covers the card with its ::after', () => {
+    it('draws no UA underline, colour or ring on the anchor and covers the card with its::after', () => {
       const anchor = body('.card__link');
       expect(anchor).toMatch(/color:\s*inherit/);
       expect(anchor).toMatch(/text-decoration:\s*none/);

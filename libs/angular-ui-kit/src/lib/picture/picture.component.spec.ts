@@ -6,8 +6,7 @@ import { PictureComponent, type PictureSource } from './picture.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.39 (request 059, life-os website-screenshots G-SS2, AC-9a to AC-13,
- * design D-3): a native `<picture>` with sources, theme variants and the
+ * 3.39: a native `<picture>` with sources, theme variants and the
  * required intrinsic size. Boxes before and after load are measured in the
  * stories (build.md).
  */
@@ -49,7 +48,7 @@ class Host {
   readonly darkSrcset = signal('');
 }
 
-describe('PictureComponent (3.39, request 059)', () => {
+describe('PictureComponent (3.39)', () => {
   let fixture: ComponentFixture<Host>;
   let warn: jest.SpyInstance;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -238,7 +237,8 @@ describe('PictureComponent (3.39, request 059)', () => {
       const logo = compile(resolve(__dirname, '../logo/logo.component.scss')).css;
       const selectors = (s: string) => [...s.matchAll(/(:host-context\([^{]+)\{/g)].map((m) => m[1].trim());
       const asPicture = (s: string) => s.replaceAll('.lc-logo--light-src', '.lc-picture__picture--light').replaceAll('.lc-logo--dark-src', '.lc-picture__picture--dark');
-      expect(selectors(css)).toEqual(selectors(logo).map(asPicture));
+      // The first four are the root theme's. Since 4.0 a logo also follows a dark ground on a light page; a picture keeps the theme.
+      expect(selectors(css)).toEqual(selectors(logo).slice(0, 4).map(asPicture));
       expect(selectors(css)).toHaveLength(4);
       expect(css).toMatch(/\.lc-picture__picture--dark \{\s*display: none;\s*\}/);
       expect(css).toContain('@media (prefers-color-scheme: dark)');

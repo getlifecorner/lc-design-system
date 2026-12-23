@@ -95,7 +95,7 @@ const LAZY_TEXTS = {
         [collapseRowAriaLabel]="texts().collapse"
         (rowToggle)="onToggle($event)"
       ></lc-table>
-      <p role="status" style="margin: 0; font-size: var(--typography-font-size-sm); color: var(--color-text-secondary);">{{ status() }}</p>
+      <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">{{ status() }}</p>
     </div>
   `,
 })
@@ -286,7 +286,7 @@ The Table component displays structured data in rows and columns with advanced d
     currentRowKey: {
       control: 'text',
       description:
-        'Since 3.61: the row whose `idKey` value equals it (as text) is the current one: `aria-current="true"` and a 3 px `--color-primary-600` bar at its inline-start edge (right in RTL; `Highlight` in forced colours). Not selection; it never pages, filters or scrolls. Needs `idKey`; unset, empty or unknown marks nothing',
+        'Since 3.61: the row whose `idKey` value equals it (as text) is the current one: `aria-current="true"` and a 3 px `--lc-mark` bar at its inline-start edge (right in RTL; `Highlight` in forced colours). Not selection; it never pages, filters or scrolls. Needs `idKey`; unset, empty or unknown marks nothing',
       table: { defaultValue: { summary: 'undefined' } },
     },
     hasChildrenKey: {
@@ -462,7 +462,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.36:1 light, 9.12:1 dark on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (6.30:1 light, 6.87:1 dark on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -528,7 +528,7 @@ export const WithRowActions: Story = {
       ],
       actions: [
         { key: 'approve', label: 'Freigeben', icon: 'check', variant: 'primary' as const, hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
-        { key: 'reject', label: 'Ablehnen', icon: 'x-mark', variant: 'danger' as const, hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
+        { key: 'reject', label: 'Ablehnen', icon: 'x-mark', tone: 'danger', hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
       ],
       lastEvent: 'Keine Aktion',
       onRowClick(row: Record<string, unknown>) {
@@ -550,7 +550,7 @@ export const WithRowActions: Story = {
         (rowClick)="onRowClick($event)"
         (actionClick)="onActionClick($event)"
       ></lc-table>
-      <p style="margin-top: 1rem; font-family: monospace; color: var(--color-text-secondary);">
+      <p style="margin-top: 1rem; font-family: monospace; color: var(--lc-ink-2);">
         Letztes Ereignis: <strong>{{ lastEvent }}</strong>
       </p>
     `,
@@ -687,7 +687,7 @@ export const WithCellFormattingAndStyling: Story = {
         story:
           'Combine formatter callbacks with cellClass/cellStyle to highlight KPI states directly in the table. ' +
           "Since 3.19 a `cellClass` colour or font size wins over the kit's cell defaults: Margin is coloured by its class " +
-          '(`--color-text-success`, `-warning`, `-error`) and Account is 16 px through `lc-table-story__cell--account`. ' +
+          '(`--lc-tone-success`, `-warning`, `-error`) and Account is 16 px through `lc-table-story__cell--account`. ' +
           '`cellStyle` (inline) still wins over a class: Margin is bold, SLA under 99 % fades. ' +
           "The classes are global CSS (here `::ng-deep` in the story's `<style>`), because the cells are inside the table's view. " +
           "ARR and SLA are `align: 'end'` columns (since 3.17): header and figures end at the same edge, with tabular figures.",
@@ -741,19 +741,19 @@ export const WithCellFormattingAndStyling: Story = {
     template: `
       <style>
         ::ng-deep .lc-table-story__cell--success {
-          color: var(--color-text-success);
+          color: var(--lc-tone-success);
         }
 
         ::ng-deep .lc-table-story__cell--warning {
-          color: var(--color-text-warning);
+          color: var(--lc-tone-warning);
         }
 
         ::ng-deep .lc-table-story__cell--danger {
-          color: var(--color-text-error);
+          color: var(--lc-tone-danger);
         }
 
         ::ng-deep .lc-table-story__cell--account {
-          font-size: var(--typography-font-size-base);
+          font-size: var(--lc-font-size-base);
         }
       </style>
 
@@ -840,7 +840,7 @@ export const WithBadgesAndAvatars: Story = {
           lastSeen: '2026-06-02',
         },
       ],
-      statusVariant: (status: unknown) => {
+      statusTone: (status: unknown) => {
         const normalized = String(status ?? '').toLowerCase();
         switch (normalized) {
           case 'active':
@@ -850,9 +850,9 @@ export const WithBadgesAndAvatars: Story = {
           case 'at risk':
             return 'warning';
           case 'inactive':
-            return 'default';
+            return 'neutral';
           default:
-            return 'default';
+            return 'neutral';
         }
       },
       statusLabel: (status: unknown) => {
@@ -871,14 +871,14 @@ export const WithBadgesAndAvatars: Story = {
               [src]="row.avatar"
             ></lc-avatar>
             <div style="display:flex; flex-direction:column; line-height:1.2;">
-              <span style="font-weight:600; color: var(--color-text-primary);">{{ row.user }}</span>
-              <span style="font-size:12px; color: var(--color-text-secondary);">{{ row.email }}</span>
+              <span style="font-weight:600; color: var(--lc-ink);">{{ row.user }}</span>
+              <span style="font-size:12px; color: var(--lc-ink-2);">{{ row.email }}</span>
             </div>
           </div>
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [variant]="statusVariant(row.status)" size="sm">
+          <lc-badge [tone]="statusTone(row.status)" size="sm">
             {{ statusLabel(row.status) }}
           </lc-badge>
         </ng-template>
@@ -957,7 +957,7 @@ export const EnterpriseUsers: Story = {
           renewal: '2026-08-10',
         },
       ],
-      statusVariant: (status: unknown) => {
+      statusTone: (status: unknown) => {
         const normalized = String(status ?? '').toLowerCase();
         switch (normalized) {
           case 'healthy':
@@ -965,16 +965,16 @@ export const EnterpriseUsers: Story = {
           case 'watch':
             return 'warning';
           case 'risk':
-            return 'error';
+            return 'danger';
           default:
-            return 'default';
+            return 'neutral';
         }
       },
       statusLabel: (status: unknown) => {
         const value = String(status ?? '');
         return value ? value.charAt(0).toUpperCase() + value.slice(1) : '-';
       },
-      teamVariant: (team: unknown) => {
+      teamTone: (team: unknown) => {
         const normalized = String(team ?? '').toLowerCase();
         switch (normalized) {
           case 'platform':
@@ -984,10 +984,10 @@ export const EnterpriseUsers: Story = {
           case 'support':
             return 'warning';
           default:
-            return 'default';
+            return 'neutral';
         }
       },
-      trendColor: (trend: unknown) => (Number(trend ?? 0) >= 0 ? 'var(--color-text-success)' : 'var(--color-text-error)'),
+      trendColor: (trend: unknown) => (Number(trend ?? 0) >= 0 ? 'var(--lc-tone-success)' : 'var(--lc-tone-danger)'),
       trendPrefix: (trend: unknown) => (Number(trend ?? 0) >= 0 ? '+' : ''),
       onDetails: (row: Record<string, unknown>) => {
         // Demo handler for Storybook interaction
@@ -1004,18 +1004,18 @@ export const EnterpriseUsers: Story = {
           <div style="display:flex; align-items:center; gap:10px; min-width:250px;">
             <lc-avatar [name]="row.user" [status]="row.avatarStatus" size="sm"></lc-avatar>
             <div style="display:flex; flex-direction:column; line-height:1.2;">
-              <span style="font-weight:600; color: var(--color-text-primary);">{{ row.user }}</span>
-              <span style="font-size:12px; color: var(--color-text-secondary);">{{ row.email }}</span>
+              <span style="font-weight:600; color: var(--lc-ink);">{{ row.user }}</span>
+              <span style="font-size:12px; color: var(--lc-ink-2);">{{ row.email }}</span>
             </div>
           </div>
         </ng-template>
 
         <ng-template lcTableCell="team" let-row>
-          <lc-chip [variant]="teamVariant(row.team)" size="sm">{{ row.team }}</lc-chip>
+          <lc-chip [tone]="teamTone(row.team)" size="sm">{{ row.team }}</lc-chip>
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [variant]="statusVariant(row.status)" size="sm">{{ statusLabel(row.status) }}</lc-badge>
+          <lc-badge [tone]="statusTone(row.status)" size="sm">{{ statusLabel(row.status) }}</lc-badge>
         </ng-template>
 
         <ng-template lcTableCell="trend" let-row>
@@ -1063,16 +1063,16 @@ export const TreeGroupedRows: Story = {
         { id: 'item-3', parentId: 'group-2', kind: 'item', name: 'Item B1', status: 'Blocked', value: '8' },
         { id: 'item-4', parentId: '', kind: 'item', name: 'Standalone item', status: 'Pending', value: '3' },
       ],
-      statusVariant: (status: unknown) => {
+      statusTone: (status: unknown) => {
         switch (String(status ?? '')) {
           case 'Active':
             return 'info';
           case 'Blocked':
-            return 'error';
+            return 'danger';
           case 'Pending':
             return 'warning';
           default:
-            return 'default';
+            return 'neutral';
         }
       },
     },
@@ -1090,17 +1090,92 @@ export const TreeGroupedRows: Story = {
         <ng-template lcTableCell="name" let-row>
           <span style="display:inline-flex; align-items:center; gap:8px;">
             <span>{{ row.name }}</span>
-            <lc-badge [variant]="row.kind === 'group' ? 'primary' : 'default'" size="sm">
+            <lc-badge [tone]="row.kind === 'group' ? 'primary' : 'neutral'" size="sm">
               {{ row.kind === 'group' ? 'Group' : 'Item' }}
             </lc-badge>
           </span>
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [variant]="statusVariant(row.status)" size="sm">{{ row.status }}</lc-badge>
+          <lc-badge [tone]="statusTone(row.status)" size="sm">{{ row.status }}</lc-badge>
         </ng-template>
       </lc-table>
     `,
+  }),
+};
+
+/** The two looks of the head: `caps` (the default) and `sentence`, with the same columns and rows. */
+export const HeadStyles: Story = {
+  name: 'Head Styles',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`headStyle="caps"` (the default) sets the head in capitals; `headStyle="sentence"` sets it in sentence case with normal letter spacing, and a long label wraps instead of widening its column. The padding, the sort arrow and the head inks are the same in both.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'cost', label: 'Cost centre', sortable: true },
+        { key: 'budget', label: 'Budget', align: 'end' },
+        { key: 'deviation', label: 'Deviation from budget in €', align: 'end' },
+      ],
+      data: [
+        { cost: '4711 Garden care', budget: '84.000,00 €', deviation: '-2.150,00 €' },
+        { cost: '4712 Planning', budget: '46.500,00 €', deviation: '+1.200,00 €' },
+        { cost: '4713 Construction', budget: '128.000,00 €', deviation: '0,00 €' },
+      ],
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <lc-table [columns]="columns" [data]="data" headStyle="caps" caption="Caps (default)" />
+        <lc-table [columns]="columns" [data]="data" headStyle="sentence" caption="Sentence" />
+      </div>`,
+  }),
+};
+
+/** The open state and indent of a tree table, and the labels of its filter. */
+export const TreeOpenStateAndIndent: Story = {
+  name: 'Tree Open State and Indent',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`defaultExpanded` (true by default) opens every group; with `false` the groups start closed, and `expandedIds` lists the ones that start open. `indentSize` (20 px by default) is the step of each level. `filterable` shows a filter whose placeholder and accessible name are `filterPlaceholderLabel` and `filterAriaLabel`.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'name', label: 'Name', sortable: true },
+        { key: 'value', label: 'Value' },
+      ],
+      data: [
+        { id: 'group-1', parentId: '', name: 'Group A', value: '—' },
+        { id: 'item-1', parentId: 'group-1', name: 'Item A1', value: '42' },
+        { id: 'group-2', parentId: '', name: 'Group B', value: '—' },
+        { id: 'item-3', parentId: 'group-2', name: 'Item B1', value: '8' },
+        { id: 'item-4', parentId: 'item-3', name: 'Sub-item B1a', value: '3' },
+      ],
+    },
+    template: `
+      <lc-table
+        [columns]="columns"
+        [data]="data"
+        idKey="id"
+        parentKey="parentId"
+        treeColumn="name"
+        [defaultExpanded]="false"
+        [expandedIds]="['group-2']"
+        [indentSize]="32"
+        [filterable]="true"
+        filterPlaceholderLabel="Search"
+        filterAriaLabel="Search rows"
+        caption="Groups, closed except Group B"
+      />`,
   }),
 };
 
@@ -1162,7 +1237,7 @@ const transactionTemplate = (extra: string) => `
       (actionClick)="actionClick($event)"
     >
       <ng-template lcTableCell="status" let-row>
-        <lc-badge [variant]="row.status === 'Gebucht' ? 'success' : 'warning'" size="sm">{{ row.status }}</lc-badge>
+        <lc-badge [tone]="row.status === 'Gebucht' ? 'success' : 'warning'" size="sm">{{ row.status }}</lc-badge>
       </ng-template>
       <ng-template lcTableCell="amount" let-row>
         <lc-money [amountMinor]="row.amount" currency="EUR" locale="de-DE" />
@@ -1236,7 +1311,7 @@ const sourceColumns = [
     align: 'end' as const,
     formatter: (value: unknown) => dePercent.format(Number(value ?? 0)),
     cellStyle: (value: unknown): Record<string, string> =>
-      Number(value ?? 0) < 0 ? { color: 'var(--color-text-error)' } : {},
+      Number(value ?? 0) < 0 ? { color: 'var(--lc-tone-danger)' } : {},
   },
 ];
 
@@ -1261,7 +1336,7 @@ export const NumberColumns: Story = {
           "`align: 'end'` on a column (since 3.17) aligns its header and cells at the end edge and sets tabular figures, so " +
           '„1.111“ and „8.888“ are equally wide and amounts line up digit by digit. Sorting puts the arrow before the label ' +
           '(sort „Betrag“), so the label stays flush with the figures. It works with `paginate`, `actions`, `cellClass` and ' +
-          '`cellStyle` (here `cellStyle` colours the negative changes in `--color-text-error`); ' +
+          '`cellStyle` (here `cellStyle` colours the negative changes in `--lc-tone-danger`); ' +
           'the „Aktionen“ header follows `actionsAlign="end"`. ' +
           'A long header widens its column, and the table scrolls inside its wrapper on a phone. ' +
           'The pagination is German too (`pageSizeLabel="/ Seite"`, since 3.19); on a phone or at 200 % text it wraps: ' +
@@ -1405,7 +1480,7 @@ export const ActionSizes: Story = {
     docs: {
       description: {
         story:
-          'Since 3.37: `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (30 px with a label, 20 px icon-only). `sm` is 38 / 30 px, `lg` 48.5 / 45.6 px, a 44 px touch target. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (since 3.45; a wider table scrolls inside its wrapper as before).',
+          'Since 3.37: `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (24 px). `sm` is 32 px high, `lg` 44 px; to touch all are at least 44 px. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (since 3.45; a wider table scrolls inside its wrapper as before).',
       },
     },
   },
@@ -1453,7 +1528,7 @@ export const ActionSizes: Story = {
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
       <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; background: var(--color-surface); color: var(--color-text-primary); font-family: var(--typography-font-family);">
+        <table style="width: 100%; border-collapse: collapse; background: var(--lc-surface); color: var(--lc-ink); font-family: var(--lc-font-sans);">
           <caption style="text-align: start; padding-bottom: 12px; font-weight: 600;">Eigene Tabelle der App</caption>
           <thead>
             <tr>
@@ -1474,10 +1549,10 @@ export const ActionSizes: Story = {
           </thead>
           <tbody>
             @for (row of rows(); track row.id) {
-              <tr style="border-bottom: 1px solid var(--color-divider);">
-                <td style="padding: 12px 16px; font-size: var(--typography-font-size-sm);">{{ row.name }}</td>
-                <td style="padding: 12px 16px; font-size: var(--typography-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ euro(row.actual) }}</td>
-                <td style="padding: 12px 16px; font-size: var(--typography-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ euro(row.plan) }}</td>
+              <tr style="border-bottom: 1px solid var(--lc-divider);">
+                <td style="padding: 12px 16px; font-size: var(--lc-font-size-sm);">{{ row.name }}</td>
+                <td style="padding: 12px 16px; font-size: var(--lc-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ euro(row.actual) }}</td>
+                <td style="padding: 12px 16px; font-size: var(--lc-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ euro(row.plan) }}</td>
               </tr>
             }
           </tbody>
@@ -1638,10 +1713,10 @@ export const HiddenActionsHead: Story = {
   imports: [SortableHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div lang="de" style="max-height: 260px; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--border-radius-lg);">
-      <table style="width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface); color: var(--color-text-primary); font-family: var(--typography-font-family);">
+    <div lang="de" style="max-height: 260px; overflow: auto; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+      <table style="width: 100%; border-collapse: separate; border-spacing: 0; background: var(--lc-surface); color: var(--lc-ink); font-family: var(--lc-font-sans);">
         <caption style="text-align: start; padding: 12px 16px; font-weight: 600;">Tickets (Sortierung auf dem Server)</caption>
-        <thead style="position: sticky; top: 0; z-index: 1; box-shadow: var(--elevation-2);">
+        <thead style="position: sticky; top: 0; z-index: 1; box-shadow: 0 0 transparent;">
           <tr style="--lc-sortable-head-border-bottom: none; --lc-sortable-head-padding-block: 8px;">
             @for (column of columns; track column.key) {
               <th
@@ -1662,9 +1737,9 @@ export const HiddenActionsHead: Story = {
         <tbody>
           @for (row of rows; track row.id) {
             <tr>
-              <td style="padding: 12px 16px; border-bottom: 1px solid var(--color-divider); font-size: var(--typography-font-size-sm);">{{ row.titel }}</td>
-              <td style="padding: 12px 16px; border-bottom: 1px solid var(--color-divider); font-size: var(--typography-font-size-sm);">{{ row.status }}</td>
-              <td style="padding: 12px 16px; border-bottom: 1px solid var(--color-divider); font-size: var(--typography-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ row.alter }}</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid var(--lc-divider); font-size: var(--lc-font-size-sm);">{{ row.titel }}</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid var(--lc-divider); font-size: var(--lc-font-size-sm);">{{ row.status }}</td>
+              <td style="padding: 12px 16px; border-bottom: 1px solid var(--lc-divider); font-size: var(--lc-font-size-sm); text-align: end; font-variant-numeric: tabular-nums;">{{ row.alter }}</td>
             </tr>
           }
         </tbody>
@@ -1712,7 +1787,7 @@ export const SortableHeadHooksAndBusy: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 2 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[busy]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
+          'Since 3.48: the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 1 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[busy]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
       },
     },
   },
@@ -1720,10 +1795,10 @@ export const SortableHeadHooksAndBusy: Story = {
 };
 
 /** The table, label, frame and cells of the 3.50 reserve story (inline, so the story needs no component). */
-const RESERVE_TABLE = 'width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface); color: var(--color-text-primary); font-family: var(--typography-font-family);';
-const RESERVE_FRAME = 'overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--border-radius-lg);';
-const RESERVE_CAPTION = 'text-align: start; padding: 8px 0; font-weight: 600; font-size: var(--typography-font-size-sm);';
-const RESERVE_CELL = 'padding: 12px 16px; font-size: var(--typography-font-size-sm);';
+const RESERVE_TABLE = 'width: 100%; border-collapse: separate; border-spacing: 0; background: var(--lc-surface); color: var(--lc-ink); font-family: var(--lc-font-sans);';
+const RESERVE_FRAME = 'overflow-x: auto; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);';
+const RESERVE_CAPTION = 'text-align: start; padding: 8px 0; font-weight: 600; font-size: var(--lc-font-size-sm);';
+const RESERVE_CELL = 'padding: 12px 16px; font-size: var(--lc-font-size-sm);';
 
 /** Since 3.50: the arrow reserve while unsorted, and RTL. */
 export const SortableHeadReserveAndRtl: Story = {
@@ -1734,7 +1809,7 @@ export const SortableHeadReserveAndRtl: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: a sortable head keeps 32 px at its inline end for the arrow. `--lc-sortable-head-unsorted-reserve` sets that space while the head is neither sorted nor busy: the second table sets `var(--spacing-4)`, so its unsorted heads are 16 px narrower, while the sorted head („Titel“) and the busy head („Status“) keep 32 px for the arrow and the ring. The first table is the default. Reserve, arrow and busy ring use logical properties, so in the third table (`dir="rtl"`) the ring and the arrow sit over the reserve on the left, 12 px from the inline end; LTR is unchanged. An `align="end"` head keeps its reserve on the start side.',
+          'Since 3.50: a sortable head keeps 32 px at its inline end for the arrow. `--lc-sortable-head-unsorted-reserve` sets that space while the head is neither sorted nor busy: the second table sets `var(--lc-space-4)`, so its unsorted heads are 16 px narrower, while the sorted head („Titel“) and the busy head („Status“) keep 32 px for the arrow and the ring. The first table is the default. Reserve, arrow and busy ring use logical properties, so in the third table (`dir="rtl"`) the ring and the arrow sit over the reserve on the left, 12 px from the inline end; LTR is unchanged. An `align="end"` head keeps its reserve on the start side.',
       },
     },
   },
@@ -1743,11 +1818,11 @@ export const SortableHeadReserveAndRtl: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
         @for (variant of ['default', 'hook', 'rtl']; track variant) {
           <div [attr.dir]="variant === 'rtl' ? 'rtl' : null">
-            <p style="${RESERVE_CAPTION} margin: 0;">{{ variant === 'default' ? 'Standard (32 px)' : variant === 'hook' ? '--lc-sortable-head-unsorted-reserve: var(--spacing-4)' : 'dir=rtl' }}</p>
+            <p style="${RESERVE_CAPTION} margin: 0;">{{ variant === 'default' ? 'Standard (32 px)' : variant === 'hook' ? '--lc-sortable-head-unsorted-reserve: var(--lc-space-4)' : 'dir=rtl' }}</p>
             <div style="${RESERVE_FRAME}">
             <table style="${RESERVE_TABLE}">
               <thead>
-                <tr [style.--lc-sortable-head-unsorted-reserve]="variant === 'hook' ? 'var(--spacing-4)' : null">
+                <tr [style.--lc-sortable-head-unsorted-reserve]="variant === 'hook' ? 'var(--lc-space-4)' : null">
                   <th scope="col" lcSortableHead="titel" sortDirection="asc">Titel</th>
                   <th scope="col" lcSortableHead="status" [busy]="true">Status</th>
                   <th scope="col" lcSortableHead="team">Team</th>
@@ -1873,7 +1948,7 @@ export const SentenceHeadDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks (7.23:1 light, 9.26:1 dark) stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
+          'Since 3.53: `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
       },
     },
   },
@@ -1916,7 +1991,7 @@ export const SentenceHeadDe: Story = {
         <lc-button variant="secondary" size="sm" (clicked)="toggle()">{{ planBusy() ? 'Ladelauf beenden' : 'Ladelauf starten' }}</lc-button>
         <lc-button variant="outline" size="sm" (clicked)="table.focusAction('plan', 'upload')">Fokus auf „Hochladen“ (Plan)</lc-button>
       </div>
-      <p role="status" style="margin: 0; font-size: var(--typography-font-size-sm); color: var(--color-text-secondary);">{{ status() }}</p>
+      <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">{{ status() }}</p>
     </div>
   `,
 })
@@ -2084,7 +2159,7 @@ export const CurrentRowDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--color-primary-600` (dark: primary-300), at least 5.34:1 (light) and 8.14:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
+          'Since 3.61: a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--lc-mark`, at least 5.41:1 (light) and 5.57:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
       },
     },
   },
@@ -2162,7 +2237,7 @@ export const StickyFirstColumnDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `sticky: \'start\'` on the first column. A preview of an exported list with 13 columns: scroll it sideways, and „Zeile“ stays at the start edge, head and body, with a 1 px divider in `--color-field-border` (4.39:1 light, 5.56:1 dark). A cell or button reached by Tab scrolls clear of it. Works with `responsive` (the default) on the first column; keep that column narrow: above 60 % of the visible width it scrolls with the others.',
+          'Since 3.65: `sticky: \'start\'` on the first column. A preview of an exported list with 13 columns: scroll it sideways, and „Zeile“ stays at the start edge, head and body, with a 1 px divider in `--lc-hairline`, like the lines between the rows. A cell or button reached by Tab scrolls clear of it. Works with `responsive` (the default) on the first column; keep that column narrow: above 60 % of the visible width it scrolls with the others.',
       },
     },
   },
@@ -2246,7 +2321,7 @@ export const StickyFirstColumnTree: Story = {
     },
     template: `
       <div lang="de">
-        <lc-table [columns]="columns" [data]="data" idKey="id" parentKey="parentId" treeColumn="name" [hoverable]="true" caption="Kosten je Service, 2026" />
+        <lc-table [columns]="columns" [data]="data" idKey="id" parentKey="parentId" treeColumn="name" [hoverable]="true" caption="Kosten je Service, 2026" expandRowAriaLabel="Aufklappen:" collapseRowAriaLabel="Einklappen:" />
       </div>`,
   }),
 };
@@ -2320,7 +2395,7 @@ const varianceRows = (lang: 'en' | 'de') =>
   }));
 
 /** Over budget in `warning`; the sign of the amount says it, too. */
-const varianceTone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'secondary');
+const varianceTone = (_row: Record<string, unknown>, value: number): TableBarTone => (value > 0 ? 'warning' : 'neutral');
 
 const VARIANCE_TEXTS = {
   en: {
@@ -2367,7 +2442,7 @@ const varianceTable = (lang: 'en' | 'de') => {
   return {
     props: { columns, data: varianceRows(lang), texts, locale, euro: wholeEuro(locale), scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: '2026-11-17' },
     template: `
-      <div lang="${lang}" data-density="compact" style="--lc-term-band-min-width: 12.5rem;">
+      <div lang="${lang}" data-lc-density="compact" style="--lc-term-band-min-width: 12.5rem;">
         <lc-table [columns]="columns" [data]="data" headStyle="sentence" [caption]="texts.caption"
           [sortedAscendingLabel]="texts.sorted[0]" [sortedDescendingLabel]="texts.sorted[1]">
           <ng-template lcTableCell="actual" let-row>
@@ -2485,8 +2560,8 @@ const WORKLIST_ROWS: WorklistRow[] = [
   { number: '#2042', subject: 'Wegplatte am Eingang locker', customer: 'Stadtbücherei Talbrück', priority: 'Hoch', priorityTone: 'high', status: 'Offen', owner: 'Jonas Weber' },
   { number: '#2045', subject: 'Hochbeet 3 entwässert nicht', customer: 'Stadtbücherei Talbrück', priority: 'Mittel', priorityTone: 'medium', status: 'In Arbeit', owner: 'Clara Bennett' },
   { number: '#2046', subject: 'Außenleuchte flackert', customer: 'Tannlicht Lichtspiele', priority: 'Mittel', priorityTone: 'medium', status: 'Offen', owner: 'Emil Sandoval' },
-  { number: '#2047', subject: 'Wie kommen die Gräser durch den Winter?', customer: 'Rösterei Rotkessel', priority: 'Niedrig', priorityTone: 'low', status: 'Offen', owner: 'Clara Bennett' },
-  { number: '#2048', subject: 'Pflegetermin verschieben', customer: 'Hotel Morgenbucht', priority: 'Niedrig', priorityTone: 'low', status: 'Wartet auf Antwort', owner: 'Ravi Menon' },
+  { number: '#2047', subject: 'Wie kommen die Gräser durch den Winter?', customer: 'Rösterei Rotkessel', priority: 'Niedrig', priorityTone: 'neutral', status: 'Offen', owner: 'Clara Bennett' },
+  { number: '#2048', subject: 'Pflegetermin verschieben', customer: 'Hotel Morgenbucht', priority: 'Niedrig', priorityTone: 'neutral', status: 'Wartet auf Antwort', owner: 'Ravi Menon' },
 ];
 
 /** The support tickets of the sample company; „Lösen“ takes the selected ones off the list. */

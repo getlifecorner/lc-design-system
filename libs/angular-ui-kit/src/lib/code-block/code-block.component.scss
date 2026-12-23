@@ -1,41 +1,32 @@
+@use '../../styles/code';
 @use '../../styles/mixins' as mix;
 
 .code-block {
-  // Code blocks are a consistently DARK terminal surface in both themes, so
-  // the chrome (label, copy button, line numbers, border) must NOT follow the
-  // page's ink tokens: in the light theme those resolve to dark greys and drop
-  // below 3:1 on #0c1722. Component-local, theme-independent light-on-dark ink
-  // instead — the values mirror the dark theme's tertiary/secondary ink.
-  --lc-code-block-bg: #0c1722;
-  --lc-code-block-ink: #eef4f6;
-  --lc-code-block-muted: #93a4ad;
-  --lc-code-block-muted-strong: #c4d2d9;
-  --lc-code-block-border: #24343f;
-
   position: relative;
-  border: 1px solid var(--lc-code-block-border);
-  border-radius: var(--border-radius-md);
+  border: 1px solid;
+  border-radius: var(--lc-radius-control);
   overflow: hidden;
-  font-family: var(--typography-font-family-mono, 'SF Mono', 'Fira Code', 'Fira Mono', monospace);
-  font-size: var(--typography-font-size-sm, 0.875rem);
+  font-family: var(--lc-font-mono);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.1;
-  background-color: var(--lc-code-block-bg);
-  color: var(--lc-code-block-ink);
+
+  // Dark in both themes; the roles below take the code values.
+  @include code.surface;
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    // 3.3 (AC-9): the 44 px copy button sets the height; no extra block padding.
+    // The 44 px copy button sets the height; no extra block padding.
     min-height: 2.75rem;
     padding: 0 0.25rem 0 1rem;
-    background-color: rgba(0, 0, 0, 0.25);
-    border-bottom: 1px solid var(--lc-code-block-border);
+    background-color: var(--lc-code-raised);
+    border-bottom: 1px solid var(--lc-hairline);
   }
 
   &__language {
-    font-size: var(--typography-font-size-xs, 0.75rem);
-    color: var(--lc-code-block-muted);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     text-transform: lowercase;
     user-select: none;
   }
@@ -45,30 +36,29 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    // 3.3 (AC-9): a 44 px target (was about 30 px).
+    // A 44 px target.
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0 0.75rem;
     border: none;
-    border-radius: var(--border-radius-sm);
+    border-radius: var(--lc-radius-badge);
     background: transparent;
-    color: var(--lc-code-block-muted);
-    font-size: var(--typography-font-size-xs, 0.75rem);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-font-size-xs);
     font-family: inherit;
     cursor: pointer;
     transition: color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
-      color: var(--lc-code-block-muted-strong);
-      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--lc-ink-2);
+      background-color: var(--lc-code-line);
     }
 
-    // 2 px ring inset (F-15): the header clips at the button's edge, and the
-    // 40 % halo measured 1.66:1 in light. The ink change stays.
+    // Inset: the header clips at the button's edge.
     @include mix.focus-ring($offset: -2px);
 
     &:focus-visible {
-      color: var(--lc-code-block-muted-strong);
+      color: var(--lc-ink-2);
     }
   }
 
@@ -85,7 +75,7 @@
     border: 0;
   }
 
-  // 3.7 (AS-21, WCAG 2.1.1): the body is the one scroller, a named region and
+  // The body (WCAG 2.1.1) is the one scroller, a named region and
   // a tab stop (unless `wrap`), so the keyboard can scroll a long line. Its
   // ring is inset (2 px gap inside the 1 px border), because the block clips
   // overflow; the radius follows the block's corners only while focused.
@@ -95,11 +85,11 @@
     @include mix.focus-ring($offset: -4px);
 
     &:focus-visible {
-      border-radius: 0 0 calc(var(--border-radius-md) - 1px) calc(var(--border-radius-md) - 1px);
+      border-radius: 0 0 calc(var(--lc-radius-control) - 1px) calc(var(--lc-radius-control) - 1px);
     }
 
     &:first-child:focus-visible {
-      border-radius: calc(var(--border-radius-md) - 1px);
+      border-radius: calc(var(--lc-radius-control) - 1px);
     }
 
     @media (forced-colors: active) {
@@ -118,7 +108,7 @@
     color: inherit;
     border-radius: 0;
     // The global `pre { overflow-x: auto }` made the pre the scroller, out of
-    // the keyboard's reach; the body scrolls instead (3.7, AS-21).
+    // the keyboard's reach; the body scrolls instead.
     overflow: visible;
   }
 
@@ -135,7 +125,7 @@
     min-width: 2.5rem;
     padding-right: 1rem;
     text-align: right;
-    color: var(--lc-code-block-muted);
+    color: var(--lc-ink-3);
     user-select: none;
     flex-shrink: 0;
   }
@@ -146,69 +136,68 @@
 
     // Syntax highlighting tokens
     ::ng-deep .token-keyword {
-      color: #c678dd;
+      color: var(--lc-code-violet);
     }
 
     ::ng-deep .token-string {
-      color: #98c379;
+      color: var(--lc-code-green);
     }
 
     ::ng-deep .token-number {
-      color: #d19a66;
+      color: var(--lc-code-orange);
     }
 
-    // 3.6.1 (AS-20, AC-15): the muted ink, 7.02:1 on the block (was #5c6370, 2.99:1).
     ::ng-deep .token-comment {
-      color: var(--lc-code-block-muted);
+      color: var(--lc-ink-3);
       font-style: italic;
     }
 
     ::ng-deep .token-type {
-      color: #e5c07b;
+      color: var(--lc-code-yellow);
     }
 
     ::ng-deep .token-constant {
-      color: #d19a66;
+      color: var(--lc-code-orange);
     }
 
     ::ng-deep .token-decorator {
-      color: #61afef;
+      color: var(--lc-code-blue);
     }
 
     ::ng-deep .token-tag {
-      color: #e06c75;
+      color: var(--lc-code-red);
     }
 
     ::ng-deep .token-attr {
-      color: #d19a66;
+      color: var(--lc-code-orange);
     }
 
     ::ng-deep .token-selector {
-      color: #e06c75;
+      color: var(--lc-code-red);
     }
 
     ::ng-deep .token-property {
-      color: #61afef;
+      color: var(--lc-code-blue);
     }
 
     ::ng-deep .token-unit {
-      color: #d19a66;
+      color: var(--lc-code-orange);
     }
 
     ::ng-deep .token-variable {
-      color: #e06c75;
+      color: var(--lc-code-red);
     }
 
     ::ng-deep .token-builtin {
-      color: #61afef;
+      color: var(--lc-code-blue);
     }
 
     ::ng-deep .token-flag {
-      color: #56b6c2;
+      color: var(--lc-code-cyan);
     }
   }
 
-  // 3.7 (`wrap`): long lines wrap instead of scrolling. The number keeps the
+  // `wrap`: long lines wrap instead of scrolling. The number keeps the
   // first row, as the line's flex items stretch (default `align-items`).
   &--wrap &__line-content {
     white-space: pre-wrap;

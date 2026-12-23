@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone } from './next-step-card.component';
 
 /**
- * 3.33 (request 052, monatsstand row 1, AC-1 to AC-4): `focusTitle()` moves
+ * 3.33: `focusTitle()` moves
  * focus to the title (`tabindex="-1"`), nothing changes until it is called.
  */
 @Component({
@@ -30,14 +30,14 @@ import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone
 })
 class Host {
   readonly card = viewChild.required(NextStepCardComponent);
-  readonly title = signal('Monatsstand eingefroren');
+  readonly title = signal('Projektstand eingefroren');
   readonly tag = signal<NextStepCardTitleTag>('div');
   readonly tone = signal<NextStepCardTone>('neutral');
   readonly announce = signal(false);
   readonly extras = signal(false);
 }
 
-describe('NextStepCardComponent — focusTitle() (3.33, request 052)', () => {
+describe('NextStepCardComponent — focusTitle() (3.33)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const title = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-next-step-card__title') as HTMLElement;
@@ -66,7 +66,7 @@ describe('NextStepCardComponent — focusTitle() (3.33, request 052)', () => {
     host.card().focusTitle();
     expect(title().getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(title());
-    expect(document.activeElement?.textContent?.trim()).toBe('Monatsstand eingefroren');
+    expect(document.activeElement?.textContent?.trim()).toBe('Projektstand eingefroren');
   });
 
   it('AC-2: without the call the title has no tabindex and its attributes are as before', () => {
@@ -93,25 +93,25 @@ describe('NextStepCardComponent — focusTitle() (3.33, request 052)', () => {
     expect(title().getAttribute('aria-live')).toBe('polite');
     // The title still names the region.
     const region = (fixture.nativeElement as HTMLElement).querySelector('[role="region"]') as HTMLElement;
-    expect(region.getAttribute('aria-label')).toBe('Monatsstand eingefroren');
+    expect(region.getAttribute('aria-label')).toBe('Projektstand eingefroren');
   });
 
   it('AC-1: after a state change, focuses the new title (the call after render)', () => {
     create({ tag: 'h2' });
-    host.title.set('Monatsstand freigegeben');
+    host.title.set('Projektstand freigegeben');
     host.tag.set('h3');
     fixture.detectChanges();
     host.card().focusTitle();
     expect(document.activeElement?.tagName).toBe('H3');
-    expect(document.activeElement?.textContent?.trim()).toBe('Monatsstand freigegeben');
+    expect(document.activeElement?.textContent?.trim()).toBe('Projektstand freigegeben');
   });
 
   describe('AC-3: the ring (SCSS)', () => {
     const css = compile(resolve(__dirname, 'next-step-card.component.scss')).css;
 
-    it('is a 2 px primary outline on :focus-visible only, offset 2 px (no layout shift)', () => {
+    it('is a 2 px focus outline on :focus-visible only, offset 2 px (no layout shift)', () => {
       expect(css).toMatch(
-        /\.lc-next-step-card__title:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 2px;\s*border-radius: var\(--border-radius-sm\);\s*\}/,
+        /\.lc-next-step-card__title:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;\s*border-radius: var\(--lc-radius-badge\);\s*\}/,
       );
       expect(css).not.toMatch(/\.lc-next-step-card__title:focus \{/);
     });

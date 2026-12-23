@@ -31,10 +31,10 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
 })
 class TestHost {
   notifications = signal<Notification[]>([
-    { id: '1', title: 'Deploy success', message: 'v2.1 deployed', type: 'success', timestamp: ago(5), read: false, category: 'CI/CD' },
-    { id: '2', title: 'Error in pipeline', type: 'error', timestamp: ago(10), read: false, priority: 'urgent', category: 'CI/CD' },
-    { id: '3', title: 'New comment', message: 'Alice commented on PR #42', type: 'info', timestamp: ago(30), read: true, category: 'Code Review', actionLabel: 'View' },
-    { id: '4', title: 'Disk warning', type: 'warning', timestamp: ago(120), read: true, priority: 'high' },
+    { id: '1', title: 'Deploy success', message: 'v2.1 deployed', tone: 'success', timestamp: ago(5), read: false, category: 'CI/CD' },
+    { id: '2', title: 'Error in pipeline', tone: 'danger', timestamp: ago(10), read: false, priority: 'urgent', category: 'CI/CD' },
+    { id: '3', title: 'New comment', message: 'Alice commented on PR #42', tone: 'info', timestamp: ago(30), read: true, category: 'Code Review', actionLabel: 'View' },
+    { id: '4', title: 'Disk warning', tone: 'warning', timestamp: ago(120), read: true, priority: 'high' },
   ]);
   title = signal('Notifications');
   showFilter = signal(true);
@@ -219,7 +219,7 @@ describe('NotificationCenterComponent', () => {
 
   it('should hide badge when no unread', () => {
     host.notifications.set([
-      { id: '1', title: 'Read one', type: 'info', timestamp: ago(5), read: true },
+      { id: '1', title: 'Read one', tone: 'info', timestamp: ago(5), read: true },
     ]);
     fixture.detectChanges();
     expect(el.querySelector('.lc-nc__badge')).toBeFalsy();
@@ -310,7 +310,7 @@ describe('NotificationCenterComponent', () => {
 
   it('should format old dates with the configured locale', () => {
     host.notifications.set([
-      { id: 'old', title: 'Old one', type: 'info', timestamp: new Date(2024, 0, 31), read: true },
+      { id: 'old', title: 'Old one', tone: 'info', timestamp: new Date(2024, 0, 31), read: true },
     ]);
     fixture.detectChanges();
     expect(el.querySelector('.lc-nc__item-time')?.textContent?.trim()).toBe('31.01.2024');
@@ -343,7 +343,7 @@ describe('NotificationCenterComponent header wrap (036)', () => {
   it('wraps the actions with a row gap only, so a header that fits stays on one line', () => {
     const header = body('.lc-nc__header');
     expect(header).toMatch(/flex-wrap:\s*wrap;/);
-    expect(header).toMatch(/row-gap:\s*var\(--spacing-1\);/);
+    expect(header).toMatch(/row-gap:\s*var\(--lc-space-1\);/);
     expect(header).not.toMatch(/(^|[\s;])(column-)?gap:/);
     expect(header).toMatch(/justify-content:\s*space-between;/);
     expect(header).toMatch(/padding:\s*12px 16px;/);

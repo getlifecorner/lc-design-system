@@ -1,0 +1,28 @@
+/// A code or terminal surface: dark in both themes. Inside it the page roles take
+/// the code values, so its texts, lines, tones and focus rings need no rules of
+/// their own. `log-viewer.palette.spec.ts` rates them.
+@mixin surface {
+  color-scheme: dark;
+  --lc-ink: var(--lc-code-ink);
+  --lc-ink-2: var(--lc-code-ink-2);
+  --lc-ink-3: var(--lc-code-ink-3);
+  --lc-surface: var(--lc-code);
+  --lc-hover: var(--lc-code-raised);
+  --lc-hairline: var(--lc-code-line);
+  --lc-divider: var(--lc-code-line);
+  --lc-field-line: var(--lc-code-ink-3);
+  --lc-mark: var(--lc-code-cyan);
+  --lc-focus: var(--lc-code-ink);
+  --lc-tone-success: var(--lc-code-green);
+  --lc-tone-warning: var(--lc-code-yellow);
+  --lc-tone-danger: var(--lc-code-red);
+  --lc-tone-info: var(--lc-code-blue);
+  --lc-tone-pending: var(--lc-code-violet);
+  @each $tone in warning danger {
+    --lc-tone-#{$tone}-soft: color-mix(in oklab, var(--lc-tone-#{$tone}) 14%, var(--lc-code));
+  }
+
+  border-color: var(--lc-code-line);
+  background-color: var(--lc-code);
+  color: var(--lc-code-ink);
+}

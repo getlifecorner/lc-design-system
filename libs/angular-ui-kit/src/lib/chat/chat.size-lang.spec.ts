@@ -65,7 +65,7 @@ describe('lc-chat — attachment size in the host language (3.33, 044-n2)', () =
     const css = compile(resolve(__dirname, 'chat.component.scss')).css;
     const at = css.indexOf('\n.lc-chat__pending-size {');
     expect(css.slice(at, css.indexOf('}', at))).toMatch(
-      /color: var\(--color-text-tertiary\);\s*font-variant-numeric: tabular-nums;\s*white-space: nowrap;\s*flex-shrink: 0;/,
+      /color: var\(--lc-ink-3\);\s*font-variant-numeric: tabular-nums;\s*white-space: nowrap;\s*flex-shrink: 0;/,
     );
   });
 });

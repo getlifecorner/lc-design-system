@@ -224,7 +224,7 @@ describe('ChatComponent', () => {
 
   it('should replace the dot with a status icon for a semantic status', () => {
     fixture.componentRef.setInput('messages', [
-      { id: '1', role: 'agent', content: 'Failed', status: 'error' },
+      { id: '1', role: 'agent', content: 'Failed', tone: 'danger' },
     ]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat__status-icon')).toBeTruthy();
@@ -233,7 +233,7 @@ describe('ChatComponent', () => {
 
   it('should announce error messages assertively via role="alert"', () => {
     fixture.componentRef.setInput('messages', [
-      { id: '1', role: 'agent', content: 'Agent unreachable', status: 'error' },
+      { id: '1', role: 'agent', content: 'Agent unreachable', tone: 'danger' },
     ]);
     fixture.detectChanges();
     const el = fixture.nativeElement.querySelector('.lc-chat__message');
@@ -243,7 +243,7 @@ describe('ChatComponent', () => {
 
   it('should announce non-error statuses politely', () => {
     fixture.componentRef.setInput('messages', [
-      { id: '1', role: 'system', content: 'Model switched', status: 'info' },
+      { id: '1', role: 'system', content: 'Model switched', tone: 'info' },
     ]);
     fixture.detectChanges();
     const el = fixture.nativeElement.querySelector('.lc-chat__message');
@@ -253,18 +253,18 @@ describe('ChatComponent', () => {
 
   it('should render a visually-hidden status label', () => {
     fixture.componentRef.setInput('messages', [
-      { id: '1', role: 'agent', content: 'Done', status: 'success' },
+      { id: '1', role: 'agent', content: 'Done', tone: 'success' },
     ]);
     fixture.detectChanges();
     const label = fixture.nativeElement.querySelector('.lc-chat__sr-only');
     expect(label).toBeTruthy();
-    expect(label.textContent.trim()).toBe('Erfolg:');
+    expect(label.textContent.trim()).toBe('Success:');
   });
 
   it('should surface a status marker even when showAvatars is false', () => {
     fixture.componentRef.setInput('showAvatars', false);
     fixture.componentRef.setInput('messages', [
-      { id: '1', role: 'agent', content: 'Failed', status: 'error' },
+      { id: '1', role: 'agent', content: 'Failed', tone: 'danger' },
     ]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat__marker')).toBeTruthy();
@@ -381,7 +381,7 @@ describe('ChatComponent', () => {
       expect(textarea.id).toMatch(/^lc-chat-input-\d+$/);
       const label = fixture.nativeElement.querySelector(`label[for="${textarea.id}"]`) as HTMLLabelElement;
       expect(label).toBeTruthy();
-      expect(label.textContent?.trim()).toBe('Nachricht');
+      expect(label.textContent?.trim()).toBe('Message');
       expect(label.classList).toContain('lc-chat__sr-only');
     });
 
@@ -423,7 +423,7 @@ describe('ChatComponent', () => {
     it('leaves semantic-status messages to their own alert/live semantics', () => {
       fixture.componentRef.setInput('messages', [
         ...messages,
-        { id: '3', role: 'agent', content: 'Failed', status: 'error' },
+        { id: '3', role: 'agent', content: 'Failed', tone: 'danger' },
       ]);
       fixture.detectChanges();
       expect(announcer().textContent?.trim()).toBe('AI Assistant: Hi! How can I help?');

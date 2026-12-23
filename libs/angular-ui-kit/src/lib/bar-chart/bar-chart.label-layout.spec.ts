@@ -2,14 +2,14 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BarChartComponent, BarChartItem, BarChartValueFormatter } from './bar-chart.component';
+import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 
 /**
- * 3.21 (request 028, finance-intelligence cockpit-2026-11-01 row 1):
  * `labelLayout="wrap"` (HTML labels that wrap: rows for a horizontal chart, a
  * label row under a vertical one), `BarChartItem.valueText` and the bar's item
- * as `formatValue`'s second argument. Without them the SVG is as in 3.20.
+ * as `formatValue`'s second argument. The default `axis` layout is one SVG.
  */
-describe('BarChartComponent labelLayout, valueText and the item formatter (3.21, request 028)', () => {
+describe('BarChartComponent labelLayout, valueText and the item formatter', () => {
   let fixture: ComponentFixture<BarChartComponent>;
   const NBSP = ' ';
   const RANKING: BarChartItem[] = [
@@ -32,19 +32,6 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
     (fixture.componentInstance as unknown as { _containerWidth: { set(n: number): void } })._containerWidth.set(width);
     fixture.detectChanges();
   };
-  // 3.37 (request 057, F-1): palette entries 3 and 4 moved from the status
-  // fills to the status inks; mapped back here, so the pins below stay the
-  // 3.20.0 markup byte for byte apart from that one documented swap.
-  const svgHash = () => {
-    const s = one('svg')
-      .outerHTML.replace(/ _ngcontent-[a-z0-9-]+=""/g, '')
-      .replace(/var\(--color-text-success\)/g, 'var(--color-success-default)')
-      .replace(/var\(--color-text-warning\)/g, 'var(--color-warning-default)')
-      // 3.45 (request 065, AC-25): palette entry 2 is the secondary graphic token.
-      .replace(/var\(--color-secondary-graphic\)/g, 'var(--color-secondary-500)');
-    return { len: s.length, hash: [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 0) };
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [BarChartComponent] }).compileComponents();
     fixture = TestBed.createComponent(BarChartComponent);
@@ -62,32 +49,30 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
       expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
 
-    // Length and hash of the 3.20.0 SVG markup (`_ngcontent` stripped), taken
-    // from the 3.20.0 component for the same inputs, before and after the
-    // container is measured: attributes, positions, text and comment anchors.
-    it('pins the 3.20.0 vertical SVG markup byte for byte', () => {
+    // The bars take the chart palette in order, whatever it holds.
+    it('vertical axis chart: one SVG, bars in palette order, the same bars after a measure', () => {
       set({ data: DATA });
-      // The third bar takes palette entry 3, the success ink since 3.37.
-      expect(one('svg').outerHTML).toContain('var(--color-text-success)');
-      expect(one('svg').outerHTML).not.toContain('var(--color-success-default)');
-      // The second bar takes palette entry 2, the secondary graphic token since 3.45.
-      expect(one('svg').outerHTML).toContain('var(--color-secondary-graphic)');
-      expect(one('svg').outerHTML).not.toContain('var(--color-secondary-500)');
-      expect(svgHash()).toEqual({ len: 2738, hash: 1152392471 });
+      const fills = () => all('svg rect[fill]').map((r) => r.getAttribute('fill'));
+      expect(fills().slice(0, 3)).toEqual([chartColor(0), chartColor(1), chartColor(2)]);
       measure(328);
-      expect(svgHash()).toEqual({ len: 2751, hash: -406093170 });
+      expect(fills().slice(0, 3)).toEqual([chartColor(0), chartColor(1), chartColor(2)]);
+      expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
 
-    it('pins the 3.20.0 horizontal SVG markup byte for byte', () => {
+    it('horizontal axis chart: one SVG with the labels as text', () => {
       set({ data: DATA, orientation: 'horizontal' });
-      expect(svgHash()).toEqual({ len: 2644, hash: 2145069018 });
+      expect(all('svg').length).toBe(1);
+      expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
       measure(328);
-      expect(svgHash()).toEqual({ len: 2667, hash: 737768385 });
+      expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
 
-    it('labelLayout="axis" set explicitly renders the same markup', () => {
-      set({ data: DATA, labelLayout: 'axis' });
-      expect(svgHash()).toEqual({ len: 2738, hash: 1152392471 });
+    it('labelLayout="axis" set explicitly renders the same structure', () => {
+      set({ data: DATA });
+      const before = one('svg').children.length;
+      fixture.componentRef.setInput('labelLayout', 'axis');
+      fixture.detectChanges();
+      expect(one('svg').children.length).toBe(before);
     });
   });
 
@@ -174,9 +159,9 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
     });
 
     it('AC-13: no inline style in the rows (strict CSP writes style="" on the server)', () => {
-      set({ data: RANKING, orientation: 'horizontal', labelLayout: 'wrap', color: 'var(--color-primary-500)' });
+      set({ data: RANKING, orientation: 'horizontal', labelLayout: 'wrap', color: 'var(--lc-mark)' });
       expect(el().querySelectorAll('[style]').length).toBe(0);
-      expect(all('.lc-bar-chart__row-bar').map((r) => r.getAttribute('fill'))).toEqual(Array(3).fill('var(--color-primary-500)'));
+      expect(all('.lc-bar-chart__row-bar').map((r) => r.getAttribute('fill'))).toEqual(Array(3).fill('var(--lc-mark)'));
     });
 
     it('bars take the color input, then item.color, then the palette', () => {
@@ -364,10 +349,11 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
       expect(one('svg').outerHTML).not.toMatch(/NaN|Infinity/);
     });
 
-    it('the label font is 1.1 times the tick font, the factor of the estimate', () => {
+    it('the label font is one step above the tick font (both from the type scale)', () => {
       const css = compile(resolve(__dirname, 'bar-chart.component.scss')).css;
-      const rem = (cls: string) => Number(css.match(new RegExp(`\\n\\.${cls} \\{[^}]*font-size: ([\\d.]+)rem`))?.[1]);
-      expect(rem('lc-bar-chart__label') / rem('lc-bar-chart__grid-label')).toBeCloseTo(1.1, 10);
+      const size = (cls: string) => css.match(new RegExp(`\\n\\.${cls} \\{[^}]*font-size: (var\\([^)]*\\))`))?.[1];
+      expect(size('lc-bar-chart__grid-label')).toBe('var(--lc-font-size-3xs)');
+      expect(size('lc-bar-chart__label')).toBe('var(--lc-font-size-2xs)');
     });
   });
 
@@ -383,39 +369,39 @@ describe('BarChartComponent labelLayout, valueText and the item formatter (3.21,
 
     it('reads the two hooks at their point of use with the documented defaults, never on :host', () => {
       expect(body('.lc-bar-chart__row-track')).toMatch(/height: var\(--lc-bar-chart-bar-size, 0\.75rem\);/);
-      expect(body('.lc-bar-chart--rows')).toMatch(/gap: var\(--lc-bar-chart-row-gap, var\(--spacing-4\)\);/);
+      expect(body('.lc-bar-chart--rows')).toMatch(/gap: var\(--lc-bar-chart-row-gap, var\(--lc-space-4\)\);/);
       expect(css).not.toMatch(/--lc-bar-chart-(bar-size|row-gap)\s*:/);
     });
 
     it('row text is text-primary at 14/21, the value semibold with tabular figures; long words hyphenate', () => {
       const head = body('.lc-bar-chart__row-head');
-      expect(head).toMatch(/font-size: var\(--typography-font-size-sm\);/);
-      expect(head).toMatch(/line-height: var\(--typography-line-height-normal\);/);
+      expect(head).toMatch(/font-size: var\(--lc-font-size-sm\);/);
+      expect(head).toMatch(/line-height: var\(--lc-line-height-normal\);/);
       expect(head).toMatch(/flex-wrap: wrap;/);
       const label = body('.lc-bar-chart__row-label');
-      expect(label).toMatch(/color: var\(--color-text-primary\);/);
+      expect(label).toMatch(/color: var\(--lc-ink\);/);
       expect(label).toMatch(/hyphens: auto;/);
       expect(label).toMatch(/hyphenate-limit-chars: 12 4 3;/);
       const value = body('.lc-bar-chart__row-value');
-      expect(value).toMatch(/color: var\(--color-text-primary\);/);
-      expect(value).toMatch(/font-weight: var\(--typography-font-weight-semibold\);/);
+      expect(value).toMatch(/color: var\(--lc-ink\);/);
+      expect(value).toMatch(/font-weight: var\(--lc-font-weight-semibold\);/);
       expect(value).toMatch(/font-variant-numeric: tabular-nums;/);
       expect(value).toMatch(/margin-inline-start: auto;/);
     });
 
     it('column labels are text-secondary, centred in cells that line up with the plot (40 / 10)', () => {
-      expect(body('.lc-bar-chart__category-labels')).toMatch(/padding: var\(--spacing-1\) 10px 0 40px;/);
+      expect(body('.lc-bar-chart__category-labels')).toMatch(/padding: var\(--lc-space-1\) 10px 0 40px;/);
       const cell = body('.lc-bar-chart__category-label');
       expect(cell).toMatch(/flex: 1 1 0%;/);
-      expect(cell).toMatch(/color: var\(--color-text-secondary\);/);
+      expect(cell).toMatch(/color: var\(--lc-ink-2\);/);
       expect(cell).toMatch(/text-align: center;/);
     });
 
     it('the zero line is a 1 px text-tertiary stroke that the track lets out past its ends (review r1)', () => {
       const line = body('.lc-bar-chart__zero-line');
-      expect(line).toMatch(/stroke: var\(--color-text-tertiary\);/);
+      expect(line).toMatch(/stroke: var\(--lc-ink-3\);/);
       expect(line).toMatch(/stroke-width: 1;/);
-      expect(css).not.toMatch(/\.lc-bar-chart__zero-line \{[^}]*--color-border/);
+      expect(css).not.toMatch(/\.lc-bar-chart__zero-line \{[^}]*--lc-hairline/);
       expect(body('.lc-bar-chart__row-track')).toMatch(/overflow: visible;/);
     });
 

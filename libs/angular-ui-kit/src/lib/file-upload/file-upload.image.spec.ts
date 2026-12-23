@@ -14,7 +14,7 @@ import {
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.49 (request 069, usm-x row 71, design D-5/D-6, §3B): `variant="image"`
+ * 3.49: `variant="image"`
  * is one image field: a preview tile with `imageSrc` on a chosen ground, a
  * choose/replace button and a remove button; a rejected file is shown in
  * place and announced. The drop zone default is untouched (its specs).
@@ -206,13 +206,13 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
 
     it('rules: tokens only; dark is the rail, the checks need an image; the image is contained', () => {
       const flat = COMPONENT_CSS.replace(/\s+/g, ' ');
-      expect(flat).toContain('.file-upload-image__tile--dark { background-color: var(--color-sidebar); }');
+      expect(flat).toContain('.file-upload-image__tile--dark { background-color: var(--lc-frame); }');
       expect(flat).toContain(
-        '.file-upload-image__tile--checkered:not(.file-upload-image__tile--empty) { background: repeating-conic-gradient(var(--color-neutral-300) 0 25%, var(--color-surface) 0 50%) 0 0/16px 16px; }',
+        '.file-upload-image__tile--checkered:not(.file-upload-image__tile--empty) { background: repeating-conic-gradient(var(--lc-hairline) 0 25%, var(--lc-surface) 0 50%) 0 0/16px 16px; }',
       );
       expect(flat).toMatch(/\.file-upload-image__img \{ display: block; width: 100%; height: 100%; object-fit: contain; filter: var\(--lc-file-upload-image-filter, none\); pointer-events: none; \}/);
       expect(flat).toMatch(
-        /\.file-upload-image__tile \{[^}]*width: var\(--lc-file-upload-image-width, 10rem\); height: var\(--lc-file-upload-image-height, 6rem\); max-width: 100%;[^}]*border-radius: var\(--lc-file-upload-image-radius, var\(--border-radius-md\)\);/,
+        /\.file-upload-image__tile \{[^}]*width: var\(--lc-file-upload-image-width, 10rem\); height: var\(--lc-file-upload-image-height, 6rem\); max-width: 100%;[^}]*border-radius: var\(--lc-file-upload-image-radius, var\(--lc-radius-control\)\);/,
       );
       const image = COMPONENT_CSS.slice(COMPONENT_CSS.indexOf('.file-upload-image {'));
       expect(image).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
@@ -304,7 +304,7 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
       expect(host.selected[0][0].name).toBe('logo.svg');
     });
 
-    it('the tile is no control (no role, no tab stop); the buttons are native, lg (48.5 px), outline and ghost', () => {
+    it('the tile is no control (no role, no tab stop); the buttons are native, lg, outline and ghost', () => {
       expect([tile().getAttribute('role'), tile().getAttribute('tabindex')]).toEqual([null, null]);
       expect(buttons().map((b) => b.tagName)).toEqual(['BUTTON', 'BUTTON']);
       expect(buttons().map((b) => [b.classList.contains('btn-lg'), b.classList.contains('btn-outline') || b.classList.contains('btn-ghost')])).toEqual([

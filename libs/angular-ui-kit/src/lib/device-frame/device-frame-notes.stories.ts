@@ -49,7 +49,7 @@ One \`lc-device-frame\` with notes on its edge (since 3.55), in the \`device-fra
 - Slots: the default slot takes the frame, \`[frame-notes]\` the notes container (best a \`ul role="list"\` with an \`aria-label\`, \`li\` > \`lc-note\`); the kit resets its list style and stacks the items
 - \`side\`: \`end\` (default) or \`start\` (left in LTR); stacked, the notes are always below. The DOM order is frame, then notes
 - Frame width, bezel and overhang follow \`--lc-device-frame-width\`, \`-bezel\` and \`-overhang\` set on this element or an ancestor
-- CSS hooks: \`--lc-device-frame-notes-width\` (16rem), \`--lc-device-frame-notes-overlap\` (overhang + bezel − 2 px: phone 4 / 6 / 8, laptop 16 / 22 / 32 px), \`--lc-device-frame-notes-gap\` (\`var(--spacing-3)\`)
+- CSS hooks: \`--lc-device-frame-notes-width\` (16rem), \`--lc-device-frame-notes-overlap\` (overhang + bezel − 2 px: phone 4 / 6 / 8, laptop 16 / 22 / 32 px), \`--lc-device-frame-notes-gap\` (\`var(--lc-space-3)\`)
         `,
       },
     },
@@ -171,7 +171,7 @@ export const InTheHero: Story = {
           contentWidth="lg" grid edge="curve" style="--lc-hero-media-width: 34rem">
           <p style="margin: 0;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
-            <lc-button variant="inverse" size="lg">Frühzugang anfragen</lc-button>
+            <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>
           </div>
           <lc-device-frame-notes hero-media [side]="side">
             <lc-device-frame size="sm" notch>

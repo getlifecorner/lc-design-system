@@ -1,19 +1,18 @@
-/* eslint-disable @typescript-eslint/member-ordering */
-/* ControlValueAccessor implementation requires specific method placement */
-
 import {
   Component,
   input,
+  linkedSignal,
+  model,
   output,
-  signal,
   computed,
   ChangeDetectionStrategy,
-  forwardRef,
   effect,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { InputAutocapitalize, InputComponent, InputEnterKeyHint } from '@lifecorner/angular-ui-kit/input';
+import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
 
@@ -29,7 +28,8 @@ import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
  * - Disabled and readonly states (read-only addresses can wrap: `readonlyWrap`)
  * - Optional leading mail icon (`showIcon`)
  * - Autofill and keyboard hints: `autocomplete`, `name`, `autocapitalize`, `spellcheck`, `enterkeyhint`
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
+ *   (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
@@ -44,15 +44,18 @@ import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
   templateUrl: './email-input.component.html',
   styleUrl: './email-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => EmailInputComponent),
-      multi: true,
-    },
-  ],
+  hostDirectives: [FieldValidatorsDirective],
 })
-export class EmailInputComponent implements ControlValueAccessor {
+// `name` may be unset here (no attribute); Angular's type wants a string.
+export class EmailInputComponent implements Omit<FormValueControl<string>, 'name'> {
+  /**
+   * The address, two-way bindable since 4.0 (`[(value)]`). Emits `valueChange`
+   * for every change the user makes; a value written by a bound form does not
+   * emit.
+   * @default ''
+   */
+  readonly value = model<string>('');
+
   // Input Properties
   /**
    * Input label (displayed above input)
@@ -104,6 +107,30 @@ export class EmailInputComponent implements ControlValueAccessor {
    * @default false
    */
   readonly invalid = input<boolean>(false);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it. A
+   * set `error` wins; without a message in the error the field's own message
+   * (`requiredMessage`, `invalidMessage`) shows.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Helper text to display below input
@@ -169,11 +196,6 @@ export class EmailInputComponent implements ControlValueAccessor {
 
   // Output Events
   /**
-   * Emitted when email value changes
-   */
-  readonly valueChange = output<string>();
-
-  /**
    * Emitted when validation state changes
    */
   readonly validationChange = output<{ valid: boolean; error?: string }>();
@@ -194,9 +216,23 @@ export class EmailInputComponent implements ControlValueAccessor {
   readonly enterPressed = output<void>();
 
   // Internal state
-  readonly value = signal<string>('');
-  private readonly touched = signal<boolean>(false);
-  private readonly _formDisabled = signal<boolean>(false);
+  private readonly inputField = viewChild(InputComponent);
+
+  /** The address as text: a form may hold `null` until the user types. */
+  protected readonly address = computed(() => this.value() ?? '');
+
+  /**
+   * Whether the own validation may show: after the first visit, or as soon as a
+   * bound form marks the field as touched (a submit does). A form that resets the
+   * field hides it again.
+   */
+  private readonly visited = linkedSignal<boolean, boolean>({
+    source: this.touched,
+    computation: (touched, previous) => !!previous && touched,
+  });
+
+  /** The error the bound form reports, once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
   /**
    * RFC 5322 compliant email regex (simplified but robust)
@@ -207,15 +243,11 @@ export class EmailInputComponent implements ControlValueAccessor {
   private readonly EMAIL_REGEX =
     /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
-  // ControlValueAccessor callbacks
-  private onChange: (value: string) => void = () => { /* set by registerOnChange */ };
-  private onTouched: () => void = () => { /* set by registerOnTouched */ };
-
   /**
    * Computed validation state
    */
   protected readonly isValid = computed(() => {
-    const val = this.value();
+    const val = this.address();
     if (!val) return this.required() ? false : true;
     return this.EMAIL_REGEX.test(val);
   });
@@ -224,13 +256,14 @@ export class EmailInputComponent implements ControlValueAccessor {
    * Computed error message
    */
   protected readonly validationError = computed(() => {
-    // Custom error takes precedence
-    if (this.error()) return this.error();
+    // The own `error` wins, then the message of a bound form
+    const given = this.error() || this.formError().message;
+    if (given) return given;
 
-    // Show validation errors only after touched or validateOnInput
-    if (!this.touched() && !this.validateOnInput()) return undefined;
+    // Show validation errors only after a visit, or with validateOnInput
+    if (!this.visited() && !this.validateOnInput()) return undefined;
 
-    const val = this.value();
+    const val = this.address();
     if (this.required() && !val) {
       return this.requiredMessage();
     }
@@ -239,13 +272,6 @@ export class EmailInputComponent implements ControlValueAccessor {
     }
     return undefined;
   });
-
-  /**
-   * Computed disabled state
-   */
-  protected get isDisabled(): boolean {
-    return this.disabled() || this._formDisabled();
-  }
 
   constructor() {
     // Emit validation state changes
@@ -256,31 +282,22 @@ export class EmailInputComponent implements ControlValueAccessor {
     });
   }
 
-  // ===== ControlValueAccessor implementation =====
-
-  writeValue(value: string): void {
-    this.value.set(value || '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this._formDisabled.set(isDisabled);
-  }
-
   // ===== Public API methods =====
+
+  /**
+   * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  public focus(options?: FocusOptions): void {
+    this.inputField()?.focus(options);
+  }
 
   /**
    * Public method to trigger validation
    */
   public validate(): boolean {
-    this.touched.set(true);
+    this.visited.set(true);
     return this.isValid();
   }
 
@@ -288,7 +305,7 @@ export class EmailInputComponent implements ControlValueAccessor {
    * Public method to reset validation state
    */
   public resetValidation(): void {
-    this.touched.set(false);
+    this.visited.set(false);
   }
 
   // ===== Event handlers (protected) =====
@@ -298,8 +315,6 @@ export class EmailInputComponent implements ControlValueAccessor {
    */
   protected onValueChange(newValue: string): void {
     this.value.set(newValue);
-    this.onChange(newValue);
-    this.valueChange.emit(newValue);
   }
 
   /**
@@ -313,8 +328,8 @@ export class EmailInputComponent implements ControlValueAccessor {
    * Handles blur events
    */
   protected onBlur(): void {
-    this.touched.set(true);
-    this.onTouched();
+    this.visited.set(true);
+    this.touch.emit();
     this.blurred.emit();
   }
 

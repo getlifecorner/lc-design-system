@@ -15,10 +15,12 @@ import { ICON_EXCLAMATION_CIRCLE, ICON_EXCLAMATION_TRIANGLE } from '@lifecorner/
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { ModalComponent, ModalPlacement } from '@lifecorner/angular-ui-kit/modal';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type ConfirmDialogVariant = 'default' | 'destructive' | 'warning';
+/** Tone of the dialog: `danger` for an action that destroys something. */
+export type ConfirmDialogTone = Extract<Tone, 'primary' | 'warning' | 'danger'>;
 
-/** Size of the confirm and cancel buttons (`lg` = 48.5 px, a 44 px target). */
+/** Size of the confirm and cancel buttons (`md` 36 px, `lg` 44 px; at least 44 px to touch). */
 export type ConfirmDialogButtonSize = 'sm' | 'md' | 'lg';
 
 /** Where the focus starts when the dialog opens (since 3.53). */
@@ -33,7 +35,7 @@ export interface RequireTextConfig {
  * Confirm dialog component for confirming user actions.
  *
  * Builds on `<lc-modal>` to provide a standardized confirmation pattern
- * with optional destructive variant and text-matching confirmation.
+ * with a tone for actions that destroy something and an optional text to type.
  *
  * The dialog is named by its title (`aria-labelledby`); `[slot='preview']`
  * shows what the action affects below the message; `confirmLoading` keeps the
@@ -43,7 +45,7 @@ export interface RequireTextConfig {
  * ```html
  * <lc-confirm-dialog
  *   [open]="showConfirm()"
- *   variant="destructive"
+ *   tone="danger"
  *   title="Delete project?"
  *   message="This cannot be undone."
  *   (confirmed)="onDelete()"
@@ -71,8 +73,11 @@ export class ConfirmDialogComponent {
   /** Whether the dialog is open */
   readonly open = input<boolean>(false);
 
-  /** Dialog variant */
-  readonly variant = input<ConfirmDialogVariant>('default');
+  /**
+   * What confirming does: colours the icon and the confirm button.
+   * @default 'primary'
+   */
+  readonly tone = input<ConfirmDialogTone>('primary');
 
   /**
    * Dialog title (required). Since 3.55: the host keeps no `title` attribute,
@@ -89,7 +94,7 @@ export class ConfirmDialogComponent {
   /** Cancel button label */
   readonly cancelLabel = input<string>('Cancel');
 
-  /** Icon name (auto-set by variant if not provided) */
+  /** Icon name (the tone's icon if not provided) */
   readonly icon = input<string>();
 
   /** Require text match to enable confirm */
@@ -106,8 +111,8 @@ export class ConfirmDialogComponent {
   readonly confirmLoading = input<boolean>(false);
 
   /**
-   * Size of the confirm and cancel buttons: `md` (since 3.2) or `lg` (48.5 px,
-   * the 44 px touch target), or `sm`.
+   * Size of the confirm and cancel buttons: `md` (36 px, since 3.2), `lg` (44 px)
+   * or `sm` (32 px). To touch all are at least 44 px.
    * @default 'md'
    */
   readonly buttonSize = input<ConfirmDialogButtonSize>('md');
@@ -167,8 +172,8 @@ export class ConfirmDialogComponent {
   protected resolvedIcon = computed(() => {
     const icon = this.icon();
     if (icon) return icon;
-    switch (this.variant()) {
-      case 'destructive':
+    switch (this.tone()) {
+      case 'danger':
         return 'exclamation-triangle';
       case 'warning':
         return 'exclamation-circle';
@@ -180,27 +185,16 @@ export class ConfirmDialogComponent {
 
   /** Resolved icon color */
   protected iconColor = computed(() => {
-    switch (this.variant()) {
-      case 'destructive':
-        return 'var(--color-error-default)';
+    switch (this.tone()) {
+      case 'danger':
+        return 'var(--lc-tone-danger)';
       case 'warning':
-        return 'var(--color-warning-default)';
+        return 'var(--lc-tone-warning)';
       default:
-        return 'var(--color-primary-600)';
+        return 'var(--lc-mark)';
     }
   });
 
-  /** Confirm button variant */
-  protected confirmButtonVariant = computed(() => {
-    switch (this.variant()) {
-      case 'destructive':
-        return 'danger';
-      case 'warning':
-        return 'warning';
-      default:
-        return 'primary';
-    }
-  });
 
   /** Whether confirm is allowed (text match check) */
   protected confirmAllowed = computed(() => {

@@ -20,9 +20,9 @@ export type NextStepCardTone = 'neutral' | 'primary' | 'success' | 'warning' | '
 
 /**
  * Appearance of the card.
- * - `default`: white surface, hairline border, 4 px tonal rail, 36 px tinted bubble
- * - `soft`: tinted fill per tone, radius 24 px (28 px from 1024 px), no rail,
- *   border or shadow, a larger white bubble with a 1 px ring (the "Weite" look)
+ * - `default`: surface, hairline border, a tonal rail on the left, a tinted icon bubble
+ * - `soft`: tinted fill per tone, the card corner, no rail, border or shadow,
+ *   a larger white bubble with a 1 px ring (the content look)
  */
 export type NextStepCardVariant = 'default' | 'soft';
 
@@ -47,15 +47,15 @@ export type NextStepCardActionsStyle = 'default' | 'equal';
 /**
  * Arrangement of the soft card, since 3.65.
  * - `default`: the soft card as before
- * - `row`: from a card width of 704 px (44rem) icon, text and actions stand in
- *   one row about 80 px high; narrower, the card looks like `default`
+ * - `row`: from a card width of 44rem icon, text and actions stand in one row
+ *   (a 5rem minimum height); narrower, the card looks like `default`
  */
 export type NextStepCardLayout = 'default' | 'row';
 
 /** Element that renders the title (semantics only, the look stays the same). */
 export type NextStepCardTitleTag = 'div' | 'h2' | 'h3';
 
-/** Size of the built-in action buttons (`sm` 32 px, `md` 42 px, `lg` 48.5 px). */
+/** Size of the built-in action buttons (`sm`, `md`, `lg`; `lg` meets the 44 px touch target). */
 export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
 
 /**
@@ -63,7 +63,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  * this stand, and what is the one next step?".
  *
  * Features:
- * - Tonal accent rail (4px left) + tinted icon bubble, token colors only
+ * - Tonal accent rail on the left + tinted icon bubble, role colours only
  * - Title, message (string input or default slot for markup)
  * - Primary action (with loading / disabled + mandatory disabled reason),
  *   ghost secondary action, or an external link instead of the primary button
@@ -81,12 +81,12 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   take the full inner width, the inline padding drops to `padding-md`, and
  *   the actions take their own row with every action stretched. A projected
  *   `fullWidth` button gets its own row at every width.
- * - `variant="soft"`: the tinted card of the "Weite" look; `actionsLayout`
+ * - `variant="soft"`: the tinted card of the content look; `actionsLayout`
  *   `stacked` for several equal-width actions; `titleTag` for a heading
  * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
  *   same weight, both outline buttons in the primary tone, primary first
- * - `layout="row"` (since 3.65): the soft card as one row about 80 px high, from
- *   704 px of card width
+ * - `layout="row"` (since 3.65): the soft card as one row, from a card width of
+ *   44rem
  * - `focusTitle()` (since 3.33): moves focus to the title (`tabindex="-1"`, out
  *   of the Tab order) after an action replaced the card's state, so focus
  *   doesn't fall back to the page (WCAG 2.4.3)
@@ -122,26 +122,27 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
 export class NextStepCardComponent implements AfterViewChecked {
   /**
    * Tone of the accent rail and icon bubble. Colors come exclusively from the
-   * semantic tokens (`--color-*` rail, `--color-*-subtle` bubble tint,
-   * `--color-on-*-subtle` icon ink).
+   * semantic roles (the rail, the bubble tint and the icon ink of the tone).
    * @default 'neutral'
    */
   tone = input<NextStepCardTone>('neutral');
 
   /**
-   * Appearance: `default` (surface, border, 4 px rail) or `soft` (tinted fill
-   * per tone, radius 24 px / 28 px from 1024 px, no rail, border or shadow,
-   * a 48 px white bubble with a 1 px ring; 56 px from 1024 px, 60 px from
-   * 1440 px). The fill is the tone's soft ground; the bubble has the surface,
+   * Appearance: `default` (surface, border, a tonal rail) or `soft` (tinted fill
+   * per tone, the card corner, no rail, border or shadow, a larger white bubble
+   * with a 1 px ring). The fill is the tone's soft ground; the bubble has the surface,
    * a hairline and the brand mark.
    * @default 'default'
    */
   variant = input<NextStepCardVariant>('default');
 
-  /** Icon name for the round bubble (36 px; 48–60 px in the soft variant). */
+  /**
+   * Icon name for the round bubble (larger in the soft variant).
+   * @default 'information-circle'
+   */
   icon = input<string>('information-circle');
 
-  /** Title (1rem semibold; 20–28 px bold in the soft variant). Also the card's accessible name. */
+  /** Title (the title step; larger and bold in the soft variant). Also the card's accessible name. */
   cardTitle = input.required<string>();
 
   /**
@@ -162,8 +163,8 @@ export class NextStepCardComponent implements AfterViewChecked {
   actionsLayout = input<NextStepCardActionsLayout>('inline');
 
   /**
-   * Size of the built-in action buttons and link: `sm` (32 px, the 3.2
-   * default), `md` (42 px) or `lg` (48.5 px, meets the 44 px touch target).
+   * Size of the built-in action buttons and link: `sm` (the 3.2
+   * default), `md` or `lg` (meets the 44 px touch target).
    * @default 'sm'
    */
   actionSize = input<NextStepCardActionSize>('sm');
@@ -173,21 +174,24 @@ export class NextStepCardComponent implements AfterViewChecked {
    * with a chevron, primary last. `equal`: two answers of the same weight, both
    * `outline` in the primary tone at `actionSize`, primary first, no chevron
    * (`primaryClick`, `secondaryClick`, `primaryLoading`, `primaryDisabled` and
-   * `announce` work as before). Use `actionSize="lg"` (48.5 px, the 44 px
+   * `announce` work as before). Use `actionSize="lg"` (the 44 px
    * target; a dev warning otherwise). No effect on `[slot='actions']`.
    * @default 'default'
    */
   actionsStyle = input<NextStepCardActionsStyle>('default');
 
   /**
-   * Arrangement of the soft card (since 3.65). `'row'`: from a card width of 704 px
-   * (44rem) icon, text and actions stand in one row about 80 px high; narrower, the card
+   * Arrangement of the soft card (since 3.65). `'row'`: from a card width of 44rem icon, text and actions stand in one row;
+   * narrower, the card
    * looks like `'default'`. Works with `variant="soft"`.
    * @default 'default'
    */
   layout = input<NextStepCardLayout>('default');
 
-  /** Message below the title. For markup, use the default slot instead. */
+  /**
+   * Message below the title. For markup, use the default slot instead.
+   * @default undefined
+   */
   message = input<string>();
 
   /**
@@ -198,19 +202,30 @@ export class NextStepCardComponent implements AfterViewChecked {
    */
   primaryLabel = input<string>();
 
-  /** Optional leading icon of the primary action. */
+  /**
+   * Optional leading icon of the primary action.
+   * @default undefined
+   */
   primaryIcon = input<string>();
 
-  /** Shows a spinner on the primary action. */
+  /**
+   * Shows a spinner on the primary action.
+   * @default false
+   */
   primaryLoading = input<boolean>(false);
 
   /**
    * Disables the primary action. A disabled primary REQUIRES
    * `primaryDisabledReason`; disabled without a reason logs a dev warning.
+   
+   * @default false
    */
   primaryDisabled = input<boolean>(false);
 
-  /** Why the primary action is disabled — shown as tooltip on the button. */
+  /**
+   * Why the primary action is disabled — shown as tooltip on the button.
+   * @default ''
+   */
   primaryDisabledReason = input<string>('');
 
   /**
@@ -246,7 +261,10 @@ export class NextStepCardComponent implements AfterViewChecked {
    */
   linkLabel = input<string>();
 
-  /** Target URL of the external link. */
+  /**
+   * Target URL of the external link.
+   * @default undefined
+   */
   linkHref = input<string>();
 
   /**

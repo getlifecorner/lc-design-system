@@ -8,7 +8,7 @@ import { TableComponent, type TableAction, type TableColumn } from './table.comp
 import { TableCellDirective } from './table-cell.directive';
 
 /**
- * 3.16 (BA-3, request 022): `clickable` rows (tab stops, Enter/Space emit
+ * 3.16: `clickable` rows (tab stops, Enter/Space emit
  * `rowClick`, nested controls keep their keys) and the `caption`.
  */
 const columns: TableColumn[] = [
@@ -57,7 +57,7 @@ class ClickableHostComponent {
   clicks: unknown[] = [];
 }
 
-describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
+describe('TableComponent clickable rows and caption (3.16)', () => {
   let fixture: ComponentFixture<ClickableHostComponent>;
   let host: ClickableHostComponent;
 
@@ -75,7 +75,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
     host = fixture.componentInstance;
   });
 
-  describe('clickable (AC-5, AC-6)', () => {
+  describe('clickable', () => {
     beforeEach(() => fixture.detectChanges());
 
     it('makes every flat data row a tab stop in DOM order', () => {
@@ -103,7 +103,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
       expect(host.clicks).toEqual([data[1]]);
     });
 
-    it('emits nothing for keys on a link, a switch or an action button inside the row (AC-6)', () => {
+    it('emits nothing for keys on a link, a switch or an action button inside the row', () => {
       const row = rows()[0];
       const link = row.querySelector('.cell-link') as HTMLElement;
       const toggle = row.querySelector('button[role="switch"]') as HTMLElement;
@@ -117,7 +117,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
       expect(host.clicks).toEqual([]);
     });
 
-    it('emits nothing for clicks on a link or a switch inside the row (AC-6)', () => {
+    it('emits nothing for clicks on a link or a switch inside the row', () => {
       const row = rows()[0];
       const link = row.querySelector('.cell-link') as HTMLAnchorElement;
       link.addEventListener('click', (e) => e.preventDefault()); // jsdom: no navigation
@@ -138,7 +138,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
     });
   });
 
-  describe('without clickable (AC-8)', () => {
+  describe('without clickable', () => {
     beforeEach(() => {
       host.clickable = false;
       fixture.detectChanges();
@@ -168,7 +168,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
     });
   });
 
-  describe('caption (AC-7)', () => {
+  describe('caption', () => {
     it('renders the caption as the first child of the table and names the table', () => {
       host.caption = 'Umsätze Oktober 2026';
       fixture.detectChanges();
@@ -196,7 +196,7 @@ describe('TableComponent clickable rows and caption (3.16, BA-3)', () => {
 
 });
 
-describe('TableComponent tree mode with clickable (3.16, AC-6)', () => {
+describe('TableComponent tree mode with clickable (3.16)', () => {
   it('keeps the roving tab stop and emits rowClick once on Enter', async () => {
     await TestBed.configureTestingModule({ imports: [TableComponent] }).compileComponents();
     const fixture = TestBed.createComponent(TableComponent);
@@ -219,27 +219,27 @@ describe('TableComponent tree mode with clickable (3.16, AC-6)', () => {
   });
 });
 
-describe('TableComponent styles (3.16, BA-3)', () => {
+describe('TableComponent styles (3.16)', () => {
   const css = compile(resolve(__dirname, 'table.component.scss')).css;
 
-  it('shows the row ring in every variant, in forced colours as Highlight (AC-5)', () => {
-    expect(css).toMatch(/\n\.lc-table tbody tr:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: -2px;/);
+  it('shows the row ring in every variant, in forced colours as Highlight', () => {
+    expect(css).toMatch(/\n\.lc-table tbody tr:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/);
     expect(css).not.toMatch(/\.lc-table--striped tbody tr:focus-visible/);
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-table tbody tr:focus-visible \{\s*outline: 2px solid Highlight;/);
   });
 
   it('gives clickable rows the pointer and hover of hoverable ones', () => {
     expect(css).toMatch(/\.lc-table--hoverable tbody tr, \.lc-table--clickable tbody tr \{[^}]*cursor: pointer;/);
-    expect(css).toMatch(/\.lc-table--hoverable tbody tr:hover, \.lc-table--clickable tbody tr:hover \{\s*background-color: var\(--color-surface-hover\);/);
+    expect(css).toMatch(/\.lc-table--hoverable tbody tr:hover, \.lc-table--clickable tbody tr:hover \{\s*background-color: var\(--lc-hover\);/);
   });
 
   it('sets the caption 16/600/24, 12 px above the table, and hides it with the clip pattern', () => {
     const at = css.indexOf('\n.lc-table__caption {');
     const caption = css.slice(at, css.indexOf('}', at));
-    expect(caption).toContain('font-size: var(--typography-font-size-base)');
-    expect(caption).toContain('font-weight: var(--typography-font-weight-semibold)');
-    expect(caption).toContain('line-height: var(--typography-line-height-normal)');
-    expect(caption).toContain('padding: 0 0 var(--spacing-3)');
+    expect(caption).toContain('font-size: var(--lc-font-size-base)');
+    expect(caption).toContain('font-weight: var(--lc-font-weight-semibold)');
+    expect(caption).toContain('line-height: var(--lc-line-height-normal)');
+    expect(caption).toContain('padding: 0 0 var(--lc-space-3)');
     expect(caption).toContain('text-align: start');
     const hiddenAt = css.indexOf('\n.lc-table__caption--hidden {');
     expect(css.slice(hiddenAt, css.indexOf('}', hiddenAt))).toContain('clip: rect(0, 0, 0, 0)');

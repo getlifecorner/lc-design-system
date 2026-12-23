@@ -196,73 +196,39 @@ describe('InputComponent', () => {
     });
 
     it('should clear the input value when clear() is called', () => {
-      component.writeValue('test');
+      component.value.set('test');
       expect(component.value()).toBe('test');
       component.clear();
       expect(component.value()).toBe('');
     });
   });
 
-  describe('ControlValueAccessor', () => {
-    it('should write value', () => {
-      component.writeValue('test value');
-      expect(component.value()).toBe('test value');
-    });
-
-    it('should call onChange callback when value changes', () => {
-      const onChange = jest.fn();
-      component.registerOnChange(onChange);
-
+  describe('Value and disabled state (since 4.0: model and touch, no value accessor)', () => {
+    it('writes typed text into the value model and emits touch on blur', () => {
+      const onTouch = jest.fn();
+      component.touch.subscribe(onTouch);
       const input = fixture.nativeElement.querySelector('input');
       input.value = 'new value';
       input.dispatchEvent(new Event('input'));
-
-      expect(onChange).toHaveBeenCalledWith('new value');
-    });
-
-    it('should call onTouched callback on blur', () => {
-      const onTouched = jest.fn();
-      component.registerOnTouched(onTouched);
-
-      const input = fixture.nativeElement.querySelector('input');
+      expect(component.value()).toBe('new value');
       input.dispatchEvent(new FocusEvent('blur'));
-
-      expect(onTouched).toHaveBeenCalled();
+      expect(onTouch).toHaveBeenCalled();
     });
 
-    it('should set disabled state', () => {
-      component.setDisabledState(true);
+    it('shows a value that the model gets later', () => {
+      component.value.set('later');
       fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('input').value).toBe('later');
+    });
 
+    it('is disabled by its disabled input', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('input');
       expect(input.disabled).toBe(true);
-
-      component.setDisabledState(false);
+      fixture.componentRef.setInput('disabled', false);
       fixture.detectChanges();
-
       expect(input.disabled).toBe(false);
-    });
-
-    it('should work with reactive forms', () => {
-      const _control = new FormControl('initial value');
-
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        imports: [InputComponent, ReactiveFormsModule],
-      });
-
-      const testFixture = TestBed.createComponent(InputComponent);
-      const testComponent = testFixture.componentInstance;
-
-      // Simulate ngModel binding
-      testComponent.writeValue('initial value');
-      testFixture.detectChanges();
-
-      expect(testComponent.value()).toBe('initial value');
-
-      // Update value programmatically
-      testComponent.writeValue('updated value');
-      expect(testComponent.value()).toBe('updated value');
     });
   });
 
@@ -290,7 +256,7 @@ describe('InputComponent', () => {
     it('should display character count when showCharCount is true', () => {
       fixture.componentRef.setInput('maxLength', 100);
       fixture.componentRef.setInput('showCharCount', true);
-      component.writeValue('test');
+      component.value.set('test');
       fixture.detectChanges();
 
       const charCount = fixture.nativeElement.querySelector('.char-count');
@@ -322,7 +288,7 @@ describe('InputComponent', () => {
       fixture.detectChanges();
 
       const container = fixture.nativeElement.querySelector('.input-container');
-      // 3.13 (G-WL3): the container's error state is `input-invalid`; with the
+      // 3.13: the container's error state is `input-invalid`; with the
       // message's own class `input-error` it took the message rule's
       // `flex: 1` and grew (lg 44 → 49 px). See input.error-class.spec.ts.
       expect(container.classList.contains('input-invalid')).toBe(true);
@@ -413,11 +379,10 @@ describe('InputComponent value binding in a host', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 3.3: SI-2 (input purpose and keyboard hints), the character count announced
-// only near the limit, SI-8 (field border), SI-9 (requiredIndicator),
-// SI-10 (read-only values that wrap).
+// 3.3: input purpose and keyboard hints, the character count announced only
+// near the limit, the field border, requiredIndicator, read-only values that wrap.
 // ---------------------------------------------------------------------------
-describe('InputComponent 3.3 (sign-in gaps)', () => {
+describe('InputComponent 3.3 (input purpose and state)', () => {
   let fixture: ComponentFixture<InputComponent>;
   let component: InputComponent;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -431,7 +396,7 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
     fixture.detectChanges();
   });
 
-  describe('SI-2: autocomplete, name, autocapitalize, spellcheck, enterkeyhint', () => {
+  describe('input purpose: autocomplete, name, autocapitalize, spellcheck, enterkeyhint', () => {
     it('renders none of them by default (3.2 behaviour)', () => {
       for (const attr of ['autocomplete', 'name', 'autocapitalize', 'spellcheck', 'enterkeyhint']) {
         expect(field().hasAttribute(attr)).toBe(false);
@@ -476,16 +441,16 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
 
     it('a polite live region stays silent while the limit is far', () => {
       expect(live().getAttribute('aria-live')).toBe('polite');
-      component.writeValue('x'.repeat(71));
+      component.value.set('x'.repeat(71));
       fixture.detectChanges();
       expect(live().textContent?.trim()).toBe('');
     });
 
     it('announces the remaining characters near the limit (default: the last 10 %)', () => {
-      component.writeValue('x'.repeat(72));
+      component.value.set('x'.repeat(72));
       fixture.detectChanges();
       expect(live().textContent?.trim()).toBe('Characters remaining: 8');
-      component.writeValue('x'.repeat(80));
+      component.value.set('x'.repeat(80));
       fixture.detectChanges();
       expect(live().textContent?.trim()).toBe('Characters remaining: 0');
     });
@@ -493,7 +458,7 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
     it('takes a translated label and its own threshold', () => {
       fixture.componentRef.setInput('charCountRemainingLabel', 'Noch {remaining} Zeichen');
       fixture.componentRef.setInput('charCountAnnounceThreshold', 20);
-      component.writeValue('x'.repeat(60));
+      component.value.set('x'.repeat(60));
       fixture.detectChanges();
       expect(live().textContent?.trim()).toBe('Noch 20 Zeichen');
     });
@@ -521,7 +486,7 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
     });
   });
 
-  describe('SI-9: requiredIndicator', () => {
+  describe('requiredIndicator', () => {
     it('shows the asterisk for required fields by default', () => {
       fixture.componentRef.setInput('required', true);
       fixture.detectChanges();
@@ -538,12 +503,12 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
     });
   });
 
-  describe('SI-10: readonlyWrap', () => {
+  describe('readonlyWrap', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('readonly', true);
       fixture.componentRef.setInput('autocomplete', 'username');
       fixture.componentRef.setInput('name', 'username');
-      component.writeValue('johanna-friederike.brandt-oberhausen@example.com');
+      component.value.set('johanna-friederike.brandt-oberhausen@example.com');
     });
 
     it('keeps the native read-only input by default', () => {
@@ -591,11 +556,11 @@ describe('InputComponent 3.3 (sign-in gaps)', () => {
     });
   });
 
-  describe('SI-8: field border', () => {
-    it('draws the field boundary with --color-field-border (≥ 3:1)', () => {
+  describe('field border', () => {
+    it('draws the field boundary with --lc-field-line (≥ 3:1)', () => {
       const scss = readFileSync(resolve(__dirname, 'input.component.scss'), 'utf-8');
       const container = scss.match(/\.input-container \{([^}]*)/)?.[1] ?? '';
-      expect(container).toMatch(/border: 1px solid var\(--color-field-border/);
+      expect(container).toMatch(/border: 1px solid var\(--lc-field-line/);
     });
   });
 });

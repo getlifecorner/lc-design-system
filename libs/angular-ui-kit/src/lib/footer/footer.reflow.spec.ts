@@ -28,8 +28,8 @@ describe('lc-footer sections reflow (3.11.1, G-36)', () => {
 
   it('AC-9: where 10rem fits, the columns are as before (10rem minimum, equal shares, same gap)', () => {
     expect(sections).toContain('display: grid;');
-    expect(sections).toContain('gap: var(--lc-density-gap-xl, 2rem);');
-    expect(sections).toContain('margin-bottom: var(--lc-density-padding-xl, 2rem);');
+    expect(sections).toContain('gap: var(--lc-gap-xl);');
+    expect(sections).toContain('margin-bottom: var(--lc-card-padding-xl);');
   });
 
   it('AC-8: a word wider than its column breaks inside the word, in the sections only', () => {

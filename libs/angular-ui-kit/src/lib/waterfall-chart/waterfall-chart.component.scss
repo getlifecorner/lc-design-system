@@ -1,9 +1,9 @@
 :host { display: block; width: 100%; }
 .lc-waterfall-chart { overflow: visible; }
-.lc-waterfall-chart__axis { stroke: var(--color-border); stroke-width: 1; }
-.lc-waterfall-chart__grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 3 3; }
-.lc-waterfall-chart__grid-label { font-size: 0.625rem; fill: var(--color-text-tertiary); }
-.lc-waterfall-chart__connector { stroke: var(--color-border-strong); stroke-width: 1; stroke-dasharray: 2 2; }
+.lc-waterfall-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
+.lc-waterfall-chart__grid { stroke: var(--lc-hairline); stroke-width: 1; stroke-dasharray: 3 3; }
+.lc-waterfall-chart__grid-label { font-size: var(--lc-font-size-3xs); fill: var(--lc-ink-3); }
+.lc-waterfall-chart__connector { stroke: var(--lc-field-line); stroke-width: 1; stroke-dasharray: 2 2; }
 .lc-waterfall-chart__bar { transition: opacity 0.15s ease; &:hover { opacity: 0.8; } }
-.lc-waterfall-chart__value { font-size: 0.625rem; font-weight: 600; fill: var(--color-text-secondary); }
-.lc-waterfall-chart__label { font-size: 0.6875rem; fill: var(--color-text-secondary); }
+.lc-waterfall-chart__value { font-size: var(--lc-font-size-3xs); font-weight: 600; fill: var(--lc-ink-2); }
+.lc-waterfall-chart__label { font-size: var(--lc-font-size-2xs); fill: var(--lc-ink-2); }

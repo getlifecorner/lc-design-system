@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormField, form, min, required as requiredRule } from '@angular/forms/signals';
 import { RatingComponent, RatingSize } from './rating.component';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 
@@ -17,7 +18,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
       [allowHalf]="allowHalf()"
       [label]="label()"
       [showValue]="showValue()"
-      (ratingChange)="onRating($event)"
+      (valueChange)="onRating($event)"
     />
   `,
 })
@@ -305,5 +306,51 @@ describe('RatingComponent', () => {
       formFixture.detectChanges();
       for (const b of btns) expect(b.disabled).toBe(true);
     });
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [RatingComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<lc-rating label="Quality" [formField]="f.stars" />`,
+})
+class SignalRatingHostComponent {
+  readonly model = signal({ stars: 0 });
+  readonly f = form(this.model, (p) => {
+    requiredRule(p.stars, { message: 'Rate the quality' });
+    // 0 is "no stars"; `required` does not count a number as empty, so `min` does.
+    min(p.stars, 1, { message: 'Rate the quality' });
+  });
+}
+
+describe('RatingComponent: required and error (since 4.0)', () => {
+  it('with [formField] the group is aria-required and the error shows once the user has left it', async () => {
+    const fixture = TestBed.createComponent(SignalRatingHostComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const group = root.querySelector('.rating__stars') as HTMLElement;
+    expect(group.getAttribute('aria-required')).toBe('true');
+    expect(root.querySelector('.rating__required')?.getAttribute('aria-hidden')).toBe('true');
+    expect(group.getAttribute('aria-invalid')).toBeNull();
+
+    group.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(group.getAttribute('aria-invalid')).toBe('true');
+    expect(root.querySelector('.rating--error')).not.toBeNull();
+    const error = root.querySelector('lc-field-error');
+    expect(error?.textContent?.trim()).toBe('Rate the quality');
+    expect(group.getAttribute('aria-describedby')).toBe(error?.id);
+  });
+
+  it('a set rating clears the error and keeps the star state', async () => {
+    const fixture = TestBed.createComponent(SignalRatingHostComponent);
+    fixture.componentInstance.model.set({ stars: 3 });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('.rating__icon--filled').length).toBe(3);
+    expect(root.querySelector('.rating--error')).toBeNull();
+    expect(root.querySelector('lc-field-error')).toBeNull();
   });
 });

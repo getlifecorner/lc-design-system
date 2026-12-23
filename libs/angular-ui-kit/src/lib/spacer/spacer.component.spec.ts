@@ -105,9 +105,11 @@ describe('SpacerComponent', () => {
         const match = scss.match(rule);
         expect(match).toBeTruthy();
         const body = match?.[1] ?? '';
-        expect(body).toMatch(new RegExp(`width:\\s*var\\(--lc-density-gap-${size}`));
-        expect(body).toMatch(new RegExp(`height:\\s*var\\(--lc-density-gap-${size}`));
-        expect(body).toMatch(new RegExp(`flex:\\s*0 0 var\\(--lc-density-gap-${size}`));
+        // 4.0: md is the base token --lc-gap; the other sizes are --lc-gap-<size>.
+        const token = size === 'md' ? '--lc-gap' : `--lc-gap-${size}`;
+        expect(body).toMatch(new RegExp(`width:\\s*var\\(${token}\\)`));
+        expect(body).toMatch(new RegExp(`height:\\s*var\\(${token}\\)`));
+        expect(body).toMatch(new RegExp(`flex:\\s*0 0 var\\(${token}\\)`));
       },
     );
 

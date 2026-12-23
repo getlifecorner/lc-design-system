@@ -7,7 +7,7 @@ import { ListComponent, ListItem, ListLinkClickEvent } from './list.component';
 import { audit, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.16 (TD-4, request 022): `ListItem.href` renders the row as a real link;
+ * 3.16: `ListItem.href` renders the row as a real link;
  * `linkClick` hands plain clicks to the consumer's router.
  */
 const MOCK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0"/></svg>';
@@ -17,7 +17,7 @@ const accounts: ListItem[] = [
   { id: 'a2', label: 'Tagesgeld', subtitle: 'DKB', badge: 'nur für dich', href: '/finances/accounts/a2' },
 ];
 
-describe('ListComponent link rows (3.16, TD-4)', () => {
+describe('ListComponent link rows (3.16)', () => {
   let fixture: ComponentFixture<ListComponent>;
   let httpMock: HttpTestingController;
   let warn: jest.SpyInstance;
@@ -70,7 +70,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     return { event, preventedByKit };
   };
 
-  it('renders each href row as an <a href> inside a listitem, with the row contents inside the link (AC-19)', () => {
+  it('renders each href row as an <a href> inside a listitem, with the row contents inside the link', () => {
     const el = render(accounts);
     const [first, second] = links(el);
     expect(links(el)).toHaveLength(2);
@@ -87,7 +87,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     expect(second.querySelector('.lc-list__badge')?.textContent).toBe('nur für dich');
   });
 
-  it('emits linkClick for a plain click and never prevents the default (AC-20)', () => {
+  it('emits linkClick for a plain click and never prevents the default', () => {
     const el = render(accounts);
     const { events, items } = record();
     const { event, preventedByKit } = click(links(el)[0].querySelector('.lc-list__label') as Element);
@@ -111,7 +111,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     ['Shift', { shiftKey: true }],
     ['Alt', { altKey: true }],
     ['the middle button', { button: 1 }],
-  ])('does not emit linkClick for a click with %s, and leaves the default alone (AC-20)', (_label, init) => {
+  ])('does not emit linkClick for a click with %s, and leaves the default alone', (_label, init) => {
     const el = render(accounts);
     const { events } = record();
     const { preventedByKit } = click(links(el)[0], init);
@@ -129,13 +129,13 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     expect(items).toEqual([]);
   });
 
-  it('drops the action of an href row and warns in dev mode (AC-21)', () => {
+  it('drops the action of an href row and warns in dev mode', () => {
     const el = render([{ ...accounts[0], action: 'Entfernen' }]);
     expect(el.querySelector('a button, a lc-button, .lc-list__action-area')).toBeNull();
     expect(warn).toHaveBeenCalledWith('[lc-list] item "Girokonto" has href and action: the action is not rendered inside a link');
   });
 
-  it('renders a disabled href row as the plain disabled row: no link, not focusable (AC-21)', () => {
+  it('renders a disabled href row as the plain disabled row: no link, not focusable', () => {
     const el = render([{ ...accounts[0], disabled: true, action: 'Entfernen' }, accounts[1]]);
     expect(links(el)).toHaveLength(1);
     const row = el.querySelector('.lc-list__item--disabled') as HTMLElement;
@@ -155,7 +155,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     expect(row.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('has no axe violations with link rows, a disabled row and no nested control (AC-21)', async () => {
+  it('has no axe violations with link rows, a disabled row and no nested control', async () => {
     const el = render([...accounts, { id: 'a3', label: 'Depot', href: '/finances/accounts/a3', disabled: true }]);
     document.body.appendChild(el);
     try {
@@ -169,7 +169,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
     }
   });
 
-  it('keeps the 3.15 DOM of rows without href (AC-22)', () => {
+  it('keeps the 3.15 DOM of rows without href', () => {
     const el = render([{ id: 'p', label: 'Plain', action: 'Entfernen' }]);
     const row = el.querySelector('.lc-list__item') as HTMLElement;
     expect(row.tagName).toBe('DIV');
@@ -181,7 +181,7 @@ describe('ListComponent link rows (3.16, TD-4)', () => {
   });
 });
 
-describe('ListComponent link row styles (3.16, TD-4)', () => {
+describe('ListComponent link row styles (3.16)', () => {
   const css = compile(resolve(__dirname, 'list.component.scss')).css;
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
@@ -189,21 +189,21 @@ describe('ListComponent link row styles (3.16, TD-4)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
-  it('gives link rows the 44 px minimum, inherited colour and no underline (AC-19)', () => {
+  it('gives link rows the 44 px minimum, inherited colour and no underline', () => {
     const link = rule('.lc-list__item--link');
     // 4.0: a control's height, 36 px in a compact project and 44 px on touch (foundation.spec.ts).
-    expect(link).toContain('min-height: var(--lc-control-height, 2.75rem)');
+    expect(link).toContain('min-height: var(--lc-control-height)');
     expect(link).toContain('color: inherit');
     expect(link).toContain('text-decoration: none');
-    expect(rule('.lc-list__item--link:hover')).toContain('background-color: var(--color-surface-hover)');
-    expect(rule('.lc-list__item--link:active')).toContain('background-color: var(--color-surface-sunken)');
+    expect(rule('.lc-list__item--link:hover')).toContain('background-color: var(--lc-hover)');
+    expect(rule('.lc-list__item--link:active')).toContain('background-color: var(--lc-sunken)');
   });
 
   it('draws the row focus ring as a Highlight outline in forced colours', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-list__item:focus-visible \{\s*outline: 2px solid Highlight;/);
   });
 
-  it('gives card link rows the clickable card hover', () => {
-    expect(css).toMatch(/\.lc-list--card \.lc-list__item--link:hover:not\(\.lc-list__item--disabled\) \{[^}]*box-shadow: var\(--elevation-1\)/);
+  it('gives card link rows the hover fill of a flat card, no shadow', () => {
+    expect(css).toMatch(/\.lc-list--card \.lc-list__item--link:hover:not\(\.lc-list__item--disabled\) \{[^}]*background: var\(--lc-hover\)/);
   });
 });

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { TargetBarComponent } from './target-bar.component';
 
-const TONES = ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'];
+const TONES = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
 
 const euro = (locale: string) => {
   const format = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });

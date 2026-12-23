@@ -34,20 +34,20 @@ const QUOTAS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 720px;">
-      <h2 style="margin: 0; font-size: var(--font-size-lg); color: var(--color-text-primary);">Kontingente</h2>
+      <h2 style="margin: 0; font-size: var(--lc-font-size-lg); color: var(--lc-ink);">Kontingente</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 16px;">
         @for (quota of quotas; track quota.name; let i = $index) {
           <lc-card variant="outlined" [clickable]="true" [ariaLabel]="label(quota) + ', Beleg öffnen'" (cardClick)="open(i)">
             <div style="display: flex; align-items: center; gap: 12px;">
               <lc-progress-ring [value]="(quota.used / quota.of) * 100" size="sm" [showValue]="false" [ariaLabel]="quota.name" />
-              <p style="margin: 0; color: var(--color-text-primary);">{{ label(quota) }}</p>
+              <p style="margin: 0; color: var(--lc-ink);">{{ label(quota) }}</p>
             </div>
           </lc-card>
         }
       </div>
       @if (openIndex() !== null) {
-        <section aria-label="Beleg" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface);">
-          <p style="margin: 0; flex: 1 1 12rem; color: var(--color-text-primary);">Beleg zu {{ quotas[openIndex()!].name }}: {{ quotas[openIndex()!].used }} von {{ quotas[openIndex()!].of }} genutzt.</p>
+        <section aria-label="Beleg" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: var(--lc-surface);">
+          <p style="margin: 0; flex: 1 1 12rem; color: var(--lc-ink);">Beleg zu {{ quotas[openIndex()!].name }}: {{ quotas[openIndex()!].used }} von {{ quotas[openIndex()!].of }} genutzt.</p>
           <lc-button #closeButton variant="outline" (clicked)="close()">Beleg schließen</lc-button>
         </section>
       }
@@ -81,13 +81,13 @@ class CardQuotaFocusDemoComponent {
 /** The two states of the monthly snapshot card. */
 const SNAPSHOT_STATES = [
   {
-    title: 'Monatsstand Oktober 2026',
+    title: 'Projektstand Oktober 2026',
     subtitle: 'Fassung 1 · alle Prüfungen bestanden',
     body: 'Nach der Freigabe ist die Fassung schreibgeschützt.',
     action: 'Freigeben',
   },
   {
-    title: 'Monatsstand Oktober 2026 freigegeben',
+    title: 'Projektstand Oktober 2026 freigegeben',
     subtitle: 'Fassung 1 · schreibgeschützt',
     body: 'Änderungen brauchen eine neue Fassung.',
     action: 'Neue Fassung anlegen',
@@ -136,12 +136,12 @@ import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 
 @Component({
-  selector: 'app-monatsstand-card',
+  selector: 'app-projektstand-card',
   imports: [CardComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: \`
     <lc-card variant="outlined" [headingLevel]="2"
-             [title]="released() ? 'Monatsstand Oktober 2026 freigegeben' : 'Monatsstand Oktober 2026'">
+             [title]="released() ? 'Projektstand Oktober 2026 freigegeben' : 'Projektstand Oktober 2026'">
       ...
       <div card-footer>
         @if (released()) {
@@ -153,7 +153,7 @@ import { CardComponent } from '@lifecorner/angular-ui-kit/card';
     </lc-card>
   \`,
 })
-export class MonatsstandCard {
+export class ProjektstandCard {
   private readonly card = viewChild.required(CardComponent);
   private readonly injector = inject(Injector);
   protected readonly released = signal(false);
@@ -181,9 +181,8 @@ The Card component groups related content with visual hierarchy.
 Use it for content sections, dashboard widgets, and list items.
 
 **Key Features:**
-- 5 variants (elevated, outlined, flat; since 3.3: raised — the sign-in card with the long
-  auth shadow — and dashed — the muted "coming soon" tile, never clickable)
-- Since 3.3: \`borderRadius="xl"\` (24 px) — with \`outlined\` the content card on the "Weite" sky
+- 5 variants (elevated, outlined, flat; since 3.3: raised — the sign-in card, flat with a hairline — and dashed — the muted "coming soon" tile, never clickable)
+- Since 3.3: \`borderRadius="xl"\` — with \`outlined\` the content card on a tinted page
 - Since 3.3: \`headingLevel\` (2–6) for the built-in title
 - Configurable padding and border radius
 - Structured header: title + badge + right-side action slot
@@ -202,10 +201,10 @@ Use it for content sections, dashboard widgets, and list items.
 
 **Header Structure:**
 - \`title\` — Main heading
-- \`badge\` + \`badgeVariant\` — Count/label pill next to title  
+- \`badge\` + \`badgeTone\` — Count/label pill next to title  
 - \`[card-header-action]\` — Projected content on the right (buttons, links)
 - \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-size\`
-  (since 3.53, default \`.8125rem\`; \`var(--typography-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
+  (since 3.53, default \`.8125rem\`; \`var(--lc-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
         `,
       },
     },
@@ -215,7 +214,7 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'select',
       options: ['elevated', 'outlined', 'flat', 'raised', 'dashed'],
       description:
-        'Visual style of the card. Since 3.3: `raised` — plain surface, hairline, the long soft `--shadow-auth-card`, no accent line (the sign-in card); `dashed` — the muted "coming soon" tile (`--color-muted-tile`, dashed `--color-muted-tile-border`, secondary ink), never clickable: `clickable` and `selected` are ignored.',
+        'Visual style of the card. Since 3.3: `raised` — plain surface, hairline, no shadow, no accent line (the sign-in card); `dashed` — the muted "coming soon" tile (`--lc-sunken`, dashed `--lc-hairline`, secondary ink), never clickable: `clickable` and `selected` are ignored.',
       table: { defaultValue: { summary: 'elevated' } },
     },
     padding: {
@@ -227,7 +226,7 @@ Use it for content sections, dashboard widgets, and list items.
     borderRadius: {
       control: 'select',
       options: ['none', 'sm', 'md', 'lg', 'xl', 'full'],
-      description: 'Corner rounding. Since 3.3: `xl` = 24 px (the "Weite" content card, with `variant="outlined"`).',
+      description: 'Corner rounding. Since 3.3: `xl` is the card corner (the content card, with `variant="outlined"`).',
       table: { defaultValue: { summary: 'md' } },
     },
     headingLevel: {
@@ -243,9 +242,9 @@ Use it for content sections, dashboard widgets, and list items.
     },
     selected: { control: 'boolean', description: 'Highlight as selected (when clickable)' },
     badge: { description: 'Badge text/count shown next to the title' },
-    badgeVariant: {
+    badgeTone: {
       control: 'select',
-      options: ['default', 'primary', 'success', 'warning', 'error'],
+      options: ['neutral', 'primary', 'success', 'warning', 'danger'],
       description: 'Color variant of the badge',
     },
     icon: { description: 'Optional leading icon (Tabler name) shown as a tile before the title' },
@@ -324,18 +323,6 @@ Use it for content sections, dashboard widgets, and list items.
   },
 };
 
-/** A scoped accent (a subtree that re-points the scale and re-declares the derived tokens). */
-const STORY_ACCENT = [
-  '--color-primary-300: color-mix(in srgb, var(--color-accent-violet) 45%, white)',
-  '--color-primary-400: color-mix(in srgb, var(--color-accent-violet) 65%, white)',
-  '--color-primary-500: color-mix(in srgb, var(--color-accent-violet) 85%, white)',
-  '--color-primary-600: color-mix(in srgb, var(--color-accent-violet) 100%, white)',
-  '--color-primary-wash: color-mix(in srgb, var(--color-primary-400) 6%, transparent)',
-  '--color-brand-tile-subtle: color-mix(in srgb, var(--color-primary-500) 14%, transparent)',
-  '--gradient-brand-tile: linear-gradient(135deg, var(--color-primary-400), var(--color-primary-600))',
-  '--shadow-brand-glow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 18%, transparent)',
-].join('; ');
-
 export default meta;
 type Story = StoryObj<CardComponent>;
 
@@ -345,7 +332,7 @@ export const Default: Story = {
     props: args,
     template: `
       <lc-card [title]="title" [subtitle]="subtitle" [variant]="variant" [padding]="padding">
-        <p style="margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.5;">
+        <p style="margin: 0; color: var(--lc-ink-2); font-size: 14px; line-height: 1.5;">
           Your project is on track. 12 of 15 tasks completed this sprint.
           The team velocity has increased by 20% compared to last month.
         </p>
@@ -366,8 +353,8 @@ export const WithIcon: Story = {
     props: args,
     template: `
       <lc-card [title]="title" [subtitle]="subtitle" [icon]="icon" [iconVariant]="iconVariant"
-               [variant]="variant" [padding]="padding" [badge]="badge" [badgeVariant]="badgeVariant">
-        <p style="margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.5;">
+               [variant]="variant" [padding]="padding" [badge]="badge" [badgeTone]="badgeTone">
+        <p style="margin: 0; color: var(--lc-ink-2); font-size: 14px; line-height: 1.5;">
           A leading icon tile pairs with the title to give each card a clear, scannable identity.
         </p>
       </lc-card>`,
@@ -383,10 +370,10 @@ export const CompactIcon: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; max-width: 640px;">
         <lc-card variant="outlined" title="Default tile" subtitle="iconSize=&quot;md&quot;" icon="settings" iconVariant="subtle" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Standard leading tile.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Standard leading tile.</p>
         </lc-card>
         <lc-card variant="outlined" title="Compact tile" subtitle="iconSize=&quot;sm&quot;" icon="settings" iconVariant="subtle" iconSize="sm" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Smaller chip for dense layouts.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Smaller chip for dense layouts.</p>
         </lc-card>
       </div>`,
   }),
@@ -401,12 +388,12 @@ export const StatusBadgeSlot: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px; max-width: 640px;">
         <lc-card variant="outlined" title="Configuration" icon="adjustments" iconVariant="subtle" iconSize="sm" padding="md">
-          <lc-badge card-badge variant="success" [rounded]="true" [dot]="true">Complete</lc-badge>
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">All required fields are set.</p>
+          <lc-badge card-badge tone="success" [rounded]="true" [dot]="true">Complete</lc-badge>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">All required fields are set.</p>
         </lc-card>
         <lc-card variant="outlined" title="Data source" icon="database" iconVariant="subtle" iconSize="sm" padding="md">
-          <lc-badge card-badge variant="warning" [rounded]="true" [dot]="true">Out of date</lc-badge>
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Last synced a while ago.</p>
+          <lc-badge card-badge tone="warning" [rounded]="true" [dot]="true">Out of date</lc-badge>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Last synced a while ago.</p>
         </lc-card>
       </div>`,
   }),
@@ -423,21 +410,21 @@ export const Outlined: Story = {
             <lc-avatar name="Marlene Lindqvist" size="sm"></lc-avatar>
             <div>
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Marlene Lindqvist</p>
-              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Product Designer</p>
+              <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Product Designer</p>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 12px;">
             <lc-avatar name="Ben Ito" size="sm"></lc-avatar>
             <div>
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Ben Ito</p>
-              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Frontend Developer</p>
+              <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Frontend Developer</p>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 12px;">
             <lc-avatar name="Aylin Demir" size="sm"></lc-avatar>
             <div>
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Aylin Demir</p>
-              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">Backend Engineer</p>
+              <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Backend Engineer</p>
             </div>
           </div>
         </div>
@@ -450,19 +437,19 @@ export const Flat: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <lc-card [title]="title" [variant]="variant" [padding]="padding" style="background: var(--color-neutral-50);">
+      <lc-card [title]="title" [variant]="variant" [padding]="padding" style="background: var(--lc-sunken);">
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
           <div>
-            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--color-text-primary);">128</p>
-            <p style="margin: 4px 0 0; font-size: 12px; color: var(--color-text-secondary);">Active Users</p>
+            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--lc-ink);">128</p>
+            <p style="margin: 4px 0 0; font-size: 12px; color: var(--lc-ink-2);">Active Users</p>
           </div>
           <div>
-            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--color-text-primary);">94%</p>
-            <p style="margin: 4px 0 0; font-size: 12px; color: var(--color-text-secondary);">Uptime</p>
+            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--lc-ink);">94%</p>
+            <p style="margin: 4px 0 0; font-size: 12px; color: var(--lc-ink-2);">Uptime</p>
           </div>
           <div>
-            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--color-text-primary);">3.2s</p>
-            <p style="margin: 4px 0 0; font-size: 12px; color: var(--color-text-secondary);">Avg Response</p>
+            <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--lc-ink);">3.2s</p>
+            <p style="margin: 4px 0 0; font-size: 12px; color: var(--lc-ink-2);">Avg Response</p>
           </div>
         </div>
       </lc-card>`,
@@ -477,16 +464,16 @@ export const Clickable: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 16px; max-width: 600px;">
         <lc-card variant="outlined" [clickable]="true" title="Starter" padding="md">
-          <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">$9<span style="font-size: 14px; color: var(--color-text-secondary);">/mo</span></p>
-          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">5 projects, 1 user</p>
+          <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">$9<span style="font-size: 14px; color: var(--lc-ink-2);">/mo</span></p>
+          <p style="margin: 0; font-size: 13px; color: var(--lc-ink-2);">5 projects, 1 user</p>
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" [selected]="true" title="Pro" padding="md">
-          <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">$29<span style="font-size: 14px; color: var(--color-text-secondary);">/mo</span></p>
-          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">Unlimited projects</p>
+          <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">$29<span style="font-size: 14px; color: var(--lc-ink-2);">/mo</span></p>
+          <p style="margin: 0; font-size: 13px; color: var(--lc-ink-2);">Unlimited projects</p>
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" title="Enterprise" padding="md">
           <p style="margin: 0 0 8px; font-size: 24px; font-weight: 700;">Custom</p>
-          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">Dedicated support</p>
+          <p style="margin: 0; font-size: 13px; color: var(--lc-ink-2);">Dedicated support</p>
         </lc-card>
       </div>`,
   }),
@@ -497,16 +484,16 @@ export const PrimaryBadgeStates: Story = {
     docs: {
       description: {
         story:
-          '`badgeVariant="primary"` on an outlined, a selected and an elevated card. Since 3.22.4 the chip is the lc-badge primary pair (`--color-primary-subtle` / `--color-on-primary-subtle`) with a `--color-primary-500` border: the text reads 8.48:1 in light also on a selected card (was 3.12), and the border 3:1 against every card fill.',
+          '`badgeTone="primary"` on an outlined, a selected and an elevated card. Since 3.22.4 the chip is the lc-badge primary pair (`--lc-selected` / `--lc-on-selected`) with a `--lc-mark` border: the text reads at least 5.41:1 in both themes, also on a selected card, and the border 3:1 against every card fill.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-        <lc-card variant="outlined" title="Members" badge="1" badgeVariant="primary" padding="md"></lc-card>
-        <lc-card variant="outlined" [clickable]="true" [selected]="true" title="Projects" badge="2" badgeVariant="primary" padding="md"></lc-card>
-        <lc-card variant="elevated" title="Teams" badge="3" badgeVariant="primary" padding="md"></lc-card>
+        <lc-card variant="outlined" title="Members" badge="1" badgeTone="primary" padding="md"></lc-card>
+        <lc-card variant="outlined" [clickable]="true" [selected]="true" title="Projects" badge="2" badgeTone="primary" padding="md"></lc-card>
+        <lc-card variant="elevated" title="Teams" badge="3" badgeTone="primary" padding="md"></lc-card>
       </div>`,
   }),
 };
@@ -520,12 +507,12 @@ export const WithFooter: Story = {
       <lc-card variant="elevated" padding="md" style="max-width: 400px;">
         <div style="margin-bottom: 12px;">
           <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 600;">Subscription Renewal</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--color-text-secondary);">Your current plan expires on June 1, 2026</p>
+          <p style="margin: 0; font-size: 13px; color: var(--lc-ink-2);">Your current plan expires on June 1, 2026</p>
         </div>
-        <p style="margin: 0 0 16px; font-size: 14px; color: var(--color-text-secondary); line-height: 1.5;">
+        <p style="margin: 0 0 16px; font-size: 14px; color: var(--lc-ink-2); line-height: 1.5;">
           Renew now to keep access to all premium features including advanced analytics, priority support, and unlimited exports.
         </p>
-        <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--color-border);">
+        <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--lc-hairline);">
           <lc-button variant="ghost" size="sm">Remind Later</lc-button>
           <lc-button variant="primary" size="sm">Renew Now</lc-button>
         </div>
@@ -541,7 +528,7 @@ export const FooterSlot: Story = {
   render: () => ({
     template: `
       <lc-card variant="elevated" title="Component" subtitle="Overview" icon="package" iconVariant="subtle" iconSize="sm" padding="md" style="max-width: 400px;">
-        <lc-badge card-badge variant="primary" [rounded]="true" [dot]="true">Ready</lc-badge>
+        <lc-badge card-badge tone="primary" [rounded]="true" [dot]="true">Ready</lc-badge>
         <lc-description-list
           [items]="[
             { term: 'Type', value: 'Container' },
@@ -564,13 +551,13 @@ export const Variants: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px;">
         <lc-card variant="elevated" title="Elevated" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Box shadow for depth</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Hairline border, the same flat surface</p>
         </lc-card>
         <lc-card variant="outlined" title="Outlined" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Border only, no shadow</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Border only, no shadow</p>
         </lc-card>
         <lc-card variant="flat" title="Flat" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">No shadow or border</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">No shadow or border</p>
         </lc-card>
       </div>`,
   }),
@@ -590,14 +577,14 @@ export const WithBadge: Story = {
               <lc-avatar name="Clara Bennett" size="sm"></lc-avatar>
               <div style="flex: 1;">
                 <p style="margin: 0; font-weight: 500; font-size: 14px;">Clara Bennett</p>
-                <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">clara.bennett@example.com</p>
+                <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">clara.bennett@example.com</p>
               </div>
-              <lc-chip variant="success" size="sm">owner</lc-chip>
+              <lc-chip tone="success" size="sm">owner</lc-chip>
             </div>
           </div>
         </lc-card>
-        <lc-card variant="outlined" title="Notifications" badge="12" badgeVariant="error" subtitle="Unread alerts and updates." padding="lg">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">You have 12 unread notifications.</p>
+        <lc-card variant="outlined" title="Notifications" badge="12" badgeTone="danger" subtitle="Unread alerts and updates." padding="lg">
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">You have 12 unread notifications.</p>
         </lc-card>
       </div>`,
   }),
@@ -616,7 +603,7 @@ export const WithHeaderAction: Story = {
           <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 0;">
             <div>
               <p style="margin: 0; font-weight: 600; font-size: 15px;">Sample Project</p>
-              <p style="margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary);">Roof garden project</p>
+              <p style="margin: 2px 0 0; font-size: 13px; color: var(--lc-ink-2);">Roof garden project</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
               <lc-button variant="ghost" size="xs"><lc-icon slot="icon-before" name="pencil" size="xs" [decorative]="true" />Edit</lc-button>
@@ -636,27 +623,27 @@ export const SectionCards: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 20px; max-width: 900px;">
-        <lc-card variant="outlined" title="Members" badge="1" badgeVariant="primary" subtitle="People with access to this organization." padding="lg">
+        <lc-card variant="outlined" title="Members" badge="1" badgeTone="primary" subtitle="People with access to this organization." padding="lg">
           <lc-button card-header-action variant="ghost" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />Invite</lc-button>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
             <lc-avatar name="Clara Bennett" size="sm"></lc-avatar>
             <div style="flex: 1;">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Clara Bennett</p>
-              <p style="margin: 0; font-size: 12px; color: var(--color-text-secondary);">clara.bennett@example.com</p>
+              <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">clara.bennett@example.com</p>
             </div>
-            <lc-chip variant="success" size="sm">owner</lc-chip>
+            <lc-chip tone="success" size="sm">owner</lc-chip>
           </div>
         </lc-card>
-        <lc-card variant="outlined" title="Projects" badge="2" badgeVariant="primary" subtitle="Each project has its own project folder." padding="lg">
+        <lc-card variant="outlined" title="Projects" badge="2" badgeTone="primary" subtitle="Each project has its own project folder." padding="lg">
           <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />New project</lc-button>
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="padding: 10px 0; border-bottom: 1px solid var(--color-border);">
+            <div style="padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Sample Project</p>
-              <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary);">Roof garden project</p>
+              <p style="margin: 2px 0 0; font-size: 12px; color: var(--lc-ink-2);">Roof garden project</p>
             </div>
             <div style="padding: 10px 0;">
               <p style="margin: 0; font-weight: 500; font-size: 14px;">Design System</p>
-              <p style="margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary);">UI component library</p>
+              <p style="margin: 2px 0 0; font-size: 12px; color: var(--lc-ink-2);">UI component library</p>
             </div>
           </div>
         </lc-card>
@@ -666,9 +653,9 @@ export const SectionCards: Story = {
 
 // ── 3.3 ────────────────────────────────────────────────────────────────────
 
-/** The content card on the "Weite" sky: outlined, hairline, radius 24, no shadow. */
-export const WeiteContentCard: Story = {
-  name: 'Weite content card (since 3.3)',
+/** A content card on a tinted page: outlined, hairline, the card corner, no shadow. */
+export const ContentCard: Story = {
+  name: 'Content card (since 3.3)',
   args: { title: 'Mitglieder', headingLevel: 2, variant: 'outlined', borderRadius: 'xl', padding: 'lg' },
   render: (args) => ({
     props: args,
@@ -682,7 +669,7 @@ export const WeiteContentCard: Story = {
   }),
 };
 
-/** The sign-in card: plain surface, hairline and the long, soft auth shadow. */
+/** The sign-in card: plain surface and hairline, no shadow. */
 export const RaisedAuthCard: Story = {
   name: 'Raised – sign-in card (since 3.3)',
   render: () => ({
@@ -740,18 +727,18 @@ export const LinkCards: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-4);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--lc-space-4);">
         <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Service management" subtitle="Farnholm service catalogue" href="#/sources/catalogue">
-          <lc-badge variant="success" size="sm" [dot]="true">Loaded</lc-badge>
-          <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 09:14' }]" style="margin-top: var(--spacing-3);" />
+          <lc-badge tone="success" size="sm" [dot]="true">Loaded</lc-badge>
+          <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 09:14' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Actuals" subtitle="Actuals from the ledger" href="#/sources/actuals">
-          <lc-badge variant="success" size="sm" [dot]="true">Loaded</lc-badge>
-          <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 08:52' }]" style="margin-top: var(--spacing-3);" />
+          <lc-badge tone="success" size="sm" [dot]="true">Loaded</lc-badge>
+          <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 08:52' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Cost centres" subtitle="Allocation keys from cost accounting" href="#/sources/allocation-keys">
-          <lc-badge variant="primary" size="sm" [dot]="true">Running</lc-badge>
-          <lc-description-list [items]="[{ term: 'Last loaded', value: '01/11/2026, 18:30' }]" style="margin-top: var(--spacing-3);" />
+          <lc-badge tone="primary" size="sm" [dot]="true">Running</lc-badge>
+          <lc-description-list [items]="[{ term: 'Last loaded', value: '01/11/2026, 18:30' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
       </div>`,
   }),
@@ -771,23 +758,23 @@ export const LinkCardsGerman: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-4);">
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--lc-space-4);">
         <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Services" subtitle="Farnholm Servicekatalog" route="/daten/quellen/servicekatalog">
-          <lc-badge variant="success" size="sm" [dot]="true">Geladen</lc-badge>
-          <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--spacing-3);" />
+          <lc-badge tone="success" size="sm" [dot]="true">Geladen</lc-badge>
+          <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Ist-Werte" subtitle="Ist aus dem Hauptbuch"
                  [route]="['/daten/quellen', 'ist-werte']" [queryParams]="{ ansicht: 'laeufe' }">
-          <lc-badge variant="success" size="sm" [dot]="true">Geladen</lc-badge>
+          <lc-badge tone="success" size="sm" [dot]="true">Geladen</lc-badge>
           <lc-description-list
             [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }, { term: 'Abdeckung bis Oktober 2026', value: '99,4 %' }]"
-            style="margin-top: var(--spacing-3);"
+            style="margin-top: var(--lc-space-3);"
           />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Leistungsverrechnungsschlüssel" subtitle="Schlüssel aus der Kostenrechnung"
                  route="/daten/quellen/leistungsverrechnung">
-          <lc-badge variant="primary" size="sm" [dot]="true">Läuft</lc-badge>
-          <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--spacing-3);" />
+          <lc-badge tone="primary" size="sm" [dot]="true">Läuft</lc-badge>
+          <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
       </div>`,
   }),
@@ -800,7 +787,7 @@ export const LinkAndClickable: Story = {
     docs: {
       description: {
         story:
-          'Since 3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--color-primary-500`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. First row outlined, second row elevated and selected.',
+          'Since 3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--lc-mark`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. First row outlined, second row elevated and selected.',
       },
     },
   },
@@ -808,16 +795,16 @@ export const LinkAndClickable: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
         <lc-card variant="outlined" [clickable]="true" title="Clickable">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Opens the details.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
         <lc-card variant="outlined" href="#/parity" title="Link">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Opens the details.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
         <lc-card variant="elevated" [clickable]="true" [selected]="true" title="Clickable">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Opens the details.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
         <lc-card variant="elevated" [selected]="true" href="#/parity" title="Link">
-          <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">Opens the details.</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
       </div>`,
   }),
@@ -839,7 +826,7 @@ export const EqualFooter: Story = {
   render: () => ({
     template: `
       <lc-card variant="outlined" borderRadius="xl" title="Maintenance contract" subtitle="Monthly since March 2024" footerLayout="equal">
-        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--lc-ink-2);">
           We found 14 monthly visits to the same roof garden. Is this a contract?
         </p>
         <div card-footer>
@@ -865,7 +852,7 @@ export const EqualFooterGerman: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         <lc-card variant="outlined" borderRadius="xl" title="Pflegevertrag" subtitle="Monatlich seit März 2024" footerLayout="equal">
-          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--lc-ink-2);">
             Wir haben 14 monatliche Termine für denselben Dachgarten gefunden. Ist das ein Vertrag?
           </p>
           <div card-footer>
@@ -874,8 +861,8 @@ export const EqualFooterGerman: Story = {
           </div>
         </lc-card>
         <div style="max-width: 480px;">
-          <lc-card variant="outlined" borderRadius="xl" title="Gewächshaus-Miete" subtitle="Monatlich seit Januar 2025" footerLayout="equal">
-            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
+          <lc-card variant="outlined" borderRadius="xl" title="Dachgarten Hof Nord" subtitle="Monatlich seit Januar 2025" footerLayout="equal">
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--lc-ink-2);">
               Zehn Rechnungen mit wechselnden Beträgen. Ist das ein Vertrag?
             </p>
             <div card-footer>
@@ -903,7 +890,7 @@ export const EqualFooterLinkCard: Story = {
     template: `
       <div lang="de">
         <lc-card variant="outlined" borderRadius="xl" title="Pflegevertrag" subtitle="Monatlich seit März 2024" href="#/vertraege/kandidat-1" footerLayout="equal">
-          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--lc-ink-2);">
             Wir haben 14 monatliche Termine für denselben Dachgarten gefunden. Ist das ein Vertrag?
           </p>
           <div card-footer>
@@ -919,7 +906,7 @@ export const EqualFooterLinkCard: Story = {
 const inlineFooterCard = (width: number, title: string, text: string, buttons: string, attrs = '') => `
         <div style="max-width: ${width}px;">
           <lc-card variant="outlined" borderRadius="xl" title="${title}" footerLayout="equal-inline" ${attrs}>
-            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);">${text}</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--lc-ink-2);">${text}</p>
             <div card-footer>${buttons}</div>
           </lc-card>
         </div>`;
@@ -954,7 +941,7 @@ export const EqualInlineFooterDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: „Stimmt“ / „Kein Vertrag“ stay on one line each in cards of 328, 400, 480 and 568 px. Both buttons are 48.5 px high.',
+          'Since 3.65: „Stimmt“ / „Kein Vertrag“ stay on one line each in cards of 328, 400, 480 and 568 px. Both buttons have the same height.',
       },
     },
   },
@@ -1060,12 +1047,12 @@ export const ClickableNamedByItsText: Story = {
     props: { rules: ruleSources },
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 640px;">
-        <lc-card variant="outlined" [clickable]="true" padding="md" title="Regeln" badge="3" badgeVariant="primary"
+        <lc-card variant="outlined" [clickable]="true" padding="md" title="Regeln" badge="3" badgeTone="primary"
                  ariaLabel="Regeln 3 aus Vorlage übernommen 1 im Modul gepflegt 2">
           <lc-description-list size="sm" [items]="rules" />
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" padding="md" title="Umlageschlüssel nach Kostenstellenverantwortung"
-                 badge="Entwurf" badgeVariant="warning" subtitle="Fassung 1"
+                 badge="Entwurf" badgeTone="warning" subtitle="Fassung 1"
                  ariaLabel="Umlageschlüssel nach Kostenstellenverantwortung Entwurf Fassung 1 4 Regeln Stand heute 06:00">
           <p style="margin: 0;">4 Regeln</p>
           <div card-footer><span>Stand heute 06:00</span></div>
@@ -1074,27 +1061,26 @@ export const ClickableNamedByItsText: Story = {
   }),
 };
 
-/** Since 3.44: the icon tiles follow a customer theme or a scoped accent. */
-export const ScopedAccentTiles: Story = {
-  name: 'Scoped Accent Tiles',
+/** Since 3.44: the icon tiles follow the project's brand, also on a band. */
+export const BandTiles: Story = {
+  name: 'Icon Tiles On A Band',
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          'Since 3.44: the `brand` tile (`--gradient-brand-tile`, `--shadow-brand-glow`) and the `subtle` tile (`--color-brand-tile-subtle`) are theme tokens derived from the `--color-primary-*` scale; by default they render as before (#84c7d4 → #1a6a79, rgba(32, 132, 151, .14)). Row 1: default. Row 2: inside a scoped accent, a wrapper that re-points `--color-primary-300…600` to the violet accent and re-declares the four derived tokens (as an area with its own accent does): both tiles turn violet. Re-pointing only the scale on a subtree is not enough: the derived tokens resolve where they are declared.',
+          'Since 3.44: the `brand` tile (`--lc-fill`) and the `subtle` tile (`--lc-selected`) are theme tokens derived from `--lc-brand`. Row 1: the page. Row 2: inside a band (`.lc-band`), where the cards return to the page theme and the tiles keep their own colours.',
       },
     },
   },
   render: () => ({
-    props: { accent: STORY_ACCENT },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 640px;">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
           <lc-card variant="outlined" title="Kostenstellen" subtitle="Arbeitsbereich" icon="building-bank"><p style="margin: 0;">12 offen</p></lc-card>
           <lc-card variant="outlined" title="Kostenstellen" subtitle="Arbeitsbereich" icon="building-bank" iconVariant="subtle"><p style="margin: 0;">12 offen</p></lc-card>
         </div>
-        <div [attr.style]="accent + '; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;'">
+        <div class="lc-band" style="padding: 16px; border-radius: var(--lc-radius-card); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
           <lc-card variant="outlined" title="Pflanzen" subtitle="Einstellungen" icon="building-bank"><p style="margin: 0;">4 geändert</p></lc-card>
           <lc-card variant="outlined" title="Pflanzen" subtitle="Einstellungen" icon="building-bank" iconVariant="subtle"><p style="margin: 0;">4 geändert</p></lc-card>
         </div>
@@ -1110,14 +1096,14 @@ export const DividerHookAndNoBody: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-card-divider-color` colours every card rule: the built-in head, a projected `[card-header]` and the `[card-footer]` (default `--color-divider`). Since 4.0 the built-in head has no rule by default; the hook draws one. Left: the hook set to `--color-border-strong` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
+          'Since 3.44: `--lc-card-divider-color` colours every card rule: the built-in head, a projected `[card-header]` and the `[card-footer]` (default `--lc-divider`). Since 4.0 the built-in head has no rule by default; the hook draws one. Left: the hook set to `--lc-field-line` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 640px; align-items: start;">
-        <div style="--lc-card-divider-color: var(--color-border-strong); display: flex; flex-direction: column; gap: 16px;">
+        <div style="--lc-card-divider-color: var(--lc-field-line); display: flex; flex-direction: column; gap: 16px;">
           <lc-card variant="outlined" title="Kostenstellen" subtitle="Stand 17. November">
             <p style="margin: 0;">12 offen</p>
             <div card-footer><span>Zuletzt geändert heute</span></div>
@@ -1186,15 +1172,15 @@ export const ClickableHeading: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;">
         <lc-card variant="outlined" [clickable]="true" clickTarget="heading" [truncateTitle]="true"
                  title="Rechnungsübersicht Januar bis Dezember" subtitle="Stand 17. November" icon="file-text" iconSize="sm"
-                 badge="Neu" badgeVariant="primary" (cardClick)="clicks = clicks + 1">
+                 badge="Neu" badgeTone="primary" (cardClick)="clicks = clicks + 1">
           <p style="margin: 0;">48 Rechnungen, 3 offen</p>
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" [truncateTitle]="true"
                  title="Rechnungsübersicht Januar bis Dezember" subtitle="Stand 17. November" icon="file-text" iconSize="sm"
-                 badge="Neu" badgeVariant="primary" (cardClick)="clicks = clicks + 1">
+                 badge="Neu" badgeTone="primary" (cardClick)="clicks = clicks + 1">
           <p style="margin: 0;">48 Rechnungen, 3 offen</p>
         </lc-card>
-        <p role="status" style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">Aktiviert: {{ clicks }}</p>
+        <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Aktiviert: {{ clicks }}</p>
       </div>`,
   }),
 };
@@ -1239,7 +1225,7 @@ export const SubtitleSizeHook: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--typography-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
+          'Since 3.53: `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--lc-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
       },
     },
   },
@@ -1249,7 +1235,7 @@ export const SubtitleSizeHook: Story = {
         <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 13 px">
           <p style="margin: 0;">12 Vorhaben</p>
         </lc-card>
-        <div style="--lc-card-subtitle-size: var(--typography-font-size-xs);">
+        <div style="--lc-card-subtitle-size: var(--lc-font-size-xs);">
           <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 12 px">
             <p style="margin: 0;">12 Vorhaben</p>
           </lc-card>
@@ -1271,7 +1257,7 @@ export const FocusTitleAfterAction: Story = {
     docs: {
       description: {
         story:
-          'Since 3.54: „Freigeben“ replaces the card\'s content („Monatsstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--color-primary-500` ring (offset 2 px, radius `--border-radius-sm`; 4.37:1 light, 9.13:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
+          'Since 3.54: „Freigeben“ replaces the card\'s content („Projektstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--lc-mark` ring (offset 2 px, radius `--lc-radius-badge`; 6.30:1 light, 6.87:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },
@@ -1291,7 +1277,7 @@ export const FocusTitleAfterAction: Story = {
     await waitFor(() => {
       const active = canvasElement.ownerDocument.activeElement;
       expect(active?.tagName).toBe('H2');
-      expect(active?.textContent?.trim()).toBe('Monatsstand Oktober 2026 freigegeben');
+      expect(active?.textContent?.trim()).toBe('Projektstand Oktober 2026 freigegeben');
     });
   },
 };
@@ -1391,7 +1377,7 @@ const densityArgType = {
   control: 'inline-radio',
   options: ['compact', 'cosy', 'comfortable'],
   description:
-    "`data-density` on the wrapper: gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
+    "`data-lc-density` on the wrapper: gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
   table: { defaultValue: { summary: "'comfortable'" } },
 } as const;
 
@@ -1402,7 +1388,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 24px;">
     <lc-container size="sm">
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
-        <lc-page-header size="title" [level]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
+        <lc-page-header size="default" [level]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
         <lc-typography variant="body1">${sentText}</lc-typography>
         <div style="margin-top: 24px; --lc-btn-overflow-wrap: anywhere; hyphens: auto;">
           <lc-button variant="primary" size="lg" fullWidth="mobile">${action}</lc-button>
@@ -1411,7 +1397,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
     </lc-container>
     <lc-container size="sm">
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
-        <lc-page-header size="title" [level]="2" [noPaddingX]="true" paddingTop="none" title="${closed}" />
+        <lc-page-header size="default" [level]="2" [noPaddingX]="true" paddingTop="none" title="${closed}" />
         <lc-typography variant="body1">${closedText}</lc-typography>
       </lc-card>
     </lc-container>
@@ -1440,7 +1426,7 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
+      <div [attr.data-lc-story-text]="textSize" [attr.data-lc-density]="density" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
         ${pageCards('de', 1, 'Nachricht gesendet', 'Wir haben deine Nachricht bekommen und melden uns so bald wie möglich.', 'Zur Startseite', 'Frühzugang geschlossen', 'Der Frühzugang nimmt gerade keine neuen Anmeldungen an.')}
         ${pageCards('en', 2, 'Message sent', 'We have received your message and will answer as soon as we can.', 'Back to the start page', 'Early access is closed', 'Early access takes no new sign-ups right now.')}
       </div>
@@ -1470,16 +1456,16 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          'Since 3.60.1: `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
+          'Since 3.60.1: `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-lc-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
       },
     },
   },
   render: (args) => ({
     props: { ...args, densities: DENSITY_PADDINGS },
     template: `
-      <div lang="en" [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 32px; overflow-wrap: break-word;">
+      <div lang="en" [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 32px; overflow-wrap: break-word;">
         @for (block of densities; track block.density) {
-          <div [attr.data-density]="block.density">
+          <div [attr.data-lc-density]="block.density">
             <lc-container size="sm">
               <div style="display: flex; flex-direction: column; gap: 12px;">
                 @for (card of block.cards; track card.padding) {
@@ -1500,10 +1486,10 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
 const longTitleCards = (lang: 'de' | 'en', link: string, linkText: string, rules: string, rulesText: string) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
     <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="${link}" href="#/sources/catalogue">
-      <p style="margin: 0; font-size: var(--font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--color-text-secondary);">${linkText}</p>
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--lc-ink-2);">${linkText}</p>
     </lc-card>
     <lc-card variant="outlined" [headingLevel]="2" icon="file-text" iconSize="sm" title="${rules}" [collapsible]="true">
-      <p style="margin: 0; font-size: var(--font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--color-text-secondary);">${rulesText}</p>
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); hyphens: auto; overflow-wrap: break-word; color: var(--lc-ink-2);">${rulesText}</p>
     </lc-card>
   </div>`;
 
@@ -1529,7 +1515,7 @@ export const TitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
         ${longTitleCards('de', 'Leistungsverrechnung', 'Schlüssel und Mengen aus der Leistungsverrechnung.', 'Direkte Zuordnung', 'Kosten gehen ohne Schlüssel an eine Kostenstelle.')}
         ${longTitleCards('en', 'Service management', 'Keys and quantities from service management.', 'Direct allocation', 'Costs go to one cost centre without a key.')}
       </div>
@@ -1546,18 +1532,18 @@ const fullHeadCards = (
 ) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
     <lc-card variant="outlined" [headingLevel]="2" icon="database" iconSize="sm" iconVariant="subtle" title="${source.title}" subtitle="${source.subtitle}">
-      <lc-badge card-badge variant="warning" [rounded]="true" [dot]="true">${source.badge}</lc-badge>
-      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${source.text}</p>
+      <lc-badge card-badge tone="warning" [rounded]="true" [dot]="true">${source.badge}</lc-badge>
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${source.text}</p>
     </lc-card>
     <lc-card variant="outlined" [headingLevel]="2" title="${members.title}" badge="12" subtitle="${members.subtitle}">
       <lc-button card-header-action variant="primary" size="sm"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />${members.action}</lc-button>
-      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${members.text}</p>
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${members.text}</p>
     </lc-card>
     <lc-card variant="outlined" [headingLevel]="2" icon="file-text" iconSize="sm" title="${centres.title}" subtitle="${centres.subtitle}" [collapsible]="true">
       <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="${centres.action}">
         <lc-icon name="plus" size="sm" [decorative]="true" />
       </lc-button>
-      <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary);">${centres.text}</p>
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${centres.text}</p>
     </lc-card>
   </div>`;
 
@@ -1583,7 +1569,7 @@ export const HeadsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize 
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
         ${fullHeadCards(
           'de',
           { title: 'Datenquelle', badge: 'Veraltet', subtitle: 'Zuletzt vor 3 Tagen abgeglichen', text: 'Die Zahlen können abweichen.' },

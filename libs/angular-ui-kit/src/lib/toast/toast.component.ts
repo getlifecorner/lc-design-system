@@ -14,16 +14,16 @@ import {
   ICON_INFORMATION_CIRCLE,
   ICON_X_MARK,
 } from '@lifecorner/angular-ui-kit/icons';
-import type { Toast, ToastVariant } from './toast.service';
+import type { Toast, ToastTone } from './toast.service';
 
 /**
  * Toast component for displaying ephemeral notification messages.
  *
  * Features:
- * - Semantic variants (success, warning, error, info)
+ * - `toast.tone` says what it means (success, warning, danger, info)
  * - Auto-dismiss with configurable duration
  * - Manual dismiss with close button
- * - Icon display per variant
+ * - An icon per tone
  * - Stacked toast positioning via ToastService + `<lc-toast-outlet />`
  * - Animated enter/exit transitions
  *
@@ -43,7 +43,7 @@ import type { Toast, ToastVariant } from './toast.service';
   ],
   templateUrl: './toast.component.html',
   styleUrls: ['./toast.component.scss'],
-  encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
+  encapsulation: ViewEncapsulation.None, // Required for dynamic tone class styling
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
@@ -79,7 +79,7 @@ export class ToastComponent {
    */
   protected hostClasses = computed(() => {
     const toast = this.toast();
-    return `lc-toast lc-toast--${toast.variant}`;
+    return `lc-toast lc-toast--${toast.tone}`;
   });
 
   /**
@@ -94,8 +94,8 @@ export class ToastComponent {
    */
   protected ariaRole = computed(() => {
     if (!this.announce()) return null;
-    const variant = this.toast().variant;
-    return variant === 'error' || variant === 'warning' ? 'alert' : 'status';
+    const tone = this.toast().tone;
+    return tone === 'danger' || tone === 'warning' ? 'alert' : 'status';
   });
 
   /**
@@ -103,21 +103,21 @@ export class ToastComponent {
    */
   protected ariaLive = computed(() => {
     if (!this.announce()) return null;
-    const variant = this.toast().variant;
-    return variant === 'error' || variant === 'warning' ? 'assertive' : 'polite';
+    const tone = this.toast().tone;
+    return tone === 'danger' || tone === 'warning' ? 'assertive' : 'polite';
   });
 
   /**
-   * Computed default icon based on variant
+   * The icon of the tone
    */
   protected defaultIcon = computed(() => {
-    const icons: Record<ToastVariant, string> = {
+    const icons: Record<ToastTone, string> = {
       success: 'check-circle',
-      error: 'x-circle',
       warning: 'exclamation-triangle',
+      danger: 'x-circle',
       info: 'information-circle',
     };
-    return icons[this.toast().variant];
+    return icons[this.toast().tone];
   });
 
   /**

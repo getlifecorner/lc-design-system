@@ -5,12 +5,13 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1rem;
-  border-radius: var(--border-radius-md);
-  background: var(--color-surface);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+  background: var(--lc-surface);
   transition: background-color 0.2s ease;
 
   &:hover {
-    background: var(--color-surface-hover);
+    background: var(--lc-hover);
   }
 
   // With icon layout
@@ -34,7 +35,7 @@
 }
 
 .lc-field-group__icon {
-  color: var(--color-primary);
+  color: var(--lc-mark);
   flex-shrink: 0;
   margin-top: 0.125rem;
 }
@@ -48,18 +49,18 @@
 }
 
 .lc-field-group__label {
-  font-size: 0.75rem;
+  font-size: var(--lc-font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   line-height: 1.2;
 }
 
 .lc-field-group__value {
-  font-size: 1rem;
+  font-size: var(--lc-font-size-base);
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   margin: 0;
   line-height: 1.4;
   word-break: break-word;
@@ -67,6 +68,6 @@
   // Handle empty state
   &:empty::after {
     content: '—';
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 }

@@ -1,4 +1,4 @@
-// lc-command-palette (3.45, usm-x row 34). ViewEncapsulation.None, as
+// lc-command-palette(3.45). ViewEncapsulation.None, as
 // lc-modal: every rule sits under `.lc-command-palette`. The dialog rules are
 // (0,3,0) or more, to beat lc-modal's (0,2,0) placement rules.
 // Hooks: --lc-command-palette-width (default 40rem) and
@@ -14,8 +14,8 @@
 .lc-command-palette .lc-command-palette__modal > .lc-modal.lc-modal--placement-top {
   width: min(var(--lc-command-palette-width, 40rem), calc(100% - 2rem));
   max-width: none;
-  max-height: min(var(--lc-command-palette-max-height, 32rem), calc(100vh - var(--_lc-modal-top) - var(--spacing-4, 1rem)));
-  max-height: min(var(--lc-command-palette-max-height, 32rem), calc(100dvh - var(--_lc-modal-top) - var(--spacing-4, 1rem)));
+  max-height: min(var(--lc-command-palette-max-height, 32rem), calc(100vh - var(--_lc-modal-top) - var(--lc-space-4)));
+  max-height: min(var(--lc-command-palette-max-height, 32rem), calc(100dvh - var(--_lc-modal-top) - var(--lc-space-4)));
 }
 
 // Below 640 px: a sheet from the top edge, full width, the bottom corners
@@ -31,7 +31,7 @@
     max-height: calc(100dvh - 3rem);
     padding-top: env(safe-area-inset-top, 0px);
     border-width: 0 0 1px;
-    border-radius: 0 0 var(--border-radius-xl, 1.5rem) var(--border-radius-xl, 1.5rem);
+    border-radius: 0 0 var(--lc-radius-card) var(--lc-radius-card);
     animation: lcCommandPaletteSheetIn 0.2s ease-out;
   }
 }
@@ -49,14 +49,14 @@
 
 .lc-command-palette .lc-command-palette__modal .lc-modal__header {
   justify-content: flex-start;
-  padding: var(--spacing-3);
+  padding: var(--lc-space-3);
 }
 
 .lc-command-palette__header {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
   min-width: 0;
 }
 
@@ -95,7 +95,7 @@
 .lc-command-palette__listbox {
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--lc-space-2) var(--lc-space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -108,14 +108,14 @@
 // ── Groups and options ─────────────────────────────────────────────────────
 // Headings: the lc-menu section recipe (12/600 capitals, secondary ink).
 .lc-command-palette__heading {
-  padding: var(--spacing-3) var(--spacing-3) var(--spacing-1);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-normal);
+  padding: var(--lc-space-3) var(--lc-space-3) var(--lc-space-1);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   overflow-wrap: break-word;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   cursor: default;
   // A group arriving above makes the old first heading taller at once. Under
   // reduced motion the global `transition-duration: 0.01ms` would animate
@@ -125,7 +125,7 @@
 }
 
 .lc-command-palette__group:first-child .lc-command-palette__heading {
-  padding-top: var(--spacing-1);
+  padding-top: var(--lc-space-1);
 }
 
 // Options: the lc-select option look. Hover fills only; the keyboard cursor
@@ -133,27 +133,27 @@
 .lc-command-palette__option {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--lc-space-3);
   box-sizing: border-box;
   min-height: 2.75rem;
-  padding: var(--spacing-2) var(--spacing-3);
-  border-radius: var(--border-radius-md);
-  color: var(--color-text-primary);
+  padding: var(--lc-space-2) var(--lc-space-3);
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-ink);
   cursor: pointer;
   user-select: none;
 
   &:hover:not(.lc-command-palette__option--disabled) {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &.lc-command-palette__option--active {
-    background-color: var(--color-surface-hover);
-    outline: 2px solid var(--color-primary-500);
+    background-color: var(--lc-hover);
+    outline: 2px solid var(--lc-focus);
     outline-offset: -2px;
   }
 
   &.lc-command-palette__option--disabled {
-    color: var(--color-text-disabled);
+    color: var(--lc-ink-off);
     cursor: not-allowed;
   }
 }
@@ -173,15 +173,15 @@
 }
 
 .lc-command-palette__label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-medium);
   line-height: 1.25rem;
 }
 
 .lc-command-palette__description {
-  font-size: var(--font-size-xs);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 // The hint keeps its width up to a third of the row, then ellipsises; a
@@ -190,11 +190,11 @@
   flex: 0 0 auto;
   max-width: 33%;
   overflow: hidden;
-  font-size: var(--font-size-xs);
+  font-size: var(--lc-font-size-xs);
   line-height: 1rem;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 
   &.lc-command-palette__hint--reason {
     white-space: normal;
@@ -210,20 +210,20 @@
   box-sizing: border-box;
   min-width: 1.25rem;
   height: 1.25rem;
-  padding: 0 var(--spacing-1-5);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-surface-2);
+  padding: 0 var(--lc-space-1-5);
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-badge);
+  background-color: var(--lc-field);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--lc-font-size-xs);
   line-height: 1.125rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 .lc-command-palette__option mark {
   padding: 0 1px;
-  border-radius: 2px;
-  background-color: var(--color-warning-subtle);
+  border-radius: var(--lc-radius-mark);
+  background-color: var(--lc-tone-warning-soft);
   color: inherit;
 }
 
@@ -231,26 +231,26 @@
 .lc-command-palette__message {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--lc-space-3);
   box-sizing: border-box;
   min-height: 2.75rem;
-  padding: var(--spacing-2) var(--spacing-3);
-  font-size: var(--font-size-sm);
+  padding: var(--lc-space-2) var(--lc-space-3);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 
   &.lc-command-palette__message--error {
-    color: var(--color-text-error);
+    color: var(--lc-tone-danger);
   }
 }
 
 .lc-command-palette__empty {
-  margin: var(--spacing-2) var(--spacing-3);
-  padding: var(--spacing-6) var(--spacing-3);
-  font-size: var(--font-size-sm);
+  margin: var(--lc-space-2) var(--lc-space-3);
+  padding: var(--lc-space-6) var(--lc-space-3);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
   text-align: center;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 }
 
 // The polite status: visually hidden, out of the flow.
@@ -284,7 +284,7 @@
   }
 }
 
-// 3.48 (request 068, usm-x row 48): a count at the line's end. The badge never
+// 3.48(request 068): a count at the line's end. The badge never
 // shrinks or wraps (the hint ellipsises first); inline-flex, so the host is the
 // badge box, not a line box. In a disabled row its text takes the disabled ink.
 .lc-command-palette__badge {
@@ -294,5 +294,5 @@
 }
 
 .lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge {
-  --_lc-badge-fg: var(--color-text-disabled);
+  --_lc-badge-fg: var(--lc-ink-off);
 }

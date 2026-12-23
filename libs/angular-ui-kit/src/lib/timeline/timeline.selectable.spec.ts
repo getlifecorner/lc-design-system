@@ -43,7 +43,7 @@ class Host {
   readonly clicks: TimelineItemClickEvent[] = [];
 }
 
-/** Request 065 (usm-x row 36): selectable items and untitled entries (AC-19 … AC-21). */
+/** Selectable items and untitled entries. */
 describe('lc-timeline selectable items (3.45)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
@@ -65,7 +65,7 @@ describe('lc-timeline selectable items (3.45)', () => {
 
   afterEach(() => fixture.destroy());
 
-  describe('AC-19: untitled entries', () => {
+  describe('untitled entries', () => {
     it('renders no title element for title ""', () => {
       host.selectable.set(false);
       fixture.detectChanges();
@@ -90,7 +90,7 @@ describe('lc-timeline selectable items (3.45)', () => {
     });
   });
 
-  describe('AC-20: selection and keys', () => {
+  describe('selection and keys', () => {
     it('has one tab stop, the first item until one is selected', () => {
       expect(buttons().map((b) => b.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
       host.selectedId.set('b');
@@ -135,7 +135,7 @@ describe('lc-timeline selectable items (3.45)', () => {
       expect(document.activeElement).toBe(buttons()[1]);
     });
 
-    it('scrolls the focused item into view, nearest on both axes (review r3 M6)', () => {
+    it('scrolls the focused item into view, nearest on both axes', () => {
       // Chromium's focus() left a partly visible button 60 px past the
       // horizontal scroller's edge. jsdom has no scrollIntoView: spy on it.
       const targets: Element[] = [];
@@ -174,7 +174,7 @@ describe('lc-timeline selectable items (3.45)', () => {
     });
   });
 
-  describe('AC-21: defaults render as before', () => {
+  describe('defaults render as before', () => {
     it('adds no button, id, class or attribute when not selectable', () => {
       host.selectable.set(false);
       host.headingLevel.set(undefined);
@@ -191,22 +191,21 @@ describe('lc-timeline selectable items (3.45)', () => {
   });
 });
 
-describe('lc-timeline tone markers (3.45, review r1 S3, WCAG 1.4.11)', () => {
-  // The `-default` fills had 2.72 (success) / 2.26 (warning) on the page in
-  // light; the text inks have 5.30 / 6.03 (4.55 / 5.18 on the selected fill).
+describe('lc-timeline tone markers (3.45)', () => {
   const css = compile(resolve(__dirname, 'timeline.component.scss')).css.replace(/\s+/g, ' ');
 
   it.each([
-    ['success', 'var(--color-text-success)'],
-    ['warning', 'var(--color-text-warning)'],
-  ])('%s marker ring, dot and icon use %s', (tone, ink) => {
-    expect(css).toContain(`.timeline__marker--${tone} { border: 2px solid ${ink}; }`);
-    expect(css).toContain(`.timeline__marker--${tone} .timeline__dot { background-color: ${ink}; }`);
-    expect(css).toContain(`.timeline__marker--${tone} .timeline__icon { color: ${ink}; }`);
+    ['success', 'var(--lc-tone-success)'],
+    ['warning', 'var(--lc-tone-warning)'],
+  ])('%s: the marker sets the tone, and its ring, dot and icon read it', (tone, ink) => {
+    expect(css).toContain(`.timeline__marker--${tone} { --_tone: ${ink}; `);
+    expect(css).toContain('.timeline__marker { border: 2px solid var(--_tone); }');
+    expect(css).toContain('.timeline__dot { background-color: var(--_tone); }');
+    expect(css).toContain('.timeline__icon { color: var(--_tone); }');
   });
 });
 
-describe('lc-timeline selectable list padding (3.45, review r2 M5, WCAG 1.4.11)', () => {
+describe('lc-timeline selectable list padding (3.45)', () => {
   // The item box (button::before) sits 4 px out at the block sides and 8 px
   // (vertical) / 4 px (horizontal) at the inline sides. The horizontal <ol>
   // scrolls (overflow-x: auto) and clipped that outset: 0 of the 3 px bar and
@@ -226,12 +225,12 @@ describe('lc-timeline selectable list padding (3.45, review r2 M5, WCAG 1.4.11)'
 
   it('keeps the list unpadded when not selectable (default rendering)', () => {
     expect(css).toContain('.timeline { margin: 0; padding: 0; list-style: none; }');
-    // Only the selectable list rules pad the <ol>; the class is set only when selectable (AC-21 above).
+    // Only the selectable list rules pad the <ol>; the class is set only when selectable.
     const listPadding = [...css.matchAll(/([^{}]+)\{ padding: [^;]+; \}/g)].map(([, sel]) => sel.trim());
     expect(listPadding).toEqual(['.timeline--selectable', '.timeline--selectable.timeline--horizontal']);
   });
 
-  it('keeps the box outset as scroll margin of a selectable item, so a focused item scrolls fully into view (review r3 M6)', () => {
+  it('keeps the box outset as scroll margin of a selectable item, so a focused item scrolls fully into view', () => {
     expect(css).toContain('.timeline--selectable .timeline__item { --_lc-tl-gap: 1.5rem; isolation: isolate; scroll-margin: 0.25rem 0.5rem; }');
     expect(css).toContain('.timeline--selectable.timeline--horizontal .timeline__item { scroll-margin: 0.25rem; }');
     const scrollMargins = [...css.matchAll(/([^{}]+)\{[^}]*scroll-margin/g)].map(([, sel]) => sel.trim());

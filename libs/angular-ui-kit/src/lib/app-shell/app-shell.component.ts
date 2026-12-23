@@ -51,13 +51,14 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * status-bar tap, address-bar collapse and pull-to-refresh keep working.
  *
  * Slots (content projection by attribute):
- * - `[shell-header]` — the `lc-header`; scrolls away with the page. Gets the
+ * - `[shell-header]` — the `lc-header`; stays at the top from 1024 px. Gets the
  *   top, left and right safe-area insets.
  * - `[shell-nav]` — the docked side navigation (`lc-sidenav mode="docked"
  *   [isOpen]="true" width="100%" [mobileBreakpoint]="0"`), shown from
- *   1024 px in a column of 240 px (248 from 1440, 280 from 1920; override
- *   with `--lc-app-shell-nav-width`) and sticky once the header has gone.
- *   An empty slot takes no column.
+ *   1024 px in a column of 264 px (280 from 1920; override with
+ *   `--lc-app-shell-nav-width`). It stays below the header and fills the
+ *   window, so `[sidenav-bottom]` sits at the lower end; on a short page it
+ *   ends above the footer. An empty slot takes no column.
  * - default — the page, usually an `lc-app-page` (or a `<router-outlet>`
  *   whose pages use one). It spans to the window's right edge, so a page's
  *   right column docks there.
@@ -104,15 +105,15 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *
  * CSS hooks (set them on `lc-app-shell` or any ancestor):
  * - `--lc-app-shell-nav-width` — the nav column from 1024 px. Default
- *   `240px` (`248px` from 1440, `280px` from 1920).
+ *   `264px` (`280px` from 1920).
  * - `--lc-app-shell-bottom-clearance` — the space kept free for the bottom
  *   bar below 1024 px. Default: the bar's height + 40 px + the inset, at
  *   least `112px` + the inset.
  * - `--lc-app-shell-bottom-bar-bg` / `--lc-app-shell-bottom-bar-radius` — the
  *   ground and corner radius under `[shell-bottom-bar]` (since 3.61). Default
- *   `var(--color-surface)` / `var(--border-radius-md)`.
+ *   `var(--lc-surface)` / `var(--lc-radius-control)`.
  * - `--lc-app-shell-bg` — the page colour behind everything.
- *   Default `var(--color-background)`.
+ *   Default `var(--lc-sheet)`.
  * - `--lc-app-shell-bg-image` — a layer over the page colour, for example a
  *   gradient. Default `none`.
  *

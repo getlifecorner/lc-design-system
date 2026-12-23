@@ -5,10 +5,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { join } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
-import { AlertComponent, type AlertRole, type AlertVariant } from './alert.component';
+import { AlertComponent, type AlertRole, type AlertTone } from './alert.component';
 
 /**
- * Request 063 (usm-x rows 7 and 8, design §2/§6/§9): `role="alertdialog"`
+ * Request 063: `role="alertdialog"`
  * with focus handling, and the colour hooks --lc-alert-bg/-border/-fg/-icon.
  */
 @Component({
@@ -20,7 +20,7 @@ import { AlertComponent, type AlertRole, type AlertVariant } from './alert.compo
     @if (open()) {
       <lc-alert
         [role]="role()"
-        variant="warning"
+        tone="warning"
         [title]="title()"
         ariaLabel="Frage"
         actionsLayout="stacked"
@@ -41,7 +41,7 @@ class DialogHostComponent {
   readonly title = signal<string | undefined>('Ungespeicherte Änderungen');
 }
 
-describe('AlertComponent role and colour hooks (3.43, request 063)', () => {
+describe('AlertComponent role and colour hooks', () => {
   let fixture: ComponentFixture<DialogHostComponent>;
   let host: DialogHostComponent;
   const el = (): HTMLElement => fixture.nativeElement;
@@ -70,10 +70,10 @@ describe('AlertComponent role and colour hooks (3.43, request 063)', () => {
       ['info', 'status', 'polite'],
       ['success', 'status', 'polite'],
       ['warning', 'alert', 'assertive'],
-      ['error', 'alert', 'assertive'],
-    ] as [AlertVariant, string, string][])('%s → role %s, aria-live %s, nothing added', (variant, role, live) => {
+      ['danger', 'alert', 'assertive'],
+    ] as [AlertTone, string, string][])('%s → role %s, aria-live %s, nothing added', (variant, role, live) => {
       const single = TestBed.createComponent(AlertComponent);
-      single.componentRef.setInput('variant', variant);
+      single.componentRef.setInput('tone', variant);
       single.componentRef.setInput('title', 'Titel');
       single.detectChanges();
       const node = single.nativeElement as HTMLElement;
@@ -193,13 +193,16 @@ describe('AlertComponent role and colour hooks (3.43, request 063)', () => {
     };
     // Changed in 4.0: the alert is a card, and the variant colours the ground of
     // the icon's box instead of the alert, its border and the icon.
-    it('AC-18: each variant reads the hooks, with the 4.0 card as fallbacks', () => {
-      for (const variant of ['success', 'error', 'warning', 'info']) {
-        expect(body(`.lc-alert--${variant}`)).toBe(
-          'background-color: var(--lc-alert-bg, var(--color-surface)); border-color: var(--lc-alert-border, var(--color-border)); color: var(--lc-alert-fg, var(--color-text-primary));',
-        );
-        expect(body(`.lc-alert--${variant} .lc-alert__icon`)).toBe(`background-color: var(--lc-alert-icon, var(--color-${variant}));`);
+    it('AC-18: the card reads the hooks with the 4.0 card as fallbacks; each tone sets its private properties', () => {
+      expect(css).toContain('background-color: var(--lc-alert-bg, var(--lc-surface));');
+      expect(css).toContain('border: 1px solid var(--lc-alert-border, var(--lc-hairline));');
+      expect(css).toContain('color: var(--lc-alert-fg, var(--lc-ink));');
+      for (const tone of ['success', 'danger', 'warning', 'info']) {
+        expect(rules.filter((r) => r.selector === `.lc-alert--${tone}`).map((r) => r.body)).toEqual([
+          `--_tone: var(--lc-tone-${tone}); --_tone-soft: var(--lc-tone-${tone}-soft); --_tone-line: var(--lc-tone-${tone}-line); --_tone-fill: var(--lc-fill-${tone});`,
+        ]);
       }
+      expect(body('.lc-alert__icon')).toMatch(/background-color: var\(--lc-alert-icon, var\(--_tone\)\);/);
       expect(body('.lc-alert__icon')).toMatch(/ color: var\(--lc-alert-on-icon, var\(--lc-on-tone\)\);$/);
     });
 
@@ -208,7 +211,7 @@ describe('AlertComponent role and colour hooks (3.43, request 063)', () => {
     });
 
     it('AC-16: the alertdialog host shows the 2 px focus ring', () => {
-      expect(body(".lc-alert[role=alertdialog]:focus-visible")).toBe('outline: 2px solid var(--color-primary-500); outline-offset: 2px;');
+      expect(body(".lc-alert[role=alertdialog]:focus-visible")).toBe('outline: 2px solid var(--lc-focus); outline-offset: 2px;');
     });
   });
 });

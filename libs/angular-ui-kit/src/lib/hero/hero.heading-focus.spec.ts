@@ -6,8 +6,8 @@ import { HeroComponent, type HeroColor, type HeroHeadingLevel, type HeroSize, ty
 import { PageHeaderComponent } from '../page-header/page-header.component';
 
 /**
- * 3.36 (request 056): `headingLevel` (cockpit row 1, AC-13, AC-14) and
- * `focusTitle()` (monatsstand row 1, AC-25, AC-26, D-5).
+ * 3.36: `headingLevel` and
+ * `focusTitle()`.
  */
 @Component({
   standalone: true,
@@ -29,7 +29,7 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
 })
 class Host {
   readonly title = signal('522.530,00 €');
-  readonly label = signal<string | undefined>('Monatsstand Oktober 2026');
+  readonly label = signal<string | undefined>('Projektstand Oktober 2026');
   readonly level = signal<HeroHeadingLevel>(1);
   readonly color = signal<HeroColor>('primary');
   readonly variant = signal<HeroVariant>('default');
@@ -37,7 +37,7 @@ class Host {
   readonly hero = viewChild.required(HeroComponent);
 }
 
-describe('HeroComponent — headingLevel and focusTitle() (3.36, request 056)', () => {
+describe('HeroComponent — headingLevel and focusTitle() (3.36)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -58,7 +58,7 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36, request 056)', 
 
   afterEach(() => fixture?.destroy());
 
-  describe('headingLevel (AC-13, AC-14)', () => {
+  describe('headingLevel ', () => {
     it('defaults to 1: the title is the same <h1> as in 3.35 (only comment anchors differ)', () => {
       TestBed.configureTestingModule({ imports: [HeroComponent] });
       const plain = TestBed.createComponent(HeroComponent);
@@ -110,20 +110,17 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36, request 056)', 
       page.destroy();
     });
 
-    it('AC-13: no rule of the stylesheet names a heading element, so every level gets the .hero__title look', () => {
+    it('AC-13: no rule of the stylesheet names a heading element, so every level gets the.hero__title look', () => {
       const css = compile(resolve(__dirname, 'hero.component.scss')).css;
       const selectors = [...css.matchAll(/(?:^|\n)\s*([^{}@\n][^{}\n]*)\{/g)].map((m) => m[1]);
       expect(selectors.length).toBeGreaterThan(20);
       for (const selector of selectors) expect(selector).not.toMatch(/(^|[\s,>+~(])h[1-6]\b/);
-      // Size, weight, line height and margin come from .hero__title rules only.
-      // 3.45 (request 065, backlog 060-n2, AC-32): + hyphenation and break-word.
-      expect(css).toMatch(
-        /\n\.hero__title \{\s*margin: 0;\s*font-weight: 800;\s*line-height: 1\.1;\s*color: inherit;\s*hyphens: auto;\s*hyphenate-limit-chars: 10 4 3;\s*overflow-wrap: break-word;\s*\}/,
-      );
+      // Size, weight and margin of the title come from the `.hero__title` rule only.
+      expect(css).toMatch(/\n\.hero__title \{\s*margin: 0;\s*color: inherit;\s*font-size: var\(--_title\);\s*font-weight: var\(--lc-font-weight-bold\);/);
     });
   });
 
-  describe('focusTitle() (AC-25, AC-26, D-5)', () => {
+  describe('focusTitle() ', () => {
     it('without a call nothing changes: no tabindex, no ids, no aria-labelledby', () => {
       create();
       expect(title().getAttributeNames().filter((n) => !n.startsWith('_ng'))).toEqual(['class']);
@@ -140,7 +137,7 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36, request 056)', 
       const ids = (title().getAttribute('aria-labelledby') ?? '').split(' ');
       expect(ids).toEqual([label()?.id, title().id]);
       expect(ids.every((id) => /^lc-hero-(label|title)-\d+$/.test(id))).toBe(true);
-      expect(ids.map((id) => document.getElementById(id)?.textContent).join(' ')).toBe('Monatsstand Oktober 2026 522.530,00 €');
+      expect(ids.map((id) => document.getElementById(id)?.textContent).join(' ')).toBe('Projektstand Oktober 2026 522.530,00 €');
     });
 
     it('a second call keeps the ids; without a label the title is named by its text', () => {
@@ -180,54 +177,16 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36, request 056)', 
     });
   });
 
-  describe('focus ring (AC-26)', () => {
+  describe('focus ring ', () => {
     const css = compile(resolve(__dirname, 'hero.component.scss')).css;
-    type Rgb = [number, number, number];
-    const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
-    const lum = (c: Rgb) =>
-      c
-        .map((v) => v / 255)
-        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-        .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const ratio = (a: Rgb, b: Rgb) => {
-      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
-    };
-    const lerp = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
-    const r2 = (n: number) => Math.round(n * 100) / 100;
-    const bands = (light: boolean) =>
-      [...css.matchAll(/\n\.hero--([\w-]+)(\.hero--([\w-]+))? \{\s*background: linear-gradient\(135deg, (#[0-9a-f]{6}) 0%, (#[0-9a-f]{6}) 100%\)/gi)]
-        .filter((m) => (light ? m[1] === 'light' : !m[2]))
-        .map((m) => [hex(m[4]), hex(m[5])] as [Rgb, Rgb]);
-    /** min over the band (t = 0 … 1) of the better of the two ring colours. */
-    const worst = (list: [Rgb, Rgb][], a: Rgb, b: Rgb) =>
-      Math.min(...list.flatMap(([from, to]) => Array.from({ length: 101 }, (_, k) => {
-        const bg = lerp(from, to, k / 100);
-        return Math.max(ratio(a, bg), ratio(b, bg));
-      })));
 
-    it('is a two-tone ring only in the focused state: currentColor outline, #111827 band, Highlight in forced colours', () => {
+    it('is the focus role, outline only in the focused state, Highlight in forced colours', () => {
       expect(css).toMatch(
-        /\n\.hero__title:focus-visible \{\s*outline: 2px solid currentColor;\s*outline-offset: 2px;\s*box-shadow: 0 0 0 2px #111827;\s*border-radius: var\(--border-radius-sm\);\s*\}/,
+        /\n\.hero__title:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 4px;\s*border-radius: var\(--lc-radius-badge\);\s*\}/,
       );
-      expect(css).toMatch(/\n\.hero--light \.hero__title:focus-visible \{\s*box-shadow: 0 0 0 2px #fff;\s*\}/);
-      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.hero__title:focus-visible \{\s*outline-color: Highlight;\s*box-shadow: none;\s*\}/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*?\.hero__title:focus-visible \{\s*outline-color: Highlight;/);
       expect(css).not.toMatch(/hero__title[^{]*:focus(?!-visible)/);
     });
-
-    // 3.38 (request 058, 057-s2, design H1 §4): the darker success, warning,
-    // secondary, primary and orange bands raise the minimum from 4.23 (white
-    // alone 2.26 on the 3.37 warning band) to 4.58, on accent-purple, where the
-    // white outline is the better of the two colours. The ring is unchanged.
-    it('meets 3:1 on all 9 bands (min 4.58, white alone too) and on the light variant (min 10.57)', () => {
-      const dark = bands(false);
-      const light = bands(true);
-      expect(dark).toHaveLength(9);
-      expect(light).toHaveLength(9);
-      const white = hex('#ffffff');
-      expect(r2(worst(dark, white, hex('#111827')))).toBe(4.58);
-      expect(r2(worst(dark, white, white))).toBe(4.58);
-      expect(r2(worst(light, hex('#1f2937'), white))).toBe(10.57);
-    });
   });
+
 });

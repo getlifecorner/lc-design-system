@@ -3,9 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { SwitchComponent } from './switch.component';
 
 /**
- * 3.61 (request 085 AC-2, finligence datenlandkarte-prove-2026-12-12 row 2):
- * `describedBy` ties the switch to a text outside it (the reason a switch is
- * locked, below the list). The help id comes first, then the given ids.
+ * 3.61: `describedBy` ties the switch to a text outside it (for example the
+ * reason it is locked, below a list). The help id comes first, then the given ids.
  */
 @Component({
   standalone: true,
@@ -35,7 +34,7 @@ function setup() {
   return { fixture, button, set };
 }
 
-describe('SwitchComponent describedBy (3.61, request 085 AC-2)', () => {
+describe('SwitchComponent describedBy (3.61)', () => {
   it('unset and empty: no aria-describedby, as 3.60.1', () => {
     const { button, set } = setup();
     expect(button().hasAttribute('aria-describedby')).toBe(false);

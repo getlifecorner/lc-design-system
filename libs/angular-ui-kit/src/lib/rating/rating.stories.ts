@@ -1,5 +1,7 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { FormField, form, min, required } from '@angular/forms/signals';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { RatingComponent } from './rating.component';
 
 const meta: Meta<RatingComponent> = {
@@ -10,6 +12,22 @@ const meta: Meta<RatingComponent> = {
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
     readonly: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    required: { control: 'boolean', description: 'Marks the rating as required: `aria-required` and a `*` after the label (since 4.0)', table: { defaultValue: { summary: 'false' } } },
+    errors: {
+      control: false,
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the stars once the user has left the rating',
+      table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
+    },
+    touched: {
+      control: 'boolean',
+      description: 'Since 4.0: whether the user has been in the rating, set by the form. While `false`, `errors` and `invalid` stay silent',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    invalid: {
+      control: 'boolean',
+      description: 'Since 4.0: marks the rating invalid without a message (danger stars, `aria-invalid="true"`)',
+      table: { defaultValue: { summary: 'false' } },
+    },
     showValue: { control: 'boolean' },
     allowHalf: { control: 'boolean' },
     starAriaLabel: {
@@ -37,7 +55,7 @@ Rating component for star-based value selection.
 - Read-only (still focusable, \`aria-readonly\`) and disabled states
 - Hover preview with visual feedback
 - Keyboard: stars form a radiogroup — Arrow keys step, Home/End jump to the ends
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },
@@ -105,4 +123,44 @@ export const TenStars: Story = {
     },
   },
   args: { max: 10, size: 'sm', showValue: true },
+};
+
+export const Required: Story = {
+  args: { max: 5, size: 'md', label: 'Quality', required: true, showValue: true },
+};
+
+/** Signal Forms: `[formField]` binds the value; the schema's rules set `required`, and the message shows after the user has left the rating. */
+@Component({
+  selector: 'lc-story-rating-signal-form',
+  imports: [RatingComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display: grid; gap: 12px; max-width: 420px">
+      <lc-rating label="Quality" [formField]="f.stars" />
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Stars: {{ model().stars }}</p>
+    </div>
+  `,
+})
+class RatingSignalFormStoryComponent {
+  readonly model = signal({ stars: 0 });
+  readonly f = form(this.model, (p) => {
+    required(p.stars, { message: 'Rate the quality' });
+    // \`required\` does not count the number 0 as empty; \`min\` does.
+    min(p.stars, 1, { message: 'Rate the quality' });
+  });
+}
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [RatingSignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `lc-rating` takes part in Signal Forms with `[formField]`. The schema sets `required`; 0 stars is “no value” for the form, so a `min` rule makes it an error. The message shows after the user has left the rating.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-rating-signal-form />' }),
 };

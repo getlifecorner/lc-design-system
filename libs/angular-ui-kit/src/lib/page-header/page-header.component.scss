@@ -5,24 +5,24 @@
 .lc-page-header {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-md, 1rem);
+  gap: var(--lc-gap);
   // 4.0: a container with its own padding and gap (lc-app-page) sets both hooks
   // to 0, so the header starts at the content's edge.
-  padding-block: var(--lc-page-header-padding-block, var(--lc-density-padding-md, 1.5rem));
+  padding-block: var(--lc-page-header-padding-block, var(--lc-card-padding));
   // Density-aware horizontal padding so the header content never touches the
   // container edge. The divider (border-bottom on this full-width element)
   // still spans edge-to-edge; only the content is inset.
-  padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-md, 1rem));
+  padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding));
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
 
   @media (min-width: 640px) {
-    padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-lg, 1.5rem));
+    padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding-lg));
   }
 
   @media (min-width: 1024px) {
-    padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-xl, 2rem));
+    padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding-xl));
   }
 
   // Opt out when the header is already inside a padded container.
@@ -37,11 +37,11 @@
   }
 
   &.lc-page-header--pad-top-sm {
-    padding-top: var(--spacing-2, 0.5rem);
+    padding-top: var(--lc-space-2);
   }
 
   &.lc-page-header--pad-top-md {
-    padding-top: var(--spacing-4, 1rem);
+    padding-top: var(--lc-space-4);
   }
 
   // ── Slot wrappers ────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@
   &__body {
     display: flex;
     flex-direction: column;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     min-width: 0;
   }
 
@@ -59,7 +59,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     min-width: 0;
   }
 
@@ -76,7 +76,7 @@
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--lc-density-gap-md, 1rem);
+    gap: var(--lc-gap);
     flex-wrap: wrap;
     min-width: 0;
   }
@@ -84,7 +84,7 @@
   &__titles {
     display: flex;
     flex-direction: column;
-    gap: var(--lc-density-gap-xs, 0.25rem);
+    gap: var(--lc-gap-xs);
     min-width: 0;
     flex: 1 1 auto;
   }
@@ -100,7 +100,7 @@
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--lc-density-gap-md, 1rem);
+    gap: var(--lc-gap);
     min-width: 0;
   }
 
@@ -113,36 +113,35 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: var(--border-radius-md);
+    border-radius: var(--lc-radius-control);
 
     &--size-sm {
       width: 2rem;
       height: 2rem;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
     }
 
     &--brand {
-      background-image: var(--gradient-brand-tile);
-      color: var(--color-on-primary, #fff);
-      box-shadow: var(--shadow-brand-glow);
+      background-image: linear-gradient(var(--lc-fill), var(--lc-fill));
+      color: var(--lc-on-fill);
     }
 
     &--subtle {
-      background-color: var(--color-brand-tile-subtle);
-      color: var(--color-primary-500);
-      border: 1px solid var(--color-border-strong);
+      background-color: var(--lc-selected);
+      color: var(--lc-mark);
+      border: 1px solid var(--lc-field-line);
     }
   }
 
   &__title {
     margin: 0;
-    font-family: var(--font-family-sans, inherit);
-    font-weight: var(--font-weight-bold, 700);
-    color: var(--color-text-primary, var(--color-neutral-900, #111));
-    line-height: var(--line-height-tight, 1.2);
+    font-family: var(--lc-font-sans);
+    font-weight: var(--lc-font-weight-bold);
+    color: var(--lc-ink);
+    line-height: var(--lc-line-height-tight);
     display: inline-flex;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     min-width: 0;
     // A long word ("Datenschutzerklärung" at 32 px on a phone) is hyphenated
     // in the page language (`lang` on <html> or an ancestor) instead of being
@@ -160,9 +159,9 @@
     // action (`tabindex="-1"`); the card title's ring (an outline: no layout
     // shift). Nothing matches at rest.
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm);
+      border-radius: var(--lc-radius-badge);
 
       // An outline on a non-focused element turns CanvasText in forced
       // colours; the focused heading gets the system focus colour.
@@ -182,7 +181,7 @@
   //                                         (`manual` keeps a name in one piece)
   //   --lc-page-header-title-font-size      title size for every `size`, default
   //                                         the size's value (24 px for `default`)
-  //   --lc-page-header-overline-color       overline ink, default `--color-overline`
+  //   --lc-page-header-overline-color       overline ink, default `--lc-mark`
   //   --lc-page-header-title-aside-below    `0` (default) or `1`: `1` puts the
   //                                         `title-aside` slot on its own line
   //                                         under the title row, so the actions
@@ -195,9 +194,9 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--lc-page-header-subtitle-line-clamp, none);
     overflow: hidden;
-    font-family: var(--font-family-sans, inherit);
-    color: var(--lc-page-header-subtitle-fg, var(--color-text-secondary, var(--color-neutral-600, #666)));
-    line-height: var(--line-height-normal, 1.5);
+    font-family: var(--lc-font-sans);
+    color: var(--lc-page-header-subtitle-fg, var(--lc-ink-2));
+    line-height: var(--lc-line-height-normal);
   }
 
   // Inline row of status chips/badges beside the title. Hidden when nothing is
@@ -206,14 +205,14 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
   }
 
   &__title-suffix:empty {
     display: none;
   }
 
-  // `title-aside` (3.44, usm-x rows 16 and 25): the same chip row, beside the
+  // `title-aside`(3.44): the same chip row, beside the
   // heading but outside it. With the hook at 1 it moves after the actions
   // (order 1) and takes a full line, so the title and the actions keep line 1
   // and the aside wraps first. Hidden when nothing is projected.
@@ -221,7 +220,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     order: var(--lc-page-header-title-aside-below, 0);
     min-inline-size: calc(var(--lc-page-header-title-aside-below, 0) * 100%);
   }
@@ -238,13 +237,13 @@
     flex: 1 0 100%;
     margin: 0;
     min-width: 0;
-    font-family: var(--font-family-sans, inherit);
-    font-size: var(--font-size-overline, 0.8125rem);
-    font-weight: var(--font-weight-bold, 700);
-    line-height: var(--line-height-overline, 1.3);
-    letter-spacing: var(--letter-spacing-overline, 0.12em);
+    font-family: var(--lc-font-sans);
+    font-size: var(--lc-overline);
+    font-weight: var(--lc-font-weight-bold);
+    line-height: var(--lc-overline-line-height);
+    letter-spacing: var(--lc-overline-letter-spacing);
     text-transform: uppercase;
-    color: var(--lc-page-header-overline-color, var(--color-overline, var(--color-primary-700)));
+    color: var(--lc-page-header-overline-color, var(--lc-mark));
     overflow-wrap: break-word;
   }
 
@@ -257,11 +256,11 @@
     display: inline-flex;
     align-items: center;
     padding: 0.125rem 0.5rem;
-    border-radius: var(--border-radius-full, 999px);
-    background: var(--color-primary-100, #e0f2fe);
-    color: var(--color-primary-700, #0369a1);
-    font-size: var(--font-size-xs, 0.75rem);
-    font-weight: var(--font-weight-semibold, 600);
+    border-radius: var(--lc-radius-full);
+    background: var(--lc-selected);
+    color: var(--lc-mark-hover);
+    font-size: var(--lc-font-size-xs);
+    font-weight: var(--lc-font-weight-semibold);
     line-height: 1.4;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -272,7 +271,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
     flex: 0 0 auto;
     justify-content: flex-end;
     // Right-aligns the actions within the title row. Replaces the
@@ -286,33 +285,38 @@
     --lc-btn-overflow-wrap: anywhere;
   }
 
-  // On a phone (4.0) actions that wrap start at the title's edge: the title
-  // takes the free space of its line, which keeps actions beside it at the end.
-  // With chips beside the title the 3.x alignment stays.
+  // On a phone (4.0) the actions that wrap go after the subtitle, not between
+  // the title and it: the title row stops being a box (`display: contents`),
+  // and its children join `__titles`, a column, where the actions take the
+  // order after the subtitle. The DOM stays title row (title, actions), then
+  // subtitle. With chips beside the title the 3.x row stays.
   @media (max-width: 767.98px) {
     &__title-row:not(:has(> .lc-page-header__title-aside:not(:empty))) {
-      > .lc-page-header__title {
-        flex: 1 1 auto;
-      }
+      display: contents;
 
       > .lc-page-header__actions {
+        order: 2;
         margin-inline-start: 0;
         justify-content: flex-start;
       }
+    }
+
+    &__subtitle {
+      order: 1;
     }
   }
 
   // ── Size variants ────────────────────────────────────────────────────────
   &--size-compact {
-    --lc-density-gap-md: 0.5rem;
-    --lc-density-gap-sm: 0.375rem;
-    --lc-density-padding-md: 0.75rem;
+    --lc-gap: 0.5rem;
+    --lc-gap-sm: 0.375rem;
+    --lc-card-padding: 0.75rem;
 
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-lg, 1.125rem));
+      font-size: var(--lc-page-header-title-font-size, var(--lc-font-size-lg));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-sm, 0.875rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-sm));
     }
   }
 
@@ -320,90 +324,81 @@
   // <h2> under a German <h1> on a bilingual page: the compact rhythm with a
   // 20 px title.
   &--size-secondary {
-    --lc-density-gap-md: 0.5rem;
-    --lc-density-gap-sm: 0.375rem;
-    --lc-density-padding-md: 0.75rem;
+    --lc-gap: 0.5rem;
+    --lc-gap-sm: 0.375rem;
+    --lc-card-padding: 0.75rem;
 
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-xl, 1.25rem));
+      font-size: var(--lc-page-header-title-font-size, var(--lc-font-size-xl));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-sm, 0.875rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-sm));
     }
   }
 
+  // The title scale (LK-2): the page title grows with the window. `title` was
+  // this same look and is gone in 4.0.
   &--size-default {
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--lc-title, var(--font-size-2xl, 1.5rem)));
+      font-size: var(--lc-page-header-title-font-size, var(--lc-title));
+      line-height: var(--lc-title-line-height);
+      letter-spacing: var(--lc-title-letter-spacing);
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-text, var(--font-size-base, 1rem)));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-text));
     }
   }
 
   &--size-comfortable {
-    --lc-density-gap-md: 1.5rem;
-    --lc-density-padding-md: 2.5rem;
+    --lc-gap: 1.5rem;
+    --lc-card-padding: 2.5rem;
 
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-3xl, 1.875rem));
+      font-size: var(--lc-page-header-title-font-size, var(--lc-font-size-3xl));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-lg, 1.125rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-lg));
     }
   }
 
-  // ── Page-title scale (3.3, LK-2) ─────────────────────────────────────────
-  // The tokens grow with the viewport; the fallbacks are the phone steps.
-  &--size-title {
-    .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-title, 2rem));
-      line-height: var(--line-height-title, 1.08);
-      letter-spacing: var(--letter-spacing-title, -0.03em);
-    }
-    .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-lg, 1.125rem));
-    }
-  }
-
-  // 3.65: `title` with its phone size at every window width. It doesn't read
-  // `--font-size-title`, which grows with the window.
+  // 3.65: the title at its phone size at every window width. It doesn't read
+  // `--lc-title`, which grows with the window.
   &--size-title-compact {
     .lc-page-header__title {
       font-size: var(--lc-page-header-title-font-size, 2rem);
-      line-height: var(--line-height-title, 1.08);
-      letter-spacing: var(--letter-spacing-title, -0.03em);
+      line-height: var(--lc-title-line-height);
+      letter-spacing: var(--lc-title-letter-spacing);
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-lg, 1.125rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-lg));
     }
   }
 
   &--size-display {
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-display, 2.5rem));
-      line-height: var(--line-height-display, 1.05);
-      letter-spacing: var(--letter-spacing-display, -0.035em);
+      font-size: var(--lc-page-header-title-font-size, var(--lc-display));
+      line-height: var(--lc-display-line-height);
+      letter-spacing: var(--lc-display-letter-spacing);
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-lg, 1.125rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-lg));
     }
   }
 
   &--size-auth {
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-auth-title, 1.875rem));
-      line-height: var(--line-height-auth-title, 1.12);
-      letter-spacing: var(--letter-spacing-auth-title, -0.03em);
+      font-size: var(--lc-page-header-title-font-size, var(--lc-auth-title));
+      line-height: var(--lc-auth-title-line-height);
+      letter-spacing: var(--lc-auth-title-letter-spacing);
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-base, 1rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-base));
     }
   }
 
   // ── Divider ──────────────────────────────────────────────────────────────
   &--divided {
-    border-bottom: 1px solid var(--color-border, var(--color-neutral-200, #e5e5e5));
+    border-bottom: 1px solid var(--lc-hairline);
   }
 }
 
@@ -414,10 +409,10 @@
 @media (max-width: 480.98px) {
   .lc-page-header--size-compact,
   .lc-page-header--size-secondary {
-    --lc-density-padding-md: #{mix.capped(0.75rem)};
+    --lc-card-padding: #{mix.capped(0.75rem)};
   }
 
   .lc-page-header--size-comfortable {
-    --lc-density-padding-md: #{mix.capped(2.5rem)};
+    --lc-card-padding: #{mix.capped(2.5rem)};
   }
 }

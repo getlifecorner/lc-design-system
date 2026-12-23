@@ -5,7 +5,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 import { ButtonComponent, type ButtonAriaHasPopup, type ButtonAriaPressed, type ButtonVariant } from './button.component';
 
 /**
- * 3.42 (request 062 AC-14, AC-15, usm-x row 3): ARIA state inputs that reach
+ * 3.42(request 062 AC-14, AC-15): ARIA state inputs that reach
  * the inner `<button>` (never the host); unset, nothing renders.
  */
 @Component({
@@ -66,12 +66,8 @@ describe('lc-button ARIA state inputs (3.42, request 062)', () => {
     for (const name of ['aria-pressed', 'aria-expanded', 'aria-haspopup', 'aria-controls']) {
       expect(button().hasAttribute(name)).toBe(false);
     }
-    expect(button().getAttributeNames().filter((n) => !n.startsWith('_ng'))).toEqual([
-      'type',
-      'aria-disabled',
-      'aria-busy',
-      'class',
-    ]);
+    // Attribute order is the renderer's, so compare sorted.
+    expect(button().getAttributeNames().filter((n) => !n.startsWith('_ng')).sort()).toEqual(['aria-busy', 'aria-disabled', 'class', 'type']);
   });
 
   it.each([

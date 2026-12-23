@@ -1,9 +1,11 @@
+@use '../../styles/tones';
+
 // List Component Styles
 .lc-list {
   display: flex;
   width: 100%;
-  background-color: var(--color-surface, #ffffff);
-  border-radius: var(--border-radius-md);
+  background-color: var(--lc-surface);
+  border-radius: var(--lc-radius-control);
   overflow: hidden;
 
   // Vertical layout (default)
@@ -22,18 +24,24 @@
 
     &.lc-list--with-dividers {
       .lc-list__item {
-        border-bottom-color: var(--color-divider);
+        border-bottom-color: var(--lc-divider);
       }
     }
   }
 
   // Horizontal layout
+  // Equal widths; where the texts don't fit side by side, the entries wrap.
   &--horizontal {
-    flex-direction: row;
+    flex-flow: row wrap;
 
     .lc-list__item,
     .lc-list__item-wrapper {
       flex: 1;
+    }
+
+    > .lc-list__item,
+    > .lc-list__item-wrapper {
+      min-width: fit-content;
     }
 
     .lc-list__item {
@@ -47,7 +55,7 @@
 
     &.lc-list--with-dividers {
       .lc-list__item {
-        border-right-color: var(--color-divider);
+        border-right-color: var(--lc-divider);
       }
     }
   }
@@ -69,13 +77,13 @@
 .lc-list__item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4)));
+  gap: var(--lc-space-3);
+  padding: var(--lc-card-padding-sm) var(--lc-list-row-padding-inline, var(--lc-card-padding));
   transition: background-color 0.2s ease;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
+    outline-offset: -2px;
   }
 
   // Disabled state
@@ -89,13 +97,13 @@
 // Icon
 .lc-list__icon {
   flex-shrink: 0;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
 }
 
 // Label
 // Texts wrap long unbroken values (an e-mail address, a device name) instead
-// of overflowing the row (3.3, AC-10). A long (German) compound hyphenates in
-// the page's `lang` before it breaks anywhere (3.37, 056-n1, as the card
+// of overflowing the row (3.3). A long (German) compound hyphenates in
+// the page's `lang` before it breaks anywhere (as the card
 // title); words under 12 characters never break.
 .lc-list__label {
   flex: 1;
@@ -103,9 +111,9 @@
   overflow-wrap: anywhere;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
-  color: var(--color-text-primary, #111827);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-base);
+  line-height: var(--lc-line-height-normal);
 }
 
 // ── Avatar ──────────────────────────────────────
@@ -118,7 +126,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-primary-100, #dbeafe);
+  background-color: var(--lc-selected);
 }
 
 .lc-list__avatar-img {
@@ -128,32 +136,23 @@
 }
 
 .lc-list__avatar-initials {
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   font-weight: 600;
-  color: var(--color-primary-700, #1d4ed8);
+  color: var(--lc-mark-hover);
   text-transform: uppercase;
   line-height: 1;
   user-select: none;
 }
 
-// Member colours (LK-7): white initials on the member hue, as lc-avatar.
-$lc-list-member-colors: (
-  1: #1a6a79,
-  2: #b04a22,
-  3: #4e3f84,
-  4: #5f7150,
-  5: #9e3846,
-  6: #5a798c,
-);
-
-@each $index, $hex in $lc-list-member-colors {
+// Member colours: white initials on the member hue, as lc-avatar.
+@for $index from 1 through 6 {
   .lc-list__avatar--member-#{$index} {
-    background-color: var(--color-member-#{$index}, #{$hex});
+    background-color: var(--lc-member-#{$index});
   }
 }
 
 .lc-list__avatar--member .lc-list__avatar-initials {
-  color: var(--color-on-member, #ffffff);
+  color: var(--lc-on-member);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -168,24 +167,24 @@ $lc-list-member-colors: (
 }
 
 .lc-list__subtitle {
-  font-size: var(--font-size-sm, 0.875rem);
-  color: var(--color-text-tertiary);
-  line-height: var(--line-height-sm, 1.25rem);
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-ink-3);
+  line-height: var(--lc-line-height-normal);
   overflow-wrap: anywhere;
 }
 
 .lc-list__description {
   overflow-wrap: anywhere;
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-tertiary);
-  line-height: var(--line-height-xs, 1rem);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
+  line-height: var(--lc-line-height-tight);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-// Full descriptions for reading text (3.3, G-11: clampDescription=false).
+// Full descriptions for reading text (3.3).
 .lc-list--no-clamp .lc-list__description {
   display: block;
   -webkit-line-clamp: unset;
@@ -209,20 +208,20 @@ $lc-list-member-colors: (
 // Chevron (3.36, `showChevron`): the row's last item, after the trailing
 // group, spaced by the row gap (12 px; sm 8, lg 16). Decorative; mirrored in
 // right-to-left text. In forced colours it takes the text colour.
-// 3.54 (request 075, D-4): the auto margin keeps it at the row's end after an
+// 3.54: the auto margin keeps it at the row's end after an
 // `lcListItem` template that doesn't fill the row; in a plain row the content
 // grows (`flex: 1`), so it computes to 0.
 .lc-list__chevron {
   flex-shrink: 0;
   margin-inline-start: auto;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
 
   &:dir(rtl) {
     transform: scaleX(-1);
   }
 }
 
-// 3.60 (request 083, finance-intelligence services row 1, D-8): the room of a
+// 3.60: the room of a
 // chevron on a row that has none (`reserveChevron`): the same icon, gap and
 // auto margin, so every row ends at one edge; hidden from sight, the
 // accessibility tree and the pointer.
@@ -230,41 +229,41 @@ $lc-list-member-colors: (
   visibility: hidden;
 }
 
-// Pointer and hover only on rows that act (3.3, AC-3): a plain list is not
+// Pointer and hover only on rows that act (3.3): a plain list is not
 // an affordance.
 .lc-list--clickable .lc-list__item {
   cursor: pointer;
 
   &:hover:not(.lc-list__item--disabled) {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:active:not(.lc-list__item--disabled) {
-    background-color: var(--color-surface-sunken);
+    background-color: var(--lc-sunken);
   }
 }
 
-// Link rows (3.16, TD-4): an <a> that is the row, at least as high as a control
+// Link rows (3.16): an <a> that is the row, at least as high as a control
 // (4.0: 36 px in a compact project, 44 px on touch and in a roomy one), with
 // the clickable row's hover and pressed fills. The inset focus ring is the
 // row rule above.
 .lc-list__item--link {
-  min-height: var(--lc-control-height, 2.75rem);
+  min-height: var(--lc-control-height);
   color: inherit;
   text-decoration: none;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--color-surface-hover);
+    background-color: var(--lc-hover);
   }
 
   &:active {
-    background-color: var(--color-surface-sunken);
+    background-color: var(--lc-sunken);
   }
 }
 
 .lc-list__item--link.lc-list__item--selected:hover {
-  background-color: var(--color-primary-100, #dbeafe);
+  background-color: var(--lc-selected);
 }
 
 // Forced colours: the box-shadow ring vanishes there; draw an outline.
@@ -282,7 +281,7 @@ $lc-list-member-colors: (
   }
 }
 
-// A clickable row with an action (3.37, request 057, 056 F-2, design D-7):
+// A clickable row with an action (3.37):
 // the row is no `role="button"`, so the action is not nested in a control
 // (axe `nested-interactive`, WCAG 4.1.2). Its native button, empty and named
 // by the row (`aria-labelledby`), is stretched over the row; the action area
@@ -315,7 +314,8 @@ $lc-list-member-colors: (
 }
 
 .lc-list__item:has(> .lc-list__item-button:focus-visible) {
-  box-shadow: inset 0 0 0 2px var(--color-primary-500);
+  outline: 2px solid var(--lc-focus);
+  outline-offset: -2px;
 }
 
 @media (forced-colors: active) {
@@ -330,64 +330,38 @@ $lc-list-member-colors: (
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: var(--font-size-xs, 0.75rem);
+  border-radius: var(--lc-radius-full);
+  font-size: var(--lc-font-size-xs);
   font-weight: 500;
   line-height: 1.25rem;
   white-space: nowrap;
-
-  &--default {
-    background-color: var(--color-surface-hover);
-    color: var(--color-text-secondary);
-  }
-
-  &--primary {
-    background-color: var(--color-primary-100, #dbeafe);
-    color: var(--color-primary-700, #1d4ed8);
-  }
-
-  // Status badges (3.17, request 021): the `lc-badge` pairs where the 100/700
-  // palette failed 4.5:1 at 12 px (success 3.53 light / 1.87 dark, warning
-  // 3.23 / 2.07, error 1.13 dark). Minimum over the page, the surfaces and the
-  // hover fill: success 4.85 / 5.17, warning 5.52 / 4.61, error 6.33 / 7.17.
-  // Error keeps its fill and takes the subtle ink (the same in light).
-  &--success {
-    background-color: var(--color-success-subtle);
-    color: var(--color-on-success-subtle);
-  }
-
-  &--warning {
-    background-color: var(--color-warning-subtle);
-    color: var(--color-on-warning-subtle);
-  }
-
-  &--error {
-    background-color: var(--color-error-100, #fee2e2);
-    color: var(--color-on-error-subtle);
-  }
+  background-color: var(--_tone-soft);
+  color: var(--_tone);
 }
+
+@include tones.each('.lc-list__badge');
 
 // ── Metadata ────────────────────────────────────
 .lc-list__metadata {
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-tertiary);
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-3);
   white-space: nowrap;
 }
 
 // ── Selected state ──────────────────────────────
 .lc-list__item--selected {
-  background-color: var(--color-primary-50, #eff6ff);
+  background-color: var(--lc-selected);
 }
 
 .lc-list--clickable .lc-list__item--selected:hover:not(.lc-list__item--disabled) {
-  background-color: var(--color-primary-100, #dbeafe);
+  background-color: var(--lc-selected);
 }
 
 // ── Size variants ───────────────────────────────
 .lc-list--sm {
   .lc-list__item {
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
-    gap: var(--lc-density-gap-sm, var(--spacing-2));
+    padding: var(--lc-card-padding-xs) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+    gap: var(--lc-gap-sm);
   }
 
   .lc-list__avatar {
@@ -396,15 +370,15 @@ $lc-list-member-colors: (
   }
 
   .lc-list__avatar-initials {
-    font-size: var(--font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
   }
 
   .lc-list__label {
-    font-size: var(--font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
   }
 
   .lc-list__subtitle {
-    font-size: var(--font-size-xs, 0.75rem);
+    font-size: var(--lc-font-size-xs);
   }
 
   .lc-list__description {
@@ -414,8 +388,8 @@ $lc-list-member-colors: (
 
 .lc-list--lg {
   .lc-list__item {
-    padding: var(--lc-density-padding-md, var(--spacing-4)) var(--lc-list-row-padding-inline, var(--spacing-5));
-    gap: var(--lc-density-gap-md, var(--spacing-4));
+    padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--lc-space-5));
+    gap: var(--lc-gap);
   }
 
   .lc-list__avatar {
@@ -424,11 +398,11 @@ $lc-list-member-colors: (
   }
 
   .lc-list__avatar-initials {
-    font-size: var(--font-size-base, 1rem);
+    font-size: var(--lc-font-size-base);
   }
 
   .lc-list__label {
-    font-size: var(--font-size-lg, 1.125rem);
+    font-size: var(--lc-font-size-lg);
   }
 
   .lc-list__content {
@@ -444,22 +418,21 @@ $lc-list-member-colors: (
 
   .lc-list__item {
     padding: 0.75rem var(--lc-list-row-padding-inline, 1rem);
-    border-radius: var(--border-radius-md, 0.5rem);
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    border-radius: var(--lc-radius-control);
+    background: var(--lc-field);
+    border: 1px solid var(--lc-hairline);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
   &.lc-list--clickable .lc-list__item,
   .lc-list__item--link {
     &:hover:not(.lc-list__item--disabled) {
-      background: var(--color-surface-hover);
-      border-color: var(--color-border-strong);
-      box-shadow: var(--elevation-1);
+      background: var(--lc-hover);
+      border-color: var(--lc-field-line);
     }
 
     &:active:not(.lc-list__item--disabled) {
-      background: var(--color-surface-sunken);
+      background: var(--lc-sunken);
     }
   }
 
@@ -469,7 +442,7 @@ $lc-list-member-colors: (
   }
 }
 
-// ── Row states (3.44, usm-x row 20; the shared row model of lc-sidenav) ────
+// ── Row states (3.44) ────
 // Busy: the 16 px spinner in the leading slot: the avatar's box (whose fill
 // and content give way), the icon's 20 px box, or alone before the label.
 .lc-list__busy {
@@ -539,16 +512,16 @@ $lc-list-member-colors: (
   display: flex;
   align-items: flex-end;
   box-sizing: border-box;
-  min-height: 36px;
-  padding: var(--spacing-3) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4))) var(--spacing-1);
+  min-height: var(--lc-control-height);
+  padding: var(--lc-space-3) var(--lc-list-row-padding-inline, var(--lc-card-padding)) var(--lc-space-1);
 }
 
 .lc-list--sm .lc-list__heading-item {
-  padding-inline: var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
+  padding-inline: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
 }
 
 .lc-list--lg .lc-list__heading-item {
-  padding-inline: var(--lc-list-row-padding-inline, var(--spacing-5));
+  padding-inline: var(--lc-list-row-padding-inline, var(--lc-space-5));
 }
 
 .lc-list--card .lc-list__heading-item {
@@ -558,10 +531,10 @@ $lc-list-member-colors: (
 .lc-list__heading {
   margin: 0;
   min-width: 0;
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
-  font-weight: var(--font-weight-semibold, 600);
-  color: var(--color-text-secondary);
+  font-weight: var(--lc-font-weight-semibold);
+  color: var(--lc-ink-2);
   overflow-wrap: anywhere;
   hyphens: auto;
 }
@@ -584,9 +557,9 @@ $lc-list-member-colors: (
 }
 
 $_list-row-padding: (
-  '.lc-list': var(--lc-density-padding-md, var(--spacing-4)),
-  '.lc-list--sm': var(--lc-density-padding-sm, var(--spacing-3)),
-  '.lc-list--lg': var(--spacing-5),
+  '.lc-list': var(--lc-card-padding),
+  '.lc-list--sm': var(--lc-card-padding-sm),
+  '.lc-list--lg': var(--lc-space-5),
   '.lc-list--card': 1rem,
 );
 
@@ -606,7 +579,7 @@ $_list-row-padding: (
 .lc-list--vertical.lc-list--columns {
   display: block;
   column-width: var(--lc-list-column-width, 18rem);
-  column-gap: var(--lc-list-column-gap, var(--spacing-6));
+  column-gap: var(--lc-list-column-gap, var(--lc-space-6));
 
   > * {
     break-inside: avoid;
@@ -621,7 +594,7 @@ $_list-row-padding: (
   margin-bottom: 0.5rem;
 }
 
-// 3.45 (backlog 064-n4, 064-n5): a heading and its rows are one group
+// 3.45: a heading and its rows are one group
 // (`div.lc-list__group`, `break-inside: avoid` above), so a column starts
 // with its heading; the group's last row has no divider (at the weight of the
 // list's own last-row rule), and the columns are not clipped at the corners.
@@ -642,11 +615,11 @@ $_list-row-padding: (
   margin-bottom: 0.5rem;
 }
 
-// Since 3.65: below 1024 px a clickable row is at least 44 px high in every size
-// (37 to 41 before), also a row with an action.
+// Below 1024 px a clickable row is at least a touch target high in every size,
+// also a row with an action.
 @media (max-width: 1023.98px) {
   .lc-list--clickable .lc-list__item {
     box-sizing: border-box;
-    min-block-size: 44px;
+    min-block-size: var(--lc-touch);
   }
 }

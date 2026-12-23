@@ -37,7 +37,7 @@ describe('HeaderComponent — contextPlacement (3.33, request 052)', () => {
   it("AC-5: defaults to 'inline', which adds no class (default rendering unchanged)", () => {
     const placement: HeaderContextPlacement = fixture.componentInstance.contextPlacement();
     expect(placement).toBe('inline');
-    set({ title: 'Finance Intelligence', contextLabel: 'Monatsstand', contextName: 'September 2026 · Fassung 1' });
+    set({ title: 'Farnholm', contextLabel: 'Monatsstand', contextName: 'September 2026 · Fassung 1' });
     expect(header().className).not.toContain('context-below');
     expect([...header().classList].sort()).toEqual(['lc-header', 'lc-header--size-md']);
   });
@@ -132,7 +132,7 @@ describe('HeaderComponent — contextPlacement (3.33, request 052)', () => {
       expect(block).toMatch(/\.lc-header--context-below \{\s*justify-content: flex-end;\s*\}/);
       expect(block).toMatch(/\.lc-header--context-below \.lc-header__end \{\s*display: contents;\s*\}/);
       expect(block).toMatch(
-        /\.lc-header--context-below \.lc-header__context-info \{\s*display: flex;\s*order: 2;\s*flex: 1 0 calc\(100% \+ 2 \* var\(--spacing-3\)\);\s*margin: 0 calc\(-1 \* var\(--spacing-3\)\) var\(--spacing-2\);\s*max-width: none;\s*min-height: var\(--size-min-touch-height, 2\.75rem\);\s*align-items: flex-start;\s*justify-content: center;\s*text-align: start;\s*\}/,
+        /\.lc-header--context-below \.lc-header__context-info \{\s*display: flex;\s*order: 2;\s*flex: 1 0 calc\(100% \+ 2 \* var\(--lc-space-3\)\);\s*margin: 0 calc\(-1 \* var\(--lc-space-3\)\) var\(--lc-space-2\);\s*max-width: none;\s*min-height: var\(--lc-touch\);\s*align-items: flex-start;\s*justify-content: center;\s*text-align: start;\s*\}/,
       );
     });
 

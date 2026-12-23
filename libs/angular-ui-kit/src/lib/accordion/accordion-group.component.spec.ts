@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { AccordionGroupComponent } from './accordion-group.component';
+import { AccordionGroupComponent, type AccordionGroupVariant } from './accordion-group.component';
 import { AccordionComponent } from './accordion.component';
 
 @Component({
@@ -27,7 +27,7 @@ describe('AccordionGroupComponent', () => {
   function clickAccordion(index: number): void {
     const buttons = fixture.nativeElement.querySelectorAll(
       '.lc-accordion__header'
-    ) as NodeListOf<HTMLButtonElement>;
+    ) as NodeListOf<HTMLElement>;
     buttons[index].click();
     TestBed.flushEffects();
   }
@@ -139,7 +139,7 @@ describe('AccordionGroupComponent — dynamic @for children', () => {
   let host: DynamicHostComponent;
   let group: AccordionGroupComponent;
 
-  function headers(): NodeListOf<HTMLButtonElement> {
+  function headers(): NodeListOf<HTMLElement> {
     return fixture.nativeElement.querySelectorAll('.lc-accordion__header');
   }
 
@@ -188,5 +188,65 @@ describe('AccordionGroupComponent — dynamic @for children', () => {
     expect(accordions.length).toBe(5);
     expect(accordions[4].expanded()).toBe(true);
     expect(accordions.filter((a) => a.expanded()).length).toBe(1);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [AccordionGroupComponent, AccordionComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <lc-accordion-group class="one" [variant]="variant()" [multi]="multi()">
+      <lc-accordion title="How long does delivery take?" variant="flat" [expanded]="true">Two days</lc-accordion>
+      <lc-accordion title="How do I return an order?" variant="flat">Within 30 days</lc-accordion>
+    </lc-accordion-group>
+    <lc-accordion-group class="two"><lc-accordion title="Who can sign in?">Everyone</lc-accordion></lc-accordion-group>
+  `,
+})
+class FrameHostComponent {
+  readonly variant = signal<AccordionGroupVariant>('separate');
+  readonly multi = signal(false);
+}
+
+describe('AccordionGroupComponent — variant and native group', () => {
+  let fixture: ComponentFixture<FrameHostComponent>;
+  const items = (group = 'one') => [...fixture.nativeElement.querySelectorAll(`.${group} details`)] as HTMLDetailsElement[];
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FrameHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('separate: every item keeps its own variant', () => {
+    expect(fixture.nativeElement.querySelector('.one').classList).toContain('lc-accordion-group--separate');
+    for (const item of items()) {
+      expect(item.classList).toContain('lc-accordion--flat');
+      expect(item.classList).not.toContain('lc-accordion--grouped');
+    }
+  });
+
+  it.each(['outlined', 'plain'] as const)("%s: the group's variant wins, the items are marked grouped", (variant) => {
+    fixture.componentInstance.variant.set(variant);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.one').classList).toContain(`lc-accordion-group--${variant}`);
+    for (const item of items()) {
+      expect(item.classList).toContain(`lc-accordion--${variant}`);
+      expect(item.classList).toContain('lc-accordion--grouped');
+      expect(item.classList).not.toContain('lc-accordion--flat');
+    }
+  });
+
+  it('one open at a time also works without JavaScript: the items share a name of their group', () => {
+    const [first, second] = items().map((item) => item.getAttribute('name'));
+    expect(first).toMatch(/^lc-accordion-group-\d+$/);
+    expect(second).toBe(first);
+    expect(items('two')[0].getAttribute('name')).not.toBe(first);
+    expect(items()[0].hasAttribute('open')).toBe(true);
+  });
+
+  it('multi: no shared name, so the browser leaves the others open', () => {
+    fixture.componentInstance.multi.set(true);
+    fixture.detectChanges();
+    expect(items().map((item) => item.hasAttribute('name'))).toEqual([false, false]);
   });
 });

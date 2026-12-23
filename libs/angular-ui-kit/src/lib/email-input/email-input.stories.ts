@@ -91,7 +91,7 @@ Email input component with built-in RFC 5322 validation.
 - Optional leading mail icon (\`showIcon\`)
 - Autofill: \`autocomplete\` — \`username webauthn\` on a sign-in form lets the browser offer
   passkeys right in this field; \`email\` for registration; \`username\` on a password page
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },
@@ -164,7 +164,7 @@ export const InviteForm: Story = {
     template: `
       <div style="max-width: 400px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Invite Team Members</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Send invitations to join your workspace.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--lc-ink-2);">Send invitations to join your workspace.</p>
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <lc-email-input label="Email 1" placeholder="colleague@company.com" [required]="true" [validateOnInput]="true"></lc-email-input>
           <lc-email-input label="Email 2" placeholder="colleague@company.com" [validateOnInput]="true"></lc-email-input>
@@ -198,11 +198,12 @@ export const ReadonlyAddressThatWraps: Story = {
   name: 'Read-only Address that Wraps',
   render: () => ({
     moduleMetadata: { imports: [EmailInputComponent, ReactiveFormsModule] },
-    props: { address: new FormControl('marlene-wilhelmine.lindqvist-abendroth@example.com') },
+    // Not `address`: a story prop of that name would replace the component's own signal.
+    props: { control: new FormControl('marlene-wilhelmine.lindqvist-abendroth@example.com') },
     template: `
       <div style="max-width: 312px">
         <lc-email-input label="Email address" size="lg" [readonly]="true" [readonlyWrap]="true" [showIcon]="false"
-                        autocomplete="username" name="username" [formControl]="address"></lc-email-input>
+                        autocomplete="username" name="username" [formControl]="control"></lc-email-input>
       </div>`,
   }),
 };

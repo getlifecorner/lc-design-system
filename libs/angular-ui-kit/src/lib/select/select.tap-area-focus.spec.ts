@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { SelectComponent, type SelectOption, type SelectValue } from './select.component';
 
 /**
- * 3.37 (request 057, finance-intelligence services rows 1 and 2, design D-1 and
+ * 3.37 (design D-1 and
  * D-2): the lg clear button takes taps on 44 × 44 px, and a choice or `Escape`
  * hands the focus back to the trigger also when a tap left it on `<body>`.
  * jsdom has no layout: the rects are measured in the story *Clear Tap Area*.
@@ -242,9 +242,9 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
     };
 
     it('lg with a clear button: the 76 px right padding; without one the 48 px of before', () => {
-      expect(rule('.lc-select.lc-select--lg')).toMatch(/padding-right: var\(--spacing-12\);/);
+      expect(rule('.lc-select.lc-select--lg')).toMatch(/padding-right: var\(--lc-space-12\);/);
       expect(rule('.lc-select.lc-select--lg:has(.lc-select__clear)')).toMatch(
-        /padding-right: calc\(var\(--spacing-3\) \+ 1\.25rem \+ var\(--spacing-1\) \+ max\(-0\.125rem, \(44px - 1\.5rem\) \/ 2 - 0\.25rem\) \+ 1\.5rem \+ max\(0px, \(44px - 1\.5rem\) \/ 2\)\);/,
+        /padding-right: calc\(var\(--lc-space-3\) \+ 1\.25rem \+ var\(--lc-space-1\) \+ max\(-0\.125rem, \(44px - 1\.5rem\) \/ 2 - 0\.25rem\) \+ 1\.5rem \+ max\(0px, \(44px - 1\.5rem\) \/ 2\)\);/,
       );
     });
 
@@ -259,9 +259,9 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
 
     it('the 24 px box, its margin and the xs/sm/md paddings are as in 3.36', () => {
       expect(rule('.lc-select__clear')).toMatch(/width: 1\.5rem;\s*height: 1\.5rem;\s*margin: -0\.125rem;\s*padding: 0\.125rem;/);
-      expect(rule('.lc-select.lc-select--xs')).toMatch(/padding-right: var\(--spacing-8\);/);
-      expect(rule('.lc-select.lc-select--sm')).toMatch(/padding-right: var\(--spacing-9\);/);
-      expect(rule('.lc-select.lc-select--md')).toMatch(/padding-right: var\(--spacing-10\);/);
+      expect(rule('.lc-select.lc-select--xs')).toMatch(/padding-right: var\(--lc-space-8\);/);
+      expect(rule('.lc-select.lc-select--sm')).toMatch(/padding-right: var\(--lc-space-9\);/);
+      expect(rule('.lc-select.lc-select--md')).toMatch(/padding-right: var\(--lc-space-10\);/);
       // 3.39 (request 059, D-5, folds 057-n1): xs/sm/md got their own
       // `:has(.lc-select__clear)` padding (select.clearable.spec.ts pins it);
       // the base paddings above stay those of 3.36.

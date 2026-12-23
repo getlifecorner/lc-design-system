@@ -9,7 +9,7 @@ import { IconComponent, IconVariant, LC_ICON_BASE_PATH, resetIconCache, resetIco
 import { isInlineIconName } from './icon-catalog';
 
 /**
- * 3.42 (request 062, usm-x rows 1 and 2): `LC_ICON_BASE_PATH` (AC-11, AC-12)
+ * 3.42(request 062): `LC_ICON_BASE_PATH` (AC-11, AC-12)
  * and the hand-picked `minus` (AC-13).
  */
 const MOCK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0"/></svg>';
@@ -56,12 +56,12 @@ describe('lc-icon base path and minus (3.42, request 062)', () => {
     httpMock.expectOne('/tabler-icons/filled/rocket.svg').flush(MOCK_SVG);
   });
 
-  it('AC-11: a sub-path base with a trailing slash builds /usmx/tabler-icons/outline/<name>.svg', async () => {
-    await setup([{ provide: LC_ICON_BASE_PATH, useValue: '/usmx/tabler-icons/' }]);
+  it('AC-11: a sub-path base with a trailing slash builds /sample/tabler-icons/outline/<name>.svg', async () => {
+    await setup([{ provide: LC_ICON_BASE_PATH, useValue: '/sample/tabler-icons/' }]);
     await render('rocket');
-    httpMock.expectOne('/usmx/tabler-icons/outline/rocket.svg').flush(MOCK_SVG);
+    httpMock.expectOne('/sample/tabler-icons/outline/rocket.svg').flush(MOCK_SVG);
     await render('rocket', 'solid');
-    httpMock.expectOne('/usmx/tabler-icons/filled/rocket.svg').flush(MOCK_SVG);
+    httpMock.expectOne('/sample/tabler-icons/filled/rocket.svg').flush(MOCK_SVG);
   });
 
   it('AC-11: a relative base stays relative (the browser resolves it against <base href>)', async () => {
@@ -71,7 +71,7 @@ describe('lc-icon base path and minus (3.42, request 062)', () => {
   });
 
   it('AC-11: inline names are never fetched, whatever the base', async () => {
-    await setup([{ provide: LC_ICON_BASE_PATH, useValue: '/usmx/tabler-icons' }]);
+    await setup([{ provide: LC_ICON_BASE_PATH, useValue: '/sample/tabler-icons' }]);
     await render('minus');
     await render('plus');
     httpMock.expectNone(() => true);

@@ -11,7 +11,7 @@ import { join } from 'path';
   imports: [TabsComponent, TabComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-tabs [orientation]="orientation()" [selectedIndexInput]="selectedIndex()">
+    <lc-tabs [orientation]="orientation()" [selectedIndex]="selectedIndex()">
       <lc-tab label="Tab 1">Content 1</lc-tab>
       <lc-tab label="Tab 2" [disabled]="disableTab2()">Content 2</lc-tab>
       <lc-tab label="Tab 3">Content 3</lc-tab>
@@ -404,8 +404,8 @@ describe('TabsComponent - Badges', () => {
     imports: [TabsComponent, TabComponent],
     template: `
       <lc-tabs>
-        <lc-tab label="Inbox" [badge]="inboxCount()" badgeVariant="primary">Content 1</lc-tab>
-        <lc-tab label="Spam" [badge]="0" badgeVariant="error">Content 2</lc-tab>
+        <lc-tab label="Inbox" [badge]="inboxCount()" badgeTone="primary">Content 1</lc-tab>
+        <lc-tab label="Spam" [badge]="0" badgeTone="danger">Content 2</lc-tab>
         <lc-tab label="Archive">Content 3</lc-tab>
       </lc-tabs>
     `,
@@ -491,6 +491,6 @@ describe('TabsComponent - Stylesheet', () => {
   it('should not reference undefined transition tokens', () => {
     const scss = readFileSync(join(__dirname, 'tabs.component.scss'), 'utf8');
     expect(scss).not.toMatch(/--transition-(fast|normal|slow)/);
-    expect(scss).toContain('var(--animation-duration-base)');
+    expect(scss).toContain('var(--lc-duration)');
   });
 });

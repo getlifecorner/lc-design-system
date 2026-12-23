@@ -48,6 +48,6 @@ describe('ToolbarComponent inset (3.61)', () => {
     const css = compile(resolve(__dirname, 'toolbar.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
     const at = css.indexOf('.lc-toolbar.lc-toolbar--flush');
     expect(css.slice(at)).toMatch(/^\.lc-toolbar\.lc-toolbar--flush \{\s*padding-inline: 0;\s*\}\s*$/);
-    expect(at).toBeGreaterThan(css.lastIndexOf('--lc-density-padding-md'));
+    expect(at).toBeGreaterThan(css.lastIndexOf('--lc-card-padding'));
   });
 });

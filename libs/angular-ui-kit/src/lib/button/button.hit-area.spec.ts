@@ -265,10 +265,10 @@ describe('hitArea (3.64, request 089)', () => {
       const at = ts.indexOf("readonly hitArea = input<ButtonHitArea>('visual');");
       expect([file, at > -1]).toEqual([file, true]);
       const doc = ts.slice(ts.lastIndexOf('/**', at), at).replace(/\s*\n\s*\*\s?/g, ' ');
-      expect(doc).toContain('Hit area below 1024 px viewport width (since 3.64).');
-      expect(doc).toContain('Buttons closer than 44 px share the overlap `44 − (size + gap)` and the later button takes it');
+      expect(doc).toContain('Area that takes taps below 1024 px viewport width.');
+      expect(doc).toContain('Buttons closer than 44 px share the overlap; the later one takes it.');
       expect(doc).toContain('An ancestor with `overflow: hidden` clips the extension.');
-      expect(doc).toContain('Ignored with `shape="row"`, `inline` and on a flush link');
+      expect(doc).toMatch(/Ignored with (`shape="row"`, )?`inline` and on a flush link/);
       expect(doc).toContain("@default 'visual'");
     }
     expect(readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8')).toContain("export type ButtonHitArea = 'visual' | 'touch';");

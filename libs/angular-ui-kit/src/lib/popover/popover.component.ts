@@ -193,7 +193,7 @@ export class PopoverComponent implements OnDestroy {
     const align = this.align();
     const kinds = this.kinds();
     return [
-      'popover__panel',
+      'popover__panel lc-surface',
       `popover__panel--${this.placed() ?? this.position()}`,
       this.showArrow() ? 'popover__panel--arrow' : '',
       align !== 'center' ? `popover__panel--align-${align}` : '',

@@ -1,4 +1,4 @@
-// Split button (3.44, usm-x row 30). Encapsulation is off (the face is an
+// Split button(3.44). Encapsulation is off (the face is an
 // lc-button, the caret sits in an lc-menu), so every rule starts at
 // `.lc-split-button`. Both parts use lc-button's look; this sheet only joins
 // them: one outline, the face's end border as the divider (outline) or a 1 px
@@ -47,7 +47,7 @@ lc-split-button {
 .lc-split-button .lc-split-button__caret {
   min-inline-size: 2.75rem;
   padding-block: 0;
-  padding-inline: var(--spacing-2);
+  padding-inline: var(--lc-space-2);
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }

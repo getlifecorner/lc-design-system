@@ -8,7 +8,7 @@ import { TreeViewComponent, type TreeNode } from './tree-view.component';
  * Markdown, …). You can also surface git-style status badges per node.
  */
 const meta: Meta<TreeViewComponent> = {
-  title: 'Components/TreeView',
+  title: 'Components/Tree View',
   component: TreeViewComponent,
   argTypes: {
     nodes: { description: 'Root-level nodes of the tree (recursive file/folder structure)' },
@@ -21,6 +21,10 @@ const meta: Meta<TreeViewComponent> = {
       description: 'Size of node icons',
     },
     nodeClick: { description: 'Emitted when a node is activated' },
+    expandAllLabel: { description: 'Text of the toolbar button that expands all folders', table: { defaultValue: { summary: 'Expand all' } } },
+    collapseAllLabel: { description: 'Text of the toolbar button that collapses all folders', table: { defaultValue: { summary: 'Collapse all' } } },
+    expandAriaLabel: { description: 'Accessible name of a folder\'s expand toggle, before the node name', table: { defaultValue: { summary: 'Expand' } } },
+    collapseAriaLabel: { description: 'Accessible name of a folder\'s collapse toggle, before the node name', table: { defaultValue: { summary: 'Collapse' } } },
   },
   parameters: {
     docs: {
@@ -123,6 +127,36 @@ export const Default: Story = {
   }),
 };
 
+/** The toolbar and the toggles' names in German: the labels are inputs, English by default. */
+export const GermanLabels: Story = {
+  name: 'German Labels',
+  args: {
+    nodes: githubProject,
+    showGuides: true,
+    showToolbar: true,
+    iconSize: 'sm',
+    expandAllLabel: 'Alle öffnen',
+    collapseAllLabel: 'Alle schließen',
+    expandAriaLabel: 'Öffnen',
+    collapseAriaLabel: 'Schließen',
+  },
+  render: (args) => ({
+    props: args,
+    template: `<div lang="de" style="max-width: 420px;">
+      <lc-tree-view
+        [nodes]="nodes"
+        [showGuides]="showGuides"
+        [showToolbar]="showToolbar"
+        [iconSize]="iconSize"
+        [expandAllLabel]="expandAllLabel"
+        [collapseAllLabel]="collapseAllLabel"
+        [expandAriaLabel]="expandAriaLabel"
+        [collapseAriaLabel]="collapseAriaLabel"
+      />
+    </div>`,
+  }),
+};
+
 /** Without guide lines or toolbar — a compact embedded variant. */
 export const Minimal: Story = {
   args: {
@@ -190,14 +224,14 @@ export const ObjectTree: Story = {
           name: 'Collection North',
           id: 'col-1',
           type: 'collection',
-          color: 'var(--color-primary-500)',
+          color: 'var(--lc-mark)',
           expanded: true,
           children: [
             {
               name: 'Group One',
               id: 'grp-1',
               type: 'group',
-              color: 'var(--color-info)',
+              color: 'var(--lc-tone-info)',
               expanded: true,
               badge: '↳2',
               children: [
@@ -219,7 +253,7 @@ export const ObjectTree: Story = {
               name: 'Group Two',
               id: 'grp-2',
               type: 'group',
-              color: 'var(--color-info)',
+              color: 'var(--lc-tone-info)',
               badge: '↳1',
               children: [
                 { name: 'Entry Gamma', id: 'ent-3', type: 'entry' },

@@ -141,28 +141,52 @@ const TYPE_ICONS: Record<string, string> = {
   },
 })
 export class DocumentViewerComponent implements OnDestroy {
-  /** URL of the document to display (for PDF, images, or remote files) */
+  /**
+   * URL of the document to display (for PDF, images, or remote files)
+   * @default ''
+   */
   readonly src = input<string>('');
 
-  /** Direct content string (for markdown, text, or code — takes precedence over src for content-based types) */
+  /**
+   * Direct content string (for markdown, text, or code — takes precedence over src for content-based types)
+   * @default ''
+   */
   readonly content = input<string>('');
 
-  /** File type — set to 'auto' to detect from URL extension */
+  /**
+   * File type — set to 'auto' to detect from URL extension
+   * @default 'auto'
+   */
   readonly type = input<DocumentType>('auto');
 
-  /** Display name shown in the toolbar */
+  /**
+   * Display name shown in the toolbar
+   * @default ''
+   */
   readonly filename = input<string>('');
 
-  /** Code language for syntax highlighting (when type is 'code') */
+  /**
+   * Code language for syntax highlighting (when type is 'code')
+   * @default 'text'
+   */
   readonly language = input<CodeBlockLanguage>('text');
 
-  /** Whether to display the toolbar */
+  /**
+   * Whether to display the toolbar
+   * @default true
+   */
   readonly showToolbar = input(true);
 
-  /** Whether to show the download button in the toolbar */
+  /**
+   * Whether to show the download button in the toolbar
+   * @default true
+   */
   readonly showDownload = input(true);
 
-  /** Height of the viewer container */
+  /**
+   * Height of the viewer container
+   * @default '500px'
+   */
   readonly height = input('500px');
 
   /**
@@ -173,55 +197,106 @@ export class DocumentViewerComponent implements OnDestroy {
    */
   readonly regionLabel = input<string | undefined>(undefined);
 
-  /** Accessible name of the zoom-out button. */
+  /**
+   * Accessible name of the zoom-out button.
+   * @default 'Zoom out'
+   */
   readonly zoomOutAriaLabel = input('Zoom out');
 
-  /** Accessible name of the zoom-in button. */
+  /**
+   * Accessible name of the zoom-in button.
+   * @default 'Zoom in'
+   */
   readonly zoomInAriaLabel = input('Zoom in');
 
-  /** Accessible name of the reset-zoom button. */
+  /**
+   * Accessible name of the reset-zoom button.
+   * @default 'Reset zoom'
+   */
   readonly resetZoomAriaLabel = input('Reset zoom');
 
-  /** Accessible name of the toolbar download button. */
+  /**
+   * Accessible name of the toolbar download button.
+   * @default 'Download'
+   */
   readonly downloadAriaLabel = input('Download');
 
-  /** Accessible name of the fullscreen button. */
+  /**
+   * Accessible name of the fullscreen button.
+   * @default 'Fullscreen'
+   */
   readonly fullscreenAriaLabel = input('Fullscreen');
 
-  /** Accessible name of the fullscreen button while in fullscreen. */
+  /**
+   * Accessible name of the fullscreen button while in fullscreen.
+   * @default 'Exit fullscreen'
+   */
   readonly exitFullscreenAriaLabel = input('Exit fullscreen');
 
-  /** Shown while the document loads. */
+  /**
+   * Shown while the document loads.
+   * @default 'Loading document…'
+   */
   readonly loadingLabel = input('Loading document…');
 
-  /** Title shown for file types without a preview. */
+  /**
+   * Title shown for file types without a preview.
+   * @default 'Preview not available'
+   */
   readonly previewUnavailableTitle = input('Preview not available');
 
-  /** Message shown for file types without a preview. */
+  /**
+   * Message shown for file types without a preview.
+   * @default 'This file type cannot be previewed.'
+   */
   readonly previewUnavailableMessage = input('This file type cannot be previewed.');
 
-  /** Label of the download button shown instead of a preview. */
+  /**
+   * Label of the download button shown instead of a preview.
+   * @default 'Download file'
+   */
   readonly downloadFileLabel = input('Download file');
 
-  /** Toolbar name when neither `filename` nor a file name in `src` is available. */
+  /**
+   * Toolbar name when neither `filename` nor a file name in `src` is available.
+   * @default 'Document'
+   */
   readonly untitledLabel = input('Document');
 
-  /** Type badge for Markdown documents. */
+  /**
+   * Type badge for Markdown documents.
+   * @default 'Markdown'
+   */
   readonly markdownTypeLabel = input('Markdown');
 
-  /** Type badge for images. */
+  /**
+   * Type badge for images.
+   * @default 'Image'
+   */
   readonly imageTypeLabel = input('Image');
 
-  /** Type badge for plain text. */
+  /**
+   * Type badge for plain text.
+   * @default 'Text'
+   */
   readonly textTypeLabel = input('Text');
 
-  /** Type badge for other files. */
+  /**
+   * Type badge for other files.
+   * @default 'File'
+   */
   readonly fileTypeLabel = input('File');
 
-  /** Prefix of the error shown when fetching the document fails. */
+  /**
+   * Prefix of the error shown when fetching the document fails.
+   * @default 'Failed to load document:'
+   */
   readonly loadErrorLabel = input('Failed to load document:');
 
-  /** Error shown when `src` is not an allowed URL (e.g. `javascript:`). */
+  /**
+   * Error shown when `src` is not an allowed URL (e.g. `javascript:`).
+   * @default 'This document URL cannot be displayed'
+   */
   readonly blockedUrlMessage = input('This document URL cannot be displayed');
 
   // ── Internal state ───────────────────────────────────────────────────────

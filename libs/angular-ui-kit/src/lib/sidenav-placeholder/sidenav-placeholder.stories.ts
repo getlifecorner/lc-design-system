@@ -50,14 +50,14 @@ const pair = (column = 'auto') => `
         <lc-sidenav-placeholder [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
-      <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">lc-sidenav-placeholder</figcaption>
+      <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav-placeholder</figcaption>
     </figure>
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
         <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
-      <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">lc-sidenav</figcaption>
+      <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav</figcaption>
     </figure>
   </div>`;
 
@@ -229,7 +229,7 @@ const hookPair = (theme: string, caption: string, elementStyle = '') => `
         <lc-sidenav mode="docked" [mobileBreakpoint]="0" [items]="items" activeRoute="/" [isOpen]="true" width="100%" theme="${theme}"${elementStyle} />
       </div>
     </div>
-    <figcaption style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px;">${caption}</figcaption>
+    <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">${caption}</figcaption>
   </figure>`;
 
 /**
@@ -241,23 +241,23 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'One wrapper sets all nine colour hooks: `--lc-sidenav-bg: var(--color-primary-fill-active)`, `--lc-sidenav-hover-bg: var(--color-primary-fill-hover)`, `--lc-sidenav-active-bg: var(--color-primary-fill)`, `--lc-sidenav-fg`, `-fg-active`, `-section-fg`, `-active-fg` and `-active-icon: var(--color-on-primary)`, `--lc-sidenav-border: transparent`. Placeholder (left) and sidenav (right) with `theme` `dark`, `light` and `auto` all take them (white on `#0d353d`, 13.18:1). The last pair is `dark` with `--lc-sidenav-bg: var(--color-primary-fill)` on the elements themselves: a value on the element wins over the ancestor, and both win over `theme`.',
+          'One wrapper sets all nine colour hooks: `--lc-sidenav-bg: var(--lc-fill-active)`, `--lc-sidenav-hover-bg: var(--lc-fill-hover)`, `--lc-sidenav-active-bg: var(--lc-fill)`, `--lc-sidenav-fg`, `-fg-active`, `-section-fg`, `-active-fg` and `-active-icon: var(--lc-on-fill)`, `--lc-sidenav-border: transparent`. Placeholder (left) and sidenav (right) with `theme` `dark`, `light` and `auto` all take them (white on `--lc-fill-active`, 9.35:1). The last pair is `dark` with `--lc-sidenav-bg: var(--lc-fill)` on the elements themselves: a value on the element wins over the ancestor, and both win over `theme`.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: `
-      <div style="--lc-sidenav-bg: var(--color-primary-fill-active); --lc-sidenav-hover-bg: var(--color-primary-fill-hover);
-                  --lc-sidenav-active-bg: var(--color-primary-fill); --lc-sidenav-fg: var(--color-on-primary);
-                  --lc-sidenav-fg-active: var(--color-on-primary); --lc-sidenav-section-fg: var(--color-on-primary);
-                  --lc-sidenav-active-fg: var(--color-on-primary); --lc-sidenav-active-icon: var(--color-on-primary);
+      <div style="--lc-sidenav-bg: var(--lc-fill-active); --lc-sidenav-hover-bg: var(--lc-fill-hover);
+                  --lc-sidenav-active-bg: var(--lc-fill); --lc-sidenav-fg: var(--lc-on-fill);
+                  --lc-sidenav-fg-active: var(--lc-on-fill); --lc-sidenav-section-fg: var(--lc-on-fill);
+                  --lc-sidenav-active-fg: var(--lc-on-fill); --lc-sidenav-active-icon: var(--lc-on-fill);
                   --lc-sidenav-border: transparent;
                   display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
         ${hookPair('dark', 'theme="dark", hooks on the ancestor')}
         ${hookPair('light', 'theme="light", hooks on the ancestor')}
         ${hookPair('auto', 'theme="auto", hooks on the ancestor')}
-        ${hookPair('dark', 'theme="dark", --lc-sidenav-bg on the element', ' style="--lc-sidenav-bg: var(--color-primary-fill)"')}
+        ${hookPair('dark', 'theme="dark", --lc-sidenav-bg on the element', ' style="--lc-sidenav-bg: var(--lc-fill)"')}
       </div>`,
   }),
 };

@@ -9,17 +9,17 @@ const meta: Meta<NoteComponent> = {
     docs: {
       description: {
         component: `
-An example note (since 3.55): a title, a detail line and an optional example chip on a card with a large shadow, such as the notes beside the phone in a website hero.
+An example note (since 3.55): a title, a detail line and an optional example chip on a flat card with a hairline, such as the notes beside the phone in a website hero.
 
 **Key Features:**
 - A plain block (\`div\`): put several in a \`ul role="list"\` with an \`aria-label\`, one \`li\` each. The title is a paragraph unless \`headingLevel\` is set (\`h2\`–\`h6\`, the same look)
 - \`example\` shows a chip above the title, read first; its text is \`exampleLabel\` (default \`Example\`, German \`Beispiel\`)
 - \`detail\` is the second line; projected content (an amount, a link) follows it
-- Follows the theme (white card in light, \`--color-surface-raised\` in dark); **in \`lc-hero\` it is a white card in both themes**
+- Follows the theme; on a band (\`lc-hero\`) it returns to the page's theme, as a card does
 - The host keeps no \`title\` attribute, so the \`title\` input shows no browser tooltip
 - Beside an \`lc-device-frame\`: \`lc-device-frame-notes\` (see *Data Display / Device Frame Notes*)
-- CSS hooks: \`--lc-note-bg\` (\`var(--color-surface-raised)\`), \`--lc-note-shadow\` (\`var(--elevation-4)\`, \`none\` turns it off), \`--lc-note-radius\` (\`var(--border-radius-md)\`)
-- Contrast (computed): title 17.73:1 light / 13.15:1 dark, detail 7.55:1 / 9.25:1, chip 8.48:1 / 6.35:1. Forced colours: border and chip outline in CanvasText, no shadow
+- CSS hooks: \`--lc-note-bg\` (\`var(--lc-surface)\`), \`--lc-note-radius\` (\`var(--lc-radius-card)\`)
+- Contrast: checked centrally (role-contrast). Forced colours: border and chip outline in CanvasText
         `,
       },
     },
@@ -60,7 +60,7 @@ type Story = StoryObj<NoteComponent>;
 export const Default: Story = {
   args: { title: 'Offer ends 31 January', detail: 'Greenhouse lease', example: false, exampleLabel: 'Example', headingLevel: undefined },
   parameters: {
-    docs: { description: { story: 'Title and detail on the card: 14 px semibold over 12 px secondary text, 12 / 16 px padding, 12 px radius, `--elevation-4`.' } },
+    docs: { description: { story: 'Title and detail on the card: small semibold over xs secondary text, a hairline, the card radius, no shadow.' } },
   },
   render: (args) => ({
     props: args,
@@ -86,11 +86,11 @@ export const Example: Story = {
       <div style="display: flex; flex-direction: column; gap: 24px; max-width: 20rem;">
         <lc-note title="Substrate price is higher" detail="€89 instead of €74 a pallet" example />
         <ul role="list" aria-label="Beispiele" lang="de" style="display: flex; flex-direction: column; gap: 12px;">
-          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
-          <li><lc-note title="Datenschutzerklärung aktualisiert" detail="Wartungsbedingungen im Maschinenwartungsvertrag" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Dachgarten Hof Nord" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Pflegeplan aktualisiert" detail="Innenhof Süd, Bewässerung ab April" example exampleLabel="Beispiel" /></li>
           <li>
             <lc-note title="Pflegekosten im Monat" example exampleLabel="Beispiel" [headingLevel]="3">
-              <strong>1.312 €</strong> · 18 Verträge, jeder mit Plan
+              <strong>1.312 €</strong> · 18 Pflegepläne
             </lc-note>
           </li>
         </ul>
@@ -107,7 +107,7 @@ export const OnABand: Story = {
     docs: {
       description: {
         story:
-          'Three notes in an aurora hero: inside `lc-hero` the note takes the light palette in both themes, so it stays a white card on the dark band (switch the theme: the card does not change). Its texts keep their light contrast (17.73 / 7.55 / 8.48:1).',
+          'Three notes in an aurora hero. On the band the note returns to the page\'s theme, as a card does: switch the theme and the notes follow it, with their text contrast checked on the page roles.',
       },
     },
   },
@@ -116,9 +116,9 @@ export const OnABand: Story = {
       <lc-hero lang="de" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="md" borderRadius="none" [headingLevel]="2">
         <p style="margin: 0 0 16px;">Du siehst, was wichtig ist.</p>
         <ul role="list" aria-label="Beispiele" style="display: flex; flex-direction: column; gap: 12px; max-width: 20rem;">
-          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Gewächshaus-Mietvertrag" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Angebot gilt bis 31. Januar" detail="Dachgarten Hof Nord" example exampleLabel="Beispiel" /></li>
           <li><lc-note title="Substrat: höherer Preis" detail="89 € statt 74 € je Palette" example exampleLabel="Beispiel" /></li>
-          <li><lc-note title="Pflege: 1.312 € im Monat" detail="18 Verträge, jeder mit Plan" example exampleLabel="Beispiel" /></li>
+          <li><lc-note title="Pflege: 1.312 € im Monat" detail="18 Pflegepläne" example exampleLabel="Beispiel" /></li>
         </ul>
       </lc-hero>`,
   }),

@@ -6,9 +6,9 @@ import { CardComponent, type CardHeadingLevel, type CardVariant } from './card.c
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.36 (request 056, regeln row 1, AC-21 to AC-24, D-8): `collapsible` with
+ * 3.36: `collapsible` with
  * `[(expanded)]`. The head is one toggle: a button inside the title's
- * heading, its ::after over the head; body and footer hide when closed.
+ * heading, its::after over the head; body and footer hide when closed.
  */
 @Component({
   standalone: true,
@@ -47,7 +47,7 @@ class Host {
   readonly changes: boolean[] = [];
 }
 
-describe('CardComponent — collapsible (3.36, request 056)', () => {
+describe('CardComponent — collapsible (3.36)', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   let warn: jest.SpyInstance;
@@ -88,7 +88,7 @@ describe('CardComponent — collapsible (3.36, request 056)', () => {
     expect(plain.componentInstance.collapsible()).toBe(false);
     expect(plain.componentInstance.expanded()).toBe(true);
     const html = (plain.nativeElement as HTMLElement).innerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s_ngcontent-[\w-]+=""/g, '');
-    // 3.38 (request 058, 057-s1, AC-1): the one-space text nodes between the
+    // 3.38: the one-space text nodes between the
     // card's parts are new (word breaks in the card's text; they render
     // nothing); elements and attributes are as in 3.35.
     expect(html).toBe(
@@ -251,18 +251,18 @@ describe('CardComponent — collapsible (3.36, request 056)', () => {
       }
     });
 
-    it('the head: relative, isolated, 44 px, centred; the ::after over it; the action lifted; the ring on the head', () => {
+    it('the head: relative, isolated, 44 px, centred; the::after over it; the action lifted; the ring on the head', () => {
       expect(css).toMatch(/\n\.card-collapsible \.card__header \{\s*position: relative;\s*isolation: isolate;\s*min-height: 44px;\s*align-items: center;\s*cursor: pointer;\s*\}/);
       expect(css).toMatch(/\n\.card__toggle::after \{\s*content: "";\s*position: absolute;\s*inset: 0;\s*z-index: 1;\s*\}/);
       expect(css).toMatch(/\n\.card-collapsible \.card__header-action \{\s*position: relative;\s*z-index: 2;\s*\}/);
-      expect(css).toMatch(/\n\.card-collapsible \.card__header:has\(\.card__toggle:focus-visible\) \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 2px;\s*\}/);
+      expect(css).toMatch(/\n\.card-collapsible \.card__header:has\(\.card__toggle:focus-visible\) \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;\s*\}/);
       expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.card-collapsible \.card__header:has\(\.card__toggle:focus-visible\) \{\s*outline-color: Highlight;\s*\}\s*\}/);
       // The toggle keeps the title's look.
       expect(css).toMatch(/\n\.card__toggle \{\s*margin: 0;\s*padding: 0;\s*border: 0;\s*background: none;\s*font: inherit;\s*color: inherit;\s*text-align: start;\s*cursor: pointer;\s*outline: none;\s*\}/);
     });
 
     it('the chevron turns up while open, without motion under reduced motion; closed head has no divider', () => {
-      expect(css).toMatch(/\n\.card__chevron \{\s*flex-shrink: 0;\s*color: var\(--color-text-secondary\);\s*transform: rotate\(-180deg\);\s*transition: transform 200ms ease;\s*\}/);
+      expect(css).toMatch(/\n\.card__chevron \{\s*flex-shrink: 0;\s*color: var\(--lc-ink-2\);\s*transform: rotate\(-180deg\);\s*transition: transform 200ms ease;\s*\}/);
       expect(css).toMatch(/\n\.card-collapsed \.card__chevron \{\s*transform: none;\s*\}/);
       expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.card__chevron \{\s*transition: none;\s*\}\s*\}/);
       expect(css).toMatch(/\n\.card-collapsed \.card__header \{\s*margin-bottom: 0;\s*padding-bottom: 0;\s*border-bottom: 0;\s*\}/);

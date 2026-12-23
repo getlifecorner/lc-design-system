@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .slider {
   display: flex;
   flex-direction: column;
@@ -8,15 +10,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-secondary);
+    @include mix.field-label;
   }
 
   &__value {
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-tertiary);
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-font-size-sm);
 
     &--standalone {
       text-align: right;
@@ -35,15 +35,15 @@
     appearance: none;
     width: 100%;
     height: 0.375rem;
-    border-radius: var(--border-radius-full);
+    border-radius: var(--lc-radius-full);
     background: linear-gradient(
       to right,
-      var(--color-primary-500) var(--fill-percent, 0%),
-      var(--color-surface-sunken) var(--fill-percent, 0%)
+      var(--lc-mark) var(--fill-percent, 0%),
+      var(--lc-track) var(--fill-percent, 0%)
     );
     // The unfilled part is only a shade off the surface (and translucent in
     // dark), so a hairline keeps the track readable end to end.
-    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+    box-shadow: inset 0 0 0 1px var(--lc-field-line);
     outline: none;
     cursor: pointer;
     transition: background 0.15s ease;
@@ -54,15 +54,13 @@
       width: 1.125rem;
       height: 1.125rem;
       border-radius: 50%;
-      background: var(--color-primary-500);
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      background: var(--lc-mark);
+      border: 2px solid var(--lc-surface);
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease;
 
       &:hover {
         transform: scale(1.15);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       }
     }
 
@@ -71,39 +69,35 @@
       width: 1.125rem;
       height: 1.125rem;
       border-radius: 50%;
-      background: var(--color-primary-500);
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      background: var(--lc-mark);
+      border: 2px solid var(--lc-surface);
       cursor: pointer;
     }
 
     // Track — Firefox
     &::-moz-range-track {
       height: 0.375rem;
-      border-radius: var(--border-radius-full);
-      background: var(--color-surface-sunken);
-      box-shadow: inset 0 0 0 1px var(--color-border-strong);
+      border-radius: var(--lc-radius-full);
+      background: var(--lc-track);
+      box-shadow: inset 0 0 0 1px var(--lc-field-line);
     }
 
     &::-moz-range-progress {
       height: 0.375rem;
-      border-radius: var(--border-radius-full);
-      background: var(--color-primary-500);
+      border-radius: var(--lc-radius-full);
+      background: var(--lc-mark);
     }
 
     // Focus ring on the thumb itself: an outline on the pseudo-element is not
-    // painted reliably across engines, the box-shadow ring is. Solid
-    // primary-500 (F-15): the 30 % ring measured 1.46:1 light, 1.95:1 dark;
-    // now 4.17:1 and 7.57:1. Forced colours drop the shadow: see below.
+    // painted reliably across engines, the box-shadow ring is. Forced colours
+    // drop the shadow: see below.
     &:focus-visible {
       &::-webkit-slider-thumb {
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15),
-          0 0 0 3px var(--color-primary-500);
+        box-shadow: 0 0 0 3px var(--lc-focus);
       }
 
       &::-moz-range-thumb {
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15),
-          0 0 0 3px var(--color-primary-500);
+        box-shadow: 0 0 0 3px var(--lc-focus);
       }
     }
 
@@ -124,6 +118,16 @@
   &--disabled {
     opacity: 0.5;
     pointer-events: none;
+  }
+
+  // Error: the fill, the thumb and the rail's edge take the danger ink; the
+  // message below names the error, so colour is not the only cue.
+  &--error {
+    --lc-mark: var(--lc-tone-danger);
+
+    .slider__input {
+      box-shadow: inset 0 0 0 2px var(--lc-tone-danger);
+    }
   }
 }
 

@@ -7,13 +7,12 @@
 // both themes (theme-contrast.spec.ts, "marks on one scale").
 
 $tones: (
-  'primary': var(--color-primary-500),
-  'secondary': var(--color-secondary-graphic),
-  'success': var(--color-on-success-subtle),
-  'warning': var(--color-on-warning-subtle),
-  'error': var(--color-on-error-subtle),
-  'info': var(--color-on-info-subtle),
-  'neutral': var(--color-neutral-graphic),
+  'primary': var(--lc-mark),
+  'success': var(--lc-tone-success),
+  'warning': var(--lc-tone-warning),
+  'danger': var(--lc-tone-danger),
+  'info': var(--lc-tone-info),
+  'neutral': var(--lc-field-line),
 );
 
 /// `#{$selector}--<tone>`: the tone as `fill`, and as `color` for a stroke in
@@ -39,7 +38,7 @@ $tones: (
 /// The halo of a mark that lies on a tone: 1.5 px in the colour of the ground.
 /// Directly on a tone a tick has only 1.4:1 to 4.1:1; with the halo it borders
 /// on the surface.
-@mixin halo($ground: var(--color-surface)) {
+@mixin halo($ground: var(--lc-surface)) {
   stroke: $ground;
   stroke-width: 3px;
   paint-order: stroke;
@@ -56,7 +55,7 @@ $tones: (
 }
 
 /// A mark in the text colour without a halo.
-@mixin line($ink: var(--color-text-primary)) {
+@mixin line($ink: var(--lc-ink)) {
   fill: $ink;
 
   @media (forced-colors: active) {

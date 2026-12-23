@@ -27,12 +27,13 @@ import {
   type FlexibleConnectedPositionStrategy,
 } from '@angular/cdk/overlay';
 import { ViewportRuler } from '@angular/cdk/scrolling';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import { MenuControlDirective } from './menu-control.directive';
 import { MenuItemAttrsDirective } from './menu-item-attrs.directive';
@@ -49,6 +50,9 @@ export interface MenuItemToggleEvent {
   checked: boolean;
 }
 
+/** Tone of a menu item. */
+export type MenuItemTone = Extract<Tone, 'neutral' | 'danger'>;
+
 export interface MenuItem {
   id: string;
   label: string;
@@ -56,7 +60,8 @@ export interface MenuItem {
   iconSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   href?: string;
   target?: '_blank' | '_self' | '_parent' | '_top';
-  variant?: 'default' | 'danger';
+  /** `danger` for an action that destroys something. @default 'neutral' */
+  tone?: MenuItemTone;
   dividerAfter?: boolean;
   disabled?: boolean;
   metadata?: {
@@ -70,7 +75,7 @@ export interface MenuItem {
    * any depth: a `role="group"` named by its heading (12 px semibold, no
    * capitals), heading and items indented one step per level (md 16, sm 12, lg
    * 20 px: items at 16 / 32 / 48 px on levels 1 / 2 / 3). On a section, `icon`,
-   * `href`, `variant`, `disabled` and `metadata` are ignored, and
+   * `href`, `tone`, `disabled` and `metadata` are ignored, and
    * `dividerAfter` draws the divider after the whole group.
    */
   children?: MenuItem[];
@@ -151,11 +156,10 @@ export interface MenuItem {
   busy?: boolean;
   /**
    * Since 3.50: the badge (`metadata.badge`) as an `lc-badge` (`xs`, rounded,
-   * 20 px high) in this variant (`default`, `primary`, `success`, `warning`,
-   * `error`, `info`; text 4.61:1 or more in both themes). Unset: the badge as
-   * before.
+   * 20 px high) in this tone; `neutral` is a plain number. Unset: a quiet
+   * neutral pill.
    */
-  badgeVariant?: BadgeVariant;
+  badgeTone?: BadgeTone;
   /**
    * Since 3.50: attributes on the item element, for tests and app hooks: `id`
    * and `data-*` names only (lower case, `/^(id|data-[a-z0-9][a-z0-9._-]*)$/`);
@@ -328,7 +332,7 @@ const ROOM_KEEP = 240;
  * - Since 3.43: sections with a heading (`MenuItem.children`), a `role="group"`
  *   named by the heading; the arrow keys run over the items of every section
  * - Optional subtitle/metadata for items
- * - Danger variant for destructive actions
+ * - `tone: 'danger'` for actions that destroy something
  * - Click outside to close (top-most overlay only)
  * - Keyboard navigation: focus moves into the menu on open, Arrow keys /
  *   Home / End move between items (roving tabindex), Enter / Space activate,
@@ -344,7 +348,7 @@ const ROOM_KEEP = 240;
  *   opens to, and that room picks the side
  * - Since 3.50: `inline` puts the menu in the page (an account panel) with
  *   control rows (`MenuItem.control` + `ng-template[lcMenuControl]`); items
- *   take `current`, `busy`, `badgeVariant` and `attrs`; sections nest to any
+ *   take `current`, `busy`, `badgeTone` and `attrs`; sections nest to any
  *   depth; Enter and Space on an item are `preventDefault`ed (a form behind the
  *   menu is not submitted) and activate it once; `returnFocusTo` names the
  *   focus target after closing; the CSS hook `--lc-menu-max-height` caps the
@@ -385,7 +389,17 @@ export class MenuComponent implements OnDestroy {
   /** Identifies this instance in the overlay stack. */
   private readonly menuId = `lc-menu-${++MenuComponent.nextId}`;
 
+  /**
+   * The entries: items, sections (with `children`), control rows (`control`) and
+   * toggles (`type` checkbox / radio). Inline or open: rendered in this order.
+   * @default []
+   */
   readonly items = input<MenuItem[]>([]);
+  /**
+   * Whether the panel is open. The app owns it: `closed` is emitted, the app sets
+   * this back to `false`. Ignored inline, where the panel always renders.
+   * @default false
+   */
   readonly isOpen = input(false);
   /**
    * Where the panel opens: below (`bottom-*`) or above (`top-*`) the trigger or
@@ -402,11 +416,20 @@ export class MenuComponent implements OnDestroy {
    * @default 'bottom-right'
    */
   readonly position = input<MenuPosition>('bottom-right');
+  /**
+   * Size of the panel: text, item height and padding (`sm`, `md`, `lg`).
+   * @default 'md'
+   */
   readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /**
+   * Minimum width of the panel (any CSS length). Ignored inline.
+   * @default '220px'
+   */
   readonly minWidth = input('220px');
   /**
    * Maximum width of the panel (any CSS width, e.g. `min(18rem, calc(100vw - 2rem))`).
    * Empty leaves it unbounded. Long item labels and header lines wrap within it.
+   * @default ''
    */
   readonly maxWidth = input('');
   /**
@@ -533,6 +556,11 @@ export class MenuComponent implements OnDestroy {
    */
   readonly partAriaLabel = input('{label}, part {n}');
 
+  /**
+   * An item was activated, except a `checkbox` / `radio` item: those emit only
+   * `itemToggle`. So each activation reaches exactly one of the two outputs: a
+   * plain item and a link (`href`) emit `itemClick`, a toggle emits `itemToggle`.
+   */
   readonly itemClick = output<MenuItem>();
   readonly closed = output<void>();
   /**

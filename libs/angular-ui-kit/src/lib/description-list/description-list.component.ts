@@ -5,7 +5,7 @@ import {
   output,
   computed,
 } from '@angular/core';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_EXTERNAL_LINK } from '@lifecorner/angular-ui-kit/icons';
 import { StatusDotComponent, type StatusDotTone } from '@lifecorner/angular-ui-kit/status-dot';
@@ -69,8 +69,8 @@ export interface DescriptionListItem {
    * value stay one `dt`/`dd` pair, read as „term, badge“.
    */
   badge?: string;
-  /** Variant of the `badge`, as `lc-badge`. @default 'default' */
-  badgeVariant?: BadgeVariant;
+  /** Tone of the `badge`, as `lc-badge`. @default 'neutral' */
+  badgeTone?: BadgeTone;
   /**
    * Kit icon name (`lc-icon`'s `name`), drawn before the `badge`'s word as
    * `lc-badge`'s `icon` (since 3.54): 1em square in the badge's ink, with
@@ -102,7 +102,7 @@ export interface DescriptionListItem {
   iconLabel?: string;
   /**
    * The sum item (since 3.36): a rule above and a double rule below
-   * (`--color-field-border`), term and value semibold with tabular figures; its
+   * (`--lc-field-line`), term and value semibold with tabular figures; its
    * `emphasis` is ignored. `totalAriaLabel` is read before its term. Usually
    * the last item.
    * @default false
@@ -120,9 +120,8 @@ export interface DescriptionListItem {
   values?: readonly DescriptionListValueLine[];
   /**
    * An 8 px decorative status dot before the value's first line, with the value
-   * in the tone's text ink at 600 (since 3.53): `done` success, `wait` warning,
-   * `blocked` error, `open` tertiary, `run` the link ink, each 4.5:1 or more in
-   * both themes. The value stays the read text, so it must name the state („In
+   * in the tone's ink at 600, with the tones of `lc-status-dot`,
+   * each 4.5:1 or more in both themes. The value stays the read text, so it must name the state („In
    * Prüfung“). `badge` wins over it, and so does `total`. It replaces `icon`
    * when both are set. A link keeps its ink, a `valueSuffix` its muted look.
    * @default undefined
@@ -175,7 +174,7 @@ let nextUniqueId = 0;
  * - Semantic markup (`<dl>`/`<dt>`/`<dd>`) for accessibility; `clickable`
  *   rows hold a native button (named by term and value) that the keyboard
  *   reaches, and the `dl` keeps its term and value pairs.
- * - Since 3.36: an item's value as a badge (`badge`, `badgeVariant`), and a sum
+ * - Since 3.36: an item's value as a badge (`badge`, `badgeTone`), and a sum
  *   item (`total`) with ledger rules, announced with `totalAriaLabel`.
  * - Since 3.46: a decorative kit icon before an item's value (`icon`), in the
  *   value's colour and size.

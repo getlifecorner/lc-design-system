@@ -12,14 +12,14 @@
   cursor: pointer;
   user-select: none;
   position: relative;
-  font-family: var(--font-family-sans);
-  color: var(--color-text-primary);
+  font-family: var(--lc-font-sans);
+  color: var(--lc-ink);
   transition: opacity 150ms ease-in-out;
 
   &:hover:not(.checkbox-disabled):not(.checkbox-checked):not(.checkbox-indeterminate):not(.checkbox-readonly) {
     .checkbox-box {
-      border-color: var(--color-primary-600);
-      background-color: var(--color-primary-400);
+      border-color: var(--lc-mark);
+      background-color: var(--lc-mark);
     }
   }
 
@@ -28,12 +28,12 @@
     opacity: 0.5;
 
     .checkbox-box {
-      background-color: var(--color-neutral-100);
-      border-color: var(--color-neutral-300);
+      background-color: var(--lc-sunken);
+      border-color: var(--lc-hairline);
     }
   }
 
-  // 3.42 (061-s1): a disabled checked or indeterminate box keeps its fill, so it
+  // 3.42: a disabled checked or indeterminate box keeps its fill, so it
   // still reads as "on": only the text is dimmed (.5) and the box a little (.75);
   // the check is 3.63:1 (light) / 4.67:1 (dark) on the fill (was 1.02:1).
   &.checkbox-disabled.checkbox-checked,
@@ -45,33 +45,33 @@
     }
 
     .checkbox-box {
-      background-color: var(--color-primary-fill);
-      border-color: var(--color-primary-fill);
+      background-color: var(--lc-fill);
+      border-color: var(--lc-fill);
       opacity: 0.75;
     }
   }
 
-  // 3.42 (usm-x 10): read-only shows the value at full contrast, not dimmed:
+  // 3.42: read-only shows the value at full contrast, not dimmed:
   // a muted box with the field border, the check in the text colour.
   &.checkbox-readonly {
     cursor: default;
 
     .checkbox-box {
-      background-color: var(--color-surface-muted);
-      border-color: var(--color-field-border);
+      background-color: var(--lc-sunken);
+      border-color: var(--lc-field-line);
     }
 
     .checkbox-icon {
-      color: var(--color-text-primary);
+      color: var(--lc-ink);
     }
   }
 
-  // 3.42 (061-s3): error-600 is 7.21:1 or more on the dark pages (--color-error
+  // 3.42: error-600 is 7.21:1 or more on the dark pages (--lc-tone-danger
   // was 1.71–2.24:1); light keeps its value.
   &.checkbox-error,
   &.checkbox-disabled.checkbox-error {
     .checkbox-box {
-      border-color: var(--color-error-600);
+      border-color: var(--lc-tone-danger);
     }
   }
 }
@@ -89,12 +89,12 @@
   border-width: 0;
 
   &:focus + .checkbox-box {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &:focus-visible + .checkbox-box {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -104,14 +104,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  // 3.42 (061-s3): the box is the control's boundary, 3:1 against the page
+  // 3.42: the box is the control's boundary, 3:1 against the page
   // (WCAG 1.4.11) as lc-radio's circle; neutral-400 was 2.31:1 (light).
-  border: 2px solid var(--color-field-border);
-  // The radius scale starts at 10px (--border-radius-sm), which rounds a 16–20px
+  border: 2px solid var(--lc-field-line);
+  // The radius scale starts at 10px (--lc-radius-badge), which rounds a 16–20px
   // box into a circle and makes it indistinguishable from a radio. A literal
   // small radius keeps it recognisably square.
-  border-radius: 4px;
-  background-color: var(--color-surface);
+  border-radius: var(--lc-radius-mark);
+  background-color: var(--lc-field);
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-in-out;
@@ -121,12 +121,12 @@
   // (primary-500 + white is ~1.9:1 in dark)
   .checkbox-checked &,
   .checkbox-indeterminate & {
-    background-color: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
+    background-color: var(--lc-fill);
+    border-color: var(--lc-fill);
   }
 
   .checkbox-error & {
-    border-color: var(--color-error-600);
+    border-color: var(--lc-tone-danger);
   }
 
   .checkbox-disabled & {
@@ -137,7 +137,7 @@
 .checkbox-icon {
   width: 100%;
   height: 100%;
-  color: var(--color-on-primary);
+  color: var(--lc-on-fill);
   opacity: 0;
   transform: scale(0.8);
   transition-property: color, background-color, opacity, transform;
@@ -157,22 +157,22 @@
 }
 
 .checkbox-help-text {
-  font-size: 0.875rem;
+  font-size: var(--lc-font-size-xs);
   line-height: 1.25rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
   margin-top: 0.25rem;
   margin-left: calc(var(--checkbox-size) + 0.5rem);
 }
 
 .checkbox-error-message {
-  font-size: 0.875rem;
+  font-size: var(--lc-font-size-xs);
   line-height: 1.25rem;
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
   margin-top: 0.25rem;
   margin-left: calc(var(--checkbox-size) + 0.5rem);
 }
 
-// Size variants. 3.42 (061-n1): the size is set on the label's following
+// Size variants. 3.42: the size is set on the label's following
 // siblings too, so the help and error text start under the label text.
 .checkbox-xs,
 .checkbox-xs ~ * {
@@ -180,7 +180,7 @@
 }
 
 .checkbox-xs {
-  font-size: 0.875rem; // 14px
+  font-size: var(--lc-text-sm);
 
   .checkbox-box {
     width: var(--checkbox-size);
@@ -194,7 +194,7 @@
 }
 
 .checkbox-sm {
-  font-size: 0.875rem; // 14px
+  font-size: var(--lc-text-sm);
 
   .checkbox-box {
     width: var(--checkbox-size);
@@ -208,7 +208,7 @@
 }
 
 .checkbox-md {
-  font-size: var(--lc-text, 1rem);
+  font-size: var(--lc-text);
 
   .checkbox-box {
     width: var(--checkbox-size);
@@ -221,10 +221,10 @@
   --checkbox-size: 1.5rem; // 24px
 }
 
-// 3.42 (061-n2): an lg row is a 44 px touch target, alone and in a group, as
+// 3.42: an lg row is a 44 px touch target, alone and in a group, as
 // .radio-lg; xs/sm/md are dense rows that meet WCAG 2.5.8 by spacing.
 .checkbox-lg {
-  font-size: 1.125rem; // 18px
+  font-size: var(--lc-field-text-lg);
   min-height: 2.75rem;
 
   .checkbox-box {
@@ -236,7 +236,7 @@
 // Required indicator
 .checkbox-required .checkbox-label-text::after {
   content: ' *';
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
 }
 
 // Animation for state changes
@@ -257,7 +257,7 @@
   }
 }
 
-// 3.42 (062 r1, AC-22): forced colours turn the box into Canvas but keep the
+// 3.42: forced colours turn the box into Canvas but keep the
 // check's own colour (on-primary or the read-only ink), so it vanished on a
 // light Canvas. The check is CanvasText, GrayText when disabled. The readonly
 // selector repeats the (0,3,0) weight of the read-only rule and wins by order.

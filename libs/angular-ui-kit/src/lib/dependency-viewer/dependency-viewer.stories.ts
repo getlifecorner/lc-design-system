@@ -49,52 +49,52 @@ type Story = StoryObj<DependencyViewerComponent>;
 const simpleTree: DependencyNode = {
   id: 'app',
   label: 'App',
-  status: 'active',
+  tone: 'primary',
   description: 'Main application',
   children: [
-    { id: 'auth', label: 'Auth Module', status: 'success' },
+    { id: 'auth', label: 'Auth Module', tone: 'success' },
     {
       id: 'core',
       label: 'Core Module',
-      status: 'success',
+      tone: 'success',
       children: [
-        { id: 'http', label: 'HTTP Client', status: 'default' },
-        { id: 'store', label: 'State Store', status: 'default' },
+        { id: 'http', label: 'HTTP Client', tone: 'neutral' },
+        { id: 'store', label: 'State Store', tone: 'neutral' },
       ],
     },
-    { id: 'ui', label: 'UI Kit', status: 'warning' },
+    { id: 'ui', label: 'UI Kit', tone: 'warning' },
   ],
 };
 
 const bidirectionalTree: DependencyNode = {
   id: 'api',
   label: 'API Gateway',
-  status: 'active',
+  tone: 'primary',
   description: 'Central API gateway for all services',
   children: [
     {
       id: 'user-svc',
       label: 'User Service',
-      status: 'success',
+      tone: 'success',
       description: 'Manages user accounts',
       children: [
-        { id: 'user-db', label: 'User DB', status: 'default' },
+        { id: 'user-db', label: 'User DB', tone: 'neutral' },
       ],
     },
     {
       id: 'order-svc',
       label: 'Order Service',
-      status: 'warning',
+      tone: 'warning',
       description: 'Handles order processing',
       dependsOn: [
         { id: 'user-svc', relation: 'requires' },
       ],
       children: [
-        { id: 'order-db', label: 'Order DB', status: 'default' },
+        { id: 'order-db', label: 'Order DB', tone: 'neutral' },
         {
           id: 'payment',
           label: 'Payment',
-          status: 'error',
+          tone: 'danger',
           dependsOn: [{ id: 'user-svc', relation: 'references' }],
         },
       ],
@@ -102,7 +102,7 @@ const bidirectionalTree: DependencyNode = {
     {
       id: 'notification',
       label: 'Notifications',
-      status: 'success',
+      tone: 'success',
       dependsOn: [
         { id: 'user-svc', relation: 'depends' },
         { id: 'order-svc', relation: 'blocks' },
@@ -114,34 +114,34 @@ const bidirectionalTree: DependencyNode = {
 const complexTree: DependencyNode = {
   id: 'platform',
   label: 'Platform',
-  status: 'active',
+  tone: 'primary',
   children: [
     {
       id: 'frontend',
       label: 'Frontend',
-      status: 'success',
+      tone: 'success',
       dependsOn: [{ id: 'design-system', relation: 'uses' }],
       children: [
-        { id: 'dashboard', label: 'Dashboard', status: 'default' },
-        { id: 'settings', label: 'Settings', status: 'default', dependsOn: [{ id: 'auth-lib', relation: 'requires' }] },
+        { id: 'dashboard', label: 'Dashboard', tone: 'neutral' },
+        { id: 'settings', label: 'Settings', tone: 'neutral', dependsOn: [{ id: 'auth-lib', relation: 'requires' }] },
       ],
     },
     {
       id: 'backend',
       label: 'Backend',
-      status: 'success',
+      tone: 'success',
       children: [
-        { id: 'auth-lib', label: 'Auth Lib', status: 'active' },
-        { id: 'data-layer', label: 'Data Layer', status: 'default', dependsOn: [{ id: 'auth-lib', relation: 'extends' }] },
+        { id: 'auth-lib', label: 'Auth Lib', tone: 'primary' },
+        { id: 'data-layer', label: 'Data Layer', tone: 'neutral', dependsOn: [{ id: 'auth-lib', relation: 'extends' }] },
       ],
     },
     {
       id: 'design-system',
       label: 'Design System',
-      status: 'warning',
+      tone: 'warning',
       children: [
-        { id: 'tokens', label: 'Tokens', status: 'default' },
-        { id: 'components', label: 'Components', status: 'default', dependsOn: [{ id: 'tokens', relation: 'implements' }] },
+        { id: 'tokens', label: 'Tokens', tone: 'neutral' },
+        { id: 'components', label: 'Components', tone: 'neutral', dependsOn: [{ id: 'tokens', relation: 'implements' }] },
       ],
     },
   ],
@@ -209,7 +209,7 @@ export const WithoutToolbar: Story = {
 
 export const SingleNode: Story = {
   args: {
-    root: { id: 'single', label: 'Single Node', status: 'active', description: 'A lone node' },
+    root: { id: 'single', label: 'Single Node', tone: 'primary', description: 'A lone node' },
     height: '200px',
   },
 };
@@ -222,7 +222,7 @@ export const FreeFormRelationLabels: Story = {
     root: {
       id: 'n1',
       label: 'Node One',
-      status: 'active',
+      tone: 'primary',
       children: [
         { id: 'n2', label: 'Node Two' },
         { id: 'n3', label: 'Node Three', dependsOn: [{ id: 'n2', relationLabel: 'CUSTOM_LABEL' }] },
@@ -268,8 +268,8 @@ export const TypedNodes: Story = {
     docs: {
       description: {
         story:
-          '`type` colours nodes along a category axis, independent of the semantic `status` axis, ' +
-          'and drives its own legend. A resolved type colour wins over `status` for the fill.',
+          '`type` colours nodes along a category axis, independent of the semantic `tone` axis, ' +
+          'and drives its own legend. A resolved type colour wins over `tone` for the fill.',
       },
     },
   },
@@ -333,7 +333,7 @@ export const CappedNeighbourhood: Story = {
     root: {
       id: 'hub',
       label: 'Hub Node',
-      status: 'active',
+      tone: 'primary',
       moreCount: 128,
       children: [
         { id: 'x1', label: 'Neighbour One' },
@@ -360,7 +360,7 @@ export const CyclicGraph: Story = {
     root: (() => {
       const three: DependencyNode = { id: 'three', label: 'Three' };
       const two: DependencyNode = { id: 'two', label: 'Two', children: [three] };
-      const one: DependencyNode = { id: 'one', label: 'One', status: 'active', children: [two] };
+      const one: DependencyNode = { id: 'one', label: 'One', tone: 'primary', children: [two] };
       three.children = [one]; // closes the loop: one → two → three → one
       return one;
     })(),
@@ -386,12 +386,12 @@ export const CyclicGraph: Story = {
 const broadTree: DependencyNode = {
   id: 'root',
   label: 'Root',
-  status: 'active',
+  tone: 'primary',
   children: [
     {
       id: 'group-a',
       label: 'Group A',
-      status: 'success',
+      tone: 'success',
       children: [
         { id: 'a-1', label: 'Item A1' },
         { id: 'a-2', label: 'Item A2' },
@@ -401,7 +401,7 @@ const broadTree: DependencyNode = {
     {
       id: 'group-b',
       label: 'Group B',
-      status: 'warning',
+      tone: 'warning',
       children: [
         { id: 'b-1', label: 'Item B1', dependsOn: [{ id: 'a-1', relation: 'requires' }] },
         { id: 'b-2', label: 'Item B2' },
@@ -440,29 +440,29 @@ export const AutoFit: Story = {
   },
 };
 
-const statusTree: DependencyNode = {
+const toneTree: DependencyNode = {
   id: 'standard',
   label: 'Standard',
-  status: 'default',
+  tone: 'neutral',
   children: [
-    { id: 'aktiv', label: 'Aktiv', status: 'active' },
-    { id: 'erfolg', label: 'Erfolg', status: 'success' },
-    { id: 'warnung', label: 'Warnung', status: 'warning' },
-    { id: 'fehler', label: 'Fehler', status: 'error' },
+    { id: 'aktiv', label: 'Aktiv', tone: 'primary' },
+    { id: 'erfolg', label: 'Erfolg', tone: 'success' },
+    { id: 'warnung', label: 'Warnung', tone: 'warning' },
+    { id: 'fehler', label: 'Fehler', tone: 'danger' },
     {
       id: 'gedaempft',
       label: 'Gedämpft',
-      status: 'muted',
-      children: [{ id: 'unterknoten', label: 'Unterknoten', status: 'default' }],
+      tone: 'muted',
+      children: [{ id: 'unterknoten', label: 'Unterknoten', tone: 'neutral' }],
     },
   ],
 };
 
-/** Since 3.25: every node status and a collapse toggle in one frame. */
+/** Every node tone and a collapse toggle in one frame. */
 export const NodeStatuses: Story = {
-  name: 'Node statuses',
+  name: 'Node tones',
   args: {
-    root: statusTree,
+    root: toneTree,
     direction: 'horizontal',
     autoFit: true,
     height: '360px',
@@ -471,14 +471,14 @@ export const NodeStatuses: Story = {
     docs: {
       description: {
         story:
-          'Every node status and a collapse toggle (on "Standard" and "Gedämpft"). Node and toggle ' +
+          'Every node tone and a collapse toggle (on "Standard" and "Gedämpft"). Node and toggle ' +
           'borders are UI boundaries and reach 3:1 on the surface since 3.25: `default` and ' +
-          '`muted` nodes and the toggle ring use `--color-field-border`, 4.83:1 light and 6.70:1 dark ' +
-          '(4.39 / 5.69 against their own fill; neutral-300 was 1.47 / 2.28). `active` uses ' +
-          '`--color-primary-600`, 5.77:1 light and 10.80:1 dark (primary-400 was 1.89 / 3.95). ' +
-          '`success`, `warning` and `error` keep their status inks. `muted` stays apart from ' +
+          '`muted` nodes and the toggle ring use `--lc-field-line`, 4.24:1 light and 4.56:1 dark ' +
+          '(before 3.25 below 3:1). `active` uses ' +
+          '`--lc-mark`, 6.30:1 light and 6.87:1 dark. ' +
+          '`success`, `warning` and `danger` keep their status inks. `muted` stays apart from ' +
           '`default` by its fill and its tertiary label; a selected node keeps its 2.5 px ' +
-          '`--color-primary-500` stroke. Tab shows a 2 px ring on the toolbar buttons (4.17 / 7.57).',
+          '`--lc-mark` stroke. Tab shows a 2 px ring on the toolbar buttons (4.17 / 7.57).',
       },
     },
   },
@@ -540,16 +540,16 @@ export const StaticWithoutAutoFit: Story = {
 // fan-in, fan-out and a long pole, which is the shape a real ordering problem has.
 // Deliberately *not* in dependency order — a query result never is.
 const stageGraph: DependencyNode[] = [
-  { id: 'i', label: 'Item I', status: 'default', dependsOn: [{ id: 'f' }, { id: 'g' }] },
-  { id: 'c', label: 'Item C', status: 'success' },
-  { id: 'g', label: 'Item G', status: 'default', dependsOn: [{ id: 'd' }] },
-  { id: 'a', label: 'Item A', status: 'success' },
-  { id: 'f', label: 'Item F', status: 'active', dependsOn: [{ id: 'd' }, { id: 'e' }] },
-  { id: 'j', label: 'Item J', status: 'default', dependsOn: [{ id: 'h' }, { id: 'i' }] },
-  { id: 'd', label: 'Item D', status: 'success', dependsOn: [{ id: 'a' }, { id: 'b' }] },
-  { id: 'h', label: 'Item H', status: 'warning', dependsOn: [{ id: 'e' }] },
-  { id: 'b', label: 'Item B', status: 'success' },
-  { id: 'e', label: 'Item E', status: 'active', dependsOn: [{ id: 'c' }] },
+  { id: 'i', label: 'Item I', tone: 'neutral', dependsOn: [{ id: 'f' }, { id: 'g' }] },
+  { id: 'c', label: 'Item C', tone: 'success' },
+  { id: 'g', label: 'Item G', tone: 'neutral', dependsOn: [{ id: 'd' }] },
+  { id: 'a', label: 'Item A', tone: 'success' },
+  { id: 'f', label: 'Item F', tone: 'primary', dependsOn: [{ id: 'd' }, { id: 'e' }] },
+  { id: 'j', label: 'Item J', tone: 'neutral', dependsOn: [{ id: 'h' }, { id: 'i' }] },
+  { id: 'd', label: 'Item D', tone: 'success', dependsOn: [{ id: 'a' }, { id: 'b' }] },
+  { id: 'h', label: 'Item H', tone: 'warning', dependsOn: [{ id: 'e' }] },
+  { id: 'b', label: 'Item B', tone: 'success' },
+  { id: 'e', label: 'Item E', tone: 'primary', dependsOn: [{ id: 'c' }] },
 ];
 
 export const LayeredLayout: Story = {
@@ -647,9 +647,9 @@ export const LayeredWithRelations: Story = {
   name: 'Layered — Relation Types',
   args: {
     root: [
-      { id: 'p', label: 'Item P', status: 'success' },
-      { id: 'q', label: 'Item Q', status: 'active', dependsOn: [{ id: 'p', relation: 'requires' }] },
-      { id: 'r', label: 'Item R', status: 'warning', dependsOn: [{ id: 'p', relation: 'blocks' }] },
+      { id: 'p', label: 'Item P', tone: 'success' },
+      { id: 'q', label: 'Item Q', tone: 'primary', dependsOn: [{ id: 'p', relation: 'requires' }] },
+      { id: 'r', label: 'Item R', tone: 'warning', dependsOn: [{ id: 'p', relation: 'blocks' }] },
       {
         id: 's',
         label: 'Item S',
@@ -675,7 +675,7 @@ export const LayeredCycle: Story = {
   name: 'Layered — Cycle Tolerance',
   args: {
     root: [
-      { id: 'u', label: 'Item U', status: 'active', dependsOn: [{ id: 'w' }] },
+      { id: 'u', label: 'Item U', tone: 'primary', dependsOn: [{ id: 'w' }] },
       { id: 'v', label: 'Item V', dependsOn: [{ id: 'u' }] },
       { id: 'w', label: 'Item W', dependsOn: [{ id: 'v' }] },
     ],
@@ -707,7 +707,7 @@ export const AllRelationTypes: Story = {
       { id: 'jobs', label: 'Jobs', dependsOn: [{ id: 'core', relation: 'requires' }] },
       { id: 'audit', label: 'Audit', dependsOn: [{ id: 'api', relation: 'implements' }] },
       { id: 'docs', label: 'Docs', dependsOn: [{ id: 'api', relation: 'references' }] },
-      { id: 'legacy', label: 'Legacy', status: 'error', dependsOn: [{ id: 'jobs', relation: 'blocks' }] },
+      { id: 'legacy', label: 'Legacy', tone: 'danger', dependsOn: [{ id: 'jobs', relation: 'blocks' }] },
     ],
     layout: 'layered',
     direction: 'horizontal',
@@ -718,7 +718,7 @@ export const AllRelationTypes: Story = {
       description: {
         story:
           'All seven relation types in one graph, with their labels and the legend. Since 3.22.4 `uses` reads ' +
-          '`--color-text-tertiary` and `extends` `--color-on-primary-subtle` (edge, arrow, label and legend), so ' +
+          '`--lc-ink-3` and `extends` `--lc-on-selected` (edge, arrow, label and legend), so ' +
           'their labels reach 4.5:1 in both themes (light `uses` was 1.47, `extends` 1.89) and their lines 3:1. ' +
           'The dash style and the label still tell the relations apart, not the colour alone.',
       },
@@ -733,12 +733,12 @@ export const AllRelationTypes: Story = {
  * `relationLabel` names the links (the legend's text); without it the legend reads "depends on".
  */
 function approvalProcess(labels: readonly string[], relationLabel?: string): DependencyNode[] {
-  const statuses: DependencyNode['status'][] = ['success', 'success', 'success', 'active', 'active', 'default', 'default', 'warning', 'default', 'default'];
+  const tones: DependencyNode['tone'][] = ['success', 'success', 'success', 'primary', 'primary', 'neutral', 'neutral', 'warning', 'neutral', 'neutral'];
   const after: Record<string, string[]> = { d: ['a', 'b'], e: ['c'], f: ['d', 'e'], g: ['f'], h: ['f'], i: ['g', 'h'], j: ['i'] };
   return 'abcdefghij'.split('').map((id, i) => ({
     id,
     label: labels[i],
-    status: statuses[i],
+    tone: tones[i],
     ...(after[id] ? { dependsOn: after[id].map((dep) => (relationLabel ? { id: dep, relationLabel } : { id: dep })) } : {}),
   }));
 }

@@ -6,15 +6,15 @@
 
 .lc-toggle-group {
   display: inline-flex;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--lc-radius-control);
   // 4.0: one tinted ground, the active option a raised plate on it.
   gap: 2px;
   padding: 3px;
-  background-color: var(--color-primary-subtle);
+  background-color: var(--lc-selected);
 
   &__btn {
     position: relative;
-    border-radius: calc(var(--border-radius-md) - 3px);
+    border-radius: calc(var(--lc-radius-control) - 3px);
 
     // The hit area covers the padding of the group, so an option is as tall as the control.
     &::before {
@@ -32,26 +32,26 @@
     border: none;
     background: transparent;
     cursor: pointer;
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-secondary);
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink-2);
     transition: background-color 0.15s ease, color 0.15s ease;
     white-space: nowrap;
 
     &:hover:not(:disabled):not(.lc-toggle-group__btn--active) {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-primary);
+      background-color: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
     &:focus-visible {
       outline: none;
-      box-shadow: inset 0 0 0 2px var(--color-primary-500);
+      box-shadow: inset 0 0 0 2px var(--lc-focus);
     }
 
     // The plate is marked by its edge (3:1) and weight, not by its ground alone.
     &--active {
-      background-color: var(--color-surface);
-      box-shadow: inset 0 0 0 1px var(--color-field-border);
-      color: var(--color-text-primary);
+      background-color: var(--lc-surface);
+      box-shadow: inset 0 0 0 1px var(--lc-field-line);
+      color: var(--lc-ink);
       font-weight: 640;
     }
 
@@ -70,44 +70,48 @@
     border-radius: 50%;
 
     &--warning {
-      background-color: var(--color-warning);
+      background-color: var(--lc-tone-warning);
     }
 
-    &--error {
-      background-color: var(--color-error);
+    &--danger {
+      background-color: var(--lc-tone-danger);
     }
 
     &--success {
-      background-color: var(--color-success);
+      background-color: var(--lc-tone-success);
     }
   }
 
   // Size variants
   &--sm &__btn {
-    min-height: calc(var(--lc-control-height-small, 2rem) - 6px);
+    min-height: calc(var(--lc-control-height-sm) - 6px);
     padding: 0 0.625rem;
-    font-size: var(--lc-text-small, 0.8125rem);
+    font-size: var(--lc-text-sm);
   }
 
   &--md &__btn {
-    min-height: calc(var(--lc-control-height, 2.25rem) - 6px);
+    min-height: calc(var(--lc-control-height) - 6px);
     padding: 0 0.875rem;
-    font-size: var(--lc-text, 0.875rem);
+    font-size: var(--lc-text);
   }
 
   &--lg &__btn {
-    padding: 0.5rem 1rem;
-    font-size: var(--typography-font-size-base, 1rem);
+    min-height: calc(var(--lc-control-height-lg) - 6px);
+    padding: 0 1rem;
+    font-size: var(--lc-font-size-base);
   }
 
-  // touchTarget (071, AC-19): a hit area of at least 44 × 44 px per option
-  // without changing the look. Options narrower than 44 px grow to 44 with the label centred.
-  &--touch &__btn {
-    min-inline-size: 44px;
-    justify-content: center;
+  // 4.0: on a coarse pointer every option is a hit area of at least --lc-touch
+  // (44 px) without changing the look. An option narrower than that grows with its
+  // label centred; the transparent extension above and below reaches the same height.
+  @media (pointer: coarse) {
+    &__btn {
+      min-inline-size: var(--lc-touch);
+      justify-content: center;
 
-    &::before {
-      inset-block: min(-3px, calc((100% - 44px) / 2));
+      &::before {
+        inset-block: min(-3px, calc((100% - var(--lc-touch)) / 2));
+      }
     }
   }
 }

@@ -78,7 +78,7 @@ class ChildHostComponent {}
 
 const SCSS = readFileSync(resolve(__dirname, 'checkbox.component.scss'), 'utf-8');
 
-describe('CheckboxGroupComponent (lc-checkbox-group, request 061)', () => {
+describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
   describe('with [(value)]', () => {
     let fixture: ComponentFixture<HostComponent>;
     let host: HostComponent;
@@ -188,7 +188,7 @@ describe('CheckboxGroupComponent (lc-checkbox-group, request 061)', () => {
       render();
       expect(labels().every((l) => l.classList.contains('checkbox-lg'))).toBe(true);
       expect(labels().every((l) => l.classList.contains('checkbox-in-group'))).toBe(true);
-      // 3.42 (062 AC-5): every lg row is 44 px, in a group as alone (was `.checkbox-lg.checkbox-in-group`).
+      // 3.42: every lg row is 44 px, in a group as alone (was `.checkbox-lg.checkbox-in-group`).
       expect(SCSS).toMatch(/\.checkbox-lg \{[^}]*min-height: 2\.75rem;/);
     });
 

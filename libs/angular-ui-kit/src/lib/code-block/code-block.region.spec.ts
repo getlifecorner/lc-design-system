@@ -151,11 +151,11 @@ describe('CodeBlockComponent scroll region (AS-21)', () => {
 
     it('draws an inset 2 px outline ring in the primary colour, not a box-shadow (AC-5)', () => {
       const focus = rule('.code-block__body:focus-visible');
-      expect(focus).toMatch(/outline:\s*2px solid var\(--color-primary-500\);/);
+      expect(focus).toMatch(/outline:\s*2px solid var\(--lc-focus\);/);
       expect(focus).toMatch(/outline-offset:\s*-4px;/);
-      expect(focus).toMatch(/border-radius:\s*0 0 calc\(var\(--border-radius-md\) - 1px\) calc\(var\(--border-radius-md\) - 1px\);/);
+      expect(focus).toMatch(/border-radius:\s*0 0 calc\(var\(--lc-radius-control\) - 1px\) calc\(var\(--lc-radius-control\) - 1px\);/);
       expect(focus).not.toMatch(/box-shadow/);
-      expect(rule('.code-block__body:first-child:focus-visible')).toMatch(/border-radius:\s*calc\(var\(--border-radius-md\) - 1px\);/);
+      expect(rule('.code-block__body:first-child:focus-visible')).toMatch(/border-radius:\s*calc\(var\(--lc-radius-control\) - 1px\);/);
     });
 
     it('keeps the body without a radius at rest', () => {

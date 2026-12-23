@@ -53,7 +53,8 @@ const RENAMED = {
   '--size-min-touch-height': '--lc-touch',
   '--size-interactive-md-height': '--lc-control-height',
   '--size-interactive-md-padding': '--lc-control-padding',
-  '--size-interactive-md-font-size': '--lc-text',
+  '--size-interactive-md-font-size': '--lc-field-text',
+  '--lc-disclosure-border': '--lc-accordion-border',
   '--lc-density-gap-xs': '--lc-gap-xs',
   '--lc-density-gap-sm': '--lc-gap-sm',
   '--lc-density-gap-md': '--lc-gap',
@@ -74,7 +75,7 @@ const RENAMED = {
   '--color-primary-fill-subtle': '--lc-selected',
   '--color-on-primary': '--lc-on-fill',
   '--color-primary-subtle': '--lc-selected',
-  '--color-on-primary-subtle': '--lc-mark',
+  '--color-on-primary-subtle': '--lc-on-selected',
   '--color-link': '--lc-mark',
   '--color-link-hover': '--lc-mark-hover',
   '--color-overline': '--lc-mark',
@@ -83,7 +84,7 @@ const RENAMED = {
   '--color-secondary-fill': '--lc-fill-neutral',
   '--color-secondary-fill-hover': '--lc-fill-neutral-hover',
   '--color-secondary-fill-active': '--lc-fill-neutral-active',
-  '--color-on-secondary': '--lc-on-fill',
+  '--color-on-secondary': '--lc-on-dark',
   '--color-secondary-graphic': '--lc-tone-neutral',
   '--color-neutral-graphic': '--lc-field-line',
 
@@ -99,7 +100,7 @@ const RENAMED = {
   '--color-surface-muted': '--lc-sunken',
   '--color-surface-hover': '--lc-hover',
   '--color-surface-selected': '--lc-selected',
-  '--color-on-surface-selected': '--lc-mark',
+  '--color-on-surface-selected': '--lc-on-selected',
   '--color-sidebar': '--lc-frame',
   '--gradient-surface': '--lc-surface',
   '--gradient-brand-tile': '--lc-fill',
@@ -131,9 +132,9 @@ const RENAMED = {
   '--color-warning-strong': '--lc-tone-warning',
   '--color-error-800': '--lc-tone-danger',
   '--color-error-fill': '--lc-fill-danger',
-  '--color-error-fill-hover': '--lc-fill-danger-hover',
-  '--color-error-fill-active': '--lc-fill-danger-active',
-  '--color-on-error': '--lc-on-fill',
+  '--color-error-fill-hover': '--lc-fill-danger',
+  '--color-error-fill-active': '--lc-fill-danger',
+  '--color-on-error': '--lc-on-dark',
   '--color-on-warning': '--lc-on-attention',
 
   // Accents
@@ -166,14 +167,14 @@ for (const n of LEADINGS) {
   RENAMED[`--typography-line-height-${n}`] = `--lc-line-height-${n}`;
 }
 for (const n of ['display', 'title', 'auth-title', 'overline']) {
-  RENAMED[`--font-size-${n}`] = `--lc-${n}-font-size`;
+  RENAMED[`--font-size-${n}`] = `--lc-${n}`;
   RENAMED[`--line-height-${n}`] = `--lc-${n}-line-height`;
   RENAMED[`--letter-spacing-${n}`] = `--lc-${n}-letter-spacing`;
 }
 for (const n of ['xs', 'sm', 'lg']) {
   RENAMED[`--size-interactive-${n}-height`] = `--lc-control-height-${n}`;
   RENAMED[`--size-interactive-${n}-padding`] = `--lc-control-padding-${n}`;
-  RENAMED[`--size-interactive-${n}-font-size`] = `--lc-control-text-${n}`;
+  RENAMED[`--size-interactive-${n}-font-size`] = `--lc-field-text-${n}`;
 }
 for (const n of ['1', '2', '3', '4', '5', '6']) RENAMED[`--color-member-${n}`] = `--lc-member-${n}`;
 for (const [old, tone] of Object.entries(TONES)) {
@@ -215,7 +216,7 @@ for (const step of STEPS) {
   else if (n <= 300) ramp(`--color-secondary-${step}`, { any: '--lc-hairline' });
   else ramp(`--color-secondary-${step}`, { any: '--lc-tone-neutral', ground: '--lc-fill-neutral' });
 }
-ramp('--color-neutral-white', { any: '--lc-on-fill', ground: '--lc-surface', line: '--lc-surface' });
+ramp('--color-neutral-white', { any: '--lc-on-dark', ground: '--lc-surface' });
 
 /** Names without a successor: the value that takes their place in a declaration. */
 const DROPPED = {
@@ -232,9 +233,15 @@ const DROPPED = {
 };
 
 /** Names that left the kit together with the horizon and the character. */
-const LEFT = /^--color-(?:sun-|land-|horizon-line|bubble|next-step-soft-)/;
+const LEFT = /^--color-(?:sun-|land-|horizon-line|bubble|next-step-soft-)|^--lc-(?:app-shell-)?horizon-|^--lc-character-/;
+
+/** Hooks of a component that are gone, with what replaces them. */
+const HOOKS = {
+  '--lc-note-shadow': 'is gone: a note has a hairline instead of a shadow',
+  '--lc-button-inverse-fg': 'is gone: the buttons in `class="lc-band"` take their colours from the band',
+};
 
 /** A definition of one of these is a palette of its own: `--lc-brand` replaces it. */
 const PALETTE = /^--color-(?:primary|secondary|neutral|background|surface|text|border|divider|hairline|field-border|link|overline|sidebar)(?:-|$)|^--gradient-|^--elevation-|^--shadow-|^--accent-line$|^--app-background-image$/;
 
-module.exports = { RENAMED, RAMPS, DROPPED, LEFT, PALETTE };
+module.exports = { RENAMED, RAMPS, DROPPED, LEFT, HOOKS, PALETTE };

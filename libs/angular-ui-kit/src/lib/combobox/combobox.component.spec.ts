@@ -69,7 +69,7 @@ describe('ComboboxComponent', () => {
     fixture.componentRef.setInput('options', sampleOptions);
     fixture.detectChanges();
     const spy = jest.fn();
-    component.valueChange.subscribe(spy);
+    component.optionSelected.subscribe(spy);
     component['selectOption'](sampleOptions[0]);
     expect(spy).toHaveBeenCalledWith(sampleOptions[0]);
     expect(component['selectedSingle']()?.value).toBe('1');
@@ -151,28 +151,25 @@ describe('ComboboxComponent', () => {
     expect(grouped[0].items.length).toBe(2);
   });
 
-  it('should implement ControlValueAccessor', () => {
+  it('emits the value string of the chosen option through value', () => {
     fixture.detectChanges();
     const fn = jest.fn();
-    component.registerOnChange(fn);
+    component.value.subscribe(fn);
     component['selectOption'](sampleOptions[0]);
-    expect(fn).toHaveBeenCalledWith(sampleOptions[0]);
+    expect(fn).toHaveBeenCalledWith('1');
   });
 
-  describe('disabled / clear / writeValue', () => {
+  describe('disabled / clear / value model', () => {
     it('should clear the selection: null emitted once, query empty', () => {
       fixture.componentRef.setInput('options', sampleOptions);
       fixture.detectChanges();
-      const onChange = jest.fn();
-      component.registerOnChange(onChange);
       component['selectOption'](sampleOptions[0]);
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
       expect(input.value).toBe('Apple');
 
       const valueSpy = jest.fn();
-      component.valueChange.subscribe(valueSpy);
-      onChange.mockClear();
+      component.value.subscribe(valueSpy);
       const clearBtn = fixture.nativeElement.querySelector('.lc-combobox__clear') as HTMLButtonElement;
       expect(clearBtn).toBeTruthy();
       clearBtn.click();
@@ -180,23 +177,21 @@ describe('ComboboxComponent', () => {
 
       expect(valueSpy).toHaveBeenCalledTimes(1);
       expect(valueSpy).toHaveBeenCalledWith(null);
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith(null);
       expect(component['selectedSingle']()).toBeNull();
       expect(component['query']()).toBe('');
       expect(input.value).toBe('');
       expect(fixture.nativeElement.querySelector('.lc-combobox__clear')).toBeFalsy();
     });
 
-    it('should clear the query text on writeValue(null)', () => {
+    it('should clear the query text when the value is set to null', () => {
       fixture.componentRef.setInput('options', sampleOptions);
       fixture.detectChanges();
-      component.writeValue(sampleOptions[1]);
+      component.value.set('2');
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
       expect(input.value).toBe('Banana');
 
-      component.writeValue(null);
+      component.value.set(null);
       fixture.detectChanges();
       expect(component['query']()).toBe('');
       expect(input.value).toBe('');
@@ -357,7 +352,7 @@ describe('ComboboxComponent with FormControl', () => {
     hostFixture.detectChanges();
   });
 
-  it('should implement setDisabledState (control.disable() disables the input)', () => {
+  it('control.disable() disables the input', () => {
     const input = hostFixture.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input.disabled).toBe(false);
 
@@ -374,7 +369,7 @@ describe('ComboboxComponent with FormControl', () => {
   it('should reflect control.setValue(null) by clearing the text', () => {
     const { control } = hostFixture.componentInstance;
     const input = hostFixture.nativeElement.querySelector('input') as HTMLInputElement;
-    control.setValue({ value: '2', label: 'Banana' });
+    control.setValue('2');
     hostFixture.detectChanges();
     expect(input.value).toBe('Banana');
 
@@ -384,16 +379,16 @@ describe('ComboboxComponent with FormControl', () => {
   });
 });
 
-describe('combobox.component 3.3: SI-8 field border', () => {
-  it('draws the field boundary with --color-field-border (≥ 3:1, WCAG 1.4.11)', () => {
+describe('combobox.component field border', () => {
+  it('draws the field boundary with --lc-field-line (≥ 3:1, WCAG 1.4.11)', () => {
     const scss = readFileSync(resolve(__dirname, 'combobox.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-combobox__input-wrapper \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).toMatch(/border: 1px solid var\(--color-field-border/);
+    expect(rule).toMatch(/border: 1px solid var\(--lc-field-line/);
   });
 
-  it('never draws a field boundary with the decorative --color-border', () => {
+  it('never draws a field boundary with the decorative --lc-hairline', () => {
     const scss = readFileSync(resolve(__dirname, 'combobox.component.scss'), 'utf-8');
     const rule = scss.match(/\.lc-combobox__input-wrapper \{([^}]*)/m)?.[1] ?? '';
-    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--color-border\)/);
+    expect(rule).not.toMatch(/border(-color)?: (\dpx solid )?var\(--lc-hairline\)/);
   });
 });

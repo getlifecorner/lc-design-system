@@ -17,10 +17,10 @@
 }
 
 .lc-app-page {
-  --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 24px));
+  --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
   // A little more above than beside: the first line stands under the header's edge.
-  --_pad-top: var(--lc-app-page-padding-top, calc(var(--lc-page-padding, 20px) + 4px));
-  --_gap: var(--lc-app-page-gap, var(--lc-gap, 24px));
+  --_pad-top: var(--lc-app-page-padding-top, calc(var(--lc-page-padding) + 4px));
+  --_gap: var(--lc-app-page-gap, var(--lc-gap));
   --_aside-width: var(--lc-app-page-aside-width, 360px);
 
   display: grid;
@@ -66,16 +66,16 @@
 
 @media (min-width: 640px) {
   .lc-app-page {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 32px));
-    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding, 32px));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
+    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding));
   }
 }
 
 @media (min-width: 1024px) {
   .lc-app-page {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 48px));
-    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding, 48px));
-    --_gap: var(--lc-app-page-gap, var(--lc-gap, 40px));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
+    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding));
+    --_gap: var(--lc-app-page-gap, var(--lc-gap));
   }
 
   .lc-app-page__main {
@@ -85,8 +85,8 @@
 
 @media (min-width: 1280px) {
   .lc-app-page {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 56px));
-    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding, 56px));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
+    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding));
   }
 
   .lc-app-page--aside {
@@ -105,24 +105,24 @@
     box-sizing: border-box;
     padding: var(--lc-app-page-aside-padding-block, max(16px, calc(var(--_pad-top) - 32px)))
       var(--lc-app-page-aside-padding-inline, 40px) var(--lc-app-page-aside-padding-block, 40px);
-    background: linear-gradient(180deg, var(--color-background-low), transparent);
-    border-left: 1px solid var(--color-hairline, var(--color-border));
-    border-image: linear-gradient(180deg, var(--color-hairline, var(--color-border)) 60%, transparent) 1;
+    background: linear-gradient(180deg, var(--lc-sunken), transparent);
+    border-left: 1px solid var(--lc-hairline);
+    border-image: linear-gradient(180deg, var(--lc-hairline) 60%, transparent) 1;
   }
 }
 
 @media (min-width: 1440px) {
   .lc-app-page {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 72px));
-    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding, 72px));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
+    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding));
     --_aside-width: var(--lc-app-page-aside-width, 400px);
   }
 }
 
 @media (min-width: 1920px) {
   .lc-app-page {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, 96px));
-    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding, 112px));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
+    --_pad-top: var(--lc-app-page-padding-top, var(--lc-page-padding));
     --_aside-width: var(--lc-app-page-aside-width, 460px);
   }
 }
@@ -152,7 +152,7 @@
 
 @media (min-width: 1024px) {
   .lc-app-page.lc-app-page--columns {
-    --_gap: var(--lc-app-page-gap, var(--lc-gap, 24px));
+    --_gap: var(--lc-app-page-gap, var(--lc-gap));
     --_side: var(--lc-app-page-side-width, 280px);
     --_list: var(--lc-app-page-list-width, 240px);
   }
@@ -232,10 +232,10 @@
 // 768 px, 24 px above, the same vars), so the content lines up with the header title
 // and the user menu. (0,2,0) beats every breakpoint block; the hook still wins.
 .lc-app-page.lc-app-page--pad-x-header {
-  --_pad-x: var(--lc-app-page-padding-x, var(--lc-density-padding-lg, var(--spacing-6)));
+  --_pad-x: var(--lc-app-page-padding-x, var(--lc-card-padding-lg));
 
   @media (max-width: 768px) {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, var(--lc-density-padding-md, var(--spacing-4))));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding));
   }
 }
 
@@ -246,11 +246,11 @@
 }
 
 .lc-app-page.lc-app-page--pad-top-sm {
-  --_pad-top: var(--lc-app-page-padding-top, var(--spacing-2));
+  --_pad-top: var(--lc-app-page-padding-top, var(--lc-space-2));
 }
 
 .lc-app-page.lc-app-page--pad-top-md {
-  --_pad-top: var(--lc-app-page-padding-top, var(--spacing-4));
+  --_pad-top: var(--lc-app-page-padding-top, var(--lc-space-4));
 }
 
 @media (forced-colors: active) {

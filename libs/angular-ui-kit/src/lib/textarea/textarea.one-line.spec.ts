@@ -4,10 +4,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TextareaComponent } from './textarea.component';
 
 /**
- * Request 063 (usm-x row 6, design §2/§3/§9): one-line mode (`rows` 1, or
+ * One-line mode (`rows` 1, or
  * `minRows` 1 with `autoResize`) and a footer row only when it has content.
  */
-describe('TextareaComponent one-line mode and footer (3.43, request 063)', () => {
+describe('TextareaComponent one-line mode and footer (3.43)', () => {
   let fixture: ComponentFixture<TextareaComponent>;
   const el = (): HTMLElement => fixture.nativeElement;
   const field = () => el().querySelector('textarea') as HTMLTextAreaElement;
@@ -97,7 +97,7 @@ describe('TextareaComponent one-line mode and footer (3.43, request 063)', () =>
       const css = compile(resolve(__dirname, 'textarea.component.scss')).css;
       const oneLine = css.indexOf('.lc-textarea--one-line {');
       expect(oneLine).toBeGreaterThan(css.indexOf('.lc-textarea--lg {'));
-      // 3.48 (request 068, usm-x row 61): the floor reads `--lc-textarea-min-height` over the same 0.
+      // 3.48: the floor reads `--lc-textarea-min-height` over the same 0.
       expect(css.slice(oneLine).replace(/\s+/g, ' ')).toMatch(/^\.lc-textarea--one-line \{ min-height: var\(--lc-textarea-min-height, 0\); display: block; \}/);
     });
 
@@ -105,7 +105,7 @@ describe('TextareaComponent one-line mode and footer (3.43, request 063)', () =>
       const css = compile(resolve(__dirname, 'textarea.component.scss')).css;
       const fieldRules = css.match(/\n\.lc-textarea(?:--[a-z-]+)?(?::[a-z-]+)? \{[^}]*\}/g) ?? [];
       const withDisplay = fieldRules.filter((r) => /display:/.test(r)).map((r) => r.trim().split(' {')[0]);
-      // 3.45 (request 065, backlog 063-n2, AC-41): the base rule is a block, so
+      // 3.45 (AC-41): the base rule is a block, so
       // multi-line hosts lose their 6 px line gap (the 3.43 AC-15 kept it).
       expect(withDisplay).toEqual(['.lc-textarea', '.lc-textarea--one-line']);
       expect(css).toMatch(/\n\.lc-textarea \{\s*display: block;/);

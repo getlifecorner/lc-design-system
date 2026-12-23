@@ -3,7 +3,7 @@
     #native
     type="checkbox"
     [id]="id()"
-    [checked]="checked()"
+    [checked]="!!checked()"
     [disabled]="isDisabled()"
     [indeterminate]="indeterminate()"
     [required]="required()"
@@ -19,7 +19,7 @@
     class="checkbox-input"
     (click)="handleClick($event)"
     (change)="handleChange($event)"
-    (blur)="handleBlur()"
+    (blur)="handleBlur($event)"
   />
   <span class="checkbox-box">
     <svg

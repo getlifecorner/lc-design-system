@@ -232,19 +232,34 @@ export class CodeBlockComponent {
   /** Code content to display */
   code = input.required<string>();
 
-  /** Language label */
+  /**
+   * Language label
+   * @default 'text'
+   */
   language = input<CodeBlockLanguage>('text');
 
-  /** Optional filename to display */
+  /**
+   * Optional filename to display
+   * @default undefined
+   */
   filename = input<string>();
 
-  /** Whether to show line numbers */
+  /**
+   * Whether to show line numbers
+   * @default true
+   */
   showLineNumbers = input<boolean>(true);
 
-  /** Whether to show copy button */
+  /**
+   * Whether to show copy button
+   * @default true
+   */
   showCopy = input<boolean>(true);
 
-  /** Whether the code block has a header bar */
+  /**
+   * Whether the code block has a header bar
+   * @default true
+   */
   showHeader = input<boolean>(true);
 
   /**
@@ -264,16 +279,28 @@ export class CodeBlockComponent {
    */
   wrap = input<boolean>(false);
 
-  /** Visible label of the copy button. */
+  /**
+   * Visible label of the copy button.
+   * @default 'Copy'
+   */
   copyLabel = input('Copy');
 
-  /** Accessible name of the copy button. */
+  /**
+   * Accessible name of the copy button.
+   * @default 'Copy code'
+   */
   copyAriaLabel = input('Copy code');
 
-  /** Label of the copy button after copying (also its accessible name). */
+  /**
+   * Label of the copy button after copying (also its accessible name).
+   * @default 'Copied'
+   */
   copiedLabel = input('Copied');
 
-  /** Announced to screen readers after copying. */
+  /**
+   * Announced to screen readers after copying.
+   * @default 'Copied to clipboard'
+   */
   copiedAnnouncement = input('Copied to clipboard');
 
   protected copied = signal(false);

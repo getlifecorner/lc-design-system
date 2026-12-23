@@ -19,7 +19,7 @@
     <ng-content />
   </div>
 
-  @if (error()) {
-    <p [id]="errorId" class="lc-checkbox-group__error" role="alert">{{ error() }}</p>
+  @if (shownError(); as message) {
+    <p [id]="errorId" class="lc-checkbox-group__error" role="alert">{{ message }}</p>
   }
 </fieldset>

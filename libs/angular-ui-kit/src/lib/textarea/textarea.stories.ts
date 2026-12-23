@@ -8,7 +8,7 @@ import { ModalComponent } from '../modal/modal.component';
 import { IconComponent } from '../icon/icon.component';
 
 /**
- * Since 3.35: "Oktober 2026 freigeben" opens a form with the focus in its note;
+ * Since 3.35: "Entwurf veröffentlichen" opens a form with the focus in its note;
  * a release without a note puts the focus back into it.
  */
 @Component({
@@ -18,7 +18,7 @@ import { IconComponent } from '../icon/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <lc-button variant="primary" (click)="openForm($any($event.currentTarget))">Oktober 2026 freigeben</lc-button>
+      <lc-button variant="primary" (click)="openForm($any($event.currentTarget))">Entwurf veröffentlichen</lc-button>
       <lc-modal
         [open]="open()"
         (openChange)="open.set($event)"
@@ -29,14 +29,13 @@ import { IconComponent } from '../icon/icon.component';
         ariaLabelledBy="release-title"
         closeAriaLabel="Schließen"
       >
-        <div slot="header"><h2 id="release-title">Oktober 2026 freigeben</h2></div>
+        <div slot="header"><h2 id="release-title">Entwurf veröffentlichen</h2></div>
         <div slot="body" style="display: flex; flex-direction: column; gap: 16px;">
-          <p style="margin: 0; color: var(--color-text-secondary); line-height: 1.5;">1 Warnung: Kostenstelle 4711 hat keinen Plan.</p>
+          <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">1 Hinweis: Der Entwurf hat noch keinen Titel.</p>
           <lc-textarea
             label="Vermerk"
             helperText="Begründet die Warnung, höchstens 500 Zeichen."
             [required]="true"
-            requiredAriaLabel="Pflichtfeld"
             [rows]="4"
             [maxLength]="500"
             [showCharacterCount]="true"
@@ -48,7 +47,7 @@ import { IconComponent } from '../icon/icon.component';
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="open.set(false)">Abbrechen</lc-button>
-          <lc-button variant="primary" (click)="release()">Freigeben</lc-button>
+          <lc-button variant="primary" (click)="release()">Veröffentlichen</lc-button>
         </div>
       </lc-modal>
     </div>
@@ -175,12 +174,6 @@ const meta: Meta<TextareaComponent> = {
         'Since 3.10: shows the `*` after the label of a required field; `false` keeps `required` / `aria-required` without it',
       table: { defaultValue: { summary: 'true' } },
     },
-    requiredAriaLabel: {
-      control: 'text',
-      description:
-        'Deprecated, no effect (since 3.12; it never had one here): the `*` is decorative and hidden from assistive technology; the native `required` state is announced, in the screen reader’s language (a name on the `*` would say "required" twice)',
-      table: { defaultValue: { summary: 'required' } },
-    },
     controlId: {
       control: 'text',
       description:
@@ -207,7 +200,7 @@ Textarea component for multi-line text input.
 - Character count display with maxLength
 - Validation error message and helper text
 - Disabled and readonly states
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Plain form posts without JavaScript: \`name\`, and a \`value\` that is prerendered into the native textarea (since 3.10)
 - Since 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and an error without
   \`role="alert"\` under an \`lc-alert\` summary (\`announceError\`)
@@ -254,7 +247,14 @@ export const Disabled: Story = {
 };
 
 export const Readonly: Story = {
-  args: { label: 'Agreement Terms', variant: 'outline', size: 'md', rows: 4, readonly: true },
+  args: {
+    label: 'Agreement Terms',
+    value: 'The care contract covers two visits a month from March to November.',
+    variant: 'outline',
+    size: 'md',
+    rows: 4,
+    readonly: true,
+  },
 };
 
 export const Sizes: Story = {
@@ -276,7 +276,7 @@ export const FeedbackForm: Story = {
     template: `
       <div style="max-width: 480px;">
         <h4 style="margin: 0 0 4px; font-weight: 600;">Send Feedback</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary);">Help us improve by sharing your thoughts.</p>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--lc-ink-2);">Help us improve by sharing your thoughts.</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-textarea
             label="What went well?"
@@ -322,9 +322,8 @@ export const PrefilledValue: Story = {
 };
 
 /**
- * Since 3.10: German text with long words and `& < > "`, shown literally.
- * `requiredAriaLabel="Pflichtfeld"` is not announced: the `*` stays hidden, the
- * native required state says it once.
+ * German text with long words and `& < > "`, shown literally. The `*` stays
+ * hidden from assistive technology; the native required state says it once.
  */
 export const PrefilledGerman: Story = {
   name: 'Pre-filled, German',
@@ -333,7 +332,6 @@ export const PrefilledGerman: Story = {
     name: 'message',
     rows: 6,
     required: true,
-    requiredAriaLabel: 'Pflichtfeld',
     value: GERMAN_MESSAGE,
   },
 };
@@ -357,8 +355,8 @@ export const NoScriptContactForm: Story = {
     props: { message: GERMAN_MESSAGE },
     template: `
       <form method="post" action="/kontakt" (submit)="$event.preventDefault()" style="max-width:560px;display:flex;flex-direction:column;gap:16px">
-        <lc-input label="E-Mail" type="email" size="lg" name="email" [required]="true" requiredAriaLabel="Pflichtfeld" value="clara.bennett@example.com"></lc-input>
-        <lc-textarea label="Nachricht" name="message" [rows]="6" [required]="true" requiredAriaLabel="Pflichtfeld" [value]="message"></lc-textarea>
+        <lc-input label="E-Mail" type="email" size="lg" name="email" [required]="true" value="clara.bennett@example.com"></lc-input>
+        <lc-textarea label="Nachricht" name="message" [rows]="6" [required]="true" [value]="message"></lc-textarea>
         <lc-button type="submit" variant="primary" size="lg" [fullWidth]="true">Senden</lc-button>
       </form>`,
   }),
@@ -390,7 +388,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--color-field-border` at rest, 4.83:1 light and 7.31:1 dark on the page, 4.39:1 / 7.02:1 on its own sunken fill; `--color-text-secondary` on hover, 6.86:1 light and at least 8.17:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--color-error-600`, also under the pointer.',
+          'Since 3.27.2: `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--lc-tone-danger`, also under the pointer.',
       },
     },
   },
@@ -419,7 +417,7 @@ export const FocusOnOpen: Story = {
     docs: {
       description: {
         story:
-          'Since 3.35: `focus()` moves the focus into the native `<textarea>`. „Oktober 2026 freigeben“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Vermerk“. „Freigeben“ without a note sets the error and puts the focus back into the field (WCAG 2.4.3); the error is read once through `aria-describedby` (`[announceError]="false"`). The field shows the same 2 px ring as after Tab. `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
+          'Since 3.35: `focus()` moves the focus into the native `<textarea>`. „Entwurf veröffentlichen“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.note().focus(), { injector })` with `note = viewChild.required(TextareaComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Vermerk“. „Freigeben“ without a note sets the error and puts the focus back into the field (WCAG 2.4.3); the error is read once through `aria-describedby` (`[announceError]="false"`). The field shows the same 2 px ring as after Tab. `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
       },
       story: { inline: false, height: '520px' },
     },
@@ -495,7 +493,7 @@ export const OneLineBesideAButton: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the assistant\'s one-row field matches a 36 px button beside it. `--lc-textarea-padding: 5px 12px` on a one-line md field gives 24 (one line at `--line-height-base`, now defined: 1.5) + 2 × 5 + 2 border = 36 px, the height of the icon-only md button; the bottoms align. `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule (defaults: xs 8/12 … lg 14/20 px; 4–7 rem, one-line 0) and never declared, so they can be set on the field or an ancestor.',
+          'Since 3.48: the assistant\'s one-row field matches a 36 px button beside it. `--lc-textarea-padding: 5px 12px` on a one-line md field gives 24 (one line at `--lc-line-height-normal`, now defined: 1.5) + 2 × 5 + 2 border = 36 px, the height of the icon-only md button; the bottoms align. `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule (defaults: xs 8/12 … lg 14/20 px; 4–7 rem, one-line 0) and never declared, so they can be set on the field or an ancestor.',
       },
     },
   },

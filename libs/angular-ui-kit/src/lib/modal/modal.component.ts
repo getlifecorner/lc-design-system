@@ -38,13 +38,7 @@ export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
  */
 export type ModalPlacement = 'center' | 'auto' | 'sheet' | 'top';
 
-/**
- * The dialog's background (since 3.63): `gradient` (the surface gradient, as
- * before) or `plain` (only `--color-surface`).
- */
-export type ModalSurface = 'gradient' | 'plain';
-
-/** The body's padding (since 3.63): `default` (`--lc-density-padding-md`, as before) or `none`. */
+/** The body's padding: `default` (`--lc-card-padding`, as before) or `none`. */
 export type ModalBodyPadding = 'default' | 'none';
 
 /**
@@ -63,10 +57,9 @@ export type ModalBodyPadding = 'default' | 'none';
  * - Header, body, and footer content slots
  * - Optional close button
  * - Accessible with ARIA dialog role
- * - Since 3.63: `bodyPadding="none"` and `surface="plain"` let a chat or a list
- *   fill the body edge to edge on `--color-surface` (a sheet with a chat: set
- *   the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
- *   `var(--lc-density-padding-md)`, the head's inline edge)
+ * - `bodyPadding="none"` lets a chat or a list fill the body edge
+ *   to edge on `--lc-surface` (a sheet with a chat: set the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
+ *   `var(--lc-card-padding)`, the head's inline edge)
  *
  * @example
  * ```html
@@ -153,18 +146,10 @@ export class ModalComponent implements OnDestroy {
   /**
    * The body's padding (since 3.63): `'none'` removes it in every placement
    * (the gap between body children stays), so a chat or a list fills the body
-   * edge to edge; `'default'` keeps `--lc-density-padding-md`.
+   * edge to edge; `'default'` keeps `--lc-card-padding`.
    * @default 'default'
    */
   bodyPadding = input<ModalBodyPadding>('default');
-
-  /**
-   * The dialog's background (since 3.63): `'plain'` paints only
-   * `--color-surface` (`background-image: none`), so a chat inside stands on
-   * the same ground; `'gradient'` keeps the surface gradient.
-   * @default 'gradient'
-   */
-  surface = input<ModalSurface>('gradient');
 
   /**
    * Element that gets the focus back after the dialog closed (since 3.34),
@@ -221,9 +206,8 @@ export class ModalComponent implements OnDestroy {
    * Computed modal classes
    */
   protected modalClasses = computed(() => {
-    let cls = `lc-modal lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
+    let cls = `lc-modal lc-surface lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
     // Since 3.63: classes only for non-default values, so the default DOM is as before.
-    if (this.surface() === 'plain') cls += ' lc-modal--plain';
     if (this.bodyPadding() === 'none') cls += ' lc-modal--body-flush';
     return cls;
   });

@@ -9,13 +9,13 @@ import { SplitButtonComponent } from './split-button.component';
 const ITEMS_EN: MenuItem[] = [
   { id: 'save-as', label: 'Save as …' },
   { id: 'template', label: 'Save as template' },
-  { id: 'discard', label: 'Discard', variant: 'danger' },
+  { id: 'discard', label: 'Discard', tone: 'danger' },
 ];
 
 const ITEMS_DE: MenuItem[] = [
   { id: 'save-as', label: 'Speichern unter …' },
   { id: 'template', label: 'Als Vorlage speichern' },
-  { id: 'discard', label: 'Verwerfen', variant: 'danger' },
+  { id: 'discard', label: 'Verwerfen', tone: 'danger' },
 ];
 
 const meta: Meta<SplitButtonComponent> = {
@@ -127,7 +127,7 @@ export const VariantsAndSizes: Story = {
     docs: {
       description: {
         story:
-          'Rows: `outline` (default; the face’s end border is the divider), `primary` and `secondary` (filled: a 1 px gap between the parts). Columns: `sm` (35.5 px high, caret ≥ 36 px), `md` (42, ≥ 44), `lg` (48.5, ≥ 48). Full radius outside, none inside.',
+          'Rows: `outline` (default; the face’s end border is the divider), `primary` and `secondary` (filled: a 1 px gap between the parts). Columns: `sm`, `md` and `lg`, as high as `lc-button` (32, 36 and 44 px). Full radius outside, none inside.',
       },
     },
   },
@@ -282,7 +282,7 @@ const LONG_ITEMS_DE: MenuItem[] = [
   'Freigeben',
   'Verlauf',
   'Löschen',
-].map((label, i): MenuItem => ({ id: `a${i}`, label, variant: label === 'Löschen' ? 'danger' : 'default' }));
+].map((label, i): MenuItem => ({ id: `a${i}`, label, tone: label === 'Löschen' ? 'danger' : 'neutral' }));
 
 /** Since 3.50: the menu's height, by input or by the CSS hook. */
 export const MenuMaxHeight: Story = {

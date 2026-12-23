@@ -51,35 +51,53 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SplitPaneComponent implements OnInit {
-  /** Initial width of the start pane in px. Restored on separator double-click. */
+  /**
+   * Initial width of the start pane in px. Restored on separator double-click.
+   * @default 320
+   */
   readonly initialSize = input<number>(320);
 
-  /** Minimum width of the start pane in px. */
+  /**
+   * Minimum width of the start pane in px.
+   * @default 0
+   */
   readonly minSize = input<number>(0);
 
   /**
    * Maximum width of the start pane: a number (px) or a percentage string
    * such as `'55%'` (relative to the container width). `null` = no limit
    * beyond the container itself.
+   *
+   * @default null
    */
   readonly maxSize = input<number | string | null>(null);
 
   /**
    * When set, the current width is persisted to localStorage under this key
    * and restored on the next init.
+   *
+   * @default undefined
    */
   readonly storageKey = input<string>();
 
-  /** Step in px for keyboard resizing (←/→ on the focused separator). */
+  /**
+   * Step in px for keyboard resizing (←/→ on the focused separator).
+   * @default 16
+   */
   readonly step = input<number>(16);
 
   /**
    * Viewport width in px below which the panes stack vertically and the
    * resizer is disabled. `0` disables stacking.
+   *
+   * @default 0
    */
   readonly stackBelow = input<number>(0);
 
-  /** Accessible label for the separator. */
+  /**
+   * Accessible label for the separator.
+   * @default 'Resize panel'
+   */
   readonly separatorLabel = input('Resize panel');
 
   /** Emitted whenever the start-pane width changes (drag, keyboard, reset). */

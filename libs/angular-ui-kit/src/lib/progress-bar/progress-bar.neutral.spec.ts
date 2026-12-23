@@ -5,37 +5,37 @@ import { ProgressBarComponent } from './progress-bar.component';
 import { ProgressRingComponent } from '../progress-ring/progress-ring.component';
 
 /**
- * 3.53 (request 074, finance-intelligence designsprache-2-2026-12-05 row 6,
- * AC-25): `color="neutral"` on lc-progress-bar and lc-progress-ring, from
- * `--color-neutral-graphic` (contrast in theme-contrast.spec). `primary`
- * stays the default; track, label and forced colours are shared.
+ * `tone="neutral"` on lc-progress-bar and lc-progress-ring: a share that is
+ * neither good nor bad, drawn in `--lc-field-line` (contrast in
+ * role-contrast.spec). `primary` stays the default.
  */
-describe('progress color neutral (3.53, request 074)', () => {
+describe('progress tone neutral', () => {
   const bar = compile(resolve(__dirname, 'progress-bar.component.scss')).css;
   const ring = compile(resolve(__dirname, '../progress-ring/progress-ring.component.scss')).css;
 
-  it('the bar fill and the circular arc read --color-neutral-graphic', () => {
-    expect(bar).toMatch(/\.progress-bar--neutral \.progress-bar__fill \{\s*background-color: var\(--color-neutral-graphic\);\s*\}/);
-    expect(bar).toMatch(/\.progress-bar-circular--neutral \.progress-bar-circular__fill \{\s*stroke: var\(--color-neutral-graphic\);\s*\}/);
+  it('the bar fill reads the field line through the tone variable', () => {
+    expect(bar).toMatch(/\.progress-bar--neutral \{\s*--_tone: var\(--lc-field-line\);\s*\}/);
+    expect(bar).toMatch(/\.progress-bar__fill \{[^}]*background-color: var\(--_tone\);/);
   });
 
-  it('the ring arc reads it', () => {
-    expect(ring).toMatch(/\.lc-progress-ring__value--neutral \{\s*stroke: var\(--color-neutral-graphic\);\s*\}/);
+  it('the ring arc reads the field line through the tone variable', () => {
+    expect(ring).toMatch(/\.lc-progress-ring--neutral \{\s*--_tone: var\(--lc-field-line\);\s*\}/);
+    expect(ring).toMatch(/\.lc-progress-ring__value \{\s*stroke: var\(--_tone\);/);
   });
 
   it('renders the neutral classes; primary stays the default', () => {
     const b = TestBed.createComponent(ProgressBarComponent);
-    expect(b.componentInstance.color()).toBe('primary');
+    expect(b.componentInstance.tone()).toBe('primary');
     b.componentRef.setInput('value', 40);
-    b.componentRef.setInput('color', 'neutral');
+    b.componentRef.setInput('tone', 'neutral');
     b.detectChanges();
     expect((b.nativeElement as HTMLElement).querySelector('.progress-bar--neutral .progress-bar__fill')).not.toBeNull();
 
     const r = TestBed.createComponent(ProgressRingComponent);
-    expect(r.componentInstance.color()).toBe('primary');
+    expect(r.componentInstance.tone()).toBe('primary');
     r.componentRef.setInput('value', 40);
-    r.componentRef.setInput('color', 'neutral');
+    r.componentRef.setInput('tone', 'neutral');
     r.detectChanges();
-    expect((r.nativeElement as HTMLElement).querySelector('.lc-progress-ring__value--neutral')).not.toBeNull();
+    expect((r.nativeElement as HTMLElement).querySelector('svg.lc-progress-ring--neutral')).not.toBeNull();
   });
 });

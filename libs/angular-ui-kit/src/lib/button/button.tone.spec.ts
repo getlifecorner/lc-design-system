@@ -19,12 +19,12 @@ import { ButtonLinkComponent } from './button-link.component';
 })
 class HostComponent {
   readonly variant = signal<ButtonVariant>('outline');
-  readonly tone = signal<ButtonTone>('neutral');
+  readonly tone = signal<ButtonTone | undefined>(undefined);
 }
 
-/** Request 020, row 6: `tone="primary"` on `variant="outline"` (AC-13). */
-describe('lc-button / a[lcButton] — outline tone (020)', () => {
-  function render(variant: ButtonVariant, tone: ButtonTone) {
+/** `tone` is the meaning on every form; absent, the form has its own look (neutral). */
+describe('lc-button / a[lcButton] — tone on the outline and ghost forms', () => {
+  function render(variant: ButtonVariant, tone: ButtonTone | undefined) {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.componentInstance.variant.set(variant);
     fixture.componentInstance.tone.set(tone);
@@ -37,16 +37,16 @@ describe('lc-button / a[lcButton] — outline tone (020)', () => {
 
   const sorted = (e: Element) => [...e.classList].sort().join(' ');
 
-  it('adds an optional `tone` input to both, `neutral` by default, documented with @default', () => {
+  it('adds an optional `tone` input to both, unset by default, documented with @default', () => {
     for (const [type, file] of [[ButtonComponent, 'button.component.ts'], [ButtonLinkComponent, 'button-link.component.ts']] as const) {
       expect(reflectComponentType(type)?.inputs.map((i) => i.propName)).toContain('tone');
       const source = readFileSync(resolve(__dirname, file), 'utf-8');
-      expect(source).toMatch(/@default 'neutral'\s*\*\/\s*readonly tone = input<ButtonTone>\('neutral'\);/);
+      expect(source).toMatch(/@default undefined\s*\*\/\s*readonly tone = input<ButtonTone \| undefined>\(undefined\);/);
     }
   });
 
-  it('renders the default outline exactly as before (no tone class)', () => {
-    const { plainButton, plainLink } = render('outline', 'neutral');
+  it('renders the default outline without a tone class', () => {
+    const { plainButton, plainLink } = render('outline', undefined);
     expect(sorted(plainButton)).toBe('btn btn-md btn-outline');
     expect(sorted(plainLink)).toBe('btn btn-md btn-outline');
   });
@@ -57,10 +57,10 @@ describe('lc-button / a[lcButton] — outline tone (020)', () => {
     expect(sorted(link)).toBe('btn btn-md btn-outline btn-tone-primary');
   });
 
-  it.each<ButtonVariant>(['primary', 'secondary', 'ghost', 'link'])('ignores tone on variant="%s"', (variant) => {
+  it.each<ButtonVariant>(['primary', 'secondary', 'ghost', 'link'])('ignores tone on variant="%s" only through its class list', (variant) => {
     const { button, link } = render(variant, 'primary');
-    expect(button.classList).not.toContain('btn-tone-primary');
-    expect(link.classList).not.toContain('btn-tone-primary');
+    expect(button.classList).toContain('btn-tone-primary');
+    expect(link.classList).toContain('btn-tone-primary');
   });
 
   describe('styles', () => {
@@ -70,30 +70,23 @@ describe('lc-button / a[lcButton] — outline tone (020)', () => {
       return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
     };
 
-    it('takes text and border from the primary tokens at rest and on hover', () => {
-      // 3.17: hover and active also exclude a loading button (`.btn-loading`).
-      for (const selector of ['.btn-outline.btn-tone-primary', '.btn-outline.btn-tone-primary:hover:not(:disabled, .btn-loading)']) {
-        expect(rule(selector)).toContain('border-color: var(--color-primary-600)');
-        expect(rule(selector)).toContain('color: var(--color-primary-700)');
-      }
-      expect(rule('.btn-outline.btn-tone-primary:hover:not(:disabled, .btn-loading)')).toContain('background-color: var(--color-surface-selected)');
+    it('the primary tone takes the brand mark for text and border of an outline button', () => {
+      const tone = rule('.btn-tone-primary');
+      expect(tone).toContain('--_ink: var(--lc-mark)');
+      expect(tone).toContain('--_line: var(--lc-mark)');
     });
 
-    it('presses to --color-primary-200 without the outline brightness filter', () => {
-      const active = rule('.btn-outline.btn-tone-primary:active:not(:disabled, .btn-loading)');
-      expect(active).toContain('background-color: var(--color-primary-200)');
-      expect(active).toContain('filter: none');
+    it('presses to the hairline of the primary tone', () => {
+      expect(rule('.btn-tone-primary')).toContain('--_soft-active: var(--lc-hairline)');
+      expect(rule('.btn-outline:active:not(:disabled, .btn-loading)')).toContain('background-color: var(--_soft-active)');
     });
 
-    it('draws the default outline', () => {
+    it('draws the default outline with the field line and the ink', () => {
       const outline = rule('.btn-outline');
-      // 3.44 (request 064, usm-x row 26, AC-21): the literal rgba(132, 199, 212, 0.06)
-      // became the --lc-button-outline-bg hook over the --color-primary-wash token,
-      // which renders the same colour in both themes (theme-contrast.spec.ts).
-      expect(outline).toContain('background-color: var(--lc-button-outline-bg, var(--color-primary-wash))');
-      // 4.0: the outline is the only edge of the button, so it takes the 3:1 field border.
-      expect(outline).toContain('border-color: var(--color-field-border)');
-      expect(outline).toContain('color: var(--color-text-primary)');
+      expect(outline).toContain('background-color: var(--lc-button-outline-bg, transparent)');
+      expect(outline).toContain('border-color: var(--_line)');
+      expect(outline).toContain('color: var(--_ink)');
+      expect(rule('.btn-outline')).toContain('--_line: var(--lc-field-line)');
     });
   });
 });

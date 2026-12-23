@@ -53,20 +53,23 @@ import { TooltipDirective } from '../src/lib/tooltip/tooltip.directive';
 import { TypographyComponent } from '../src/lib/typography/typography.component';
 import { VerificationCodeInputComponent } from '../src/lib/verification-code-input/verification-code-input.component';
 
-// DS2.0 is dark-first — autodocs renders on a dark canvas so component previews
-// sit on the same teal-tinted dark surface as the app.
+// The docs pages stand on the kit's dark page colour, so a preview sits on the
+// ground it has in an app. Storybook computes with these colours and needs plain
+// values: they are the dark `--lc-ground-*`, `--lc-ink*` and the default mark.
 const lcDocsTheme = create({
   base: 'dark',
-  colorPrimary: '#84c7d4',
-  colorSecondary: '#84c7d4',
-  appBg: '#111827',
-  appContentBg: '#14222e',
-  appPreviewBg: '#111827',
-  barBg: '#14222e',
+  colorPrimary: '#a1d3de',
+  colorSecondary: '#a1d3de',
+  appBg: '#0d2e3c',
+  appContentBg: '#0d2e3c',
+  appPreviewBg: '#0d2e3c',
+  appBorderColor: '#2e5263',
+  appBorderRadius: 12,
+  barBg: '#1c3f4f',
   textColor: '#eef4f6',
-  textMutedColor: '#aebfc7',
-  fontBase: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  fontCode: '"Fira Code", "JetBrains Mono", monospace',
+  textMutedColor: '#c0cdd3',
+  fontBase: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  fontCode: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 });
 
 const preview: Preview = {
@@ -126,12 +129,12 @@ const preview: Preview = {
       providers: [
         provideHttpClient(withXhr()),
         provideAnimations(),
-        // Since 3.55: the initial navigation to `/iframe.html` (and a
+        // The initial navigation to `/iframe.html` (and a
         // `routerLink` to a path no story routes) finds no route. Without this
         // option its rejected promise reaches the application error handler,
         // which logs `NG04002` on every story; with it the navigation resolves
-        // `false` and `router.url` stays `/`, as before (lc-sidenav's current
-        // item is unchanged). Stories with their own `provideRouter` keep theirs.
+        // `false` and `router.url` stays `/` (lc-sidenav's current item is
+        // unchanged). Stories with their own `provideRouter` keep theirs.
         provideRouter([], withRouterConfig({ resolveNavigationPromiseOnError: true })),
       ],
     }),
@@ -140,7 +143,7 @@ const preview: Preview = {
         dark: 'dark',
         light: 'light',
       },
-      // DS2.0 is dark-first — the preview defaults to dark.
+      // The kit starts in dark, so the preview does too.
       defaultTheme: 'dark',
       parentSelector: ':root',
     }),
@@ -150,8 +153,8 @@ const preview: Preview = {
     backgrounds: {
       default: 'dark',
       values: [
-        { name: 'dark', value: '#111827' },
-        { name: 'light', value: '#ffffff' },
+        { name: 'dark', value: '#0d2e3c' },
+        { name: 'light', value: '#f6f9f9' },
       ],
     },
     controls: {
@@ -175,9 +178,10 @@ const preview: Preview = {
         method: 'alphabetical',
         order: [
           'Installation',
+          'Guides',
           'Changelog',
           'Design Tokens',
-          ['Colors', 'Spacing', 'Typography', 'Elevation', 'Sizes & Animation'],
+          ['Overview', 'Colors', 'Spacing', 'Density', 'Typography', 'Surfaces', 'Sizes & Motion', 'Member Colours'],
           'Sample Company',
           'Components',
           'Editors',

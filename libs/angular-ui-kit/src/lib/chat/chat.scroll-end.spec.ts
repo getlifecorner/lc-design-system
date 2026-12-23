@@ -27,7 +27,7 @@ describe('chat: the history scrolls to its end padding (3.64, request 089)', () 
   it('the history keeps its scroll container, the hooked block padding and its stacking context', () => {
     const messages = rule('.lc-chat__messages');
     expect(messages).toMatch(/\boverflow-y: auto;/);
-    expect(messages).toMatch(/\bpadding-block: var\(--lc-chat-messages-pad-block, var\(--spacing-4, 1rem\)\);/);
+    expect(messages).toMatch(/\bpadding-block: var\(--lc-chat-messages-pad-block, var\(--lc-space-4\)\);/);
     expect(messages).toMatch(/\bisolation: isolate;/);
   });
 

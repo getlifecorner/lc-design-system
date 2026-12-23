@@ -75,7 +75,7 @@
         <!-- Task bars -->
         @for (bar of bars(); track bar.task.id) {
           <div
-            [class]="'lc-gantt__bar lc-gantt__bar--' + bar.colorClass"
+            [class]="'lc-gantt__bar lc-gantt__bar--' + bar.task.tone"
             role="button"
             tabindex="0"
             [style.left.px]="bar.left"

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, waitFor } from 'storybook/test';
 import { ActionBarComponent } from './action-bar.component';
 import { AppPageComponent } from '../app-shell/app-page.component';
 import { AppShellComponent } from '../app-shell/app-shell.component';
@@ -28,9 +29,9 @@ const meta: Meta<ActionBarComponent> = {
 The buttons of a long form or a detail page, fixed at the lower edge of the window, with one line that says what is still open. Since 4.0.
 
 **Key Features:**
-- Stays in view while the page scrolls and stands at the end of the page when that is reached; on a page shorter than the window it follows the content
+- Stays in view while the page scrolls and stands at the end of the page when that is reached; in \`lc-app-shell\` it also stands at the lower edge of the window when the page is shorter than that
 - As wide as \`lc-app-page\`, its content in line with the page
-- \`message\` is a live region: a change is read aloud without moving the focus; \`messageTone\` puts a status dot in front, and \`blocked\` sets the line in the error colour
+- \`message\` is a live region: a change is read aloud without moving the focus; \`messageTone\` puts a status dot in front, and \`danger\` also sets the line in the danger colour
 - Below 768 px the message gets its own line, the buttons fill the row and the last one takes the free width
 - A control that gets the focus stops above the bar, and the \`bottom-*\` toasts of \`lc-toast-outlet\` stand on it
 - With \`lc-bottom-nav\` in \`lc-app-shell\` it stands above the navigation
@@ -48,8 +49,8 @@ Put it into \`lc-app-page\` as the last child, or as the last child of the page'
     message: { control: 'text', description: 'One short line beside the actions; a live region. Empty: only the actions show', table: { defaultValue: { summary: "''" } } },
     messageTone: {
       control: 'select',
-      options: [undefined, 'done', 'run', 'wait', 'blocked', 'open'],
-      description: 'Status dot in front of the message; `blocked` also sets it in the error colour',
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'],
+      description: 'Status dot in front of the message; `danger` also sets it in the danger colour',
       table: { defaultValue: { summary: 'undefined' } },
     },
     ariaLabel: { control: 'text', description: 'Accessible name of the bar as a group, when the names of the buttons alone are not enough', table: { defaultValue: { summary: 'undefined' } } },
@@ -93,7 +94,7 @@ const formEn = `
 
 /** Two changed fields: the line says so, the button saves. */
 export const Default: Story = {
-  args: { message: '2 fields are not saved yet', messageTone: 'wait' },
+  args: { message: '2 fields are not saved yet', messageTone: 'warning' },
   render: (args) => ({
     props: args,
     template: `
@@ -126,7 +127,7 @@ export const WithoutMessageDe: Story = {
 /** Something has to be corrected first; three actions, one of them an icon. */
 export const MissingEntryDe: Story = {
   name: 'Missing Entry (DE)',
-  args: { message: 'Eine Angabe fehlt', messageTone: 'blocked', ariaLabel: 'Projekt bearbeiten' },
+  args: { message: 'Eine Angabe fehlt', messageTone: 'danger', ariaLabel: 'Projekt bearbeiten' },
   render: (args) => ({
     props: args,
     template: `
@@ -144,7 +145,7 @@ export const MissingEntryDe: Story = {
 /** In the shell below 1024 px: the bar stands above the bottom navigation. */
 export const AboveBottomNavDe: Story = {
   name: 'Above Bottom Nav (DE)',
-  args: { message: '1 Feld noch nicht gespeichert', messageTone: 'wait' },
+  args: { message: '1 Feld noch nicht gespeichert', messageTone: 'warning' },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: (args) => ({
     props: {
@@ -166,4 +167,40 @@ export const AboveBottomNavDe: Story = {
         <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/projects" />
       </lc-app-shell>`,
   }),
+};
+
+/** A page shorter than the window, as a routed component in the shell: the bar stands at the window's lower edge. */
+export const ShortPageDe: Story = {
+  name: 'Short Page (DE)',
+  args: { message: '1 Feld noch nicht gespeichert', messageTone: 'warning' },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-app-shell lang="de">
+        <div>
+          <lc-app-page>
+            <lc-page-header title="Projektname ändern" subtitle="Dachgarten Morgenbucht" />
+            <form>
+              <lc-card variant="outlined">
+                <lc-input label="Projektname" value="Dachgarten Morgenbucht" />
+              </lc-card>
+              <lc-action-bar [message]="message" [messageTone]="messageTone">
+                <lc-button variant="outline">Schließen</lc-button>
+                <lc-button>Speichern</lc-button>
+              </lc-action-bar>
+            </form>
+          </lc-app-page>
+        </div>
+      </lc-app-shell>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const view = canvasElement.ownerDocument.defaultView as Window;
+    const bar = canvasElement.querySelector('lc-action-bar') as HTMLElement;
+    const card = canvasElement.querySelector('lc-card') as HTMLElement;
+    const height = card.getBoundingClientRect().height;
+    await waitFor(() => expect(Math.abs(bar.getBoundingClientRect().bottom - view.innerHeight)).toBeLessThanOrEqual(1));
+    // The card keeps its height: only the room between the two grows.
+    await expect(height).toBeLessThan(200);
+    await expect(view.document.documentElement.scrollHeight).toBe(view.innerHeight);
+  },
 };

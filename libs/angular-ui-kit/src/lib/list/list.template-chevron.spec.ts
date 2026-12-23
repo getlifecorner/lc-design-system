@@ -7,7 +7,7 @@ import { ListItemTemplateDirective } from './list-item-template.directive';
 import { audit, installFakeCanvas, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.54 (request 075, finance-intelligence designsprache-2 row 2, AC-4…7):
+ * 3.54:
  * `showChevron` also ends `clickable` and `href` rows drawn by an
  * `lcListItem` template, with the plain rows' chevron, after the template.
  */
@@ -59,7 +59,7 @@ const PLAIN_353 =
   `${A.repeat(5)}<div role="listitem" class="lc-list__item"><span class="own">Rechenzentrumsbetrieb</span><span class="amount">12.400,00 €</span>${A.repeat(4)}</div>` +
   `${A.repeat(7)}<div role="listitem" class="lc-list__item"><span class="own">Lizenzen Arbeitsplatz</span><span class="amount">8.150,00 €</span>${A.repeat(4)}</div>${A.repeat(5)}`;
 
-describe('ListComponent — showChevron on lcListItem template rows (3.54, request 075)', () => {
+describe('ListComponent — showChevron on lcListItem template rows (3.54)', () => {
   let restoreCanvas: () => void;
   beforeAll(() => (restoreCanvas = installFakeCanvas()));
   afterAll(() => restoreCanvas());
@@ -80,7 +80,7 @@ describe('ListComponent — showChevron on lcListItem template rows (3.54, reque
   };
   const rows = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('.lc-list__item')];
 
-  describe('AC-7: without the chevron the rows render the 3.53.0 DOM, comment anchors included', () => {
+  describe('without the chevron the rows render the 3.53.0 DOM, comment anchors included', () => {
     it.each([
       ['clickable', { clickable: true }, CLICKABLE_353],
       ['href', { items: STANDS }, HREF_353],
@@ -107,7 +107,7 @@ describe('ListComponent — showChevron on lcListItem template rows (3.54, reque
     });
   });
 
-  describe('AC-4: clickable and href template rows end with the plain rows’ chevron', () => {
+  describe('clickable and href template rows end with the plain rows’ chevron', () => {
     const expectChevronLast = (row: HTMLElement) => {
       const last = row.lastElementChild as HTMLElement;
       expect(last.tagName).toBe('LC-ICON');
@@ -172,7 +172,7 @@ describe('ListComponent — showChevron on lcListItem template rows (3.54, reque
     });
   });
 
-  describe('AC-6: behaviour, names and Tab stops as without the chevron', () => {
+  describe('behaviour, names and Tab stops as without the chevron', () => {
     it('itemClick from the row, the chevron and Enter; the chevron is no control', () => {
       const host = render(BoundHost, { clickable: true, showChevron: true });
       const list = host.debugElement.children[0].componentInstance as ListComponent;

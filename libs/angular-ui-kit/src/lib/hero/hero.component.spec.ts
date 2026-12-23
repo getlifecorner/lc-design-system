@@ -229,26 +229,26 @@ describe('HeroComponent', () => {
     // readable under the dark root and the footer rule out of the global scope.
     const scss = readFileSync(resolve(__dirname, 'hero.component.scss'), 'utf-8');
 
-    it('pins the light variant ink to a literal dark value (not a theme-dependent token)', () => {
+    it('the light variant tints its ground from the band colour and reads the page ink, no literal', () => {
       const start = scss.indexOf('&--light {');
       expect(start).toBeGreaterThan(-1);
-      const lightBlock = scss.slice(start, scss.indexOf('// Light gradient overrides', start));
-      expect(lightBlock).not.toContain('var(--color-text-primary');
-      expect(lightBlock).toMatch(/color:\s*colors\.\$color-neutral-800/);
+      const lightBlock = scss.slice(start, scss.indexOf('&--light.hero--aurora', start));
+      expect(lightBlock).toContain('--_tint: var(--lc-band-color, var(--lc-brand));');
+      expect(lightBlock).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     });
 
-    it('does not ship a bare (unscoped) ::ng-deep rule', () => {
+    it('does not ship a bare (unscoped)::ng-deep rule', () => {
       const bareNgDeep = scss.split('\n').filter((line) => /^::ng-deep/.test(line));
       expect(bareNgDeep).toEqual([]);
     });
 
     it('centres the lg content on the 1024 px page column, never closer to the edge than the size padding', () => {
       expect(scss).toContain('.hero--content-lg {');
-      expect(scss).toMatch(/max\(\s*3\.5rem,\s*calc\(\(100% - 1024px\) \/ 2 \+ 3rem\)\s*\)/);
+      expect(scss).toMatch(/max\(\s*var\(--_pad-inline\),\s*calc\(\(100% - 1024px\) \/ 2 \+ 3rem\)\s*\)/);
     });
 
     it('lays out text and media side by side from 1024 px through the media width hook', () => {
-      // 3.45 (request 065, backlog 060-n1, AC-31): the column is capped at 62 % of the row.
+      // 3.45: the column is capped at 62 % of the row.
       expect(scss).toContain('minmax(0, 1fr) min(var(--lc-hero-media-width, 23rem), 62%)');
       expect(scss).toMatch(/\.hero__inner:has\(> \.hero__media:not\(:empty\)\)/);
     });

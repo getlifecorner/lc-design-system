@@ -54,8 +54,8 @@ const OWNS_ARROW_KEYS_SELECTOR = [
  * If only `[slot="start"]` and `[slot="end"]` are provided, the middle
  * automatically becomes a flexible spacer so actions push to the right.
  *
- * Padding, gap and divider styles are driven by `--lc-density-padding-*`
- * and `--lc-density-gap-*` tokens, so wrapping a `data-density` ancestor
+ * Padding, gap and divider styles are driven by `--lc-card-padding-*`
+ * and `--lc-gap-*` tokens, so wrapping a `data-density` ancestor
  * automatically rescales the toolbar — no template changes needed.
  *
  * Keyboard: the host carries `role="toolbar"`, and Left/Right (plus Home/End)
@@ -95,28 +95,21 @@ const OWNS_ARROW_KEYS_SELECTOR = [
 export class ToolbarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /**
-   * Visual density of the toolbar itself.
-   * - `comfortable` — generous padding/gap (default for dashboards)
-   * - `cosy`        — balanced padding/gap (default in chrome)
-   * - `compact`     — tight, data-dense (tables, side panels)
+    /**
+   * Gap and height of the items: `compact`, `cosy` or `comfortable`.
+   * @default 'cosy'
    */
   readonly density = input<'compact' | 'cosy' | 'comfortable'>('cosy');
 
-  /**
-   * Background variant.
-   * - `transparent` — inherits parent background (default)
-   * - `surface`     — subtle surface color (use when stacking on page bg)
-   * - `muted`       — slightly stronger fill (use as a toolbar on a card)
+    /**
+   * Ground of the bar: `transparent`, `surface` or `muted`.
+   * @default 'transparent'
    */
   readonly background = input<'transparent' | 'surface' | 'muted'>('transparent');
 
-  /**
-   * Border placement.
-   * - `none`   — no border (default)
-   * - `bottom` — divider below the toolbar
-   * - `top`    — divider above the toolbar
-   * - `around` — full border
+    /**
+   * Hairline on one or both sides of the bar.
+   * @default 'none'
    */
   readonly border = input<'none' | 'bottom' | 'top' | 'around'>('none');
 

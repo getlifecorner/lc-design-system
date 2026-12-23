@@ -23,7 +23,7 @@ Slider component for selecting a numeric value within a range.
 - Visual fill track indicating current position
 - Optional value label display
 - Disabled state support
-- ControlValueAccessor integration for reactive forms
+- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
     },

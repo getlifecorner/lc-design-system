@@ -42,7 +42,7 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
 /**
  * Logo component for displaying a brand identity.
  *
- * Defaults to the LifeCorner logo (Edu, the emblem, and the LifeCorner
+ * Defaults to the LifeCorner logo (the emblem and the LifeCorner
  * lockup) but accepts custom `src` / `emblemSrc` (and optional `darkSrc` /
  * `darkEmblemSrc`) so consuming apps can drop in their own brand assets
  * without forking the component.
@@ -55,6 +55,8 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  *   stylesheets do: dark under `:root.dark`, under a root without a theme
  *   class (dark-first default), and under `:root.system` when the OS is dark;
  *   light under `:root.light` and under `:root.system` when the OS is light.
+ *   Since 4.0 also by the ground: on a `.lc-band` and in the frame in the brand
+ *   colour the dark source shows on a light page too.
  *   `colorMode="light|dark"` pins one source.
  * - The built-in logo ships its own dark drawings; nothing is inverted or
  *   recoloured by CSS. A custom logo without a dark partner stays as it is.
@@ -88,10 +90,9 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LogoComponent {
-  /**
-   * Logo variant to display
-   * - 'full': the lockup (emblem and name)
-   * - 'emblem': just the emblem
+    /**
+   * `full`: the lockup; `emblem`: the emblem alone.
+   * @default 'full'
    */
   readonly variant = input<'full' | 'emblem'>('full');
 
@@ -110,47 +111,45 @@ export class LogoComponent {
    */
   readonly size = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
 
-  /**
-   * Alt text for accessibility. Defaults to the name of the built-in logo;
-   * set it to your brand name when you pass your own sources.
+    /**
+   * Alt text. Set your brand name when you pass your own sources.
+   * @default 'LifeCorner'
    */
   readonly alt = input('LifeCorner');
 
-  /**
-   * Makes the logo appear clickable
+    /**
+   * Renders the logo as a link-like target for navigation (the host handles the click).
+   * @default false
    */
   readonly clickable = input(false);
 
-  /**
-   * Which source to show.
-   * - 'auto': follows the app theme (light source on light, dark source on dark)
-   * - 'light': always the light source (for light backgrounds)
-   * - 'dark': always the dark source (for dark backgrounds); falls back to the
-   *   light source when a custom logo has no dark partner
+    /**
+   * `auto` follows the page theme; `light` and `dark` force one.
+   * @default 'auto'
    */
   readonly colorMode = input<'auto' | 'light' | 'dark'>('auto');
 
-  /**
-   * Custom URL for the full logo. When set, overrides the built-in
-   * LifeCorner lockup.
+    /**
+   * Own lockup URL, replaces the built-in lockup; empty uses the built-in one.
+   * @default ''
    */
   readonly src = input<string>('');
 
-  /**
-   * Custom URL for the emblem-only logo. When set, overrides the built-in
-   * LifeCorner emblem at every size.
+    /**
+   * Own emblem URL; empty uses the built-in emblem.
+   * @default ''
    */
   readonly emblemSrc = input<string>('');
 
-  /**
-   * Optional dark-theme URL for the full logo. When provided, the logo swaps
-   * with the app theme (see `colorMode`). Without it a custom `src` is shown
-   * on dark too; the built-in lockup brings its own dark drawing.
+    /**
+   * Own lockup URL for the dark theme.
+   * @default ''
    */
   readonly darkSrc = input<string>('');
 
-  /**
-   * Optional dark-theme URL for the emblem-only logo.
+    /**
+   * Own emblem URL for the dark theme.
+   * @default ''
    */
   readonly darkEmblemSrc = input<string>('');
 

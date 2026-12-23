@@ -12,7 +12,7 @@ import { SwitchComponent } from './switch.component';
       [formControl]="control"
       [label]="label()"
       [labelPosition]="labelPosition()"
-      [variant]="variant()"
+      [tone]="variant()"
       [size]="size()"
       [required]="required()"
       [loading]="loading()"
@@ -241,7 +241,7 @@ describe('SwitchComponent', () => {
     });
   });
 
-  describe('ControlValueAccessor (direct)', () => {
+  describe('Checked model and disabled state (since 4.0: model and touch, no value accessor)', () => {
     let fixture: ComponentFixture<SwitchComponent>;
     let component: SwitchComponent;
 
@@ -255,32 +255,30 @@ describe('SwitchComponent', () => {
       fixture.detectChanges();
     });
 
-    it('writes null/undefined as unchecked', () => {
-      component.writeValue(true);
-      expect(component.checkedState()).toBe(true);
-      component.writeValue(null);
-      expect(component.checkedState()).toBe(false);
-      component.writeValue(undefined);
-      expect(component.checkedState()).toBe(false);
+    it('shows the checked model and clears it', () => {
+      component.checked.set(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('true');
+      component.checked.set(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('false');
     });
 
-    it('calls the registered onChange and onTouched callbacks on toggle', () => {
+    it('emits the checked model and touch on toggle', () => {
       const onChange = jest.fn();
-      const onTouched = jest.fn();
-      component.registerOnChange(onChange);
-      component.registerOnTouched(onTouched);
+      const onTouch = jest.fn();
+      component.checked.subscribe(onChange);
+      component.touch.subscribe(onTouch);
       component.toggle();
       expect(onChange).toHaveBeenCalledWith(true);
-      expect(onTouched).toHaveBeenCalled();
+      expect(onTouch).toHaveBeenCalled();
     });
 
-    it('ORs the disabled input with the form disabled state', () => {
-      expect(component.isDisabled()).toBe(false);
-      component.setDisabledState(true);
-      expect(component.isDisabled()).toBe(true);
-      component.setDisabledState(false);
+    it('is disabled by its disabled input', () => {
+      expect(component.disabled()).toBe(false);
       fixture.componentRef.setInput('disabled', true);
-      expect(component.isDisabled()).toBe(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[role="switch"]').disabled).toBe(true);
     });
   });
 });

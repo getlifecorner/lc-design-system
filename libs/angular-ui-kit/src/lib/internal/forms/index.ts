@@ -1,7 +1,4 @@
-/**
- * Public API of the secondary entry `@lifecorner/angular-ui-kit/internal/forms`.
- *
- * Internal: shared by other entries of the kit, not re-exported by the primary
- * entry and without a semver guarantee.
- */
 export * from './field-error';
+export * from './field-error.component';
+export * from './field-validators.directive';
+export * from './focus-left';

@@ -155,62 +155,114 @@ export class MarkdownComponent implements OnDestroy {
   private mermaidInitialized = false;
   private mermaidRenderRun = 0;
 
-  /** URL or path to load markdown from */
+  /**
+   * URL or path to load markdown from
+   * @default undefined
+   */
   readonly src = input<string>();
 
-  /** Raw markdown string */
+  /**
+   * Raw markdown string
+   * @default undefined
+   */
   readonly content = input<string>();
 
-  /** Display variant */
+  /**
+   * Display variant
+   * @default 'default'
+   */
   readonly variant = input<'default' | 'compact' | 'chat'>('default');
 
-  /** Target for links */
+  /**
+   * Target for links
+   * @default '_self'
+   */
   readonly linkTarget = input<'_self' | '_blank'>('_self');
 
-  /** Whether to sanitize HTML output */
+  /**
+   * Whether to sanitize HTML output
+   * @default true
+   */
   readonly sanitize = input<boolean>(true);
 
-  /** Whether to use code-block for fenced code */
+  /**
+   * Whether to use code-block for fenced code
+   * @default true
+   */
   readonly syntaxHighlight = input<boolean>(true);
 
-  /** Whether to show anchor links on headings */
+  /**
+   * Whether to show anchor links on headings
+   * @default false
+   */
   readonly showHeadingAnchors = input<boolean>(false);
 
-  /** Base URL for resolving relative links/images */
+  /**
+   * Base URL for resolving relative links/images
+   * @default undefined
+   */
   readonly baseUrl = input<string>();
 
   // -- Change highlighting --
-  /** Enable change highlighting (requires `previousContent` to compute a diff). */
+  /**
+   * Enable change highlighting (requires `previousContent` to compute a diff).
+   * @default false
+   */
   readonly highlightChanges = input<boolean>(false);
 
   /**
    * The prior Markdown. When it differs from `content`, the changed/added blocks
    * in `content` are highlighted. The caller passes the pre-edit markdown.
+   * @default undefined
    */
   readonly previousContent = input<string>();
 
-  /** Auto-fade the highlight after N ms. 0 / undefined ⇒ persist until content changes. */
+  /**
+   * Auto-fade the highlight after N ms. 0 / undefined ⇒ persist until content changes.
+   * @default undefined
+   */
   readonly changeHighlightFadeMs = input<number>();
 
-  /** Scroll the first changed block into view when highlights appear. */
+  /**
+   * Scroll the first changed block into view when highlights appear.
+   * @default false
+   */
   readonly scrollToFirstChange = input<boolean>(false);
 
-  /** Screen-reader marker put in front of each highlighted block (`highlightChanges`). */
-  readonly changedMarkerLabel = input('(geändert)');
+  /**
+   * Screen-reader marker put in front of each highlighted block (`highlightChanges`).
+   * @default '(changed)'
+   */
+  readonly changedMarkerLabel = input('(changed)');
 
-  /** Announced after the count when one block changed: `1 Abschnitt geändert`. */
-  readonly changedSummaryOneLabel = input('Abschnitt geändert');
+  /**
+   * Announced after the count when one block changed: `1 section changed`.
+   * @default 'section changed'
+   */
+  readonly changedSummaryOneLabel = input('section changed');
 
-  /** Announced after the count when several blocks changed: `3 Abschnitte geändert`. */
-  readonly changedSummaryManyLabel = input('Abschnitte geändert');
+  /**
+   * Announced after the count when several blocks changed: `3 sections changed`.
+   * @default 'sections changed'
+   */
+  readonly changedSummaryManyLabel = input('sections changed');
 
-  /** Shown while a Mermaid diagram renders. */
+  /**
+   * Shown while a Mermaid diagram renders.
+   * @default 'Rendering Mermaid diagram...'
+   */
   readonly mermaidLoadingLabel = input('Rendering Mermaid diagram...');
 
-  /** Shown above the source when a Mermaid diagram fails. */
+  /**
+   * Shown above the source when a Mermaid diagram fails.
+   * @default 'Mermaid diagram could not be rendered.'
+   */
   readonly mermaidErrorLabel = input('Mermaid diagram could not be rendered.');
 
-  /** Shown above the source when the optional `mermaid` package cannot be loaded. */
+  /**
+   * Shown above the source when the optional `mermaid` package cannot be loaded.
+   * @default 'Mermaid runtime is not available.'
+   */
   readonly mermaidUnavailableLabel = input('Mermaid runtime is not available.');
 
   /** Emitted when a link is clicked */

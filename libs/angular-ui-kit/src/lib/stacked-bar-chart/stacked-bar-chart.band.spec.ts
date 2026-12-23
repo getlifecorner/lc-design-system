@@ -10,11 +10,11 @@ import { StackedBarChartComponent, type StackedBarCategory } from './stacked-bar
  */
 const PARTS: StackedBarCategory[] = [{ label: 'Verteilung', values: [412, 230, 180, 110, 68] }];
 const LEGENDS = [
-  { label: 'Personal', color: 'var(--color-primary-700)' },
-  { label: 'Sachkosten', color: 'var(--color-primary-500)' },
-  { label: 'IT-Leistungen', color: 'var(--color-info-default)' },
-  { label: 'Gebäude', color: 'var(--color-secondary-700)' },
-  { label: 'Sonstiges', color: 'var(--color-neutral-500)' },
+  { label: 'Personal', color: 'var(--lc-mark-hover)' },
+  { label: 'Sachkosten', color: 'var(--lc-mark)' },
+  { label: 'IT-Leistungen', color: 'var(--lc-tone-info)' },
+  { label: 'Gebäude', color: 'var(--lc-tone-neutral)' },
+  { label: 'Sonstiges', color: 'var(--lc-ink-3)' },
 ];
 
 describe('StackedBarChartComponent — band (3.36, request 056)', () => {
@@ -58,11 +58,11 @@ describe('StackedBarChartComponent — band (3.36, request 056)', () => {
     expect(s.getAttribute('class')).toBe('lc-stacked-bar-chart__svg lc-stacked-bar-chart__svg--band');
     const parts = rects(el).map((r) => [r.getAttribute('x'), r.getAttribute('width'), r.getAttribute('y'), r.getAttribute('height'), r.getAttribute('fill')]);
     expect(parts).toEqual([
-      ['0%', '41.2%', '0', '100%', 'var(--color-primary-700)'],
-      ['41.2%', '23%', '0', '100%', 'var(--color-primary-500)'],
-      ['64.2%', '18%', '0', '100%', 'var(--color-info-default)'],
-      ['82.2%', '11%', '0', '100%', 'var(--color-secondary-700)'],
-      ['93.2%', '6.8%', '0', '100%', 'var(--color-neutral-500)'],
+      ['0%', '41.2%', '0', '100%', 'var(--lc-mark-hover)'],
+      ['41.2%', '23%', '0', '100%', 'var(--lc-mark)'],
+      ['64.2%', '18%', '0', '100%', 'var(--lc-tone-info)'],
+      ['82.2%', '11%', '0', '100%', 'var(--lc-tone-neutral)'],
+      ['93.2%', '6.8%', '0', '100%', 'var(--lc-ink-3)'],
     ]);
     // Edge to edge: the first starts at 0 %, the last ends at 100 %.
     const last = rects(el).at(-1) as SVGRectElement;
@@ -124,7 +124,7 @@ describe('StackedBarChartComponent — band (3.36, request 056)', () => {
     const css = compile(resolve(__dirname, 'stacked-bar-chart.component.scss')).css;
     expect(css).toMatch(/\n\.lc-stacked-bar-chart__svg--band \{\s*overflow: hidden;\s*\}/);
     expect(css).toMatch(
-      /\n\.lc-stacked-bar-chart__band-gap \{\s*stroke: var\(--lc-stacked-bar-chart-band-gap-color, var\(--color-surface\)\);\s*stroke-width: var\(--lc-stacked-bar-chart-band-gap, 2px\);\s*\}/,
+      /\n\.lc-stacked-bar-chart__band-gap \{\s*stroke: var\(--lc-stacked-bar-chart-band-gap-color, var\(--lc-surface\)\);\s*stroke-width: var\(--lc-stacked-bar-chart-band-gap, 2px\);\s*\}/,
     );
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-stacked-bar-chart__band-gap \{\s*stroke: Canvas;\s*\}\s*\}/);
     expect(css.indexOf('.lc-stacked-bar-chart__svg--band')).toBeGreaterThan(css.indexOf('.lc-stacked-bar-chart__svg {'));

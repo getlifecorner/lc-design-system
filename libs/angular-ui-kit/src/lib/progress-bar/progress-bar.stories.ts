@@ -11,11 +11,10 @@ const meta: Meta<ProgressBarComponent> = {
 Progress bar for displaying completion status.
 
 **Key Features:**
-- Linear and circular variants
 - 6 color themes
 - 4 size options (xs, sm, md, lg)
 - Optional percentage label
-- Indeterminate mode with animation; a static striped bar or dashed ring under reduced motion (since 3.17)
+- Indeterminate mode with animation; a static striped bar under reduced motion (since 3.17)
 - System colours under \`forced-colors: active\` (since 3.17)
 - Full ARIA support
 
@@ -30,10 +29,10 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
       description: 'Progress 0–100',
       table: { defaultValue: { summary: '0' } },
     },
-    color: {
+    tone: {
       control: 'select',
-      options: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'],
-      description: 'Colour of the fill. Since 3.53: `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
+      options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
+      description: 'Colour of the fill. Since 3.53: `neutral` for a share that is neither good nor bad (`--lc-field-line`)',
       table: { defaultValue: { summary: 'primary' } },
     },
     accent: {
@@ -47,12 +46,6 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
       options: ['xs', 'sm', 'md', 'lg'],
       description: 'Height of the linear bar, size of the circle',
       table: { defaultValue: { summary: 'md' } },
-    },
-    variant: {
-      control: 'select',
-      options: ['linear', 'circular'],
-      description: 'Linear bar or circle',
-      table: { defaultValue: { summary: 'linear' } },
     },
     showLabel: {
       control: 'boolean',
@@ -72,7 +65,7 @@ export default meta;
 type Story = StoryObj<ProgressBarComponent>;
 
 export const Default: Story = {
-  args: { value: 65, color: 'primary', size: 'md', showLabel: true },
+  args: { value: 65, tone: 'primary', size: 'md', showLabel: true },
 };
 
 export const Sizes: Story = {
@@ -92,20 +85,20 @@ export const Colors: Story = {
     docs: {
       description: {
         story:
-          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--color-primary-500` (as `lc-progress-ring` does): 3.96:1 light, 6.69:1 dark on a surface-2 track (was 2.89:1 dark before 3.25). `secondary` reads `--color-secondary-graphic`; the status colours read their `--color-on-<status>-subtle` inks. Since 3.53: `neutral` reads the new `--color-neutral-graphic` (#6b7280 light: 4.39:1 on the track, 4.83:1 on the surface; #93a4ad dark: 4.92:1 on the track over a raised card), for a share that is neither good nor bad, where `secondary` reads as a second brand colour.',
+          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--lc-mark` (as `lc-progress-ring` does): 5.20:1 light, 5.14:1 dark on the track. The status colours read their `--lc-tone-<status>` inks. Since 3.53: `neutral` reads `--lc-tone-neutral` (3.50:1 light, 3.41:1 dark on the track; 4.24 / 4.56 on the surface), for a share that is neither good nor bad.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
-        <lc-progress-bar [value]="70" color="primary" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="secondary" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="success" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="warning" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="error" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="info" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" color="neutral" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="primary" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="neutral" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="success" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="warning" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="danger" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="info" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="neutral" [showLabel]="true"></lc-progress-bar>
       </div>`,
   }),
 };
@@ -122,20 +115,20 @@ export const InlineInListRows: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; max-width: 420px; font-size: 13px;">
-        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-divider);">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--lc-divider);">
           <span style="flex: 1;">Wave 1 — Fundament</span>
-          <lc-progress-bar [value]="100" size="sm" color="success" [inline]="true" style="--lc-progress-bar-height: 6px;"></lc-progress-bar>
-          <span style="color: var(--color-text-tertiary); min-width: 3ch; text-align: right;">8/8</span>
+          <lc-progress-bar [value]="100" size="sm" tone="success" [inline]="true" style="--lc-progress-bar-height: 6px;"></lc-progress-bar>
+          <span style="color: var(--lc-ink-3); min-width: 3ch; text-align: right;">8/8</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-divider);">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--lc-divider);">
           <span style="flex: 1;">Wave 2 — Billing</span>
           <lc-progress-bar [value]="45" size="sm" [inline]="true" style="--lc-progress-bar-height: 6px;"></lc-progress-bar>
-          <span style="color: var(--color-text-tertiary); min-width: 3ch; text-align: right;">5/11</span>
+          <span style="color: var(--lc-ink-3); min-width: 3ch; text-align: right;">5/11</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0;">
           <span style="flex: 1;">Wave 3 — Rollout</span>
           <lc-progress-bar [value]="10" size="sm" [inline]="true" style="--lc-progress-bar-height: 6px;"></lc-progress-bar>
-          <span style="color: var(--color-text-tertiary); min-width: 3ch; text-align: right;">1/9</span>
+          <span style="color: var(--lc-ink-3); min-width: 3ch; text-align: right;">1/9</span>
         </div>
       </div>`,
   }),
@@ -153,17 +146,17 @@ export const Indeterminate: Story = {
       },
     },
   },
-  args: { indeterminate: true, color: 'primary', size: 'md' },
+  args: { indeterminate: true, tone: 'primary', size: 'md' },
 };
 
-/** Since 3.17: every size of both variants, indeterminate (static under reduced motion). */
+/** Since 3.17: every size, indeterminate (static under reduced motion). */
 export const IndeterminateSizes: Story = {
   name: 'Indeterminate Sizes',
   parameters: {
     docs: {
       description: {
         story:
-          'Linear xs, sm, md, lg and circular xs, sm, md, lg, all `[indeterminate]="true"`. Under reduced motion (as in these screenshots) the stripes stay at sm, md and lg; at xs (2 px) they read as a dashed line. ' +
+          'All four sizes with `[indeterminate]="true"`. Under reduced motion (as in these screenshots) the stripes stay at sm, md and lg; at xs (2 px) they read as a dashed line. ' +
           'Under forced colours every bar keeps a visible track and a `Highlight` fill.',
       },
     },
@@ -177,28 +170,6 @@ export const IndeterminateSizes: Story = {
           <lc-progress-bar [indeterminate]="true" size="md" ariaLabel="Lädt (md)"></lc-progress-bar>
           <lc-progress-bar [indeterminate]="true" size="lg" ariaLabel="Lädt (lg)"></lc-progress-bar>
         </div>
-        <div style="display: flex; gap: 24px; align-items: center;">
-          <lc-progress-bar [indeterminate]="true" variant="circular" size="xs" ariaLabel="Lädt (xs)"></lc-progress-bar>
-          <lc-progress-bar [indeterminate]="true" variant="circular" size="sm" ariaLabel="Lädt (sm)"></lc-progress-bar>
-          <lc-progress-bar [indeterminate]="true" variant="circular" size="md" ariaLabel="Lädt (md)"></lc-progress-bar>
-          <lc-progress-bar [indeterminate]="true" variant="circular" size="lg" ariaLabel="Lädt (lg)"></lc-progress-bar>
-        </div>
-      </div>`,
-  }),
-};
-
-export const Circular: Story = {
-  args: { value: 72, variant: 'circular', color: 'primary', size: 'md', showLabel: true },
-};
-
-export const CircularSizes: Story = {
-  render: () => ({
-    template: `
-      <div style="display: flex; gap: 24px; align-items: center;">
-        <lc-progress-bar [value]="75" variant="circular" size="xs" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="75" variant="circular" size="sm" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="75" variant="circular" size="md" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="75" variant="circular" size="lg" [showLabel]="true"></lc-progress-bar>
       </div>`,
   }),
 };

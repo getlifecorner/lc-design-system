@@ -57,9 +57,10 @@ describe('CopyFieldComponent (lc-copy-field, AC-11)', () => {
     expect(el().querySelector(`#${labelId}`)?.textContent?.trim()).toBe('Invitation link');
   });
 
-  it('has a large (48.5 px) copy button with the visible label as its name', () => {
+  // 4.0: as high as the field, 44 px to touch; it was lg beside md fields.
+  it('has a copy button as high as the field with the visible label as its name', () => {
     expect(button().textContent?.trim()).toBe('Kopieren');
-    expect(button().classList).toContain('btn-lg');
+    expect(button().classList).toContain('btn-md');
     expect(button().getAttribute('type')).toBe('button');
   });
 

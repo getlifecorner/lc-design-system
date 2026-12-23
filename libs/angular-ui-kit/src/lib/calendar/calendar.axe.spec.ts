@@ -24,10 +24,11 @@ describe('CalendarComponent — axe-core 4.14 (AS-33)', () => {
     await TestBed.configureTestingModule({ imports: [CalendarComponent] }).compileComponents();
   });
 
+  // German names unless a test passes its own locale (English is the default).
   async function render(date: Date, inputs: Record<string, unknown> = {}): Promise<HTMLElement> {
     fixture = TestBed.createComponent(CalendarComponent);
     fixture.componentRef.setInput('view', 'week');
-    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    for (const [name, value] of Object.entries({ locale: 'de-DE', ...inputs })) fixture.componentRef.setInput(name, value);
     fixture.componentInstance['currentDate'].set(date);
     fixture.detectChanges();
     await fixture.whenStable();

@@ -2,15 +2,15 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { ToastOutletComponent } from './toast-outlet.component';
-import { ToastService, type ToastPosition, type ToastVariant } from './toast.service';
+import { ToastService, type ToastPosition, type ToastTone } from './toast.service';
 
 /**
- * 3.33 (request 052, 045-n2, AC-18, D-1): in a bottom stack the newest toast
+ * in a bottom stack the newest toast
  * sits nearest the edge. The DOM keeps both live regions and the append
  * order (announcements unchanged); the region holding the newest toast is
  * marked and laid out at the edge. Geometry is measured in the story.
  */
-describe('ToastOutletComponent — bottom stack order (3.33, 045-n2)', () => {
+describe('ToastOutletComponent — bottom stack order', () => {
   let fixture: ComponentFixture<ToastOutletComponent>;
   let toasts: ToastService;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -27,8 +27,8 @@ describe('ToastOutletComponent — bottom stack order (3.33, 045-n2)', () => {
     fixture.destroy();
   });
 
-  const show = (variant: ToastVariant, position: ToastPosition = 'bottom-center') =>
-    toasts.show({ message: variant, variant, position, duration: 0 });
+  const show = (tone: ToastTone, position: ToastPosition = 'bottom-center') =>
+    toasts.show({ message: tone, tone, position, duration: 0 });
   const stack = (position: ToastPosition) => el().querySelector(`.lc-toast-outlet__stack--${position}`) as HTMLElement;
   const regions = (position: ToastPosition) => [...stack(position).querySelectorAll<HTMLElement>('.lc-toast-outlet__region')];
   const latest = (position: ToastPosition) =>
@@ -43,7 +43,7 @@ describe('ToastOutletComponent — bottom stack order (3.33, 045-n2)', () => {
 
   it('marks the region of the newest toast: Warning, Error, Success → polite', () => {
     show('warning');
-    show('error');
+    show('danger');
     show('success');
     fixture.detectChanges();
     expect(latest('bottom-center')).toEqual(['polite']);
@@ -51,19 +51,19 @@ describe('ToastOutletComponent — bottom stack order (3.33, 045-n2)', () => {
 
   it('the mark follows the newest toast: Success, then Error → assertive', () => {
     show('success');
-    show('error');
+    show('danger');
     fixture.detectChanges();
     expect(latest('bottom-center')).toEqual(['assertive']);
   });
 
   it('keeps the regions, their order and the append order inside them', () => {
     show('warning');
-    show('error');
+    show('danger');
     show('success');
     fixture.detectChanges();
     expect(regions('bottom-center').map((r) => r.getAttribute('aria-live'))).toEqual(['assertive', 'polite']);
     expect(regions('bottom-center').map((r) => [...r.querySelectorAll('lc-toast')].map((t) => t.textContent?.trim().split(/\s+/)[0]))).toEqual([
-      ['warning', 'error'],
+      ['warning', 'danger'],
       ['success'],
     ]);
   });

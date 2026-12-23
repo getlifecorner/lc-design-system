@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { SwitchComponent } from './switch.component';
 
 /**
- * 3.16 (BA-1, request 022): `helpText` below the label, linked by
+ * 3.16: `helpText` below the label, linked by
  * `aria-describedby`, and the 44 px row of a labelled switch.
  */
 @Component({
@@ -35,7 +35,7 @@ function setup() {
   return { fixture, host: fixture.componentInstance, el, switches, wrappers };
 }
 
-describe('SwitchComponent helpText (3.16, BA-1)', () => {
+describe('SwitchComponent helpText (3.16)', () => {
   it('renders the help text below the label and links it with aria-describedby (AC-1)', () => {
     const { switches, wrappers } = setup();
     const [button] = switches();
@@ -128,14 +128,14 @@ describe('SwitchComponent helpText (3.16, BA-1)', () => {
   });
 });
 
-describe('SwitchComponent styles (3.16, BA-1)', () => {
+describe('SwitchComponent styles (3.16)', () => {
   const css = compile(resolve(__dirname, 'switch.component.scss')).css;
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
     expect(at).toBeGreaterThan(-1);
     return css.slice(at, css.indexOf('}', at));
   };
-  const HOOK = 'min-height: var(--lc-switch-min-height, var(--size-min-touch-height, 2.75rem))';
+  const HOOK = 'min-height: var(--lc-switch-min-height, var(--lc-touch))';
 
   it('gives a labelled row and a help row the 44 px minimum through the hook (AC-2)', () => {
     expect(rule('.lc-switch-wrapper > .lc-switch-label')).toContain(HOOK);
@@ -148,10 +148,10 @@ describe('SwitchComponent styles (3.16, BA-1)', () => {
     expect(css).not.toMatch(/--lc-switch-min-height\s*:/);
   });
 
-  it('sets the help text 14/20 in --color-text-secondary, without opacity (AC-3)', () => {
+  it('sets the help text 14/20 in --lc-ink-2, without opacity (AC-3)', () => {
     const help = rule('.lc-switch-help');
-    expect(help).toContain('color: var(--color-text-secondary)');
-    expect(help).toContain('font-size: var(--font-size-sm)');
+    expect(help).toContain('color: var(--lc-ink-2)');
+    expect(help).toContain('font-size: var(--lc-font-size-sm)');
     expect(help).toContain('line-height: 1.25rem');
     expect(help).not.toContain('opacity');
   });

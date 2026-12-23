@@ -1,0 +1,81 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design Tokens/Sizes & Motion" />
+
+# Sizes
+
+The heights follow the [density](?path=/docs/design-tokens-spacing--docs). In a row of controls the button, the
+field and the select have the same height.
+
+| Token | `compact` | `roomy` | Touch, both | Use |
+|---|---|---|---|---|
+| `--lc-control-height-xs` | 24px | 28px | 44px | `size="xs"`, in a table row |
+| `--lc-control-height-sm` | 32px | 38px | 44px | `size="sm"` |
+| `--lc-control-height` | 36px | 44px | 44px | Buttons and fields |
+| `--lc-control-height-lg` | 44px | 52px | 48px | `size="lg"` |
+| `--lc-row-height` | 42px | 56px | 48px | A row of a table or a list |
+| `--lc-nav-item-height` | 42px | 46px | 44px | An entry of the side navigation |
+| `--lc-nav-item-height-nested` | 36px | 40px | 44px | An entry below another one |
+
+**Touch** is a page below 1024 px or a device whose main pointer is a finger. The text of a field is 16 px
+there, because Safari on iOS zooms the page when a smaller field gets the focus.
+
+## Touch targets
+
+`--lc-touch` is 44 px. Every control of the kit reaches it on a touch screen. A mark that is drawn smaller, such
+as a check box, has a larger area around it. Use the token for a target of your own:
+
+```scss
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .map__marker {
+    min-width: var(--lc-touch);
+    min-height: var(--lc-touch);
+  }
+}
+```
+
+## Content width
+
+`--lc-content-max-width` is 1536 px, the widest a page's content gets on a large screen.
+`<lc-container size="xxl">` keeps to it. For a page that is built without it:
+
+```scss
+.page {
+  max-width: var(--lc-content-max-width);
+  margin-inline: auto;
+}
+```
+
+# Motion
+
+| Token | Value | Use |
+|---|---|---|
+| `--lc-duration` | 150ms | Hover, press, open and close |
+| `--lc-ease` | ease-in-out | Most transitions |
+| `--lc-ease-out` | ease-out | Something appears |
+| `--lc-ease-in` | ease-in | Something leaves |
+
+```css
+transition:
+  color var(--lc-duration) var(--lc-ease),
+  background-color var(--lc-duration) var(--lc-ease);
+```
+
+List the properties that change, never `all`: with `all`, a late stylesheet or a new size animates the layout
+too. With `prefers-reduced-motion: reduce` the kit switches transitions and animations off for the whole page,
+also for your own.
+
+## Transitions on load
+
+A page built with the kit starts no CSS transition while it loads, prerendered or rendered in the browser.
+Transitions run on load only when a component's styles arrive after its elements were first painted. Two things
+cause that:
+
+- **The dev server.** `ng serve` replaces component styles while you work and adds them late. The built app
+  doesn't.
+- **A late theme class.** Without a class on `<html>` the page is dark. When `light` or `system` arrives after
+  the first paint, every colour changes once. Write the class into `index.html`, or set it with a small script
+  in the `<head>`, before the styles.
+
+To measure a settled page in a test, use the built app, run `ng serve --no-hmr`, or let the browser ask for
+reduced motion (in Playwright: `reducedMotion: 'reduce'`).

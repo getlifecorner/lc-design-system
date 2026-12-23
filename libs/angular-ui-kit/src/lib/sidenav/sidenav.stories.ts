@@ -102,7 +102,7 @@ const meta: Meta<SidenavComponent> = {
       control: 'select',
       options: ['default', 'transparent'],
       description:
-        '`default`: the rail with background and border. `transparent`: no background or border when docked, items as 48 px pills (radius full, 16 px labels), the current one on `--color-surface-selected`; a drawer keeps its surface',
+        '`default`: the rail with background and border. `transparent`: no background or border when docked, items as 48 px pills (radius full, 16 px labels), the current one on `--lc-selected`; a drawer keeps its surface',
       table: { defaultValue: { summary: 'default' } },
     },
     itemSize: {
@@ -294,9 +294,9 @@ Sidenav component for application navigation sidebar.
 - Configurable **width** and **position** (left/right)
 - Optional **backdrop overlay**
 - **Theme** input (\`auto\` | \`light\` | \`dark\`) — dark mode uses teal accent for active items
-- Accessible with ARIA \`navigation\` role; the current item has \`aria-current="page"\` and the selected tint's own ink (\`--color-on-surface-selected\`, AA)
+- Accessible with ARIA \`navigation\` role; the current item has \`aria-current="page"\` and the selected tint's own ink (\`--lc-on-selected\`, AA)
 - Items at least 44 px high in every density
-- \`variant="transparent"\` — the side navigation on the page ("Weite"): no rail, 48 px pill items
+- \`variant="transparent"\` — the side navigation on the page: no rail, 48 px pill items
 
 **Inputs:**
 | Input | Type | Default | Description |
@@ -358,7 +358,7 @@ interface NavigationItem {
 
 Dark mode adds: \`--lc-sidenav-active-bg\`, \`--lc-sidenav-active-fg\`, \`--lc-sidenav-active-icon\`; the collapsed rail's badge ring is \`--lc-sidenav-badge-ring\` (default: the rail's background).
 
-Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (the current item's 2 px bar, default \`var(--color-primary-500)\`; on a \`theme="light"\` rail \`#208497\` on any page, the colour of its focus rings: 4.37:1 on the rail, 4.06:1 on the current item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--color-primary-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--color-on-primary)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default the theme accent, then \`--color-primary-500\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`rgba(0, 0, 0, 0.5)\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
+Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (the current item's 2 px bar, default \`var(--lc-mark)\`; on a \`theme="light"\` rail \`#208497\` on any page, the colour of its focus rings: 4.37:1 on the rail, 4.06:1 on the current item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--lc-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--lc-on-fill)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default the theme accent, then \`--lc-mark\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`rgba(0, 0, 0, 0.5)\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
 
 **Icon-column geometry:** \`--lc-sidenav-rail-width\` (56px), \`--lc-sidenav-nav-padding-x\` (8px),
 \`--lc-sidenav-item-padding-x\` (10px). Expanded and collapsed share the gutters, so the icon
@@ -453,11 +453,11 @@ export const FullApplication: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [items]="items" [activeRoute]="activeRoute"></lc-sidenav>
         <div style="flex: 1; padding: 24px;">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Tasks</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">Main content area next to the sidenav.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">Main content area next to the sidenav.</p>
         </div>
       </div>`,
   }),
@@ -478,11 +478,11 @@ export const CollapsedIconRail: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [collapsed]="collapsed" [items]="items" [activeRoute]="activeRoute"></lc-sidenav>
         <div style="flex: 1; padding: 24px;">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Dashboard</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">The sidenav is collapsed to a narrow icon rail. Hover icons for labels.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">The sidenav is collapsed to a narrow icon rail. Hover icons for labels.</p>
         </div>
       </div>`,
   }),
@@ -496,7 +496,7 @@ export const CollapsedVsExpanded: Story = {
   render: () => ({
     template: `
       <div style="display: flex; gap: 24px;">
-        <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; flex: 0 0 auto;">
+        <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden; flex: 0 0 auto;">
           <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true"
             [items]="[
               { id: '1', icon: 'home', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
@@ -507,9 +507,9 @@ export const CollapsedVsExpanded: Story = {
             ]"
             activeRoute="/dashboard">
           </lc-sidenav>
-          <div style="padding: 16px; font-size: 13px; color: var(--color-text-secondary);">Collapsed</div>
+          <div style="padding: 16px; font-size: 13px; color: var(--lc-ink-2);">Collapsed</div>
         </div>
-        <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; flex: 1;">
+        <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden; flex: 1;">
           <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="false" width="240px"
             [items]="[
               { id: '1', icon: 'home', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
@@ -520,7 +520,7 @@ export const CollapsedVsExpanded: Story = {
             ]"
             activeRoute="/dashboard">
           </lc-sidenav>
-          <div style="padding: 16px; font-size: 13px; color: var(--color-text-secondary); flex: 1;">Expanded</div>
+          <div style="padding: 16px; font-size: 13px; color: var(--lc-ink-2); flex: 1;">Expanded</div>
         </div>
       </div>`,
   }),
@@ -541,11 +541,11 @@ export const DarkTheme: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [theme]="theme" [items]="items" [activeRoute]="activeRoute"></lc-sidenav>
-        <div style="flex: 1; padding: 24px; background: var(--color-surface-2);">
+        <div style="flex: 1; padding: 24px; background: var(--lc-field);">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Content Area</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">The sidenav uses its own dark tokens, independent of the page theme.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">The sidenav uses its own dark tokens, independent of the page theme.</p>
         </div>
       </div>`,
   }),
@@ -602,11 +602,11 @@ export const WithGroupsAndActions: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 500px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 500px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemAction)="itemAction($event)"></lc-sidenav>
-        <div style="flex: 1; padding: 24px; background: var(--color-surface-2);">
+        <div style="flex: 1; padding: 24px; background: var(--lc-field);">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Plans &amp; Tasks</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">Hover over section headers or items to see action buttons.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">Hover over section headers or items to see action buttons.</p>
         </div>
       </div>`,
   }),
@@ -627,11 +627,11 @@ export const WithBadges: Story = {
     mode: 'docked',
     items: [
       { id: '1', icon: 'home', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-      { id: '2', icon: 'clipboard-document-list', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 12, variant: 'primary' } },
-      { id: '3', icon: 'bell', label: 'Notifications', route: '/notifications', displayOrder: 3, badge: { value: 3, variant: 'error' } },
-      { id: '4', icon: 'envelope', label: 'Messages', route: '/messages', displayOrder: 4, badge: { value: 'New', variant: 'success' } },
+      { id: '2', icon: 'clipboard-document-list', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 12, tone: 'primary' } },
+      { id: '3', icon: 'bell', label: 'Notifications', route: '/notifications', displayOrder: 3, badge: { value: 3, tone: 'danger' } },
+      { id: '4', icon: 'envelope', label: 'Messages', route: '/messages', displayOrder: 4, badge: { value: 'New', tone: 'success' } },
       { id: '5', icon: 'users', label: 'Team', route: '/team', displayOrder: 5, children: [
-        { id: '5a', icon: 'user-plus', label: 'Pending Invites', route: '/team/invites', displayOrder: 1, badge: { value: 2, variant: 'warning' } },
+        { id: '5a', icon: 'user-plus', label: 'Pending Invites', route: '/team/invites', displayOrder: 1, badge: { value: 2, tone: 'warning' } },
         { id: '5b', icon: 'shield-check', label: 'Roles', route: '/team/roles', displayOrder: 2 },
       ]},
       { id: '6', icon: 'cog-6-tooth', label: 'Settings', route: '/settings', displayOrder: 6 },
@@ -641,11 +641,11 @@ export const WithBadges: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [items]="items" [activeRoute]="activeRoute"></lc-sidenav>
         <div style="flex: 1; padding: 24px;">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Tasks</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">Items can show badges for counts, status, or labels.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">Items can show badges for counts, status, or labels.</p>
         </div>
       </div>`,
   }),
@@ -663,7 +663,7 @@ export const CollapsedWithGroups: Story = {
     theme: 'dark',
     items: [
       { id: '1', icon: 'chart-bar', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-      { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, variant: 'primary' } },
+      { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, tone: 'primary' } },
       {
         id: 'projects-section', icon: '', label: 'Projects', route: '', displayOrder: 3,
         isSection: true,
@@ -681,11 +681,11 @@ export const CollapsedWithGroups: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [collapsed]="collapsed" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemAction)="itemAction($event)"></lc-sidenav>
-        <div style="flex: 1; padding: 24px; background: var(--color-surface-2);">
+        <div style="flex: 1; padding: 24px; background: var(--lc-field);">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Project Alpha</h3>
-          <p style="color: var(--color-text-secondary); font-size: 14px;">Collapsed sidenav with section groups. Hover icons for labels.</p>
+          <p style="color: var(--lc-ink-2); font-size: 14px;">Collapsed sidenav with section groups. Hover icons for labels.</p>
         </div>
       </div>`,
   }),
@@ -715,10 +715,10 @@ export const CollapsedRailBadges: Story = {
   render: () => ({
     props: {
       items: [
-        { id: '1', icon: 'home', label: 'One digit', route: '/a', displayOrder: 1, badge: { value: 3, variant: 'primary' } },
-        { id: '2', icon: 'bell', label: 'Two digits', route: '/b', displayOrder: 2, badge: { value: 12, variant: 'error' } },
-        { id: '3', icon: 'mail', label: 'Overflow value', route: '/c', displayOrder: 3, badge: { value: '99+', variant: 'warning' } },
-        { id: '4', icon: 'folder', label: 'Text value', route: '/d', displayOrder: 4, badge: { value: 'New', variant: 'success' } },
+        { id: '1', icon: 'home', label: 'One digit', route: '/a', displayOrder: 1, badge: { value: 3, tone: 'primary' } },
+        { id: '2', icon: 'bell', label: 'Two digits', route: '/b', displayOrder: 2, badge: { value: 12, tone: 'danger' } },
+        { id: '3', icon: 'mail', label: 'Overflow value', route: '/c', displayOrder: 3, badge: { value: '99+', tone: 'warning' } },
+        { id: '4', icon: 'folder', label: 'Text value', route: '/d', displayOrder: 4, badge: { value: 'New', tone: 'success' } },
         { id: '5', icon: 'chart-bar', label: 'Default variant', route: '/e', displayOrder: 5, badge: { value: 7 } },
         { id: '6', icon: 'settings', label: 'No badge', route: '/f', displayOrder: 6 },
       ],
@@ -726,13 +726,13 @@ export const CollapsedRailBadges: Story = {
     template: `
       <div style="display: flex; gap: 32px; align-items: flex-start;">
         <div>
-          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary);">Dark (default)</p>
+          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lc-ink-2);">Dark (default)</p>
           <div style="height: 340px; border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" theme="dark" [items]="items" activeRoute="/b"></lc-sidenav>
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary);">Light</p>
+          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lc-ink-2);">Light</p>
           <div style="height: 340px; border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" theme="light" [items]="items" activeRoute="/b"></lc-sidenav>
           </div>
@@ -743,12 +743,12 @@ export const CollapsedRailBadges: Story = {
 
 /** Every badge variant once, the warning one on the current item. */
 const themedRailItems = [
-  { id: 'dashboard', icon: 'home', label: 'Dashboard', route: '/dashboard', displayOrder: 1, badge: { value: 7, variant: 'default' } },
-  { id: 'tasks', icon: 'clipboard-document-list', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 12, variant: 'primary' } },
-  { id: 'messages', icon: 'envelope', label: 'Messages', route: '/messages', displayOrder: 3, badge: { value: 'New', variant: 'success' } },
-  { id: 'approvals', icon: 'check', label: 'Approvals', route: '/approvals', displayOrder: 4, badge: { value: 3, variant: 'warning' } },
-  { id: 'notifications', icon: 'bell', label: 'Notifications', route: '/notifications', displayOrder: 5, badge: { value: 2, variant: 'error' } },
-  { id: 'documents', icon: 'folder', label: 'Documents', route: '/documents', displayOrder: 6, badge: { value: 5, variant: 'info' } },
+  { id: 'dashboard', icon: 'home', label: 'Dashboard', route: '/dashboard', displayOrder: 1, badge: { value: 7 } },
+  { id: 'tasks', icon: 'clipboard-document-list', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 12, tone: 'primary' } },
+  { id: 'messages', icon: 'envelope', label: 'Messages', route: '/messages', displayOrder: 3, badge: { value: 'New', tone: 'success' } },
+  { id: 'approvals', icon: 'check', label: 'Approvals', route: '/approvals', displayOrder: 4, badge: { value: 3, tone: 'warning' } },
+  { id: 'notifications', icon: 'bell', label: 'Notifications', route: '/notifications', displayOrder: 5, badge: { value: 2, tone: 'danger' } },
+  { id: 'documents', icon: 'folder', label: 'Documents', route: '/documents', displayOrder: 6, badge: { value: 5, tone: 'info' } },
 ];
 
 /** Since 3.32: a themed rail's badges take the rail's palette, on either page theme. */
@@ -758,7 +758,7 @@ export const ThemedRailBadges: Story = {
     docs: {
       description: {
         story:
-          'Since 3.32 (WCAG 1.4.3): with `theme="light"` or `"dark"` the badges take the rail\'s palette, not the page\'s, like the slot content of a themed `lc-header`. A light rail on a dark page measured 1.11–1.96:1 badge text before; now 4.85–10.97:1, as on a light page. A dark rail on a light page shows the dark badges (lowest 5.63:1, warning on the current item). On a page of the same theme nothing changes. A root-level token override does not reach a themed rail\'s badges. Switch the toolbar theme to see both pages.',
+          'Since 3.32 (WCAG 1.4.3): with `theme="light"` or `"dark"` the badges take the rail\'s palette, not the page\'s, like the slot content of a themed `lc-header`. A light rail on a dark page shows the light badges (text at least 5.02:1), a dark rail on a light page the dark ones. On a page of the same theme nothing changes. A root-level token override does not reach a themed rail\'s badges. Switch the toolbar theme to see both pages.',
       },
     },
   },
@@ -767,18 +767,18 @@ export const ThemedRailBadges: Story = {
     template: `
       <div style="display: flex; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; gap: 16px;">
-          <div style="display: flex; height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+          <div style="display: flex; height: 320px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" width="240px" [mobileBreakpoint]="0" theme="light" [items]="items" activeRoute="/approvals" ariaLabel="Light rail"></lc-sidenav>
           </div>
-          <div style="display: flex; height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+          <div style="display: flex; height: 320px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" [mobileBreakpoint]="0" theme="light" [items]="items" activeRoute="/approvals" ariaLabel="Light rail, collapsed"></lc-sidenav>
           </div>
         </div>
         <div style="display: flex; gap: 16px;">
-          <div style="display: flex; height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+          <div style="display: flex; height: 320px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" width="240px" [mobileBreakpoint]="0" theme="dark" [items]="items" activeRoute="/approvals" ariaLabel="Dark rail"></lc-sidenav>
           </div>
-          <div style="display: flex; height: 320px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+          <div style="display: flex; height: 320px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" [mobileBreakpoint]="0" theme="dark" [items]="items" activeRoute="/approvals" ariaLabel="Dark rail, collapsed"></lc-sidenav>
           </div>
         </div>
@@ -791,7 +791,7 @@ const badgeNameItems = [
   { id: 'overview', icon: 'presentation-chart-line', label: 'Übersicht', route: '/uebersicht', displayOrder: 1 },
   {
     id: 'assignments', icon: 'clipboard-document-list', label: 'Offene Zuordnungen', route: '/zuordnungen', displayOrder: 2,
-    badge: { value: 12, variant: 'warning' },
+    badge: { value: 12, tone: 'warning' },
   },
   {
     id: 'master-data', icon: 'folder', label: 'Stammdaten', route: '', displayOrder: 3, badge: { value: 1, variant: 'warning' },
@@ -805,9 +805,9 @@ const badgeNameItems = [
     children: [
       { id: 'invoices', icon: 'wallet', label: 'Rechnungen', route: '/rechnungen', displayOrder: 1, badge: { value: 3, variant: 'primary' } },
       {
-        id: 'suppliers', icon: 'truck', label: 'Lieferanten', route: '', displayOrder: 2, badge: { value: 2, variant: 'error' },
+        id: 'suppliers', icon: 'truck', label: 'Lieferanten', route: '', displayOrder: 2, badge: { value: 2, tone: 'danger' },
         children: [
-          { id: 'statements', icon: 'document-text', label: 'Lieferscheine', route: '/lieferanten/lieferscheine', displayOrder: 1, badge: { value: 2, variant: 'error' } },
+          { id: 'statements', icon: 'document-text', label: 'Lieferscheine', route: '/lieferanten/lieferscheine', displayOrder: 1, badge: { value: 2, tone: 'danger' } },
         ],
       },
     ],
@@ -844,7 +844,7 @@ export const SidebarFirstLayout: Story = {
   render: () => ({
     moduleMetadata: { imports: [HeaderComponent] },
     template: `
-      <div style="display: flex; height: 500px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 500px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK}
           [isOpen]="true"
           mode="docked"
@@ -853,7 +853,7 @@ export const SidebarFirstLayout: Story = {
           width="240px"
           [items]="[
             { id: '1', icon: 'chart-bar', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, variant: 'primary' } },
+            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, tone: 'primary' } },
             {
               id: 'projects', icon: '', label: 'Projects', route: '', displayOrder: 3,
               isSection: true,
@@ -888,9 +888,9 @@ export const SidebarFirstLayout: Story = {
             [showThemeButton]="true"
             [showLogo]="false"
           ></lc-header>
-          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--color-surface-2);">
+          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--lc-field);">
             <h2 style="margin: 0 0 12px; font-weight: 600; font-size: 1.25rem;">Plans & Tasks</h2>
-            <p style="color: var(--color-text-secondary); font-size: 14px;">Content area with header above. The sidenav owns the full height and logo. Use the logo or the chevron in the brand row to toggle collapsed state.</p>
+            <p style="color: var(--lc-ink-2); font-size: 14px;">Content area with header above. The sidenav owns the full height and logo. Use the logo or the chevron in the brand row to toggle collapsed state.</p>
           </main>
         </div>
       </div>`,
@@ -906,7 +906,7 @@ export const SidebarFirstCollapsed: Story = {
   render: () => ({
     moduleMetadata: { imports: [HeaderComponent] },
     template: `
-      <div style="display: flex; height: 500px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 500px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK}
           [isOpen]="true"
           mode="docked"
@@ -915,7 +915,7 @@ export const SidebarFirstCollapsed: Story = {
           theme="dark"
           [items]="[
             { id: '1', icon: 'chart-bar', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, variant: 'primary' } },
+            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, tone: 'primary' } },
             {
               id: 'projects', icon: '', label: 'Projects', route: '', displayOrder: 3,
               isSection: true,
@@ -939,9 +939,9 @@ export const SidebarFirstCollapsed: Story = {
             [showThemeButton]="true"
             [showLogo]="false"
           ></lc-header>
-          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--color-surface-2);">
+          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--lc-field);">
             <h2 style="margin: 0 0 12px; font-weight: 600; font-size: 1.25rem;">Project Alpha</h2>
-            <p style="color: var(--color-text-secondary); font-size: 14px;">Collapsed sidebar with emblem logo. Click the emblem to expand. Header sits beside the sidenav.</p>
+            <p style="color: var(--lc-ink-2); font-size: 14px;">Collapsed sidebar with emblem logo. Click the emblem to expand. Header sits beside the sidenav.</p>
           </main>
         </div>
       </div>`,
@@ -972,7 +972,7 @@ export const ResponsiveMobile: Story = {
           width="280px"
           [items]="[
             { id: '1', icon: 'chart-bar', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, variant: 'primary' } },
+            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, tone: 'primary' } },
             {
               id: 'projects', icon: '', label: 'Projects', route: '', displayOrder: 3,
               isSection: true,
@@ -997,9 +997,9 @@ export const ResponsiveMobile: Story = {
             [showLogo]="false"
             (hamburgerClick)="toggleSidebar()"
           ></lc-header>
-          <main style="flex: 1; padding: 16px; overflow-y: auto; background: var(--color-surface-2);">
+          <main style="flex: 1; padding: 16px; overflow-y: auto; background: var(--lc-field);">
             <h2 style="margin: 0 0 12px; font-weight: 600; font-size: 1.25rem;">Dashboard</h2>
-            <p style="color: var(--color-text-secondary); font-size: 14px;">On mobile, the sidenav becomes a drawer overlay. Use the hamburger menu to open it. Resize to desktop to see it dock.</p>
+            <p style="color: var(--lc-ink-2); font-size: 14px;">On mobile, the sidenav becomes a drawer overlay. Use the hamburger menu to open it. Resize to desktop to see it dock.</p>
           </main>
         </div>
       </div>`,
@@ -1020,7 +1020,7 @@ export const SidebarFirstProminentBrand: Story = {
   render: () => ({
     moduleMetadata: { imports: [HeaderComponent] },
     template: `
-      <div style="display: flex; height: 520px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 520px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK}
           [isOpen]="true"
           mode="docked"
@@ -1030,7 +1030,7 @@ export const SidebarFirstProminentBrand: Story = {
           width="256px"
           [items]="[
             { id: '1', icon: 'chart-bar', label: 'Dashboard', route: '/dashboard', displayOrder: 1 },
-            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, variant: 'primary' } },
+            { id: '2', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 2, badge: { value: 3, tone: 'primary' } },
             {
               id: 'projects', icon: '', label: 'Projects', route: '', displayOrder: 3,
               isSection: true,
@@ -1054,16 +1054,16 @@ export const SidebarFirstProminentBrand: Story = {
             [showHamburger]="true"
             [showLogo]="false"
           ></lc-header>
-          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--color-surface-2);">
+          <main style="flex: 1; padding: 24px; overflow-y: auto; background: var(--lc-field);">
             <h2 style="margin: 0 0 8px; font-weight: 700; font-size: 1.5rem;">Dashboard</h2>
-            <p style="color: var(--color-text-secondary); font-size: 14px;">Overview of project activity, tasks, and key metrics.</p>
+            <p style="color: var(--lc-ink-2); font-size: 14px;">Overview of project activity, tasks, and key metrics.</p>
           </main>
         </div>
       </div>`,
   }),
 };
 
-/** The side navigation on the page ("Weite"): no rail, 48 px pills, the current one on the selected tint. */
+/** The side navigation on the page: no rail, 48 px pills, the current one on the selected tint. */
 export const TransparentOnThePage: Story = {
   name: 'Transparent (on the page)',
   args: {
@@ -1082,10 +1082,10 @@ export const TransparentOnThePage: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 320px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden;">
+      <div style="display: flex; height: 320px; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [variant]="variant" [width]="width" [mobileBreakpoint]="mobileBreakpoint"
                     [ariaLabel]="ariaLabel" [items]="items" [activeRoute]="activeRoute" />
-        <div style="flex: 1; padding: 48px 24px; color: var(--color-text-secondary);">Page</div>
+        <div style="flex: 1; padding: 48px 24px; color: var(--lc-ink-2);">Page</div>
       </div>`,
   }),
 };
@@ -1130,10 +1130,10 @@ export const RouterMatched: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: flex; height: 360px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden;">
+      <div style="display: flex; height: 360px; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px; overflow: hidden;">
         <lc-sidenav [isOpen]="isOpen" [mode]="mode" [variant]="variant" [width]="width" [mobileBreakpoint]="mobileBreakpoint"
                     [ariaLabel]="ariaLabel" [items]="items" />
-        <div style="flex: 1; padding: 48px 24px; color: var(--color-text-secondary);">Page</div>
+        <div style="flex: 1; padding: 48px 24px; color: var(--lc-ink-2);">Page</div>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -1168,7 +1168,7 @@ const germanItems = [
  * and a z-index above the frame to its right.
  */
 const brandRail = (attrs: string, width = '240px', frame = 'overflow: hidden;') => `
-  <div style="display: flex; height: 480px; border: 1px solid var(--color-border); border-radius: 8px; ${frame} flex: 0 0 auto;">
+  <div style="display: flex; height: 480px; border: 1px solid var(--lc-hairline); border-radius: 8px; ${frame} flex: 0 0 auto;">
     <lc-sidenav [isOpen]="true" mode="docked" width="${width}" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute"
                 ${attrs} />
   </div>`;
@@ -1179,7 +1179,7 @@ export const TextBrand: Story = {
     docs: {
       description: {
         story:
-          '`brandName="Farnholm Workspace" brandIcon="presentation-chart-line"`: one link to home (`routerLink="/"`, or a plain `brandHref`) with a 32 px tile on the icon column and the name. The block is as high as the image logo (`logoSize="md"`: 64 px, the height of `lc-header size="md"`). The tile takes `--lc-sidenav-brand-tile-bg` / `-fg` (defaults `--color-primary-fill` / `--color-on-primary`, the same in both themes). Left `theme="light"`, right `theme="dark"`.',
+          '`brandName="Farnholm Workspace" brandIcon="presentation-chart-line"`: one link to home (`routerLink="/"`, or a plain `brandHref`) with a 32 px tile on the icon column and the name. The block is as high as the image logo (`logoSize="md"`: 64 px, the height of `lc-header size="md"`). The tile takes `--lc-sidenav-brand-tile-bg` / `-fg` (defaults `--lc-fill` / `--lc-on-fill`, the same in both themes). Left `theme="light"`, right `theme="dark"`.',
       },
     },
   },
@@ -1287,7 +1287,7 @@ export const ReturnFocusTo: Story = {
     props: { items: focusReturnItems, navOpen: false, navTrigger: null },
     template: `
       <div lang="de" style="min-height: 100vh;">
-        <div style="display: flex; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--lc-hairline);">
           <lc-button variant="ghost" [iconOnly]="true" ariaLabel="Navigation öffnen"
             (click)="navTrigger = $any($event.currentTarget); navOpen = true">
             <lc-icon name="bars-3" size="sm" [decorative]="true"></lc-icon>
@@ -1343,9 +1343,9 @@ const IMAGE_ICON =
 
 /** The frame of the 3.44 stories: docked (a drawer below 768 px, open). */
 const rowStatesFrame = (attrs: string, frame = 'overflow: hidden;') => `
-  <div style="display: flex; height: 520px; border: 1px solid var(--color-border); border-radius: 8px; ${frame}">
+  <div style="display: flex; height: 520px; border: 1px solid var(--lc-hairline); border-radius: 8px; ${frame}">
     <lc-sidenav [isOpen]="true" mode="docked" width="280px" [items]="items" ${attrs} />
-    <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">{{ status }}</div>
+    <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">{{ status }}</div>
   </div>`;
 
 /** Since 3.44: entries that start an action, one current, one busy. */
@@ -1393,11 +1393,11 @@ export const CollapsedRailStates: Story = {
         { id: 'reports', icon: 'chart-bar', label: 'Berichte', route: '/berichte', busy: true, displayOrder: 2 },
         { id: 'views', icon: 'eye', label: 'Darstellungen', route: '/darstellungen', disabled: true, disabledReason: 'Kein Recht für diesen Bereich', displayOrder: 3 },
         { id: 'kst', icon: 'building-bank', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Rich Client', displayOrder: 4 },
-        { id: 'inc', icon: 'bell', label: 'Incidents', route: '/incidents', badge: { value: '56/60', variant: 'primary', ariaLabel: '56 von 60 geladen' }, displayOrder: 5 },
+        { id: 'inc', icon: 'bell', label: 'Incidents', route: '/incidents', badge: { value: '56/60', tone: 'primary', ariaLabel: '56 von 60 geladen' }, displayOrder: 5 },
       ],
     },
     template: `
-      <div lang="de" style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: visible;">
+      <div lang="de" style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: visible;">
         <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" [mobileBreakpoint]="0" [items]="items" ariaLabel="Bereiche"
                     busyLabel="Wird geladen" expandAriaLabel="Navigation ausklappen" />
         <div style="flex: 1;"></div>
@@ -1412,10 +1412,10 @@ export const CollapsedRailStates: Story = {
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div lang="de" style="display: flex; height: 480px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+    <div lang="de" style="display: flex; height: 480px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
       <lc-sidenav [isOpen]="true" mode="docked" width="280px" [items]="items()" ariaLabel="Bereiche"
                   childrenLoadingLabel="Wird geladen …" closeAriaLabel="Navigation schließen" (expandRequested)="load($event)" />
-      <p role="status" style="flex: 1; margin: 0; padding: 24px; color: var(--color-text-secondary);">{{ status() }}</p>
+      <p role="status" style="flex: 1; margin: 0; padding: 24px; color: var(--lc-ink-2);">{{ status() }}</p>
     </div>
   `,
 })
@@ -1547,16 +1547,16 @@ export const CountsAndContextMenu: Story = {
     props: {
       status: 'Context menu: –',
       items: [
-        { id: 'inc', icon: 'bell', label: 'Incidents', route: '/incidents', tooltip: 'Loaded today, 06:00', badge: { value: '56/60', variant: 'primary', ariaLabel: '56 of 60 loaded', tooltip: '4 still loading' }, displayOrder: 1 },
+        { id: 'inc', icon: 'bell', label: 'Incidents', route: '/incidents', tooltip: 'Loaded today, 06:00', badge: { value: '56/60', tone: 'primary', ariaLabel: '56 of 60 loaded', tooltip: '4 still loading' }, displayOrder: 1 },
         { id: 'orders', icon: 'shopping-bag', label: 'Orders', route: '/orders', badge: { value: 12 }, action: { icon: 'dots', ariaLabel: 'Orders actions' }, displayOrder: 2 },
         { id: 'settings', icon: 'settings', label: 'Settings', route: '/settings', displayOrder: 3 },
       ],
     },
     template: `
-      <div style="display: flex; flex-wrap: wrap; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: visible;">
+      <div style="display: flex; flex-wrap: wrap; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: visible;">
         <lc-sidenav [isOpen]="true" mode="docked" width="260px" [mobileBreakpoint]="0" [items]="items" activeRoute="/orders"
                     (itemContextMenu)="status = 'Context menu: ' + $event.item.label" />
-        <p role="status" style="flex: 1; margin: 0; padding: 24px; color: var(--color-text-secondary);">{{ status }}</p>
+        <p role="status" style="flex: 1; margin: 0; padding: 24px; color: var(--lc-ink-2);">{{ status }}</p>
       </div>`,
   }),
 };
@@ -1609,11 +1609,11 @@ export const FoldableSections: Story = {
       ],
     },
     template: `
-      <div lang="de" style="display: flex; flex-wrap: wrap; height: 520px; border: 1px solid var(--color-border); border-radius: 8px; overflow: visible;">
+      <div lang="de" style="display: flex; flex-wrap: wrap; height: 520px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: visible;">
         <lc-sidenav [isOpen]="true" mode="docked" width="280px" [mobileBreakpoint]="0" [items]="items" activeRoute="/kostenstellen"
                     ariaLabel="Seitennavigation" [(collapsedSections)]="collapsedSections" [contextMenuOnLongPress]="contextMenuOnLongPress"
                     (itemContextMenu)="status = 'Kontextmenü: ' + $event.item.label" />
-        <p role="status" style="flex: 1; min-width: 12rem; margin: 0; padding: 24px; color: var(--color-text-secondary);">{{ status }}</p>
+        <p role="status" style="flex: 1; min-width: 12rem; margin: 0; padding: 24px; color: var(--lc-ink-2);">{{ status }}</p>
       </div>`,
   }),
 };
@@ -1627,8 +1627,8 @@ export const FoldableSections: Story = {
   template: `
     <div
       lang="de"
-      style="display: flex; flex-wrap: wrap; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;
-             --lc-sidenav-backdrop: color-mix(in srgb, var(--color-primary-fill-active) 60%, transparent);"
+      style="display: flex; flex-wrap: wrap; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;
+             --lc-sidenav-backdrop: color-mix(in srgb, var(--lc-fill-active) 60%, transparent);"
     >
       <lc-sidenav [isOpen]="true" mode="docked" [items]="items" activeRoute="/rechnungseingang" [highlight]="query()"
                   brandName="Farnholm" brandSubtitle="Arbeitsbereich" brandRoute="/start"
@@ -1637,7 +1637,7 @@ export const FoldableSections: Story = {
         <lc-search-input sidenav-top ariaLabel="Navigation durchsuchen" placeholder="Navigation durchsuchen" clearAriaLabel="Suche leeren"
                          [debounceMs]="0" [(value)]="query" />
       </lc-sidenav>
-      <p role="status" style="flex: 1; min-width: 12rem; margin: 0; padding: 24px; color: var(--color-text-secondary);">Suche: „{{ query() }}“</p>
+      <p role="status" style="flex: 1; min-width: 12rem; margin: 0; padding: 24px; color: var(--lc-ink-2);">Suche: „{{ query() }}“</p>
     </div>
   `,
 })
@@ -1670,7 +1670,7 @@ export const TopSlot: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: `[sidenav-top]` content sits between the brand and the items: an `lc-select` „Bereich“ and an `lc-search-input` „Navigation durchsuchen“, on the nav gutter (8 px), 8 px apart, 16 px above the items; it scrolls with the items, is hidden on the collapsed rail, and is inside the drawer (at 360 px: brand, ×, slot, items in this tab order). Without content nothing is drawn. The search is bound to `highlight`: every „rech“ in a label is marked (bold, underlined, in the label’s ink). The long label „Rechnungseingangsprüfung Lieferantenstammdaten“ ends in „…“ and gets its full text as `title` when the pointer enters it. The brand links to `brandRoute="/start"`. The drawer’s backdrop is `--lc-sidenav-backdrop: color-mix(in srgb, var(--color-primary-fill-active) 60%, transparent)`. Docked from 768 px, the open drawer below.',
+          'Since 3.47: `[sidenav-top]` content sits between the brand and the items: an `lc-select` „Bereich“ and an `lc-search-input` „Navigation durchsuchen“, on the nav gutter (8 px), 8 px apart, 16 px above the items; it scrolls with the items, is hidden on the collapsed rail, and is inside the drawer (at 360 px: brand, ×, slot, items in this tab order). Without content nothing is drawn. The search is bound to `highlight`: every „rech“ in a label is marked (bold, underlined, in the label’s ink). The long label „Rechnungseingangsprüfung Lieferantenstammdaten“ ends in „…“ and gets its full text as `title` when the pointer enters it. The brand links to `brandRoute="/start"`. The drawer’s backdrop is `--lc-sidenav-backdrop: color-mix(in srgb, var(--lc-fill-active) 60%, transparent)`. Docked from 768 px, the open drawer below.',
       },
     },
   },
@@ -1694,7 +1694,7 @@ export const BrandAndHooks: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: left, „Wohnbau Halmgrund“: the petrol rail of *App Shell › Full Height Nav* (`theme="dark"`, `--lc-sidenav-bg: var(--color-primary-fill-active)`, `-hover-bg: var(--color-primary-fill-hover)`, `-active-bg: var(--color-primary-fill)`, `-active-fg` / `-active-icon` / `-active-indicator: var(--color-on-primary)`) with the new hooks `--lc-sidenav-focus-ring: var(--color-on-primary)` (13.18:1 on the rail, 6.21:1 on the current item), `--lc-sidenav-icon-size: 18px`, `--lc-sidenav-brand-height: 48px` and a customer logo (`brandLogoSrc`, a coloured data URI) drawn as a white silhouette by `--lc-sidenav-brand-logo-filter: brightness(0) invert(1)` on `--lc-sidenav-brand-tile-bg: transparent`. `[brandLink]="false"`: the brand is a plain block, no link, no tab stop. Right, „Farnholm / Einstellungen“: `--lc-sidenav-section-fg: var(--color-text-secondary)` for the headings and `--lc-sidenav-muted-fg: var(--color-text-tertiary)` for the muted areas (Darstellungen, Pflanzen, Benutzer und Rollen), now two inks; an `lcSidenavLabel` template draws each area’s code before its label (tabular figures, the section ink), at every level.',
+          'Since 3.47: left, „Wohnbau Halmgrund“: the petrol rail of *App Shell › Full Height Nav* (`theme="dark"`, `--lc-sidenav-bg: var(--lc-fill-active)`, `-hover-bg: var(--lc-fill-hover)`, `-active-bg: var(--lc-fill)`, `-active-fg` / `-active-icon` / `-active-indicator: var(--lc-on-fill)`) with the new hooks `--lc-sidenav-focus-ring: var(--lc-on-fill)` (9.35:1 on the rail, 6.21:1 on the current item), `--lc-sidenav-icon-size: 18px`, `--lc-sidenav-brand-height: 48px` and a customer logo (`brandLogoSrc`, a coloured data URI) drawn as a white silhouette by `--lc-sidenav-brand-logo-filter: brightness(0) invert(1)` on `--lc-sidenav-brand-tile-bg: transparent`. `[brandLink]="false"`: the brand is a plain block, no link, no tab stop. Right, „Farnholm / Einstellungen“: `--lc-sidenav-section-fg: var(--lc-ink-2)` for the headings and `--lc-sidenav-muted-fg: var(--lc-ink-3)` for the muted areas (Darstellungen, Pflanzen, Benutzer und Rollen), now two inks; an `lcSidenavLabel` template draws each area’s code before its label (tabular figures, the section ink), at every level.',
       },
     },
   },
@@ -1729,18 +1729,18 @@ export const BrandAndHooks: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; height: 440px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;
-                    --lc-sidenav-bg: var(--color-primary-fill-active); --lc-sidenav-border: transparent;
-                    --lc-sidenav-hover-bg: var(--color-primary-fill-hover); --lc-sidenav-active-bg: var(--color-primary-fill);
-                    --lc-sidenav-active-fg: var(--color-on-primary); --lc-sidenav-active-icon: var(--color-on-primary);
-                    --lc-sidenav-active-indicator: var(--color-on-primary); --lc-sidenav-focus-ring: var(--color-on-primary);
+        <div style="display: flex; height: 440px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;
+                    --lc-sidenav-bg: var(--lc-fill-active); --lc-sidenav-border: transparent;
+                    --lc-sidenav-hover-bg: var(--lc-fill-hover); --lc-sidenav-active-bg: var(--lc-fill);
+                    --lc-sidenav-active-fg: var(--lc-on-fill); --lc-sidenav-active-icon: var(--lc-on-fill);
+                    --lc-sidenav-active-indicator: var(--lc-on-fill); --lc-sidenav-focus-ring: var(--lc-on-fill);
                     --lc-sidenav-icon-size: 18px; --lc-sidenav-brand-height: 48px; --lc-sidenav-brand-tile-bg: transparent;
                     --lc-sidenav-brand-logo-filter: brightness(0) invert(1);">
           <lc-sidenav [isOpen]="true" mode="docked" width="280px" [mobileBreakpoint]="0" theme="dark" [items]="customerItems"
                       activeRoute="/auftraege" brandName="Wohnbau Halmgrund" [brandLink]="false" [brandLogoSrc]="logo" ariaLabel="Kundenbereich" />
         </div>
-        <div style="display: flex; height: 440px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;
-                    --lc-sidenav-section-fg: var(--color-text-secondary); --lc-sidenav-muted-fg: var(--color-text-tertiary);">
+        <div style="display: flex; height: 440px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;
+                    --lc-sidenav-section-fg: var(--lc-ink-2); --lc-sidenav-muted-fg: var(--lc-ink-3);">
           <lc-sidenav [isOpen]="true" mode="docked" width="280px" [mobileBreakpoint]="0" [items]="settingsItems"
                       activeRoute="/masken" brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F" ariaLabel="Einstellungen">
             <ng-template lcSidenavLabel let-item
@@ -1761,10 +1761,10 @@ export const BrandAndHooks: Story = {
   template: `
     <div lang="de">
       <!-- Since 3.48: the status line sits above the frame, so it shows at 360 px too -->
-      <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">
+      <p role="status" style="margin: 0 0 12px; color: var(--lc-ink-2);">
         Offene Gruppen: {{ open().join(', ') }}<br />Letzte Aktion: {{ last() }}
       </p>
-      <div style="display: flex; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div style="display: flex; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="true" mode="docked" width="280px" [mobileBreakpoint]="0" [items]="items()" activeRoute="/rechnungsfreigabe-4711"
                     ariaLabel="Arbeitsbereich" childrenLoadingLabel="Wird geladen …" [(expandedGroups)]="open"
                     [expandedActionId]="target()?.id ?? null"
@@ -1784,7 +1784,7 @@ class SidenavDeepTreeDemoComponent {
   protected readonly menuItems: MenuItem[] = [
     { id: 'rename', label: 'Umbenennen', icon: 'pencil' },
     { id: 'move', label: 'Verschieben', icon: 'arrow-right' },
-    { id: 'delete', label: 'Löschen', icon: 'trash', variant: 'danger' },
+    { id: 'delete', label: 'Löschen', icon: 'trash', tone: 'danger' },
   ];
   protected readonly items = signal<NavigationItem[]>(deepTreeItems());
 
@@ -1897,7 +1897,7 @@ const SETTINGS_RAIL: NavigationItem[] = [
   { id: 'rail-start', icon: 'home', label: 'Übersicht', route: '/start', displayOrder: 1 },
   // An action entry is current only by `current` (as in `items`: routes never make an action current).
   { id: 'rail-stamm', icon: 'folder', label: 'Stammdaten', route: '', kind: 'action', hasPopup: 'menu', current: true, displayOrder: 2 },
-  { id: 'rail-pruef', icon: 'check-circle', label: 'Prüfungen', route: '', kind: 'action', hasPopup: 'menu', badge: { value: 12, variant: 'warning' }, displayOrder: 3 },
+  { id: 'rail-pruef', icon: 'check-circle', label: 'Prüfungen', route: '', kind: 'action', hasPopup: 'menu', badge: { value: 12, tone: 'warning' }, displayOrder: 3 },
   { id: 'rail-system', icon: 'settings', label: 'System', route: '/system', displayOrder: 4 },
 ];
 
@@ -1916,14 +1916,14 @@ const RAIL_GROUPS: MenuItem[] = [
         ],
       },
       { id: 'g-zaehler', label: 'Zähler', busy: true },
-      { id: 'g-pruefungen', label: 'Prüfungen', badgeVariant: 'warning', metadata: { badge: '12' } },
+      { id: 'g-pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' } },
     ],
   },
 ];
 
 /** A 44 px icon button for the `[sidenav-rail-top]` slot (an area picker). */
 const RAIL_TOP_BUTTON =
-  'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: transparent; color: inherit; cursor: pointer;';
+  'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: transparent; color: inherit; cursor: pointer;';
 
 /** Since 3.50: the collapsed rail with its own top content, railItems and a group menu beside it. */
 @Component({
@@ -1933,18 +1933,18 @@ const RAIL_TOP_BUTTON =
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Letzte Auswahl: {{ last() }}</p>
-      <div style="display: flex; height: 520px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <p role="status" style="margin: 0 0 12px; color: var(--lc-ink-2);">Letzte Auswahl: {{ last() }}</p>
+      <div style="display: flex; height: 520px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="true" mode="docked" width="280px" [(collapsed)]="collapsed" [items]="items" [railItems]="rail"
                     activeRoute="/stamm/projektarten" ariaLabel="Bereiche" brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F"
                     [showCollapseToggle]="true" collapseAriaLabel="Navigation nach links einklappen" expandAriaLabel="Navigation ausklappen"
                     closeAriaLabel="Navigation schließen" [expandedActionId]="target()?.id ?? null" (railItemClick)="openGroup($event)">
-          <div sidenav-top style="padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md);">Bereich: Einstellungen</div>
+          <div sidenav-top style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control);">Bereich: Einstellungen</div>
           <button sidenav-rail-top type="button" aria-label="Bereich wählen: Einstellungen" style="${RAIL_TOP_BUTTON}">
             <lc-icon name="target" size="sm" [decorative]="true" />
           </button>
         </lc-sidenav>
-        <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Projektarten</div>
+        <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Projektarten</div>
       </div>
       <!-- The group menu at a point 8 px beside the rail, level with the item; the focus returns to the rail item. -->
       <lc-menu [items]="groups" [isOpen]="!!target()" [anchor]="target()?.point ?? null" [returnFocusTo]="target()?.element ?? null"
@@ -2068,9 +2068,9 @@ export const CutLabelWithTooltip: Story = {
       ],
     },
     template: `
-      <div lang="de" style="display: flex; height: 400px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+      <div lang="de" style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
         <lc-sidenav [isOpen]="true" mode="docked" width="240px" [items]="items" activeRoute="/start" ariaLabel="Bereiche" closeAriaLabel="Navigation schließen" />
-        <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Lieferanten</div>
+        <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Lieferanten</div>
       </div>`,
   }),
 };
@@ -2095,7 +2095,7 @@ const GROUP_RAIL_DE: NavigationItem[] = [
         children: [groupEntry('gm-projektarten', 'Projektarten', '/stamm/projektarten', 1), groupEntry('gm-felder', 'Felder', '/stamm/felder', 2)],
       }),
       groupEntry('gm-zaehler', 'Zähler', '/stamm/zaehler', 2, { busy: true }),
-      groupEntry('gm-pruefungen', 'Prüfungen', '/stamm/pruefungen', 3, { badge: { value: 12, variant: 'warning' } }),
+      groupEntry('gm-pruefungen', 'Prüfungen', '/stamm/pruefungen', 3, { badge: { value: 12, tone: 'warning' } }),
       groupEntry('gm-archiv', 'Archiv', '/stamm/archiv', 4, { disabled: true, disabledReason: 'Kein Recht für diesen Bereich' }),
     ],
   },
@@ -2116,7 +2116,7 @@ const GROUP_RAIL_EN: NavigationItem[] = [
         children: [groupEntry('gm-projektarten', 'Project types', '/stamm/projektarten', 1), groupEntry('gm-felder', 'Fields', '/stamm/felder', 2)],
       }),
       groupEntry('gm-zaehler', 'Counters', '/stamm/zaehler', 2, { busy: true }),
-      groupEntry('gm-pruefungen', 'Checks', '/stamm/pruefungen', 3, { badge: { value: 12, variant: 'warning' } }),
+      groupEntry('gm-pruefungen', 'Checks', '/stamm/pruefungen', 3, { badge: { value: 12, tone: 'warning' } }),
       groupEntry('gm-archiv', 'Archive', '/stamm/archiv', 4, { disabled: true, disabledReason: 'No access to this area' }),
     ],
   },
@@ -2137,23 +2137,23 @@ const GROUP_RAIL_EN: NavigationItem[] = [
     @if (rtl()) {
       <div lang="en" dir="rtl">
         <!-- Since 3.53: itemClicked fires for groups too, so the line names the last event, not a choice. -->
-        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Last event: {{ last() }}</p>
-        <div style="display: flex; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+        <p role="status" style="margin: 0 0 12px; color: var(--lc-ink-2);">Last event: {{ last() }}</p>
+        <div style="display: flex; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
           <lc-sidenav [isOpen]="true" mode="docked" position="right" width="280px" [(collapsed)]="collapsed" [items]="itemsEn" [railItems]="railEn" [railGroupMenu]="true"
                       activeRoute="/stamm/projektarten" ariaLabel="Areas" brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F" [showCollapseToggle]="true"
                       collapseAriaLabel="Collapse navigation to the right" busyLabel="Loading" childrenLoadingLabel="Loading …" (itemClicked)="last.set($event.label)" />
-          <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Project types</div>
+          <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Project types</div>
         </div>
       </div>
     } @else {
       <div lang="de">
-        <p role="status" style="margin: 0 0 12px; color: var(--color-text-secondary);">Letztes Ereignis: {{ last() }}</p>
-        <div style="display: flex; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+        <p role="status" style="margin: 0 0 12px; color: var(--lc-ink-2);">Letztes Ereignis: {{ last() }}</p>
+        <div style="display: flex; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
           <lc-sidenav [isOpen]="true" mode="docked" width="280px" [(collapsed)]="collapsed" [items]="items" [railItems]="rail" [railGroupMenu]="true"
                       activeRoute="/stamm/projektarten" ariaLabel="Bereiche" brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F" [showCollapseToggle]="true"
                       collapseAriaLabel="Navigation nach links einklappen" expandAriaLabel="Navigation ausklappen" closeAriaLabel="Navigation schließen"
                       busyLabel="Wird geladen" childrenLoadingLabel="Wird geladen …" (itemClicked)="last.set($event.label)" />
-          <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Projektarten</div>
+          <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Projektarten</div>
         </div>
       </div>
     }
@@ -2219,7 +2219,7 @@ const BRAND_MARK_SVG =
 
 /** A docked rail with the app mark in `[sidenav-brand-mark]`. */
 const markRail = (attrs: string, frame = 'overflow: hidden;') => `
-  <div style="display: flex; height: 480px; border: 1px solid var(--color-border); border-radius: 8px; ${frame} flex: 0 0 auto;">
+  <div style="display: flex; height: 480px; border: 1px solid var(--lc-hairline); border-radius: 8px; ${frame} flex: 0 0 auto;">
     <lc-sidenav [isOpen]="true" mode="docked" width="240px" [mobileBreakpoint]="0" [items]="items" activeRoute="/start" brandName="Farnholm" brandSubtitle="Einstellungen" ${attrs}>
       ${BRAND_MARK_SVG}
     </lc-sidenav>
@@ -2270,17 +2270,17 @@ export const RailTemplate: Story = {
     moduleMetadata: { imports: [SidenavRailDirective] },
     props: { items: SETTINGS_ITEMS, rail: SETTINGS_RAIL, entries: RAIL_TEMPLATE_ENTRIES },
     template: `
-      <div lang="de" style="display: flex; height: 480px; border: 1px solid var(--color-border); border-radius: 8px; overflow: visible;">
+      <div lang="de" style="display: flex; height: 480px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: visible;">
         <lc-sidenav [isOpen]="true" mode="docked" width="280px" [collapsed]="true" [items]="items" [railItems]="rail" activeRoute="/start" ariaLabel="Bereiche"
                     brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F" [showCollapseToggle]="true" expandAriaLabel="Navigation ausklappen" closeAriaLabel="Navigation schließen">
           <ng-template lcSidenavRail let-railWidth="railWidth">
             @for (entry of entries; track entry.id) {
               <button type="button" class="lc-sidenav__rail-item" [attr.aria-label]="entry.name" [attr.data-tooltip]="entry.label" [attr.aria-current]="entry.id === 'em' ? 'page' : null">{{ entry.initials }}</button>
             }
-            <p style="position: absolute; inset-inline-start: calc(100% + 16px); inset-block-end: 16px; margin: 0; white-space: nowrap; color: var(--color-text-secondary); font-size: var(--font-size-sm);">Schienenbreite: {{ railWidth }} px</p>
+            <p class="lc-surface" style="position: absolute; inset-inline-start: calc(100% + 16px); inset-block-end: 16px; margin: 0; white-space: nowrap; color: var(--lc-ink-2); font-size: var(--lc-font-size-sm);">Schienenbreite: {{ railWidth }} px</p>
           </ng-template>
         </lc-sidenav>
-        <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">Einkauf München</div>
+        <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Einkauf München</div>
       </div>`,
   }),
 };
@@ -2331,22 +2331,22 @@ const ACCOUNT_BUTTON = `
   </button>`;
 
 const ACCOUNT_STYLES = `
-  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--border-radius-md); background: none; color: inherit; font: inherit; font-size: var(--font-size-sm); text-align: start; cursor: pointer; }
-  .story-account:hover { background: var(--color-surface-hover); }
-  .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
-  .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-member-1); color: var(--color-on-member, #fff); font-size: 11px; font-weight: 600; }
+  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
+  .story-account:hover { background: var(--lc-hover); }
+  .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
+  .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--lc-member-1); color: var(--lc-on-member); font-size: 11px; font-weight: 600; }
   .story-account__avatar::before { content: attr(data-initials); }
-  .story-account__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
-  .story-help { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: none; color: inherit; cursor: pointer; }
+  .story-account__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lc-ink); }
+  .story-help { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: none; color: inherit; cursor: pointer; }
 `;
 
 const bottomRail = (attrs: string, content = ACCOUNT_BUTTON, caption = 'Projekte') => `
-  <div style="display: flex; flex: 1 1 320px; height: 560px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+  <div style="display: flex; flex: 1 1 320px; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
     <lc-sidenav [isOpen]="true" mode="docked" width="240px" [mobileBreakpoint]="0" [items]="items" activeRoute="/bereich-1"
                 brandName="Farnholm" brandLetter="F" closeAriaLabel="Navigation schließen"
                 collapseAriaLabel="Navigation einklappen" expandAriaLabel="Navigation ausklappen" ${attrs}>${content}
     </lc-sidenav>
-    <div style="flex: 1; padding: 24px; color: var(--color-text-secondary);">${caption}</div>
+    <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">${caption}</div>
   </div>`;
 
 /** Since 3.65: an account button at the bottom of a rail with 40 items. */
@@ -2447,7 +2447,7 @@ const ROW_KINDS: NavigationItem[] = [
     id: 'planning', label: 'Planning', icon: '', route: '', displayOrder: 1, isSection: true,
     children: [
       { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', displayOrder: 1 },
-      { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks', displayOrder: 2, badge: { value: 12, variant: 'primary' } },
+      { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks', displayOrder: 2, badge: { value: 12, tone: 'primary' } },
       { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar', displayOrder: 3, action: { icon: 'plus', ariaLabel: 'New appointment' } },
       { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents', displayOrder: 4, hint: '3 new' },
     ],
@@ -2473,12 +2473,12 @@ const ROW_KINDS: NavigationItem[] = [
 
 const sizeRail = (caption: string, attrs: string, width = '240px') => `
   <figure style="margin: 0;">
-    <div style="display: flex; height: 760px; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+    <div style="display: flex; height: 760px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
       <lc-sidenav [isOpen]="true" mode="docked" width="${width}" [mobileBreakpoint]="0" [items]="items" activeRoute="/projects"
                   [expandedGroups]="['people']" [showCollapseToggle]="true" brandName="Farnholm" brandLetter="F"
                   ariaLabel="${caption}" ${attrs} />
     </div>
-    <figcaption style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">${caption}</figcaption>
+    <figcaption style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">${caption}</figcaption>
   </figure>`;
 
 /** Since 3.65: 36 px rows on the docked rail. */
@@ -2516,7 +2516,7 @@ const AREA_ITEMS: NavigationItem[] = [
     accent: 2,
     children: [
       { id: 'open', label: 'Open', icon: 'bell', route: '/support/open', displayOrder: 1, badge: { value: 3 } },
-      { id: 'reply', label: 'Waiting for a reply', icon: 'clock', route: '/support/waiting', displayOrder: 2, badge: { value: 1, variant: 'warning', ariaLabel: '1 waiting for you' } },
+      { id: 'reply', label: 'Waiting for a reply', icon: 'clock', route: '/support/waiting', displayOrder: 2, badge: { value: 1, tone: 'warning', ariaLabel: '1 waiting for you' } },
       { id: 'solved', label: 'Solved', icon: 'check', route: '/support/solved', displayOrder: 3, badge: { value: 2 } },
     ],
   },

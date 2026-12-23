@@ -4,7 +4,6 @@
   "license": "MIT",
   "scripts": {
     "postinstall": "node scripts/patch-storybook-angular.js",
-    "build:tokens": "nx run angular-ui-kit:build:tokens",
     "generate:icon-names": "node scripts/generate-icon-names.mjs",
     "test:tools": "node --test \"tools/**/*.test.mjs\""
   },
@@ -76,9 +75,7 @@
     "sass": "^1.104.1",
     "sass-loader": "^16.0.7",
     "storybook": "^10.6.1",
-    "style-dictionary": "4.4.0",
     "style-loader": "^4.0.0",
-    "tailwindcss": "^3.4.19",
     "ts-jest": "^29.4.0",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",

@@ -21,19 +21,6 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-/** WCAG contrast of two #rrggbb colours. */
-function contrast(a: string, b: string): number {
-  const lum = (hex: string) => {
-    const [r, g, bl] = [1, 3, 5].map((i) => {
-      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 /**
  * The stylesheet as written, with each `@include docked.<name>;` replaced by
  * that mixin's body from _sidenav-docked.scss (3.6, AS-18: the docked boxes
@@ -89,20 +76,17 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
       // 020: hooks are no longer declared on `:host`, so ancestor values reach
       // the rail. The auto default is the private host variable, and it is
       // still the selected tint's own colour; every read falls back to it.
-      expect(scss).toMatch(/--_lc-sidenav-t-active-fg: var\(--color-on-surface-selected, var\(--color-link\)\);/);
-      expect(scss).toMatch(/--_lc-sidenav-t-active-icon: var\(--color-on-surface-selected, var\(--color-link\)\);/);
+      expect(scss).toMatch(/--_lc-sidenav-t-active-fg: var\(--lc-on-selected\);/);
+      expect(scss).toMatch(/--_lc-sidenav-t-active-icon: var\(--lc-on-selected\);/);
       expect(scss).toMatch(/color: var\(--lc-sidenav-active-fg, var\(--_lc-sidenav-t-active-fg\)\);/);
       expect(scss).toMatch(/color: var\(--lc-sidenav-active-icon, var\(--_lc-sidenav-t-active-icon\)\);/);
-      expect(scss).not.toMatch(/--lc-sidenav-active-fg: var\(--color-primary-500\)/);
-      // "Weite" light values: ink #144F5B on the pill #E0F1F4; the fallback --color-link #1A6A79 on the old tint #F0F8FA.
-      expect(contrast('#144f5b', '#e0f1f4')).toBeGreaterThanOrEqual(4.5);
-      expect(contrast('#1a6a79', '#f0f8fa')).toBeGreaterThanOrEqual(4.5);
+      expect(scss).not.toMatch(/--lc-sidenav-active-fg: var\(--lc-mark\)/);
     });
 
     // 4.0: the height comes from the density (42/36 px compact, 46/40 px roomy);
     // on touch it is 44 px in both, which foundation.spec.ts asserts.
-    it('(b) gives every item the item height of the density, 44 px without the foundation', () => {
-      expect(scss).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: var\(--_lc-sidenav-item-height, var\(--lc-nav-item-height, 2\.75rem\)\);/s);
+    it('(b) gives every item the item height of the density (--lc-nav-item-height)', () => {
+      expect(scss).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: var\(--_lc-sidenav-item-height, var\(--lc-nav-item-height\)\);/s);
     });
 
     it('(c) documents the NavigationItem shape on the items input', () => {
@@ -144,8 +128,9 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
 
     it('draws 48 px pill items with 16 px labels and no inset bar on the current one', () => {
       const block = scss.match(/\.lc-sidenav--transparent \{([^]*?)\n\}/)?.[1] ?? '';
-      expect(block).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: 3rem;[^}]*border-radius: var\(--border-radius-full, 9999px\);[^}]*font-size: var\(--font-size-base, 1rem\);/s);
-      expect(block).toMatch(/\.lc-sidenav__nav-item--active,\s*\.lc-sidenav__nav-item\[aria-current='page'\] \{[^}]*box-shadow: none;/s);
+      expect(block).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: 3rem;[^}]*border-radius: var\(--lc-radius-full\);[^}]*font-size: var\(--lc-font-size-base\);/s);
+      // No bar on the current pill unless the hook sets one (the rule is the same as the rail's).
+      expect(scss).toMatch(/box-shadow: inset 2px 0 0 var\(--lc-sidenav-active-indicator, transparent\);/);
     });
   });
 });

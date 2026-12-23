@@ -7,7 +7,7 @@ import { TabComponent, TabsComponent, TabsMode } from './tabs.component';
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * Request 068 (3.48, design §2, §6, §9): usm-x rows 49–52 and 69 on `lc-tabs`:
+ * Request 068 (3.48, design §2, §6, §9): on `lc-tabs`:
  * `ariaLabel`, `replaceUrl`, the panel hooks, and `lc-tab` `tooltip`,
  * `disabledReason`, `muted` and `hint`.
  */
@@ -96,7 +96,7 @@ describe('lc-tabs 3.48 (request 068)', () => {
 
     it('the hint is 12 px tertiary ink at weight 400', () => {
       const css = compile(join(__dirname, 'tabs.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css.replace(/\s+/g, ' ');
-      expect(css).toContain('.lc-tabs__hint { font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-text-tertiary); }');
+      expect(css).toContain('.lc-tabs__hint { font-size: var(--lc-font-size-xs); font-weight: var(--lc-font-weight-normal); color: var(--lc-ink-3); }');
     });
   });
 
@@ -140,7 +140,7 @@ describe('lc-tabs 3.48 (request 068)', () => {
       expect(tab('Regeln').classList.contains('lc-tabs__tab--muted')).toBe(true);
       expect(tab('Ticket').classList.contains('lc-tabs__tab--muted')).toBe(false);
       const css = compile(join(__dirname, 'tabs.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css.replace(/\s+/g, ' ');
-      expect(css).toContain('.lc-tabs__tab--muted:not(.lc-tabs__tab--selected) { color: var(--color-text-tertiary); font-weight: var(--font-weight-normal); }');
+      expect(css).toContain('.lc-tabs__tab--muted:not(.lc-tabs__tab--selected) { color: var(--lc-ink-3); font-weight: var(--lc-font-weight-normal); }');
     });
 
     it('axe: no violations with a named list, a reason tab and a hint', async () => {
@@ -212,8 +212,8 @@ describe('lc-tabs 3.48 (request 068)', () => {
   describe('AC-6: panel hooks', () => {
     it('the gap and the panel padding read --lc-tabs-gap and --lc-tabs-panel-padding over the old values', () => {
       const css = compile(join(__dirname, 'tabs.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css.replace(/\s+/g, ' ');
-      expect(css).toContain('.lc-tabs__container { display: flex; gap: var(--lc-tabs-gap, var(--lc-density-gap-md, var(--spacing-4))); }');
-      expect(css).toContain('padding: var(--lc-tabs-panel-padding, var(--lc-density-padding-md, var(--spacing-4)));');
+      expect(css).toContain('.lc-tabs__container { display: flex; gap: var(--lc-tabs-gap, var(--lc-gap)); }');
+      expect(css).toContain('padding: var(--lc-tabs-panel-padding, var(--lc-card-padding));');
       expect(css).not.toMatch(/--lc-tabs-gap:|--lc-tabs-panel-padding:/);
     });
   });

@@ -3,7 +3,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { TermBandComponent } from './term-band.component';
 import { TermScaleComponent } from './term-scale.component';
 
-const TONES = ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'];
+const TONES = ['neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'];
 
 /** 18 months; „today“ is the reference day of the sample data, never the current day. */
 const SCALE = { scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: '2026-11-17' };
@@ -114,12 +114,12 @@ export const Cases: Story = {
           title: 'Four shapes',
           start: '2026-12-01',
           end: '2028-01-31',
-          tone: 'secondary',
+          tone: 'neutral',
           markers: [
             { date: '2027-01-14', label: 'Notice by' },
             { date: '2027-04-30', label: 'Price review', shape: 'triangle', tone: 'info' },
             { date: '2027-08-15', label: 'Inspection', shape: 'circle', tone: 'success' },
-            { date: '2027-11-30', label: 'Deposit due', shape: 'square', tone: 'error' },
+            { date: '2027-11-30', label: 'Deposit due', shape: 'square', tone: 'danger' },
           ],
         },
         { title: 'A marker on today', start: '2026-10-15', end: '2027-04-14', markers: [{ date: '2026-11-17', label: 'Notice by' }] },

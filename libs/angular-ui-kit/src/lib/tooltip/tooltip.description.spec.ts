@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TooltipDirective } from './tooltip.directive';
 
 /**
- * Request 072 (3.51, backlog 071-n8, AC-18): `tooltipDescription` describes
+ * Request 072: `tooltipDescription` describes
  * the element with its own text while the tooltip shows the visible text, so
  * a visible text that repeats the element's name is not heard twice.
  * `''` (the default): `aria-describedby` points at the tooltip, as before.
@@ -26,7 +26,7 @@ class Host {
   readonly description = signal('');
 }
 
-describe('lcTooltip tooltipDescription (3.51, 071-n8)', () => {
+describe('lcTooltip tooltipDescription', () => {
   let fixture: ComponentFixture<Host>;
   const byId = (id: string) => document.getElementById(id) as HTMLElement;
   const directiveOf = (id: string): TooltipDirective => fixture.debugElement.query(By.css(`#${id}`)).injector.get(TooltipDirective);

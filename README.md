@@ -1,6 +1,6 @@
 # LifeCorner Design System
 
-A standalone Angular component library (`@lifecorner/angular-ui-kit`, formerly `@life-cockpit/angular-ui-kit`) with 130 accessible, themeable components built with Angular 22 (apps on Angular 21 and 22 are supported), TailwindCSS, and design tokens.
+`@lifecorner/angular-ui-kit`: more than 110 accessible Angular components for apps and websites, built with Angular 22 for apps on Angular 22, styled with SCSS and custom properties. Apps on Angular 21 stay on version 3.
 
 Docs and Storybook: https://design.lifecorner.de (MCP endpoint `/mcp`). Demo app: https://design.lifecorner.de/demo/, a sample company's workspace built from the kit's components (light and dark, English and German).
 
@@ -25,19 +25,17 @@ npx nx build angular-ui-kit
 
 ## Components
 
-accordion, accordion-group, action-bar, alert, app-page, app-shell, area-chart, area-map, assignment, avatar, avatar-group, badge, bar-chart, bar-list, bottom-nav, breadcrumbs, button, button-link (`a[lcButton]`), calendar, callout, card, chat, checkbox, checkbox-group, chip, choice-prompt, code-block, color-picker, combobox, command-palette, confirm-dialog, container, copy-field, date-range-picker, datepicker, dependency-viewer, description-list, device-frame, device-frame-notes, diff-viewer, disclosure, disclosure-group, divider, document-viewer, donut-chart, drawer, email-input, empty-state, error-display, field-group, file-upload, filter-bar, footer, funnel-chart, gallery, gantt-chart, gauge, header, heatmap, hero, icon, icon-tile, input, kanban-board, line-chart, list, log-viewer, logo, markdown, menu, modal, money, month-grid, next-step-card, note, notification-center, number-input, page-header, page-layout, pagination, password-input, picture, pie-chart, pipeline, popover, progress-bar, progress-ring, provider-button, radar-chart, radio, radio-group, rating, rich-text-editor, scatter-plot, search-input, section, select, sidenav, sidenav-placeholder, skeleton, slider, sortable-head (`th[lcSortableHead]`), spacer, sparkline, spinner, split-button, split-pane, stack, stacked-bar-chart, stage-list, stat-trend, state-strip, status-dot, stepper, steps, summary-band, switch, tab, table, tabs, tag-input, target-bar, term-band, term-scale, textarea, timeline, toast, toast-outlet, toggle-group, toolbar, tooltip, tree-view, typography, verification-code-input, waterfall-chart
+The list with one line per component is in [the package's README](libs/angular-ui-kit/README.md#components); Storybook shows each with its inputs.
 
-New in 4.0: `lc-summary-band` (the most important number of a page on one area in the brand colour), `lc-icon-tile` (an icon on a square in an area colour), `lc-action-bar` (the buttons of a long form, fixed at the lower edge), `lc-bar-list` (a name, a bar and a number per row, as a filter or as links), `accent` on `lc-progress-bar`, `variant="plain"`, `emphasized` and legend values on `lc-stacked-bar-chart`, `loadOnScroll` on `lc-table`, and form fields for Signal Forms (`[formField]`).
+Each folder of `libs/angular-ui-kit/src/lib/` is a secondary entry, `@lifecorner/angular-ui-kit/<folder>` (for example `import { IconComponent } from '@lifecorner/angular-ui-kit/icon'`), built from a one-line `ng-package.json` stub in `libs/angular-ui-kit/<folder>/`. Entries import each other by package path, never by a relative path; the primary entry `@lifecorner/angular-ui-kit` re-exports every public entry. `internal/` holds the kit's own shared helpers.
 
-Since 3.5 each component folder of `libs/angular-ui-kit/src/lib/` is a secondary entry, `@lifecorner/angular-ui-kit/<folder>` (for example `import { IconComponent } from '@lifecorner/angular-ui-kit/icon'`), built from a one-line `ng-package.json` stub in `libs/angular-ui-kit/<folder>/`. Entries import each other by package path (`@lifecorner/angular-ui-kit/icon`), never by a relative path; the primary entry `@lifecorner/angular-ui-kit` re-exports every public entry and keeps working. `internal/{overlay,chart,url}` are the kit's own shared helpers (formerly `lib/shared/`).
+## Design tokens
 
-## Design Tokens
+The tokens are custom properties in three levels: base values and scales (`src/styles/_scales.scss`), roles and measures (`_roles.scss`, `_measures.scss`), and the hooks of single components (`--lc-<component>-<property>`, in the component's SCSS). A project sets one brand colour (`--lc-brand`), a frame, a density and a theme; the rest follows. Specs in `src/styles/` check the contrast of every role in both themes and refuse fixed colours, corners and font sizes in component styles.
 
-Design tokens are managed via [Style Dictionary](https://amzn.github.io/style-dictionary/) and generate both TypeScript constants and SCSS variables from `libs/angular-ui-kit/tokens.json`.
+## Moving a project from 3.x
 
-```sh
-cd libs/angular-ui-kit && npx style-dictionary build
-```
+`libs/angular-ui-kit/schematics/` holds the migration that `ng update` and `nx migrate` run. Its rules are data in `schematics/v4/api.js`; the tests are in `tools/migrate/`. Without either tool: `node node_modules/@lifecorner/angular-ui-kit/schematics/v4/cli.js [folder] [--dry-run]`.
 
 ## Requesting a change (agent pipeline)
 
@@ -63,81 +61,8 @@ npm stage list @lifecorner/angular-ui-kit
 npm stage approve <stage-id>   # asks for 2FA
 ```
 
-## Tech Stack
+## Tech stack
 
-- **Angular** 22 (standalone components, signals, OnPush); peer range `^21.0.0 || ^22.0.0`
-- **TailwindCSS** 3.4 with custom theme
-- **Nx** 23 monorepo tooling (Node.js 24)
-- **ng-packagr** for library builds
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/angular:app <app-name>
-```
-
-To generate a new library, use:
-
-```sh
-npx nx g @nx/angular:lib mylib
-```
-
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
-
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- **Angular** 22 (standalone components, signals, OnPush); peer range `^22.0.0`
+- **SCSS** with custom properties, no CSS framework
+- **Nx** 23 (Node.js 24), **ng-packagr** for the library, **Jest**, **Storybook** 10

@@ -267,7 +267,7 @@ export class FileUploadComponent {
 
   /**
    * Ground of the preview (since 3.49), to judge the image on it: `surface`
-   * (the page theme), `light`, `dark` (the dark rail, `--color-sidebar`, in
+   * (the page theme), `light`, `dark` (the dark rail, `--lc-frame`, in
    * both themes) or `checkered` (transparency; the empty tile shows the
    * surface).
    * @default 'surface'

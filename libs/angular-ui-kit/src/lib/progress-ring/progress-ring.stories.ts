@@ -6,14 +6,14 @@ const meta: Meta<ProgressRingComponent> = {
   component: ProgressRingComponent,
   tags: ['autodocs'],
   argTypes: {
-    color: {
+    tone: {
       control: 'select',
-      options: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'],
-      description: 'Colour of the arc. Since 3.53: `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
+      options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
+      description: 'Colour of the arc. Since 3.53: `neutral` for a share that is neither good nor bad (`--lc-field-line`)',
       table: { defaultValue: { summary: 'primary' } },
     },
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
-    showValue: { control: 'boolean', description: 'Show the percentage text in the centre (alias: showLabel)' },
+    showValue: { control: 'boolean', description: 'Show the percentage text in the centre', table: { defaultValue: { summary: 'true' } } },
     ariaLabel: { control: 'text', description: 'Accessible name of the progressbar', table: { defaultValue: { summary: 'Progress' } } },
   },
 
@@ -25,7 +25,7 @@ Progress ring component for circular progress indication.
 
 **Key Features:**
 - Circular SVG progress arc (0–100%)
-- Color theme variants (primary, secondary, success, warning, error)
+- Tones: primary, neutral, success, warning, danger, info
 - Size presets (xs, sm, md, lg)
 - Optional percentage value display (\`showValue\` / \`showLabel\`)
 - Animated stroke transitions
@@ -39,9 +39,9 @@ export default meta;
 type Story = StoryObj<ProgressRingComponent>;
 
 export const Default: Story = { args: { value: 72 } };
-export const Success: Story = { args: { value: 95, color: 'success' } };
-export const Warning: Story = { args: { value: 45, color: 'warning' } };
-export const Error: Story = { args: { value: 15, color: 'error' } };
+export const Success: Story = { args: { value: 95, tone: 'success' } };
+export const Warning: Story = { args: { value: 45, tone: 'warning' } };
+export const Error: Story = { args: { value: 15, tone: 'danger' } };
 
 export const AllSizes: Story = {
   render: () => ({
@@ -62,23 +62,37 @@ export const AllColors: Story = {
     docs: {
       description: {
         story:
-          'All six colours at 60 %. Since 3.22.4 the status arcs use the status inks (`--color-on-<variant>-subtle`) and every arc reaches 3:1 against its track in both themes (light success was 2.47, warning 2.05). Since 3.23.1 secondary reads `--color-secondary-graphic` (#5a798c light, #7097af dark): in dark it is 1.92:1 apart from info (was 1.07 with the inverted `--color-secondary-600`) and 4.05:1 against the track; light is unchanged (4.19:1). Since 3.53: `neutral` reads `--color-neutral-graphic` (#6b7280 light, #93a4ad dark), 3:1 or more against the track and the surface in both themes, for a share that is neither good nor bad.',
+          'All six colours at 60 %. Since 3.22.4 the status arcs use the status inks (`--lc-tone-<status>`) and every arc reaches 3:1 against its track in both themes (the lowest, `neutral`, 3.50:1 light and 3.41:1 dark). Since 3.53: `neutral` is for a share that is neither good nor bad.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-wrap: wrap; gap: 16px;">
-        @for (color of colors; track color) {
+        @for (tone of tones; track tone) {
           <div style="text-align: center;">
-            <lc-progress-ring [value]="60" [color]="color" size="md"></lc-progress-ring>
-            <div style="margin-top: 4px; font-size: 12px; color: var(--color-text-secondary);">{{ color }}</div>
+            <lc-progress-ring [value]="60" [tone]="tone" size="md"></lc-progress-ring>
+            <div style="margin-top: 4px; font-size: 12px; color: var(--lc-ink-2);">{{ tone }}</div>
           </div>
         }
       </div>
     `,
-    props: { colors: ['primary', 'secondary', 'success', 'warning', 'error', 'info', 'neutral'] },
+    props: { tones: ['neutral', 'primary', 'success', 'warning', 'danger', 'info'] },
     moduleMetadata: { imports: [ProgressRingComponent] },
+  }),
+};
+
+/** Since 4.0: `indeterminate`, for a progress without a known end (a dashed ring under reduced motion). */
+export const IndeterminateSizes: Story = {
+  name: 'Indeterminate Sizes',
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <lc-progress-ring [showValue]="false" [indeterminate]="true" size="xs" ariaLabel="Loading (xs)" />
+        <lc-progress-ring [showValue]="false" [indeterminate]="true" size="sm" ariaLabel="Loading (sm)" />
+        <lc-progress-ring [showValue]="false" [indeterminate]="true" size="md" ariaLabel="Loading (md)" />
+        <lc-progress-ring [showValue]="false" [indeterminate]="true" size="lg" ariaLabel="Loading (lg)" />
+      </div>`,
   }),
 };
 
@@ -87,20 +101,20 @@ export const Dashboard: Story = {
     template: `
       <div style="display: flex; gap: 24px; flex-wrap: wrap;">
         <div style="text-align: center;">
-          <lc-progress-ring [value]="92" color="success" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Uptime</div>
+          <lc-progress-ring [value]="92" tone="success" size="lg"></lc-progress-ring>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--lc-ink-2);">Uptime</div>
         </div>
         <div style="text-align: center;">
-          <lc-progress-ring [value]="67" color="primary" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">CPU</div>
+          <lc-progress-ring [value]="67" tone="primary" size="lg"></lc-progress-ring>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--lc-ink-2);">CPU</div>
         </div>
         <div style="text-align: center;">
-          <lc-progress-ring [value]="45" color="warning" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Memory</div>
+          <lc-progress-ring [value]="45" tone="warning" size="lg"></lc-progress-ring>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--lc-ink-2);">Memory</div>
         </div>
         <div style="text-align: center;">
-          <lc-progress-ring [value]="12" color="error" size="lg"></lc-progress-ring>
-          <div style="margin-top: 8px; font-size: 14px; color: var(--color-text-secondary);">Errors</div>
+          <lc-progress-ring [value]="12" tone="danger" size="lg"></lc-progress-ring>
+          <div style="margin-top: 8px; font-size: 14px; color: var(--lc-ink-2);">Errors</div>
         </div>
       </div>
     `,

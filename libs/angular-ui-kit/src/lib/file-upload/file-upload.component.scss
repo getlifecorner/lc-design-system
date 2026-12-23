@@ -1,5 +1,3 @@
-@use '../../styles/tokens/colors';
-
 :host {
   display: block;
   width: 100%;
@@ -10,26 +8,26 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1.5rem;
-  border: 2px dashed var(--color-border-strong);
-  border-radius: var(--border-radius-lg);
-  background-color: var(--color-surface-2);
+  border: 2px dashed var(--lc-field-line);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-field);
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
   text-align: center;
 
   &:hover {
-    border-color: var(--color-primary-500);
-    background-color: var(--color-surface-hover);
+    border-color: var(--lc-mark);
+    background-color: var(--lc-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &--drag-over {
-    border-color: var(--color-primary-500);
-    background-color: var(--color-surface-selected);
+    border-color: var(--lc-mark);
+    background-color: var(--lc-selected);
   }
 
   &--disabled {
@@ -59,19 +57,19 @@
 
   &__icon {
     --icon-size: 2rem;
-    color: var(--color-primary-500);
+    color: var(--lc-mark);
   }
 
   &__hint {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-ink-2);
   }
 
   &__accept {
     margin: 0;
-    font-size: 0.75rem;
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
   }
 
   // File list
@@ -89,15 +87,15 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    font-size: 0.8125rem;
+    background: var(--lc-field);
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-control);
+    font-size: var(--lc-text-sm);
   }
 
   &__file-icon {
     --icon-size: 1rem;
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
     flex-shrink: 0;
   }
 
@@ -107,13 +105,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
   }
 
   &__file-size {
     flex-shrink: 0;
-    color: var(--color-text-tertiary);
-    font-size: 0.75rem;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-font-size-xs);
   }
 
   &__file-remove {
@@ -126,34 +124,34 @@
     height: 1.25rem;
     border: none;
     border-radius: 50%;
-    background: var(--color-surface-hover);
+    background: var(--lc-hover);
     cursor: pointer;
     padding: 0;
     --icon-size: 0.75rem;
-    color: var(--color-text-secondary);
+    color: var(--lc-ink-2);
 
     // Hit area (WCAG 2.5.8, request 042 F-21): 44 × 44 px centred on the
     // 20 px circle, without paint; the row keeps its 42 px height.
     &::before {
       content: '';
       position: absolute;
-      inset: calc((1.25rem - var(--size-min-touch-height, 2.75rem)) / 2);
+      inset: calc((1.25rem - var(--lc-touch)) / 2);
     }
 
     &:hover {
-      background: rgba(157, 14, 14, 0.18);
-      color: var(--color-on-error-subtle);
+      background: var(--lc-tone-danger-soft);
+      color: var(--lc-tone-danger);
     }
 
     // Request 042 (F-21): it had no focus style.
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
   }
 }
 
-// ── 3.61 (request 085, life-os statement import) ────────────────────────────
+// ── Import rows (3.61) ─────────────────────────────────────────────────────────
 // Before the image field (whose rules may not dim) and the one forced-colours
 // block (the file's last, pinned); every rule matches a new class.
 
@@ -176,22 +174,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 0.25rem;
-  font-size: 0.75rem;
-  line-height: var(--line-height-normal, 1.5);
-  color: var(--color-text-secondary);
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   overflow-wrap: anywhere;
 }
 
 .file-upload__file-state--done {
-  color: var(--color-text-success);
+  color: var(--lc-tone-success);
 }
 
 .file-upload__file-state--failed {
-  color: var(--color-text-error);
+  color: var(--lc-tone-danger);
 }
 
 .file-upload__file-state--failed .file-upload__file-state-word {
-  font-weight: var(--font-weight-semibold, 600);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 .file-upload__file-state-icon {
@@ -208,28 +206,28 @@
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  margin-inline-end: calc(var(--size-min-touch-height, 2.75rem) - 1.25rem - 0.5rem);
+  margin-inline-end: calc(var(--lc-touch) - 1.25rem - 0.5rem);
   border: none;
   border-radius: 50%;
-  background: var(--color-surface-hover);
+  background: var(--lc-hover);
   cursor: pointer;
   padding: 0;
   --icon-size: 0.75rem;
-  color: var(--color-text-secondary);
+  color: var(--lc-ink-2);
 
   &::before {
     content: '';
     position: absolute;
-    inset: calc((1.25rem - var(--size-min-touch-height, 2.75rem)) / 2);
+    inset: calc((1.25rem - var(--lc-touch)) / 2);
   }
 
   &:hover:not(:disabled) {
-    background: var(--color-surface-selected);
-    color: var(--color-text-primary);
+    background: var(--lc-selected);
+    color: var(--lc-ink);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
@@ -243,8 +241,8 @@
 // The count line and the overall bar above the list.
 .file-upload__count {
   margin: 0.75rem 0 0.25rem;
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
 }
 
 .file-upload__overall {
@@ -269,9 +267,9 @@
   display: flex;
   align-items: flex-start;
   gap: 0.375rem;
-  font-size: 0.8125rem;
-  line-height: var(--line-height-normal, 1.5);
-  color: var(--color-text-error);
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-tone-danger);
   overflow-wrap: anywhere;
 }
 
@@ -293,27 +291,27 @@
   border: 0;
 }
 
-// ── picker (3.63, request 087, life-os ST-10) ───────────────────────────────
+// ── Picker (3.63) ──────────────────────────────────────────────────────────────
 // Nothing drawn but the hidden input: the host has no box, so it takes no
 // room and adds no flex or grid gap (a host class, so also before JavaScript).
 :host(.lc-file-upload--picker) {
   display: contents;
 }
 
-// ── single image (3.49, request 069, usm-x row 71, design §3B) ──────────────
+// ── Single image (3.49) ────────────────────────────────────────────────────────
 // A preview tile (160 × 96 by default) and the buttons beside it; they wrap
 // under the tile when both don't fit (360: 160 + 16 + 175.7 > 328). The lines
 // below reuse the drop zone's hint and accepted/max classes.
 .file-upload-image {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
+  gap: var(--lc-space-2);
 
   &__row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--spacing-4);
+    gap: var(--lc-space-4);
   }
 
   // A drop target, not a control. Its ground comes from the tile's own theme
@@ -326,10 +324,10 @@
     width: var(--lc-file-upload-image-width, 10rem);
     height: var(--lc-file-upload-image-height, 6rem);
     max-width: 100%;
-    padding: var(--spacing-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--lc-file-upload-image-radius, var(--border-radius-md));
-    background-color: var(--color-surface);
+    padding: var(--lc-space-2);
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-file-upload-image-radius, var(--lc-radius-control));
+    background-color: var(--lc-surface);
   }
 
   &__tile--empty {
@@ -338,16 +336,16 @@
 
   // The dark rail (#070e15 in both page themes).
   &__tile--dark {
-    background-color: var(--color-sidebar);
+    background-color: var(--lc-frame);
   }
 
   // Transparency checks, with an image only (the empty tile shows the surface).
   &__tile--checkered:not(.file-upload-image__tile--empty) {
-    background: repeating-conic-gradient(var(--color-neutral-300) 0 25%, var(--color-surface) 0 50%) 0 0 / 16px 16px;
+    background: repeating-conic-gradient(var(--lc-hairline) 0 25%, var(--lc-surface) 0 50%) 0 0 / 16px 16px;
   }
 
   &__tile--drag-over {
-    outline: 2px dashed var(--color-primary-500);
+    outline: 2px dashed var(--lc-focus);
     outline-offset: 2px;
   }
 
@@ -368,8 +366,8 @@
   }
 
   &__empty {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-3);
     text-align: center;
     pointer-events: none;
   }
@@ -378,22 +376,22 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-2);
+    gap: var(--lc-space-2);
   }
 
   // Always rendered (a live region that exists before its text); empty
   // when there is no rejection.
   &__error {
     margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-error);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-tone-danger);
   }
 
   // 3.50 (request 071, backlog 069-n1): without a rejection the empty live
   // region takes back the column gap above it, so the field ends at its last
   // line; the region stays in the DOM.
   &__error:empty {
-    margin-block-start: calc(-1 * var(--spacing-2));
+    margin-block-start: calc(-1 * var(--lc-space-2));
   }
 }
 

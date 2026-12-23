@@ -1,0 +1,105 @@
+/**
+ * Level 1 of the tokens: the base values. The profile (`--lc-brand`, `--lc-radius`)
+ * is what a project sets; the scales are steps that no theme and no density changes.
+ */
+
+@mixin profile {
+  --lc-brand: #1a6a79;
+  --lc-radius: 12px;
+}
+
+@mixin scales {
+  // Fonts: the system's own
+  --lc-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+  --lc-font-mono: 'SF Mono', Monaco, Inconsolata, 'Fira Mono', 'Droid Sans Mono', 'Source Code Pro', monospace;
+
+  --lc-font-size-3xs: 0.625rem; // 10px, only for the ticks and tooltips of charts, which calculate with it
+  --lc-font-size-2xs: 0.6875rem; // 11px, for ticks, counts and captions in tight places
+  --lc-font-size-xs: 0.75rem; // 12px
+  --lc-font-size-sm: 0.875rem; // 14px
+  --lc-font-size-base: 1rem; // 16px
+  --lc-font-size-lg: 1.125rem; // 18px
+  --lc-font-size-xl: 1.25rem; // 20px
+  --lc-font-size-2xl: 1.5rem; // 24px
+  --lc-font-size-3xl: 1.875rem; // 30px
+  --lc-font-size-4xl: 2.25rem; // 36px
+  --lc-font-size-5xl: 3rem; // 48px
+  --lc-font-size-6xl: 3.75rem; // 60px
+  --lc-font-size-7xl: 4.5rem; // 72px
+
+  --lc-font-weight-normal: 400;
+  --lc-font-weight-medium: 500;
+  --lc-font-weight-semibold: 600;
+  --lc-font-weight-bold: 700;
+
+  --lc-line-height-tight: 1.25;
+  --lc-line-height-normal: 1.5;
+  --lc-line-height-relaxed: 1.75;
+
+  // The large titles of a website and a sign-in page. A page title in an app is
+  // `--lc-title`, which follows the density.
+  --lc-display: 2.5rem; // 40px, 52 / 56 / 60 / 72px from 1024 / 1280 / 1440 / 1920px
+  --lc-display-line-height: 1.05;
+  --lc-display-letter-spacing: -0.035em;
+  --lc-title-line-height: 1.15;
+  --lc-title-letter-spacing: -0.02em;
+  --lc-auth-title: 1.875rem; // 30px, 34px from 1024px
+  --lc-auth-title-line-height: 1.12;
+  --lc-auth-title-letter-spacing: -0.03em;
+  --lc-overline: 0.8125rem; // 13px
+  --lc-overline-line-height: 1.3;
+  --lc-overline-letter-spacing: 0.06em;
+
+  // Space
+  --lc-space-0: 0;
+  --lc-space-0-5: 0.125rem; // 2px
+  --lc-space-1: 0.25rem; // 4px
+  --lc-space-1-5: 0.375rem; // 6px
+  --lc-space-2: 0.5rem; // 8px
+  --lc-space-2-5: 0.625rem; // 10px
+  --lc-space-3: 0.75rem; // 12px
+  --lc-space-3-5: 0.875rem; // 14px
+  --lc-space-4: 1rem; // 16px
+  --lc-space-5: 1.25rem; // 20px
+  --lc-space-6: 1.5rem; // 24px
+  --lc-space-7: 1.75rem; // 28px
+  --lc-space-8: 2rem; // 32px
+  --lc-space-9: 2.25rem; // 36px
+  --lc-space-10: 2.5rem; // 40px
+  --lc-space-11: 2.75rem; // 44px
+  --lc-space-12: 3rem; // 48px
+  --lc-space-14: 3.5rem; // 56px
+  --lc-space-16: 4rem; // 64px
+
+  // The widest content of a page
+  --lc-content-max-width: 1536px;
+
+  // The smallest target to touch
+  --lc-touch: 2.75rem; // 44px
+
+  // Motion
+  --lc-duration: 150ms;
+  --lc-ease: ease-in-out;
+  --lc-ease-in: ease-in;
+  --lc-ease-out: ease-out;
+}
+
+// The display sizes grow with the window.
+@mixin display-1024 {
+  --lc-display: 3.25rem; // 52px
+  --lc-display-line-height: 1.02;
+  --lc-display-letter-spacing: -0.04em;
+  --lc-auth-title: 2.125rem; // 34px
+}
+
+@mixin display-1280 {
+  --lc-display: 3.5rem; // 56px
+}
+
+@mixin display-1440 {
+  --lc-display: 3.75rem; // 60px
+}
+
+@mixin display-1920 {
+  --lc-display: 4.5rem; // 72px
+}

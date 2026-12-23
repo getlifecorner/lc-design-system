@@ -3,7 +3,6 @@ import { fn, expect, userEvent, within } from 'storybook/test';
 import { ButtonComponent } from './button.component';
 import { ButtonLinkComponent } from './button-link.component';
 import { IconComponent } from '../icon/icon.component';
-import { HeroComponent } from '../hero/hero.component';
 import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
 import { MenuComponent } from '../menu/menu.component';
 import { CheckboxComponent } from '../checkbox/checkbox.component';
@@ -15,24 +14,7 @@ const meta: Meta<ButtonComponent> = {
   parameters: {
     docs: {
       description: {
-        component: `
-The Button component is the primary interactive element for triggering actions.
-It supports multiple variants, sizes, states, and slots for icons.
-
-**Key Features:**
-- 11 visual variants for different contexts, including \`inverse\` for the dark \`lc-hero\` bands (since 3.13), the quieter \`inverse-outline\` beside it (since 3.36) and the text link \`inverse-ghost\` (since 3.56)
-- A shorter visible label below 768 px, \`shortLabel\` (since 3.56; the accessible name stays the full label)
-- 4 sizes (xs, sm, md, lg)
-- Loading state with spinner; since 3.17 a loading button keeps focus (\`aria-disabled\`, clicks ignored)
-- Icon slots (before/after)
-- Full-width option
-- Accessible with ARIA attributes
-- Labels wrap onto centred lines when there is no room (since 3.3; WCAG 1.4.4 and 1.4.10), as on \`a[lcButton]\`
-- Only colours and the shadow animate (150 ms); padding, font size and size change at once, so a button never grows on load
-
-**Navigation?** Use a link, not a button: \`<a lcButton href="…">\` gives an anchor the
-same variants and sizes and works without JavaScript (see **Components / Button Link**).
-        `,
+        component: "The Button component is the primary interactive element for triggering actions.\n\nIt supports multiple variants, sizes, states, and slots for icons.\n\n**Key Features:**\n- 5 forms (primary, secondary, outline, ghost, link) and 5 tones (tone: neutral, primary, success, warning, danger, info, pending); on a coloured band (lc-band) the forms turn white by themselves\n- A shorter visible label below 768 px, shortLabel (the accessible name stays the full label)\n- 4 sizes (xs, sm, md, lg)\n- Loading state with spinner; a loading button keeps focus (aria-disabled, clicks ignored)\n- Icon slots (before/after)\n- Full-width option\n- Accessible with ARIA attributes\n- Labels wrap onto centred lines when there is no room (WCAG 1.4.4 and 1.4.10), as on a[lcButton]\n- Only colours and the shadow animate (150 ms); padding, font size and size change at once, so a button never grows on load\n\n**Navigation?** Use a link, not a button: <a lcButton href='…'> gives an anchor the\nsame variants and sizes and works without JavaScript (see **Components / Button Link**).",
       },
     },
   },
@@ -44,17 +26,17 @@ same variants and sizes and works without JavaScript (see **Components / Button 
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'link', 'danger', 'warning', 'info', 'inverse', 'inverse-outline', 'inverse-ghost'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Visual style variant. `inverse` (since 3.13): a white pill with dark ink and a white focus ring for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands; the same in both themes. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets its ink. `inverse-outline` (since 3.36): the quieter action beside it on the same bands, white text and border on a dark translucent fill. `inverse-ghost` (since 3.56): the text link on the same bands and on a dark header, white text and icons without fill or border; hover and active add a 24 % / 36 % #111827 tint and an underline',
+        'Form of the button: `primary` filled in the brand colour, `secondary` filled in grey, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
       description:
-        "Since 3.15: the colour of `variant=\"outline\"`. `'neutral'`: as before. `'primary'`: border `--color-primary-600`, text `--color-primary-700` (≥ 7.86:1 text, ≥ 5.34:1 border in both themes), hover `--color-surface-selected`, pressed `--color-primary-200`. Ignored on the other variants",
-      table: { defaultValue: { summary: "'neutral'" } },
+        'Meaning of the button on every form (`tone`). Absent: the form’s own look, which is neutral. `primary` on an outline button: border and text in the brand mark, hover in the selected tint, pressed in the hairline.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     size: {
       control: 'select',
@@ -124,11 +106,17 @@ same variants and sizes and works without JavaScript (see **Components / Button 
       description: 'HTML button type attribute',
       table: { defaultValue: { summary: 'button' } },
     },
+    form: {
+      control: 'text',
+      description:
+        'The `form` attribute of the inner `<button>`: a `submit` or `reset` button outside its `<form>`, e.g. in a dialog footer, acts on the form with this id',
+      table: { defaultValue: { summary: "''" } },
+    },
     shape: {
       control: 'inline-radio',
       options: ['pill', 'row'],
       description:
-        'Since 3.44: `row` makes the button the body of a row: full width, start-aligned, inherited font and ink, no fill, border or hover fill, radius `--border-radius-sm`, inset focus ring. Overrides `size` padding/font, `inline`, `flush`, `iconOnly`, `fullWidth`. Hooks `--lc-button-row-padding` (default `var(--spacing-2) var(--spacing-3)`) and `--lc-button-row-min-height` (default `44px`)',
+        '`row` makes the button the body of a row: full width, start-aligned, inherited font and ink, no fill, border or hover fill, radius `--lc-radius-badge`, inset focus ring. Overrides `size` padding/font, `inline`, `flush`, `iconOnly`, `fullWidth`. Hooks `--lc-button-row-padding` (default `var(--lc-space-2) var(--lc-space-3)`) and `--lc-button-row-min-height` (default `44px`)',
       table: { defaultValue: { summary: 'pill' } },
     },
     accessKey: {
@@ -144,14 +132,14 @@ same variants and sizes and works without JavaScript (see **Components / Button 
     shortLabel: {
       control: 'text',
       description:
-        'Since 3.56: a shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Frühzugang" for "Frühzugang anfragen". The accessible name stays the full label (or `ariaLabel`) at every width: the short text is `aria-hidden`, the full label visually hidden but read. For an abbreviation ("EN") set an `ariaLabel` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
+        'A shorter visible label below a 768 px viewport (CSS only, right in prerendered HTML), e.g. "Anlegen" for "Projekt anlegen". The accessible name stays the full label (or `ariaLabel`) at every width: the short text is `aria-hidden`, the full label visually hidden but read. For an abbreviation ("EN") set an `ariaLabel` with both, e.g. "Open this page in English, EN" (not in parentheses). Ignored with `iconOnly`; blank = none',
       table: { defaultValue: { summary: "''" } },
     },
     hitArea: {
       control: 'inline-radio',
       options: ['visual', 'touch'],
       description:
-        "Since 3.64: the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the button, without changing its look or the layout (sm 35.5 px gains 4.25 px above and below, md 42 px 1 px, an icon-only sm 7 px on every side). From 1024 px, and where the button is 44 px or more, the area is the button. Buttons closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every button of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `shape=\"row\"`, `inline` and on a flush link",
+        "Since 3.64: the hit area below 1024 px viewport width. `'touch'` extends the area that takes taps and clicks to at least 44 × 44 px, centred on the button, without changing its look or the layout. From 1024 px, and where the button is 44 px or more, the area is the button. Buttons closer than 44 px share the overlap `44 − (size + gap)` and the later one takes it: give every button of a row the same value. An ancestor with `overflow: hidden` clips the extension. Ignored with `shape=\"row\"`, `inline` and on a flush link",
       table: { type: { summary: "'visual' | 'touch'" }, defaultValue: { summary: "'visual'" } },
     },
     clicked: { action: 'clicked', description: 'Emitted when the button is clicked' },
@@ -262,18 +250,18 @@ export const InlineWithoutUnderline: Story = {
       <table style="--lc-btn-inline-text-decoration: none; border-collapse: collapse; font-size: 14px; min-width: 280px;">
         <thead>
           <tr>
-            <th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-weight: 600;">Liste</th>
-            <th style="text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-weight: 600;">Offen</th>
+            <th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); color: var(--lc-ink-2); font-weight: 600;">Liste</th>
+            <th style="text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); color: var(--lc-ink-2); font-weight: 600;">Offen</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="padding: 8px 12px; border-bottom: 1px solid var(--color-border); color: var(--color-text-primary);">Einkauf</td>
-            <td style="padding: 8px 12px; border-bottom: 1px solid var(--color-border); text-align: right;"><lc-button variant="link" [inline]="true" ariaLabel="12 offene Einträge in Einkauf">12</lc-button></td>
+            <td style="padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); color: var(--lc-ink);">Einkauf</td>
+            <td style="padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); text-align: right;"><lc-button variant="link" [inline]="true" ariaLabel="12 offene Einträge in Einkauf">12</lc-button></td>
           </tr>
           <tr>
-            <td style="padding: 8px 12px; border-bottom: 1px solid var(--color-border); color: var(--color-text-primary);">Baustellenaufgaben</td>
-            <td style="padding: 8px 12px; border-bottom: 1px solid var(--color-border); text-align: right;"><lc-button variant="link" [inline]="true" ariaLabel="3 offene Einträge in Baustellenaufgaben">3</lc-button></td>
+            <td style="padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); color: var(--lc-ink);">Baustellenaufgaben</td>
+            <td style="padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); text-align: right;"><lc-button variant="link" [inline]="true" ariaLabel="3 offene Einträge in Baustellenaufgaben">3</lc-button></td>
           </tr>
         </tbody>
       </table>`,
@@ -309,7 +297,7 @@ export const FlushLink: Story = {
     props: args,
     template: `
       <div lang="de" style="width: 312px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-        <p style="margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--color-text-primary);">Wir haben dir einen Code geschickt.</p>
+        <p style="margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">Wir haben dir einen Code geschickt.</p>
         <lc-button [variant]="variant" [size]="size" [flush]="flush" (clicked)="clicked($event)">Code erneut senden</lc-button>
         <lc-button [variant]="variant" [size]="size" [flush]="flush" [disabled]="true" disabledReason="Erst in 30 Sekunden wieder möglich">Code erneut senden</lc-button>
         <lc-button [variant]="variant" [size]="size" [flush]="flush" [loading]="true">Code wird gesendet</lc-button>
@@ -323,145 +311,66 @@ export const FlushLink: Story = {
 };
 
 export const Danger: Story = {
-  args: { variant: 'danger', size: 'md' },
+  args: { variant: 'primary', tone: 'danger', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Delete Account</lc-button>`,
+    template: `<lc-button [variant]="variant" [tone]="tone" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Delete Account</lc-button>`,
   }),
 };
 
 export const Warning: Story = {
-  args: { variant: 'warning', size: 'md' },
+  args: { variant: 'primary', tone: 'warning', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Reset Settings</lc-button>`,
+    template: `<lc-button [variant]="variant" [tone]="tone" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Reset Settings</lc-button>`,
   }),
 };
 
 export const InfoButton: Story = {
   name: 'Info',
-  args: { variant: 'info', size: 'md' },
+  args: { variant: 'primary', tone: 'info', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Show Details</lc-button>`,
+    template: `<lc-button [variant]="variant" [tone]="tone" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Show Details</lc-button>`,
   }),
 };
 
-export const Inverse: Story = {
-  name: 'Inverse',
+/**
+ * On a coloured ground the forms take the white look by themselves: the ground carries the
+ * class `lc-band` (or the app frame), and the buttons inside need no variant of their own.
+ */
+export const OnColouredBand: Story = {
+  name: 'On a coloured band',
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.13: `variant="inverse"` is a white pill with dark ink (`#0d353d`) and a white focus ring, for dark, coloured or image backgrounds that don\'t follow the theme, such as the default `lc-hero` bands. It looks the same in both themes. On every band the label reads 13.17:1 on the pill, the pill and the two-tone ring at least 4.58:1. It also passes on the neutral, info, accent-purple and accent-violet bands; not on light backgrounds. Use `lg` (48.5 px) for the 44 px target. CSS hook `--lc-button-inverse-fg` (default `#0d353d`) sets the ink. In forced colours the border becomes `ButtonText`.',
+          'A brand band or any ground with the class `lc-band`: `primary`, `outline` and `ghost` turn white, and a card inside the band returns to the page theme. No inverse variant exists. Use `size="lg"` for the 44 px target on a phone.',
       },
     },
   },
-  args: { variant: 'inverse', size: 'lg' },
+  args: { size: 'lg' },
   render: (args) => ({
     props: args,
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
     template: `
-      <lc-hero title="Planned, built, cared for" color="primary" size="sm">
-        <p style="margin: 0;">The inverse button on the teal band.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Request early access</lc-button>
-          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)">
-            <lc-icon slot="icon-before" name="plus" size="sm" [decorative]="true"></lc-icon>
-            Frühzugang anfragen
-          </lc-button>
-          <lc-button [variant]="variant" [size]="size" [loading]="true">Sending…</lc-button>
-          <lc-button [variant]="variant" [size]="size" [disabled]="true">Not available</lc-button>
-          <lc-button [variant]="variant" [size]="size" [iconOnly]="true" ariaLabel="Add" (clicked)="clicked($event)">
-            <lc-icon name="plus" size="sm" [decorative]="true"></lc-icon>
-          </lc-button>
-        </div>
-      </lc-hero>`,
-  }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Request early access' });
-    await expect(button.classList.contains('btn-inverse')).toBe(true);
-    await expect(canvas.getByRole('button', { name: 'Add' }).classList.contains('btn-icon-only')).toBe(true);
-  },
-};
-
-/** Since 3.36: the quieter action beside `inverse` on a dark band. */
-export const InverseOutline: Story = {
-  name: 'Inverse Outline',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.36: `variant="inverse-outline"`, the quieter action beside an `inverse` button on the `lc-hero` bands (see *Layout / Hero / Stage Actions*). White text and a white 1 px border on a 50 % `#111827` scrim, with a 1 px `#111827` line outside the border, so the boundary holds on every band: text at least 9.30:1, border and two-tone ring at least 4.58:1 on all nine bands. Hover darkens the scrim to 62 %, active to 74 %; the focus ring is white over a 2 px dark band, as on `inverse` since 3.36. Same sizes, height, icon slots, `loading` and `disabled` as `inverse`; the same in both themes. In forced colours the border becomes `ButtonText`.',
-      },
-    },
-  },
-  args: { variant: 'inverse-outline', size: 'lg' },
-  render: (args) => ({
-    props: args,
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
-    template: `
-      <lc-hero title="Monatsstand Oktober 2026" color="primary" size="sm">
-        <p style="margin: 0;">The inverse outline button on the teal band.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Provenance</lc-button>
-          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)">
-            <lc-icon slot="icon-before" name="info-circle" size="sm" [decorative]="true"></lc-icon>
-            Herkunft
-          </lc-button>
-          <lc-button [variant]="variant" [size]="size" [loading]="true">Loading…</lc-button>
-          <lc-button [variant]="variant" [size]="size" [disabled]="true">Not available</lc-button>
-          <lc-button [variant]="variant" [size]="size" [iconOnly]="true" ariaLabel="Add" (clicked)="clicked($event)">
-            <lc-icon name="plus" size="sm" [decorative]="true"></lc-icon>
-          </lc-button>
-        </div>
-      </lc-hero>`,
-  }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Provenance' }).classList.contains('btn-inverse-outline')).toBe(true);
-    await expect(canvas.getByRole('button', { name: 'Add' }).classList.contains('btn-icon-only')).toBe(true);
-  },
-};
-
-/** Since 3.56: the text link on a dark band. */
-export const InverseGhost: Story = {
-  name: 'Inverse Ghost',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.56: `variant="inverse-ghost"`, the text link beside an `inverse` button on the `lc-hero` bands and on a dark header (`theme="dark"`). White label and icons, no fill and no border at rest; hover adds a 24 % and active a 36 % `#111827` tint plus an underline, so the state shows by more than colour. White text reads at least 4.58:1 at rest, 6.41 on hover and 7.62 when pressed on all nine bands (accent-purple is the lowest); the focus ring is the inverse one, white over a 2 px dark band (two-tone at least 4.58:1). The same `.btn` box as `inverse`: `lg` is 48.5 px high. The same in both themes; in forced colours the text takes the system colour and the ring `Highlight`. Not for light bands. At 200 % text on a phone the hero lets a long label break inside a word instead of cutting it (since 3.56).',
-      },
-    },
-  },
-  args: { variant: 'inverse-ghost', size: 'lg' },
-  render: (args) => ({
-    props: args,
-    moduleMetadata: { imports: [HeroComponent, IconComponent] },
-    template: `
-      <lc-hero title="Mehr Grün fürs Dach." color="primary" size="sm" lang="de">
-        <p style="margin: 0;">The text link beside the inverse button on the teal band.</p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;">
-          <lc-button variant="inverse" size="lg">Frühzugang anfragen</lc-button>
-          <lc-button [variant]="variant" [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">
-            So funktioniert's
+      <div class="lc-band" style="padding: 24px; border-radius: 20px;">
+        <p style="margin: 0 0 16px; color: var(--lc-ink);">Planned, built, cared for. The buttons on the band.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <lc-button [size]="size" (clicked)="clicked($event)" (focused)="focused($event)" (blurred)="blurred($event)">Request early access</lc-button>
+          <lc-button variant="outline" [size]="size" (clicked)="clicked($event)">Provenance</lc-button>
+          <lc-button variant="ghost" [size]="size" (clicked)="clicked($event)">
+            How it works
             <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true"></lc-icon>
           </lc-button>
+          <lc-button [size]="size" [loading]="true">Sending…</lc-button>
+          <lc-button [size]="size" [disabled]="true">Not available</lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px;">
-          <lc-button [variant]="variant" size="sm">Klein</lc-button>
-          <lc-button [variant]="variant" size="md">Mittel</lc-button>
-          <lc-button [variant]="variant" size="lg">Groß</lc-button>
-          <lc-button [variant]="variant" [size]="size" [loading]="true">Lädt…</lc-button>
-          <lc-button [variant]="variant" [size]="size" [disabled]="true">Nicht verfügbar</lc-button>
-        </div>
-      </lc-hero>`,
+      </div>`,
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: "So funktioniert's" }).classList.contains('btn-inverse-ghost')).toBe(true);
+    await expect(canvas.getByRole('button', { name: 'Request early access' }).classList.contains('btn-primary')).toBe(true);
+    await expect(canvas.getByRole('button', { name: 'Provenance' }).classList.contains('btn-outline')).toBe(true);
   },
 };
 
@@ -472,18 +381,18 @@ export const ShortLabel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `shortLabel` shows a shorter text below a 768 px viewport, CSS only, so it is right in prerendered HTML before JavaScript. The accessible name stays the full label at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but still read (once). "Frühzugang" is a word of "Frühzugang anfragen"; for the abbreviation "EN" the button gets an `ariaLabel` that contains both, "Open this page in English, EN" (WCAG 2.5.3; not in parentheses, which axe drops). Below: with an icon after it, loading, full width, and `iconOnly`, which ignores it. Resize the canvas across 768 px to see the switch.',
+          '`shortLabel` shows a shorter text below a 768 px viewport, CSS only, so it is right in prerendered HTML before JavaScript. The accessible name stays the full label at every width: the short text is `aria-hidden`, and below 768 px the full label is visually hidden but still read (once). "Anlegen" is a word of "Projekt anlegen"; for the abbreviation "EN" the button gets an `ariaLabel` that contains both, "Open this page in English, EN" (WCAG 2.5.3; not in parentheses, which axe drops). Below: with an icon after it, loading, full width, and `iconOnly`, which ignores it. Resize the canvas across 768 px to see the switch.',
       },
     },
   },
-  args: { variant: 'primary', size: 'lg', shortLabel: 'Frühzugang' },
+  args: { variant: 'primary', size: 'lg', shortLabel: 'Anlegen' },
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [IconComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-          <lc-button [variant]="variant" [size]="size" [shortLabel]="shortLabel" (clicked)="clicked($event)">Frühzugang anfragen</lc-button>
+          <lc-button [variant]="variant" [size]="size" [shortLabel]="shortLabel" (clicked)="clicked($event)">Projekt anlegen</lc-button>
           <lc-button variant="primary" size="lg" shortLabel="Join early" lang="en">Request early access</lc-button>
           <lc-button variant="ghost" size="lg" shortLabel="EN" ariaLabel="Open this page in English, EN" lang="en">English</lc-button>
           <lc-button variant="ghost" size="lg" shortLabel="DE" ariaLabel="Diese Seite auf Deutsch öffnen, DE">Deutsch</lc-button>
@@ -499,14 +408,14 @@ export const ShortLabel: Story = {
           </lc-button>
         </div>
         <div style="width: 100%; max-width: 320px;">
-          <lc-button variant="secondary" size="lg" shortLabel="Frühzugang" [fullWidth]="true">Frühzugang anfragen</lc-button>
+          <lc-button variant="secondary" size="lg" shortLabel="Anlegen" [fullWidth]="true">Projekt anlegen</lc-button>
         </div>
       </div>`,
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const cta = canvas.getAllByRole('button', { name: 'Frühzugang anfragen' })[0];
-    await expect(cta.querySelector('.btn__label-short')?.textContent).toBe('Frühzugang');
+    const cta = canvas.getAllByRole('button', { name: 'Projekt anlegen' })[0];
+    await expect(cta.querySelector('.btn__label-short')?.textContent).toBe('Anlegen');
     await expect(canvas.getByRole('button', { name: 'Open this page in English, EN' }).querySelector('.btn__label-short')?.getAttribute('aria-hidden')).toBe('true');
     await expect(canvas.getByRole('button', { name: 'Hinzufügen' }).querySelector('.btn__label-short')).toBeNull();
   },
@@ -564,9 +473,9 @@ export const LoadingKeepsFocus: Story = {
     props: args,
     moduleMetadata: { imports: [ProgressBarComponent] },
     template: `
-      <section lang="de" aria-labelledby="catalogue-heading" style="max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); background: var(--color-surface);">
-        <h3 id="catalogue-heading" style="margin: 0; font-size: var(--typography-font-size-lg); color: var(--color-text-primary);">Katalog</h3>
-        <p role="status" style="margin: 0; color: var(--color-text-secondary);">{{ loading ? 'Katalog wird geladen …' : 'Zuletzt geladen: heute, 09:12' }}</p>
+      <section lang="de" aria-labelledby="catalogue-heading" style="max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); background: var(--lc-surface);">
+        <h3 id="catalogue-heading" style="margin: 0; font-size: var(--lc-font-size-lg); color: var(--lc-ink);">Katalog</h3>
+        <p role="status" style="margin: 0; color: var(--lc-ink-2);">{{ loading ? 'Katalog wird geladen …' : 'Zuletzt geladen: heute, 09:12' }}</p>
         @if (loading) {
           <lc-progress-bar [indeterminate]="true" size="sm" ariaLabel="Katalog wird geladen" />
         }
@@ -637,7 +546,7 @@ export const DisabledWithVisibleReason: Story = {
           <lc-button variant="outline">Abbrechen</lc-button>
           <lc-button [variant]="variant" [disabled]="disabled" [ariaDescribedBy]="ariaDescribedBy" disabledReason="Wählen Sie zuerst eine Datei." (clicked)="clicked($event)">Hochladen</lc-button>
         </div>
-        <p id="upload-reason" style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); text-align: end;">Wählen Sie zuerst eine Datei.</p>
+        <p id="upload-reason" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); text-align: end;">Wählen Sie zuerst eine Datei.</p>
       </div>
     `,
   }),
@@ -672,7 +581,7 @@ export const LoadingWithDescription: Story = {
           <lc-button variant="outline">Abbrechen</lc-button>
           <lc-button [variant]="variant" [loading]="loading" [ariaDescribedBy]="ariaDescribedBy" (clicked)="clicked($event)">Hochladen</lc-button>
         </div>
-        <p id="upload-status" role="status" style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); text-align: end;">Die Datei wird hochgeladen …</p>
+        <p id="upload-status" role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); text-align: end;">Die Datei wird hochgeladen …</p>
       </div>
     `,
   }),
@@ -815,38 +724,38 @@ export const AllVariants: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Active</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--lc-ink-2);">Active</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" (clicked)="clicked($event)">Primary</lc-button>
             <lc-button variant="secondary" (clicked)="clicked($event)">Secondary</lc-button>
             <lc-button variant="outline" (clicked)="clicked($event)">Outline</lc-button>
             <lc-button variant="ghost" (clicked)="clicked($event)">Ghost</lc-button>
             <lc-button variant="link" (clicked)="clicked($event)">Link</lc-button>
-            <lc-button variant="danger" (clicked)="clicked($event)">Danger</lc-button>
-            <lc-button variant="warning" (clicked)="clicked($event)">Warning</lc-button>
-            <lc-button variant="info" (clicked)="clicked($event)">Info</lc-button>
+            <lc-button tone="danger" (clicked)="clicked($event)">Danger</lc-button>
+            <lc-button tone="warning" (clicked)="clicked($event)">Warning</lc-button>
+            <lc-button tone="info" (clicked)="clicked($event)">Info</lc-button>
           </div>
         </div>
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Disabled</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--lc-ink-2);">Disabled</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" [disabled]="true">Primary</lc-button>
             <lc-button variant="secondary" [disabled]="true">Secondary</lc-button>
             <lc-button variant="outline" [disabled]="true">Outline</lc-button>
             <lc-button variant="ghost" [disabled]="true">Ghost</lc-button>
             <lc-button variant="link" [disabled]="true">Link</lc-button>
-            <lc-button variant="danger" [disabled]="true">Danger</lc-button>
-            <lc-button variant="warning" [disabled]="true">Warning</lc-button>
-            <lc-button variant="info" [disabled]="true">Info</lc-button>
+            <lc-button tone="danger" [disabled]="true">Danger</lc-button>
+            <lc-button tone="warning" [disabled]="true">Warning</lc-button>
+            <lc-button tone="info" [disabled]="true">Info</lc-button>
           </div>
         </div>
         <div>
-          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--color-text-secondary);">Loading</p>
+          <p style="margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--lc-ink-2);">Loading</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <lc-button variant="primary" [loading]="true">Primary</lc-button>
             <lc-button variant="secondary" [loading]="true">Secondary</lc-button>
             <lc-button variant="outline" [loading]="true">Outline</lc-button>
-            <lc-button variant="danger" [loading]="true">Danger</lc-button>
+            <lc-button tone="danger" [loading]="true">Danger</lc-button>
           </div>
         </div>
       </div>`,
@@ -863,7 +772,7 @@ export const ButtonGroup: Story = {
     props: args,
     moduleMetadata: { imports: [IconComponent] },
     template: `
-      <div style="display: flex; gap: 8px; justify-content: flex-end; padding: 16px; border-top: 1px solid var(--color-border);">
+      <div style="display: flex; gap: 8px; justify-content: flex-end; padding: 16px; border-top: 1px solid var(--lc-hairline);">
         <lc-button variant="ghost" (clicked)="clicked($event)">Cancel</lc-button>
         <lc-button variant="outline" (clicked)="clicked($event)">Save Draft</lc-button>
         <lc-button variant="primary" (clicked)="clicked($event)">
@@ -882,10 +791,10 @@ export const DestructiveAction: Story = {
     props: args,
     moduleMetadata: { imports: [IconComponent] },
     template: `
-      <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-error-subtle);">
-        <p style="margin: 0 0 12px; font-weight: 600; color: var(--color-on-error-subtle);">Danger Zone</p>
-        <p style="margin: 0 0 12px; font-size: 14px; color: var(--color-on-error-subtle);">Once you delete your account, there is no going back.</p>
-        <lc-button variant="danger" (clicked)="clicked($event)">
+      <div style="padding: 16px; border: 1px solid var(--lc-hairline); border-radius: 8px; background: var(--lc-tone-danger-soft);">
+        <p style="margin: 0 0 12px; font-weight: 600; color: var(--lc-tone-danger);">Danger Zone</p>
+        <p style="margin: 0 0 12px; font-size: 14px; color: var(--lc-tone-danger);">Once you delete your account, there is no going back.</p>
+        <lc-button tone="danger" (clicked)="clicked($event)">
           <lc-icon slot="icon-before" name="trash" size="sm" [decorative]="true"></lc-icon>
           Delete Account
         </lc-button>
@@ -894,19 +803,15 @@ export const DestructiveAction: Story = {
 };
 
 /**
- * A scoped accent: the scale steps re-pointed to
- * the violet accent, then the four derived tokens re-declared (they resolve
- * where they are declared, so a subtree must re-declare them).
+ * A scoped accent: the roles that the outline uses are re-declared on the
+ * subtree, because the roles are declared on `:root` and a subtree that only
+ * sets `--lc-brand` would not change them.
  */
 const STORY_ACCENT = [
-  '--color-primary-300: color-mix(in srgb, var(--color-accent-violet) 45%, white)',
-  '--color-primary-400: color-mix(in srgb, var(--color-accent-violet) 65%, white)',
-  '--color-primary-500: color-mix(in srgb, var(--color-accent-violet) 85%, white)',
-  '--color-primary-600: color-mix(in srgb, var(--color-accent-violet) 100%, white)',
-  '--color-primary-wash: color-mix(in srgb, var(--color-primary-400) 6%, transparent)',
-  '--color-brand-tile-subtle: color-mix(in srgb, var(--color-primary-500) 14%, transparent)',
-  '--gradient-brand-tile: linear-gradient(135deg, var(--color-primary-400), var(--color-primary-600))',
-  '--shadow-brand-glow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 18%, transparent)',
+  '--lc-mark: light-dark(oklch(from var(--lc-area-3) min(l, 0.48) c h), oklch(from var(--lc-area-3) 0.835 calc(c * 0.7) h))',
+  '--lc-mark-hover: light-dark(oklch(from var(--lc-area-3) calc(min(l, 0.48) - 0.08) c h), oklch(from var(--lc-area-3) 0.88 calc(c * 0.6) h))',
+  '--lc-selected: color-mix(in srgb, var(--lc-mark) 14%, transparent)',
+  '--lc-button-outline-bg: color-mix(in srgb, var(--lc-mark) 6%, transparent)',
 ].join('; ');
 
 /** Since 3.44: the outline ground follows a scoped accent. */
@@ -917,7 +822,7 @@ export const OutlineInAScopedAccent: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: the outline ground is `var(--lc-button-outline-bg, var(--color-primary-wash))`, and the wash is 6 % of the light primary step (rgba(132, 199, 212, .06) in both themes, as the old literal). Row 1: default, `tone="neutral"` and `tone="primary"`. Row 2: the same inside a scoped accent (a wrapper that re-points `--color-primary-300…600` to the violet accent and re-declares the four derived tokens, as an area with its own accent does): the ground and the hover fill turn violet. Row 3: `--lc-button-outline-bg` set on a wrapper.',
+          'The outline ground is `var(--lc-button-outline-bg, transparent)`, and the wash is 6 % of the `--lc-mark` role. Row 1: default (no `tone`) and `tone="primary"`. Row 2: the same inside a scoped accent (a wrapper that re-points `--lc-mark…600` to the violet accent and re-declares the four derived tokens, as an area with its own accent does): the ground and the hover fill turn violet. Row 3: `--lc-button-outline-bg` set on a wrapper.',
       },
     },
   },
@@ -933,7 +838,7 @@ export const OutlineInAScopedAccent: Story = {
           <lc-button variant="outline">Speichern</lc-button>
           <lc-button variant="outline" tone="primary">Speichern</lc-button>
         </div>
-        <div style="--lc-button-outline-bg: var(--color-surface-selected); display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+        <div style="--lc-button-outline-bg: var(--lc-selected); display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
           <lc-button variant="outline">Speichern</lc-button>
           <lc-button variant="outline" tone="primary">Speichern</lc-button>
         </div>
@@ -955,7 +860,7 @@ export const RowShape: Story = {
   },
   render: () => ({
     template: `
-      <ul lang="de" style="list-style: none; margin: 0; padding: 4px; max-width: 360px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); overflow: hidden; color: var(--color-text-primary); font-size: var(--font-size-sm); display: flex; flex-direction: column; gap: 2px;">
+      <ul lang="de" style="list-style: none; margin: 0; padding: 4px; max-width: 360px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); overflow: hidden; color: var(--lc-ink); font-size: var(--lc-font-size-sm); display: flex; flex-direction: column; gap: 2px;">
         <li><lc-button shape="row" variant="ghost">Kostenstellen</lc-button></li>
         <li><lc-button shape="row" variant="outline" class="story-row-focus">Leistungsverrechnung zwischen Kostenstellen</lc-button></li>
         <li><lc-button shape="row" [disabled]="true">Berichte</lc-button></li>
@@ -997,7 +902,7 @@ export const OutlinePrimaryTone: Story = {
     docs: {
       description: {
         story:
-          'Row 1: `variant="outline"` with the default `tone="neutral"`. Row 2: the same with the control\'s `tone` (`primary`: border `--color-primary-600`, text `--color-primary-700`; hover `--color-surface-selected`, pressed `--color-primary-200`). Each row: sm, md, lg, lg with an icon, disabled, loading. Row 3: `tone` on `variant="primary"` is ignored. The geometry, focus ring and spinner are unchanged.',
+          'Row 1: `variant="outline"` with no `tone` (the form\'s own look). Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed `--lc-hairline`). Each row: sm, md, lg, lg with an icon, disabled, loading. Row 3: `tone` on `variant="primary"` is ignored. The geometry, focus ring and spinner are unchanged.',
       },
     },
   },
@@ -1037,7 +942,7 @@ export const ToggleAndMenuTrigger: Story = {
     docs: {
       description: {
         story:
-          'Since 3.42 (WCAG 4.1.2): `ariaPressed`, `ariaExpanded`, `ariaHasPopup` and `ariaControls` set their attributes on the inner `<button>` (never on the host); unset, none renders. „Assistent“ is a toggle: `[ariaPressed]` follows the state and the page swaps the look (`outline` ↔ `secondary`; the kit adds no pressed style). „Spalten“ opens a panel: `[ariaExpanded]` and `ariaControls` name it. „Ansicht“ is an `lc-menu` trigger without the inputs: the menu sets `aria-haspopup`, `aria-expanded` and `aria-controls` itself. The play test presses „Assistent“ and opens „Spalten“.',
+          '`ariaPressed`, `ariaExpanded`, `ariaHasPopup` and `ariaControls` set their attributes on the inner `<button>` (never on the host); unset, none renders. „Assistent“ is a toggle: `[ariaPressed]` follows the state and the page swaps the look (`outline` ↔ `secondary`; the kit adds no pressed style). „Spalten“ opens a panel: `[ariaExpanded]` and `ariaControls` name it. „Ansicht“ is an `lc-menu` trigger without the inputs: the menu sets `aria-haspopup`, `aria-expanded` and `aria-controls` itself. The play test presses „Assistent“ and opens „Spalten“.',
       },
     },
   },
@@ -1093,7 +998,7 @@ export const PressedLook: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (7.85:1 light, 10.57:1 dark; border 6.21 / 11.78 against the page); hover deepens the tint (`--color-primary-200`). Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
+          '`[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (5.41:1 light, 5.57:1 dark; border 5.95 / 8.74 against the page); hover deepens the tint (`--lc-hairline`). Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
       },
     },
   },
@@ -1116,7 +1021,7 @@ export const PressedLook: Story = {
           <lc-button variant="ghost" [iconOnly]="true" ariaLabel="Favorit" [ariaPressed]="true"><lc-icon slot="icon-before" name="star" size="sm" [decorative]="true" /></lc-button>
           <lc-button variant="ghost" [iconOnly]="true" ariaLabel="Favorit" [ariaPressed]="true" [disabled]="true"><lc-icon slot="icon-before" name="star" size="sm" [decorative]="true" /></lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; --lc-button-pressed-bg: var(--color-surface-2); --lc-button-pressed-fg: var(--color-text-primary); --lc-button-pressed-border: var(--color-text-secondary); --lc-button-pressed-hover-bg: var(--color-surface-hover);">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; --lc-button-pressed-bg: var(--lc-field); --lc-button-pressed-fg: var(--lc-ink); --lc-button-pressed-border: var(--lc-ink-2); --lc-button-pressed-hover-bg: var(--lc-hover);">
           <lc-button variant="outline" [ariaPressed]="false">Eigene Farben</lc-button>
           <lc-button variant="outline" [ariaPressed]="true">Eigene Farben</lc-button>
         </div>
@@ -1126,7 +1031,7 @@ export const PressedLook: Story = {
 
 /**
  * Since 3.60: the `--lc-btn-flush-min-height` hook lets a flush link be as high
- * as its neighbour button (`var(--lc-control-height-small)` for sm) or its own text
+ * as its neighbour button (`var(--lc-control-height-sm)` for sm) or its own text
  * (`0`).
  */
 export const FlushLinkHeight: Story = {
@@ -1135,8 +1040,8 @@ export const FlushLinkHeight: Story = {
     '--lc-btn-flush-min-height': {
       control: false,
       description:
-        'CSS hook on `lc-button` / `a[lcButton]` with `flush` (since 3.60): the minimum height of the flush link. `0` makes it as high as its text and block padding, lower than a bordered button of the same size; as high as that button (since 4.0): sm `var(--lc-control-height-small)`, md `var(--lc-control-height)`, lg `calc(var(--lc-control-height) + 0.5rem)`, in every density. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
-      table: { category: 'CSS hooks', defaultValue: { summary: 'var(--size-min-touch-height, 2.75rem)' } },
+        'CSS hook on `lc-button` / `a[lcButton]` with `flush`: the minimum height of the flush link. `0` makes it as high as its text and block padding, lower than a bordered button of the same size; as high as that button (since 4.0): sm `var(--lc-control-height-sm)`, md `var(--lc-control-height)`, lg `var(--lc-control-height-lg)`, in every density. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
+      table: { category: 'CSS hooks', defaultValue: { summary: 'var(--lc-touch)' } },
     },
   } as Meta<ButtonComponent>['argTypes'],
   parameters: {
@@ -1144,7 +1049,7 @@ export const FlushLinkHeight: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: an `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: var(--lc-control-height-small)` on the row, the flush link is as high as the `sm` button beside it in every density. Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding, lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
+          "An `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: var(--lc-control-height-sm)` on the row, the flush link is as high as the `sm` button beside it in every density. Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding, lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
       },
     },
   },
@@ -1155,7 +1060,7 @@ export const FlushLinkHeight: Story = {
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: var(--lc-control-height-small);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: var(--lc-control-height-sm);">
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
@@ -1185,7 +1090,7 @@ export const FullWidthOnMobile: Story = {
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <div><lc-button variant="primary" size="lg" fullWidth="mobile">Frühzugang anfragen</lc-button></div>
+        <div><lc-button variant="primary" size="lg" fullWidth="mobile">Projekt anlegen</lc-button></div>
         <div><a lcButton variant="outline" size="lg" fullWidth="mobile" href="#so-funktioniert-es">So funktioniert es</a></div>
         <div><lc-button variant="primary" size="lg" fullWidth="mobile" [loading]="true">Wird eingetragen</lc-button></div>
       </div>`,
@@ -1196,12 +1101,12 @@ export const FullWidthOnMobile: Story = {
 const showHitAreaArgType = {
   control: 'boolean',
   description:
-    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--color-field-border` (4.83:1 light, 7.31:1 dark on the background). Below 1024 px only, where the area exists',
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page). Below 1024 px only, where the area exists',
   table: { defaultValue: { summary: 'false' } },
 } as const;
 
 /** The outline of `showHitArea`, scoped to the story's wrapper (`data-lc-show-hit`). */
-const showHitAreaStyle = `<style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--color-field-border); }</style>`;
+const showHitAreaStyle = `<style>::ng-deep [data-lc-show-hit] .btn-hit-touch::before { outline: 1px dashed var(--lc-field-line); }</style>`;
 
 /**
  * Since 3.64: `hitArea="touch"` gives `sm`, `md`, `xs` and icon-only buttons a
@@ -1253,5 +1158,35 @@ export const HitAreaTouch: StoryObj<ButtonComponent & { showHitArea: boolean }> 
         </div>
       </div>
       ${showHitAreaStyle}`,
+  }),
+};
+
+export const FormAttribute: Story = {
+  name: 'Submit Outside The Form',
+  args: { form: 'rename-form' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A dialog footer that submits a form it is not inside: the submit `lc-button` carries `form` (the id of the form), so the native `form` attribute ties it to the form. Enter in the field still submits the form itself.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 328px;">
+        <form id="rename-form" (submit)="$event.preventDefault()">
+          <label style="display: flex; flex-direction: column; gap: 4px;">
+            Project name
+            <input name="name" value="Q3 budget" style="padding: 8px; font: inherit;" />
+          </label>
+        </form>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <lc-button variant="outline" type="button">Cancel</lc-button>
+          <lc-button variant="primary" type="submit" [form]="form">Save</lc-button>
+        </div>
+      </div>
+    `,
   }),
 };

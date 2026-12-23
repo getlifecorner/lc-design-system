@@ -29,7 +29,7 @@ const sixDestinations: BottomNavItem[] = [
  */
 const phoneFrame = (bar: string, padding = '0', lang = 'en') => `
   <div lang="${lang}" style="width: min(360px, 100%); height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
-              box-sizing: border-box; padding: ${padding}; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden;">
+              box-sizing: border-box; padding: ${padding}; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px; overflow: hidden;">
     ${bar}
   </div>`;
 
@@ -109,7 +109,7 @@ Bottom navigation bar for phones and tablets: the main destinations as links in 
 **Key Features:**
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
 - Items at least 64 × 64 px: a 24 px icon over a 12 px label that is always visible and wraps at large text sizes
-- The current item: a 56 × 32 px pill in \`--color-surface-selected\`, a heavier icon and an emphasised label (painted; underlined in forced colours) in \`--color-on-surface-selected\`
+- The current item: a 56 × 32 px pill in \`--lc-selected\`, a heavier icon and an emphasised label (painted; underlined in forced colours) in \`--lc-on-selected\`
 - Current by the first path segment (\`/projects/members\` keeps Projects current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
 - \`showMore\`: "More" on request, also when every destination fits (fixed slots such as two destinations plus "More"); it takes one of the \`maxItems\` entries
@@ -138,7 +138,7 @@ export const Default: Story = {
   }),
 };
 
-/** The "Weite" look: an inset, elevated pill on the page. */
+/** The floating look: an inset, elevated pill on the page. */
 export const Floating: Story = {
   args: { items: twoDestinations, activeRoute: '/', variant: 'floating' },
   parameters: { layout: 'fullscreen' },
@@ -298,7 +298,7 @@ export const WithBadges: Story = {
   args: {
     items: [
       twoDestinations[0],
-      { id: 'inbox', label: 'Eingang', icon: 'inbox', route: '/inbox', badge: { value: 3, variant: 'primary' } },
+      { id: 'inbox', label: 'Eingang', icon: 'inbox', route: '/inbox', badge: { value: 3, tone: 'primary' } },
       twoDestinations[1],
     ],
     activeRoute: '/',
@@ -321,7 +321,7 @@ export const MoreBadge: Story = {
   args: {
     items: [
       { id: 'overview', label: 'Overview', icon: 'home', route: '/' },
-      { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, variant: 'primary' } },
+      { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, tone: 'primary' } },
       { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks' },
       { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents' },
       { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar' },
@@ -329,7 +329,7 @@ export const MoreBadge: Story = {
     ],
     activeRoute: '/customers',
     moreRoute: '/more',
-    moreBadge: { value: 3, variant: 'primary' },
+    moreBadge: { value: 3, tone: 'primary' },
     variant: 'docked',
     ariaLabel: 'Main navigation',
   },
@@ -354,7 +354,7 @@ export const MoreBadge: Story = {
 /** The *More Badge* destinations: four stay, "More" takes the rest. */
 const moreBadgeItems: BottomNavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'home', route: '/' },
-  { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, variant: 'primary' } },
+  { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', badge: { value: 2, tone: 'primary' } },
   { id: 'tasks', label: 'Tasks', icon: 'check-circle', route: '/tasks' },
   { id: 'documents', label: 'Documents', icon: 'file-text', route: '/documents' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar', route: '/calendar' },
@@ -376,7 +376,7 @@ export const MoreBadgeThreeCharacters: Story = {
     },
   },
   render: () => ({
-    props: { moreBadgeItems, ninetyNine: { value: '99+', variant: 'primary' } },
+    props: { moreBadgeItems, ninetyNine: { value: '99+', tone: 'primary' } },
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
         ${phoneFrame(
@@ -403,7 +403,7 @@ export const MoreBadgeGerman: Story = {
     moreLabel: 'Mehr',
     moreRoute: '/mehr',
     activeRoute: '/kosten',
-    moreBadge: { value: 1, variant: 'warning' },
+    moreBadge: { value: 1, tone: 'warning' },
     badgeAriaLabel: '{value} offen',
     variant: 'floating',
     ariaLabel: 'Hauptnavigation',
@@ -432,11 +432,11 @@ export const MoreBadgeGerman: Story = {
 /** A bar with two destinations: Kosten with a badge, "Mehr" with `moreBadge`. */
 const barItems: BottomNavItem[] = [
   { id: 'overview', label: 'Übersicht', icon: 'home', route: '/uebersicht' },
-  { id: 'costs', label: 'Kosten', icon: 'banknotes', route: '/kosten', badge: { value: 2, variant: 'primary' } },
+  { id: 'costs', label: 'Kosten', icon: 'banknotes', route: '/kosten', badge: { value: 2, tone: 'primary' } },
 ];
 const barItemsCostsCurrent: BottomNavItem[] = [
   barItems[0],
-  { ...barItems[1], badge: { value: 4, variant: 'success' } },
+  { ...barItems[1], badge: { value: 4, tone: 'success' } },
 ];
 
 /** Since 3.32: a badge on the current pill reads like a badge on the bar. */
@@ -446,12 +446,12 @@ export const CurrentPillBadges: Story = {
     docs: {
       description: {
         story:
-          'Since 3.32 (WCAG 1.4.3): a badge on the current pill has the bar colour under its own translucent fill, so it reads exactly like a badge on the bar. In dark, warning text measured 4.03:1 (floating) and 4.26:1 (docked) on the pill tint, success 4.49:1; now the lowest is warning at 5.17:1 floating and 5.55:1 docked. Light is unchanged (lowest success 4.85:1). Badges off the current pill (Kosten in the first two bars, Mehr in the third) keep their colours. The backdrop reads `--lc-bottom-nav-bg` when the app sets it.',
+          'Since 3.32 (WCAG 1.4.3): a badge on the current pill has the bar colour under its own translucent fill, so it reads exactly like a badge on the bar. Every tone keeps at least 4.5:1 there in both themes. Badges off the current pill (Kosten in the first two bars, Mehr in the third) keep their colours. The backdrop reads `--lc-bottom-nav-bg` when the app sets it.',
       },
     },
   },
   render: () => ({
-    props: { barItems, barItemsCostsCurrent, openAssignments: { value: 1, variant: 'warning' }, offenLabel: '{value} offen' },
+    props: { barItems, barItemsCostsCurrent, openAssignments: { value: 1, tone: 'warning' }, offenLabel: '{value} offen' },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 360px;">
         <lc-bottom-nav [items]="barItems" [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" activeRoute="/mehr/stammdaten"
@@ -507,7 +507,7 @@ export const FloatingLargeText: LargeTextStory = {
     props: args,
     template: `
       <div lang="de" [attr.data-lc-story-text]="textSize"
-           style="min-height: 100vh; box-sizing: border-box; padding: 1rem; background: var(--color-background); color: var(--color-text-primary);">
+           style="min-height: 100vh; box-sizing: border-box; padding: 1rem; background: var(--lc-sheet); color: var(--lc-ink);">
         <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25;">Übersicht</h1>
         <p style="margin: 0; font-size: 1rem; line-height: 1.5;">Die Leiste teilt die Breite gleichmäßig auf; ihre Beschriftungen brechen um, statt über den Rand zu laufen.</p>
         <lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" [ariaLabel]="ariaLabel" />
@@ -539,7 +539,7 @@ export const ItemCountsLargeText: LargeTextStory = {
     },
     template: `
       <div lang="de" [attr.data-lc-story-text]="textSize"
-           style="display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem 0; background: var(--color-background);">
+           style="display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem 0; background: var(--lc-sheet);">
         <lc-bottom-nav variant="docked" [fixed]="false" [items]="three" activeRoute="/" ariaLabel="Drei Ziele, angedockt" />
         <lc-bottom-nav variant="docked" [fixed]="false" [items]="four" activeRoute="/" ariaLabel="Vier Ziele, angedockt" />
         <lc-bottom-nav variant="docked" [fixed]="false" [items]="five" activeRoute="/" ariaLabel="Fünf Ziele, angedockt" />

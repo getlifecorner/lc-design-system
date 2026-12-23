@@ -24,8 +24,8 @@ import { IconComponent } from '../icon/icon.component';
 class TestHostComponent {
   items = signal<TimelineItem[]>([
     { title: 'First event', description: 'Description 1', timestamp: '10:00' },
-    { title: 'Second event', color: 'success' },
-    { title: 'Third event', icon: 'check', color: 'primary' },
+    { title: 'Second event', tone: 'success' },
+    { title: 'Third event', icon: 'check', tone: 'primary' },
   ]);
   orientation: 'vertical' | 'horizontal' = 'vertical';
   compact = false;
@@ -61,7 +61,7 @@ class TranscriptHostComponent {
       titleMono: 'step_two',
       state: 'failed',
       badge: 'Fehlgeschlagen',
-      badgeVariant: 'error',
+      badgeTone: 'danger',
     },
     { title: 'Schritt drei', state: 'running' },
     { title: 'Schritt vier', state: 'pending' },
@@ -187,7 +187,7 @@ describe('TimelineComponent transcript extensions', () => {
   it('maps entry states onto semantic marker colors', () => {
     const markers = fixture.debugElement.queryAll(By.css('.timeline__marker'));
     expect(markers[0].nativeElement.classList).toContain('timeline__marker--success');
-    expect(markers[1].nativeElement.classList).toContain('timeline__marker--error');
+    expect(markers[1].nativeElement.classList).toContain('timeline__marker--danger');
     expect(markers[2].nativeElement.classList).toContain('timeline__marker--primary');
     expect(markers[3].nativeElement.classList).toContain('timeline__marker--neutral');
   });
@@ -213,7 +213,7 @@ describe('TimelineComponent transcript extensions', () => {
     const badges = fixture.debugElement.queryAll(By.css('.timeline__header .lc-badge'));
     expect(badges.length).toBe(1);
     expect(badges[0].nativeElement.textContent.trim()).toBe('Fehlgeschlagen');
-    expect(badges[0].nativeElement.classList).toContain('lc-badge--error');
+    expect(badges[0].nativeElement.classList).toContain('lc-badge--danger');
   });
 
   it('renders the live meta template per item (static meta and live ticker)', () => {
@@ -241,7 +241,7 @@ describe('TimelineComponent transcript extensions', () => {
   });
 });
 
-describe('TimelineComponent 3.3: list and time semantics (G-11)', () => {
+describe('TimelineComponent 3.3: list and time semantics', () => {
   let fixture: ComponentFixture<TimelineComponent>;
   let el: HTMLElement;
 

@@ -24,8 +24,13 @@ import {
   ICON_INFORMATION_CIRCLE,
   ICON_X_MARK,
 } from '@lifecorner/angular-ui-kit/icons';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type AlertVariant = 'success' | 'error' | 'warning' | 'info';
+/**
+ * What an `lc-alert` means. `neutral` is a hint without a judgement, e.g. a tip beside
+ * a form (up to 3.65 `lc-callout`).
+ */
+export type AlertTone = Exclude<Tone, 'primary' | 'pending'>;
 
 /**
  * Layout of the projected actions (`slot="action"`).
@@ -49,23 +54,22 @@ export type AlertActionsLayout = 'inline' | 'stacked';
 export type AlertRole = 'alert' | 'status' | 'alertdialog';
 
 /**
- * Ground of an `lc-alert` (since 3.62): `tint` is the alert in the page, a card
- * with a hairline (up to 3.65 a translucent tint, hence the name); `solid` is
- * for an alert that floats over scrolling content: always opaque, with the
- * floating bar's ground and shadow.
+ * Ground of an `lc-alert`: `card` is the alert in the page, a card with a hairline;
+ * `solid` is for an alert that floats over scrolling content: always opaque, with
+ * the floating bar's ground and shadow.
  */
-export type AlertSurface = 'tint' | 'solid';
+export type AlertSurface = 'card' | 'solid';
 
 /** Counter for the title and message ids of an `alertdialog`, in creation order. */
 let nextAlertId = 0;
 
 /**
- * Alert component for inline notifications.
+ * A message in the page: a hint, a result, a warning or an error.
  *
  * Features:
- * - Semantic variants (success, warning, error, info)
+ * - `tone` says what it means (neutral, success, warning, danger, info)
  * - Optional title and icon display
- * - Auto-mapped variant icons
+ * - Each tone has its icon; `icon` sets another one
  * - Dismissible with close button; `visible` is two-way bindable so a
  *   dismissed alert can be shown again
  * - Content projection for custom body
@@ -80,17 +84,17 @@ let nextAlertId = 0;
  * - Since 3.13.1: narrow layout below 16rem inside the border (alerts under 258
  *   px at 100 % text, 514 px at 200 %): the icon shares the first row with the
  *   title, message and actions take the full width below, the padding is one
- *   density step smaller (`--lc-density-padding-sm`), and long words hyphenate
+ *   density step smaller (`--lc-card-padding-sm`), and long words hyphenate
  *   (`hyphens: auto`, needs the page's `lang`) or break instead of leaving the
  *   box
- * - The variant icon is decorative unless `iconAriaLabel` names it (the
+ * - The icon is decorative unless `iconAriaLabel` names it (the
  *   title and the colour carry the tone; no built-in English word)
- * - Accessible: `role="alert"` for error / warning, `role="status"` otherwise
+ * - Accessible: `role="alert"` for danger / warning, `role="status"` otherwise
  * - Since 3.43: `role="alertdialog"` for a blocking question (named by the
  *   title, described by the message, focused when it shows, focus returned when
  *   it hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
  *   `--lc-alert-fg` and `--lc-alert-icon` (on the alert or any ancestor)
- * - Since 4.0: a card whose variant colour is the ground of a 36 px box around
+ * - Since 4.0: a card whose tone is the ground of a 36 px box around
  *   the icon; `--lc-alert-icon` colours that box and `--lc-alert-on-icon` the
  *   icon on it
  * - Since 3.62: `surface="solid"` for an alert that floats over scrolling
@@ -99,16 +103,16 @@ let nextAlertId = 0;
  *
  * @example
  * ```html
- * <lc-alert variant="success" title="Success!" [dismissible]="true">
+ * <lc-alert tone="success" title="Success!" [dismissible]="true">
  *   Your changes have been saved.
  * </lc-alert>
  *
- * <lc-alert variant="error" title="Laden fehlgeschlagen">
+ * <lc-alert tone="danger" title="Laden fehlgeschlagen">
  *   Die Liste konnte nicht geladen werden.
  *   <lc-button slot="action" variant="outline" size="sm">Erneut versuchen</lc-button>
  * </lc-alert>
  *
- * <lc-alert variant="error" title="Senden gerade nicht möglich">
+ * <lc-alert tone="danger" title="Senden gerade nicht möglich">
  *   Wir können Ihre Nachricht gerade nicht senden.
  *   <a slot="action" href="mailto:kontakt@beispiel.example">Schreiben Sie uns an kontakt@beispiel.example</a>
  * </lc-alert>
@@ -123,7 +127,7 @@ let nextAlertId = 0;
   ],
   templateUrl: './alert.component.html',
   styleUrls: ['./alert.component.scss'],
-  encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
+  encapsulation: ViewEncapsulation.None, // Required for dynamic tone class styling
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClasses()',
@@ -166,11 +170,13 @@ export class AlertComponent {
       if (this.dialogShown) this.restoreFocus();
     });
   }
+
   /**
-   * Visual variant of the alert
+   * What the alert means. The tone sets the colour of the icon's box, the icon and
+   * whether a screen reader is interrupted (`danger` and `warning`).
    * @default 'info'
    */
-  variant = input<AlertVariant>('info');
+  tone = input<AlertTone>('info');
 
   /**
    * Alert title (optional). Since 3.55: the host keeps no `title` attribute, so
@@ -185,7 +191,8 @@ export class AlertComponent {
   message = input<string>();
 
   /**
-   * Icon to display (defaults based on variant)
+   * Icon instead of the tone's own, e.g. `light-bulb` for a tip.
+   * @default undefined
    */
   icon = input<string>();
 
@@ -196,7 +203,7 @@ export class AlertComponent {
   showIcon = input<boolean>(true);
 
   /**
-   * Accessible name of the variant icon, e.g. „Warnung“. Leave it unset when
+   * Accessible name of the icon, e.g. „Warnung“. Leave it unset when
    * the title already says what kind of message this is: the icon is then
    * decorative (`aria-hidden`). The kit sets no default text, so no English
    * word is read on a page in another language.
@@ -230,7 +237,7 @@ export class AlertComponent {
   closeAriaLabel = input('Close alert');
 
   /**
-   * Role of the alert (since 3.43). Unset: `alert` for error and warning,
+   * Role of the alert. Unset: `alert` for danger and warning,
    * `status` otherwise (as before). `alertdialog` is a blocking question. It is
    * named by the title (`aria-labelledby`; without a title by `ariaLabel`) and
    * described by the message (`aria-describedby`), it is not a live region,
@@ -242,15 +249,15 @@ export class AlertComponent {
   role = input<AlertRole | undefined>(undefined);
 
   /**
-   * Ground (since 3.62). `tint`: the alert in the page, a card with a hairline.
+   * Ground. `card`: the alert in the page, a card with a hairline.
    * `solid`: for an alert that floats over scrolling content, e.g. a bar above
-   * the bottom nav: the opaque `--color-floating-bar-surface` with the floating
-   * bar's shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`). A
+   * the bottom nav: the opaque `--lc-surface` with the floating
+   * bar's shadow (`--lc-shadow-float`, hook `--lc-alert-shadow`). A
    * translucent `--lc-alert-bg` is laid over it, so nothing of the page shows
    * through.
-   * @default 'tint'
+   * @default 'card'
    */
-  surface = input<AlertSurface>('tint');
+  surface = input<AlertSurface>('card');
 
   /**
    * Emitted when alert is dismissed
@@ -267,7 +274,7 @@ export class AlertComponent {
    * Computed host classes
    */
   protected hostClasses = computed(() => {
-    const classes = ['lc-alert', `lc-alert--${this.variant()}`];
+    const classes = ['lc-alert', `lc-alert--${this.tone()}`];
     if (this.actionsLayout() === 'stacked') {
       classes.push('lc-alert--actions-stacked');
     }
@@ -290,15 +297,15 @@ export class AlertComponent {
     return 'lc-alert__container';
   });
 
-  /** Whether the variant should interrupt the user (error / warning). */
+  /** Whether the tone interrupts the user (danger / warning). */
   private readonly isUrgent = computed(() => {
-    const variant = this.variant();
-    return variant === 'error' || variant === 'warning';
+    const tone = this.tone();
+    return tone === 'danger' || tone === 'warning';
   });
 
   /**
    * The rendered role: the `role` input, else the live-region role, `alert`
-   * (assertive) only for error / warning, `status` (polite) for info / success.
+   * (assertive) only for danger / warning, `status` (polite) otherwise.
    */
   protected effectiveRole = computed(() => this.role() ?? (this.isUrgent() ? 'alert' : 'status'));
 
@@ -323,16 +330,17 @@ export class AlertComponent {
   protected readonly describedBy = computed(() => (this.isDialog() ? this.contentId : null));
 
   /**
-   * Computed default icon based on variant
+   * The tone's own icon, unless `icon` names one
    */
   protected defaultIcon = computed(() => {
-    const icons: Record<AlertVariant, string> = {
+    const icons: Record<AlertTone, string> = {
+      neutral: 'information-circle',
       success: 'check-circle',
-      error: 'x-circle',
       warning: 'exclamation-triangle',
+      danger: 'x-circle',
       info: 'information-circle',
     };
-    return this.icon() || icons[this.variant()];
+    return this.icon() || icons[this.tone()];
   });
 
   /**

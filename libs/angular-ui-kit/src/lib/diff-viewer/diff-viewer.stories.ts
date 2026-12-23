@@ -146,7 +146,7 @@ export const KeyboardRegionDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 (WCAG 2.1.1): each pane is a tab stop and a region, named „Änderung an greet.ts: Vorher“ and „Änderung an greet.ts: Nachher“ (`regionLabel="Änderung an greet.ts"`; unset, each pane is named by its own label), so a keyboard user can scroll long lines sideways with Left/Right, Home/End and Space: first the old pane, then the new one. An inline diff has one stop. Keyboard focus shows the kit ring, 2 px `--color-primary-500` inside the edge (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground it touches), with rounded corners where it meets the frame; `Highlight` in forced colours. A mouse click focuses a pane without a ring. The line tints and the pane header span the whole scroll width. The new pane is focused as Tab would focus it (in the story view).',
+          'Since 3.53 (WCAG 2.1.1): each pane is a tab stop and a region, named „Änderung an greet.ts: Vorher“ and „Änderung an greet.ts: Nachher“ (`regionLabel="Änderung an greet.ts"`; unset, each pane is named by its own label), so a keyboard user can scroll long lines sideways with Left/Right, Home/End and Space: first the old pane, then the new one. An inline diff has one stop. Keyboard focus shows the kit ring, 2 px `--lc-mark` inside the edge (≥ 3.54:1 light, ≥ 6.79:1 dark on every ground it touches), with rounded corners where it meets the frame; `Highlight` in forced colours. A mouse click focuses a pane without a ring. The line tints and the pane header span the whole scroll width. The new pane is focused as Tab would focus it (in the story view).',
       },
     },
   },

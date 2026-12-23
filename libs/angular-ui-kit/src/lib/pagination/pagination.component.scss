@@ -2,16 +2,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  gap: var(--lc-gap-sm);
 
   // Size variants
   &--sm {
-    font-size: var(--font-size-xs);
+    font-size: var(--lc-font-size-xs);
 
     .lc-pagination__button {
       min-width: 1.75rem;
       height: 1.75rem;
-      padding: 0 var(--spacing-1);
+      padding: 0 var(--lc-space-1);
     }
 
     .lc-pagination__icon {
@@ -20,17 +20,17 @@
     }
 
     .lc-pagination__button-text {
-      font-size: var(--font-size-xs);
+      font-size: var(--lc-font-size-xs);
     }
   }
 
   &--md {
-    font-size: var(--font-size-sm);
+    font-size: var(--lc-font-size-sm);
 
     .lc-pagination__button {
       min-width: 2.25rem;
       height: 2.25rem;
-      padding: 0 var(--spacing-2);
+      padding: 0 var(--lc-space-2);
     }
 
     .lc-pagination__icon {
@@ -39,17 +39,17 @@
     }
 
     .lc-pagination__button-text {
-      font-size: var(--font-size-sm);
+      font-size: var(--lc-font-size-sm);
     }
   }
 
   &--lg {
-    font-size: var(--font-size-base);
+    font-size: var(--lc-font-size-base);
 
     .lc-pagination__button {
       min-width: 2.75rem;
       height: 2.75rem;
-      padding: 0 var(--spacing-3);
+      padding: 0 var(--lc-space-3);
     }
 
     .lc-pagination__icon {
@@ -58,7 +58,7 @@
     }
 
     .lc-pagination__button-text {
-      font-size: var(--font-size-base);
+      font-size: var(--lc-font-size-base);
     }
   }
 }
@@ -67,33 +67,33 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-1);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface-2);
-  color: var(--color-text-secondary);
-  border-radius: var(--border-radius-md);
+  gap: var(--lc-space-1);
+  border: 1px solid var(--lc-hairline);
+  background-color: var(--lc-field);
+  color: var(--lc-ink-2);
+  border-radius: var(--lc-radius-control);
   font-weight: 500;
   cursor: pointer;
   transition:
-    color var(--animation-duration-base) var(--animation-timing-ease),
-    background-color var(--animation-duration-base) var(--animation-timing-ease),
-    border-color var(--animation-duration-base) var(--animation-timing-ease),
-    transform var(--animation-duration-base) var(--animation-timing-ease);
+    color var(--lc-duration) var(--lc-ease),
+    background-color var(--lc-duration) var(--lc-ease),
+    border-color var(--lc-duration) var(--lc-ease),
+    transform var(--lc-duration) var(--lc-ease);
   user-select: none;
 
   &:hover:not(:disabled) {
-    background-color: var(--color-surface-hover);
-    border-color: var(--color-border-strong);
-    color: var(--color-text-primary);
+    background-color: var(--lc-hover);
+    border-color: var(--lc-field-line);
+    color: var(--lc-ink);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 
   &:active:not(:disabled) {
-    background-color: var(--color-surface-selected);
+    background-color: var(--lc-selected);
     transform: translateY(1px);
   }
 
@@ -104,15 +104,15 @@
 
   // Active page button — solid brand fill
   &--active {
-    background-color: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
-    color: var(--color-on-primary);
+    background-color: var(--lc-fill);
+    border-color: var(--lc-fill);
+    color: var(--lc-on-fill);
     font-weight: 600;
 
     &:hover {
-      background-color: var(--color-primary-fill-hover);
-      border-color: var(--color-primary-fill-hover);
-      color: var(--color-on-primary);
+      background-color: var(--lc-fill-hover);
+      border-color: var(--lc-fill-hover);
+      color: var(--lc-on-fill);
     }
   }
 }
@@ -133,7 +133,7 @@
 .lc-pagination__pages {
   display: flex;
   align-items: center;
-  gap: var(--lc-density-gap-xs, var(--spacing-1));
+  gap: var(--lc-gap-xs);
 }
 
 .lc-pagination__ellipsis {
@@ -142,15 +142,15 @@
   justify-content: center;
   min-width: 2.25rem;
   height: 2.25rem;
-  color: var(--color-text-tertiary);
+  color: var(--lc-ink-3);
   user-select: none;
 }
 
 .lc-pagination__info {
   text-align: center;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--spacing-3);
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-ink-2);
+  margin-top: var(--lc-space-3);
 }
 
 // DS2.0: dark styling comes from the semantic surface/text tokens above, which
@@ -160,11 +160,11 @@
 // Responsive adjustments
 @media (max-width: 640px) {
   .lc-pagination {
-    gap: var(--spacing-1);
+    gap: var(--lc-space-1);
   }
 
   .lc-pagination__pages {
-    gap: var(--spacing-0-5);
+    gap: var(--lc-space-0-5);
   }
 
   // Hide some page numbers on mobile to save space

@@ -11,18 +11,18 @@ function rule(selector: string): string {
 }
 
 describe('Accessibility utilities', () => {
-  describe('.skip-to-content (G-15)', () => {
+  describe('.skip-to-content', () => {
     const base = rule('.skip-to-content');
     const focused = rule('.skip-to-content:focus');
 
-    it('uses the primary fill with its ink (6.21:1 in both palettes)', () => {
-      expect(base).toMatch(/background-color:\s*var\(--color-primary-fill/);
-      expect(base).toMatch(/color:\s*var\(--color-on-primary/);
-      expect(base).not.toMatch(/--color-primary-500/);
+    it('uses the fill with its ink, also for the ring inside', () => {
+      expect(base).toMatch(/background-color:\s*var\(--lc-fill\)/);
+      expect(base).toMatch(/\bcolor:\s*var\(--lc-on-fill\)/);
+      expect(focused).toMatch(/outline:\s*2px solid var\(--lc-on-fill\)/);
     });
 
     it('is at least 44 px high', () => {
-      expect(base).toMatch(/min-height:\s*var\(--size-min-touch-height, 2\.75rem\)/);
+      expect(base).toMatch(/min-height:\s*var\(--lc-touch\)/);
     });
 
     it('stays focusable while hidden and appears on focus', () => {
@@ -32,7 +32,7 @@ describe('Accessibility utilities', () => {
       expect(focused).toMatch(/outline:\s*2px solid/);
     });
 
-    it('layers above the sticky lc-header (z-index 1000)', () => {
+    it('stands above a sticky lc-header (z-index 1000)', () => {
       const z = Number(base.match(/z-index:\s*(\d+)/)?.[1]);
       expect(z).toBeGreaterThan(1000);
     });

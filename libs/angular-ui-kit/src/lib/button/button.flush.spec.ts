@@ -66,9 +66,9 @@ describe('flush link buttons (AS-26)', () => {
       const jsdoc = /\/\*\*((?:(?!\*\/)[^])*)\*\/\s*readonly flush = input\(false\);/.exec(source)?.[1] ?? '';
       const text = jsdoc.replace(/\s*\n\s*\*\s?/g, ' ').trim();
       // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
-      expect(text).toMatch(/Ignored on other variants and with `iconOnly` \(since 3\.9\)\. @default false$/);
+      expect(text).toMatch(/Ignored on other variants and with `iconOnly`\. @default false$/);
       // Rev. 1 (review 006 finding 1): the end-edge hook is documented on the input.
-      expect(text).toContain('`--lc-btn-flush-align: end` (default `start`)');
+      expect(text).toContain('`--lc-btn-flush-align: end` for the end edge of a row');
     });
 
     it('AC-12: adds btn-flush to the <button> and to the anchor', () => {
@@ -102,10 +102,10 @@ describe('flush link buttons (AS-26)', () => {
       const body = rule(flush);
       expect(body).toMatch(/padding-inline:\s*0;/);
       expect(body).not.toMatch(/padding(-block|-top|-bottom)?:/);
-      expect(body).toMatch(/min-width:\s*var\(--size-min-touch-width, 2\.75rem\);/);
+      expect(body).toMatch(/min-width:\s*var\(--lc-touch\);/);
       // 3.60 (request 083, D-9): the 44 px default now sits behind the opt-in hook
       // `--lc-btn-flush-min-height` with a 24 px floor; unset it computes to 44 px as before.
-      expect(body).toMatch(/min-height:\s*max\(24px, var\(--lc-btn-flush-min-height, var\(--size-min-touch-height, 2\.75rem\)\)\);/);
+      expect(body).toMatch(/min-height:\s*max\(24px, var\(--lc-btn-flush-min-height, var\(--lc-touch\)\)\);/);
     });
 
     it('AC-12: starts the label and every wrapped line at the edge; --lc-btn-flush-align (default start) picks the edge', () => {
@@ -119,8 +119,8 @@ describe('flush link buttons (AS-26)', () => {
     });
 
     it('AC-13: shapes the focus ring with the small radius; the ring itself is the shared one', () => {
-      expect(rule(flush)).toMatch(/border-radius:\s*var\(--border-radius-sm\);/);
-      expect(rule('.btn:focus-visible')).toMatch(/outline:\s*2px solid var\(--color-primary-500\);[^]*outline-offset:\s*2px;/);
+      expect(rule(flush)).toMatch(/border-radius:\s*var\(--lc-radius-badge\);/);
+      expect(rule('.btn:focus-visible')).toMatch(/outline:\s*2px solid var\(--lc-focus\);[^]*outline-offset:\s*2px;/);
       // No rule takes the ring, the hover underline or the colours away from a flush link.
       expect(css.match(/^[^{}\n]*btn-flush[^{}\n]*(?= \{)/gm)).toEqual([flush]);
     });
@@ -132,8 +132,8 @@ describe('flush link buttons (AS-26)', () => {
 
     it('AC-14: flush leaves the sizes and the link variant alone', () => {
       // 4.0: the sizes take their height from the density; flush still adds nothing to them.
-      expect(rule('.btn-lg')).toMatch(/^min-height: calc\(var\(--lc-control-height, 2\.25rem\) \+ 0\.5rem\);\s*padding: 0\.5rem calc\(var\(--lc-control-height, 2\.25rem\) \* 0\.55\);/);
-      expect(rule('.btn-link')).toMatch(/padding:\s*0;/);
+      expect(rule('.btn-lg')).toMatch(/^min-height: var\(--lc-control-height-lg\);/);
+      expect(rule(flush)).not.toMatch(/font-size|padding-block/);
     });
   });
 });
@@ -152,9 +152,9 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
   const story = readFileSync(resolve(__dirname, 'button.stories.ts'), 'utf8');
 
   it.each([
-    ['sm', 'var(--lc-control-height-small)', 'var(--lc-control-height-small, 2rem)'],
-    ['md', 'var(--lc-control-height)', 'var(--lc-control-height, 2.25rem)'],
-    ['lg', 'calc(var(--lc-control-height) + 0.5rem)', 'calc(var(--lc-control-height, 2.25rem) + 0.5rem)'],
+    ['sm', 'var(--lc-control-height-sm)', 'var(--lc-control-height-sm)'],
+    ['md', 'var(--lc-control-height)', 'var(--lc-control-height)'],
+    ['lg', 'var(--lc-control-height-lg)', 'var(--lc-control-height-lg)'],
   ])('%s: the documented hook value equals the bordered button height', (size, value, height) => {
     // 4.0: the size rule sets this height itself, above the 24 px floor of the flush rule.
     expect(rule(`.btn-${size}`)).toContain(`min-height: ${height};`);
@@ -168,7 +168,7 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
     const rows = body.match(/<div style="display: flex; flex-wrap: wrap;[^"]*"/g) ?? [];
     expect(rows).toHaveLength(3);
     expect(rows[0]).not.toContain('--lc-btn-flush-min-height');
-    expect(rows[1]).toContain('--lc-btn-flush-min-height: var(--lc-control-height-small);');
+    expect(rows[1]).toContain('--lc-btn-flush-min-height: var(--lc-control-height-sm);');
     expect(rows[2]).toContain('--lc-btn-flush-min-height: 0;');
     expect(body).not.toContain('2.21875rem');
   });

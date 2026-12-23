@@ -7,7 +7,7 @@ const meta: Meta<TypographyComponent> = {
   argTypes: {
     variant: { control: 'select', options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body1', 'body2', 'subtitle1', 'subtitle2', 'caption', 'overline'] },
     align: { control: 'select', options: ['left', 'center', 'right', 'justify'] },
-    color: { control: 'select', options: ['primary', 'secondary', 'disabled', 'error', 'success', 'warning', 'info'] },
+    color: { control: 'select', options: ['primary', 'secondary', 'disabled', 'danger', 'success', 'warning', 'info'] },
     weight: { control: 'select', options: ['regular', 'medium', 'semibold', 'bold'] },
     transform: { control: 'select', options: ['none', 'uppercase', 'lowercase', 'capitalize'] },
   },

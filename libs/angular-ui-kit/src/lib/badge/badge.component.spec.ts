@@ -37,42 +37,42 @@ describe('BadgeComponent', () => {
 
   describe('Variant Prop', () => {
     it('should apply default variant class', () => {
-      fixture.componentRef.setInput('variant', 'default');
+      fixture.componentRef.setInput('tone', 'neutral');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
-      expect(badge.nativeElement.className).toContain('lc-badge--default');
+      expect(badge.nativeElement.className).toContain('lc-badge--neutral');
     });
 
     it('should apply primary variant class', () => {
-      fixture.componentRef.setInput('variant', 'primary');
+      fixture.componentRef.setInput('tone', 'primary');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
       expect(badge.nativeElement.className).toContain('lc-badge--primary');
     });
 
     it('should apply success variant class', () => {
-      fixture.componentRef.setInput('variant', 'success');
+      fixture.componentRef.setInput('tone', 'success');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
       expect(badge.nativeElement.className).toContain('lc-badge--success');
     });
 
     it('should apply warning variant class', () => {
-      fixture.componentRef.setInput('variant', 'warning');
+      fixture.componentRef.setInput('tone', 'warning');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
       expect(badge.nativeElement.className).toContain('lc-badge--warning');
     });
 
     it('should apply error variant class', () => {
-      fixture.componentRef.setInput('variant', 'error');
+      fixture.componentRef.setInput('tone', 'danger');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
-      expect(badge.nativeElement.className).toContain('lc-badge--error');
+      expect(badge.nativeElement.className).toContain('lc-badge--danger');
     });
 
     it('should apply info variant class', () => {
-      fixture.componentRef.setInput('variant', 'info');
+      fixture.componentRef.setInput('tone', 'info');
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.lc-badge'));
       expect(badge.nativeElement.className).toContain('lc-badge--info');
@@ -143,20 +143,20 @@ describe('BadgeComponent', () => {
 
   describe('Computed Classes', () => {
     it('should compute correct CSS classes for default xs badge', () => {
-      fixture.componentRef.setInput('variant', 'default');
+      fixture.componentRef.setInput('tone', 'neutral');
       fixture.componentRef.setInput('size', 'xs');
       fixture.componentRef.setInput('rounded', false);
       fixture.detectChanges();
 
       const classes = component.badgeClasses().split(' ');
       expect(classes).toContain('lc-badge');
-      expect(classes).toContain('lc-badge--default');
+      expect(classes).toContain('lc-badge--neutral');
       expect(classes).toContain('lc-badge--xs');
       expect(classes).not.toContain('lc-badge--rounded');
     });
 
     it('should compute correct CSS classes for primary lg rounded badge', () => {
-      fixture.componentRef.setInput('variant', 'primary');
+      fixture.componentRef.setInput('tone', 'primary');
       fixture.componentRef.setInput('size', 'lg');
       fixture.componentRef.setInput('rounded', true);
       fixture.detectChanges();
@@ -171,8 +171,8 @@ describe('BadgeComponent', () => {
 
   describe('Input Bindings', () => {
     it('should accept variant input', () => {
-      fixture.componentRef.setInput('variant', 'success');
-      expect(component.variant()).toBe('success');
+      fixture.componentRef.setInput('tone', 'success');
+      expect(component.tone()).toBe('success');
     });
 
     it('should accept size input', () => {

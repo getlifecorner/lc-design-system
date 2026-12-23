@@ -7,7 +7,7 @@ import type { Toast } from './toast.service';
 const toast = (overrides: Partial<Toast> = {}): Toast => ({
   id: 't-1',
   message: 'Hello',
-  variant: 'info',
+  tone: 'info',
   position: 'top-right',
   duration: 0,
   showCloseButton: true,
@@ -29,20 +29,20 @@ describe('ToastComponent', () => {
   });
 
   it('is a polite status region for success/info and an assertive alert for error/warning', () => {
-    fixture.componentRef.setInput('toast', toast({ variant: 'success' }));
+    fixture.componentRef.setInput('toast', toast({ tone: 'success' }));
     fixture.detectChanges();
     expect(host.getAttribute('role')).toBe('status');
     expect(host.getAttribute('aria-live')).toBe('polite');
     expect(host.getAttribute('aria-atomic')).toBe('true');
 
-    fixture.componentRef.setInput('toast', toast({ variant: 'error' }));
+    fixture.componentRef.setInput('toast', toast({ tone: 'danger' }));
     fixture.detectChanges();
     expect(host.getAttribute('role')).toBe('alert');
     expect(host.getAttribute('aria-live')).toBe('assertive');
   });
 
   it('drops the live-region attributes when announce is false', () => {
-    fixture.componentRef.setInput('toast', toast({ variant: 'error' }));
+    fixture.componentRef.setInput('toast', toast({ tone: 'danger' }));
     fixture.componentRef.setInput('announce', false);
     fixture.detectChanges();
     expect(host.hasAttribute('role')).toBe(false);
@@ -50,8 +50,8 @@ describe('ToastComponent', () => {
     expect(host.hasAttribute('aria-atomic')).toBe(false);
   });
 
-  it('applies the variant class and message', () => {
-    fixture.componentRef.setInput('toast', toast({ variant: 'warning', message: 'Careful' }));
+  it('applies the tone class and message', () => {
+    fixture.componentRef.setInput('toast', toast({ tone: 'warning', message: 'Careful' }));
     fixture.detectChanges();
     expect(host.classList).toContain('lc-toast--warning');
     expect(host.textContent).toContain('Careful');
@@ -87,11 +87,11 @@ describe('ToastComponent', () => {
     expect(closed).toEqual(['abc']);
   });
 
-  // 3.17 (request 021, AC-13): an unnamed role="img" inside the live region made
+  // an unnamed role="img" inside the live region made
   // the announcement differ between screen readers. The message, the action
   // label and the close button's name are what is read.
-  it('hides the variant icon and the close icon from assistive tech', async () => {
-    fixture.componentRef.setInput('toast', toast({ variant: 'success', action: { label: 'Rückgängig', onClick: () => undefined } }));
+  it('hides the tone icon and the close icon from assistive tech', async () => {
+    fixture.componentRef.setInput('toast', toast({ tone: 'success', action: { label: 'Rückgängig', onClick: () => undefined } }));
     fixture.componentRef.setInput('closeAriaLabel', 'Benachrichtigung schließen');
     fixture.detectChanges();
     await fixture.whenStable();

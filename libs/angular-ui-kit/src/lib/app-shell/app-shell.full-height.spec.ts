@@ -41,7 +41,7 @@ const nav = [
                  userName="Tom Ek" userMenuAriaLabel="Menü für Tom Ek" />
       @if (withNav()) {
         <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
-                    brandName="Finance Intelligence" brandIcon="presentation-chart-line" [showCollapseToggle]="true"
+                    brandName="Farnholm" brandIcon="presentation-chart-line" [showCollapseToggle]="true"
                     ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
       }
       <lc-app-page><h1>Übersicht</h1><a class="t-content" href="#costs">Kosten</a></lc-app-page>
@@ -134,13 +134,15 @@ describe('AppShellComponent navPlacement (019)', () => {
       };
       expect(rule('')).toMatch(/grid-template-areas: "nav header" "nav body" "end end" "footer footer";/);
       const nav = rule(' > .lc-app-shell__nav');
-      for (const d of ['grid-row: 1/-1', 'grid-column: 1', 'height: 100vh', 'height: 100dvh', 'max-height: none', 'box-sizing: border-box', 'z-index: 2', 'padding-top: env(safe-area-inset-top, 0px)', 'display: grid', 'grid-template-columns: minmax(0, 1fr)', 'grid-template-rows: minmax(100%, auto)']) {
+      for (const d of ['grid-row: 1/-1', 'grid-column: 1', 'height: 100vh', 'height: 100dvh', 'box-sizing: border-box', 'z-index: 2', 'padding-top: env(safe-area-inset-top, 0px)']) {
         expect(nav).toContain(d);
       }
       // Still the sticky column of the default placement (AC-2) and its left inset (AC-4).
       expect(nav).not.toMatch(/position|\stop:|padding-left/);
       const base = css.slice(css.indexOf('  .lc-app-shell__nav {'));
-      expect(base.slice(0, base.indexOf('}'))).toMatch(/position: sticky;[^}]*top: 0;[^}]*padding-left: env\(safe-area-inset-left, 0px\);/);
+      // 4.0: the default placement fills its column too, below the header; beside it the top is 0.
+      expect(base.slice(0, base.indexOf('}'))).toMatch(/display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*position: sticky;[^}]*top: var\(--_head\);[^}]*padding-left: env\(safe-area-inset-left, 0px\);/);
+      expect(rule('')).toMatch(/--_head: 0px;/);
       // The header and the footer don't take the inset again; the footer's content starts at the nav width.
       expect(rule(' > .lc-app-shell__header')).toContain('padding-left: 0');
       const footer = rule(' > .lc-app-shell__footer');

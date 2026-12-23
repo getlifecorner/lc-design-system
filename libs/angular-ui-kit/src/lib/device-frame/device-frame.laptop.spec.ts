@@ -7,7 +7,7 @@ import { DeviceFrameComponent, type DeviceFrameDevice, type DeviceFrameSize } fr
 import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
- * 3.40 (request 060, life-os G-SS1 extended, AC-17 to AC-19, design D-6):
+ * 3.40:
  * `device="laptop"` draws a lid and a base with the host's pseudo-elements,
  * so the DOM is the phone's minus the notch. Boxes and contrast are measured
  * in the stories (build.md); this spec pins the DOM and the rules.
@@ -30,7 +30,7 @@ class Host {
 
 const strip = (html: string) => html.replace(/\s_ng(content|host)-[\w-]+=""/g, '').replace(/<!--[^]*?-->/g, '');
 
-describe('lc-device-frame device="laptop" (3.40, request 060)', () => {
+describe('lc-device-frame device="laptop" (3.40)', () => {
   let fixture: ComponentFixture<Host>;
   const frame = () => (fixture.nativeElement as HTMLElement).querySelector('lc-device-frame') as HTMLElement;
   const render = (set: (h: Host) => void = () => undefined) => {
@@ -103,16 +103,16 @@ describe('lc-device-frame device="laptop" (3.40, request 060)', () => {
 
     it('per-size defaults: width 320 / 480 / 640, lid radius sm / md / lg, overhang 12 / 16 / 24, base 8 / 12 / 16', () => {
       expect(rule(laptop)).toContain(
-        '--_lc-device-frame-default-width: 480px; --_lc-device-frame-default-radius: var(--border-radius-md); ' +
-          '--_lc-device-frame-default-overhang: var(--spacing-4); --_lc-device-frame-default-base-height: var(--spacing-3);',
+        '--_lc-device-frame-default-width: 480px; --_lc-device-frame-default-radius: var(--lc-radius-control); ' +
+          '--_lc-device-frame-default-overhang: var(--lc-space-4); --_lc-device-frame-default-base-height: var(--lc-space-3);',
       );
       expect(rule(':host(.lc-device-frame--laptop.lc-device-frame--sm)')).toBe(
-        '--_lc-device-frame-default-width: 320px; --_lc-device-frame-default-radius: var(--border-radius-sm); ' +
-          '--_lc-device-frame-default-overhang: var(--spacing-3); --_lc-device-frame-default-base-height: var(--spacing-2);',
+        '--_lc-device-frame-default-width: 320px; --_lc-device-frame-default-radius: var(--lc-radius-badge); ' +
+          '--_lc-device-frame-default-overhang: var(--lc-space-3); --_lc-device-frame-default-base-height: var(--lc-space-2);',
       );
       expect(rule(':host(.lc-device-frame--laptop.lc-device-frame--lg)')).toBe(
-        '--_lc-device-frame-default-width: 640px; --_lc-device-frame-default-radius: var(--border-radius-lg); ' +
-          '--_lc-device-frame-default-overhang: var(--spacing-6); --_lc-device-frame-default-base-height: var(--spacing-4);',
+        '--_lc-device-frame-default-width: 640px; --_lc-device-frame-default-radius: var(--lc-radius-card); ' +
+          '--_lc-device-frame-default-overhang: var(--lc-space-6); --_lc-device-frame-default-base-height: var(--lc-space-4);',
       );
     });
 
@@ -139,19 +139,19 @@ describe('lc-device-frame device="laptop" (3.40, request 060)', () => {
     it('lid and base: the phone rim, bezel colour and shadow hooks; the base colour and its hinge notch', () => {
       const pseudo = rule(`${laptop}::before,\n${laptop}::after`);
       expect(pseudo).toContain(
-        "content: \"\"; position: absolute; z-index: -1; box-sizing: border-box; border: 1px solid var(--lc-device-frame-rim-color, var(--color-field-border)); " +
-          'box-shadow: var(--lc-device-frame-shadow, var(--elevation-2));',
+        "content: \"\"; position: absolute; z-index: -1; box-sizing: border-box; border: 1px solid var(--lc-device-frame-rim-color, var(--lc-field-line)); " +
+          'box-shadow: var(--lc-device-frame-shadow, 0 0 transparent);',
       );
       expect(rule(`${laptop}::before`)).toBe(
         'inset: 0 var(--_lc-device-frame-overhang) var(--_lc-device-frame-base-height); border-bottom: 0; ' +
-          'border-radius: var(--_lc-device-frame-radius) var(--_lc-device-frame-radius) 0 0; background: var(--lc-device-frame-bezel-color, #111827);',
+          'border-radius: var(--_lc-device-frame-radius) var(--_lc-device-frame-radius) 0 0; background: var(--lc-device-frame-bezel-color, var(--_lc-device-frame-body));',
       );
-      // 3.45 (request 065, backlog 060-n3, AC-33): + the rim and shadow that
+      // 3.45: + the rim and shadow that
       // vanish with a 0 base height.
       expect(rule(`${laptop}::after`)).toBe(
         'inset: auto 0 0; block-size: var(--_lc-device-frame-base-height); ' +
           'border-radius: 0 0 var(--_lc-device-frame-base-height) var(--_lc-device-frame-base-height); ' +
-          'background: radial-gradient(farthest-side at 50% 0, #1f2937 98%, transparent) 50% 0/14% 50% no-repeat, var(--lc-device-frame-base-color, #374151); ' +
+          'background: radial-gradient(farthest-side at 50% 0, var(--_lc-device-frame-hinge) 98%, transparent) 50% 0/14% 50% no-repeat, var(--lc-device-frame-base-color, var(--_lc-device-frame-part)); ' +
           'border-width: min(1px, var(--_lc-device-frame-base-height)); ' +
           'clip-path: inset(calc(var(--_lc-device-frame-base-height) * -100));',
       );

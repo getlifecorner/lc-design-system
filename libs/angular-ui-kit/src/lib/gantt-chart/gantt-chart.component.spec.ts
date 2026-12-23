@@ -85,17 +85,17 @@ describe('GanttChartComponent', () => {
     expect(line.getAttribute('marker-end')).toBe(`url(#${markerA.id})`);
   });
 
-  it('renders the label header and month labels from inputs (defaults: Aufgaben / de-DE)', () => {
+  it('renders the label header and month labels from inputs (defaults: Tasks / en-US)', () => {
     fixture.componentRef.setInput('tasks', tasks);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.lc-gantt__labels-header').textContent.trim()).toBe('Aufgaben');
-    expect(fixture.nativeElement.querySelector('.lc-gantt__month-cell').textContent).toContain('Jan');
-
-    fixture.componentRef.setInput('labelsHeader', 'Tasks');
-    fixture.componentRef.setInput('locale', 'en-US');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-gantt__labels-header').textContent.trim()).toBe('Tasks');
     expect(fixture.nativeElement.querySelector('.lc-gantt__month-cell').textContent).toContain('Jan 2025');
+
+    fixture.componentRef.setInput('labelsHeader', 'Aufgaben');
+    fixture.componentRef.setInput('locale', 'de-DE');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.lc-gantt__labels-header').textContent.trim()).toBe('Aufgaben');
+    expect(fixture.nativeElement.querySelector('.lc-gantt__month-cell').textContent).toContain('Jan');
   });
 
   it('task bars are keyboard operable and emit taskClick on Enter / Space', () => {

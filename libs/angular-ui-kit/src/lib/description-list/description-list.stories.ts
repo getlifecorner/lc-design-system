@@ -30,7 +30,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
   width up to half of the free width (row − 32 px); the longer one wraps in the rest: the term
   at spaces, the value at spaces or inside an unbroken string. With \`leaders\` the dots sit on
   the first line, next to the value
-- Since 3.36: an item's value as a badge (\`badge\`, \`badgeVariant\`), and a sum item (\`total\`) with a rule
+- Since 3.36: an item's value as a badge (\`badge\`, \`badgeTone\`), and a sum item (\`total\`) with a rule
   above and a double rule below, announced with \`totalAriaLabel\` (see *Badge Values*, *Total Row*)
 - Since 3.37: spaces between term and value and between rows, so the list's text has word breaks
   (\`textContent\`, accessible names, copied text); the look is unchanged (see *In a Labelled Card*)
@@ -51,7 +51,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeVariant` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`).',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`).',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -294,7 +294,7 @@ export const LinkAndPrimaryValues: Story = {
     docs: {
       description: {
         story:
-          'A link value uses `--color-link` (hover `--color-link-hover`, underlined) and a `primary` value `--color-on-primary-subtle`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`). Light: link 5.94:1 on the page, 5.64:1 on a hovered row (was 4.17 / 3.96 with `--color-primary-500`); primary 8.74 / 8.29. Dark: link 8.96 / 7.92; primary 7.57 / 6.69 (unchanged value).',
+          'A link value uses `--lc-mark` (hover `--lc-mark-hover`, underlined) and a `primary` value `--lc-on-selected`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`). Both read 5.95:1 on the page and 5.78:1 on a hovered row in light, 8.74 / 6.09 in dark.',
       },
     },
   },
@@ -339,7 +339,7 @@ export const ClickableRows: Story = {
     docs: {
       description: {
         story:
-          'A clickable row in the `rows` layout pads to `--size-min-touch-height`, so it is 45 px tall (44 px for the last row, which has no line) in `md` and `sm`, at every width (was 38 / 27 px); the `stacked` rows (62 / 48 px) and non-clickable rows keep their size. Since 3.25: each row holds a native button, named term + value ("Kundschaft Rösterei Rotkessel"), as the last child of its `dd`; the `dl` keeps its pairs (the row has no `role` and no `tabindex`, axe `definition-list` and `dlitem` pass). The button covers the row and takes no pointer events, so a click anywhere on the row emits as before. Focus shows a 2 px `--color-primary-500` outline 2 px outside the row (4.17:1 on the light page, 7.57:1 dark, also next to a hovered row; the old 20 % halo measured 1.28 / 1.50); in forced colours the outline is `Highlight`. Avoid `href` in clickable rows: a link inside the row is a second tab stop (link, then row button).',
+          'A clickable row in the `rows` layout pads to `--lc-touch`, so it is 45 px tall (44 px for the last row, which has no line) in `md` and `sm`, at every width (was 38 / 27 px); the `stacked` rows (62 / 48 px) and non-clickable rows keep their size. Since 3.25: each row holds a native button, named term + value ("Kundschaft Rösterei Rotkessel"), as the last child of its `dd`; the `dl` keeps its pairs (the row has no `role` and no `tabindex`, axe `definition-list` and `dlitem` pass). The button covers the row and takes no pointer events, so a click anywhere on the row emits as before. Focus shows a 2 px `--lc-mark` outline 2 px outside the row (5.95:1 on the light page, 8.74:1 dark; on the hover ground 5.78 / 6.09); in forced colours the outline is `Highlight`. Avoid `href` in clickable rows: a link inside the row is a second tab stop (link, then row button).',
       },
     },
   },
@@ -369,7 +369,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first link value is focused as Tab would focus it (in the story view). Link values show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--color-primary-500`, 2 px outside (4.17:1 light, 9.95:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first link value is focused as Tab would focus it (in the story view). Link values show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -385,13 +385,13 @@ export const KeyboardFocus: Story = {
 
 /** The facts of a source card: a state as a badge. */
 const badgeItems = [
-  { term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeVariant: 'success' as const },
-  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' as const },
+  { term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeTone: 'success' as const },
+  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' as const },
   { term: 'Vorgänger', value: '', badge: 'Ersetzt' },
-  { term: 'Letzter Lauf', value: 'Mo 06.10., 06:00', datetime: '2026-10-06T06:00:00+02:00', badge: 'Teilweise', badgeVariant: 'warning' as const },
-  { term: 'Prüfung', value: 'Fehlgeschlagen', badge: 'Fehlgeschlagen', badgeVariant: 'error' as const },
-  { term: 'Plan', value: 'Entwurf', badge: 'Entwurf', badgeVariant: 'primary' as const },
-  { term: 'Hinweis', value: 'Neu', badge: 'Neu', badgeVariant: 'info' as const },
+  { term: 'Letzter Lauf', value: 'Mo 06.10., 06:00', datetime: '2026-10-06T06:00:00+02:00', badge: 'Teilweise', badgeTone: 'warning' as const },
+  { term: 'Prüfung', value: 'Fehlgeschlagen', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
+  { term: 'Plan', value: 'Entwurf', badge: 'Entwurf', badgeTone: 'primary' as const },
+  { term: 'Hinweis', value: 'Neu', badge: 'Neu', badgeTone: 'info' as const },
   { term: 'Abgewiesen', value: '3 Zeilen' },
 ];
 
@@ -405,7 +405,7 @@ export const BadgeValues: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `badge` and `badgeVariant` on an item show its value as an `lc-badge` (rounded; `sm` in an `md` list, `xs` in an `sm` list), in every variant. Term and value stay one `dt`/`dd` pair, read „Zustand, Geladen“. A `value` that is empty or the badge\'s word is not shown; another value stays as text 6 px before the badge („1“ Freigegeben), and `datetime` wraps that text only. The badge\'s block margins keep a badge row at 38.5 px (`md`). Items without a badge are unchanged („Abgewiesen“). `rows` and `stacked`, `md` and `sm`, in a two-column grid of cards.',
+          'Since 3.36: `badge` and `badgeTone` on an item show its value as an `lc-badge` (rounded; `sm` in an `md` list, `xs` in an `sm` list), in every variant. Term and value stay one `dt`/`dd` pair, read „Zustand, Geladen“. A `value` that is empty or the badge\'s word is not shown; another value stays as text 6 px before the badge („1“ Freigegeben), and `datetime` wraps that text only. The badge\'s block margins keep a badge row at 38.5 px (`md`). Items without a badge are unchanged („Abgewiesen“). `rows` and `stacked`, `md` and `sm`, in a two-column grid of cards.',
       },
     },
   },
@@ -445,7 +445,7 @@ export const TotalRow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `total: true` marks the sum item. It gets a 1 px rule above and a 3 px double rule below in `--color-field-border` (4.39:1 light, 5.56:1 dark on the surfaces; forced colours keep them as borders), term and value semibold with tabular figures; its `emphasis` is ignored. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows` (with the row line under it), `stacked`, and `rows` without separators, in a two-column grid of cards.',
+          'Since 3.36: `total: true` marks the sum item. It gets a 1 px rule above and a 3 px double rule below in `--lc-field-line` (at least 3.94:1 light and 4.56:1 dark on the surfaces; forced colours keep them as borders), term and value semibold with tabular figures; its `emphasis` is ignored. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows` (with the row line under it), `stacked`, and `rows` without separators, in a two-column grid of cards.',
       },
     },
   },
@@ -471,7 +471,7 @@ export const TotalRow: Story = {
 const labelledCardItems = [
   { term: 'aus Vorlage übernommen', value: '1' },
   { term: 'im Modul gepflegt', value: '2' },
-  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success' as const },
+  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success' as const },
   { term: 'Letzter Abgleich', value: 'heute 06:00', datetime: '2026-11-09T06:00:00+01:00', valueSuffix: 'automatisch' },
   { term: 'Regeln', value: '3', total: true },
 ];
@@ -562,7 +562,7 @@ export const NarrowColumn: Story = {
 const iconItems: DescriptionListItem[] = [
   { term: 'Abweichung zum Budget', value: '6,7 % über Budget', icon: 'arrow-up', emphasis: 'strong' },
   { term: 'Prognose', value: '2,1 % unter Plan', icon: 'arrow-down' },
-  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeVariant: 'success', icon: 'check' },
+  { term: 'Fassung', value: '1', badge: 'Freigegeben', badgeTone: 'success', icon: 'check' },
   { term: 'Beleg', value: 'FC-2026-0412', href: '#beleg', emphasis: 'primary', icon: 'file-text' },
   { term: 'Letzter Abgleich', value: 'heute 06:00', datetime: '2026-11-18T06:00:00+01:00', valueSuffix: 'automatisch', emphasis: 'muted', icon: 'clock' },
   { term: 'Überschreitung gesamt', value: '+12.400,00 €', total: true, icon: 'arrow-up' },
@@ -630,7 +630,7 @@ const externalItems: DescriptionListItem[] = [
   },
   { term: 'Leistungsschein', value: 'Dachgartenpflegedienstleistungsvereinbarung', href: 'https://dms.example.de/vertraege/2026-0412/leistungsschein', external: true },
   { term: 'Vertragspartner', value: 'Baustoffgroßhandels-AG', href: '#vertragspartner' },
-  { term: 'Fassung', value: '3', badge: 'Unterschrieben', badgeVariant: 'success', href: 'https://dms.example.de/vertraege/2026-0412/fassung-3', external: true },
+  { term: 'Fassung', value: '3', badge: 'Unterschrieben', badgeTone: 'success', href: 'https://dms.example.de/vertraege/2026-0412/fassung-3', external: true },
   { term: 'Rechnung', value: 'RE-2026-0412', href: 'https://rechnungen.example.de/RE-2026-0412', external: true, icon: 'file-text' },
 ];
 
@@ -691,7 +691,7 @@ export const TotalWithValueLinesDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 („Werte je Monat“): `values` on a `total` item shows one line per sum, „Plan 395.000,00 €“ and „Ist 302.500,00 €“, each with its small muted term (12 px, `--color-text-secondary`) and the total\'s 600 tabular amount, end-aligned under the one rule above and the double rule below. At 360 px they are two lines that never break inside a phrase (a line breaks only between its term and its amount); as one string the value broke mid-phrase. A screen reader reads „Summe, Werte je Monat, Plan 395.000,00 € Ist 302.500,00 €“ (`totalAriaLabel` once, then the lines). A total with only `value` renders as before. `rows` md, `stacked` md, `rows` sm.',
+          'Since 3.53 („Werte je Monat“): `values` on a `total` item shows one line per sum, „Plan 395.000,00 €“ and „Ist 302.500,00 €“, each with its small muted term (12 px, `--lc-ink-2`) and the total\'s 600 tabular amount, end-aligned under the one rule above and the double rule below. At 360 px they are two lines that never break inside a phrase (a line breaks only between its term and its amount); as one string the value broke mid-phrase. A screen reader reads „Summe, Werte je Monat, Plan 395.000,00 € Ist 302.500,00 €“ (`totalAriaLabel` once, then the lines). A total with only `value` renders as before. `rows` md, `stacked` md, `rows` sm.',
       },
     },
   },
@@ -715,12 +715,12 @@ export const TotalWithValueLinesDe: Story = {
 
 /** The states of the measures page. */
 const statusToneItems: DescriptionListItem[] = [
-  { term: 'Freigabe', value: 'Freigegeben', statusTone: 'done' },
-  { term: 'Prüfung', value: 'In Prüfung durch die Revision und den Datenschutz', statusTone: 'wait' },
-  { term: 'Umsetzung', value: 'Blockiert', statusTone: 'blocked', valueSuffix: 'seit 12.11.' },
-  { term: 'Abnahme', value: 'Offen', statusTone: 'open' },
-  { term: 'Datenimport', value: 'Läuft', statusTone: 'run', href: '#import' },
-  { term: 'Fassung', value: 'Freigegeben', statusTone: 'done', badge: 'Freigegeben', badgeVariant: 'success' },
+  { term: 'Freigabe', value: 'Freigegeben', statusTone: 'success' },
+  { term: 'Prüfung', value: 'In Prüfung durch die Revision und den Datenschutz', statusTone: 'warning' },
+  { term: 'Umsetzung', value: 'Blockiert', statusTone: 'danger', valueSuffix: 'seit 12.11.' },
+  { term: 'Abnahme', value: 'Offen', statusTone: 'neutral' },
+  { term: 'Datenimport', value: 'Läuft', statusTone: 'primary', href: '#import' },
+  { term: 'Fassung', value: 'Freigegeben', statusTone: 'success', badge: 'Freigegeben', badgeTone: 'success' },
 ];
 
 /** Since 3.53: a status dot with its word. */
@@ -757,12 +757,12 @@ export const StatusTonesDe: Story = {
 
 /** The receipt's origin rows and every badge branch. */
 const badgeIconItems: DescriptionListItem[] = [
-  { term: 'Herkunft', value: 'Monatsstand: Oktober 2026 · Fassung 1', badge: 'Freigegeben', badgeVariant: 'success', badgeIcon: 'rosette-discount-check' },
+  { term: 'Herkunft', value: 'Monatsstand: Oktober 2026 · Fassung 1', badge: 'Freigegeben', badgeTone: 'success', badgeIcon: 'rosette-discount-check' },
   { term: 'Vorheriger Stand', value: 'Monatsstand: September 2026 · Fassung 2', badge: 'Ersetzt', badgeIcon: 'history' },
-  { term: 'Nächster Stand', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
-  { term: 'Prüfung', value: 'Freigegeben', badge: 'Freigegeben', badgeVariant: 'success', badgeIcon: 'rosette-discount-check' },
-  { term: 'Letzte Änderung', value: 'heute 06:00', datetime: '2026-10-31T06:00:00+01:00', icon: 'clock', badge: 'Entwurf', badgeVariant: 'warning', badgeIcon: 'pencil' },
-  { term: 'Ohne Symbol', value: 'Monatsstand: Oktober 2026', badge: 'Freigegeben', badgeVariant: 'success' },
+  { term: 'Nächster Stand', value: 'Monatsstand: November 2026 · Fassung 1', badge: 'Entwurf', badgeTone: 'warning', badgeIcon: 'pencil' },
+  { term: 'Prüfung', value: 'Freigegeben', badge: 'Freigegeben', badgeTone: 'success', badgeIcon: 'rosette-discount-check' },
+  { term: 'Letzte Änderung', value: 'heute 06:00', datetime: '2026-10-31T06:00:00+01:00', icon: 'clock', badge: 'Entwurf', badgeTone: 'warning', badgeIcon: 'pencil' },
+  { term: 'Ohne Symbol', value: 'Monatsstand: Oktober 2026', badge: 'Freigegeben', badgeTone: 'success' },
   { term: 'Ohne Badge', value: 'Monatsstand: Oktober 2026', badgeIcon: 'pencil' },
 ];
 
@@ -850,7 +850,7 @@ export const TermLines: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: `termLines` on an item render muted lines under the term, inside the `dt` (12/16 px at 400, `--color-text-tertiary`: 5.84:1 light, 7.31:1 dark), e.g. the role of a source under its name. The value and its `<time datetime>` stay on the term's first line, right-aligned; a 60-character line wraps inside the term's share at 360 px and from 1024 px, with no horizontal overflow. A screen reader reads name, lines, value; a clickable row's name includes the lines. One to three lines, an item without lines (as before), a `total`; `rows` md with leaders, `rows` sm clickable, `stacked` md.",
+          "Since 3.60: `termLines` on an item render muted lines under the term, inside the `dt` (12/16 px at 400, `--lc-ink-3`: 5.52:1 light, 7.38:1 dark on the page), e.g. the role of a source under its name. The value and its `<time datetime>` stay on the term's first line, right-aligned; a 60-character line wraps inside the term's share at 360 px and from 1024 px, with no horizontal overflow. A screen reader reads name, lines, value; a clickable row's name includes the lines. One to three lines, an item without lines (as before), a `total`; `rows` md with leaders, `rows` sm clickable, `stacked` md.",
       },
     },
   },

@@ -3,14 +3,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_DOTS } from '@lifecorner/angular-ui-kit/icons';
-import { BadgeComponent, type BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
+import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 
 /** A count or status on a bottom-nav entry (`BottomNavItem.badge`, `moreBadge`). */
 export interface BottomNavBadge {
   /** Text or number inside the badge. */
   value: string | number;
-  /** Badge colour (`lc-badge` variant). */
-  variant?: BadgeVariant;
+  /** Tone of the badge. @default 'neutral' */
+  tone?: BadgeTone;
 }
 
 /**
@@ -59,9 +59,9 @@ interface BottomNavEntry {
  *   the page `lang`) and every item grows from 74 to 86 px. Keep labels to one
  *   short word; give a long compound a soft hyphen at the joint
  *   (`'Bauprojekt\u00ADübersicht'`).
- * - The current item sits on a 56 × 32 px pill in `--color-surface-selected`,
+ * - The current item sits on a 56 × 32 px pill in `--lc-selected`,
  *   its icon drawn heavier and its label emphasised (painted; underlined in forced
- *   colours) in `--color-on-surface-selected`.
+ *   colours) in `--lc-on-selected`.
  * - The current item follows `activeRoute` by its first path segment, so a
  *   sub-page (`/projects/members`) keeps its destination current; `/` only
  *   matches itself. Query and fragment are ignored.
@@ -108,24 +108,37 @@ interface BottomNavEntry {
   },
 })
 export class BottomNavComponent {
-  /** Destinations, left to right (sorted by `displayOrder` when given). */
+  /**
+   * Destinations, left to right (sorted by `displayOrder` when given).
+   * @default []
+   */
   readonly items = input<readonly BottomNavItem[]>([]);
 
   /**
    * The current URL (e.g. `router.url`). The item whose route matches its
    * first path segment is current; `/` matches only itself.
+   *
+   * @default ''
    */
   readonly activeRoute = input('');
 
-  /** Accessible name of the `<nav>` landmark. */
+  /**
+   * Accessible name of the `<nav>` landmark.
+   * @default 'Main navigation'
+   */
   readonly ariaLabel = input('Main navigation');
 
-  /** `docked` spans the bottom edge; `floating` is the inset, elevated pill. */
+  /**
+   * `docked` spans the bottom edge; `floating` is the inset, elevated pill.
+   * @default 'docked'
+   */
   readonly variant = input<BottomNavVariant>('docked');
 
   /**
    * Pin the bar to the bottom of the viewport. Turn off to render it in the
    * document flow (previews, tests, a custom container).
+   *
+   * @default true
    */
   readonly fixed = input(true);
 

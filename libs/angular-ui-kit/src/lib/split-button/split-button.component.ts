@@ -25,8 +25,8 @@ export type SplitButtonMenuPosition = 'bottom-left' | 'bottom-right' | 'top-left
  * - Enter, Space, ArrowDown or ArrowUp on the caret open the menu with its
  *   first item focused; Escape and Tab close it; after an item it closes and
  *   the focus returns to the caret.
- * - Targets: the face as `lc-button`; the caret at least 36 × 35.5 (sm),
- *   44 × 42 (md), 48 × 48.5 px (lg), stretched to the face's height. Each part
+ * - Targets: the face as `lc-button`, the caret as high as the face, both at
+ *   least 44 px high to touch. Each part
  *   draws its own focus ring over its neighbour.
  * - `disabled`: both parts natively disabled. `loading`: the face as
  *   `lc-button loading` (spinner, keeps focus); the caret dims, gets
@@ -101,12 +101,10 @@ export class SplitButtonComponent {
   readonly menuPosition = input<SplitButtonMenuPosition>('bottom-right');
 
   /**
-   * Since 3.48: colour tone of the `outline` look, passed to the face and the
-   * caret (`'primary'`: primary text and border, as `lc-button` `tone`). Other
-   * variants ignore it.
-   * @default 'neutral'
+   * The meaning of both parts, as `tone` on `lc-button`. Unset: the form's own look.
+   * @default undefined
    */
-  readonly tone = input<ButtonTone>('neutral');
+  readonly tone = input<ButtonTone | undefined>(undefined);
 
   /**
    * Since 3.48: the face's `accesskey` (as `lc-button` `accessKey`); pair it
@@ -168,6 +166,17 @@ export class SplitButtonComponent {
     () =>
       `lc-split-button lc-split-button--${this.variant()} lc-split-button--${this.size()}` +
       (this.variant() === 'outline' ? '' : ' lc-split-button--filled'),
+  );
+
+  /**
+   * The caret's classes in one binding: a second `class` binding on the same
+   * element would replace the first (the caret then loses `btn`).
+   */
+  protected readonly caretClasses = computed(
+    () =>
+      `btn-${this.variant()} btn-${this.size()}` +
+      (this.tone() ? ` btn-tone-${this.tone()}` : '') +
+      (this.caretInert() ? ' btn-loading' : ''),
   );
 
   /** The chevron: 16 px at sm and md, 20 px at lg. */

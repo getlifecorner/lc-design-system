@@ -7,7 +7,7 @@ export type { TermDate } from './term-plot';
 
 /**
  * Tone of the term or of a marker in `lc-term-band`: `'primary'`,
- * `'secondary'`, `'success'`, `'warning'`, `'error'`, `'info'` or `'neutral'`.
+ * `'success'`, `'warning'`, `'danger'`, `'info'` or `'neutral'`.
  */
 export type TermBandTone = ChartTone;
 

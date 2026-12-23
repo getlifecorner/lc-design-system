@@ -95,7 +95,7 @@
                precedence over the `badge` string). Wrapper hides when empty. -->
           <span class="card__badge-slot"><ng-content select="[card-badge]"></ng-content></span>&ngsp;
           @if (badge()) {
-            <span class="card__badge card__badge--{{ badgeVariant() }}">{{ badge() }}</span>&ngsp;
+            <span class="card__badge card__badge--{{ badgeTone() }}">{{ badge() }}</span>&ngsp;
           }
         </div>
         @if (subtitle()) {

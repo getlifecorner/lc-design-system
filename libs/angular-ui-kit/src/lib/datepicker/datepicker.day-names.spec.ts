@@ -19,7 +19,7 @@ const LONG: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', mont
 describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
   let fixture: ComponentFixture<DatepickerComponent>;
 
-  /** Opens the day panel on `month` of `year` (July 2026 by default: 28 June … 8 August, Sunday first). */
+  /** Opens the day panel on `month` of `year` (July 2026 by default: 29 June … 9 August, Monday first). */
   const openAt = (inputs: Record<string, unknown> = {}, year = 2026, month = 6) => {
     TestBed.configureTestingModule({ imports: [DatepickerComponent] });
     fixture = TestBed.createComponent(DatepickerComponent);
@@ -31,7 +31,7 @@ describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
     fixture.detectChanges();
   };
   const select = (date: Date) => {
-    fixture.componentInstance.writeValue(date);
+    fixture.componentInstance.value.set(date);
     fixture.detectChanges();
   };
   const day = (text: string, monthIndex = 0) => days().filter((b) => visible(b) === text)[monthIndex];
@@ -50,9 +50,9 @@ describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
       openAt();
       expect(name(day('1'))).toBe('Wednesday, July 1, 2026');
       expect(name(day('15'))).toBe('Wednesday, July 15, 2026');
-      expect(name(days()[0])).toBe('Sunday, June 28, 2026');
+      expect(name(days()[0])).toBe('Monday, June 29, 2026');
       expect(name(day('1', 1))).toBe('Saturday, August 1, 2026');
-      expect(name(days()[41])).toBe('Saturday, August 8, 2026');
+      expect(name(days()[41])).toBe('Sunday, August 9, 2026');
     });
 
     it('the word check fails for the old toDateString() names (17 buttons of July 2026), so it can catch a revert', () => {
@@ -94,7 +94,36 @@ describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
       TestBed.resetTestingModule();
       openAt({ locale: 'en-US' });
       expect(days().map(name)).toEqual(byDefault);
-      expect(byDefault[3]).toBe('Wednesday, July 1, 2026');
+      expect(byDefault[2]).toBe('Wednesday, July 1, 2026');
+    });
+  });
+
+  describe('the language of the page and the first day of the week (4.0)', () => {
+    const labels = () => fixture.componentInstance.weekdayLabels();
+    afterEach(() => document.documentElement.removeAttribute('lang'));
+
+    it('starts on Monday, and on Sunday with firstDayOfWeek 0', () => {
+      openAt();
+      expect(labels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+      fixture.componentRef.setInput('firstDayOfWeek', 0);
+      fixture.detectChanges();
+      expect(labels()[0]).toBe('Sun');
+      expect(name(days()[0])).toBe('Sunday, June 28, 2026');
+    });
+
+    it('names days and months in the closest lang when no locale is set', () => {
+      document.documentElement.lang = 'de';
+      openAt();
+      expect(labels()).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+      expect(fixture.componentInstance.currentMonthName()).toBe('Juli');
+      expect(name(day('1'))).toBe('Mittwoch, 1. Juli 2026');
+    });
+
+    it('takes locale before the language of the page', () => {
+      document.documentElement.lang = 'de';
+      openAt({ locale: 'en-GB' });
+      expect(labels()[0]).toBe('Mon');
+      expect(name(day('1'))).toBe('Wednesday, 1 July 2026');
     });
   });
 
@@ -114,7 +143,7 @@ describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
     it('renders the same visible numbers, attributes and classes for July 2026', () => {
       openAt();
       const july = Array.from({ length: 31 }, (_, i) => String(i + 1));
-      expect(days().map(visible)).toEqual(['28', '29', '30', ...july, '1', '2', '3', '4', '5', '6', '7', '8']);
+      expect(days().map(visible)).toEqual(['29', '30', ...july, '1', '2', '3', '4', '5', '6', '7', '8', '9']);
       const attrs = (b: HTMLElement) => b.getAttributeNames().filter((n) => !n.startsWith('_ng')).sort();
       expect(attrs(day('15'))).toEqual(['aria-label', 'class', 'type']);
       expect(day('15').getAttribute('type')).toBe('button');

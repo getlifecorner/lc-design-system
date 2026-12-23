@@ -23,21 +23,21 @@ const SNAPSHOT_STEPS: readonly { tone: NextStepCardTone; icon: string; title: st
   {
     tone: 'warning',
     icon: 'clock',
-    title: 'Monatsstand einfrieren',
+    title: 'Projektstand einfrieren',
     message: 'September 2026 · Fassung 1 ist vollständig und kann eingefroren werden.',
     action: 'Einfrieren',
   },
   {
     tone: 'success',
     icon: 'check-circle',
-    title: 'Monatsstand eingefroren',
+    title: 'Projektstand eingefroren',
     message: 'September 2026 · Fassung 1 ist eingefroren.',
     action: 'Freigeben',
   },
   {
     tone: 'primary',
     icon: 'check-circle',
-    title: 'Monatsstand freigegeben',
+    title: 'Projektstand freigegeben',
     message: 'September 2026 · Fassung 1 ist freigegeben.',
     action: 'Von vorn',
   },
@@ -84,7 +84,7 @@ const FOCUS_AFTER_ACTION_SNIPPET = `import { ChangeDetectionStrategy, Component,
 import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card';
 
 @Component({
-  selector: 'app-monatsstand-page',
+  selector: 'app-projektstand-page',
   imports: [NextStepCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: \`
@@ -92,13 +92,13 @@ import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card
       titleTag="h2"
       [announce]="true"
       [tone]="frozen() ? 'success' : 'warning'"
-      [cardTitle]="frozen() ? 'Monatsstand eingefroren' : 'Monatsstand einfrieren'"
+      [cardTitle]="frozen() ? 'Projektstand eingefroren' : 'Projektstand einfrieren'"
       [primaryLabel]="frozen() ? 'Freigeben' : 'Einfrieren'"
       (primaryClick)="frozen() ? release() : freeze()"
     />
   \`,
 })
-export class MonatsstandPage {
+export class ProjektstandPage {
   private readonly card = viewChild.required(NextStepCardComponent);
   private readonly injector = inject(Injector);
   protected readonly frozen = signal(false);
@@ -148,7 +148,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description:
-        'Since 3.3: size of the built-in buttons and link — `sm` 32 px (since 3.2), `md` 42 px, `lg` 48.5 px (meets the 44 px touch target).',
+        'Since 3.3: size of the built-in buttons and link — `sm` 32 px (since 3.2), `md` 36 px, `lg` 44 px; to touch all are at least 44 px.',
       table: { defaultValue: { summary: 'sm' } },
     },
     linkTarget: {
@@ -211,7 +211,7 @@ eine nächste Schritt?"
   steht das Icon neben dem Titel, Botschaft, Body, Blocker und Meta nutzen die volle Breite,
   das Innen-Padding sinkt auf \`padding-md\`, und die Aktionen bekommen eine eigene Zeile, jede
   gestreckt. Eine projizierte \`fullWidth\`-Aktion bekommt bei jeder Breite eine eigene Zeile.
-- **\`variant="soft"\` (since 3.3):** die getönte Karte des „Weite“-Looks; \`actionsLayout="stacked"\`
+- **\`variant="soft"\` (since 3.3):** die getönte Karte des Inhaltslooks; \`actionsLayout="stacked"\`
   für mehrere gleich breite Aktionen; \`titleTag\` für eine Überschrift; \`actionSize\` und
   \`linkTarget\` für die eingebauten Aktionen.
 - **\`actionsStyle="equal"\` (since 3.16):** a question with two answers of the same weight:
@@ -355,7 +355,7 @@ export const LoadingPrimary: Story = {
 
 // ── 3.3 ────────────────────────────────────────────────────────────────────
 
-/** The "Weite" card: tinted fill per tone, no rail, border or shadow, a white bubble with a ring. */
+/** The soft card: tinted fill per tone, no rail, border or shadow, a white bubble with a ring. */
 export const Soft: Story = {
   args: {
     variant: 'soft',
@@ -450,7 +450,7 @@ export const FormInBody: Story = {
   }),
 };
 
-/** Built-in actions at 48.5 px (`actionSize="lg"`) and a link that stays in the tab. */
+/** Large built-in actions (`actionSize="lg"`) and a link that stays in the tab. */
 export const LargeBuiltInActions: Story = {
   render: () => ({
     template: `
@@ -507,7 +507,7 @@ export const LargeText: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
         ${largeTextCards('de', 'Nichts zu tun', 'Für heute ist alles erledigt.', 'Wartet auf Freigabe', 'Der Entwurf ist fertig und kann geprüft werden.', 'Freigeben', 'Änderungen anfordern')}
         ${largeTextCards('en', 'Nothing to do', 'Everything is done for today.', 'Waiting for approval', 'The draft is ready for review.', 'Approve', 'Request changes')}
       </div>
@@ -518,7 +518,7 @@ export const LargeText: LargeTextStory = {
 /**
  * Since 3.16: a question with two answers of the same weight, asked
  * once. Both answers are
- * outline buttons in the primary tone at `actionSize="lg"` (48.5 px), the
+ * outline buttons in the primary tone at `actionSize="lg"`, the
  * primary first. Below 480 px card width they take their own row and stretch;
  * wider, they sit side by side at the end of the card.
  */
@@ -586,7 +586,7 @@ export const EqualAnswersAt200Text: LargeTextStory = {
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" style="background: var(--color-background); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
         <lc-next-step-card lang="de" tone="primary" icon="shield-lock" cardTitle="Projektbuchungen freigeben?"
           actionsStyle="equal" actionSize="lg" primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />
         <lc-next-step-card lang="en" tone="primary" icon="shield-lock" cardTitle="Share project bookings?"
@@ -606,7 +606,7 @@ export const FocusAfterAction: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: „Einfrieren“ replaces the card\'s state („Monatsstand eingefroren“, „Freigeben“), so the button that had focus disappears. The page then calls `focusTitle()` after the new state has rendered: the title (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title, which also names the card\'s region. The title stays out of the Tab order. After a keyboard action the title shows the 2 px `--color-primary-500` ring (offset 2 px; 4.37:1 light, 9.13:1 dark on the default card), after a click it takes focus without a ring; nothing moves. Without the call the card behaves as before. The story presses „Einfrieren“ with the keyboard on load.',
+          'Since 3.33: „Einfrieren“ replaces the card\'s state („Projektstand eingefroren“, „Freigeben“), so the button that had focus disappears. The page then calls `focusTitle()` after the new state has rendered: the title (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title, which also names the card\'s region. The title stays out of the Tab order. After a keyboard action the title shows the 2 px `--lc-mark` ring (offset 2 px; 6.30:1 light, 6.87:1 dark on the default card), after a click it takes focus without a ring; nothing moves. Without the call the card behaves as before. The story presses „Einfrieren“ with the keyboard on load.',
       },
       source: { code: FOCUS_AFTER_ACTION_SNIPPET, language: 'typescript' },
     },
@@ -623,7 +623,7 @@ export const FocusAfterAction: Story = {
     });
     button.focus();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvasElement.ownerDocument.activeElement?.textContent?.trim()).toBe('Monatsstand eingefroren'));
+    await waitFor(() => expect(canvasElement.ownerDocument.activeElement?.textContent?.trim()).toBe('Projektstand eingefroren'));
   },
 };
 
@@ -669,7 +669,7 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--color-background); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
+      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
         ${joinCard('de', 'Frühzugang anfragen', 'Wir schreiben dir, sobald ein Platz frei ist.', 'E-Mail-Adresse', 'Eintragen')}
         ${joinCard('en', 'Request early access', 'We will write to you when there is a place.', 'Email address', 'Sign up')}
       </div>

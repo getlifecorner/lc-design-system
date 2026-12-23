@@ -5,13 +5,13 @@
 .lc-choice-prompt {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-density-gap-sm, 0.5rem);
+  gap: var(--lc-gap-sm);
 
   &__options {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
   }
 
   &__option {
@@ -21,25 +21,25 @@
     align-items: flex-start;
     gap: 0.125rem;
     padding: 0.25rem 0.6875rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md, 0.5rem);
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-control);
     font-family: inherit;
-    font-size: var(--typography-font-size-sm, 0.8125rem);
-    font-weight: var(--typography-font-weight-semibold, 600);
+    font-size: var(--lc-font-size-sm);
+    font-weight: var(--lc-font-weight-semibold);
     line-height: 1.45;
-    color: var(--color-text-primary);
+    color: var(--lc-ink);
     text-align: left;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
     &:hover:not(:disabled):not([aria-disabled='true']) {
-      background: var(--color-surface-hover);
-      border-color: var(--color-border-strong, var(--color-border));
+      background: var(--lc-hover);
+      border-color: var(--lc-field-line);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
 
@@ -51,8 +51,8 @@
 
     // The recommended answer carries the primary accent.
     &--recommended {
-      border-color: var(--color-primary);
-      color: var(--color-on-primary-subtle);
+      border-color: var(--lc-mark);
+      color: var(--lc-on-selected);
     }
 
     // The clicked option stays fully visible while its decision processes.
@@ -68,9 +68,9 @@
   }
 
   &__option-description {
-    font-weight: var(--typography-font-weight-regular, 400);
-    font-size: var(--typography-font-size-xs, 0.75rem);
-    color: var(--color-text-secondary);
+    font-weight: var(--lc-font-weight-normal);
+    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-2);
   }
 
   // Recommendation badge: primary tint tokens, label starts uppercase by
@@ -79,11 +79,11 @@
   &__badge {
     flex: none;
     padding: 0.0625rem 0.3125rem;
-    background: var(--color-primary-subtle);
-    border-radius: var(--border-radius-sm, 0.3125rem);
-    font-size: 0.6875rem;
-    font-weight: var(--typography-font-weight-bold, 700);
-    color: var(--color-on-primary-subtle);
+    background: var(--lc-selected);
+    border-radius: var(--lc-radius-badge);
+    font-size: var(--lc-font-size-2xs);
+    font-weight: var(--lc-font-weight-bold);
+    color: var(--lc-on-selected);
     line-height: 1.4;
   }
 
@@ -102,26 +102,26 @@
   }
 
   // Since 3.64 the link ink (6.21:1 light, 10.81:1 dark on the surface);
-  // --color-primary measured 4.37:1 on the light surface.
+  // --lc-mark measured 4.37:1 on the light surface.
   &__custom-toggle {
     padding: 0;
     background: none;
     border: none;
     font-family: inherit;
-    font-size: var(--typography-font-size-sm, 0.8125rem);
-    color: var(--color-link);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-mark);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      color: var(--color-link-hover);
+      color: var(--lc-mark-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm, 0.25rem);
+      border-radius: var(--lc-radius-badge);
     }
 
     &:disabled {
@@ -135,20 +135,20 @@
     background: none;
     border: none;
     font-family: inherit;
-    font-size: var(--typography-font-size-sm, 0.8125rem);
-    color: var(--color-text-tertiary);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-ink-3);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      color: var(--color-text-secondary);
+      color: var(--lc-ink-2);
       text-decoration: underline;
       text-underline-offset: 2px;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
-      border-radius: var(--border-radius-sm, 0.25rem);
+      border-radius: var(--lc-radius-badge);
     }
 
     &:disabled {
@@ -160,26 +160,26 @@
   &__custom {
     display: flex;
     align-items: center;
-    gap: var(--lc-density-gap-sm, 0.5rem);
+    gap: var(--lc-gap-sm);
   }
 
   &__input {
     flex: 1 1 12rem;
     min-width: 0;
     padding: 0.375rem 0.625rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md, 0.5rem);
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-control);
     font-family: inherit;
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    color: var(--color-text-primary);
+    font-size: var(--lc-font-size-sm);
+    color: var(--lc-ink);
 
     &::placeholder {
-      color: var(--color-text-tertiary);
+      color: var(--lc-ink-3);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--lc-focus);
       outline-offset: -1px;
     }
 
@@ -193,21 +193,21 @@
   &--sm {
     .lc-choice-prompt__option {
       padding: 0.1875rem 0.5625rem;
-      font-size: var(--typography-font-size-xs, 0.75rem);
+      font-size: var(--lc-font-size-xs);
     }
 
     .lc-choice-prompt__badge {
-      font-size: 0.625rem;
+      font-size: var(--lc-font-size-2xs);
     }
 
     .lc-choice-prompt__custom-toggle,
     .lc-choice-prompt__secondary {
-      font-size: var(--typography-font-size-xs, 0.75rem);
+      font-size: var(--lc-font-size-xs);
     }
 
     .lc-choice-prompt__input {
       padding: 0.25rem 0.5rem;
-      font-size: var(--typography-font-size-xs, 0.75rem);
+      font-size: var(--lc-font-size-xs);
     }
   }
 }

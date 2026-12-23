@@ -1,12 +1,17 @@
+@use '../../styles/mixins' as mix;
+
 .rating {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 
   &__label {
-    font-size: var(--typography-font-size-sm, 0.875rem);
-    font-weight: var(--typography-font-weight-medium, 500);
-    color: var(--color-text-secondary);
+    @include mix.field-label;
+  }
+
+  // The decorative * after the label; the state is announced by aria-required.
+  &__required {
+    margin-inline-start: var(--lc-space-0-5);
   }
 
   &__stars {
@@ -23,7 +28,7 @@
     background: transparent;
     padding: 0.125rem;
     cursor: pointer;
-    border-radius: 0.25rem;
+    border-radius: var(--lc-radius-mark);
     transition: transform 0.15s ease;
 
     &:hover:not(:disabled) {
@@ -31,7 +36,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
 
@@ -45,7 +50,7 @@
 
     // Warning ink: 3:1 on the surface in both themes.
     &--filled {
-      color: var(--color-on-warning-subtle);
+      color: var(--lc-tone-warning);
     }
 
     // Half: the empty outline with a solid star clipped to its leading half on top.
@@ -53,18 +58,18 @@
     &--half {
       position: relative;
       display: inline-flex;
-      color: var(--color-field-border);
+      color: var(--lc-field-line);
     }
 
     &--empty {
-      color: var(--color-field-border);
+      color: var(--lc-field-line);
     }
   }
 
   &__icon-fill {
     position: absolute;
     inset: 0;
-    color: var(--color-on-warning-subtle);
+    color: var(--lc-tone-warning);
     clip-path: inset(0 50% 0 0);
 
     :host-context([dir='rtl']) & {
@@ -73,9 +78,9 @@
   }
 
   &__value {
-    font-size: var(--typography-font-size-sm, 0.875rem);
+    font-size: var(--lc-font-size-sm);
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-tertiary);
+    color: var(--lc-ink-3);
   }
 
   // Sizes
@@ -91,7 +96,7 @@
     }
 
     .rating__value {
-      font-size: var(--typography-font-size-base, 1rem);
+      font-size: var(--lc-font-size-base);
     }
   }
 
@@ -109,6 +114,15 @@
   &--disabled {
     opacity: 0.5;
     pointer-events: none;
+  }
+
+  // Error: the empty and half stars take the danger ink (3:1 and up on the
+  // surface), and the message below names the error, so colour is not the only cue.
+  &--error {
+    .rating__icon--empty,
+    .rating__icon--half {
+      color: var(--lc-tone-danger);
+    }
   }
 }
 

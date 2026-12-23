@@ -64,12 +64,12 @@
   justify-content: center;
   inline-size: 3rem;
   block-size: 3rem;
-  border: 2px solid var(--color-primary-500);
-  border-radius: var(--border-radius-full);
-  background: var(--color-primary-subtle);
-  color: var(--color-on-primary-subtle);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+  border: 2px solid var(--lc-mark);
+  border-radius: var(--lc-radius-full);
+  background: var(--lc-selected);
+  color: var(--lc-on-selected);
+  font-size: var(--lc-font-size-lg);
+  font-weight: var(--lc-font-weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -79,27 +79,27 @@
 .lc-steps__text {
   flex: 1 1 min(100%, var(--_lc-steps-h));
   min-inline-size: 0;
-  padding-block-start: max(0px, calc((3rem - 1.4 * var(--font-size-base)) / 2) - var(--_lc-steps-h));
+  padding-block-start: max(0px, calc((3rem - 1.4 * var(--lc-font-size-base)) / 2) - var(--_lc-steps-h));
 }
 
 // The same look as a paragraph or as `h2`–`h6` (`headingLevel`).
 .lc-steps__label {
   margin: 0;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.4;
-  color: var(--color-text-primary);
+  color: var(--lc-ink);
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
 }
 
 .lc-steps__description {
-  margin: var(--spacing-1) 0 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-secondary);
+  margin: var(--lc-space-1) 0 0;
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-normal);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
@@ -115,7 +115,7 @@
   position: absolute;
   inset-inline-start: calc(1.5rem - 1px);
   inset-block: calc(3rem + 0.5rem) calc(-1.5rem + 0.5rem);
-  border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--color-border-strong);
+  border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--lc-field-line);
 }
 
 .lc-steps__step:not(:last-child)::after {
@@ -123,5 +123,5 @@
   position: absolute;
   inset-block-start: calc(1.5rem - 1px);
   inset-inline: calc(3rem + 0.5rem) calc(-1.5rem + 0.5rem);
-  border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--color-border-strong);
+  border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--lc-field-line);
 }

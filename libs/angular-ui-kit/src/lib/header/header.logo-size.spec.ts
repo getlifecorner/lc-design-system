@@ -11,8 +11,8 @@ const LOCKUP_DARK = '/brand/acme-logo-dark.svg';
 const MARK = '/brand/acme-mark.svg';
 const MARK_DARK = '/brand/acme-mark-dark.svg';
 
-/** Request 078 (life-os website relaunch T026): lc-header logo sizes for custom sources, AC-1 … AC-6, AC-10. */
-describe('lc-header logo sizes (3.57, T026)', () => {
+/** lc-header logo sizes for custom sources, AC-1 … AC-6, AC-10. */
+describe('lc-header logo sizes (3.57)', () => {
   let fixture: ComponentFixture<HeaderComponent>;
 
   function render(inputs: Record<string, unknown>): HTMLElement {

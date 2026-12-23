@@ -162,10 +162,17 @@ describe('TableComponent sticky first column', () => {
     });
 
     it('gives the cells an opaque ground and a divider', () => {
-      expect(block).toContain('background-color: var(--color-surface);');
+      expect(block).toContain('background-color: var(--lc-surface);');
       expect(block).toContain('background-clip: padding-box;');
-      expect(block).toContain('border-inline-end: 1px solid var(--color-field-border);');
+      // 4.0: the hairline of the row borders; the divider marks no control.
+      expect(block).toContain('border-inline-end: 1px solid var(--lc-hairline);');
       expect(block).toMatch(/forced-colors: active[\s\S]*background-color: Canvas;/);
+    });
+
+    it('drops the ground and the divider in the phone list', () => {
+      const phone = css.slice(css.indexOf('@container lc-table (width < 560px)'));
+      expect(phone).toMatch(/\.lc-table--phone-list tbody tr td\.lc-table__cell--sticky \{\s*position: static;\s*background: none;\s*\}/);
+      expect(phone).toMatch(/\.lc-table--phone-list tbody tr td\.lc-table__cell--sticky::after \{\s*content: none;\s*\}/);
     });
   });
 });

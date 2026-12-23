@@ -1,43 +1,32 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  computed,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
-export type ProgressBarColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
-/**
- * The values of `color` (since 3.53): `ProgressBarColor` plus `neutral`, a share
- * that is neither good nor bad. A separate type, so `Record<ProgressBarColor, …>`
- * maps in apps keep compiling.
- */
-export type ProgressBarFillColor = ProgressBarColor | 'neutral';
-/** Area colour of a bar (since 4.0): 1 to 6 as on navigation items and tabs, 0 is neutral. */
+/** What the progress means: every tone of the kit but `pending`. */
+export type ProgressBarTone = Exclude<Tone, 'pending'>;
+/** Area colour of a bar: 1 to 6 as on navigation items and tabs, 0 is neutral. */
 export type ProgressBarAccent = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
-export type ProgressBarVariant = 'linear' | 'circular';
 
 /**
- * Progress bar component for displaying completion status.
+ * A line that shows progress from 0 to 100 %. `lc-progress-ring` shows the same as a
+ * ring.
  *
  * Features:
- * - Linear and circular progress variants
- * - Color theme options (primary, secondary, success, warning, error)
- * - Multiple size presets (xs, sm, md, lg)
- * - Animated value transitions
- * - Accessible with ARIA progressbar role
+ * - `tone` says what the value means, `accent` gives it the colour of an area
+ * - Four heights (2, 4, 8 and 12 px), or `--lc-progress-bar-height`
+ * - An optional percentage at the end (`showLabel`)
+ * - `inline` for a bar of a fixed width in a list row
+ * - `indeterminate` for progress of unknown length
+ * - `role="progressbar"` with `aria-valuenow` and a name of its own
  *
  * The bar is a visual aid; the text next to it carries the meaning. Write the
  * status as text ('Projekt wird geladen …') and announce changes from a live region
  * (`role="status"`). Screen readers don't announce a progress bar's changes by
- * themselves. Give `ariaLabel` the same words as the status. Under
- * `forced-colors: active` the fill is `Highlight`, the linear track gets a 1 px
- * `CanvasText` outline and the circle's track is `GrayText` (since 3.17).
+ * themselves. Give `ariaLabel` the same words as the status.
  *
  * @example
  * ```html
- * <lc-progress-bar [value]="75" color="primary" size="md"></lc-progress-bar>
- * <lc-progress-bar [value]="50" variant="circular" color="success"></lc-progress-bar>
+ * <lc-progress-bar [value]="75" tone="success" ariaLabel="Vollständigkeit"></lc-progress-bar>
  *
  * <!-- thin bar inside a list row: fixed width, flows with the line -->
  * <lc-progress-bar [value]="60" size="sm" [inline]="true"
@@ -59,87 +48,67 @@ export class ProgressBarComponent {
    * Progress value between 0 and 100.
    * @default 0
    */
-  value = input<number>(0);
+  readonly value = input<number>(0);
 
   /**
-   * Color theme. Since 3.53: `neutral` fills a share that is neither good nor
-   * bad (`--color-neutral-graphic`, 3:1 or more against the track and the
-   * surface in both themes).
+   * What the value means. `neutral` is a share that is neither good nor bad.
    * @default 'primary'
    */
-  color = input<ProgressBarFillColor>('primary');
+  readonly tone = input<ProgressBarTone>('primary');
 
   /**
-   * Area colour instead of `color` (since 4.0): 1 to 6 as on navigation items
-   * and tabs, 0 is neutral. The track is a tint of the same colour. For the
-   * share of a category that has this colour elsewhere on the page.
+   * Area colour instead of `tone`: 1 to 6 as on navigation items and tabs, 0 is
+   * neutral. The track is a tint of the same colour. For the share of a category
+   * that has this colour elsewhere on the page.
    * @default undefined
    */
-  accent = input<ProgressBarAccent | undefined>(undefined);
+  readonly accent = input<ProgressBarAccent | undefined>(undefined);
 
   /**
-   * Height/thickness of the bar.
+   * Height of the bar: 2, 4, 8 or 12 px.
    * @default 'md'
    */
-  size = input<ProgressBarSize>('md');
+  readonly size = input<ProgressBarSize>('md');
 
   /**
-   * Visual variant.
-   * @default 'linear'
-   */
-  variant = input<ProgressBarVariant>('linear');
-
-  /**
-   * Whether to show the percentage label.
+   * Shows the percentage at the end of the bar.
    * @default false
    */
-  showLabel = input<boolean>(false);
+  readonly showLabel = input<boolean>(false);
 
   /**
    * Inline mode for list rows: the bar flows with the surrounding line at a
-   * fixed width instead of filling its container. Width is settable via
-   * `--lc-progress-bar-inline-width` (default 5rem), the track height via
+   * fixed width instead of filling its container. The width is settable via
+   * `--lc-progress-bar-inline-width` (default 5rem), the height via
    * `--lc-progress-bar-height` (e.g. 6px), which also works in block mode.
    * @default false
    */
-  inline = input<boolean>(false);
+  readonly inline = input<boolean>(false);
 
   /**
    * Progress of unknown length: no value (`aria-valuenow` is absent) and no
-   * label. The linear bar moves a 40 % segment across the track, and the circle
-   * spins. Under `prefers-reduced-motion: reduce` nothing moves: the linear bar
-   * shows a full-width striped fill and the circle a dashed ring, so it still
-   * reads as busy, not as a value (since 3.17).
+   * label; a 40 % segment moves across the track. With reduced motion nothing
+   * moves: the bar is striped over its full width, so it reads as busy and not as
+   * a value.
    * @default false
    */
-  indeterminate = input<boolean>(false);
+  readonly indeterminate = input<boolean>(false);
 
   /**
-   * Accessible label for screen readers.
+   * Accessible name of the bar.
+   * @default 'Progress'
    */
-  ariaLabel = input<string>('Progress');
+  readonly ariaLabel = input<string>('Progress');
 
-  protected clampedValue = computed(() => Math.max(0, Math.min(100, this.value())));
+  protected readonly clampedValue = computed(() => Math.max(0, Math.min(100, this.value())));
 
-  /** `color`, or `accent-N`, which has its own classes. */
-  protected readonly fill = computed(() => (this.accent() === undefined ? this.color() : `accent-${this.accent()}`));
-
-  protected barClasses = computed(() => {
+  protected readonly barClasses = computed(() => {
+    const accent = this.accent();
     return [
       'progress-bar',
-      `progress-bar--${this.fill()}`,
+      accent === undefined ? `progress-bar--${this.tone()}` : `progress-bar--accent-${accent}`,
       `progress-bar--${this.size()}`,
-      this.indeterminate() ? 'progress-bar--indeterminate' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
-  });
-
-  // Circular variant helpers
-  protected readonly circleRadius = 40;
-  protected readonly circleCircumference = 2 * Math.PI * 40;
-
-  protected strokeDashoffset = computed(() => {
-    return this.circleCircumference * (1 - this.clampedValue() / 100);
+      ...(this.indeterminate() ? ['progress-bar--indeterminate'] : []),
+    ].join(' ');
   });
 }

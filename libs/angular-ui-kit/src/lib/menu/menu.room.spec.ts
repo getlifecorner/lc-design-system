@@ -11,7 +11,7 @@ import { compile } from 'sass';
 import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component';
 
 /**
- * 3.49 (request 069, usm-x row 73, design D-8, §3D): `maxHeight="room"`
+ * 3.49(request 069, design D-8, §3D): `maxHeight="room"`
  * sizes the panel to the room between its origin and the viewport edge on
  * the side it opens to (8 px gap, 8 px margin), at least 3 items plus the
  * chrome, and the room picks the side: the preferred one while it holds
@@ -207,8 +207,8 @@ describe('MenuComponent maxHeight="room" (3.49, request 069)', () => {
       // render that gave the panel its height, margin and position list.
       expect(placed[placed.length - 1]).toBe('846px true');
       const css = compile(resolve(__dirname, 'menu.component.scss')).css.replace(/\s+/g, ' ');
-      expect(css).toContain('.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-above { margin-block: 0 var(--spacing-2); }');
-      expect(css).toContain('.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-below { margin-block: var(--spacing-2) 0; }');
+      expect(css).toContain('.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-above { margin-block: 0 var(--lc-space-2); }');
+      expect(css).toContain('.lc-menu__dropdown.lc-menu__dropdown--overlay.lc-menu__dropdown--room-below { margin-block: var(--lc-space-2) 0; }');
       // No transition (the reduced-motion 0.01 ms would let CDK read the old height).
       expect(panel().classList.contains('lc-menu__dropdown--room')).toBe(true);
       expect(css).toContain('.lc-menu__dropdown--room { transition-property: none; }');
