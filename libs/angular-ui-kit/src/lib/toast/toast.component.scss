@@ -15,26 +15,33 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 }
 
 .lc-toast {
-  border-radius: var(--border-radius-md);
-  box-shadow: var(--elevation-3);
-  border-width: 1px;
-  border-style: solid;
+  // Since 4.0 a card with a hairline; the tone is in the icon's box, not in a
+  // stripe on the left.
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--lc-shadow-float, var(--elevation-3));
+  color: var(--color-text-primary);
   animation: slideIn 0.15s ease-out;
   pointer-events: auto;
 }
 
 .lc-toast__container {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-3);
-  padding: var(--lc-density-padding-md, var(--spacing-4));
+  padding: 0.75rem 0.875rem;
 }
 
 .lc-toast__icon {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--border-radius-md);
+  background-color: var(--_tone);
+  color: var(--lc-on-tone);
 }
 
 .lc-toast__message {
@@ -42,7 +49,6 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   min-width: 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
-  padding-top: 2px;
   overflow-wrap: break-word;
   // Long compounds break at a syllable with a hyphen (needs `lang`), as in
   // lc-alert. The limit keeps short English words on one line.
@@ -63,16 +69,17 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   // Centred on the old box (one line plus its 4 px paddings).
   margin-block: min(0px, calc((1lh + 2 * var(--spacing-1) - var(--size-min-touch-height, 2.75rem)) / 2));
   background: transparent;
+  color: var(--color-link);
   border: none;
   cursor: pointer;
   padding: var(--spacing-1) var(--spacing-2);
   border-radius: var(--border-radius-sm);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: 640;
   transition: background-color 0.15s ease-in-out;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-surface-hover);
   }
 
   &:focus-visible {
@@ -101,7 +108,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   justify-content: center;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-surface-hover);
   }
 
   &:focus-visible {
@@ -110,106 +117,18 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   }
 }
 
-// Success variant
-.lc-toast--success {
-  background-color: var(--color-surface);
-  background-image: var(--gradient-surface);
-  border-left: 4px solid var(--color-success);
-  color: var(--color-text-primary);
-
-  .lc-toast__icon {
-    color: var(--color-on-success-subtle);
-  }
-
-  .lc-toast__action {
-    color: var(--color-text-secondary);
-    
-    &:hover {
-      background-color: rgba(142, 164, 117, 0.1);
-    }
-  }
-
-  .lc-toast__close:hover {
-    background-color: rgba(142, 164, 117, 0.1);
-  }
-}
-
-// Error variant
-.lc-toast--error {
-  background-color: var(--color-surface);
-  background-image: var(--gradient-surface);
-  border-left: 4px solid var(--color-error);
-  color: var(--color-text-primary);
-
-  .lc-toast__icon {
-    color: var(--color-on-error-subtle);
-  }
-
-  .lc-toast__action {
-    color: var(--color-text-secondary);
-    
-    &:hover {
-      background-color: rgba(157, 14, 14, 0.1);
-    }
-  }
-
-  .lc-toast__close:hover {
-    background-color: rgba(157, 14, 14, 0.1);
-  }
-}
-
-// Warning variant
-.lc-toast--warning {
-  background-color: var(--color-surface);
-  background-image: var(--gradient-surface);
-  border-left: 4px solid var(--color-warning);
-  color: var(--color-text-primary);
-
-  .lc-toast__icon {
-    color: var(--color-on-warning-subtle);
-  }
-
-  .lc-toast__action {
-    color: var(--color-text-secondary);
-    
-    &:hover {
-      background-color: rgba(225, 160, 64, 0.1);
-    }
-  }
-
-  .lc-toast__close:hover {
-    background-color: rgba(225, 160, 64, 0.1);
-  }
-}
-
-// Info variant
-.lc-toast--info {
-  background-color: var(--color-surface);
-  background-image: var(--gradient-surface);
-  border-left: 4px solid var(--color-info);
-  color: var(--color-text-primary);
-
-  .lc-toast__icon {
-    color: var(--color-on-info-subtle);
-  }
-
-  .lc-toast__action {
-    color: var(--color-text-secondary);
-    
-    &:hover {
-      background-color: rgba(59, 101, 136, 0.1);
-    }
-  }
-
-  .lc-toast__close:hover {
-    background-color: rgba(59, 101, 136, 0.1);
+// The tone of the icon's box
+@each $variant in success, error, warning, info {
+  .lc-toast--#{$variant} {
+    --_tone: var(--color-#{$variant});
   }
 }
 
 // Animations
 @keyframes slideIn {
+  // From the edge the stack stands at: the outlet's bottom stacks set 100%.
   from {
-    transform: translateY(-100%);
+    transform: translateY(var(--_lc-toast-from, -100%));
     opacity: 0;
   }
   to {

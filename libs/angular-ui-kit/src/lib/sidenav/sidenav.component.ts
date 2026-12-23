@@ -114,6 +114,16 @@ function findNavigationItem(items: readonly NavigationItem[], id: string): Navig
   return null;
 }
 
+/** Since 4.0: the first entry at any depth whose `warning` badge asks for attention. */
+function waitingItem(items: readonly NavigationItem[]): NavigationItem | null {
+  for (const item of items) {
+    if (item.badge?.variant === 'warning') return item;
+    const found = waitingItem(item.children ?? []);
+    if (found) return found;
+  }
+  return null;
+}
+
 /** Since 3.51: the rail group menu's default `maxWidth` (`--lc-sidenav-rail-menu-max-width`). */
 const RAIL_MENU_MAX_WIDTH = '20rem';
 /** Since 3.51: the rail width when it can't be read (the server; `--lc-sidenav-rail-width`). */
@@ -225,6 +235,11 @@ interface LabelPart {
  *   900 px high window; a filled `[sidenav-top]`, a 15th item or a sixth
  *   heading scrolls there. `variant="transparent"` takes the row height and
  *   keeps its own spacing. Give `lc-sidenav-placeholder` the same value
+ * - Since 4.0: `NavigationItem.accent` (1 to 6) colours the icon of an area; a
+ *   rail group in which something waits (a `warning` badge below it) shows a
+ *   dot. Hook `--lc-sidenav-drawer-top` (default `4rem`): the room above
+ *   `[sidenav-top]` in the drawer, for the close button; smaller when the
+ *   slot's first row leaves that corner free
  *
  * @example
  * ```html
@@ -1329,6 +1344,16 @@ export class SidenavComponent implements OnDestroy {
    */
   protected railBadgeDot(item: NavigationItem): boolean {
     return this.isRail() && !!item.badge && String(item.badge.value).length > 2;
+  }
+
+  /**
+   * Since 4.0: the entry inside a rail group that waits for the reader (a
+   * `warning` badge). The rail shows a dot on the group and names the entry's
+   * badge; `null` off the rail and when the group has such a badge itself.
+   */
+  protected railAttention(item: NavigationItem): NavigationItem | null {
+    if (!this.isRail() || item.badge?.variant === 'warning') return null;
+    return waitingItem(item.children ?? []);
   }
 
   /**

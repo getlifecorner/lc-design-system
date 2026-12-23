@@ -260,8 +260,8 @@
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   border-radius: var(--border-radius-md, 0.375rem);
   transition: background-color 0.2s ease, color 0.2s ease;
-  font-size: var(--font-size-sm, 0.875rem);
-  font-weight: 500;
+  font-size: var(--lc-text, 0.875rem);
+  font-weight: 530;
   cursor: pointer;
 
   &:hover {
@@ -286,11 +286,10 @@
   &[aria-current='page'] {
     background-color: var(--lc-sidenav-active-bg, var(--_lc-sidenav-t-active-bg));
     color: var(--lc-sidenav-active-fg, var(--_lc-sidenav-t-active-fg));
-    font-weight: 600;
-    // Hook (019): the bar's colour, e.g. white when --lc-sidenav-active-bg is
-    // close to primary-500 (a petrol rail). Default: the theme's accent
-    // (`theme="light"`: #208497 on any page), else the page's primary-500.
-    box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, var(--_lc-sidenav-t-accent, var(--color-primary-500)));
+    // Since 4.0 the current item is a tinted field in heavier type, without a
+    // bar at its edge. The hook (019) still draws the bar where it is set.
+    font-weight: 640;
+    box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent);
 
     .lc-sidenav__nav-icon {
       color: var(--lc-sidenav-active-icon, var(--_lc-sidenav-t-active-icon));
@@ -315,6 +314,12 @@
 
 @include docked.icon;
 
+// The area colour (4.0, `NavigationItem.accent`), at rest, current and with a
+// current child alike: it says where the item belongs, not its state.
+.lc-sidenav .lc-sidenav__nav-item .lc-sidenav__nav-icon--accent {
+  color: var(--_lc-sidenav-accent);
+}
+
 .lc-sidenav__nav-chevron {
   width: 16px;
   height: 16px;
@@ -327,6 +332,49 @@
 .lc-sidenav__nav-badge {
   flex-shrink: 0;
   margin-left: auto;
+}
+
+// Since 4.0 a plain count is a number at the row's end, and only what waits for
+// the reader (`variant: 'warning'`) has a ground.
+.lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-badge--count {
+  --lc-badge-bg: transparent;
+  --lc-badge-border: transparent;
+  --lc-badge-fg: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
+
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-sidenav__nav-badge--attention {
+  --lc-badge-bg: var(--lc-attention, #ffc04d);
+  --lc-badge-border: transparent;
+  --lc-badge-fg: var(--lc-on-attention, #2b1d00);
+
+  font-variant-numeric: tabular-nums;
+}
+
+// Since 4.0 the rail shows no plain counts, only that something waits.
+.lc-sidenav--collapsed .lc-sidenav__nav-badge--count {
+  display: none;
+}
+
+.lc-sidenav__rail-dot {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--lc-attention, #ffc04d);
+  box-shadow: 0 0 0 2px var(--lc-sidenav-badge-ring, var(--lc-sidenav-bg, var(--_lc-sidenav-t-bg)));
+  pointer-events: none;
+}
+
+.lc-sidenav__nav-chevron {
+  margin-inline-start: 0;
+}
+
+.lc-sidenav__nav-item > .lc-sidenav__nav-chevron:only-of-type {
+  margin-inline-start: auto;
 }
 
 // Collapsed rail: shrink the badge to a count bubble.
@@ -368,8 +416,13 @@
   line-height: 0;
 }
 
+// Since 4.0 as a foldable section's: to the side while folded, down while open.
+.lc-sidenav__nav-chevron {
+  transform: rotate(-90deg);
+}
+
 .lc-sidenav__nav-item--expanded .lc-sidenav__nav-chevron {
-  transform: rotate(180deg);
+  transform: none;
 }
 
 .lc-sidenav__nav-item--parent {
@@ -860,7 +913,7 @@
   align-items: center;
   gap: var(--spacing-2, 0.5rem);
   width: 100%;
-  min-height: var(--size-min-touch-height, 2.75rem);
+  min-height: var(--lc-nav-item-height-nested, 2.75rem);
   margin: 0;
   padding: 0 var(--lc-sidenav-item-padding-x);
   border: 0;
@@ -934,8 +987,10 @@
 }
 
 // A drawer without a text brand: room for the close button, as the nav has.
+// Since 4.0 `--lc-sidenav-drawer-top` moves the slot up when its first row
+// leaves room for the button itself (`1rem` puts both on one line).
 .lc-sidenav--drawer .lc-sidenav__top {
-  padding-top: 4rem;
+  padding-top: var(--lc-sidenav-drawer-top, 4rem);
 }
 
 .lc-sidenav--drawer .lc-sidenav__logo--brand ~ .lc-sidenav__top {
@@ -1085,6 +1140,33 @@
   inset-inline-start: 0;
   inline-size: 0;
   block-size: 0;
+}
+
+// Since 4.0: the head of the group menu.
+.lc-sidenav__rail-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 14rem;
+  padding: 0.375rem 0.75rem 0.5rem;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+
+  lc-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: var(--border-radius-sm);
+    background-color: color-mix(in oklab, var(--_lc-sidenav-accent, var(--color-primary)) 16%, transparent);
+    color: var(--_lc-sidenav-accent, var(--color-primary));
+  }
+}
+
+.lc-sidenav__rail-menu-count {
+  margin-inline-start: auto;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-sidenav__rail-anchor {

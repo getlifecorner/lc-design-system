@@ -377,6 +377,7 @@ const ROOM_KEEP = 240;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.lc-menu-host--inline]': 'inline()',
+    '[class.lc-menu-host--full]': 'fullWidth()',
   },
 })
 export class MenuComponent implements OnDestroy {
@@ -408,6 +409,12 @@ export class MenuComponent implements OnDestroy {
    * Empty leaves it unbounded. Long item labels and header lines wrap within it.
    */
   readonly maxWidth = input('');
+  /**
+   * Since 4.0: the trigger takes the full width of the menu's container, for a
+   * picker in a sidebar or a form column.
+   * @default false
+   */
+  readonly fullWidth = input(false);
 
   /**
    * Since 3.48: opens the panel in an overlay (rendered under `<body>`, so a

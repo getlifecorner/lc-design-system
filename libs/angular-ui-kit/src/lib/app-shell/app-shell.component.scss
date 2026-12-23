@@ -4,7 +4,9 @@
  * overflow or a fixed height.
  *
  * Hooks (documented in the class JSDoc and docs/app-shell.mdx):
- * --lc-app-shell-nav-width (240 / 248 / 280 px from 1024 / 1440 / 1920),
+ * --lc-app-shell-nav-width (264 px from 1024, 280 px from 1920),
+ * --lc-app-shell-rail-width (66 px, the column of a collapsed lc-sidenav),
+ * --lc-app-shell-sheet-radius (the page's corners on the frame),
  * --lc-app-shell-bottom-clearance (space kept free for the bottom bar below
  * 1024 px), --lc-app-shell-bg / --lc-app-shell-bg-image (the sky:
  * --color-background and --app-background-image; read on .lc-app-shell with
@@ -19,7 +21,7 @@
 }
 
 .lc-app-shell {
-  --_nav-width: var(--lc-app-shell-nav-width, 240px);
+  --_nav-width: var(--lc-app-shell-nav-width, 264px);
   // The bar's real height (AS-31): `--_lc-app-shell-bar` is the bar's content
   // height, set by the shell in the browser (72 px at 100 % text: 4 + 64 + 4).
   // Before JavaScript, and when the bar is no taller, this is 112 px plus the
@@ -46,6 +48,16 @@
 }
 
 .lc-app-shell__header {
+  // The frame (4.0): the header and the side navigation are one surface, and
+  // the page is a sheet on it. The sheet's corners and, in the light frame,
+  // its hairline are drawn by `::after` below the header, so they stay in
+  // place while the document scrolls under them.
+  --_corner: var(--lc-app-shell-sheet-radius, var(--lc-radius-sheet, 0px));
+  --_corner-end: var(--_corner);
+
+  position: relative;
+  z-index: var(--lc-header-z, 900);
+  background-color: var(--lc-frame, transparent);
   grid-area: header;
   min-width: 0;
   padding-top: env(safe-area-inset-top, 0px);
@@ -58,6 +70,22 @@
   min-width: 0;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+}
+
+.lc-app-shell__header::after {
+  --_edge: var(--lc-frame-edge, transparent);
+  --_ring: transparent calc(var(--_corner) - 1px), var(--_edge) calc(var(--_corner) - 0.5px), var(--_edge) var(--_corner), var(--lc-frame, transparent) calc(var(--_corner) + 0.5px);
+
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  block-size: var(--_corner);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 100%, var(--_ring)) left top / var(--_corner) 100% no-repeat,
+    radial-gradient(circle at 0% 100%, var(--_ring)) right top / var(--_corner-end) 100% no-repeat,
+    linear-gradient(var(--_edge), var(--_edge)) var(--_corner) 0 / calc(100% - var(--_corner) - var(--_corner-end)) 1px no-repeat;
 }
 
 // Below 1024 px the side navigation is not shown (the bottom bar is).
@@ -122,6 +150,32 @@
 
 // ── From 1024 px: the docked side navigation ─────────────────────────────
 @media (min-width: 1024px) {
+  // The collapsed side navigation gives its width to the page (4.0).
+  .lc-app-shell:has(> .lc-app-shell__nav .lc-sidenav--collapsed) {
+    --_nav-width: var(--lc-app-shell-rail-width, 66px);
+  }
+
+  .lc-app-shell__header {
+    position: sticky;
+    top: 0;
+  }
+
+  // Beside a side navigation the sheet has one corner, where both parts of the
+  // frame meet; the nav's column is the frame down to the end of the page.
+  .lc-app-shell:not(:has(> .lc-app-shell__nav:empty)) {
+    background-image:
+      linear-gradient(var(--lc-frame-edge, transparent), var(--lc-frame-edge, transparent)),
+      linear-gradient(var(--lc-frame, transparent), var(--lc-frame, transparent)),
+      var(--lc-app-shell-bg-image, var(--app-background-image, none));
+    background-position: calc(var(--_nav-width) - 1px) 0, 0 0, 0 0;
+    background-size: 1px 100%, var(--_nav-width) 100%, auto;
+    background-repeat: no-repeat, no-repeat, repeat;
+
+    > .lc-app-shell__header {
+      --_corner-end: 0px;
+    }
+  }
+
   .lc-app-shell {
     grid-template-columns: var(--_nav-width) minmax(0, 1fr);
     grid-template-areas:
@@ -206,47 +260,26 @@
   }
 }
 
-// ── From 1280 px: the page's right column reaches behind the header ──────
-// The "Weite" design draws the right column (lc-app-page's aside) from the
-// top of the window: its tint and hairline continue behind a transparent
-// header. The shell paints the header row's part of them when the page has a
-// right column; lc-app-page paints the rest. The width follows
-// --lc-app-page-aside-width (360 / 400 / 460 px) — when you change it, set it
-// on the shell or higher up, so both parts line up.
-@media (min-width: 1280px) {
-  .lc-app-shell:has(.lc-app-page__aside) > .lc-app-shell__header {
-    --_aside-width: var(--lc-app-page-aside-width, 360px);
-    --_hairline: var(--color-hairline, var(--color-border));
-
-    background:
-      linear-gradient(var(--_hairline), var(--_hairline)) right calc(var(--_aside-width) - 1px) top / 1px 100% no-repeat,
-      linear-gradient(var(--color-background-low), var(--color-background-low)) right top / var(--_aside-width) 100% no-repeat;
-  }
-}
-
 @media (min-width: 1440px) {
-  .lc-app-shell {
-    --_nav-width: var(--lc-app-shell-nav-width, 248px);
-  }
-
-  .lc-app-shell:has(.lc-app-page__aside) > .lc-app-shell__header {
-    --_aside-width: var(--lc-app-page-aside-width, 400px);
+  .lc-app-shell:not(:has(> .lc-app-shell__nav .lc-sidenav--collapsed)) {
+    --_nav-width: var(--lc-app-shell-nav-width, 264px);
   }
 }
 
 @media (min-width: 1920px) {
-  .lc-app-shell {
+  .lc-app-shell:not(:has(> .lc-app-shell__nav .lc-sidenav--collapsed)) {
     --_nav-width: var(--lc-app-shell-nav-width, 280px);
-  }
-
-  .lc-app-shell:has(.lc-app-page__aside) > .lc-app-shell__header {
-    --_aside-width: var(--lc-app-page-aside-width, 460px);
   }
 }
 
 @media (forced-colors: active) {
   .lc-app-shell__header {
-    background: none;
+    background: Canvas;
+    border-block-end: 1px solid CanvasText;
+  }
+
+  .lc-app-shell__header::after {
+    display: none;
   }
 }
 
@@ -260,6 +293,15 @@
 
     min-height: 0;
     background-image: var(--lc-app-shell-bg-image, none);
+  }
+
+  .lc-app-shell__header {
+    position: static;
+    background: none;
+
+    &::after {
+      display: none;
+    }
   }
 
   // Review 071 F-2: from 1024 px (A4 landscape ≈ 1046 px) the hidden

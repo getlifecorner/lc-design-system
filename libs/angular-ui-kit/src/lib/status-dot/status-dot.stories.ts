@@ -12,7 +12,8 @@ The Status Dot is the traffic-light atom for item states in list rows, rails
 and boards.
 
 **Key Features:**
-- Five semantic tones: \`done\`, \`run\`, \`wait\`, \`blocked\`, \`open\`
+- Five tones for a state: \`done\`, \`run\`, \`wait\`, \`blocked\`, \`open\`
+- Four tones for a priority (since 4.0): \`critical\`, \`high\`, \`medium\`, \`low\`
 - Optional pulse animation for in-progress states (static under \`prefers-reduced-motion\`)
 - Decorative by default; pass \`label\` to expose the state to assistive technology
         `,
@@ -22,8 +23,8 @@ and boards.
   argTypes: {
     tone: {
       control: 'select',
-      options: ['done', 'run', 'wait', 'blocked', 'open'],
-      description: 'Semantic tone',
+      options: ['done', 'run', 'wait', 'blocked', 'open', 'critical', 'high', 'medium', 'low'],
+      description: 'Semantic tone: a state, or (since 4.0) a priority from `critical` to `low`',
       table: { defaultValue: { summary: 'open' } },
     },
     size: {
@@ -90,5 +91,27 @@ export const InListRows: Story = {
           <span style="color: var(--color-text-tertiary);">Wave 1</span>
         </div>
       </div>`,
+  }),
+};
+
+/** Since 4.0: a priority in four steps, always with its word beside the dot. */
+export const Priorities: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `critical`, `high`, `medium` and `low`. Every tone has at least 3:1 on the page and on a card in both themes. The colours alone do not tell the steps apart for everyone, so the word stays beside the dot.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <ul style="display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px;">
+        <li style="display: flex; align-items: center; gap: 8px;"><lc-status-dot tone="critical" /> Critical</li>
+        <li style="display: flex; align-items: center; gap: 8px;"><lc-status-dot tone="high" /> High</li>
+        <li style="display: flex; align-items: center; gap: 8px;"><lc-status-dot tone="medium" /> Medium</li>
+        <li style="display: flex; align-items: center; gap: 8px;"><lc-status-dot tone="low" /> Low</li>
+      </ul>`,
   }),
 };

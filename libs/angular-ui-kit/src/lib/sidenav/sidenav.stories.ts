@@ -2504,3 +2504,53 @@ export const ItemSizeSm: Story = {
       </div>`,
   }),
 };
+
+const AREA_ITEMS: NavigationItem[] = [
+  { id: 'start', label: 'Start', icon: 'home', route: '/', displayOrder: 1 },
+  {
+    id: 'support',
+    label: 'Support',
+    icon: 'envelope',
+    route: '',
+    displayOrder: 2,
+    accent: 2,
+    children: [
+      { id: 'open', label: 'Open', icon: 'bell', route: '/support/open', displayOrder: 1, badge: { value: 3 } },
+      { id: 'reply', label: 'Waiting for a reply', icon: 'clock', route: '/support/waiting', displayOrder: 2, badge: { value: 1, variant: 'warning', ariaLabel: '1 waiting for you' } },
+      { id: 'solved', label: 'Solved', icon: 'check', route: '/support/solved', displayOrder: 3, badge: { value: 2 } },
+    ],
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    icon: 'folder',
+    route: '',
+    displayOrder: 3,
+    accent: 3,
+    badge: { value: 5 },
+    children: [{ id: 'all-projects', label: 'All projects', icon: 'folder', route: '/projects', displayOrder: 1 }],
+  },
+  { id: 'invoices', label: 'Invoices', icon: 'document-text', route: '/invoices', displayOrder: 4, accent: 4 },
+];
+
+/** Since 4.0: `NavigationItem.accent`, plain counts and the dot on the rail. */
+export const AreaColours: Story = {
+  name: 'Area Colours',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `NavigationItem.accent` (1 to 6) gives an area its colour: the icon takes it, open and on the rail. A plain count is a number at the end of the row; only what waits for the reader (`variant: \'warning\'`) has a ground. The rail leaves the counts out and shows a dot on a group in which something waits, with the text of that badge for screen readers.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: AREA_ITEMS },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 32px;">
+        <div class="lc-frame" style="flex: none; width: 264px; height: 420px;"><lc-sidenav mode="docked" width="264px" [isOpen]="true" [mobileBreakpoint]="0" [items]="items" activeRoute="/support/open" ariaLabel="Open" /></div>
+        <div class="lc-frame" style="flex: none; width: 66px; height: 420px;"><lc-sidenav mode="docked" [isOpen]="true" [mobileBreakpoint]="0" [items]="items" [collapsed]="true" activeRoute="/support/open" ariaLabel="Collapsed" /></div>
+      </div>`,
+  }),
+};

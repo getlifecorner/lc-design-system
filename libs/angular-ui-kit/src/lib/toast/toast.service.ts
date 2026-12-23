@@ -18,6 +18,11 @@ export interface ToastAction {
 export interface ToastConfig {
   message: string;
   variant?: ToastVariant;
+  /**
+   * Where the toast shows. Since 4.0 at the bottom centre, where it covers
+   * neither the page's title nor the buttons beside it (before: `'top-right'`).
+   * @default 'bottom-center'
+   */
   position?: ToastPosition;
   duration?: number;
   showCloseButton?: boolean;
@@ -82,7 +87,7 @@ export class ToastService {
       id: this.generateId(),
       message: config.message,
       variant: config.variant || 'info',
-      position: config.position || 'top-right',
+      position: config.position || 'bottom-center',
       duration: config.duration !== undefined ? config.duration : 3000,
       showCloseButton: config.showCloseButton !== undefined ? config.showCloseButton : true,
       action: config.action,

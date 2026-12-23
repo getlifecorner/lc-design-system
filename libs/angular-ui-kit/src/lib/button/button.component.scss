@@ -12,8 +12,8 @@
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-tight);
   border: 1px solid transparent;
-  // DS2.0: pill-shaped buttons (the pitch language)
-  border-radius: var(--border-radius-full);
+  // 4.0: the corner of all controls (the pill of 3.x: `--lc-button-radius: 9999px`).
+  border-radius: var(--lc-button-radius, var(--border-radius-md));
   cursor: pointer;
   // Only colours and the shadow animate (3.11.2, G-41): with `all`, the first
   // layout inside lc-next-step-card animated padding and font size, so the
@@ -103,18 +103,18 @@ a.btn {
   // 3.44 (usm-x row 26): the ground is the --color-primary-wash token (6 % of
   // the light primary, rgba(132, 199, 212, .06) in both themes), so a customer
   // theme or a scoped accent reaches it; hook --lc-button-outline-bg.
+  // 4.0: a quiet button beside a filled one: field border (3:1), and hover
+  // only tints the ground instead of filling the button.
   background-color: var(--lc-button-outline-bg, var(--color-primary-wash));
-  border-color: var(--color-border-strong);
+  border-color: var(--color-field-border);
   color: var(--color-text-primary);
 
   &:hover:not(:disabled, .btn-loading) {
-    background-color: var(--color-primary-600);
-    border-color: var(--color-primary-500);
-    color: var(--color-neutral-white);
+    background-color: var(--color-surface-hover);
   }
 
   &:active:not(:disabled, .btn-loading) {
-    filter: brightness(0.92);
+    background-color: var(--color-surface-selected);
   }
 }
 
@@ -412,19 +412,24 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   font-size: var(--font-size-xs);
 }
 
+// 4.0: sm, md and lg have the height of the fields beside them, from the
+// density (`--lc-control-height`: 36 px compact, 44 px roomy and on touch).
 .btn-sm {
-  padding: var(--spacing-2) var(--spacing-3);
-  font-size: var(--font-size-sm);
+  min-height: var(--lc-control-height-small, 2rem);
+  padding: 0.25rem calc(var(--lc-control-height-small, 2rem) * 0.38);
+  font-size: var(--lc-text-small, var(--font-size-sm));
 }
 
 .btn-md {
-  padding: var(--spacing-2-5) var(--spacing-4);
-  font-size: var(--font-size-base);
+  min-height: var(--lc-control-height, 2.25rem);
+  padding: 0.375rem calc(var(--lc-control-height, 2.25rem) * 0.42);
+  font-size: var(--lc-text, var(--font-size-sm));
 }
 
 .btn-lg {
-  padding: var(--spacing-3) var(--spacing-6);
-  font-size: var(--font-size-lg);
+  min-height: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
+  padding: 0.5rem calc(var(--lc-control-height, 2.25rem) * 0.55);
+  font-size: calc(var(--lc-text, var(--font-size-sm)) + 0.0625rem);
 }
 
 // Icon-only buttons (square shape, equal padding)
@@ -436,21 +441,21 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
   }
 
   &.btn-sm {
-    padding: var(--spacing-2);
-    width: calc(var(--spacing-2) * 2 + 1em);
-    height: calc(var(--spacing-2) * 2 + 1em);
+    padding: 0;
+    width: var(--lc-control-height-small, 2rem);
+    height: var(--lc-control-height-small, 2rem);
   }
 
   &.btn-md {
-    padding: var(--spacing-2-5);
-    width: calc(var(--spacing-2-5) * 2 + 1em);
-    height: calc(var(--spacing-2-5) * 2 + 1em);
+    padding: 0;
+    width: var(--lc-control-height, 2.25rem);
+    height: var(--lc-control-height, 2.25rem);
   }
 
   &.btn-lg {
-    padding: var(--spacing-3);
-    width: calc(var(--spacing-3) * 2 + 1.2em);
-    height: calc(var(--spacing-3) * 2 + 1.2em);
+    padding: 0;
+    width: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
+    height: calc(var(--lc-control-height, 2.25rem) + 0.5rem);
   }
 }
 
@@ -501,6 +506,7 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
 // size classes on purpose: it must win their padding/font-size.
 .btn-inline {
   display: inline;
+  min-height: 0;
   padding: 0;
   font-size: inherit;
   font-weight: inherit;
@@ -541,9 +547,8 @@ lc-hero .btn.btn-primary.btn-loading:not([hero-media] *):focus-visible {
 // It inherits, so set it on the link, the `lc-button` host or an ancestor.
 // 3.60 (request 083, finligence services-prove row 2, D-9): the minimum
 // height reads the hook `--lc-btn-flush-min-height` (default the 44 px touch
-// height); `0` lets the link be as high as its text and block padding (sm 33.5,
-// md 40), 2 px lower than a bordered button; `calc(2.09375rem + 2px)` (sm),
-// `calc(2.5rem + 2px)` (md), `calc(2.90625rem + 2px)` (lg) match that button.
+// height); `0` lets the link be as high as its text and block padding, lower
+// than a bordered button; the height tokens of the size rules match that button.
 // 24 px floor (WCAG 2.5.8). It inherits like the align hook.
 // The small radius shapes the focus ring around the text (it reaches 4 px
 // past the edge: leave that room). (0,3,0) beats the size classes. With

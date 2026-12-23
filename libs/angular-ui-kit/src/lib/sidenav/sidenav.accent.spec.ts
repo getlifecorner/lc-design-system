@@ -1,0 +1,79 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { join } from 'path';
+import { compile } from 'sass';
+import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
+import { SidenavComponent } from './sidenav.component';
+
+const ITEMS: NavigationItem[] = [
+  { id: 'start', label: 'Start', icon: 'home', href: '#start' },
+  {
+    id: 'support',
+    label: 'Support',
+    icon: 'lifebuoy',
+    accent: 2,
+    badge: { value: 8 },
+    children: [
+      { id: 'open', label: 'Open', icon: 'inbox', href: '#open', badge: { value: 5 } },
+      { id: 'waiting', label: 'Waiting', icon: 'clock', href: '#waiting', badge: { value: 3, variant: 'warning', ariaLabel: '3 waiting for you' } },
+    ],
+  },
+  { id: 'projects', label: 'Projects', icon: 'folder', accent: 4, children: [{ id: 'all', label: 'All', icon: 'list', href: '#all' }] },
+];
+
+@Component({
+  imports: [SidenavComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<lc-sidenav [isOpen]="true" [mobileBreakpoint]="0" mode="docked" [items]="items" [collapsed]="collapsed()" />`,
+})
+class HostComponent {
+  readonly items = ITEMS;
+  readonly collapsed = signal(false);
+}
+
+/** Since 4.0: `NavigationItem.accent`, plain counts and the rail's dot. */
+describe('lc-sidenav area colours and counts (4.0)', () => {
+  let fixture: ComponentFixture<HostComponent>;
+  const el = (): HTMLElement => fixture.nativeElement;
+  const item = (label: string) =>
+    [...el().querySelectorAll<HTMLElement>('.lc-sidenav__nav-item')].find((i) => i.textContent?.includes(label)) as HTMLElement;
+  const css = compile(join(__dirname, 'sidenav.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css;
+
+  beforeEach(() => {
+    window.matchMedia = jest.fn(() => ({ matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() })) as unknown as typeof window.matchMedia;
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+  });
+
+  it('colours the icon of an item with an accent, and only that', () => {
+    const icon = (label: string) => item(label).querySelector('.lc-sidenav__nav-icon') as HTMLElement;
+    expect(icon('Support').classList).toContain('lc-sidenav__nav-icon--accent');
+    expect(icon('Support').style.getPropertyValue('--_lc-sidenav-accent')).toBe('var(--lc-area-2)');
+    expect(icon('Start').classList).not.toContain('lc-sidenav__nav-icon--accent');
+    expect(icon('Start').style.getPropertyValue('--_lc-sidenav-accent')).toBe('');
+  });
+
+  it('shows a plain count without a ground, a warning with one', () => {
+    expect(item('Support').querySelector('.lc-sidenav__nav-badge')?.classList).toContain('lc-sidenav__nav-badge--count');
+    expect(css).toMatch(/\.lc-sidenav:not\(\.lc-sidenav--collapsed\) \.lc-sidenav__nav-badge--count \{\s*--lc-badge-bg: transparent;/);
+    expect(css).toMatch(/\.lc-sidenav--collapsed \.lc-sidenav__nav-badge--count \{\s*display: none;/);
+  });
+
+  it('the rail marks a group in which something waits, and says so', () => {
+    expect(el().querySelector('.lc-sidenav__rail-dot')).toBeNull();
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+    const dots = [...el().querySelectorAll<HTMLElement>('.lc-sidenav__rail-dot')];
+    expect(dots).toHaveLength(1);
+    const group = dots[0].closest('.lc-sidenav__nav-item') as HTMLElement;
+    expect(dots[0].getAttribute('aria-hidden')).toBe('true');
+    expect([...group.querySelectorAll('.lc-sidenav__sr-only')].map((text) => text.textContent)).toContain('Waiting 3 waiting for you');
+  });
+
+  it('the drawer and the current-item bar keep their hooks', () => {
+    expect(css).toContain('padding-top: var(--lc-sidenav-drawer-top, 4rem);');
+    expect(css).toContain('inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent)');
+  });
+});

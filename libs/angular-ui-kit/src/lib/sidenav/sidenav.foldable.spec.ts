@@ -175,9 +175,10 @@ describe('lc-sidenav foldable sections, long press, rail badge and title (3.45)'
       expect(lists.every((l) => !l.hasAttribute('hidden'))).toBe(true);
     });
 
-    it('styles: 44 px button, −90° chevron while folded, [hidden] beats display: flex', () => {
+    // 4.0: as high as a nested item of the density (36 px compact, 40 px roomy, 44 px on touch).
+    it('styles: button as high as a nested item, −90° chevron while folded, [hidden] beats display: flex', () => {
       const css = compile(join(__dirname, 'sidenav.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css;
-      expect(css).toMatch(/\.lc-sidenav__section-toggle \{[^}]*min-height: var\(--size-min-touch-height, 2\.75rem\);/);
+      expect(css).toMatch(/\.lc-sidenav__section-toggle \{[^}]*min-height: var\(--lc-nav-item-height-nested, 2\.75rem\);/);
       expect(css).toMatch(/\.lc-sidenav__section-toggle--folded \.lc-sidenav__section-chevron \{\s*transform: rotate\(-90deg\);/);
       expect(css).toMatch(/\.lc-sidenav__section-items\[hidden\] \{\s*display: none;/);
       expect(css).toMatch(/\.lc-sidenav__nav--long-press \.lc-sidenav__nav-item \{\s*-webkit-touch-callout: none;/);

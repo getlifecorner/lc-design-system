@@ -37,13 +37,14 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
     expect(page().className).toBe('lc-app-page');
   });
 
-  it('AC-3: keeps the default steps, the hook first in every block', () => {
+  it('AC-3: takes the density (4.0), over the default steps, the hook first in every block', () => {
     // The base rule and the breakpoint blocks, before the 3.15 modifiers.
     const defaults = css.slice(0, css.indexOf('.lc-app-page.lc-app-page--pad-'));
     const steps = (name: string, hook: string) =>
-      [...defaults.matchAll(new RegExp(`${name}: var\\(${hook}, (\\d+)px\\)`, 'g'))].map((m) => Number(m[1]));
+      [...defaults.matchAll(new RegExp(`${name}: var\\(${hook}, (?:calc\\()?var\\(--lc-page-padding, (\\d+)px\\)(?: \\+ 4px\\))?\\)`, 'g'))].map((m) => Number(m[1]));
     expect(steps('--_pad-x', '--lc-app-page-padding-x')).toEqual([24, 32, 48, 56, 72, 96]);
-    expect(steps('--_pad-top', '--lc-app-page-padding-top')).toEqual([24, 32, 48, 56, 72, 112]);
+    // The first step is 20 + 4 px: on a phone the title stands a little lower than the sides are wide.
+    expect(steps('--_pad-top', '--lc-app-page-padding-top')).toEqual([20, 32, 48, 56, 72, 112]);
   });
 
   it.each([

@@ -148,6 +148,14 @@ export interface NavigationItem extends ItemRowState {
   muted?: boolean;
 
   /**
+   * The area this item belongs to (since 4.0): its icon takes the area colour
+   * 1 to 6 (`--lc-area-1` … `--lc-area-6`), on the collapsed rail too. The
+   * colour only helps to find the area; the label still names it. Without it
+   * the icon has the ink of the text.
+   */
+  accent?: 1 | 2 | 3 | 4 | 5 | 6;
+
+  /**
    * Since 3.50: a `kind: 'action'` item opens a popup (e.g. a group menu beside
    * the rail): `aria-haspopup` on its button and `aria-expanded` (`true` while
    * `lc-sidenav` `expandedActionId` is this item's id). Ignored on links.

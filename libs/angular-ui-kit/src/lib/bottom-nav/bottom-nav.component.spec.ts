@@ -308,10 +308,10 @@ describe('BottomNavComponent', () => {
       expect(scss).toMatch(/\.lc-bottom-nav__pill \{[^}]*width: 56px;[^}]*height: 32px;/s);
     });
 
-    it('pads the safe-area inset (docked) and floats 16 px above it (floating)', () => {
+    it('pads the safe-area inset (docked) and floats 10 px above it (floating, 4.0)', () => {
       expect(scss).toMatch(/padding-bottom: env\(safe-area-inset-bottom/);
-      expect(scss).toMatch(/bottom: calc\(16px \+ env\(safe-area-inset-bottom/);
-      expect(scss).toMatch(/border-radius: 28px/);
+      expect(scss).toMatch(/bottom: calc\(10px \+ env\(safe-area-inset-bottom/);
+      expect(scss).toMatch(/border-radius: var\(--lc-bottom-nav-radius, 20px\)/);
     });
 
     it('stays below dialogs (lc-modal 999) and menus', () => {

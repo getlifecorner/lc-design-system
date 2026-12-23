@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, provideRouter, withHashLocation } from '@angular/router';
 import { fn, expect, userEvent, within } from 'storybook/test';
-import { TabComponent, TabsComponent } from './tabs.component';
+import { TabComponent, TabsComponent, type TabAccent } from './tabs.component';
 
 // `selectedIndex` is a model(); its `selectedIndexChange` output binding exists on
 // the component but not as a class property, so Storybook's inferred arg type has
@@ -36,6 +36,7 @@ Use it for settings pages, multi-section views, and content categorization.
 - Since 3.44: a horizontal tab list that doesn't fit scrolls on its own (WCAG 1.4.10) and keeps the selected tab in view
 - Since 3.44: \`mode="links"\`: a tab list of links (\`route\` + \`queryParams\`, or \`href\`) for a router outlet; the app marks the \`current\` tab
 - Since 3.45: \`showIcons\` renders the tabs' icons; an overflowing horizontal list fades out at the side(s) that hide tabs; vertical tabs stack (list above the panel) in a container narrower than 31rem
+- Since 4.0: \`variant="pill"\` with \`mode="links"\` for the open pages of an app: tabs in a \`group\` share a box in their \`accent\` colour, and a \`closable\` tab closes by its cross or the Delete key
         `,
       },
     },
@@ -53,6 +54,13 @@ Use it for settings pages, multi-section views, and content categorization.
       description:
         'Since 3.44: `links` renders a tab list of links for content shown elsewhere (a router outlet), no panels. The `lc-tab` with `current` is `aria-selected`; clicks only navigate; arrows move the focus, Enter/Space follow the link. `lc-tab` inputs: `route`, `queryParams`, `queryParamsHandling`, `href`, `current`, `tabId`',
       table: { defaultValue: { summary: 'panels' } },
+    },
+    variant: {
+      control: 'inline-radio',
+      options: ['line', 'pill'],
+      description:
+        'Since 4.0: the look of `mode="links"`. `pill`: open pages in an app\'s header. `lc-tab` (since 4.0): `group` (neighbouring tabs share a box), `accent` (area colour 1 to 6 of the icon), `closable` and its output `closed`',
+      table: { defaultValue: { summary: 'line' } },
     },
     showIcons: {
       control: 'boolean',
@@ -504,4 +512,85 @@ export const MutedTabs: Story = {
         </lc-tabs>
       </div>`,
   }),
+};
+
+/** The open pages of the sample app; closing one removes it from the list. */
+@Component({
+  selector: 'lc-tabs-open-pages-demo',
+  imports: [TabsComponent, TabComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="lc-frame" [attr.lang]="lang()" style="padding: 8px; background: var(--color-sidebar);">
+      <lc-tabs mode="links" variant="pill" panelId="open-page" [showIcons]="true" [ariaLabel]="lang() === 'de' ? 'Offene Seiten' : 'Open pages'">
+        @for (tab of open(); track tab.key) {
+          <lc-tab
+            [label]="tab.label"
+            [icon]="tab.icon"
+            route="."
+            [queryParams]="{ page: tab.key }"
+            queryParamsHandling="merge"
+            [tabId]="'open-tab-' + tab.key"
+            [current]="tab.key === current()"
+            [group]="tab.group"
+            [accent]="tab.accent"
+            [closable]="tab.closable"
+            (closed)="close(tab.key)"
+          />
+        }
+      </lc-tabs>
+    </div>
+    <div role="tabpanel" id="open-page" [attr.aria-labelledby]="'open-tab-' + current()" style="padding: 16px; color: var(--color-text-secondary);">{{ currentLabel() }}</div>
+  `,
+})
+class TabsOpenPagesDemoComponent {
+  /** Language of the tabs. */
+  readonly lang = input<'en' | 'de'>('en');
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
+  private readonly closed = signal<readonly string[]>([]);
+  protected readonly open = computed(() => {
+    const de = this.lang() === 'de';
+    const tabs: { key: string; label: string; icon: string; group: string; accent: TabAccent | undefined; closable: boolean }[] = [
+      { key: 'start', label: 'Start', icon: 'home', group: '', accent: undefined, closable: false },
+      { key: 'support', label: de ? 'Supportanfragen' : 'Support tickets', icon: 'lifebuoy', group: 'support', accent: 2, closable: false },
+      { key: '2041', label: '#2041', icon: '', group: 'support', accent: undefined, closable: true },
+      { key: '2045', label: '#2045', icon: '', group: 'support', accent: undefined, closable: true },
+      { key: 'invoices', label: de ? 'Rechnungen' : 'Invoices', icon: 'receipt', group: 'invoices', accent: 4, closable: true },
+    ];
+    return tabs.filter((tab) => !this.closed().includes(tab.key));
+  });
+  protected readonly current = computed(() => {
+    const page = this.query()?.get('page');
+    return this.open().find((tab) => tab.key === page)?.key ?? 'support';
+  });
+  protected readonly currentLabel = computed(() => this.open().find((tab) => tab.key === this.current())?.label ?? '');
+
+  protected close(key: string): void {
+    this.closed.update((keys) => [...keys, key]);
+  }
+}
+
+/** Since 4.0: the open pages of an app, in its header. */
+export const OpenPages: Story = {
+  name: 'Open Pages',
+  decorators: [
+    applicationConfig({ providers: [provideRouter([{ path: '**', component: TabsRoutePageComponent }], withHashLocation())] }),
+    moduleMetadata({ imports: [TabsOpenPagesDemoComponent] }),
+  ],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `mode="links" variant="pill"`. "Support tickets" and the two tickets opened from it share a box (`group`), in the area colour of the first tab that has an `accent`. A `closable` tab closes by its cross or by Delete while it has the focus; the app removes it on `closed`, and the focus goes to the tab in its place. The cross is not in the accessibility tree, because a tab list holds only tabs. The list scrolls on its own when it does not fit.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-tabs-open-pages-demo />` }),
+};
+
+/** Since 4.0: the same in German. */
+export const OpenPagesDe: Story = {
+  ...OpenPages,
+  name: 'Open Pages (German)',
+  render: () => ({ template: `<lc-tabs-open-pages-demo lang="de" />` }),
 };

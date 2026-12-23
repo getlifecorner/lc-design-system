@@ -3,9 +3,14 @@
  * Import this file in your Angular application's styles.scss to use the design system
  */
 
-// 1. Themes (must be first to define CSS custom properties)
-@use './theme-light';
-@use './theme-dark';
+// 0. Sass functions for the layers below
+@use 'sass:meta';
+
+// 1. Foundation (4.0): profile, roles, tokens. Its layer is declared after the
+//    3.x themes' layer (see the end of this file), so it wins over them; a
+//    project's own `:root { ... }` is in no layer and wins over both.
+@use './layers';
+@use './foundation';
 
 // 2. Reset and normalize
 @use './reset';
@@ -13,16 +18,13 @@
 // 3. Typography
 @use './typography';
 
-// 4. Density tokens (layout rhythm — opt-in via [data-density="…"])
-@use './density';
-
-// 5. Utilities
+// 4. Utilities
 @use './utilities';
 
-// 6. Page blocks: the horizon (.lc-horizon, the "Weite" page ending)
+// 5. Page blocks: the horizon (.lc-horizon, the "Weite" page ending)
 @use './horizon';
 
-// 7. CDK overlay positioning + backdrop reset (provides .cdk-overlay-container,
+// 6. CDK overlay positioning + backdrop reset (provides .cdk-overlay-container,
 //    .cdk-overlay-pane, .cdk-overlay-backdrop with proper fade transitions, and
 //    the critical .cdk-overlay-transparent-backdrop { opacity: 0 } rule that
 //    keeps overlays like lc-select / lc-datepicker / lc-tooltip from showing
@@ -34,3 +36,11 @@
 //    so the .cdk-overlay-* defaults still land before any component styles
 //    that target them.
 @import '@angular/cdk/overlay-prebuilt.css';
+
+// 7. The 3.x themes and spacing: the raw values the foundation builds on. A
+//    nested [data-density="…"] still sets its own spacing.
+@layer lc.base {
+  @include meta.load-css('./density');
+  @include meta.load-css('./theme-light');
+  @include meta.load-css('./theme-dark');
+}

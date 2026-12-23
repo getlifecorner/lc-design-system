@@ -62,6 +62,7 @@
   &--bottom-right {
     bottom: var(--_lc-toast-outlet-bottom);
     flex-direction: column-reverse;
+    --_lc-toast-from: 100%;
   }
 
   &--top-left,

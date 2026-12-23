@@ -160,8 +160,9 @@ describe('Insets at large text below 481 px (request 084)', () => {
       const { capped, base } = split(source);
       for (const [size, step, cap] of [['xs', 2, 8], ['sm', 3, 12], ['md', 4, 16], ['lg', 6, 24]]) {
         expect(declarations(capped, `.btn-${size}`)).toEqual({ 'padding-inline': `min(var(--spacing-${step}), ${cap}px)` });
-        // The cap is the size's own side padding at a 16 px root (`--spacing-N` is N × 0.25rem).
-        expect(declarations(base, `.btn-${size}`)['padding']).toMatch(new RegExp(` var\\(--spacing-${step}\\)$`));
+        // 4.0: above 480 px sm, md and lg take the side padding from the control height; xs keeps its step.
+        const wide = size === 'xs' ? /^var\(--spacing-1\) var\(--spacing-2\)$/ : /^0\.\d+rem calc\(var\(--lc-control-height(-small)?, 2(\.25)?rem\) \* 0\.\d+\)$/;
+        expect(declarations(base, `.btn-${size}`)['padding']).toMatch(wide);
         expect(cap).toBe(Number(step) * 4);
       }
       // `.btn-inline` has the same weight, so the order decides; the other shapes weigh more.

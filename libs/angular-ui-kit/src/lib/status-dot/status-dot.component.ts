@@ -1,6 +1,16 @@
 import { Component, ChangeDetectionStrategy, ViewEncapsulation, input, computed } from '@angular/core';
 
-export type StatusDotTone = 'done' | 'run' | 'wait' | 'blocked' | 'open';
+export type StatusDotTone =
+  | 'done'
+  | 'run'
+  | 'wait'
+  | 'blocked'
+  | 'open'
+  // A priority or severity in four steps (since 4.0)
+  | 'critical'
+  | 'high'
+  | 'medium'
+  | 'low';
 export type StatusDotSize = 'sm' | 'md';
 
 /**
@@ -10,6 +20,7 @@ export type StatusDotSize = 'sm' | 'md';
  * Features:
  * - Five semantic tones: done (success), run (brand teal), wait (warning),
  *   blocked (error), open (neutral)
+ * - A priority in four steps (since 4.0): critical, high, medium, low
  * - Optional pulse animation for "in progress" states (static under
  *   prefers-reduced-motion)
  * - Decorative by default (aria-hidden); pass `label` to expose the state

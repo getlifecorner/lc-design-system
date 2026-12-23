@@ -5,12 +5,15 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal, ty
 import { TableComponent, type ActionClickEvent, type RowToggleEvent, type SortEvent, type TableAction, type TableBarTone, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
 import { TableHeadDirective } from './table-head.directive';
+import { TableRowLinkDirective } from './table-row-link.directive';
+import { TableSelectionBarDirective } from './table-selection-bar.directive';
 import { SortableHeadComponent } from './sortable-head.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { ChipComponent } from '../chip/chip.component';
 import { ButtonComponent } from '../button/button.component';
 import { MoneyComponent } from '../money/money.component';
+import { StatusDotComponent, type StatusDotTone } from '../status-dot/status-dot.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { CardComponent } from '../card/card.component';
 import { TargetBarComponent } from '../target-bar/target-bar.component';
@@ -174,6 +177,8 @@ The Table component displays structured data in rows and columns with advanced d
 - Since 3.37: \`TableAction.size\`, the kit size of a row action (default \`xs\`; see *Action Sizes*)
 - Since 3.65: \`TableColumn.sticky: 'start'\` keeps the first column (and the selection column) at the start edge while the table scrolls sideways (see *Sticky First Column De*)
 - Since 3.65: \`TableColumn.bar\` draws a bar beside a number on one scale for the column, with a common zero line for negative numbers (see *Bar Column States*), and an \`lcTableHead\` template puts content under a column's label, for example the time scale of an \`lc-term-band\` column (see *Variance Table*)
+- Since 4.0: a table that fits its place: \`TableColumn.hideBelow\` drops a column when the table itself gets narrow, \`TableColumn.phone\` turns the rows into a list below 560 px, and \`framed\` draws the table as a card (see *Worklist De*)
+- Since 4.0: \`<a lcTableRowLink>\` makes a whole row the target of its link, and \`lcTableSelectionBar\` holds the actions for the selected rows (see *Worklist De*)
         `,
       },
     },
@@ -207,6 +212,26 @@ The Table component displays structured data in rows and columns with advanced d
       table: { defaultValue: { summary: "'/ page'" } },
     },
     selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
+    framed: {
+      control: 'boolean',
+      description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    phoneSelect: {
+      control: 'boolean',
+      description: 'Since 4.0: shows the row checkboxes in the phone list (`TableColumn.phone`); off, a tap opens the row',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    selectionLabel: {
+      control: false,
+      description: 'Since 4.0: the text of the selection bar, a function of the number of selected rows',
+      table: { defaultValue: { summary: '(count) => `${count} selected`' } },
+    },
+    selectionSkipLabel: {
+      control: 'text',
+      description: 'Since 4.0: the shortcut from a selected row to the selection bar, shown while it has the focus',
+      table: { defaultValue: { summary: "'Go to the actions'" } },
+    },
     filterable: { control: 'boolean', description: 'Enable per-column text filters' },
     editable: { control: 'boolean', description: 'Enable inline cell editing (double-click)' },
     clickable: {
@@ -2422,4 +2447,112 @@ export const BarColumnTree: Story = {
       template: `<lc-table [columns]="columns" [data]="data" idKey="id" parentKey="parent" treeColumn="name" caption="Cost centres by area" />`,
     };
   },
+};
+
+interface WorklistRow extends Record<string, unknown> {
+  number: string;
+  subject: string;
+  customer: string;
+  priority: string;
+  priorityTone: StatusDotTone;
+  status: string;
+  owner: string;
+}
+
+const WORKLIST_ROWS: WorklistRow[] = [
+  { number: '#2041', subject: 'Bewässerung läuft nachts zweimal', customer: 'Hotel Morgenbucht', priority: 'Hoch', priorityTone: 'high', status: 'In Arbeit', owner: 'Emil Sandoval' },
+  { number: '#2042', subject: 'Wegplatte am Eingang locker', customer: 'Stadtbücherei Talbrück', priority: 'Hoch', priorityTone: 'high', status: 'Offen', owner: 'Jonas Weber' },
+  { number: '#2045', subject: 'Hochbeet 3 entwässert nicht', customer: 'Stadtbücherei Talbrück', priority: 'Mittel', priorityTone: 'medium', status: 'In Arbeit', owner: 'Clara Bennett' },
+  { number: '#2046', subject: 'Außenleuchte flackert', customer: 'Tannlicht Lichtspiele', priority: 'Mittel', priorityTone: 'medium', status: 'Offen', owner: 'Emil Sandoval' },
+  { number: '#2047', subject: 'Wie kommen die Gräser durch den Winter?', customer: 'Rösterei Rotkessel', priority: 'Niedrig', priorityTone: 'low', status: 'Offen', owner: 'Clara Bennett' },
+  { number: '#2048', subject: 'Pflegetermin verschieben', customer: 'Hotel Morgenbucht', priority: 'Niedrig', priorityTone: 'low', status: 'Wartet auf Antwort', owner: 'Ravi Menon' },
+];
+
+/** The support tickets of the sample company; „Lösen“ takes the selected ones off the list. */
+@Component({
+  selector: 'lc-table-worklist-demo',
+  imports: [TableComponent, TableCellDirective, TableRowLinkDirective, TableSelectionBarDirective, StatusDotComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div lang="de" [style.max-width]="maxWidth()">
+      <lc-button variant="outline" size="sm" style="display: block; margin-block-end: 12px;" (clicked)="select.set(!select())">{{ select() ? 'Auswahl beenden' : 'Auswählen' }}</lc-button>
+      <lc-table
+        caption="Supportanfragen"
+        idKey="number"
+        headStyle="sentence"
+        [columns]="columns"
+        [data]="rows()"
+        [framed]="true"
+        [selectable]="true"
+        [phoneSelect]="select()"
+        selectAllAriaLabel="Alle Anfragen auswählen"
+        [selectRowAriaLabel]="rowLabel"
+        [selectionLabel]="countLabel"
+        selectionSkipLabel="Zu den Aktionen"
+      >
+        <ng-template lcTableCell="subject" let-row>
+          <a lcTableRowLink [href]="'#' + row.number">{{ row.subject }}</a>
+        </ng-template>
+        <ng-template lcTableCell="priority" let-row>
+          <span style="display: inline-flex; align-items: center; gap: 8px;"><lc-status-dot [tone]="row.priorityTone" />{{ row.priority }}</span>
+        </ng-template>
+        <ng-template lcTableSelectionBar let-rows let-clear="clear">
+          <lc-button variant="primary" size="sm" (clicked)="solve(rows, clear)">Lösen</lc-button>
+          <lc-button variant="ghost" size="sm" (clicked)="clear()">Auswahl aufheben</lc-button>
+        </ng-template>
+      </lc-table>
+    </div>
+  `,
+})
+class TableWorklistDemoComponent {
+  /** The width of the container; the table follows it, not the window. */
+  readonly maxWidth = input('none');
+  protected readonly select = signal(false);
+  protected readonly rows = signal<Record<string, unknown>[]>(WORKLIST_ROWS);
+  protected readonly columns: TableColumn[] = [
+    { key: 'number', label: 'Nummer', width: '96px', phone: 'meta' },
+    { key: 'subject', label: 'Anliegen', phone: 'title' },
+    { key: 'customer', label: 'Kunde', hideBelow: 'md', phone: 'meta' },
+    { key: 'priority', label: 'Priorität', phone: 'detail' },
+    { key: 'status', label: 'Status', phone: 'detail' },
+    { key: 'owner', label: 'Zuständig', hideBelow: 'lg' },
+  ];
+  protected readonly rowLabel = (row: Record<string, unknown>): string => `Anfrage ${row['number']} auswählen`;
+  protected readonly countLabel = (count: number): string => (count === 1 ? '1 Anfrage ausgewählt' : `${count} Anfragen ausgewählt`);
+
+  protected solve(rows: Record<string, unknown>[], clear: () => void): void {
+    this.rows.update((all) => all.filter((row) => !rows.includes(row)));
+    clear();
+  }
+}
+
+/** Since 4.0: a list to work through, from the desktop to the phone. */
+export const WorklistDe: Story = {
+  name: 'Worklist De',
+  decorators: [moduleMetadata({ imports: [TableWorklistDemoComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `framed` draws the table as a card. "Zuständig" leaves below 900 px of the table\'s own width and "Kunde" below 760 px (`hideBelow`). Below 560 px the rows are a list (`phone`): the title, the details, then the small print; the names of the values stay for screen readers. The link in "Anliegen" (`<a lcTableRowLink>`) covers its row, so a click anywhere opens it and the row is one tab stop. With rows selected, the bar at the lower edge (`lcTableSelectionBar`) holds the actions; "Zu den Aktionen" appears beside a focused checkbox and leads there. On the phone "Auswählen" shows the checkboxes (`phoneSelect`).',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-table-worklist-demo />` }),
+};
+
+/** Since 4.0: the same table in a narrow column of a wide window. */
+export const WorklistInAColumnDe: Story = {
+  ...WorklistDe,
+  name: 'Worklist In A Column De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Since 4.0: `hideBelow` and `phone` follow the width of the table, not of the window: in a 420 px column it is the list, also on a desktop.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-table-worklist-demo maxWidth="420px" />` }),
 };

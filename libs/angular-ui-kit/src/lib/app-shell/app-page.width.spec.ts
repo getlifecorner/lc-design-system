@@ -125,9 +125,9 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
       expect(css).toMatch(/(^|\n)\.lc-app-page__aside \{\s*display: none;/);
       expect(css).toMatch(/@media \(min-width: 1280px\) \{[^@]*\.lc-app-page--aside \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--_aside-width\);/);
       expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-app-page__aside \{\s*background: none;\s*border-image: none;\s*border-left-color: CanvasText;/);
-      // The shell paints the header row's part for any `.lc-app-page__aside`.
+      // 4.0: the header is part of the frame, so the shell paints nothing for the column.
       const shell = readFileSync(resolve(__dirname, 'app-shell.component.scss'), 'utf-8');
-      expect(shell).toMatch(/\.lc-app-shell:has\(\.lc-app-page__aside\) > \.lc-app-shell__header \{/);
+      expect(shell).not.toMatch(/:has\(\.lc-app-page__aside\)/);
     });
   });
 

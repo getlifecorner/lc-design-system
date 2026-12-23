@@ -16,6 +16,7 @@ import {
   Injector,
   type AfterRenderRef,
   ContentChildren,
+  contentChild,
   contentChildren,
   QueryList,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import { NgStyle, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableCellDirective } from './table-cell.directive';
 import { TableHeadDirective } from './table-head.directive';
+import { TableSelectionBarDirective } from './table-selection-bar.directive';
 import { ariaSortOf, nextSortDirection } from './sort-state';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { SelectComponent } from '@lifecorner/angular-ui-kit/select';
@@ -107,7 +109,29 @@ export interface TableColumn {
    * @default undefined
    */
   bar?: boolean | TableColumnBar;
+  /**
+   * Hides the column while the table itself is narrower than 560 (`sm`), 760
+   * (`md`) or 900 px (`lg`) (since 4.0). It is the table's width that counts,
+   * not the window's, so an open side panel hides it too.
+   * @default undefined
+   */
+  hideBelow?: TableColumnHideBelow;
+  /**
+   * The column's place in the phone list (since 4.0). As soon as one column has
+   * a `phone` place, the table turns into a list below 560 px of its own width:
+   * no head, and per row the `title` (16 px, up to two lines), a line with the
+   * `detail` columns and a small line with the `meta` columns, joined by dots.
+   * `hidden`, or no place at all, leaves the column out.
+   * @default undefined
+   */
+  phone?: TableColumnPhone;
 }
+
+/** The table width below which a column is hidden: 560, 760 or 900 px (since 4.0). */
+export type TableColumnHideBelow = 'sm' | 'md' | 'lg';
+
+/** A column's place in a row of the phone list (since 4.0). */
+export type TableColumnPhone = 'title' | 'detail' | 'meta' | 'hidden';
 
 /**
  * Tone of a table bar (since 3.65): `'primary'`, `'secondary'`, `'success'`,
@@ -376,6 +400,7 @@ function isFromNestedControl(event: Event): boolean {
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-table-host--framed]': 'framed()' },
 })
 export class TableComponent {
   /** Custom cell templates */
@@ -383,6 +408,9 @@ export class TableComponent {
 
   /** Content under the column labels (since 3.65) */
   private readonly headTemplates = contentChildren(TableHeadDirective);
+
+  /** Since 4.0: the actions of the selection bar. */
+  protected readonly selectionBar = contentChild(TableSelectionBarDirective);
 
   /** Array of column definitions */
   columns = input<TableColumn[]>([]);
@@ -404,6 +432,36 @@ export class TableComponent {
    * @default 'caps'
    */
   readonly headStyle = input<TableHeadStyle>('caps');
+
+  /**
+   * The table as a card (since 4.0): hairline, card corners and the card's
+   * surface; caption, selection bar and pagination are inside.
+   * @default false
+   */
+  readonly framed = input<boolean>(false);
+
+  /**
+   * Phone list (since 4.0, see `TableColumn.phone`): shows the row checkboxes of
+   * a `selectable` table. Off, they are hidden there, so a tap opens the row;
+   * switch it on from a "Select" action.
+   * @default false
+   */
+  readonly phoneSelect = input<boolean>(false);
+
+  /**
+   * Text of the selection bar (since 4.0, see `lcTableSelectionBar`), also
+   * announced when the number changes.
+   * @default (count) => `${count} selected`
+   */
+  readonly selectionLabel = input<(count: number) => string>((count) => `${count} selected`);
+
+  /**
+   * Text of the shortcut to the selection bar (since 4.0, see
+   * `lcTableSelectionBar`). It follows the checkbox of every selected row, is
+   * shown while it has the focus and saves the way through all other rows.
+   * @default 'Go to the actions'
+   */
+  readonly selectionSkipLabel = input<string>('Go to the actions');
 
   /** Whether rows should highlight on hover */
   hoverable = input<boolean>(false);
@@ -446,8 +504,13 @@ export class TableComponent {
   /** Accessible name of the select-all checkbox (`selectable`). */
   selectAllAriaLabel = input('Select all rows');
 
-  /** Accessible name of a row checkbox, followed by the row number. */
-  selectRowAriaLabel = input('Select row');
+  /**
+   * Accessible name of a row checkbox: a text, followed by the row number, or
+   * (since 4.0) a function that names the row by its content, for example
+   * `(row) => `Select ${row.number}``.
+   * @default 'Select row'
+   */
+  readonly selectRowAriaLabel = input<string | ((row: Record<string, unknown>, index: number) => string)>('Select row');
 
   /** Screen-reader state of a column sorted ascending. */
   sortedAscendingLabel = input('sorted ascending');
@@ -685,7 +748,34 @@ export class TableComponent {
   /** Since 3.65: the wrapper's scroll padding, so a focused cell scrolls clear of the sticky columns. */
   protected readonly stickyScrollPadding = computed(() => (this.stickyOn() ? (this.stickyBox()?.width ?? null) : null));
 
+  /** Since 4.0: the selection bar, and whether the focus was in it last. */
+  private readonly selectionBarEl = viewChild<ElementRef<HTMLElement>>('selectionBarEl');
+  private focusWasInBar = false;
+
   constructor() {
+    // Since 4.0: the selection bar goes away with the last selected row, and the
+    // focus with it (WCAG 2.4.3): it goes on at the select-all checkbox. Later
+    // than this render, because a menu opened from the bar gives the focus back
+    // to its button after it. A focus that is somewhere else stays there.
+    afterRenderEffect(() => {
+      const open = this.selectedData().length > 0;
+      const wrapper = this.wrapperEl()?.nativeElement;
+      if (open || !this.focusWasInBar || !wrapper) return;
+      this.focusWasInBar = false;
+      setTimeout(() => {
+        const doc = wrapper.ownerDocument;
+        if (doc.activeElement && doc.activeElement !== doc.body) return;
+        // On the phone the head is hidden: its checkbox takes no focus, the first row's control does.
+        for (const el of wrapper.querySelectorAll<HTMLElement>('.lc-table__checkbox, tbody a[href], tbody button')) {
+          el.focus({ preventScroll: true });
+          if (doc.activeElement !== el) continue;
+          // Nothing moves under a pointer; for the keyboard the focus has to be seen.
+          if (el.matches(':focus-visible')) el.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+      });
+    });
+
     // Since 3.65: measures the sticky columns (their width does not depend on
     // whether they stick). Browser only; without ResizeObserver nothing changes.
     afterRenderEffect((onCleanup) => {
@@ -1039,6 +1129,8 @@ export class TableComponent {
     if (this.clickable()) classes.push('lc-table--clickable');
     if (this.headStyle() === 'sentence') classes.push('lc-table--head-sentence');
     if (this.headExtra()) classes.push('lc-table--head-extra');
+    if (this.phoneList()) classes.push('lc-table--phone-list');
+    if (this.phoneSelect()) classes.push('lc-table--phone-select');
     return classes.join(' ');
   });
 
@@ -1049,8 +1141,23 @@ export class TableComponent {
     const classes = ['lc-table-wrapper'];
     if (this.responsive()) classes.push('lc-table-wrapper--responsive');
     if (this.stickyOn()) classes.push('lc-table-wrapper--sticky');
+    if (this.adaptive()) classes.push('lc-table-wrapper--adaptive');
     return classes.join(' ');
   });
+
+  /** Since 4.0: a column has a place in the phone list. */
+  protected readonly phoneList = computed(() => !this.treeMode() && this.columns().some((column) => !!column.phone));
+
+  /** Since 4.0: the wrapper is a size container only for tables that need it. */
+  private readonly adaptive = computed(() => this.phoneList() || this.columns().some((column) => !!column.hideBelow));
+
+  /** Since 4.0: the classes of `hideBelow` and `phone`, for the head and the cells. */
+  private adaptiveClasses(column: TableColumn): string[] {
+    const classes: string[] = [];
+    if (column.hideBelow) classes.push(`lc-table__cell--hide-${column.hideBelow}`);
+    if (this.phoneList()) classes.push(`lc-table__cell--phone-${column.phone ?? 'hidden'}`);
+    return classes;
+  }
 
   // -- Sort --
   handleSort(columnKey: string): void {
@@ -1081,6 +1188,7 @@ export class TableComponent {
     if (sortState) classes.push(`sorted-${sortState}`);
     if (column.align === 'end') classes.push('lc-table__cell--end');
     if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
+    classes.push(...this.adaptiveClasses(column));
     return classes.join(' ');
   }
 
@@ -1113,6 +1221,7 @@ export class TableComponent {
     if (column.cssClass) classes.push(column.cssClass);
     if (column.align === 'end') classes.push('lc-table__cell--end');
     if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
+    classes.push(...this.adaptiveClasses(column));
 
     if (typeof column.cellClass === 'string') {
       classes.push(column.cellClass);
@@ -1571,6 +1680,35 @@ export class TableComponent {
     this.emitSelectionChange();
   }
 
+  /** Clears the selection (since 4.0), for example after a bulk action. */
+  clearSelection(): void {
+    if (this.selectedRows().size === 0) return;
+    this.selectedRows.set(new Set());
+    this.emitSelectionChange();
+  }
+
+  /** Since 4.0: the rows of the selection bar, in data order. */
+  protected readonly selectedData = computed(() => {
+    const keys = this.selectedRows();
+    return keys.size === 0 ? [] : this.data().filter((row) => keys.has(this.rowKey(row)));
+  });
+
+  /** Since 4.0: the focus came into the selection bar. */
+  protected onSelectionBarFocus(): void {
+    this.focusWasInBar = true;
+  }
+
+  /** Since 4.0: from a selected row to the first action of the selection bar. */
+  protected focusSelectionBar(event: Event): void {
+    event.stopPropagation();
+    this.selectionBarEl()
+      ?.nativeElement.querySelector<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled)')
+      ?.focus();
+  }
+
+  /** Since 4.0: for the selection bar's template. */
+  protected readonly clearSelected = (): void => this.clearSelection();
+
   protected toggleRowSelect(row: Record<string, unknown>): void {
     const key = this.rowKey(row);
     const selected = new Set(this.selectedRows());
@@ -1578,6 +1716,12 @@ export class TableComponent {
     else selected.add(key);
     this.selectedRows.set(selected);
     this.emitSelectionChange();
+  }
+
+  /** Since 4.0: the accessible name of a row checkbox. */
+  protected rowSelectName(row: Record<string, unknown>, index: number): string {
+    const label = this.selectRowAriaLabel();
+    return typeof label === 'function' ? label(row, index) : `${label} ${index + 1}`;
   }
 
   protected isRowSelected(row: Record<string, unknown>): boolean {

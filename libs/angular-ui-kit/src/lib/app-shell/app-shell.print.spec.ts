@@ -31,6 +31,8 @@ describe('print rules of lc-app-shell and lc-header (3.50)', () => {
     const fullHeight = '.lc-app-shell--nav-full-height:not(:has(> .lc-app-shell__nav:empty))';
     expect(printBlocks(shell)).toEqual([
       '@media print { .lc-app-shell { --_clearance: var(--lc-app-shell-bottom-clearance, 0px); min-height: 0; background-image: var(--lc-app-shell-bg-image, none); }' +
+        // 4.0: on paper the header is no frame: nothing sticky, no ground, no sheet corners.
+        ' .lc-app-shell__header { position: static; background: none; } .lc-app-shell__header::after { display: none; }' +
         ` .lc-app-shell, ${fullHeight} { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "body" "end"; }` +
         ` .lc-app-shell > .lc-app-shell__nav, ${fullHeight} > .lc-app-shell__nav { display: none; }` +
         ` .lc-app-shell > .lc-app-shell__footer, ${fullHeight} > .lc-app-shell__footer { padding-left: env(safe-area-inset-left, 0px); }` +

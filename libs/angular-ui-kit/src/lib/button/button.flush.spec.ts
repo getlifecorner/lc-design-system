@@ -130,8 +130,9 @@ describe('flush link buttons (AS-26)', () => {
       expect(css.indexOf(`\n${flush} {`)).toBeGreaterThan(css.indexOf('\n.btn-inline {'));
     });
 
-    it('AC-14: the sizes and the link variant are unchanged (lg keeps 12 px / 24 px)', () => {
-      expect(rule('.btn-lg')).toBe('padding: var(--spacing-3) var(--spacing-6);\n  font-size: var(--font-size-lg);');
+    it('AC-14: flush leaves the sizes and the link variant alone', () => {
+      // 4.0: the sizes take their height from the density; flush still adds nothing to them.
+      expect(rule('.btn-lg')).toMatch(/^min-height: calc\(var\(--lc-control-height, 2\.25rem\) \+ 0\.5rem\);\s*padding: 0\.5rem calc\(var\(--lc-control-height, 2\.25rem\) \* 0\.55\);/);
       expect(rule('.btn-link')).toMatch(/padding:\s*0;/);
     });
   });
@@ -139,21 +140,11 @@ describe('flush link buttons (AS-26)', () => {
 
 /**
  * 3.60 (request 083, AC-16, review r1 F-1): the documented equal-height values
- * for `--lc-btn-flush-min-height`. A bordered button of a size is its line box
- * plus block padding plus a 1 px border on each side; a flush link has no
- * border (`.btn-link`), so it needs the hook at that sum + 2 px.
+ * for `--lc-btn-flush-min-height`. Since 4.0 a bordered button of a size is as
+ * high as the density says, so the hook takes the same token.
  */
 describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', () => {
   const flush = '.btn-link.btn-flush:not(.btn-icon-only, .btn-inline)';
-  const tokens = ['_spacing.scss', '_typography.scss']
-    .map((f) => readFileSync(resolve(__dirname, '../../styles/tokens', f), 'utf8'))
-    .join('\n');
-  const rem = (name: string): number => {
-    const m = tokens.match(new RegExp(`\\$${name}:\\s*([\\d.]+)rem;`));
-    expect(m).not.toBeNull();
-    return Number((m as RegExpMatchArray)[1]);
-  };
-  const lineHeight = Number((tokens.match(/\$typography-line-height-tight:\s*([\d.]+);/) as RegExpMatchArray)[1]);
   const docs = [
     readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8'),
     readFileSync(resolve(__dirname, 'button-link.component.ts'), 'utf8'),
@@ -161,19 +152,12 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
   const story = readFileSync(resolve(__dirname, 'button.stories.ts'), 'utf8');
 
   it.each([
-    ['sm', 'spacing-2', 'font-size-sm', 'calc(2.09375rem + 2px)', 35.5],
-    ['md', 'spacing-2-5', 'font-size-base', 'calc(2.5rem + 2px)', 42],
-    ['lg', 'spacing-3', 'font-size-lg', 'calc(2.90625rem + 2px)', 48.5],
-  ])('%s: the documented hook value equals the bordered button height', (size, padding, font, value, px) => {
-    // The size rule and the base rule still use the tokens this sum is built from.
-    expect(rule(`.btn-${size}`)).toContain(`padding: var(--${padding}) `);
-    expect(rule(`.btn-${size}`)).toContain(`font-size: var(--${font});`);
-    expect(css).toMatch(/line-height:\s*var\(--line-height-tight\);\s*border:\s*1px solid transparent;/);
-    const box = 2 * rem(padding) + rem(`typography-${font}`) * lineHeight;
-    expect(`calc(${box}rem + 2px)`).toBe(value);
-    expect(box * 16 + 2).toBe(px);
-    // Above the 24 px floor of the flush rule, so the value reaches min-height unclamped.
-    expect(px).toBeGreaterThan(24);
+    ['sm', 'var(--lc-control-height-small)', 'var(--lc-control-height-small, 2rem)'],
+    ['md', 'var(--lc-control-height)', 'var(--lc-control-height, 2.25rem)'],
+    ['lg', 'calc(var(--lc-control-height) + 0.5rem)', 'calc(var(--lc-control-height, 2.25rem) + 0.5rem)'],
+  ])('%s: the documented hook value equals the bordered button height', (size, value, height) => {
+    // 4.0: the size rule sets this height itself, above the 24 px floor of the flush rule.
+    expect(rule(`.btn-${size}`)).toContain(`min-height: ${height};`);
     expect(rule(flush)).toContain('min-height: max(24px, var(--lc-btn-flush-min-height,');
     for (const doc of docs) expect(doc).toContain('`' + value + '`');
   });
@@ -184,7 +168,7 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
     const rows = body.match(/<div style="display: flex; flex-wrap: wrap;[^"]*"/g) ?? [];
     expect(rows).toHaveLength(3);
     expect(rows[0]).not.toContain('--lc-btn-flush-min-height');
-    expect(rows[1]).toContain('--lc-btn-flush-min-height: calc(2.09375rem + 2px);');
+    expect(rows[1]).toContain('--lc-btn-flush-min-height: var(--lc-control-height-small);');
     expect(rows[2]).toContain('--lc-btn-flush-min-height: 0;');
     expect(body).not.toContain('2.21875rem');
   });

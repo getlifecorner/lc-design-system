@@ -272,7 +272,20 @@
           [busyLabel]="busyLabel()"
           [returnFocusTo]="railMenuReturn()"
           (itemClick)="onRailMenuItem($event)"
-          (closed)="railMenuGroupId.set(null)" />
+          (closed)="railMenuGroupId.set(null)">
+          @if (railMenuGroup(); as group) {
+            <!-- Since 4.0: the group's icon and label; the menu has the label as its name, so this is for the eye. -->
+            <div header class="lc-sidenav__rail-menu-head" aria-hidden="true">
+              @if (group.icon) {
+                <lc-icon [name]="group.icon" size="xs" [decorative]="true" [style.--_lc-sidenav-accent]="group.accent ? 'var(--lc-area-' + group.accent + ')' : null" />
+              }
+              <span>{{ group.label }}</span>
+              @if (group.badge) {
+                <span class="lc-sidenav__rail-menu-count">{{ group.badge.value }}</span>
+              }
+            </div>
+          }
+        </lc-menu>
       }
     } @else if (items().length > 0) {
       <!-- Navigation items (if provided) -->
@@ -670,14 +683,17 @@
   } @else if (item.iconUrl) {
     <img class="lc-sidenav__nav-icon lc-sidenav__nav-img" [src]="item.iconUrl" alt="" />
   } @else if (item.icon || !optionalIcon) {
-    <lc-icon [name]="item.icon" size="sm" [decorative]="true" class="lc-sidenav__nav-icon" />
+    <lc-icon [name]="item.icon" size="sm" [decorative]="true" class="lc-sidenav__nav-icon" [class.lc-sidenav__nav-icon--accent]="!!item.accent" [style.--_lc-sidenav-accent]="item.accent ? 'var(--lc-area-' + item.accent + ')' : null" />
   }
   <span #navLabel class="lc-sidenav__nav-label" [attr.title]="labelTitle(item, navLabel)">@if (labelTemplate(); as tpl) {<ng-container [ngTemplateOutlet]="tpl.template" [ngTemplateOutletContext]="{ $implicit: item, level: level, highlight: highlightText() }" />} @else if (highlightText()) {@for (part of labelParts(item.label); track $index) {@if (part.mark) {<mark class="lc-sidenav__mark">{{ part.text }}</mark>} @else {{{ part.text }}}}} @else {{{ item.label }}}</span>
   @if (item.hint) {
     &ngsp;<span class="lc-sidenav__nav-hint" [attr.title]="item.hint">{{ item.hint }}</span>
   }
   @if (item.badge) {
-    <lc-badge aria-hidden="true" [variant]="item.badge.variant || 'default'" size="xs" [rounded]="true" class="lc-sidenav__nav-badge" [class.lc-sidenav__nav-badge--dot]="railBadgeDot(item)">{{ item.badge.value }}</lc-badge>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(item) }}</span>
+    <lc-badge aria-hidden="true" [variant]="item.badge.variant || 'default'" size="xs" [rounded]="true" class="lc-sidenav__nav-badge" [class.lc-sidenav__nav-badge--count]="!item.badge.variant || item.badge.variant === 'default'" [class.lc-sidenav__nav-badge--attention]="item.badge.variant === 'warning'" [class.lc-sidenav__nav-badge--dot]="railBadgeDot(item)">{{ item.badge.value }}</lc-badge>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(item) }}</span>
+  }
+  @if (railAttention(item); as waiting) {
+    <span class="lc-sidenav__rail-dot" aria-hidden="true"></span>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(waiting) }}</span>
   }
   @if (item.busy) {
     &ngsp;<span class="lc-sidenav__sr-only">{{ busyText(item) }}</span>

@@ -99,8 +99,10 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
       expect(contrast('#1a6a79', '#f0f8fa')).toBeGreaterThanOrEqual(4.5);
     });
 
-    it('(b) gives every item at least 44 px in every density', () => {
-      expect(scss).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: var\(--size-min-touch-height, 2\.75rem\);/s);
+    // 4.0: the height comes from the density (42/36 px compact, 46/40 px roomy);
+    // on touch it is 44 px in both, which foundation.spec.ts asserts.
+    it('(b) gives every item the item height of the density, 44 px without the foundation', () => {
+      expect(scss).toMatch(/\.lc-sidenav__nav-item \{[^}]*min-height: var\(--_lc-sidenav-item-height, var\(--lc-nav-item-height, 2\.75rem\)\);/s);
     });
 
     it('(c) documents the NavigationItem shape on the items input', () => {

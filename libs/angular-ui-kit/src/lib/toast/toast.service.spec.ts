@@ -44,7 +44,8 @@ describe('ToastService', () => {
     it('should use default position when not specified', () => {
       service.show({ message: 'Test' });
       const toast = service.toasts()[0];
-      expect(toast!.position).toBe('top-right');
+      // 4.0: the lower edge covers neither the page's title nor the buttons beside it.
+      expect(toast!.position).toBe('bottom-center');
     });
 
     it('should use specified position', () => {

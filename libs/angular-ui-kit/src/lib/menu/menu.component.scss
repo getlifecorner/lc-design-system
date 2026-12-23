@@ -13,13 +13,21 @@
   display: inline-block;
 }
 
+:host(.lc-menu-host--full),
+:host(.lc-menu-host--full) .lc-menu,
+:host(.lc-menu-host--full) .lc-menu__trigger {
+  display: block;
+  width: 100%;
+}
+
 .lc-menu__dropdown {
   position: absolute;
   background-color: var(--color-surface); background-image: var(--gradient-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--border-radius-lg, 0.5rem);
   box-shadow: var(--elevation-4);
-  padding: var(--lc-density-padding-xs, var(--spacing-2)) 0;
+  // 4.0: inset items with their own corner.
+  padding: 0.375rem;
   z-index: 9999;
   animation: slideDown 0.15s ease-out;
 
@@ -57,13 +65,15 @@
   align-items: center;
   gap: var(--spacing-3);
   width: 100%;
-  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-density-padding-md, var(--spacing-4));
+  min-height: var(--lc-control-height, 2.25rem);
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--border-radius-md);
   background: transparent;
   border: none;
   text-align: left;
   text-decoration: none;
   color: var(--color-text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--lc-text, var(--font-size-sm));
   font-family: var(--font-family-base);
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -104,7 +114,7 @@
 }
 
 .lc-menu__item-label {
-  font-size: var(--font-size-base);
+  font-size: inherit;
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
   // 3.53 (072-n3): a single over-long word wraps instead of being clipped.
@@ -112,7 +122,7 @@
 }
 
 .lc-menu__item-subtitle {
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-text-small, var(--font-size-xs));
   color: var(--color-text-secondary);
   line-height: var(--line-height-tight);
 }
@@ -174,17 +184,15 @@
 }
 
 // ── Sections (3.43, request 063, usm-x row 12) ──
-// The heading uses the sidenav section-title recipe: 12 px semibold capitals,
-// secondary ink (7.56:1 light, 9.26:1 dark on the panel). Not interactive, and
+// The heading uses the sidenav section-title recipe: small semibold text in
+// the secondary ink, since 4.0 as written. Not interactive, and
 // long German words wrap. md 8/16/4 around an 18 px line = 30 px; the inline
 // padding matches the items, so the heading and the item text share an edge.
 .lc-menu__section-heading {
   padding: var(--spacing-2) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1);
-  font-size: var(--font-size-xs);
+  font-size: var(--lc-text-small, var(--font-size-xs));
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-normal);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
   color: var(--color-text-secondary);
   cursor: default;
@@ -439,23 +447,12 @@
   font-size: var(--font-size-lg);
 }
 
-// `current`: a 3 px bar at the start (3.76:1 light, 5.77:1 dark or more on
-// the fill), the selected fill (kept on hover) and a semibold label, so the
-// state never rests on colour alone. A disabled item shows the disabled look.
+// `current`: the selected fill (kept on hover) and a semibold label, so the
+// state never rests on colour alone; 4.0 dropped the bar at the start, as in
+// lc-sidenav. A disabled item shows the disabled look.
 .lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason) {
   position: relative;
   background-color: var(--color-surface-selected);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 3px;
-    border-start-end-radius: 2px;
-    border-end-end-radius: 2px;
-    background-color: var(--color-primary-500);
-  }
 
   .lc-menu__item-label {
     font-weight: var(--font-weight-semibold);
@@ -495,6 +492,13 @@
 .lc-menu__item-badge-variant {
   display: inline-flex;
   flex-shrink: 0;
+}
+
+// Since 4.0 a plain count (`default`) is a number, not a pill, as in lc-sidenav.
+.lc-menu__item-badge-variant--count {
+  --lc-badge-bg: transparent;
+  --lc-badge-border: transparent;
+  --lc-badge-fg: var(--color-text-secondary);
 }
 
 // Sections inside sections, to any depth: heading and items one step further
@@ -579,8 +583,13 @@
     border-color: CanvasText;
   }
 
-  // 3.50: the current bar keeps a system colour.
+  // Forced colours drop the fill, so the current item gets a bar.
   .lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason)::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
     background-color: Highlight;
     forced-color-adjust: none;
   }

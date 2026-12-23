@@ -169,9 +169,9 @@ describe('MenuComponent sections (3.43, request 063)', () => {
       return found[0][2].replace(/\s+/g, ' ').trim();
     };
 
-    it('the heading: 12 px semibold capitals in secondary ink, 8/16/4 at md', () => {
+    it('the heading: small semibold text in secondary ink, 8/16/4 at md (4.0: no capitals)', () => {
       expect(body('.lc-menu__section-heading')).toBe(
-        'padding: var(--spacing-2) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: var(--line-height-normal); letter-spacing: 0.05em; text-transform: uppercase; overflow-wrap: break-word; color: var(--color-text-secondary); cursor: default;',
+        'padding: var(--spacing-2) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1); font-size: var(--lc-text-small, var(--font-size-xs)); font-weight: var(--font-weight-semibold); line-height: var(--line-height-normal); overflow-wrap: break-word; color: var(--color-text-secondary); cursor: default;',
       );
       expect(body('.lc-menu__dropdown--sm .lc-menu__section-heading')).toBe(
         'padding: var(--spacing-1) var(--lc-density-padding-sm, var(--spacing-3)) var(--spacing-0-5);',

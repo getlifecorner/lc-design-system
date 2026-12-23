@@ -117,10 +117,12 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       expect(shellRule).toMatch(/min-height: 100dvh/);
     });
 
-    it('docks the side navigation from 1024 px in a 240 / 248 / 280 px column, sticky', () => {
+    it('docks the side navigation from 1024 px in a 264 / 264 / 280 px column, sticky', () => {
+      // 4.0: 240 / 248 px became 264 px, so three levels with a count fit; a collapsed nav gives its width back.
       expect(shellScss).toMatch(/@media \(min-width: 1024px\) \{[^]*grid-template-columns: var\(--_nav-width\) minmax\(0, 1fr\)/);
-      expect(shellScss).toMatch(/--_nav-width: var\(--lc-app-shell-nav-width, 240px\)/);
-      expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^}]*--lc-app-shell-nav-width, 248px/);
+      expect(shellScss).toMatch(/--_nav-width: var\(--lc-app-shell-nav-width, 264px\)/);
+      expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__nav \.lc-sidenav--collapsed\) \{\s*--_nav-width: var\(--lc-app-shell-rail-width, 66px\);/);
+      expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^}]*--lc-app-shell-nav-width, 264px/);
       expect(shellScss).toMatch(/@media \(min-width: 1920px\) \{[^}]*--lc-app-shell-nav-width, 280px/);
       expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*position: sticky;[^}]*top: 0;/s);
     });
@@ -136,15 +138,15 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       expect(shellScss).toMatch(/background-image: var\(--lc-app-shell-bg-image, var\(--app-background-image, none\)\)/);
     });
 
-    it('starts the right column\'s tint and hairline behind the header, from 1280 px', () => {
-      // The "Weite" design draws the column from the top of the window; the
-      // shell paints the header row's part when the page has a right column.
-      const rule = /@media \(min-width: 1280px\) \{\s*\.lc-app-shell:has\(\.lc-app-page__aside\) > \.lc-app-shell__header \{([^}]*)\}/.exec(shellScss)?.[1] ?? '';
-      expect(rule).toMatch(/--_aside-width: var\(--lc-app-page-aside-width, 360px\)/);
-      expect(rule).toMatch(/linear-gradient\(var\(--_hairline\), var\(--_hairline\)\) right calc\(var\(--_aside-width\) - 1px\) top \/ 1px 100% no-repeat/);
-      expect(rule).toMatch(/linear-gradient\(var\(--color-background-low\), var\(--color-background-low\)\) right top \/ var\(--_aside-width\) 100% no-repeat/);
-      expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^]*:has\(\.lc-app-page__aside\) > \.lc-app-shell__header \{\s*--_aside-width: var\(--lc-app-page-aside-width, 400px\)/);
-      expect(shellScss).toMatch(/@media \(min-width: 1920px\) \{[^]*:has\(\.lc-app-page__aside\) > \.lc-app-shell__header \{\s*--_aside-width: var\(--lc-app-page-aside-width, 460px\)/);
+    it('paints the header as part of the frame, with the page as a sheet below it (4.0)', () => {
+      // 3.x drew the right column's tint behind a transparent header. In 4.0 the
+      // header is the frame, so the column starts below it with the page.
+      expect(shellScss).not.toMatch(/:has\(\.lc-app-page__aside\)/);
+      expect(shellScss).toMatch(/\.lc-app-shell__header \{[^}]*background-color: var\(--lc-frame, transparent\);/s);
+      expect(shellScss).toMatch(/--_corner: var\(--lc-app-shell-sheet-radius, var\(--lc-radius-sheet, 0px\)\);/);
+      expect(shellScss).toMatch(/\.lc-app-shell__header::after \{[^}]*pointer-events: none;/s);
+      // Beside a side navigation only the corner where both parts meet is round.
+      expect(shellScss).toMatch(/\.lc-app-shell:not\(:has\(> \.lc-app-shell__nav:empty\)\) \{[^]*> \.lc-app-shell__header \{\s*--_corner-end: 0px;/);
     });
 
     it('respects the safe areas (header top and sides, page sides)', () => {
@@ -209,8 +211,8 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       expect(pageScss).toMatch(/border-image: linear-gradient\(180deg, var\(--color-hairline, var\(--color-border\)\) 60%, transparent\) 1/);
     });
 
-    it('steps the side padding 24 · 32 · 48 · 56 · 72 · 96 px', () => {
-      const steps = [...pageScss.matchAll(/--_pad-x: var\(--lc-app-page-padding-x, (\d+)px\)/g)].map((m) => Number(m[1]));
+    it('takes the side padding from the density, and steps 24 · 32 · 48 · 56 · 72 · 96 px without it', () => {
+      const steps = [...pageScss.matchAll(/--_pad-x: var\(--lc-app-page-padding-x, var\(--lc-page-padding, (\d+)px\)\)/g)].map((m) => Number(m[1]));
       expect(steps).toEqual([24, 32, 48, 56, 72, 96]);
     });
   });

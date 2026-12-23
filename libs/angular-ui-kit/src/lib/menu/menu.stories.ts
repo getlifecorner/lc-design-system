@@ -1267,3 +1267,32 @@ export const LongWordLabel: Story = {
       </div>`,
   }),
 };
+
+/** Since 4.0: the trigger takes the width of its column. */
+export const FullWidth: Story = {
+  name: 'Full Width',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `fullWidth` for a picker in a sidebar or a form column. The host and the trigger take the full width of the container (here 256 px); without it the trigger is as wide as its content.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      items: [
+        { id: 'all', label: 'All customers', type: 'radio', checked: true },
+        { id: 'morgenbucht', label: 'Hotel Morgenbucht', type: 'radio' },
+        { id: 'talbrueck', label: 'Talbrück City Library', type: 'radio' },
+      ],
+    },
+    template: `
+      <div style="width: 256px; min-height: 220px;">
+        <lc-menu [items]="items" [fullWidth]="true">
+          <lc-button trigger variant="outline" [fullWidth]="true">All customers</lc-button>
+        </lc-menu>
+      </div>`,
+  }),
+};

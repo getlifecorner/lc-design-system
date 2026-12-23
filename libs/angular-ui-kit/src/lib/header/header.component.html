@@ -223,6 +223,9 @@
     </button>
   }
 
+  <!-- Since 4.0: a full-width second row, e.g. the open tabs on a phone. -->
+  <ng-content select="[slot='row']" />
+
   <!-- Since 3.59 (WCAG 2.4.3): below 1024 px the nav is its own row
        under the brand and the end group, so its copy comes after the end
        group in the DOM and the focus order follows the rows. CSS shows one

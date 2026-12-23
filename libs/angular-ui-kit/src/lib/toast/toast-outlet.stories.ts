@@ -31,7 +31,7 @@ const MESSAGES: Record<ToastVariant, string> = {
   `,
 })
 class ToastOutletDemoComponent {
-  readonly position = input<ToastPosition>('top-right');
+  readonly position = input<ToastPosition>('bottom-center');
   readonly duration = input<number>(4000);
 
   private readonly toastService = inject(ToastService);
@@ -266,7 +266,7 @@ How a page shows a toast (since 3.17). Checked against \`toast.service.ts\`, \`t
 |---|---|---|---|
 | \`message\` | \`string\` | required | Plain text, the whole announcement |
 | \`variant\` | \`'success' \\| 'error' \\| 'warning' \\| 'info'\` | \`'info'\` | Colour, icon and the live region's politeness |
-| \`position\` | \`'top-left' \\| 'top-center' \\| 'top-right' \\| 'bottom-left' \\| 'bottom-center' \\| 'bottom-right'\` | \`'top-right'\` | Which stack it joins |
+| \`position\` | \`'top-left' \\| 'top-center' \\| 'top-right' \\| 'bottom-left' \\| 'bottom-center' \\| 'bottom-right'\` | \`'bottom-center'\` | Which stack it joins (before 4.0: \`'top-right'\`) |
 | \`duration\` | \`number\` (ms) | \`3000\` | Closes itself after this time; \`0\` stays until closed |
 | \`showCloseButton\` | \`boolean\` | \`true\` | A close button named by the outlet's \`closeAriaLabel\` |
 | \`action\` | \`{ label: string; onClick: () => void }\` | none | One text button; \`onClick\` runs, then the toast closes |
@@ -289,13 +289,13 @@ Every stack is at most as high as the space between the two offsets and scrolls 
       },
     },
   },
-  args: { position: 'top-right', duration: 4000 },
+  args: { position: 'bottom-center', duration: 4000 },
   argTypes: {
     position: {
       control: 'select',
       options: ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'],
       description: 'Position of the toasts shown by the demo buttons',
-      table: { defaultValue: { summary: "'top-right'" } },
+      table: { defaultValue: { summary: "'bottom-center'" } },
     },
     duration: {
       control: 'number',

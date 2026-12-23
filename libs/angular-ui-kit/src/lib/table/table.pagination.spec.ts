@@ -145,6 +145,10 @@ describe('TableComponent 3.19 styles (request 024)', () => {
         ':where(.lc-table tbody tr td)',
         ':where(.lc-table--sm tbody tr td)',
         ':where(.lc-table--lg tbody tr td)',
+        // 4.0: the three parts of a row in the phone list.
+        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-title)',
+        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-detail)',
+        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-meta)',
       ]);
     });
 

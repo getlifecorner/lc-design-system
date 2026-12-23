@@ -1396,3 +1396,27 @@ export const TabOrderOnTwoRows: Story = {
       </div>`,
   }),
 };
+
+/** Since 4.0: `[slot='row']`, a second row under the header. */
+export const SecondRow: Story = {
+  name: 'Second Row',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: content with `slot="row"` takes a row of its own under the first one, for example the open pages on a phone. It is last in the DOM, so the focus order follows the rows. A header without a logo and a title leaves the room of the brand to the middle slot.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <lc-header title="Workspace" [sticky]="false" [showUserMenu]="false">
+        <lc-button slot="end" size="sm" variant="outline">New ticket</lc-button>
+        <nav slot="row" aria-label="Open pages" style="display: flex; gap: 16px;">
+          <a href="#support" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px;">Support tickets</a>
+          <a href="#2041" style="display: inline-flex; align-items: center; min-width: 44px; min-height: 44px;">#2041</a>
+        </nav>
+      </lc-header>`,
+  }),
+};

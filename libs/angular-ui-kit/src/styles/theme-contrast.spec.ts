@@ -679,16 +679,16 @@ describe('Component pairings of 3.19.2 (request 026)', () => {
     return found[0].body;
   };
   const variants = ['success', 'error', 'warning', 'info'];
-  /** The close hover tints of 3.19.1, unchanged (a non-goal of 026). */
+  /** The close hover tints of 3.19.1. Since 4.0 the toast reads one hover token instead; the values stay for the 3.x palettes below. */
   const tints = ['rgba(142, 164, 117, 0.1)', 'rgba(157, 14, 14, 0.1)', 'rgba(225, 160, 64, 0.1)', 'rgba(59, 101, 136, 0.1)'];
 
   it('AC-1: the close button reads --color-text-secondary; no raw colour, no variant override', () => {
     const close = rule('.lc-toast__close');
     expect(close).toMatch(/\scolor: var\(--color-text-secondary\);/);
     expect(close).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
-    // The variants tint the hover only; none sets the × colour.
+    // Since 4.0 no variant has a rule for the ×: only hover and focus are left, and neither sets its colour.
     const others = rules.filter((r) => r.selector.includes('.lc-toast__close') && r.selector !== '.lc-toast__close');
-    expect(others.length).toBeGreaterThanOrEqual(5);
+    expect(others.map((r) => r.selector)).toEqual(['.lc-toast__close:hover', '.lc-toast__close:focus-visible']);
     for (const r of others) expect(r.body).not.toMatch(/(^|[\s;])color:/);
   });
 
@@ -699,13 +699,16 @@ describe('Component pairings of 3.19.2 (request 026)', () => {
     expect(toastCss).not.toMatch(/forced-color-adjust/);
   });
 
-  it('AC-4: the hover tints are the four of 3.19.1, on a gradient-surface toast', () => {
-    variants.forEach((v, n) => {
-      expect(rule(`.lc-toast--${v} .lc-toast__close:hover`)).toMatch(new RegExp(`background-color: ${tints[n].replace(/[().]/g, '\\$&')};`));
-      const toast = rule(`.lc-toast--${v}`);
-      expect(toast).toMatch(/background-color: var\(--color-surface\);/);
-      expect(toast).toMatch(/background-image: var\(--gradient-surface\);/);
-    });
+  // Changed in 4.0: every variant is the same plain card with one hover ground.
+  // foundation.spec.ts rates the × (--color-text-secondary) and the action
+  // (--color-link) on both grounds at 4.5:1 or more.
+  it('AC-4: the toast is a plain card, and the × has the hover ground of every control', () => {
+    expect(rule('.lc-toast__close:hover')).toMatch(/background-color: var\(--color-surface-hover\);/);
+    const [card, reduced] = rules.filter((r) => r.selector === '.lc-toast');
+    expect(card.body).toMatch(/background-color: var\(--color-surface\);/);
+    expect(reduced.body.trim()).toBe('animation: none;');
+    expect(toastCss).not.toMatch(/background-image/);
+    for (const v of variants) expect(rule(`.lc-toast--${v}`).trim()).toBe(`--_tone: var(--color-${v});`);
   });
 
   /** Design 026 §5, per palette [light, dark]: the minimum over both gradient ends (and every hover tint). */
@@ -755,25 +758,30 @@ describe('Component pairings of 3.20 (request 027)', () => {
   };
   const variants = ['success', 'error', 'warning', 'info'];
 
-  it('AC-14/AC-16: each variant icon reads its ink token, no raw colour; the fills stay on the rail and the tint', () => {
-    for (const c of ['toast', 'alert'] as const) {
-      for (const v of variants) {
-        // 3.43 (request 063): the alert icon reads the --lc-alert-icon / --lc-alert-fg hooks first, with the same ink at rest.
-        const ink = `var(--color-on-${v}-subtle)`;
-        expect(rule(c, `.lc-${c}--${v} .lc-${c}__icon`).trim()).toBe(
-          c === 'alert' ? `color: var(--lc-alert-icon, var(--lc-alert-fg, ${ink}));` : `color: ${ink};`,
-        );
-      }
-      // The base icon rule sets no colour; nothing else colours the icon.
-      expect(rule(c, `.lc-${c}__icon`)).not.toMatch(/(^|[\s;])color:/);
-      const others = rulesOf(sheets[c]).filter((r) => r.selector.includes(`.lc-${c}__icon`) && /(^|[\s;])color:/.test(r.body));
-      expect(others).toHaveLength(4);
-      // AC-17: the UA forces the icon's currentColor in forced colours.
-      expect(sheets[c]).not.toMatch(/forced-color-adjust/);
-    }
+  it('AC-14/AC-16: each alert icon reads its ink token, no raw colour; the fills stay on the tint', () => {
     for (const v of variants) {
-      expect(rule('toast', `.lc-toast--${v}`)).toMatch(new RegExp(`border-left: 4px solid var\\(--color-${v}\\);`));
+      // 3.43 (request 063): the alert icon reads the --lc-alert-icon / --lc-alert-fg hooks first, with the same ink at rest.
+      expect(rule('alert', `.lc-alert--${v} .lc-alert__icon`).trim()).toBe(
+        `color: var(--lc-alert-icon, var(--lc-alert-fg, var(--color-on-${v}-subtle)));`,
+      );
     }
+    // The base icon rule sets no colour; nothing else colours the icon.
+    expect(rule('alert', '.lc-alert__icon')).not.toMatch(/(^|[\s;])color:/);
+    const others = rulesOf(sheets.alert).filter((r) => r.selector.includes('.lc-alert__icon') && /(^|[\s;])color:/.test(r.body));
+    expect(others).toHaveLength(4);
+    // AC-17: the UA forces the icon's currentColor in forced colours.
+    expect(sheets.alert).not.toMatch(/forced-color-adjust/);
+  });
+
+  // Changed in 4.0: the tone is the ground of the icon's box, not a stripe and
+  // the icon's colour. foundation.spec.ts rates --lc-on-tone on every tone.
+  it('since 4.0 each toast icon stands in a box of its tone, in one colour; no stripe', () => {
+    const icon = rule('toast', '.lc-toast__icon');
+    expect(icon).toMatch(/background-color: var\(--_tone\);/);
+    expect(icon).toMatch(/\scolor: var\(--lc-on-tone\);/);
+    const others = rulesOf(sheets.toast).filter((r) => r.selector.includes('.lc-toast__icon') && r.selector !== '.lc-toast__icon');
+    expect(others).toEqual([]);
+    expect(sheets.toast).not.toMatch(/border-left|forced-color-adjust/);
   });
 
   /** Design 027 §5, per palette [light, dark]: the minimum over the variants and the lowest backgrounds. */
@@ -2565,7 +2573,8 @@ describe('Component pairings of 3.50 (request 071)', () => {
 
   it('reads the tokens from the stylesheets', () => {
     expect(menuCss).toMatch(/\.lc-menu__item--current:not\(\.lc-menu__item--disabled\):not\(\.lc-menu__item--reason\) \{[^}]*background-color: var\(--color-surface-selected\);/);
-    expect(menuCss).toMatch(/\.lc-menu__item--current:not\(\.lc-menu__item--disabled\):not\(\.lc-menu__item--reason\)::before \{[^}]*background-color: var\(--color-primary-500\);/);
+    // 4.0: the fill and the semibold label mark the current item; the bar is drawn in forced colours only.
+    expect(menuCss.match(/\.lc-menu__item--current[^{}]*::before \{[^}]*\}/g)).toEqual([expect.stringMatching(/background-color: Highlight;/)]);
     expect(Object.keys(badgePairs).sort()).toEqual(['default', 'error', 'info', 'primary', 'success', 'warning']);
   });
 
@@ -2573,7 +2582,6 @@ describe('Component pairings of 3.50 (request 071)', () => {
   // heading 7.56 is on the surface alone, 7.23 on surface-2).
   const EXPECTED = {
     currentLabel: [15.25, 10.02],
-    currentBar: [3.75, 5.77],
     nestedHeading: [7.23, 9.25],
     badgeDefault: [6.86, 8.17],
     badgePrimary: [8.48, 6.34],
@@ -2597,7 +2605,6 @@ describe('Component pairings of 3.50 (request 071)', () => {
       });
     const got = {
       currentLabel: min((ground) => ratio(c('--color-text-primary'), fill(ground))),
-      currentBar: min((ground) => ratio(over(c('--color-primary-500'), ground), fill(ground))),
       nestedHeading: min((ground) => ratio(over(c('--color-text-secondary'), ground), ground)),
       badgeDefault: badge('default'),
       badgePrimary: badge('primary'),
@@ -2608,7 +2615,7 @@ describe('Component pairings of 3.50 (request 071)', () => {
     };
     expect(got).toEqual(Object.fromEntries(Object.entries(EXPECTED).map(([key, pair]) => [key, pair[i]])));
     for (const [key, value] of Object.entries(got)) {
-      expect([key, value >= (key === 'currentBar' ? 3 : 4.5)]).toEqual([key, true]);
+      expect([key, value >= 4.5]).toEqual([key, true]);
     }
   });
 });

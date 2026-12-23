@@ -272,6 +272,103 @@ a.lc-tabs__tab {
   }
 }
 
+// 4.0: `variant="pill"`, the open documents of an app. The current tab has a
+// ground instead of a line; tabs of one `group` share a box. On the frame
+// (`lc-app-shell` header) the same tokens give the frame's colours.
+.lc-tabs__list.lc-tabs__list--pill {
+  gap: var(--lc-density-gap-sm, var(--spacing-2));
+  border: 0;
+  scrollbar-width: none;
+
+  .lc-tabs__group {
+    --_radius: var(--lc-tabs-radius, var(--border-radius-md));
+
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--lc-field-line, var(--color-field-border));
+    border-radius: calc(var(--_radius) + 3px);
+  }
+
+  .lc-tabs__item {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--_radius);
+  }
+
+  .lc-tabs__tab {
+    min-block-size: calc(var(--lc-control-height, 2.25rem) - 4px);
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--_radius);
+    font-size: var(--lc-text, var(--font-size-sm));
+    font-weight: 560;
+  }
+
+  .lc-tabs__tab:hover:not(.lc-tabs__tab--disabled) {
+    background-color: transparent;
+  }
+
+  .lc-tabs__item:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  .lc-tabs__item--selected,
+  .lc-tabs__item--selected:hover {
+    background-color: var(--lc-selected, var(--color-primary-subtle));
+  }
+
+  .lc-tabs__item--closable .lc-tabs__tab {
+    padding-inline-end: 0.25rem;
+  }
+
+  .lc-tabs__tab--selected {
+    color: var(--color-text-primary);
+    font-weight: 640;
+  }
+
+  .lc-tabs__icon {
+    color: var(--_lc-tabs-accent, currentColor);
+  }
+
+  // Pointer only (see `closable`); 28 px wide, the tab's full height.
+  .lc-tabs__close {
+    display: inline-grid;
+    place-items: center;
+    align-self: stretch;
+    inline-size: 1.75rem;
+    border-radius: var(--_radius);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text-primary);
+      background-color: var(--color-surface-hover);
+    }
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .lc-tabs__list.lc-tabs__list--pill {
+    .lc-tabs__tab {
+      min-block-size: 44px;
+    }
+
+    .lc-tabs__close {
+      inline-size: 2.75rem;
+      margin-inline-start: -0.25rem;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-tabs__list.lc-tabs__list--pill .lc-tabs__item--selected {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
 // 3.48 (request 068, usm-x rows 50 and 69): a muted tab names a place edited
 // elsewhere: tertiary ink, weight 400 (5.84:1 light, 7.31:1 dark on the page).
 // The selected look wins. A hint is a quiet 12 px second text after the label.

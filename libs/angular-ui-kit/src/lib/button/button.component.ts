@@ -246,10 +246,10 @@ export class ButtonComponent {
    * every line of the label then ends at the edge. Since 3.60: the CSS hook
    * `--lc-btn-flush-min-height` (default `var(--size-min-touch-height,
    * 2.75rem)`, 44 px) sets the minimum height; `0` makes it as high as its text
-   * and block padding (sm 33.5 px, md 40), 2 px lower than a bordered button of
-   * the same size; as high as that button: sm `calc(2.09375rem + 2px)` (35.5
-   * px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5),
-   * exact at any root font size. It never goes below 24 px (WCAG 2.5.8). It
+   * and block padding, lower than a bordered button of the same size; as high
+   * as that button (since 4.0): sm `var(--lc-control-height-small)`, md
+   * `var(--lc-control-height)`, lg `calc(var(--lc-control-height) + 0.5rem)`,
+   * in every density. It never goes below 24 px (WCAG 2.5.8). It
    * inherits: set it on the link, the host or an ancestor, inside your own
    * media query for desktop-only use. Ignored on other variants and with
    * `iconOnly` (since 3.9).

@@ -68,8 +68,8 @@ describe('ToastOutletComponent', () => {
     service.show({ message: 'boom', variant: 'error', duration: 0 });
     fixture.detectChanges();
 
-    expect(toastsIn(region('top-right', 'polite')).map((t) => t.textContent?.trim())).toEqual(['ok', 'hint']);
-    expect(toastsIn(region('top-right', 'assertive')).map((t) => t.textContent?.trim())).toEqual(['careful', 'boom']);
+    expect(toastsIn(region('bottom-center', 'polite')).map((t) => t.textContent?.trim())).toEqual(['ok', 'hint']);
+    expect(toastsIn(region('bottom-center', 'assertive')).map((t) => t.textContent?.trim())).toEqual(['careful', 'boom']);
   });
 
   it('does not let the toasts announce themselves a second time', () => {
@@ -108,6 +108,6 @@ describe('ToastOutletComponent', () => {
     for (let i = 0; i < 7; i++) service.show({ message: `T${i}`, duration: 0 });
     fixture.detectChanges();
 
-    expect(toastsIn(stack('top-right')).map((t) => t.textContent?.trim())).toEqual(['T2', 'T3', 'T4', 'T5', 'T6']);
+    expect(toastsIn(stack('bottom-center')).map((t) => t.textContent?.trim())).toEqual(['T2', 'T3', 'T4', 'T5', 'T6']);
   });
 });

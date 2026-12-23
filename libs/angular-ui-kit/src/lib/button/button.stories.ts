@@ -1126,7 +1126,7 @@ export const PressedLook: Story = {
 
 /**
  * Since 3.60: the `--lc-btn-flush-min-height` hook lets a flush link be as high
- * as its neighbour button (`calc(2.09375rem + 2px)` for sm) or its own text
+ * as its neighbour button (`var(--lc-control-height-small)` for sm) or its own text
  * (`0`).
  */
 export const FlushLinkHeight: Story = {
@@ -1135,7 +1135,7 @@ export const FlushLinkHeight: Story = {
     '--lc-btn-flush-min-height': {
       control: false,
       description:
-        'CSS hook on `lc-button` / `a[lcButton]` with `flush` (since 3.60): the minimum height of the flush link. `0` makes it as high as its text and block padding (sm 33.5 px, md 40), 2 px lower than a bordered button of the same size; as high as that button: sm `calc(2.09375rem + 2px)` (35.5 px), md `calc(2.5rem + 2px)` (42), lg `calc(2.90625rem + 2px)` (48.5), exact at any root font size. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
+        'CSS hook on `lc-button` / `a[lcButton]` with `flush` (since 3.60): the minimum height of the flush link. `0` makes it as high as its text and block padding, lower than a bordered button of the same size; as high as that button (since 4.0): sm `var(--lc-control-height-small)`, md `var(--lc-control-height)`, lg `calc(var(--lc-control-height) + 0.5rem)`, in every density. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
       table: { category: 'CSS hooks', defaultValue: { summary: 'var(--size-min-touch-height, 2.75rem)' } },
     },
   } as Meta<ButtonComponent>['argTypes'],
@@ -1144,7 +1144,7 @@ export const FlushLinkHeight: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: an `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: calc(2.09375rem + 2px)` on the row, the flush link is as high as the `sm` button beside it (35.5 px, exact at any root font size). Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding (33.5 px), 2 px lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
+          "Since 3.60: an `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: var(--lc-control-height-small)` on the row, the flush link is as high as the `sm` button beside it in every density. Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding, lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
       },
     },
   },
@@ -1155,7 +1155,7 @@ export const FlushLinkHeight: Story = {
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: calc(2.09375rem + 2px);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: var(--lc-control-height-small);">
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>

@@ -17,53 +17,28 @@
       (focusin)="onLinkFocusIn($event)"
       (focusout)="onLinkFocusOut($event)"
     >
-      @for (tab of tabList(); track tab.id; let i = $index) {
-        @if (tab.disabled()) {
-          <!-- Since 3.48: with a disabledReason it is in the roving order (tabindex -1) -->
-          <a
-            class="lc-tabs__tab lc-tabs__tab--link lc-tabs__tab--disabled"
-            [class.lc-tabs__tab--selected]="isCurrent(i)"
-            role="tab"
-            [attr.id]="tab.elementId()"
-            [attr.aria-selected]="isCurrent(i)"
-            [attr.aria-controls]="panelId() || null"
-            aria-disabled="true"
-            [attr.tabindex]="linkTabIndex(i)"
-            [class.lc-tabs__tab--muted]="tab.muted()"
-            [lcTooltip]="tab.tooltipText()"
-            ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
-          /></a>
-        } @else if (tab.route() !== null) {
-          <a
-            class="lc-tabs__tab lc-tabs__tab--link"
-            [class.lc-tabs__tab--selected]="isCurrent(i)"
-            role="tab"
-            [attr.id]="tab.elementId()"
-            [attr.aria-selected]="isCurrent(i)"
-            [attr.aria-controls]="panelId() || null"
-            [attr.tabindex]="linkTabIndex(i)"
-            [routerLink]="tab.route()"
-            [queryParams]="tab.queryParams()"
-            [queryParamsHandling]="tab.queryParamsHandling()"
-            [replaceUrl]="replaceUrl()"
-            [class.lc-tabs__tab--muted]="tab.muted()"
-            [lcTooltip]="tab.tooltipText()"
-            ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
-          /></a>
-        } @else {
-          <a
-            class="lc-tabs__tab lc-tabs__tab--link"
-            [class.lc-tabs__tab--selected]="isCurrent(i)"
-            role="tab"
-            [attr.id]="tab.elementId()"
-            [attr.aria-selected]="isCurrent(i)"
-            [attr.aria-controls]="panelId() || null"
-            [attr.tabindex]="linkTabIndex(i)"
-            [attr.href]="tab.href() || null"
-            [class.lc-tabs__tab--muted]="tab.muted()"
-            [lcTooltip]="tab.tooltipText()"
-            ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
-          /></a>
+      @if (variant() === 'pill') {
+        @for (box of linkGroups(); track box.key) {
+          <span class="lc-tabs__group" role="presentation" [style.--_lc-tabs-accent]="box.accent">
+            @for (item of box.tabs; track item.tab.id) {
+              <span
+                class="lc-tabs__item"
+                [class.lc-tabs__item--selected]="isCurrent(item.index)"
+                [class.lc-tabs__item--closable]="item.tab.closable()"
+                role="presentation"
+              >
+                <ng-container [ngTemplateOutlet]="linkTab" [ngTemplateOutletContext]="{ $implicit: item.tab, index: item.index }" />
+                @if (item.tab.closable()) {
+                  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a pointer target only: a tablist holds nothing but tabs, the keyboard closes the focused tab with Delete -->
+                  <span class="lc-tabs__close" aria-hidden="true" (click)="item.tab.closed.emit()"><lc-icon name="x-mark" size="xs" [decorative]="true" /></span>
+                }
+              </span>
+            }
+          </span>
+        }
+      } @else {
+        @for (tab of tabList(); track tab.id; let i = $index) {
+          <ng-container [ngTemplateOutlet]="linkTab" [ngTemplateOutletContext]="{ $implicit: tab, index: i }" />
         }
       }
     </div>
@@ -152,5 +127,59 @@
   }
   @if (tab.hasBadge()) {
     <lc-badge class="lc-tabs__badge" [variant]="tab.badgeVariant()" size="xs" [rounded]="true">{{ tab.badge() }}</lc-badge>
+  }
+</ng-template>
+
+<!-- One link tab of `mode="links"`, the same in both variants -->
+<ng-template #linkTab let-tab let-i="index">
+  @if (tab.disabled()) {
+    <!-- Since 3.48: with a disabledReason it is in the roving order (tabindex -1) -->
+    <a
+      class="lc-tabs__tab lc-tabs__tab--link lc-tabs__tab--disabled"
+      [class.lc-tabs__tab--selected]="isCurrent(i)"
+      role="tab"
+      [attr.id]="tab.elementId()"
+      [attr.aria-selected]="isCurrent(i)"
+      [attr.aria-controls]="panelId() || null"
+      aria-disabled="true"
+      [attr.tabindex]="linkTabIndex(i)"
+      [class.lc-tabs__tab--muted]="tab.muted()"
+      [attr.aria-keyshortcuts]="closesByKey(tab) ? 'Delete' : null"
+      [lcTooltip]="tab.tooltipText()"
+      ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
+    /></a>
+  } @else if (tab.route() !== null) {
+    <a
+      class="lc-tabs__tab lc-tabs__tab--link"
+      [class.lc-tabs__tab--selected]="isCurrent(i)"
+      role="tab"
+      [attr.id]="tab.elementId()"
+      [attr.aria-selected]="isCurrent(i)"
+      [attr.aria-controls]="panelId() || null"
+      [attr.tabindex]="linkTabIndex(i)"
+      [routerLink]="tab.route()"
+      [queryParams]="tab.queryParams()"
+      [queryParamsHandling]="tab.queryParamsHandling()"
+      [replaceUrl]="replaceUrl()"
+      [class.lc-tabs__tab--muted]="tab.muted()"
+      [attr.aria-keyshortcuts]="closesByKey(tab) ? 'Delete' : null"
+      [lcTooltip]="tab.tooltipText()"
+      ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
+    /></a>
+  } @else {
+    <a
+      class="lc-tabs__tab lc-tabs__tab--link"
+      [class.lc-tabs__tab--selected]="isCurrent(i)"
+      role="tab"
+      [attr.id]="tab.elementId()"
+      [attr.aria-selected]="isCurrent(i)"
+      [attr.aria-controls]="panelId() || null"
+      [attr.tabindex]="linkTabIndex(i)"
+      [attr.href]="tab.href() || null"
+      [class.lc-tabs__tab--muted]="tab.muted()"
+      [attr.aria-keyshortcuts]="closesByKey(tab) ? 'Delete' : null"
+      [lcTooltip]="tab.tooltipText()"
+      ><ng-container [ngTemplateOutlet]="linkContent" [ngTemplateOutletContext]="{ $implicit: tab }"
+    /></a>
   }
 </ng-template>

@@ -1,0 +1,120 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { resolve } from 'path';
+import { compile } from 'sass';
+import { audit, violations } from '../../testing/axe-jsdom';
+import { TableCellDirective } from './table-cell.directive';
+import { TableRowLinkDirective } from './table-row-link.directive';
+import { TableComponent, type TableColumn } from './table.component';
+
+const PHONE: TableColumn[] = [
+  { key: 'number', label: 'Number', phone: 'meta' },
+  { key: 'subject', label: 'Subject', phone: 'title' },
+  { key: 'status', label: 'Status', phone: 'detail' },
+  { key: 'customer', label: 'Customer', hideBelow: 'md' },
+];
+const data = [
+  { id: '1', number: '#2041', subject: 'Irrigation runs twice at night', status: 'In progress', customer: 'Hotel Morgenbucht' },
+  { id: '2', number: '#2046', subject: 'Outdoor light flickers', status: 'Open', customer: 'Tannlicht Cinema' },
+];
+
+@Component({
+  imports: [TableComponent, TableCellDirective, TableRowLinkDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <lc-table caption="Tickets" idKey="id" [columns]="columns()" [data]="data" [selectable]="true" [framed]="framed()" [phoneSelect]="select()">
+      <ng-template lcTableCell="subject" let-row>
+        <a lcTableRowLink [href]="'#' + row.id">{{ row.subject }}</a>
+      </ng-template>
+    </lc-table>
+  `,
+})
+class HostComponent {
+  readonly columns = signal<TableColumn[]>(PHONE);
+  readonly data = data;
+  readonly framed = signal(false);
+  readonly select = signal(false);
+}
+
+/**
+ * Since 4.0: `TableColumn.hideBelow` and `phone`, `framed`, `phoneSelect` and
+ * `a[lcTableRowLink]`. jsdom has no layout: the classes and the compiled CSS are
+ * pinned here, the widths are measured in the stories.
+ */
+describe('lc-table by its own width (4.0)', () => {
+  let fixture: ComponentFixture<HostComponent>;
+  let host: HostComponent;
+  const el = (): HTMLElement => fixture.nativeElement;
+  const table = () => el().querySelector('table') as HTMLTableElement;
+  const wrapper = () => el().querySelector('.lc-table-wrapper') as HTMLElement;
+  const css = compile(resolve(__dirname, 'table.component.scss')).css;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(HostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('puts each column in its place of the phone list; without a place it is left out', () => {
+    expect(table().classList).toContain('lc-table--phone-list');
+    const cells = [...table().querySelectorAll('tbody tr:first-child td:not(.lc-table__select-cell)')];
+    expect(cells.map((cell) => [...cell.classList].filter((c) => c.includes('--phone-') || c.includes('--hide-')))).toEqual([
+      ['lc-table__cell--phone-meta'],
+      ['lc-table__cell--phone-title'],
+      ['lc-table__cell--phone-detail'],
+      ['lc-table__cell--hide-md', 'lc-table__cell--phone-hidden'],
+    ]);
+  });
+
+  it('keeps rows and cells for screen readers, and names the values, because the list has no head', () => {
+    const row = table().querySelector('tbody tr') as HTMLElement;
+    expect(row.getAttribute('role')).toBe('row');
+    expect([...row.querySelectorAll('td')].every((cell) => cell.getAttribute('role') === 'cell')).toBe(true);
+    expect([...row.querySelectorAll('.lc-table__phone-label')].map((label) => label.textContent)).toEqual(['Number: ', 'Status: ']);
+  });
+
+  it('is a size container only when a column asks for it, and has no list roles then', () => {
+    expect(wrapper().classList).toContain('lc-table-wrapper--adaptive');
+    host.columns.set([{ key: 'number', label: 'Number' }, { key: 'subject', label: 'Subject' }]);
+    fixture.detectChanges();
+    expect(wrapper().classList).not.toContain('lc-table-wrapper--adaptive');
+    expect(table().classList).not.toContain('lc-table--phone-list');
+    expect(table().querySelector('tbody tr')?.hasAttribute('role')).toBe(false);
+    expect(table().querySelector('.lc-table__phone-label')).toBeNull();
+  });
+
+  it('shows the checkboxes of the list only with phoneSelect', () => {
+    expect(table().classList).not.toContain('lc-table--phone-select');
+    host.select.set(true);
+    fixture.detectChanges();
+    expect(table().classList).toContain('lc-table--phone-select');
+  });
+
+  it('is a card with framed', () => {
+    const element = el().querySelector('lc-table') as HTMLElement;
+    expect(element.classList).not.toContain('lc-table-host--framed');
+    host.framed.set(true);
+    fixture.detectChanges();
+    expect(element.classList).toContain('lc-table-host--framed');
+    // `clip`, not `hidden`: a scroll container would keep the selection bar from sticking to the page.
+    expect(css).toMatch(/:host\(\.lc-table-host--framed\) \{[^}]*overflow: clip;/);
+  });
+
+  it('a row link covers its row, and the controls of the row stay above it', () => {
+    expect(el().querySelectorAll('tbody a.lc-table__row-link')).toHaveLength(2);
+    expect(css).toMatch(/\.lc-table__row-link::after \{\s*content: "";\s*position: absolute;\s*inset: 0;/);
+    expect(css).toMatch(/tr:has\(\.lc-table__row-link\) \.lc-table__actions-cell \{\s*z-index: 1;/);
+    expect(css).toMatch(/tr:has\(\.lc-table__row-link:focus-visible\) \{\s*outline: 2px solid/);
+  });
+
+  it('hides columns below 560, 760 and 900 px of the table, not of the window', () => {
+    for (const [size, width] of [['lg', 900], ['md', 760], ['sm', 560]]) {
+      const start = css.indexOf(`@container lc-table (width < ${width}px)`);
+      expect(css.slice(start, start + 400)).toContain(`.lc-table__cell--hide-${size}`);
+    }
+  });
+
+  it('has no axe violations', async () => {
+    expect(violations(await audit(el()))).toEqual([]);
+  });
+});

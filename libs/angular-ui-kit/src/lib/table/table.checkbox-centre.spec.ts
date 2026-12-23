@@ -8,16 +8,15 @@ import { compile } from 'sass';
  */
 describe('lc-table — checkbox on the row middle (3.33, F-30)', () => {
   const css = compile(resolve(__dirname, 'table.component.scss')).css;
-  const at = css.indexOf('\n.lc-table__checkbox {');
-  const body = css.slice(at, css.indexOf('}', at));
+  // 4.0: the box is drawn by the kit in a first rule; the centring keeps its own rule after it.
+  const bodies = [...css.matchAll(/\n\.lc-table__checkbox \{([^}]*)\}/g)].map((m) => m[1]);
 
   it('is a block centred in a content box as tall as its old line box', () => {
-    expect(at).toBeGreaterThan(-1);
-    expect(body).toMatch(/display: block;\s*margin: 2\.5px auto;\s*margin: max\(2\.5px, \(?(calc\()?\(1lh - 16px\) \/ 2\)?\)? auto;/);
+    expect(bodies[bodies.length - 1]).toMatch(/display: block;\s*margin: 2\.5px auto;\s*margin: max\(2\.5px, \(?(calc\()?\(1lh - 16px\) \/ 2\)?\)? auto;/);
   });
 
   it('keeps its 16 px box, its cursor and its ring', () => {
-    expect(body).toMatch(/width: 16px;\s*height: 16px;/);
+    expect(bodies[0]).toMatch(/width: 16px;\s*height: 16px;/);
     expect(css).toMatch(/\.lc-table__checkbox:focus-visible \{\s*outline: 2px solid var\(--color-primary-500\);\s*outline-offset: 2px;/);
   });
 

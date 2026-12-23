@@ -61,7 +61,7 @@ describe('ToastOutletComponent — offsets (3.28, AS-34)', () => {
       /^\s*top: var\(--_lc-toast-outlet-top\);\s*$/,
     );
     expect(rule('.lc-toast-outlet__stack--bottom-left, .lc-toast-outlet__stack--bottom-center, .lc-toast-outlet__stack--bottom-right')).toMatch(
-      /^\s*bottom: var\(--_lc-toast-outlet-bottom\);\s*flex-direction: column-reverse;\s*$/,
+      /^\s*bottom: var\(--_lc-toast-outlet-bottom\);\s*flex-direction: column-reverse;\s*--_lc-toast-from: 100%;\s*$/,
     );
   });
 

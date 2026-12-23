@@ -307,6 +307,40 @@
   height: 16px;
   cursor: pointer;
   accent-color: var(--color-primary);
+  // Since 4.0 the box is drawn like lc-checkbox's: the browser's own box is a
+  // grey that belongs to neither theme.
+  appearance: none;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: 4px;
+  background: var(--color-surface) center / 12px 12px no-repeat;
+
+  &:checked,
+  &:indeterminate {
+    border-color: var(--color-primary-fill);
+    background-color: var(--color-primary-fill);
+  }
+
+  &:checked::before,
+  &:indeterminate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-on-primary);
+    clip-path: polygon(14% 50%, 26% 38%, 42% 54%, 74% 20%, 86% 32%, 42% 78%);
+  }
+
+  &:indeterminate::before {
+    clip-path: inset(43% 18%);
+  }
+
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::before {
+      display: none;
+    }
+  }
   // 3.33 (request 052, F-30): centred in a content box as tall as the line
   // box it sat in (21 px at 100 %, 1lh at 200 %), so it sits on the row's
   // middle (it was 2.25–3 px above) and no row height changes. Browsers
@@ -989,5 +1023,366 @@
 
   thead tr th.sortable.lc-table__cell--end .lc-table__head-extra {
     margin-inline-start: calc(var(--_lc-table-cell-padding) - var(--spacing-8));
+  }
+}
+
+// ── 4.0 ──────────────────────────────────────────────────────────────────
+// Rows of one height (`--lc-row-height`, 42 px compact and 56 px roomy) with a
+// quiet head: no ground, weight 600 in the secondary ink. Appended after the
+// pinned rules, with their weight, so it wins by order.
+.lc-table {
+  > thead {
+    background-color: transparent;
+    border-bottom: 0;
+  }
+
+  > thead > tr > th {
+    height: var(--lc-row-height, 2.625rem);
+    padding: 0.25rem var(--lc-cell-padding, 0.3125rem);
+    font-size: var(--lc-text-small, var(--typography-font-size-sm));
+    font-weight: 600;
+  }
+
+  > tbody > tr {
+    // The box of `lcTableRowLink`.
+    position: relative;
+    border-top: 1px solid var(--color-divider);
+    border-bottom: 0;
+  }
+
+  > tbody > tr > td {
+    height: var(--lc-row-height, 2.625rem);
+    padding: 0.25rem var(--lc-cell-padding, 0.3125rem);
+  }
+
+  &--sm > thead > tr > th,
+  &--sm > tbody > tr > td {
+    height: calc(var(--lc-row-height, 2.625rem) - 0.5rem);
+  }
+
+  &--lg > thead > tr > th,
+  &--lg > tbody > tr > td {
+    height: calc(var(--lc-row-height, 2.625rem) + 0.875rem);
+  }
+
+  // Room for the arrow (14 px) after the label, before it with `align: 'end'`.
+  > thead > tr > th.sortable:not(.lc-table__cell--end) {
+    padding-inline-end: calc(var(--lc-cell-padding, 0.3125rem) + 0.875rem);
+
+    .sort-indicator {
+      right: auto;
+      inset-inline-end: var(--lc-cell-padding, 0.3125rem);
+    }
+  }
+
+  > thead > tr > th.sortable.lc-table__cell--end {
+    padding-inline: calc(var(--lc-cell-padding, 0.3125rem) + 0.875rem) var(--lc-cell-padding, 0.3125rem);
+
+    .sort-indicator {
+      inset-inline-end: calc(100% + 0.125rem);
+    }
+  }
+
+  // The sorted column is marked by its ink and arrow, not by a ground.
+  > thead > tr > th.sorted-asc:not(:hover),
+  > thead > tr > th.sorted-desc:not(:hover) {
+    background-color: transparent;
+  }
+}
+
+// 4.0: `lcTableRowLink`, its target covers the row. The controls of the row
+// stay above it; the ring goes around the row.
+.lc-table ::ng-deep .lc-table__row-link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.lc-table tbody tr:has(.lc-table__row-link:focus-visible) {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: -2px;
+}
+
+.lc-table tbody tr:has(.lc-table__row-link) {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  .lc-table__select-cell,
+  .lc-table__actions-cell {
+    z-index: 1;
+  }
+
+  .lc-table__actions-cell {
+    position: relative;
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-table tbody tr:has(.lc-table__row-link:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
+// 4.0: `framed`, the table as a card. `clip` keeps the corners without a
+// scroll container, so the selection bar can stick to the page.
+:host(.lc-table-host--framed) {
+  display: block;
+  overflow: clip;
+  border: 1px solid var(--color-hairline, var(--color-border));
+  border-radius: var(--border-radius-lg);
+  background-color: var(--color-surface);
+
+  .lc-table {
+    tr > :first-child:not(.lc-table__select-cell) {
+      padding-inline-start: var(--lc-card-padding, var(--spacing-4));
+    }
+
+    tr > :last-child {
+      padding-inline-end: var(--lc-card-padding, var(--spacing-4));
+    }
+  }
+
+  .lc-table__caption {
+    padding: var(--lc-card-padding, var(--spacing-4)) var(--lc-card-padding, var(--spacing-4)) var(--spacing-1);
+  }
+
+  .lc-table-pagination {
+    padding: 0.625rem var(--lc-card-padding, var(--spacing-4));
+    border-top: 1px solid var(--color-divider);
+  }
+}
+
+// 4.0: the selection bar (`lcTableSelectionBar`): at the lower edge of the
+// table, and of the page while the table goes on below it. Hook
+// `--lc-table-selection-inset` (default 0): the room a fixed bar needs there.
+.lc-table__selection {
+  display: none;
+  position: sticky;
+  inset-block-end: var(--lc-table-selection-inset, 0);
+  z-index: 3;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  padding: 0.5rem var(--lc-card-padding, var(--spacing-4));
+  border-top: 1px solid var(--color-divider);
+  background-color: var(--color-surface);
+
+  &--open {
+    display: flex;
+  }
+}
+
+// A row that gets the focus scrolls clear of the bar in front of it.
+.lc-table-wrapper:has(+ .lc-table__selection--open) ::ng-deep :is(a, button, input, select) {
+  scroll-margin-block-end: calc(var(--lc-table-selection-inset, 0px) + 4.5rem);
+}
+
+// The short way from a selected row to the bar: beside the checkbox, only while
+// it has the focus.
+.lc-table__to-actions {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% - 0.375rem);
+  translate: 0 -50%;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--border-radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--lc-text-small, var(--typography-font-size-xs));
+  font-weight: 640;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:not(:focus, :active) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring, currentColor);
+    outline-offset: 2px;
+  }
+}
+
+.lc-table__selection-count {
+  margin-inline-end: 0.25rem;
+  font-size: var(--lc-text, var(--typography-font-size-sm));
+  font-weight: 640;
+  color: var(--color-text-primary);
+}
+
+// 4.0: columns by the table's own width (`hideBelow`) and the phone list
+// (`phone`). Pure CSS on one DOM, so it holds in prerendered HTML.
+.lc-table-wrapper--adaptive {
+  container: lc-table / inline-size;
+}
+
+.lc-table__phone-label {
+  display: none;
+}
+
+@container lc-table (width < 900px) {
+  .lc-table .lc-table__cell--hide-lg {
+    display: none;
+  }
+}
+
+@container lc-table (width < 760px) {
+  .lc-table .lc-table__cell--hide-md {
+    display: none;
+  }
+}
+
+@container lc-table (width < 560px) {
+  .lc-table:not(.lc-table--phone-list) .lc-table__cell--hide-sm {
+    display: none;
+  }
+
+  .lc-table--phone-list {
+    &,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    // Three lines: title, details, small print. The empty `::after` between
+    // the details (order 2) and the small print (order 4) breaks the line.
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      align-items: center;
+      row-gap: 0.1875rem;
+      min-height: 5.25rem;
+      padding: 0.875rem var(--lc-card-padding, var(--spacing-4));
+
+      &:first-child {
+        border-top: 0;
+      }
+
+      &::after {
+        content: '';
+        order: 3;
+        flex: 0 0 100%;
+      }
+    }
+
+    tbody tr td.lc-table__cell--phone-title,
+    tbody tr td.lc-table__cell--phone-detail,
+    tbody tr td.lc-table__cell--phone-meta {
+      display: block;
+      width: auto;
+      height: auto;
+      padding: 0;
+      text-align: start;
+    }
+
+    tbody tr td.lc-table__cell--phone-title {
+      order: 1;
+      flex: 0 0 100%;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      margin-block-end: 0.1875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: normal;
+    }
+
+    tbody tr td.lc-table__cell--phone-detail {
+      order: 2;
+      margin-inline-end: 1rem;
+    }
+
+    tbody tr td.lc-table__cell--phone-meta {
+      display: flex;
+      align-items: center;
+      order: 4;
+      font-weight: 400;
+    }
+
+    // Size and colour without specificity, so a cell's own class wins (3.19).
+    @at-root {
+      :where(#{&} tbody tr td.lc-table__cell--phone-title) {
+        font-size: 1rem;
+      }
+
+      :where(#{&} tbody tr td.lc-table__cell--phone-detail) {
+        font-size: 0.875rem;
+      }
+
+      :where(#{&} tbody tr td.lc-table__cell--phone-meta) {
+        font-size: 0.8125rem;
+        color: var(--color-text-secondary);
+      }
+    }
+
+    .lc-table__cell--phone-meta ~ .lc-table__cell--phone-meta::before {
+      content: '·';
+      content: '·' / '';
+      margin-inline: 0.3125rem;
+    }
+
+    .lc-table__cell--phone-hidden,
+    .lc-table__select-cell {
+      display: none;
+    }
+
+    // For screen readers only (the clip pattern).
+    .lc-table__phone-label {
+      display: inline;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    tbody tr td.lc-table__empty {
+      display: block;
+      flex: 1 1 100%;
+      height: auto;
+    }
+
+    &.lc-table--phone-select tbody tr {
+      padding-inline-start: 3.25rem;
+
+      .lc-table__select-cell {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 3.25rem;
+        height: auto;
+        padding: 0 !important;
+      }
+    }
   }
 }

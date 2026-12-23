@@ -9,7 +9,10 @@ import {
   effect,
   untracked,
   signal,
+  afterNextRender,
   afterRenderEffect,
+  Injector,
+  output,
   inject,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -17,13 +20,22 @@ import {
   TemplateRef,
   ElementRef,
 } from '@angular/core';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
 import { RouterLink, type Params, type QueryParamsHandling } from '@angular/router';
 import { BadgeComponent, BadgeVariant } from '@lifecorner/angular-ui-kit/badge';
-import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 
 let nextUniqueId = 0;
+
+/** `variant="pill"`: one box of the tab list. */
+interface TabBox {
+  readonly key: string;
+  readonly group: string;
+  accent: string | null;
+  readonly tabs: { readonly tab: TabComponent; readonly index: number }[];
+}
 
 /** Width of the overflow fade, and the room a focused tab keeps from it (since 3.45). */
 const TAB_FADE_PX = 24;
@@ -36,6 +48,17 @@ export type TabOrientation = 'horizontal' | 'vertical';
  * outlet); the kit renders no panels.
  */
 export type TabsMode = 'panels' | 'links';
+
+/**
+ * The look of `mode="links"` (since 4.0). `line`: a row of tabs with a line
+ * under the current one. `pill`: open documents in an app's header: the current
+ * tab has a ground, tabs that belong together share a box (`group`), and a tab
+ * can be closed (`closable`).
+ */
+export type TabsVariant = 'line' | 'pill';
+
+/** One of the six area colours (`--lc-area-1` … `--lc-area-6`, since 4.0). */
+export type TabAccent = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Individual tab component
@@ -161,6 +184,34 @@ export class TabComponent {
    */
   readonly hint = input('');
 
+  /**
+   * `variant="pill"` (since 4.0): neighbouring tabs with the same group share
+   * one box, for example a list and the records opened from it. Empty: the tab
+   * has a box of its own.
+   * @default ''
+   */
+  readonly group = input('');
+
+  /**
+   * `variant="pill"` (since 4.0): the area colour of the tab's icon. A group
+   * takes the colour of its first tab that has one.
+   * @default undefined
+   */
+  readonly accent = input<TabAccent | undefined>();
+
+  /**
+   * `variant="pill"` (since 4.0): the tab can be closed: a cross for the
+   * pointer, and the Delete key while the tab has the focus. The app removes
+   * the tab when `closed` fires. The cross is not in the accessibility tree (a
+   * tab list holds only tabs), so also offer closing in a menu for people who
+   * use a screen reader on a touch screen.
+   * @default false
+   */
+  readonly closable = input(false);
+
+  /** `variant="pill"` (since 4.0): the user closed the tab; the app removes it. */
+  readonly closed = output<void>();
+
   /** Since 3.48: the arrow keys reach the tab: enabled, or disabled with a reason. */
   readonly reachable = computed(() => !this.disabled() || !!this.disabledReason());
 
@@ -227,6 +278,7 @@ export class TabComponent {
   selector: 'lc-tabs',
   standalone: true,
   imports: [NgClass, NgTemplateOutlet, BadgeComponent, RouterLink, IconComponent, TooltipDirective],
+  viewProviders: [ɵprovideKitIcons([ICON_X_MARK])],
   templateUrl: './tabs.component.html',
   styleUrl: './tabs.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -269,6 +321,14 @@ export class TabsComponent {
    * @default 'panels'
    */
   readonly mode = input<TabsMode>('panels');
+
+  /**
+   * The look of `mode="links"` (since 4.0): `'line'`, or `'pill'` for the open
+   * documents in an app's header (boxes per `group`, `closable` tabs). `panels`
+   * always has the line.
+   * @default 'line'
+   */
+  readonly variant = input<TabsVariant>('line');
 
   /**
    * `mode="links"` (since 3.44): the `aria-controls` of every tab, the id of
@@ -341,14 +401,36 @@ export class TabsComponent {
     'lc-tabs__list': true,
     'lc-tabs--horizontal': this.orientation() === 'horizontal',
     'lc-tabs--vertical': this.orientation() === 'vertical',
+    'lc-tabs__list--pill': this.mode() === 'links' && this.variant() === 'pill',
     // Since 3.45: an overflowing horizontal list fades the side(s) that hide tabs.
     'lc-tabs__list--fade-start': this.fadeStart(),
     'lc-tabs__list--fade-end': this.fadeEnd(),
   }));
 
+  /** `variant="pill"` (since 4.0): neighbouring tabs of one `group`, box by box. */
+  protected readonly linkGroups = computed<TabBox[]>(() => {
+    const boxes: TabBox[] = [];
+    this.tabs().forEach((tab, index) => {
+      const group = tab.group();
+      const last = boxes[boxes.length - 1];
+      const box = group && last?.group === group ? last : null;
+      const accent = tab.accent() ? `var(--lc-area-${tab.accent()})` : null;
+      if (box) {
+        box.tabs.push({ tab, index });
+        box.accent ??= accent;
+      } else {
+        boxes.push({ key: tab.id, group, accent, tabs: [{ tab, index }] });
+      }
+    });
+    return boxes;
+  });
+
   /** Since 3.45: tabs hidden before the list's start / after its end (horizontal, overflowing). */
   private readonly fadeStart = signal(false);
   private readonly fadeEnd = signal(false);
+
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   constructor() {
     // Mirror the deprecated one-way input into the model. `model.set` is a
@@ -550,6 +632,14 @@ export class TabsComponent {
         event.preventDefault();
         (event.target as HTMLElement).click();
         return;
+      case 'Delete': {
+        const tab = this.tabs()[from];
+        if (!tab || !this.closesByKey(tab)) return;
+        event.preventDefault();
+        tab.closed.emit();
+        this.refocusAfterClose(from);
+        return;
+      }
       default:
         return;
     }
@@ -558,6 +648,24 @@ export class TabsComponent {
       this.focusedLink.set(to);
       links[to]?.focus();
     }
+  }
+
+  /** `variant="pill"` (since 4.0): Delete closes this tab. */
+  protected closesByKey(tab: TabComponent): boolean {
+    return this.variant() === 'pill' && tab.closable();
+  }
+
+  /** The closed tab had the focus: move it to the tab in its place, else to the last one. */
+  private refocusAfterClose(index: number): void {
+    afterNextRender(
+      () => {
+        const active = this.document.activeElement;
+        if (active && active !== this.document.body) return;
+        const links = this.linkElements();
+        links[Math.min(index, links.length - 1)]?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /**

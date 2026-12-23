@@ -111,6 +111,8 @@ export interface HeaderContextBadge {
  *   nav) and the end group, on the brand's row, e.g. a search trigger;
  *   `showUserMenu` hides the account menu, `titleTag` picks the title element
  *   (the page keeps its own `<h1>`), `sticky` can be switched off.
+ * - `[slot='row']` (since 4.0) takes a row of its own under the first one, e.g.
+ *   the open pages of an app on a phone.
  * - The end content (slot, theme button, context, account menu) is one group:
  *   when it doesn't fit beside the logo and the title's longest word (200 %
  *   text on a phone), it takes the end of a second row instead of covering the

@@ -50,6 +50,23 @@ lc-status-dot {
     color: var(--color-text-tertiary, var(--color-text-secondary));
   }
 
+  // Priority (4.0): at least 3:1 on every ground of both themes.
+  &--critical {
+    color: var(--lc-tone-error, var(--color-on-error-subtle));
+  }
+
+  &--high {
+    color: var(--lc-tone-high, var(--color-on-warning-subtle));
+  }
+
+  &--medium {
+    color: var(--lc-tone-medium, var(--color-primary-500));
+  }
+
+  &--low {
+    color: var(--lc-tone-neutral, var(--color-text-tertiary));
+  }
+
   // Pulse — an expanding, fading ring in the tone's color behind the dot.
   &--pulse::after {
     content: '';

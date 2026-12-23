@@ -122,7 +122,7 @@
             #dataRow
             [class.lc-table__row--selected]="selectable() && isRowSelected(dr.row)"
             [class.lc-table__row--group]="dr.hasChildren"
-            [attr.role]="treeMode() ? 'row' : null"
+            [attr.role]="treeMode() || phoneList() ? 'row' : null"
             [attr.tabindex]="rowTabindex(dr)"
             [attr.aria-level]="treeMode() ? dr.level : null"
             [attr.aria-expanded]="treeMode() && dr.hasChildren ? dr.expanded : null"
@@ -135,7 +135,7 @@
             (keydown)="onRowKeydown($event, dr)"
           >
             @if (selectable()) {
-              <td class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" [attr.role]="treeMode() ? 'gridcell' : null">
+              <td class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" [attr.role]="treeMode() ? 'gridcell' : phoneList() ? 'cell' : null">
                 <!-- A click in the cell toggles the box, never the row. -->
                 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only stops the click; the checkbox inside is the keyboard control -->
                 <label class="lc-table__select-hit" (click)="$event.stopPropagation()">
@@ -145,18 +145,26 @@
                     [checked]="isRowSelected(dr.row)"
                     (change)="toggleRowSelect(dr.row)"
                     (click)="$event.stopPropagation()"
-                    [attr.aria-label]="selectRowAriaLabel() + ' ' + (dr.absIndex + 1)"
+                    [attr.aria-label]="rowSelectName(dr.row, dr.absIndex)"
                   />
                 </label>
+                @if (selectionBar() && isRowSelected(dr.row)) {
+                  <!-- Since 4.0: the bar comes after all rows; this is the short way to it. -->
+                  <button type="button" class="lc-table__to-actions" (click)="focusSelectionBar($event)">{{ selectionSkipLabel() }}</button>
+                }
               </td>
             }
             @for (column of columns(); track column.key) {
               <td
                 [class]="getCellClasses(dr.row, column, dr.absIndex)"
                 [ngStyle]="getCellStyles(dr.row, column, dr.absIndex)"
-                [attr.role]="treeMode() ? 'gridcell' : null"
+                [attr.role]="treeMode() ? 'gridcell' : phoneList() ? 'cell' : null"
                 (dblclick)="editable() ? startEdit(dr.row, column.key, getCellValue(dr.row, column.key)) : null"
               >
+                @if (phoneList() && (column.phone === 'detail' || column.phone === 'meta')) {
+                  <!-- Since 4.0: the phone list has no head, so its values bring their name along -->
+                  <span class="lc-table__phone-label">{{ column.label }}: </span>
+                }
                 @if (isTreeColumn(column.key)) {
                   <span class="lc-table__tree-cell">
                     @for (lvl of indentLevels(dr.depth); track lvl) {
@@ -265,6 +273,19 @@
     }
   </table>
 </div>
+
+@if (selectionBar(); as bar) {
+  <!-- Since 4.0: `lcTableSelectionBar`. The status is always there, so its change is announced. -->
+  <div #selectionBarEl class="lc-table__selection" [class.lc-table__selection--open]="selectedData().length > 0" (focusin)="onSelectionBarFocus()">
+    <span class="lc-table__selection-count" role="status">{{ selectedData().length > 0 ? selectionLabel()(selectedData().length) : '' }}</span>
+    @if (selectedData().length > 0) {
+      <ng-container
+        [ngTemplateOutlet]="bar.template"
+        [ngTemplateOutletContext]="{ $implicit: selectedData(), clear: clearSelected }"
+      />
+    }
+  </div>
+}
 
 <!-- Since 3.36: a footer cell. In the tree column the label lines up with the level-0
      labels (an empty disclosure slot before it). Templates get `footer: true`. -->

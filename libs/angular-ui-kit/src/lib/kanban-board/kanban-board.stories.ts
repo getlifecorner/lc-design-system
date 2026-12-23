@@ -22,6 +22,7 @@ Kanban board with drag-and-drop card management across multiple columns.
 - Readonly mode to disable all drag interactions
 - Card click and move event outputs
 - Dark mode compatible
+- Columns share the board's width; below \`--lc-kanban-column-width\` (default \`280px\`, since 4.0) the board scrolls sideways
         `,
       },
     },
@@ -167,4 +168,29 @@ export const KeyboardFocus: Story = {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLElement>('.lc-kanban__card')?.focus({ preventScroll: true });
   },
+};
+
+/** Since 4.0: the columns share the width of the board. */
+export const ColumnWidth: Story = {
+  name: 'Column Width',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0 the columns grow to the width of the board. `--lc-kanban-column-width` (default `280px`) is the width below which the board scrolls sideways instead of shrinking them further, here `200px`.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { id: 'open', title: 'Open', color: '#4f86c6', cards: [{ id: '2042', title: 'Loose paving slab at the entrance', priority: 'high' }, { id: '2046', title: 'Outdoor light flickers', priority: 'medium' }] },
+        { id: 'progress', title: 'In progress', color: '#c78a1b', cards: [{ id: '2041', title: 'Irrigation runs twice at night', priority: 'high' }] },
+        { id: 'waiting', title: 'Waiting for a reply', color: '#8a6fd1', cards: [{ id: '2048', title: 'Move the maintenance visit', priority: 'low' }] },
+        { id: 'solved', title: 'Solved', color: '#4c8f46', cards: [{ id: '2043', title: 'No access to the workspace', priority: 'medium' }] },
+      ],
+    },
+    template: `<lc-kanban-board style="--lc-kanban-column-width: 200px" [columns]="columns" />`,
+  }),
 };

@@ -36,7 +36,7 @@
   &--floating {
     --_bg: var(--color-floating-bar-surface, var(--color-surface));
     border: 1px solid var(--lc-bottom-nav-border, var(--color-floating-bar-border, var(--color-border)));
-    border-radius: 28px;
+    border-radius: var(--lc-bottom-nav-radius, 20px);
     box-shadow: var(--lc-bottom-nav-shadow, var(--shadow-floating-bar, 0 10px 30px -10px rgba(13, 53, 61, 0.28)));
   }
 
@@ -51,9 +51,9 @@
     }
 
     &.lc-bottom-nav--floating {
-      left: calc(16px + env(safe-area-inset-left, 0px));
-      right: calc(16px + env(safe-area-inset-right, 0px));
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
   }
 }
@@ -189,6 +189,16 @@
     text-shadow:
       0.03em 0 0 currentColor,
       -0.03em 0 0 currentColor;
+  }
+
+  // Since 4.0 the floating bar tints the whole item, so the current one reads
+  // as one field with its label.
+  .lc-bottom-nav--floating & {
+    background-color: var(--_current-bg);
+
+    .lc-bottom-nav__pill {
+      background-color: transparent;
+    }
   }
 
   // The outline icon drawn heavier (2.4 instead of 2): Tabler's filled set

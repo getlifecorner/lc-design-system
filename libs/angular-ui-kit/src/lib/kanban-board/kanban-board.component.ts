@@ -42,6 +42,13 @@ export interface KanbanMoveEvent {
   toIndex: number;
 }
 
+/**
+ * Board of columns with cards that move by drag and drop or by keyboard.
+ *
+ * Since 4.0 the columns share the width of the board. The hook
+ * `--lc-kanban-column-width` (default `280px`) is the width a column keeps
+ * before the board scrolls sideways.
+ */
 @Component({
   selector: 'lc-kanban-board',
   standalone: true,

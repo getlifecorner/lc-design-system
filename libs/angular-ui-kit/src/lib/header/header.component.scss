@@ -291,6 +291,12 @@ $hamburger-glyph: 24px;
   min-width: 0;
 }
 
+// 4.0: a header without logo and title (the brand is in the side navigation)
+// gives the brand's room to the middle slot.
+.lc-header__brand:not(:has(*)) {
+  display: none;
+}
+
 // A has-nav header keeps its 3.10 first row: the full row height.
 .lc-header--has-nav .lc-header__brand {
   min-height: var(--lc-header-row-height, 64px);
@@ -711,6 +717,21 @@ html.dark .lc-header:not(.lc-header--light),
 .lc-header > [slot='middle'] {
   flex: 0 1 auto;
   min-width: 0;
+}
+
+// Since 4.0: a tab bar in the middle slot takes the free room of the row and
+// scrolls inside it, so the end group stays beside it.
+.lc-header > lc-tabs[slot='middle'] {
+  flex: 1 1 0;
+}
+
+// Since 4.0: `[slot='row']` content takes a row of its own under the first one,
+// after the end group in the DOM, so the focus order follows the rows.
+.lc-header > [slot='row'] {
+  flex: 1 0 100%;
+  min-width: 0;
+  // Air between the row and the page's sheet below the header.
+  margin-block-end: var(--spacing-3);
 }
 
 // Print (071, AC-20): the header is not printed, like lc-sidenav and

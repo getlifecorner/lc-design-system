@@ -27,7 +27,8 @@ describe('StatusDotComponent', () => {
       expect(dot().classList.contains('lc-status-dot--open')).toBe(true);
     });
 
-    it.each(['done', 'run', 'wait', 'blocked', 'open'] as const)('should apply the %s tone class', (tone) => {
+    // 4.0: four steps of a priority
+    it.each(['done', 'run', 'wait', 'blocked', 'open', 'critical', 'high', 'medium', 'low'] as const)('should apply the %s tone class', (tone) => {
       fixture.componentRef.setInput('tone', tone);
       fixture.detectChanges();
       expect(dot().classList.contains(`lc-status-dot--${tone}`)).toBe(true);

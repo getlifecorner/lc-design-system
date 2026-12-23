@@ -314,14 +314,12 @@ describe('lc-menu items and keys (3.50)', () => {
     };
     const CURRENT = '.lc-menu__item--current:not(.lc-menu__item--disabled):not(.lc-menu__item--reason)';
 
-    it('current: selected fill (kept on hover), a 3 px primary bar at the start, semibold label', () => {
+    it('current: selected fill (kept on hover) and a semibold label; the 3 px bar only in forced colours (4.0)', () => {
       expect(rule(CURRENT)).toBe('position: relative; background-color: var(--color-surface-selected);');
-      expect(rule(`${CURRENT}::before`)).toBe(
-        'content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; border-start-end-radius: 2px; border-end-end-radius: 2px; background-color: var(--color-primary-500);',
-      );
+      expect(css).not.toContain(`\n${CURRENT}::before {`);
       expect(rule(`${CURRENT} .lc-menu__item-label`)).toBe('font-weight: var(--font-weight-semibold);');
       expect(rule(`${CURRENT}:hover`)).toBe('background-color: var(--color-surface-selected);');
-      expect(css).toMatch(/@media \(forced-colors: active\) \{[^@]*\.lc-menu__item--current:not\(\.lc-menu__item--disabled\):not\(\.lc-menu__item--reason\)::before \{\s*background-color: Highlight;\s*forced-color-adjust: none;/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{[^@]*\.lc-menu__item--current:not\(\.lc-menu__item--disabled\):not\(\.lc-menu__item--reason\)::before \{\s*content: "";\s*position: absolute;\s*inset-block: 0;\s*inset-inline-start: 0;\s*width: 3px;\s*background-color: Highlight;\s*forced-color-adjust: none;/);
     });
 
     it('busy: progress cursor, positioned for the hidden text; the spinner never shrinks', () => {

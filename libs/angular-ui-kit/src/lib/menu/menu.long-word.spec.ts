@@ -11,10 +11,10 @@ import { compile } from 'sass';
 describe('lc-menu long words and the side-position note (3.53, request 074)', () => {
   const css = compile(resolve(__dirname, 'menu.component.scss')).css;
 
-  it('the item label wraps anywhere, its type unchanged', () => {
+  it('the item label wraps anywhere, in the type of the panel (4.0: --lc-text)', () => {
     const at = css.indexOf('\n.lc-menu__item-label {');
     expect(css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim().replace(/\s+/g, ' ')).toBe(
-      'font-size: var(--font-size-base); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); overflow-wrap: anywhere;',
+      'font-size: inherit; font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); overflow-wrap: anywhere;',
     );
   });
 

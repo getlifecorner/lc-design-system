@@ -101,7 +101,8 @@ describe('TableComponent selection hit area (043)', () => {
     });
 
     it('AC-2: the box keeps its 16 px size and sits above the hit area', () => {
-      const box = body('.lc-table__checkbox');
+      // The first of its rules: 4.0 adds the drawn box to it, and one rule for forced colours.
+      const box = (css.match(/\n\.lc-table__checkbox \{([^}]*)\}/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
       expect(box).toMatch(/^position: relative; width: 16px; height: 16px; cursor: pointer; accent-color: var\(--color-primary\);/);
     });
   });

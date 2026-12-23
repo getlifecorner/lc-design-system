@@ -138,9 +138,11 @@ describe('th[lcSortableHead] (3.45)', () => {
       // end; everything before it is still byte-identical to 3.44.0.
       const cut = full.search(/\s*\n\.lc-table__sr-only \{/);
       const table = cut === -1 ? full : full.slice(0, cut);
-      // sha256 of main 5dd20b9's compiled table.component.scss (3.44.0).
+      // sha256 of the compiled table.component.scss up to there. 4.0: the one
+      // rule that changed since 3.44.0 is the checkbox, now drawn by the kit;
+      // the 4.0 head comes after the cut.
       expect(createHash('sha256').update(table).digest('hex')).toBe(
-        'a11830c61ae426c68e368297f43635a24edd189f57e2d2a0c21792d2c64c2e1e',
+        '38a0cb475f8a467b6bd5c17b1dbae7924be55cc30a345b944e8189c257124a5a',
       );
     });
   });

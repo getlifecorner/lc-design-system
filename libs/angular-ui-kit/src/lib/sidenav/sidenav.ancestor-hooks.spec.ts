@@ -63,8 +63,8 @@ describe('lc-sidenav / lc-sidenav-placeholder — colour hooks on an ancestor (0
     for (const [name, value] of Object.entries(defaults)) {
       expect(host).toContain(`--_lc-sidenav-t-${name}: ${value};`);
     }
-    // The geometry stays on the host.
-    expect(host).toContain('--lc-sidenav-rail-width: 56px;');
+    // The geometry stays on the host (4.0: 56 px became 66 px, a 42 px item with 12 px beside it).
+    expect(host).toContain('--lc-sidenav-rail-width: 66px;');
     // The placeholder's host holds the same three it paints with.
     const placeholderHost = rules(sheets.placeholder).find((r) => r.selector === ':host')?.body ?? '';
     for (const name of ['bg', 'fg', 'border']) {

@@ -11,7 +11,9 @@
 }
 
 .lc-kanban__column {
-  flex: 0 0 280px;
+  // Since 4.0 the columns share the board's width and scroll below this one.
+  flex: 1 0 var(--lc-kanban-column-width, 280px);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--color-surface-2);
