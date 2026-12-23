@@ -88,7 +88,7 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
  * <lc-hero class="home-hero" title="Alles an einem Ort">
  *   <lc-area-map hero-media [groups]="groups" layerTitle="Verbunden, für dich und dein Team nutzbar"
  *     layerText="Jede Angabe mit Quelle." ariaLabel="Bereiche und ihr Stand">
- *     <lc-character area-map-figure pose="connects" colorMode="dark" size="48" />
+ *     <img area-map-figure src="/assets/figure.svg" alt="" width="48" height="48" />
  *   </lc-area-map>
  * </lc-hero>
  * ```

@@ -55,10 +55,6 @@ export * from '@lifecorner/angular-ui-kit/icons';
 // Logo Component
 export * from '@lifecorner/angular-ui-kit/logo';
 
-// Character Component (`lc-character`, the poses since 3.8) and the poses as SVG strings
-export * from '@lifecorner/angular-ui-kit/character';
-export * from '@lifecorner/angular-ui-kit/character-svg';
-
 // Picture Component (responsive image with sources and theme variants, since 3.39)
 export * from '@lifecorner/angular-ui-kit/picture';
 

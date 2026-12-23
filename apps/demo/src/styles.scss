@@ -267,17 +267,6 @@ body {
 }
 
 @media (min-width: 1024px) {
-  // The greeting stands on the horizon band: the page's top padding and the
-  // head's height put the content below the line, clear of the sun.
-  .demo-overview {
-    --lc-app-page-padding-top: var(--spacing-6);
-  }
-
-  .demo-band-head {
-    max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
-    min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - var(--spacing-6));
-  }
-
   .demo-filters-inline {
     display: block;
   }

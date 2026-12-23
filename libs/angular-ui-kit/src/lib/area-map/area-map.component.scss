@@ -107,7 +107,7 @@
   background: var(--lc-area-map-layer-bg, var(--_lc-hero-glass, var(--color-surface-secondary)));
 }
 
-// The figure (`[area-map-figure]`, e.g. lc-character) keeps its size.
+// The figure (`[area-map-figure]`, e.g. a drawing) keeps its size.
 .lc-area-map__layer > ::ng-deep [area-map-figure] {
   flex: none;
 }

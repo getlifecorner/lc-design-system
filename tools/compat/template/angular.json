@@ -21,7 +21,7 @@
             "inlineStyleLanguage": "scss",
             "styles": ["src/styles.scss"],
             "assets": [
-              { "glob": "**/*", "input": "node_modules/@lifecorner/angular-ui-kit/src/assets/character", "output": "compat-logo/character" }
+              { "glob": "*.svg", "input": "node_modules/@lifecorner/angular-ui-kit/src/assets", "output": "compat-logo" }
             ],
             "budgets": []
           },

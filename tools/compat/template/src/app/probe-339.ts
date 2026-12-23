@@ -15,10 +15,10 @@ import { PictureComponent, type PictureSource } from '@lifecorner/angular-ui-kit
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-device-frame id="compat-device-frame" notch>
-      <lc-picture id="compat-picture" src="/compat-logo/character/hello-light.svg" alt="Edu" width="100" height="100" [sources]="dark" />
+      <lc-picture id="compat-picture" src="/compat-logo/lifecorner-emblem.svg" alt="Emblem" width="100" height="100" [sources]="dark" />
     </lc-device-frame>
   `,
 })
 export class Probe339 {
-  protected readonly dark: PictureSource[] = [{ srcset: '/compat-logo/character/hello-dark.svg', type: 'image/svg+xml', theme: 'dark' }];
+  protected readonly dark: PictureSource[] = [{ srcset: '/compat-logo/lifecorner-emblem-on-dark.svg', type: 'image/svg+xml', theme: 'dark' }];
 }

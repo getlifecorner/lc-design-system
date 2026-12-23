@@ -132,9 +132,8 @@ export class NextStepCardComponent implements AfterViewChecked {
    * Appearance: `default` (surface, border, 4 px rail) or `soft` (tinted fill
    * per tone, radius 24 px / 28 px from 1024 px, no rail, border or shadow,
    * a 48 px white bubble with a 1 px ring; 56 px from 1024 px, 60 px from
-   * 1440 px). Soft fills come from `--color-next-step-soft-neutral` /
-   * `--color-next-step-soft-primary` and the tone's `-subtle` token; the bubble
-   * from `--color-bubble`, `--color-bubble-ring`, `--color-bubble-icon`.
+   * 1440 px). The fill is the tone's soft ground; the bubble has the surface,
+   * a hairline and the brand mark.
    * @default 'default'
    */
   variant = input<NextStepCardVariant>('default');

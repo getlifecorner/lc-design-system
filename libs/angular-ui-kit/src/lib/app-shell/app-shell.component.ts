@@ -9,7 +9,6 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 /**
@@ -46,14 +45,8 @@ const borderBoxHeight = (entry: ResizeObserverEntry, target: Element) =>
 export type AppShellNavPlacement = 'below-header' | 'full-height';
 
 /**
- * Where `horizon` draws the horizon (since 3.65): `'end'` closes the page with
- * it; `'top'` draws it from 1024 px as a band behind the head of the page.
- */
-export type AppShellHorizonPlacement = 'end' | 'top';
-
-/**
  * App shell: the frame around every page of an app — header, side navigation,
- * page, bottom navigation bar, footer and the horizon — laid out for phones
+ * page, bottom navigation bar and footer — laid out for phones
  * first, with the DOCUMENT scrolling (not an inner container), so the iOS
  * status-bar tap, address-bar collapse and pull-to-refresh keep working.
  *
@@ -72,8 +65,7 @@ export type AppShellHorizonPlacement = 'end' | 'top';
  *   reserves its real height at the end of the page: at least 112 px (16 + 72 +
  *   24) plus the safe-area inset, more when the bar grows with the text size
  *   (measured in the browser; `--lc-app-shell-bottom-clearance` overrides it),
- *   so it never covers content. With the horizon, the bar rests on the land
- *   instead, and the land grows with a taller bar (since 3.10.1).
+ *   so it never covers content.
  * - `[shell-bottom-bar]` (since 3.61) — a bar above `lc-bottom-nav` below 1024
  *   px, e.g. an `lc-alert` with the actions of a running task. It stands 8 px
  *   above the shown bottom nav (16 px above the safe-area inset without one),
@@ -83,33 +75,14 @@ export type AppShellHorizonPlacement = 'end' | 'top';
  *   still wins) and keeps toasts above it. Hidden from 1024 px and in print,
  *   like the bottom nav; an empty element takes no space. Focus order: the bar
  *   before the nav.
- * - `[shell-footer]` — e.g. a compact `lc-footer`; after the page, or with
- *   `horizon` in a row of its own below the horizon, painted in the land's
- *   colour (`--color-land-3`): the land grows by the footer's height, so
- *   `--lc-horizon-land` stays the land above the footer and no page overrides
- *   it (since 3.9).
- * - `[shell-horizon-figure]` — a decorative figure on the horizon
- *   line, left of the sun: `lc-character`, `<img>`, `<picture>` or an element
- *   holding an inline `<svg>`. Projected as a direct child of `.lc-horizon`,
- *   sized and placed by the horizon (`--lc-horizon-figure-size` / `-gap`).
- *   Decorative: the horizon is `aria-hidden`, so give an `<img>` `alt=""` and
- *   nothing focusable. Shown only when `horizon` is on (since 3.9).
- *
- * `horizon` closes the page with the "Weite" horizon (`.lc-horizon` from the
- * kit's styles): full-bleed, below the side navigation and the page, filling
- * the rest of the screen — on an overview page or a sign-in page.
- *
- * `horizonPlacement="top"` (since 3.65) draws the horizon from 1024 px as a
- * band behind the head of the page instead: from the side navigation's edge to
- * the window's right edge, `--lc-app-shell-horizon-height` high (148 px) with
- * the line on its bottom edge, the sun and `[shell-horizon-figure]` at the end.
- * Below 1024 px it stays at the end of the page; in print nothing is drawn.
- * With a header row the band starts below it. The page's head stands on the
- * band and keeps clear of the sun:
- * `max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))`, and
- * `min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - <the page's
- * top padding>)`, so the content below it starts under the line. Don't combine
- * it with `[page-aside]`, which stands where the sun is.
+ * - `[shell-footer]` — e.g. a compact `lc-footer`; the last row, at the bottom
+ *   of the window on a short page.
+ * - `[shell-end]` (since 4.0) — a decorative block that closes the page, such
+ *   as a brand's illustration: full width, between the page and the footer, as
+ *   high as the rest of the window. The wrapper is `aria-hidden`, so put
+ *   nothing focusable and no information in it. Below 1024 px the bottom bar
+ *   stands on it instead of on an empty strip, and it is at least as high as
+ *   the bar needs. It is not printed. Without content it takes no space.
  *
  * A header on phones only (`@if (phone()) { <lc-header shell-header … /> }`)
  * leaves no header row: the side navigation and the page start at the top of
@@ -120,8 +93,8 @@ export type AppShellHorizonPlacement = 'end' | 'top';
  * 1024 px; below 1024 px it renders like the default. The DOM and tab order
  * stay header → nav → page → footer, so in full-height the header's controls
  * come before a brand at the top of the nav (banner, then navigation, then
- * content). The land and the footer run under the nav; the footer's content
- * starts at the nav width.
+ * content). The closing block and the footer run under the nav; the footer's
+ * content starts at the nav width.
  *
  * Toasts (since 3.28): in the browser the shell tells `lc-toast-outlet` —
  * wherever the app puts it, also after `</lc-app-shell>` — where its header
@@ -138,23 +111,15 @@ export type AppShellHorizonPlacement = 'end' | 'top';
  * - `--lc-app-shell-bottom-bar-bg` / `--lc-app-shell-bottom-bar-radius` — the
  *   ground and corner radius under `[shell-bottom-bar]` (since 3.61). Default
  *   `var(--color-surface)` / `var(--border-radius-md)`.
- * - `--lc-app-shell-bg` — the page colour behind everything (the sky).
+ * - `--lc-app-shell-bg` — the page colour behind everything.
  *   Default `var(--color-background)`.
- * - `--lc-app-shell-bg-image` — a layer over the page colour. Default
- *   `var(--app-background-image, none)`. A tint, for example:
- *   `linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))`.
- *   The horizon's land still paints over it.
- * - `--lc-app-shell-horizon-height` — the height of the band with
- *   `horizonPlacement="top"` from 1024 px (since 3.65). Default `148px`.
- * - `--lc-app-shell-horizon-clear` — read only, published by the shell with
- *   `horizonPlacement="top"` from 1024 px (since 3.65): the width at the end
- *   edge that the sun and the figure take. Unset otherwise, so read it with a
- *   fallback of `0px`.
+ * - `--lc-app-shell-bg-image` — a layer over the page colour, for example a
+ *   gradient. Default `none`.
  *
  * Print (since 3.50): the page prints as content only. `lc-header`,
  * `lc-sidenav` and `lc-bottom-nav` are not printed, and in `@media print` the
  * shell keeps no bottom clearance (`--lc-app-shell-bottom-clearance` falls back
- * to 0), no sky image (`--lc-app-shell-bg-image` falls back to none) and no
+ * to 0), no background image (`--lc-app-shell-bg-image` falls back to none) and no
  * screen height (`min-height: 0`). From 1024 px it keeps no nav column either
  * (also with `navPlacement="full-height"`): one column, the page at the full
  * width. A hook an app sets still wins in print. On screen nothing changes.
@@ -166,7 +131,7 @@ export type AppShellHorizonPlacement = 'end' | 'top';
  *
  * @example
  * ```html
- * <lc-app-shell [horizon]="isToday()">
+ * <lc-app-shell>
  *   <lc-header shell-header variant="transparent" [sticky]="false" … />
  *   <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
  *               variant="transparent" [items]="nav" [activeRoute]="url()" />
@@ -178,30 +143,11 @@ export type AppShellHorizonPlacement = 'end' | 'top';
 @Component({
   selector: 'lc-app-shell',
   standalone: true,
-  imports: [NgTemplateOutlet],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent {
-  /**
-   * Close the page with the horizon (`.lc-horizon`): full width, below the
-   * side navigation and the page, filling the rest of the screen; the footer
-   * (in a row of its own, which adds to the land) and the floating bar rest
-   * on its land, and `[shell-horizon-figure]` stands on its line.
-   * @default false
-   */
-  readonly horizon = input(false);
-
-  /**
-   * Where `horizon` draws the horizon (since 3.65): `'end'` closes the page;
-   * `'top'` draws it from 1024 px window width as a band behind the head of the
-   * page, with its line at `--lc-app-shell-horizon-height`. Below 1024 px both
-   * are the same. Has no effect without `horizon`.
-   * @default 'end'
-   */
-  readonly horizonPlacement = input<AppShellHorizonPlacement>('end');
-
   /**
    * Where the side navigation sits from 1024 px. `'below-header'`: the header
    * spans the full width and the nav starts below it. `'full-height'`: the nav
@@ -215,13 +161,8 @@ export class AppShellComponent {
    */
   readonly navPlacement = input<AppShellNavPlacement>('below-header');
 
-  /** The horizon stands before the page in the DOM (`horizonPlacement="top"`, since 3.65). */
-  protected readonly horizonTop = computed(() => this.horizon() && this.horizonPlacement() === 'top');
-
   protected readonly shellClasses = computed(() => {
     const classes = ['lc-app-shell'];
-    if (this.horizon()) classes.push('lc-app-shell--horizon');
-    if (this.horizonTop()) classes.push('lc-app-shell--horizon-top');
     if (this.navPlacement() === 'full-height') classes.push('lc-app-shell--nav-full-height');
     return classes.join(' ');
   });
@@ -234,7 +175,7 @@ export class AppShellComponent {
     const destroyRef = inject(DestroyRef);
     const insets = inject(OverlayInsetsService);
     // Browser only (afterNextRender never runs on the server): follow the bar's
-    // content height, so the clearance and the land grow with a bar that grows
+    // content height, so the clearance grows with a bar that grows
     // with the text size. Without ResizeObserver, and before this runs, the CSS
     // fallback (72 px → 112 px clearance) holds. The same measurements tell a
     // fixed overlay (lc-toast-outlet) what to keep free: the header's bottom

@@ -9,7 +9,7 @@ import { AppPageComponent } from './app-page.component';
   imports: [AppShellComponent, AppPageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-shell [horizon]="horizon()">
+    <lc-app-shell>
       <header shell-header class="t-header">Header</header>
       @if (withNav()) {
         <nav shell-nav class="t-nav" aria-label="Hauptnavigation">Nav</nav>
@@ -19,13 +19,16 @@ import { AppPageComponent } from './app-page.component';
         <p class="t-content">Inhalt</p>
         <section page-aside class="t-aside"><h2 id="members">Mitglieder</h2></section>
       </lc-app-page>
+      @if (closing()) {
+        <svg shell-end class="t-end"></svg>
+      }
       <footer shell-footer class="t-footer">Footer</footer>
       <nav shell-bottom-nav class="t-bar" aria-label="Leiste">Bar</nav>
     </lc-app-shell>
   `,
 })
 class ShellHostComponent {
-  readonly horizon = signal(false);
+  readonly closing = signal(false);
   readonly withNav = signal(true);
   readonly asideLabelledby = signal('');
   readonly asideAriaLabel = signal('');
@@ -87,20 +90,19 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       }
     });
 
-    it('renders no horizon by default', () => {
+    it('has an empty closing block without `[shell-end]`, hidden from assistive technology', () => {
       const { el } = render();
-      expect(el.querySelector('.lc-horizon')).toBeNull();
-      expect(el.querySelector('.lc-app-shell')?.classList).not.toContain('lc-app-shell--horizon');
+      const end = q(el, '.lc-app-shell__end');
+      expect(end.children).toHaveLength(0);
+      expect(end.getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('closes the page with the horizon block when asked', () => {
-      const { el } = render((host) => host.horizon.set(true));
-      const horizon = q(el, '.lc-app-shell__horizon');
-      expect(horizon.classList).toContain('lc-horizon');
-      expect(el.querySelector('.lc-app-shell')?.classList).toContain('lc-app-shell--horizon');
-      // After the page, before the footer: the footer rests on its land.
-      expect(follows(q(el, '.lc-app-shell__body'), horizon)).toBe(true);
-      expect(follows(horizon, q(el, '.lc-app-shell__footer'))).toBe(true);
+    it('closes the page with `[shell-end]`, after the page and before the footer', () => {
+      const { el } = render((host) => host.closing.set(true));
+      const end = q(el, '.lc-app-shell__end');
+      expect(end.querySelector('.t-end')).not.toBeNull();
+      expect(follows(q(el, '.lc-app-shell__body'), end)).toBe(true);
+      expect(follows(end, q(el, '.lc-app-shell__footer'))).toBe(true);
     });
 
     it('leaves the nav region empty without a side navigation', () => {
@@ -133,9 +135,9 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       expect(shellScss).toMatch(/:has\(> \.lc-app-shell__bottom-nav:not\(:empty\)\) \{\s*padding-bottom: var\(--_clearance\)/);
     });
 
-    it('paints the sky behind the whole frame', () => {
+    it('paints the page ground behind the whole frame, and an own picture through a hook (4.0: no default picture)', () => {
       expect(shellScss).toMatch(/background-color: var\(--lc-app-shell-bg, var\(--color-background\)\)/);
-      expect(shellScss).toMatch(/background-image: var\(--lc-app-shell-bg-image, var\(--app-background-image, none\)\)/);
+      expect(shellScss).toMatch(/background-image: var\(--lc-app-shell-bg-image, none\)/);
     });
 
     it('paints the header as part of the frame, with the page as a sheet below it (4.0)', () => {

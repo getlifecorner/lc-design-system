@@ -7,13 +7,20 @@ export default [
   ...baseConfig,
   {
     files: ['**/*.json'],
+    // The migrations are plain CommonJS that `ng update` runs in the consumer's
+    // workspace; their package.json only sets the module type.
+    ignores: ['**/schematics/**'],
     rules: {
       '@nx/dependency-checks': [
         'error',
         {
           // src/testing holds Jest-only helpers (axe-core is a devDependency);
           // tsconfig.lib.json excludes them from the build.
-          ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}', '{projectRoot}/src/testing/**'],
+          ignoredFiles: [
+            '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
+            '{projectRoot}/src/testing/**',
+            '{projectRoot}/schematics/**',
+          ],
         },
       ],
     },
@@ -79,5 +86,11 @@ export default [
     files: ['**/*.html'],
     // Override or add rules here
     rules: {},
+  },
+  {
+    files: ['**/schematics/**/*.js'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
   },
 ];

@@ -54,7 +54,7 @@ import { SkipLink } from './skip-link';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <demo-skip-link />
-    <lc-app-shell [horizon]="onOverview()" horizonPlacement="top">
+    <lc-app-shell>
       <lc-header
         shell-header
         size="sm"
@@ -179,9 +179,6 @@ export class AppLayout {
     ),
     { initialValue: this.router.url },
   );
-
-  /** The overview has the horizon as a band behind its greeting; the other pages have none. */
-  protected readonly onOverview = computed(() => this.url().split(/[?#]/)[0] === '/overview');
 
   /** The nav item of the current page; a project page belongs to Projects. */
   protected readonly activeRoute = computed(() => {

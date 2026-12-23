@@ -144,31 +144,6 @@ server it needs a starting value; choose the one most visitors have.
 Live: [Header On Phones Only](?path=/story/layout-app-shell--header-on-phones-only),
 [Account Menu In The Rail De](?path=/story/layout-app-shell--account-menu-in-the-rail-de)
 
-## App shell: the horizon at the top
-
-With `horizon` and `horizonPlacement="top"` (since 3.65) the horizon is a band
-behind the head of the page from 1024 px: 148 px high, its line on the bottom
-edge, the sun and `[shell-horizon-figure]` at the end. Below 1024 px it closes
-the page, as before. The head of the page stands on the band; give it the
-band's height, so that the content starts below the line, and keep it clear of
-the sun:
-
-```scss
-.page-head {
-  max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
-
-  @media (min-width: 1024px) {
-    // the band less the page's top padding
-    min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 32px);
-  }
-}
-```
-
-With a header row the band starts below it. Don't combine it with
-`[page-aside]`, which stands where the sun is.
-
-Live: [Horizon At The Top De](?path=/story/layout-app-shell--horizon-at-the-top-de)
-
 ## Page columns
 
 `lc-app-page` lays its content out in columns from 1024 px with `columns`

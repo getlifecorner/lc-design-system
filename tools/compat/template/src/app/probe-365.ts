@@ -14,7 +14,7 @@ import { TermBandComponent, TermScaleComponent } from '@lifecorner/angular-ui-ki
 
 /**
  * 3.65 (request 090), rendered on the server (AC-58, AC-91):
- * - the shell: `horizonPlacement="top"`, the sidenav's bottom slot and
+ * - the shell: the sidenav's bottom slot and
  *   `itemSize="sm"`, `lc-app-page columns` with two `page-column`s,
  *   `title-compact`, `lc-next-step-card layout="row"`, `footerLayout="equal-inline"`.
  * - `lc-assignment`: every slot with its select before JS.
@@ -32,7 +32,7 @@ import { TermBandComponent, TermScaleComponent } from '@lifecorner/angular-ui-ki
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-shell id="compat-shell-365" lang="de" navPlacement="full-height" [horizon]="true" horizonPlacement="top">
+    <lc-app-shell id="compat-shell-365" lang="de" navPlacement="full-height">
       <lc-sidenav shell-nav [items]="nav" mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" ariaLabel="Bereiche">
         <div sidenav-bottom><button type="button">Konto von Marlene Lindqvist</button></div>
       </lc-sidenav>

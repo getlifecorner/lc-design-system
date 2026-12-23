@@ -153,10 +153,7 @@ const nonEntry = ['.', './styles', './styles/*', './icon-names.json', './package
 check('AC-14', 'the ., ./styles, ./styles/*, ./icon-names.json and ./package.json exports are unchanged', nonEntry.every((k) => k === '.' ? next.pkg.exports[k].default === old.pkg.exports[k].default : JSON.stringify(next.pkg.exports[k]) === JSON.stringify(old.pkg.exports[k])));
 
 // AC-15
-// 3.8 (request 005, G-4): the pose files, a path pattern, not an entry.
-const assetPaths = ['./assets/character/*'];
-check('AC-15', 'the pose files resolve through ./assets/character/*', next.pkg.exports['./assets/character/*']?.default === './src/assets/character/*' && existsSync(join(next.root, 'src/assets/character/hello-light.svg')));
-const subpaths = Object.keys(next.pkg.exports).filter((k) => !nonEntry.includes(k) && !assetPaths.includes(k));
+const subpaths = Object.keys(next.pkg.exports).filter((k) => !nonEntry.includes(k));
 const entries = subpaths.map((k) => k.slice(2));
 const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 numbers.entries = { total: entries.length, public: publicEntries.length, internal: entries.length - publicEntries.length };
@@ -174,8 +171,8 @@ numbers.entries = { total: entries.length, public: publicEntries.length, interna
 // 130 since 3.59 (request 082): + disclosure;
 // 131 since 3.61 (request 085): + month-grid;
 // 134 since 3.65 (request 090): + assignment, target-bar, term-band;
-// 139 since 4.0: + summary-band, icon-tile, action-bar, bar-list, internal/forms.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 139 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 137 since 4.0: + summary-band, icon-tile, action-bar, bar-list, internal/forms, - character, character-svg.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 137 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);
@@ -184,8 +181,8 @@ const owners = new Map();
 publicEntries.forEach((entry) => {
   for (const name of Object.keys(entryExports[entries.indexOf(entry)] ?? {})) owners.set(name, [...(owners.get(name) ?? []), entry]);
 });
-// A type that one entry re-exports from another (3.8: `character` re-exports
-// `CharacterPose` from `character-svg`, type only) is still one declaration.
+// A type that one entry re-exports from another (type only) is still one
+// declaration.
 const declarations = (name, list) => new Set(list.map((entry) => declaredIn[entries.indexOf(entry)]?.[name]));
 const duplicates = [...owners].filter(([name, list]) => list.length > 1 && declarations(name, list).size > 1);
 numbers.reexports = [...owners].filter(([name, list]) => list.length > 1 && declarations(name, list).size === 1);

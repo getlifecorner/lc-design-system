@@ -79,10 +79,9 @@ and the CSP notes.
 | Button link | `a[lcButton]` | `lc-button` look on a native `<a href>` — native attributes pass through, works without JavaScript; `shortLabel` and `inverse-ghost` as on `lc-button` (since 3.56), `fullWidth="mobile"` (since 3.60) |
 | Disclosure | `lc-disclosure`, `lc-disclosure-group` | A question and its answer on a native `<details>` / `<summary>`: opens and closes without JavaScript (click, Enter, Space; prerendered HTML too), the question as a heading inside the summary, `open` for the initial state, the look of `lc-accordion`; the group draws one frame with dividers, items stay independent, e.g. a website FAQ (since 3.59) |
 | Card | `lc-card` | Content container with elevation; optional leading brand-tile header icon (`[icon]` / `[iconVariant]`); `focusTitle()` also focuses an untitled card that is the button (since 3.60) |
-| Character | `lc-character` | Edu, the LifeCorner character, in 16 still poses with light and dark drawings (since 3.55: `looks-ahead`, `peeks-around-corner`); decorative by default, sized by CSS (`--lc-character-size`), prerenders as `<img>`. The files are in `src/assets/character/` (`@lifecorner/angular-ui-kit/assets/character/<pose>-<light\|dark>.svg`), the SVG strings in `@lifecorner/angular-ui-kit/character-svg`; `.lc-horizon__figure` puts him on the horizon line |
 | Chat | `lc-chat` | Conversational UI with streaming, custom message templates |
 | Icon | `lc-icon` | Tabler SVG icons; fail-loud on unknown names (dev warning + visible placeholder, optional `[strict]` throw); exports `ICON_NAMES` / `isValidIconName` / `ICON_ALIASES` (+ `icon-names.json`) for static checking; tree-shakable glyphs: `provideLcIcons([ICON_HOME, …])` with the constants of `@lifecorner/angular-ui-kit/icons` |
-| Logo | `lc-logo` | LifeCorner logo: Edu, the emblem, and the LifeCorner lockup, with dark and small drawings |
+| Logo | `lc-logo` | LifeCorner logo: the emblem and the LifeCorner lockup, with dark and small drawings |
 | Markdown | `lc-markdown` | GFM renderer (tables with alignment, task lists, autolinks, code/mermaid) with in-place change highlighting |
 | Note | `lc-note` | An example note: title, detail and an optional example chip on a card with a large shadow; a plain block for a `ul`, a white card in `lc-hero` in both themes (since 3.55) |
 | Menu | `lc-menu` | Dropdown menu |

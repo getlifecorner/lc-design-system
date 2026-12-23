@@ -36,7 +36,7 @@ const nav = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-to-content" href="#main">Zum Inhalt springen</a>
-    <lc-app-shell [navPlacement]="placement()" [horizon]="horizon()">
+    <lc-app-shell [navPlacement]="placement()">
       <lc-header shell-header size="md" [showLogo]="false" title="Übersicht" titleTag="span" [sticky]="false"
                  userName="Tom Ek" userMenuAriaLabel="Menü für Tom Ek" />
       @if (withNav()) {
@@ -52,7 +52,6 @@ const nav = [
 })
 class FullHeightHostComponent {
   readonly placement = signal<AppShellNavPlacement>('full-height');
-  readonly horizon = signal(false);
   readonly withNav = signal(true);
   readonly nav = nav;
 }
@@ -100,9 +99,9 @@ describe('AppShellComponent navPlacement (019)', () => {
       expect((shell.nativeElement as HTMLElement).querySelector('.lc-app-shell')?.className).toBe('lc-app-shell');
     });
 
-    it("adds lc-app-shell--nav-full-height for 'full-height' only, next to the horizon class", () => {
-      const el = render((host) => host.horizon.set(true));
-      expect(el.querySelector('.lc-app-shell')?.className).toBe('lc-app-shell lc-app-shell--horizon lc-app-shell--nav-full-height');
+    it("adds lc-app-shell--nav-full-height for 'full-height' only", () => {
+      const el = render();
+      expect(el.querySelector('.lc-app-shell')?.className).toBe('lc-app-shell lc-app-shell--nav-full-height');
       const below = render((host) => host.placement.set('below-header'));
       expect(below.querySelector('.lc-app-shell')?.className).toBe('lc-app-shell');
     });
@@ -133,7 +132,7 @@ describe('AppShellComponent navPlacement (019)', () => {
         const at = css.indexOf(`${scope}${suffix} {`);
         return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
       };
-      expect(rule('')).toMatch(/grid-template-areas: "nav header" "nav body" "end end";/);
+      expect(rule('')).toMatch(/grid-template-areas: "nav header" "nav body" "end end" "footer footer";/);
       const nav = rule(' > .lc-app-shell__nav');
       for (const d of ['grid-row: 1/-1', 'grid-column: 1', 'height: 100vh', 'height: 100dvh', 'max-height: none', 'box-sizing: border-box', 'z-index: 2', 'padding-top: env(safe-area-inset-top, 0px)', 'display: grid', 'grid-template-columns: minmax(0, 1fr)', 'grid-template-rows: minmax(100%, auto)']) {
         expect(nav).toContain(d);
@@ -174,7 +173,7 @@ describe('AppShellComponent navPlacement (019)', () => {
     it('keeps the DOM order header → nav → page → footer → bar', () => {
       const el = render();
       const regions = [...(el.querySelector('.lc-app-shell') as HTMLElement).children].map((c) => c.classList[0]);
-      expect(regions).toEqual(['lc-app-shell__header', 'lc-app-shell__nav', 'lc-app-shell__body', 'lc-app-shell__footer', 'lc-app-shell__bottom-nav']);
+      expect(regions).toEqual(['lc-app-shell__header', 'lc-app-shell__nav', 'lc-app-shell__body', 'lc-app-shell__end', 'lc-app-shell__footer', 'lc-app-shell__bottom-nav']);
     });
 
     it('exposes one banner and one main; the side nav and the bar never show at the same width', () => {

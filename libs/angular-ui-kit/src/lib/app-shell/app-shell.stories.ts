@@ -68,15 +68,14 @@ const placeholder = (text: string, height = 160, fontSize = '13px', attrs = '') 
               font-size: ${fontSize}; color: var(--color-text-tertiary);">${text}</div>`;
 
 /**
- * The overview in the "Weite" frame: every slot of the shell and the page's right
- * column. `figure` goes into the shell's figure slot (since 3.9; empty: as
- * before), `shellAttrs` onto `lc-app-shell`, `footer` before the bar,
+ * The overview: every slot of the shell and the page's right column. `end` is
+ * the closing block for `[shell-end]` (since 4.0; empty: none), `shellAttrs` onto `lc-app-shell`, `footer` before the bar,
  * `headerAttrs` onto `lc-header` and `navAttrs` onto `lc-sidenav` (since 3.14;
  * empty: as before), `pageAttrs` onto `lc-app-page` (since 3.28; empty: as
  * before).
  */
-const today = (figure = '', shellAttrs = '', footer = '', headerAttrs = '', navAttrs = '', pageAttrs = '') => `
-  <lc-app-shell [horizon]="horizon"${shellAttrs}>
+const today = (end = '', shellAttrs = '', footer = '', headerAttrs = '', navAttrs = '', pageAttrs = '') => `
+  <lc-app-shell${shellAttrs}>
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false"${headerAttrs} title="Produkt" titleTag="span"
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
@@ -101,7 +100,7 @@ const today = (figure = '', shellAttrs = '', footer = '', headerAttrs = '', navA
         <lc-list [items]="members" size="lg" [showDividers]="true" />
       </section>
     </lc-app-page>
-    ${figure}${footer}<lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
+    ${end}${footer}<lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
   </lc-app-shell>
   <style>
     @media (min-width: 1280px) { .story-member-row { display: none; } }
@@ -122,19 +121,6 @@ const meta: Meta<AppShellComponent> = {
     }),
   ],
   argTypes: {
-    horizon: {
-      control: 'boolean',
-      description:
-        'Close the page with the "Weite" horizon (`.lc-horizon`): full width below the side navigation and the page, filling the rest of the screen; the footer (in a row of its own, which adds to the land) and the floating bar rest on its land, and `[shell-horizon-figure]` stands on its line',
-      table: { defaultValue: { summary: 'false' } },
-    },
-    horizonPlacement: {
-      control: 'inline-radio',
-      options: ['end', 'top'],
-      description:
-        "Since 3.65: where `horizon` draws the horizon. `'end'` closes the page with it; `'top'` draws it from 1024 px as a band behind the head of the page, from the nav's edge to the window's right edge, with its line at `--lc-app-shell-horizon-height` (148 px). Below 1024 px both are the same. No effect without `horizon`",
-      table: { defaultValue: { summary: "'end'" } },
-    },
     navPlacement: {
       control: 'inline-radio',
       options: ['below-header', 'full-height'],
@@ -148,7 +134,7 @@ const meta: Meta<AppShellComponent> = {
     docs: {
       description: {
         component: `
-The frame of an app: header, side navigation, page, bottom bar, footer and the horizon, phone first, with the **document** scrolling (no inner scroll container), so the iOS status-bar tap, address-bar collapse and pull-to-refresh keep working. For a full-height page that scrolls inside (a chat), put an \`lc-page-layout fill="parent"\` in the page.
+The frame of an app: header, side navigation, page, bottom bar and footer, phone first, with the **document** scrolling (no inner scroll container), so the iOS status-bar tap, address-bar collapse and pull-to-refresh keep working. For a full-height page that scrolls inside (a chat), put an \`lc-page-layout fill="parent"\` in the page.
 
 **\`lc-app-shell\` slots:**
 | Slot | Below 1024 px | From 1024 px |
@@ -158,10 +144,10 @@ The frame of an app: header, side navigation, page, bottom bar, footer and the h
 | default | the page | the page, up to the window's right edge |
 | \`[shell-bottom-nav]\` | \`lc-bottom-nav\` (fixed); the shell keeps the bar's real height free at the end: 112 px + the inset, more when the bar grows with the text size (\`--lc-app-shell-bottom-clearance\`) | hidden |
 | \`[shell-bottom-bar]\` (since 3.61) | a bar above the bottom nav, e.g. an \`lc-alert\` with the actions of a running task: fixed, 8 px above the shown nav (16 px above the inset without one), 16 px from the sides, on \`--lc-app-shell-bottom-bar-bg\` (\`var(--color-surface)\`) with \`--lc-app-shell-bottom-bar-radius\` (\`var(--border-radius-md)\`); its height + 8 px is added to the bottom clearance and toasts stay above it; focus order: the bar, then the nav. An empty element takes no space | hidden |
-| \`[shell-footer]\` | after the page; with \`horizon\` in a row of its own below it, in the land's colour (\`--color-land-3\`), so the land grows by the footer's height (since 3.9) | the same |
-| \`[shell-horizon-figure]\` | with \`horizon\`: a decorative figure (\`lc-character\`, \`<img alt="">\`, \`<picture>\` or an inline \`<svg>\`) on the line, left of the sun, as a direct child of \`.lc-horizon\`; 64 px (since 3.9) | 96 px, 128 px from 1920 px |
+| \`[shell-end]\` (since 4.0) | a decorative block that closes the page, full width, as high as the rest of the window and at least as high as the bottom bar needs: the bar stands on it. The wrapper is \`aria-hidden\`: nothing focusable and no information in it; not printed | the same, below the nav |
+| \`[shell-footer]\` | the last row, at the bottom of the window on a short page | the same |
 
-Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The land and the footer run under the nav; the footer's content starts at the nav width. An empty \`[shell-nav]\` keeps one column.
+Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The closing block and the footer run under the nav; the footer's content starts at the nav width. An empty \`[shell-nav]\` keeps one column.
 
 A header on phones only (since 3.65 documented): project \`lc-header\` inside an \`@if\` that is true below 1024 px. Without it the shell has no header row, so the nav and the page start at the top of the window, and the toast offsets fall back to the safe-area inset (*Header On Phones Only*).
 
@@ -169,17 +155,11 @@ A header on phones only (since 3.65 documented): project \`lc-header\` inside an
 | Hook | Default | What |
 |---|---|---|
 | \`--lc-app-shell-nav-width\` | \`240px\` (\`248px\` from 1440, \`280px\` from 1920) | the nav column from 1024 px |
-| \`--lc-app-shell-horizon-height\` (since 3.65) | \`148px\` | the height of the band with \`horizonPlacement="top"\` from 1024 px; its line is on the bottom edge |
-| \`--lc-app-shell-horizon-clear\` (since 3.65, read only) | set by the shell with \`horizonPlacement="top"\` from 1024 px | the width the sun and the figure take at the end edge. Keep the page's head clear of them: \`max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))\` |
 | \`--lc-app-shell-bottom-clearance\` | the bar's height + 40 px + the inset, at least \`112px\` + the inset | the space kept free for the bottom bar below 1024 px |
-| \`--lc-app-shell-bg\` | \`var(--color-background)\` | the page colour behind everything (the sky) |
-| \`--lc-app-shell-bg-image\` | \`var(--app-background-image, none)\` | a layer over the page colour, e.g. a tint: \`linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))\`. The horizon's land still paints over it |
+| \`--lc-app-shell-bg\` | \`var(--color-background)\` | the page colour behind everything |
+| \`--lc-app-shell-bg-image\` | \`none\` | a layer over the page colour, e.g. a tint: \`linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))\` |
 
-**Print** (since 3.50): the page prints as content only. \`lc-header\`, \`lc-sidenav\` and \`lc-bottom-nav\` are not printed, and in \`@media print\` the shell keeps no bottom clearance (\`--lc-app-shell-bottom-clearance\` falls back to 0), no sky image (\`--lc-app-shell-bg-image\` falls back to \`none\`) and no screen height (\`min-height: 0\`); a hook an app sets still wins. On screen nothing changes (*Print* story).
-
-Input \`horizon\` closes the page with the horizon block (\`.lc-horizon\`, from the kit's styles). Its land is 112 px on a phone (more under a bar taller than 72 px, by the difference: 3.10.1) and 72 · 80 · 96 · 128 px from 1024 · 1280 · 1440 · 1920 px (since 3.9; \`--lc-horizon-land\`). With a \`[shell-footer]\` the footer's height is added below that, so a page with a footer needs no override: \`--lc-horizon-land\` is the land above the footer. The horizon is \`aria-hidden\` (decoration): a figure in it gets \`alt=""\` and nothing focusable; the footer is outside it and stays reachable.
-
-Input \`horizonPlacement="top"\` (since 3.65) draws the horizon from 1024 px as a band behind the head of the page instead: from the nav's edge to the window's right edge, 148 px high, the sun and the figure at the end. The page's head stands on it (*Horizon At The Top De*). Give the head \`min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - <the page's top padding>)\`, so the content below it starts under the line. With a header row the band starts below it. Below 1024 px it stays at the end of the page, and in print nothing is drawn. Don't combine it with \`[page-aside]\`, which stands where the sun is.
+**Print** (since 3.50): the page prints as content only. \`lc-header\`, \`lc-sidenav\` and \`lc-bottom-nav\` are not printed, and in \`@media print\` the shell keeps no bottom clearance (\`--lc-app-shell-bottom-clearance\` falls back to 0), no background image (\`--lc-app-shell-bg-image\` falls back to \`none\`) and no screen height (\`min-height: 0\`); a hook an app sets still wins. On screen nothing changes (*Print* story).
 
 **\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledby\` or \`asideAriaLabel\`.
 
@@ -229,10 +209,9 @@ Needs \`<meta name="viewport" content="width=device-width, initial-scale=1, view
 export default meta;
 type Story = StoryObj<AppShellComponent>;
 
-/** The overview on a desktop: transparent header, side navigation on the page, centred content, the members column docked right, the horizon. */
+/** The overview on a desktop: transparent header, side navigation on the page, centred content, the members column docked right. */
 export const TodayDesktop: Story = {
-  name: 'Overview (desktop, right column, horizon)',
-  args: { horizon: true },
+  name: 'Overview (desktop, right column)',
   render: (args) => ({
     props: {
       ...args,
@@ -244,10 +223,9 @@ export const TodayDesktop: Story = {
   }),
 };
 
-/** The same page on a phone: no side navigation, the member row inside main, the floating bar resting on the horizon's land. */
+/** The same page on a phone: no side navigation, the member row inside main, the bar's height kept free. */
 export const TodayPhone: Story = {
   name: 'Overview (phone, floating bar)',
-  args: { horizon: true },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
     docs: {
@@ -259,14 +237,13 @@ export const TodayPhone: Story = {
   render: TodayDesktop.render,
 };
 
-/** A content page without the horizon and without a right column (Projects, Settings): plain sky, the bar's height kept free. */
+/** A content page without a right column (Projects, Settings), the bar's height kept free. */
 export const ContentPage: Story = {
-  name: 'Content page (no horizon, no right column)',
-  args: { horizon: false },
+  name: 'Content page (no right column)',
   render: (args) => ({
     props: { ...args, nav },
     template: `
-      <lc-app-shell [horizon]="horizon">
+      <lc-app-shell>
         <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                    subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth und Partner" userMenuTrigger="avatar"
                    userAvatarColor="member-2" userName="Ben Ito" userMenuAriaLabel="Menü für Ben Ito" />
@@ -285,12 +262,11 @@ export const ContentPage: Story = {
 /** Since 3.50: what the shell prints. */
 export const Print: Story = {
   name: 'Print',
-  args: { horizon: false },
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.50: the page prints as content only, on screen nothing changes. In `@media print` `lc-header` is not printed (`display: none`), like `lc-sidenav` and `lc-bottom-nav` already were, and `lc-app-shell` keeps no bottom clearance (`--lc-app-shell-bottom-clearance` falls back to 0, about 112 px on screen below 1024 px), no sky image (`--lc-app-shell-bg-image` falls back to `none`) and no screen height (`min-height: 0`), so a monthly report fits one A4 sheet. From 1024 px (A4 landscape is about 1046 px) the shell keeps no nav column either, also with `navPlacement="full-height"`: one column, the page starts at the left edge at the full width. A hook an app sets for print still wins. Try it with the browser\'s print preview (or DevTools → Rendering → emulate CSS media type `print`). The screen view is the content page.',
+          'Since 3.50: the page prints as content only, on screen nothing changes. In `@media print` `lc-header` is not printed (`display: none`), like `lc-sidenav` and `lc-bottom-nav` already were, and `lc-app-shell` keeps no bottom clearance (`--lc-app-shell-bottom-clearance` falls back to 0, about 112 px on screen below 1024 px), no background image (`--lc-app-shell-bg-image` falls back to `none`) and no screen height (`min-height: 0`), so a monthly report fits one A4 sheet. From 1024 px (A4 landscape is about 1046 px) the shell keeps no nav column either, also with `navPlacement="full-height"`: one column, the page starts at the left edge at the full width. A hook an app sets for print still wins. Try it with the browser\'s print preview (or DevTools → Rendering → emulate CSS media type `print`). The screen view is the content page.',
       },
     },
   },
@@ -299,7 +275,7 @@ export const Print: Story = {
 
 /** The skeleton an app shows while the overview loads, inside a busy page. */
 const todayLoadingTemplate = `
-  <lc-app-shell [horizon]="horizon">
+  <lc-app-shell>
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
@@ -349,7 +325,7 @@ const todayLoadingTemplate = `
  */
 export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
   name: 'Overview (loading, busy page)',
-  args: { horizon: true, busy: true },
+  args: { busy: true },
   argTypes: {
     busy: {
       control: 'boolean',
@@ -380,7 +356,7 @@ export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
  * both states can be seen and measured.
  */
 const lazyNavTemplate = `
-  <lc-app-shell [horizon]="horizon" [attr.lang]="lang">
+  <lc-app-shell [attr.lang]="lang">
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
@@ -416,7 +392,6 @@ const DE = { overview: 'Übersicht', projects: 'Bauprojekt\u00ADübersicht', set
 
 export const LazySideNavigation: Story = {
   name: 'Lazy side navigation',
-  args: { horizon: true },
   parameters: {
     docs: {
       description: {
@@ -435,73 +410,11 @@ export const LazySideNavigation: Story = {
  */
 export const LazySideNavigationGerman: Story = {
   name: 'Lazy side navigation (German)',
-  args: { horizon: true },
   render: (args) => ({ props: { ...args, lang: 'de', lazyNav: lazyNav(DE) }, template: lazyNavTemplate }),
 };
 
-/**
- * Since 3.9: a public sign-in page with the horizon, a figure on its line and the
- * compact footer in its own row below the land: the land grows by the footer's
- * height, with no `--lc-horizon-land` override.
- */
-export const FooterOnTheHorizon: Story = {
-  name: 'Footer on the horizon (since 3.9)',
-  args: { horizon: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'No side navigation and no bottom bar (a public frame). `<img shell-horizon-figure alt="">` stands on the line; `lc-footer shell-footer [compact]="true"` takes the last row, painted in `--color-land-3`, so the land reads as the horizon\'s 112 · 72 · 80 px (360 · 1024 · 1280) plus the footer. At 360 px the footer wraps to two rows and the land grows with it.',
-      },
-    },
-  },
-  render: (args) => ({
-    props: args,
-    template: `
-      <lc-app-shell [horizon]="horizon">
-        <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
-                   homeAriaLabel="Farnholm – home" [showUserMenu]="false" />
-        <lc-app-page contentMaxWidth="400px">
-          <h1 class="lc-auth-title" style="margin: 0;">Sign in</h1>
-          ${placeholder('‹Sign-in form›', 160)}
-        </lc-app-page>
-        <img shell-horizon-figure src="/sample/figure.svg" alt="" width="64" height="64" />
-        <lc-footer shell-footer variant="default" [compact]="true" [showBorder]="false" copyright="© 2026 Farnholm">
-          <a lcButton variant="link" size="lg" href="#privacy">Privacy policy</a>
-          <a lcButton variant="link" size="lg" href="#legal">Legal notice</a>
-        </lc-footer>
-      </lc-app-shell>`,
-  }),
-};
-
-/**
- * Since 3.9: the overview with a figure on the shell's horizon and no footer:
- * the land keeps its default height.
- */
-export const FigureOnTheHorizon: Story = {
-  name: 'Figure on the horizon (since 3.9)',
-  args: { horizon: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`<img shell-horizon-figure alt="">` in the shell: projected as a direct child of `.lc-horizon`, sized by the horizon (64 px, 96 px from 1024 px, 128 px from 1920 px) and placed left of the sun with its feet on the line. Without a footer the land is the default (112 · 72 · 80 px at 360 · 1024 · 1280).',
-      },
-    },
-  },
-  render: (args) => ({
-    props: {
-      ...args,
-      nav,
-      members,
-      memberAvatars: members.map((m) => ({ name: m.label, color: m.avatarColor })),
-    },
-    template: today('<img shell-horizon-figure src="/sample/figure.svg" alt="" width="64" height="64" />\n    '),
-  }),
-};
-
-/** The documented tint of `--lc-app-shell-bg-image` (since 3.14): the land's colours, top to bottom. */
-const landTint = 'linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))';
+/** A tint for `--lc-app-shell-bg-image` (since 3.14), from the page's ground to a deeper one. */
+const tint = 'linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))';
 
 /** The destinations of a cost page, German. */
 const workspaceNav = [
@@ -522,13 +435,13 @@ const elevatedCard = (body: string) => `<lc-card variant="elevated" padding="md"
 /**
  * Sidebar-first (since 3.14): `navPlacement="full-height"` with a petrol
  * `lc-sidenav theme="dark"` (the sidenav hooks, set by the app on `.story-petrol-shell
- * lc-sidenav`), the text brand at the top, the land tint on the shell and white
+ * lc-sidenav`), the text brand at the top, a tint on the shell and white
  * elevated cards.
  */
 const fullHeightTemplate = `
   <div class="story-petrol-shell" lang="de">
     <a class="skip-to-content" href="#main">Zum Inhalt springen</a>
-    <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement" [style.--lc-app-shell-bg-image]="landTint">
+    <lc-app-shell [navPlacement]="navPlacement" [style.--lc-app-shell-bg-image]="tint">
       <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span"
                  userMenuTrigger="avatar" userAvatarColor="member-2" userName="Ben Ito" userEmail="ben.ito@example.org"
                  userMenuAriaLabel="Menü für Ben Ito" profileLabel="Einstellungen" logoutLabel="Abmelden" />
@@ -566,12 +479,12 @@ const fullHeightTemplate = `
   </style>`;
 
 export const FullHeightNav: Story = {
-  args: { horizon: false, navPlacement: 'full-height' },
+  args: { navPlacement: 'full-height' },
   parameters: {
     docs: {
       description: {
         story:
-          'From 1024 px the petrol nav column runs from the top to the bottom of the viewport and stays there while the page scrolls; the header (`size="md"`, 64 px) sits beside it, level with the 64 px brand block. Below 1024 px: the phone layout, unchanged (header, page, bottom bar). Tab order: skip link, header, brand, nav items, collapse button, page — the header comes first although the brand sits top left (banner, navigation, content). The rail is `theme="dark"` with the hooks `--lc-sidenav-bg: var(--color-primary-fill-active)`, `--lc-sidenav-border: transparent`, `--lc-sidenav-active-bg: var(--color-primary-fill)`, `--lc-sidenav-active-fg` / `-active-icon` / `-active-indicator: var(--color-on-primary)` and the tile inverted (`--lc-sidenav-brand-tile-bg: var(--color-on-primary)`, `-fg: var(--color-primary-fill)`); the shell has `--lc-app-shell-bg-image: linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))`.',
+          'From 1024 px the petrol nav column runs from the top to the bottom of the viewport and stays there while the page scrolls; the header (`size="md"`, 64 px) sits beside it, level with the 64 px brand block. Below 1024 px: the phone layout, unchanged (header, page, bottom bar). Tab order: skip link, header, brand, nav items, collapse button, page — the header comes first although the brand sits top left (banner, navigation, content). The rail is `theme="dark"` with the hooks `--lc-sidenav-bg: var(--color-primary-fill-active)`, `--lc-sidenav-border: transparent`, `--lc-sidenav-active-bg: var(--color-primary-fill)`, `--lc-sidenav-active-fg` / `-active-icon` / `-active-indicator: var(--color-on-primary)` and the tile inverted (`--lc-sidenav-brand-tile-bg: var(--color-on-primary)`, `-fg: var(--color-primary-fill)`); the shell has `--lc-app-shell-bg-image: linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))`.',
       },
     },
   },
@@ -580,7 +493,7 @@ export const FullHeightNav: Story = {
       ...args,
       workspaceNav,
       workspaceBar: workspaceNav.slice(0, 5),
-      landTint,
+      tint,
       statTrendDe,
       costs: [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2],
       variance: [0.1, 0.15, 0.12, 0.18, 0.14, 0.16, 0.2, 0.17, 0.19, 0.2],
@@ -590,13 +503,13 @@ export const FullHeightNav: Story = {
   }),
 };
 
-export const FullHeightNavHorizon: Story = {
-  args: { horizon: true, navPlacement: 'full-height' },
+export const FullHeightNavFooter: Story = {
+  args: { navPlacement: 'full-height' },
   parameters: {
     docs: {
       description: {
         story:
-          'The overview with `navPlacement="full-height"`, the horizon, the right column and a footer, on the default transparent rail. The brand moves from the header to the top of the rail (`lc-sidenav brandName="Produkt"`, `logoSize="md"` like the header\'s `size="md"`: 64 px; `lc-header [showLogo]="false"`), so the first item sits at y 112 as with `\'below-header\'`. The land runs under the nav across the full width; the footer takes its row below the land, its content starting at the nav width; from 1280 px the right column\'s tint and hairline still start behind the header.',
+          'The overview with `navPlacement="full-height"`, the right column and a footer, on the default transparent rail. The brand moves from the header to the top of the rail (`lc-sidenav brandName="Produkt"`, `logoSize="md"` like the header\'s `size="md"`: 64 px; `lc-header [showLogo]="false"`), so the first item sits at y 112 as with `\'below-header\'`. The footer runs under the nav across the full width, its content starting at the nav width; from 1280 px the right column\'s tint and hairline still start behind the header.',
       },
     },
   },
@@ -621,13 +534,42 @@ export const FullHeightNavHorizon: Story = {
   }),
 };
 
-export const TintedBackground: Story = {
-  args: { horizon: true },
+/** Since 4.0: a decorative block closes the page; the bottom bar stands on it. */
+export const ClosingBlock: Story = {
+  name: 'Closing Block',
   parameters: {
     docs: {
       description: {
         story:
-          '`--lc-app-shell-bg-image: linear-gradient(to bottom, var(--color-land-1), var(--color-land-2), var(--color-land-3))` on `lc-app-shell` (or any ancestor): a tinted page behind the header, the nav and the page. The horizon\'s land still paints over it, and the bar keeps its clearance below 1024 px. `--lc-app-shell-bg` sets the colour under the layer (default `var(--color-background)`).',
+          'Since 4.0: `[shell-end]`, a decorative block between the page and the footer. It runs across the full width and takes the rest of the window, so a short page ends with it instead of an empty ground. Below 1024 px the bottom bar stands on it. The wrapper is `aria-hidden`: put an illustration there, never information or controls. The drawing is the app\'s own; here it is a sample.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, nav },
+    template: `
+      <lc-app-shell>
+        <lc-header ${SAMPLE_MARK} shell-header [sticky]="false" title="Farnholm" titleTag="span" homeAriaLabel="Farnholm – home" [showUserMenu]="false" />
+        <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" ariaLabel="Main navigation" [items]="nav" activeRoute="/" />
+        <lc-app-page contentMaxWidth="672px">
+          <h1 style="margin: 0;">Good evening, Marlene</h1>
+          ${placeholder('‹The next step›', 140)}
+        </lc-app-page>
+        <svg shell-end viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" style="inline-size: 100%; block-size: 100%; min-block-size: 160px;">
+          <path d="M0 120 C 200 60 380 60 600 110 S 1000 170 1200 90 V 200 H 0 Z" style="fill: var(--lc-area-1); opacity: .16" />
+          <path d="M0 160 C 260 110 420 120 640 150 S 1020 190 1200 140 V 200 H 0 Z" style="fill: var(--lc-area-1); opacity: .28" />
+        </svg>
+        <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Main navigation" [items]="nav" activeRoute="/" />
+      </lc-app-shell>`,
+  }),
+};
+
+export const TintedBackground: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`--lc-app-shell-bg-image: linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))` on `lc-app-shell` (or any ancestor): a tinted page behind the header, the nav and the page. The bar keeps its clearance below 1024 px. `--lc-app-shell-bg` sets the colour under the layer (default `var(--color-background)`).',
       },
     },
   },
@@ -636,10 +578,10 @@ export const TintedBackground: Story = {
       ...args,
       nav,
       members,
-      landTint,
+      tint,
       memberAvatars: members.map((m) => ({ name: m.label, color: m.avatarColor })),
     },
-    template: today('', ' [style.--lc-app-shell-bg-image]="landTint"'),
+    template: today('', ' [style.--lc-app-shell-bg-image]="tint"'),
   }),
 };
 
@@ -687,7 +629,7 @@ const signedIn = (
   after = '',
 ) => `
   <div lang="${lang}" [attr.data-lc-story-text]="textSize">
-    <lc-app-shell [horizon]="horizon">
+    <lc-app-shell>
       <lc-header ${SAMPLE_MARK} shell-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
                  subtitle="${subtitle}" homeAriaLabel="${homeLabel}" userMenuTrigger="avatar" userAvatarColor="member-1"
                  userName="Marlene Lindqvist" userMenuAriaLabel="${menuLabel}" profileLabel="${profile}" logoutLabel="${logout}" />
@@ -708,7 +650,7 @@ const signedIn = (
 /** The signed-in frame on a phone at 200 % text, German; the page ends above the bar however tall it grows. */
 export const SignedInLargeText: LargeTextStory = {
   name: 'Signed in, large text (phone, German)',
-  args: { horizon: false, textSize: '200%' },
+  args: { textSize: '200%' },
   argTypes: { textSize: textSizeArgType },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
@@ -725,7 +667,7 @@ export const SignedInLargeText: LargeTextStory = {
 /** The same in English. */
 export const SignedInLargeTextEnglish: LargeTextStory = {
   name: 'Signed in, large text (phone, English)',
-  args: { horizon: false, textSize: '200%' },
+  args: { textSize: '200%' },
   argTypes: { textSize: textSizeArgType },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   render: (args) => ({
@@ -734,17 +676,17 @@ export const SignedInLargeTextEnglish: LargeTextStory = {
   }),
 };
 
-/** With the horizon: the overview at 200 % text with five German destinations; the land grows with the bar. */
+/** The overview at 200 % text with five German destinations; the kept height grows with the bar. */
 export const TodayLargeText: LargeTextStory = {
-  name: 'Overview, large text (phone, horizon)',
-  args: { horizon: true, textSize: '200%' },
+  name: 'Overview, large text (phone)',
+  args: { textSize: '200%' },
   argTypes: { textSize: textSizeArgType },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
     docs: {
       description: {
         story:
-          'The overview with the horizon and the member row, five German destinations, root text at 200 %. The bar rests on the land; when it grows taller than at 100 % (72 px), the land grows by the difference, so the page above it is never covered.',
+          'The overview with the member row, five German destinations, root text at 200 %. The kept height grows with the bar, so the page above it is never covered.',
       },
     },
   },
@@ -935,7 +877,7 @@ const toastStoryDocs = (story: string) => ({ description: { story }, story: { in
 /** A top and a bottom toast in the signed-in frame on a phone, German. */
 export const ToastsInTheShell: LargeTextStory = {
   name: 'Toasts in the shell (phone, German)',
-  args: { horizon: false, textSize: '100%' },
+  args: { textSize: '100%' },
   argTypes: { textSize: { ...textSizeArgType, table: { defaultValue: { summary: "'100%'" } } } },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
@@ -959,7 +901,7 @@ export const ToastsInTheShell: LargeTextStory = {
 /** At 200 % text: three bottom toasts taller than the space between header and bar; the stack scrolls. */
 export const ToastsInTheShellLargeText: LargeTextStory = {
   name: 'Toasts in the shell, large text (phone, German)',
-  args: { horizon: false, textSize: '200%' },
+  args: { textSize: '200%' },
   argTypes: { textSize: textSizeArgType },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
@@ -1007,7 +949,7 @@ const pageWidthArgTypes: PageWidthStory['argTypes'] = {
   },
 };
 
-/** The header and nav of *Overview (desktop, right column, horizon)*, for the pages below. */
+/** The header and nav of *Overview (desktop, right column)*, for the pages below. */
 const frameHeader = `
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
@@ -1017,10 +959,10 @@ const frameHeader = `
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md" />`;
 
-/** The projects in the *Overview (desktop, right column, horizon)* frame, with nothing for the right column. */
+/** The projects in the *Overview (desktop, right column)* frame, with nothing for the right column. */
 const projectsTemplate = `
   <div lang="de">
-    <lc-app-shell [horizon]="horizon">${frameHeader}
+    <lc-app-shell>${frameHeader}
       <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/projects" />
       <lc-app-page [reserveAside]="reserveAside" [contentWidth]="contentWidth">
@@ -1035,13 +977,13 @@ const projectsTemplate = `
 /** The projects have no right-column content, but keep the column of the overview. */
 export const ReservedRightColumn: PageWidthStory = {
   name: 'Reserved right column (desktop, Projects)',
-  args: { horizon: false, reserveAside: true, contentWidth: 'default' },
+  args: { reserveAside: true, contentWidth: 'default' },
   argTypes: pageWidthArgTypes,
   parameters: {
     docs: {
       description: {
         story:
-          '`<lc-app-page [reserveAside]="true">` on a page with nothing for the right column. From 1280 px the column keeps its width (360 · 400 · 460 px), tint and hairline, also behind the header, so `main` and the content sit where they sit on *Overview (desktop, right column, horizon)*: content 296 / 568 px at 1280, 320 / 648 at 1440, 430 / 880 at 1920. The column is an empty `<div aria-hidden="true">`: no landmark, no role, nothing to focus. Below 1280 px nothing shows.',
+          '`<lc-app-page [reserveAside]="true">` on a page with nothing for the right column. From 1280 px the column keeps its width (360 · 400 · 460 px), tint and hairline, also behind the header, so `main` and the content sit where they sit on *Overview (desktop, right column)*: content 296 / 568 px at 1280, 320 / 648 at 1440, 430 / 880 at 1920. The column is an empty `<div aria-hidden="true">`: no landmark, no role, nothing to focus. Below 1280 px nothing shows.',
       },
     },
   },
@@ -1051,13 +993,13 @@ export const ReservedRightColumn: PageWidthStory = {
 /** `reserveAside` with a named aside: the named aside wins. */
 export const ReservedAndNamedRightColumn: PageWidthStory = {
   name: 'Reserved and named right column',
-  args: { horizon: true, reserveAside: true, contentWidth: 'default' },
+  args: { reserveAside: true, contentWidth: 'default' },
   argTypes: pageWidthArgTypes,
   parameters: {
     docs: {
       description: {
         story:
-          '*Overview (desktop, right column, horizon)* with `reserveAside` as well as `asideLabelledby`: the named aside wins. One `complementary` landmark with its members list, and the same boxes as *Overview (desktop, right column, horizon)*.',
+          '*Overview (desktop, right column)* with `reserveAside` as well as `asideLabelledby`: the named aside wins. One `complementary` landmark with its members list, and the same boxes as *Overview (desktop, right column)*.',
       },
     },
   },
@@ -1112,7 +1054,7 @@ const membersAside = `
  */
 const budgetsTemplate = (asideAttrs = '', aside = '') => `
   <div lang="de">
-    <lc-app-shell [horizon]="horizon">${frameHeader}
+    <lc-app-shell>${frameHeader}
       <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="bar" activeRoute="/projects" />
       <lc-app-page [reserveAside]="reserveAside" [contentWidth]="contentWidth"${asideAttrs}>
@@ -1130,7 +1072,7 @@ const budgetsTemplate = (asideAttrs = '', aside = '') => `
 /** The project page, `contentWidth="wide"`: the table runs over the empty right column. */
 export const WidePage: PageWidthStory = {
   name: 'Wide page (desktop, projects table, German)',
-  args: { horizon: false, reserveAside: true, contentWidth: 'wide' },
+  args: { reserveAside: true, contentWidth: 'wide' },
   argTypes: pageWidthArgTypes,
   parameters: {
     docs: {
@@ -1146,7 +1088,7 @@ export const WidePage: PageWidthStory = {
 /** Next to a named aside: `wide` yields. */
 export const WidePageWithRightColumn: PageWidthStory = {
   name: 'Wide page with a right column',
-  args: { horizon: false, reserveAside: false, contentWidth: 'wide' },
+  args: { reserveAside: false, contentWidth: 'wide' },
   argTypes: pageWidthArgTypes,
   parameters: {
     docs: {
@@ -1175,7 +1117,7 @@ const railNavDe = [
 /** Since 3.53: the collapsed rail in the shell. */
 export const CollapsedRailDe: Story = {
   name: 'Collapsed Rail (DE)',
-  args: { horizon: false, navPlacement: 'full-height' },
+  args: { navPlacement: 'full-height' },
   parameters: {
     docs: {
       description: {
@@ -1188,7 +1130,7 @@ export const CollapsedRailDe: Story = {
     props: { ...args, railNavDe },
     template: `
       <div lang="de">
-        <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement" style="--lc-app-shell-nav-width: 56px;">
+        <lc-app-shell [navPlacement]="navPlacement" style="--lc-app-shell-nav-width: 56px;">
           <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span" />
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" [collapsed]="true"
                       brandName="Farnholm Projektraum" brandIcon="presentation-chart-line" [brandToggle]="true"
@@ -1215,7 +1157,7 @@ const asideChatMessages: ChatMessage[] = [
 /** Since 3.61: an agent window in the right column, beside a long page. */
 export const AsideFillWithChatDe: AsideFillStory = {
   name: 'Aside Fill With Chat DE',
-  args: { horizon: false, asideFill: true },
+  args: { asideFill: true },
   argTypes: {
     asideFill: {
       control: 'boolean',
@@ -1237,7 +1179,7 @@ export const AsideFillWithChatDe: AsideFillStory = {
     moduleMetadata: { imports: [ChatComponent] },
     template: `
       <div lang="de">
-        <lc-app-shell [horizon]="horizon">${frameHeader}
+        <lc-app-shell>${frameHeader}
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
           <lc-app-page [asideFill]="asideFill" asideLabelledby="story-chat">
@@ -1277,7 +1219,7 @@ const DOCKED_DOCS =
 /** Since 3.62: the docked agent window at scroll 0. */
 export const DockedAgentWindowDe: DockedWindowStory = {
   name: 'Docked Agent Window DE',
-  args: { horizon: false, asidePaddingInline: '0px', asidePaddingBlock: '0px' },
+  args: { asidePaddingInline: '0px', asidePaddingBlock: '0px' },
   argTypes: { asidePaddingInline: asidePaddingArgType, asidePaddingBlock: asidePaddingBlockArgType },
   parameters: {
     controls: { include: ['asidePaddingInline', 'asidePaddingBlock'] },
@@ -1290,7 +1232,7 @@ export const DockedAgentWindowDe: DockedWindowStory = {
     moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
     template: `
       <div lang="de">
-        <lc-app-shell [horizon]="horizon">${frameHeader}
+        <lc-app-shell>${frameHeader}
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
           <lc-app-page [asideFill]="true" asideLabelledby="story-agent-window"
@@ -1315,7 +1257,7 @@ export const DockedAgentWindowDe: DockedWindowStory = {
 /** Since 3.63: the same window after the page scrolled 600 px. */
 export const DockedAgentWindowScrolledDe: DockedWindowStory = {
   name: 'Docked Agent Window Scrolled DE',
-  args: { horizon: false, asidePaddingInline: '0px', asidePaddingBlock: '0px' },
+  args: { asidePaddingInline: '0px', asidePaddingBlock: '0px' },
   argTypes: { asidePaddingInline: asidePaddingArgType, asidePaddingBlock: asidePaddingBlockArgType },
   parameters: {
     controls: { include: ['asidePaddingInline', 'asidePaddingBlock'] },
@@ -1340,7 +1282,7 @@ export const DockedAgentWindowScrolledDe: DockedWindowStory = {
 /** Since 3.62: the right column's inline padding through the hook. */
 export const AsidePaddingDe: AsidePaddingStory = {
   name: 'Aside Padding DE',
-  args: { horizon: false, asidePaddingInline: '16px' },
+  args: { asidePaddingInline: '16px' },
   argTypes: { asidePaddingInline: asidePaddingArgType },
   parameters: {
     controls: { include: ['asidePaddingInline'] },
@@ -1356,7 +1298,7 @@ export const AsidePaddingDe: AsidePaddingStory = {
     moduleMetadata: { imports: [ChatComponent, ButtonComponent] },
     template: `
       <div lang="de">
-        <lc-app-shell [horizon]="horizon">${frameHeader}
+        <lc-app-shell>${frameHeader}
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
           <lc-app-page [asideFill]="true" asideLabelledby="story-tools" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
@@ -1413,7 +1355,6 @@ const bottomBarTemplate = (withNav: boolean) => `
 /** Since 3.61: a running import above the bottom nav on a phone. */
 export const BottomBarDe: Story = {
   name: 'Bottom Bar DE',
-  args: { horizon: false },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
     docs: {
@@ -1434,7 +1375,6 @@ export const BottomBarDe: Story = {
 /** Since 3.61: the bar without a bottom nav. */
 export const BottomBarWithoutNavDe: Story = {
   name: 'Bottom Bar Without Nav DE',
-  args: { horizon: false },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
     docs: {
@@ -1476,7 +1416,7 @@ const desktopHooks = `
  */
 const phoneHeaderShell = (page: string, { shellAttrs = '', navSlot = '', extra = '', css = '', wrapper = '', active = '/' } = {}) => `
   <div class="${wrapper}" lang="de">
-    <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement"${shellAttrs}>
+    <lc-app-shell [navPlacement]="navPlacement"${shellAttrs}>
       @if (phone()) {
         <lc-header ${SAMPLE_MARK} shell-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
                    homeAriaLabel="Farnholm – Startseite" userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
@@ -1495,7 +1435,7 @@ const phoneHeaderProps = () => ({ phone: phoneWindow(), workspaceNav, workspaceB
 /** Since 3.65 documented: no header row from 1024 px. */
 export const HeaderOnPhonesOnly: Story = {
   name: 'Header On Phones Only',
-  args: { horizon: false, navPlacement: 'full-height' },
+  args: { navPlacement: 'full-height' },
   parameters: {
     docs: {
       description: {
@@ -1524,7 +1464,7 @@ const ACCOUNT_MENU_DE: MenuItem[] = [
 /** Since 3.65: the account menu at the bottom of the rail. */
 export const AccountMenuInTheRailDe: StoryObj<AppShellComponent & { menuOpen: boolean }> = {
   name: 'Account Menu In The Rail De',
-  args: { horizon: false, navPlacement: 'full-height', menuOpen: false },
+  args: { navPlacement: 'full-height', menuOpen: false },
   argTypes: {
     menuOpen: {
       control: 'boolean',
@@ -1570,75 +1510,6 @@ export const AccountMenuInTheRailDe: StoryObj<AppShellComponent & { menuOpen: bo
     .story-account__name { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`,
       },
     ),
-  }),
-};
-
-/** The head of a page on the band: keeps clear of the sun, and holds the content below the line. */
-const bandCss = `
-    .story-band-head { display: block; }
-    @media (min-width: 1024px) {
-      .story-band lc-app-page { --lc-app-page-padding-top: 24px; --lc-app-page-gap: 24px; }
-      .story-band .story-band-head {
-        max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px));
-        min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 24px);
-      }
-    }
-    @media (min-width: 1024px) and (max-width: 1279.98px) { .story-band .story-band-head { --lc-page-header-title-font-size: 2.25rem; } }
-    @media (min-width: 1280px) { .story-band .story-band-head { --lc-page-header-title-font-size: 2.5rem; } }`;
-
-const bandTemplate = (greeting: string) =>
-  phoneHeaderShell(
-    `
-      <lc-app-page>
-        <lc-page-header class="story-band-head" size="display" overline="Dienstag, 17. November" title="${greeting}" [noPaddingX]="true" paddingTop="none" />
-        <lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2" actionSize="lg"
-                           cardTitle="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
-        ${placeholder('‹Seiteninhalt›', 420)}
-      </lc-app-page>`,
-    {
-      shellAttrs: ' [horizonPlacement]="horizonPlacement"',
-      extra: `<img shell-horizon-figure src="/sample/figure.svg" alt="" />
-      `,
-      css: bandCss,
-      wrapper: 'story-band',
-    },
-  );
-
-/** Since 3.65: the horizon as a band behind the greeting. */
-export const HorizonAtTheTopDe: Story = {
-  name: 'Horizon At The Top De',
-  args: { horizon: true, horizonPlacement: 'top', navPlacement: 'full-height' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.65: `horizonPlacement="top"`. From 1024 px the horizon is a band of 148 px (`--lc-app-shell-horizon-height`) from the nav\'s edge to the window\'s right edge, its line on the bottom edge, with the sun (radius 70, from 1280 px 90, from 1440 px 96 px) and the figure (96 px) at the end; the page ends without a horizon. The greeting stands on the band: `max-inline-size: calc(100% - var(--lc-app-shell-horizon-clear, 0px))` keeps it clear of the figure, `min-block-size: calc(var(--lc-app-shell-horizon-height, 148px) - 24px)` (24 px is the page\'s top padding) keeps the content below the line. Below 1024 px the horizon closes the page as with `\'end\'`.',
-      },
-    },
-  },
-  render: (args) => ({
-    props: { ...args, ...phoneHeaderProps() },
-    moduleMetadata: { imports: [NextStepCardComponent] },
-    template: bandTemplate('Guten Morgen, Marlene'),
-  }),
-};
-
-/** Since 3.65: a long name wraps before the figure. */
-export const HorizonAtTheTopLongNameDe: Story = {
-  name: 'Horizon At The Top Long Name De',
-  args: { horizon: true, horizonPlacement: 'top', navPlacement: 'full-height' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Since 3.65: a greeting with a long name. At 1024 px it wraps to two lines and ends before the figure, because its head reads `--lc-app-shell-horizon-clear`; a head taller than the band pushes the content down.',
-      },
-    },
-  },
-  render: (args) => ({
-    props: { ...args, ...phoneHeaderProps() },
-    moduleMetadata: { imports: [NextStepCardComponent] },
-    template: bandTemplate('Guten Morgen, Maximilian-Alexander'),
   }),
 };
 
@@ -1703,7 +1574,7 @@ const columnsProps = () => ({
 /** Since 3.65: a flexible column and a side column. */
 export const ColumnsMainSideDe: ColumnsStory = {
   name: 'Columns Main Side De',
-  args: { horizon: false, navPlacement: 'full-height', columns: 'main-side' },
+  args: { navPlacement: 'full-height', columns: 'main-side' },
   argTypes: columnsArgTypes,
   parameters: {
     docs: {
@@ -1736,7 +1607,7 @@ export const ColumnsMainSideDe: ColumnsStory = {
 /** Since 3.65: a list and a flexible column. */
 export const ColumnsListDetailDe: ColumnsStory = {
   name: 'Columns List Detail De',
-  args: { horizon: false, navPlacement: 'full-height', columns: 'list-detail' },
+  args: { navPlacement: 'full-height', columns: 'list-detail' },
   argTypes: columnsArgTypes,
   parameters: {
     docs: {
@@ -1766,7 +1637,7 @@ export const ColumnsListDetailDe: ColumnsStory = {
 /** Since 3.65: a third column, the detail beside the list and the table. */
 export const ColumnsDetailOpenDe: ColumnsStory = {
   name: 'Columns Detail Open De',
-  args: { horizon: false, navPlacement: 'full-height', columns: 'list-detail' },
+  args: { navPlacement: 'full-height', columns: 'list-detail' },
   argTypes: columnsArgTypes,
   parameters: {
     docs: {
@@ -1802,7 +1673,7 @@ export const ColumnsDetailOpenDe: ColumnsStory = {
 /** Since 3.65: equal columns. */
 export const ColumnsEqualDe: ColumnsStory = {
   name: 'Columns Equal De',
-  args: { horizon: false, navPlacement: 'full-height', columns: 'equal' },
+  args: { navPlacement: 'full-height', columns: 'equal' },
   argTypes: columnsArgTypes,
   parameters: {
     docs: {
@@ -1835,7 +1706,7 @@ export const ColumnsEqualDe: ColumnsStory = {
 /** Since 3.65: cards side by side in the first column, and three tracks on a wide window. */
 export const ColumnsMainColumnsDe: ColumnsStory = {
   name: 'Columns Main Columns De',
-  args: { horizon: false, navPlacement: 'full-height', columns: 'main-side' },
+  args: { navPlacement: 'full-height', columns: 'main-side' },
   argTypes: columnsArgTypes,
   parameters: {
     docs: {
@@ -1911,7 +1782,7 @@ const accountCss = `
 
 const workspaceTemplate = (de: boolean) => `
   <div lang="${de ? 'de' : 'en'}">
-    <lc-app-shell [horizon]="horizon" [navPlacement]="navPlacement" [style.--lc-app-shell-nav-width]="collapsed ? '56px' : '240px'">
+    <lc-app-shell [navPlacement]="navPlacement" [style.--lc-app-shell-nav-width]="collapsed ? '56px' : '240px'">
       <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" [(collapsed)]="collapsed"
                   brandName="Farnholm" brandLetter="F" [showCollapseToggle]="true"
                   collapseAriaLabel="${de ? 'Navigation einklappen' : 'Collapse navigation'}" expandAriaLabel="${de ? 'Navigation ausklappen' : 'Expand navigation'}"
@@ -1953,7 +1824,7 @@ const workspaceArgTypes: WorkspaceMenuStory['argTypes'] = {
 /** Since 3.65: 14 areas, five headings, the collapse button and the account button without scrolling at 1440 × 900. */
 export const WorkspaceMenu: WorkspaceMenuStory = {
   name: 'Workspace Menu',
-  args: { horizon: false, navPlacement: 'full-height', menuOpen: false, collapsed: false },
+  args: { navPlacement: 'full-height', menuOpen: false, collapsed: false },
   argTypes: workspaceArgTypes,
   parameters: {
     docs: {
@@ -1973,7 +1844,7 @@ export const WorkspaceMenu: WorkspaceMenuStory = {
 /** Since 3.65: the same menu on the collapsed rail, German. */
 export const WorkspaceMenuCollapsedDe: WorkspaceMenuStory = {
   name: 'Workspace Menu Collapsed De',
-  args: { horizon: false, navPlacement: 'full-height', menuOpen: false, collapsed: true },
+  args: { navPlacement: 'full-height', menuOpen: false, collapsed: true },
   argTypes: workspaceArgTypes,
   parameters: {
     docs: {

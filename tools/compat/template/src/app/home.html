@@ -120,7 +120,7 @@
     <lc-copy-field label="Einladungslink" value="https://example.org/join/abc" copyLabel="Kopieren" />
     <lc-bottom-nav [items]="bottomNav" activeRoute="/" ariaLabel="Hauptnavigation unten" variant="floating" [fixed]="false"
       [showMore]="true" moreLabel="Mehr" moreRoute="/mehr" [moreBadge]="{ value: 1, variant: 'warning' }" badgeAriaLabel="{value} offen" />
-    <lc-app-shell [horizon]="true">
+    <lc-app-shell>
       <lc-app-page mainId="shell-main" asideAriaLabel="Mitglieder" [busy]="true">
         <p>Seite im Rahmen</p>
         <section page-aside>Mitglieder</section>
@@ -128,8 +128,6 @@
     </lc-app-shell>
     <!-- 3.6 (request 002) -->
     <lc-compat-36 />
-    <!-- 3.8 (request 005) -->
-    <lc-compat-38 />
     <!-- 3.9 (request 006) -->
     <lc-compat-39 />
     <!-- 3.10 (request 008) -->

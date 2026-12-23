@@ -114,34 +114,15 @@ function codeBlockRegions(html) {
 }
 
 /**
- * `lc-character` in the horizon's figure slot on the home page (3.8, G-4):
- * decorative, both drawings as `<img>` from the logo base path, before JS.
+ * `[shell-end]` in lc-app-shell (4.0): the closing block is the last part of
+ * the page, hidden from assistive technology, before JS.
  */
-function characterPrerendered(html) {
-  const host = html.match(/<lc-character(?=[^>]*id="compat-character")[^>]*>[^]*?<\/lc-character>/)?.[0];
-  if (!host) return false;
-  const tag = host.slice(0, host.indexOf('>') + 1);
-  const imgs = [...host.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  return /aria-hidden="true"/.test(tag) && !/\brole=/.test(tag)
-    && /class="[^"]*\blc-character--64\b/.test(tag) && /class="[^"]*\blc-horizon__figure\b/.test(tag)
-    && imgs.length === 2
-    && /src="\/compat-logo\/character\/hello-light\.svg"/.test(imgs[0]) && /src="\/compat-logo\/character\/hello-dark\.svg"/.test(imgs[1])
-    && imgs.every((img) => emptyAttr('alt').test(img) && /aria-hidden="true"/.test(img) && /width="100"/.test(img) && /height="100"/.test(img));
-}
-
-/**
- * `<img shell-horizon-figure>` in lc-app-shell's horizon on the home page
- * (3.9, AS-29): projected as the only element of the aria-hidden horizon,
- * before JS.
- */
-function shellFigurePrerendered(html) {
+function shellEndPrerendered(html) {
   const shell = html.match(/<lc-app-shell(?=[^>]*id="compat-shell-39")[^>]*>[^]*?<\/lc-app-shell>/)?.[0];
-  const horizon = shell?.match(/<div(?=[^>]*class="lc-app-shell__horizon lc-horizon")[^>]*>((?:<!--[^]*?-->|\s)*<img\b[^>]*>(?:<!--[^]*?-->|\s)*)<\/div>/);
-  if (!horizon) return false;
-  const tag = horizon[0].slice(0, horizon[0].indexOf('>') + 1);
-  const img = horizon[1].match(/<img\b[^>]*>/)[0];
-  return /aria-hidden="true"/.test(tag) && /id="compat-shell-figure"/.test(img)
-    && emptyAttr('shell-horizon-figure').test(img) && emptyAttr('alt').test(img);
+  const end = shell?.match(/<div(?=[^>]*class="lc-app-shell__end")[^>]*>((?:<!--[^]*?-->|\s)*<img\b[^>]*>(?:<!--[^]*?-->|\s)*)<\/div>/);
+  if (!end) return false;
+  const tag = end[0].slice(0, end[0].indexOf('>') + 1);
+  return /aria-hidden="true"/.test(tag) && /id="compat-shell-figure"/.test(end[1]);
 }
 
 /**
@@ -210,7 +191,6 @@ const EXPECT_IN_HTML = [
   ['copy field', /class="lc-copy-field\b/],
   ['bottom nav current item', /<nav(?=[^>]*aria-label="Hauptnavigation unten")(?=[^>]*class="[^"]*lc-bottom-nav--floating)[^>]*>[^]*?aria-current="page"/],
   ['app page aside', /<main[^>]*id="shell-main"[^]*?<\/main>\s*<aside(?=[^>]*aria-label="Mitglieder")[^>]*>/],
-  ['shell horizon', /class="lc-app-shell__horizon lc-horizon"/],
   ['page header overline', /class="[^"]*lc-overline[^"]*"[^>]*>\s*Montag, 12\. Oktober/],
   // 3.5 (request 001)
   ['app page busy (AS-12)', /<main(?=[^>]*id="shell-main")(?=[^>]*aria-busy="true")[^>]*>/],
@@ -236,12 +216,8 @@ const EXPECT_IN_HTML = [
   ['tt: code-block text equals the source (AS-20)', codeBlocksPrerendered, 'tt/code/index.html'],
   // 3.7 (request 004): the scroll body is a named region and a tab stop before JS
   ['tt: code-block body is a named, focusable region (AS-21)', codeBlockRegions, 'tt/code/index.html'],
-  // 3.8 (request 005): Edu prerenders as plain <img> in a box the component style sizes
-  ['character: decorative, in the horizon slot, files from the logo base path (G-4)', characterPrerendered],
-  ['character: the on-dark drawing alone, named (G-4)', /<lc-character(?=[^>]*id="compat-character-dark")(?=[^>]*role="img")(?=[^>]*aria-label="Edu winkt")(?=[^>]*class="[^"]*\blc-character--96\b)(?![^>]*aria-hidden)[^>]*>(?:<!--[^]*?-->|\s)*<img(?=[^>]*src="\/compat-logo\/character\/hello-dark\.svg")[^>]*>(?:<!--[^]*?-->|\s)*<\/lc-character>/],
-  ['character: the box is square and sized by CSS (G-4)', /--_lc-character-size:\s*64px;[^}]*aspect-ratio:\s*1\b/],
   // 3.9 (request 006), on the home page (probe-39.ts)
-  ['shell figure: a direct child of the aria-hidden horizon (AS-29)', shellFigurePrerendered],
+  ['shell end: the closing block, hidden from assistive technology (4.0)', shellEndPrerendered],
   ['page header secondary at h2 (AS-25)', /<lc-page-header(?=[^>]*id="compat-secondary")(?=[^>]*class="[^"]*\blc-page-header--size-secondary\b)[^>]*>[^]*?<h2[^>]*class="lc-page-header__title"[^>]*>\s*Back in a few minutes/],
   ['flush link (AS-26)', /<a(?=[^>]*id="compat-flush")(?=[^>]*class="[^"]*\bbtn-flush\b)(?=[^>]*class="[^"]*\bbtn-link\b)(?=[^>]*class="[^"]*\bbtn-lg\b)[^>]*>/],
   // 3.10 (request 008), on the home page (probe-310.ts)
@@ -268,8 +244,7 @@ const EXPECT_IN_HTML = [
   // 3.11.2 (request 012): intrinsic size and lazy loading before JS (probe-3112.ts)
   ['logo: both built-in lockup images 485 × 100 (G-38)', (html) => imagesCarry(html, /<lc-logo(?=[^>]*\sid="compat-logo")[^>]*>[^]*?<\/lc-logo>/, ['width="485"', 'height="100"'], 2)],
   ['header logo: the emblem at md is 48 × 48 (G-38)', (html) => imagesCarry(html, /<a(?=[^>]*class="lc-header__logo")[^>]*>[^]*?<\/a>/, ['width="48"', 'height="48"'])],
-  ['avatar image: lg 48 × 48, lazy (G-40)', (html) => imagesCarry(html, /<lc-avatar(?=[^>]*\sid="compat-avatar")[^>]*>[^]*?<\/lc-avatar>/, ['width="48"', 'height="48"', 'loading="lazy"', 'src="/compat-logo/character/hello-light.svg"'], 1)],
-  ['character: both drawings lazy (G-39)', (html) => imagesCarry(html, /<lc-character(?=[^>]*\sid="compat-character-lazy")[^>]*>[^]*?<\/lc-character>/, ['loading="lazy"', 'width="100"', 'height="100"'], 2)],
+  ['avatar image: lg 48 × 48, lazy (G-40)', (html) => imagesCarry(html, /<lc-avatar(?=[^>]*\sid="compat-avatar")[^>]*>[^]*?<\/lc-avatar>/, ['width="48"', 'height="48"', 'loading="lazy"', 'src="/compat-logo/lifecorner-emblem.svg"'], 1)],
   // 3.11.4 (request 014): the avatar trigger's name holds the initials it shows
   // (WCAG 2.5.3), already in the prerendered page (tt-shell.ts)
   ['tt: avatar trigger named with its initials (AS-33)', /<button(?=[^>]*lc-header__profile-trigger--avatar)(?=[^>]*aria-label="Menü für Johanna Apfelbaum, JA")[^>]*>/, 'tt/index.html'],
@@ -340,10 +315,10 @@ const EXPECT_IN_HTML = [
   ['picture: a light and a dark picture, the dark source first, the size reserved (AC-9b, AC-11)', (html) => {
     const picture = html.match(/<lc-picture[^>]*\sid="compat-picture"[^]*?<\/lc-picture>/)?.[0] ?? '';
     const pictures = picture.match(/<picture[^>]*>[^]*?<\/picture>/g) ?? [];
-    const img = (p) => /<img(?=[^>]*\sclass="lc-picture__img")(?=[^>]*\sloading="lazy")(?=[^>]*\sdecoding="async")(?=[^>]*\swidth="100")(?=[^>]*\sheight="100")(?=[^>]*\salt="Edu")(?=[^>]*\ssrc="\/compat-logo\/character\/hello-light\.svg")(?![^>]*\sfetchpriority=)[^>]*>/.test(p);
+    const img = (p) => /<img(?=[^>]*\sclass="lc-picture__img")(?=[^>]*\sloading="lazy")(?=[^>]*\sdecoding="async")(?=[^>]*\swidth="100")(?=[^>]*\sheight="100")(?=[^>]*\salt="Edu")(?=[^>]*\ssrc="\/compat-logo\/lifecorner-emblem\.svg")(?![^>]*\sfetchpriority=)[^>]*>/.test(p);
     return pictures.length === 2
       && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--light")[^>]*>/.test(pictures[0]) && !/<source/.test(pictures[0]) && img(pictures[0])
-      && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^]*?-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/character\/hello-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
+      && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^]*?-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/lifecorner-emblem-on-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
   }],
   ['picture: the theme pair rule in the page CSS (AC-9b)', /\.lc-picture__picture--dark\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*none;?\s*\}/],
   // 3.40 (request 060, probe-340.ts, AC-5): the area map in the server HTML, before JS
@@ -771,11 +746,6 @@ const EXPECT_IN_HTML = [
     return /<button(?=[^>]*\sclass="[^"]*\bbtn-hit-touch\b)[^>]*>(?:(?!<\/button>)[^])*Aufgabe öffnen/.test(c);
   }],
   // 3.65 (request 090, probe-365.ts, AC-58, AC-91): in the server HTML, before JS.
-  ['shell horizonPlacement="top": the class, and the band before the main region', (html) => {
-    const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';
-    const band = s.search(/<lc-horizon\b|class="[^"]*\blc-app-shell__horizon\b/);
-    return /class="[^"]*\blc-app-shell--horizon-top\b/.test(s) && band >= 0 && band < s.indexOf('id="compat-main-365"');
-  }],
   ['sidenav itemSize="sm" and the content of the bottom slot in the rail', (html) => {
     const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';
     return /class="[^"]*\blc-sidenav--items-sm\b/.test(s)
@@ -1175,18 +1145,6 @@ for (const entry of MATRIX.filter((m) => !only || only.includes(m.name))) {
     const html = page(name);
     result.checks.push([label, typeof test === 'function' ? test(html) : test.test(html)]);
   }
-  // 3.8 (request 005, G-4): the pose files through the app's `assets` config and
-  // the package's `exports`, and the string entry in plain Node (no Angular).
-  result.checks.push(['character: the assets config copied the pose files (G-4)', existsSync(join(dir, 'dist/compat/browser/compat-logo/character/hello-light.svg'))]);
-  const node = run(process.execPath, ['--input-type=module', '-e', `
-    import { createRequire } from 'node:module';
-    import { readFileSync } from 'node:fs';
-    const file = createRequire(process.cwd() + '/').resolve('@lifecorner/angular-ui-kit/assets/character/hello-light.svg');
-    const { CHARACTER_SVG_HELLO, CHARACTER_POSES } = await import('@lifecorner/angular-ui-kit/character-svg');
-    console.log(JSON.stringify({ head: CHARACTER_SVG_HELLO.light.slice(0, 4), poses: CHARACTER_POSES.length, same: readFileSync(file, 'utf8') === CHARACTER_SVG_HELLO.light }));`], dir);
-  const svg = (() => { try { return JSON.parse(node.out.trim().split('\n').pop()); } catch { return {}; } })();
-  // 3.55 (request 076, G-OP12): 16 poses (+ looks-ahead, peeks-around-corner).
-  result.checks.push(['character: the file resolves through exports and equals the string, imported in plain Node (G-4)', node.code === 0 && svg.head === '<svg' && svg.poses === 16 && svg.same === true]);
   if (entry.name === CSP_ENTRY) {
     const csp = run('npx', ['ng', 'build', '--configuration=production,csp'], dir);
     writeFileSync(join(dir, 'build-csp.log'), csp.out);

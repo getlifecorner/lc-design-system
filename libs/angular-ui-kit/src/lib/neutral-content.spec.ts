@@ -23,7 +23,7 @@ const PATTERNS: Readonly<Record<string, RegExp>> = {
   N1b: /(?<!\bLife[- ])\bCockpit\b|\bF1 pages\b|\b(?:zur|LC) Factory\b/,
   N2: /Johanna|Apfelbaum|\bTom[ .]Ek\b|Lena (?:Brandt|Morgen)|\bMiller\b|M(?:ü|ue)ller|Kieselbacher|Morgentau|Wohngemeinschaft|Sarah Connor|\bsarah@|Sparkasse|Volksbank|Kreditbank|\bDKB\b|comdirect|Hanseatic Bank|Schwäbisch Hall|'ING'|\bING (?:Bank|·)|\bSAP\b|Netflix|\bREWE\b|Deutsche Bahn|Allianz|Stadtwerke/i,
   N3: /(?<!@)\blife[- ]?corner\b|\bEdu\b/i,
-  N3S: /<lc-(?:logo|character)\b|\b(?:Logo|Character)Component\b/, // stories only
+  N3S: /<lc-logo\b|\bLogoComponent\b/, // stories only
   N4: /\bIBAN|Kontoausz[uü]g|bank statement|statement import|waitlist|wartelist|haushalt|household/i,
   N4b: /\b(?:on|as on) Today\b|\(Today\)|\bToday's\b|\bSpec (?:Author|driven|erstellen)\b|\bthe website\b|\b[Aa]gent [Rr]uns?\b/,
   N4c: /Verwaltung › KI|\bfür dich und KI\b|\bhealth (?:lock|sharing|question)\b|\baccount transactions\b/,
@@ -45,10 +45,10 @@ const OLD_HOST = /design\.life-cockpit\.de/gi;
 const OLD_HOST_FILES = /CHANGELOG\.md$/;
 
 /** Files about the kit's own brand, where N3 and N3S are not checked. */
-const BRAND_FILES = /\/lib\/(?:logo|character|character-svg)\/|assets\/README\.md$|CHANGELOG\.md$/;
+const BRAND_FILES = /\/lib\/logo\/|assets\/README\.md$|CHANGELOG\.md$/;
 
 /** Outside stories an N3 hit passes on a line that names the kit's brand. */
-const N3_BRAND = /LifeCorner Design System|lc-logo|lc-character|character-svg|lifecorner-(?:logo|emblem)|LC_(?:LOGO|CHARACTER)_|lifecorner\.de/;
+const N3_BRAND = /LifeCorner Design System|lc-logo|lifecorner-(?:logo|emblem)|LC_LOGO_|lifecorner\.de/;
 
 /** A version that opens a phrase ("3.40: …", "(3.40)") without "since". */
 const BARE_VERSION = /(?:^|(?<=['"`*/(-])|(?<=['"`*/-] ))\s*([23]\.\d{1,2}(?:\.\d{1,2})?)(?= \(|: |\)|, |;)/;

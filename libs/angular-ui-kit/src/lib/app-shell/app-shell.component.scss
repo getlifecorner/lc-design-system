@@ -1,5 +1,5 @@
 /**
- * lc-app-shell (AS-10, LK-6): header, side navigation, page, horizon, footer
+ * lc-app-shell (AS-10, LK-6): header, side navigation, page, closing block, footer
  * and bottom bar on one CSS grid. The document scrolls; nothing here sets an
  * overflow or a fixed height.
  *
@@ -8,9 +8,9 @@
  * --lc-app-shell-rail-width (66 px, the column of a collapsed lc-sidenav),
  * --lc-app-shell-sheet-radius (the page's corners on the frame),
  * --lc-app-shell-bottom-clearance (space kept free for the bottom bar below
- * 1024 px), --lc-app-shell-bg / --lc-app-shell-bg-image (the sky:
- * --color-background and --app-background-image; read on .lc-app-shell with
- * no :host declaration, so they can be set on lc-app-shell or higher).
+ * 1024 px), --lc-app-shell-bg / --lc-app-shell-bg-image (the page's ground and
+ * a layer over it; read on .lc-app-shell with no :host declaration, so they
+ * can be set on lc-app-shell or higher).
  *
  * Empty slots take no space: `:empty` ignores Angular's comment anchors, and
  * `:has()` switches the grid when there is no side navigation.
@@ -33,18 +33,19 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
+  // The third row takes the free height, so the footer ends the window on a
+  // short page and `[shell-end]` fills what is left.
+  grid-template-rows: auto auto 1fr auto;
   grid-template-areas:
     'header'
     'body'
-    'end';
+    'end'
+    'footer';
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  // The sky: the page colour with the theme's backdrop (white fading to the
-  // horizon tint in light, the teal and violet glow in dark).
   background-color: var(--lc-app-shell-bg, var(--color-background));
-  background-image: var(--lc-app-shell-bg-image, var(--app-background-image, none));
+  background-image: var(--lc-app-shell-bg-image, none);
 }
 
 .lc-app-shell__header {
@@ -95,38 +96,21 @@
   display: none;
 }
 
-// The horizon fills the rest of the screen, full-bleed (no insets). Without
-// the horizon the footer ends the page in the same area.
-.lc-app-shell__horizon {
+// The closing block (4.0) takes the free height, full-bleed (no insets).
+.lc-app-shell__end {
   grid-area: end;
+  display: grid;
   min-width: 0;
 }
 
 .lc-app-shell__footer {
-  grid-area: end;
-  align-self: end;
+  grid-area: footer;
   min-width: 0;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-// With the horizon (3.9, LK-12) the footer takes a last row of its own below
-// it, full width, in the land's last colour: the land reads as the horizon's
-// land plus the footer, with no seam (the land's gradient ends in land-3), and
-// the line never meets the footer however tall it wraps. An empty footer has
-// `display: none`, so its row is 0 px.
-.lc-app-shell--horizon {
-  grid-template-rows: auto auto 1fr auto;
-}
-
-.lc-app-shell--horizon .lc-app-shell__footer {
-  position: relative;
-  z-index: 1;
-  grid-row: 4;
-  grid-column: 1 / -1;
-  background-color: var(--color-land-3);
-}
-
+.lc-app-shell__end:empty,
 .lc-app-shell__footer:empty,
 .lc-app-shell__header:empty {
   display: none;
@@ -138,15 +122,19 @@
 }
 
 // Keep the bar's height free at the end of the page, so it never covers
-// content. With the horizon the bar rests on the land, which is taller; a bar
-// taller than at 100 % text grows the land by the difference (AS-31).
+// content. A closing block at the very end takes that height itself, so the
+// bar stands on it.
 @media (max-width: 1023.98px) {
-  .lc-app-shell:not(.lc-app-shell--horizon):has(> .lc-app-shell__bottom-nav:not(:empty)) {
+  .lc-app-shell:has(> .lc-app-shell__bottom-nav:not(:empty)) {
     padding-bottom: var(--_clearance);
   }
 
-  .lc-app-shell--horizon:has(> .lc-app-shell__bottom-nav:not(:empty)) > .lc-app-shell__horizon {
-    --_lc-horizon-land: calc(var(--lc-horizon-land, 112px) + max(0px, var(--_lc-app-shell-bar, 72px) - 72px));
+  .lc-app-shell:has(> .lc-app-shell__bottom-nav:not(:empty)):has(> .lc-app-shell__end:not(:empty) + .lc-app-shell__footer:empty) {
+    padding-bottom: 0;
+
+    > .lc-app-shell__end {
+      min-block-size: var(--_clearance);
+    }
   }
 }
 
@@ -168,7 +156,7 @@
     background-image:
       linear-gradient(var(--lc-frame-edge, transparent), var(--lc-frame-edge, transparent)),
       linear-gradient(var(--lc-frame, transparent), var(--lc-frame, transparent)),
-      var(--lc-app-shell-bg-image, var(--app-background-image, none));
+      var(--lc-app-shell-bg-image, none);
     background-position: calc(var(--_nav-width) - 1px) 0, 0 0, 0 0;
     background-size: 1px 100%, var(--_nav-width) 100%, auto;
     background-repeat: no-repeat, no-repeat, repeat;
@@ -183,7 +171,8 @@
     grid-template-areas:
       'header header'
       'nav body'
-      'end end';
+      'end end'
+      'footer footer';
   }
 
   // No side navigation: the page takes the full width.
@@ -192,7 +181,8 @@
     grid-template-areas:
       'header'
       'body'
-      'end';
+      'end'
+      'footer';
   }
 
   .lc-app-shell__nav {
@@ -225,13 +215,14 @@
   // navPlacement="full-height" (019, G1): the nav column runs from the top to
   // the bottom of the viewport, the header sits beside it. The DOM order is
   // unchanged (header → nav → body), only the grid moves. The nav spans every
-  // row, so the land and the footer run under it (z-index 2); the footer's
+  // row, so the closing block and the footer run under it (z-index 2); the footer's
   // content starts at the nav width. An empty nav keeps the one-column layout.
   .lc-app-shell--nav-full-height:not(:has(> .lc-app-shell__nav:empty)) {
     grid-template-areas:
       'nav header'
       'nav body'
-      'end end';
+      'end end'
+      'footer footer';
 
     // The left inset is inside the nav column.
     > .lc-app-shell__header {
@@ -296,7 +287,7 @@
 
 // Print (071, AC-20): content only. lc-header, lc-sidenav and lc-bottom-nav
 // hide themselves; the shell drops the screen height, the bottom bar's
-// clearance and the sky image. The hooks still win, so an app that sets them
+// clearance and the background image. The hooks still win, so an app that sets them
 // for print keeps its values. Nothing here applies on screen.
 @media print {
   .lc-app-shell {
@@ -325,7 +316,8 @@
     grid-template-areas:
       'header'
       'body'
-      'end';
+      'end'
+      'footer';
 
     > .lc-app-shell__nav {
       display: none;
@@ -340,13 +332,9 @@
     display: none;
   }
 
-  // horizonPlacement="top" (3.65): no band at any width, and no land under the footer.
-  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__horizon {
+  // The closing block is decoration.
+  .lc-app-shell__end {
     display: none;
-  }
-
-  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__footer {
-    background: none;
   }
 }
 
@@ -389,79 +377,5 @@
           var(--_lc-app-shell-bottom-bar, 0px) + 8px
       )
     );
-  }
-
-  // With the horizon the nav rests on the land: the land grows by the bar too.
-  .lc-app-shell--horizon:has(> .lc-app-shell__bottom-nav > [shell-bottom-bar]:not(:empty)) > .lc-app-shell__horizon {
-    --_lc-horizon-land: calc(
-      var(--lc-horizon-land, 112px) + max(0px, var(--_lc-app-shell-bar, 72px) - 72px) + var(--_lc-app-shell-bottom-bar, 0px) + 8px
-    );
-  }
-}
-
-// ── horizonPlacement="top" (3.65, request 090 AC-34…37) ──────────────────
-// From 1024 px the horizon is a band behind the head of the page: the body's
-// grid area, pinned to its top, `--lc-app-shell-horizon-height` high with the
-// line on its bottom edge. The horizon stands before the body in the DOM and
-// the body is positioned, so the page paints above the band by tree order; no
-// z-index and no isolation, which would put toasts and modals under other
-// content. Below 1024 px nothing here applies: the horizon keeps the `end`
-// area. Appended (its print rules are in the print block above); every rule
-// needs the new class.
-@media (min-width: 1024px) {
-  .lc-app-shell--horizon-top {
-    --_band-height: var(--lc-app-shell-horizon-height, 148px);
-    // The sun's ring ends 46 px outside the disc: it fits inside the band.
-    --_band-sun: min(var(--lc-horizon-sun-radius, 70px), calc(var(--_band-height) - 48px));
-    // What the sun takes at the end edge: its disc, 56 px outside and 56 px inside.
-    --lc-app-shell-horizon-clear: calc(2 * var(--_band-sun) + 112px);
-  }
-
-  // With a figure (the horizon holds nothing else): the disc, 56 px outside, a
-  // gap of 24 px and 96 px of figure.
-  .lc-app-shell--horizon-top:has(> .lc-app-shell__horizon:not(:empty)) {
-    --lc-app-shell-horizon-clear: calc(2 * var(--_band-sun) + 80px + 96px);
-  }
-
-  .lc-app-shell--horizon.lc-app-shell--horizon-top {
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__horizon {
-    --_lc-horizon-land: 1px;
-    --_lc-horizon-r: var(--_band-sun);
-    --_lc-horizon-x: calc(100% - var(--_band-sun) - 56px);
-    --_lc-horizon-fig: 96px;
-    --_lc-horizon-fig-gap: 24px;
-
-    grid-area: body;
-    align-self: start;
-    min-height: 0;
-    block-size: var(--_band-height);
-  }
-
-  .lc-app-shell--horizon-top > .lc-app-shell__body {
-    position: relative;
-  }
-
-  // No land to stand on: the footer ends the page as it does without a horizon.
-  .lc-app-shell--horizon.lc-app-shell--horizon-top > .lc-app-shell__footer {
-    position: static;
-    z-index: auto;
-    grid-area: end;
-    grid-column: 1 / -1;
-    background: none;
-  }
-}
-
-@media (min-width: 1280px) {
-  .lc-app-shell--horizon-top {
-    --_band-sun: min(var(--lc-horizon-sun-radius, 90px), calc(var(--_band-height) - 48px));
-  }
-}
-
-@media (min-width: 1440px) {
-  .lc-app-shell--horizon-top {
-    --_band-sun: min(var(--lc-horizon-sun-radius, 96px), calc(var(--_band-height) - 48px));
   }
 }

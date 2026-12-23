@@ -384,16 +384,17 @@ describe('NextStepCardComponent', () => {
       );
     });
 
-    it('draws the soft card without rail, border or shadow, on the Weite tokens', () => {
+    it('draws the soft card without rail, border or shadow, on the roles of the kit (4.0)', () => {
       const soft = css.slice(css.indexOf('.lc-next-step-card--soft {'));
       expect(soft).toMatch(/border:\s*0/);
       expect(soft).toMatch(/box-shadow:\s*none/);
       expect(soft).toMatch(/border-radius:\s*1\.5rem/);
-      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--color-next-step-soft-neutral/);
-      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--color-next-step-soft-primary/);
-      expect(css).toMatch(/--lc-nsc-bubble:\s*var\(--color-bubble,/);
-      expect(css).toMatch(/--lc-nsc-ring:\s*var\(--color-bubble-ring,/);
-      expect(css).toMatch(/--lc-nsc-ink:\s*var\(--color-bubble-icon,/);
+      // The tokens of its own (soft fills, bubble) left the kit with the horizon.
+      expect(css).not.toMatch(/--color-(?:next-step-soft|bubble)/);
+      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--color-surface-sunken\)/);
+      expect(css).toMatch(/--lc-nsc-bubble:\s*var\(--color-surface\)/);
+      expect(css).toMatch(/--lc-nsc-ring:\s*var\(--color-border\)/);
+      expect(css).toMatch(/--lc-nsc-ink:\s*var\(--color-link\)/);
     });
 
     it('uses radius 28 and the desktop geometry only for wide soft cards on desktop viewports', () => {

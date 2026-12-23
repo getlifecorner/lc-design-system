@@ -7,14 +7,14 @@ import { AppShellComponent } from './app-shell.component';
 /**
  * lc-app-shell keeps the bottom bar's real height free (3.10.1, AS-31): in the
  * browser it writes the bar's content height to `--_lc-app-shell-bar`, which
- * the clearance and the horizon's land read. jsdom has no layout, so a
+ * the clearance reads. jsdom has no layout, so a
  * ResizeObserver stub plays the browser here.
  */
 @Component({
   imports: [AppShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-shell [horizon]="horizon()">
+    <lc-app-shell>
       <p class="t-content">Inhalt</p>
       @if (bar()) {
         <div shell-bottom-nav class="t-host"><nav class="lc-bottom-nav t-bar" aria-label="Leiste">Bar</nav></div>
@@ -23,7 +23,6 @@ import { AppShellComponent } from './app-shell.component';
   `,
 })
 class BarHostComponent {
-  readonly horizon = signal(false);
   readonly bar = signal(true);
 }
 
@@ -148,9 +147,9 @@ describe('AppShellComponent — the bar’s real height (AS-31)', () => {
       expect(scss).toMatch(/--_clearance: var\(\s*--lc-app-shell-bottom-clearance,/);
     });
 
-    it('grows the horizon’s land by what the bar is taller than 72 px, below 1024 px', () => {
+    it('lets the bar stand on a closing block at the very end: the block takes the height instead of the shell (4.0)', () => {
       expect(scss).toMatch(
-        /@media \(max-width: 1023\.98px\) \{[^]*\.lc-app-shell--horizon:has\(> \.lc-app-shell__bottom-nav:not\(:empty\)\) > \.lc-app-shell__horizon \{\s*--_lc-horizon-land: calc\(var\(--lc-horizon-land, 112px\) \+ max\(0px, var\(--_lc-app-shell-bar, 72px\) - 72px\)\);/,
+        /@media \(max-width: 1023\.98px\) \{[^]*:has\(> \.lc-app-shell__end:not\(:empty\) \+ \.lc-app-shell__footer:empty\) \{\s*padding-bottom: 0;\s*> \.lc-app-shell__end \{\s*min-block-size: var\(--_clearance\);/,
       );
     });
   });

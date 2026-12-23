@@ -21,9 +21,6 @@
 // 4. Utilities
 @use './utilities';
 
-// 5. Page blocks: the horizon (.lc-horizon, the "Weite" page ending)
-@use './horizon';
-
 // 6. CDK overlay positioning + backdrop reset (provides .cdk-overlay-container,
 //    .cdk-overlay-pane, .cdk-overlay-backdrop with proper fade transitions, and
 //    the critical .cdk-overlay-transparent-backdrop { opacity: 0 } rule that

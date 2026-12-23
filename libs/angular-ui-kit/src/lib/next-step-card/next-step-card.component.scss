@@ -246,14 +246,14 @@
   @include stretched-actions;
 }
 
-// ── Soft variant (LK-4, the "Weite" card) ──────────────────────────────────
+// ── Soft variant (LK-4) ──────────────────────────────────
 // Tinted fill per tone, no rail, border or shadow; a white bubble with a 1 px
-// ring. Fallbacks keep the card readable until the "Weite" tokens exist.
+// ring.
 .lc-next-step-card--soft {
-  --lc-nsc-bubble: var(--color-bubble, var(--color-surface));
-  --lc-nsc-ring: var(--color-bubble-ring, var(--color-border-strong));
-  --lc-nsc-ink: var(--color-bubble-icon, var(--color-link, var(--color-primary)));
-  --lc-nsc-fill: var(--color-next-step-soft-neutral, var(--color-surface-muted));
+  --lc-nsc-bubble: var(--color-surface);
+  --lc-nsc-ring: var(--color-border);
+  --lc-nsc-ink: var(--color-link);
+  --lc-nsc-fill: var(--color-surface-sunken);
 
   align-items: center;
   gap: 1.25rem;
@@ -264,19 +264,19 @@
   box-shadow: none;
 
   &.lc-next-step-card--primary {
-    --lc-nsc-fill: var(--color-next-step-soft-primary, var(--color-primary-subtle));
+    --lc-nsc-fill: var(--color-primary-subtle);
   }
 
   // Semantic tones: the tone's subtle fill, its ink in the bubble and a ring
   // mixed from the tone colour (warning: about #F1D3A7 on white).
   &.lc-next-step-card--success {
-    --lc-nsc-fill: var(--color-next-step-soft-success, var(--color-success-subtle));
+    --lc-nsc-fill: var(--color-success-subtle);
     --lc-nsc-ink: var(--color-on-success-subtle);
     --lc-nsc-ring: color-mix(in srgb, var(--color-success) 45%, var(--lc-nsc-bubble));
   }
 
   &.lc-next-step-card--warning {
-    --lc-nsc-fill: var(--color-next-step-soft-warning, var(--color-warning-subtle));
+    --lc-nsc-fill: var(--color-warning-subtle);
     --lc-nsc-ink: var(--color-on-warning-subtle);
     --lc-nsc-ring: color-mix(in srgb, var(--color-warning) 45%, var(--lc-nsc-bubble));
   }
