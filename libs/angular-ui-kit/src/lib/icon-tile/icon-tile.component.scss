@@ -1,0 +1,33 @@
+// lc-icon-tile (4.0). `--lc-area-*` are the project's area colours; inside the
+// frame and lc-summary-band the scopes there give the lighter ones.
+
+:host {
+  --lc-icon-size: 20px;
+
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 38px;
+  block-size: 38px;
+  // Seen only in forced colours, where the ground is gone.
+  border: 1px solid transparent;
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-area-0) border-box;
+  color: var(--lc-on-area);
+  vertical-align: middle;
+}
+
+:host(.lc-icon-tile--sm) {
+  --lc-icon-size: 16px;
+
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--lc-radius-badge);
+}
+
+@for $n from 1 through 6 {
+  :host([data-accent='#{$n}']) {
+    background-color: var(--lc-area-#{$n});
+  }
+}

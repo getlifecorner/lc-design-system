@@ -21,6 +21,7 @@ Stacked bar chart component for comparing category compositions.
 - Color-coded segments with legend mapping
 - Responsive SVG rendering
 - Since 3.36: \`variant="band"\`, one horizontal distribution bar edge to edge without axes, grid or paddings (see *Band*)
+- Since 4.0: \`variant="plain"\`, bars with their totals and without axes (see *Plain*), \`emphasized\` for one category, and a \`value\` per legend entry
 `,
       },
     },
@@ -28,10 +29,15 @@ Stacked bar chart component for comparing category compositions.
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: ['chart', 'band'],
+      options: ['chart', 'band', 'plain'],
       description:
-        'Since 3.36: `chart` (axes, grid, labels, paddings, as before) or `band`: one horizontal bar edge to edge, `height` px thick, scaled 0 … sum, parts split by a 2 px surface gap. One category only (else `chart`); `orientation` is ignored',
+        'Since 4.0: `plain`, bars with their totals, at most 46 px thick, without axes and grid. Since 3.36: `chart` (axes, grid, labels, paddings, as before) or `band`: one horizontal bar edge to edge, `height` px thick, scaled 0 … sum, parts split by a 2 px surface gap. One category only (else `chart`); `orientation` is ignored',
       table: { defaultValue: { summary: 'chart' } },
+    },
+    emphasized: {
+      control: 'number',
+      description: 'Since 4.0: index of the category whose label and total are bold, for example the current month',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     legendAlign: {
       control: 'inline-radio',
@@ -277,5 +283,56 @@ export const WideAxisLabelsDe: Story = {
         }
         ${wideCard("'Buchungen pro Tag'", "'Horizontal, Achse „4.000.000 Tokens“'", `<lc-stacked-bar-chart [categories]="booked" [legends]="bookedLegends" orientation="horizontal" [formatValue]="horizontal" ariaLabel="Buchungen pro Tag" />`)}
       </div>`,
+  }),
+};
+
+/** Since 4.0: six months in six area colours, the current month in bold. */
+export const PlainDe: Story = {
+  name: 'Plain (DE)',
+  args: {
+    variant: 'plain',
+    height: 232,
+    emphasized: 5,
+    legendAlign: 'start',
+    categories: [
+      { label: 'Jun', values: [980, 470, 222, 198, 110, 70] },
+      { label: 'Jul', values: [980, 522, 292, 206, 310, 100] },
+      { label: 'Aug', values: [980, 476, 274, 190, 250, 90] },
+      { label: 'Sep', values: [980, 498, 228, 234, 120, 80] },
+      { label: 'Okt', values: [980, 548, 260, 220, 202, 110] },
+      { label: 'Nov', values: [980, 512, 236, 214, 142, 100] },
+    ],
+    legends: ['Planung', 'Bau', 'Pflege', 'Lager', 'Beleuchtung', 'Übriges'].map((label, i) => ({ label, color: `var(--lc-area-${(i + 1) % 6})` })),
+    ariaLabel: 'Ausgaben je Monat in Euro: Juni 2.050, Juli 2.410, August 2.260, September 2.140, Oktober 2.320, November 2.184',
+  },
+  render: (args) => ({
+    // The formatter is a prop, not an arg: Storybook passes no functions through the args.
+    props: { ...args, formatValue: (value: number) => value.toLocaleString('de-DE') },
+    moduleMetadata: { imports: [StackedBarChartComponent, CardComponent] },
+    template: `
+      <lc-card lang="de" variant="outlined" title="Ausgaben je Monat" style="display: block; max-width: 560px">
+        <lc-stacked-bar-chart [variant]="variant" [height]="height" [emphasized]="emphasized" [legendAlign]="legendAlign"
+          [categories]="categories" [legends]="legends" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+      </lc-card>`,
+  }),
+};
+
+/** Since 4.0: a band whose legend carries the shares. */
+export const BandWithValuesDe: Story = {
+  name: 'Band With Values (DE)',
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: {
+      categories: [{ label: 'Kosten', values: [410, 308, 178, 104] }],
+      legends: [
+        { label: 'Personal', color: 'var(--lc-area-1)', value: '41,0 %' },
+        { label: 'Material', color: 'var(--lc-area-2)', value: '30,8 %' },
+        { label: 'Fuhrpark', color: 'var(--lc-area-3)', value: '17,8 %' },
+        { label: 'Geräte', color: 'var(--lc-area-4)', value: '10,4 %' },
+      ],
+    },
+    template: `
+      <lc-stacked-bar-chart lang="de" variant="band" [height]="20" legendAlign="start" [categories]="categories" [legends]="legends"
+        ariaLabel="Anteile an den Kosten: Personal 41,0 %, Material 30,8 %, Fuhrpark 17,8 %, Geräte 10,4 %" />`,
   }),
 };

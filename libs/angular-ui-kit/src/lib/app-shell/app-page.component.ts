@@ -19,7 +19,9 @@ const HEADER_VAR = '--_lc-app-shell-header';
 
 /**
  * Horizontal padding of `lc-app-page` (since 3.15).
- * - `default`: 24 · 32 · 48 · 56 · 72 · 96 px from 0 · 640 · 1024 · 1280 · 1440 · 1920 px.
+ * - `default`: the page padding of the density (since 4.0, `--lc-page-padding`:
+ *   22 px compact, 27 px roomy, 16 px on a phone). Without the kit's global
+ *   styles 24 · 32 · 48 · 56 · 72 · 96 px from 0 · 640 · 1024 · 1280 · 1440 · 1920 px.
  * - `header`: `lc-header`'s padding (16 px up to 768 px, 24 px above), so the
  *   content lines up with the header title and the user menu.
  */
@@ -27,7 +29,8 @@ export type AppPagePaddingX = 'default' | 'header';
 
 /**
  * Space above `lc-app-page`'s content (since 3.15).
- * - `default`: 24 · 32 · 48 · 56 · 72 · 112 px by width.
+ * - `default`: as the sides (since 4.0), on a phone 4 px more. Without the
+ *   kit's global styles 24 · 32 · 48 · 56 · 72 · 112 px by width.
  * - `none` 0, `sm` 8 px, `md` 16 px at every width.
  */
 export type AppPagePaddingTop = 'default' | 'none' | 'sm' | 'md';

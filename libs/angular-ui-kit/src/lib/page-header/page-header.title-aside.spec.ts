@@ -73,12 +73,19 @@ describe('lc-page-header title-aside and hooks (3.44)', () => {
       expect(rule('.lc-page-header__title-aside:empty')).toBe('display: none;');
     });
 
+    it('4.0: on a phone, actions that wrap start at the edge of the title; chips beside the title keep the 3.x alignment', () => {
+      const phone = css.slice(css.indexOf('@media (max-width: 767.98px)')).replace(/\s+/g, ' ');
+      const row = '.lc-page-header__title-row:not(:has(> .lc-page-header__title-aside:not(:empty)))';
+      expect(phone).toContain(`${row} > .lc-page-header__title { flex: 1 1 auto; }`);
+      expect(phone).toContain(`${row} > .lc-page-header__actions { margin-inline-start: 0; justify-content: flex-start; }`);
+    });
+
     it('AC-8/AC-10: the hooks are read, never declared', () => {
       expect(css).not.toMatch(/--lc-page-header-(overline-color|title-font-size|title-aside-below):/);
       // 3.65 (090 AC-42): 8 with the rule of `title-compact`; it was 7.
       expect(css.match(/var\(--lc-page-header-title-font-size, /g)).toHaveLength(8);
       expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(
-        'font-size: var(--lc-page-header-title-font-size, var(--font-size-2xl, 1.5rem));',
+        'font-size: var(--lc-page-header-title-font-size, var(--lc-title, var(--font-size-2xl, 1.5rem)));',
       );
     });
   });

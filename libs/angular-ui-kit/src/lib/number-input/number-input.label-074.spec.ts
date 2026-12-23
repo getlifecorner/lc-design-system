@@ -17,9 +17,10 @@ describe('lc-number-input label (3.53, request 074)', () => {
     return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim().replace(/\s+/g, ' ');
   };
 
-  it('the label: 14 px, 500, the primary ink', () => {
+  // 4.0: every field label has one size and one ink, from the profile's levels.
+  it('the label: the small text size, 500, the second ink', () => {
     expect(body('.number-input__label')).toBe(
-      'font-size: var(--typography-font-size-sm, 0.875rem); font-weight: var(--typography-font-weight-medium, 500); color: var(--color-text-primary);',
+      'font-size: var(--lc-text-small, var(--typography-font-size-sm, 0.875rem)); font-weight: var(--typography-font-weight-medium, 500); color: var(--lc-ink-2, var(--color-text-primary));',
     );
   });
 

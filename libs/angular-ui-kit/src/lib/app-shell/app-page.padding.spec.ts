@@ -62,7 +62,8 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
     const wide = header.match(/--lc-header-padding-x: (var\(--lc-density-padding-lg, var\(--spacing-6\)\));/)?.[1];
     const narrow = header.match(/@media \(max-width: 768px\) \{\s*\.lc-header \{\s*--lc-header-padding-x: (var\([^;]+\));/)?.[1] ?? '';
     expect(wide).toBe('var(--lc-density-padding-lg, var(--spacing-6))');
-    expect(narrow).toBe('var(--lc-density-padding-md, var(--spacing-4))');
+    // 4.0: on a phone the header lines up with the page below it, in both densities.
+    expect(narrow).toBe('var(--lc-page-padding, var(--lc-density-padding-md, var(--spacing-4)))');
     expect(css).toContain(`\n.lc-app-page.lc-app-page--pad-x-header {\n  --_pad-x: var(--lc-app-page-padding-x, ${wide});`);
     expect(css).toMatch(
       new RegExp(`@media \\(max-width: 768px\\) \\{\\s*\\.lc-app-page\\.lc-app-page--pad-x-header \\{\\s*--_pad-x: var\\(--lc-app-page-padding-x, ${narrow.replace(/[()]/g, '\\$&')}\\);`),

@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-density-padding-md, var(--spacing-4));
+  padding: var(--lc-density-padding-sm, var(--spacing-3)) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4)));
   transition: background-color 0.2s ease;
 
   &:focus-visible {
@@ -244,11 +244,12 @@ $lc-list-member-colors: (
   }
 }
 
-// Link rows (3.16, TD-4): an <a> that is the row, at least 44 px high, with
+// Link rows (3.16, TD-4): an <a> that is the row, at least as high as a control
+// (4.0: 36 px in a compact project, 44 px on touch and in a roomy one), with
 // the clickable row's hover and pressed fills. The inset focus ring is the
 // row rule above.
 .lc-list__item--link {
-  min-height: var(--size-min-touch-height, 2.75rem);
+  min-height: var(--lc-control-height, 2.75rem);
   color: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -385,7 +386,7 @@ $lc-list-member-colors: (
 // ── Size variants ───────────────────────────────
 .lc-list--sm {
   .lc-list__item {
-    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-density-padding-sm, var(--spacing-3));
+    padding: var(--lc-density-padding-xs, var(--spacing-2)) var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
     gap: var(--lc-density-gap-sm, var(--spacing-2));
   }
 
@@ -413,7 +414,7 @@ $lc-list-member-colors: (
 
 .lc-list--lg {
   .lc-list__item {
-    padding: var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-5);
+    padding: var(--lc-density-padding-md, var(--spacing-4)) var(--lc-list-row-padding-inline, var(--spacing-5));
     gap: var(--lc-density-gap-md, var(--spacing-4));
   }
 
@@ -442,7 +443,7 @@ $lc-list-member-colors: (
   overflow: visible;
 
   .lc-list__item {
-    padding: 0.75rem 1rem;
+    padding: 0.75rem var(--lc-list-row-padding-inline, 1rem);
     border-radius: var(--border-radius-md, 0.5rem);
     background: var(--color-surface-2);
     border: 1px solid var(--color-border);
@@ -539,19 +540,19 @@ $lc-list-member-colors: (
   align-items: flex-end;
   box-sizing: border-box;
   min-height: 36px;
-  padding: var(--spacing-3) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1);
+  padding: var(--spacing-3) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4))) var(--spacing-1);
 }
 
 .lc-list--sm .lc-list__heading-item {
-  padding-inline: var(--lc-density-padding-sm, var(--spacing-3));
+  padding-inline: var(--lc-list-row-padding-inline, var(--lc-density-padding-sm, var(--spacing-3)));
 }
 
 .lc-list--lg .lc-list__heading-item {
-  padding-inline: var(--spacing-5);
+  padding-inline: var(--lc-list-row-padding-inline, var(--spacing-5));
 }
 
 .lc-list--card .lc-list__heading-item {
-  padding-inline: 1rem;
+  padding-inline: var(--lc-list-row-padding-inline, 1rem);
 }
 
 .lc-list__heading {
@@ -592,7 +593,7 @@ $_list-row-padding: (
 @each $list, $padding in $_list-row-padding {
   @for $n from 1 through 4 {
     #{$list} :is(.lc-list__item, .lc-list__heading-item).lc-list__indent-#{$n} {
-      padding-inline-start: calc(#{$padding} + #{$n} * var(--_lc-list-indent-step));
+      padding-inline-start: calc(var(--lc-list-row-padding-inline, #{$padding}) + #{$n} * var(--_lc-list-indent-step));
     }
   }
 }

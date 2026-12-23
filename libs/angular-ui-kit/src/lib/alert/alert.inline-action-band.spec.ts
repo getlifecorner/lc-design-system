@@ -60,8 +60,9 @@ describe('AlertComponent 3.35: inline button actions below 30rem (054-n1)', () =
     expect(rules(band).filter((r) => /lc-button|\.btn\s*$|\.btn\s*>/.test(r.selector))).toEqual([]);
   });
 
-  it('lines the action up with the text when the icon shows (24 px icon + gap)', () => {
-    expect(body(INDENT)).toMatch(/^\s*padding-inline-start:\s*calc\(24px \+ var\(--spacing-3\)\);\s*$/);
+  // Changed in 4.0: the icon stands in a box of 36 px (24 px before).
+  it('lines the action up with the text when the icon shows (36 px box + gap)', () => {
+    expect(body(INDENT)).toMatch(/^\s*padding-inline-start:\s*calc\(36px \+ var\(--spacing-3\)\);\s*$/);
   });
 
   it('has exactly these four rules, and leaves stacked alerts and text links to their own rules', () => {

@@ -17,6 +17,21 @@ const meta: Meta<SelectComponent> = {
     opened: fn(),
   },
   argTypes: {
+    errors: {
+      control: false,
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `error` wins over it',
+      table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
+    },
+    touched: {
+      control: 'boolean',
+      description: 'Since 4.0: whether the user has already been in the field, set by the form. While `false`, `errors` and `invalid` stay silent',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    invalid: {
+      control: 'boolean',
+      description: 'Since 4.0: marks the field invalid without a message (error border, `aria-invalid="true"`), set by the form',
+      table: { defaultValue: { summary: 'false' } },
+    },
     selectionChange: { action: 'selectionChange', description: 'Emitted with the selected value(s) when selection changes' },
     opened: { action: 'opened', description: 'Emitted when the dropdown is opened' },
     variant: {

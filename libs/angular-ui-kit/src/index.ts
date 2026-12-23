@@ -420,6 +420,12 @@ export * from '@lifecorner/angular-ui-kit/target-bar';
 // Term Band and Term Scale Components (a term on a time scale, since 3.65)
 export * from '@lifecorner/angular-ui-kit/term-band';
 
+// Summary Band Component (the most important number of a page on one area in the brand colour, since 4.0)
+export * from '@lifecorner/angular-ui-kit/summary-band';
+
+// Icon Tile Component (an icon on a square in an area colour, since 4.0)
+export * from '@lifecorner/angular-ui-kit/icon-tile';
+
 // ============================================================================
 // Styles
 // ============================================================================

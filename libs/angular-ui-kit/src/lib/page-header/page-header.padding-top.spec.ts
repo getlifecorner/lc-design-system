@@ -54,8 +54,9 @@ describe('PageHeaderComponent — paddingTop (020)', () => {
     expect(css).not.toMatch(/--pad-top-[a-z]+ \{[^}]*padding-bottom/);
   });
 
+  // 4.0: under a hook that lc-app-page sets to 0, so the header starts at the page's edge.
   it('AC-6: keeps the density block padding of 3.14', () => {
-    expect(css).toMatch(/(^|\n)\.lc-page-header \{[^}]*padding-block: var\(--lc-density-padding-md, 1\.5rem\);/);
+    expect(css).toMatch(/(^|\n)\.lc-page-header \{[^}]*padding-block: var\(--lc-page-header-padding-block, var\(--lc-density-padding-md, 1\.5rem\)\);/);
     expect(css).toMatch(/\n\.lc-page-header--size-comfortable \{[^}]*--lc-density-padding-md: 2\.5rem;/);
   });
 });

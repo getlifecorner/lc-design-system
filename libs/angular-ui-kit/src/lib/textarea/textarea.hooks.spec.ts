@@ -27,15 +27,16 @@ describe('lc-textarea hooks and --line-height-base (3.48)', () => {
 
   it('each size reads the padding and min-height hooks over its own values', () => {
     const css = compile(resolve(__dirname, 'textarea.component.scss')).css.replace(/\s+/g, ' ');
-    const sizes: [string, string, string][] = [
-      ['xs', 'var(--spacing-2) var(--spacing-3)', '4rem'],
-      ['sm', 'var(--spacing-2-5) var(--spacing-3-5)', '5rem'],
-      ['md', 'var(--spacing-3) var(--spacing-4)', '6rem'],
-      ['lg', 'var(--spacing-3-5) var(--spacing-5)', '7rem'],
+    const sizes: [string, string, string, string][] = [
+      ['xs', 'var(--spacing-2) var(--spacing-3)', '4rem', 'var(--font-size-xs)'],
+      ['sm', 'var(--spacing-2-5) var(--spacing-3-5)', '5rem', 'var(--lc-field-text-small, var(--font-size-sm))'],
+      // 4.0: 8 px above the text, as far as in an input of the same density.
+      ['md', 'var(--spacing-2) var(--spacing-4)', '6rem', 'var(--lc-field-text, var(--font-size-base))'],
+      ['lg', 'var(--spacing-3-5) var(--spacing-5)', '7rem', 'var(--font-size-lg)'],
     ];
-    for (const [size, padding, minHeight] of sizes) {
+    for (const [size, padding, minHeight, text] of sizes) {
       expect(css).toContain(
-        `.lc-textarea--${size} { padding: var(--lc-textarea-padding, ${padding}); font-size: var(--font-size-${size === 'md' ? 'base' : size}); min-height: var(--lc-textarea-min-height, ${minHeight}); }`,
+        `.lc-textarea--${size} { padding: var(--lc-textarea-padding, ${padding}); font-size: ${text}; min-height: var(--lc-textarea-min-height, ${minHeight}); }`,
       );
     }
     expect(css).toContain('line-height: var(--line-height-base);');

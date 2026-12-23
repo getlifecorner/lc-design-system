@@ -77,8 +77,12 @@ describe('secondary entries (AS-15)', () => {
   // 3.59 (request 082 G, G-OP28) the public `disclosure` entry; 3.61 (request
   // 085, ST-2) the public `month-grid` entry; 3.65 (request 090) the public
   // `assignment`, `target-bar` and `term-band` entries.
-  it('has one entry per folder: 127 public and 7 internal', () => {
-    expect(publicEntries).toHaveLength(127);
+  // 4.0: the public `summary-band` and `icon-tile` entries and the internal
+  // `forms` entry.
+  it('has one entry per folder: 129 public and 8 internal', () => {
+    expect(publicEntries).toHaveLength(129);
+    expect(publicEntries).toContain('summary-band');
+    expect(publicEntries).toContain('icon-tile');
     expect(publicEntries).toContain('assignment');
     expect(publicEntries).toContain('target-bar');
     expect(publicEntries).toContain('term-band');
@@ -96,6 +100,7 @@ describe('secondary entries (AS-15)', () => {
     expect(entries.filter((e) => e.startsWith('internal/'))).toEqual([
       'internal/a11y',
       'internal/chart',
+      'internal/forms',
       'internal/icon-set',
       'internal/image',
       'internal/navigation',

@@ -158,8 +158,9 @@ describe('lc-number-input without steppers: styles (3.47, AC-N3)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
-  it('gives the value box the steppers’ height: md 2.5rem, no block padding', () => {
-    expect(rule('.number-input--no-steppers .number-input__input')).toMatch(/height: 2\.5rem;\n\s*padding-block: 0;/);
+  // 4.0: the md height is the control height of the density (2.5rem without the global styles).
+  it('gives the value box the steppers’ height: the md control, no block padding', () => {
+    expect(rule('.number-input--no-steppers .number-input__input')).toMatch(/height: var\(--size-interactive-md-height, 2\.5rem\);\n\s*padding-block: 0;/);
   });
 
   it.each(['xs', 'sm', 'lg'])('%s: the size’s interactive height', (size) => {

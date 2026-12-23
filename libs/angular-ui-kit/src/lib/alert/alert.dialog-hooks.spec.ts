@@ -191,22 +191,16 @@ describe('AlertComponent role and colour hooks (3.43, request 063)', () => {
       expect([selector, found.length]).toEqual([selector, 1]);
       return found[0].body;
     };
-    const tints = {
-      success: ['rgba(142, 164, 117, 0.12)', 'rgba(142, 164, 117, 0.4)'],
-      error: ['rgba(157, 14, 14, 0.14)', 'rgba(157, 14, 14, 0.45)'],
-      warning: ['rgba(225, 160, 64, 0.14)', 'rgba(225, 160, 64, 0.42)'],
-      info: ['rgba(59, 101, 136, 0.16)', 'rgba(59, 101, 136, 0.42)'],
-    };
-
-    it('AC-18: each variant reads the hooks with the 3.42 values as fallbacks', () => {
-      for (const [variant, [bg, border]] of Object.entries(tints)) {
+    // Changed in 4.0: the alert is a card, and the variant colours the ground of
+    // the icon's box instead of the alert, its border and the icon.
+    it('AC-18: each variant reads the hooks, with the 4.0 card as fallbacks', () => {
+      for (const variant of ['success', 'error', 'warning', 'info']) {
         expect(body(`.lc-alert--${variant}`)).toBe(
-          `background-color: var(--lc-alert-bg, ${bg}); border-color: var(--lc-alert-border, ${border}); color: var(--lc-alert-fg, var(--color-text-primary));`,
+          'background-color: var(--lc-alert-bg, var(--color-surface)); border-color: var(--lc-alert-border, var(--color-border)); color: var(--lc-alert-fg, var(--color-text-primary));',
         );
-        expect(body(`.lc-alert--${variant} .lc-alert__icon`)).toBe(
-          `color: var(--lc-alert-icon, var(--lc-alert-fg, var(--color-on-${variant}-subtle)));`,
-        );
+        expect(body(`.lc-alert--${variant} .lc-alert__icon`)).toBe(`background-color: var(--lc-alert-icon, var(--color-${variant}));`);
       }
+      expect(body('.lc-alert__icon')).toMatch(/ color: var\(--lc-alert-on-icon, var\(--lc-on-tone\)\);$/);
     });
 
     it('AC-18: the kit never declares a public hook, so a value on an ancestor wins', () => {

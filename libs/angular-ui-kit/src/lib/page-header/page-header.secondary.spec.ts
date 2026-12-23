@@ -72,13 +72,14 @@ describe('lc-page-header size="secondary" (AS-25)', () => {
     expect(rule('.lc-page-header--size-secondary')).toBe(rule('.lc-page-header--size-compact'));
   });
 
+  // 4.0: the default title takes the density's size (`--lc-title`).
   it('AC-11: the default size and the 3.8 sizes render as before', () => {
     // A fresh header (no size set) keeps `default`.
     const plain = TestBed.createComponent(PageHeaderComponent);
     plain.componentRef.setInput('title', 'Reports');
     plain.detectChanges();
     expect((plain.nativeElement as HTMLElement).className).toBe('lc-page-header lc-page-header--size-default');
-    expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(titleSize('var(--font-size-2xl, 1.5rem)'));
+    expect(rule('.lc-page-header--size-default .lc-page-header__title')).toBe(titleSize('var(--lc-title, var(--font-size-2xl, 1.5rem))'));
     expect(rule('.lc-page-header--size-compact .lc-page-header__title')).toBe(titleSize('var(--font-size-lg, 1.125rem)'));
     expect(rule('.lc-page-header--size-compact')).toBe(
       ['--lc-density-gap-md: 0.5rem;', '--lc-density-gap-sm: 0.375rem;', '--lc-density-padding-md: 0.75rem;'].join('\n  '),

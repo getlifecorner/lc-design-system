@@ -164,7 +164,7 @@ describe('lc-sidenav rail, brand and cut labels (3.50)', () => {
 
     it('CSS: centred column, 8 / 6 / 0 padding, children at most 44 px, no box when empty', () => {
       expect(rule('.lc-sidenav__rail-top')).toBe(
-        'display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2, 0.5rem); flex-shrink: 0; padding: var(--spacing-2, 0.5rem) var(--spacing-1-5, 0.375rem) 0;',
+        'display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2, 0.5rem); flex-shrink: 0; padding: var(--lc-sidenav-top, var(--spacing-2, 0.5rem)) var(--spacing-1-5, 0.375rem) 0;',
       );
       expect(rule('.lc-sidenav__rail-top:empty')).toBe('display: none;');
       // projected children carry no _ngcontent: ::ng-deep (Angular drops it when it scopes the sheet)

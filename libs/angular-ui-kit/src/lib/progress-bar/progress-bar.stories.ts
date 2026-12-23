@@ -36,6 +36,12 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
       description: 'Colour of the fill. Since 3.53: `neutral` for a share that is neither good nor bad (`--color-neutral-graphic`)',
       table: { defaultValue: { summary: 'primary' } },
     },
+    accent: {
+      control: 'select',
+      options: [undefined, 0, 1, 2, 3, 4, 5, 6],
+      description: 'Since 4.0: an area colour instead of `color`, 1 to 6 as on navigation items and tabs, 0 is neutral. The track is a tint of the same colour',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
@@ -193,6 +199,21 @@ export const CircularSizes: Story = {
         <lc-progress-bar [value]="75" variant="circular" size="sm" [showLabel]="true"></lc-progress-bar>
         <lc-progress-bar [value]="75" variant="circular" size="md" [showLabel]="true"></lc-progress-bar>
         <lc-progress-bar [value]="75" variant="circular" size="lg" [showLabel]="true"></lc-progress-bar>
+      </div>`,
+  }),
+};
+
+/** Since 4.0: the shares of categories, each in its area colour. */
+export const AreaColoursDe: Story = {
+  name: 'Area Colours (DE)',
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { rows: [['Planung', 1, 98], ['Bau', 2, 85], ['Pflege', 3, 94], ['Lager', 4, 86], ['Beleuchtung', 5, 71], ['Kundschaft', 6, 40], ['Übriges', 0, 67]] },
+    template: `
+      <div lang="de" style="display: grid; gap: 16px; max-width: 400px">
+        @for (row of rows; track row[0]) {
+          <div style="display: grid; gap: 6px"><span>{{ row[0] }}, {{ row[2] }} % ausgegeben</span><lc-progress-bar [value]="row[2]" [accent]="row[1]" [ariaLabel]="row[0]" /></div>
+        }
       </div>`,
   }),
 };

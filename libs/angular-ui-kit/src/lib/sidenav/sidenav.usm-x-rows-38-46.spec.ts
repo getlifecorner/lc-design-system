@@ -616,7 +616,7 @@ describe('lc-sidenav 3.47 styles (AC-S1, S4, S5, S7, S8, S10, S11)', () => {
 
   it('AC-S1: the slot wrapper is a column on the nav gutter, no box when empty or on the rail', () => {
     const top = rule('.lc-sidenav__top');
-    for (const d of ['display: flex', 'flex-direction: column', 'gap: var(--spacing-2, 0.5rem)', 'padding: var(--lc-density-padding-md, 1rem) var(--lc-sidenav-nav-padding-x) 0']) {
+    for (const d of ['display: flex', 'flex-direction: column', 'gap: var(--spacing-2, 0.5rem)', 'padding: var(--lc-sidenav-top, var(--lc-density-padding-md, 1rem)) var(--lc-sidenav-nav-padding-x) 0']) {
       expect(top).toContain(d);
     }
     expect(rule('.lc-sidenav__top:empty')).toContain('display: none');

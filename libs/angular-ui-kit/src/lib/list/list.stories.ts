@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 import { ListComponent, type ListLinkClickEvent } from './list.component';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 import { AvatarComponent } from '../avatar/avatar.component';
+import { CardComponent } from '../card/card.component';
 import { MoneyComponent } from '../money/money.component';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
 
@@ -1012,6 +1013,38 @@ export const ReserveChevron: Story = {
             </ng-template>
           </lc-list>
         }
+      </div>`,
+  }),
+};
+
+/** Since 4.0: rows in line with the title of the card around them. */
+export const RowsInLineWithCard: Story = {
+  name: 'Rows In Line With Card',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `--lc-list-row-padding-inline` sets the room at both sides of every row (default: sm 12, md 16, lg 20 px). Left: `0px`, for rows that only show something. Right: `8px` with a `margin-inline` of `-8px` on the list, for link and button rows: the text stands in line with the title and the hover ground keeps 8 px around it.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      rows: [
+        { id: 'a', label: 'Teichpumpe', subtitle: 'Hofgarten Süd', metadata: '3 Stück' },
+        { id: 'b', label: 'Rollrasen', subtitle: 'Lager Halle 2', metadata: '120 m²' },
+      ],
+      links: [
+        { id: 'c', label: 'Angebot Hofgarten Süd', subtitle: 'gestern', href: '#angebot' },
+        { id: 'd', label: 'Pflanzliste Frühjahr', subtitle: 'am Montag', href: '#pflanzliste' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
+        <lc-card variant="outlined" title="Material"><lc-list [items]="rows" [showDividers]="true" style="--lc-list-row-padding-inline: 0px" /></lc-card>
+        <lc-card variant="outlined" title="Zuletzt geöffnet"><lc-list [items]="links" style="display: block; margin-inline: -8px; --lc-list-row-padding-inline: 8px" /></lc-card>
       </div>`,
   }),
 };

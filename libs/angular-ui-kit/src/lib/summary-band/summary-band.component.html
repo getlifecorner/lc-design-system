@@ -1,0 +1,34 @@
+<div class="lc-summary-band__box" [class.lc-summary-band__box--split]="layout() === 'split'">
+  <div class="lc-summary-band__main">
+    <div class="lc-summary-band__text">
+      <div [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel() ?? null">
+        @if (label()) {
+          <span class="lc-summary-band__label">{{ label() }}</span>&ngsp;
+        }
+        <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'">{{ value() }}</span>
+      </div>
+      @if (progress() !== undefined) {
+        <div class="lc-summary-band__progress" [attr.aria-hidden]="progressLabel() ? null : 'true'">
+          <lc-progress-bar [value]="progress()!" [ariaLabel]="progressLabel() ?? ''" />
+        </div>
+      }
+      @if (note()) {
+        <p class="lc-summary-band__note">{{ note() }}</p>
+      }
+    </div>
+    <div class="lc-summary-band__action"><ng-content select="[slot=action]" /></div>
+  </div>
+  <div class="lc-summary-band__side">
+    @if (figures().length) {
+      <dl class="lc-summary-band__figures" [attr.data-count]="figures().length">
+        @for (figure of figures(); track $index) {
+          <div class="lc-summary-band__figure">
+            <dt>{{ figure.label }}</dt>
+            <dd>{{ figure.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+    <ng-content />
+  </div>
+</div>

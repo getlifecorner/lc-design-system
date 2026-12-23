@@ -162,6 +162,25 @@ $progress-colors: (
 }
 
 // ---------------------------------------------------------------------------
+// Area colours (4.0): the fill is the area colour, the track its tint, so the
+// empty part belongs to the same category.
+// ---------------------------------------------------------------------------
+@for $n from 0 through 6 {
+  $tone: var(--lc-area-#{$n});
+  $track: light-dark(color-mix(in oklab, $tone 17%, var(--color-surface)), color-mix(in oklab, var(--lc-ink) 15%, var(--color-surface)));
+
+  .progress-bar--accent-#{$n} {
+    .progress-bar__fill { background-color: $tone; }
+    .progress-bar__track { background-color: $track; }
+  }
+
+  .progress-bar-circular--accent-#{$n} {
+    .progress-bar-circular__fill { stroke: $tone; }
+    .progress-bar-circular__track { stroke: $track; }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Reduced motion (3.17): an indeterminate bar that doesn't move still reads as
 // busy, not as a value. The linear fill spans the whole track in 45° stripes
 // (6 px on, 6 px off; the mask reads only alpha), the circle is a ring of 12

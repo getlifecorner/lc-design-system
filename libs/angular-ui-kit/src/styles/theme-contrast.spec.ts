@@ -758,19 +758,15 @@ describe('Component pairings of 3.20 (request 027)', () => {
   };
   const variants = ['success', 'error', 'warning', 'info'];
 
-  it('AC-14/AC-16: each alert icon reads its ink token, no raw colour; the fills stay on the tint', () => {
+  // Changed in 4.0: as in the toast, the tone is the ground of the icon's box.
+  // foundation.spec.ts rates --lc-on-tone on every tone.
+  it('since 4.0 each alert icon stands in a box of its tone, in one colour; no raw colour', () => {
+    expect(rule('alert', '.lc-alert__icon')).toMatch(/\scolor: var\(--lc-alert-on-icon, var\(--lc-on-tone\)\);/);
     for (const v of variants) {
-      // 3.43 (request 063): the alert icon reads the --lc-alert-icon / --lc-alert-fg hooks first, with the same ink at rest.
-      expect(rule('alert', `.lc-alert--${v} .lc-alert__icon`).trim()).toBe(
-        `color: var(--lc-alert-icon, var(--lc-alert-fg, var(--color-on-${v}-subtle)));`,
-      );
+      expect(rule('alert', `.lc-alert--${v} .lc-alert__icon`).trim()).toBe(`background-color: var(--lc-alert-icon, var(--color-${v}));`);
     }
-    // The base icon rule sets no colour; nothing else colours the icon.
-    expect(rule('alert', '.lc-alert__icon')).not.toMatch(/(^|[\s;])color:/);
-    const others = rulesOf(sheets.alert).filter((r) => r.selector.includes('.lc-alert__icon') && /(^|[\s;])color:/.test(r.body));
-    expect(others).toHaveLength(4);
     // AC-17: the UA forces the icon's currentColor in forced colours.
-    expect(sheets.alert).not.toMatch(/forced-color-adjust/);
+    expect(sheets.alert).not.toMatch(/forced-color-adjust|rgba?\(|#[0-9a-f]{3,8}\b/);
   });
 
   // Changed in 4.0: the tone is the ground of the icon's box, not a stripe and
@@ -785,7 +781,7 @@ describe('Component pairings of 3.20 (request 027)', () => {
   });
 
   /** Design 027 §5, per palette [light, dark]: the minimum over the variants and the lowest backgrounds. */
-  const expected = { toast: [5.07, 6.35], alert: [4.38, 4.97], before: [2.16, 1.71] };
+  const expected = { toast: [5.07, 6.35], before: [2.16, 1.71] };
 
   describe.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette', (_palette, tokens, i) => {
     const page = color(tokens, '--color-background');
@@ -803,23 +799,6 @@ describe('Component pairings of 3.20 (request 027)', () => {
       expect(stops).toHaveLength(2);
       const min = toastMin((v) => `--color-on-${v}-subtle`);
       expect(min).toBeCloseTo(expected.toast[i], 2);
-      expect(min).toBeGreaterThanOrEqual(3);
-    });
-
-    it('AC-13: the alert icon reaches 3:1 on its tint over every surface it may sit on', () => {
-      const bases = [...surfaces, '--color-background-low'].map((name) => on(name));
-      const min = Math.min(
-        ...variants.flatMap((v) => {
-          // 3.43 (request 063): the tint is the rest value of the --lc-alert-bg hook.
-          const tint = rule('alert', `.lc-alert--${v}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/);
-          expect(tint).not.toBeNull();
-          return bases.map((base) => {
-            const fill = over(parse((tint as RegExpMatchArray)[1]), base);
-            return ratio(over(color(tokens, `--color-on-${v}-subtle`), fill), fill);
-          });
-        }),
-      );
-      expect(min).toBeCloseTo(expected.alert[i], 2);
       expect(min).toBeGreaterThanOrEqual(3);
     });
 
@@ -2643,7 +2622,8 @@ describe('Component pairings of 3.53 (request 074)', () => {
     }
     expect(chatCss).toMatch(/\.lc-chat__counter \{[^}]*color: var\(--color-text-secondary\);/);
     expect(chatCss).toMatch(/\.lc-chat__counter--limit \{[^}]*color: var\(--color-text-warning\);/);
-    expect(numberCss).toMatch(/\.number-input__label \{[^}]*color: var\(--color-text-primary\);/);
+    // 4.0: field labels take the second ink; its contrast is in foundation.spec.ts.
+    expect(numberCss).toMatch(/\.number-input__label \{[^}]*color: var\(--lc-ink-2, var\(--color-text-primary\)\);/);
     expect(barCss).toMatch(/\.progress-bar--neutral \.progress-bar__fill \{\s*background-color: var\(--color-neutral-graphic\);/);
     expect(barCss).toMatch(/\.progress-bar__track \{[^}]*background-color: var\(--color-surface-hover\);/);
   });
@@ -2753,82 +2733,6 @@ describe('Component pairings of 3.59 (request 082 X-1)', () => {
     for (const [key, value] of Object.entries(got)) {
       expect([key, value >= 3]).toEqual([key, true]);
     }
-  });
-});
-
-// Request 086 (3.62, finance-intelligence fragen row 10, AC-10): `lc-alert
-// surface="solid"` lays the variant tint over the opaque
-// --color-floating-bar-surface. Text, link (rest and hover), icon, the × glyph
-// on its hover tint and the focus ring, computed on that composite in every
-// variant (design 086 §5).
-describe('lc-alert solid surface (request 086, AC-10)', () => {
-  const css = compile(resolve(__dirname, '../lib/alert/alert.component.scss')).css;
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
-  const rule = (selector: string) => {
-    const found = rules.filter((r) => r.selector === selector);
-    expect(found).toHaveLength(1);
-    return found[0].body;
-  };
-  const variants = ['info', 'success', 'warning', 'error'];
-  /** Design 086 §5 minima per palette [light, dark]. */
-  const expected = {
-    text: [13.66, 11.63],
-    link: [4.78, 7.93],
-    linkHover: [7.03, 9.31],
-    icon: [4.78, 5.61],
-    xHover: [9.59, 8.08],
-    ring: [3.36, 6.7],
-  };
-
-  it('the solid rule lays the rest tint over the floating-bar surface', () => {
-    for (const v of variants) {
-      const tint = rule(`.lc-alert--${v}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/);
-      expect(tint).not.toBeNull();
-      const t = (tint as RegExpMatchArray)[1];
-      expect(rule(`.lc-alert--solid.lc-alert--${v}`).replace(/\s+/g, ' ').trim()).toBe(
-        `background-color: var(--color-floating-bar-surface, var(--color-surface)); background-image: linear-gradient(var(--lc-alert-bg, ${t}), var(--lc-alert-bg, ${t}));`,
-      );
-    }
-  });
-
-  describe.each(palettes.map(([name, tokens], i) => [name, tokens, i] as const))('%s palette', (_palette, tokens, i) => {
-    const base = color(tokens, '--color-floating-bar-surface');
-    const fills = variants.map((v) => {
-      const tint = rule(`.lc-alert--${v}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/) as RegExpMatchArray;
-      const hover = rule(`.lc-alert--${v} .lc-alert__close:hover`).match(/background-color: (rgba\([^)]+\));/) as RegExpMatchArray;
-      const fill = over(parse(tint[1]), base);
-      return { v, fill, hover: over(parse(hover[1]), fill) };
-    });
-    const min = (ink: (v: string) => string, on: 'fill' | 'hover' = 'fill') =>
-      Math.min(...fills.map((f) => ratio(over(color(tokens, ink(f.v)), f[on]), f[on])));
-
-    it('the surface is opaque', () => {
-      expect(base[3]).toBe(1);
-    });
-
-    it('title and message ≥ 4.5:1, action link ≥ 4.5:1 at rest and on hover', () => {
-      const got = {
-        text: min(() => '--color-text-primary'),
-        link: min(() => '--color-link'),
-        linkHover: min(() => '--color-link-hover'),
-      };
-      for (const [key, value] of Object.entries(got)) {
-        expect([key, value]).toEqual([key, expect.closeTo(expected[key as keyof typeof expected][i], 2)]);
-        expect([key, value >= 4.5]).toEqual([key, true]);
-      }
-    });
-
-    it('icon, × glyph on its hover tint and the focus ring ≥ 3:1', () => {
-      const got = {
-        icon: min((v) => `--color-on-${v}-subtle`),
-        xHover: min(() => '--color-text-primary', 'hover'),
-        ring: min(() => '--color-primary-500'),
-      };
-      for (const [key, value] of Object.entries(got)) {
-        expect([key, value]).toEqual([key, expect.closeTo(expected[key as keyof typeof expected][i], 2)]);
-        expect([key, value >= 3]).toEqual([key, true]);
-      }
-    });
   });
 });
 

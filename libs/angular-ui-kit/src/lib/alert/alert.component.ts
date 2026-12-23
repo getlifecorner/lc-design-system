@@ -49,10 +49,10 @@ export type AlertActionsLayout = 'inline' | 'stacked';
 export type AlertRole = 'alert' | 'status' | 'alertdialog';
 
 /**
- * Fill of an `lc-alert` (since 3.62): `tint` lets the page show through the
- * variant's translucent tint; `solid` lays that tint over the opaque
- * `--color-floating-bar-surface`, with the floating bar's shadow, for an alert
- * that floats over scrolling content.
+ * Ground of an `lc-alert` (since 3.62): `tint` is the alert in the page, a card
+ * with a hairline (up to 3.65 a translucent tint, hence the name); `solid` is
+ * for an alert that floats over scrolling content: always opaque, with the
+ * floating bar's ground and shadow.
  */
 export type AlertSurface = 'tint' | 'solid';
 
@@ -90,6 +90,9 @@ let nextAlertId = 0;
  *   title, described by the message, focused when it shows, focus returned when
  *   it hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
  *   `--lc-alert-fg` and `--lc-alert-icon` (on the alert or any ancestor)
+ * - Since 4.0: a card whose variant colour is the ground of a 36 px box around
+ *   the icon; `--lc-alert-icon` colours that box and `--lc-alert-on-icon` the
+ *   icon on it
  * - Since 3.62: `surface="solid"` for an alert that floats over scrolling
  *   content (a bar above the bottom nav): opaque, with the floating bar's
  *   shadow (hook `--lc-alert-shadow`, read only with `solid`; `none` drops it)
@@ -239,13 +242,12 @@ export class AlertComponent {
   role = input<AlertRole | undefined>(undefined);
 
   /**
-   * Fill (since 3.62). `tint`: the variant's translucent tint, as before.
-   * `solid`: the same tint laid over the opaque `--color-floating-bar-surface`,
-   * with the floating bar's shadow (`--shadow-floating-bar`, hook
-   * `--lc-alert-shadow`), for an alert that floats over scrolling content, e.g.
-   * a bar above the bottom nav. Nothing of the page shows through; contrast
-   * stays AA in every variant and theme. `--lc-alert-bg` is laid over the
-   * surface too.
+   * Ground (since 3.62). `tint`: the alert in the page, a card with a hairline.
+   * `solid`: for an alert that floats over scrolling content, e.g. a bar above
+   * the bottom nav: the opaque `--color-floating-bar-surface` with the floating
+   * bar's shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`). A
+   * translucent `--lc-alert-bg` is laid over it, so nothing of the page shows
+   * through.
    * @default 'tint'
    */
   surface = input<AlertSurface>('tint');

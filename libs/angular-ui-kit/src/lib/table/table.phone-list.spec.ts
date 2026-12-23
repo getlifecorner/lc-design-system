@@ -103,7 +103,7 @@ describe('lc-table by its own width (4.0)', () => {
   it('a row link covers its row, and the controls of the row stay above it', () => {
     expect(el().querySelectorAll('tbody a.lc-table__row-link')).toHaveLength(2);
     expect(css).toMatch(/\.lc-table__row-link::after \{\s*content: "";\s*position: absolute;\s*inset: 0;/);
-    expect(css).toMatch(/tr:has\(\.lc-table__row-link\) \.lc-table__actions-cell \{\s*z-index: 1;/);
+    expect(css).toMatch(/tr:has\(\.lc-table__row-link\) \.lc-table__actions-cell,\s*[^{]*\.lc-table__chevron-btn \{\s*z-index: 1;/);
     expect(css).toMatch(/tr:has\(\.lc-table__row-link:focus-visible\) \{\s*outline: 2px solid/);
   });
 
@@ -112,6 +112,19 @@ describe('lc-table by its own width (4.0)', () => {
       const start = css.indexOf(`@container lc-table (width < ${width}px)`);
       expect(css.slice(start, start + 400)).toContain(`.lc-table__cell--hide-${size}`);
     }
+  });
+
+  it('framed: the last visible column keeps the padding of the card when later ones are hidden', () => {
+    const rules = css.split('\n').filter((line) => line.includes(':has(~') && line.includes('lc-table-host--framed'));
+    expect(rules).toHaveLength(3);
+    // The phone list pads its rows itself.
+    expect(rules.filter((line) => line.includes(':not(.lc-table--phone-list)'))).toHaveLength(1);
+    expect(css.match(/@container lc-table \(560px <= width < (900|760)px\)/g)).toHaveLength(2);
+  });
+
+  it('a tree disclosure takes 44 px on touch and stays above a row link', () => {
+    expect(css).toMatch(/\(pointer: coarse\) \{\s*\.lc-table \.lc-table__chevron-btn::before \{\s*inset: -12px;/);
+    expect(css).toMatch(/tr:has\(\.lc-table__row-link\) \.lc-table__chevron-btn \{\s*z-index: 1;/);
   });
 
   it('has no axe violations', async () => {

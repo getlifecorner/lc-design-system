@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   input,
+  model,
   output,
   computed,
   signal,
@@ -553,6 +554,41 @@ export class TableComponent {
    */
   pageSizeLabel = input('/ page');
 
+  // -- Load on scroll --
+  /**
+   * One list instead of pages (since 4.0): the table starts with `pageSize`
+   * rows and adds as many again whenever its end comes near the visible area.
+   * Below it stand how many rows are shown (`visibleRowsLabel`, announced
+   * politely) and a button for the next ones (`loadMoreLabel`), which moves the
+   * focus to the first new row. Wins over `paginate`. In tree mode it counts the
+   * root rows. The rows come from `data`; the table loads nothing from a server.
+   * @default false
+   */
+  readonly loadOnScroll = input<boolean>(false);
+
+  /**
+   * With `loadOnScroll` (since 4.0): how many rows are shown. Two-way: keep the
+   * number to bring a reader back to the same place after a detail page. Unset
+   * or below `pageSize`, the table shows `pageSize` rows. The table's own
+   * sorting and column filters start over; when the page sorts or filters
+   * `data` itself, it sets the number back.
+   * @default undefined
+   */
+  readonly visibleRows = model<number | undefined>(undefined);
+
+  /**
+   * With `loadOnScroll` (since 4.0): the text below the table, for example
+   * German ``(visible, total) => `${visible} von ${total} Tickets` ``.
+   * @default (visible, total) => `${visible} of ${total} rows`
+   */
+  readonly visibleRowsLabel = input<(visible: number, total: number) => string>((visible, total) => `${visible} of ${total} rows`);
+
+  /**
+   * With `loadOnScroll` (since 4.0): the button for the next rows.
+   * @default 'Load more'
+   */
+  readonly loadMoreLabel = input<string>('Load more');
+
   // -- Selection --
   /** Enable row selection checkboxes */
   selectable = input<boolean>(false);
@@ -596,10 +632,10 @@ export class TableComponent {
    * `lcTableCell` templates (their context has `footer: true`), `cellClass`,
    * `cellStyle` and `formatter` (`rowIndex` −1). It is never sorted, filtered,
    * searched, paged, selected or counted, stays last in every tree state, and
-   * its first cell is the row header (`<th scope="row">`). A 1 px rule above
-   * and a 3 px double rule below (`--color-field-border`) separate it; its
-   * cells are semibold with tabular figures. The table scrolls on small
-   * screens, and the footer with it.
+   * its first cell is the row header (`<th scope="row">`). A 2 px rule in the
+   * mark colour and the selected ground set it apart (4.0); its cells line up
+   * with the columns, semibold with tabular figures. The table scrolls on
+   * small screens, and the footer with it.
    * @default undefined
    */
   footerRow = input<Record<string, unknown> | undefined>(undefined);
@@ -748,6 +784,9 @@ export class TableComponent {
   /** Since 3.65: the wrapper's scroll padding, so a focused cell scrolls clear of the sticky columns. */
   protected readonly stickyScrollPadding = computed(() => (this.stickyOn() ? (this.stickyBox()?.width ?? null) : null));
 
+  /** Since 4.0: the end of the shown rows, while there are more (`loadOnScroll`). */
+  private readonly moreEnd = viewChild<ElementRef<HTMLElement>>('moreEnd');
+
   /** Since 4.0: the selection bar, and whether the focus was in it last. */
   private readonly selectionBarEl = viewChild<ElementRef<HTMLElement>>('selectionBarEl');
   private focusWasInBar = false;
@@ -800,6 +839,22 @@ export class TableComponent {
         observer.disconnect();
         wrapper.removeEventListener('focusin', reveal);
       });
+    });
+
+    // Since 4.0: `loadOnScroll`. A new observer after each step reports again when
+    // the end is still near, so a tall window fills up.
+    afterRenderEffect((onCleanup) => {
+      const end = this.moreEnd()?.nativeElement;
+      this.shownCount();
+      if (!end || typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) this.showMore();
+        },
+        { rootMargin: '0px 0px 600px 0px' }
+      );
+      observer.observe(end);
+      onCleanup(() => observer.disconnect());
     });
 
     // The edit input is inserted on double-click. `autofocus` is only honoured
@@ -897,6 +952,7 @@ export class TableComponent {
    */
   protected readonly displayData = computed(() => {
     const items = this.sortedData();
+    if (this.loadOnScroll()) return items.slice(0, this.shownCount());
     if (!this.paginate()) return items;
     const ps = this.internalPageSize();
     const start = this.currentPage() * ps;
@@ -1039,7 +1095,9 @@ export class TableComponent {
     const idKey = this.idKey() as string;
     const { childrenOf } = this.treeSorted();
     let roots = this.treeRoots();
-    if (this.paginate()) {
+    if (this.loadOnScroll()) {
+      roots = roots.slice(0, this.shownCount());
+    } else if (this.paginate()) {
       const ps = this.internalPageSize();
       const start = this.currentPage() * ps;
       roots = roots.slice(start, start + ps);
@@ -1085,6 +1143,23 @@ export class TableComponent {
    */
   protected readonly totalRows = computed(() =>
     this.treeMode() ? this.treeRoots().length : this.filteredData().length
+  );
+
+  /** Since 4.0: the rows shown with `loadOnScroll`. */
+  protected readonly shownCount = computed(() =>
+    Math.min(this.totalRows(), Math.max(this.pageSize(), this.visibleRows() ?? 0))
+  );
+
+  /** Since 4.0: `loadOnScroll` has rows that are not shown yet. */
+  protected readonly hasMore = computed(() => this.loadOnScroll() && this.shownCount() < this.totalRows());
+
+  /**
+   * Since 4.0: with `loadOnScroll` a flat table names its full length
+   * (`aria-rowcount`) and the place of each row, heads and footer included.
+   */
+  protected readonly headRows = computed(() => (this.filterable() ? 2 : 1));
+  protected readonly ariaRowCount = computed(() =>
+    this.loadOnScroll() && !this.treeMode() ? this.headRows() + this.totalRows() + (this.footerRow() ? 1 : 0) : null
   );
 
   /** Whether all visible rows are selected */
@@ -1168,6 +1243,7 @@ export class TableComponent {
     const direction = nextSortDirection(this.getSortState(columnKey));
 
     this.currentSort.set({ column: columnKey, direction });
+    if (this.loadOnScroll()) this.visibleRows.set(undefined);
     this.sort.emit({ column: columnKey, direction });
   }
 
@@ -1654,6 +1730,31 @@ export class TableComponent {
     this.currentPage.set(0);
   }
 
+  // -- Load on scroll --
+  /** Since 4.0: the next `pageSize` rows. */
+  private showMore(): void {
+    if (this.hasMore()) this.visibleRows.set(this.shownCount() + this.pageSize());
+  }
+
+  /**
+   * Since 4.0: the button. The new rows push it away (and the last step removes
+   * it), so the focus goes on at the first of them.
+   */
+  protected showMoreByButton(): void {
+    const first = this.displayRows().length;
+    this.showMore();
+    afterNextRender(
+      () => {
+        const row = this.wrapperEl()?.nativeElement.querySelectorAll<HTMLElement>('tbody > tr')[first];
+        if (!row) return;
+        const target = row.querySelector<HTMLElement>('.lc-table__row-link') ?? row;
+        if (target === row && !row.hasAttribute('tabindex')) row.tabIndex = -1;
+        target.focus();
+      },
+      { injector: this.injector }
+    );
+  }
+
   protected get paginationStart(): number {
     if (this.totalRows() === 0) return 0;
     return this.currentPage() * this.internalPageSize() + 1;
@@ -1740,6 +1841,7 @@ export class TableComponent {
     const filters = { ...this.columnFilters(), [columnKey]: value };
     this.columnFilters.set(filters);
     this.currentPage.set(0);
+    if (this.loadOnScroll()) this.visibleRows.set(undefined);
   }
 
   protected getFilterValue(columnKey: string): string {

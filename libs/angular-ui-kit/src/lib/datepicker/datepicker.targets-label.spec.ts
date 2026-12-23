@@ -322,10 +322,10 @@ describe('lc-datepicker 3.30 styles (request 047)', () => {
     expect(rule('.lc-datepicker-nav-button')).toMatch(/width: 2rem;\n\s*height: 2rem;/);
   });
 
-  it('AC-5: the label is 14/500 text-primary, 2 px above the wrapper gap, and hyphenates long compounds', () => {
+  it('AC-5: the label is the shared field label of 4.0 (small text, second ink), 2 px above the wrapper gap, and hyphenates long compounds', () => {
     const label = rule('.lc-datepicker__label');
     expect(label).toMatch(
-      /display: block;\n\s*margin-bottom: 0\.125rem;\n\s*font-size: var\(--font-size-sm\);\n\s*font-weight: var\(--font-weight-medium\);\n\s*line-height: var\(--line-height-normal\);\n\s*color: var\(--color-text-primary\);\n\s*overflow-wrap: break-word;\n\s*hyphens: auto;\n\s*hyphenate-limit-chars: 12 4 3;/,
+      /display: block;\n\s*margin-bottom: 0\.125rem;\n\s*font-size: var\(--lc-text-small, var\(--font-size-sm\)\);\n\s*font-weight: var\(--font-weight-medium\);\n\s*line-height: var\(--line-height-normal\);\n\s*color: var\(--lc-ink-2, var\(--color-text-primary\)\);\n\s*overflow-wrap: break-word;\n\s*hyphens: auto;\n\s*hyphenate-limit-chars: 12 4 3;/,
     );
   });
 

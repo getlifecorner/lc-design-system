@@ -85,14 +85,13 @@ describe('AlertComponent 3.62: solid surface (086)', () => {
     expect(rules.filter((r) => /box-shadow/.test(r.body)).map((r) => r.selector)).toEqual(['.lc-alert--solid']);
   });
 
-  it('AC-9/AC-11: solid lays the tint (or --lc-alert-bg) as an image over the opaque floating-bar surface', () => {
+  // Changed in 4.0: the variants have no tint of their own; the image carries
+  // only a consumer's --lc-alert-bg.
+  it('AC-9/AC-11: solid lays --lc-alert-bg as an image over the opaque floating-bar surface', () => {
     for (const variant of ['info', 'success', 'warning', 'error']) {
-      const tint = body(`.lc-alert--${variant}`).match(/background-color: var\(--lc-alert-bg, (rgba\([^)]+\))\);/);
-      expect(tint).not.toBeNull();
-      const t = (tint as RegExpMatchArray)[1];
       expect(body(`.lc-alert--solid.lc-alert--${variant}`)).toBe(
         'background-color: var(--color-floating-bar-surface, var(--color-surface)); ' +
-          `background-image: linear-gradient(var(--lc-alert-bg, ${t}), var(--lc-alert-bg, ${t}));`
+          'background-image: linear-gradient(var(--lc-alert-bg, transparent), var(--lc-alert-bg, transparent));',
       );
     }
   });

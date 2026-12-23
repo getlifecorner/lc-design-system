@@ -14,10 +14,10 @@
 .lc-datepicker__label {
   display: block;
   margin-bottom: 0.125rem;
-  font-size: var(--font-size-sm);
+  font-size: var(--lc-text-small, var(--font-size-sm));
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-normal);
-  color: var(--color-text-primary);
+  color: var(--lc-ink-2, var(--color-text-primary));
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
@@ -112,14 +112,14 @@
     height: var(--size-interactive-sm-height);
     padding: var(--size-interactive-sm-padding);
     padding-right: var(--spacing-12);
-    font-size: var(--size-interactive-sm-font-size);
+    font-size: var(--lc-field-text-small, var(--size-interactive-sm-font-size));
   }
 
   &.lc-datepicker--md {
     height: var(--size-interactive-md-height);
     padding: var(--size-interactive-md-padding);
     padding-right: var(--spacing-14);
-    font-size: var(--size-interactive-md-font-size);
+    font-size: var(--lc-field-text, var(--size-interactive-md-font-size));
   }
 
   &.lc-datepicker--lg {

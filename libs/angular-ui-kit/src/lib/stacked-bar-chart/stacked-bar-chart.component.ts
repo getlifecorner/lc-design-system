@@ -32,15 +32,18 @@ export interface StackedBarCategory {
 export interface StackedBarLegend {
   label: string;
   color?: string;
+  /** The value of the series, shown in bold after its name (since 4.0), for example „41 %“. */
+  value?: string;
 }
 
 export type StackedBarOrientation = 'vertical' | 'horizontal';
 
 /**
  * Form of `lc-stacked-bar-chart` (since 3.36): `chart` (axes, grid, labels and
- * paddings, as before) or `band` (one horizontal bar edge to edge).
+ * paddings, as before) or `band` (one horizontal bar edge to edge). Since 4.0
+ * `plain` (bars edge to edge with their totals, without axes and grid).
  */
-export type StackedBarVariant = 'chart' | 'band';
+export type StackedBarVariant = 'chart' | 'band' | 'plain';
 
 /** Where the legend sits (since 3.53): `center` (default) or `start`. */
 export type StackedBarChartLegendAlign = 'center' | 'start';
@@ -50,6 +53,9 @@ const roundPercent = (value: number): number => Math.round(value * 10000) / 1000
 
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
+
+/** The thickest bar of `variant="plain"`: a few categories on a wide card stay bars, not blocks. */
+const PLAIN_MAX_BAR_PX = 46;
 
 /** Segments shorter than this along the value axis get no inline value label. */
 const MIN_SEGMENT_LABEL_PX = 14;
@@ -77,6 +83,7 @@ const MIN_SEGMENT_LABEL_PX = 14;
  * - Responsive SVG rendering
  * - `variant="band"` (since 3.36): one horizontal distribution bar edge to
  *   edge, without axes, grid or paddings
+ * - `variant="plain"` (since 4.0): bars with their totals, without axes and grid
  *
  * @example
  * ```html
@@ -171,9 +178,23 @@ export class StackedBarChartComponent {
    * `orientation` is ignored; negative values draw nothing, and a sum of 0
    * draws no parts. Part widths are percentages, so the band is exact in
    * prerendered HTML.
+   * `plain` (since 4.0): the bars edge to edge, at most 46 px thick, each with
+   * its total, the parts split by the same gap as in `band`; no axes, no grid
+   * and no values in the parts (`showGrid` and `showValues` are ignored). For a
+   * card that compares a few months.
    * @default 'chart'
    */
   variant = input<StackedBarVariant>('chart');
+
+  /**
+   * Index of the category whose label and total stand out (since 4.0), for
+   * example the current month. Shown in bold; the accessible name doesn't
+   * mention it, so say it in the text beside the chart.
+   * @default undefined
+   */
+  readonly emphasized = input<number | undefined>(undefined);
+
+  protected readonly isPlain = computed(() => this.variant() === 'plain');
 
   /** `band` with exactly one category (since 3.36); otherwise the chart renders. */
   protected readonly isBand = computed(() => this.variant() === 'band' && (this.categories() ?? []).length === 1);
@@ -204,6 +225,13 @@ export class StackedBarChartComponent {
   private readonly PT = 10;
   private readonly PB = 30;
 
+  /** The paddings of the plot: `plain` has only the lines of its labels and totals. */
+  private readonly pads = computed(() => {
+    if (!this.isPlain()) return { l: this.PL, r: this.PR, t: this.PT, b: this.PB };
+    const labels = this.showLabels();
+    return this.isVertical() ? { l: 0, r: 0, t: 20, b: labels ? 22 : 0 } : { l: labels ? 72 : 0, r: 56, t: 0, b: 0 };
+  });
+
   protected readonly effectiveWidth = computed(
     () => this._containerWidth() || this.width() || DEFAULT_WIDTH
   );
@@ -214,7 +242,7 @@ export class StackedBarChartComponent {
 
   /** The formatted axis ticks (none without categories or with `showGrid` off). */
   private readonly tickLabels = computed(() => {
-    if (!this.showGrid() || !this.categories()?.length) return [];
+    if (!this.showGrid() || this.isPlain() || !this.categories()?.length) return [];
     const fmt = this.formatValue();
     return this.scale().ticks.map((tick) => fmt(tick));
   });
@@ -227,6 +255,7 @@ export class StackedBarChartComponent {
   private readonly bands = computed(() => {
     const labels = this.tickLabels();
     const px = this._tickFontPx();
+    if (this.isPlain()) return { left: this.pads().l, right: this.pads().r };
     if (this.isVertical()) return { left: tickBandStart(labels, this.PL, px), right: this.PR };
     return {
       left: tickBandEnd(labels[0], this.PL, px),
@@ -238,9 +267,9 @@ export class StackedBarChartComponent {
     const { left, right } = this.bands();
     return {
       x: left,
-      y: this.PT,
+      y: this.pads().t,
       w: this.effectiveWidth() - left - right,
-      h: this.height() - this.PT - this.PB,
+      h: this.height() - this.pads().t - this.pads().b,
     };
   });
 
@@ -266,6 +295,8 @@ export class StackedBarChartComponent {
     const ext = this.extents();
     const max = Math.max(0, ...ext.map((e) => e.pos));
     const min = Math.min(0, ...ext.map((e) => e.neg));
+    // Without ticks the highest bar fills the plot.
+    if (this.isPlain() && max > min) return { min, max, ticks: [] as number[] };
     return niceScale(min, max, 4);
   });
 
@@ -294,7 +325,7 @@ export class StackedBarChartComponent {
     const ext = this.extents();
 
     const slot = (isV ? p.w : p.h) / cats.length;
-    const thickness = slot * (1 - gap);
+    const thickness = this.isPlain() ? Math.min(slot * (1 - gap), PLAIN_MAX_BAR_PX) : slot * (1 - gap);
     const off = (slot - thickness) / 2;
 
     return cats.map((cat, ci) => {
@@ -331,14 +362,14 @@ export class StackedBarChartComponent {
       const total = ext[ci].total;
       const posEnd = this.valueToPos(ext[ci].pos);
       const labelPos = isV
-        ? { x: p.x + (ci + 0.5) * slot, y: h - this.PB + 16 }
+        ? { x: p.x + (ci + 0.5) * slot, y: h - this.pads().b + 16 }
         : { x: p.x - 6, y: p.y + (ci + 0.5) * slot };
       // Total sits past the positive end of the stack (or at the baseline for all-negative stacks).
       const totalPos = isV
         ? { x: along + thickness / 2, y: posEnd - 6, anchor: 'middle' }
         : { x: posEnd + 6, y: along + thickness / 2, anchor: 'start' };
 
-      return { label: cat.label, segments, labelPos, total, totalText: fmt(total), totalPos };
+      return { label: cat.label, segments, labelPos, total, totalText: fmt(total), totalPos, strong: ci === this.emphasized() };
     });
   });
 
@@ -347,6 +378,7 @@ export class StackedBarChartComponent {
     return legs.map((l, i) => ({
       label: l.label,
       color: l.color || chartColor(i),
+      value: l.value,
     }));
   });
 

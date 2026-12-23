@@ -68,7 +68,7 @@ describe('TextareaComponent footer alignment (3.59, request 082 N-3, obs. 9, N-4
     expect(flat).toContain('.lc-textarea-footer { display: flex; justify-content: space-between; align-items: flex-start;');
   });
 
-  describe('N-4: field → footer 4 px as lc-input, label → field 8 px unchanged', () => {
+  describe('N-4: field → footer 4 px as lc-input, label → field 6 px as in every field (4.0, it was 8 px)', () => {
     const wrapper = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-textarea-wrapper') as HTMLElement;
     const label = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-textarea-label') as HTMLElement;
 
@@ -80,15 +80,15 @@ describe('TextareaComponent footer alignment (3.59, request 082 N-3, obs. 9, N-4
     ])('with %s the footer starts --lc-density-gap-xs below the field; the wrapper has no gap', (_name, inputs) => {
       render({ label: 'Nachricht', ...inputs });
       expect(getComputedStyle(footer()).marginBlockStart).toBe('var(--lc-density-gap-xs, var(--spacing-1))');
-      expect(getComputedStyle(label()).marginBlockEnd).toBe('var(--lc-density-gap-sm, var(--spacing-2))');
+      expect(getComputedStyle(label()).marginBlockEnd).toBe('0.375rem');
       expect(getComputedStyle(wrapper()).gap).toBe('');
       // Field, footer: nothing else in the column takes a gap.
       expect([...wrapper().children].map((c) => c.className)).toEqual(['lc-textarea-label', 'lc-textarea-input-wrapper', 'lc-textarea-footer']);
     });
 
-    it('SCSS: the gaps are the density tokens of lc-input (footer) and of the label row before (label)', () => {
+    it('SCSS: the footer gap is the density token of lc-input, the label gap its 4 + 2 px', () => {
       expect(flat).toContain('.lc-textarea-wrapper { display: flex; flex-direction: column; width: 100%; }');
-      expect(flat).toContain('.lc-textarea-label { margin-block-end: var(--lc-density-gap-sm, var(--spacing-2));');
+      expect(flat).toContain('.lc-textarea-label { margin-block-end: 0.375rem;');
       expect(flat).toMatch(/\.lc-textarea-footer \{[^}]*margin-block-start: var\(--lc-density-gap-xs, var\(--spacing-1\)\);[^}]*\}/);
       // lc-input: the same 4 px from its wrapper gap.
       const input = compile(resolve(__dirname, '../input/input.component.scss')).css.replace(/\s+/g, ' ');

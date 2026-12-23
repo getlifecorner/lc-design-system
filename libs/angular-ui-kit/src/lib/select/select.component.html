@@ -17,7 +17,7 @@
     [attr.aria-labelledby]="triggerLabelledBy()"
     [attr.aria-required]="required() ? 'true' : null"
     [attr.aria-disabled]="isDisabled() ? 'true' : null"
-    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-invalid]="hasError() ? 'true' : null"
     [attr.aria-describedby]="describedBy()"
     [attr.tabindex]="isDisabled() ? -1 : 0"
     (click)="toggle()"
@@ -245,9 +245,9 @@
   </ng-template>
 
   <!-- Helper/Error Text -->
-  @if (error() && errorMessage()) {
+  @if (shownError()) {
     <div class="lc-select__error" [id]="selectId + '-error'" role="alert">
-      {{ errorMessage() }}
+      {{ shownError() }}
     </div>
   } @else if (helperText()) {
     <div class="lc-select__helper" [id]="selectId + '-helper'">

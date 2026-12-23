@@ -296,10 +296,11 @@ describe('lc-file-upload default rendering (3.25.2, request 040)', () => {
     expect(paths(svg)).toEqual(paths(new DOMParser().parseFromString(ICON_CLOUD_UPLOAD.svg, 'image/svg+xml').documentElement));
     svg.remove();
     const content = zoneEl.innerHTML.replace(/ _ng(content|host)-[a-z0-9-]+=""/g, '').replace(/<!--[\s\S]*?-->/g, '');
-    // The zone's children as rendered by 3.25.1 after its input (one-off comparison, build.md 040).
+    // The zone's children as rendered by 3.25.1 after its input (one-off comparison, build.md 040),
+    // but for the box of `lc-icon`: a span since 4.0, because a div inside a `<p>` breaks hydration.
     expect(content).toBe(
       '<div class="file-upload__content"><lc-icon name="cloud-arrow-up" class="file-upload__icon">' +
-        '<div class="icon-container icon-md icon-outline"></div></lc-icon>' +
+        '<span class="icon-container icon-md icon-outline"></span></lc-icon>' +
         '<p class="file-upload__hint">Drag &amp; drop files here, or click to browse</p></div>',
     );
   });

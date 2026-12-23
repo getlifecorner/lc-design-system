@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../../src/lib/internal/forms/index.ts"
+  }
+}

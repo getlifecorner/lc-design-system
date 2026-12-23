@@ -63,7 +63,8 @@
   &.lc-header--size-xl { min-height: 112px; --lc-header-row-height: 112px; }
 
   @media (max-width: 768px) {
-    --lc-header-padding-x: var(--lc-density-padding-md, var(--spacing-4));
+    // In line with the page below it (4.0).
+    --lc-header-padding-x: var(--lc-page-padding, var(--lc-density-padding-md, var(--spacing-4)));
   }
 }
 

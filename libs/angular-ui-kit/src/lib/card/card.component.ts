@@ -62,6 +62,10 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   equal weight in the `[card-footer]` slot the same width
  * - Collapsible (since 3.36): `collapsible` with `[(expanded)]` turns the head
  *   into one toggle that opens and closes the body and footer
+ * - Title size hook: `--lc-card-title-size` (default: the density's card title,
+ *   16 px compact and 17 px roomy)
+ * - Divider hook: `--lc-card-divider-color` (default since 4.0: none under the
+ *   head; `var(--color-border)` brings the line back)
  * - Subtitle size hook (since 3.53):
  *   `--lc-card-subtitle-size` (default `.8125rem`, 13 px);
  *   `var(--typography-font-size-xs)` sets the 12 px step of the type scale

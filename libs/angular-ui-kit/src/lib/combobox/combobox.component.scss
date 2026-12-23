@@ -9,9 +9,10 @@
 }
 
 .lc-combobox__label {
-  font-size: var(--font-size-sm, 0.875rem);
-  font-weight: 500;
-  color: var(--color-text-primary);
+  font-size: var(--lc-text-small, var(--font-size-sm));
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--lc-ink-2, var(--color-text-primary));
   margin-bottom: 0.125rem;
 }
 
@@ -92,8 +93,8 @@
 
 // Sizes
 .lc-combobox--xs .lc-combobox__input { font-size: var(--font-size-xs, 0.75rem); height: 1.5rem; }
-.lc-combobox--sm .lc-combobox__input { font-size: var(--font-size-sm, 0.875rem); height: 1.75rem; }
-.lc-combobox--md .lc-combobox__input { font-size: var(--font-size-base, 1rem); height: 2rem; }
+.lc-combobox--sm .lc-combobox__input { font-size: var(--lc-field-text-small, var(--font-size-sm, 0.875rem)); height: 1.75rem; }
+.lc-combobox--md .lc-combobox__input { font-size: var(--lc-field-text, var(--font-size-base, 1rem)); height: 2rem; }
 // 3.30 (request 047, regeln row 6): the lg input is a 44 px target. It grows
 // into the wrapper's 4 px padding, so its line stays 36 px and the frame 46.
 .lc-combobox--lg .lc-combobox__input { font-size: var(--font-size-lg, 1.125rem); height: 2.75rem; margin-block: -0.25rem; }

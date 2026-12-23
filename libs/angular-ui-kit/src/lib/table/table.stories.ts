@@ -178,6 +178,7 @@ The Table component displays structured data in rows and columns with advanced d
 - Since 3.65: \`TableColumn.sticky: 'start'\` keeps the first column (and the selection column) at the start edge while the table scrolls sideways (see *Sticky First Column De*)
 - Since 3.65: \`TableColumn.bar\` draws a bar beside a number on one scale for the column, with a common zero line for negative numbers (see *Bar Column States*), and an \`lcTableHead\` template puts content under a column's label, for example the time scale of an \`lc-term-band\` column (see *Variance Table*)
 - Since 4.0: a table that fits its place: \`TableColumn.hideBelow\` drops a column when the table itself gets narrow, \`TableColumn.phone\` turns the rows into a list below 560 px, and \`framed\` draws the table as a card (see *Worklist De*)
+- Since 4.0: \`loadOnScroll\`, one list that goes on instead of pages: the next \`pageSize\` rows come when the end is near, or with the button below (see *Load On Scroll De*)
 - Since 4.0: \`<a lcTableRowLink>\` makes a whole row the target of its link, and \`lcTableSelectionBar\` holds the actions for the selected rows (see *Worklist De*)
         `,
       },
@@ -210,6 +211,26 @@ The Table component displays structured data in rows and columns with advanced d
       control: 'text',
       description: "Pagination: the text after the number in each page-size option (`10 / page`); German '/ Seite' (since 3.19)",
       table: { defaultValue: { summary: "'/ page'" } },
+    },
+    loadOnScroll: {
+      control: 'boolean',
+      description: 'Since 4.0: one list instead of pages; starts with `pageSize` rows and adds as many when the end comes near. Wins over `paginate`',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    visibleRows: {
+      control: 'number',
+      description: 'Since 4.0: with `loadOnScroll`, how many rows are shown (two-way), so a page can bring the reader back to the same place',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    visibleRowsLabel: {
+      control: false,
+      description: 'Since 4.0: with `loadOnScroll`, the text below the table, a function of the shown and all rows',
+      table: { defaultValue: { summary: '(visible, total) => `${visible} of ${total} rows`' } },
+    },
+    loadMoreLabel: {
+      control: 'text',
+      description: 'Since 4.0: with `loadOnScroll`, the button for the next rows; it moves the focus to the first new one',
+      table: { defaultValue: { summary: "'Load more'" } },
     },
     selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
     framed: {
@@ -1307,7 +1328,7 @@ export const FooterRow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `footerRow` renders one row in `<tfoot>` below all data rows, with the table\'s columns, formatters and alignment (`align: \'end\'` amounts in tabular figures). Sort „Ist“ or „Plan“, or collapse a group: the sum stays last and unchanged. It is never sorted, filtered, paged, selected or counted. Its first cell is the row header (`<th scope="row">`), in tree mode a `rowheader` in a `row` of the treegrid, not in its keyboard model; its label lines up with the level-0 labels. A 1 px rule above and a 3 px double rule below in `--color-field-border` (4.39:1 light, 5.56:1 dark) separate it; its cells are semibold. Callbacks get `rowIndex` −1 and `lcTableCell` templates `footer: true`. On a phone the table scrolls, and the footer with it.',
+          'Since 3.36: `footerRow` renders one row in `<tfoot>` below all data rows, with the table\'s columns, formatters and alignment (`align: \'end\'` amounts in tabular figures). Sort „Ist“ or „Plan“, or collapse a group: the sum stays last and unchanged. It is never sorted, filtered, paged, selected or counted. Its first cell is the row header (`<th scope="row">`), in tree mode a `rowheader` in a `row` of the treegrid, not in its keyboard model; its label starts at the head\'s edge. Since 4.0 a 2 px rule in the mark colour and the selected ground set it apart; its cells are semibold. Callbacks get `rowIndex` −1 and `lcTableCell` templates `footer: true`. On a phone the table scrolls, and the footer with it.',
       },
     },
   },
@@ -2555,4 +2576,32 @@ export const WorklistInAColumnDe: Story = {
     },
   },
   render: () => ({ template: `<lc-table-worklist-demo maxWidth="420px" />` }),
+};
+
+const LONG_WORKLIST: WorklistRow[] = Array.from({ length: 128 }, (_, i) => ({ ...WORKLIST_ROWS[i % WORKLIST_ROWS.length], number: `#${2041 + i}` }));
+
+/** Since 4.0: a long list that goes on while the reader scrolls. */
+export const LoadOnScrollDe: Story = {
+  name: 'Load On Scroll De',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `loadOnScroll` shows the first `pageSize` rows and adds the next ones when the end of the list comes within 600 px of the visible area. The text below says how many of all rows are there and is announced politely; "Weitere laden" does the same by hand and moves the focus to the first new row. `aria-rowcount` names the full length from the start. Sorting starts over. Bind `[(visibleRows)]` to open the list at the same length after a detail page.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'number', label: 'Nummer', width: '96px', sortable: true, phone: 'meta' },
+        { key: 'subject', label: 'Anliegen', sortable: true, phone: 'title' },
+        { key: 'customer', label: 'Kunde', hideBelow: 'md', phone: 'meta' },
+        { key: 'status', label: 'Status', phone: 'detail' },
+      ] satisfies TableColumn[],
+      data: LONG_WORKLIST,
+      label: (visible: number, total: number) => `${visible} von ${total} Anfragen`,
+    },
+    template: `<div lang="de"><lc-table caption="Supportanfragen" idKey="number" headStyle="sentence" [columns]="columns" [data]="data" [framed]="true" [loadOnScroll]="true" [pageSize]="25" [visibleRowsLabel]="label" loadMoreLabel="Weitere laden" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
+  }),
 };

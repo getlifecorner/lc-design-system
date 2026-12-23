@@ -80,7 +80,8 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
       expect(more().querySelector('.lc-bottom-nav__sr-only')).toBeNull();
       expect(more().textContent?.trim()).toBe('Mehr');
       expect(shape(more())).toBe(
-        'span.lc-bottom-nav__pill[aria-hidden](lc-icon.lc-bottom-nav__icon(div.icon-container.icon-md.icon-outline())),' +
+        // 4.0: the icon's box is a span, so an icon may stand in a paragraph (a div ends the <p> in prerendered HTML).
+        'span.lc-bottom-nav__pill[aria-hidden](lc-icon.lc-bottom-nav__icon(span.icon-container.icon-md.icon-outline())),' +
           'span.lc-bottom-nav__label()',
       );
     });

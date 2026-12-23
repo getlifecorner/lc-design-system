@@ -9,10 +9,10 @@ import {
   viewChild,
   ElementRef,
   ChangeDetectionStrategy,
-  forwardRef,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Values of the native `autocapitalize` attribute. */
 export type InputAutocapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
@@ -36,7 +36,7 @@ let nextUniqueId = 0;
  * - Disabled and readonly states (read-only values can wrap: `readonlyWrap`)
  * - Input purpose and keyboard hints: `autocomplete`, `name`, `autocapitalize`,
  *   `spellcheck`, `enterkeyhint`
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`)
  *
  * @example
  * ```html
@@ -49,15 +49,9 @@ let nextUniqueId = 0;
   templateUrl: './input.component.html',
   styleUrl: './input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => InputComponent),
-      multi: true,
-    },
-  ],
 })
-export class InputComponent implements ControlValueAccessor {
+// `name` may be unset here (no attribute); Angular's type wants a string.
+export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   // Input Properties
   /**
    * Input label (displayed above input)
@@ -135,6 +129,29 @@ export class InputComponent implements ControlValueAccessor {
    * @default false
    */
   readonly invalid = input<boolean>(false);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Helper text to display below input
@@ -240,8 +257,8 @@ export class InputComponent implements ControlValueAccessor {
 
   /**
    * Current value (two-way bindable: `[value]` / `[(value)]`). Emits
-   * `valueChange` whenever it changes — once per user keystroke, on `clear()`
-   * and when a bound form control writes a value.
+   * `valueChange` whenever the user changes it (once per keystroke) and on
+   * `clear()`; a value written by a bound form does not emit (since 4.0).
    */
   readonly value = model<string>('');
 
@@ -286,12 +303,18 @@ export class InputComponent implements ControlValueAccessor {
   private onChange: (value: string) => void = () => { /* set by registerOnChange */ };
   private onTouched: () => void = () => { /* set by registerOnTouched */ };
 
+  /** The error the bound form reports, once the user has been in the field (since 4.0). */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
+
   /** The read-only value is shown as wrapping text. */
   protected readonly wrapsReadonlyValue = computed(() => this.readonly() && this.readonlyWrap());
 
   /** `aria-describedby`: only the texts that are rendered (the error replaces the helper text). */
   protected readonly describedBy = computed(() => {
-    if (this.error()) return `${this.inputId}-error`;
+    if (this.shownError()) return `${this.inputId}-error`;
     if (this.helperText()) return `${this.inputId}-helper`;
     return null;
   });
@@ -300,7 +323,7 @@ export class InputComponent implements ControlValueAccessor {
   protected readonly charCountAnnouncement = computed(() => {
     const max = this.maxLength();
     if (!this.showCharCount() || !max) return '';
-    const remaining = Math.max(0, max - this.value().length);
+    const remaining = Math.max(0, max - this.charCount);
     const threshold = this.charCountAnnounceThreshold() ?? Math.max(1, Math.ceil(max * 0.1));
     if (remaining > threshold) return '';
     return this.charCountRemainingLabel().replace('{remaining}', String(remaining));
@@ -317,25 +340,27 @@ export class InputComponent implements ControlValueAccessor {
    * Gets current character count
    */
   protected get charCount(): number {
-    return this.value().length;
+    // A form may hold `null` until the user types.
+    return (this.value() ?? '').length;
   }
 
   /**
    * Determines if error state should be shown
    */
   protected get hasError(): boolean {
-    return !!this.error() || this.invalid();
+    return !!this.error() || this.formError().shown;
   }
 
   /**
    * Programmatically focus the input (the visible value while `readonlyWrap` applies)
+   * @param options Passed to the native `focus()` (since 4.0).
    */
-  public focus(): void {
+  public focus(options?: FocusOptions): void {
     if (this.wrapsReadonlyValue()) {
-      this.readonlyValueElement()?.nativeElement.focus();
+      this.readonlyValueElement()?.nativeElement.focus(options);
       return;
     }
-    this.inputElement()?.nativeElement.focus();
+    this.inputElement()?.nativeElement.focus(options);
   }
 
   /**
@@ -402,6 +427,7 @@ export class InputComponent implements ControlValueAccessor {
    */
   protected onBlur(): void {
     this.onTouched();
+    this.touch.emit();
     this.blurred.emit();
   }
 

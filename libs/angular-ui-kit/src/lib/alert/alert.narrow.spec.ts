@@ -155,12 +155,14 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
   });
 
   describe('default rendering unchanged (AC-7)', () => {
-    it('keeps the wide 3.13 rules for container, title and content', () => {
+    // Changed in 4.0: the title is centred on the icon box, so it has the text's
+    // line height and no margin of its own.
+    it('keeps the wide 3.13 rules for container and content', () => {
       expect(baseRule('.lc-alert__container')).toMatch(
         /\{\s*display:\s*flex;\s*align-items:\s*flex-start;\s*gap:\s*var\(--spacing-3\);\s*padding:\s*var\(--lc-density-padding-md, var\(--spacing-4\)\);\s*\}/,
       );
       expect(baseRule('.lc-alert__title')).toMatch(
-        /\{\s*font-weight:\s*var\(--font-weight-semibold\);\s*font-size:\s*var\(--font-size-sm\);\s*line-height:\s*var\(--line-height-tight\);\s*margin-bottom:\s*var\(--spacing-1\);\s*\}/,
+        /\{\s*font-weight:\s*var\(--font-weight-semibold\);\s*font-size:\s*var\(--font-size-sm\);\s*line-height:\s*var\(--line-height-normal\);\s*\}/,
       );
       expect(baseRule('.lc-alert__content')).toMatch(
         /\{\s*font-size:\s*var\(--font-size-sm\);\s*line-height:\s*var\(--line-height-normal\);\s*\}/,

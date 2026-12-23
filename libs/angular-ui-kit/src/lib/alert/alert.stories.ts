@@ -131,7 +131,7 @@ Use it to inform users about important state changes, errors, warnings, or confi
       control: 'inline-radio',
       options: ['tint', 'solid'],
       description:
-        'Since 3.62: `AlertSurface`. `tint` — the variant\'s translucent tint, the page shows through (as before). `solid` — the same tint laid over the opaque `--color-floating-bar-surface`, with the floating bar\'s shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`; `none` drops it), for an alert that floats over scrolling content, e.g. a bar above the bottom nav. `--lc-alert-bg` is laid over the surface too.',
+        'Since 3.62: `AlertSurface`. `tint`: the alert in the page, a card with a hairline. `solid`: for an alert that floats over scrolling content, e.g. a bar above the bottom nav: the opaque `--color-floating-bar-surface` with the floating bar\'s shadow (`--shadow-floating-bar`, hook `--lc-alert-shadow`; `none` drops it). A translucent `--lc-alert-bg` is laid over it.',
       table: { defaultValue: { summary: 'tint' } },
     },
   },
@@ -594,7 +594,7 @@ export const CustomColorsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four variants lack. Unset, each is the variant value. „In Aufnahme“ is the consumer\'s violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses the new token `--color-accent-yellow` (light `#867200`, dark `#e8c547`) with its 16 % tint (`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`). The text stays `--color-text-primary`. In forced colours the 1 px border stays. No variant was added: the role and the icon come from the variant you pick.',
+          'Since 3.43: `--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four variants lack. Unset, each is the variant value. Since 4.0 `--lc-alert-icon` is the ground of the icon\'s box and `--lc-alert-on-icon` the icon on it. „In Aufnahme“ is the consumer\'s violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses the new token `--color-accent-yellow` (light `#867200`, dark `#e8c547`) with its 16 % tint (`color-mix(in srgb, var(--color-accent-yellow) 16%, transparent)`). The text stays `--color-text-primary`. In forced colours the 1 px border stays. No variant was added: the role and the icon come from the variant you pick.',
       },
     },
   },
@@ -684,7 +684,7 @@ const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
   </div>`;
 
 const FLOATING_DOCS =
-  'Since 3.62: an alert in a bar above the bottom nav floats over a page that scrolls under it. With `surface="solid"` (this story\'s default) the variant tint lies on the opaque `--color-floating-bar-surface` and the box has the floating bar\'s shadow, so nothing of the page shows through and the bar reads as one layer with the bottom nav. Switch `surface` to `tint` to see the page through it. The stack is the app\'s: `position: fixed`, 16 px from the sides and the bottom (plus the safe area), 8 px gap; from 1024 px at most 560 px, centred.';
+  'Since 3.62: an alert in a bar above the bottom nav floats over a page that scrolls under it. With `surface="solid"` (this story\'s default) it stands on the opaque `--color-floating-bar-surface` with the floating bar\'s shadow, so the bar reads as one layer with the bottom nav. `tint` is the same card without the shadow. The stack is the app\'s: `position: fixed`, 16 px from the sides and the bottom (plus the safe area), 8 px gap; from 1024 px at most 560 px, centred.';
 
 export const FloatingOverAScrollingPage: Story = {
   decorators: [moduleMetadata({ imports: [ButtonComponent, BottomNavComponent] })],
@@ -741,7 +741,7 @@ export const SolidSurface: Story = {
     docs: {
       description: {
         story:
-          'Since 3.62: `surface="solid"` on a black, a white and a striped page: each alert\'s pixels are the same on all three (the variant tint over `--color-floating-bar-surface`, light `#fff`, dark `#14222e`; shadow `--shadow-floating-bar`). The *Stripes, tint* panel shows the default for comparison. *Hooks*: a translucent `--lc-alert-bg` (the primary at 14 %, with `--lc-alert-border` and `--lc-alert-icon`) is laid over the opaque surface too; an opaque one (`--color-surface-sunken`) shows as set. Contrast on the composite, all variants and themes: text ≥ 11.63:1, link ≥ 4.78:1, icon ≥ 4.78:1, × on its hover tint ≥ 8.08:1, focus ring ≥ 3.36:1. In forced colours the box is Canvas with its system-colour border.',
+          'Since 3.62: `surface="solid"` on a black, a white and a striped page: each alert\'s pixels are the same on all three (`--color-floating-bar-surface`, shadow `--shadow-floating-bar`). The *Stripes, tint* panel shows the default without a shadow. *Hooks*: a translucent `--lc-alert-bg` (the primary at 14 %, with `--lc-alert-border` and `--lc-alert-icon`) is laid over the opaque surface too; an opaque one (`--color-surface-sunken`) shows as set. In forced colours the box is Canvas with its system-colour border.',
       },
     },
   },
@@ -753,10 +753,10 @@ export const SolidSurface: Story = {
         <figure><figcaption>White</figcaption><div class="story-solid-panel story-solid-panel--white">${SOLID_VARIANTS}</div></figure>
         <figure><figcaption>Stripes</figcaption><div class="story-solid-panel story-solid-panel--stripes">${SOLID_VARIANTS}</div></figure>
         <figure><figcaption>Stripes, tint</figcaption><div class="story-solid-panel story-solid-panel--stripes">
-          <lc-alert variant="info" surface="tint" title="Info" message="The page shows through." />
-          <lc-alert variant="success" surface="tint" title="Success" message="The page shows through." />
-          <lc-alert variant="warning" surface="tint" title="Warning" message="The page shows through." />
-          <lc-alert variant="error" surface="tint" title="Error" message="The page shows through." />
+          <lc-alert variant="info" surface="tint" title="Info" message="The alert in the page." />
+          <lc-alert variant="success" surface="tint" title="Success" message="The alert in the page." />
+          <lc-alert variant="warning" surface="tint" title="Warning" message="The alert in the page." />
+          <lc-alert variant="error" surface="tint" title="Error" message="The alert in the page." />
         </div></figure>
         <figure><figcaption>Hooks</figcaption><div class="story-solid-panel story-solid-panel--stripes">
           <lc-alert class="story-solid-hook-translucent" variant="info" [surface]="surface" title="Translucent --lc-alert-bg" message="Laid over the opaque surface." />

@@ -1,6 +1,6 @@
 <div [class]="containerClasses()">
   @if (label()) {
-    <label class="number-input__label" [for]="inputId">{{ label() }}</label>
+    <label class="number-input__label" [for]="inputId">{{ label() }}@if (required()) {<span class="number-input__required" aria-hidden="true">*</span>}</label>
   }
   <div class="number-input__control">
     @if (showSteppers()) {
@@ -26,6 +26,7 @@
       [attr.min]="min() ?? null"
       [attr.max]="max() ?? null"
       [attr.aria-label]="label() ? null : ariaLabel()"
+      [attr.aria-required]="required() ? true : null"
       [attr.aria-invalid]="isInvalid() ? true : null"
       [attr.aria-describedby]="describedBy()"
       (input)="onInput($event)"

@@ -1110,7 +1110,7 @@ export const DividerHookAndNoBody: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-card-divider-color` colours every card rule: the built-in head (default `--color-border`), a projected `[card-header]` and the `[card-footer]` (default `--color-divider`); each default stays as it was. Left: the hook set to `--color-border-strong` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
+          'Since 3.44: `--lc-card-divider-color` colours every card rule: the built-in head, a projected `[card-header]` and the `[card-footer]` (default `--color-divider`). Since 4.0 the built-in head has no rule by default; the hook draws one. Left: the hook set to `--color-border-strong` on a wrapper. Right: a titled card with neither body nor footer: the head draws no rule and no space below it (CSS `:has`, also in prerendered HTML).',
       },
     },
   },

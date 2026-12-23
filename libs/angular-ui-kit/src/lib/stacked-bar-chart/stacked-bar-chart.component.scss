@@ -105,3 +105,36 @@
     stroke: Canvas;
   }
 }
+
+// 4.0: `variant="plain"`. The stroke in the surface colour is the gap between
+// two parts; half of it lies on either side of an edge.
+.lc-stacked-bar-chart__svg--plain {
+  .lc-stacked-bar-chart__segment {
+    stroke: var(--lc-stacked-bar-chart-band-gap-color, var(--color-surface));
+    stroke-width: var(--lc-stacked-bar-chart-band-gap, 2px);
+    rx: 3px;
+  }
+
+  .lc-stacked-bar-chart__label,
+  .lc-stacked-bar-chart__total {
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-normal);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lc-stacked-bar-chart__svg .lc-stacked-bar-chart__text--strong {
+  fill: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.lc-stacked-bar-chart__legend-value {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .lc-stacked-bar-chart__svg--plain .lc-stacked-bar-chart__segment {
+    stroke: Canvas;
+  }
+}

@@ -68,6 +68,8 @@
 .lc-app-shell__body {
   grid-area: body;
   min-width: 0;
+  // The app's own text follows the density, like the text of the components.
+  font-size: var(--lc-text, inherit);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
@@ -257,6 +259,15 @@
       grid-column: 1 / -1;
       padding-left: var(--_nav-width);
     }
+  }
+
+  // Since 4.0: the first row of the nav (44 px, e.g. the brand in
+  // `[sidenav-top]`) and the row of the header share one centre line, so the
+  // room above it is half the difference: 56, 64 or 80 px less 44 px.
+  .lc-app-shell--nav-full-height {
+    &:has(> .lc-app-shell__header .lc-header--size-sm) { --lc-sidenav-top: 6px; }
+    &:has(> .lc-app-shell__header .lc-header--size-md) { --lc-sidenav-top: 10px; }
+    &:has(> .lc-app-shell__header .lc-header--size-lg) { --lc-sidenav-top: 18px; }
   }
 }
 

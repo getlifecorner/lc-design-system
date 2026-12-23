@@ -145,6 +145,13 @@ function formatDecimal(int: bigint, scale: number): string {
   return negative ? `-${text}` : text;
 }
 
+/** A bound given as a number or as decimal text; empty or unreadable text sets no bound. */
+function bound(value: number | string | undefined): number | undefined {
+  if (typeof value !== 'string') return value;
+  const n = value.trim() === '' ? NaN : Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 /** A number (a bound, a step) as decimal text without an exponent. */
 function numberToDecimal(n: number): Decimal | null {
   return Number.isFinite(n) ? parseDecimal(n.toFixed(Math.min(100, decimalsOf(n)))) : null;
@@ -207,11 +214,18 @@ function compareDecimal(a: Decimal, b: Decimal): number {
 export class NumberInputComponent implements ControlValueAccessor {
   private static nextId = 0;
 
-  /** Minimum value */
-  min = input<number | undefined>(undefined);
+  /**
+   * Minimum value, as a number or (since 4.0) as decimal text: a signal form
+   * passes the bound of a text field as text, see `valueType="string"`.
+   * @default undefined
+   */
+  min = input<number | undefined, number | string | undefined>(undefined, { transform: bound });
 
-  /** Maximum value */
-  max = input<number | undefined>(undefined);
+  /**
+   * Maximum value, as a number or (since 4.0) as decimal text, like `min`.
+   * @default undefined
+   */
+  max = input<number | undefined, number | string | undefined>(undefined, { transform: bound });
 
   /** Step increment */
   step = input<number>(1);
@@ -241,8 +255,22 @@ export class NumberInputComponent implements ControlValueAccessor {
    */
   invalid = input<boolean>(false);
 
-  /** `error` or `invalid` (since 3.42): the error border and `aria-invalid`. */
-  protected isInvalid = computed(() => !!this.error() || this.invalid());
+  /**
+   * Whether the user has been in the field (since 4.0). `invalid` shows only
+   * then, so a form that binds both, as `[formField]` does, opens without a red
+   * field. The default keeps `invalid` alone as it was.
+   * @default true
+   */
+  touched = input<boolean>(true);
+
+  /**
+   * A value is needed (since 4.0): `aria-required` and a `*` after the label.
+   * @default false
+   */
+  required = input<boolean>(false);
+
+  /** `error`, or `invalid` in a touched field (since 3.42): the error border and `aria-invalid`. */
+  protected isInvalid = computed(() => !!this.error() || (this.invalid() && this.touched()));
 
   /** Disabled state */
   disabled = input<boolean>(false);

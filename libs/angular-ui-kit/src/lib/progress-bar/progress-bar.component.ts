@@ -12,6 +12,8 @@ export type ProgressBarColor = 'primary' | 'secondary' | 'success' | 'warning' |
  * maps in apps keep compiling.
  */
 export type ProgressBarFillColor = ProgressBarColor | 'neutral';
+/** Area colour of a bar (since 4.0): 1 to 6 as on navigation items and tabs, 0 is neutral. */
+export type ProgressBarAccent = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ProgressBarVariant = 'linear' | 'circular';
 
@@ -68,6 +70,14 @@ export class ProgressBarComponent {
   color = input<ProgressBarFillColor>('primary');
 
   /**
+   * Area colour instead of `color` (since 4.0): 1 to 6 as on navigation items
+   * and tabs, 0 is neutral. The track is a tint of the same colour. For the
+   * share of a category that has this colour elsewhere on the page.
+   * @default undefined
+   */
+  accent = input<ProgressBarAccent | undefined>(undefined);
+
+  /**
    * Height/thickness of the bar.
    * @default 'md'
    */
@@ -111,10 +121,13 @@ export class ProgressBarComponent {
 
   protected clampedValue = computed(() => Math.max(0, Math.min(100, this.value())));
 
+  /** `color`, or `accent-N`, which has its own classes. */
+  protected readonly fill = computed(() => (this.accent() === undefined ? this.color() : `accent-${this.accent()}`));
+
   protected barClasses = computed(() => {
     return [
       'progress-bar',
-      `progress-bar--${this.color()}`,
+      `progress-bar--${this.fill()}`,
       `progress-bar--${this.size()}`,
       this.indeterminate() ? 'progress-bar--indeterminate' : '',
     ]

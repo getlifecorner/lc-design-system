@@ -979,7 +979,10 @@
   flex-direction: column;
   gap: var(--spacing-2, 0.5rem);
   flex-shrink: 0;
-  padding: var(--lc-density-padding-md, 1rem) var(--lc-sidenav-nav-padding-x) 0;
+  // Since 4.0 `--lc-sidenav-top` is the room above the slot; an app shell with
+  // `navPlacement="full-height"` sets it, so the first row (44 px) and the
+  // header's row share one centre line.
+  padding: var(--lc-sidenav-top, var(--lc-density-padding-md, 1rem)) var(--lc-sidenav-nav-padding-x) 0;
 
   &:empty {
     display: none;
@@ -1068,7 +1071,7 @@
   align-items: center;
   gap: var(--spacing-2, 0.5rem);
   flex-shrink: 0;
-  padding: var(--spacing-2, 0.5rem) var(--spacing-1-5, 0.375rem) 0;
+  padding: var(--lc-sidenav-top, var(--spacing-2, 0.5rem)) var(--spacing-1-5, 0.375rem) 0;
 
   &:empty {
     display: none;

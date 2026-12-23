@@ -67,8 +67,11 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  *
  * CSS hooks (since 3.44): `--lc-page-header-overline-color` (default
  * `--color-overline`), `--lc-page-header-title-font-size` (default: the size's
- * value, 24 px for `default`), `--lc-page-header-title-aside-below` (`0`|`1`,
- * default `0`).
+ * value; for `default` the density's page title, 23 px compact and 32 px roomy),
+ * `--lc-page-header-title-aside-below` (`0`|`1`, default `0`). Since 4.0:
+ * `--lc-page-header-padding-block` and `--lc-page-header-padding-inline`
+ * (default: the size's value; `0` inside `lc-app-page`, whose padding and gap
+ * already place the header).
  *
  * `focusTitle()` (since 3.60) moves focus to the title's heading
  * (`tabindex="-1"`, out of the Tab order) after an action replaced the page's

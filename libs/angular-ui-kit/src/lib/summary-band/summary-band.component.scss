@@ -1,0 +1,184 @@
+// lc-summary-band (4.0). The colours inside it come from the scope
+// `.lc-summary-band` in styles/_foundation.scss (dark in both themes); its own
+// ground from the `--lc-band-*` roles, computed from the brand colour.
+
+:host {
+  display: block;
+  min-width: 0;
+  container: lc-summary-band / inline-size;
+}
+
+.lc-summary-band__box {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lc-gap);
+  padding: calc(var(--lc-card-padding) * 1.2);
+  // Seen only in forced colours, where the ground is gone.
+  border: 1px solid transparent;
+  border-radius: var(--lc-radius-card);
+  background:
+    radial-gradient(42% 120% at 92% 4%, color-mix(in oklab, var(--lc-band-glow) 72%, transparent), transparent 72%) border-box,
+    linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2)) border-box;
+  color: var(--color-text-primary);
+
+  // The faint tiles behind the text
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--lc-band-tile) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lc-band-tile) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 72% 88% at 74% 18%, #000, transparent 74%);
+    mask-image: radial-gradient(ellipse 72% 88% at 74% 18%, #000, transparent 74%);
+    pointer-events: none;
+  }
+}
+
+.lc-summary-band__main {
+  display: grid;
+  gap: var(--lc-gap);
+  align-items: center;
+  min-width: 0;
+}
+
+.lc-summary-band__text {
+  min-width: 0;
+}
+
+.lc-summary-band__label,
+.lc-summary-band__note {
+  display: block;
+  margin: 0;
+  font-size: var(--lc-text-small);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+}
+
+.lc-summary-band__value {
+  display: block;
+  font-size: var(--lc-summary-band-value-size, 1.5rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.lc-summary-band__value--lg {
+  font-size: var(--lc-summary-band-value-size, 2.25rem);
+}
+
+.lc-summary-band__progress {
+  margin-block: 12px 8px;
+
+  // The bar's track, white on the band
+  --color-surface-hover: var(--lc-band-track);
+  --lc-progress-bar-height: 10px;
+}
+
+.lc-summary-band__action,
+.lc-summary-band__side {
+  &:empty {
+    display: none;
+  }
+}
+
+.lc-summary-band__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lc-summary-band__side {
+  display: grid;
+  gap: var(--lc-gap);
+  min-width: 0;
+}
+
+.lc-summary-band__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+
+  &[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lc-summary-band__figure {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-band-tile) border-box;
+
+  dt {
+    font-size: var(--lc-text-small);
+    line-height: var(--line-height-normal);
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container lc-summary-band (min-width: 640px) {
+  .lc-summary-band__value {
+    font-size: var(--lc-summary-band-value-size, 1.75rem);
+  }
+
+  .lc-summary-band__value--lg {
+    font-size: var(--lc-summary-band-value-size, 2.75rem);
+  }
+
+  .lc-summary-band__box:not(.lc-summary-band__box--split) {
+    .lc-summary-band__main {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .lc-summary-band__figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+      &[data-count='1'] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      &[data-count='2'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      &[data-count='3'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .lc-summary-band__box--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+
+    // Nothing beside the value: it takes the whole width.
+    &:has(> .lc-summary-band__side:empty) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-summary-band__box::before {
+    display: none;
+  }
+}

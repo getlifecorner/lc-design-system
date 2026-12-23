@@ -176,6 +176,16 @@ export const EXCLUDED: readonly { readonly id: string; readonly name: string; re
     reason: { en: "The kit's own brand figure; the sample company has its own figure.", de: 'Die eigene Markenfigur des Kits; die Beispielfirma hat eine eigene Figur.' },
   },
   {
+    id: 'components-icon-tile',
+    name: 'Icon Tile',
+    reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
+  },
+  {
+    id: 'data-display-summary-band',
+    name: 'Summary Band',
+    reason: { en: 'New in 4.0; the demo gets it when it moves to the 4.0 look.', de: 'Neu in 4.0; die Demo bekommt sie mit dem Umstieg auf das Aussehen von 4.0.' },
+  },
+  {
     id: 'navigation-sidenav-placeholder',
     name: 'Sidenav Placeholder',
     reason: { en: 'A stand-in while a lazy navigation loads; the demo prerenders its navigation.', de: 'Ein Platzhalter, solange eine nachgeladene Navigation lädt; die Demo rendert ihre Navigation vorab.' },

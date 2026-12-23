@@ -1090,6 +1090,49 @@
   }
 }
 
+// 4.0: a value at the end of its column keeps clear of text at the start of
+// the next one.
+.lc-table > * > tr > .lc-table__cell--end + :not(.lc-table__cell--end, .lc-table__actions-cell) {
+  padding-inline-start: 1.375rem;
+}
+
+// 4.0: the footer row closes the columns with a rule in the mark colour and
+// the selected ground. Its cells line up with the head and the rows above, and
+// in a tree the label starts at the head's edge (no empty disclosure slot).
+.lc-table > tfoot > tr {
+  border-top: 2px solid var(--color-primary-500);
+  border-bottom: 0;
+  background-color: var(--color-surface-selected);
+
+  > th,
+  > td {
+    height: calc(var(--lc-row-height, 2.625rem) + 0.25rem);
+    padding: 0.25rem var(--lc-cell-padding, 0.3125rem);
+  }
+
+  .lc-table__tree-chevron {
+    display: none;
+  }
+}
+
+// 4.0: the indent alone shows the level, without the guide line.
+.lc-table .lc-table__tree-indent::before {
+  content: none;
+}
+
+// 4.0: on touch the disclosure takes 44 px in both directions, so it reaches
+// 12 px over the start of the content. Links and buttons there stay above it.
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .lc-table .lc-table__chevron-btn::before {
+    inset: -12px;
+  }
+
+  .lc-table__tree-content ::ng-deep :is(a, button):not(.lc-table__row-link) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 // 4.0: `lcTableRowLink`, its target covers the row. The controls of the row
 // stay above it; the ring goes around the row.
 .lc-table ::ng-deep .lc-table__row-link {
@@ -1120,7 +1163,8 @@
   }
 
   .lc-table__select-cell,
-  .lc-table__actions-cell {
+  .lc-table__actions-cell,
+  .lc-table__chevron-btn {
     z-index: 1;
   }
 
@@ -1162,6 +1206,19 @@
     padding: 0.625rem var(--lc-card-padding, var(--spacing-4));
     border-top: 1px solid var(--color-divider);
   }
+}
+
+// 4.0: the foot of `loadOnScroll`. The observed end of the rows takes no room.
+.lc-table-pagination--more {
+  position: relative;
+  min-height: calc(var(--size-interactive-sm-height) + 1.25rem);
+}
+
+.lc-table-pagination__end {
+  position: absolute;
+  inset-block-start: 0;
+  width: 1px;
+  height: 1px;
 }
 
 // 4.0: the selection bar (`lcTableSelectionBar`): at the lower edge of the
@@ -1249,6 +1306,32 @@
 @container lc-table (width < 760px) {
   .lc-table .lc-table__cell--hide-md {
     display: none;
+  }
+}
+
+// `framed`: the last column that is still visible keeps the card's padding. The
+// phone list brings its own.
+:host(.lc-table-host--framed) .lc-table {
+  $lg: '.lc-table__cell--hide-lg';
+  $md: '#{$lg}, .lc-table__cell--hide-md';
+  $sm: '#{$md}, .lc-table__cell--hide-sm';
+
+  @container lc-table (560px <= width < 900px) {
+    tr > :not(#{$lg}):not(:has(~ :not(#{$lg}))) {
+      padding-inline-end: var(--lc-card-padding, var(--spacing-4));
+    }
+  }
+
+  @container lc-table (560px <= width < 760px) {
+    tr > :not(#{$md}):not(:has(~ :not(#{$md}))) {
+      padding-inline-end: var(--lc-card-padding, var(--spacing-4));
+    }
+  }
+
+  @container lc-table (width < 560px) {
+    &:not(.lc-table--phone-list) tr > :not(#{$sm}):not(:has(~ :not(#{$sm}))) {
+      padding-inline-end: var(--lc-card-padding, var(--spacing-4));
+    }
   }
 }
 

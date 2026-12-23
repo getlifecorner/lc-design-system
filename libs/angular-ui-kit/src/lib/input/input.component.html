@@ -47,7 +47,7 @@
       #inputRef
       [id]="inputId"
       [type]="type()"
-      [value]="value()"
+      [value]="value() ?? ''"
       [placeholder]="placeholder()"
       [disabled]="isDisabled"
       [readonly]="readonly()"
@@ -79,17 +79,17 @@
   </div>
 
   <!-- Helper Text / Error Message / Character Count -->
-  @if (error() || helperText() || (showCharCount() && maxLength())) {
+  @if (shownError() || helperText() || (showCharCount() && maxLength())) {
     <div class="input-footer">
       <!-- Error Message -->
-      @if (error()) {
+      @if (shownError()) {
         <p [id]="inputId + '-error'" class="input-error" [attr.role]="announceError() ? 'alert' : null">
-          {{ error() }}
+          {{ shownError() }}
         </p>
       }
 
       <!-- Helper Text -->
-      @if (helperText() && !error()) {
+      @if (helperText() && !shownError()) {
         <p [id]="inputId + '-helper'" class="input-helper">
           {{ helperText() }}
         </p>

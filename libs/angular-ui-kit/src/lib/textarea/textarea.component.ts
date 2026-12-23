@@ -6,15 +6,16 @@ import {
   PLATFORM_ID,
   afterRenderEffect,
   computed,
-  forwardRef,
   inject,
   input,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
+import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Counter for generated ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextUniqueId = 0;
@@ -29,7 +30,7 @@ let nextUniqueId = 0;
  * - Character count display with maxLength
  * - Validation error message and helper text
  * - Disabled and readonly states
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`)
  * - Plain form posts without JavaScript: `name`, and a `value` that is
  *   prerendered into the native `<textarea>`
  * - `focus()` (since 3.35): moves the focus into the native `<textarea>` when a
@@ -53,15 +54,9 @@ let nextUniqueId = 0;
   templateUrl: './textarea.component.html',
   styleUrl: './textarea.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => TextareaComponent),
-      multi: true,
-    },
-  ],
 })
-export class TextareaComponent implements ControlValueAccessor {
+// `name` may be unset here (no attribute); Angular's type wants a string.
+export class TextareaComponent implements Omit<FormValueControl<string>, 'name'> {
   private readonly textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
 
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
@@ -89,6 +84,36 @@ export class TextareaComponent implements ControlValueAccessor {
    * @default false
    */
   readonly error = input<boolean>(false);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * A set `errorMessage` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Whether the textarea is required
@@ -227,10 +252,9 @@ export class TextareaComponent implements ControlValueAccessor {
   /**
    * Current text, two-way bindable (`[value]` / `[(value)]`). It pre-fills the
    * native textarea, in prerendered HTML too, so a server-rendered page can
-   * keep a visitor's text. Emits `valueChange` whenever it changes: once per
-   * keystroke that changes the text, and when a bound form control or code
-   * sets a different text. With a form control, the control's value wins;
-   * don't bind both.
+   * keep a visitor's text. Emits `valueChange` once per keystroke that changes
+   * the text; a value written by a bound form does not emit (since 4.0). With a
+   * form control, the control's value wins; don't bind both.
    * @default ''
    */
   readonly value = model<string>('');
@@ -262,6 +286,15 @@ export class TextareaComponent implements ControlValueAccessor {
     return `${this.resolvedId()}-helper`;
   }
 
+  /** The error the bound form reports, once the user has been in the field (since 4.0). */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** Error state: the own `error`, or an error of the bound form. */
+  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+
+  /** The message below the field: the own `errorMessage`, else the one of the form. */
+  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+
   /**
    * The native textarea's value. On the server a leading line break gets one
    * extra `\n`: the HTML parser drops the first line break after `<textarea>`,
@@ -269,7 +302,8 @@ export class TextareaComponent implements ControlValueAccessor {
    * serialisation rules require, so the prerendered page would lose it.
    */
   protected readonly renderedValue = computed(() => {
-    const value = this.value();
+    // A form may hold `null` until the user types.
+    const value = this.value() ?? '';
     return this.isServer && /^[\r\n]/.test(value) ? `\n${value}` : value;
   });
 
@@ -282,7 +316,7 @@ export class TextareaComponent implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   // Computed values
-  readonly currentCharacterCount = computed(() => this.value().length);
+  readonly currentCharacterCount = computed(() => (this.value() ?? '').length);
 
   readonly characterCountText = computed(() => {
     const current = this.currentCharacterCount();
@@ -296,7 +330,7 @@ export class TextareaComponent implements ControlValueAccessor {
   });
 
   /** Whether an error message is shown (drives aria-describedby) */
-  readonly showsError = computed(() => this.error() && !!this.errorMessage());
+  readonly showsError = computed(() => !!this.shownError());
 
   /** Whether the helper text is shown (error message takes precedence) */
   readonly showsHelper = computed(() => !this.showsError() && !!this.helperText());
@@ -342,7 +376,7 @@ export class TextareaComponent implements ControlValueAccessor {
       classes.push('lc-textarea--disabled');
     }
 
-    if (this.error()) {
+    if (this.hasError()) {
       classes.push('lc-textarea--error');
     }
 
@@ -399,6 +433,7 @@ export class TextareaComponent implements ControlValueAccessor {
    */
   onBlur(): void {
     this.onTouched();
+    this.touch.emit();
   }
 
   /**

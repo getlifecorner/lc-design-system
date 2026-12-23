@@ -158,6 +158,19 @@ describe('AppShellComponent navPlacement (019)', () => {
   });
 
   describe('AC-5: landmarks and keyboard order', () => {
+    it("puts the nav's first row on the header row's centre line (4.0)", () => {
+      const desktop = mediaBlocks(css, '@media (min-width: 1024px)').map(([s, e]) => css.slice(s, e)).join('\n');
+      const header = compile(resolve(__dirname, '../header/header.component.scss')).css;
+      for (const size of ['sm', 'md', 'lg']) {
+        const rule = desktop.match(new RegExp(`\\.lc-app-shell--nav-full-height:has\\(> \\.lc-app-shell__header \\.lc-header--size-${size}\\) \\{\\s*--lc-sidenav-top: (\\d+)px;`));
+        const row = { sm: 56, md: 64, lg: 80 }[size as 'sm' | 'md' | 'lg'];
+        expect(Number(rule?.[1]) * 2 + 44).toBe(row);
+        expect(header).toContain(`.lc-header--size-${size}`);
+      }
+      const sidenav = compile(resolve(__dirname, '../sidenav/sidenav.component.scss')).css;
+      expect(sidenav.match(/padding: var\(--lc-sidenav-top, /g)).toHaveLength(2);
+    });
+
     it('keeps the DOM order header → nav → page → footer → bar', () => {
       const el = render();
       const regions = [...(el.querySelector('.lc-app-shell') as HTMLElement).children].map((c) => c.classList[0]);

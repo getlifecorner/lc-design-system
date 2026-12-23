@@ -31,14 +31,14 @@
   &--sm {
     min-block-size: var(--lc-control-height-small, 2rem);
     padding: 0 0.625rem;
-    font-size: 0.8125rem;
+    font-size: var(--lc-field-text-small, 0.8125rem);
   }
 
   // 4.0: the height of the buttons beside it.
   &--md {
     min-block-size: var(--lc-control-height, 2.25rem);
     padding: 0 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--lc-field-text, 0.875rem);
   }
 
   &--lg {

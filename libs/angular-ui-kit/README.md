@@ -166,6 +166,8 @@ and the CSP notes.
 | Stepper | `lc-stepper` | Step-by-step progress |
 | Table | `lc-table` | Data table with sorting, filtering, pagination, formatter callbacks, cell styling hooks and custom cell templates; sticky first columns, a `bar` column on one scale and content in the head (`lcTableHead`) since 3.65 |
 | Sortable Head | `th[lcSortableHead]` | `lc-table`'s sortable header cell on an app's own `<th>`: the look, arrows, `aria-sort`, Enter/Space and translatable state text (since 3.45, entry `table`) |
+| Icon Tile | `lc-icon-tile` | An icon on a small square in one of the project's six area colours, in front of the name of a category, a list row or a table group; decorative (since 4.0) |
+| Summary Band | `lc-summary-band` | The most important number or sentence of a page on one area in the brand colour, with a bar, up to four figures and slots for a button and a hint; the same in both themes (since 4.0) |
 | Target Bar | `lc-target-bar` | A bullet chart in one line: the value as a solid bar, a striped forecast and a tick for the target, with a line under the track where the forecast passes it; spoken as one sentence (since 3.65) |
 | Term Band | `lc-term-band` | A term on an axis of months, with open ends, an arrow where it runs on past the period, markers such as a notice date, and today, for a table column or a list; spoken as one sentence (since 3.65) |
 | Term Scale | `lc-term-scale` | The axis of months for the head of a column of `lc-term-band`s (since 3.65, entry `term-band`) |

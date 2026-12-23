@@ -129,9 +129,10 @@ describe('TextareaComponent', () => {
       host.control.setValue('Hello from the form');
       fixture.detectChanges();
       expect(textarea().value).toBe('Hello from the form');
-      // 3.10 (request 008, design D2): `value` is a model, so a form write that
-      // changes the text emits `valueChange` once, as in lc-input (3.9: none).
-      expect(host.changes).toEqual(['Hello from the form']);
+      // 4.0: the form sets the `value` input itself (no value accessor), and an
+      // input that is set from outside does not emit. Until 3.65 a form write
+      // emitted `valueChange` once.
+      expect(host.changes).toEqual([]);
     });
 
     it('reflects control.disable()/enable() in the DOM without manual markForCheck', () => {

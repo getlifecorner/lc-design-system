@@ -1,5 +1,51 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
+import { ButtonComponent } from '../button/button.component';
+import { CheckboxComponent } from '../checkbox/checkbox.component';
+import { SelectComponent } from '../select/select.component';
+import { TextareaComponent } from '../textarea/textarea.component';
 import { InputComponent } from './input.component';
+
+/** The four fields that take part in Angular's Signal Forms without a value accessor (since 4.0). */
+@Component({
+  selector: 'lc-story-signal-form',
+  imports: [ButtonComponent, CheckboxComponent, FormField, InputComponent, SelectComponent, TextareaComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <form novalidate style="display: grid; gap: 16px; max-width: 420px" (submit)="send($event)">
+      <lc-input label="Subject" [formField]="f.subject" />
+      <lc-select label="Team" placeholder="Choose a team" [options]="teams" [clearable]="false" [formField]="f.team" />
+      <lc-textarea label="Description" [rows]="3" [formField]="f.description" />
+      <lc-checkbox label="I have checked the shared stock" [formField]="f.checked" />
+      <div><lc-button type="submit">Send request</lc-button></div>
+      <p role="status" style="margin: 0">{{ sent() }}</p>
+    </form>
+  `,
+})
+class SignalFormStoryComponent {
+  protected readonly teams = [
+    { value: 'office', label: 'Office services' },
+    { value: 'it', label: 'IT support' },
+  ];
+  protected readonly sent = signal('');
+  protected readonly f = form(signal({ subject: '', team: '', description: '', checked: false }), (p) => {
+    required(p.subject, { message: 'Enter a subject.' });
+    required(p.team, { message: 'Choose a team.' });
+    maxLength(p.description, 200, { message: 'Use at most 200 characters.' });
+    required(p.checked, { message: 'Check the shared stock first.' });
+  });
+
+  protected send(event: Event) {
+    event.preventDefault();
+    this.sent.set('');
+    void submit(this.f, {
+      action: async () => this.sent.set('Request sent.'),
+      onInvalid: () => this.f().errorSummary()[0]?.fieldTree().focusBoundControl(),
+    });
+  }
+}
 
 const meta: Meta<InputComponent> = {
   title: 'Form/Input',
@@ -34,6 +80,16 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     },
   },
   argTypes: {
+    errors: {
+      control: false,
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `error` wins over it',
+      table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
+    },
+    touched: {
+      control: 'boolean',
+      description: 'Since 4.0: whether the user has already been in the field, set by the form. While `false`, `errors` and `invalid` stay silent',
+      table: { defaultValue: { summary: 'true' } },
+    },
     type: {
       control: 'select',
       options: ['text', 'email', 'password', 'number', 'tel', 'url'],
@@ -166,6 +222,21 @@ export const WithCharCount: Story = {
 
 export const Required: Story = {
   args: { label: 'Company Name', placeholder: 'Halmgrund Housing', required: true },
+};
+
+export const SignalForm: Story = {
+  name: 'Signal Form',
+  decorators: [moduleMetadata({ imports: [SignalFormStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `lc-input`, `lc-textarea`, `lc-select` and `lc-checkbox` take part in Signal Forms with `[formField]` alone. The form sets the value, `required`, `disabled`, `errors` and `touched`, and the field shows the message once the user has been in it. Send the empty form: every message appears and the focus goes to the first field. `[formControl]` and `[(ngModel)]` work on the same fields.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-signal-form />' }),
 };
 
 export const Disabled: Story = {

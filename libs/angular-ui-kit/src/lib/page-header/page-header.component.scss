@@ -6,21 +6,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--lc-density-gap-md, 1rem);
-  padding-block: var(--lc-density-padding-md, 1.5rem);
+  // 4.0: a container with its own padding and gap (lc-app-page) sets both hooks
+  // to 0, so the header starts at the content's edge.
+  padding-block: var(--lc-page-header-padding-block, var(--lc-density-padding-md, 1.5rem));
   // Density-aware horizontal padding so the header content never touches the
   // container edge. The divider (border-bottom on this full-width element)
   // still spans edge-to-edge; only the content is inset.
-  padding-inline: var(--lc-density-padding-md, 1rem);
+  padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-md, 1rem));
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
 
   @media (min-width: 640px) {
-    padding-inline: var(--lc-density-padding-lg, 1.5rem);
+    padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-lg, 1.5rem));
   }
 
   @media (min-width: 1024px) {
-    padding-inline: var(--lc-density-padding-xl, 2rem);
+    padding-inline: var(--lc-page-header-padding-inline, var(--lc-density-padding-xl, 2rem));
   }
 
   // Opt out when the header is already inside a padded container.
@@ -284,6 +286,22 @@
     --lc-btn-overflow-wrap: anywhere;
   }
 
+  // On a phone (4.0) actions that wrap start at the title's edge: the title
+  // takes the free space of its line, which keeps actions beside it at the end.
+  // With chips beside the title the 3.x alignment stays.
+  @media (max-width: 767.98px) {
+    &__title-row:not(:has(> .lc-page-header__title-aside:not(:empty))) {
+      > .lc-page-header__title {
+        flex: 1 1 auto;
+      }
+
+      > .lc-page-header__actions {
+        margin-inline-start: 0;
+        justify-content: flex-start;
+      }
+    }
+  }
+
   // ── Size variants ────────────────────────────────────────────────────────
   &--size-compact {
     --lc-density-gap-md: 0.5rem;
@@ -316,10 +334,10 @@
 
   &--size-default {
     .lc-page-header__title {
-      font-size: var(--lc-page-header-title-font-size, var(--font-size-2xl, 1.5rem));
+      font-size: var(--lc-page-header-title-font-size, var(--lc-title, var(--font-size-2xl, 1.5rem)));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--font-size-base, 1rem));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-text, var(--font-size-base, 1rem)));
     }
   }
 

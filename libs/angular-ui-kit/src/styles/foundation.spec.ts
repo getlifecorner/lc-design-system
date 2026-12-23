@@ -4,10 +4,11 @@ import { Foundation, type FoundationProfile } from '../testing/foundation-tokens
 
 /**
  * The foundation computes every colour from the brand colour. This spec rates
- * each pair for the default brand and four customer colours that are hard for
- * such a formula: a dark green, a strong red, a light yellow and a dark blue.
+ * each pair for the default brand and customer colours that are hard for such a
+ * formula: very dark, very light, without any hue, and at the edge of sRGB,
+ * where the browser has to reduce the colour.
  */
-const BRANDS = { default: '#1a6a79', green: '#0b5d4b', red: '#c8102e', yellow: '#ffcc00', blue: '#0b2e6f' };
+const BRANDS = { default: '#1a6a79', green: '#0b5d4b', red: '#c8102e', yellow: '#ffcc00', blue: '#0b2e6f', magenta: '#e6007e', violet: '#7b2ff7', white: '#f4f4f4', black: '#111111' };
 const THEMES = ['light', 'dark'] as const;
 const FRAMES = ['brand', 'light'] as const;
 
@@ -46,6 +47,7 @@ describe('foundation contrast', () => {
         (state): [string, number] => [`${t}${state}`, page.contrast(v(`--color-on-${t}`), v(`--color-${t}-fill${state}`))],
       )));
       expectAll(4.5, ['success', 'warning', 'error', 'info'].map((t): [string, number] => [`icon on ${t}`, page.contrast(v('--lc-on-tone'), v(`--lc-tone-${t}`))]));
+      expectAll(3, [0, 1, 2, 3, 4, 5, 6].map((n): [string, number] => [`icon on area ${n}`, page.contrast(v('--lc-on-area'), v(`--lc-area-${n}`))]));
       expectAll(4.5, [['attention', page.contrast(v('--lc-on-attention'), v('--lc-attention'))]]);
     });
 
@@ -69,6 +71,21 @@ describe('foundation contrast', () => {
         ]),
       ]);
     });
+  });
+});
+
+// The band depends on the brand colour only, not on theme and frame.
+describe('foundation contrast on the summary band', () => {
+  it.each(Object.entries(BRANDS))('%s: text reaches 4.5:1, icons, lines and the progress bar 3:1', (_name, brand) => {
+    const band = new Foundation({ theme: 'light', brand, inBand: true });
+    const GROUNDS = ['--lc-band-1', '--lc-band-2', '--lc-band-glow'];
+    const on = (color: string): [string, number][] => GROUNDS.flatMap((g): [string, number][] => [
+      [`${color} on ${g}`, band.contrast(v(color), v(g))],
+      [`${color} on a figure on ${g}`, band.contrast(v(color), v('--lc-band-tile'), v(g))],
+    ]);
+    expectAll(4.5, ['--color-text-primary', '--color-text-secondary', '--color-link'].flatMap(on));
+    expectAll(3, ['--color-field-border', ...[1, 2, 3, 4, 5, 6].map((n) => `--lc-area-${n}`), '--lc-tone-success', '--lc-tone-warning', '--lc-tone-error'].flatMap(on));
+    expectAll(3, GROUNDS.map((g): [string, number] => [`progress on ${g}`, band.contrast(v('--color-primary-500'), v('--lc-band-track'), v(g))]));
   });
 });
 
@@ -97,5 +114,27 @@ describe('foundation density', () => {
     for (const name of ['control-height', 'control-height-small', 'row-height', 'nav-item-height', 'nav-item-height-nested']) {
       expect([name, height(name) >= 44]).toEqual([name, true]);
     }
+  });
+
+  // iOS zooms the page when a field with less than 16 px gets the focus.
+  it('gives fields 16 px text to touch, and keeps the denser text on a desktop', () => {
+    const [, , touch] = css.match(/@media \(max-width: 1023\.98px\), \(pointer: coarse\) \{\s*([^{]+)\{([^}]*)\}/) ?? [];
+    expect(touch).toMatch(/--lc-field-text: 1rem;/);
+    expect(touch).toMatch(/--lc-field-text-small: 1rem;/);
+  });
+
+  it('sets the page title and the card title per density', () => {
+    const sizes = (name: string) => [...css.matchAll(new RegExp(`--lc-${name}: ([\\d.]+rem);`, 'g'))].map((m) => m[1]);
+    expect(sizes('title')).toEqual(expect.arrayContaining(['1.4375rem', '2rem', '1.6875rem']));
+    expect(sizes('heading')).toEqual(expect.arrayContaining(['1rem', '1.0625rem']));
+  });
+});
+
+describe('foundation in the inlined critical CSS', () => {
+  it('keeps its rules when a stray semicolon follows every @property block', () => {
+    const css = compile(resolve(__dirname, '_foundation.scss')).css;
+    const afterLast = css.slice(css.lastIndexOf('@property'));
+    const next = afterLast.slice(afterLast.indexOf('}') + 1).trimStart();
+    expect(next).toMatch(/^:root \{\s*--_lc-after-property: 0;\s*\}\s*@layer lc\.foundation \{/);
   });
 });

@@ -174,6 +174,17 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36, request 
       expect(css).toMatch(/\n:where\(\.lc-table tfoot tr th, \.lc-table tfoot tr td\) \{\s*font-size: var\(--typography-font-size-sm\);\s*color: var\(--color-text-primary\);\s*\}/);
       expect(css).not.toMatch(/tfoot[^{]*:hover/);
     });
+
+    it('4.0: a rule in the mark colour, the selected ground, and the cells of the rows above', () => {
+      const css = compile(resolve(__dirname, 'table.component.scss')).css;
+      expect(css).toMatch(
+        /\.lc-table > tfoot > tr \{\s*border-top: 2px solid var\(--color-primary-500\);\s*border-bottom: 0;\s*background-color: var\(--color-surface-selected\);\s*\}/,
+      );
+      // The same inline padding as `> tbody > tr > td`, so the amounts share one edge.
+      expect(css).toMatch(/\.lc-table > tbody > tr > td \{[^}]*padding: 0\.25rem var\(--lc-cell-padding, 0\.3125rem\);/);
+      expect(css).toMatch(/\.lc-table > tfoot > tr > td \{[^}]*padding: 0\.25rem var\(--lc-cell-padding, 0\.3125rem\);/);
+      expect(css).toMatch(/\.lc-table > tfoot > tr \.lc-table__tree-chevron \{\s*display: none;/);
+    });
   });
 
   describe('TableAction.ariaLabel (AC-20)', () => {

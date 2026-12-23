@@ -21,7 +21,7 @@
       [attr.maxlength]="maxLength() ?? null"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-required]="required() || null"
-      [attr.aria-invalid]="error() || null"
+      [attr.aria-invalid]="hasError() || null"
       [attr.aria-describedby]="describedBy()"
       (input)="onInput(getInputValue($event))"
       (blur)="onBlur()"
@@ -33,7 +33,7 @@
     <div class="lc-textarea-footer">
       <div class="lc-textarea-messages">
         @if (showsError()) {
-          <span [id]="errorId" class="lc-textarea-error-message" [attr.role]="announceError() ? 'alert' : null">{{ errorMessage() }}</span>
+          <span [id]="errorId" class="lc-textarea-error-message" [attr.role]="announceError() ? 'alert' : null">{{ shownError() }}</span>
         } @else if (showsHelper()) {
           <span [id]="helperId" class="lc-textarea-helper-text">{{ helperText() }}</span>
         }

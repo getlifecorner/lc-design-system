@@ -168,10 +168,11 @@ describe('lc-card 3.44 (request 064)', () => {
       );
     });
 
+    // 4.0: no line under the head by default; the hook still draws one.
     it('AC-13: every rule reads --lc-card-divider-color with its own default', () => {
-      expect(rule('.card__header')).toContain('border-bottom: 1px solid var(--lc-card-divider-color, var(--color-border, #e5e7eb));');
+      expect(rule('.card__header')).toContain('border-bottom: 1px solid var(--lc-card-divider-color, transparent);');
       expect(rule(':host ::ng-deep [card-header],\n:host ::ng-deep .card-header')).toContain(
-        'border-bottom: 1px solid var(--lc-card-divider-color, var(--color-divider, #e5e7eb));',
+        'border-bottom: 1px solid var(--lc-card-divider-color, transparent);',
       );
       const footers = [...css.matchAll(/\n:host ::ng-deep \[card-footer\],\n:host ::ng-deep \.card-footer \{([^}]*)\}/g)].map((m) => m[1].trim());
       expect(footers[1]).toBe('border-top-color: var(--lc-card-divider-color, var(--color-divider, #e5e7eb));');
@@ -183,8 +184,8 @@ describe('lc-card 3.44 (request 064)', () => {
       ).toBe('margin-bottom: 0; padding-bottom: 0; border-bottom: 0;');
     });
 
-    it('AC-14: sm head 8/12, collapsible head 32 px, toggle hit area 44 px (6 px above, 7 px below past the rule)', () => {
-      expect(rule('.card-header-sm .card__header')).toBe('margin-bottom: var(--spacing-3); padding-bottom: var(--spacing-2);');
+    it('AC-14: sm head 4/4 (4.0, it was 8/12 around the line), collapsible head 32 px, toggle hit area 44 px (6 px above, 7 px below past the rule)', () => {
+      expect(rule('.card-header-sm .card__header')).toBe('margin-bottom: 4px; padding-bottom: 4px;');
       expect(rule('.card-collapsible.card-header-sm .card__header')).toBe('min-height: 32px;');
       expect(rule('.card-header-sm .card__toggle::after')).toBe('inset: -6px 0 -7px;');
       // The closed head still wins: after the sm rule at the same weight.

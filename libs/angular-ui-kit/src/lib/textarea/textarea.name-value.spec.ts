@@ -213,20 +213,23 @@ describe('textarea.component 3.10: forms (AC-3)', () => {
     expect(fixture.componentInstance.note).toBe('Getippt');
   });
 
-  it('FormControl: the control value wins after writeValue; writeValue emits once, an equal write not', () => {
+  it('FormControl: the control value wins; a form write does not emit valueChange (since 4.0, before: once per change)', () => {
     const fixture = TestBed.createComponent(ControlHostComponent);
     fixture.detectChanges();
     const host = fixture.componentInstance;
     const el: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea');
     expect(el.value).toBe('Aus dem Formular');
-    expect(host.changes).toEqual(['Aus dem Formular']);
+    expect(host.changes).toEqual([]);
 
     host.control.setValue('x');
     fixture.detectChanges();
     host.control.setValue('x');
     fixture.detectChanges();
     expect(el.value).toBe('x');
-    expect(host.changes).toEqual(['Aus dem Formular', 'x']);
+    expect(host.changes).toEqual([]);
+    typeInto(fixture, el, 'y');
+    expect(host.control.value).toBe('y');
+    expect(host.changes).toEqual(['y']);
   });
 });
 

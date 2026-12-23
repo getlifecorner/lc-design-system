@@ -118,7 +118,7 @@
   &--docked {
     position: static;
     height: 100%;
-    border-right: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb));
+    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb)));
 
     &:not(.lc-sidenav--open) {
       width: 0 !important;
@@ -135,7 +135,7 @@
     z-index: auto;
     height: 100%;
     box-shadow: none;
-    border-right: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb));
+    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border, #e5e7eb)));
     transform: translateX(0);
     transition: width 0.3s ease, transform 0.3s ease;
 

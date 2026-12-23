@@ -12,10 +12,13 @@
 
 .input-label {
   display: block;
-  font-size: var(--font-size-sm);
+  // 4.0: every field's label has this size, colour and 6 px to the field, so
+  // fields side by side stand on one line.
+  font-size: var(--lc-text-small, var(--font-size-sm));
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-1);
+  line-height: var(--line-height-normal);
+  color: var(--lc-ink-2, var(--color-text-primary));
+  margin-bottom: 0.125rem;
 
   // 3.12 (G-CF6): the same 4 px gap as lc-textarea, from the margin alone (the
   // template has no space before the `*`, so it also can't wrap onto its own line)
@@ -190,7 +193,7 @@
 
   .input-field {
     padding: var(--size-interactive-sm-padding);
-    font-size: var(--size-interactive-sm-font-size);
+    font-size: var(--lc-field-text-small, var(--size-interactive-sm-font-size));
   }
 }
 
@@ -200,7 +203,7 @@
 
   .input-field {
     padding: var(--size-interactive-md-padding);
-    font-size: var(--size-interactive-md-font-size);
+    font-size: var(--lc-field-text, var(--size-interactive-md-font-size));
   }
 }
 

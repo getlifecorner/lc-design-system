@@ -2,17 +2,19 @@ import {
   Component,
   input,
   model,
+  output,
+  ElementRef,
+  viewChild,
   signal,
   computed,
   effect,
   inject,
   untracked,
   ChangeDetectionStrategy,
-  forwardRef,
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { CHECKBOX_GROUP } from './checkbox-group.token';
 
 export type CheckboxSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -26,13 +28,6 @@ let nextUniqueId = 0;
   templateUrl: './checkbox.component.html',
   styleUrl: './checkbox.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => CheckboxComponent),
-      multi: true,
-    },
-  ],
 })
 /**
  * Checkbox component for boolean or indeterminate selections.
@@ -43,7 +38,7 @@ let nextUniqueId = 0;
  * - Validation error display with error message
  * - Help text support
  * - Full accessibility with ARIA attributes
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]` (since 4.0 through its `checked` model)
  * - Inside an `lc-checkbox-group` (since 3.41): size, disabled and the invalid
  *   state come from the group, and `value` makes the checkbox part of the group's
  *   value
@@ -55,7 +50,7 @@ let nextUniqueId = 0;
  * <lc-checkbox label="Select all" [(checked)]="allSelected" [indeterminate]="someSelected" />
  * ```
  */
-export class CheckboxComponent implements ControlValueAccessor, OnChanges {
+export class CheckboxComponent implements OnChanges {
   // Inputs
   /**
    * id of the native input (and prefix of the help and error ids).
@@ -94,6 +89,36 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
    * @default 'md'
    */
   readonly size = input<CheckboxSize>('md');
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * A set `errorMessage` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * The checkbox must be checked: native `required`, `aria-required` and `*`
@@ -144,8 +169,8 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
   readonly value = input<string>('');
 
   /**
-   * Checked state (two-way bindable). Emits `checkedChange` whenever the
-   * value changes — on user toggle as well as on form writes. Inside an
+   * Checked state (two-way bindable). Emits `checkedChange` when the user
+   * toggles it; a value written by a bound form does not emit (since 4.0). Inside an
    * `lc-checkbox-group` with a `value`, the group's value sets it.
    * @default false
    */
@@ -175,8 +200,17 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
     () => !this.isDisabled() && (this.readonly() || !!this.group?.groupReadonly?.()),
   );
 
+  /** The error the bound form reports, once the user has been in the field (since 4.0). */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** Error state of this checkbox: the own `error`, or an error of the bound form. */
+  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+
+  /** The message below the checkbox: the own `errorMessage`, else the one of the form. */
+  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+
   /** Error state here or on the group. */
-  readonly isInvalid = computed(() => this.error() || !!this.group?.groupInvalid());
+  readonly isInvalid = computed(() => this.hasError() || !!this.group?.groupInvalid());
 
   /** The rendered size: a bound `size`, else the group's, else `size`. */
   readonly effectiveSize = computed(() =>
@@ -219,12 +253,12 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
 
   /** id of the rendered help text (only while it is shown). */
   readonly helpTextId = computed(() =>
-    this.helpText() && !this.error() ? `${this.id()}-help` : null,
+    this.helpText() && !this.hasError() ? `${this.id()}-help` : null,
   );
 
   /** id of the rendered error message (only while it is shown). */
   readonly errorMessageId = computed(() =>
-    this.error() && this.errorMessage() ? `${this.id()}-error` : null,
+    this.shownError() ? `${this.id()}-error` : null,
   );
 
   /** aria-describedby: consumer-supplied ids plus the rendered help/error text. */
@@ -232,6 +266,8 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
     const ids = [this.ariaDescribedBy(), this.helpTextId(), this.errorMessageId()].filter(Boolean);
     return ids.length ? ids.join(' ') : null;
   });
+
+  private readonly nativeInput = viewChild<ElementRef<HTMLInputElement>>('native');
 
   constructor() {
     // Inside a group: a checkbox with a value is checked exactly when the group's value holds it.
@@ -253,6 +289,15 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
     if (changes['size']) {
       this.sizeBound.set(true);
     }
+  }
+
+  /**
+   * Moves the focus to the checkbox (since 4.0), as in `lc-input`: Angular's
+   * forms call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.nativeInput()?.nativeElement.focus(options);
   }
 
   // ControlValueAccessor implementation
@@ -303,6 +348,7 @@ export class CheckboxComponent implements ControlValueAccessor, OnChanges {
 
   handleBlur(): void {
     this.onTouched();
+    this.touch.emit();
     this.group?.touch();
   }
 

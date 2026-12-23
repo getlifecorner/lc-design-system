@@ -22,6 +22,21 @@ Supports validation, help text, and indeterminate state.
     },
   },
   argTypes: {
+    errors: {
+      control: false,
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `errorMessage` wins over it',
+      table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
+    },
+    touched: {
+      control: 'boolean',
+      description: 'Since 4.0: whether the user has already been in the field, set by the form. While `false`, `errors` and `invalid` stay silent',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    invalid: {
+      control: 'boolean',
+      description: 'Since 4.0: marks the field invalid without a message (error border, `aria-invalid="true"`), set by the form',
+      table: { defaultValue: { summary: 'false' } },
+    },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],

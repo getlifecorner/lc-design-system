@@ -251,8 +251,9 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     );
   });
 
-  it('md keeps the 3.28 rules: 2.5rem steppers, a 4rem field, no size class rule', () => {
-    expect(rule('.number-input__button')).toMatch(/width: 2\.5rem;\n\s*height: 2\.5rem;/);
+  // 4.0: the md height is the control height of the density (2.5rem without the global styles).
+  it('md: steppers as high as the md control, a 4rem field, no size class rule', () => {
+    expect(rule('.number-input__button')).toMatch(/width: var\(--size-interactive-md-height, 2\.5rem\);\n\s*height: var\(--size-interactive-md-height, 2\.5rem\);/);
     expect(rule('.number-input__input')).toMatch(/width: var\(--lc-number-input-value-width, 4rem\);\n\s*text-align: center;/);
     expect(css).not.toContain('.number-input--md');
   });

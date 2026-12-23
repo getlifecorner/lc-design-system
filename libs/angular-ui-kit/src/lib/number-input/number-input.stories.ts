@@ -18,6 +18,17 @@ const meta: Meta<NumberInputComponent> = {
         'Since 3.42: marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
+    touched: {
+      control: 'boolean',
+      description:
+        'Since 4.0: whether the user has already been in the field. While `false`, `invalid` stays silent; a set `error` always shows. A signal form sets it',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    required: {
+      control: 'boolean',
+      description: 'Since 4.0: a value is needed: `aria-required="true"` and a `*` after the label. A signal form sets it',
+      table: { defaultValue: { summary: 'false' } },
+    },
     ariaLabel: { control: 'text' },
     locale: {
       control: 'text',
@@ -101,6 +112,26 @@ export const InvalidWithoutMessage: Story = {
     },
   },
   args: { label: 'Quantity', min: 0, max: 99, step: 1, invalid: true },
+};
+
+export const RequiredInAForm: Story = {
+  name: 'Required In A Form',
+  parameters: {
+    controls: { include: ['required', 'invalid', 'touched'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `required` puts a `*` after the label and sets `aria-required="true"`. With `invalid` and `touched="false"` the empty field stays calm until the user has been in it (left); afterwards it shows the error border (right). `[formField]` and `[error]` set all of this from a signal form.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <lc-number-input label="Quantity" [required]="true" [invalid]="true" [touched]="false" />
+        <lc-number-input label="Quantity" [required]="true" [invalid]="true" [touched]="true" error="Enter a quantity." />
+      </div>`,
+  }),
 };
 
 export const Disabled: Story = {

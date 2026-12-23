@@ -1,5 +1,5 @@
 <div #wrapper [class]="wrapperClasses()" [style.scroll-padding-inline-start.px]="stickyScrollPadding()">
-  <table [class]="tableClasses()" [attr.role]="treeMode() ? 'treegrid' : 'table'">
+  <table [class]="tableClasses()" [attr.role]="treeMode() ? 'treegrid' : 'table'" [attr.aria-rowcount]="ariaRowCount()">
     @if (caption()) {
       <!-- First child of the table, so it names the table (and the treegrid). -->
       <caption class="lc-table__caption" [class.lc-table__caption--hidden]="!showCaption()">{{ caption() }}</caption>
@@ -114,7 +114,7 @@
           </td>
         </tr>
       } @else {
-        @for (dr of displayRows(); track dr.key) {
+        @for (dr of displayRows(); track dr.key; let index = $index) {
           <!-- In tree mode the rows form the treegrid's keyboard model: a roving
                tab stop plus Arrow/Home/End/Enter/Space handling (see the
                component). Flat mode keeps plain table rows. -->
@@ -124,6 +124,7 @@
             [class.lc-table__row--group]="dr.hasChildren"
             [attr.role]="treeMode() || phoneList() ? 'row' : null"
             [attr.tabindex]="rowTabindex(dr)"
+            [attr.aria-rowindex]="ariaRowCount() !== null ? headRows() + index + 1 : null"
             [attr.aria-level]="treeMode() ? dr.level : null"
             [attr.aria-expanded]="treeMode() && dr.hasChildren ? dr.expanded : null"
             [attr.aria-posinset]="treeMode() ? dr.posInSet : null"
@@ -237,7 +238,7 @@
       <!-- Since 3.36: one footer row below every data row; never sorted, filtered,
            paged, selected or counted. Its first cell is the row header. -->
       <tfoot class="lc-table__footer">
-        <tr [attr.role]="treeMode() ? 'row' : null">
+        <tr [attr.role]="treeMode() ? 'row' : null" [attr.aria-rowindex]="ariaRowCount()">
           @if (selectable()) {
             <td class="lc-table__select-cell" [class.lc-table__cell--sticky]="stickyOn()" [attr.role]="treeMode() ? 'gridcell' : null"></td>
           }
@@ -287,8 +288,8 @@
   </div>
 }
 
-<!-- Since 3.36: a footer cell. In the tree column the label lines up with the level-0
-     labels (an empty disclosure slot before it). Templates get `footer: true`. -->
+<!-- Since 3.36: a footer cell. In the tree column the empty disclosure slot is hidden (4.0),
+     so the label starts at the head's edge. Templates get `footer: true`. -->
 <ng-template #footerCell let-row="row" let-column="column">
   @if (isTreeColumn(column.key)) {
     <span class="lc-table__tree-cell">
@@ -340,8 +341,17 @@
   }
 </ng-template>
 
-<!-- Pagination -->
-@if (paginate()) {
+@if (loadOnScroll()) {
+  <!-- Since 4.0: one list instead of pages. The status is always there, so its change is announced. -->
+  <div class="lc-table-pagination lc-table-pagination--more">
+    <div class="lc-table-pagination__info" role="status">{{ visibleRowsLabel()(shownCount(), totalRows()) }}</div>
+    @if (hasMore()) {
+      <span #moreEnd class="lc-table-pagination__end" aria-hidden="true"></span>
+      <lc-button variant="ghost" size="sm" (clicked)="showMoreByButton()">{{ loadMoreLabel() }}</lc-button>
+    }
+  </div>
+} @else if (paginate()) {
+  <!-- Pagination -->
   <div [class]="'lc-table-pagination lc-table-pagination--' + paginationSize()">
     <div class="lc-table-pagination__info">
       {{ paginationStart }}–{{ paginationEnd }} {{ rangeOfLabel() }} {{ totalRows() }}

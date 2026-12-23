@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { join } from 'path';
 import { compile } from 'sass';
+import { readFileSync } from 'fs';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 import { SidenavComponent } from './sidenav.component';
 
@@ -70,6 +71,15 @@ describe('lc-sidenav area colours and counts (4.0)', () => {
     const group = dots[0].closest('.lc-sidenav__nav-item') as HTMLElement;
     expect(dots[0].getAttribute('aria-hidden')).toBe('true');
     expect([...group.querySelectorAll('.lc-sidenav__sr-only')].map((text) => text.textContent)).toContain('Waiting 3 waiting for you');
+  });
+
+  it('a docked sidebar takes the line towards the page from the frame', () => {
+    expect(css).toMatch(/border-right: 1px solid var\(--lc-sidenav-edge, var\(--lc-sidenav-border, /);
+    // The rail that is always docked shares the partial: no line there without the hook.
+    const partial = readFileSync(join(__dirname, '_sidenav-docked.scss'), 'utf8');
+    const lines = partial.split('\n').filter((line) => line.includes('border-right: 1px solid'));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toContain('var(--lc-sidenav-edge, var(--lc-sidenav-border, ');
   });
 
   it('the drawer and the current-item bar keep their hooks', () => {

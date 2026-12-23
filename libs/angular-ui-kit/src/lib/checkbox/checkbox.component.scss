@@ -208,7 +208,7 @@
 }
 
 .checkbox-md {
-  font-size: 1rem; // 16px
+  font-size: var(--lc-text, 1rem);
 
   .checkbox-box {
     width: var(--checkbox-size);

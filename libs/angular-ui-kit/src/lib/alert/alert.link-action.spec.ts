@@ -130,12 +130,13 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
       const narrow = css.slice(at);
       expect(narrow).toMatch(/:has\(> \.lc-alert__action > a:where\(:not\(\.btn\)\)\)\s*\{\s*flex-wrap:\s*wrap/);
       expect(narrow).toMatch(/> \.lc-alert__action\s*\{\s*order:\s*1;\s*flex:\s*1 1 100%;\s*max-width:\s*none;/);
-      expect(narrow).toMatch(/padding-inline-start:\s*calc\(24px \+ var\(--spacing-3\)\)/);
+      expect(narrow).toMatch(/padding-inline-start:\s*calc\(36px \+ var\(--spacing-3\)\)/);
     });
 
-    it('stacked: the actions line up with the text at any text size (24 px icon, not 1.5rem)', () => {
+    // Changed in 4.0: the icon stands in a box of 36 px (24 px before).
+    it('stacked: the actions line up with the text at any text size (36 px box, not 2.25rem)', () => {
       expect(css).toMatch(
-        /\.lc-alert--actions-stacked\.lc-alert--with-icon \.lc-alert__action\s*\{\s*padding-inline-start:\s*calc\(24px \+ var\(--spacing-3, 0\.75rem\)\)/,
+        /\.lc-alert--actions-stacked\.lc-alert--with-icon \.lc-alert__action\s*\{\s*padding-inline-start:\s*calc\(36px \+ var\(--spacing-3, 0\.75rem\)\)/,
       );
     });
   });

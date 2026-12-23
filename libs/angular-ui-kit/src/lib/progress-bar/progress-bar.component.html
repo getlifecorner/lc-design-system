@@ -20,7 +20,7 @@
 } @else {
   <div
     class="progress-bar-circular"
-    [class]="'progress-bar-circular progress-bar-circular--' + color() + ' progress-bar-circular--' + size()"
+    [class]="'progress-bar-circular progress-bar-circular--' + fill() + ' progress-bar-circular--' + size()"
     role="progressbar"
     [attr.aria-valuenow]="indeterminate() ? null : clampedValue()"
     [attr.aria-valuemin]="0"

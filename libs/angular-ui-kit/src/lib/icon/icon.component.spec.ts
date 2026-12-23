@@ -862,3 +862,20 @@ describe('IconComponent', () => {
   });
 });
 
+
+/**
+ * 4.0: the box around the svg is a `span`. A `div` ends an open `<p>` in the HTML parser, so an icon in a paragraph
+ * broke the hydration of a prerendered page (NG0500).
+ */
+describe('IconComponent in a paragraph (4.0)', () => {
+  it('uses only phrasing content', () => {
+    const fixture = TestBed.createComponent(IconComponent);
+    fixture.componentRef.setInput('name', 'check');
+    fixture.detectChanges();
+    const box = (fixture.nativeElement as HTMLElement).querySelector('.icon-container');
+    expect(box?.tagName).toBe('SPAN');
+    const paragraph = document.createElement('div');
+    paragraph.innerHTML = `<p><lc-icon>${(fixture.nativeElement as HTMLElement).innerHTML}</lc-icon>Text</p>`;
+    expect(paragraph.querySelector('p')?.textContent?.trim()).toBe('Text');
+  });
+});

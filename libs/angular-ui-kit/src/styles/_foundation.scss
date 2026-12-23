@@ -79,6 +79,15 @@ $areas: 1 2 3 4 5 6;
   }
 }
 
+// Angular 22.2 inlines the critical CSS with beasties 0.5.4, which writes a
+// stray `;` after every `@property` block. A browser then drops the next rule.
+// Without this one that rule is the whole foundation: the prerendered page is
+// painted without its measures and jumps when the stylesheet arrives. Remove it
+// once the kit needs Angular 22.3 (beasties 0.5.5).
+:root {
+  --_lc-after-property: 0;
+}
+
 // ── Level 2: roles ───────────────────────────────────────────────────────
 @mixin roles {
   // Text
@@ -99,14 +108,14 @@ $areas: 1 2 3 4 5 6;
   --lc-fill-hover: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.05) c h);
   --lc-fill-active: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.1) c h);
   --lc-on-fill: #ffffff;
-  --lc-mark: light-dark(oklch(from var(--lc-brand) min(l, 0.48) c h), oklch(from var(--lc-brand) 0.82 calc(c * 0.7) h));
+  --lc-mark: light-dark(oklch(from var(--lc-brand) min(l, 0.48) c h), oklch(from var(--lc-brand) 0.835 calc(c * 0.7) h));
   --lc-mark-hover: light-dark(oklch(from var(--lc-brand) calc(min(l, 0.48) - 0.08) c h), oklch(from var(--lc-brand) 0.88 calc(c * 0.6) h));
 
   // Grounds, from the back to the front
   --lc-sheet: light-dark(color-mix(in oklab, var(--lc-brand) 4%, #ffffff), var(--lc-ground-1));
   --lc-surface: light-dark(#ffffff, var(--lc-ground-2));
   --lc-field: light-dark(#ffffff, var(--lc-ground-field));
-  --lc-selected: color-mix(in oklab, var(--lc-mark) 11%, var(--lc-surface));
+  --lc-selected: color-mix(in oklab, var(--lc-mark) 10%, var(--lc-surface));
   --lc-hover: color-mix(in oklab, var(--lc-mark) 6%, var(--lc-surface));
 
   // Lines
@@ -135,6 +144,16 @@ $areas: 1 2 3 4 5 6;
   --lc-area-4: light-dark(#b98000, #cb8d18);
   --lc-area-5: light-dark(#2a72d8, #4a93ee);
   --lc-area-6: light-dark(#d94f8a, #e5689c);
+
+  // An icon on a full area colour
+  --lc-on-area: light-dark(#ffffff, var(--lc-ground-0));
+
+  // The summary band: one area in the brand colour, the same in both themes
+  --lc-band-1: oklch(from var(--lc-brand) 0.32 calc(c * 0.85) h);
+  --lc-band-2: oklch(from var(--lc-brand) 0.43 calc(c * 1.05) h);
+  --lc-band-glow: oklch(from var(--lc-brand) 0.465 calc(c * 1.25) h);
+  --lc-band-tile: rgba(255, 255, 255, 0.09);
+  --lc-band-track: rgba(255, 255, 255, 0.22);
 
   // The point that says "something waits for you"
   --lc-attention: #ffc04d;
@@ -202,6 +221,10 @@ $areas: 1 2 3 4 5 6;
   --lc-cell-padding: 5px;
   --lc-text: 0.875rem;
   --lc-text-small: 0.8125rem;
+  --lc-field-text: var(--lc-text);
+  --lc-field-text-small: var(--lc-text-small);
+  --lc-heading: 1rem;
+  --lc-title: 1.4375rem;
 }
 
 @mixin density-roomy {
@@ -216,6 +239,10 @@ $areas: 1 2 3 4 5 6;
   --lc-cell-padding: 8px;
   --lc-text: 0.9375rem;
   --lc-text-small: 0.875rem;
+  --lc-field-text: var(--lc-text);
+  --lc-field-text-small: var(--lc-text-small);
+  --lc-heading: 1.0625rem;
+  --lc-title: 2rem;
 }
 
 // Below 1024 px and on a touch screen: at least 44 px to touch, in both densities.
@@ -227,6 +254,9 @@ $areas: 1 2 3 4 5 6;
   --lc-nav-item-height-nested: 44px;
   --lc-text: 0.9375rem;
   --lc-text-small: 0.8125rem;
+  // Safari on iOS zooms the page when a field below 16 px gets the focus.
+  --lc-field-text: 1rem;
+  --lc-field-text-small: 1rem;
 }
 
 @mixin measures-to-tokens {
@@ -371,6 +401,26 @@ $areas: 1 2 3 4 5 6;
   @return 'light-dark(color-mix(in oklab, var(--lc-tone-#{$tone}) 11%, var(--lc-surface)), color-mix(in oklab, var(--lc-ink) 9%, var(--lc-surface)))';
 }
 
+// The summary band (lc-summary-band) is dark in both themes: the frame's roles
+// with the band's values, so `frame-tokens` fits every part in it.
+@mixin band {
+  // Lighter than on the frame: they also stand on a figure over the glow.
+  --lc-frame: var(--lc-band-2);
+  --lc-frame-ink: #ffffff;
+  --lc-frame-ink-2: #e6f2f5;
+  --lc-frame-selected: rgba(255, 255, 255, 0.141);
+  --lc-frame-selected-ink: #ffffff;
+  --lc-frame-line: rgba(255, 255, 255, 0.32);
+  --lc-frame-field-line: rgba(255, 255, 255, 0.66);
+  --lc-frame-area-1: #8ad5e4;
+  --lc-frame-area-2: #ffb492;
+  --lc-frame-area-3: #cdc3ff;
+  --lc-frame-area-4: #f2c582;
+  --lc-frame-area-5: #9bcaff;
+  --lc-frame-area-6: #ffb0cf;
+  --lc-tone-error: #ffb8b3;
+}
+
 /// The tokens inside the frame: everything on it reads the frame's roles.
 @mixin frame-tokens {
   // `color` is inherited as a finished colour, so the frame sets its own.
@@ -407,6 +457,8 @@ $areas: 1 2 3 4 5 6;
   // The parts of the frame are one surface: no lines between them.
   --lc-header-border: transparent;
   --lc-sidenav-border: transparent;
+  // Only the light frame has a line towards the sheet.
+  --lc-sidenav-edge: var(--lc-frame-edge);
 
   @each $n in $areas {
     --lc-area-#{$n}: var(--lc-frame-area-#{$n});
@@ -457,6 +509,11 @@ $areas: 1 2 3 4 5 6;
     :root[data-lc-density] {
       --lc-page-padding: 16px;
     }
+
+    // A German page title of one word fits a 360 px screen.
+    :root[data-lc-density='roomy'] {
+      --lc-title: 1.6875rem;
+    }
   }
 
   // Parts of a page that keep one theme. 3.x writes its colours on these
@@ -491,23 +548,30 @@ $areas: 1 2 3 4 5 6;
     color-scheme: dark;
   }
 
+  .lc-summary-band {
+    color-scheme: dark;
+
+    @include band;
+    @include frame-tokens;
+  }
+
   // A menu opened in the frame floats above the page: the page's roles again.
-  :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame) .lc-menu__dropdown {
+  :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
     @include roles;
     @include tokens;
 
     color: var(--lc-ink);
   }
 
-  :root[data-lc-frame='light'] :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame) .lc-menu__dropdown {
+  :root[data-lc-frame='light'] :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
     --lc-sheet: light-dark(#ffffff, var(--lc-ground-1));
   }
 
-  :root.light :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame) .lc-menu__dropdown {
+  :root.light :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
     color-scheme: light;
   }
 
-  :root.system :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame) .lc-menu__dropdown {
+  :root.system :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-summary-band) .lc-menu__dropdown {
     color-scheme: light dark;
   }
 

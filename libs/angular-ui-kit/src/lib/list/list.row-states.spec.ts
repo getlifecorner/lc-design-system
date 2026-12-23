@@ -236,7 +236,8 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
       expect(css).toMatch(/\n\.lc-list--sm \{\s*--_lc-list-indent-step: var\(--lc-list-indent-step, 28px\);\s*\}/);
       expect(css).toMatch(/\n\.lc-list--lg \{\s*--_lc-list-indent-step: var\(--lc-list-indent-step, 36px\);\s*\}/);
       expect(rule('.lc-list :is(.lc-list__item, .lc-list__heading-item).lc-list__indent-2')).toBe(
-        'padding-inline-start: calc(var(--lc-density-padding-md, var(--spacing-4)) + 2 * var(--_lc-list-indent-step));',
+        // 4.0: the row's padding can be set, --lc-list-row-padding-inline (list.row-padding.spec.ts); the default is unchanged.
+        'padding-inline-start: calc(var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4))) + 2 * var(--_lc-list-indent-step));',
       );
     });
 
@@ -250,7 +251,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
 
     it('heading: 14/20 semibold, secondary ink, 12 · row-x · 4, 36 px', () => {
       expect(rule('.lc-list__heading-item')).toContain('min-height: 36px;');
-      expect(rule('.lc-list__heading-item')).toContain('padding: var(--spacing-3) var(--lc-density-padding-md, var(--spacing-4)) var(--spacing-1);');
+      expect(rule('.lc-list__heading-item')).toContain('padding: var(--spacing-3) var(--lc-list-row-padding-inline, var(--lc-density-padding-md, var(--spacing-4))) var(--spacing-1);');
       expect(rule('.lc-list__heading')).toContain('font-size: var(--font-size-sm, 0.875rem); line-height: 1.25rem; font-weight: var(--font-weight-semibold, 600); color: var(--color-text-secondary);');
     });
   });

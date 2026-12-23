@@ -191,7 +191,8 @@ describe('ListComponent link row styles (3.16, TD-4)', () => {
 
   it('gives link rows the 44 px minimum, inherited colour and no underline (AC-19)', () => {
     const link = rule('.lc-list__item--link');
-    expect(link).toContain('min-height: var(--size-min-touch-height, 2.75rem)');
+    // 4.0: a control's height, 36 px in a compact project and 44 px on touch (foundation.spec.ts).
+    expect(link).toContain('min-height: var(--lc-control-height, 2.75rem)');
     expect(link).toContain('color: inherit');
     expect(link).toContain('text-decoration: none');
     expect(rule('.lc-list__item--link:hover')).toContain('background-color: var(--color-surface-hover)');

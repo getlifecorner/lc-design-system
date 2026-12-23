@@ -1,4 +1,7 @@
 import {
+  afterNextRender,
+  Injector,
+  model,
   booleanAttribute,
   Component,
   input,
@@ -7,15 +10,16 @@ import {
   computed,
   linkedSignal,
   ChangeDetectionStrategy,
-  forwardRef,
   ElementRef,
   viewChild,
   inject,
   DOCUMENT,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { FieldErrors, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { openPanelOnBand } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export interface SelectOption {
@@ -52,7 +56,7 @@ interface VisibleSelectGroup {
  * - Size presets (xs, sm, md, lg)
  * - Keyboard navigation support
  * - CDK overlay positioning
- * - ControlValueAccessor integration for reactive forms
+ * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`)
  *
  * The dropdown takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
@@ -68,15 +72,8 @@ interface VisibleSelectGroup {
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => SelectComponent),
-      multi: true,
-    },
-  ],
 })
-export class SelectComponent implements ControlValueAccessor {
+export class SelectComponent implements FormValueControl<SelectValue> {
   private static nextId = 0;
 
   /** Per-instance id base; the listbox and its options derive their ids from it. */
@@ -105,6 +102,36 @@ export class SelectComponent implements ControlValueAccessor {
    * Whether the select is in error state
    */
   readonly error = input<boolean>(false);
+
+  /**
+   * The errors of the bound form field (since 4.0). Angular's forms set it
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
+   * there: the first message shows below the field once the user has been in it.
+   * A set `errorMessage` wins.
+   * @default []
+   */
+  readonly errors = input<FieldErrors>([]);
+
+  /**
+   * Whether the user has been in the field (since 4.0), set by Angular's forms.
+   * While it is `false`, errors of the form stay hidden, so a new form does not
+   * open in red. Without a form `errors` and `invalid` show at once.
+   * @default true
+   */
+  readonly touched = input<boolean>(true);
+
+  /**
+   * Marks the field invalid without a message (since 4.0), as in `lc-input`:
+   * error border and `aria-invalid="true"`. Angular's forms set it.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
+   * the control as touched.
+   */
+  readonly touch = output<void>();
 
   /**
    * Whether the select is required
@@ -226,7 +253,13 @@ export class SelectComponent implements ControlValueAccessor {
   readonly closed = output<void>();
 
   // Internal state
-  readonly value = signal<SelectValue>(null);
+  /**
+   * The chosen value, two-way bindable since 4.0 (`[(value)]`): the option's
+   * `value`, an array with `multiple`, `null` without a choice. A bound form
+   * control sets it; don't bind both.
+   * @default null
+   */
+  readonly value = model<SelectValue>(null);
   readonly isOpen = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
 
@@ -353,9 +386,18 @@ export class SelectComponent implements ControlValueAccessor {
   /** Since 3.52: the text that names the list and the search fallback: `ariaLabel`, else `label`. */
   protected readonly nameText = computed(() => this.ariaLabel() || this.label());
 
+  /** The error the bound form reports, once the user has been in the field (since 4.0). */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** Error state: the own `error`, or an error of the bound form. */
+  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+
+  /** The message below the field: the own `errorMessage`, else the one of the form. */
+  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+
   /** ids the trigger is described by (aria-describedby): `ariaDescribedBy` (since 3.65), then the helper or error text */
   readonly describedBy = computed(() => {
-    const own = this.error() && this.errorMessage() ? `${this.selectId}-error` : this.helperText() ? `${this.selectId}-helper` : '';
+    const own = this.shownError() ? `${this.selectId}-error` : this.helperText() ? `${this.selectId}-helper` : '';
     return [this.ariaDescribedBy()?.trim(), own].filter(Boolean).join(' ') || null;
   });
 
@@ -369,7 +411,7 @@ export class SelectComponent implements ControlValueAccessor {
       classes.push('lc-select--disabled');
     }
 
-    if (this.error()) {
+    if (this.hasError()) {
       classes.push('lc-select--error');
     }
 
@@ -386,6 +428,7 @@ export class SelectComponent implements ControlValueAccessor {
 
   // Private properties
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   private onChange: (value: SelectValue) => void = () => {};
   // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -410,6 +453,15 @@ export class SelectComponent implements ControlValueAccessor {
   }
 
   /**
+   * Moves the focus to the field (since 4.0), as in `lc-input`: Angular's forms
+   * call it to lead to the first field with an error.
+   * @param options Passed to the native `focus()`.
+   */
+  focus(options?: FocusOptions): void {
+    this.selectTrigger()?.nativeElement.focus(options);
+  }
+
+  /**
    * Toggle dropdown open/closed
    */
   toggle(): void {
@@ -431,6 +483,12 @@ export class SelectComponent implements ControlValueAccessor {
       return;
     }
     this.isOpen.set(true);
+    // Since 4.0 the arrow keys start at the chosen option (APG combobox), not above the first one.
+    const chosen = this.multiple() ? -1 : this.filteredOptions().findIndex((option) => !option.disabled && this.isSelected(option));
+    if (chosen >= 0) {
+      this.highlightedIndex.set(chosen);
+      afterNextRender(() => this.revealHighlighted(), { injector: this.injector });
+    }
     this.opened.emit();
   }
 
@@ -621,6 +679,7 @@ export class SelectComponent implements ControlValueAccessor {
    */
   onBlur(): void {
     this.onTouched();
+    this.touch.emit();
   }
 
   /**

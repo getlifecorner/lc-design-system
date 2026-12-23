@@ -45,6 +45,10 @@
 .lc-app-page__content {
   display: flex;
   flex-direction: column;
+  // The page has the padding and the gap already: a page header adds none.
+  --lc-page-header-padding-block: 0px;
+  --lc-page-header-padding-inline: 0px;
+
   gap: var(--_gap);
   max-width: var(--lc-app-page-content-max, 880px);
   margin-inline: auto;
@@ -220,14 +224,14 @@
   }
 }
 
-// paddingX="header" (3.15): lc-header's padding (16 px up to 768 px, 24 px
-// above, the same density vars), so the content lines up with the header title
+// paddingX="header" (3.15): lc-header's padding (the page's padding up to
+// 768 px, 24 px above, the same vars), so the content lines up with the header title
 // and the user menu. (0,2,0) beats every breakpoint block; the hook still wins.
 .lc-app-page.lc-app-page--pad-x-header {
   --_pad-x: var(--lc-app-page-padding-x, var(--lc-density-padding-lg, var(--spacing-6)));
 
   @media (max-width: 768px) {
-    --_pad-x: var(--lc-app-page-padding-x, var(--lc-density-padding-md, var(--spacing-4)));
+    --_pad-x: var(--lc-app-page-padding-x, var(--lc-page-padding, var(--lc-density-padding-md, var(--spacing-4))));
   }
 }
 

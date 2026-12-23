@@ -239,7 +239,11 @@ interface LabelPart {
  *   rail group in which something waits (a `warning` badge below it) shows a
  *   dot. Hook `--lc-sidenav-drawer-top` (default `4rem`): the room above
  *   `[sidenav-top]` in the drawer, for the close button; smaller when the
- *   slot's first row leaves that corner free
+ *   slot's first row leaves that corner free. Hook `--lc-sidenav-top` (default
+ *   the density's card padding, on the rail 8 px): the room above
+ *   `[sidenav-top]` and `[sidenav-rail-top]`; `lc-app-shell` with
+ *   `navPlacement="full-height"` sets it, so a first row of 44 px stands on
+ *   the centre line of the header
  *
  * @example
  * ```html

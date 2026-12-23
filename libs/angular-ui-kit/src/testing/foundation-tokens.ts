@@ -14,6 +14,8 @@ export interface FoundationProfile {
   brand?: string;
   /** Read the tokens inside the frame (header, side navigation). */
   inFrame?: boolean;
+  /** Read the tokens inside `lc-summary-band`. */
+  inBand?: boolean;
 }
 
 /** Linear-light sRGB, not clipped, plus alpha. */
@@ -35,6 +37,7 @@ function block(selector: string): Record<string, string> {
 const root = block(':root');
 const lightFrame = block(":root[data-lc-frame=light]");
 const inFrame = block('.lc-app-shell__nav');
+const inBand = block('.lc-summary-band');
 
 /** Splits at the top-level occurrences of `separator`. */
 function split(text: string, separator: RegExp): string[] {
@@ -103,11 +106,12 @@ export class Foundation {
 
   constructor(private readonly profile: FoundationProfile) {
     this.page = { ...root, ...(profile.frame === 'light' ? lightFrame : {}), ...(profile.brand ? { '--lc-brand': profile.brand } : {}) };
-    this.tokens = profile.inFrame ? { ...this.page, ...inFrame } : this.page;
+    this.tokens = { ...this.page, ...(profile.inFrame ? inFrame : {}), ...(profile.inBand ? inBand : {}) };
   }
 
-  /** The frame is dark in both themes, except the light frame. */
+  /** The band and the frame are dark in both themes, except the light frame. */
   private get scheme(): 'light' | 'dark' {
+    if (this.profile.inBand) return 'dark';
     return this.profile.inFrame && this.profile.frame !== 'light' ? 'dark' : this.profile.theme;
   }
 
@@ -130,7 +134,7 @@ export class Foundation {
     if (name === 'var') {
       const token = split(body, /,/)[0];
       // Registered colours are computed at :root, with the page's theme.
-      if (/^--lc-frame/.test(token)) return this.color(this.page[token], this.page, this.profile.theme, depth + 1);
+      if (/^--lc-frame/.test(token) && !this.profile.inBand) return this.color(this.page[token], this.page, this.profile.theme, depth + 1);
       if (tokens[token] === undefined) throw new Error(`${token} is not defined`);
       // A token of the page that the frame does not set is inherited unresolved.
       return next(tokens[token]);

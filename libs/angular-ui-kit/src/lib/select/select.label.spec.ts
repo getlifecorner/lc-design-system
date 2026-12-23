@@ -215,9 +215,9 @@ describe('lc-select — label (3.52, request 073)', () => {
       return at < 0 ? '' : css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim().replace(/\s+/g, ' ');
     };
 
-    it('the label: 14 px, weight 500, text-primary, 2 px above the 4 px wrapper gap, hyphenates', () => {
+    it('the label: the shared field label of 4.0 (small text, weight 500, second ink), 2 px above the 4 px wrapper gap, hyphenates', () => {
       expect(rule('.lc-select__label')).toBe(
-        'font-size: var(--font-size-sm); font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
+        'font-size: var(--lc-text-small, var(--font-size-sm)); font-weight: var(--font-weight-medium); line-height: var(--line-height-normal); color: var(--lc-ink-2, var(--color-text-primary)); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
       );
       expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-density-gap-xs, var(--spacing-1));');
     });
