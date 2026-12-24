@@ -1,42 +1,44 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
+@use '../../styles/tones';
 
+// A navigation tree on a card: 36 px rows with the chevron column fixed, guide lines
+// between the ancestors, counts in tabular figures, and a calm selected row.
 :host {
   display: block;
-  border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
-  background: var(--lc-surface);
+  @include parts.card;
   overflow: hidden;
-  // Public theming hooks: the tree is deliberately denser than the base
-  // typography scale (13px rows), override these to match another density.
-  font-size: var(--lc-tree-view-font-size, 13px);
+  // Public theming hooks: the row height and the font size of the tree.
+  font-size: var(--lc-tree-view-font-size, var(--lc-text-sm));
   color: var(--lc-ink);
 }
 
-$indent-width: 18px;
+$indent-width: 20px;
+$tile-size: 24px;
 
 .lc-tree-view {
   &__toolbar {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--lc-gap-xs);
     padding: 6px 8px;
     border-bottom: 1px solid var(--lc-divider);
-    background: var(--lc-field);
     user-select: none;
   }
 
   &__tool-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     padding: 4px 8px;
-    border: 1px solid transparent;
-    border-radius: var(--lc-radius-mark);
+    border: 0;
+    border-radius: var(--lc-radius-control);
     background: transparent;
     color: var(--lc-ink-2);
-    font-size: var(--lc-font-size-xs);
+    font: inherit;
+    font-size: var(--lc-text-sm);
     cursor: pointer;
-    line-height: 1;
+    line-height: 1.2;
 
     &:hover {
       background: var(--lc-hover);
@@ -56,8 +58,10 @@ $indent-width: 18px;
   &__item {
     display: flex;
     align-items: center;
-    height: var(--lc-tree-view-row-height, 26px);
-    padding-right: 8px;
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--lc-tree-view-row-height, 36px);
+    padding-inline-end: 12px;
     cursor: pointer;
     user-select: none;
     position: relative;
@@ -73,27 +77,44 @@ $indent-width: 18px;
 
     &--selected {
       background: var(--lc-selected);
+      color: var(--lc-on-selected);
 
       &:hover {
         background: var(--lc-selected);
       }
 
       .lc-tree-view__label {
-        color: var(--lc-mark-hover);
-        font-weight: 500;
+        color: var(--lc-on-selected);
+        font-weight: var(--lc-font-weight-semibold);
+      }
+
+      .lc-tree-view__icon {
+        background: var(--lc-surface);
       }
     }
 
+    // A drop place of a drag: the one dashed outline of the kit.
+    &--drop {
+      outline: 2px dashed var(--lc-field-line);
+      outline-offset: -2px;
+    }
+
     &--disabled {
-      opacity: 0.5;
       cursor: not-allowed;
 
       &:hover {
         background: transparent;
       }
+
+      .lc-tree-view__label,
+      .lc-tree-view__icon {
+        color: var(--lc-ink-off);
+      }
     }
   }
 
+  // One column per ancestor; the guide runs through the middle of the ancestor's
+  // chevron column, from its row to the next one.
   &__indent {
     flex: 0 0 $indent-width;
     width: $indent-width;
@@ -103,11 +124,10 @@ $indent-width: 18px;
     &--guide::before {
       content: '';
       position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
+      inset-block: 0;
+      inset-inline-start: 50%;
       width: 1px;
-      background: var(--lc-divider);
+      background: var(--lc-field-line);
     }
   }
 
@@ -124,15 +144,15 @@ $indent-width: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    inline-size: 20px;
+    block-size: 20px;
     padding: 0;
-    border: none;
+    border: 0;
+    border-radius: var(--lc-radius-mark);
     background: transparent;
     color: inherit;
     cursor: pointer;
-    border-radius: var(--lc-radius-mark);
-    transition: transform 0.12s ease;
+    transition: transform var(--lc-duration, 150ms) var(--lc-ease, ease);
 
     &:hover {
       background: var(--lc-sunken);
@@ -143,34 +163,63 @@ $indent-width: 18px;
     }
   }
 
+  // The icon tile: a quiet sunken square, the icon in ink-2; a folder in the mark.
   &__icon {
+    flex: 0 0 $tile-size;
     display: flex;
     align-items: center;
-    margin-right: 6px;
-    color: var(--lc-ink-3);
+    justify-content: center;
+    inline-size: $tile-size;
+    block-size: $tile-size;
+    margin-inline-end: 8px;
+    border-radius: var(--lc-radius-badge);
+    background: var(--lc-sunken);
+    color: var(--lc-tree-view-node-color, var(--lc-ink-2));
   }
 
   &__item--folder &__icon {
-    color: var(--lc-mark);
+    color: var(--lc-tree-view-node-color, var(--lc-mark));
   }
 
   &__label {
     flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--lc-ink);
   }
 
+  // A count: plain tabular figures, ink-2, right of the label.
   &__badge {
     flex: 0 0 auto;
-    margin-left: 8px;
-    padding: 1px 6px;
-    border: 1px solid;
-    border-radius: var(--lc-radius-full);
-    font-size: var(--lc-font-size-2xs);
-    line-height: 1.4;
-    font-weight: 600;
+    margin-inline-start: 8px;
+    font-variant-numeric: tabular-nums;
+    color: var(--lc-ink-2);
+    white-space: nowrap;
+
+    // A change word on a soft pill; the tone gives the ground and the ink.
+    &--status {
+      padding: 1px 8px;
+      border-radius: var(--lc-radius-full);
+      background: var(--_tone-soft);
+      color: var(--_tone);
+      font-size: var(--lc-font-size-xs);
+      font-weight: var(--lc-font-weight-semibold);
+      line-height: 1.6;
+    }
+
+    &--added {
+      @include tones.tone(success);
+    }
+
+    &--modified {
+      @include tones.tone(warning);
+    }
+
+    &--removed {
+      @include tones.tone(danger);
+    }
   }
 
   // Type dot for custom (non file/folder) node types without explicit icon.
@@ -179,42 +228,43 @@ $indent-width: 18px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--lc-ink-3);
+    background: var(--lc-tree-view-node-color, var(--lc-ink-3));
   }
 
   &__status {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    margin-left: 8px;
+    margin-inline-start: 8px;
 
     &--success {
       color: var(--lc-tone-success);
     }
 
+    // A spinner ring: the track and one arc in the mark.
     &--busy {
-      width: 8px;
-      height: 8px;
+      inline-size: 14px;
+      block-size: 14px;
+      box-sizing: border-box;
+      border: 2px solid var(--lc-track);
+      border-block-start-color: var(--lc-mark);
       border-radius: 50%;
-      background: var(--lc-mark);
-      animation: lc-tree-view-pulse 1.2s ease-in-out infinite;
+      animation: lc-tree-view-spin 0.9s linear infinite;
     }
   }
 }
 
-@keyframes lc-tree-view-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.75);
+@keyframes lc-tree-view-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lc-tree-view__chevron-btn {
+    transition: none;
+  }
+
   .lc-tree-view__status--busy {
     animation: none;
   }
@@ -229,8 +279,8 @@ $indent-width: 18px;
 }
 
 // Since 3.64: below 1024 px a row is 44 px high unless `--lc-tree-view-row-height`
-// says otherwise (26 from 1024 px), and the toolbar buttons are 44 px targets in a
-// 45 px toolbar. The 16 px chevron stays: a tap on its row toggles the folder too.
+// says otherwise (36 from 1024 px), and the toolbar buttons are 44 px targets.
+// The 20 px chevron stays: a tap on its row toggles the folder too.
 @media (max-width: 1023.98px) {
   .lc-tree-view__toolbar {
     padding-block: 0;

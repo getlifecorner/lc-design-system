@@ -18,6 +18,7 @@
       [class.lc-tree-view__item--selected]="node.id === selectedId()"
       [class.lc-tree-view__item--disabled]="node.disabled"
       [class.lc-tree-view__item--folder]="node.type === 'folder'"
+      [class.lc-tree-view__item--drop]="node.id === dropTargetId()"
       role="treeitem"
       [attr.aria-level]="node.depth + 1"
       [attr.aria-posinset]="node.posInSet"
@@ -31,7 +32,7 @@
       (click)="onNodeClick(node)"
       (keydown)="onKeydown(node, $event)"
     >
-      <!-- indentation + guide lines -->
+      <!-- indentation: one column per ancestor, a guide where that ancestor has following siblings -->
       @for (hasSibling of node.ancestorHasSibling; track $index) {
         <span
           class="lc-tree-view__indent"
@@ -39,7 +40,7 @@
         ></span>
       }
 
-      <!-- expand / collapse chevron -->
+      <!-- expand / collapse chevron: always a column, so leaves and branches start on one line -->
       <span class="lc-tree-view__chevron">
         @if (node.hasChildren) {
           <button
@@ -55,37 +56,30 @@
         }
       </span>
 
-      <!-- type / file icon, or type dot for custom node types -->
-      <span
-        class="lc-tree-view__icon"
-        [style.color]="
-          node.color ?? (node.status === 'default' ? null : badgeColor(node.status))
-        "
-      >
+      <!-- icon tile: file type or folder icon, or a colour dot for custom node types -->
+      <span class="lc-tree-view__icon" [style.--lc-tree-view-node-color]="node.color ?? null">
         @if (node.icon; as icon) {
           <lc-icon [name]="icon" [size]="iconSize()" [decorative]="true" />
         } @else {
-          <span
-            class="lc-tree-view__type-dot"
-            [style.background-color]="node.color ?? null"
-          ></span>
+          <span class="lc-tree-view__type-dot" [style.background-color]="node.color ?? null"></span>
         }
       </span>
 
-      <!-- label -->
+      <!-- label: long names end with an ellipsis; the count and status stay whole -->
       <span class="lc-tree-view__label">{{ node.name }}</span>
 
-      <!-- badge -->
       @if (node.badge) {
         <span
           class="lc-tree-view__badge"
-          [style.color]="badgeColor(node.status)"
-          [style.border-color]="badgeColor(node.status)"
+          [class.lc-tree-view__badge--status]="isStatusBadge(node.status)"
+          [class.lc-tree-view__badge--added]="node.status === 'added'"
+          [class.lc-tree-view__badge--modified]="node.status === 'modified'"
+          [class.lc-tree-view__badge--removed]="node.status === 'removed'"
           >{{ node.badge }}</span
         >
       }
 
-      <!-- status indicator -->
+      <!-- status: a tick, or a spinner row while the children load -->
       @if (node.status === 'success') {
         <span class="lc-tree-view__status lc-tree-view__status--success">
           <lc-icon name="check" size="xs" [decorative]="true" />

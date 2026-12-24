@@ -239,6 +239,18 @@ describe('TreeViewComponent', () => {
   });
 });
 
+describe('TreeViewComponent drop place', () => {
+  it('marks the row named by dropTargetId, and only that row', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr())] });
+    const fixture = TestBed.createComponent(TreeViewComponent);
+    fixture.componentRef.setInput('nodes', [{ name: 'a', id: 'a' }, { name: 'b', id: 'b' }]);
+    fixture.componentRef.setInput('dropTargetId', 'b');
+    fixture.detectChanges();
+    const rows = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.lc-tree-view__item'));
+    expect(rows.map((row) => row.classList.contains('lc-tree-view__item--drop'))).toEqual([false, true]);
+  });
+});
+
 describe('resolveFileIcon', () => {
   it('matches well-known file names', () => {
     expect(resolveFileIcon('package.json')).toBe('brand-npm');

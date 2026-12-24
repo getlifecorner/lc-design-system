@@ -80,11 +80,16 @@ export interface TreeNode {
    * `var(--…)` token references.
    */
   color?: string;
-  /** Optional badge text shown to the right of the node (e.g. git status, count). */
+  /**
+   * Text shown at the right of the node: a count (`12`) in tabular figures, or a
+   * change word (`M`, `new`) on a soft pill when `status` is `added`, `modified` or `removed`.
+   */
   badge?: string;
   /**
-   * Tone of the badge / node accent. `success` additionally renders a ✓
-   * indicator, `busy` a pulsing dot (static under `prefers-reduced-motion`).
+   * What happened to the node. `added`, `modified` and `removed` tint its badge
+   * with the matching tone; `success` adds a ✓, `busy` a spinner (static under
+   * `prefers-reduced-motion`). The status is always also named in the badge or
+   * by the tick, never by colour alone.
    */
   status?: TreeNodeStatus;
   /** Whether this node starts expanded. Ignored for nodes without children. */
@@ -119,16 +124,6 @@ interface FlatNode {
   /** Id of the parent node, `null` for root nodes. */
   parentId: string | null;
 }
-
-const BADGE_STATUS_COLOR: Record<TreeNodeStatus, string> = {
-  default: 'var(--lc-ink-3)',
-  added: 'var(--lc-tone-success)',
-  modified: 'var(--lc-tone-warning)',
-  removed: 'var(--lc-tone-danger)',
-  muted: 'var(--lc-ink-off)',
-  success: 'var(--lc-tone-success)',
-  busy: 'var(--lc-mark)',
-};
 
 function nodeType(node: TreeNode): TreeNodeType {
   return node.type ?? (node.children ? 'folder' : 'file');
@@ -232,6 +227,14 @@ export class TreeViewComponent {
   readonly iconSize = input<'xs' | 'sm' | 'md'>('sm');
 
   /**
+   * Id of the row that is the current drop place of a drag. Its outline is dashed,
+   * the one place in the kit where a dashed line marks a target. Set it from the
+   * drag handlers of the consumer; `null` shows no drop place.
+   * @default null
+   */
+  readonly dropTargetId = input<string | null>(null);
+
+  /**
    * Accessible name of a folder's expand toggle.
    * @default 'Expand'
    */
@@ -277,8 +280,9 @@ export class TreeViewComponent {
     return nodes.find((n) => !n.disabled)?.id ?? null;
   });
 
-  protected badgeColor(status: TreeNodeStatus): string {
-    return BADGE_STATUS_COLOR[status];
+  /** A badge that names a change (added, modified, removed) gets a soft tone pill. */
+  protected isStatusBadge(status: TreeNodeStatus): boolean {
+    return status === 'added' || status === 'modified' || status === 'removed';
   }
 
   protected onNodeClick(flat: FlatNode): void {

@@ -21,6 +21,7 @@ const meta: Meta<TreeViewComponent> = {
       description: 'Size of node icons',
     },
     nodeClick: { description: 'Emitted when a node is activated' },
+    dropTargetId: { description: 'Id of the row that is the current drop place of a drag (dashed outline)', table: { defaultValue: { summary: 'null' } } },
     expandAllLabel: { description: 'Text of the toolbar button that expands all folders', table: { defaultValue: { summary: 'Expand all' } } },
     collapseAllLabel: { description: 'Text of the toolbar button that collapses all folders', table: { defaultValue: { summary: 'Collapse all' } } },
     expandAriaLabel: { description: 'Accessible name of a folder\'s expand toggle, before the node name', table: { defaultValue: { summary: 'Expand' } } },
@@ -212,8 +213,8 @@ export const FileTypes: Story = {
 /**
  * Beyond file trees, the tree view renders arbitrary object hierarchies:
  * custom `type` strings show a colored type dot (or explicit `icon`),
- * `status: 'success' | 'busy'` adds a ✓ / pulsing indicator, and `badge`
- * carries compact meta text such as a dependency count.
+ * `status: 'success' | 'busy'` adds a ✓ or a spinner, and `badge`
+ * carries a count such as a dependency count.
  */
 export const ObjectTree: Story = {
   name: 'Object Tree (custom types)',
@@ -233,7 +234,7 @@ export const ObjectTree: Story = {
               type: 'group',
               color: 'var(--lc-tone-info)',
               expanded: true,
-              badge: '↳2',
+              badge: '2',
               children: [
                 {
                   name: 'Entry Alpha',
@@ -254,7 +255,7 @@ export const ObjectTree: Story = {
               id: 'grp-2',
               type: 'group',
               color: 'var(--lc-tone-info)',
-              badge: '↳1',
+              badge: '1',
               children: [
                 { name: 'Entry Gamma', id: 'ent-3', type: 'entry' },
               ],
@@ -268,5 +269,91 @@ export const ObjectTree: Story = {
       <div style="max-width: 380px;">
         <lc-tree-view [nodes]="nodes" [selectedId]="selectedId" [showToolbar]="false" />
       </div>`,
+  }),
+};
+
+const changedFiles: TreeNode[] = [
+  {
+    name: 'src',
+    expanded: true,
+    children: [
+      { name: 'app.component.ts', status: 'modified', badge: 'M' },
+      { name: 'app.routes.ts', status: 'added', badge: 'A' },
+      { name: 'legacy-nav.ts', status: 'removed', badge: 'D' },
+      { name: 'styles.scss' },
+    ],
+  },
+  { name: 'README.md', status: 'modified', badge: 'M' },
+];
+
+/** Git-style changes: a word on a soft pill, so the state is not told by colour alone. */
+export const Changes: Story = {
+  name: 'Changes (status pills)',
+  args: { showGuides: true, showToolbar: false, iconSize: 'sm' },
+  render: (args) => ({
+    props: { ...args, nodes: changedFiles },
+    template: `<div style="max-width: 420px;">
+      <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" [iconSize]="iconSize" />
+    </div>`,
+  }),
+};
+
+/** A folder whose children are still loading: the spinner sits on its row. */
+export const Loading: Story = {
+  name: 'Loading children',
+  args: { showGuides: true, showToolbar: false },
+  render: (args) => ({
+    props: {
+      ...args,
+      nodes: [
+        {
+          name: 'Farnholm archive',
+          expanded: true,
+          children: [
+            { name: '2025', expanded: true, children: [{ name: 'Q1.pdf' }, { name: 'Q2.pdf' }] },
+            { name: '2026', status: 'busy', children: [] },
+          ],
+        },
+      ] satisfies TreeNode[],
+    },
+    template: `<div style="max-width: 420px;">
+      <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" />
+    </div>`,
+  }),
+};
+
+/** The row under a drag: the dashed drop place, set by the consumer's drag handlers. */
+export const DropTarget: Story = {
+  name: 'Drop target',
+  args: { showGuides: true, showToolbar: false, dropTargetId: '/src/assets' },
+  render: (args) => ({
+    props: { ...args, nodes: githubProject },
+    template: `<div style="max-width: 420px;">
+      <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" [dropTargetId]="dropTargetId" />
+    </div>`,
+  }),
+};
+
+/** Long names end with an ellipsis; the count and the status stay whole. */
+export const LongNames: Story = {
+  name: 'Long names in a narrow tree',
+  args: { showGuides: true, showToolbar: false },
+  render: (args) => ({
+    props: {
+      ...args,
+      nodes: [
+        {
+          name: 'Farnholm-Quarterly-Report-Final-Version-Revised',
+          expanded: true,
+          children: [
+            { name: 'Kostenplanung-Abteilung-Nordwest-2026-Entwurf.xlsx', status: 'modified', badge: 'M' },
+            { name: 'Kurzbeschreibung.md', badge: '12' },
+          ],
+        },
+      ] satisfies TreeNode[],
+    },
+    template: `<div style="max-width: 280px;">
+      <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" />
+    </div>`,
   }),
 };
