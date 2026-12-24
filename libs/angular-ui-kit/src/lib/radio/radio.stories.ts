@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { RadioComponent } from './radio.component';
 
 /**
@@ -120,20 +121,17 @@ export const Sizes: Story = {
 export const ShippingMethod: Story = {
   name: 'Shipping Method (Composition)',
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     template: `
       <fieldset style="border: none; padding: 0; margin: 0; max-width: 400px;">
-        <legend style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Shipping Method</legend>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 12px 16px;">
-            <lc-radio name="shipping" value="standard" label="Standard Shipping" helpText="5-7 business days — Free"></lc-radio>
+        <legend style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); margin-bottom: var(--lc-space-2);">Shipping method</legend>
+        <lc-card>
+          <div style="display: flex; flex-direction: column; gap: var(--lc-space-3);">
+            <lc-radio name="shipping" value="standard" label="Standard shipping" helpText="5–7 business days · Free"></lc-radio>
+            <lc-radio name="shipping" value="express" label="Express shipping" helpText="2–3 business days · 9.99"></lc-radio>
+            <lc-radio name="shipping" value="overnight" label="Overnight shipping" helpText="Next business day · 24.99"></lc-radio>
           </div>
-          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 12px 16px;">
-            <lc-radio name="shipping" value="express" label="Express Shipping" helpText="2-3 business days — $9.99"></lc-radio>
-          </div>
-          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 12px 16px;">
-            <lc-radio name="shipping" value="overnight" label="Overnight Shipping" helpText="Next business day — $24.99"></lc-radio>
-          </div>
-        </div>
+        </lc-card>
       </fieldset>`,
   }),
 };
@@ -141,15 +139,18 @@ export const ShippingMethod: Story = {
 export const PaymentMethod: Story = {
   name: 'Payment Method (Composition)',
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     template: `
-      <fieldset style="border: none; padding: 0; margin: 0; max-width: 360px;">
-        <legend style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Payment Method</legend>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <lc-radio name="payment" value="card" label="Credit / Debit Card" helpText="All major card networks" [checked]="true"></lc-radio>
-          <lc-radio name="payment" value="wallet" label="Digital Wallet" helpText="Pay with your wallet balance"></lc-radio>
-          <lc-radio name="payment" value="bank" label="Bank Transfer" helpText="Direct bank transfer (1-2 days)"></lc-radio>
-          <lc-radio name="payment" value="voucher" label="Voucher" [disabled]="true" helpText="Coming soon"></lc-radio>
-        </div>
+      <fieldset style="border: none; padding: 0; margin: 0; max-width: 400px;">
+        <legend style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); margin-bottom: var(--lc-space-2);">Payment method</legend>
+        <lc-card>
+          <div style="display: flex; flex-direction: column; gap: var(--lc-space-3);">
+            <lc-radio name="payment" value="card" label="Credit or debit card" helpText="All major card networks" [checked]="true"></lc-radio>
+            <lc-radio name="payment" value="wallet" label="Digital wallet" helpText="Pay with your wallet balance"></lc-radio>
+            <lc-radio name="payment" value="bank" label="Bank transfer" helpText="Direct bank transfer, 1–2 days"></lc-radio>
+            <lc-radio name="payment" value="voucher" label="Voucher" [disabled]="true" helpText="Coming soon"></lc-radio>
+          </div>
+        </lc-card>
       </fieldset>`,
   }),
 };

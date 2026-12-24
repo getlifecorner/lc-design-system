@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
 
@@ -203,16 +204,19 @@ export const ConsentForm: Story = {
     docs: { description: { story: 'Real-world pattern: consent checkboxes in a signup flow.' } },
   },
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     template: `
-      <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-input label="Email" type="email" placeholder="you@example.com" [required]="true"></lc-input>
-        <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
-        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
-          <lc-checkbox label="I agree to the Terms of Service" [required]="true"></lc-checkbox>
-          <lc-checkbox label="I want to receive product updates" helpText="Optional. You can unsubscribe anytime."></lc-checkbox>
+      <lc-card title="Create your account" style="max-width: 400px;">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <lc-input label="Email" type="email" placeholder="you@example.com" [required]="true"></lc-input>
+          <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <lc-checkbox label="I agree to the terms of service" [required]="true"></lc-checkbox>
+            <lc-checkbox label="I want to receive product updates" helpText="Optional. You can unsubscribe anytime."></lc-checkbox>
+          </div>
+          <lc-button variant="primary" [fullWidth]="true">Create account</lc-button>
         </div>
-        <lc-button variant="primary" [fullWidth]="true">Create Account</lc-button>
-      </div>`,
+      </lc-card>`,
   }),
 };
 
