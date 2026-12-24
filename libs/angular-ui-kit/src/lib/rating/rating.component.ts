@@ -89,6 +89,19 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   starAriaLabel = input('{value} of {max} stars');
 
   /**
+   * The number of ratings behind the average (since 4.0). Shown after the value
+   * when set, as `countLabel` says; `undefined` shows no count.
+   * @default undefined
+   */
+  count = input<number>();
+
+  /**
+   * How the count reads (since 4.0): `{count}` is replaced by the number.
+   * @default '{count} ratings'
+   */
+  countLabel = input('{count} ratings');
+
+  /**
    * BCP 47 locale of the number in `showValue` and in the star names
    * (since 3.64): `de-DE` shows `4,5/5`. Empty: the number as it is (`4.5/5`).
    * @default ''
@@ -197,6 +210,11 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     const val = this.current();
     const shown = this.isStarChecked(star) && val !== star ? val : star;
     return this.starAriaLabel().replace('{value}', this.formatNumber(shown)).replace('{max}', this.formatNumber(this.max()));
+  }
+
+  /** The count as text (`countLabel` with the number in `locale`). */
+  protected countText(count: number): string {
+    return this.countLabel().replace('{count}', this.formatNumber(count));
   }
 
   /** A number in `locale`, or as it is without one. */

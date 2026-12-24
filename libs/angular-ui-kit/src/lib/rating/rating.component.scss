@@ -48,9 +48,11 @@
   &__icon {
     transition: color 0.15s ease;
 
-    // Warning ink: 3:1 on the surface in both themes.
+    // 4.0: the golden star (the attention colour, 3:1 on the surface) with a thin
+    // outline in the medium tone, so its edge holds on a light surface too.
     &--filled {
-      color: var(--lc-tone-warning);
+      position: relative;
+      display: inline-flex;
     }
 
     // Half: the empty outline with a solid star clipped to its leading half on top.
@@ -66,10 +68,21 @@
     }
   }
 
+  // The filled star: the outline below, the solid fill on top of it.
+  &__outline {
+    color: var(--lc-tone-medium);
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    color: var(--lc-attention);
+  }
+
   &__icon-fill {
     position: absolute;
     inset: 0;
-    color: var(--lc-tone-warning);
+    color: var(--lc-attention);
     clip-path: inset(0 50% 0 0);
 
     :host-context([dir='rtl']) & {
@@ -80,7 +93,11 @@
   &__value {
     font-size: var(--lc-font-size-sm);
     font-variant-numeric: tabular-nums;
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
+  }
+
+  &__count {
+    color: var(--lc-ink-2);
   }
 
   // Sizes

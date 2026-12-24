@@ -85,7 +85,7 @@ export const HalfStars: Story = {
       },
     },
   },
-  args: { max: 5, size: 'lg', allowHalf: true, label: 'Bewertung', showValue: true, starAriaLabel: '{value} von {max} Sternen', locale: 'de-DE' },
+  args: { max: 5, size: 'lg', allowHalf: true, label: 'Bewertung', showValue: true, starAriaLabel: '{value} von {max} Sternen', locale: 'de-DE', countLabel: '{count} Bewertungen', count: 128 },
   render: (args) => ({
     moduleMetadata: { imports: [RatingComponent, FormsModule] },
     props: { ...args, readonly: args.readonly ?? false, disabled: args.disabled ?? false, average: 4.5 },
@@ -102,6 +102,18 @@ export const HalfStars: Story = {
         [disabled]="disabled"
         [ngModel]="average"
       ></lc-rating>`,
+  }),
+};
+
+/** The average with its count (4.0): the stars read the value, the text the number behind it. */
+export const WithCount: Story = {
+  args: { max: 5, allowHalf: true, readonly: true, label: 'Average rating', showValue: true, count: 128 },
+  render: (args) => ({
+    moduleMetadata: { imports: [RatingComponent] },
+    props: { ...args, average: 4.5 },
+    template: `
+      <lc-rating [max]="max" [allowHalf]="allowHalf" [readonly]="readonly" [label]="label"
+        [showValue]="showValue" [count]="count" [value]="average" />`,
   }),
 };
 

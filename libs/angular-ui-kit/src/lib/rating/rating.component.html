@@ -32,7 +32,11 @@
         (mousemove)="onStarHover(star, $event)"
       >
         @if (isStarFilled(star)) {
-          <lc-icon name="star" variant="solid" [size]="size()" class="rating__icon rating__icon--filled" [decorative]="true" />
+          <!-- A solid star in the attention colour, its thin outline in the medium tone (4.0) -->
+          <span class="rating__icon rating__icon--filled">
+            <lc-icon name="star" [size]="size()" [decorative]="true" class="rating__outline" />
+            <lc-icon name="star" variant="solid" [size]="size()" [decorative]="true" class="rating__fill" />
+          </span>
         } @else if (isStarHalf(star)) {
           <span class="rating__icon rating__icon--half">
             <lc-icon name="star" [size]="size()" [decorative]="true" />
@@ -45,7 +49,12 @@
     }
   </div>
   @if (showValue()) {
-    <span class="rating__value">{{ formatNumber(current()) }}/{{ formatNumber(max()) }}</span>
+    <span class="rating__value">
+      {{ formatNumber(current()) }}/{{ formatNumber(max()) }}
+      @if (count() !== undefined) {
+        <span class="rating__count">· {{ countText(count()!) }}</span>
+      }
+    </span>
   }
 </div>
 @if (formError().message; as message) {
