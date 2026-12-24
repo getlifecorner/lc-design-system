@@ -54,6 +54,19 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   /** Whether to show the current value */
   showValue = input<boolean>(true);
 
+  /**
+   * Shows a small dot per step on the track when there are at most 10 steps (since 4.0);
+   * the dots up to the value are filled.
+   * @default false
+   */
+  ticks = input<boolean>(false);
+
+  /**
+   * Shows the two ends of the range under the track, in the secondary ink (since 4.0).
+   * @default false
+   */
+  showRange = input<boolean>(false);
+
   /** Disabled state */
   disabled = input<boolean>(false);
 
@@ -116,6 +129,15 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   });
 
   /** Percentage for fill track */
+  /** The values of the ticks: one per step, or none when there are more than 10 steps. */
+  protected readonly tickValues = computed<number[]>(() => {
+    if (!this.ticks()) return [];
+    const step = this.step() > 0 ? this.step() : 1;
+    const count = Math.round((this.max() - this.min()) / step);
+    if (count < 1 || count > 10) return [];
+    return Array.from({ length: count + 1 }, (_, i) => this.min() + i * step);
+  });
+
   protected fillPercentage = computed(() => {
     const minV = this.min();
     const maxV = this.max();

@@ -25,6 +25,19 @@
       (blur)="onBlur()"
     />
   </div>
+  @if (tickValues().length > 0) {
+    <div class="slider__ticks" aria-hidden="true">
+      @for (tick of tickValues(); track tick) {
+        <span class="slider__tick" [class.slider__tick--passed]="tick <= shownValue()"></span>
+      }
+    </div>
+  }
+  @if (showRange()) {
+    <div class="slider__range">
+      <span>{{ min() }}</span>
+      <span>{{ max() }}</span>
+    </div>
+  }
   @if (!label() && showValue()) {
     <span class="slider__value slider__value--standalone">{{ shownValue() }}</span>
   }
