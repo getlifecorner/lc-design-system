@@ -38,7 +38,10 @@ const meta: Meta<AnyDatepicker> = {
       description: 'Input field size',
     },
     placeholder: { description: 'Placeholder text when no date is selected' },
-    format: { description: 'Date display format (e.g. YYYY-MM-DD, DD/MM/YYYY)' },
+    format: {
+      description: 'How the field writes and reads a date, with `YYYY`, `MM` and `DD`, e.g. `YYYY-MM-DD`. Empty follows the language of the field (since 4.0, see *Written like the language*)',
+      table: { defaultValue: { summary: "''" } },
+    },
     helperText: { description: 'Help text displayed below the input' },
     error: { description: 'Shows error styling' },
     errorMessage: { description: 'Error message displayed below the input' },
@@ -296,6 +299,31 @@ export const MonthDe: Story = {
       </div>`,
   }),
   play: openByClick,
+};
+
+/** Since 4.0: without a `format` the field writes a date as its language does. */
+export const WrittenLikeTheLanguage: Story = {
+  name: 'Written like the language',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: without a `format` the field follows its `locale`, or the closest `lang` of the page, as the open panel does. On Enter and when the field is left it also reads a date without zeros (`9.2.2026`), with other separators or with a short year, and `2026-02-09` always works. Text that is no date goes back to the last one.',
+      },
+    },
+  },
+  render: () => ({
+    props: { day: new Date(2026, 1, 9) },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; max-width: 760px;">
+        <lc-datepicker label="German" locale="de-DE" [value]="day" />
+        <lc-datepicker label="British English" locale="en-GB" [value]="day" />
+        <lc-datepicker label="American English" locale="en-US" [value]="day" />
+        <lc-datepicker label="Month" locale="en-GB" granularity="month" [value]="day" />
+        <lc-datepicker label="format" format="YYYY-MM-DD" [value]="day" />
+      </div>`,
+  }),
 };
 
 /** Since 3.30: a visible label. */

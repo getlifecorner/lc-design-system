@@ -37,6 +37,8 @@ describe('DatepickerComponent', () => {
 
     fixture = TestBed.createComponent(DatepickerComponent);
     component = fixture.componentInstance;
+    // 4.0: without a `format` the text follows the language (datepicker.format.spec.ts).
+    fixture.componentRef.setInput('format', 'YYYY-MM-DD');
     fixture.detectChanges();
   });
 
@@ -760,7 +762,7 @@ describe('DatepickerComponent', () => {
   imports: [DatepickerComponent, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-datepicker [formControl]="control" [readonly]="readonly()" ariaLabel="Host date" />
+    <lc-datepicker format="YYYY-MM-DD" [formControl]="control" [readonly]="readonly()" ariaLabel="Host date" />
   `,
 })
 class HostComponent {

@@ -120,6 +120,27 @@ function parseIsoDate(text: string): Date | null {
   return isoDateOf(date) === text.trim() ? date : null;
 }
 
+/** The tokens of a `format`, by the part of a date they stand for. */
+const TOKENS: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = { year: 'YYYY', month: 'MM', day: 'DD' };
+
+/** How a language writes a date in figures, as a `format`: `DD.MM.YYYY` in German, `MM/YYYY` for a month in English. */
+function formatOf(locale: string, monthOnly: boolean): string {
+  return new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory', numberingSystem: 'latn', year: 'numeric', month: '2-digit', ...(monthOnly ? {} : { day: '2-digit' }),
+  })
+    .formatToParts(new Date(2026, 10, 17))
+    .map(({ type, value }) => TOKENS[type] ?? value)
+    .join('')
+    // Marks for the direction of the text; nobody types them.
+    .replace(/[\u061c\u200e\u200f]/g, '');
+}
+
+/** A year of two figures: up to 20 years ahead, else in the past (`26` is 2026, `85` is 1985). */
+function fullYear(year: number): number {
+  if (year > 99) return year;
+  return year + (year > (new Date().getFullYear() % 100) + 20 ? 1900 : 2000);
+}
+
 /** `HH:mm` of a strict `HH:mm` text, or `null`. */
 function parseIsoTime(text: string): string | null {
   return /^\d{2}:\d{2}$/.test(text.trim()) ? parseDatepickerTime(text) : null;
@@ -297,9 +318,14 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   readonly label = input<string>('');
 
   /**
-   * Date format string (e.g., 'YYYY-MM-DD', 'MM/DD/YYYY')
+   * How the field writes a date and reads a typed one, with `YYYY`, `MM` and `DD`,
+   * e.g. `'YYYY-MM-DD'`. Empty is the way of the field's language (since 4.0; it was
+   * `YYYY-MM-DD`): `17.11.2026` in German, `17/11/2026` in British English, and
+   * `11/2026` for a month. `2026-11-17` can be typed or pasted in every format, and on
+   * Enter or when the field is left it also reads `1.2.2026` and `1.2.26`.
+   * @default ''
    */
-  readonly format = input<string>('YYYY-MM-DD');
+  readonly format = input<string>('');
 
   /**
    * Minimum selectable date (compared by calendar day, time of day is ignored)
@@ -622,6 +648,9 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   /** Language of the names in the panel: `locale`, else the closest `[lang]`, else English. */
   private readonly lang = computed(() => localeFor(this.locale() || this.hostLang() || '', this.host.nativeElement));
 
+  /** The `format` in use: the one that is set, else the one of the language. */
+  private readonly shownFormat = computed(() => this.format() || formatOf(this.lang(), this.isMonthMode()));
+
   /**
    * `lang` of the open panel (since 3.30.2, WCAG 3.1.2): the overlay renders
    * under `<body>`, so it takes the host's closest `[lang]`, else `locale`, else
@@ -645,7 +674,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     if (!date) return '';
     // Month mode shows the month: a `DD` token is the 1st.
     const shown = this.isMonthMode() ? new Date(date.getFullYear(), date.getMonth(), 1) : date;
-    return this.formatDate(shown, this.format());
+    return this.formatDate(shown, this.shownFormat());
   });
 
   /**
@@ -1099,7 +1128,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
       return;
     }
 
-    const date = this.parseDate(value, this.format());
+    const date = this.parseDate(value, this.shownFormat()) ?? parseIsoDate(value);
     if (date && !this.isUnavailable(date) && !this.isSameSelection(date)) {
       this.commitDate(date);
       this.showMonthOf(date);
@@ -1177,6 +1206,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
         break;
 
       case 'Enter': {
+        this.takeTyped();
         const selected = this.selectedDate();
         if (selected) {
           this.selectDate(selected);
@@ -1197,6 +1227,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    * the field touched unless the focus stays in it (its panels, its other parts).
    */
   onBlur(event?: FocusEvent): void {
+    this.takeTyped();
     const text = this.inputValue().trim();
     if (this.stringMode() && text !== this.formattedDate()) {
       // Since 3.48: text that never became a date stays, the value is `null` and
@@ -1261,7 +1292,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
 
   /**
    * The entry of a value from outside: a `Date`, ISO text, or in a date field
-   * with a `Date` value text in `format`. Anything else shows an empty field.
+   * with a `Date` value text in `format` too. Anything else shows an empty field.
    */
   private entryOf(value: DateValue): DatepickerEntry {
     const mode: DatepickerMode = this.mode();
@@ -1274,7 +1305,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     } else if (typeof value === 'string') {
       const [day, clock] = mode === 'time' ? ['', value] : value.split('T');
       if (mode !== 'date') time = parseIsoTime(clock ?? '');
-      if (mode === 'date' && !this.stringMode()) date = this.parseDate(value, this.format());
+      if (mode === 'date' && !this.stringMode()) date = this.parseDate(value, this.shownFormat()) ?? parseIsoDate(value);
       else if (mode !== 'time') date = parseIsoDate(mode === 'date' ? value : day);
     }
     return { date, time, badDate: '', badTime: '' };
@@ -1510,6 +1541,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
         break;
       case 'Enter':
         event.preventDefault();
+        this.takeTyped();
         if (this.selectedDate()) {
           this.inputValue.set(this.formattedDate());
           this.close();
@@ -1670,6 +1702,39 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
       return null;
     }
     return monthMode ? new Date(date.getFullYear(), date.getMonth(), 1) : date;
+  }
+
+  /**
+   * Since 4.0: a finished text that isn't written exactly like the format, on Enter
+   * and when the field is left; while typing it would be taken over too early.
+   */
+  private takeTyped(): void {
+    const text = this.inputValue().trim();
+    if (!text || text === this.formattedDate()) return;
+    const date = this.parseTyped(text);
+    if (!date || this.isUnavailable(date)) return;
+    if (this.isSameSelection(date)) {
+      this.inputValue.set(this.formattedDate());
+      return;
+    }
+    this.commitDate(date);
+    this.showMonthOf(date);
+  }
+
+  /**
+   * Numbers in the order of the format, or with the year first; no rollover
+   * (`31.2.2026` is `null`). One figure at the end is half-typed (`2026-1`).
+   */
+  private parseTyped(text: string): Date | null {
+    if (!/^\d{1,4}([.\-/\s]+\d{1,4}){1,2}\.?$/.test(text)) return null;
+    const numbers = text.split(/\D+/).filter(Boolean);
+    const own: readonly string[] = this.shownFormat().match(/YYYY|MM|DD/g) ?? [];
+    const order = numbers[0].length === 4 ? ['YYYY', 'MM', 'DD'].filter((token) => own.includes(token)) : own;
+    if (numbers.length !== order.length || numbers[numbers.length - 1].length < 2) return null;
+    const part = (token: string) => Number(numbers[order.indexOf(token)] ?? 1);
+    const [year, month, day] = [fullYear(part('YYYY')), part('MM') - 1, part('DD')];
+    const date = new Date(year, month, day);
+    return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ? date : null;
   }
 
   protected getInputValue(event: Event): string {

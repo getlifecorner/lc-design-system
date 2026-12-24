@@ -14,10 +14,10 @@ interface Model {
 @Component({
   imports: [DatepickerComponent, FormField],
   template: `
-    <lc-datepicker label="Day" [formField]="f.day" />
-    <lc-datepicker label="Text" valueType="string" [formField]="f.text" [maxDate]="last()" />
+    <lc-datepicker label="Day" format="YYYY-MM-DD" [formField]="f.day" />
+    <lc-datepicker label="Text" format="YYYY-MM-DD" valueType="string" [formField]="f.text" [maxDate]="last()" />
     <lc-datepicker label="Time" mode="time" [formField]="f.time" />
-    <lc-datepicker label="Moment" mode="datetime" valueType="string" [formField]="f.moment" />
+    <lc-datepicker label="Moment" format="YYYY-MM-DD" mode="datetime" valueType="string" [formField]="f.moment" />
   `,
 })
 class SignalHost {
