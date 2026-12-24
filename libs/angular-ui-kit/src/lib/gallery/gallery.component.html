@@ -35,7 +35,7 @@
       (keyup.space)="openLightbox(i, $event)"
       [attr.tabindex]="enableLightbox() ? 0 : null"
       [attr.role]="enableLightbox() ? 'button' : null"
-      [attr.aria-label]="itemAriaLabel(item, i)"
+      [attr.aria-label]="last && hiddenCount() > 0 ? null : itemAriaLabel(item, i)"
     >
       <div class="gallery__frame" [ngStyle]="itemStyle()">
         @if (!isLoaded(i)) {
