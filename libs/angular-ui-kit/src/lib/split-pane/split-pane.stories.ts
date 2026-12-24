@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { SplitPaneComponent } from './split-pane.component';
+import { TreeViewComponent, type TreeNode } from '../tree-view/tree-view.component';
 
 /**
  * Resizable two-pane layout container. The start pane has a fixed,
@@ -92,6 +94,39 @@ export const StackedBreakpoint: Story = {
         <lc-split-pane [initialSize]="260" [minSize]="180" [stackBelow]="720">
           <div slot="start" style="${paneStyle} background: var(--lc-sunken);">Start pane</div>
           <div slot="end" style="${paneStyle}">End pane</div>
+        </lc-split-pane>
+      </div>`,
+  }),
+};
+
+const projectTree: TreeNode[] = [
+  {
+    name: 'Farnholm',
+    children: [
+      { name: 'Projects', children: [{ name: 'Garden roof' }, { name: 'Atrium' }] },
+      { name: 'Documents', children: [{ name: 'Contract.pdf' }, { name: 'Plans.pdf' }] },
+      { name: 'Archive' },
+    ],
+  },
+];
+
+/** Since 4.0: a tree (lc-tree-view) in the start pane and its detail text in the end pane. */
+export const TreeAndText: Story = {
+  name: 'Tree and text',
+  decorators: [moduleMetadata({ imports: [TreeViewComponent] })],
+  args: { initialSize: 240, minSize: 160, maxSize: '60%' },
+  render: (args) => ({
+    props: { ...args, nodes: projectTree },
+    template: `
+      <div style="height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden; background: var(--lc-surface);">
+        <lc-split-pane [initialSize]="initialSize" [minSize]="minSize" [maxSize]="maxSize">
+          <div slot="start" style="${paneStyle} padding: 12px 8px;">
+            <lc-tree-view [nodes]="nodes" [showToolbar]="false" />
+          </div>
+          <div slot="end" style="${paneStyle}">
+            <strong>Garden roof</strong>
+            <p style="color: var(--lc-ink-2);">Selected project: the plans and the contract are in the folder beside it.</p>
+          </div>
         </lc-split-pane>
       </div>`,
   }),

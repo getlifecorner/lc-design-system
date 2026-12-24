@@ -37,6 +37,7 @@
     background: transparent;
     outline: none;
 
+    // 4.0: a hairline; the grip (a small pill) shows on hover, press and focus.
     &::before {
       content: '';
       position: absolute;
@@ -45,23 +46,39 @@
       width: 1px;
       transform: translateX(-50%);
       background: var(--lc-hairline);
-      transition: background-color 0.15s ease, width 0.15s ease;
     }
 
-    &:hover::before,
-    &:active::before {
-      width: 3px;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+      border-radius: var(--lc-radius-full);
       background: var(--lc-mark);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover::after,
+    &:active::after,
+    &:focus-visible::after {
+      opacity: 1;
     }
 
     &:focus-visible::before {
-      width: 3px;
-      background: var(--lc-mark);
+      background: var(--lc-focus);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        transition: none;
+      }
     }
   }
 
-  // Stacked mode (below the breakpoint): panes flow vertically, both size
-  // to their content, and there is no resizer.
   &--stacked {
     flex-direction: column;
 
