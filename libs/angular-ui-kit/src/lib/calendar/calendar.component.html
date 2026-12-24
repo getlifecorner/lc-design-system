@@ -99,6 +99,9 @@
             @for (slot of hourSlots(); track slot.hour) {
               <div class="lc-calendar__time-slot"></div>
             }
+            @if (day.isToday && nowTop() !== null) {
+              <div class="lc-calendar__now" aria-hidden="true" [style.top.px]="nowTop()"></div>
+            }
             @for (evt of day.events; track evt.id) {
               <button
                 type="button"
@@ -132,6 +135,9 @@
         <div class="lc-calendar__time-col lc-calendar__time-col--single" (click)="onDateClick(currentDate())">
           @for (slot of hourSlots(); track slot.hour) {
             <div class="lc-calendar__time-slot"></div>
+          }
+          @if (currentIsToday() && nowTop() !== null) {
+            <div class="lc-calendar__now" aria-hidden="true" [style.top.px]="nowTop()"></div>
           }
           @for (evt of dayEvents(); track evt.id) {
             <button

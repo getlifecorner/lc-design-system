@@ -24,6 +24,18 @@ const meta: Meta<CalendarComponent> = {
   title: 'Data Display/Calendar',
   component: CalendarComponent,
   tags: ['autodocs'],
+  argTypes: {
+    date: {
+      control: 'date',
+      description: 'Since 4.0: the day whose month, week or day the calendar shows. Two-way bindable; the arrows and "Today" write it. Unset, it starts on today.',
+      table: { defaultValue: { summary: 'undefined (today)' } },
+    },
+    today: {
+      control: 'date',
+      description: 'Since 4.0: the day that counts as today (its mark, the target of "Today", the now line). For fixed sample data, tests and prerendered pages. Unset, the visitor\'s own day.',
+      table: { defaultValue: { summary: 'undefined (the visitor\'s day)' } },
+    },
+  },
 
   parameters: {
     docs: {
@@ -91,6 +103,23 @@ export const MonthViewDe: Story = {
 export const Empty: Story = {
   render: () => ({
     template: `<lc-calendar view="month" [events]="[]"></lc-calendar>`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
+/** Since 4.0: a fixed day, so the sample is the same on the server and in the browser. */
+export const FixedDay: Story = {
+  name: 'Fixed day',
+  render: () => ({
+    template: `<lc-calendar view="week" [date]="date" [today]="today" [events]="events"></lc-calendar>`,
+    props: {
+      date: new Date(2026, 11, 24),
+      today: new Date(2026, 11, 24, 10, 30),
+      events: [
+        { id: 'f1', title: 'Team Standup', start: new Date(2026, 11, 24, 9, 0), end: new Date(2026, 11, 24, 9, 30), tone: 'primary' },
+        { id: 'f2', title: 'Sprint Planning', start: new Date(2026, 11, 25, 10, 0), end: new Date(2026, 11, 25, 12, 0), tone: 'info' },
+      ] satisfies CalendarEvent[],
+    },
     moduleMetadata: { imports: [CalendarComponent] },
   }),
 };

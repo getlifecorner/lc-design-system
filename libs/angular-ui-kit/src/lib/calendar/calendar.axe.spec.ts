@@ -29,7 +29,7 @@ describe('CalendarComponent — axe-core 4.14 (AS-33)', () => {
     fixture = TestBed.createComponent(CalendarComponent);
     fixture.componentRef.setInput('view', 'week');
     for (const [name, value] of Object.entries({ locale: 'de-DE', ...inputs })) fixture.componentRef.setInput(name, value);
-    fixture.componentInstance['currentDate'].set(date);
+    fixture.componentRef.setInput('date', date);
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;

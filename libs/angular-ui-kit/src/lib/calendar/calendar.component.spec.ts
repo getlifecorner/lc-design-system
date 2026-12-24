@@ -211,3 +211,68 @@ describe('CalendarComponent view binding', () => {
     expect(fixture.nativeElement.querySelectorAll('.lc-calendar__time-col-header').length).toBe(7);
   });
 });
+
+describe('CalendarComponent fixed day (4.0)', () => {
+  let fixture: ComponentFixture<CalendarComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [CalendarComponent] }).compileComponents();
+    fixture = TestBed.createComponent(CalendarComponent);
+  });
+
+
+    it('shows the month of the date input', () => {
+      fixture.componentRef.setInput('date', new Date(2026, 2, 15));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.lc-calendar__title').textContent).toContain('2026');
+      expect(fixture.componentInstance.date()?.getMonth()).toBe(2);
+      expect(fixture.nativeElement.querySelector('.lc-calendar__title').textContent).toContain(
+        new Date(2026, 2, 1).toLocaleString(undefined, { month: 'long' }),
+      );
+    });
+
+    it('marks the given day as today', () => {
+      fixture.componentRef.setInput('date', new Date(2026, 11, 1));
+      fixture.componentRef.setInput('today', new Date(2026, 11, 24));
+      fixture.detectChanges();
+      const mark = fixture.nativeElement.querySelector('.lc-calendar__day-cell--today .lc-calendar__day-number');
+      expect(mark?.textContent.trim()).toBe('24');
+    });
+
+    it('"Today" jumps to the today input', () => {
+      fixture.componentRef.setInput('date', new Date(2025, 0, 10));
+      fixture.componentRef.setInput('today', new Date(2026, 11, 24));
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.lc-calendar__today-btn').click();
+      fixture.detectChanges();
+      const d = fixture.componentInstance.date();
+      expect([d?.getFullYear(), d?.getMonth(), d?.getDate()]).toEqual([2026, 11, 24]);
+    });
+
+    it('emits dateChange when the arrows move the day', () => {
+      @Component({
+        imports: [CalendarComponent],
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        template: `<lc-calendar [date]="day" (dateChange)="changes.push($event)" />`,
+      })
+      class DateHostComponent {
+        readonly day = new Date(2026, 4, 5);
+        readonly changes: Date[] = [];
+      }
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [DateHostComponent] });
+      const host = TestBed.createComponent(DateHostComponent);
+      host.detectChanges();
+      host.nativeElement.querySelectorAll('.lc-calendar__nav-btn')[1].click();
+      host.detectChanges();
+      expect(host.componentInstance.changes.length).toBe(1);
+      expect(host.componentInstance.changes[0].getMonth()).toBe(5);
+    });
+
+    it('without the inputs, starts on the visitor\'s own day', () => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.date()).toBeUndefined();
+      const now = new Date();
+      expect(fixture.nativeElement.querySelector('.lc-calendar__day-cell--today .lc-calendar__day-number')?.textContent.trim()).toBe(String(now.getDate()));
+    });
+});

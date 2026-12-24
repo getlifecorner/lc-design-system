@@ -137,10 +137,43 @@ export class CalendarComponent {
   /** Emits when a date cell is clicked. */
   dateClick = output<Date>();
 
+  /**
+   * The day whose month, week or day the calendar shows (since 4.0). Two-way
+   * bindable: the arrows, "Today" and the keyboard write it and emit `dateChange`.
+   * Unset, the calendar starts on today.
+   * @default undefined
+   */
+  date = model<Date | undefined>(undefined);
+
+  /**
+   * The day that counts as today (since 4.0): its mark, the target of "Today" and
+   * the now line of the week and day views. For fixed sample data, tests and
+   * prerendered pages, so that server and browser agree. Unset, the visitor's own
+   * day.
+   * @default undefined
+   */
+  today = input<Date | undefined>(undefined);
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
 
-  protected readonly currentDate = signal(new Date());
+  private readonly startDay = new Date();
+
+  /** The day the views show: the `date` input, or the day the calendar started on. */
+  protected readonly currentDate = computed(() => this.date() ?? this.startDay);
+
+  /** The day that counts as today: the `today` input, or the visitor's own day. */
+  protected readonly todayDate = computed(() => this.today() ?? new Date());
+
+  /** Whether the day view shows today. */
+  protected readonly currentIsToday = computed(() => this.isSameDay(this.currentDate(), this.todayDate()));
+
+  /** Top of the now line in minutes from the first hour, or null outside the grid. */
+  protected readonly nowTop = computed<number | null>(() => {
+    const now = this.todayDate();
+    const minutes = (now.getHours() - this.startHour()) * 60 + now.getMinutes();
+    return minutes >= 0 && now.getHours() < this.endHour() ? minutes : null;
+  });
 
   protected readonly text = computed<CalendarLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
 
@@ -175,7 +208,7 @@ export class CalendarComponent {
     const fdow = this.firstDayOfWeek();
     const year = d.getFullYear();
     const month = d.getMonth();
-    const today = new Date();
+    const today = this.todayDate();
 
     const firstOfMonth = new Date(year, month, 1);
     let startOffset = firstOfMonth.getDay() - fdow;
@@ -214,7 +247,7 @@ export class CalendarComponent {
     const d = this.currentDate();
     const start = this.weekStart(d);
     const loc = this.lang();
-    const today = new Date();
+    const today = this.todayDate();
     const evts = this.normalizedEvents();
 
     return Array.from({ length: 7 }, (_, i) => {
@@ -256,7 +289,7 @@ export class CalendarComponent {
   }
 
   protected navigateToday(): void {
-    this.currentDate.set(new Date());
+    this.date.set(new Date(this.todayDate()));
   }
 
   protected setView(v: CalendarView): void {
@@ -319,7 +352,7 @@ export class CalendarComponent {
     } else {
       d.setDate(d.getDate() + direction);
     }
-    this.currentDate.set(d);
+    this.date.set(d);
   }
 
   private weekStart(d: Date): Date {
