@@ -1,10 +1,17 @@
 @use '../../styles/tones';
 @use '../../styles/parts';
 
-// Since 4.0 the calendar is a card: the head holds the month as a title, quiet
-// arrows, an outline "Today" and the view switch as a segment bar. Weekdays are
-// written as they are, today is a filled circle around the number, and an event
-// is a soft tint of its tone with a small dot and one line of ink.
+// Since 4.0 the calendar is a card that follows its own width. The head holds the
+// month as a title, quiet arrows, an outline "Today" and the view switch as a
+// segment bar. An event is a soft tint of its tone or its area with a dot and its
+// title in ink. Below 40rem the month shows dots and lists the picked day, and the
+// week is a list of its days.
+:host {
+  display: block;
+  inline-size: 100%;
+  container: lc-calendar / inline-size;
+}
+
 .lc-calendar {
   font-family: var(--lc-font-sans);
   border: 1px solid var(--lc-hairline);
@@ -14,50 +21,64 @@
   color: var(--lc-ink);
 }
 
-.lc-calendar__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--lc-gap-sm) var(--lc-gap);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--lc-card-padding);
-  border-bottom: 1px solid var(--lc-divider);
-}
-
-.lc-calendar__nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
+// ── Parts ────────────────────────────────────────────────────────────────
 
 // The event colours: a soft tint of the tone with the ink of the text and a dot.
 $event-tones: neutral primary success warning danger info;
 
-@include tones.each('.lc-calendar__event-dot', $event-tones);
-@include tones.each('.lc-calendar__time-event', $event-tones);
+@include tones.each('.lc-calendar__event', $event-tones);
 
 // `accent` says where an event belongs: the area colour of its project, as a dot
-// and as the same quiet tint as a tone.
+// and as the same quiet tint as a tone. The dark tint is mixed from the ink like
+// a tone's, since orange and amber turn brown on petrol; 7% keep the dot at 3:1.
 @for $n from 1 through 6 {
   .lc-calendar [data-accent='#{$n}'] {
     --_tone-mark: var(--lc-area-#{$n});
-    --_tone-soft: color-mix(in oklab, var(--lc-area-#{$n}) 12%, var(--lc-surface));
+    --_tone-soft: light-dark(
+      color-mix(in oklab, var(--lc-area-#{$n}) 12%, var(--lc-surface)),
+      color-mix(in oklab, var(--lc-ink) 7%, var(--lc-surface))
+    );
   }
 }
 
-@mixin calendar-event-colours {
-  background-color: var(--_tone-soft);
-  color: var(--lc-ink);
+// The dot of an event, beside the first line of its title.
+@mixin dot($size: 6px) {
+  content: '';
+  flex: none;
+  inline-size: $size;
+  block-size: $size;
+  margin-block-start: calc((1lh - #{$size}) / 2);
+  border-radius: 50%;
+  background-color: var(--_tone-mark);
 
-  &::before {
-    content: '';
-    flex-shrink: 0;
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: 50%;
-    background-color: var(--_tone-mark);
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
+}
+
+// A filled marker. On the dark surface the fill alone is too weak, so its edge
+// carries it (3:1).
+@mixin filled {
+  background-color: var(--lc-fill);
+  box-shadow: inset 0 0 0 2px var(--lc-mark);
+  color: var(--lc-on-fill);
+  font-weight: var(--lc-font-weight-semibold);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+@mixin plain-button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 // Shared keyboard focus ring for every button in the calendar chrome and grid.
@@ -69,14 +90,50 @@ $event-tones: neutral primary success warning danger info;
   }
 }
 
+.lc-calendar__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// ── Head ─────────────────────────────────────────────────────────────────
+
+.lc-calendar__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-gap-sm) var(--lc-gap);
+  padding: var(--lc-card-padding);
+  border-block-end: 1px solid var(--lc-divider);
+}
+
+// A long date breaks into two lines before the tools leave the row.
+.lc-calendar__title {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-size: var(--lc-font-size-lg);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.lc-calendar__nav {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
 .lc-calendar__nav-btn {
   @extend %calendar-focus-ring;
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  inline-size: var(--lc-control-height);
-  block-size: var(--lc-control-height);
+  inline-size: var(--lc-control-height-sm);
+  block-size: var(--lc-control-height-sm);
   padding: 0;
   border: none;
   border-radius: var(--lc-radius-control);
@@ -89,14 +146,23 @@ $event-tones: neutral primary success warning danger info;
     background-color: var(--lc-hover);
     color: var(--lc-ink);
   }
+
+  &:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+}
+
+.lc-calendar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-gap-sm);
 }
 
 // "Today" is an outline button: a surface, a field line and the ink.
 .lc-calendar__today-btn {
   @extend %calendar-focus-ring;
-  min-block-size: var(--lc-control-height);
-  margin-inline: 4px;
-  padding: 0 0.875rem;
+  min-block-size: var(--lc-control-height-sm);
+  padding: 0 0.75rem;
   border: 1px solid var(--lc-field-line);
   border-radius: var(--lc-radius-control);
   background: var(--lc-surface);
@@ -108,19 +174,6 @@ $event-tones: neutral primary success warning danger info;
 
   &:hover {
     background-color: var(--lc-hover);
-  }
-}
-
-// The month as the title of the card.
-.lc-calendar__title {
-  margin-inline-start: 0.5rem;
-  font-size: var(--lc-heading);
-  font-weight: var(--lc-font-weight-semibold);
-  line-height: var(--lc-line-height-tight);
-  color: var(--lc-ink);
-
-  @media (min-width: 40rem) {
-    font-size: var(--lc-title);
   }
 }
 
@@ -142,173 +195,254 @@ $event-tones: neutral primary success warning danger info;
   }
 }
 
-.lc-calendar__month {
-  display: block;
-}
+// ── Month ────────────────────────────────────────────────────────────────
 
-.lc-calendar__weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-bottom: 1px solid var(--lc-divider);
-}
-
-.lc-calendar__weekday {
-  padding: 0.5rem;
-  text-align: center;
-  font-size: var(--lc-text-sm);
-  font-weight: var(--lc-font-weight-semibold);
-  color: var(--lc-ink-2);
-}
-
+.lc-calendar__weekdays,
 .lc-calendar__week-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 
-  &:not(:last-child) {
-    border-bottom: 1px solid var(--lc-divider);
-  }
+.lc-calendar__weekdays,
+.lc-calendar__week-row:not(:last-child) {
+  border-block-end: 1px solid var(--lc-divider);
+}
+
+// The names stand above the numbers, which are centred in a circle of 28 px.
+.lc-calendar__weekday {
+  padding: 0.5rem 0 0.5rem 0.625rem;
+  padding-inline: 0.625rem 0;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  color: var(--lc-ink-2);
 }
 
 .lc-calendar__day-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  box-sizing: border-box;
   min-block-size: 5.5rem;
   min-width: 0;
   padding: 4px;
-  border-inline-end: 1px solid var(--lc-divider);
   cursor: pointer;
   transition: background-color 0.1s;
 
-  &:last-child {
-    border-inline-end: none;
+  &:not(:last-child) {
+    border-inline-end: 1px solid var(--lc-divider);
+  }
+
+  // Today: a quiet tint of the brand, under its filled number.
+  &--today {
+    background-color: var(--lc-hover);
   }
 
   &:hover {
     background-color: var(--lc-hover);
   }
 
-  // Days of the other months stay quiet: their numbers and events in ink-2.
-  &--other {
-    color: var(--lc-ink-2);
+  &--today:hover {
+    background-color: var(--lc-selected);
   }
 
-  &--today {
-    background-color: var(--lc-sunken);
+  // The days of the other months: their numbers and events in ink-2.
+  &--other,
+  &--other .lc-calendar__event-dot {
+    color: var(--lc-ink-2);
   }
 }
 
 .lc-calendar__day-number {
   @extend %calendar-focus-ring;
+  @include plain-button;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
   inline-size: 1.75rem;
   block-size: 1.75rem;
   margin-block-end: 2px;
   padding: 0;
-  border: none;
   border-radius: var(--lc-radius-full);
-  background: transparent;
-  font: inherit;
   font-size: var(--lc-text-sm);
   font-variant-numeric: tabular-nums;
-  color: inherit;
-  cursor: pointer;
 
   &:hover {
-    background-color: var(--lc-hover);
+    background-color: var(--lc-selected);
   }
 
-  // Today: a filled circle around the number.
-  .lc-calendar__day-cell--today & {
-    background-color: var(--lc-fill);
-    color: var(--lc-on-fill);
+  // The day the other views open, and today as the filled circle.
+  .lc-calendar__day-cell--picked & {
+    background-color: var(--lc-selected);
     font-weight: var(--lc-font-weight-semibold);
+  }
+
+  .lc-calendar__day-cell--today & {
+    @include filled;
   }
 }
 
-// An event in the month: one line, its tint, a dot and the title in ink.
+// An event as one line: its tint, a dot and the title.
 .lc-calendar__event-dot {
   @extend %calendar-focus-ring;
+  @include plain-button;
   display: flex;
-  align-items: center;
-  gap: 4px;
+  gap: 5px;
+  box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 24px;
-  padding: 0 6px;
-  border: none;
+  padding: 2px 6px;
   border-radius: var(--lc-radius-mark);
-  font: inherit;
+  background-color: var(--_tone-soft);
+  color: var(--lc-ink);
   font-size: var(--lc-text-sm);
   line-height: var(--lc-line-height-normal);
-  text-align: start;
-  white-space: nowrap;
+
+  &::before {
+    @include dot;
+  }
+}
+
+.lc-calendar__event-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: pointer;
+  white-space: nowrap;
+}
 
-  @include calendar-event-colours;
+// The only event of a day has room for a second line, a longer one in the week for
+// as many as its hours hold.
+.lc-calendar__day-cell--lone .lc-calendar__event-title,
+.lc-calendar__time-event:not(.lc-calendar__time-event--line) .lc-calendar__event-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines, 2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .lc-calendar__more {
+  @extend %calendar-focus-ring;
+  @include plain-button;
+  align-self: flex-start;
+  min-block-size: 24px;
+  max-inline-size: 100%;
   padding: 0 6px;
+  border-radius: var(--lc-radius-mark);
   font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
-  cursor: pointer;
+
+  &:hover {
+    background-color: var(--lc-selected);
+    color: var(--lc-ink);
+  }
 }
 
+// The dots of a narrow month, see below.
+.lc-calendar__marks {
+  display: none;
+}
+
+// ── Week and day ─────────────────────────────────────────────────────────
+
 .lc-calendar__time-grid {
+  --_hour: var(--lc-calendar-hour-height, 3.75rem);
   overflow: auto;
-  max-height: 40rem;
+  max-block-size: 40rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: -2px;
+  }
 }
 
 .lc-calendar__time-header {
-  display: flex;
   position: sticky;
-  top: 0;
-  z-index: 2;
+  inset-block-start: 0;
+  z-index: 3;
   background: var(--lc-surface);
-  border-bottom: 1px solid var(--lc-divider);
+  border-block-end: 1px solid var(--lc-divider);
+}
+
+.lc-calendar__time-row,
+.lc-calendar__time-body {
+  display: flex;
+}
+
+.lc-calendar__time-gutter {
+  position: relative;
+  flex: none;
+  inline-size: 3.5rem;
+}
+
+.lc-calendar__time-col-header,
+.lc-calendar__all-day,
+.lc-calendar__time-col {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  border-inline-start: 1px solid var(--lc-divider);
 }
 
 .lc-calendar__time-col-header {
   @extend %calendar-focus-ring;
-  flex: 1;
-  min-width: 0;
-  padding: 0.5rem 0.25rem;
-  border: none;
-  background: transparent;
-  font: inherit;
-  font-size: var(--lc-text-sm);
-  font-weight: var(--lc-font-weight-semibold);
-  color: var(--lc-ink-2);
-  cursor: pointer;
+  @include plain-button;
+  min-block-size: var(--lc-control-height-lg);
+  padding: 4px 2px;
+  border-inline-start: 1px solid transparent;
+  text-align: center;
 
   &:hover {
     background-color: var(--lc-hover);
   }
 
-  &--today {
-    color: var(--lc-ink);
-    font-weight: var(--lc-font-weight-semibold);
+  &:focus-visible {
+    outline-offset: -2px;
   }
 }
 
-.lc-calendar__time-body {
-  display: flex;
-  position: relative;
+// The date of a column or of a list, today as a filled pill.
+.lc-calendar__date {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 0.25em;
+  box-sizing: border-box;
+  min-block-size: 1.75rem;
+  max-inline-size: 100%;
+  padding-inline: 0.5rem;
+  border-radius: var(--lc-radius-full);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink-2);
+
+  &--today {
+    @include filled;
+  }
 }
 
-.lc-calendar__time-gutter {
-  inline-size: 3.5rem;
-  flex-shrink: 0;
+.lc-calendar__time-col-header .lc-calendar__date:not(.lc-calendar__date--today) {
+  color: var(--lc-ink);
+
+  .lc-calendar__date-name {
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink-2);
+  }
+}
+
+.lc-calendar__all-day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
 }
 
 .lc-calendar__time-label {
-  block-size: 3.75rem;
-  padding: 0 0.375rem 0 0;
+  box-sizing: border-box;
+  block-size: var(--_hour);
+  padding: 2px 0.375rem 0 0;
+  padding-inline: 0 0.375rem;
   text-align: end;
   font-size: var(--lc-text-sm);
   font-variant-numeric: tabular-nums;
@@ -316,43 +450,81 @@ $event-tones: neutral primary success warning danger info;
 }
 
 .lc-calendar__time-col {
-  flex: 1;
   position: relative;
-  min-width: 0;
-  border-inline-start: 1px solid var(--lc-divider);
+  cursor: pointer;
 
-  &--single {
-    min-width: 0;
+  &--today {
+    background-color: var(--lc-hover);
+  }
+
+  // The only column is the day itself and needs no mark.
+  .lc-calendar__time-grid--day & {
+    background-color: transparent;
   }
 }
 
 .lc-calendar__time-slot {
-  block-size: 3.75rem;
-  border-block-end: 1px solid var(--lc-divider);
+  box-sizing: border-box;
+  block-size: var(--_hour);
+
+  &:not(:last-child) {
+    border-block-end: 1px solid var(--lc-divider);
+  }
 }
 
-// A timed event: a soft tint with a dot, in ink, inset from the column edges.
+// An event at its time: `--_from` and `--_minutes` count from the first hour, and
+// events that overlap share the column in `--_lanes`.
 .lc-calendar__time-event {
   @extend %calendar-focus-ring;
+  @include plain-button;
   position: absolute;
-  inset-inline: 4px;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
+  inset-block-start: calc(var(--_from) / 60 * var(--_hour));
+  inset-inline-start: calc(4px + (100% - 8px) * var(--_lane) / var(--_lanes));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 5px;
+  box-sizing: border-box;
+  inline-size: calc((100% - 8px) / var(--_lanes) - 2px);
+  block-size: calc(var(--_minutes) / 60 * var(--_hour) - 2px);
   min-block-size: 24px;
-  padding: 4px 6px;
-  border: none;
+  padding: 2px 6px;
   border-radius: var(--lc-radius-mark);
-  font: inherit;
+  background-color: var(--_tone-soft);
+  color: var(--lc-ink);
   font-size: var(--lc-text-sm);
   line-height: var(--lc-line-height-normal);
-  text-align: start;
   overflow: hidden;
-  cursor: pointer;
 
-  @include calendar-event-colours;
   &::before {
-    margin-block-start: 0.4em;
+    @include dot;
+  }
+
+  // The now line passes behind the words, not through them.
+  > span {
+    position: relative;
+    z-index: 2;
+    justify-self: start;
+    max-inline-size: 100%;
+    background-color: inherit;
+  }
+}
+
+// A time that is wider than its lane wraps below the empty first item and is cut off
+// as a whole: the hours at the side say it too, and "10:0…" says nothing.
+.lc-calendar__event-time {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  block-size: 1lh;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink-2);
+
+  &::before {
+    content: '';
+    block-size: 1lh;
   }
 }
 
@@ -360,45 +532,229 @@ $event-tones: neutral primary success warning danger info;
 // label, so it does not compete with the events.
 .lc-calendar__now {
   position: absolute;
+  inset-block-start: calc(var(--_from) / 60 * var(--_hour));
   inset-inline: 0;
+  z-index: 1;
   block-size: 2px;
   background-color: var(--lc-mark);
   pointer-events: none;
-  z-index: 1;
 }
 
-// Phones: the events of the month become dots, the title stays for screen readers.
-@media (max-width: 40rem) {
-  .lc-calendar__day-cell {
-    min-block-size: 3.25rem;
-    align-items: center;
+// ── Lists of a narrow calendar ───────────────────────────────────────────
+
+.lc-calendar__agenda {
+  display: none;
+}
+
+.lc-calendar__agenda-day {
+  padding-block: 0.375rem;
+
+  &:not(:last-child) {
+    border-block-end: 1px solid var(--lc-divider);
+  }
+}
+
+.lc-calendar__agenda-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lc-gap-sm);
+  padding-inline: calc(var(--lc-card-padding) - 0.5rem) var(--lc-card-padding);
+}
+
+.lc-calendar__agenda-date {
+  margin: 0;
+  padding: 0.5rem 0 0.25rem 0.5rem;
+  padding-inline: 0.5rem 0;
+  font-size: var(--lc-text);
+  font-weight: var(--lc-font-weight-semibold);
+}
+
+button.lc-calendar__agenda-date {
+  @extend %calendar-focus-ring;
+  @include plain-button;
+  min-block-size: var(--lc-touch);
+  padding: 0;
+  border-radius: var(--lc-radius-control);
+
+  .lc-calendar__date:not(.lc-calendar__date--today) {
+    color: var(--lc-ink);
+  }
+}
+
+.lc-calendar__agenda-empty {
+  flex: none;
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
+}
+
+.lc-calendar__entry {
+  @extend %calendar-focus-ring;
+  @include plain-button;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 0.625rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--lc-touch);
+  padding: 0.375rem var(--lc-card-padding);
+  color: var(--lc-ink);
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+
+  &::before {
+    @include dot(8px);
   }
 
-  .lc-calendar__day-number {
-    align-self: center;
+  &:hover {
+    background-color: var(--lc-hover);
   }
 
-  .lc-calendar__event-dot {
-    font-size: 0;
-    justify-content: center;
-    min-block-size: 24px;
-    padding: 0;
-    background: transparent;
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
 
-    &::before {
-      inline-size: 6px;
-      block-size: 6px;
+.lc-calendar__entry-title {
+  overflow-wrap: anywhere;
+}
+
+.lc-calendar__entry-time {
+  grid-column: 2;
+  font-size: var(--lc-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink-2);
+}
+
+// ── Narrow ───────────────────────────────────────────────────────────────
+
+@container lc-calendar (max-width: 40rem) {
+  .lc-calendar__header {
+    padding-block: var(--lc-gap);
+  }
+
+  // The title and the arrows, then the tools over the full width. The last arrow
+  // stands closer to the edge, because only its glyph is visible.
+  .lc-calendar__nav {
+    margin-inline-end: calc((1.25rem - var(--lc-control-height-sm)) / 2);
+  }
+
+  .lc-calendar__tools {
+    flex: 1 0 100%;
+  }
+
+  .lc-calendar__view-toggle {
+    flex: 1;
+
+    button {
+      flex: 1;
+      padding-inline: 0.5rem;
     }
   }
 
-  .lc-calendar__more {
-    font-size: 0;
+  // The month as in a date picker: numbers without lines, the events as dots.
+  .lc-calendar__month {
+    padding: 0.25rem 0.25rem 0.5rem;
+
+    .lc-calendar__event-dot,
+    .lc-calendar__more {
+      display: none;
+    }
+  }
+
+  .lc-calendar__weekdays,
+  .lc-calendar__week-row:not(:last-child) {
+    border-block-end: none;
+  }
+
+  .lc-calendar__weekday {
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  .lc-calendar__day-cell {
+    gap: 3px;
+    align-items: center;
+    min-block-size: 3.25rem;
+    border-radius: var(--lc-radius-control);
+
+    &:not(:last-child) {
+      border-inline-end: none;
+    }
+
+    &--today {
+      background-color: transparent;
+    }
+
+    &:hover {
+      background-color: var(--lc-hover);
+    }
+  }
+
+  // The list below belongs to the picked day, so this one is the filled circle here.
+  .lc-calendar__day-number {
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-block-end: 0;
+    font-size: var(--lc-text);
+
+    .lc-calendar__day-cell--today:not(.lc-calendar__day-cell--picked) & {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px var(--lc-mark);
+      color: var(--lc-mark);
+    }
+
+    .lc-calendar__day-cell--picked & {
+      @include filled;
+    }
+  }
+
+  .lc-calendar__marks {
+    display: flex;
+    gap: 3px;
+  }
+
+  .lc-calendar__mark::before {
+    @include dot;
+    display: block;
+    margin-block-start: 0;
+  }
+
+  .lc-calendar__agenda {
+    display: block;
+    border-block-start: 1px solid var(--lc-divider);
+  }
+
+  // A week has no room for seven columns: its days are a list.
+  .lc-calendar__time-grid:not(.lc-calendar__time-grid--day) {
+    display: none;
+
+    & ~ .lc-calendar__agenda {
+      border-block-start: none;
+    }
+  }
+
+  // The day scrolls with the page, not in a box of its own.
+  .lc-calendar__time-grid--day {
+    max-block-size: none;
   }
 }
 
+// ── Forced colours ───────────────────────────────────────────────────────
+
 @media (forced-colors: active) {
-  .lc-calendar__view-toggle button.active,
-  .lc-calendar__today-btn {
-    border: 1px solid ButtonText;
+  .lc-calendar__event-dot,
+  .lc-calendar__time-event {
+    border: 1px solid ButtonBorder;
+  }
+
+  .lc-calendar__day-cell--picked .lc-calendar__day-number {
+    text-decoration: underline;
+  }
+
+  .lc-calendar__now {
+    forced-color-adjust: none;
+    background-color: Highlight;
   }
 }

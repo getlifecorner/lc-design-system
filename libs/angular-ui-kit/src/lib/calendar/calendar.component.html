@@ -1,28 +1,44 @@
 <div class="lc-calendar">
-  <!-- Header -->
+  <!-- The title stands first, so the order of the focus is the one on screen. -->
   <div class="lc-calendar__header">
+    <span class="lc-calendar__title" aria-live="polite">{{ headerTitle() }}</span>
     <div class="lc-calendar__nav">
       <button type="button" class="lc-calendar__nav-btn" (click)="navigatePrev()" [attr.aria-label]="text().previous">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button type="button" class="lc-calendar__today-btn" (click)="navigateToday()">{{ text().today }}</button>
       <button type="button" class="lc-calendar__nav-btn" (click)="navigateNext()" [attr.aria-label]="text().next">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span class="lc-calendar__title" aria-live="polite">{{ headerTitle() }}</span>
     </div>
-    <div class="lc-calendar__view-toggle" role="group">
-      <button type="button" [class.active]="view() === 'day'" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">{{ text().day }}</button>
-      <button type="button" [class.active]="view() === 'week'" [attr.aria-pressed]="view() === 'week'" (click)="setView('week')">{{ text().week }}</button>
-      <button type="button" [class.active]="view() === 'month'" [attr.aria-pressed]="view() === 'month'" (click)="setView('month')">{{ text().month }}</button>
+    <div class="lc-calendar__tools">
+      <button type="button" class="lc-calendar__today-btn" (click)="navigateToday()">{{ text().today }}</button>
+      <div class="lc-calendar__view-toggle" role="group" [attr.aria-label]="text().view">
+        @for (option of views; track option) {
+          <button type="button" [class.active]="view() === option" [attr.aria-pressed]="view() === option" (click)="setView(option)">{{ text()[option] }}</button>
+        }
+      </div>
     </div>
   </div>
 
-  <!-- Month View -->
+  <!-- An event of a month's day, or of whole days above the hours. -->
+  <ng-template #chip let-entry>
+    <button
+      type="button"
+      class="lc-calendar__event-dot"
+      [class]="'lc-calendar__event--' + (entry.event.tone || 'primary')"
+      [attr.data-accent]="entry.event.accent"
+      [attr.aria-label]="entry.label"
+      [title]="entry.event.title"
+      (click)="onEventClick(entry.event, $event)"
+    >
+      <span class="lc-calendar__event-title">{{ entry.event.title }}</span>
+    </button>
+  </ng-template>
+
   @if (view() === 'month') {
     <div class="lc-calendar__month">
       <div class="lc-calendar__weekdays" aria-hidden="true">
-        @for (name of weekDayNames(); track name) {
+        @for (name of weekDayNames(); track $index) {
           <div class="lc-calendar__weekday">{{ name }}</div>
         }
       </div>
@@ -35,87 +51,125 @@
             <div
               class="lc-calendar__day-cell"
               [class.lc-calendar__day-cell--today]="cell.isToday"
+              [class.lc-calendar__day-cell--picked]="cell.isPicked"
               [class.lc-calendar__day-cell--other]="!cell.isCurrentMonth"
+              [class.lc-calendar__day-cell--lone]="cell.shown.length === 1"
               (click)="onDateClick(cell.date)"
             >
               <button
                 type="button"
                 class="lc-calendar__day-number"
-                [attr.aria-label]="dateLabel(cell.date)"
+                [attr.aria-label]="cell.label"
                 [attr.aria-current]="cell.isToday ? 'date' : null"
+                [attr.aria-pressed]="cell.isPicked ? 'true' : null"
                 (click)="onDateClick(cell.date, $event)"
               >
                 {{ cell.date.getDate() }}
               </button>
-              @for (evt of cell.events | slice:0:3; track evt.id) {
-                <button
-                  type="button"
-                  class="lc-calendar__event-dot"
-                  [class]="'lc-calendar__event-dot lc-calendar__event-dot--' + (evt.tone || 'primary')"
-                  [attr.data-accent]="evt.accent"
-                  [attr.aria-label]="eventLabel(evt)"
-                  [title]="evt.title"
-                  (click)="onEventClick(evt, $event)"
-                >
-                  {{ evt.title }}
-                </button>
+              @for (entry of cell.shown; track entry.event.id) {
+                <ng-container [ngTemplateOutlet]="chip" [ngTemplateOutletContext]="{ $implicit: entry }" />
               }
-              @if (cell.events.length > 3) {
-                <div class="lc-calendar__more">+{{ cell.events.length - 3 }}</div>
+              @if (cell.more) {
+                <button type="button" class="lc-calendar__more" [attr.aria-label]="cell.more + ', ' + cell.label" (click)="showDay(cell.date, $event)">{{ cell.more }}</button>
+              }
+              <!-- A narrow calendar shows the events as dots; the list below names them. -->
+              @if (cell.shown.length) {
+                <span class="lc-calendar__marks" role="img" [attr.aria-label]="cell.titles">
+                  @for (entry of cell.shown; track entry.event.id) {
+                    <span
+                      class="lc-calendar__mark"
+                      [class]="'lc-calendar__event--' + (entry.event.tone || 'primary')"
+                      [attr.data-accent]="entry.event.accent"
+                    ></span>
+                  }
+                </span>
               }
             </div>
           }
         </div>
       }
     </div>
-  }
-
-  <!-- Week View -->
-  @if (view() === 'week') {
-    <div class="lc-calendar__time-grid">
-      <div class="lc-calendar__time-header">
-        <div class="lc-calendar__time-gutter"></div>
-        @for (day of weekDays(); track day.date.getTime()) {
-          <button
-            type="button"
-            class="lc-calendar__time-col-header"
-            [class.lc-calendar__time-col-header--today]="day.isToday"
-            [attr.aria-label]="day.ariaLabel"
-            [attr.aria-current]="day.isToday ? 'date' : null"
-            (click)="onDateClick(day.date)"
-          >
-            {{ day.label }}
-          </button>
-        }
-      </div>
+  } @else {
+    <div
+      #grid
+      class="lc-calendar__time-grid"
+      [class.lc-calendar__time-grid--day]="view() === 'day'"
+      [attr.tabindex]="gridStop() ? 0 : null"
+      [attr.role]="gridStop() ? 'region' : null"
+      [attr.aria-label]="gridStop() ? headerTitle() : null"
+    >
+      @if (view() === 'week' || hasAllDay()) {
+        <div class="lc-calendar__time-header">
+          @if (view() === 'week') {
+            <div class="lc-calendar__time-row">
+              <div class="lc-calendar__time-gutter"></div>
+              @for (day of gridDays(); track day.date.getTime()) {
+                <button
+                  type="button"
+                  class="lc-calendar__time-col-header"
+                  [attr.aria-label]="day.ariaLabel"
+                  [attr.aria-current]="day.isToday ? 'date' : null"
+                  (click)="onDateClick(day.date)"
+                >
+                  <span class="lc-calendar__date" [class.lc-calendar__date--today]="day.isToday"
+                    ><span class="lc-calendar__date-name">{{ day.weekday }}</span
+                    >&ngsp;{{ day.date.getDate() }}</span
+                  >
+                </button>
+              }
+            </div>
+          }
+          @if (hasAllDay()) {
+            <div class="lc-calendar__time-row">
+              <div class="lc-calendar__time-gutter">
+                <span class="lc-calendar__sr-only">{{ text().allDay }}</span>
+              </div>
+              @for (day of gridDays(); track day.date.getTime()) {
+                <div class="lc-calendar__all-day">
+                  @for (entry of day.allDay; track entry.event.id) {
+                    <ng-container [ngTemplateOutlet]="chip" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
       <div class="lc-calendar__time-body">
         <div class="lc-calendar__time-gutter">
           @for (slot of hourSlots(); track slot.hour) {
             <div class="lc-calendar__time-label">{{ slot.label }}</div>
           }
         </div>
-        @for (day of weekDays(); track day.date.getTime()) {
+        @for (day of gridDays(); track day.date.getTime()) {
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- mouse target for the empty column; events and dates have their own buttons -->
-          <div class="lc-calendar__time-col" (click)="onDateClick(day.date)">
+          <div class="lc-calendar__time-col" [class.lc-calendar__time-col--today]="day.isToday" (click)="onDateClick(day.date)">
             @for (slot of hourSlots(); track slot.hour) {
               <div class="lc-calendar__time-slot"></div>
             }
-            @if (day.isToday && nowTop() !== null) {
-              <div class="lc-calendar__now" aria-hidden="true" [style.top.px]="nowTop()"></div>
+            @if (day.isToday && now() !== null) {
+              <div class="lc-calendar__now" aria-hidden="true" [style.--_from]="now()"></div>
             }
-            @for (evt of day.events; track evt.id) {
+            @for (block of day.blocks; track block.event.id) {
               <button
                 type="button"
                 class="lc-calendar__time-event"
-                [class]="'lc-calendar__time-event lc-calendar__time-event--' + (evt.tone || 'primary')"
-                [attr.data-accent]="evt.accent"
-                [style.top.px]="eventTop(evt)"
-                [style.height.px]="eventHeight(evt)"
-                [attr.aria-label]="eventLabel(evt)"
-                [title]="evt.title"
-                (click)="onEventClick(evt, $event)"
+                [class]="'lc-calendar__event--' + (block.event.tone || 'primary')"
+                [class.lc-calendar__time-event--line]="block.titleLines === 1"
+                [attr.data-accent]="block.event.accent"
+                [style.--_from]="block.from"
+                [style.--_minutes]="block.minutes"
+                [style.--_lane]="block.lane"
+                [style.--_lanes]="block.lanes"
+                [style.--_lines]="block.titleLines"
+                [attr.aria-label]="block.label"
+                [title]="block.event.title"
+                (click)="onEventClick(block.event, $event)"
               >
-                {{ evt.title }}
+                <span class="lc-calendar__event-title">{{ block.event.title }}</span>
+                @if (block.showsTime) {
+                  &ngsp;<span class="lc-calendar__event-time">{{ block.time }}</span>
+                }
               </button>
             }
           </div>
@@ -124,40 +178,37 @@
     </div>
   }
 
-  <!-- Day View -->
-  @if (view() === 'day') {
-    <div class="lc-calendar__time-grid lc-calendar__time-grid--day">
-      <div class="lc-calendar__time-body">
-        <div class="lc-calendar__time-gutter">
-          @for (slot of hourSlots(); track slot.hour) {
-            <div class="lc-calendar__time-label">{{ slot.label }}</div>
-          }
-        </div>
-        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- mouse target for the empty column; events and dates have their own buttons -->
-        <div class="lc-calendar__time-col lc-calendar__time-col--single" (click)="onDateClick(currentDate())">
-          @for (slot of hourSlots(); track slot.hour) {
-            <div class="lc-calendar__time-slot"></div>
-          }
-          @if (currentIsToday() && nowTop() !== null) {
-            <div class="lc-calendar__now" aria-hidden="true" [style.top.px]="nowTop()"></div>
-          }
-          @for (evt of dayEvents(); track evt.id) {
+  <!-- Shown by a narrow calendar only: the picked day under the month, the days of the week. -->
+  @if (agenda().length) {
+    <div class="lc-calendar__agenda" [attr.aria-live]="view() === 'month' ? 'polite' : null">
+      @for (day of agenda(); track day.date.getTime()) {
+        <div class="lc-calendar__agenda-day">
+          <div class="lc-calendar__agenda-head">
+            @if (view() === 'week') {
+              <button type="button" class="lc-calendar__agenda-date" [attr.aria-current]="day.isToday ? 'date' : null" (click)="onDateClick(day.date)">
+                <span class="lc-calendar__date" [class.lc-calendar__date--today]="day.isToday">{{ day.label }}</span>
+              </button>
+            } @else {
+              <p class="lc-calendar__agenda-date">{{ day.label }}</p>
+            }
+            @if (!day.entries.length) {
+              <span class="lc-calendar__agenda-empty">{{ text().noEvents }}</span>
+            }
+          </div>
+          @for (entry of day.entries; track entry.event.id) {
             <button
               type="button"
-              class="lc-calendar__time-event"
-              [class]="'lc-calendar__time-event lc-calendar__time-event--' + (evt.tone || 'primary')"
-              [attr.data-accent]="evt.accent"
-              [style.top.px]="eventTop(evt)"
-              [style.height.px]="eventHeight(evt)"
-              [attr.aria-label]="eventLabel(evt)"
-              [title]="evt.title"
-              (click)="onEventClick(evt, $event)"
+              class="lc-calendar__entry"
+              [class]="'lc-calendar__event--' + (entry.event.tone || 'primary')"
+              [attr.data-accent]="entry.event.accent"
+              (click)="onEventClick(entry.event, $event)"
             >
-              {{ evt.title }}
+              <span class="lc-calendar__entry-title">{{ entry.event.title }}</span>
+              <span class="lc-calendar__entry-time">{{ entry.time }}</span>
             </button>
           }
         </div>
-      </div>
+      }
     </div>
   }
 </div>
