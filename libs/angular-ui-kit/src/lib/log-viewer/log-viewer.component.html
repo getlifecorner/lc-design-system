@@ -13,6 +13,9 @@
   <div class="lc-log-viewer__toolbar">
     <div class="lc-log-viewer__toolbar-left">
       @if (stream$()) {
+        <span class="lc-log-viewer__live" [class.lc-log-viewer__live--paused]="paused()" role="status">
+          <span class="lc-log-viewer__live-dot" aria-hidden="true"></span>{{ paused() ? pausedLabel() : liveLabel() }}
+        </span>
         <button
           type="button"
           class="lc-log-viewer__tool-btn"
@@ -57,7 +60,8 @@
     </div>
 
     <div class="lc-log-viewer__toolbar-right">
-      <!-- Level filter pills -->
+      <!-- Level filter: a segmented group of toggles, shown only when a level has lines -->
+      <div class="lc-log-viewer__levels">
       @if (levelCounts().error > 0) {
         <button
           type="button"
@@ -66,7 +70,7 @@
           [attr.aria-pressed]="internalLevelFilter().has('error')"
           (click)="toggleLevelFilter('error')"
         >
-          {{ levelCounts().error }} {{ errorsLabel() }}
+          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().error }} {{ errorsLabel() }}
         </button>
       }
       @if (levelCounts().warn > 0) {
@@ -77,9 +81,10 @@
           [attr.aria-pressed]="internalLevelFilter().has('warn')"
           (click)="toggleLevelFilter('warn')"
         >
-          {{ levelCounts().warn }} {{ warningsLabel() }}
+          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().warn }} {{ warningsLabel() }}
         </button>
       }
+      </div>
       <span class="lc-log-viewer__line-count">{{ filteredLines().length }} {{ linesLabel() }}</span>
     </div>
   </div>
@@ -145,7 +150,7 @@
               <span class="lc-log-viewer__timestamp">{{ formatTimestamp(line.timestamp) }}</span>
             }
             @if (line.level) {
-              <span class="lc-log-viewer__level">{{ line.level.toUpperCase().padEnd(5) }}</span>
+              <span class="lc-log-viewer__level" [class]="'lc-log-viewer__level lc-log-viewer__level--' + line.level">{{ line.level }}</span>
             }
             @if (line.source) {
               <span class="lc-log-viewer__source">[{{ line.source }}]</span>

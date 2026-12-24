@@ -203,6 +203,18 @@ export class LogViewerComponent {
   readonly resumeLabel = input('Resume');
 
   /**
+   * Status word while the stream runs (a calm dot and the word, no pulse).
+   * @default 'Live'
+   */
+  readonly liveLabel = input('Live');
+
+  /**
+   * Status word while the stream is paused.
+   * @default 'Paused'
+   */
+  readonly pausedLabel = input('Paused');
+
+  /**
    * Accessible name of the pause button while streaming.
    * @default 'Pause stream'
    */

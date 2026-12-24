@@ -1,4 +1,5 @@
 @use '../../styles/code';
+@use '../../styles/parts';
 
 .lc-log-viewer {
   // Row height of the virtual window. The component reads this once after
@@ -42,6 +43,30 @@
   }
 }
 
+// The stream's state: a dot and a word. Running is the success tone, paused the
+// neutral one; no pulse, the state is in the word too.
+.lc-log-viewer__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.375rem;
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
+  white-space: nowrap;
+}
+
+.lc-log-viewer__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--lc-tone-success);
+}
+
+.lc-log-viewer__live--paused .lc-log-viewer__live-dot {
+  background-color: var(--lc-ink-3);
+}
+
 .lc-log-viewer__toolbar-left,
 .lc-log-viewer__toolbar-right {
   display: flex;
@@ -63,67 +88,62 @@
   background: transparent;
   border-radius: var(--lc-radius-badge);
   cursor: pointer;
-  color: inherit;
-  opacity: 0.75;
-  transition: opacity 0.15s, background-color 0.15s;
+  color: var(--lc-ink-2);
+  transition: color var(--lc-duration, 150ms) var(--lc-ease, ease), background-color var(--lc-duration, 150ms) var(--lc-ease, ease);
 
   &:hover {
-    opacity: 1;
-    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    color: var(--lc-ink);
+    background-color: var(--lc-hover);
   }
 
+  // Pressed (paused, search open): the ink and a sunken ground.
   &--active {
-    opacity: 1;
-    background-color: color-mix(in srgb, currentColor 14%, transparent);
+    color: var(--lc-ink);
+    background-color: var(--lc-selected);
   }
 
-  // Full opacity on focus: the ring must not be dimmed with the icon.
   &:focus-visible {
-    opacity: 1;
     outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
   }
 }
 
+// The level filter: a segmented group of toggles, one per level. It is hidden while
+// no level has lines (the group holds nothing then).
+.lc-log-viewer__levels {
+  @include parts.segments;
+
+  &:not(:has(button)) {
+    display: none;
+  }
+}
+
 .lc-log-viewer__level-pill {
-  position: relative;
-  font-size: var(--lc-font-size-2xs);
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--lc-radius-full);
-  border: none;
-  cursor: pointer;
-  font-family: var(--lc-font-sans);
-  transition: box-shadow 0.15s;
+  @include parts.segment(28px, 0.5rem, var(--lc-text-sm));
 
-  // Hit area (WCAG 2.5.8, 44 × 44): half of each 4 px gap, so neighbouring pills touch
-  // without overlapping, and at least 44 wide. The visible pill keeps its size.
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline: min(-0.125rem, calc((100% - var(--lc-touch)) / 2));
-    top: calc(50% - var(--lc-touch) / 2);
-    bottom: calc(50% - var(--lc-touch) / 2);
+  // Pressed: the plate, with the ink and the weight.
+  &[aria-pressed='true'] {
+    @include parts.segment-on;
   }
 
-  // Pills stay at full opacity (60 % dropped the text below 4.5:1); the
-  // pressed one adds a 1 px inset ring in its ink.
-  &--active {
-    box-shadow: inset 0 0 0 1px currentColor;
+  &:hover {
+    @include parts.segment-hover;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
+  // A dot in the level's tone, and the word; the colour is never the only mark.
+  .lc-log-viewer__level-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--_pill-tone);
   }
 
   &--error {
-    background-color: var(--lc-tone-danger-soft);
-    color: var(--lc-tone-danger);
+    --_pill-tone: var(--lc-tone-danger);
   }
 
   &--warn {
-    background-color: var(--lc-tone-warning-soft);
-    color: var(--lc-tone-warning);
+    --_pill-tone: var(--lc-tone-warning);
   }
 }
 
@@ -141,10 +161,12 @@
 }
 
 .lc-log-viewer__line-count {
-  font-size: var(--lc-font-size-2xs);
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-3);
   font-family: var(--lc-font-sans);
+  font-variant-numeric: tabular-nums;
   padding: 0 0.25rem;
+  white-space: nowrap;
 }
 
 // Search bar
@@ -242,10 +264,9 @@
     }
   }
 
-  // Level colors. No opacity on text: debug lines are dimmed by a text token.
+  // The level is a badge on the line; the line itself stays on the sheet, so a
+  // long log reads calm. Debug lines are dimmed by a text token, never by opacity.
   &--debug { color: var(--lc-ink-2); }
-  &--warn { background-color: var(--lc-tone-warning-soft); }
-  &--error { background-color: var(--lc-tone-danger-soft); }
 }
 
 // Meta (number, time, source): the secondary text step on every line, the
@@ -258,18 +279,45 @@
 }
 
 .lc-log-viewer__timestamp {
-  color: var(--lc-ink-2);
+  color: var(--lc-ink-3);
   min-width: 12ch;
+  font-variant-numeric: tabular-nums;
 }
 
+// A soft badge in the level's tone: the word and the ground say the level.
 .lc-log-viewer__level {
-  min-width: 5ch;
-  font-weight: 600;
+  align-self: center;
+  flex: 0 0 auto;
+  min-width: 4.5ch;
+  padding: 0 0.375rem;
+  border-radius: var(--lc-radius-badge);
+  background-color: var(--_tone-soft);
+  color: var(--_tone);
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: 1.5;
+  text-align: center;
 
-  .lc-log-viewer__line--debug & { color: var(--lc-ink-3); }
-  .lc-log-viewer__line--info & { color: var(--lc-tone-info); }
-  .lc-log-viewer__line--warn & { color: var(--lc-tone-warning); }
-  .lc-log-viewer__line--error & { color: var(--lc-tone-danger); }
+  &--debug {
+    --_tone: var(--lc-ink-2);
+    --_tone-soft: var(--lc-tone-neutral-soft);
+  }
+
+  &--info {
+    --_tone: var(--lc-tone-info);
+    --_tone-soft: var(--lc-tone-info-soft);
+  }
+
+  &--warn {
+    --_tone: var(--lc-tone-warning);
+    --_tone-soft: var(--lc-tone-warning-soft);
+  }
+
+  &--error {
+    --_tone: var(--lc-tone-danger);
+    --_tone-soft: var(--lc-tone-danger-soft);
+  }
 }
 
 .lc-log-viewer__source {
