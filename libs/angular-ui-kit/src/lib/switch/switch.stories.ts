@@ -1,5 +1,6 @@
 import { componentWrapperDecorator, type Meta, type StoryObj } from '@storybook/angular';
 import { fn, expect, userEvent, within } from 'storybook/test';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { SwitchComponent } from './switch.component';
 
 /**
@@ -134,40 +135,14 @@ export const Sizes: Story = {
 export const NotificationSettings: Story = {
   name: 'Notification Settings (Composition)',
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     template: `
-      <div style="max-width: 400px;">
-        <h4 style="margin: 0 0 16px; font-weight: 600;">Notification Preferences</h4>
-        <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <div>
-              <div style="font-weight: 500;">Email notifications</div>
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Receive updates about your projects</div>
-            </div>
-            <lc-switch ariaLabel="Email notifications" tone="primary" [checked]="true"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <div>
-              <div style="font-weight: 500;">Push notifications</div>
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Get notified on your device</div>
-            </div>
-            <lc-switch ariaLabel="Push notifications" tone="primary" [checked]="true"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <div>
-              <div style="font-weight: 500;">Weekly digest</div>
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Summary of activity every Monday</div>
-            </div>
-            <lc-switch ariaLabel="Weekly digest" tone="primary" [checked]="false"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
-            <div>
-              <div style="font-weight: 500;">Marketing emails</div>
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Product updates and promotions</div>
-            </div>
-            <lc-switch ariaLabel="Marketing emails" tone="primary" [checked]="false"></lc-switch>
-          </div>
-        </div>
-      </div>`,
+      <lc-card style="max-width: 400px;">
+        <lc-switch label="Email notifications" helpText="Receive updates about your projects" labelPosition="left" tone="primary" [checked]="true" />
+        <lc-switch label="Push notifications" helpText="Get notified on your device" labelPosition="left" tone="primary" [checked]="true" />
+        <lc-switch label="Weekly digest" helpText="Summary of activity every Monday" labelPosition="left" tone="primary" [checked]="false" />
+        <lc-switch label="Marketing emails" helpText="Product updates and promotions" labelPosition="left" tone="primary" [checked]="false" />
+      </lc-card>`,
   }),
 };
 

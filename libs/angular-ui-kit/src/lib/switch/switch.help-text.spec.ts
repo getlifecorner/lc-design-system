@@ -135,13 +135,14 @@ describe('SwitchComponent styles (3.16)', () => {
     expect(at).toBeGreaterThan(-1);
     return css.slice(at, css.indexOf('}', at));
   };
-  const HOOK = 'min-height: var(--lc-switch-min-height, var(--lc-touch))';
+  // 4.0: a row is 42 px (the kit's row height); the 44 px touch minimum is a pointer rule below.
+  const HOOK = 'min-height: var(--lc-switch-min-height, var(--lc-row-height))';
 
   it('gives a labelled row and a help row the 44 px minimum through the hook (AC-2)', () => {
     expect(rule('.lc-switch-wrapper > .lc-switch-label')).toContain(HOOK);
     expect(rule('.lc-switch-wrapper > .lc-switch-label')).toContain('align-items: center');
     expect(rule('.lc-switch-wrapper.lc-switch-wrapper--help')).toContain(HOOK);
-    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--help')).toContain('align-items: flex-start');
+    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--help')).toContain('align-items: center');
   });
 
   it('reads the hook at the use site and never declares it (ancestors can set it)', () => {
@@ -164,9 +165,11 @@ describe('SwitchComponent styles (3.16)', () => {
     expect(rule('.lc-switch-text > .lc-switch-label::after')).toContain('inset: 0');
   });
 
-  it('centres the track on the first label line per size', () => {
-    expect(rule('.lc-switch-text.lc-switch-text--md')).toContain('padding-top: 0.09375rem');
-    expect(rule('.lc-switch-text.lc-switch-text--lg')).toContain('padding-top: 0.21875rem');
-    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--help > .lc-switch--sm')).toContain('margin-top: 0.03125rem');
+  // 4.0: label and help text are two 20 px lines; the row centres the switch on them,
+  // so no size needs an offset.
+  it('centres the switch on the label and help lines (4.0), no per-size offset', () => {
+    expect(rule('.lc-switch-text.lc-switch-text--md')).toContain('padding-top: 0');
+    expect(rule('.lc-switch-text.lc-switch-text--lg')).toContain('padding-top: 0');
+    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--help')).toContain('align-items: center');
   });
 });

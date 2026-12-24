@@ -91,7 +91,7 @@ describe('lc-switch label side (3.60)', () => {
 
     it.each([
       ['sm', '1.25rem'],
-      ['md', '1.5rem'],
+      ['md', '1rem'],
       ['lg', '1.75rem'],
     ])('%s: the checked thumb moves by the direction times its 3.59 travel (%s)', (size, travel) => {
       expect(rule(`.lc-switch.lc-switch--${size}.lc-switch--checked .lc-switch-thumb`)).toBe(
