@@ -17,8 +17,9 @@
   }
 
   // Same look at every `headingLevel`: the level is outline, not size.
+  // 4.0: headings 13 px semibold in ink, links 14 px in ink-2.
   &__section-title {
-    font-size: var(--lc-text);
+    font-size: var(--lc-text-sm);
     font-weight: var(--lc-font-weight-semibold);
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink);
@@ -39,7 +40,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: var(--lc-touch);
+    min-height: var(--lc-control-height);
+    font-size: var(--lc-text);
     color: var(--lc-ink-2);
     text-decoration: none;
     text-underline-offset: 0.2em;
@@ -64,6 +66,13 @@
     text-decoration-thickness: 2px;
   }
 
+  // Phones: a 44 px row per link, as the touch target asks.
+  @media (max-width: 640px) {
+    &__link {
+      min-height: var(--lc-touch);
+    }
+  }
+
   &__external-icon {
     opacity: 0.6;
   }
@@ -79,6 +88,12 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+
+  // 4.0: a hairline above the print line, with its own space.
+  &__bottom:not(:empty) {
+    padding-block-start: var(--lc-gap);
+    border-top: 1px solid var(--lc-hairline);
   }
 
   &__bottom {

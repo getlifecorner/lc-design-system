@@ -280,9 +280,10 @@ describe('FooterComponent', () => {
       expect(copyright.slice(0, copyright.indexOf('}'))).toMatch(/var\(--lc-ink-2\)/);
     });
 
-    it('gives every link a 44 px minimum height', () => {
+    it('gives every link a 36 px row, and 44 px on phones (4.0)', () => {
       const link = scss.slice(scss.indexOf('&__link {'), scss.indexOf('&__external-icon'));
-      expect(link).toMatch(/min-height:\s*var\(--lc-touch\)/);
+      expect(link).toMatch(/min-height:\s*var\(--lc-control-height\)/);
+      expect(link).toMatch(/@media \(max-width: 640px\)[\s\S]*min-height:\s*var\(--lc-touch\)/);
     });
   });
 });
