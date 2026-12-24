@@ -343,7 +343,8 @@ export class LineChartComponent {
       const hasGap = ser.data.includes(null);
       // Without `showDots` the series marks its last point, and a lone value next to a gap.
       const lone = hasGap ? segments.filter((s) => s.length === 1).flat() : [];
-      const end = segments.at(-1)?.at(-1);
+      const lastSegment = segments[segments.length - 1] ?? [];
+      const end = lastSegment[lastSegment.length - 1];
       const points = this.showDots()
         ? segments.flat()
         : [...lone, ...(end && !lone.includes(end) ? [end] : [])];
