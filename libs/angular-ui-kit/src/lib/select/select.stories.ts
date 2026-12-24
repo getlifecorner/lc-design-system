@@ -35,6 +35,11 @@ const meta: Meta<SelectComponent> = {
       description: 'Since 4.0: marks the field invalid without a message (error border, `aria-invalid="true"`), set by the form',
       table: { defaultValue: { summary: 'false' } },
     },
+    options: {
+      description:
+        'The choices: `SelectOption` objects `{ value, label, description?, disabled? }`, or groups. Since 4.0 `description` is a second line in the list, smaller and in the secondary ink (as `lc-combobox` shows it); the search finds an option by it too.',
+      table: { defaultValue: { summary: '[]' } },
+    },
     selectionChange: { action: 'selectionChange', description: 'Emitted with the selected value(s) when selection changes' },
     opened: { action: 'opened', description: 'Emitted when the dropdown is opened' },
     variant: {
@@ -170,6 +175,22 @@ export const Searchable: Story = {
   render: () => ({
     props: { options: countryOptions },
     template: `<lc-select label="Country" placeholder="Search countries..." [options]="options" [searchable]="true"></lc-select>`,
+  }),
+};
+
+/** Since 4.0: an option's `description` is its second line in the list, and the search finds it too. */
+export const WithDescriptions: Story = {
+  name: 'With Descriptions',
+  render: () => ({
+    props: {
+      shippingOptions: [
+        { value: 'standard', label: 'Standard shipping', description: '5–7 business days · Free' },
+        { value: 'express', label: 'Express shipping', description: '2–3 business days · 9.99' },
+        { value: 'pickup', label: 'Pick-up point', description: 'Collect at the Farnholm depot' },
+        { value: 'overnight', label: 'Overnight shipping', description: 'Next business day · 24.99', disabled: true },
+      ],
+    },
+    template: `<lc-select label="Shipping" placeholder="Choose a method" [options]="shippingOptions" [searchable]="true"></lc-select>`,
   }),
 };
 
