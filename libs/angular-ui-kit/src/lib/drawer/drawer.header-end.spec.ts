@@ -67,11 +67,11 @@ describe('DrawerComponent [drawer-header-end]', () => {
       return css.slice(at, css.indexOf('}', at));
     };
     const header = rule('.lc-drawer__header:has(> [drawer-header-end])');
-    // Stated reason (087 AC-33): the end padding and the × offset follow `--lc-drawer-header-padding-inline` (default 1.25rem, as before).
-    for (const d of ['position: relative', 'flex-wrap: wrap', 'align-items: baseline', 'column-gap: 12px', 'row-gap: 8px', 'padding-inline-end: calc(var(--lc-drawer-header-padding-inline, 1.25rem) + 2rem + 12px)']) expect(header).toContain(d);
+    // Stated reason (4.0): the end padding and the × offset follow `--lc-drawer-header-padding-inline`, whose default is the padding of a card (3.x: 1.25rem).
+    for (const d of ['position: relative', 'flex-wrap: wrap', 'align-items: baseline', 'column-gap: 12px', 'row-gap: 8px', 'padding-inline-end: calc(var(--lc-drawer-header-padding-inline, var(--lc-card-padding)) + 2rem + 12px)']) expect(header).toContain(d);
     expect(rule('.lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__heading')).toContain('flex: 1 1 auto');
     const close = rule('.lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__close');
-    for (const d of ['position: absolute', 'inset-block-start: 1rem', 'inset-inline-end: var(--lc-drawer-header-padding-inline, 1.25rem)']) expect(close).toContain(d);
+    for (const d of ['position: absolute', 'inset-block-start: 1rem', 'inset-inline-end: var(--lc-drawer-header-padding-inline, var(--lc-card-padding))']) expect(close).toContain(d);
     const slot = rule(':host ::ng-deep .lc-drawer__header > [drawer-header-end]');
     for (const d of ['display: flex', 'flex-wrap: wrap', 'align-items: baseline', 'min-width: 0']) expect(slot).toContain(d);
     // Every new rule is appended and needs the projected attribute.

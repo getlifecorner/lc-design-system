@@ -30,7 +30,7 @@
       </div>
     } @else if (item.icon && item.iconAccent !== undefined) {
       <!-- Since 4.0: `iconAccent`, the icon in its area colour's tile; decorative, the label names the row. -->
-      <lc-icon-tile class="lc-list__kit-tile" [name]="item.icon" [accent]="item.iconAccent" size="md" />
+      <lc-icon-tile class="lc-list__kit-tile" [name]="item.icon" [accent]="item.iconAccent" [size]="size() === 'sm' ? 'sm' : 'md'" />
     } @else if (item.icon) {
       <lc-icon [name]="item.icon" class="lc-list__icon" size="sm" [decorative]="true" />
     }

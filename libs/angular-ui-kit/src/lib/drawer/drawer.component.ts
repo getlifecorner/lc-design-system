@@ -27,6 +27,8 @@ export type DrawerPosition = 'left' | 'right';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
 /** Role of the panel (since 4.0): `auto` is a dialog with an overlay, a region without one. */
 export type DrawerPanelRole = 'auto' | 'dialog' | 'region' | 'complementary';
+/** Padding of the body (since 4.0), with the same values as `lc-modal`. */
+export type DrawerBodyPadding = 'default' | 'none';
 
 /** Duration of the slide-out transition (see drawer.component.scss). */
 const CLOSE_ANIMATION_MS = 250;
@@ -40,7 +42,9 @@ const CLOSE_ANIMATION_MS = 250;
  * - Optional backdrop overlay with click-to-close
  * - Close on Escape key support
  * - Heading text display
- * - Content projection for arbitrary body content
+ * - Content projection for arbitrary body content; the body has the padding of
+ *   a dialog, and `bodyPadding="none"` (since 4.0) lets a chat or a list fill it
+ *   edge to edge
  * - `[drawer-header-end]` (since 3.61): a small action or a quiet figure
  *   between the heading and × (focus order heading, slot, ×). On one line it
  *   stands at the end on the heading's baseline; in a narrow drawer it wraps
@@ -50,10 +54,10 @@ const CLOSE_ANIMATION_MS = 250;
  *   `returnFocusTo` (since 3.35) names the element that gets the focus back
  *   after the drawer closed (WebKit doesn't focus a tapped button, so the one
  *   captured at open is `body`)
- * - The CSS hook `--lc-drawer-header-padding-inline` (default `1.25rem`,
- *   read on the header, so set it on the host or any ancestor) sets the head's
- *   inline padding; the `[drawer-header-end]` end padding and the × offset
- *   follow it. A tool window with a chat: `16px`, with
+ * - The CSS hook `--lc-drawer-header-padding-inline` (default
+ *   `--lc-card-padding`, set it on the host or any ancestor) is the inline edge
+ *   of head and body; the `[drawer-header-end]` end padding and the × offset
+ *   follow it. A tool window with a chat: `bodyPadding="none"` and `16px`, with
  *   the chat's `--lc-chat-messages-pad-inline` at the same value.
  *
  * @example
@@ -129,6 +133,15 @@ export class DrawerComponent implements OnDestroy {
    */
   readonly panelRole = input<DrawerPanelRole>('auto');
 
+  /**
+   * The body's padding (since 4.0), as on `lc-modal`: `'default'` sets the
+   * content on the edge of the heading, with a gap between its blocks, and below
+   * the floating × when there is no heading. `'none'` removes both, so a chat or
+   * a list fills the body edge to edge.
+   * @default 'default'
+   */
+  readonly bodyPadding = input<DrawerBodyPadding>('default');
+
   /** Internal visibility — stays true during the slide-out animation. */
   protected _visible = signal(false);
 
@@ -158,6 +171,7 @@ export class DrawerComponent implements OnDestroy {
   protected readonly panelClasses = computed(() => {
     const cls = ['lc-drawer__panel', 'lc-surface', `lc-drawer__panel--${this.position()}`];
     if (this.open()) cls.push('lc-drawer__panel--open');
+    if (this.bodyPadding() === 'none') cls.push('lc-drawer__panel--body-flush');
     return cls.join(' ');
   });
 

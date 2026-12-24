@@ -240,11 +240,9 @@ export const InDrawer: Story = {
       <div lang="de">
         <lc-button variant="outline" size="lg" (clicked)="open = true">Rechnungen filtern</lc-button>
         <lc-drawer [open]="open" (closed)="open = false" size="sm" heading="Rechnungen filtern" closeAriaLabel="Schließen">
-          <div style="padding: 16px 20px;">
-            <lc-date-range-picker label="Rechnungsdatum"${GERMAN_TEXTS}
-              [ngModel]="november"
-            ></lc-date-range-picker>
-          </div>
+          <lc-date-range-picker label="Rechnungsdatum"${GERMAN_TEXTS}
+            [ngModel]="november"
+          ></lc-date-range-picker>
         </lc-drawer>
       </div>`,
   }),

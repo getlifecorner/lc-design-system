@@ -87,7 +87,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
       ]);
       expect(rows.map((r) => r.querySelector('.lc-list__busy')?.className)).toEqual([
         'lc-list__busy lc-list__busy--icon',
-        'lc-list__busy lc-list__busy--avatar',
+        'lc-list__busy lc-list__busy--lead',
         'lc-list__busy',
       ]);
       expect(rows[0].querySelector('lc-icon.lc-list__icon')).toBeNull();

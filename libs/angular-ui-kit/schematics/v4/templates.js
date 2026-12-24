@@ -34,7 +34,7 @@ function templateEdits(text, compiler, options = {}) {
   const edits = [];
   const edit = (start, end, value) => edits.push([start, end, value]);
 
-  /** @param {object} node @param {{ band: boolean, names: Map<string, object> }} scope */
+  /** @param {object} node @param {{ band: boolean, card: boolean, names: Map<string, object> }} scope */
   function walk(node, scope) {
     if (Array.isArray(node)) {
       // `@let` counts for the nodes after it.
@@ -50,7 +50,8 @@ function templateEdits(text, compiler, options = {}) {
       element(node, scope);
       const rule = COMPONENTS[node.name];
       const band = scope.band || BANDS.includes(node.name) || /\blc-band\b/.test(attribute(node, 'class')?.value ?? '');
-      if (rule || band !== scope.band) scope = { ...scope, band };
+      const card = scope.card || node.name === 'lc-card';
+      if (rule || band !== scope.band || card !== scope.card) scope = { ...scope, band, card };
     }
     if (node.item && node.expression) scope = bind(scope, node.item.name, { each: node.expression.ast ?? node.expression, scope });
     if (node.expressionAlias) scope = bind(scope, node.expressionAlias.name, { value: node.expression.ast ?? node.expression, scope });
@@ -127,7 +128,7 @@ function templateEdits(text, compiler, options = {}) {
     }
     const form = component.form && attributes.find(({ name }) => FORM.includes(name));
     if (form) report({ index: form.sourceSpan.start.offset, name: `<${node.name} ${form.name}>`, message: component.form });
-    const missing = Object.entries(component.add ?? {}).filter(([name]) => !present.has(name.replace(/[[\]()]/g, '')));
+    const missing = Object.entries({ ...component.add, ...(scope.card && component.inCard) }).filter(([name]) => !present.has(name.replace(/[[\]()]/g, '')));
     if (component.element || missing.length)
       edit(start + 1, start + 1 + node.name.length, (component.element ?? node.name) + missing.map(([name, value]) => ` ${name}="${value}"`).join(''));
     if (component.language) speak(component.language, { index: start, name: `<${node.name}>` }, present);
@@ -265,7 +266,7 @@ function templateEdits(text, compiler, options = {}) {
     if (!own.value.split(/\s+/).includes(name)) edit(own.sourceSpan.end.offset - 1, own.sourceSpan.end.offset - 1, `${own.value.trim() ? ' ' : ''}${name}`);
   }
 
-  walk(parsed.nodes, { band: false, names: new Map() });
+  walk(parsed.nodes, { band: false, card: false, names: new Map() });
   return { edits: unique(edits) };
 }
 

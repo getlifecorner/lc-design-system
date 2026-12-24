@@ -1205,13 +1205,15 @@
   border-radius: var(--lc-radius-card);
   background-color: var(--lc-surface);
 
+  --_lc-table-edge: var(--lc-card-padding);
+
   .lc-table {
     tr > :first-child:not(.lc-table__select-cell) {
-      padding-inline-start: var(--lc-card-padding);
+      padding-inline-start: var(--_lc-table-edge);
     }
 
     tr > :last-child {
-      padding-inline-end: var(--lc-card-padding);
+      padding-inline-end: var(--_lc-table-edge);
     }
   }
 
@@ -1358,6 +1360,9 @@
   }
 
   .lc-table--phone-list {
+    // The row carries the card's padding here, so its first and last cell don't.
+    --_lc-table-edge: 0px;
+
     &,
     tbody {
       display: block;

@@ -75,7 +75,8 @@ describe('ListComponent link rows (3.16)', () => {
     const [first, second] = links(el);
     expect(links(el)).toHaveLength(2);
     expect(first.getAttribute('href')).toBe('/finances/accounts/a1');
-    expect(first.className).toBe('lc-list__item lc-list__item--link');
+    // Stated reason (4.0): a row with an avatar has the leading column that rows with an icon tile have too.
+    expect(first.className).toBe('lc-list__item lc-list__item--lead lc-list__item--link');
     expect(first.parentElement?.getAttribute('role')).toBe('listitem');
     expect(first.parentElement?.classList).toContain('lc-list__item-wrapper');
     expect(first.parentElement?.parentElement?.getAttribute('role')).toBe('list');

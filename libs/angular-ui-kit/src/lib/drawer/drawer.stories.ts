@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { DrawerComponent } from './drawer.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
+import { DescriptionListComponent } from '../description-list/description-list.component';
 
 const meta: Meta<DrawerComponent> = {
   title: 'Feedback/Drawer',
   component: DrawerComponent,
+  decorators: [moduleMetadata({ imports: [DescriptionListComponent] })],
   parameters: {
     docs: {
       description: {
@@ -17,7 +20,7 @@ Use it for secondary navigation, detail panels, filters, and forms.
 - 4 sizes (sm, md, lg, xl)
 - Heading with close button
 - Backdrop and keyboard dismiss
-- Content projection
+- The content has the padding of a dialog; \`bodyPadding="none"\` lets a list or a chat fill the body
         `,
       },
     },
@@ -47,6 +50,13 @@ Use it for secondary navigation, detail panels, filters, and forms.
       description: 'Since 4.0: the role of the panel. `auto` is a dialog with an overlay, a region without one',
       table: { defaultValue: { summary: 'auto' } },
     },
+    bodyPadding: {
+      control: 'inline-radio',
+      options: ['default', 'none'],
+      description:
+        "Since 4.0: `'default'` sets the content on the edge of the heading (`--lc-card-padding`), with a gap between its blocks; without a heading it starts below the ×. `'none'` removes both, so a list or a chat fills the body edge to edge.",
+      table: { defaultValue: { summary: "'default'" } },
+    },
     heading: { control: 'text', description: 'Drawer heading text' },
     ariaLabel: {
       control: 'text',
@@ -70,55 +80,28 @@ Use it for secondary navigation, detail panels, filters, and forms.
 export default meta;
 type Story = StoryObj<DrawerComponent>;
 
-/** lc-select has no visible label: the stories put one above it (styled like lc-input's) and name the field with `ariaLabel`. */
-const selectLabel =
-  'display: block; font-size: var(--lc-font-size-sm); font-weight: var(--lc-font-weight-medium); color: var(--lc-ink); margin-bottom: var(--lc-space-1);';
-
+/** A task at a glance. The blocks are direct children of the drawer: the body sets their edge and the gap. */
 const taskBody = `
-        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Status</p>
-            <lc-badge tone="info">In Progress</lc-badge>
-          </div>
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Assignee</p>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-              <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
-              <span style="font-size: 14px;">Marlene Lindqvist</span>
-            </div>
-          </div>
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Description</p>
-            <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
-              Implement the new authentication flow including OAuth2 support, refresh token handling, and session management.
-            </p>
-          </div>
-        </div>`;
+        <lc-description-list [items]="[
+          { term: 'Status', value: 'In review', statusTone: 'warning' },
+          { term: 'Project', value: 'Ostkai courtyard' },
+          { term: 'Responsible', value: 'Emil Sandoval' }
+        ]"></lc-description-list>
+        <p style="margin: 0; color: var(--lc-ink-2);">Clarify the water connection and the number of circuits with the caretaker before the pipes are ordered.</p>
+        <lc-button variant="outline">Open the project</lc-button>`;
 
 /** `taskBody` in German, for the story that sets `lang="de"` on `lc-drawer` (since 3.19.2). */
 const taskBodyDe = `
-        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Status</p>
-            <lc-badge tone="info">In Bearbeitung</lc-badge>
-          </div>
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Zuständig</p>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
-              <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
-              <span style="font-size: 14px;">Marlene Lindqvist</span>
-            </div>
-          </div>
-          <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Beschreibung</p>
-            <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
-              Neuen Anmeldeablauf umsetzen: OAuth2-Unterstützung, Umgang mit Refresh-Tokens und Sitzungsverwaltung.
-            </p>
-          </div>
-        </div>`;
+        <lc-description-list [items]="[
+          { term: 'Status', value: 'In Prüfung', statusTone: 'warning' },
+          { term: 'Projekt', value: 'Innenhof Ostkai' },
+          { term: 'Zuständig', value: 'Emil Sandoval' }
+        ]"></lc-description-list>
+        <p style="margin: 0; color: var(--lc-ink-2);">Kläre mit der Hausverwaltung den Wasseranschluss und die Zahl der Kreise, bevor die Leitungen bestellt werden.</p>
+        <lc-button variant="outline">Projekt öffnen</lc-button>`;
 
 export const Default: Story = {
-  args: { open: true, position: 'right', size: 'md', heading: 'Task Details' },
+  args: { open: true, position: 'right', size: 'md', heading: 'Plan the irrigation' },
   render: (args) => ({
     props: args,
     template: `
@@ -127,54 +110,41 @@ export const Default: Story = {
   }),
 };
 
+/** Since 4.0: `bodyPadding="none"`, so the rows of the list reach both edges. */
 export const LeftPosition: Story = {
-  args: { open: true, position: 'left', size: 'sm', heading: 'Navigation' },
+  args: { open: true, position: 'left', size: 'sm', heading: 'Projects', bodyPadding: 'none' },
+  parameters: {
+    docs: { description: { story: 'A list fills the body from edge to edge (`bodyPadding="none"`): its rows have the padding of a card, so their texts stand on the edge of the heading.' } },
+  },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
-        <div style="padding: 8px;">
-          <div style="display: flex; flex-direction: column; gap: 4px;">
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; background: var(--lc-selected); color: var(--lc-on-selected); text-decoration: none; font-size: 14px;">Dashboard</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Projects</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Team</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Reports</a>
-            <a style="display: block; padding: 8px 12px; border-radius: 6px; color: var(--lc-ink); text-decoration: none; font-size: 14px;">Settings</a>
-          </div>
-        </div>
+      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [bodyPadding]="bodyPadding">
+        <lc-list [clickable]="true" [showDividers]="true" [items]="[
+          { id: '1', label: 'Morgenbucht roof garden', subtitle: 'Hotel Morgenbucht', icon: 'sun', iconAccent: 1, selected: true },
+          { id: '2', label: 'Ostkai courtyard', subtitle: 'Ostkai Offices', icon: 'building-library', iconAccent: 5 },
+          { id: '3', label: 'Talbrück reading garden', subtitle: 'Talbrück City Library', icon: 'heart', iconAccent: 3 },
+          { id: '4', label: 'Halmgrund green roof', subtitle: 'Halmgrund Housing', icon: 'home', iconAccent: 2 }
+        ]"></lc-list>
       </lc-drawer>`,
   }),
 };
 
 export const FilterPanel: Story = {
   parameters: {
-    docs: {
-      description: {
-        story:
-          'Common pattern: a filter drawer for table/list views. `lc-select` has no visible label of its own: put one above it ' +
-          'and give the select the same word as `ariaLabel` (since 3.19.1).',
-      },
-    },
+    docs: { description: { story: 'Common pattern: the filters of a table or list in a drawer, with both actions in one row below them.' } },
   },
   args: { open: true, position: 'right', size: 'sm', heading: 'Filters' },
   render: (args) => ({
     props: args,
     template: `
       <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
-        <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-          <div>
-            <span style="${selectLabel}">Status</span>
-            <lc-select ariaLabel="Status" placeholder="All statuses" [options]="[{value:'active', label:'Active'}, {value:'inactive', label:'Inactive'}, {value:'pending', label:'Pending'}]"></lc-select>
-          </div>
-          <div>
-            <span style="${selectLabel}">Role</span>
-            <lc-select ariaLabel="Role" placeholder="All roles" [options]="[{value:'admin', label:'Admin'}, {value:'editor', label:'Editor'}, {value:'viewer', label:'Viewer'}]"></lc-select>
-          </div>
-          <lc-input label="Search" placeholder="Filter by name..." iconBefore="magnifying-glass"></lc-input>
-          <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <lc-button variant="outline" [fullWidth]="true">Reset</lc-button>
-            <lc-button variant="primary" [fullWidth]="true">Apply</lc-button>
-          </div>
+        <lc-input label="Search" placeholder="Title or customer" iconBefore="search"></lc-input>
+        <lc-select label="Status" placeholder="All statuses" [options]="[{value:'progress', label:'In progress'}, {value:'review', label:'In review'}, {value:'done', label:'Done'}]"></lc-select>
+        <lc-select label="Responsible" placeholder="Everyone" [options]="[{value:'bi', label:'Ben Ito'}, {value:'ad', label:'Aylin Demir'}, {value:'jw', label:'Jonas Weber'}]"></lc-select>
+        <div style="display: flex; gap: var(--lc-gap-sm);">
+          <lc-button variant="outline" [fullWidth]="true">Reset</lc-button>
+          <lc-button variant="primary" [fullWidth]="true">Apply</lc-button>
         </div>
       </lc-drawer>`,
   }),
@@ -187,7 +157,7 @@ export const WithoutHeading: Story = {
       description: {
         story:
           'Without `heading` the close button floats at the top end of the panel and `ariaLabel` names the dialog. ' +
-          'The × icon is decorative (since 3.19); `closeAriaLabel` names the button.',
+          'The content starts below the ×. The × icon is decorative (since 3.19); `closeAriaLabel` names the button.',
       },
     },
   },
@@ -196,42 +166,32 @@ export const WithoutHeading: Story = {
     props: args,
     template: `
       <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [ariaLabel]="ariaLabel">
-        <div style="padding: 64px 16px 16px; display: flex; flex-direction: column; gap: 8px;">
-          <lc-button variant="outline" [fullWidth]="true">New task</lc-button>
-          <lc-button variant="outline" [fullWidth]="true">Invite member</lc-button>
-          <lc-button variant="outline" [fullWidth]="true">Export report</lc-button>
-        </div>
+        <lc-button variant="outline" [fullWidth]="true">New task</lc-button>
+        <lc-button variant="outline" [fullWidth]="true">Invite a colleague</lc-button>
+        <lc-button variant="outline" [fullWidth]="true">Export the report</lc-button>
       </lc-drawer>`,
   }),
 };
 
 export const LargeForm: Story = {
   parameters: {
-    docs: { description: { story: 'Large drawer with a full form for detail editing.' } },
+    docs: { description: { story: 'Large drawer with a form.' } },
   },
-  args: { open: true, position: 'right', size: 'lg', heading: 'Create New Project' },
+  args: { open: true, position: 'right', size: 'lg', heading: 'New project' },
   render: (args) => ({
     props: args,
     template: `
       <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
-        <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-          <lc-input label="Project Name" placeholder="My New Project" [required]="true"></lc-input>
-          <lc-input label="Description" placeholder="A brief description of the project..."></lc-input>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-            <div>
-              <span style="${selectLabel}">Priority</span>
-              <lc-select ariaLabel="Priority" placeholder="Select..." [options]="[{value:'low', label:'Low'}, {value:'medium', label:'Medium'}, {value:'high', label:'High'}]"></lc-select>
-            </div>
-            <div>
-              <span style="${selectLabel}">Category</span>
-              <lc-select ariaLabel="Category" placeholder="Select..." [options]="[{value:'dev', label:'Development'}, {value:'design', label:'Design'}, {value:'marketing', label:'Marketing'}]"></lc-select>
-            </div>
-          </div>
-          <lc-checkbox label="Make this project public"></lc-checkbox>
-          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--lc-hairline);">
-            <lc-button variant="ghost">Cancel</lc-button>
-            <lc-button variant="primary">Create Project</lc-button>
-          </div>
+        <lc-input label="Name" placeholder="Rotkessel terrace" [required]="true"></lc-input>
+        <lc-textarea label="Description" placeholder="What does the customer want?" [rows]="4"></lc-textarea>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--lc-gap);">
+          <lc-select label="Customer" placeholder="Choose" [options]="[{value:'rotkessel', label:'Rotkessel Coffee Roasters'}, {value:'ostkai', label:'Ostkai Offices'}, {value:'halmgrund', label:'Halmgrund Housing'}]"></lc-select>
+          <lc-select label="Project lead" placeholder="Choose" [options]="[{value:'bi', label:'Ben Ito'}, {value:'ad', label:'Aylin Demir'}, {value:'jw', label:'Jonas Weber'}]"></lc-select>
+        </div>
+        <lc-checkbox label="Share the project with the customer"></lc-checkbox>
+        <div style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end; padding-top: var(--lc-gap); border-top: 1px solid var(--lc-divider);">
+          <lc-button variant="ghost">Cancel</lc-button>
+          <lc-button variant="primary">Create the project</lc-button>
         </div>
       </lc-drawer>`,
   }),
@@ -290,12 +250,10 @@ export const ReturnFocusTo: Story = {
       </div>
       <lc-drawer lang="de" [open]="filterOpen" (closed)="filterOpen = false" size="sm" heading="Filter"
         closeAriaLabel="Filter schließen" [returnFocusTo]="filterTrigger">
-        <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-          <lc-checkbox label="Nur offene Vorgänge"></lc-checkbox>
-          <div style="display: flex; gap: 8px;">
-            <lc-button variant="outline" [fullWidth]="true">Zurücksetzen</lc-button>
-            <lc-button variant="primary" [fullWidth]="true" (click)="filterOpen = false">Anwenden</lc-button>
-          </div>
+        <lc-checkbox label="Nur offene Aufgaben"></lc-checkbox>
+        <div style="display: flex; gap: var(--lc-gap-sm);">
+          <lc-button variant="outline" [fullWidth]="true">Zurücksetzen</lc-button>
+          <lc-button variant="primary" [fullWidth]="true" (click)="filterOpen = false">Anwenden</lc-button>
         </div>
       </lc-drawer>`,
   }),
@@ -321,11 +279,11 @@ export const HeaderEndDe: Story = {
           <lc-button variant="link" size="sm">Frühere Gespräche</lc-button>
           <span style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         </div>
-        <div style="padding: 16px; color: var(--lc-ink-2);">Stelle eine Frage zu deinen Kosten.</div>
+        <p style="margin: 0; color: var(--lc-ink-2);">Stelle eine Frage zu den Kosten deiner Projekte.</p>
       </lc-drawer>
       <lc-drawer lang="de" [open]="open" position="left" size="sm" heading="" ariaLabel="Schnellzugriff" [hasOverlay]="false" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>Nicht gezeigt</div>
-        <div style="padding: 64px 16px 16px; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</div>
+        <p style="margin: 0; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</p>
       </lc-drawer>`,
   }),
 };
@@ -342,7 +300,7 @@ export const ToolDrawerWithChat: Story = {
     docs: {
       description: {
         story:
-          '`--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge; the chat inside (no border, no own header) sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
+          '`bodyPadding="none"` lets the chat (no border, no own header) fill the body. `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge, and the chat sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
       },
     },
   },
@@ -351,7 +309,7 @@ export const ToolDrawerWithChat: Story = {
     props: { ...args, messages: TOOL_CHAT_DE },
     moduleMetadata: { imports: [DrawerComponent, ChatComponent] },
     template: `
-      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel" style="--lc-drawer-header-padding-inline: 16px;">
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel" bodyPadding="none" style="--lc-drawer-header-padding-inline: 16px;">
         <span drawer-header-end style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
@@ -368,12 +326,10 @@ export const BesidePage: Story = {
     props: args,
     template: `
       <div style="display: flex; min-height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden;">
-        <div style="flex: 1; padding: 16px; color: var(--lc-ink-2);">The list stays usable while the panel is open.</div>
+        <p style="flex: 1; margin: 0; padding: var(--lc-card-padding); color: var(--lc-ink-2);">The list stays usable while the panel is open.</p>
         <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [hasOverlay]="hasOverlay" [panelRole]="panelRole">
-          <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-            <lc-checkbox label="Open only" />
-            <lc-checkbox label="Assigned to me" />
-          </div>
+          <lc-checkbox label="Open only" />
+          <lc-checkbox label="Assigned to me" />
         </lc-drawer>
       </div>`,
   }),

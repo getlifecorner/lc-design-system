@@ -11,6 +11,10 @@
   // The row inset: the padding the rows use, for the dividers and the sizes.
   --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding));
 
+  // The column of the picture before the text, and its gap (4.0).
+  --_lc-list-lead: 38px;
+  --_lc-list-lead-gap: var(--lc-space-3);
+
   // 4.0: the list as one card, like `lc-table`'s `framed`.
   &--framed {
     border: 1px solid var(--lc-hairline);
@@ -122,15 +126,22 @@
   color: var(--lc-ink-3);
 }
 
+// The tile stands in the middle of the picture column (38 px, `sm` 26 px).
 .lc-list__kit-tile {
   flex-shrink: 0;
+  margin-inline: calc((var(--_lc-list-lead) - 38px) / 2);
 }
 
-// The tile stands 12 px before the text. The dividers of a tiled row start at
-// its text: the tile and its gap are inset too.
-.lc-list__item--tiled {
-  gap: var(--lc-space-3);
-  --_lc-list-divider-start: calc(38px + var(--lc-space-3));
+.lc-list--sm .lc-list__kit-tile {
+  margin-inline: calc((var(--_lc-list-lead) - 26px) / 2);
+}
+
+// A picture before the text (`avatar`, or `icon` with `iconAccent`): one column
+// for both, so the texts of mixed rows start on one line. The dividers start at
+// the text too.
+.lc-list .lc-list__item.lc-list__item--lead {
+  gap: var(--_lc-list-lead-gap);
+  --_lc-list-divider-start: calc(var(--_lc-list-lead) + var(--_lc-list-lead-gap));
 }
 
 // Label
@@ -153,8 +164,8 @@
 // ── Avatar ──────────────────────────────────────
 .lc-list__avatar {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: var(--_lc-list-lead);
+  height: var(--_lc-list-lead);
   border-radius: 50%;
   overflow: hidden;
   display: flex;
@@ -395,17 +406,13 @@
 // ── Size variants ───────────────────────────────
 .lc-list--sm {
   --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+  --_lc-list-lead: 32px;
+  --_lc-list-lead-gap: var(--lc-space-2-5);
 
   .lc-list__item {
     min-height: var(--lc-control-height);
     padding: var(--lc-space-1) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
     gap: var(--lc-gap-sm);
-  }
-
-
-  .lc-list__avatar {
-    width: 32px;
-    height: 32px;
   }
 
   .lc-list__avatar-initials {
@@ -427,15 +434,12 @@
 
 .lc-list--lg {
   --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-space-5));
+  --_lc-list-lead: 48px;
+  --_lc-list-lead-gap: var(--lc-gap);
 
   .lc-list__item {
     padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--lc-space-5));
     gap: var(--lc-gap);
-  }
-
-  .lc-list__avatar {
-    width: 48px;
-    height: 48px;
   }
 
   .lc-list__avatar-initials {
@@ -484,8 +488,9 @@
 }
 
 // ── Row states (3.44) ────
-// Busy: the 16 px spinner in the leading slot: the avatar's box (whose fill
-// and content give way), the icon's 20 px box, or alone before the label.
+// Busy: the 16 px spinner in the leading slot: the box of the avatar or the tile
+// (whose fill and content give way), the icon's 20 px box, or alone before the
+// label.
 .lc-list__busy {
   display: inline-flex;
   align-items: center;
@@ -498,19 +503,9 @@
   height: 20px;
 }
 
-.lc-list__busy--avatar {
-  width: 40px;
-  height: 40px;
-}
-
-.lc-list--sm .lc-list__busy--avatar {
-  width: 32px;
-  height: 32px;
-}
-
-.lc-list--lg .lc-list__busy--avatar {
-  width: 48px;
-  height: 48px;
+.lc-list__busy--lead {
+  width: var(--_lc-list-lead);
+  height: var(--_lc-list-lead);
 }
 
 .lc-list__item--busy {

@@ -3,7 +3,7 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { InteractivityChecker } from '@angular/cdk/a11y';
-import { DrawerComponent } from './drawer.component';
+import { DrawerComponent, type DrawerBodyPadding } from './drawer.component';
 import { OverlayStackService } from '../internal/overlay/overlay-stack.service';
 
 @Component({
@@ -18,6 +18,7 @@ import { OverlayStackService } from '../internal/overlay/overlay-stack.service';
       [position]="position()"
       [size]="size()"
       [hasOverlay]="hasOverlay()"
+      [bodyPadding]="bodyPadding()"
       (closed)="onClosed()"
     >
       <p>Drawer content</p>
@@ -31,6 +32,7 @@ class TestHostComponent {
   position = signal<'left' | 'right'>('right');
   size = signal<'sm' | 'md' | 'lg' | 'xl'>('md');
   hasOverlay = signal(true);
+  bodyPadding = signal<DrawerBodyPadding>('default');
   closedCount = 0;
   onClosed() {
     this.closedCount++;
@@ -82,6 +84,16 @@ describe('DrawerComponent', () => {
     expect(fixture.nativeElement.querySelector('.lc-drawer__heading')?.textContent?.trim()).toBe(
       'Test Heading',
     );
+  });
+
+  it('has the padding of a dialog around its content, and none with bodyPadding="none" (4.0)', () => {
+    const panel = () => fixture.nativeElement.querySelector('.lc-drawer__panel') as HTMLElement;
+    host.open.set(true);
+    fixture.detectChanges();
+    expect(panel().classList).not.toContain('lc-drawer__panel--body-flush');
+    host.bodyPadding.set('none');
+    fixture.detectChanges();
+    expect(panel().classList).toContain('lc-drawer__panel--body-flush');
   });
 
   it('should project child content', async () => {

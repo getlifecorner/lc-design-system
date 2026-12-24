@@ -1,18 +1,23 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ListComponent, type ListItem } from './list.component';
+import { resolve } from 'path';
+import { compile } from 'sass';
+import { ListComponent, type ListItem, type ListSize } from './list.component';
 
 /** 4.0: `ListItem.iconAccent` puts the icon in an `lc-icon-tile`; without it the icon stands bare. */
 @Component({
   standalone: true,
   imports: [ListComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `<lc-list [items]="items" />`,
+  template: `<lc-list [items]="items" [size]="size" />`,
 })
 class HostComponent {
+  size: ListSize = 'md';
   items: ListItem[] = [
     { label: 'Tiled', icon: 'folder', iconAccent: 2 },
     { label: 'Bare', icon: 'folder' },
+    { label: 'Marlene Lindqvist', avatar: 'ML' },
+    { label: 'Loading', icon: 'folder', iconAccent: 2, busy: true },
   ];
 }
 
@@ -41,9 +46,25 @@ describe('ListComponent iconAccent (4.0)', () => {
     expect(rows[1].querySelector('lc-icon.lc-list__icon')).toBeTruthy();
   });
 
-  it('marks a tiled row so its divider starts at the text', () => {
-    const rows = root.querySelectorAll<HTMLElement>('.lc-list__item');
-    expect(rows[0].classList).toContain('lc-list__item--tiled');
-    expect(rows[1].classList).not.toContain('lc-list__item--tiled');
+  it('gives a tile, an avatar and the spinner of a busy row one column, so texts and dividers start on one line', () => {
+    const rows = [...root.querySelectorAll<HTMLElement>('.lc-list__item')];
+    expect(rows.map((row) => row.classList.contains('lc-list__item--lead'))).toEqual([true, false, true, true]);
+    expect(rows[3].querySelector('.lc-list__busy')?.className).toBe('lc-list__busy lc-list__busy--lead');
+
+    const css = compile(resolve(__dirname, 'list.component.scss')).css;
+    for (const box of ['.lc-list__avatar', '.lc-list__busy--lead']) {
+      const at = css.indexOf(`\n${box} {`);
+      expect(at).toBeGreaterThan(-1);
+      expect(css.slice(at, css.indexOf('}', at))).toContain('width: var(--_lc-list-lead);');
+    }
+    expect(css).toContain('--_lc-list-divider-start: calc(var(--_lc-list-lead) + var(--_lc-list-lead-gap));');
+  });
+
+  it('shows the small tile in a small list', () => {
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.size = 'sm';
+    fixture.detectChanges();
+    const tile = (fixture.nativeElement as HTMLElement).querySelector('lc-icon-tile') as HTMLElement;
+    expect(tile.classList).toContain('lc-icon-tile--sm');
   });
 });

@@ -61,7 +61,7 @@
     gap: var(--lc-space-3);
     // the inline padding is a hook, read on the header,
     // so it works on the host or any ancestor.
-    padding: 1rem var(--lc-drawer-header-padding-inline, 1.25rem);
+    padding: 1rem var(--lc-drawer-header-padding-inline, var(--lc-card-padding));
     border-bottom: 1px solid var(--lc-divider);
     flex-shrink: 0;
   }
@@ -117,17 +117,33 @@
     }
   }
 
+  // The content stands on the heading's edge, its blocks a gap apart: the body of
+  // a dialog. `bodyPadding="none"` leaves both to the content.
   &__body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lc-gap);
+    padding: var(--lc-card-padding) var(--lc-drawer-header-padding-inline, var(--lc-card-padding));
 
     // The scroll body as a tab stop: a focus ring inside the panel.
     &:focus-visible {
       outline: 2px solid var(--lc-focus);
       outline-offset: -2px;
     }
+  }
+
+  // Without a heading the × floats over the body: the content starts below it.
+  &__close--floating ~ &__body {
+    padding-block-start: 3.5rem;
+  }
+
+  &__panel--body-flush &__body {
+    display: block;
+    padding: 0;
   }
 }
 
@@ -178,7 +194,7 @@
   align-items: baseline;
   column-gap: 12px;
   row-gap: 8px;
-  padding-inline-end: calc(var(--lc-drawer-header-padding-inline, 1.25rem) + 2rem + 12px);
+  padding-inline-end: calc(var(--lc-drawer-header-padding-inline, var(--lc-card-padding)) + 2rem + 12px);
 }
 
 .lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__heading {
@@ -189,7 +205,7 @@
 .lc-drawer__header:has(> [drawer-header-end]) > .lc-drawer__close {
   position: absolute;
   inset-block-start: 1rem;
-  inset-inline-end: var(--lc-drawer-header-padding-inline, 1.25rem);
+  inset-inline-end: var(--lc-drawer-header-padding-inline, var(--lc-card-padding));
 }
 
 :host ::ng-deep .lc-drawer__header > [drawer-header-end] {

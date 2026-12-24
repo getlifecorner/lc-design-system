@@ -106,6 +106,7 @@ const STAGE_LIST = '`lc-bar-list layout="stacked"` shows stages: `stages` is `it
  *   outputs   old name to new name (two-way bindings follow `inputs`), or `{ note }`: the name stays, its value changed
  *   form      tell when a form directive (`formControl`, `ngModel`, …) sits on the element
  *   add       attributes that keep the 3.x look, unless the element sets them
+ *   inCard    the same, only inside an `lc-card`
  *   gone      the element left the kit; what to do
  *   language  tell when none of `unless` is set, or which of the `labels` (name to the old German text) aren't
  */
@@ -164,7 +165,8 @@ const COMPONENTS = {
     inputs: { summary: { to: 'title' }, open: { to: 'expanded', boolean: true } },
   },
   'lc-disclosure-group': { element: 'lc-accordion-group', add: { variant: 'outlined', '[multi]': 'true' } },
-  'lc-drawer': { inputs: { surface: { gone: '' } } },
+  // The body had no padding in 3.x, so the content has its own.
+  'lc-drawer': { inputs: { surface: { gone: '' } }, add: { bodyPadding: 'none' } },
   'lc-error-display': { gone: ERROR_DISPLAY },
   'lc-field-group': { gone: FIELD_GROUP },
   'lc-gantt-chart': {
@@ -205,6 +207,8 @@ const COMPONENTS = {
   'lc-tab': { inputs: { badgeVariant: badgeTone } },
   'lc-tabs': { inputs: { selectedIndexInput: { to: 'selectedIndex' } } },
   'lc-table': {
+    // A table is a card of its own by default; in a card it would have two edges.
+    inCard: { '[framed]': 'false' },
     inputs: { actions: { objects: 'TableAction' }, headStyle: DROPPED },
     language: { when: ['treeColumn'], labels: { expandRowAriaLabel: 'Aufklappen:', collapseRowAriaLabel: 'Einklappen:' } },
   },

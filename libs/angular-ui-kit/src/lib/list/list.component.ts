@@ -552,8 +552,8 @@ export class ListComponent {
       classes.push('lc-list__item--selected');
     }
 
-    // Since 4.0: a row with an icon tile has its dividers start at the text.
-    if (item.icon && item.iconAccent !== undefined) classes.push('lc-list__item--tiled');
+    // Since 4.0: a picture before the text stands in a column of its own.
+    if (this.hasLead(item)) classes.push('lc-list__item--lead');
 
     if (item.busy) {
       classes.push('lc-list__item--busy');
@@ -620,9 +620,14 @@ export class ListComponent {
     return !!item.busy && !this.ariaLabelOf(item) && !(this.clickable() && item.action && !this.isLinkRow(item));
   }
 
-  /** Classes of the busy spinner's slot: the avatar's box, the icon's box, or the spinner alone (since 3.44). */
+  /** Whether the row starts with a picture: an avatar, or an icon in its area colour's tile. */
+  private hasLead(item: ListItem): boolean {
+    return !!item.avatar || (!!item.icon && item.iconAccent !== undefined);
+  }
+
+  /** Classes of the busy spinner's slot: the picture's box, the icon's box, or the spinner alone (since 3.44). */
   protected busyClasses(item: ListItem): string {
-    if (item.avatar) return 'lc-list__busy lc-list__busy--avatar';
+    if (this.hasLead(item)) return 'lc-list__busy lc-list__busy--lead';
     return item.icon ? 'lc-list__busy lc-list__busy--icon' : 'lc-list__busy';
   }
 
