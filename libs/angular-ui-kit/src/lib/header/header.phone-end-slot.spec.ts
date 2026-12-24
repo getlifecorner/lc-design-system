@@ -69,8 +69,9 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
     it('reads the row gap once and uses it in the five places that compensate it', () => {
       expect(decls(css, '\n.lc-header')).toContain('--_lc-header-gap: var(--lc-gap);');
       expect(css.match(/--lc-gap(?![-\w])/g)).toHaveLength(1);
-      expect(css.match(/var\(--_lc-header-gap\)/g)).toHaveLength(5);
-      expect(decls(css, '\n.lc-header__end')).toContain('gap: 0 var(--_lc-header-gap);');
+      expect(css.match(/var\(--_lc-header-gap\)/g)).toHaveLength(4);
+      // 4.0: the icon actions stand 4 px apart, not in the header gap.
+      expect(decls(css, '\n.lc-header__end')).toContain('gap: 0 var(--lc-space-1);');
     });
 
     it('below 480 px: 8 px gaps for a header with end-slot content, 44 px touch buttons in the slot', () => {
