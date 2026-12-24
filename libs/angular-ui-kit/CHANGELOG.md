@@ -65,6 +65,7 @@ One look for all components, one name for each thing, and one brand colour to se
 - **`lc-date-range-picker`** keeps the range it had when it is closed after the first day; before, the form held a range with a start and no end.
 - **`lc-bar-chart orientation="horizontal"`**: the band at the start is as wide as the longest label needs, up to 40 % of the chart, and a longer label ends in an ellipsis; it was 40 px, so names ran out of the chart. The values stay inside the chart and clear of the target ticks, also below zero, and tick labels that would touch are thinned, with zero always labelled.
 - **`lc-page-header`** on a phone: 12 px between the subtitle and the actions below it (was 4 px).
+- **`lc-menu` and `lc-split-button`**: a panel below or above its trigger stays 8 px inside the window; at the start of a phone it reached the edge. Inside a container that scrolls or cuts, such as a table, pass the trigger's element as `anchor`.
 
 ### Compatibility
 

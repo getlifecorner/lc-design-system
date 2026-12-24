@@ -32,6 +32,8 @@
 
   @include parts.panel;
   z-index: 9999;
+  // The way back into the window; `transform` belongs to the entrance.
+  translate: var(--_lc-menu-shift, 0) 0;
   animation: slideDown 0.15s ease-out;
 
   // Position variants

@@ -15,6 +15,7 @@ import {
   ElementRef,
   Injector,
   Renderer2,
+  RendererStyleFlags2,
   OnDestroy,
   inject,
 } from '@angular/core';
@@ -413,6 +414,8 @@ export class MenuComponent implements OnDestroy {
    * `anchor`, the point's positions apply. At 360 px a side position needs 16
    * px of room beside the anchor (the two 8 px viewport margins); with less,
    * the panel is pushed to a gap of about 0 and may cover a centred anchor.
+   * Since 4.0: a panel below or above the projected trigger moves sideways
+   * where it would leave the window, so that it stays 8 px inside it.
    * @default 'bottom-right'
    */
   readonly position = input<MenuPosition>('bottom-right');
@@ -878,10 +881,26 @@ export class MenuComponent implements OnDestroy {
       });
     });
 
+    // Since 4.0: a panel at the projected trigger stays inside the window.
+    afterRenderEffect(() => {
+      const open = this.popupOpen() && !this.activeAnchor() && !isSidePosition(this.effectivePosition());
+      this.items();
+      this.loading();
+      untracked(() => {
+        if (open) this.keepInWindow();
+      });
+    });
+
     // Since 3.49: and on window resize while it is open (CDK's throttled resize).
     effect((onCleanup) => {
-      if (!this.popupOpen() || !this.roomMode()) return;
-      const subscription = this.viewportRuler.change().subscribe(() => this.measureRoom(false));
+      if (!this.popupOpen()) return;
+      const room = this.roomMode();
+      const atTrigger = !this.activeAnchor() && !isSidePosition(this.position());
+      if (!room && !atTrigger) return;
+      const subscription = this.viewportRuler.change().subscribe(() => {
+        if (room) this.measureRoom(false);
+        if (atTrigger) this.keepInWindow();
+      });
       onCleanup(() => subscription.unsubscribe());
     });
   }
@@ -1300,6 +1319,22 @@ export class MenuComponent implements OnDestroy {
     }
     (overlayRef.getConfig().positionStrategy as FlexibleConnectedPositionStrategy | undefined)?.withPositions?.(this.overlayPositions());
     overlayRef.updatePosition();
+  }
+
+  /**
+   * Since 4.0: moves a panel below or above the projected trigger sideways so
+   * that it stays 8 px inside the window; a panel wider than that starts at the
+   * margin. Counted from the layout box, which no entrance animation moves.
+   */
+  private keepInWindow(): void {
+    const panel = this.panelElement()?.nativeElement;
+    const box = panel?.offsetParent;
+    if (!panel || !box || !panel.offsetWidth) return;
+    const start = box.getBoundingClientRect().left + box.clientLeft + panel.offsetLeft;
+    const end = panel.ownerDocument.documentElement.clientWidth - ROOM_MARGIN - panel.offsetWidth;
+    const shift = Math.round(Math.max(ROOM_MARGIN, Math.min(start, end)) - start);
+    if (shift) this.renderer.setStyle(panel, '--_lc-menu-shift', `${shift}px`, RendererStyleFlags2.DashCase);
+    else this.renderer.removeStyle(panel, '--_lc-menu-shift', RendererStyleFlags2.DashCase);
   }
 
   /**
