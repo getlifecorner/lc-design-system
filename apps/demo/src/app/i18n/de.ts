@@ -131,5 +131,13 @@ export const de: Dict = {
   },
   notFound: { title: 'Seite nicht gefunden', message: 'Diese Seite gibt es in der Demo nicht.', back: 'Zur Startseite' },
   pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', detail: 'Projektseite', tasks: 'Aufgaben', import: 'Aufgaben importieren', visits: 'Termine', costs: 'Kosten', reports: 'Berichte', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
+  tasks: {
+    title: 'Aufgaben', lead: '{total} Aufgaben in {projects} Projekten, {open} davon offen.',
+    new: 'Neue Aufgabe', import: 'Importieren', filters: 'Aufgaben filtern', search: 'Aufgaben suchen', project: 'Projekt', person: 'Person', shown: '{n} von {total} Aufgaben',
+    view: 'Ansicht', board: 'Tafel', list: 'Liste', task: 'Aufgabe', assignee: 'Zuständig', status: 'Status', caption: 'Aufgaben mit Projekt, Person und Status',
+    empty: 'Keine Aufgaben passen zu diesen Filtern', emptyText: 'Ändere die Filter oder setze sie zurück.', reset: 'Filter zurücksetzen',
+    close: 'Schließen', projectLine: '{customer} · fällig {date}', more: 'Mehr in diesem Projekt', toProject: 'Projekt öffnen', done: '{name} ist erledigt',
+    nameLabel: 'Was ist zu tun?', nameMissing: 'Gib der Aufgabe einen Namen.', create: 'Aufgabe anlegen', cancel: 'Abbrechen', created: '{name} steht auf der Tafel',
+  },
   titleSuffix: 'Farnholm Projektraum',
 };

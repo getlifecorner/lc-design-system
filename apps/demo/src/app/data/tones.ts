@@ -20,6 +20,14 @@ export const TASK_TONE: Readonly<Record<TaskStatus, Tone>> = {
   done: 'success',
 };
 
+/** The same meaning as the colour of a bar or a column's dot. */
+export const TASK_COLOR: Readonly<Record<TaskStatus, string>> = {
+  todo: 'var(--lc-signal-neutral)',
+  progress: 'var(--lc-signal-info)',
+  review: 'var(--lc-signal-warning)',
+  done: 'var(--lc-signal-success)',
+};
+
 export const INVOICE_TONE: Readonly<Record<InvoiceStatus, Tone>> = {
   paid: 'success',
   overdue: 'danger',
@@ -33,5 +41,8 @@ export const TICKET_TONE: Readonly<Record<TicketStatus, Tone>> = {
   waiting: 'neutral',
   solved: 'success',
 };
+
+/** A project's (or an area's) colour, for the kit inputs that take a CSS colour. */
+export const areaColor = (accent: number): string => `var(--lc-area-${accent})`;
 
 export const PRIORITY_TONE: Readonly<Record<TicketPriority, Tone>> = { high: 'danger', medium: 'warning', low: 'neutral' };

@@ -15,15 +15,8 @@ import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import {
   budgetTotalMinor, costsTotalMinor, customerById, firstName, invoiceNumber, nextVisits, openTasks, openTickets, overdueInvoice, projectOf, projectStatus, projects, taskStatus, tasks, type TaskStatus,
 } from '../../data/sample';
-import { PROJECT_TONE } from '../../data/tones';
+import { PROJECT_TONE, TASK_COLOR } from '../../data/tones';
 import { LangService } from '../../i18n/lang.service';
-
-const STATUS_COLOR: Readonly<Record<TaskStatus, string>> = {
-  done: 'var(--lc-signal-success)',
-  progress: 'var(--lc-signal-info)',
-  review: 'var(--lc-signal-warning)',
-  todo: 'var(--lc-signal-neutral)',
-};
 
 /** The start after sign-in: how it stands, the projects, what comes next. */
 @Component({
@@ -105,7 +98,7 @@ export class OverviewPage {
     const count = (status: TaskStatus) => tasks.filter((task) => task.status === status).length;
     return {
       categories: [{ label: this.o().tasksByStatus, values: order.map(count) }],
-      legends: order.map((status) => ({ label: this.lang.text(taskStatus[status]), color: STATUS_COLOR[status], value: String(count(status)) })),
+      legends: order.map((status) => ({ label: this.lang.text(taskStatus[status]), color: TASK_COLOR[status], value: String(count(status)) })),
     };
   });
 

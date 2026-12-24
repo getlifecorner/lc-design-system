@@ -50,7 +50,7 @@
           <span class="demo-with-icon"><lc-avatar size="xs" [name]="row.lead" [color]="row.color" [decorative]="true" />{{ row.lead }}</span>
         </ng-template>
         <ng-template lcTableCell="status" let-row>
-          <span class="status"><lc-status-dot size="sm" [tone]="$any(tone)[row.status]" />{{ row.statusText }}</span>
+          <span class="demo-status"><lc-status-dot size="sm" [tone]="$any(tone)[row.status]" />{{ row.statusText }}</span>
         </ng-template>
         <ng-template lcTableCell="progress" let-row>
           <span class="progress"><lc-progress-bar aria-hidden="true" size="xs" [value]="row.progress" [accent]="row.accent" /><span class="demo-num">{{ row.share }}</span></span>
@@ -117,8 +117,8 @@
 </lc-app-page>
 
 <lc-modal [open]="dialog()" size="md" placement="auto" ariaLabelledBy="new-project" [closeAriaLabel]="t().cancel" (openChange)="dialog.set($event)">
-  <h2 slot="header" id="new-project" class="title">{{ t().new }}</h2>
-  <div slot="body" class="form">
+  <h2 slot="header" id="new-project" class="demo-dialog-title">{{ t().new }}</h2>
+  <div slot="body" class="demo-form form">
     <lc-stepper [steps]="steps()" [(activeStep)]="step" [progressLabel]="kit().stepper.progress" [stepAriaLabel]="kit().stepper.step" />
     @switch (step()) {
       @case (0) {
@@ -143,11 +143,11 @@
       }
     }
   </div>
-  <div slot="footer" class="buttons">
+  <div slot="footer" class="demo-dialog-actions">
     @if (step()) {
-      <lc-button variant="ghost" (clicked)="step.set(step() - 1)">{{ t().back }}</lc-button>
+      <lc-button class="demo-back" variant="ghost" (clicked)="step.set(step() - 1)">{{ t().back }}</lc-button>
     }
-    <lc-button class="last" variant="outline" (clicked)="dialog.set(false)">{{ t().cancel }}</lc-button>
+    <lc-button variant="outline" (clicked)="dialog.set(false)">{{ t().cancel }}</lc-button>
     <lc-button variant="primary" (clicked)="forward()">{{ step() === 2 ? t().create : t().next }}</lc-button>
   </div>
 </lc-modal>

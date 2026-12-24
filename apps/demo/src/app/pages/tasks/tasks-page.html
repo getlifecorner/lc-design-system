@@ -1,0 +1,89 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="lead()" [noPaddingX]="true" paddingTop="none">
+    <a slot="actions" lcButton variant="outline" routerLink="/tasks/import"><lc-icon slot="icon-before" name="cloud-upload" size="xs" [decorative]="true" />{{ t().import }}</a>
+    <lc-button slot="actions" variant="primary" (clicked)="start()"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />{{ t().new }}</lc-button>
+  </lc-page-header>
+
+  <section class="tasks" [attr.aria-label]="t().title">
+    <lc-toolbar [inset]="false" [attr.aria-label]="t().filters">
+      <lc-filter-bar
+        [filters]="filters()"
+        [values]="values()"
+        [selectClearLabel]="kit().select.clear"
+        [searchClearLabel]="kit().search.clear"
+        (valuesChange)="values.set($event)"
+      />
+      <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
+      <lc-toggle-group slot="end" [options]="views()" [ariaLabel]="t().view" [(selected)]="view" />
+    </lc-toolbar>
+
+    @if (view() === 'board') {
+      <lc-kanban-board
+        class="board"
+        [columns]="columns()"
+        [emptyColumnLabel]="kit().board.empty"
+        [priorityAriaLabel]="kit().board.priority"
+        [priorityLabels]="kit().board.priorities"
+        (cardMoved)="move($event)"
+        (cardClick)="show($event.card.id)"
+      />
+    } @else if (rows().length) {
+      <lc-table
+        idKey="id"
+        [columns]="tableColumns()"
+        [data]="rows()"
+        [caption]="t().caption"
+        [showCaption]="false"
+        [clickable]="true"
+        [hoverable]="true"
+        [sortedAscendingLabel]="kit().table.ascending"
+        [sortedDescendingLabel]="kit().table.descending"
+        (rowClick)="show($any($event)['id'])"
+      >
+        <ng-template lcTableCell="title" let-row>
+          <span class="demo-with-icon">
+            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <span class="demo-lines"><strong>{{ row.title }}</strong><span>{{ row.project }}</span></span>
+          </span>
+        </ng-template>
+        <ng-template lcTableCell="assignee" let-row>
+          <span class="demo-with-icon"><lc-avatar size="xs" [name]="row.assignee" [color]="row.color" [decorative]="true" />{{ row.assignee }}</span>
+        </ng-template>
+        <ng-template lcTableCell="order" let-row>
+          <span class="demo-status"><lc-status-dot size="sm" [tone]="$any(tone)[row.status]" />{{ row.statusText }}</span>
+        </ng-template>
+      </lc-table>
+    } @else {
+      <lc-card variant="outlined">
+        <lc-empty-state icon="search" [heading]="t().empty" [headingLevel]="2" [message]="t().emptyText">
+          <lc-button variant="outline" size="sm" (clicked)="values.set({})">{{ t().reset }}</lc-button>
+        </lc-empty-state>
+      </lc-card>
+    }
+  </section>
+</lc-app-page>
+
+<lc-drawer [open]="open()" [heading]="lang.text(task().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
+  <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [selected]="task().status" (selectionChange)="setStatus($event)" />
+  <lc-list class="demo-rows" [items]="about()" [showDividers]="true" />
+  <a class="to-project" lcButton variant="outline" [routerLink]="['/projects', task().project]">{{ t().toProject }}</a>
+  @if (siblings().length) {
+    <section>
+      <h3 class="demo-sub">{{ t().more }}</h3>
+      <lc-list class="demo-rows" [items]="siblings()" [showDividers]="true" />
+    </section>
+  }
+</lc-drawer>
+
+<lc-modal [open]="dialog()" size="sm" placement="auto" ariaLabelledBy="new-task" initialFocus="input" [closeAriaLabel]="t().cancel" (openChange)="onDialog($event)">
+  <h2 slot="header" id="new-task" class="demo-dialog-title">{{ t().new }}</h2>
+  <div slot="body" class="demo-form">
+    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPressed)="create()" />
+    <lc-select [label]="t().project" [options]="projectOptions()" [clearable]="false" [(value)]="$any(inProject)" />
+    <lc-select [label]="t().assignee" [options]="personOptions()" [clearable]="false" [(value)]="$any(person)" />
+  </div>
+  <div slot="footer" class="demo-dialog-actions">
+    <lc-button variant="outline" (clicked)="onDialog(false)">{{ t().cancel }}</lc-button>
+    <lc-button variant="primary" (clicked)="create()">{{ t().create }}</lc-button>
+  </div>
+</lc-modal>

@@ -114,7 +114,7 @@
 
 <lc-command-palette [(open)]="paletteOpen" [(query)]="query" shortcut="mod+k" [groups]="palette()" [labels]="paletteLabels()" [debounceMs]="80" (itemSelect)="pick($event)" />
 
-<lc-drawer [open]="inboxOpen()" position="right" size="md" [heading]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
+<lc-drawer [open]="inboxOpen()" position="right" size="md" bodyPadding="none" [heading]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
   <lc-notification-center
     [notifications]="notifications()"
     [title]="t().header.notifications"

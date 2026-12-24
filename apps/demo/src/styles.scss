@@ -130,6 +130,42 @@ body {
   > :nth-child(2) {
     color: var(--lc-ink-2);
     font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-normal);
+  }
+}
+
+// A state: its dot and its word.
+.demo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// ── Dialogs ─────────────────────────────────────────────────────────
+
+.demo-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 670;
+  letter-spacing: -0.01em;
+}
+
+.demo-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lc-space-5);
+}
+
+// The main button ends the row; a way back stands at its start.
+.demo-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--lc-space-2);
+  width: 100%;
+
+  > .demo-back {
+    margin-inline-end: auto;
   }
 }
 

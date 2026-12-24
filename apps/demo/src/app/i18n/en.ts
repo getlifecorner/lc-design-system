@@ -129,6 +129,14 @@ export const en = {
   },
   notFound: { title: 'Page not found', message: 'This page does not exist in the demo.', back: 'Back to the start page' },
   pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', detail: 'Project page', tasks: 'Tasks', import: 'Import tasks', visits: 'Visits', costs: 'Costs', reports: 'Reports', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
+  tasks: {
+    title: 'Tasks', lead: '{total} tasks in {projects} projects, {open} of them open.',
+    new: 'New task', import: 'Import', filters: 'Filter tasks', search: 'Search tasks', project: 'Project', person: 'Person', shown: '{n} of {total} tasks',
+    view: 'View', board: 'Board', list: 'List', task: 'Task', assignee: 'Assigned to', status: 'Status', caption: 'Tasks with project, person and status',
+    empty: 'No tasks match these filters', emptyText: 'Change the filters or reset them.', reset: 'Reset filters',
+    close: 'Close', projectLine: '{customer} · due {date}', more: 'More in this project', toProject: 'Open the project', done: '{name} is done',
+    nameLabel: 'What needs doing?', nameMissing: 'Give the task a name.', create: 'Create task', cancel: 'Cancel', created: '{name} is on the board',
+  },
   titleSuffix: 'Farnholm Workspace',
 };
 

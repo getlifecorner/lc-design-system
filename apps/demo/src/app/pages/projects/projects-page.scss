@@ -3,8 +3,6 @@
 
 .more { display: inline-block; }
 
-.status { display: inline-flex; align-items: center; gap: 8px; }
-
 /* The bar takes the room the number leaves; on a phone it stays as short as the words beside it. */
 .progress {
   display: inline-flex;
@@ -18,7 +16,5 @@
 
 .people { --lc-bar-list-label-width: 9rem; --lc-bar-list-row-height: 38px; }
 
-.title { margin: 0; font-size: 1.125rem; font-weight: 670; letter-spacing: -0.01em; }
-.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lc-space-5); min-height: 15rem; align-content: start; }
-.buttons { display: flex; flex-wrap: wrap; gap: var(--lc-space-2); width: 100%; }
-.last { margin-inline-start: auto; }
+/* Three steps of the same height, so that the buttons stay in place. */
+.form { min-height: 15rem; align-content: start; }

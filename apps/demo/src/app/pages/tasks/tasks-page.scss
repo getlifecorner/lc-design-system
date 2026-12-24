@@ -1,0 +1,7 @@
+/* The filters stand right above the board and the list. */
+.tasks { display: grid; gap: var(--lc-space-3); min-width: 0; }
+
+/* Four columns fit beside the navigation from 1280 px; below that the board scrolls sideways. */
+.board { --lc-kanban-column-width: 240px; }
+
+.to-project { align-self: flex-start; }
