@@ -54,10 +54,17 @@ export class GaugeComponent {
   tone = input<GaugeTone>('primary');
 
   /**
-   * Size preset.
+   * Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes
+   * less than its cell, never more.
    * @default 'md'
    */
   size = input<GaugeSize>('md');
+
+  /**
+   * Show the scale's ends, 0 and the maximum, under the two ends of the arc (4.0).
+   * @default true
+   */
+  showScale = input<boolean>(true);
 
   /**
    * Label text below the value.
@@ -114,7 +121,8 @@ export class GaugeComponent {
   });
   protected readonly radius = computed(() => (this.svgSize() - this.strokeW() * 2) / 2);
   protected readonly strokeW = computed(() => {
-    const map: Record<GaugeSize, number> = { sm: 8, md: 12, lg: 16 };
+    // A slim arc (4.0): the number is the hero, not the arc.
+    const map: Record<GaugeSize, number> = { sm: 6, md: 8, lg: 12 };
     return map[this.size()];
   });
 
@@ -142,7 +150,7 @@ export class GaugeComponent {
     return `M${cxv - r},${cyv} A${r},${r} 0 0 1 ${x},${y}`;
   });
 
-  private formatted(value: number): string {
+  protected formatted(value: number): string {
     const fmt = this.formatValue();
     return fmt ? fmt(value) : `${Math.round(toFinite(value))}${this.suffix()}`;
   }
@@ -158,12 +166,12 @@ export class GaugeComponent {
   });
 
   protected readonly valueFontSize = computed(() => {
-    const map: Record<GaugeSize, string> = { sm: '1rem', md: '1.5rem', lg: '2rem' };
+    const map: Record<GaugeSize, string> = { sm: '1.25rem', md: '2rem', lg: '2.75rem' };
     return map[this.size()];
   });
 
   protected readonly labelFontSize = computed(() => {
-    const map: Record<GaugeSize, string> = { sm: '0.625rem', md: '0.75rem', lg: '0.875rem' };
+    const map: Record<GaugeSize, string> = { sm: '0.75rem', md: '0.8125rem', lg: '0.9375rem' };
     return map[this.size()];
   });
 }

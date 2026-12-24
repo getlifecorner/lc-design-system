@@ -1,6 +1,6 @@
 <svg
-  [attr.width]="svgSize()"
-  [attr.height]="svgHeight()"
+  width="100%"
+  [style.max-inline-size.px]="svgSize()"
   [attr.viewBox]="viewBox()"
   class="lc-gauge"
   role="img"
@@ -37,6 +37,11 @@
     >
       {{ displayValue() }}
     </text>
+  }
+
+  @if (showScale()) {
+    <text [attr.x]="cx() - radius()" [attr.y]="cy() + 14" text-anchor="middle" class="lc-gauge__scale">{{ formatted(0) }}</text>
+    <text [attr.x]="cx() + radius()" [attr.y]="cy() + 14" text-anchor="middle" class="lc-gauge__scale">{{ formatted(max()) }}</text>
   }
 
   @if (label()) {
