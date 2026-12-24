@@ -121,11 +121,16 @@
       }
     }
   </div>
+  @if (dismissible()) {
+    <button type="button" class="lc-next-step-card__dismiss" [attr.aria-label]="dismissLabel()" (click)="dismissed.emit()">
+      <lc-icon name="x" size="sm" [decorative]="true" />
+    </button>
+  }
 </div>
 
 <ng-template #secondaryButton>
   <lc-button
-    variant="ghost"
+    variant="outline"
     [size]="actionSize()"
     hitArea="touch"
     [disabled]="secondaryDisabled()"
@@ -133,6 +138,5 @@
     (clicked)="secondaryClick.emit()"
   >
     {{ secondaryLabel() }}
-    <lc-icon slot="icon-after" name="chevron-right" size="xs" [decorative]="true" />
   </lc-button>
 </ng-template>

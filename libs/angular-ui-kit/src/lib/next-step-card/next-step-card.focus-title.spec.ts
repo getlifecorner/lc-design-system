@@ -111,13 +111,13 @@ describe('NextStepCardComponent — focusTitle() (3.33)', () => {
 
     it('is a 2 px focus outline on :focus-visible only, offset 2 px (no layout shift)', () => {
       expect(css).toMatch(
-        /\.lc-next-step-card__title:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;\s*border-radius: var\(--lc-radius-badge\);\s*\}/,
+        /\.lc-next-step-card__title:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: 2px;\s*\}/,
       );
       expect(css).not.toMatch(/\.lc-next-step-card__title:focus \{/);
     });
 
     it('is Highlight in forced colours', () => {
-      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-next-step-card__title:focus-visible \{\s*outline-color: Highlight;\s*\}/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*?\.lc-next-step-card__title:focus-visible,[\s\S]*?outline-color: Highlight;/);
     });
   });
 });

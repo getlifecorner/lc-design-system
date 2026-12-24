@@ -186,6 +186,16 @@ const meta: Meta<NextStepCardComponent> = {
       table: { defaultValue: { summary: "''" } },
     },
     announce: { control: 'boolean' },
+    dismissible: {
+      control: 'boolean',
+      description: 'Since 4.0: shows the quiet ✕ that emits `dismissed`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    dismissLabel: {
+      control: 'text',
+      description: 'Since 4.0: accessible name of the ✕.',
+      table: { defaultValue: { summary: 'Dismiss' } },
+    },
   },
   parameters: {
     docs: {
@@ -315,12 +325,29 @@ export const WithMetaLine: Story = {
 export const ExternalLink: Story = {
   render: () => ({
     template: `
-      <lc-next-step-card
-        tone="success" icon="circle-check" cardTitle="Zur Prüfung eingereicht"
-        message="Das Ergebnis liegt im externen System bereit."
-        linkLabel="Vorgang ansehen" linkHref="https://example.com/"
-        secondaryLabel="Details"
-      />
+      <div style="max-width: 640px;">
+        <lc-next-step-card
+          tone="success" icon="circle-check" cardTitle="Sent for review"
+          message="The result is ready in the external system."
+          linkLabel="Open the request" linkHref="https://example.com/"
+          secondaryLabel="Details"
+        />
+      </div>
+    `,
+  }),
+};
+
+// Since 4.0: a quiet ✕ that the page answers by hiding the card.
+export const Dismissible: Story = {
+  render: () => ({
+    template: `
+      <div style="max-width: 640px;">
+        <lc-next-step-card
+          tone="info" icon="information-circle" cardTitle="Your export is ready"
+          message="The file stays available for seven days."
+          primaryLabel="Download" [dismissible]="true" dismissLabel="Dismiss"
+        />
+      </div>
     `,
   }),
 };

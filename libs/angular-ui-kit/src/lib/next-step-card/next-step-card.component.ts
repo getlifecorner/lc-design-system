@@ -14,7 +14,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK, ICON_INFORMATION_CIRCLE } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_EXTERNAL_LINK, ICON_INFORMATION_CIRCLE, ICON_X } from '@lifecorner/angular-ui-kit/icons';
 
 export type NextStepCardTone = 'neutral' | 'primary' | 'success' | 'warning' | 'info';
 
@@ -114,7 +114,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
   standalone: true,
   imports: [ButtonComponent, IconComponent, NgTemplateOutlet],
   // Its default `icon` and the action glyphs.
-  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK])],
+  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_EXTERNAL_LINK, ICON_X])],
   templateUrl: './next-step-card.component.html',
   styleUrls: ['./next-step-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -286,6 +286,22 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /** Emits when the secondary action is clicked. */
   secondaryClick = output<void>();
+
+  /**
+   * Shows a quiet ✕ that dismisses the card (since 4.0). The card does not remove
+   * itself: the page hides it on `dismissed`.
+   * @default false
+   */
+  dismissible = input<boolean>(false);
+
+  /**
+   * Accessible name of the ✕ (since 4.0).
+   * @default 'Dismiss'
+   */
+  dismissLabel = input<string>('Dismiss');
+
+  /** Emits when the ✕ is pressed (since 4.0). */
+  dismissed = output<void>();
 
   private actionsSlot = viewChild<ElementRef<HTMLElement>>('actionsSlot');
 

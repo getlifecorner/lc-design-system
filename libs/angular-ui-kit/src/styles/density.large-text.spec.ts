@@ -54,13 +54,11 @@ describe('insets at large text', () => {
     expect(own).toEqual(['page-header/page-header.component.scss', 'toolbar/toolbar.component.scss']);
   });
 
-  it('stops the soft next-step card in its narrow layout, after the rem rule', () => {
+  it('moves the actions of a narrow next-step card below its text, aligned with it', () => {
     const file = 'next-step-card/next-step-card.component.scss';
     const source = css(file);
-    const at = source.search(/@media \(max-width: 480\.98px\)/);
-    expect(at).toBeGreaterThan(source.indexOf('padding: 1.5rem;', source.indexOf('@container lc-next-step-card (width < 30rem)')));
-    expect(at).toBeLessThan(source.indexOf('@container lc-next-step-card (width >= 30rem)'));
-    expect(valuesOf(file, '.lc-next-step-card--soft', /max-width: 480\.98px/)['padding']).toBe('min(1.5rem, 24px)');
+    expect(source).toContain('@container lc-next-step-card (width < 30rem)');
+    expect(source).toContain('padding-inline-start: var(--_nsc-indent);');
   });
 
   it('stops the bleed of the header rows and of the modal × with the padding they bleed into', () => {

@@ -315,7 +315,7 @@ describe('NextStepCardComponent', () => {
 
   // jsdom applies no stylesheets and knows no container queries, so the layout
   // contract is read from the compiled CSS.
-  describe('3.3: layout contract in the stylesheet', () => {
+  describe('4.0: layout contract in the stylesheet', () => {
     const css = compile(join(__dirname, 'next-step-card.component.scss')).css;
     const block = (start: string): string => {
       const at = css.indexOf(start);
@@ -329,78 +329,52 @@ describe('NextStepCardComponent', () => {
       expect(css).toMatch(/:host\s*{[^}]*inline-size:\s*100%[^}]*container:\s*lc-next-step-card\s*\/\s*inline-size/);
     });
 
-    it('switches to the narrow layout below 480 px of card width (TD-1)', () => {
+    it('is a white card on the sheet with a hairline, no rail and no shadow (4.0)', () => {
+      const card = /\.lc-next-step-card\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(card).toMatch(/display:\s*flex;/);
+      expect(card).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
+      expect(card).toMatch(/border-radius:\s*var\(--lc-radius-card\)/);
+      expect(card).not.toMatch(/border-left/);
+      expect(css).not.toMatch(/box-shadow/);
+    });
+
+    it('draws the icon as a tile in the tone with the on-tone ink (4.0)', () => {
+      const tile = /\.lc-next-step-card__icon\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(tile).toMatch(/inline-size:\s*2\.25rem/);
+      expect(tile).toMatch(/background-color:\s*var\(--_tone\)/);
+      expect(tile).toMatch(/color:\s*var\(--lc-on-tone\)/);
+    });
+
+    it('moves the actions below the text on a narrow card, aligned with the text', () => {
       const narrow = block('@container lc-next-step-card (width < 30rem)');
-      // (a) icon beside the title, the rest full width. 3.11: a wrapping
-      // flex row instead of the `auto minmax(0, 1fr)` grid (same boxes where the
-      // title's longest word fits; see the AS-32 test below), so the full-width
-      // items take a full flex line instead of the full grid row.
-      expect(narrow).toMatch(/\.lc-next-step-card\s*{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/);
-      expect(narrow).toMatch(/\.lc-next-step-card__body\s*{\s*display:\s*contents/);
       expect(narrow).toMatch(/\.lc-next-step-card__actions\s*{[^}]*flex:\s*1 1 100%/);
-      // (b) the actions stretch, an lc-button's inner button fills its host
-      expect(narrow).toMatch(/\.lc-next-step-card__actions > \*[^{]*{[^}]*flex:\s*1 1 auto/);
-      expect(narrow).toMatch(/lc-button > \.btn[^{]*{[^}]*width:\s*100%/);
-      // (c) inline padding drops to padding-md
-      expect(narrow).toMatch(/padding:\s*var\(--lc-card-padding/);
+      expect(narrow).toMatch(/padding-inline-start:\s*var\(--_nsc-indent\)/);
+      expect(css).toMatch(/--_nsc-indent:\s*calc\(2\.25rem \+ var\(--lc-gap\)\)/);
     });
 
-    // 3.11: at 360 px and 200 % text the grid gave the title 92 px, so
-    // "Nichts zu tun" broke inside "Nichts". In a wrapping row the title's
-    // automatic minimum is its longest word: when that doesn't fit beside the
-    // icon, the title moves below it and takes the full width.
-    it('moves the title below the icon instead of breaking a word ', () => {
-      const narrow = block('@container lc-next-step-card (width < 30rem)');
-      expect(narrow).not.toMatch(/display:\s*grid/);
-      expect(narrow).not.toMatch(/grid-(template-columns|column)/);
-      const title = /\.lc-next-step-card__title\s*{([^}]*)}/.exec(narrow)?.[1] ?? '';
-      expect(title).toMatch(/flex:\s*1 1 0%/);
-      expect(title).toMatch(/max-width:\s*100%/);
-      // No min-width: 0 (that would drop the longest-word minimum) and no
-      // `anywhere`: the base rule's break-word stays.
-      expect(title).not.toMatch(/min-width/);
-      expect(title).not.toMatch(/overflow-wrap/);
-      expect(css).toMatch(/\.lc-next-step-card__title\s*{[^}]*overflow-wrap:\s*break-word/);
-      // The full-width items have no automatic minimum, as in the grid.
-      for (const item of ['message', 'custom-message', 'content', 'blockers', 'meta', 'actions']) {
-        expect(narrow).toMatch(new RegExp(`\\.lc-next-step-card__${item}[,\\s][^{]*{[^}]*flex:\\s*1 1 100%;[^}]*min-width:\\s*0`));
-      }
+    it('keeps the title one line of semibold text, breaking only a long word', () => {
+      const title = /\.lc-next-step-card__title\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(title).toMatch(/font-weight:\s*var\(--lc-font-weight-semibold\)/);
+      expect(title).toMatch(/overflow-wrap:\s*anywhere/);
     });
 
-    it('keeps the wide layout untouched ', () => {
-      const wide = css.slice(0, css.indexOf('@container'));
-      expect(wide).toMatch(/\.lc-next-step-card\s*{[^}]*display:\s*flex;[^}]*align-items:\s*flex-start;[^}]*flex-wrap:\s*wrap/);
-      expect(wide).toMatch(/\.lc-next-step-card__body\s*{[^}]*flex:\s*1 1 16rem/);
-      expect(wide).not.toMatch(/--lc-btn-overflow-wrap/);
-    });
-
-    it('gives a projected fullWidth action its own row at every width', () => {
-      expect(css).toMatch(/\.lc-next-step-card__actions:has\(\.btn-full-width\)\s*{[^}]*flex:\s*1 1 100%/);
-    });
-
-    it('stacks actions one per line in the stacked layout, 8 px apart', () => {
+    it('stacks actions one per line at equal width in the stacked layout', () => {
       expect(css).toMatch(
-        /\.lc-next-step-card--actions-stacked \.lc-next-step-card__actions\s*{[^}]*flex-direction:\s*column[^}]*gap:\s*0\.5rem/,
+        /\.lc-next-step-card--actions-stacked \.lc-next-step-card__actions\s*{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/,
       );
     });
 
-    it('draws the soft card without rail, border or shadow, on the roles of the kit (4.0)', () => {
-      const soft = css.slice(css.indexOf('.lc-next-step-card--soft {'));
-      expect(soft).toMatch(/border:\s*0/);
-      expect(soft).toMatch(/box-shadow:\s*none/);
-      expect(soft).toMatch(/border-radius:\s*var\(--lc-radius-card\)/);
-      // The soft card has tokens of its own, derived from the roles of the kit.
-      expect(css).not.toMatch(/--color-(?:next-step-soft|bubble)/);
-      expect(css).toMatch(/--lc-nsc-fill:\s*var\(--lc-sunken\)/);
-      expect(css).toMatch(/--lc-nsc-bubble:\s*var\(--lc-surface\)/);
-      expect(css).toMatch(/--lc-nsc-ring:\s*var\(--lc-hairline\)/);
-      expect(css).toMatch(/--lc-nsc-ink:\s*var\(--lc-mark\)/);
+    it('draws the soft card as a tint of its tone without border or shadow (4.0)', () => {
+      const soft = /\.lc-next-step-card--soft\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(soft).toMatch(/background:\s*var\(--_tone-soft\)/);
+      expect(soft).toMatch(/border-color:\s*transparent/);
     });
 
-    it('uses the card corner and the desktop geometry only for wide soft cards on desktop viewports', () => {
-      const wide = block('@container lc-next-step-card (width >= 30rem)');
-      expect(wide).toMatch(/@media \(min-width: 64rem\)[\s\S]*border-radius:\s*var\(--lc-radius-card\)/);
-      expect(wide).toMatch(/@media \(min-width: 90rem\)[\s\S]*padding:\s*2\.25rem 2\.5rem/);
+    it('draws the dismiss ✕ as a 44 px quiet button with a focus ring (4.0)', () => {
+      const dismiss = /\.lc-next-step-card__dismiss\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(dismiss).toMatch(/inline-size:\s*2\.75rem/);
+      expect(dismiss).toMatch(/block-size:\s*2\.75rem/);
+      expect(css).toMatch(/\.lc-next-step-card__dismiss:focus-visible\s*{\s*outline:\s*2px solid var\(--lc-focus\)/);
     });
   });
 });

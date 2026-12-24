@@ -153,10 +153,11 @@ describe('NextStepCardComponent actionsStyle (3.16)', () => {
     fixture.detectChanges();
     const hosts = [...actions().querySelectorAll('lc-button')];
     const [first, second] = buttons();
-    // Secondary (ghost, chevron) first, primary (filled) last.
+    // Since 4.0 the secondary is an outline without a chevron (second actions are
+    // outline), the primary filled, last.
     expect(first.textContent?.trim()).toBe('Nein, nicht teilen');
-    expect(first.classList).toContain('btn-ghost');
-    expect(hosts[0].querySelector('lc-icon[name="chevron-right"]')).not.toBeNull();
+    expect(first.classList).toContain('btn-outline');
+    expect(hosts[0].querySelector('lc-icon[name="chevron-right"]')).toBeNull();
     expect(second.textContent?.trim()).toBe('Ja, teilen');
     expect(second.classList).toContain('btn-primary');
     expect(second.classList).not.toContain('btn-outline');
