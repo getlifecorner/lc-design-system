@@ -13,7 +13,7 @@ export const de: Dict = {
   },
   lang: { label: 'English', short: 'EN', ariaLabel: 'Show in English, EN', code: 'en' },
   header: {
-    search: 'Suchen', searchHint: 'Strg K', notifications: 'Benachrichtigungen', newNotifications: 'Benachrichtigungen, 2 neue', asksReview: '{name} bittet um Prüfung.',
+    search: 'Suchen', searchHint: 'Strg K', notifications: 'Benachrichtigungen', newNotifications: 'Benachrichtigungen, {n} neu', newCount: '{n} neu',
     profile: 'Einstellungen', logout: 'Abmelden', userMenu: 'Menü für Marlene Lindqvist', toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln',
     signIn: 'Anmelden', open: 'Projektraum öffnen', services: 'Leistungen', steps: 'So läuft es', questions: 'Fragen', nav: 'Seiten',
   },

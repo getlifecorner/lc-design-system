@@ -11,7 +11,7 @@ export const en = {
   },
   lang: { label: 'Deutsch', short: 'DE', ariaLabel: 'Auf Deutsch anzeigen, DE', code: 'de' },
   header: {
-    search: 'Search', searchHint: 'Ctrl K', notifications: 'Notifications', newNotifications: 'Notifications, 2 new', asksReview: '{name} asks for a review.',
+    search: 'Search', searchHint: 'Ctrl K', notifications: 'Notifications', newNotifications: 'Notifications, {n} new', newCount: '{n} new',
     profile: 'Settings', logout: 'Sign out', userMenu: 'Menu for Marlene Lindqvist', toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
     signIn: 'Sign in', open: 'Open the workspace', services: 'Services', steps: 'How it works', questions: 'Questions', nav: 'Pages',
   },

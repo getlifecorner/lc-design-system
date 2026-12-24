@@ -66,11 +66,12 @@
     <lc-button
       slot="end"
       class="bell"
+      [class.bell--new]="unread() > 0"
       variant="ghost"
       size="sm"
       hitArea="touch"
       [iconOnly]="true"
-      [ariaLabel]="t().header.newNotifications"
+      [ariaLabel]="bellLabel()"
       [lcTooltip]="t().header.notifications"
       tooltipPosition="bottom"
       ariaHasPopup="dialog"
@@ -115,22 +116,30 @@
 <lc-command-palette [(open)]="paletteOpen" [(query)]="query" shortcut="mod+k" [groups]="palette()" [labels]="paletteLabels()" [debounceMs]="80" (itemSelect)="pick($event)" />
 
 <lc-drawer [open]="inboxOpen()" position="right" size="md" bodyPadding="none" [heading]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
+  @if (unread(); as n) {
+    <lc-badge drawer-header-end tone="warning" size="sm">{{ t().header.newCount.replace('{n}', '' + n) }}</lc-badge>
+  }
   <lc-notification-center
+    title=""
+    maxHeight="none"
     [notifications]="notifications()"
-    [title]="t().header.notifications"
-    [dateLocale]="lang.locale()"
+    [framed]="false"
+    [showSearch]="false"
     [showFilter]="false"
+    [dateLocale]="lang.locale()"
     [emptyMessage]="kit().notifications.empty"
+    [unreadLabel]="kit().notifications.unread"
     [markAllReadLabel]="kit().notifications.readAll"
     [clearAllLabel]="kit().notifications.clearAll"
-    [searchPlaceholder]="kit().notifications.search"
-    [searchAriaLabel]="kit().notifications.searchName"
     [dismissAriaLabel]="kit().notifications.dismiss"
-    [highPriorityLabel]="kit().notifications.high"
     [justNowLabel]="kit().notifications.justNow"
     [minutesAgoLabel]="kit().notifications.minutes"
     [hoursAgoLabel]="kit().notifications.hours"
     [daysAgoLabel]="kit().notifications.days"
+    (notificationClick)="open($event)"
+    (notificationDismiss)="remove($event)"
+    (markAllRead)="readAll()"
+    (clearAll)="clearAll()"
   />
 </lc-drawer>
 <lc-toast-outlet [closeAriaLabel]="t().nav.closePanel" />

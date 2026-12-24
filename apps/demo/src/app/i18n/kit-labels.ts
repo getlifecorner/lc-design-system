@@ -64,7 +64,7 @@ export const kitEn = {
   code: { digit: 'Digit {n} of {total}' },
   rating: { star: '{value} of {max} stars', count: '{count} ratings' },
   notifications: {
-    empty: 'No notifications', readAll: 'Mark all read', clearAll: 'Clear all', search: 'Search notifications…', searchName: 'Search', dismiss: 'Dismiss notification:', high: 'High',
+    empty: 'No notifications', readAll: 'Mark all read', clearAll: 'Clear all', unread: 'Unread', dismiss: 'Dismiss notification:',
     justNow: 'Just now', minutes: '{n}m ago', hours: '{n}h ago', days: '{n}d ago',
   },
 };
@@ -145,7 +145,7 @@ export const kitDe: KitLabels = {
   code: { digit: 'Ziffer {n} von {total}' },
   rating: { star: '{value} von {max} Sternen', count: '{count} Bewertungen' },
   notifications: {
-    empty: 'Keine Benachrichtigungen', readAll: 'Alle als gelesen markieren', clearAll: 'Alle löschen', search: 'Benachrichtigungen durchsuchen …', searchName: 'Benachrichtigungen durchsuchen', dismiss: 'Benachrichtigung entfernen:', high: 'Hoch',
+    empty: 'Keine Benachrichtigungen', readAll: 'Alle als gelesen markieren', clearAll: 'Alle löschen', unread: 'Ungelesen', dismiss: 'Benachrichtigung entfernen:',
     justNow: 'Gerade eben', minutes: 'vor {n} Min.', hours: 'vor {n} Std.', days: 'vor {n} T.',
   },
 };

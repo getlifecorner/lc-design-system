@@ -42,7 +42,7 @@ import { SkipLink } from './skip-link';
 })
 export class PublicShell {
   protected readonly t = inject(LangService).t;
-  protected readonly links = computed<HeaderNavItem[]>(() => {
+  protected readonly links = computed((): HeaderNavItem[] => {
     const h = this.t().header;
     return [
       { label: h.services, href: '/demo/#services' },

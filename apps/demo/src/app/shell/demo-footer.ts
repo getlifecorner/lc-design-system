@@ -15,7 +15,7 @@ import { LangService } from '../i18n/lang.service';
 })
 export class DemoFooter {
   protected readonly t = inject(LangService).t;
-  protected readonly sections = computed<FooterSection[]>(() => {
+  protected readonly sections = computed((): FooterSection[] => {
     const f = this.t().footer;
     return [
       { title: f.company, links: [{ label: f.services, href: '/demo/#services' }, { label: f.steps, href: '/demo/#steps' }, { label: f.team, href: '/demo/#team' }, { label: f.questions, href: '/demo/#questions' }] },

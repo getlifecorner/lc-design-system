@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, tap } from 'rxjs';
 import { AppShellComponent } from '@lifecorner/angular-ui-kit/app-shell';
+import { BadgeComponent } from '@lifecorner/angular-ui-kit/badge';
 import { BottomNavComponent } from '@lifecorner/angular-ui-kit/bottom-nav';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { COMMAND_PALETTE_LABELS_DE, CommandPaletteComponent, type CommandPaletteSelectEvent } from '@lifecorner/angular-ui-kit/command-palette';
@@ -15,7 +16,7 @@ import { NotificationCenterComponent, type Notification } from '@lifecorner/angu
 import { SidenavComponent } from '@lifecorner/angular-ui-kit/sidenav';
 import { ToastOutletComponent } from '@lifecorner/angular-ui-kit/toast';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
-import { invoiceNumber, me, overdueInvoice, projectOf, referenceDate, tasks } from '../data/sample';
+import { me, projectOf, tasks } from '../data/sample';
 import { LangService } from '../i18n/lang.service';
 import { LangButton } from './lang-button';
 import { barItems, navigationTree, paletteGroups, railItems } from './navigation';
@@ -23,6 +24,13 @@ import { SkipLink } from './skip-link';
 
 /** Below this width the navigation is a drawer, and the bottom bar stands at the edge. */
 const NARROW = '(max-width: 1023.98px)';
+
+/** The page that a notification opens. */
+const NOTE_PATH: Record<string, string> = {
+  invoice: '/costs',
+  crane: '/tasks?project=halmgrund-green-roof',
+  review: '/tasks?project=ostkai-courtyard',
+};
 
 /**
  * The frame of the workspace: the navigation tree at full height on the left
@@ -34,7 +42,7 @@ const NARROW = '(max-width: 1023.98px)';
 @Component({
   selector: 'demo-app-layout',
   imports: [
-    NgTemplateOutlet, RouterLink, RouterOutlet, AppShellComponent, BottomNavComponent, ButtonComponent, CommandPaletteComponent, DrawerComponent, HeaderComponent, IconComponent,
+    NgTemplateOutlet, RouterLink, RouterOutlet, AppShellComponent, BadgeComponent, BottomNavComponent, ButtonComponent, CommandPaletteComponent, DrawerComponent, HeaderComponent, IconComponent,
     LangButton, NotificationCenterComponent, SidenavComponent, SkipLink, ToastOutletComponent, TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,23 +88,30 @@ export class AppLayout {
   protected readonly paletteLabels = computed(() => (this.lang.lang() === 'de' ? COMMAND_PALETTE_LABELS_DE : {}));
 
   protected readonly menuLabel = computed(() => (this.folded() ? this.t().nav.unfold : this.t().nav.fold));
-  protected readonly accountItems = computed<MenuItem[]>(() => [{ id: 'lang', label: this.t().lang.label, icon: 'world' }]);
+  protected readonly accountItems = computed((): MenuItem[] => [{ id: 'lang', label: this.t().lang.label, icon: 'world' }]);
 
-  protected readonly notifications = computed<Notification[]>(() => {
-    const text = this.words().text;
+  /** What the visitor did with the notifications. */
+  protected readonly readNotes = signal<readonly string[]>(['review']);
+  protected readonly removedNotes = signal<readonly string[]>([]);
+  protected readonly notifications = computed((): Notification[] => {
+    const { t, text } = this.words();
     const task = (id: string) => tasks.find((x) => x.id === id) ?? tasks[0];
     const crane = task('t10');
     const review = task('t6');
-    const before = (hours: number) => new Date(referenceDate.getTime() - hours * 3_600_000);
-    return [
+    // The list says how long ago; it counts from now, not from the sample's day.
+    const before = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+    const all: Notification[] = [
+      { id: 'invoice', tone: 'danger', icon: 'banknotes', priority: 'high', timestamp: before(2), title: t.overview.overdueTitle, message: t.overview.overdueText },
+      { id: 'crane', tone: 'warning', icon: 'calendar', timestamp: before(5), title: text(crane.title), message: `${text(projectOf(crane.project).name)} · ${crane.assignee}` },
       {
-        id: 'n1', type: 'error', priority: 'high', timestamp: before(2),
-        title: invoiceNumber(overdueInvoice, this.lang.lang()), message: this.t().overview.overdueText,
+        id: 'review', tone: 'info', icon: 'arrow-path', timestamp: before(22),
+        title: t.overview.asksReview.replace('{name}', review.assignee), message: `${text(review.title)} · ${text(projectOf(review.project).name)}`,
       },
-      { id: 'n2', type: 'warning', timestamp: before(5), title: text(crane.title), message: `${text(projectOf(crane.project).name)} · ${crane.assignee}` },
-      { id: 'n3', type: 'info', timestamp: before(26), read: true, title: text(review.title), message: this.t().header.asksReview.replace('{name}', review.assignee) },
     ];
+    return all.filter((n) => !this.removedNotes().includes(n.id)).map((n) => ({ ...n, read: this.readNotes().includes(n.id) }));
   });
+  protected readonly unread = computed(() => this.notifications().filter((n) => !n.read).length);
+  protected readonly bellLabel = computed(() => (this.unread() ? this.t().header.newNotifications.replace('{n}', `${this.unread()}`) : this.t().header.notifications));
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -111,6 +126,24 @@ export class AppLayout {
 
   protected account(item: MenuItem): void {
     if (item.id === 'lang') this.lang.toggle();
+  }
+
+  protected open(note: Notification): void {
+    this.readNotes.update((ids) => [...ids, note.id]);
+    this.inboxOpen.set(false);
+    this.go(NOTE_PATH[note.id]);
+  }
+
+  protected readAll(): void {
+    this.readNotes.set(this.notifications().map((n) => n.id));
+  }
+
+  protected remove(id: string): void {
+    this.removedNotes.update((ids) => [...ids, id]);
+  }
+
+  protected clearAll(): void {
+    this.removedNotes.set(this.notifications().map((n) => n.id).concat(this.removedNotes()));
   }
 
   protected go(path: string): void {

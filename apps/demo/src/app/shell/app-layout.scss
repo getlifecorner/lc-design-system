@@ -31,7 +31,7 @@ kbd {
 
 /* Something new waits; the button's name says how much. */
 .bell { position: relative; }
-.bell::after {
+.bell--new::after {
   position: absolute;
   inset-block-start: calc(50% - 13px);
   inset-inline-start: calc(50% + 2px);
@@ -48,4 +48,4 @@ kbd {
 
 @media (max-width: 1023.98px) { .from-desktop { display: none; } }
 @media (min-width: 1024px) { .below-desktop { display: none; } }
-@media (forced-colors: active) { .bell::after { background: Highlight; forced-color-adjust: none; } }
+@media (forced-colors: active) { .bell--new::after { background: Highlight; forced-color-adjust: none; } }

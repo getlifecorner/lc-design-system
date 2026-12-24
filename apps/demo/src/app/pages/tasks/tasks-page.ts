@@ -61,7 +61,7 @@ export class TasksPage {
 
   // ── What is shown ──
   protected readonly view = signal('board');
-  protected readonly views = computed<ToggleOption[]>(() => [
+  protected readonly views = computed((): ToggleOption[] => [
     { value: 'board', label: this.t().board },
     { value: 'list', label: this.t().list },
   ]);
@@ -70,13 +70,13 @@ export class TasksPage {
     return slug ? { project: slug } : {};
   });
   /** No labels above the fields: the placeholder names the filter and is its accessible name. */
-  protected readonly filters = computed<FilterConfig[]>(() => [
+  protected readonly filters = computed((): FilterConfig[] => [
     { key: 'search', label: '', placeholder: this.t().search, type: 'search' },
     { key: 'project', label: '', placeholder: this.t().project, type: 'select', options: this.projectOptions() },
     { key: 'person', label: '', placeholder: this.t().person, type: 'select', options: this.personOptions() },
   ]);
-  protected readonly projectOptions = computed<FilterOption[]>(() => projects.map((p) => ({ value: p.slug, label: this.lang.text(p.name) })));
-  protected readonly personOptions = computed<FilterOption[]>(() => people.map(({ name }) => ({ value: name, label: name })));
+  protected readonly projectOptions = computed((): FilterOption[] => projects.map((p) => ({ value: p.slug, label: this.lang.text(p.name) })));
+  protected readonly personOptions = computed((): FilterOption[] => people.map(({ name }) => ({ value: name, label: name })));
 
   private readonly filtered = computed(() => {
     const { search = '', project = '', person = '' } = this.values();
@@ -90,7 +90,7 @@ export class TasksPage {
   });
   protected readonly shown = computed(() => this.t().shown.replace('{n}', String(this.filtered().length)).replace('{total}', String(this.entries().length)));
 
-  protected readonly columns = computed<KanbanColumn[]>(() =>
+  protected readonly columns = computed((): KanbanColumn[] =>
     ORDER.map((status) => ({
       id: status,
       title: this.lang.text(taskStatus[status]),
@@ -111,7 +111,7 @@ export class TasksPage {
     })),
   );
 
-  protected readonly tableColumns = computed<TableColumn[]>(() => {
+  protected readonly tableColumns = computed((): TableColumn[] => {
     const t = this.t();
     return [
       { key: 'title', label: t.task, sortable: true, phone: 'title' },
@@ -156,8 +156,8 @@ export class TasksPage {
   private readonly current = signal(tasks[0].id);
   /** Stays after closing, so that the panel doesn't empty while it slides out. */
   protected readonly task = computed(() => this.entries().find((task) => task.id === this.current()) ?? this.entries()[0]);
-  protected readonly states = computed<ToggleOption[]>(() => ORDER.map((status) => ({ value: status, label: this.lang.text(taskStatus[status]) })));
-  protected readonly about = computed<ListItem[]>(() => {
+  protected readonly states = computed((): ToggleOption[] => ORDER.map((status) => ({ value: status, label: this.lang.text(taskStatus[status]) })));
+  protected readonly about = computed((): ListItem[] => {
     const person = personByName(this.task().assignee);
     const project = projectOf(this.task().project);
     return [
@@ -168,7 +168,7 @@ export class TasksPage {
       },
     ];
   });
-  protected readonly siblings = computed<ListItem[]>(() =>
+  protected readonly siblings = computed((): ListItem[] =>
     this.entries()
       .filter((task) => task.project === this.task().project && task.id !== this.task().id)
       .map((task) => ({ id: task.id, label: this.lang.text(task.title), subtitle: task.assignee, badge: this.lang.text(taskStatus[task.status]), badgeTone: TASK_TONE[task.status] })),

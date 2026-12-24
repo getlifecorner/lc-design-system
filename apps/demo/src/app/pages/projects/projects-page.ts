@@ -81,7 +81,7 @@ export class ProjectsPage {
   protected readonly menuFor = signal('');
 
   /** No labels above the fields: the placeholder names the filter and is its accessible name. */
-  protected readonly filters = computed<FilterConfig[]>(() => {
+  protected readonly filters = computed((): FilterConfig[] => {
     const t = this.t();
     const leads = [...new Set(projects.map((p) => p.lead))];
     return [
@@ -91,7 +91,7 @@ export class ProjectsPage {
     ];
   });
 
-  protected readonly columns = computed<TableColumn[]>(() => {
+  protected readonly columns = computed((): TableColumn[] => {
     const t = this.t();
     return [
       { key: 'name', label: t.name, sortable: true, phone: 'title' },
@@ -147,12 +147,12 @@ export class ProjectsPage {
     return (count: number) => text.replace('{n}', String(count));
   });
 
-  protected readonly rowMenu = computed<MenuItem[]>(() => {
+  protected readonly rowMenu = computed((): MenuItem[] => {
     const t = this.t();
     return [
       { id: 'open', label: t.open, icon: 'folder' },
       { id: 'tasks', label: t.showTasks, icon: 'checklist', dividerAfter: true },
-      { id: 'archive', label: t.archive, icon: 'trash', variant: 'danger' },
+      { id: 'archive', label: t.archive, icon: 'trash', tone: 'danger' },
     ];
   });
 
@@ -184,14 +184,14 @@ export class ProjectsPage {
   }
 
   // ── Money and work ──
-  protected readonly budgets = computed<BarChartItem[]>(() =>
+  protected readonly budgets = computed((): BarChartItem[] =>
     projects.map((p) => ({ label: this.lang.text(p.name), value: costsMinor(p) / 100, target: p.budgetMinor / 100 })),
   );
   protected readonly euros = computed(() => {
     this.lang.lang();
     return (value: number) => this.lang.money(value * 100, false);
   });
-  protected readonly workload = computed<BarListItem[]>(() =>
+  protected readonly workload = computed((): BarListItem[] =>
     people
       .map((person) => ({ id: person.id, label: person.name, value: openTasks.filter((task) => task.assignee === person.name).length }))
       .filter((item) => item.value > 0)
@@ -203,7 +203,7 @@ export class ProjectsPage {
   });
 
   // ── A new project ──
-  protected readonly newItems = computed<MenuItem[]>(() => [
+  protected readonly newItems = computed((): MenuItem[] => [
     { id: 'template', label: this.t().newFromTemplate, icon: 'copy' },
     { id: 'import', label: this.t().importTasks, icon: 'cloud-upload' },
   ]);
@@ -215,8 +215,8 @@ export class ProjectsPage {
   protected readonly leader = signal<string>('Ben Ito');
   protected readonly tried = signal(false);
   protected readonly steps = computed(() => [{ label: this.t().stepCustomer }, { label: this.t().stepScope }, { label: this.t().stepTeam }]);
-  protected readonly customerOptions = computed<SelectOption[]>(() => customers.map((c) => ({ value: c.id, label: this.lang.text(c.name), description: this.lang.text(c.sector) })));
-  protected readonly leadOptions = computed<SelectOption[]>(() => people.slice(1, 5).map((p) => ({ value: p.name, label: p.name, description: this.lang.text(p.role) })));
+  protected readonly customerOptions = computed((): SelectOption[] => customers.map((c) => ({ value: c.id, label: this.lang.text(c.name), description: this.lang.text(c.sector) })));
+  protected readonly leadOptions = computed((): SelectOption[] => people.slice(1, 5).map((p) => ({ value: p.name, label: p.name, description: this.lang.text(p.role) })));
   protected readonly nameError = computed(() => (this.tried() && !this.projectName().trim() ? this.t().nameMissing : undefined));
 
   protected start(item?: MenuItem): void {

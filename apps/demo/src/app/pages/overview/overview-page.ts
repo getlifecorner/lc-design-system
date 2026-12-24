@@ -36,7 +36,7 @@ export class OverviewPage {
   protected readonly o = computed(() => this.lang.t().overview);
   protected readonly openTasks = openTasks;
 
-  protected readonly figures = computed<SummaryBandFigure[]>(() => {
+  protected readonly figures = computed((): SummaryBandFigure[] => {
     const o = this.o();
     return [
       { label: o.spentShare.replace('{share}', this.lang.percent((costsTotalMinor / budgetTotalMinor) * 100)), value: this.lang.money(costsTotalMinor, false) },
@@ -59,7 +59,7 @@ export class OverviewPage {
 
   /** Rows that were answered on this page. */
   private readonly answered = signal<readonly string[]>([]);
-  protected readonly next = computed<ListItem[]>(() => {
+  protected readonly next = computed((): ListItem[] => {
     const o = this.o();
     const customer = this.lang.text(customerById(overdueInvoice.customer).name);
     const overdueProject = projects.find((p) => p.customer === overdueInvoice.customer) ?? projects[0];
@@ -85,7 +85,7 @@ export class OverviewPage {
     return rows.filter((x) => !this.answered().includes(x.id ?? ''));
   });
 
-  protected readonly visits = computed<ListItem[]>(() =>
+  protected readonly visits = computed((): ListItem[] =>
     nextVisits.map((v) => {
       const project = projectOf(v.project);
       return { id: v.id, icon: project.icon, iconAccent: project.accent, label: this.lang.text(v.title), subtitle: `${this.lang.weekday(v.start)} · ${this.lang.span(v.start, v.end)} · ${firstName(v.person)}` };
@@ -102,7 +102,7 @@ export class OverviewPage {
     };
   });
 
-  protected readonly perProject = computed<BarListItem[]>(() =>
+  protected readonly perProject = computed((): BarListItem[] =>
     projects
       .map((p) => ({ id: p.slug, label: this.lang.text(p.name), value: openTasks.filter((task) => task.project === p.slug).length, route: `/projects/${p.slug}` }))
       .sort((a, b) => b.value - a.value),
@@ -113,7 +113,7 @@ export class OverviewPage {
   });
 
   /** Latest activity: the icon says what happened, the colour which project. */
-  protected readonly activity = computed<ListItem[]>(() => {
+  protected readonly activity = computed((): ListItem[] => {
     const o = this.o();
     const lang = this.lang.lang();
     const task = (id: string) => this.lang.text((tasks.find((x) => x.id === id) ?? tasks[0]).title);
