@@ -55,13 +55,18 @@ token rather than hard-coding a width, so both stay in lockstep:
 export default meta;
 type Story = StoryObj<ContainerComponent>;
 
+const block = 'background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-card-padding); font-size: var(--lc-text-sm); color: var(--lc-ink-2);';
+const sheet = 'background: var(--lc-sheet); padding: var(--lc-gap-lg, 16px) 0;';
+
 export const Default: Story = {
   args: { size: 'lg', noPadding: false },
   render: (args) => ({
     props: args,
-    template: `<lc-container [size]="size" [noPadding]="noPadding">
-      <div style="background: var(--lc-sunken); padding: 24px; border-radius: 8px; border: 1px dashed var(--lc-field-line);">Content inside a <strong>{{size}}</strong> container</div>
-    </lc-container>`,
+    template: `<div style="${sheet}">
+      <lc-container [size]="size" [noPadding]="noPadding">
+        <div style="${block}">Content inside a <strong>{{size}}</strong> container</div>
+      </lc-container>
+    </div>`,
   }),
 };
 
@@ -69,25 +74,13 @@ export const AllSizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 12px; background: var(--lc-sunken); padding: 16px;">
-        <lc-container size="sm">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">sm — max-width: 640px</div>
-        </lc-container>
-        <lc-container size="md">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">md — max-width: 768px</div>
-        </lc-container>
-        <lc-container size="lg">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">lg — max-width: 1024px (default)</div>
-        </lc-container>
-        <lc-container size="xl">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">xl — max-width: 1280px</div>
-        </lc-container>
-        <lc-container size="xxl">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">xxl — max-width: 1536px (--lc-content-max-width)</div>
-        </lc-container>
-        <lc-container size="full">
-          <div style="background: var(--lc-sunken); padding: 12px; border-radius: 6px; border: 1px dashed var(--lc-field-line); font-size: 13px;">full — 100% width</div>
-        </lc-container>
+      <div style="${sheet} display: flex; flex-direction: column; gap: 8px;">
+        <lc-container size="sm"><div style="${block}">sm · 640 px</div></lc-container>
+        <lc-container size="md"><div style="${block}">md · 768 px</div></lc-container>
+        <lc-container size="lg"><div style="${block}">lg · 1024 px (default)</div></lc-container>
+        <lc-container size="xl"><div style="${block}">xl · 1280 px</div></lc-container>
+        <lc-container size="xxl"><div style="${block}">xxl · 1536 px (--lc-content-max-width)</div></lc-container>
+        <lc-container size="full"><div style="${block}">full · 100 % of the viewport</div></lc-container>
       </div>`,
   }),
 };
@@ -97,9 +90,13 @@ export const NoPadding: Story = {
   args: { size: 'lg', noPadding: true },
   render: (args) => ({
     props: args,
-    template: `<lc-container [size]="size" [noPadding]="noPadding">
-      <div style="background: var(--lc-sunken); padding: 24px; border: 1px dashed var(--lc-field-line);">This container has no horizontal padding — content extends to the edges.</div>
-    </lc-container>`,
+    template: `<div style="${sheet}">
+      <lc-container [size]="size" [noPadding]="noPadding">
+        <div style="background: var(--lc-surface); border-block: 1px solid var(--lc-hairline); padding: var(--lc-card-padding); font-size: var(--lc-text-sm); color: var(--lc-ink-2);">
+          No horizontal padding: the band reaches the edges of its container.
+        </div>
+      </lc-container>
+    </div>`,
   }),
 };
 
@@ -107,23 +104,14 @@ export const PageLayout: Story = {
   name: 'Page Layout (Composition)',
   render: () => ({
     template: `
-      <div style="background: var(--lc-sunken); padding: 24px 0;">
+      <div style="${sheet}">
         <lc-container size="lg">
-          <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Project Dashboard</h2>
-          <p style="margin: 0 0 16px; color: var(--lc-ink-2); font-size: 14px;">Overview of your project metrics and recent activity.</p>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Tasks</div>
-              <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">42</div>
-            </div>
-            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Completed</div>
-              <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">28</div>
-            </div>
-            <div style="background: var(--lc-surface); padding: 20px; border-radius: 8px; box-shadow: 0 0 transparent;">
-              <div style="font-size: 12px; color: var(--lc-ink-2);">Team</div>
-              <div style="font-size: 24px; font-weight: 600; margin-top: 4px;">7</div>
-            </div>
+          <h2 style="margin: 0 0 4px; font-size: var(--lc-title, 20px); font-weight: 600; color: var(--lc-ink);">Farnholm workspace</h2>
+          <p style="margin: 0 0 16px; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Overview of tasks, budgets and documents.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
+            <div style="${block}"><div>Open tasks</div><div style="font-size: var(--lc-title, 24px); font-weight: 700; color: var(--lc-ink); font-variant-numeric: tabular-nums;">42</div></div>
+            <div style="${block}"><div>Completed</div><div style="font-size: var(--lc-title, 24px); font-weight: 700; color: var(--lc-ink); font-variant-numeric: tabular-nums;">28</div></div>
+            <div style="${block}"><div>Team</div><div style="font-size: var(--lc-title, 24px); font-weight: 700; color: var(--lc-ink); font-variant-numeric: tabular-nums;">7</div></div>
           </div>
         </lc-container>
       </div>`,
