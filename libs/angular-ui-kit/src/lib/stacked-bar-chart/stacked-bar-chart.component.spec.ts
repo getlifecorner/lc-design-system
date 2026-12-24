@@ -91,7 +91,7 @@ describe('StackedBarChartComponent', () => {
         expect(Number(r.getAttribute('height'))).toBeGreaterThan(0);
         expect(Number(r.getAttribute('width'))).toBeGreaterThan(0);
       }
-      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-stacked-bar-chart__axis')[1].getAttribute('y1'));
+      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-stacked-bar-chart__axis')[0].getAttribute('y1'));
       expect(baselineY).toBeGreaterThan(10);
       expect(baselineY).toBeLessThan(170);
       // A's negative segment starts at the baseline; totals are the signed sums.

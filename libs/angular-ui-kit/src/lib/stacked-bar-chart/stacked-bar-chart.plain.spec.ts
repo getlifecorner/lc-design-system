@@ -43,7 +43,7 @@ describe('stacked bar chart, plain (4.0)', () => {
 
   it('is unchanged as a chart: axes, grid and no totals without showValues', () => {
     const el = render({});
-    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(2);
+    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(1); // the value baseline only (4.0)
     expect(el.querySelectorAll('.lc-stacked-bar-chart__grid').length).toBeGreaterThan(2);
     expect(texts(el, 'total')).toEqual([]);
     expect(el.querySelector('.lc-stacked-bar-chart__svg--plain, .lc-stacked-bar-chart__text--strong, .lc-stacked-bar-chart__legend-value')).toBeNull();

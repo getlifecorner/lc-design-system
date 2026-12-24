@@ -41,7 +41,6 @@
     }
 
     @if (!isPlain()) {
-      <line [attr.x1]="axisLine().vx1" [attr.y1]="axisLine().vy1" [attr.x2]="axisLine().vx2" [attr.y2]="axisLine().vy2" class="lc-stacked-bar-chart__axis" />
       <line [attr.x1]="axisLine().hx1" [attr.y1]="axisLine().hy1" [attr.x2]="axisLine().hx2" [attr.y2]="axisLine().hy2" class="lc-stacked-bar-chart__axis" />
     }
 
@@ -49,7 +48,7 @@
       @for (seg of stack.segments; track $index) {
         <rect [attr.x]="seg.x" [attr.y]="seg.y" [attr.width]="seg.w" [attr.height]="seg.h" [attr.fill]="seg.color" class="lc-stacked-bar-chart__segment" />
         @if (showValues() && !isPlain() && seg.showValue) {
-          <text [attr.x]="seg.valueX" [attr.y]="seg.valueY" text-anchor="middle" dominant-baseline="central" class="lc-stacked-bar-chart__segment-value">{{ seg.valueText }}</text>
+          <text [attr.x]="seg.valueX" [attr.y]="seg.valueY" text-anchor="middle" dominant-baseline="central" [attr.fill]="seg.valueInk" class="lc-stacked-bar-chart__segment-value">{{ seg.valueText }}</text>
         }
       }
       @if (showValues() || isPlain()) {

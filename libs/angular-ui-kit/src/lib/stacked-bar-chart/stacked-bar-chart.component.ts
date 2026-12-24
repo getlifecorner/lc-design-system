@@ -11,7 +11,7 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
+import { chartColor, readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
   ChartValueFormatter,
@@ -59,6 +59,9 @@ const PLAIN_MAX_BAR_PX = 46;
 
 /** Segments shorter than this along the value axis get no inline value label. */
 const MIN_SEGMENT_LABEL_PX = 14;
+
+/** An area colour token, such as `var(--lc-area-1)`. */
+const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
 
 @Component({
   selector: 'lc-stacked-bar-chart',
@@ -379,12 +382,16 @@ export class StackedBarChartComponent {
         const rect = isV
           ? { x: along, y: start, w: thickness, h: len }
           : { x: start, y: along, w: len, h: thickness };
+        // The value sits on the fill in an ink that reads on it: picked from a literal
+        // colour, `--lc-on-area` on an area colour, else no value inside (4.0).
+        const valueInk = readableInk(color) ?? (AREA_TOKEN.test(color) ? 'var(--lc-on-area)' : null);
         return {
           ...rect,
           color,
           value: val,
           valueText: fmt(val),
-          showValue: len >= MIN_SEGMENT_LABEL_PX,
+          valueInk,
+          showValue: len >= MIN_SEGMENT_LABEL_PX && valueInk !== null,
           valueX: rect.x + rect.w / 2,
           valueY: rect.y + rect.h / 2,
         };

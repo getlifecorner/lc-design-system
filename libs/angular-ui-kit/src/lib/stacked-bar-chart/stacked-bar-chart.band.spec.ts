@@ -44,7 +44,7 @@ describe('StackedBarChartComponent — band (3.36, request 056)', () => {
     expect(fixture.componentInstance.variant()).toBe('chart');
     expect(svg(el).getAttribute('viewBox')).toBe('0 0 400 200');
     expect(svg(el).getAttribute('class')).toBe('lc-stacked-bar-chart__svg');
-    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(2);
+    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(1); // the value baseline only (4.0)
     expect(el.querySelector('.lc-stacked-bar-chart__label')?.textContent).toBe('Verteilung');
     expect(el.querySelector('.lc-stacked-bar-chart__band-gap')).toBeNull();
   });
@@ -116,13 +116,13 @@ describe('StackedBarChartComponent — band (3.36, request 056)', () => {
   it('D-6: with two categories it renders as chart and warns in dev mode', () => {
     const el = render({ variant: 'band', categories: [{ label: 'A', values: [1] }, { label: 'B', values: [2] }] });
     expect(svg(el).getAttribute('class')).toBe('lc-stacked-bar-chart__svg');
-    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(2);
+    expect(el.querySelectorAll('.lc-stacked-bar-chart__axis')).toHaveLength(1); // the value baseline only (4.0)
     expect(warn).toHaveBeenCalledWith('[lc-stacked-bar-chart] variant="band" needs exactly one category (got 2): rendering as chart');
   });
 
   it('styles: no overflow, the gap hooks with their defaults, Canvas gaps in forced colours', () => {
     const css = compile(resolve(__dirname, 'stacked-bar-chart.component.scss')).css;
-    expect(css).toMatch(/\n\.lc-stacked-bar-chart__svg--band \{\s*overflow: hidden;\s*\}/);
+    expect(css).toMatch(/\n\.lc-stacked-bar-chart__svg--band \{\s*overflow: hidden;\s*border-radius/);
     expect(css).toMatch(
       /\n\.lc-stacked-bar-chart__band-gap \{\s*stroke: var\(--lc-stacked-bar-chart-band-gap-color, var\(--lc-surface\)\);\s*stroke-width: var\(--lc-stacked-bar-chart-band-gap, 2px\);\s*\}/,
     );
