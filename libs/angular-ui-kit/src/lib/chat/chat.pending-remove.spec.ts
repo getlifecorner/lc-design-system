@@ -46,7 +46,7 @@ describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
   });
 
   it('AC-1 (D-1): wrapped chip rows are 14 px apart, columns stay 6 px', () => {
-    expect(fills('.lc-chat__pending-attachments')).toEqual({ display: 'flex', 'flex-wrap': 'wrap', gap: '0.875rem 0.375rem' });
+    expect(fills('.lc-chat__pending-attachments')).toEqual({ order: '-1', 'flex-basis': '100%', display: 'flex', 'flex-wrap': 'wrap', gap: '0.875rem 0.375rem' });
     // Two areas 12 px past their 30 px chips meet at the middle of a 14 px gap
     // when the × line up: (44 − 30) / 2 = 7 px into the gap from each side.
     expect((44 - 30) / 2 + (44 - 30) / 2).toBe(14);
