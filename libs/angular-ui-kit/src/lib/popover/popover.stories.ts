@@ -1,41 +1,39 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { AfterViewInit, ChangeDetectionStrategy, Component, viewChildren } from '@angular/core';
 import { PopoverComponent } from './popover.component';
-
-const TRIGGER_STYLE =
-  'min-height: 44px; padding: 8px 16px; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-control); background: var(--lc-surface); color: var(--lc-ink); font: inherit; cursor: pointer;';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--lc-ink);';
 
 /** Since 3.45: `align` and the viewport shift at the 360 px edges, opened at load. */
 @Component({
   selector: 'lc-popover-placement-demo',
   standalone: true,
-  imports: [PopoverComponent],
+  imports: [PopoverComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- One demo per row, so the four open panels don't overlap at 360 px. -->
     <div lang="de" style="display: flex; flex-direction: column; gap: 140px; padding-bottom: 140px;">
       <div style="display: flex; justify-content: flex-start;">
         <lc-popover align="start">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Start</button>
+          <lc-button popover-trigger variant="outline">Start</lc-button>
           <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">align="start": die Startkante des Panels liegt auf der des Auslösers.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <lc-popover align="end">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Ende</button>
+          <lc-button popover-trigger variant="outline">Ende</lc-button>
           <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">align="end": die Endkante des Panels liegt auf der des Auslösers.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-start;">
         <lc-popover>
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Mitte am Rand</button>
+          <lc-button popover-trigger variant="outline">Mitte am Rand</lc-button>
           <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">Zentriert, aber 8 px vom Rand verschoben; der Pfeil zeigt auf den Auslöser.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <lc-popover position="right">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Rechts</button>
+          <lc-button popover-trigger variant="outline">Rechts</lc-button>
           <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">position="right" passt nicht: das Panel weicht nach unten aus.</p></div>
         </lc-popover>
       </div>
@@ -54,7 +52,7 @@ class PopoverPlacementDemoComponent implements AfterViewInit {
 @Component({
   selector: 'lc-popover-long-press-description-demo',
   standalone: true,
-  imports: [PopoverComponent],
+  imports: [PopoverComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 160px;">
@@ -162,9 +160,9 @@ export const Default: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [trigger]="trigger" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">
+          <lc-button popover-trigger variant="outline">
             Open Popover
-          </button>
+          </lc-button>
           <div popover-content>
             <div style="${panelStyle}">
               <div style="${itemStyle}">Edit</div>
@@ -203,19 +201,19 @@ export const Positions: Story = {
     template: `
       <div style="padding: 120px; display: flex; gap: 80px; justify-content: center; flex-wrap: wrap;">
         <lc-popover position="top">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Top</button>
+          <lc-button popover-trigger variant="outline">Top</lc-button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Top popover</p></div>
         </lc-popover>
         <lc-popover position="bottom">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Bottom</button>
+          <lc-button popover-trigger variant="outline">Bottom</lc-button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Bottom popover</p></div>
         </lc-popover>
         <lc-popover position="left">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Left</button>
+          <lc-button popover-trigger variant="outline">Left</lc-button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Left popover</p></div>
         </lc-popover>
         <lc-popover position="right">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Right</button>
+          <lc-button popover-trigger variant="outline">Right</lc-button>
           <div popover-content><p style="margin: 0; font-size: 14px;">Right popover</p></div>
         </lc-popover>
       </div>`,
@@ -229,9 +227,9 @@ export const NoArrow: Story = {
     template: `
       <div style="padding: 100px; display: flex; justify-content: center;">
         <lc-popover [position]="position" [showArrow]="showArrow">
-          <button popover-trigger style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">
+          <lc-button popover-trigger variant="outline">
             No Arrow
-          </button>
+          </lc-button>
           <div popover-content>
             <p style="margin: 0; font-size: 14px; color: var(--lc-ink);">
               A popover without the arrow indicator.
@@ -255,26 +253,26 @@ export const Triggers: Story = {
     template: `
       <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 160px;">
         <lc-popover [trigger]="['hover', 'focus', 'longpress']" [openDelay]="300" [closeDelay]="200">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Info card (hover, focus, long press)</button>
+          <lc-button popover-trigger variant="outline">Info card (hover, focus, long press)</lc-button>
           <div popover-content style="width: 16rem;">
             <p style="${NOTE_STYLE}"><strong>Cost centre 4711</strong><br />Garden care · owner J. Weber</p>
           </div>
         </lc-popover>
         <lc-popover trigger="focus">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Keyboard focus only</button>
+          <lc-button popover-trigger variant="outline">Keyboard focus only</lc-button>
           <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Opens when the button gets keyboard focus.</p></div>
         </lc-popover>
         <lc-popover trigger="longpress">
-          <button popover-trigger type="button" style="${TRIGGER_STYLE}">Long press or right click</button>
+          <lc-button popover-trigger variant="outline">Long press or right click</lc-button>
           <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Hold 500 ms on touch, right click, Shift+F10 or the Menu key.</p></div>
         </lc-popover>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <lc-popover #pop>
-            <button popover-trigger type="button" style="${TRIGGER_STYLE}">Programmatic</button>
+            <lc-button popover-trigger variant="outline">Programmatic</lc-button>
             <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Opened by open(), closed by close().</p></div>
           </lc-popover>
-          <button type="button" style="${TRIGGER_STYLE}" (click)="$event.stopPropagation(); pop.open()">open()</button>
-          <button type="button" style="${TRIGGER_STYLE}" (click)="$event.stopPropagation(); pop.close()">close()</button>
+          <lc-button variant="outline" (clicked)="$event.stopPropagation(); pop.open()">open()</lc-button>
+          <lc-button variant="outline" (clicked)="$event.stopPropagation(); pop.close()">close()</lc-button>
         </div>
       </div>`,
   }),
