@@ -45,6 +45,12 @@
   }
 
   // ── Slot wrappers ────────────────────────────────────────────────────────
+  // 4.0: the breadcrumbs or back link sit 8 px above the title (the parent's
+  // gap is 16 px in the default size; the negative margin takes the rest).
+  &__breadcrumbs:not(:empty) {
+    margin-block-end: calc(var(--lc-space-2) - var(--lc-gap));
+  }
+
   &__breadcrumbs,
   &__body {
     display: flex;

@@ -429,7 +429,7 @@ export const Compact: Story = {
     props: args,
     template: `
       <lc-page-header [title]="title" [subtitle]="subtitle" [size]="size" [showDivider]="showDivider">
-        <lc-button slot="actions" variant="secondary" size="sm">Mark all read</lc-button>
+        <lc-button slot="actions" variant="outline" size="sm">Mark all read</lc-button>
       </lc-page-header>
     `,
   }),
@@ -506,8 +506,8 @@ export const FullExample: Story = {
           Workspaces · Engineering · <span style="color: var(--lc-ink)">Project Phoenix</span>
         </nav>
 
-        <lc-button slot="actions" variant="secondary">Share</lc-button>
-        <lc-button slot="actions" variant="secondary">Settings</lc-button>
+        <lc-button slot="actions" variant="outline">Share</lc-button>
+        <lc-button slot="actions" variant="outline">Settings</lc-button>
         <lc-button slot="actions" variant="primary">Deploy</lc-button>
 
         <lc-chip slot="meta" tone="success" size="sm">on track</lc-chip>
