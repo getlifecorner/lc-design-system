@@ -37,6 +37,15 @@ $event-tones: neutral primary success warning danger info;
 @include tones.each('.lc-calendar__event-dot', $event-tones);
 @include tones.each('.lc-calendar__time-event', $event-tones);
 
+// `accent` says where an event belongs: the area colour of its project, as a dot
+// and as the same quiet tint as a tone.
+@for $n from 1 through 6 {
+  .lc-calendar [data-accent='#{$n}'] {
+    --_tone-mark: var(--lc-area-#{$n});
+    --_tone-soft: color-mix(in oklab, var(--lc-area-#{$n}) 12%, var(--lc-surface));
+  }
+}
+
 @mixin calendar-event-colours {
   background-color: var(--_tone-soft);
   color: var(--lc-ink);

@@ -183,8 +183,16 @@
   line-height: var(--lc-line-height-normal);
 }
 
-.lc-kanban__card-assignee {
+.lc-kanban__card-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
   margin-inline-start: auto;
+}
+
+.lc-kanban__card-assignee {
+  min-inline-size: 0;
   font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
 }

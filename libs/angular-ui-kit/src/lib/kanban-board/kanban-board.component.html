@@ -64,7 +64,10 @@
                   </div>
                 }
                 @if (card.assignee) {
-                  <span class="lc-kanban__card-assignee">{{ card.assignee }}</span>
+                  <span class="lc-kanban__card-person">
+                    <lc-avatar size="xs" [decorative]="true" [name]="card.assignee" [color]="card.assigneeColor ?? 'default'" />
+                    <span class="lc-kanban__card-assignee">{{ card.assignee }}</span>
+                  </span>
                 }
               </div>
             }

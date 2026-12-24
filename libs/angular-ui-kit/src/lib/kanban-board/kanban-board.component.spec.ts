@@ -104,6 +104,19 @@ describe('KanbanBoardComponent', () => {
     expect(assignee?.textContent?.trim()).toBe('Alice');
   });
 
+  it('shows the initials of the assignee beside the name, for the eye only', () => {
+    const avatar = el.querySelector('.lc-kanban__card-person .lc-avatar');
+    expect(avatar?.getAttribute('aria-hidden')).toBe('true');
+    expect(avatar?.querySelector('.lc-avatar__initials')?.textContent?.trim()).toBe('A');
+    expect(avatar?.classList).not.toContain('lc-avatar--member');
+  });
+
+  it('takes the colour of the person', () => {
+    host.columns.update((columns) => columns.map((column) => ({ ...column, cards: column.cards.map((card) => (card.assignee ? { ...card, assigneeColor: 'member-3' as const } : card)) })));
+    fixture.detectChanges();
+    expect(el.querySelector('.lc-kanban__card-person .lc-avatar')?.classList).toContain('lc-avatar--member-3');
+  });
+
   it('should show card count', () => {
     const counts = el.querySelectorAll('.lc-kanban__column-count');
     expect(counts[0].textContent?.trim()).toBe('2');

@@ -45,7 +45,7 @@ Calendar component for date-based event display and navigation.
 
 **Key Features:**
 - Day, week, and month view modes
-- Event display with six color variants
+- Events in six tones, or in the area colour of their project (\`accent\`, since 4.0)
 - Navigation controls for previous/next/today
 - Configurable first day of week and locale
 - Built-in labels (Today, Day, Week, Month, Previous, Next) are English by default; \`labels\` overrides single keys. The German story sets them.
@@ -103,6 +103,27 @@ export const MonthViewDe: Story = {
 export const Empty: Story = {
   render: () => ({
     template: `<lc-calendar view="month" [events]="[]"></lc-calendar>`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
+/** Since 4.0: `accent` gives an event the area colour of its project. */
+export const Projects: Story = {
+  render: () => ({
+    template: `<lc-calendar view="month" [date]="date" [today]="date" [events]="events"></lc-calendar>`,
+    props: {
+      date: new Date(2026, 10, 17),
+      events: [
+        { id: 'v1', title: 'Roof load: check on site', start: new Date(2026, 10, 3, 9, 0), end: new Date(2026, 10, 3, 11, 0), accent: 1 },
+        { id: 'v2', title: 'Measure the terrace', start: new Date(2026, 10, 10, 11, 0), end: new Date(2026, 10, 10, 12, 30), accent: 4 },
+        { id: 'v3', title: 'Check the waterproofing', start: new Date(2026, 10, 12, 14, 0), end: new Date(2026, 10, 12, 16, 0), accent: 2 },
+        { id: 'v4', title: 'Choose the lights on site', start: new Date(2026, 10, 18, 10, 0), end: new Date(2026, 10, 18, 11, 30), accent: 1 },
+        { id: 'v5', title: 'Take a soil sample', start: new Date(2026, 10, 20, 14, 0), end: new Date(2026, 10, 20, 15, 0), accent: 5 },
+        { id: 'v6', title: 'Site visit', start: new Date(2026, 10, 24, 9, 0), end: new Date(2026, 10, 24, 10, 30), accent: 2 },
+        { id: 'v7', title: 'Autumn care', start: new Date(2026, 10, 26, 13, 0), end: new Date(2026, 10, 26, 16, 0), accent: 3 },
+        { id: 'v8', title: 'Crane arrives', start: new Date(2026, 10, 24, 7, 0), end: new Date(2026, 10, 24, 8, 0), accent: 6 },
+      ] satisfies CalendarEvent[],
+    },
     moduleMetadata: { imports: [CalendarComponent] },
   }),
 };

@@ -10,6 +10,7 @@ import {
   signal,
   output,
 } from '@angular/core';
+import { AvatarComponent, type AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_EXCLAMATION_CIRCLE, ICON_MINUS } from '@lifecorner/angular-ui-kit/icons';
 
@@ -18,7 +19,10 @@ export interface KanbanCard {
   title: string;
   description?: string;
   labels?: KanbanLabel[];
+  /** Who works on the card. Since 4.0 an avatar with the initials stands before the name. */
   assignee?: string;
+  /** Colour of the person's avatar, for example `member-3` (since 4.0). @default 'default' */
+  assigneeColor?: AvatarColor;
   priority?: 'low' | 'medium' | 'high' | 'critical';
 }
 
@@ -52,7 +56,7 @@ export interface KanbanMoveEvent {
 @Component({
   selector: 'lc-kanban-board',
   standalone: true,
-  imports: [IconComponent],
+  imports: [AvatarComponent, IconComponent],
   viewProviders: [ɵprovideKitIcons([ICON_EXCLAMATION_CIRCLE, ICON_ARROW_UP, ICON_ARROW_DOWN, ICON_MINUS])],
   templateUrl: './kanban-board.component.html',
   styleUrls: ['./kanban-board.component.scss'],

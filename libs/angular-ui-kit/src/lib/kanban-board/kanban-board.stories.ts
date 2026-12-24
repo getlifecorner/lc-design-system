@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { KanbanBoardComponent } from './kanban-board.component';
+import { KanbanBoardComponent, type KanbanLabel } from './kanban-board.component';
 
 const meta: Meta<KanbanBoardComponent> = {
   title: 'Data Display/Kanban Board',
@@ -17,8 +17,8 @@ Kanban board with drag-and-drop card management across multiple columns.
 - Column headers with colour dot, card count, and WIP limit
 - WIP limit enforcement with over-limit highlighting
 - Card priorities (critical, high, medium, low) with \`lc-icon\` indicators
-- Card labels with custom background colours
-- Card assignees and descriptions
+- Card labels in a colour of your choice, for example the area colour of a project
+- Descriptions, and the person who works on a card: an avatar with the initials beside the name (\`assignee\`, \`assigneeColor\`, since 4.0)
 - Readonly mode to disable all drag interactions
 - Card click and move event outputs
 - Dark mode compatible
@@ -37,46 +37,83 @@ Kanban board with drag-and-drop card management across multiple columns.
 export default meta;
 type Story = StoryObj<KanbanBoardComponent>;
 
+/** The projects of the board: every card carries the area colour of its project. */
+const roof = (text: string): KanbanLabel[] => [{ text, color: 'var(--lc-area-1)' }];
+const green = (text: string): KanbanLabel[] => [{ text, color: 'var(--lc-area-2)' }];
+const reading = (text: string): KanbanLabel[] => [{ text, color: 'var(--lc-area-3)' }];
+const court = (text: string): KanbanLabel[] => [{ text, color: 'var(--lc-area-5)' }];
+
 export const Default: Story = {
   parameters: {
-    docs: { description: { story: 'Full-featured board with priorities, labels, assignees, WIP limits, and colour-coded columns.' } },
+    docs: {
+      description: {
+        story:
+          'Tasks of several projects: the label says the project in its area colour, the avatar and the name say who works on it (`assignee`, `assigneeColor`), a priority stands only where it matters, and "In progress" holds three cards at most.',
+      },
+    },
   },
   args: {
     columns: [
       {
-        id: 'backlog', title: 'Backlog', color: '#6366f1',
+        id: 'open', title: 'Open', color: 'var(--lc-signal-neutral)',
         cards: [
-          { id: '1', title: 'Research competitors', labels: [{ text: 'Research', color: '#dbeafe' }] },
-          { id: '2', title: 'Design mockups', description: 'Create wireframes for the new dashboard', priority: 'high' },
-          { id: '3', title: 'Write documentation', priority: 'low' },
+          { id: 't10', title: 'Book the crane for Monday', priority: 'high', labels: green('Halmgrund'), assignee: 'Jonas Weber', assigneeColor: 'member-4' },
+          { id: 't4', title: 'Choose the lighting', labels: roof('Morgenbucht'), assignee: 'Ben Ito', assigneeColor: 'member-2' },
+          { id: 't7', title: 'Send the interim invoice', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
         ],
       },
       {
-        id: 'todo', title: 'To Do', color: '#3b82f6', limit: 5,
+        id: 'progress', title: 'In progress', color: 'var(--lc-signal-info)', limit: 3,
         cards: [
-          { id: '4', title: 'Implement auth flow', priority: 'critical', labels: [{ text: 'Backend', color: '#fef3c7' }], assignee: 'Mika' },
-          { id: '5', title: 'Setup CI/CD', priority: 'medium', assignee: 'Mika' },
+          { id: 't3', title: 'Order the raised beds', description: 'Six beds, weatherproof wood, delivery in week 48', priority: 'medium', labels: roof('Morgenbucht'), assignee: 'Ben Ito', assigneeColor: 'member-2' },
+          { id: 't9', title: 'Have the substrate delivered', labels: green('Halmgrund'), assignee: 'Jonas Weber', assigneeColor: 'member-4' },
         ],
       },
       {
-        id: 'progress', title: 'In Progress', color: '#f59e0b', limit: 3,
+        id: 'review', title: 'In review', color: 'var(--lc-signal-warning)',
+        cards: [{ id: 't6', title: 'Plan the irrigation', labels: court('Ostkai'), assignee: 'Emil Sandoval', assigneeColor: 'member-2' }],
+      },
+      {
+        id: 'done', title: 'Done', color: 'var(--lc-signal-success)',
         cards: [
-          { id: '6', title: 'API endpoints', description: 'REST API for user management', priority: 'high', assignee: 'Mika' },
+          { id: 't2', title: 'Agree the planting plan', labels: roof('Morgenbucht'), assignee: 'Aylin Demir', assigneeColor: 'member-3' },
+          { id: 't8', title: 'Offer a maintenance contract', labels: reading('Talbrück'), assignee: 'Ravi Menon', assigneeColor: 'member-6' },
+        ],
+      },
+    ],
+  },
+};
+
+export const DefaultDe: Story = {
+  name: 'Default (DE)',
+  parameters: {
+    docs: { description: { story: 'The same board in German, with `priorityLabels`, `priorityAriaLabel` and `emptyColumnLabel` in the language of the page.' } },
+  },
+  args: {
+    emptyColumnLabel: 'Hier ablegen',
+    priorityAriaLabel: 'Priorität:',
+    priorityLabels: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' },
+    columns: [
+      {
+        id: 'open', title: 'Offen', color: 'var(--lc-signal-neutral)',
+        cards: [
+          { id: 't10', title: 'Kran für Montag buchen', priority: 'high', labels: green('Halmgrund'), assignee: 'Jonas Weber', assigneeColor: 'member-4' },
+          { id: 't7', title: 'Abschlagsrechnung senden', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
+          { id: 't12', title: 'Angebot für die Terrasse schreiben', labels: [{ text: 'Rotkessel', color: 'var(--lc-area-4)' }], assignee: 'Aylin Demir', assigneeColor: 'member-3' },
         ],
       },
       {
-        id: 'review', title: 'Review', color: '#8b5cf6', limit: 2,
+        id: 'progress', title: 'In Arbeit', color: 'var(--lc-signal-info)', limit: 3,
         cards: [
-          { id: '7', title: 'Landing page', priority: 'medium', assignee: 'Mika', labels: [{ text: 'Frontend', color: '#d1fae5' }] },
+          { id: 't3', title: 'Hochbeete bestellen', priority: 'medium', labels: roof('Morgenbucht'), assignee: 'Ben Ito', assigneeColor: 'member-2' },
+          { id: 't8', title: 'Pflegevertrag anbieten', labels: reading('Talbrück'), assignee: 'Ravi Menon', assigneeColor: 'member-6' },
         ],
       },
       {
-        id: 'done', title: 'Done', color: '#22c55e',
-        cards: [
-          { id: '8', title: 'Project setup', assignee: 'Mika' },
-          { id: '9', title: 'Database schema', assignee: 'Mika' },
-        ],
+        id: 'review', title: 'In Prüfung', color: 'var(--lc-signal-warning)',
+        cards: [{ id: 't11', title: 'Abdichtung abnehmen', labels: green('Halmgrund'), assignee: 'Emil Sandoval', assigneeColor: 'member-2' }],
       },
+      { id: 'done', title: 'Erledigt', color: 'var(--lc-signal-success)', cards: [] },
     ],
   },
 };

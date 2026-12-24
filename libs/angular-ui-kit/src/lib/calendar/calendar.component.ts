@@ -37,6 +37,9 @@ const DEFAULT_LABELS: CalendarLabels = {
 /** Tone of an event. */
 export type CalendarEventTone = Exclude<Tone, 'pending'>;
 
+/** One of the six area colours (`--lc-area-1` to `--lc-area-6`). */
+export type CalendarEventAccent = 1 | 2 | 3 | 4 | 5 | 6;
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -44,6 +47,12 @@ export interface CalendarEvent {
   end: Date | string;
   /** What the event says. @default 'primary' */
   tone?: CalendarEventTone;
+  /**
+   * Where the event belongs: the area colour of its project or its calendar (since 4.0).
+   * Wins over the look of `tone`. Name the area in the `title`, or in a legend beside the
+   * calendar, since the colour alone doesn't say it.
+   */
+  accent?: CalendarEventAccent;
   allDay?: boolean;
 }
 
@@ -72,7 +81,7 @@ interface HourSlot {
  *
  * Features:
  * - Day, week, and month view modes
- * - Events in six tones
+ * - Events in six tones, or in the area colour of their project (`accent`, since 4.0)
  * - Navigation controls for previous/next/today
  * - Configurable first day of week and locale
  * - Time grid for day and week views with hourly slots

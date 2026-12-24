@@ -53,6 +53,20 @@ describe('CalendarComponent', () => {
     expect(dots.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('carries the area colour of an event, and none without it', () => {
+    const today = new Date();
+    fixture.componentRef.setInput('events', [
+      { id: '1', title: 'Site visit', start: today, end: today, accent: 3 },
+      { id: '2', title: 'Office day', start: today, end: today },
+    ]);
+    for (const [view, selector] of [['month', '.lc-calendar__event-dot'], ['week', '.lc-calendar__time-event'], ['day', '.lc-calendar__time-event']] as const) {
+      fixture.componentRef.setInput('view', view);
+      fixture.detectChanges();
+      const accents = [...fixture.nativeElement.querySelectorAll(selector)].map((event: Element) => event.getAttribute('data-accent'));
+      expect(accents).toEqual(['3', null]);
+    }
+  });
+
   it('should display view toggle buttons', () => {
     fixture.detectChanges();
     const buttons = fixture.nativeElement.querySelectorAll('.lc-calendar__view-toggle button');
