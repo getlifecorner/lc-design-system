@@ -15,10 +15,8 @@
 }
 
 .lc-line-chart__grid-line {
-  stroke: var(--lc-hairline);
+  stroke: var(--lc-divider);
   stroke-width: 1;
-  stroke-dasharray: 3 3;
-
 }
 
 .lc-line-chart__y-label,

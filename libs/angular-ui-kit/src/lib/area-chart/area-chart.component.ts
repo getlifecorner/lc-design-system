@@ -135,10 +135,10 @@ export class AreaChartComponent {
    */
   smooth = input<boolean>(true);
   /**
-   * Opacity for the filled area (0–1).
-   * @default 0.2
+   * Opacity for the filled area (0–1); a light wash, so overlapping areas stay clear (4.0).
+   * @default 0.14
    */
-  fillOpacity = input<number>(0.2);
+  fillOpacity = input<number>(0.14);
   /**
    * Stack areas on top of each other.
    * @default false
@@ -301,7 +301,7 @@ export class AreaChartComponent {
         color,
         lineD,
         areaD,
-        points: this.showDots() ? points : [],
+        points: this.showDots() ? points : points.slice(-1),
       };
     });
   });

@@ -2,7 +2,7 @@
 .lc-area-chart { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
 .lc-area-chart__svg { overflow: visible; }
 .lc-area-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
-.lc-area-chart__grid { stroke: var(--lc-hairline); stroke-width: 1; stroke-dasharray: 3 3; }
+.lc-area-chart__grid { stroke: var(--lc-divider); stroke-width: 1; }
 .lc-area-chart__axis-label { font-size: var(--lc-font-size-3xs); fill: var(--lc-ink-3); }
 .lc-area-chart__dot { transition: r 0.15s ease; &:hover { r: 5; } }
 .lc-area-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }

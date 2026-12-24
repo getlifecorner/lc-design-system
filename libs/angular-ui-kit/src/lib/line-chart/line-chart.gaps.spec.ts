@@ -25,6 +25,8 @@ describe('LineChartComponent gaps and dashed series (3.43, request 063)', () => 
   const render = (series: LineChartSeries[], inputs: Record<string, unknown> = {}) => {
     fixture.componentRef.setInput('series', series);
     fixture.componentRef.setInput('labels', MONTHS);
+    // Every value a dot (showDots) is the case these specs check; the default marks only the last point (4.0).
+    fixture.componentRef.setInput('showDots', true);
     for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
     fixture.detectChanges();
   };
@@ -47,7 +49,8 @@ describe('LineChartComponent gaps and dashed series (3.43, request 063)', () => 
       render([{ label: 'Actual', data: ACTUAL, color: '#208497' }], { showDots: false, smooth: false });
       // Segments Jan–Mar, May (lone), Jul–Oct.
       expect(moves(lines()[0].getAttribute('d'))).toBe(2);
-      expect(dots()).toHaveLength(1);
+      // The lone value and the last point (4.0: the last point is always marked).
+      expect(dots()).toHaveLength(2);
       const x = Number(dots()[0].getAttribute('cx'));
       const xs = Array.from(el().querySelectorAll('.lc-line-chart__x-label')).map((t) => Number(t.getAttribute('x')));
       expect(x).toBeCloseTo(xs[4], 6);

@@ -9,7 +9,6 @@
       }
     }
 
-    <line [attr.x1]="axisLine().vx1" [attr.y1]="axisLine().vy1" [attr.x2]="axisLine().vx2" [attr.y2]="axisLine().vy2" class="lc-area-chart__axis" />
     <line [attr.x1]="axisLine().hx1" [attr.y1]="axisLine().hy1" [attr.x2]="axisLine().hx2" [attr.y2]="axisLine().hy2" class="lc-area-chart__axis" />
 
     @for (lbl of xLabelItems(); track lbl.x) {
@@ -24,7 +23,7 @@
         <path [attr.d]="ser.lineD" [attr.stroke]="ser.color" [attr.stroke-width]="strokeWidth()" fill="none" stroke-linecap="round" stroke-linejoin="round" class="lc-area-chart__line" />
       }
       @for (pt of ser.points; track $index) {
-        <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3" [attr.fill]="ser.color" stroke="var(--lc-surface)" stroke-width="1.5" class="lc-area-chart__dot" />
+        <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" [attr.fill]="ser.color" stroke="var(--lc-surface)" stroke-width="2" class="lc-area-chart__dot" />
       }
     }
   </svg>

@@ -140,10 +140,11 @@ export class LineChartComponent {
   strokeWidth = input<number>(2);
 
   /**
-   * Show dots at data points.
-   * @default true
+   * Show a dot at every data point. Without it each series still marks its last
+   * point, with a ring (4.0).
+   * @default false
    */
-  showDots = input<boolean>(true);
+  showDots = input<boolean>(false);
 
   /**
    * Show grid lines.
@@ -340,11 +341,12 @@ export class LineChartComponent {
 
       // A lone value next to a gap has no segment to draw, so it is a dot.
       const hasGap = ser.data.includes(null);
+      // Without `showDots` the series marks its last point, and a lone value next to a gap.
+      const lone = hasGap ? segments.filter((s) => s.length === 1).flat() : [];
+      const end = segments.at(-1)?.at(-1);
       const points = this.showDots()
         ? segments.flat()
-        : hasGap
-          ? segments.filter((s) => s.length === 1).flat()
-          : [];
+        : [...lone, ...(end && !lone.includes(end) ? [end] : [])];
 
       return {
         label: ser.label,

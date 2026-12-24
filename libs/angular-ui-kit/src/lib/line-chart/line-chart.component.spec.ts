@@ -32,7 +32,16 @@ describe('LineChartComponent', () => {
     expect(paths.length).toBe(2);
   });
 
-  it('should render dots by default', () => {
+  it('should mark only the last point by default (4.0)', () => {
+    fixture.componentRef.setInput('series', [
+      { label: 'A', data: [1, 2, 3] },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.lc-line-chart__dot').length).toBe(1);
+  });
+
+  it('should render dots at every value with showDots', () => {
+    fixture.componentRef.setInput('showDots', true);
     fixture.componentRef.setInput('series', [
       { label: 'A', data: [1, 2, 3] },
     ]);
@@ -41,14 +50,14 @@ describe('LineChartComponent', () => {
     expect(dots.length).toBe(3);
   });
 
-  it('should hide dots when showDots is false', () => {
+  it('should hide the dots of all but the last point when showDots is false', () => {
     fixture.componentRef.setInput('series', [
       { label: 'A', data: [1, 2, 3] },
     ]);
     fixture.componentRef.setInput('showDots', false);
     fixture.detectChanges();
     const dots = fixture.nativeElement.querySelectorAll('.lc-line-chart__dot');
-    expect(dots.length).toBe(0);
+    expect(dots.length).toBe(1);
   });
 
   it('should render area when filled is true', () => {
@@ -139,6 +148,7 @@ describe('LineChartComponent', () => {
     });
 
     it('coerces NaN / undefined values instead of breaking the path', () => {
+      fixture.componentRef.setInput('showDots', true);
       fixture.componentRef.setInput('series', [{ label: 'A', data: [1, NaN, undefined as unknown as number, 4] }]);
       fixture.detectChanges();
       expect(paths().join(' ')).not.toMatch(/NaN|undefined/);
