@@ -184,8 +184,7 @@ export class CardComponent {
    * - flat: No shadow or border
    * - raised: plain surface and hairline border, no shadow and no accent
    * line — the sign-in card
-   * - dashed: the muted "coming soon" tile — `--lc-sunken` fill, 1 px
-   * dashed `--lc-hairline`, secondary ink, icons in
+   * - dashed: the muted "coming soon" tile — `--lc-sunken` fill, no border (4.0), secondary ink, icons in
    * `--lc-ink-3`. Never clickable: `clickable` is ignored;
    *   `href` and `route` are ignored too
    * @default 'elevated'

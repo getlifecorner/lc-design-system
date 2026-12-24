@@ -540,10 +540,11 @@ describe('CardComponent', () => {
         expect(raised).not.toMatch(/box-shadow/);
       });
 
-      it('draws the dashed tile on the muted-tile tokens in secondary ink', () => {
+      it('draws the muted tile on the sunken ground, without a border (4.0), in secondary ink', () => {
         const dashed = rule('.card-dashed');
         expect(dashed).toMatch(/background-color:\s*var\(--lc-sunken\)/);
-        expect(dashed).toMatch(/border:\s*1px dashed var\(--lc-hairline\)/);
+        expect(dashed).toMatch(/border:\s*0/);
+        expect(dashed).not.toMatch(/border:\s*1px dashed/);
         expect(dashed).toMatch(/color:\s*var\(--lc-ink-2\)/);
         expect(css).toMatch(/\.card-dashed lc-icon\s*{[^}]*--lc-ink-3/);
       });

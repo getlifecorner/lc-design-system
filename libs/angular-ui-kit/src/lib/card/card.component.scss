@@ -39,10 +39,11 @@
   }
 
   // The muted "coming soon" tile: never interactive, so no hover, focus or
-  // press state is defined for it (`clickable` is ignored).
+  // press state is defined for it (`clickable` is ignored). 4.0: a quiet ground
+  // without a border (dashed outlines are for drop places only).
   &-dashed {
     background-color: var(--lc-sunken);
-    border: 1px dashed var(--lc-hairline);
+    border: 0;
     color: var(--lc-ink-2);
   }
 
