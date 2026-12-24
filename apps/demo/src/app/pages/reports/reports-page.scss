@@ -1,0 +1,55 @@
+/* The switch and the days it stands for: two lines on a phone, one from the tablet on. */
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lc-gap-sm); }
+.switch, .days { flex: 1 1 100%; }
+
+@media (min-width: 768px) {
+  .period { flex-wrap: nowrap; }
+  .switch { flex: none; }
+  .days { flex: 0 0 16.5rem; }
+}
+
+/* Two figures beside each other on a phone. */
+@media (max-width: 767.98px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* On a tablet these cards stand in pairs, so no row has a hole. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .demo-grid > .half { grid-column: span 6; }
+}
+
+.centred { display: grid; flex: 1; place-content: center; justify-items: center; }
+
+/* A list with one line per thing, as high as the chart beside it. */
+.rows {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-auto-rows: minmax(44px, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    gap: var(--lc-space-3);
+  }
+
+  li + li { border-block-start: 1px solid var(--lc-divider); }
+  b { text-align: end; }
+}
+
+/* A cost centre: its colour in the chart, its name, its course (from the tablet on), its sum. */
+@media (min-width: 768px) {
+  .centres { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+}
+
+.swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+.nights { margin-block-end: var(--lc-gap); --lc-state-strip-height: 3rem; --lc-state-strip-segment-max-width: 100%; }
+.faults { flex: none; margin-block-start: auto; border-block-start: 1px solid var(--lc-divider); }
+
+.waiting { display: grid; place-items: center; min-height: 296px; }

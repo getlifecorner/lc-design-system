@@ -1,0 +1,117 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
+    <div slot="actions" class="period">
+      <lc-toggle-group class="switch" [options]="periods()" [(selected)]="period" [fullWidth]="true" [ariaLabel]="t().period" />
+      <lc-date-range-picker
+        class="days"
+        [value]="days()"
+        [minDate]="firstDay"
+        [maxDate]="lastDay"
+        [ariaLabel]="t().range"
+        [locale]="lang.locale()"
+        [placeholder]="kit().dateRange.placeholder"
+        [clearAriaLabel]="kit().dateRange.clear"
+        [previousMonthAriaLabel]="kit().dateRange.previousMonth"
+        [nextMonthAriaLabel]="kit().dateRange.nextMonth"
+        [selectStartLabel]="kit().dateRange.selectStart"
+        [selectEndLabel]="kit().dateRange.selectEnd"
+        (valueChange)="pick($event)"
+      />
+    </div>
+  </lc-page-header>
+
+  <div class="demo-grid figures">
+    @for (figure of figures(); track figure.id) {
+      <lc-card class="demo-span-3" variant="outlined">
+        <lc-stat-trend [fullWidth]="true" [label]="figure.label" [value]="figure.value" [change]="figure.change" [direction]="figure.direction" [tone]="figure.tone" [labels]="trendWords()" [sparklineData]="figure.data" [sparklineAriaLabel]="figure.name" />
+      </lc-card>
+    }
+  </div>
+
+  @defer (on idle) {
+    <div class="demo-grid">
+      <lc-card class="demo-span-8 half" variant="outlined" [title]="t().hours" [headingLevel]="2">
+        <b card-header-action class="demo-num">{{ hoursTotal() }}</b>
+        <lc-line-chart [series]="hourSeries()" [labels]="months()" [height]="260" [showLegend]="true" legendAlign="start" [ariaLabel]="t().hours" />
+      </lc-card>
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().load" [headingLevel]="2">
+        <lc-button card-header-action variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().loadTip" [lcTooltip]="t().loadTip"><lc-icon name="info-circle" size="sm" [decorative]="true" /></lc-button>
+        <lc-radar-chart class="centred" [series]="loadSeries()" [axes]="loadAxes()" [size]="270" [ariaLabel]="t().load" />
+      </lc-card>
+
+      <lc-card class="demo-span-7" variant="outlined" [title]="t().costs" [headingLevel]="2">
+        <b card-header-action class="demo-num">{{ costsTotal() }}</b>
+        <lc-stacked-bar-chart [categories]="costMonths()" [legends]="costLegends()" [height]="280" [showLegend]="false" [formatValue]="shortEuro()" [ariaLabel]="t().costs" />
+      </lc-card>
+      <lc-card class="demo-span-5 half" variant="outlined" [title]="t().centres" [headingLevel]="2">
+        <!-- The list is the legend of the columns beside it. -->
+        <ul class="rows centres" role="list">
+          @for (centre of centres(); track centre.id) {
+            <li>
+              <span class="swatch" [style.background]="color(centre.accent)" aria-hidden="true"></span>
+              <span>{{ centre.name }}</span>
+              <span class="demo-from-tablet"><lc-sparkline [data]="centre.data" [width]="96" [height]="28" curve="linear" [ariaLabel]="centre.trend" [formatValue]="euro" /></span>
+              <b class="demo-num">{{ centre.total }}</b>
+            </li>
+          }
+        </ul>
+      </lc-card>
+
+      <lc-card class="demo-span-5 half" variant="outlined" [title]="t().progress" [headingLevel]="2">
+        <ul class="rows" role="list">
+          @for (ring of rings(); track ring.slug) {
+            <li>
+              <lc-progress-ring [value]="ring.value" [accent]="ring.accent" size="xs" [showValue]="false" [ariaLabel]="ring.name" />
+              <span>{{ ring.name }}</span>
+              <b class="demo-num" aria-hidden="true">{{ lang.percent(ring.value) }}</b>
+            </li>
+          }
+        </ul>
+      </lc-card>
+      <lc-card class="demo-span-7" variant="outlined" [title]="t().perProject" [headingLevel]="2">
+        <lc-bar-chart
+          orientation="horizontal"
+          [data]="budgets()"
+          [formatValue]="euro"
+          [showLegend]="true"
+          legendAlign="start"
+          [valueLegend]="t().spent"
+          [targetLegend]="t().budget"
+          [chartLabel]="t().perProject"
+          [targetLabel]="kit().targetBar.target"
+          [noValueLabel]="kit().barChart.noValue"
+        />
+      </lc-card>
+
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().funnel" [headingLevel]="2">
+        <lc-funnel-chart [steps]="funnel()" [rateLabel]="kit().funnel.rate" [ariaLabel]="t().funnel" />
+      </lc-card>
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().byPriority" [headingLevel]="2">
+        <lc-donut-chart class="centred" size="lg" [segments]="priorities()" [showLegend]="true" [centerValue]="ticketCount" [centerLabel]="t().ticketsTotal" [ariaLabel]="t().byPriority" />
+      </lc-card>
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().byService" [headingLevel]="2">
+        <lc-area-chart [series]="serviceSeries()" [labels]="months()" [height]="250" [stacked]="true" [showLegend]="true" legendAlign="start" [ariaLabel]="t().byService" />
+      </lc-card>
+
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().area" [headingLevel]="2">
+        <lc-scatter-plot [series]="areaSeries" [height]="260" [showPointLabels]="true" [showLegend]="false" [interactive]="false" [xAxisLabel]="t().square" [yAxisLabel]="t().hoursAxis" [ariaLabel]="t().area" />
+      </lc-card>
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().onSite" [headingLevel]="2">
+        <lc-heatmap [data]="onSite" [rowLabels]="weeks()" [colLabels]="weekdays()" [showValues]="true" [scaleLabels]="[t().less, t().more]" [ariaLabel]="t().onSite" />
+      </lc-card>
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().watering" [subtitle]="t().wateringText" [headingLevel]="2">
+        <lc-state-strip class="nights" [segments]="strip()" [stateLabels]="kit().states" [startLabel]="nights()[0].label" [endLabel]="nights()[6].label" [ariaLabel]="t().watering" />
+        <ul class="rows faults" role="list">
+          @for (night of faults(); track night.label) {
+            <li><lc-status-dot [tone]="night.tone" /><span>{{ night.fault }}</span><span class="demo-muted">{{ night.label }}</span></li>
+          }
+        </ul>
+      </lc-card>
+    </div>
+  } @placeholder {
+    <div class="demo-grid" role="status" [attr.aria-label]="t().loading">
+      <lc-card class="demo-span-8" variant="outlined"><lc-skeleton variant="rect" height="296px" /></lc-card>
+      <lc-card class="demo-span-4" variant="outlined"><div class="waiting"><lc-spinner size="md" [loadingLabel]="t().loading" /></div></lc-card>
+    </div>
+  }
+</lc-app-page>

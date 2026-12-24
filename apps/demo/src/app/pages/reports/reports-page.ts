@@ -1,292 +1,163 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
 import { AreaChartComponent } from '@lifecorner/angular-ui-kit/area-chart';
-import { BarChartComponent } from '@lifecorner/angular-ui-kit/bar-chart';
-import { DateRangePickerComponent } from '@lifecorner/angular-ui-kit/date-range-picker';
+import { BarChartComponent, type BarChartItem } from '@lifecorner/angular-ui-kit/bar-chart';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+import { DateRangePickerComponent, type DateRange } from '@lifecorner/angular-ui-kit/date-range-picker';
+import { DonutChartComponent } from '@lifecorner/angular-ui-kit/donut-chart';
 import { FunnelChartComponent } from '@lifecorner/angular-ui-kit/funnel-chart';
-import { GaugeComponent } from '@lifecorner/angular-ui-kit/gauge';
 import { HeatmapComponent } from '@lifecorner/angular-ui-kit/heatmap';
+import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { LineChartComponent } from '@lifecorner/angular-ui-kit/line-chart';
 import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
-import { DonutChartComponent } from '@lifecorner/angular-ui-kit/donut-chart';
 import { ProgressRingComponent } from '@lifecorner/angular-ui-kit/progress-ring';
 import { RadarChartComponent } from '@lifecorner/angular-ui-kit/radar-chart';
 import { ScatterPlotComponent } from '@lifecorner/angular-ui-kit/scatter-plot';
 import { SkeletonComponent } from '@lifecorner/angular-ui-kit/skeleton';
 import { SparklineComponent } from '@lifecorner/angular-ui-kit/sparkline';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
-import { StackedBarChartComponent, type StackedBarCategory, type StackedBarLegend } from '@lifecorner/angular-ui-kit/stacked-bar-chart';
+import { StackedBarChartComponent } from '@lifecorner/angular-ui-kit/stacked-bar-chart';
 import { StatTrendComponent } from '@lifecorner/angular-ui-kit/stat-trend';
 import { StateStripComponent, type StateStripSegment } from '@lifecorner/angular-ui-kit/state-strip';
 import { StatusDotComponent } from '@lifecorner/angular-ui-kit/status-dot';
 import { ToggleGroupComponent, type ToggleOption } from '@lifecorner/angular-ui-kit/toggle-group';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
-import { CardComponent } from '@lifecorner/angular-ui-kit/card';
-import { budgetTotalMinor, costCentres, costsMinor, costsTotalMinor, invoices, projects, services, tasks, ticketPriority, tickets } from '../../data/sample';
+import { MONTHS, areaAndHours, costSeries, hours, load, nights, onSite, pipeline, serviceShare, trends } from '../../data/report';
+import { budgetTotalMinor, costsMinor, invoices, openTasks, openTickets, projects, referenceDate, services, ticketPriority, tickets, type TicketPriority } from '../../data/sample';
+import { PRIORITY_COLOR, areaColor } from '../../data/tones';
 import { LangService } from '../../i18n/lang.service';
 
-/** The figures behind the overview: how hours, costs, the pipeline and the work develop. */
+const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+const PERIODS: Readonly<Record<string, number>> = { three: 3, six: 6, year: MONTHS };
+
+/** How the company develops. The period on top counts for every chart over time. */
 @Component({
   selector: 'demo-reports-page',
   imports: [
-    AppPageComponent,
-    AreaChartComponent,
-    BarChartComponent,
-    CardComponent,
-    DateRangePickerComponent,
-    FunnelChartComponent,
-    GaugeComponent,
-    HeatmapComponent,
-    LineChartComponent,
-    PageHeaderComponent,
-    DonutChartComponent,
-    ProgressRingComponent,
-    RadarChartComponent,
-    ScatterPlotComponent,
-    SkeletonComponent,
-    SparklineComponent,
-    SpinnerComponent,
-    StackedBarChartComponent,
-    StatTrendComponent,
-    StateStripComponent,
-    StatusDotComponent,
-    ToggleGroupComponent,
-    TooltipDirective,
+    AppPageComponent, AreaChartComponent, BarChartComponent, ButtonComponent, CardComponent, DateRangePickerComponent, DonutChartComponent, FunnelChartComponent, HeatmapComponent, IconComponent,
+    LineChartComponent, PageHeaderComponent, ProgressRingComponent, RadarChartComponent, ScatterPlotComponent, SkeletonComponent, SparklineComponent, SpinnerComponent, StackedBarChartComponent,
+    StatTrendComponent, StateStripComponent, StatusDotComponent, ToggleGroupComponent, TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <lc-app-page contentMaxWidth="1120px">
-      <lc-page-header [noPaddingX]="true" [title]="t().reports.title" [subtitle]="t().reports.lead" />
-
-      <div class="demo-toolbar-row">
-        <lc-toggle-group [options]="periods()" [(selected)]="period" [ariaLabel]="t().overview.period" />
-        <lc-date-range-picker
-          [label]="t().overview.range"
-          [locale]="lang.locale()"
-          [placeholder]="kit().dateRange.placeholder"
-          [clearAriaLabel]="kit().dateRange.clear"
-          [previousMonthAriaLabel]="kit().dateRange.previousMonth"
-          [nextMonthAriaLabel]="kit().dateRange.nextMonth"
-          [selectStartLabel]="kit().dateRange.selectStart"
-          [selectEndLabel]="kit().dateRange.selectEnd"
-        />
-      </div>
-
-      <div class="demo-stats">
-        <lc-card variant="outlined"><lc-stat-trend [fullWidth]="true" [label]="t().overview.budget" [value]="compact(budgetTotalMinor)" [change]="budgetChange()" direction="up" tone="success" [labels]="trendLabels()" [sparklineData]="trends.budget" [sparklineAriaLabel]="trendName(trends.budget)" /></lc-card>
-        <lc-card variant="outlined"><lc-stat-trend [fullWidth]="true" [label]="t().overview.openInvoices" [value]="'' + openInvoices" change="+1" direction="up" tone="danger" [labels]="trendLabels()" [sparklineData]="trends.invoices" [sparklineAriaLabel]="trendName(trends.invoices)" /></lc-card>
-        <lc-card variant="outlined"><lc-stat-trend [fullWidth]="true" [label]="t().overview.tasksOpen" [value]="'' + openTasks" change="−2" direction="down" tone="success" [labels]="trendLabels()" [sparklineData]="trends.tasks" [sparklineAriaLabel]="trendName(trends.tasks)" /></lc-card>
-        <lc-card variant="outlined"><lc-stat-trend [fullWidth]="true" [label]="t().overview.tickets" [value]="'' + openTickets" change="0" direction="neutral" tone="neutral" [labels]="trendLabels()" [sparklineData]="trends.tickets" [sparklineAriaLabel]="trendName(trends.tickets)" /></lc-card>
-      </div>
-
-      @defer (on idle) {
-        <div class="demo-charts">
-          <lc-card [title]="t().reports.hours" variant="outlined" [headingLevel]="2">
-            <lc-line-chart [series]="hoursSeries()" [labels]="months()" [showLegend]="true" [ariaLabel]="t().reports.hours" />
-          </lc-card>
-          <lc-card [title]="t().reports.costs" variant="outlined" [headingLevel]="2">
-            <lc-stacked-bar-chart [categories]="costCategories()" [legends]="costLegends()" [emphasized]="2" [showLegend]="true" [ariaLabel]="t().reports.costs" />
-          </lc-card>
-          <lc-card [title]="t().reports.budget" variant="outlined" [headingLevel]="2">
-            <lc-bar-chart
-              [data]="budgetBars()"
-              orientation="horizontal"
-              labelLayout="wrap"
-              [formatValue]="wholeEuro()"
-              [showLegend]="true"
-              [valueLegend]="t().overview.costsToDate"
-              [targetLegend]="t().overview.budgetLegend"
-              [chartLabel]="t().reports.budget"
-              [targetLabel]="kit().targetBar.target"
-              [noValueLabel]="kit().barChart.noValue"
-            />
-          </lc-card>
-          <lc-card [title]="t().reports.services" variant="outlined" [headingLevel]="2">
-            <lc-area-chart [series]="serviceSeries()" [labels]="months()" [stacked]="true" [showLegend]="true" [ariaLabel]="t().reports.services" />
-          </lc-card>
-          <lc-card [title]="t().reports.pipeline" variant="outlined" [headingLevel]="2">
-            <lc-funnel-chart [steps]="funnel()" [showValues]="true" [ariaLabel]="t().reports.pipeline" />
-          </lc-card>
-          <lc-card [title]="t().reports.heat" variant="outlined" [headingLevel]="2">
-            <lc-heatmap [data]="heat" [rowLabels]="weeks()" [colLabels]="weekdays()" [ariaLabel]="t().reports.heat" />
-          </lc-card>
-          <lc-card [title]="t().reports.hoursVsArea" variant="outlined" [headingLevel]="2">
-            <lc-scatter-plot [series]="scatter()" [width]="280" [height]="220" [interactive]="false" xAxisLabel="m²" [yAxisLabel]="lang.lang() === 'de' ? 'Stunden' : 'Hours'" [ariaLabel]="t().reports.hoursVsArea" />
-          </lc-card>
-          <lc-card [title]="t().reports.radar" variant="outlined" [headingLevel]="2">
-            <lc-radar-chart [series]="radarSeries()" [axes]="radarAxes()" [size]="220" [ariaLabel]="t().reports.radar" />
-          </lc-card>
-          <lc-card [title]="t().reports.tickets" variant="outlined" [headingLevel]="2">
-            <lc-donut-chart [segments]="ticketSegments()" [showLegend]="true" [ariaLabel]="t().reports.tickets" />
-          </lc-card>
-          <lc-card [title]="t().reports.budgetUse" variant="outlined" [headingLevel]="2">
-            <div class="demo-row">
-              <lc-progress-ring [value]="72" [showValue]="true" size="lg" [ariaLabel]="t().reports.progress" />
-              <lc-gauge [value]="budgetShare" [max]="100" suffix="%" [label]="t().detail.budgetUse" [ariaLabel]="lang.gaugeName(t().detail.budgetUse, budgetShare)" />
-              <lc-sparkline [data]="trends.budget" tone="primary" [width]="120" [height]="40" [ariaLabel]="t().overview.budget" />
-            </div>
-            <p class="demo-muted">{{ t().reports.progressText }}</p>
-          </lc-card>
-          <lc-card [title]="t().reports.watering" variant="outlined" [headingLevel]="2">
-            <lc-state-strip [segments]="nights()" [stateLabels]="kit().states" [ariaLabel]="t().reports.watering" />
-            <div class="demo-row">
-              <lc-status-dot tone="primary" [label]="lang.lang() === 'de' ? 'Läuft' : 'Running'" />
-              <span [lcTooltip]="t().overview.infoTip" tabindex="0" class="demo-muted">{{ lang.text(projects[0].name) }}</span>
-            </div>
-          </lc-card>
-        </div>
-      } @placeholder {
-        <div class="demo-charts" [attr.aria-label]="t().overview.loading" role="status">
-          <lc-spinner size="sm" [loadingLabel]="t().overview.loading" />
-          @for (i of [1, 2, 3, 4]; track i) {
-            <lc-skeleton variant="rect" height="220px" />
-          }
-        </div>
-      }
-    </lc-app-page>
-  `,
+  templateUrl: './reports-page.html',
+  styleUrl: './reports-page.scss',
 })
 export class ReportsPage {
   protected readonly lang = inject(LangService);
-  protected readonly t = this.lang.t;
+  protected readonly t = computed(() => this.lang.t().reports);
   protected readonly kit = this.lang.kit;
-  protected readonly projects = projects;
-  protected readonly budgetTotalMinor = budgetTotalMinor;
-  protected readonly budgetShare = Math.round((100 * costsTotalMinor) / budgetTotalMinor);
-  protected readonly openInvoices = invoices.filter((i) => i.status === 'open' || i.status === 'overdue').length;
-  protected readonly openTasks = tasks.filter((x) => x.status !== 'done').length;
-  protected readonly openTickets = tickets.filter((x) => x.status !== 'solved').length;
-  protected readonly period = signal('month');
+  protected readonly color = areaColor;
+  protected readonly euro = (value: number): string => this.lang.money(value * 100, false);
 
-  /** The tiles' figures of the last six months (the budget in thousands of euros). */
-  protected readonly trends = {
-    budget: [248, 262, 271, 280, 296, 308.6],
-    invoices: [2, 3, 3, 4, 3, 4],
-    tasks: [12, 11, 11, 10, 9, 8],
-    tickets: [5, 6, 5, 6, 5, 5],
-  };
-
-  /** "+4.2 %" in English, "+4,2 %" in German. */
-  protected readonly budgetChange = computed(() => `${new Intl.NumberFormat(this.lang.locale(), { signDisplay: 'always' }).format(4.2)} %`);
-
-  /** Site visits per weekday (Mon–Fri) over four weeks. */
-  protected readonly heat = [
-    [3, 4, 2, 5, 1],
-    [2, 5, 3, 4, 2],
-    [4, 3, 4, 6, 1],
-    [1, 4, 2, 3, 2],
-  ];
-
-  protected readonly periods = computed<ToggleOption[]>(() => [
-    { value: 'week', label: this.t().overview.week },
-    { value: 'month', label: this.t().overview.month },
-    { value: 'year', label: this.t().overview.year },
+  // ── The period ──
+  protected readonly period = signal('six');
+  protected readonly periods = computed((): ToggleOption[] => [
+    { value: 'three', label: this.t().three },
+    { value: 'six', label: this.t().six },
+    { value: 'year', label: this.t().year },
   ]);
-
-  protected readonly trendLabels = computed(() =>
-    this.lang.lang() === 'de'
-      ? { up: 'gestiegen', down: 'gesunken', unchanged: 'unverändert', positive: 'günstig', negative: 'ungünstig', neutral: 'neutral' }
-      : {},
-  );
-
+  /** The switch sets the days; days of the visitor's own switch it off. */
+  protected readonly days = linkedSignal((): DateRange => ({ start: new Date(2026, MONTHS - PERIODS[this.period()], 1), end: referenceDate }));
+  protected readonly firstDay = new Date(2026, 0, 1);
+  protected readonly lastDay = referenceDate;
+  protected pick(range: DateRange): void {
+    this.days.set(range);
+  }
+  /** First and last month that the days touch. */
+  private readonly span = computed(() => {
+    const { start, end } = this.days();
+    return { from: start?.getMonth() ?? 0, to: end?.getMonth() ?? MONTHS - 1 };
+  });
+  private cut<T>(values: readonly T[]): T[] {
+    return values.slice(this.span().from, this.span().to + 1);
+  }
   protected readonly months = computed(() => {
-    const f = new Intl.DateTimeFormat(this.lang.locale(), { month: 'short' });
-    return [5, 6, 7, 8, 9, 10].map((m) => f.format(new Date(2026, m, 1)));
+    const format = new Intl.DateTimeFormat(this.lang.locale(), { month: 'short' });
+    return this.cut(Array.from({ length: MONTHS }, (_, month) => format.format(new Date(2026, month, 1))));
   });
 
-  protected readonly weekdays = computed(() => {
-    const f = new Intl.DateTimeFormat(this.lang.locale(), { weekday: 'short' });
-    return [2, 3, 4, 5, 6].map((d) => f.format(new Date(2026, 10, d)));
+  // ── Four figures ──
+  protected readonly figures = computed(() => {
+    const t = this.t();
+    const openInvoices = invoices.filter(({ status }) => status === 'open' || status === 'overdue').length;
+    const percent = new Intl.NumberFormat(this.lang.locale(), { style: 'percent', maximumFractionDigits: 1 });
+    return [
+      { id: 'budget', label: t.budgetAll, value: this.lang.money(budgetTotalMinor, false), change: percent.format(308.6 / 296 - 1), direction: 'up' as const, tone: 'success' as const, data: trends.budget },
+      { id: 'invoices', label: t.invoices, value: String(openInvoices), change: '1', direction: 'up' as const, tone: 'danger' as const, data: trends.invoices },
+      { id: 'tasks', label: t.tasks, value: String(openTasks.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tasks },
+      { id: 'tickets', label: t.tickets, value: String(openTickets.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tickets },
+    ].map((figure) => ({ ...figure, data: [...figure.data], name: this.trendName(figure.data) }));
   });
-
-  protected readonly weeks = computed(() => (this.lang.lang() === 'de' ? ['KW 44', 'KW 45', 'KW 46', 'KW 47'] : ['Week 44', 'Week 45', 'Week 46', 'Week 47']));
-
-  /** Green roofs first: the longest German name („Dachbegrünung“) sits on the top axis, where it has the card's width. */
-  protected readonly radarAxes = computed(() =>
-    [...services].sort((a, b) => Number(b.id === 'green-roofs') - Number(a.id === 'green-roofs')).map((s) => this.lang.text(s.name)),
+  protected readonly trendWords = computed(() =>
+    this.lang.lang() === 'de' ? { up: 'gestiegen', down: 'gesunken', unchanged: 'unverändert', success: 'günstig', danger: 'ungünstig', neutral: 'neutral' } : {},
   );
+  private trendName(data: readonly number[]): string {
+    const format = (value: number) => value.toLocaleString(this.lang.locale());
+    return this.kit().trend.name.replace('{n}', String(data.length)).replace('{min}', format(Math.min(...data))).replace('{max}', format(Math.max(...data))).replace('{last}', format(data[data.length - 1]));
+  }
 
-  protected readonly hoursSeries = computed(() => [
-    { label: this.lang.lang() === 'de' ? 'Stunden 2026' : 'Hours 2026', data: [410, 455, 498, 520, 486, 462] },
-    { label: this.lang.lang() === 'de' ? 'Plan' : 'Plan', data: [420, 440, 480, 500, 480, 460], dashed: true },
+  // ── Hours ──
+  protected readonly hourSeries = computed(() => [
+    { label: this.t().worked, data: this.cut(hours.worked) },
+    { label: this.t().planned, data: this.cut(hours.planned), dashed: true },
   ]);
+  protected readonly hoursTotal = computed(() => this.t().hoursTotal.replace('{n}', sum(this.cut(hours.worked)).toLocaleString(this.lang.locale())));
+  /** Green roofs first: the longest German name sits on the top axis, where it has the width of the card. */
+  private readonly loadOrder = services.map((service, i) => ({ service, value: load[i] })).sort((a, b) => Number(b.service.id === 'green-roofs') - Number(a.service.id === 'green-roofs'));
+  protected readonly loadAxes = computed(() => this.loadOrder.map(({ service }) => this.lang.text(service.name)));
+  protected readonly loadSeries = computed(() => [{ label: this.t().loadName, data: this.loadOrder.map(({ value }) => value) }]);
+  protected readonly serviceSeries = computed(() => {
+    const worked = this.cut(hours.worked);
+    const named = serviceShare.map(({ id, share, accent }) => ({
+      label: this.lang.text(services.find((service) => service.id === id)!.name), data: worked.map((value) => Math.round(value * share)), color: areaColor(accent),
+    }));
+    return [...named, { label: this.t().others, data: worked.map((value, i) => value - sum(named.map(({ data }) => data[i]))), color: areaColor(0) }];
+  });
 
-  protected readonly serviceSeries = computed(() =>
-    services.slice(0, 3).map((s, i) => ({ label: this.lang.text(s.name), data: [120, 130, 150, 160, 140, 130].map((v) => v - i * 30) })),
-  );
-
-  protected readonly budgetBars = computed(() =>
-    projects.map((p) => ({ label: this.lang.text(p.name), value: costsMinor(p) / 100, target: p.budgetMinor / 100, noValue: p.status === 'proposal' })),
-  );
-
-  /** Whole euros for the charts. */
-  protected readonly wholeEuro = computed(() => {
-    const format = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  // ── Costs ──
+  protected readonly costMonths = computed(() => {
+    const names = this.months();
+    return names.map((label, i) => ({ label, values: costSeries.map(({ months }) => this.cut(months)[i]) }));
+  });
+  protected readonly costLegends = computed(() => costSeries.map(({ name, accent }) => ({ label: this.lang.text(name), color: areaColor(accent) })));
+  protected readonly costsTotal = computed(() => this.euro(sum(costSeries.map(({ months }) => sum(this.cut(months))))));
+  protected readonly shortEuro = computed(() => {
+    const format = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 });
     return (value: number) => format.format(value);
   });
-
-  /** The cost centres per month; the legend shows each centre's share of the year. */
-  private readonly costRows = [
-    { month: 8, values: [8, 5, 18, 4] },
-    { month: 9, values: [9, 6, 17, 4] },
-    { month: 10, values: [10, 7, 16, 4] },
-  ];
-
-  protected readonly costCategories = computed<StackedBarCategory[]>(() => {
-    const f = new Intl.DateTimeFormat(this.lang.locale(), { month: 'short' });
-    return this.costRows.map((r) => ({ label: f.format(new Date(2026, r.month, 1)), values: r.values }));
-  });
-
-  protected readonly costLegends = computed<StackedBarLegend[]>(() => {
-    const sums = costCentres.map((_, c) => this.costRows.reduce((sum, r) => sum + r.values[c], 0));
-    const total = sums.reduce((a, b) => a + b, 0);
-    return costCentres.map((c, i) => ({ label: this.lang.text(c), value: `${Math.round((100 * sums[i]) / total)} %` }));
-  });
-
-  protected readonly ticketSegments = computed(() =>
-    (Object.keys(ticketPriority) as (keyof typeof ticketPriority)[]).map((priority) => ({
-      label: this.lang.text(ticketPriority[priority]),
-      value: tickets.filter((x) => x.priority === priority).length,
-    })),
+  protected readonly centres = computed(() =>
+    costSeries.map(({ id, name, accent, months }) => {
+      const data = this.cut(months);
+      return { id, name: this.lang.text(name), accent, data, total: this.euro(sum(data)), trend: this.t().centreTrend.replace('{name}', this.lang.text(name)) };
+    }),
   );
 
-  protected readonly funnel = computed(() => {
-    const de = this.lang.lang() === 'de';
-    return [
-      { label: de ? 'Kunden' : 'Customers', value: 6 },
-      { label: de ? 'Angebote' : 'Proposals', value: 5 },
-      { label: de ? 'Aufträge' : 'Contracts', value: 4 },
-      { label: de ? 'Abgeschlossen' : 'Completed', value: 1 },
-    ];
+  // ── Projects ──
+  protected readonly rings = computed(() => projects.map((project) => ({ slug: project.slug, name: this.lang.text(project.name), value: project.progress, accent: project.accent })));
+  protected readonly budgets = computed((): BarChartItem[] =>
+    projects.map((project) => ({ label: project.short, value: costsMinor(project) / 100, target: project.budgetMinor / 100, noValue: project.status === 'proposal', color: areaColor(project.accent) })),
+  );
+  protected readonly areaSeries = areaAndHours.map(({ area, hours: y }, i) => ({ label: projects[i].short, color: areaColor(projects[i].accent), data: [{ x: area, y, label: projects[i].short }] }));
+
+  // ── Offers, tickets, work on site ──
+  protected readonly funnel = computed(() => [this.t().step1, this.t().step2, this.t().step3, this.t().step4].map((label, i) => ({ label, value: pipeline[i] })));
+  protected readonly ticketCount = String(tickets.length);
+  protected readonly priorities = computed(() =>
+    (Object.keys(ticketPriority) as TicketPriority[]).map((priority) => ({
+      label: this.lang.text(ticketPriority[priority]), value: tickets.filter((ticket) => ticket.priority === priority).length, color: PRIORITY_COLOR[priority],
+    })),
+  );
+  protected readonly onSite = onSite.map((week) => [...week]);
+  protected readonly weeks = computed(() => [44, 45, 46, 47].map((n) => this.t().week.replace('{n}', String(n))));
+  protected readonly weekdays = computed(() => {
+    const format = new Intl.DateTimeFormat(this.lang.locale(), { weekday: 'short' });
+    return [2, 3, 4, 5, 6].map((day) => format.format(new Date(2026, 10, day)));
   });
-
-  protected readonly radarSeries = computed(() => [{ label: this.lang.lang() === 'de' ? 'Stunden' : 'Hours', data: [85, 60, 70, 55, 30, 75] }]);
-
-  protected readonly scatter = computed(() => [
-    {
-      label: this.t().nav.projects,
-      data: projects.map((p, i) => ({ x: [420, 260, 180, 640, 90][i], y: [380, 120, 210, 450, 20][i], label: this.lang.text(p.name) })),
-    },
-  ]);
-
-  protected readonly nights = computed<StateStripSegment[]>(() => {
-    const f = new Intl.DateTimeFormat(this.lang.locale(), { weekday: 'short', day: 'numeric' });
-    const tones: StateStripSegment['tone'][] = ['success', 'success', 'warning', 'success', 'success', 'danger', 'success'];
-    return tones.map((tone, i) => ({ tone, label: f.format(new Date(2026, 10, 10 + i)) }));
+  protected readonly nights = computed(() => {
+    const format = new Intl.DateTimeFormat(this.lang.locale(), { weekday: 'short', day: 'numeric' });
+    return nights.map(({ tone, fault }, i) => ({ tone, label: format.format(new Date(2026, 10, 10 + i)), fault: fault && this.lang.text(fault) }));
   });
-
-  /** A short amount for the tiles ("€309K"). */
-  protected compact(minor: number): string {
-    return new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 }).format(minor / 100);
-  }
-
-  /** The accessible name of a tile's sparkline ("Last 6 months: min 2, max 4, last 4"). */
-  protected trendName(data: number[]): string {
-    const format = (value: number) => value.toLocaleString(this.lang.locale());
-    return this.kit()
-      .trend.name.replace('{n}', String(data.length))
-      .replace('{min}', format(Math.min(...data)))
-      .replace('{max}', format(Math.max(...data)))
-      .replace('{last}', format(data[data.length - 1]));
-  }
+  protected readonly strip = computed((): StateStripSegment[] => this.nights().map(({ tone, label }) => ({ tone, label })));
+  protected readonly faults = computed(() => this.nights().filter(({ fault }) => fault));
 }

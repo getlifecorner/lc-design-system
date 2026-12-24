@@ -53,4 +53,7 @@ export const TICKET_TONE: Readonly<Record<TicketStatus, Tone>> = {
 /** A project's (or an area's) colour, for the kit inputs that take a CSS colour. */
 export const areaColor = (accent: number): string => `var(--lc-area-${accent})`;
 
+/** The same meaning as the colour of a segment. */
+export const PRIORITY_COLOR: Readonly<Record<TicketPriority, string>> = { high: 'var(--lc-signal-danger)', medium: 'var(--lc-signal-warning)', low: 'var(--lc-signal-neutral)' };
+
 export const PRIORITY_TONE: Readonly<Record<TicketPriority, Tone>> = { high: 'danger', medium: 'warning', low: 'neutral' };
