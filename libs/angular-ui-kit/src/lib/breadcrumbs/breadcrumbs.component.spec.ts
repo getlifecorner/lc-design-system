@@ -171,9 +171,9 @@ describe('BreadcrumbsComponent', () => {
       expect(separators.length).toBe(3);
     });
 
-    it('should default to / separator', () => {
+    it('should default to a chevron separator (4.0)', () => {
       const separators = fixture.debugElement.queryAll(By.css('.lc-breadcrumbs__separator'));
-      expect(separators[0]?.nativeElement.textContent.trim()).toBe('/');
+      expect(separators[0]?.nativeElement.textContent.trim()).toBe('›');
     });
 
     it('should use custom separator when provided', () => {

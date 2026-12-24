@@ -168,6 +168,11 @@ input for a header-specific override.
       description: 'Visual treatment of the leading icon tile.',
       table: { defaultValue: { summary: 'brand' } },
     },
+    titleLoading: {
+      control: 'boolean',
+      description: 'Since 4.0: a placeholder in the title row while the title is not known yet (no heading, `aria-busy`).',
+      table: { defaultValue: { summary: 'false' } },
+    },
     iconSize: {
       control: 'inline-radio',
       options: ['sm', 'md'],
@@ -217,7 +222,7 @@ export const Default: Story = {
         [showDivider]="showDivider"
         [badge]="badge"
       >
-        <lc-button slot="actions" variant="secondary">Export</lc-button>
+        <lc-button slot="actions" variant="outline">Export</lc-button>
         <lc-button slot="actions" variant="primary">New report</lc-button>
       </lc-page-header>
     `,
@@ -254,6 +259,40 @@ export const WithIcon: Story = {
         [showDivider]="showDivider"
       >
         <lc-chip slot="title-suffix" size="sm" tone="success">Ready</lc-chip>
+        <lc-button slot="actions" variant="primary">Open</lc-button>
+      </lc-page-header>
+    `,
+  }),
+};
+
+/** Since 4.0: the title is not known yet; the header keeps its place until it is. */
+export const TitleLoading: Story = {
+  name: 'Title loading (placeholder in the title row)',
+  args: {
+    titleLoading: true,
+    icon: 'git-branch',
+    iconVariant: 'subtle',
+    showDivider: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `titleLoading` while the title is not known. A placeholder bar stands in the title row in the height of the title, so the icon, the `title-aside` and the actions keep their places; no empty heading is rendered and the header is `aria-busy` until the `title` comes.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-page-header
+        [title]="title"
+        [titleLoading]="titleLoading"
+        [icon]="icon"
+        [iconVariant]="iconVariant"
+        [showDivider]="showDivider"
+      >
+        <lc-chip slot="title-aside" size="sm" tone="neutral">Draft</lc-chip>
         <lc-button slot="actions" variant="primary">Open</lc-button>
       </lc-page-header>
     `,

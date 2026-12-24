@@ -1,8 +1,10 @@
 .lc-pagination {
   display: flex;
   align-items: center;
-  justify-content: center;
+  // 4.0: the pages sit at the right; the count (`showInfo`) takes the left.
+  justify-content: flex-end;
   gap: var(--lc-gap-sm);
+  margin-inline-start: auto;
 
   // Size variants
   &--sm {
@@ -64,12 +66,14 @@
 }
 
 .lc-pagination__button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--lc-space-1);
-  border: 1px solid var(--lc-hairline);
-  background-color: var(--lc-field);
+  // 4.0: ghost buttons: the numbers and the arrows are quiet, the current page is filled.
+  border: 1px solid transparent;
+  background-color: transparent;
   color: var(--lc-ink-2);
   border-radius: var(--lc-radius-control);
   font-weight: 500;
@@ -83,7 +87,6 @@
 
   &:hover:not(:disabled) {
     background-color: var(--lc-hover);
-    border-color: var(--lc-field-line);
     color: var(--lc-ink);
   }
 
@@ -118,12 +121,30 @@
 }
 
 .lc-pagination__button-text {
-  // Hidden on mobile for prev/next buttons
-  @media (max-width: 640px) {
-    &:not(.lc-pagination__button--active &) {
-      display: none;
-    }
-  }
+  // 4.0: the arrows are icon buttons; the label stays for screen readers only.
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// 4.0: the bar is one line: the count at the left, the pages at the right.
+.lc-pagination__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-gap-sm);
+}
+
+// Below 640 px the page numbers give way to the current page written out.
+.lc-pagination__compact {
+  display: none;
+  color: var(--lc-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .lc-pagination__icon {
@@ -147,10 +168,11 @@
 }
 
 .lc-pagination__info {
-  text-align: center;
+  order: -1;
+  margin-inline-end: auto;
   font-size: var(--lc-font-size-sm);
   color: var(--lc-ink-2);
-  margin-top: var(--lc-space-3);
+  font-variant-numeric: tabular-nums;
 }
 
 // DS2.0: dark styling comes from the semantic surface/text tokens above, which
@@ -163,26 +185,13 @@
     gap: var(--lc-space-1);
   }
 
+  // 4.0: on a phone the page numbers give way to "‹ Page 3 of 12 ›".
   .lc-pagination__pages {
-    gap: var(--lc-space-0-5);
+    display: none;
   }
 
-  // Hide some page numbers on mobile to save space
-  .lc-pagination__button--page {
-    &:not(.lc-pagination__button--active) {
-      display: none;
-
-      // Show first and last page
-      &:first-child,
-      &:last-child {
-        display: inline-flex;
-      }
-
-      // Show pages adjacent to active page
-      &:nth-child(n-1):nth-child(-n+1) {
-        display: inline-flex;
-      }
-    }
+  .lc-pagination__compact {
+    display: inline;
   }
 }
 

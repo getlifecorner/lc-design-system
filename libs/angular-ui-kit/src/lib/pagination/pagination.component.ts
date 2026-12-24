@@ -115,6 +115,13 @@ export class PaginationComponent {
    */
   readonly infoText = input('Showing {first} to {last} of {total} items');
 
+  /**
+   * Since 4.0: the current page written out where the page numbers do not fit (below
+   * 640 px): `{page}` is the current page, `{total}` the number of pages.
+   * @default 'Page {page} of {total}'
+   */
+  readonly pageOfText = input('Page {page} of {total}');
+
   readonly pageChange = output<number>();
 
   /** Name of the previous button: its label, then the visible text unless contained. */
@@ -226,6 +233,12 @@ export class PaginationComponent {
   }
 
   /** Resolved info line (`infoText` with placeholders filled in) */
+  readonly pageOfLine = computed(() =>
+    this.pageOfText()
+      .replace('{page}', String(this.currentPage()))
+      .replace('{total}', String(this.totalPages())),
+  );
+
   readonly infoLine = computed(() =>
     this.infoText()
       .replace('{first}', String(this.firstItemIndex()))

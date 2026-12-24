@@ -14,6 +14,9 @@
     }
     <div class="lc-page-header__titles">
       <div class="lc-page-header__title-row">
+        @if (!title() && titleLoading()) {
+          <span class="lc-page-header__title-placeholder" [class]="titleClasses()" aria-hidden="true"></span>
+        }
         @if (title()) {
           <!-- One projection slot for the suffix: a slot inside a non-rendered
                @switch branch would swallow it for levels 2 and 3. -->
@@ -62,8 +65,9 @@
                and live regions here are not part of the heading's name. After
                the overline in the DOM, so the overline stays the heading's next
                sibling; on screen it follows the heading (same flex order). -->
-          <div class="lc-page-header__title-aside"><ng-content select="[slot='title-aside']" /></div>
         }
+        <!-- Since 4.0 the aside stays in the row while the title loads (it is empty then, and hidden). -->
+        <div class="lc-page-header__title-aside"><ng-content select="[slot='title-aside']" /></div>
 
         <div class="lc-page-header__actions">
           <ng-content select="[slot='actions']" />

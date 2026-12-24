@@ -111,8 +111,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    // 4.0: an icon tile (40 px, corner 12 px), like the kit's other tiles.
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: var(--lc-radius-control);
 
     &--size-sm {
@@ -126,10 +127,10 @@
       color: var(--lc-on-fill);
     }
 
+    // 4.0: a quiet tile, the tone as its ink; no outline.
     &--subtle {
       background-color: var(--lc-selected);
       color: var(--lc-mark);
-      border: 1px solid var(--lc-field-line);
     }
   }
 
@@ -210,6 +211,18 @@
 
   &__title-suffix:empty {
     display: none;
+  }
+
+  // The title while it loads (4.0, `titleLoading`): a bar in the height of the title,
+  // so nothing moves when the heading comes. Not announced; the header is `aria-busy`.
+  &__title-placeholder {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: min(16rem, 60%);
+    max-inline-size: 100%;
+    block-size: 1.2em;
+    border-radius: var(--lc-radius-badge);
+    background-color: var(--lc-track);
   }
 
   // `title-aside`(3.44): the same chip row, beside the

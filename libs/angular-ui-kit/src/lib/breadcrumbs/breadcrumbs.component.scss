@@ -43,7 +43,8 @@
 }
 
 .lc-breadcrumbs__link {
-  color: var(--lc-mark);
+  // 4.0: parents are quiet text (ink-2), hover is the hover fill and the ink.
+  color: var(--lc-ink-2);
   text-decoration: none;
   transition:
     color var(--lc-duration) var(--lc-ease),
@@ -53,8 +54,8 @@
   margin: calc(var(--lc-space-1) * -1) calc(var(--lc-space-2) * -1);
 
   &:hover {
-    color: var(--lc-mark-hover);
-    background-color: var(--lc-selected);
+    color: var(--lc-ink);
+    background-color: var(--lc-hover);
     text-decoration: underline;
   }
 
@@ -64,7 +65,7 @@
   }
 
   &:active {
-    color: var(--lc-mark-hover);
+    color: var(--lc-ink);
   }
 
   // Items without url render as <button>: reset the UA button styles so they
@@ -80,13 +81,16 @@
 
 .lc-breadcrumbs__current {
   color: var(--lc-ink);
-  font-weight: var(--lc-font-weight-medium);
+  font-weight: var(--lc-font-weight-semibold);
   padding: var(--lc-space-1) var(--lc-space-2);
   margin: calc(var(--lc-space-1) * -1) calc(var(--lc-space-2) * -1);
 }
 
 .lc-breadcrumbs__separator {
+  // 4.0: a small chevron (the default separator) in ink-3, between quiet crumbs.
   color: var(--lc-ink-3);
+  font-size: 1.15em;
+  line-height: 1;
   user-select: none;
   pointer-events: none;
 }
@@ -100,6 +104,28 @@
 }
 
 // Responsive adjustments
+// 4.0: a phone shows the way back only: the parent crumb with a chevron to its
+// left; the rest of the trail is not drawn (the nav landmark stays).
+@media (max-width: 640px) {
+  .lc-breadcrumbs__item {
+    display: none;
+
+    &:nth-last-child(2) {
+      display: flex;
+    }
+  }
+
+  .lc-breadcrumbs__item:nth-last-child(2) > .lc-breadcrumbs__separator {
+    display: none;
+  }
+
+  .lc-breadcrumbs__item:nth-last-child(2) > .lc-breadcrumbs__link::before {
+    content: '\2039';
+    margin-inline-end: var(--lc-space-1);
+    color: var(--lc-ink-3);
+  }
+}
+
 @media (max-width: 768px) {
   .lc-breadcrumbs {
     &--md {

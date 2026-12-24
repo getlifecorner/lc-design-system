@@ -105,6 +105,7 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
   encapsulation: ViewEncapsulation.None,
   host: {
     '[class]': 'hostClasses()',
+    '[attr.aria-busy]': 'titleLoading() && !title() ? "true" : null',
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
     // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
@@ -117,6 +118,14 @@ export class PageHeaderComponent {
    * @default undefined
    */
   title = input<string | undefined>(undefined);
+  /**
+   * While the title is not known yet (since 4.0): a placeholder stands in the title row
+   * in the height of the title, so the icon, the title aside and the actions stand where
+   * they will later and nothing moves when the title comes. No heading is rendered
+   * meanwhile, and the header is `aria-busy` until then.
+   * @default false
+   */
+  titleLoading = input<boolean>(false);
 
   /**
    * Optional leading icon (Tabler icon name) rendered as a brand tile to the

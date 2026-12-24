@@ -33,6 +33,10 @@ const meta: Meta<PaginationComponent> = {
       description: 'Info line template; `{first}`, `{last}`, `{total}` are replaced',
       table: { defaultValue: { summary: 'Showing {first} to {last} of {total} items' } },
     },
+    pageOfText: {
+      description: 'Since 4.0: the current page written out below 640 px (replaces the page numbers); `{page}`, `{total}` are replaced',
+      table: { defaultValue: { summary: 'Page {page} of {total}' } },
+    },
   },
 
   parameters: {
@@ -102,6 +106,7 @@ export const Localized: Story = {
     nextAriaLabel: 'Nächste Seite',
     pageAriaLabel: 'Seite {page}',
     infoText: 'Einträge {first}–{last} von {total}',
+    pageOfText: 'Seite {page} von {total}',
   },
 };
 

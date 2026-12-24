@@ -48,10 +48,10 @@ export class BreadcrumbsComponent {
    */
   readonly items = input<BreadcrumbItem[]>([]);
   /**
-   * Text drawn between two crumbs (decorative).
-   * @default '/'
+   * Text drawn between two crumbs (decorative). Since 4.0 a small chevron.
+   * @default '›'
    */
-  readonly separator = input('/');
+  readonly separator = input('›');
   /**
    * Past this count the middle crumbs collapse into an ellipsis; the first and
    * the last crumb stay. `0` shows all.

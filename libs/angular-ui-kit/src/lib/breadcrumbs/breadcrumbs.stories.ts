@@ -16,7 +16,7 @@ const meta: Meta<BreadcrumbsComponent> = {
       options: ['sm', 'md', 'lg'],
       description: 'Controls font size and spacing',
     },
-    separator: { description: 'Character(s) used between items (default: "/")' },
+    separator: { description: 'Character(s) used between items. Since 4.0 a small chevron (`›`) by default.', table: { defaultValue: { summary: '›' } } },
   },
 
   parameters: {
@@ -49,7 +49,7 @@ export const Default: Story = {
       { label: 'Running' },
     ],
     size: 'md',
-    separator: '/',
+    separator: '›',
   },
 };
 
@@ -61,7 +61,7 @@ export const TwoLevels: Story = {
       { label: 'Settings' },
     ],
     size: 'md',
-    separator: '/',
+    separator: '›',
   },
 };
 
@@ -77,7 +77,7 @@ export const DeepHierarchy: Story = {
       { label: 'Members' },
     ],
     size: 'md',
-    separator: '/',
+    separator: '›',
   },
 };
 
