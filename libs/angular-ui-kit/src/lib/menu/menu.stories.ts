@@ -296,7 +296,7 @@ export const SectionsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (12 px semibold capitals in the secondary ink, 30 px tall at md), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep 44 px; a label wider than the panel wraps.',
+          'Since 3.43: `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (13 px semibold in the secondary ink), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep 44 px; a label wider than the panel wraps.',
       },
     },
   },
@@ -1042,7 +1042,7 @@ export const NestedSections: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1 (12 px semibold capitals, as before); „Objekte“ (level 2) and „Felder“ (level 3) are 12 px semibold without capitals, and heading and items move one step per level: items at 16 / 32 / 48 px in md, 12 / 24 / 36 in sm, 20 / 40 / 60 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
+          'Since 3.50: a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1, „Objekte“ level 2 and „Felder“ level 3; heading and items move one step per level: items at 12 / 28 / 44 px in md, 12 / 24 / 36 in sm, 20 / 40 / 60 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
       },
     },
   },

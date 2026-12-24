@@ -52,13 +52,15 @@ describe('title classes', () => {
     });
   });
 
-  it('.lc-overline is uppercase through CSS, so the text stays in sentence case for screen readers', () => {
-    expect(valuesOf(SHEET, '.lc-overline')).toMatchObject({
+  it('.lc-overline is a small semibold line in the mark colour, set as it is written (4.0: no capitals)', () => {
+    const overline = valuesOf(SHEET, '.lc-overline');
+    expect(overline).toMatchObject({
       'font-size': 'var(--lc-overline)',
+      'font-weight': 'var(--lc-font-weight-semibold)',
       'letter-spacing': 'var(--lc-overline-letter-spacing)',
-      'text-transform': 'uppercase',
       color: 'var(--lc-mark)',
     });
+    expect(overline).not.toHaveProperty('text-transform');
   });
 
   it('every size the element styles read is one of the scale or the density', () => {

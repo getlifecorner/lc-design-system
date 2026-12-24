@@ -197,13 +197,6 @@ The Table component displays structured data in rows and columns with advanced d
       description: 'Row density',
       table: { defaultValue: { summary: 'md' } },
     },
-    headStyle: {
-      control: 'inline-radio',
-      options: ['caps', 'sentence'],
-      description:
-        'Since 3.53: `sentence` sets the head in sentence case with normal letter spacing, and a label wraps instead of widening its column; padding, sort arrow, `align: \'end\'` and inks stay those of `caps`',
-      table: { defaultValue: { summary: "'caps'" } },
-    },
     hoverable: { control: 'boolean', description: 'Highlight rows on hover' },
     paginate: { control: 'boolean', description: 'Enable pagination' },
     pageSize: { control: 'number', description: 'Rows per page' },
@@ -1104,38 +1097,6 @@ export const TreeGroupedRows: Story = {
   }),
 };
 
-/** The two looks of the head: `caps` (the default) and `sentence`, with the same columns and rows. */
-export const HeadStyles: Story = {
-  name: 'Head Styles',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`headStyle="caps"` (the default) sets the head in capitals; `headStyle="sentence"` sets it in sentence case with normal letter spacing, and a long label wraps instead of widening its column. The padding, the sort arrow and the head inks are the same in both.',
-      },
-    },
-  },
-  render: () => ({
-    props: {
-      columns: [
-        { key: 'cost', label: 'Cost centre', sortable: true },
-        { key: 'budget', label: 'Budget', align: 'end' },
-        { key: 'deviation', label: 'Deviation from budget in €', align: 'end' },
-      ],
-      data: [
-        { cost: '4711 Garden care', budget: '84.000,00 €', deviation: '-2.150,00 €' },
-        { cost: '4712 Planning', budget: '46.500,00 €', deviation: '+1.200,00 €' },
-        { cost: '4713 Construction', budget: '128.000,00 €', deviation: '0,00 €' },
-      ],
-    },
-    template: `
-      <div style="display: flex; flex-direction: column; gap: 24px;">
-        <lc-table [columns]="columns" [data]="data" headStyle="caps" caption="Caps (default)" />
-        <lc-table [columns]="columns" [data]="data" headStyle="sentence" caption="Sentence" />
-      </div>`,
-  }),
-};
-
 /** The open state and indent of a tree table, and the labels of its filter. */
 export const TreeOpenStateAndIndent: Story = {
   name: 'Tree Open State and Indent',
@@ -1593,7 +1554,7 @@ export const SortableHeadOutsideTheTable: Story = {
     docs: {
       description: {
         story:
-          'Since 3.45: `th[lcSortableHead]` gives a table the app draws itself the header cell of `lc-table`: the same padding, capitals, colours, hover and sorted fill, the arrow 12 px from the end (before the label in an `align="end"` column), `aria-sort`, a tab stop and Enter/Space. The app owns the state: `[sortDirection]` of the column and `(sortChange)` with the next direction. The state is read as hidden text after the label („Service aufsteigend sortiert“). Above: the app table sorted by „Service“; below: an `lc-table` with the same columns, sorted the same way at load, for comparison.',
+          'Since 3.45: `th[lcSortableHead]` gives a table the app draws itself the header cell of `lc-table`: the same padding, text, colours, hover and sorted fill, the arrow 12 px from the end (before the label in an `align="end"` column), `aria-sort`, a tab stop and Enter/Space. The app owns the state: `[sortDirection]` of the column and `(sortChange)` with the next direction. The state is read as hidden text after the label („Service aufsteigend sortiert“). Above: the app table sorted by „Service“; below: an `lc-table` with the same columns, sorted the same way at load, for comparison.',
       },
     },
   },
@@ -1939,7 +1900,7 @@ const sentenceData = [
   { centre: '4713 Bau', plan: '522.530', actual: '548.100', variance: '+25.570', forecast: '561.000', lastYear: '530.000', change: '+5,8', owner: 'A. Demir', state: 'Offen', booked: '02.12.2026' },
 ];
 
-/** Since 3.53: the head in sentence case. */
+/** A long label in the head wraps. */
 export const SentenceHeadDe: Story = {
   name: 'Sentence Head (DE)',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
@@ -1948,7 +1909,7 @@ export const SentenceHeadDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `headStyle="sentence"` sets the head in sentence case with normal letter spacing, and a long label wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Padding, the sortable arrow and its 32 px reserve, `align: \'end\'` with tabular figures and the head inks stay those of the default `caps`, which is unchanged. Below the card width the table scrolls as before.',
+          'A long label in the head wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Below the card width the table scrolls.',
       },
     },
   },
@@ -1957,7 +1918,7 @@ export const SentenceHeadDe: Story = {
     template: `
       <div lang="de">
         <lc-card variant="outlined" padding="md" style="display: block; max-width: 1008px;">
-          <lc-table [columns]="columns" [data]="data" size="sm" headStyle="sentence" caption="Kostenstellen Dezember 2026" />
+          <lc-table [columns]="columns" [data]="data" size="sm" caption="Kostenstellen Dezember 2026" />
         </lc-card>
       </div>`,
   }),
@@ -2443,7 +2404,7 @@ const varianceTable = (lang: 'en' | 'de') => {
     props: { columns, data: varianceRows(lang), texts, locale, euro: wholeEuro(locale), scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: '2026-11-17' },
     template: `
       <div lang="${lang}" data-lc-density="compact" style="--lc-term-band-min-width: 12.5rem;">
-        <lc-table [columns]="columns" [data]="data" headStyle="sentence" [caption]="texts.caption"
+        <lc-table [columns]="columns" [data]="data" [caption]="texts.caption"
           [sortedAscendingLabel]="texts.sorted[0]" [sortedDescendingLabel]="texts.sorted[1]">
           <ng-template lcTableCell="actual" let-row>
             <lc-target-bar style="min-inline-size: 8rem;" [value]="row.actual" [forecast]="row.forecast" [target]="row.budget" [max]="150000" size="sm"
@@ -2575,7 +2536,7 @@ const WORKLIST_ROWS: WorklistRow[] = [
       <lc-table
         caption="Supportanfragen"
         idKey="number"
-        headStyle="sentence"
+       
         [columns]="columns"
         [data]="rows()"
         [framed]="true"
@@ -2677,6 +2638,6 @@ export const LoadOnScrollDe: Story = {
       data: LONG_WORKLIST,
       label: (visible: number, total: number) => `${visible} von ${total} Anfragen`,
     },
-    template: `<div lang="de"><lc-table caption="Supportanfragen" idKey="number" headStyle="sentence" [columns]="columns" [data]="data" [framed]="true" [loadOnScroll]="true" [pageSize]="25" [visibleRowsLabel]="label" loadMoreLabel="Weitere laden" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
+    template: `<div lang="de"><lc-table caption="Supportanfragen" idKey="number" [columns]="columns" [data]="data" [framed]="true" [loadOnScroll]="true" [pageSize]="25" [visibleRowsLabel]="label" loadMoreLabel="Weitere laden" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
   }),
 };

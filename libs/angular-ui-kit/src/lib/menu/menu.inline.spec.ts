@@ -299,19 +299,15 @@ describe('lc-menu inline and control rows (3.50)', () => {
       expect(reserves(item('Profil'))).toBe(true);
     });
 
-    it('the part selector joins every slot rule at the panel selector’s weight (md, sm, lg; nested)', () => {
+    it('the part selector joins every slot rule at the panel selector’s weight (nested too; the size sets the inset)', () => {
       const plain = '.lc-menu__item:not(.lc-menu__item--toggle)';
       const nested = `.lc-menu__section--nested ${plain}`;
       const pairs = [
         [`.lc-menu__dropdown--has-toggles ${plain}`, `.lc-menu__items--has-toggles ${plain}`],
-        [`.lc-menu__dropdown--has-toggles.lc-menu__dropdown--sm ${plain}`, `.lc-menu__dropdown--sm .lc-menu__items--has-toggles ${plain}`],
-        [`.lc-menu__dropdown--has-toggles.lc-menu__dropdown--lg ${plain}`, `.lc-menu__dropdown--lg .lc-menu__items--has-toggles ${plain}`],
         [`.lc-menu__dropdown--has-toggles ${nested}`, `.lc-menu__items--has-toggles ${nested}`],
-        [`.lc-menu__dropdown--has-toggles.lc-menu__dropdown--sm ${nested}`, `.lc-menu__dropdown--sm .lc-menu__items--has-toggles ${nested}`],
-        [`.lc-menu__dropdown--has-toggles.lc-menu__dropdown--lg ${nested}`, `.lc-menu__dropdown--lg .lc-menu__items--has-toggles ${nested}`],
       ];
       for (const [panelSelector, partSelector] of pairs) expect(css).toContain(`\n${panelSelector},\n${partSelector} {`);
-      expect(slotSelectors).toHaveLength(12);
+      expect(slotSelectors).toHaveLength(4);
     });
   });
 
@@ -331,15 +327,13 @@ describe('lc-menu inline and control rows (3.50)', () => {
       );
     });
 
-    it('control row: flex, wrap, centre, gap 12 / row-gap 8, min-height 44, item padding; label 16/500 primary', () => {
+    it('control row: flex, wrap, centre, gap 12 / row-gap 8, min-height 44, item padding; label in the size of the items', () => {
       expect(rule('.lc-menu__control')).toBe(
-        'display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--lc-space-3); row-gap: var(--lc-space-2); box-sizing: border-box; min-height: 2.75rem; padding: var(--lc-card-padding-sm) var(--lc-card-padding);',
+        'display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--lc-space-3); row-gap: var(--lc-space-2); box-sizing: border-box; min-height: 2.75rem; padding: 0.375rem var(--_inset);',
       );
       expect(rule('.lc-menu__control-label')).toBe(
-        'flex: 1 1 auto; color: var(--lc-ink); font-size: var(--lc-font-size-base); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-tight);',
+        'flex: 1 1 auto; color: var(--lc-ink); font-size: var(--lc-text); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-tight);',
       );
-      expect(rule('.lc-menu__dropdown--sm .lc-menu__control')).toBe('padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);');
-      expect(rule('.lc-menu__dropdown--lg .lc-menu__control')).toBe('padding: var(--lc-card-padding) var(--lc-space-5);');
     });
   });
 });

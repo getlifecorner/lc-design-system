@@ -182,6 +182,7 @@ follow the `lang` of the page too, and the week starts on Monday. `[firstDayOfWe
 |---|---|
 | `lc-character` and the horizon (`horizon` on `lc-app-shell`, `.lc-horizon`) | Brand elements of one product. Take the files over from 3.65 if you use them |
 | `surface` on `lc-modal` and `lc-drawer` | Every dialog has the same surface |
+| `headStyle` on `lc-table`, `TableHeadStyle` | Every table head stands as it is written, as with `headStyle="sentence"` |
 | Inputs that 3.x marked as deprecated | The replacement that their note named |
 
 ## 5. Look at the pages
@@ -192,6 +193,10 @@ These differences are meant, so expect them in a visual comparison:
   `data-lc-density="roomy"` they are close to 3.x.
 - Cards have a hairline and a 20 px corner, and no shadow.
 - Messages have a box around the icon and a tinted ground.
+- No text stands in capitals: table heads, overlines and group labels show what you wrote. A label that you typed in
+  capitals stays in capitals.
+- A `secondary` button is a light tint of the brand colour instead of grey.
+- Code blocks, logs and terminals are light in the light theme.
 - Dark is a petrol blue with lighter cards.
 - `lc-section` has the space above and below it that `spacing` names (`md` by default: 24 px, in the roomy
   density 30 px). In 3.x it had none. Where a page adds its own space, set `spacing="none"`.

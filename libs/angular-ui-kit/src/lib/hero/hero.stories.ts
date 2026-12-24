@@ -58,7 +58,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
     },
     label: {
       control: 'text',
-      description: 'Small uppercase label above the title',
+      description: 'Small label above the title',
     },
     color: {
       control: 'select',
@@ -137,9 +137,8 @@ type Story = StoryObj<HeroComponent>;
 const footerStatStyle =
   'display: flex; flex-direction: column; gap: 4px;';
 // Since 3.38: no `opacity` — stat labels at 60 % fell below 4.5:1 on every band.
-const statLabelStyle =
-  'font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;';
-const statValueStyle = 'font-size: 14px; font-weight: 500;';
+const statLabelStyle = 'font-size: var(--lc-text-sm);';
+const statValueStyle = 'font-size: var(--lc-heading); font-weight: var(--lc-font-weight-semibold);';
 
 export const Default: Story = {
   args: {

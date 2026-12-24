@@ -72,9 +72,9 @@ export interface MenuItem {
    * Makes the item a section (since 3.43). Its `label` is a heading that cannot
    * be focused or activated, and `children` are its items, in a group named by
    * the heading. Since 3.50: a member with `children` is a section again, to
-   * any depth: a `role="group"` named by its heading (12 px semibold, no
-   * capitals), heading and items indented one step per level (md 16, sm 12, lg
-   * 20 px: items at 16 / 32 / 48 px on levels 1 / 2 / 3). On a section, `icon`,
+   * any depth: a `role="group"` named by its heading (13 px semibold), heading
+   * and items indented one step per level (md 16, sm 12, lg 20 px: items at
+   * 12 / 28 / 44 px on levels 1 / 2 / 3). On a section, `icon`,
    * `href`, `tone`, `disabled` and `metadata` are ignored, and
    * `dividerAfter` draws the divider after the whole group.
    */

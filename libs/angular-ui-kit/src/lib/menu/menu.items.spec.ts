@@ -329,15 +329,8 @@ describe('lc-menu items and keys (3.50)', () => {
       expect(rule('.lc-menu__item-badge-tone')).toBe('display: inline-flex; flex-shrink: 0;');
     });
 
-    it('nested sections: one step per level for heading and items (md 16, sm 12, lg 20); headings without capitals', () => {
-      expect(rule('.lc-menu__section--nested > .lc-menu__section-heading')).toBe(
-        'padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4)); letter-spacing: 0; text-transform: none;',
-      );
-      expect(rule('.lc-menu__section--nested .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-card-padding) + var(--_lc-menu-depth, 1) * var(--lc-space-4));',
-      );
-      expect(css).toMatch(/\.lc-menu__dropdown--sm \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--sm \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--lc-card-padding-sm\) \+ var\(--_lc-menu-depth, 1\) \* var\(--lc-space-3\)\);/);
-      expect(css).toMatch(/\.lc-menu__dropdown--lg \.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__dropdown--lg \.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--lc-space-5\) \+ var\(--_lc-menu-depth, 1\) \* var\(--lc-space-5\)\);/);
+    it('nested sections: one step per level for heading and items, from the inset and step of the size', () => {
+      expect(css).toMatch(/\.lc-menu__section--nested > \.lc-menu__section-heading,\s*\.lc-menu__section--nested \.lc-menu__item \{\s*padding-inline-start: calc\(var\(--_inset\) \+ var\(--_lc-menu-depth, 1\) \* var\(--_step\)\);/);
     });
   });
 });

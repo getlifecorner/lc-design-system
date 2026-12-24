@@ -244,10 +244,8 @@
   display: inline-block;
   margin-bottom: 0.75rem;
   color: var(--lc-ink-2);
-  font-size: var(--lc-font-size-xs);
+  font-size: var(--lc-overline);
   font-weight: var(--lc-font-weight-semibold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 
   @media (min-width: 640px) {
     margin-bottom: 1rem;

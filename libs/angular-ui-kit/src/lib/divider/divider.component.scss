@@ -77,11 +77,9 @@
   // Label
   // ---------------------------------------------------------------------------
   &__label {
-    font-size: var(--lc-font-size-xs);
+    font-size: var(--lc-text-sm);
     font-weight: 500;
-    color: var(--lc-ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    color: var(--lc-ink-2);
     white-space: nowrap;
   }
 }

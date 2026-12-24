@@ -151,9 +151,9 @@ describe('CodeBlockComponent', () => {
     });
   });
 
-  // ── Theme-independent chrome ─────────────────────────────────────────
-  // The block is always a dark surface: its SCSS includes the code surface,
-  // which points the page roles at the code palette in both themes.
+  // ── The code surface ─────────────────────────────────────────────────
+  // The SCSS includes the code surface, which points the page roles at the
+  // code palette of the theme.
 
   describe('styles', () => {
     const scss = readFileSync(resolve(__dirname, 'code-block.component.scss'), 'utf-8');

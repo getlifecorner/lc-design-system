@@ -155,7 +155,7 @@ const PAGE_SIZE = 4;
 
       <div class="demo-block">
         @if (filtered().length) {
-          <lc-table [columns]="columns()" [data]="pageRows()" [caption]="t().projects.caption" [showCaption]="false" [framed]="true" [hoverable]="true" [selectable]="true" headStyle="sentence" idKey="name" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending" [selectAllAriaLabel]="kit().table.selectAll" [selectRowAriaLabel]="selectRow()" [selectionLabel]="kit().table.selected" [selectionSkipLabel]="kit().table.toActions">
+          <lc-table [columns]="columns()" [data]="pageRows()" [caption]="t().projects.caption" [showCaption]="false" [framed]="true" [hoverable]="true" [selectable]="true" idKey="name" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending" [selectAllAriaLabel]="kit().table.selectAll" [selectRowAriaLabel]="selectRow()" [selectionLabel]="kit().table.selected" [selectionSkipLabel]="kit().table.toActions">
             <ng-template lcTableSelectionBar let-rows let-clear="clear">
               <lc-button variant="outline" size="sm" hitArea="touch" (clicked)="exportRows(rows.length); clear()">{{ t().projects.exportSelected }}</lc-button>
               <lc-button variant="ghost" size="sm" hitArea="touch" (clicked)="clear()">{{ t().projects.clearSelection }}</lc-button>
@@ -227,7 +227,7 @@ const PAGE_SIZE = 4;
       <section class="demo-block" aria-labelledby="centres-title">
         <h2 id="centres-title" class="demo-h2">{{ t().projects.centres }}</h2>
         <div class="demo-centres" data-lc-density="compact">
-          <lc-table [columns]="centreColumns()" [data]="centreRows()" [caption]="t().projects.centresCaption" [showCaption]="false" headStyle="sentence" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending">
+          <lc-table [columns]="centreColumns()" [data]="centreRows()" [caption]="t().projects.centresCaption" [showCaption]="false" [sortedAscendingLabel]="kit().table.ascending" [sortedDescendingLabel]="kit().table.descending">
             <ng-template lcTableCell="actual" let-row>
               @let c = asCentre(row);
               <lc-target-bar

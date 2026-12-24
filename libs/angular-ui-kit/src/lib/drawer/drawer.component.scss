@@ -30,20 +30,20 @@
     background-color: var(--lc-surface);
     box-shadow: var(--lc-shadow-float);
     pointer-events: auto;
-    transition: transform 0.25s cubic-bezier;
+    transition: transform 0.25s var(--lc-ease);
     max-width: 90vw;
     overflow: hidden;
 
     &--right {
       right: 0;
       transform: translateX(100%);
-      border-left: 1px solid var(--lc-field-line);
+      border-left: 1px solid var(--lc-hairline);
     }
 
     &--left {
       left: 0;
       transform: translateX(-100%);
-      border-right: 1px solid var(--lc-field-line);
+      border-right: 1px solid var(--lc-hairline);
     }
 
     &--open {

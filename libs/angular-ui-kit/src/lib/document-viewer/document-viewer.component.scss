@@ -220,8 +220,8 @@
 
   // ── Text viewer ──────────────────────────────────────────────────────────
 
-  // The document's own look, not the global `pre` block (dark fill, radius,
-  // own scroll box), which made light text previews unreadable (1.02:1).
+  // The document's own look, not the global `pre` block (its own ground, radius
+  // and scroll box).
   &__text {
     position: relative;
     z-index: -1;

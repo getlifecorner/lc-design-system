@@ -31,7 +31,7 @@ and no margins.
 | `.lc-display` | 40px, and 52, 56, 60, 72px from 1024, 1280, 1440, 1920 px | The one large line of a website or an overview |
 | `.lc-title` | `--lc-title` | The title of any other page. `lc-page-header` has it built in |
 | `.lc-auth-title` | 30px, 34px from 1024 px | Sign-in, registration, invitation |
-| `.lc-overline` | 13px, uppercase, `--lc-mark` | The line above a title: a date, a section |
+| `.lc-overline` | 13px, semibold, `--lc-mark` | The line above a title: a date, a section |
 
 <Sheet>
   <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 8 }}>
@@ -48,7 +48,7 @@ and no margins.
 </div>
 ```
 
-Uppercase comes from CSS: the text stays in sentence case for screen readers and translations. Each class has its
+No text of the kit is set in capitals. Each class has its
 tokens (`--lc-display`, `--lc-display-line-height`, `--lc-display-letter-spacing`, and the same for the other
 three) for a title that can't take the class.
 

@@ -219,7 +219,7 @@ function highlightLines(code: string, language: string): CodeLine[] {
  * - Optional line numbers
  * - Copy-to-clipboard button
  * - Optional header with filename and language label
- * - Dark-mode compatible color scheme
+ * - Light and dark with the theme
  * - Keyboard: the body is a focusable, named region that scrolls with the
  *   arrow keys; `wrap` wraps instead
  *

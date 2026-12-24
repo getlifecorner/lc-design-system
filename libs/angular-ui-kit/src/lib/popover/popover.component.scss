@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 :host {
   display: inline-block;
   position: relative;
@@ -22,11 +24,7 @@
     // The border box stays 16 px narrower than the viewport (content box +
     // 2 × 12 px padding + 2 × 1 px border).
     max-inline-size: calc(100vw - 2.5rem - 2px);
-    padding: 0.75rem;
-    background-color: var(--lc-surface);
-    border: 1px solid var(--lc-field-line);
-    border-radius: var(--lc-radius-card);
-    box-shadow: var(--lc-shadow-float);
+    @include parts.panel(0.75rem);
     // a static `align="end"` / `"center"` on the host is a presentational
     // hint (`text-align`) in Chrome; the panel content always starts.
     text-align: start;
@@ -64,7 +62,7 @@
       width: 0.5rem;
       height: 0.5rem;
       background-color: var(--lc-surface);
-      border: 1px solid var(--lc-field-line);
+      border: 1px solid var(--lc-hairline);
       transform: rotate(45deg);
     }
 

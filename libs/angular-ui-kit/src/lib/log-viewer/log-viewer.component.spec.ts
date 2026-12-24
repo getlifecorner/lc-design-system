@@ -474,7 +474,7 @@ describe('LogViewerComponent', () => {
   describe('styles', () => {
     const scss = readFileSync(resolve(__dirname, 'log-viewer.component.scss'), 'utf-8');
 
-    it('the log variant is a code surface, dark in both themes, so its ANSI colours need no light palette', () => {
+    it('the log variant is a code surface: its ANSI colours are the code colours of the theme', () => {
       expect(scss).toMatch(/@include code\.surface;/);
       expect(scss).not.toMatch(/ansi-latte|prefers-color-scheme/);
     });

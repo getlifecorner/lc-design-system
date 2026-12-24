@@ -1,8 +1,7 @@
-/// A code or terminal surface: dark in both themes. Inside it the page roles take
-/// the code values, so its texts, lines, tones and focus rings need no rules of
-/// their own. `log-viewer.palette.spec.ts` rates them.
+/// A code or terminal surface. Inside it the page roles take the code values, so its
+/// texts, lines, tones and focus rings need no rules of their own.
+/// `log-viewer.palette.spec.ts` rates them.
 @mixin surface {
-  color-scheme: dark;
   --lc-ink: var(--lc-code-ink);
   --lc-ink-2: var(--lc-code-ink-2);
   --lc-ink-3: var(--lc-code-ink-3);

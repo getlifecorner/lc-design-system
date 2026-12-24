@@ -44,7 +44,7 @@ export class TypographyComponent {
    * - subtitle1: Larger subtitle (18px)
    * - subtitle2: Smaller subtitle (14px)
    * - caption: Small helper text (12px)
-   * - overline: Uppercase accent text (10px)
+   * - overline: The small line above a title (13px, semibold)
    * @default 'body1'
    */
   variant = input<

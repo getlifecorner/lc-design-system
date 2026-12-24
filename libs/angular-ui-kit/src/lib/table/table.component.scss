@@ -788,20 +788,6 @@
   }
 }
 
-// 3.53: `headStyle="sentence"`. The head
-// in sentence case with normal letter spacing; a label wraps (a long compound
-// breaks only where it must) instead of widening its column; `balance` keeps
-// a unit ("in €") with its word. Padding, arrow reserve, alignment and inks
-// stay those of `caps`. Appended after the pinned rules; the base head rule's
-// weight, so it wins by order.
-.lc-table--head-sentence thead tr th {
-  text-transform: none;
-  letter-spacing: normal;
-  white-space: normal;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
 // Loading row action (3.58): lc-button puts its spinner before the
 // content, which would widen the button by spinner + gap (xs 109.31 → 129.31 px
 // for icon + „Hochladen“) and squeeze an icon-only box. Here the spinner sits

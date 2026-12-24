@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 .lc-stat-trend {
   display: inline-flex;
@@ -19,11 +20,7 @@
 }
 
 .lc-stat-trend__label {
-  font-size: var(--lc-font-size-xs);
-  color: var(--lc-ink-3);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  @include parts.group-label;
 }
 
 .lc-stat-trend__row {

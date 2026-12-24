@@ -30,11 +30,11 @@
   --_lc-device-frame-default-width: 248px;
   --_lc-device-frame-default-bezel: var(--lc-space-2);
   --_lc-device-frame-default-radius: var(--lc-radius-card);
-  // The device is dark glass in both themes, as a real one: the roles of the code
-  // block, which don't change with the theme either.
-  --_lc-device-frame-body: var(--lc-code);
-  --_lc-device-frame-part: var(--lc-code-line);
-  --_lc-device-frame-hinge: var(--lc-code-raised);
+  // The device is dark glass in both themes, as a real one: the grounds of the dark
+  // theme, which exist in both.
+  --_lc-device-frame-body: var(--lc-ground-0);
+  --_lc-device-frame-part: var(--lc-ground-line);
+  --_lc-device-frame-hinge: var(--lc-ground-1);
   @include lengths;
 
   position: relative;

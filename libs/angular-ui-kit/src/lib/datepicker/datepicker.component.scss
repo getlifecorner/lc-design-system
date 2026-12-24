@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 // Import color tokens for dark mode overrides
 
 // DatePicker Component Styles
@@ -245,11 +247,7 @@
   max-height: calc(100vh - 2 * var(--lc-space-2));
   max-height: calc(100dvh - 2 * var(--lc-space-2));
   overflow-y: auto;
-  padding: var(--lc-card-padding);
-  background-color: var(--lc-surface);
-  border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-card);
-  box-shadow: var(--lc-shadow-float);
+  @include parts.panel(var(--lc-card-padding));
   min-width: 280px;
   opacity: 0;
   transform: translateY(-8px);
@@ -333,7 +331,7 @@
   font-weight: var(--lc-font-weight-medium);
   color: var(--lc-mark);
   background: none;
-  border: 1px solid var(--lc-hairline);
+  border: none;
   border-radius: var(--lc-radius-control);
   cursor: pointer;
   transition-property: color, background-color, border-color, box-shadow;
@@ -342,7 +340,6 @@
 
   &:hover {
     background-color: var(--lc-selected);
-    border-color: var(--lc-mark);
   }
 
   &:active {

@@ -69,7 +69,7 @@ export type ButtonHitArea = 'visual' | 'touch';
  */
 export class ButtonComponent {
   /**
-   * The form: `primary` is filled in the brand colour, `secondary` filled in grey,
+   * The form: `primary` is filled in the brand colour, `secondary` is a tint of it,
    * `outline` has a line, `ghost` neither, `link` looks like a link. On a band
    * (`lc-hero`, `lc-summary-band`, an own area with the class `lc-band`) the same
    * forms are white.
@@ -78,8 +78,8 @@ export class ButtonComponent {
   readonly variant = input<ButtonVariant>('primary');
 
   /**
-   * The meaning, on every form: it colours the fill of `primary` and `secondary`, and the
-   * text and the line of the others. Unset: the form's own look.
+   * The meaning, on every form: it colours the fill of `primary`, the tint of `secondary`
+   * and the text and the line of the others. Unset: the form's own look.
    * @default undefined
    */
   readonly tone = input<ButtonTone | undefined>(undefined);

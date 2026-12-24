@@ -60,7 +60,7 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  *  - `[slot="meta"]`          — secondary metadata under the title row (chips, tags)
  *  - default                  — short header-internal description text
  *
- * `overline` renders a short uppercase label (a date, a section) **above** the
+ * `overline` renders a short label (a date, a section) **above** the
  * title but **after** it in the DOM, so a screen reader that lands on the
  * heading reads the title first and the overline next.
  *
@@ -150,8 +150,7 @@ export class PageHeaderComponent {
 
   /**
    * Short label shown above the title (e.g. the date on a daily view, a
-   * section name): uppercase through CSS (write it in sentence case), bold,
-   * letter spacing 0.12 em, in `--lc-mark`; 13 px on phones, 14 / 15 /
+   * section name): semibold in `--lc-mark`; 13 px on phones, 14 / 15 /
    * 16 px from 1024 / 1440 / 1920 px. Rendered right after the heading in the
    * DOM, so the heading is read first.
    *

@@ -28,7 +28,7 @@ const meta: Meta<ButtonComponent> = {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the button: `primary` filled in the brand colour, `secondary` filled in grey, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white.',
+        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {

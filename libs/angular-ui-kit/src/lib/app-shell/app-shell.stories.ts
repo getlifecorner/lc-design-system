@@ -87,7 +87,7 @@ const today = (end = '', shellAttrs = '', footer = '', headerAttrs = '', navAttr
                 variant="transparent"${navAttrs} ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
     <lc-app-page asideLabelledby="story-members"${pageAttrs}>
       <div>
-        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lc-mark);">Dienstag, 17. November</p>
+        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--lc-mark);">Dienstag, 17. November</p>
         <h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; color: var(--lc-ink);">Guten Abend, Marlene</h1>
       </div>
       <div class="story-member-row">
@@ -371,7 +371,7 @@ const lazyNavTemplate = `
     </div>
     <lc-app-page>
       <div>
-        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lc-mark);">Dienstag, 17. November</p>
+        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--lc-mark);">Dienstag, 17. November</p>
         <h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; color: var(--lc-ink);">Guten Abend, Marlene</h1>
       </div>
       ${placeholder('‹Der eine nächste Schritt›', 140)}
@@ -451,7 +451,7 @@ const fullHeightTemplate = `
                   ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="/" />
       <lc-app-page>
         <div>
-          <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lc-mark);">Projektsteuerung</p>
+          <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--lc-mark);">Projektsteuerung</p>
           <h1 style="margin: 0; font-size: 32px; line-height: 1.1; color: var(--lc-ink);">Oktober 2026</h1>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">

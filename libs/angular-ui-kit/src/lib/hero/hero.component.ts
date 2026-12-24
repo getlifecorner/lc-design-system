@@ -99,7 +99,7 @@ let nextHeroId = 0;
 })
 export class HeroComponent {
   /**
-   * Small uppercase label displayed above the title.
+   * Small label above the title.
    
    * @default undefined
    */

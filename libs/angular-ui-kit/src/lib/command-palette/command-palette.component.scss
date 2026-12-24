@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 // lc-command-palette(3.45). ViewEncapsulation.None, as
 // lc-modal: every rule sits under `.lc-command-palette`. The dialog rules are
 // (0,3,0) or more, to beat lc-modal's (0,2,0) placement rules.
@@ -106,16 +108,11 @@
 }
 
 // ── Groups and options ─────────────────────────────────────────────────────
-// Headings: the lc-menu section recipe (12/600 capitals, secondary ink).
+// Headings: the group name of every list.
 .lc-command-palette__heading {
   padding: var(--lc-space-3) var(--lc-space-3) var(--lc-space-1);
-  font-size: var(--lc-font-size-xs);
-  font-weight: var(--lc-font-weight-semibold);
-  line-height: var(--lc-line-height-normal);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  @include parts.group-label;
   overflow-wrap: break-word;
-  color: var(--lc-ink-2);
   cursor: default;
   // A group arriving above makes the old first heading taller at once. Under
   // reduced motion the global `transition-duration: 0.01ms` would animate
@@ -147,9 +144,7 @@
   }
 
   &.lc-command-palette__option--active {
-    background-color: var(--lc-hover);
-    outline: 2px solid var(--lc-focus);
-    outline-offset: -2px;
+    @include parts.option-active;
   }
 
   &.lc-command-palette__option--disabled {
@@ -211,7 +206,7 @@
   min-width: 1.25rem;
   height: 1.25rem;
   padding: 0 var(--lc-space-1-5);
-  border: 1px solid var(--lc-field-line);
+  border: 1px solid var(--lc-hairline);
   border-radius: var(--lc-radius-badge);
   background-color: var(--lc-field);
   font: inherit;

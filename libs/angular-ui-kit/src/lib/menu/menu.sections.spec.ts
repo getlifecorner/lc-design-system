@@ -169,25 +169,22 @@ describe('MenuComponent sections (3.43, request 063)', () => {
       return found[0][2].replace(/\s+/g, ' ').trim();
     };
 
-    it('the heading: small semibold text in secondary ink, 8/16/4 at md (4.0: no capitals)', () => {
+    it('the heading: small semibold text in secondary ink at the inset of the items (4.0: no capitals)', () => {
       expect(body('.lc-menu__section-heading')).toBe(
-        'padding: var(--lc-space-2) var(--lc-card-padding) var(--lc-space-1); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; color: var(--lc-ink-2); cursor: default;',
+        'padding: var(--lc-space-2) var(--_inset) var(--lc-space-1); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; color: var(--lc-ink-2); cursor: default;',
       );
       expect(body('.lc-menu__dropdown--sm .lc-menu__section-heading')).toBe(
-        'padding: var(--lc-space-1) var(--lc-card-padding-sm) var(--lc-space-0-5);',
+        'padding-block: var(--lc-space-1) var(--lc-space-0-5);',
       );
     });
 
-    it('the indent: one step more at the start per size (md 32, sm 24, lg 40 px)', () => {
+    it('the indent: one step more at the start; the size sets inset and step (md 12 + 16, sm 12 + 12, lg 20 + 20 px)', () => {
       expect(body('.lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-card-padding) + var(--lc-space-4));',
+        'padding-inline-start: calc(var(--_inset) + var(--_step));',
       );
-      expect(body('.lc-menu__dropdown--sm .lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-card-padding-sm) + var(--lc-space-3));',
-      );
-      expect(body('.lc-menu__dropdown--lg .lc-menu__section--indented .lc-menu__item')).toBe(
-        'padding-inline-start: calc(var(--lc-space-5) + var(--lc-space-5));',
-      );
+      expect(body('.lc-menu__dropdown')).toContain('--_inset: 0.75rem; --_step: var(--lc-space-4);');
+      expect(body('.lc-menu__dropdown--sm')).toContain('--_inset: var(--lc-card-padding-sm); --_step: var(--lc-space-3);');
+      expect(body('.lc-menu__dropdown--lg')).toContain('--_inset: var(--lc-space-5); --_step: var(--lc-space-5);');
     });
   });
 });

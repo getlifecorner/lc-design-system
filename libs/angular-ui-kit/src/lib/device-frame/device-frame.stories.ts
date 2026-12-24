@@ -41,7 +41,7 @@ const meta: Meta<DeviceFrameComponent> = {
 A phone bezel around projected media (since 3.39), for app screenshots on a website.
 
 **Key Features:**
-- The host is the frame: dark glass (the code-block roles) in both themes inside a 1 px rim in \`--lc-field-line\`,
+- The host is the frame: dark glass (the grounds of the dark theme) in both themes inside a 1 px rim in \`--lc-field-line\`,
   which keeps the frame's edge at 3:1 or more on every page and surface (light 3.94–4.24:1, dark 4.56–5.80:1)
 - The media fills the screen's width and keeps its own ratio; the concentric screen radius clips it. An \`lc-picture\` or
   an \`<img width height>\` reserves the box before it loads, also in prerendered HTML

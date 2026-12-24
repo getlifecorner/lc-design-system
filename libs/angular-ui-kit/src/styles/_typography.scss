@@ -61,7 +61,7 @@ code {
   border-radius: var(--lc-radius-mark);
 }
 
-// Dark in both themes, the same ground as lc-code-block.
+// The same ground as lc-code-block.
 pre {
   font-family: var(--lc-font-mono);
   font-size: var(--lc-text-sm);
@@ -124,13 +124,11 @@ i {
   letter-spacing: var(--lc-auth-title-letter-spacing);
 }
 
-// The line above a title: a date, a section name. Uppercase through CSS, so the
-// text stays in sentence case for screen readers and translations.
+// The line above a title: a date, a section name. As written, without capitals.
 .lc-overline {
   font-size: var(--lc-overline);
   line-height: var(--lc-overline-line-height);
   letter-spacing: var(--lc-overline-letter-spacing);
-  font-weight: var(--lc-font-weight-bold);
-  text-transform: uppercase;
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-mark);
 }

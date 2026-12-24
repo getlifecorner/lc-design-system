@@ -166,8 +166,8 @@ describe('TableComponent 3.19 styles', () => {
       expect(rule('.lc-table tbody tr td')).not.toMatch(/(^|\s)(color|font-size):/);
     });
 
-    it('leaves the header cells as they were', () => {
-      expect(rule('.lc-table thead tr th')).toMatch(/font-size: var\(--lc-font-size-sm\);/);
+    it('gives the header cells a size of their own per table size (4.0: the small text of the density)', () => {
+      expect(rule('.lc-table thead tr th')).toMatch(/font-size: var\(--lc-text-sm\);/);
       expect(rule('.lc-table--sm thead tr th')).toMatch(/font-size: var\(--lc-font-size-xs\);/);
       expect(rule('.lc-table--lg thead tr th')).toMatch(/font-size: var\(--lc-font-size-base\);/);
     });

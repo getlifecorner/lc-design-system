@@ -80,7 +80,7 @@ describe('lc-toggle-group touch target (4.0)', () => {
   it('CSS: options are positioned; on a coarse pointer they are at least --lc-touch wide, label centred', () => {
     expect(rule('.lc-toggle-group__btn')).toContain('position: relative;');
     expect(coarse()).toContain('min-inline-size: var(--lc-touch);');
-    expect(coarse()).toContain('justify-content: center;');
+    expect(rule('.lc-toggle-group__btn')).toContain('justify-content: center;');
     // The look is the group's: the options are plates on a tinted ground, so the group never clips.
     expect(rule('.lc-toggle-group')).not.toContain('overflow');
   });

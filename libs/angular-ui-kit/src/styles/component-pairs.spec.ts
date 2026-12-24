@@ -13,7 +13,6 @@ const TONES = ['success', 'warning', 'danger', 'info', 'pending'];
 
 /** Rated elsewhere, or not text: each entry has to be needed (last test). */
 const EXCEPTIONS: Record<string, string> = {
-  'code-block': 'its own dark palette, rated by role-contrast.spec.ts',
   gallery: 'white icons on the lightbox ground, which is dark in both themes',
 };
 

@@ -244,12 +244,12 @@ describe('PageHeaderComponent', () => {
         return css.slice(start, css.indexOf('}', start));
       };
 
-      it('shows the overline above the title, uppercase, bold, in the overline ink', () => {
+      it('shows the overline above the title, semibold, in the overline ink, as it is written (4.0: no capitals)', () => {
         const o = rule('.lc-page-header__overline');
         expect(o).toMatch(/order:\s*-1/);
         expect(o).toMatch(/flex:\s*1 0 100%/);
-        expect(o).toMatch(/text-transform:\s*uppercase/);
-        expect(o).toMatch(/font-weight:\s*var\(--lc-font-weight-bold\)/);
+        expect(o).not.toMatch(/text-transform/);
+        expect(o).toMatch(/font-weight:\s*var\(--lc-font-weight-semibold\)/);
         expect(o).toMatch(/letter-spacing:\s*var\(--lc-overline-letter-spacing\)/);
         expect(o).toMatch(/font-size:\s*var\(--lc-overline\)/);
         // 3.44 (request 064, AC-8): the overline hook comes first, the old ink is its fallback.

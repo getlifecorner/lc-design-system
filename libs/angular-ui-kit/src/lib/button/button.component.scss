@@ -3,7 +3,8 @@
 // lc-button and a[lcButton]: `variant` is the form, `tone` the meaning. A variant reads
 // the private colours below, a tone replaces them.
 //
-//   --_fill, --_fill-hover, --_fill-active, --_on-fill   the filled forms
+//   --_fill, --_fill-hover, --_fill-active, --_on-fill   primary
+//   --_ink   secondary: its text, and a tint of it as the ground
 //   --_ink, --_ink-hover, --_line, --_soft, --_soft-active   outline, ghost, link
 
 .btn {
@@ -53,8 +54,12 @@ a.btn {
 
 // ── Forms ────────────────────────────────────────────────────────────────
 
-.btn-primary,
-.btn-secondary {
+.btn-primary {
+  --_fill: var(--lc-fill);
+  --_fill-hover: var(--lc-fill-hover);
+  --_fill-active: var(--lc-fill-active);
+  --_on-fill: var(--lc-on-fill);
+
   background-color: var(--_fill);
   color: var(--_on-fill);
 
@@ -67,18 +72,24 @@ a.btn {
   }
 }
 
-.btn-primary {
-  --_fill: var(--lc-fill);
-  --_fill-hover: var(--lc-fill-hover);
-  --_fill-active: var(--lc-fill-active);
-  --_on-fill: var(--lc-on-fill);
-}
-
+// Between the filled button and the one with a line: a tint of its own text colour.
+// Above 12 % the text falls below 4.5:1 for some brand colours, so hover and press
+// draw a line as well.
 .btn-secondary {
-  --_fill: var(--lc-fill-neutral);
-  --_fill-hover: var(--lc-fill-neutral-hover);
-  --_fill-active: var(--lc-fill-neutral-active);
-  --_on-fill: var(--lc-on-dark);
+  --_ink: var(--lc-mark);
+
+  background-color: color-mix(in oklab, var(--_ink) 10%, transparent);
+  color: var(--_ink);
+
+  &:hover:not(:disabled, .btn-loading) {
+    background-color: color-mix(in oklab, var(--_ink) 12%, transparent);
+    border-color: color-mix(in oklab, var(--_ink) 30%, transparent);
+  }
+
+  &:active:not(:disabled, .btn-loading) {
+    background-color: color-mix(in oklab, var(--_ink) 12%, transparent);
+    border-color: color-mix(in oklab, var(--_ink) 60%, transparent);
+  }
 }
 
 // The quiet button beside a filled one: a field's line (3:1), hover tints the ground.

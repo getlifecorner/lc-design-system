@@ -198,7 +198,7 @@ const COMPONENTS = {
   'lc-tab': { inputs: { badgeVariant: badgeTone } },
   'lc-tabs': { inputs: { selectedIndexInput: { to: 'selectedIndex' } } },
   'lc-table': {
-    inputs: { actions: { objects: 'TableAction' } },
+    inputs: { actions: { objects: 'TableAction' }, headStyle: DROPPED },
     language: { when: ['treeColumn'], labels: { expandRowAriaLabel: 'Aufklappen:', collapseRowAriaLabel: 'Einklappen:' } },
   },
   'lc-textarea': { inputs: REQUIRED_LABEL },
@@ -268,6 +268,7 @@ const EXPORTS_GONE = {
   DrawerSurface: 'every panel is `--lc-surface` now',
   ModalSurface: 'every dialog is `--lc-surface` now',
   ProgressBarVariant: 'the round bar is `lc-progress-ring` now',
+  TableHeadStyle: 'the head has one look now, as it is written',
 };
 
 /** Entry points that moved; `null`: gone. */

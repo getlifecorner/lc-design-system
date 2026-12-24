@@ -108,20 +108,20 @@ $tones: success warning danger info pending high medium neutral;
   --lc-member-6: #5a798c;
   --lc-on-member: #ffffff;
 
-  // Code and terminal output: dark in both themes
-  --lc-code: #0c1722;
-  --lc-code-raised: #172632;
-  --lc-code-line: #2b3d49;
-  --lc-code-ink: #eef4f6;
-  --lc-code-ink-2: #c4d2d9;
-  --lc-code-ink-3: #93a4ad;
-  --lc-code-red: #ff9f97;
-  --lc-code-orange: #f7b087;
-  --lc-code-yellow: #f0cc6c;
-  --lc-code-green: #a5d68a;
-  --lc-code-cyan: #7fd3e3;
-  --lc-code-blue: #93c2ff;
-  --lc-code-violet: #c9bbff;
+  // Code and terminal output: a tint of the brand colour in light, petrol in dark
+  --lc-code: light-dark(color-mix(in oklab, var(--lc-brand) 5%, #ffffff), var(--lc-ground-0));
+  --lc-code-raised: light-dark(color-mix(in oklab, var(--lc-brand) 10%, #ffffff), var(--lc-ground-1));
+  --lc-code-line: light-dark(color-mix(in oklab, var(--lc-brand) 20%, #ffffff), var(--lc-ground-line));
+  --lc-code-ink: light-dark(#101b20, #eef4f6);
+  --lc-code-ink-2: light-dark(#47555c, #c4d2d9);
+  --lc-code-ink-3: light-dark(#53626a, #93a4ad);
+  --lc-code-red: light-dark(#a81e1e, #ff9f97);
+  --lc-code-orange: light-dark(#9a4310, #f7b087);
+  --lc-code-yellow: light-dark(#765800, #f0cc6c);
+  --lc-code-green: light-dark(#2f6b2a, #a5d68a);
+  --lc-code-cyan: light-dark(#0c6577, #7fd3e3);
+  --lc-code-blue: light-dark(#1e5cb8, #93c2ff);
+  --lc-code-violet: light-dark(#5a43b5, #c9bbff);
 
   // What lies over the page behind a dialog, and over a picture
   --lc-scrim: rgba(8, 24, 30, 0.55);

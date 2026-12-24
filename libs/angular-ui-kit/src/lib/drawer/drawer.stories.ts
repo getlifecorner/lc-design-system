@@ -66,18 +66,18 @@ const selectLabel =
 const taskBody = `
         <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Status</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Status</p>
             <lc-badge tone="info">In Progress</lc-badge>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Assignee</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Assignee</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
               <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
               <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Description</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Description</p>
             <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
               Implement the new authentication flow including OAuth2 support, refresh token handling, and session management.
             </p>
@@ -88,18 +88,18 @@ const taskBody = `
 const taskBodyDe = `
         <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Status</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Status</p>
             <lc-badge tone="info">In Bearbeitung</lc-badge>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Zuständig</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Zuständig</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
               <lc-avatar name="Marlene Lindqvist" size="xs"></lc-avatar>
               <span style="font-size: 14px;">Marlene Lindqvist</span>
             </div>
           </div>
           <div>
-            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2); text-transform: uppercase;">Beschreibung</p>
+            <p style="margin: 0; font-size: 12px; color: var(--lc-ink-2);">Beschreibung</p>
             <p style="margin: 4px 0 0; font-size: 14px; color: var(--lc-ink); line-height: 1.5;">
               Neuen Anmeldeablauf umsetzen: OAuth2-Unterstützung, Umgang mit Refresh-Tokens und Sitzungsverwaltung.
             </p>

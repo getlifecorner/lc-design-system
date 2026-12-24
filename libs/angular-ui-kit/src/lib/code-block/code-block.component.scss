@@ -10,7 +10,7 @@
   font-size: var(--lc-font-size-sm);
   line-height: 1.1;
 
-  // Dark in both themes; the roles below take the code values.
+  // The roles below take the code values.
   @include code.surface;
 
   &__header {

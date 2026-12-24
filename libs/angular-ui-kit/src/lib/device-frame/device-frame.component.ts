@@ -14,7 +14,7 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
  * app screenshots on a website, a `<video>` of a flow, any element.
  *
  * Features:
- * - The host is the frame: dark glass in both themes (the code-block roles)
+ * - The host is the frame: dark glass in both themes (the grounds of the dark theme)
  *   inside a 1 px rim in `--lc-field-line`, which keeps the frame's edge
  *   at 3:1 or more against every page and surface in light and dark.
  * - The media fills the screen's width and keeps its own ratio (no crop, no
@@ -30,15 +30,15 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
  *   `--lc-device-frame-width` (the width of the size step),
  *   `--lc-device-frame-bezel` (the bezel including the rim; a bare `0` works),
  *   `--lc-device-frame-radius` (the screen gets the radius less the bezel),
- *   `--lc-device-frame-bezel-color` (`--lc-code`),
+ *   `--lc-device-frame-bezel-color` (`--lc-ground-0`),
  *   `--lc-device-frame-rim-color` (`--lc-field-line`; keep it at 3:1 to the page),
- *   `--lc-device-frame-notch-color` (`--lc-code-line`),
+ *   `--lc-device-frame-notch-color` (`--lc-ground-line`),
  *   `--lc-device-frame-shadow` (none by default; `none` is the flat look),
  *   `--lc-device-frame-screen-bg` (`--lc-surface`, shows until the media has loaded).
  * - `device="laptop"` (since 3.40): a lid with the same rim, bezel and screen
  *   over a wider base with a hinge notch, drawn by the host's
  *   `::before`/`::after` (no extra DOM). More hooks: `--lc-device-frame-base-color`
- *   (`--lc-code-line`), `--lc-device-frame-overhang` (the base's overhang per side)
+ *   (`--lc-ground-line`), `--lc-device-frame-overhang` (the base's overhang per side)
  *   and `--lc-device-frame-base-height`; both lengths take a bare `0`.
  *   `notch` is phone only and ignored on a laptop.
  *

@@ -7,11 +7,12 @@
   padding: var(--lc-card-padding-sm) var(--lc-card-padding);
   text-align: left;
   font-weight: var(--lc-font-weight-semibold);
-  font-size: var(--lc-font-size-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
-  white-space: nowrap;
+  // A long label wraps instead of widening its column; `balance` keeps a unit
+  // ("in €") with its word.
+  overflow-wrap: break-word;
+  text-wrap: balance;
   user-select: none;
   border-bottom: 1px solid var(--lc-field-line);
 }

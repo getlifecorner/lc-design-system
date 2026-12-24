@@ -20,6 +20,8 @@ One look for all components, one name for each thing, and one brand colour to se
 - **`lc-table loadOnScroll`**: one list instead of pages. The table starts with `pageSize` rows and adds as many whenever its end comes near. `[(visibleRows)]` brings a reader back to the same place after a detail page. The rows come from `data`; the table loads nothing from a server.
 - **`lc-table`: `framed`** (the table as a card), **`a[lcTableRowLink]`** (the link that opens the row, with the whole row as its target), **`[lcTableSelectionBar]`** (your actions for the selected rows), `phoneSelect`, `selectionLabel` and `selectionSkipLabel`. `selectRowAriaLabel` also takes a function, so every checkbox can name its row.
 - **`lc-tabs variant="pill"`**: tabs as boxes, for records that stay open side by side. `group` puts neighbours into one box, `closable` and `(closed)` close a tab with the pointer or the Delete key, `accent` colours its icon.
+- **`lc-assignment` in groups**: slots with the same `group` stand under one heading that counts them ("2 of 3 assigned"), side by side from 60rem of width. The pool shows only the items that no slot holds yet, with the button "Show all"; `[(poolShows)]="'all'"` starts with all of them. The new texts are `allAssigned`, `free`, `showAll`, `showFree` and `assignedCount` in `labels`.
+- **`lc-select`: `description` on an option**: a second line under the label in the list, for example a sample or an address. The search finds it too.
 - **Every field component**: `value` as a two-way model (`checked` on `lc-checkbox` and `lc-switch`), and `errors`, `touched`, `invalid` and `(touch)` for Signal Forms. The error text of the schema shows in the field once it was left.
 - **More inputs**: `variant="separate | outlined | plain"` on `lc-accordion-group`, `form` on `lc-button` (submits a form that stands elsewhere), `fullWidth` on `lc-menu`, `inputmode` on `lc-input`, `indeterminate` on `lc-progress-ring`, `emphasized` and `variant="plain"` on `lc-stacked-bar-chart`, `actionTone` on `lc-list`, `required` on `lc-number-input`, `firstDayOfWeek` on `lc-datepicker`.
 - **Docs**: *Guides/Moving to 4.0*, and *Design tokens* in three levels: base values, roles, hooks of single components.
@@ -39,12 +41,20 @@ One look for all components, one name for each thing, and one brand colour to se
 - **`lc-filter-bar`**: a filter of the type `toggle` is an `lc-toggle-group`, so its options are radio buttons (`role="radio"`, `aria-checked`) instead of buttons with `aria-pressed`. Its labels are in sentence case.
 - **Fields side by side stand on one line**: every field of a size has the same height, the same place for its text and the same label. In 3.x `lc-combobox` and `lc-number-input` were 2 px and `lc-password-input` 6 px higher than `lc-input`.
 - **`lc-logo` and the logos of `lc-header` and `lc-sidenav`** follow the ground: in the frame in the brand colour and on a `.lc-band` they show `logoDarkSrc` on a light page too. Set the dark files, or `data-lc-frame="light"`.
+- **`lc-assignment` is one card**: the pool is its head and stays in view, below it stands one row per slot. A filled slot shows its item with the whole sample, an empty one is a dashed place. The pool no longer stands beside the slots, so the hook `--lc-assignment-pool-width` is gone. The hint (`labels.poolHint`) has a new default text, and after an assignment by keyboard the focus goes on to the next free item.
 - **`lc-kanban-board`** has no inset at its sides any more, so the first column lines up with the heading above it.
+- **No text in capitals**: overlines, group labels, table heads and the labels of a menu or a navigation stand as they are written, in a semibold weight and without extra letter spacing (`--lc-overline-letter-spacing` is `0`).
+- **`lc-button variant="secondary"`** is a light tint of the brand colour, or of its `tone`, with the label in the same colour. It was a grey fill. The label reaches 4.5:1 on its tint for nine brand colours, in both themes, at rest, hovered and pressed.
+- **Lists, menus and panels share one look**: the lists of `lc-select`, `lc-combobox` and `lc-menu`, the panels of `lc-popover` and of the date pickers. A row is as high as a control, the row in focus has a ring, the chosen one a tint and a check. The list of `lc-combobox` is up to 320 px high.
+- **`lc-toggle-group`** is a light bar with a white field on the chosen option.
+- **Code, logs and terminals follow the theme** (`lc-code-block`, `lc-log-viewer`, code in `lc-markdown`): light in the light theme, dark in the dark one. The colours are the roles `--lc-code-…`.
+- **The head of `lc-table`** stands as it is written, and a long label wraps.
 
 ### Removed
 
 - `lc-character` and the horizon (`horizon` and `horizonPlacement` on `lc-app-shell`, `.lc-horizon`): brand elements of one product. The files of 3.65 can be taken over.
 - The button variants `inverse`, `inverse-outline` and `inverse-ghost`: use `primary`, `outline` and `ghost` inside `.lc-band`.
+- `headStyle` on `lc-table` and its type `TableHeadStyle`: there is one look, the one that `headStyle="sentence"` had.
 - `surface` on `lc-modal` and `lc-drawer`, `selectedIndexInput` on `lc-tabs`, `touchTarget` on `lc-toggle-group`, `requiredAriaLabel` on `lc-input` and `lc-textarea`, `autoSubmit` on `lc-verification-code-input`, and every input that 3.x marked as deprecated.
 
 ### Fixed

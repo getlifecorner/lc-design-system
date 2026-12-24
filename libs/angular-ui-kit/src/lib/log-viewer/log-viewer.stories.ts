@@ -13,8 +13,8 @@ const meta: Meta<LogViewerComponent> = {
         component: `
 The LogViewer component displays streaming or static log lines with
 virtualized rendering, ANSI color support, auto-scroll, level filtering,
-and search. Supports a "log" variant (follows the theme surface) and a
-"terminal" variant (always dark).
+and search. Supports a "log" variant (on the surface of a card) and a
+"terminal" variant (on the ground of a code block).
 
 - The virtual window is sized from the *measured* scroll area, so any
   \`height\` (\`400px\`, \`50vh\`, \`100%\` in a flex parent) renders correctly.

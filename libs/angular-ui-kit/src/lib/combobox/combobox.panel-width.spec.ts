@@ -79,7 +79,8 @@ describe('lc-combobox — list width, gap and live language (3.33, request 052)'
 
     it('AC-19: no margin inside the pane any more (the gap is the offset)', () => {
       expect(body).not.toMatch(/margin/);
-      expect(body).toMatch(/max-height: 240px;\s*overflow-y: auto;/);
+      // 4.0: 320 px, as high as the list of lc-select.
+      expect(body).toMatch(/max-height: 320px;\s*overflow-y: auto;/);
     });
   });
 

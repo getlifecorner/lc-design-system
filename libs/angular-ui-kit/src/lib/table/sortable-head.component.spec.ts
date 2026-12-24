@@ -122,7 +122,7 @@ describe('th[lcSortableHead] (3.45)', () => {
 
     it('draws the lc-table header values on the host', () => {
       // The rule reads `--lc-sortable-head-border-bottom` over the same `1px solid var(--lc-field-line)` (the hook's fallback).
-      expect(css).toMatch(/:host \{[^}]*text-transform: uppercase;[^}]*letter-spacing: 0\.04em;[^}]*color: var\(--lc-ink-2\);[^}]*background-color: var\(--lc-field\);[^}]*border-bottom: var\(--lc-sortable-head-border-bottom, 1px solid var\(--lc-field-line\)\);/);
+      expect(css).toMatch(/:host \{[^}]*font-weight: var\(--lc-font-weight-semibold\);[^}]*font-size: var\(--lc-text-sm\);[^}]*color: var\(--lc-ink-2\);[^}]*background-color: var\(--lc-field\);[^}]*border-bottom: var\(--lc-sortable-head-border-bottom, 1px solid var\(--lc-field-line\)\);/);
       // The reserve and the arrow are logical (the same 32 / 12 px in LTR, mirrored in RTL); the unsorted
       // reserve reads `--lc-sortable-head-unsorted-reserve` over the same 32 px.
       expect(css).toMatch(/:host\(\.lc-sortable-head--sortable\) \{[^}]*padding-inline-end: var\(--lc-sortable-head-unsorted-reserve, var\(--lc-space-8\)\);/);
@@ -136,7 +136,9 @@ describe('th[lcSortableHead] (3.45)', () => {
         expect(sheet).toMatch(/outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/);
         expect(sheet).toMatch(/background-color: var\(--lc-hover\);\s*color: var\(--lc-ink\);/);
         expect(sheet).toMatch(/color: var\(--lc-mark\);/);
-        expect(sheet).toMatch(/text-transform: uppercase;/);
+        // 4.0: the head is set as it is written, a long label wraps.
+        expect(sheet).toMatch(/overflow-wrap: break-word;\s*text-wrap: balance;/);
+        expect(sheet).not.toMatch(/text-transform/);
       }
     });
   });

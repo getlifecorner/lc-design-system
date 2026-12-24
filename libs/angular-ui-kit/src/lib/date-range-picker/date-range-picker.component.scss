@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 :host {
   display: block;
@@ -97,12 +98,7 @@
   &__dropdown {
     box-sizing: border-box;
     margin-block: 4px; // to the field; see PANEL_POSITIONS
-    padding: 12px;
-    background-color: var(--lc-surface);
-
-    border: 1px solid var(--lc-field-line);
-    border-radius: var(--lc-radius-card);
-    box-shadow: var(--lc-shadow-float);
+    @include parts.panel(12px);
     width: 280px;
     // Since 3.65 in the overlay layer (8 px from the window's edges): a low window scrolls
     // the panel itself.

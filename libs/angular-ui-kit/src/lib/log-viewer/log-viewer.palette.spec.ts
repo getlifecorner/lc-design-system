@@ -49,8 +49,9 @@ describe.each([
 });
 
 describe('a code surface', () => {
-  it('is dark in both themes', () => {
-    expect(body('.lc-log-viewer--terminal')).toContain('color-scheme: dark;');
+  it('follows the theme with its own text, ground and lines (4.0)', () => {
+    expect(body('.lc-log-viewer--terminal')).not.toContain('color-scheme');
     expect(terminal['--lc-ink']).toBe('var(--lc-code-ink)');
+    expect(terminal['--lc-surface']).toBe('var(--lc-code)');
   });
 });

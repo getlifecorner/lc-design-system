@@ -105,15 +105,13 @@ span.typography-caption,
   font-weight: 400; // Regular
 }
 
-// Overline variant (small uppercase accent)
+// Overline variant: the small line above a title, as .lc-overline
 lc-typography span.typography-overline,
 span.typography-overline,
 .typography-overline {
-  font-size: var(--lc-font-size-2xs); // 10px
-  line-height: 1rem; // 16px
-  font-weight: 600; // Semibold
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: var(--lc-overline);
+  line-height: var(--lc-overline-line-height);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 // ── Modifiers (0,2,0 — win over the variant rules above) ─────────────────────

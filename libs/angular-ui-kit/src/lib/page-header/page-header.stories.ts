@@ -67,7 +67,7 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 |-------|------|---------|-------------|
 | \`title\` | \`string\` | — | Main heading text |
 | \`subtitle\` | \`string\` | — | Short supporting line below the title |
-| \`overline\` | \`string\` | — | 3.3: short uppercase label **above** the title, **after** it in the DOM (a date, a section) |
+| \`overline\` | \`string\` | — | 3.3: short label **above** the title, **after** it in the DOM (a date, a section) |
 | \`level\` | \`1 \\| 2 \\| 3\` | \`1\` | Semantic heading level (\`h1\`/\`h2\`/\`h3\`) |
 | \`size\` | \`'compact' \\| 'secondary' \\| 'default' \\| 'comfortable' \\| 'title-compact' \\| 'display' \\| 'auth'\` | \`'default'\` | Visual scale of the whole block |
 | \`badge\` | \`string\` | — | Pill rendered next to the title (e.g. \`Beta\`, \`New\`) |
@@ -140,7 +140,7 @@ input for a header-specific override.
     overline: {
       control: 'text',
       description:
-        'Since 3.3: short label shown above the title (a date, a section) — uppercase through CSS (write it in sentence case), bold, letter spacing 0.12 em, `--lc-mark`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
+        'Since 3.3: short label shown above the title (a date, a section), semibold in `--lc-mark`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
     },
     level: {
       control: 'inline-radio',

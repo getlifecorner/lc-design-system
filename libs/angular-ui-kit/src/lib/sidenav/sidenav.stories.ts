@@ -726,13 +726,13 @@ export const CollapsedRailBadges: Story = {
     template: `
       <div style="display: flex; gap: 32px; align-items: flex-start;">
         <div>
-          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lc-ink-2);">Dark (default)</p>
+          <p style="margin: 0 0 8px; font-size: var(--lc-text-sm); font-weight: 600; color: var(--lc-ink-2);">Dark (default)</p>
           <div style="height: 340px; border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" theme="dark" [items]="items" activeRoute="/b"></lc-sidenav>
           </div>
         </div>
         <div>
-          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lc-ink-2);">Light</p>
+          <p style="margin: 0 0 8px; font-size: var(--lc-text-sm); font-weight: 600; color: var(--lc-ink-2);">Light</p>
           <div style="height: 340px; border-radius: 8px; overflow: hidden;">
             <lc-sidenav [isOpen]="true" mode="docked" [collapsed]="true" theme="light" [items]="items" activeRoute="/b"></lc-sidenav>
           </div>

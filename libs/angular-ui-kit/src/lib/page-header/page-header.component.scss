@@ -231,7 +231,7 @@
 
   // Overline (3.3, LK-3): after the heading in the DOM, above it on screen —
   // `order: -1` moves it to the front of the wrapping title row and the full
-  // basis gives it a line of its own. Uppercase through CSS only.
+  // basis gives it a line of its own.
   &__overline {
     order: -1;
     flex: 1 0 100%;
@@ -239,10 +239,9 @@
     min-width: 0;
     font-family: var(--lc-font-sans);
     font-size: var(--lc-overline);
-    font-weight: var(--lc-font-weight-bold);
+    font-weight: var(--lc-font-weight-semibold);
     line-height: var(--lc-overline-line-height);
     letter-spacing: var(--lc-overline-letter-spacing);
-    text-transform: uppercase;
     color: var(--lc-page-header-overline-color, var(--lc-mark));
     overflow-wrap: break-word;
   }
@@ -262,8 +261,6 @@
     font-size: var(--lc-font-size-xs);
     font-weight: var(--lc-font-weight-semibold);
     line-height: 1.4;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   &__actions {

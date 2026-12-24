@@ -271,8 +271,6 @@ export interface TableTreeConfig {
 
 export type TableVariant = 'default' | 'striped' | 'bordered';
 export type TableSize = 'sm' | 'md' | 'lg';
-/** Look of the table head (since 3.53): `caps` (uppercase, as before) or `sentence`. */
-export type TableHeadStyle = 'caps' | 'sentence';
 
 /**
  * Internal, render-ready view-model for a single visible table row. In flat
@@ -437,15 +435,6 @@ export class TableComponent {
    * @default 'md'
    */
   size = input<TableSize>('md');
-
-  /**
-   * Look of the head (since 3.53): `caps` (uppercase, letter-spaced, one line)
-   * or `sentence`, the head in sentence case with normal letter spacing, where
-   * a label wraps instead of widening its column. Sort arrow, `align: 'end'`
-   * and the inks stay.
-   * @default 'caps'
-   */
-  readonly headStyle = input<TableHeadStyle>('caps');
 
   /**
    * The table as a card (since 4.0): hairline, card corners and the card's
@@ -1297,7 +1286,6 @@ export class TableComponent {
     classes.push(`lc-table--${this.size()}`);
     if (this.hoverable()) classes.push('lc-table--hoverable');
     if (this.clickable()) classes.push('lc-table--clickable');
-    if (this.headStyle() === 'sentence') classes.push('lc-table--head-sentence');
     if (this.headExtra()) classes.push('lc-table--head-extra');
     if (this.phoneList()) classes.push('lc-table--phone-list');
     if (this.phoneSelect()) classes.push('lc-table--phone-select');

@@ -69,6 +69,18 @@ describe('contrast of the roles', () => {
       expectAll(3, pairs(page, ['on-area'], ['area-0', ...AREAS]));
     });
 
+    // `lc-button` with `variant="secondary"`: 10 % at rest, 12 % hovered and pressed.
+    it('text on a tint of itself reaches 4.5:1 on the page, a card and the frame', () => {
+      const tint = (scope: Foundation, ground: string): Pair[] =>
+        ['mark', 'ink', ...TEXT_TONES].flatMap((ink) =>
+          [10, 12].map((share): Pair => [
+            `${ink} on ${share} % of itself on ${ground}`,
+            scope.contrast(`var(--lc-${ink})`, `color-mix(in oklab, var(--lc-${ink}) ${share}%, transparent)`, `var(--lc-${ground})`),
+          ]),
+        );
+      expectAll(4.5, [...tint(page, 'sheet'), ...tint(page, 'surface'), ...tint(frame, 'surface')]);
+    });
+
     it('field lines, the focus ring, dots and area colours reach 3:1 on every ground', () => {
       expectAll(3, pairs(page, ['field-line', 'focus', 'mark', ...DOT_TONES, 'area-0', ...AREAS], GROUNDS));
     });
@@ -89,10 +101,14 @@ describe('contrast of the roles', () => {
 });
 
 describe('contrast of code and terminal output', () => {
-  it.each(THEMES)('%s: every ink and colour reaches 4.5:1 on both code grounds', (theme) => {
+  const profiles = THEMES.flatMap((theme) => Object.entries(BRANDS).map(([name, brand]) => [theme, name, brand] as const));
+
+  // The light code grounds are a tint of the brand colour.
+  it.each(profiles)('%s, brand %s: every ink and colour reaches 4.5:1 on both code grounds', (theme, _name, brand) => {
     const inks = ['ink', 'ink-2', 'ink-3', 'red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet'].map((name) => `code-${name}`);
-    expectAll(4.5, pairs(new Foundation({ theme }), inks, ['code', 'code-raised']));
+    const scope = new Foundation({ theme, brand });
+    expectAll(4.5, pairs(scope, inks, ['code', 'code-raised']));
     // The pressed or hovered button in the head of a code block.
-    expectAll(4.5, pairs(new Foundation({ theme }), ['code-ink', 'code-ink-2'], ['code-line']));
+    expectAll(4.5, pairs(scope, ['code-ink', 'code-ink-2'], ['code-line']));
   });
 });
