@@ -6,7 +6,6 @@
     <text [attr.x]="axisLine().vx1 - 6" [attr.y]="line.y" text-anchor="end" dominant-baseline="central" class="lc-waterfall-chart__grid-label">{{ line.label }}</text>
   }
 
-  <line [attr.x1]="axisLine().vx1" [attr.y1]="axisLine().vy1" [attr.x2]="axisLine().vx2" [attr.y2]="axisLine().vy2" class="lc-waterfall-chart__axis" />
   <line [attr.x1]="axisLine().hx1" [attr.y1]="axisLine().hy1" [attr.x2]="axisLine().hx2" [attr.y2]="axisLine().hy2" class="lc-waterfall-chart__axis" />
 
   @for (conn of computedBars().connectors; track $index) {

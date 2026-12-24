@@ -23,7 +23,7 @@ Waterfall chart component for visualizing cumulative value changes.
 **Key Features:**
 - Increase, decrease, and total bar types
 - Connector lines between bars
-- Configurable colors for increase, decrease, and total
+- Configurable colors for increase, decrease, and total; one bar of its own with \`color\` (since 4.0)
 - Optional value labels and grid
 - Adjustable bar gap spacing
 - Responsive SVG rendering
@@ -49,14 +49,17 @@ export const Default: Story = {
   },
 };
 
-export const Simple: Story = {
+/** One bar stands apart with its own colour: the rest that no cause explains; its label stays the same. */
+export const UnexplainedRest: Story = {
+  name: 'Unexplained rest',
   args: {
     data: [
-      { label: 'Start', value: 100, type: 'total' },
-      { label: 'Sales', value: 50 },
-      { label: 'Returns', value: -15 },
-      { label: 'Discounts', value: -10 },
-      { label: 'End', value: 125, type: 'total' },
+      { label: 'Budget', value: 200, type: 'total' },
+      { label: 'Staff', value: -60 },
+      { label: 'Software', value: -25 },
+      { label: 'Not explained', value: -18, color: 'var(--lc-ink-3)' },
+      { label: 'Savings', value: 30 },
+      { label: 'Result', value: 127, type: 'total' },
     ],
     width: 400,
     height: 200,

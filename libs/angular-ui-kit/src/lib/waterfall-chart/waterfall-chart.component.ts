@@ -45,6 +45,12 @@ export interface WaterfallItem {
    * omitted the sign of `value` decides.
    */
   type?: 'increase' | 'decrease' | 'total';
+  /**
+   * CSS colour of this bar, for one that stands apart (since 4.0), such as an
+   * unexplained rest. Wins over the colours of the type; the label does not change.
+   * @default undefined
+   */
+  color?: string;
 }
 
 /** viewBox width used until the container has been measured. */
@@ -201,17 +207,18 @@ export class WaterfallChartComponent {
    */
   showConnectors = input<boolean>(true);
   /**
-   * Colour of an increasing step.
-   * @default 'var(--lc-tone-success)'
+   * Colour of an increasing step: a calm hue, light against the decrease (4.0).
+   * Red and green only where they mean something to the reader.
+   * @default 'var(--lc-area-3)'
    */
-  increaseColor = input<string>('var(--lc-tone-success)');
+  increaseColor = input<string>('var(--lc-area-3)');
   /**
-   * Colour of a decreasing step.
-   * @default 'var(--lc-tone-danger)'
+   * Colour of a decreasing step: a calm hue, lighter than the increase (4.0).
+   * @default 'var(--lc-area-4)'
    */
-  decreaseColor = input<string>('var(--lc-tone-danger)');
+  decreaseColor = input<string>('var(--lc-area-4)');
   /**
-   * Colour of a total bar.
+   * Colour of a total bar: the brand.
    * @default 'var(--lc-mark)'
    */
   totalColor = input<string>('var(--lc-mark)');
@@ -291,13 +298,13 @@ export class WaterfallChartComponent {
 
   /** Running totals with the explicit `type` applied. */
   private readonly entries = computed(() => {
-    const entries: { label: string; start: number; end: number; delta: number; type: 'increase' | 'decrease' | 'total' }[] = [];
+    const entries: { label: string; start: number; end: number; delta: number; type: 'increase' | 'decrease' | 'total'; color?: string }[] = [];
     let running = 0;
 
     for (const item of this.data() ?? []) {
       const raw = toFinite(item.value);
       if (item.type === 'total') {
-        entries.push({ label: item.label, start: 0, end: raw, delta: raw, type: 'total' });
+        entries.push({ label: item.label, start: 0, end: raw, delta: raw, type: 'total', color: item.color });
         running = raw;
         continue;
       }
@@ -313,6 +320,7 @@ export class WaterfallChartComponent {
         end: running,
         delta,
         type: delta >= 0 ? 'increase' : 'decrease',
+        color: item.color,
       });
     }
     return entries;
@@ -359,9 +367,9 @@ export class WaterfallChartComponent {
         y: top,
         width: barW,
         height: Math.max(bottom - top, 1),
-        color: e.type === 'total' ? this.totalColor()
+        color: e.color || (e.type === 'total' ? this.totalColor()
           : e.type === 'increase' ? this.increaseColor()
-          : this.decreaseColor(),
+          : this.decreaseColor()),
         label: e.label,
         // The item's own amount — not `end - start`, which drifts (0.1 + 0.2).
         value: e.delta,

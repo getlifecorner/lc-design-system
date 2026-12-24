@@ -104,7 +104,7 @@ describe('WaterfallChartComponent', () => {
       const ticks = Array.from(fixture.nativeElement.querySelectorAll('.lc-waterfall-chart__grid-label') as NodeListOf<SVGTextElement>).map((t) => t.textContent!.trim());
       expect(ticks).toContain('0');
       expect(ticks.join('|')).not.toMatch(/0000|9999|NaN/);
-      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-waterfall-chart__axis')[1].getAttribute('y1'));
+      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-waterfall-chart__axis')[0].getAttribute('y1'));
       expect(baselineY).toBeGreaterThan(15);
       expect(baselineY).toBeLessThan(220);
       for (const b of bars()) expect(Number(b.getAttribute('height'))).toBeGreaterThan(0);
