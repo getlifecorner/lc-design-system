@@ -128,16 +128,16 @@ describe('lc-header logo sizes (3.57)', () => {
     });
   });
 
-  describe('AC-5: without the new inputs every image renders as in 3.56.0', () => {
-    // The literal markup of 3.56.0 (main 10fb402), comments and Angular's
-    // internal attributes removed: the new inputs add no attribute.
+  describe('AC-5: without the new inputs every image keeps the 3.56 attributes (4.0: sized by the header)', () => {
+    // The markup of 3.56.0 (main 10fb402), comments and Angular's internal attributes
+    // removed: the new inputs add no attribute. Since 4.0 a default header (md) shows its logo at `sm`, 32 px.
     const markup = (el: HTMLElement) =>
       images(el).map((img) => img.outerHTML.replace(/\s_ng\w+-[\w-]+=""/g, ''));
 
-    it('built-in emblem (default): 48 × 48, light and dark', () => {
+    it('built-in emblem (default): 32 × 32 in a default header, light and dark', () => {
       expect(markup(render({}))).toEqual([
-        '<img class="lc-logo size-md lc-logo--light-src" src="/assets/lifecorner-emblem.svg" alt="Logo" width="48" height="48">',
-        '<img class="lc-logo size-md lc-logo--dark-src" src="/assets/lifecorner-emblem-on-dark.svg" alt="Logo" width="48" height="48">',
+        '<img class="lc-logo size-sm lc-logo--light-src" src="/assets/lifecorner-emblem-small.svg" alt="Logo" width="32" height="32">',
+        '<img class="lc-logo size-sm lc-logo--dark-src" src="/assets/lifecorner-emblem-small-on-dark.svg" alt="Logo" width="32" height="32">',
       ]);
     });
 
@@ -150,14 +150,14 @@ describe('lc-header logo sizes (3.57)', () => {
 
     it('custom light only: one image, no size attributes', () => {
       expect(markup(render({ logo: 'full', logoSrc: LOCKUP, logoAlt: 'Acme' }))).toEqual([
-        `<img class="lc-logo size-md" src="${LOCKUP}" alt="Acme">`,
+        `<img class="lc-logo size-sm" src="${LOCKUP}" alt="Acme">`,
       ]);
     });
 
     it('custom light and dark: two images, no size attributes', () => {
       expect(markup(render({ logo: 'full', logoSrc: LOCKUP, logoDarkSrc: LOCKUP_DARK, logoAlt: 'Acme' }))).toEqual([
-        `<img class="lc-logo size-md lc-logo--light-src" src="${LOCKUP}" alt="Acme">`,
-        `<img class="lc-logo size-md lc-logo--dark-src" src="${LOCKUP_DARK}" alt="Acme">`,
+        `<img class="lc-logo size-sm lc-logo--light-src" src="${LOCKUP}" alt="Acme">`,
+        `<img class="lc-logo size-sm lc-logo--dark-src" src="${LOCKUP_DARK}" alt="Acme">`,
       ]);
     });
   });

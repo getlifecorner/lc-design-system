@@ -147,7 +147,7 @@ The frame of an app: header, side navigation, page, bottom bar and footer, phone
 | \`[shell-end]\` (since 4.0) | a decorative block that closes the page, full width, as high as the rest of the window and at least as high as the bottom bar needs: the bar stands on it. The wrapper is \`aria-hidden\`: nothing focusable and no information in it; not printed | the same, below the nav |
 | \`[shell-footer]\` | the last row, at the bottom of the window on a short page | the same |
 
-Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The closing block and the footer run under the nav; the footer's content starts at the nav width. An empty \`[shell-nav]\` keeps one column.
+Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The nav runs the full height; the closing block and the footer belong to the content column beside it (since 4.0). An empty \`[shell-nav]\` keeps one column.
 
 A header on phones only (since 3.65 documented): project \`lc-header\` inside an \`@if\` that is true below 1024 px. Without it the shell has no header row, so the nav and the page start at the top of the window, and the toast offsets fall back to the safe-area inset (*Header On Phones Only*).
 
@@ -509,7 +509,7 @@ export const FullHeightNavFooter: Story = {
     docs: {
       description: {
         story:
-          'The overview with `navPlacement="full-height"`, the right column and a footer, on the default transparent rail. The brand moves from the header to the top of the rail (`lc-sidenav brandName="Produkt"`, `logoSize="md"` like the header\'s `size="md"`: 64 px; `lc-header [showLogo]="false"`), so the first item sits at y 112 as with `\'below-header\'`. The footer runs under the nav across the full width, its content starting at the nav width; from 1280 px the right column\'s tint and hairline still start behind the header.',
+          'The overview with `navPlacement="full-height"`, the right column and a footer, on the default transparent rail. The brand moves from the header to the top of the rail (`lc-sidenav brandName="Produkt"`, `logoSize="md"` like the header\'s `size="md"`: 64 px; `lc-header [showLogo]="false"`), so the first item sits at y 112 as with `\'below-header\'`. The footer and the closing block belong to the content column, beside the nav (since 4.0); from 1280 px the right column\'s tint and hairline still start behind the header.',
       },
     },
   },

@@ -2331,7 +2331,7 @@ const ACCOUNT_BUTTON = `
   </button>`;
 
 const ACCOUNT_STYLES = `
-  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
+  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px var(--lc-sidenav-item-padding-x); border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
   .story-account:hover { background: var(--lc-hover); }
   .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
   .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--lc-member-1); color: var(--lc-on-member); font-size: 11px; font-weight: 600; }
@@ -2356,7 +2356,7 @@ export const BottomSlot: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `[sidenav-bottom]` content stands at the bottom edge of the rail, below the collapse button, with 8 px around it and a line above. The 40 items scroll above it: the last one can be scrolled fully clear of it, and a focused item is never covered. The tab order is brand, items, collapse button, slot. Without content nothing is drawn.',
+          'Since 3.65: `[sidenav-bottom]` content stands at the bottom edge of the rail, below the collapse button, with the inset of the items (since 4.0) and the line of the collapse button above it. The 40 items scroll above it: the last one can be scrolled fully clear of it, and a focused item is never covered. The tab order is brand, items, collapse button, slot. Without content nothing is drawn.',
       },
     },
   },

@@ -94,8 +94,8 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * 1024 px; below 1024 px it renders like the default. The DOM and tab order
  * stay header → nav → page → footer, so in full-height the header's controls
  * come before a brand at the top of the nav (banner, then navigation, then
- * content). The closing block and the footer run under the nav; the footer's
- * content starts at the nav width.
+ * content). The nav runs the full height; the closing block and the footer belong
+ * to the content column beside it (since 4.0).
  *
  * Toasts (since 3.28): in the browser the shell tells `lc-toast-outlet` —
  * wherever the app puts it, also after `</lc-app-shell>` — where its header

@@ -108,8 +108,8 @@ const meta: Meta<HeaderComponent> = {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description:
-        'Size of the brand logo. The header grows automatically when set to `lg` (80px) or `xl` (112px) so the logo is never clipped.',
-      table: { defaultValue: { summary: 'md' } },
+        'Size of the brand logo. Since 4.0 it follows the header: `sm` and `md` headers show `sm` (32px), `lg` `md` (48px), `xl` `lg` (64px). Set it to override.',
+      table: { defaultValue: { summary: 'follows size' } },
     },
     size: {
       control: 'select',

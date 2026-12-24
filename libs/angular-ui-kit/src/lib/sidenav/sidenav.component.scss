@@ -656,13 +656,14 @@
 }
 
 // The collapse button (`showCollapseToggle`): last in the rail, on the icon
-// column in both states (button centre 28 px; 50 px on the transparent rail).
+// column of the items (4.0: its 44 px box puts the icon's centre where an item's
+// icon sits: nav inset + item inset + 10 px); 50 px on the transparent rail.
 .lc-sidenav__collapse-row {
   display: flex;
   flex-shrink: 0;
   margin-top: auto;
   border-top: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border));
-  padding: var(--lc-space-2) calc(var(--lc-sidenav-nav-padding-x) - 2px);
+  padding: var(--lc-space-2) calc(var(--lc-sidenav-nav-padding-x) + var(--lc-sidenav-item-padding-x) - 12px);
 }
 
 .lc-sidenav__collapse-toggle {
@@ -1373,7 +1374,8 @@
   flex: none;
   box-sizing: border-box;
   margin-block-start: auto;
-  padding: 8px;
+  // 4.0: the same inset as the items, so the account row lines up with them.
+  padding: 8px var(--lc-sidenav-nav-padding-x);
   border-block-start: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, var(--lc-hairline)));
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
 
@@ -1382,10 +1384,12 @@
   }
 }
 
-// The collapse row already takes the free space above it.
+// The collapse row already takes the free space above it, and its line is the only
+// one between the items and the bottom content (4.0: no doubled border).
 .lc-sidenav__collapse-row ~ .lc-sidenav__bottom,
 .lc-sidenav__collapse-row ~ .lc-sidenav__rail-bottom {
   margin-block-start: 0;
+  border-block-start: 0;
 }
 
 // With content the items scroll above it, and a focused item stops 8 px before the edge.

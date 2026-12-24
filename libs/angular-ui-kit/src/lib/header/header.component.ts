@@ -71,6 +71,17 @@ export type HeaderUserMenuTrigger = 'icon' | 'avatar';
 export type HeaderContextPlacement = 'inline' | 'below';
 
 /**
+ * The brand logo's size for each header size (since 4.0): the logo is sized by the
+ * bar, so a 56 or 64 px bar carries a 32 px logo and an 80 px bar a 48 px one.
+ */
+const HEADER_LOGO_SIZE: Readonly<Record<'sm' | 'md' | 'lg' | 'xl', 'sm' | 'md' | 'lg'>> = {
+  sm: 'sm',
+  md: 'sm',
+  lg: 'md',
+  xl: 'lg',
+};
+
+/**
  * State of the header's context (since 3.36, `contextBadge`): an `lc-badge`
  * (`sm`, rounded) inside the context button after `contextName`, e.g. `{ label:
  * 'Freigegeben', tone: 'success' }`. Keep the label to one or two words.
@@ -358,10 +369,13 @@ export class HeaderComponent {
     this.logoDecorative() && this.title() ? '' : this.logoAlt() || this.title() || 'Logo',
   );
   /**
-   * Size of the brand logo (forwarded to inner `<lc-logo>`). Defaults to `md`.
-   * @default 'md'
+   * Size of the brand logo (forwarded to inner `<lc-logo>`). Since 4.0 the bar sets it:
+   * `sm` and `md` headers show `sm` (32 px), `lg` `md` (48 px), `xl` `lg` (64 px).
+   * @default follows `size`
    */
-  readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
+  readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined>(undefined);
+  /** The logo size in use: `logoSize`, or the one the header's `size` gives. */
+  protected readonly brandLogoSize = computed(() => this.logoSize() ?? HEADER_LOGO_SIZE[this.size()]);
   /**
    * Overall header height. Useful to align the header with a sidebar brand block.
    * Maps to the same `min-height` scale the sidenav logo area uses:
