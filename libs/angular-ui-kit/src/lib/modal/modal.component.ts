@@ -24,6 +24,7 @@ import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -77,6 +78,7 @@ export type ModalBodyPadding = 'default' | 'none';
   selector: 'lc-modal',
   standalone: true,
   imports: [A11yModule, IconComponent],
+  providers: [provideSurface()],
   viewProviders: [ɵprovideKitIcons([ICON_X_MARK])],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss'],

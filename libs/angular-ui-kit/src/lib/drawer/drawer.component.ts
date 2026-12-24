@@ -22,6 +22,7 @@ import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type DrawerPosition = 'left' | 'right';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -72,6 +73,7 @@ const CLOSE_ANIMATION_MS = 250;
   selector: 'lc-drawer',
   standalone: true,
   imports: [A11yModule, IconComponent],
+  providers: [provideSurface()],
   viewProviders: [ɵprovideKitIcons([ICON_X_MARK])],
   templateUrl: './drawer.component.html',
   styleUrl: './drawer.component.scss',

@@ -178,7 +178,7 @@ The Table component displays structured data in rows and columns with advanced d
 - Since 3.37: \`TableAction.size\`, the kit size of a row action (default \`xs\`; see *Action Sizes*)
 - Since 3.65: \`TableColumn.sticky: 'start'\` keeps the first column (and the selection column) at the start edge while the table scrolls sideways (see *Sticky First Column De*)
 - Since 3.65: \`TableColumn.bar\` draws a bar beside a number on one scale for the column, with a common zero line for negative numbers (see *Bar Column States*), and an \`lcTableHead\` template puts content under a column's label, for example the time scale of an \`lc-term-band\` column (see *Variance Table*)
-- Since 4.0: a table that fits its place: \`TableColumn.hideBelow\` drops a column when the table itself gets narrow, \`TableColumn.phone\` turns the rows into a list below 560 px, and \`framed\` draws the table as a card (see *Worklist De*)
+- Since 4.0: a table that fits its place: \`TableColumn.hideBelow\` drops a column when the table itself gets narrow, \`TableColumn.phone\` turns the rows into a list below 560 px, and the table is a card of its own, but not inside one (see *Worklist De* and *In a card*)
 - Since 4.0: \`loadOnScroll\`, one list that goes on instead of pages: the next \`pageSize\` rows come when the end is near, or with the button below (see *Load On Scroll De*)
 - Since 4.0: \`<a lcTableRowLink>\` makes a whole row the target of its link, and \`lcTableSelectionBar\` holds the actions for the selected rows (see *Worklist De*)
         `,
@@ -229,8 +229,8 @@ The Table component displays structured data in rows and columns with advanced d
     selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
     framed: {
       control: 'boolean',
-      description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside; inside a card set it to false',
-      table: { defaultValue: { summary: 'true' } },
+      description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside. Not set, it has no frame in a card, a drawer, a dialog or a popover (see *In a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
     },
     phoneSelect: {
       control: 'boolean',
@@ -2715,6 +2715,15 @@ export const WorklistInAColumnDe: Story = {
   render: () => ({ template: `<lc-table-worklist-demo maxWidth="420px" />` }),
 };
 
+const INVOICE_ROWS = [
+  { number: 'INV-2026-0408', customer: 'Halmgrund Housing', date: '12 Oct', amount: 38400 },
+  { number: 'INV-2026-0409', customer: 'Tannlicht Cinema', date: '19 Oct', amount: 1240.5 },
+  { number: 'INV-2026-0410', customer: 'Hotel Morgenbucht', date: '2 Nov', amount: 29400 },
+  { number: 'INV-2026-0411', customer: 'Rotkessel Coffee Roasters', date: '9 Nov', amount: 890 },
+];
+
+const money = (value: unknown) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(Number(value));
+
 const LONG_WORKLIST: WorklistRow[] = Array.from({ length: 128 }, (_, i) => ({ ...WORKLIST_ROWS[i % WORKLIST_ROWS.length], number: `#${2041 + i}` }));
 
 /** Since 4.0: a long list that goes on while the reader scrolls. */
@@ -2740,6 +2749,42 @@ export const LoadOnScrollDe: Story = {
       label: (visible: number, total: number) => `${visible} von ${total} Anfragen`,
     },
     template: `<div lang="de"><lc-table caption="Supportanfragen" idKey="number" [columns]="columns" [data]="data" [framed]="true" [loadOnScroll]="true" [pageSize]="25" [visibleRowsLabel]="label" loadMoreLabel="Weitere laden" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
+  }),
+};
+
+/** Since 4.0: no card in a card. The table leaves its frame out and uses the width of the card. */
+export const InCard: Story = {
+  name: 'In a card',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the table has no frame of its own. Directly in the body its rows run from edge to edge and the text lines up with the title; the sum row or the pagination ends in the corners of the card. A card without a title is only the table. In an element of your own inside the card the cells keep their padding.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'number', label: 'Invoice', sortable: true, phone: 'title' },
+        { key: 'customer', label: 'Customer', sortable: true, hideBelow: 'sm', phone: 'meta' },
+        { key: 'date', label: 'Date', hideBelow: 'md', phone: 'meta' },
+        { key: 'amount', label: 'Amount', align: 'end', sortable: true, formatter: money, phone: 'detail' },
+      ],
+      invoices: INVOICE_ROWS,
+      sum: { number: 'Total', amount: INVOICE_ROWS.reduce((sum, row) => sum + row.amount, 0) },
+    },
+    template: `
+      <div style="display: grid; gap: 14px;">
+        <lc-card title="Open invoices" variant="outlined">
+          <lc-table idKey="number" [columns]="columns" [data]="invoices" [footerRow]="sum" caption="Open invoices" [showCaption]="false" />
+        </lc-card>
+        <lc-card variant="outlined">
+          <lc-table idKey="number" [columns]="columns" [data]="invoices" [selectable]="true" [paginate]="true" [pageSize]="3" pageSizeLabel="rows" caption="Invoices of 2026" />
+        </lc-card>
+      </div>
+    `,
   }),
 };
 

@@ -21,6 +21,7 @@ import {
 } from '@lifecorner/angular-ui-kit/icons';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { onSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** What a notification means. */
@@ -76,6 +77,7 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
     // as a browser tooltip over the whole component.
     '[attr.title]': 'null',
+    '[class.lc-nc-host--bare]': 'inSurface && !hasFrame()',
   },
 })
 export class NotificationCenterComponent {
@@ -100,11 +102,17 @@ export class NotificationCenterComponent {
   readonly title = input('Notifications');
 
   /**
-   * The panel as one card: hairline, card corners. `false` in a part that has an
-   * edge of its own, e.g. a drawer with `bodyPadding="none"` (since 4.0).
-   * @default true
+   * The panel as one card: hairline, card corners (since 4.0). Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`, where its rows use the whole width.
+   * @default true on the page, false in a card, a drawer, a dialog or a popover
    */
-  readonly framed = input(true);
+  readonly framed = input<boolean | undefined>(undefined);
+
+  /** Whether a card, a drawer, a dialog or a popover is around the panel. */
+  protected readonly inSurface = onSurface();
+
+  protected readonly hasFrame = computed(() => this.framed() ?? !this.inSurface);
 
   /**
    * The search field above the list (since 4.0). `false` for a short list.

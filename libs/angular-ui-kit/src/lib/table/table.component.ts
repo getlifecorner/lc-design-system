@@ -33,6 +33,7 @@ import { ButtonComponent, type ButtonSize, type ButtonTone, type ButtonVariant }
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
 import { type ChartTone, percentOf } from '@lifecorner/angular-ui-kit/internal/chart';
+import { onSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 type TableCellClass = string | ((
   value: unknown,
@@ -407,7 +408,7 @@ function isFromNestedControl(event: Event): boolean {
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.lc-table-host--framed]': 'framed()' },
+  host: { '[class.lc-table-host--framed]': 'hasFrame()', '[class.lc-table-host--bare]': 'inSurface && !hasFrame()' },
 })
 export class TableComponent {
   /** Custom cell templates */
@@ -445,11 +446,19 @@ export class TableComponent {
 
   /**
    * The table as a card (since 4.0): hairline, card corners and the card's
-   * surface; caption, selection bar and pagination are inside. Since 4.0 this is
-   * the default; a table that already sits in a card sets it to `false`.
-   * @default true
+   * surface; caption, selection bar and pagination are inside. Not set, a table on
+   * the page has the frame, and one in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover` doesn't, because it is on a card already. Directly in a card, a
+   * drawer or a dialog its rows then run from edge to edge, and the text lines up
+   * with the heading.
+   * @default true on the page, false in a card, a drawer, a dialog or a popover
    */
-  readonly framed = input<boolean>(true);
+  readonly framed = input<boolean | undefined>(undefined);
+
+  /** Whether a card, a drawer, a dialog or a popover is around the table. */
+  protected readonly inSurface = onSurface();
+
+  protected readonly hasFrame = computed(() => this.framed() ?? !this.inSurface);
 
   /**
    * Phone list (since 4.0, see `TableColumn.phone`): shows the row checkboxes of
@@ -1280,7 +1289,10 @@ export class TableComponent {
 
   protected readonly pageSizeSelectOptions = computed(() => {
     const label = this.pageSizeLabel();
-    return this.pageSizeOptions().map((opt) => ({
+    // Since 4.0: a page size that isn't among the options is one of them, so the field shows it.
+    const sizes = this.pageSizeOptions();
+    const own = this.pageSize();
+    return (sizes.includes(own) ? sizes : [...sizes, own].sort((a, b) => a - b)).map((opt) => ({
       value: opt,
       label: `${opt} ${label}`.trim(),
     }));
@@ -1522,6 +1534,13 @@ export class TableComponent {
   protected getFooterText(row: Record<string, unknown>, column: TableColumn): unknown {
     const value = this.getCellValue(row, column.key);
     return column.bar && isBarNumber(value) ? this.barText(row, column, value, -1) : this.getFormattedCellValue(row, column, -1);
+  }
+
+  /** Since 4.0: a footer cell without a value; the phone list leaves it out. */
+  protected isBlankFooter(row: Record<string, unknown>, column: TableColumn): boolean {
+    if (this.hasCustomTemplate(column.key)) return false;
+    const text = this.getFooterText(row, column);
+    return text === null || text === undefined || text === '';
   }
 
   /**

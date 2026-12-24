@@ -1,10 +1,18 @@
 @use '../../styles/parts';
 @use '../../styles/tones';
 
-// Since 4.0 the centre is a card with rows, or, with `framed` off, only the rows for
-// a drawer or a popover. A row has an icon tile in its tone, with a dot on its corner
+// Since 4.0 the centre is a card with rows, or, in a card, a drawer, a dialog or a
+// popover, only the rows. A row has an icon tile in its tone, with a dot on its corner
 // while it is unread, the title, the message, and a quiet last line with the time,
 // the category and the row's own action.
+:host(.lc-nc-host--bare) {
+  display: block;
+}
+
+@include parts.on-surface('.lc-nc-host--bare') {
+  --_lc-nc-in: var(--_lc-surface-in, var(--lc-card-padding));
+}
+
 .lc-nc {
   color: var(--lc-ink);
 }
@@ -22,7 +30,7 @@
   row-gap: var(--lc-space-1);
   align-items: center;
   justify-content: space-between;
-  padding: var(--lc-space-3) var(--lc-card-padding);
+  padding: var(--lc-space-3) var(--_lc-nc-in, var(--lc-card-padding));
 }
 
 .lc-nc__header-left {
@@ -110,7 +118,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lc-space-2) var(--lc-gap);
-  padding: 0 var(--lc-card-padding) var(--lc-space-3);
+  padding: 0 var(--_lc-nc-in, var(--lc-card-padding)) var(--lc-space-3);
 
   &:first-child {
     padding-block-start: var(--lc-space-3);
@@ -153,7 +161,7 @@
 
 // Group names as written, semibold, in ink-2.
 .lc-nc__group-header {
-  padding: var(--lc-space-3) var(--lc-card-padding) var(--lc-space-1);
+  padding: var(--lc-space-3) var(--_lc-nc-in, var(--lc-card-padding)) var(--lc-space-1);
   border-block-start: 1px solid var(--lc-divider);
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-semibold);
@@ -169,7 +177,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--lc-space-3);
-  padding: var(--lc-space-3) var(--lc-card-padding);
+  padding: var(--lc-space-3) var(--_lc-nc-in, var(--lc-card-padding));
   border-block-start: 1px solid var(--lc-divider);
   cursor: pointer;
 
@@ -359,7 +367,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 40px var(--lc-card-padding);
+  padding: 40px var(--_lc-nc-in, var(--lc-card-padding));
   text-align: center;
 
   // Takes the focus after the last row went; it is no control, so it shows no ring.

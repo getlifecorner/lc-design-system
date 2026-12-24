@@ -112,6 +112,12 @@ describe('TableComponent pagination (3.19)', () => {
     });
   });
 
+  it('a page size that is not among the options is one of them, so the field shows it (4.0)', async () => {
+    await render({ pageSize: 8 });
+    expect(text('.lc-select__value', trigger())).toBe('8 / page');
+    expect(openOptions().map((o) => text('.lc-select__option-label', o))).toEqual(['5 / page', '8 / page', '10 / page', '25 / page', '50 / page']);
+  });
+
   it('choosing a size from the list still sets the page size', async () => {
     await render();
     const option = openOptions().find((o) => text('.lc-select__option-label', o) === '25 / page') as HTMLElement;

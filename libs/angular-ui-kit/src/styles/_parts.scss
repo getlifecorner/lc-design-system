@@ -23,6 +23,41 @@
   box-shadow: var(--lc-shadow-float);
 }
 
+// ── No card in a card ────────────────────────────────────────────────────
+
+// A part that is a card by itself (`framed`) leaves its frame out in a card, a
+// drawer, a dialog or a popover (`internal/surface`). `$part` is the class its host
+// has there. Directly in the body it uses the whole width, and at the end of a card
+// or a popover, or at its start without a title above, it closes the corners.
+// `--_lc-surface-in` is the padding of the body, unset for a body without one.
+@mixin on-surface($part) {
+  .card__body > :host(#{$part}),
+  .lc-drawer__body > :host(#{$part}),
+  .lc-modal__body > :host(#{$part}),
+  .lc-modal__body > [slot='body'] > :host(#{$part}),
+  .popover__panel > :host(#{$part}) {
+    margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
+
+    @content;
+  }
+
+  .card__body:last-child > :host(#{$part}:last-child),
+  .popover__panel > :host(#{$part}:last-child) {
+    overflow: clip;
+    margin-block-end: calc(-1 * var(--_lc-surface-in, 0px));
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  .card__body:first-child > :host(#{$part}:first-child),
+  .popover__panel > :host(#{$part}:first-child) {
+    overflow: clip;
+    margin-block-start: calc(-1 * var(--_lc-surface-in, 0px));
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+}
+
 // ── The × ────────────────────────────────────────────────────────────────
 
 // Closes or dismisses: 44 px to touch, a 32 px ground on hover, the focus ring on

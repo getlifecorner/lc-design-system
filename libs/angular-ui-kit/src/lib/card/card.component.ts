@@ -16,6 +16,7 @@ import { RouterLink, type Params } from '@angular/router';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHEVRON_DOWN } from '@lifecorner/angular-ui-kit/icons';
 import type { BadgeTone } from '@lifecorner/angular-ui-kit/badge';
+import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 /** Visual variant of `lc-card`. */
 export type CardVariant = 'elevated' | 'outlined' | 'flat' | 'raised' | 'dashed';
@@ -107,6 +108,7 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
   selector: 'lc-card',
   standalone: true,
   imports: [IconComponent, NgTemplateOutlet, RouterLink],
+  providers: [provideSurface()],
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

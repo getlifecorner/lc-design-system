@@ -504,8 +504,9 @@ describe('NotificationCenterComponent header wrap (036)', () => {
     expect(header).toMatch(/row-gap:\s*var\(--lc-space-1\);/);
     expect(header).not.toMatch(/(^|[\s;])(column-)?gap:/);
     expect(header).toMatch(/justify-content:\s*space-between;/);
-    // 4.0: the edge of a card, so the header, the rows and the heading of a drawer share it (was 16px).
-    expect(header).toMatch(/padding:\s*var\(--lc-space-3\) var\(--lc-card-padding\);/);
+    // 4.0: the edge of a card, so the header, the rows and the heading of a drawer share it (was 16px);
+    // directly in a body it is the padding of that body (`--_lc-nc-in`).
+    expect(header).toMatch(/padding:\s*var\(--lc-space-3\) var\(--_lc-nc-in, var\(--lc-card-padding\)\);/);
   });
 
   it('keeps the wrapped actions at the end of the line', () => {

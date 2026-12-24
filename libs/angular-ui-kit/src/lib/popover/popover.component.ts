@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { OverlayStackService } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type PopoverPosition = 'top' | 'bottom' | 'left' | 'right';
 export type PopoverTrigger = 'click' | 'hover';
@@ -88,6 +89,7 @@ const LONG_PRESS_SLOP = 10;
   selector: 'lc-popover',
   standalone: true,
   imports: [NgTemplateOutlet],
+  providers: [provideSurface()],
   templateUrl: './popover.component.html',
   styleUrls: ['./popover.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

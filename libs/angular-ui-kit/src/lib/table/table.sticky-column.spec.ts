@@ -171,8 +171,10 @@ describe('TableComponent sticky first column', () => {
 
     it('drops the ground and the divider in the phone list', () => {
       const phone = css.slice(css.indexOf('@container lc-table (width < 560px)'));
-      expect(phone).toMatch(/\.lc-table--phone-list tbody tr td\.lc-table__cell--sticky \{\s*position: static;\s*background: none;\s*\}/);
-      expect(phone).toMatch(/\.lc-table--phone-list tbody tr td\.lc-table__cell--sticky::after \{\s*content: none;\s*\}/);
+      // The label of the sum row is a line of the list too (its cell is a `th`).
+      const both = (after = '') => ['tbody tr td', 'tfoot tr th'].map((cell) => `\\.lc-table--phone-list ${cell}\\.lc-table__cell--sticky${after}`).join(',\\s*');
+      expect(phone).toMatch(new RegExp(`${both()} \\{\\s*position: static;\\s*background: none;\\s*\\}`));
+      expect(phone).toMatch(new RegExp(`${both('::after')} \\{\\s*content: none;\\s*\\}`));
     });
   });
 });

@@ -223,6 +223,9 @@ These differences are meant, so expect them in a visual comparison:
 - Dark is a petrol blue with lighter cards.
 - `lc-section` has the space above and below it that `spacing` names (`md` by default: 24 px, in the roomy
   density 30 px). In 3.x it had none. Where a page adds its own space, set `spacing="none"`.
+- An `lc-table` on the page is a card of its own; `[framed]="false"` leaves only the rows. In a card, a drawer, a
+  dialog or a popover it has no frame, and directly in the body it uses the whole width. A card around a single table
+  can stay or go, both look the same. Remove negative margins that took the table to the edge.
 - An `lc-list` directly in a card, a drawer or a dialog lines up with the heading. Remove negative margins and a
   `--lc-list-row-padding-inline` that only served that purpose.
 - The kit uses the system font. An app with its own font sets `--lc-font-sans`.

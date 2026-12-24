@@ -22,7 +22,7 @@ const data = [
   imports: [TableComponent, TableCellDirective, TableRowLinkDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-table caption="Tickets" idKey="id" [columns]="columns()" [data]="data" [selectable]="true" [framed]="framed()" [phoneSelect]="select()">
+    <lc-table caption="Tickets" idKey="id" [columns]="columns()" [data]="data" [selectable]="true" [framed]="framed()" [phoneSelect]="select()" [footerRow]="sum()">
       <ng-template lcTableCell="subject" let-row>
         <a lcTableRowLink [href]="'#' + row.id">{{ row.subject }}</a>
       </ng-template>
@@ -34,6 +34,7 @@ class HostComponent {
   readonly data = data;
   readonly framed = signal(false);
   readonly select = signal(false);
+  readonly sum = signal<Record<string, unknown> | undefined>(undefined);
 }
 
 /**
@@ -78,6 +79,24 @@ describe('lc-table by its own width (4.0)', () => {
     expect(row.getAttribute('role')).toBe('row');
     expect([...row.querySelectorAll('td')].every((cell) => cell.getAttribute('role') === 'cell')).toBe(true);
     expect([...row.querySelectorAll('.lc-table__phone-label')].map((label) => label.textContent)).toEqual(['Number: ', 'Status: ']);
+  });
+
+  it('the sum row is one line: its label, and the values with a place and their names', () => {
+    host.columns.set(PHONE.map((column, i) => (i === 1 ? { ...column, key: 'title' } : column)));
+    host.sum.set({ number: 'Total', status: '2 open', customer: '2' });
+    fixture.detectChanges();
+    const cells = [...table().querySelectorAll<HTMLElement>('tfoot tr > :not(.lc-table__select-cell)')];
+    expect(cells.map((cell) => [cell.tagName, cell.textContent?.trim(), cell.classList.contains('lc-table__cell--blank')])).toEqual([
+      ['TH', 'Total', false],
+      ['TD', '', true],
+      ['TD', 'Status:  2 open', false],
+      ['TD', 'Customer:  2', false],
+    ]);
+    const list = css.slice(css.indexOf('@container lc-table (width < 560px)'));
+    expect(list).toMatch(/\.lc-table--phone-list tfoot tr \{\s*display: flex;/);
+    expect(list).toMatch(/\.lc-table--phone-list tfoot tr td\.lc-table__cell--blank,\s*\.lc-table--phone-list tfoot tr td\.lc-table__actions-cell \{\s*display: none;/);
+    // The caption fills the line; as a table caption it was as narrow as its longest word.
+    expect(list).toMatch(/\.lc-table--phone-list,[^{]*\.lc-table--phone-list \.lc-table__caption \{\s*display: block;/);
   });
 
   it('is a size container only when a column asks for it, and has no list roles then', () => {
@@ -127,6 +146,14 @@ describe('lc-table by its own width (4.0)', () => {
     // The phone list pads its rows itself.
     expect(rules.filter((line) => line.includes(':not(.lc-table--phone-list)'))).toHaveLength(1);
     expect(css.match(/@container lc-table \(560px <= width < (900|760)px\)/g)).toHaveLength(2);
+  });
+
+  it('framed: the head of the last column ends where its values end, and the arrow keeps clear of the label', () => {
+    // The sortable head outweighs the rule of the edge, so it reads the edge from the cell.
+    expect(css).toMatch(/tr > :last-child \{\s*--_lc-table-end: var\(--_lc-table-edge\);\s*padding-inline-end: var\(--_lc-table-edge\);/);
+    expect(css).toMatch(/th\.sortable\.lc-table__cell--end \{\s*padding-inline: calc\(var\(--lc-cell-padding\) \+ 0\.875rem\) var\(--_lc-table-end, var\(--lc-cell-padding\)\);/);
+    expect(css).toMatch(/th\.sortable:not\(\.lc-table__cell--end\) \{\s*padding-inline-end: calc\(var\(--_lc-table-end, var\(--lc-cell-padding\)\) \+ 0\.875rem\);/);
+    expect(css).toMatch(/th\.sortable:not\(\.lc-table__cell--end\) \.sort-indicator \{[^}]*inset-inline-end: var\(--_lc-table-end, var\(--lc-cell-padding\)\);/);
   });
 
   it('a tree disclosure takes 44 px on touch and stays above a row link', () => {

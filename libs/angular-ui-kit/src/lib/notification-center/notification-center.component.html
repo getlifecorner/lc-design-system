@@ -1,4 +1,4 @@
-<div class="lc-nc lc-surface" [class.lc-nc--framed]="framed()">
+<div class="lc-nc lc-surface" [class.lc-nc--framed]="hasFrame()">
   @if (title() || notifications().length > 0) {
     <div class="lc-nc__header" [class.lc-nc__header--bare]="!title()">
       @if (title()) {

@@ -1,5 +1,6 @@
 // Table Component Styles
 @use 'sortable-head';
+@use '../../styles/parts';
 @use '../internal/chart/chart-marks' as marks;
 
 .lc-table-wrapper {
@@ -1082,18 +1083,19 @@
     height: calc(var(--lc-row-height) + 0.875rem);
   }
 
-  // Room for the arrow (14 px) after the label, before it with `align: 'end'`.
+  // Room for the arrow (14 px) after the label, before it with `align: 'end'`. The last
+  // column has the padding of the edge (`--_lc-table-end`), like the values below it.
   > thead > tr > th.sortable:not(.lc-table__cell--end) {
-    padding-inline-end: calc(var(--lc-cell-padding) + 0.875rem);
+    padding-inline-end: calc(var(--_lc-table-end, var(--lc-cell-padding)) + 0.875rem);
 
     .sort-indicator {
       right: auto;
-      inset-inline-end: var(--lc-cell-padding);
+      inset-inline-end: var(--_lc-table-end, var(--lc-cell-padding));
     }
   }
 
   > thead > tr > th.sortable.lc-table__cell--end {
-    padding-inline: calc(var(--lc-cell-padding) + 0.875rem) var(--lc-cell-padding);
+    padding-inline: calc(var(--lc-cell-padding) + 0.875rem) var(--_lc-table-end, var(--lc-cell-padding));
 
     .sort-indicator {
       inset-inline-end: calc(100% + 0.125rem);
@@ -1196,6 +1198,12 @@
   }
 }
 
+// Values of one table: one inside a cell starts anew.
+:host {
+  --_lc-table-in: initial;
+  --_lc-table-end: initial;
+}
+
 // 4.0: `framed`, the table as a card. `clip` keeps the corners without a
 // scroll container, so the selection bar can stick to the page.
 :host(.lc-table-host--framed) {
@@ -1205,26 +1213,56 @@
   border-radius: var(--lc-radius-card);
   background-color: var(--lc-surface);
 
+  --_lc-table-in: var(--lc-card-padding);
   --_lc-table-edge: var(--lc-card-padding);
+}
 
+// 4.0: no card in a card. In a card, a drawer, a dialog or a popover the table has
+// no frame of its own; in an element of the page there its cells keep their padding.
+:host(.lc-table-host--bare) {
+  display: block;
+
+  --_lc-table-in: var(--lc-cell-padding);
+  --_lc-table-edge: var(--lc-cell-padding);
+}
+
+// Directly in their body its rows run from edge to edge, and the text lines up with
+// the heading.
+@include parts.on-surface('.lc-table-host--bare') {
+  --_lc-table-in: var(--_lc-surface-in, var(--lc-card-padding));
+  --_lc-table-edge: var(--_lc-surface-in, var(--lc-card-padding));
+}
+
+:host(.lc-table-host--framed),
+:host(.lc-table-host--bare) {
   .lc-table {
     tr > :first-child:not(.lc-table__select-cell) {
       padding-inline-start: var(--_lc-table-edge);
     }
 
     tr > :last-child {
+      --_lc-table-end: var(--_lc-table-edge);
       padding-inline-end: var(--_lc-table-edge);
     }
   }
 
   .lc-table__caption {
-    padding: var(--lc-card-padding) var(--lc-card-padding) var(--lc-space-1);
+    padding: var(--lc-card-padding) var(--_lc-table-in) var(--lc-space-1);
   }
 
   .lc-table-pagination {
-    padding: 0.625rem var(--lc-card-padding);
+    padding: 0.625rem var(--_lc-table-in);
     border-top: 1px solid var(--lc-divider);
   }
+}
+
+// Under a heading of the card the caption is a line of its text.
+:host(.lc-table-host--bare) .lc-table__caption {
+  padding-block: var(--lc-space-1);
+}
+
+.card__body:first-child > :host(.lc-table-host--bare:first-child) .lc-table__caption {
+  padding-block-start: var(--lc-card-padding);
 }
 
 // 4.0: the foot of `loadOnScroll`. The observed end of the rows takes no room.
@@ -1251,7 +1289,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.625rem;
-  padding: 0.5rem var(--lc-card-padding);
+  padding: 0.5rem var(--_lc-table-in, var(--lc-card-padding));
   border-top: 1px solid var(--lc-divider);
   background-color: var(--lc-surface);
 
@@ -1328,28 +1366,32 @@
   }
 }
 
-// `framed`: the last column that is still visible keeps the card's padding. The
-// phone list brings its own.
-:host(.lc-table-host--framed) .lc-table {
+// The last column that is still visible keeps the padding of the edge. The phone
+// list brings its own.
+:host(.lc-table-host--framed) .lc-table,
+:host(.lc-table-host--bare) .lc-table {
   $lg: '.lc-table__cell--hide-lg';
   $md: '#{$lg}, .lc-table__cell--hide-md';
   $sm: '#{$md}, .lc-table__cell--hide-sm';
 
   @container lc-table (560px <= width < 900px) {
     tr > :not(#{$lg}):not(:has(~ :not(#{$lg}))) {
-      padding-inline-end: var(--lc-card-padding);
+      --_lc-table-end: var(--_lc-table-edge);
+      padding-inline-end: var(--_lc-table-edge);
     }
   }
 
   @container lc-table (560px <= width < 760px) {
     tr > :not(#{$md}):not(:has(~ :not(#{$md}))) {
-      padding-inline-end: var(--lc-card-padding);
+      --_lc-table-end: var(--_lc-table-edge);
+      padding-inline-end: var(--_lc-table-edge);
     }
   }
 
   @container lc-table (width < 560px) {
     &:not(.lc-table--phone-list) tr > :not(#{$sm}):not(:has(~ :not(#{$sm}))) {
-      padding-inline-end: var(--lc-card-padding);
+      --_lc-table-end: var(--_lc-table-edge);
+      padding-inline-end: var(--_lc-table-edge);
     }
   }
 }
@@ -1360,11 +1402,13 @@
   }
 
   .lc-table--phone-list {
-    // The row carries the card's padding here, so its first and last cell don't.
+    // The row carries the padding of the edge here, so its first and last cell don't.
     --_lc-table-edge: 0px;
 
     &,
-    tbody {
+    tbody,
+    tfoot,
+    .lc-table__caption {
       display: block;
     }
 
@@ -1384,7 +1428,7 @@
       // beyond the top edge and lay the lines over each other.
       height: auto;
       min-height: 5.25rem;
-      padding: 0.875rem var(--lc-card-padding);
+      padding: 0.875rem var(--_lc-table-in, var(--lc-card-padding));
 
       &:first-child {
         border-top: 0;
@@ -1457,7 +1501,8 @@
 
     // Nothing scrolls sideways here, so the sticky column (3.65) is an
     // ordinary line of the row: no ground, no divider.
-    tbody tr td.lc-table__cell--sticky {
+    tbody tr td.lc-table__cell--sticky,
+    tfoot tr th.lc-table__cell--sticky {
       position: static;
       background: none;
 
@@ -1487,6 +1532,33 @@
       display: block;
       flex: 1 1 100%;
       height: auto;
+    }
+
+    // The sum row: its label, and the values that have a place at the end of the line.
+    tfoot tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 0.1875rem 1rem;
+      padding: 0.75rem var(--_lc-table-in, var(--lc-card-padding));
+    }
+
+    tfoot tr th,
+    tfoot tr td:not(.lc-table__cell--phone-hidden, .lc-table__cell--blank, .lc-table__select-cell, .lc-table__actions-cell) {
+      display: block;
+      width: auto;
+      height: auto;
+      padding: 0;
+    }
+
+    tfoot tr th {
+      flex: 1 1 auto;
+    }
+
+    tfoot tr td.lc-table__cell--blank,
+    tfoot tr td.lc-table__actions-cell {
+      display: none;
     }
 
     &.lc-table--phone-select tbody tr {

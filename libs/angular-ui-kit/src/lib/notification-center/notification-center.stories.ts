@@ -107,8 +107,8 @@ A list of notifications: as a card of its own, or inside a drawer or a popover.
     },
     framed: {
       control: 'boolean',
-      description: 'The panel as one card (hairline, card corners). `false` in a part with an edge of its own, e.g. a drawer with `bodyPadding="none"` (since 4.0)',
-      table: { defaultValue: { summary: 'true' } },
+      description: 'The panel as one card: hairline, card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover',
+      table: { defaultValue: { summary: 'true, false on a card' } },
     },
     showSearch: { control: 'boolean', description: 'The search field above the list (since 4.0)', table: { defaultValue: { summary: 'true' } } },
     showFilter: { control: 'boolean', description: 'The switch that filters by tone, with a count for each', table: { defaultValue: { summary: 'true' } } },
@@ -141,7 +141,7 @@ export const InDrawer: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: the drawer has the heading, so `title=""` and `[framed]="false"` leave out the second one and the frame inside the frame; with `bodyPadding="none"` the rows and their dividers use the full width, and their text stands on the edge of the drawer\'s heading. Three rows need neither search nor filter. Icons say what each row is about.',
+          'Since 4.0: a drawer is a card already, so the centre has no frame there. The drawer has the heading too, so `title=""` leaves out the second one; with `bodyPadding="none"` the rows and their dividers use the full width, and their text stands on the edge of the drawer\'s heading. Three rows need neither search nor filter. Icons say what each row is about.',
       },
     },
   },
@@ -155,7 +155,7 @@ export const InDrawer: Story = {
     template: `
       <lc-drawer [open]="true" position="right" size="md" heading="Notifications" bodyPadding="none">
         <lc-badge drawer-header-end tone="warning" size="sm">2 new</lc-badge>
-        <lc-notification-center [notifications]="notifications" title="" [framed]="false" [showSearch]="false" [showFilter]="false" maxHeight="none" />
+        <lc-notification-center [notifications]="notifications" title="" [showSearch]="false" [showFilter]="false" maxHeight="none" />
       </lc-drawer>`,
   }),
 };

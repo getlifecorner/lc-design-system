@@ -61,6 +61,8 @@
 }
 
 .lc-modal__body {
+  // `parts.on-surface`: what a part that uses the whole width takes back.
+  --_lc-surface-in: var(--lc-card-padding);
   flex: 1;
   overflow-y: auto;
   padding: var(--lc-card-padding);
@@ -281,5 +283,6 @@
 // ── bodyPadding="none" ──────────────────────────────────────────────────
 // A body without padding in every placement, so a chat fills the sheet edge to edge.
 .lc-modal--body-flush .lc-modal__body {
+  --_lc-surface-in: initial;
   padding: 0;
 }

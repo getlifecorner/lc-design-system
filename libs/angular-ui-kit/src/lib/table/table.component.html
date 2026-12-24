@@ -258,9 +258,14 @@
             } @else {
               <td
                 [class]="getCellClasses(footer, column, -1)"
+                [class.lc-table__cell--blank]="isBlankFooter(footer, column)"
                 [ngStyle]="getCellStyles(footer, column, -1)"
                 [attr.role]="treeMode() ? 'gridcell' : null"
               >
+                @if (phoneList() && !isBlankFooter(footer, column)) {
+                  <!-- Since 4.0: as in the rows, a value of the phone list brings its name along -->
+                  <span class="lc-table__phone-label">{{ column.label }}: </span>
+                }
                 <ng-container *ngTemplateOutlet="footerCell; context: { row: footer, column: column }"></ng-container>
               </td>
             }
