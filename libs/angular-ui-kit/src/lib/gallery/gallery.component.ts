@@ -149,6 +149,13 @@ export class GalleryComponent implements OnDestroy {
   readonly aspectRatio = input('1 / 1');
 
   /**
+   * Show at most this many tiles; the last one shows the count of the rest ("+12")
+   * and opens the lightbox, where all items stay reachable. `null` shows every item.
+   * @default null
+   */
+  readonly maxVisible = input<number | null>(null);
+
+  /**
    * Label of the "all" category filter (shown when the items span more than one category).
    * @default 'All'
    */
@@ -262,6 +269,16 @@ export class GalleryComponent implements OnDestroy {
     }
     return Array.from(cats).sort();
   });
+
+  /** The tiles on the page: the filtered items, cut at `maxVisible`. */
+  protected shownItems = computed(() => {
+    const items = this.filteredItems();
+    const max = this.maxVisible();
+    return max !== null && max > 0 && items.length > max ? items.slice(0, max) : items;
+  });
+
+  /** Items behind the last tile, when `maxVisible` cuts the list. */
+  protected hiddenCount = computed(() => this.filteredItems().length - this.shownItems().length);
 
   protected filteredItems = computed(() => {
     const filter = this.activeFilter();

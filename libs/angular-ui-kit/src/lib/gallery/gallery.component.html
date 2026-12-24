@@ -24,12 +24,11 @@
 
 <!-- Grid / Masonry -->
 <div class="gallery__grid" [class.gallery__grid--masonry]="layout() === 'masonry'" [ngStyle]="gridStyle()">
-  @for (item of filteredItems(); track item.src; let i = $index) {
+  @for (item of shownItems(); track item.src; let i = $index; let last = $last) {
     <div
       class="gallery__item"
       [class.gallery__item--loaded]="isLoaded(i)"
       [class.gallery__item--clickable]="enableLightbox()"
-      [ngStyle]="itemStyle()"
       (click)="openLightbox(i, $event)"
       (keydown.enter)="openLightbox(i, $event)"
       (keydown.space)="$event.preventDefault()"
@@ -38,16 +37,21 @@
       [attr.role]="enableLightbox() ? 'button' : null"
       [attr.aria-label]="itemAriaLabel(item, i)"
     >
-      @if (!isLoaded(i)) {
-        <div class="gallery__placeholder"></div>
-      }
-      <img
-        class="gallery__thumb"
-        [src]="getThumbnail(item)"
-        [alt]="item.alt || ''"
-        loading="lazy"
-        (load)="onImageLoad(i)"
-      />
+      <div class="gallery__frame" [ngStyle]="itemStyle()">
+        @if (!isLoaded(i)) {
+          <div class="gallery__placeholder"></div>
+        }
+        <img
+          class="gallery__thumb"
+          [src]="getThumbnail(item)"
+          [alt]="item.alt || ''"
+          loading="lazy"
+          (load)="onImageLoad(i)"
+        />
+        @if (last && hiddenCount() > 0) {
+          <span class="gallery__more" aria-hidden="true">+{{ hiddenCount() }}</span>
+        }
+      </div>
       @if (showCaptions() && item.caption) {
         <div class="gallery__caption">{{ item.caption }}</div>
       }

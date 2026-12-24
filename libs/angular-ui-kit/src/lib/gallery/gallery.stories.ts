@@ -40,6 +40,7 @@ Gallery component for displaying image collections with lightbox.
   argTypes: {
     layout: { control: 'select', options: ['grid', 'masonry'] },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    maxVisible: { control: 'number', description: 'Show at most this many tiles; the last one shows the count of the rest', table: { defaultValue: { summary: 'null' } } },
   },
 };
 export default meta;
@@ -100,6 +101,19 @@ export const LargeThumbnails: Story = {
     size: 'lg',
     showCaptions: true,
     gap: 12,
+  },
+};
+
+/** Twelve pictures in a row of six: the last tile counts the rest ("+6") and opens the lightbox. Since 4.0. */
+export const MaxVisible: Story = {
+  name: 'Count of the rest (maxVisible)',
+  args: {
+    items: generateItems(12),
+    layout: 'grid',
+    columns: 3,
+    gap: 12,
+    showCaptions: true,
+    maxVisible: 6,
   },
 };
 
