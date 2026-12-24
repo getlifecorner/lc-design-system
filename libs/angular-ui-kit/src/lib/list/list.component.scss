@@ -126,9 +126,11 @@
   flex-shrink: 0;
 }
 
-// The dividers of a tiled row start at its text: the tile and its gap are inset too.
+// The tile stands 12 px before the text. The dividers of a tiled row start at
+// its text: the tile and its gap are inset too.
 .lc-list__item--tiled {
-  --_lc-list-divider-start: calc(38px + var(--lc-gap-sm));
+  gap: var(--lc-space-3);
+  --_lc-list-divider-start: calc(38px + var(--lc-space-3));
 }
 
 // Label

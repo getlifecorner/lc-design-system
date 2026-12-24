@@ -573,6 +573,13 @@ $hamburger-box: 36px;
   .lc-header__end {
     flex-shrink: 0;
   }
+
+  // Without logo and title the middle slot stands in the brand's place, so it
+  // gets the brand's basis too: a menu button and a name share the row with the
+  // actions instead of pushing them to a second one.
+  .lc-header > .lc-header__brand:not(:has(*)) ~ [slot='middle'] {
+    flex: 1 1 0;
+  }
 }
 
 // The header's own buttons take its hooks. 4.0: their box is 36 px; the 44 px

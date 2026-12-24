@@ -286,6 +286,10 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    // 4.0: a small button is higher than the title's line. It reaches into the
+    // head's padding, so the heads of cards in one row are equally high and
+    // their titles stand on one line, with a button, a count or nothing.
+    margin-block: -6px;
   }
 }
 
@@ -634,6 +638,8 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
+  // On a line of its own it keeps its full height.
+  margin-block: 0;
 }
 
 // 3.60: action and
@@ -707,6 +713,7 @@ $gap: var(--_lc-card-head-gap);
     flex-wrap: wrap;
     min-width: 0;
     max-width: 100%;
+    margin-block: 0;
   }
 
   // An empty slot never takes a line of its own.
