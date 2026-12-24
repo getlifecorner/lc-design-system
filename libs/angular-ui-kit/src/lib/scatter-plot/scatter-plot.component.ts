@@ -127,10 +127,10 @@ export class ScatterPlotComponent {
    */
   readonly showTooltip = input(true);
   /**
-   * Radius of each dot in pixels.
-   * @default 4
+   * Radius of each dot in pixels (4.0: 5, a 10 px point with a surface ring).
+   * @default 5
    */
-  readonly dotRadius = input(4);
+  readonly dotRadius = input(5);
   /**
    * Title of the X axis; empty: no title.
    * @default ''
@@ -175,10 +175,13 @@ export class ScatterPlotComponent {
   private readonly PT = 16;
   private readonly PB = 36;
 
-  protected readonly viewBox = computed(() => `0 0 ${this.width()} ${this.height()}`);
+  /** The width the plot is drawn in: the measured container (4.0: the chart fills it), else `width`. */
+  private readonly effectiveWidth = computed(() => this._svgWidth() || this.width());
 
-  /** Factor on font size and label room, so a shrunken chart stays readable (since 3.65). */
-  protected readonly textScale = computed(() => chartTextScale(this._svgWidth(), this.width()));
+  protected readonly viewBox = computed(() => `0 0 ${this.effectiveWidth()} ${this.height()}`);
+
+  /** Once measured the plot is drawn at the container's size, so the text is never scaled (4.0). */
+  protected readonly textScale = computed(() => chartTextScale(this.effectiveWidth(), this.effectiveWidth()));
 
   private readonly cleanSeries = computed(() =>
     (this.series() ?? []).map((ser) => ({
@@ -195,7 +198,9 @@ export class ScatterPlotComponent {
     const min = Math.min(...values);
     const max = Math.max(...values);
     const pad = (max - min) * 0.05 || 0.5;
-    return niceScale(min - pad, max + pad, 5);
+    const scale = niceScale(min - pad, max + pad, 5);
+    // Without negative data the axis does not start below zero (4.0): no empty negative space.
+    return min >= 0 && scale.min < 0 ? niceScale(0, max + pad, 5) : scale;
   }
 
   private readonly xScale = computed(() => this.extent(this.allPoints().map(p => p.x)));

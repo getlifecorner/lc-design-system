@@ -1,7 +1,5 @@
 <div class="lc-scatter-plot">
   <svg
-    [attr.width]="width()"
-    [attr.height]="height()"
     [attr.viewBox]="viewBox()"
     [attr.role]="interactive() ? 'group' : 'img'"
     [attr.aria-label]="effectiveAriaLabel()"
@@ -32,15 +30,8 @@
         }
       }
 
-      <!-- Grid lines X -->
+      <!-- Tick labels X; the lines are horizontal only (4.0). -->
       @for (line of gridLinesX(); track line.x) {
-        <line
-          [attr.x1]="line.x"
-          [attr.y1]="axisLine().vy1"
-          [attr.x2]="line.x"
-          [attr.y2]="axisLine().vy2"
-          class="lc-scatter-plot__grid-line"
-        />
         @if (showXLabels()) {
           <!-- Tick labels sit just under the plot; the axis title takes the last line of
                the bottom padding, so the two never overlap. -->
@@ -54,7 +45,6 @@
       }
 
       <!-- Axes -->
-      <line [attr.x1]="axisLine().vx1" [attr.y1]="axisLine().vy1" [attr.x2]="axisLine().vx2" [attr.y2]="axisLine().vy2" class="lc-scatter-plot__axis" />
       <line [attr.x1]="axisLine().hx1" [attr.y1]="axisLine().hy1" [attr.x2]="axisLine().hx2" [attr.y2]="axisLine().hy2" class="lc-scatter-plot__axis" />
 
       <!-- Axis labels -->

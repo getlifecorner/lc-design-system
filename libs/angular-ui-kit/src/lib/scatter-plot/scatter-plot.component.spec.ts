@@ -117,9 +117,9 @@ describe('ScatterPlotComponent', () => {
     expect(labels.length).toBe(2);
   });
 
-  it('should render axes', () => {
+  it('should render the value baseline only: no vertical axis line (4.0)', () => {
     const axes = el.querySelectorAll('.lc-scatter-plot__axis');
-    expect(axes.length).toBe(2);
+    expect(axes.length).toBe(1);
   });
 
   it('should use custom dot size', () => {
@@ -258,17 +258,17 @@ describe('ScatterPlotComponent', () => {
       return direct.nativeElement.querySelector('svg') as SVGElement;
     };
 
-    it('sets no text scale at full size (the default rendering)', () => {
+    it('has no text scale: the plot is drawn at the measured width (4.0), before measuring at 400', () => {
       const plain = chart(0);
       expect(plain.style.getPropertyValue('--_text-scale')).toBe('');
-      expect(chart(400).outerHTML).toBe(plain.outerHTML);
-      expect(chart(360).outerHTML).toBe(plain.outerHTML);
+      expect(plain.getAttribute('viewBox')).toBe('0 0 400 300');
+      expect(chart(360).getAttribute('viewBox')).toBe('0 0 360 300');
+      expect(chart(360).style.getPropertyValue('--_text-scale')).toBe('');
     });
 
-    it('keeps the text at 90 % of its size in 288 px, inside the same viewBox', () => {
+    it('fills a narrow container: the plot and its labels stay inside the measured viewBox', () => {
       const svg = chart(288);
-      expect(Number(svg.style.getPropertyValue('--_text-scale')) * (288 / 400)).toBeCloseTo(0.9, 5);
-      expect(svg.getAttribute('viewBox')).toBe('0 0 400 300');
+      expect(svg.getAttribute('viewBox')).toBe('0 0 288 300');
       for (const text of Array.from(svg.querySelectorAll('.lc-scatter-plot__label'))) {
         expect(Number(text.getAttribute('y'))).toBeLessThanOrEqual(300);
       }
