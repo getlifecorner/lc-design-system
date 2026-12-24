@@ -3,17 +3,21 @@
   width: 100%;
 }
 
+// 4.0: the drop place is the one dashed outline; the icon sits in a tile, the hint is one
+// line, the restrictions a small line below. Files are rows on the sheet, separated by a
+// divider: a tile by type, the name and size, a thin progress bar, a quiet remove button.
 .file-upload {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
-  border: 2px dashed var(--lc-field-line);
-  border-radius: var(--lc-radius-card);
+  box-sizing: border-box;
+  padding: var(--lc-card-padding) var(--lc-card-padding-sm);
+  border: 1px dashed var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
   background-color: var(--lc-field);
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
-  text-align: center;
+  text-align: start;
 
   &:hover {
     border-color: var(--lc-mark);
@@ -31,7 +35,6 @@
   }
 
   &--disabled {
-    opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -42,61 +45,82 @@
     height: 0;
     overflow: hidden;
     opacity: 0;
-    // Out of the tab order and the accessibility tree; click() still opens it.
     visibility: hidden;
   }
 
   &__content {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    // The zone itself is the hit target: no dragleave while crossing the children.
+    gap: var(--lc-space-2) var(--lc-space-3);
     pointer-events: none;
   }
 
+  // The icon tile of the drop place (40 px, the selected tint, the mark as ink).
   &__icon {
-    --icon-size: 2rem;
-    color: var(--lc-mark);
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: var(--lc-space-2);
+    border-radius: var(--lc-radius-badge);
+    background-color: var(--lc-selected);
+    color: var(--lc-on-selected);
   }
 
   &__hint {
     margin: 0;
     font-size: var(--lc-font-size-sm);
-    color: var(--lc-ink-2);
+    font-weight: var(--lc-font-weight-medium);
+    color: var(--lc-ink);
   }
 
   &__accept {
     margin: 0;
     font-size: var(--lc-font-size-xs);
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
   }
 
-  // File list
   &__list {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: var(--lc-space-3) 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
   }
 
+  // A row: a tile, the name and size, the actions; the state and the bar below.
   &__file {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--lc-field);
-    border: 1px solid var(--lc-hairline);
-    border-radius: var(--lc-radius-control);
+    gap: var(--lc-space-2);
+    padding-block: var(--lc-space-2);
+    border-bottom: 1px solid var(--lc-divider);
     font-size: var(--lc-text-sm);
+
+    &:first-child {
+      border-top: 1px solid var(--lc-divider);
+    }
+  }
+
+  &__file-tile {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--lc-radius-badge);
+    background-color: var(--lc-selected);
+    color: var(--lc-on-selected);
   }
 
   &__file-icon {
     --icon-size: 1rem;
-    color: var(--lc-ink-3);
-    flex-shrink: 0;
   }
 
   &__file-name {
@@ -106,67 +130,65 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-medium);
   }
 
   &__file-size {
     flex-shrink: 0;
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
     font-size: var(--lc-font-size-xs);
+    font-variant-numeric: tabular-nums;
   }
 
+  // Quiet: no ground until hovered, 36 px (44 on a touch screen).
   &__file-remove {
     flex-shrink: 0;
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border: none;
-    border-radius: 50%;
-    background: var(--lc-hover);
-    cursor: pointer;
+    inline-size: var(--lc-control-height);
+    block-size: var(--lc-control-height);
+    margin: 0;
     padding: 0;
-    --icon-size: 0.75rem;
+    border: none;
+    border-radius: var(--lc-radius-badge);
+    background: transparent;
     color: var(--lc-ink-2);
+    cursor: pointer;
+    --icon-size: 1rem;
 
-    // Hit area (WCAG 2.5.8, request 042 F-21): 44 × 44 px centred on the
-    // 20 px circle, without paint; the row keeps its 42 px height.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: calc((1.25rem - var(--lc-touch)) / 2);
+    @media (pointer: coarse) {
+      inline-size: var(--lc-touch);
+      block-size: var(--lc-touch);
     }
 
-    &:hover {
-      background: var(--lc-tone-danger-soft);
-      color: var(--lc-tone-danger);
+    &:hover:not(:disabled) {
+      background: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
-    // Request 042 (F-21): it had no focus style.
     &:focus-visible {
       outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
   }
+
+  &__file--state {
+    flex-wrap: wrap;
+  }
 }
 
-// ── Import rows (3.61) ─────────────────────────────────────────────────────────
-// Before the image field (whose rules may not dim) and the one forced-colours
-// block (the file's last, pinned); every rule matches a new class.
-
-// ST-1: rows with a state wrap: line 1 as before, then the state line and the
-// row's bar, both starting under the name (the 24 px file icon + its 0.5rem gap).
 .file-upload__file--state {
   flex-wrap: wrap;
 }
 
+// The state and the bar sit under the name, on the tile's indent.
 .file-upload__file-state,
 .file-upload__file-progress {
   flex-basis: 100%;
   box-sizing: border-box;
-  // Under the name: the file icon (24 px) and the row gap
-  padding-inline-start: calc(24px + 0.5rem);
+  padding-inline-start: calc(2rem + var(--lc-space-2));
 }
 
 .file-upload__file-state {
@@ -196,33 +218,31 @@
   flex-shrink: 0;
 }
 
-// The retry button: the remove button's 20 px circle and 44 px hit area,
-// a 44 px pitch to it (gap 8 + 16), so the hit areas don't overlap.
+// Retry: the same quiet button as remove, in the ink.
 .file-upload__file-retry {
   flex-shrink: 0;
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-inline-end: calc(var(--lc-touch) - 1.25rem - 0.5rem);
-  border: none;
-  border-radius: 50%;
-  background: var(--lc-hover);
-  cursor: pointer;
+  inline-size: var(--lc-control-height);
+  block-size: var(--lc-control-height);
+  margin: 0;
   padding: 0;
-  --icon-size: 0.75rem;
+  border: none;
+  border-radius: var(--lc-radius-badge);
+  background: transparent;
   color: var(--lc-ink-2);
+  cursor: pointer;
+  --icon-size: 1rem;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: calc((1.25rem - var(--lc-touch)) / 2);
+  @media (pointer: coarse) {
+    inline-size: var(--lc-touch);
+    block-size: var(--lc-touch);
   }
 
   &:hover:not(:disabled) {
-    background: var(--lc-selected);
+    background: var(--lc-hover);
     color: var(--lc-ink);
   }
 
@@ -238,7 +258,6 @@
   opacity: 0.5;
 }
 
-// The count line and the overall bar above the list.
 .file-upload__count {
   margin: 0.75rem 0 0.25rem;
   font-size: var(--lc-text-sm);

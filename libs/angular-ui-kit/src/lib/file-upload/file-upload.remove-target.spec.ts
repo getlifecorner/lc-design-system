@@ -70,19 +70,17 @@ describe('lc-file-upload remove target (3.27)', () => {
     expect(names()).toEqual(['Remove file bericht-2026.csv', 'Remove file a.txt']);
   });
 
-  it('AC-11: the visible circle stays 20 px; a 44 px hit area without paint is centred on it', () => {
+  // 4.0: a quiet 36 px button (no ground), 44 px on a touch screen; the hit area is the box.
+  it('AC-11 (4.0): a quiet 36 px remove button, 44 px on a touch screen', () => {
     const button = rule('.file-upload__file-remove');
     expect(button).toMatch(/position: relative;/);
-    expect(button).toMatch(/width: 1\.25rem;\s*height: 1\.25rem;/);
-    expect(button).toMatch(/border-radius: 50%;/);
-    // At the token's 2.75rem the inset is (20 − 44) / 2 = −12 px on every side: 44 × 44.
-    expect(rule('.file-upload__file-remove::before')).toBe(
-      'content: ""; position: absolute; inset: calc((1.25rem - var(--lc-touch)) / 2);',
-    );
+    expect(button).toMatch(/inline-size: var\(--lc-control-height\);/);
+    expect(button).toMatch(/background: transparent;/);
+    expect(CSS).toMatch(/@media \(pointer: coarse\)[^}]*\{\s*\.file-upload__file-remove \{/);
   });
 
-  it('AC-7: the hover look is the danger tone on its soft ground', () => {
-    expect(rule('.file-upload__file-remove:hover')).toBe('background: var(--lc-tone-danger-soft); color: var(--lc-tone-danger);');
+  it('AC-7 (4.0): the hover look is the hover ground with the ink', () => {
+    expect(rule('.file-upload__file-remove:hover:not(:disabled)')).toBe('background: var(--lc-hover); color: var(--lc-ink);');
   });
 
   it('AC-3/AC-12: the ring is the kit ring, Highlight in forced colours, with no transition', () => {

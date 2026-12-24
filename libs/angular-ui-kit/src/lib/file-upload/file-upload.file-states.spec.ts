@@ -152,7 +152,7 @@ describe('lc-file-upload file states (3.61)', () => {
       expect(text?.firstElementChild?.className).toBe('file-upload__file-state-word');
       const css = compile(resolve(__dirname, 'file-upload.component.scss')).css;
       // the state line and the bar start under the name: the 24 px file icon and the row gap
-      expect(css).toMatch(/\.file-upload__file-state,\s*\.file-upload__file-progress \{[^}]*padding-inline-start: calc\(24px \+ 0\.5rem\);/);
+      expect(css).toMatch(/\.file-upload__file-state,\s*\.file-upload__file-progress \{[^}]*padding-inline-start: calc\(2rem \+ var\(--lc-space-2\)\);/);
       const bars = rows().map((r) => r.querySelector('lc-progress-bar'));
       expect(bars.map((b) => !!b)).toEqual([false, true, false, false, false]);
       expect(bars[1]?.querySelector('[role="progressbar"]')?.getAttribute('aria-label') ?? bars[1]?.getAttribute('ng-reflect-aria-label') ?? 'auszug-02.pdf').toBe('auszug-02.pdf');

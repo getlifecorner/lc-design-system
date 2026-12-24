@@ -29,11 +29,11 @@
         }
       </div>
       <div class="file-upload-image__actions">
-        <lc-button #choose variant="outline" size="lg" [disabled]="disabled()" [ariaDescribedBy]="chooseDescribedBy()" (clicked)="openFilePicker()">{{
+        <lc-button #choose variant="outline" size="md" [disabled]="disabled()" [ariaDescribedBy]="chooseDescribedBy()" (clicked)="openFilePicker()">{{
           imageSrc() ? replaceImageLabel() : chooseImageLabel()
         }}</lc-button>
         @if (imageSrc()) {
-          <lc-button variant="ghost" size="lg" [disabled]="disabled()" (clicked)="removeImage()">{{ removeImageLabel() }}</lc-button>
+          <lc-button variant="ghost" size="md" [disabled]="disabled()" (clicked)="removeImage()">{{ removeImageLabel() }}</lc-button>
         }
       </div>
     </div>
@@ -97,7 +97,7 @@
       @for (f of selectedFiles(); track f) {
         @let entry = stateFor(f);
         <li class="file-upload__file" [class.file-upload__file--state]="!!entry">
-          <lc-icon name="document" class="file-upload__file-icon" [decorative]="true"></lc-icon>
+          <span class="file-upload__file-tile"><lc-icon name="document" class="file-upload__file-icon" [decorative]="true"></lc-icon></span>
           <span class="file-upload__file-name">{{ f.name }}</span>
           <span class="file-upload__file-size">{{ formatSize(f.size) }}</span>
           @if (entry?.state === 'failed') {

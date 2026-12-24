@@ -304,10 +304,10 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
       expect(host.selected[0][0].name).toBe('logo.svg');
     });
 
-    it('the tile is no control (no role, no tab stop); the buttons are native, lg, outline and ghost', () => {
+    it('the tile is no control (no role, no tab stop); the buttons are native, md (4.0), outline and ghost', () => {
       expect([tile().getAttribute('role'), tile().getAttribute('tabindex')]).toEqual([null, null]);
       expect(buttons().map((b) => b.tagName)).toEqual(['BUTTON', 'BUTTON']);
-      expect(buttons().map((b) => [b.classList.contains('btn-lg'), b.classList.contains('btn-outline') || b.classList.contains('btn-ghost')])).toEqual([
+      expect(buttons().map((b) => [b.classList.contains('btn-md'), b.classList.contains('btn-outline') || b.classList.contains('btn-ghost')])).toEqual([
         [true, true],
         [true, true],
       ]);
