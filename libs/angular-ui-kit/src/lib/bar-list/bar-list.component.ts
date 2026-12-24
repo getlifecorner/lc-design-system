@@ -6,12 +6,17 @@ import { formatChartValue } from '@lifecorner/angular-ui-kit/internal/chart';
 /** Area colour of a bar in `lc-bar-list`: 1 to 6 as on navigation items, tabs and icon tiles, 0 is neutral. */
 export type BarListAccent = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+/** How the rows are laid out: name, bar and number in one line, or the bar under the name (`stacked`). */
+export type BarListLayout = 'rows' | 'stacked';
+
 /** A row of `lc-bar-list`: a name, a number and where it leads. */
 export interface BarListItem {
   /** Key of the row in `selected`. Default: `label`, so labels have to differ. */
   id?: string;
   /** What is counted. */
   label: string;
+  /** A short line under the name, such as a hint or a stage's rule. Optional. */
+  description?: string;
   /** The number the bar's length shows. A negative number counts as 0. */
   value: number;
   /** The number as it is shown, in place of `formatValue`. */
@@ -53,7 +58,8 @@ interface BarListRow {
 
 /**
  * Bar list (since 4.0): how a total spreads over a few names, one row each with
- * the name, a bar and the number. For a small card beside or above a list.
+ * the name, a bar and the number. For a small card beside or above a list, or,
+ * with `layout="stacked"`, a narrow one. Rows can carry a `description` line.
  *
  * - Plain rows show the numbers. With `href` or `route` a row is a link to what
  *   it counts.
@@ -106,6 +112,21 @@ export class BarListComponent {
    * @default []
    */
   readonly selected = model<readonly string[]>([]);
+
+  /**
+   * `rows`: name, bar and number on one line, a grid shared by all rows. `stacked`:
+   * the name and the number on one line, the bar over the full width below. Use
+   * `stacked` for narrow cards and long names.
+   * @default 'rows'
+   */
+  readonly layout = input<BarListLayout>('rows');
+
+  /**
+   * Draws the bar of each row. Without bars a row is name and number, which is
+   * what a plain list of stages needs.
+   * @default true
+   */
+  readonly showBars = input(true);
 
   /**
    * Area colour of all bars without a colour of their own.

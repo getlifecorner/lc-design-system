@@ -15,6 +15,8 @@ How a total spreads over a few names, one row each with the name, a bar and the 
 
 **Key Features:**
 - Plain rows show the numbers; with \`href\` or \`route\` a row is a link to what it counts
+- \`layout="stacked"\` puts the bar over the full width below the name, for narrow cards and long names
+- \`description\` adds a short line under a name, in both layouts; \`showBars\` = false leaves names and numbers, as stages of a process need
 - \`selectable\` makes every row a toggle button (\`aria-pressed\`), so the card is the filter of the list below it: bind \`[(selected)]\`
 - All bars start at 0 and share one scale, up to the largest value or to \`max\`
 - The number is always written beside the bar; \`formatValue\` or \`valueText\` for the language, \`valueAriaLabel\` for what is read aloud ("4 tasks")
@@ -32,7 +34,9 @@ Up to about eight rows. For axes, negative values or a target use \`lc-bar-chart
     },
   },
   argTypes: {
-    items: { control: 'object', description: 'The rows: `{ id?, label, value, valueText?, accent?, color?, href?, route?, queryParams? }`', table: { defaultValue: { summary: '(required)' } } },
+    items: { control: 'object', description: 'The rows: `{ id?, label, description?, value, valueText?, accent?, color?, href?, route?, queryParams? }`', table: { defaultValue: { summary: '(required)' } } },
+    layout: { control: 'select', options: ['rows', 'stacked'], description: 'Name, bar and number on one line, or the bar over the full width below the name', table: { defaultValue: { summary: "'rows'" } } },
+    showBars: { control: 'boolean', description: 'Draws the bar of each row; off for names and numbers only', table: { defaultValue: { summary: 'true' } } },
     selectable: { control: 'boolean', description: 'Makes every row a toggle button; links are ignored then', table: { defaultValue: { summary: 'false' } } },
     selected: { control: 'object', description: 'The ids of the pressed rows (`item.id`, else `item.label`); two-way', table: { defaultValue: { summary: '[]' } } },
     accent: { control: 'select', options: [0, 1, 2, 3, 4, 5, 6], description: 'Area colour of all bars without a colour of their own', table: { defaultValue: { summary: '1' } } },
@@ -138,6 +142,55 @@ export const LinksDe: Story = {
         <lc-card variant="outlined">
           <h3 id="bars-services" ${titleDe}>Projekte nach Leistung</h3>
           <lc-bar-list ariaLabelledby="bars-services" [items]="items" [accent]="accent" [valueAriaLabel]="read" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Narrow cards and long names: the bar takes the full width under the name. */
+export const Stacked: Story = {
+  args: {
+    items: [
+      { label: 'Roof gardens with a sedum layer and irrigation', description: 'Extensive, 14 projects', value: 14 },
+      { label: 'Courtyards', description: 'Paving, beds and trees', value: 9 },
+      { label: 'Lighting on timers', value: 4 },
+      { label: 'Garden care', value: 2 },
+    ],
+    layout: 'stacked',
+    accent: 2,
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 300px">
+        <lc-card variant="outlined" title="Projects by service" [headingLevel]="3">
+          <lc-bar-list ariaLabel="Projects by service" [items]="items" [layout]="layout" [accent]="accent" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** A process in stages: name, a line on what the stage means, the count, and a click that filters the list below. */
+export const Stages: Story = {
+  name: 'Stages of a process',
+  args: {
+    items: [
+      { id: 'site', label: 'Site visit', description: 'Measuring, soil and load check', value: 3, accent: 1 },
+      { id: 'plan', label: 'Planting plan', description: 'Plant list and drawing for the owner', value: 5, accent: 2 },
+      { id: 'build', label: 'Construction', description: 'Roof structure, drainage and substrate', value: 18, accent: 3 },
+      { id: 'handover', label: 'Handover', description: 'Acceptance and care plan', value: 1, accent: 4 },
+    ],
+    selectable: true,
+    showBars: false,
+    selected: [],
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 360px">
+        <lc-card variant="outlined" title="Stages of a project" [headingLevel]="3">
+          <lc-bar-list ariaLabel="Stages of a project" [items]="items" [selectable]="selectable" [showBars]="showBars" [(selected)]="selected" />
+          <p style="margin: 12px 0 0; color: var(--lc-ink-2); font-size: var(--lc-text-sm)">Selected: {{ selected.length ? selected.join(', ') : 'none' }}</p>
         </lc-card>
       </div>`,
   }),

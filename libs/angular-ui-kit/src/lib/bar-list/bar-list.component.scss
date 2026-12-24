@@ -15,6 +15,35 @@
   list-style: none;
 }
 
+// Plain rows: no bar, so the name gets the room and the number sits at the end.
+.lc-bar-list__rows--plain {
+  grid-template-columns: var(--lc-bar-list-label-width, minmax(0, 1fr)) minmax(30px, auto);
+  row-gap: 6px;
+}
+
+// Stacked rows (since 4.0): the name and the number on one line, the bar over the
+// full width below. The grid has two columns, so narrow cards keep the number.
+.lc-bar-list__rows--stacked {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 10px;
+
+  .lc-bar-list__name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .lc-bar-list__value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lc-bar-list__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-block-start: 6px;
+  }
+}
+
 .lc-bar-list__item,
 .lc-bar-list__row {
   display: grid;
@@ -63,7 +92,21 @@
   }
 }
 
+.lc-bar-list__name {
+  display: block;
+  min-inline-size: 0;
+}
+
+.lc-bar-list__description {
+  display: block;
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+  overflow-wrap: break-word;
+}
+
 .lc-bar-list__label {
+  display: block;
   min-inline-size: 0;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -82,6 +125,8 @@
 .lc-bar-list__track {
   display: block;
   block-size: 8px;
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-track);
 }
 
 .lc-bar-list__bar {

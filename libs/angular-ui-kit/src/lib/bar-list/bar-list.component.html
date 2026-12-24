@@ -1,10 +1,17 @@
 <ng-template #cells let-row>
-  <span class="lc-bar-list__label" [attr.data-label]="selectable() ? row.item.label : null">{{ row.item.label }}</span>&ngsp;
-  <span class="lc-bar-list__track" aria-hidden="true">
-    @if (row.share > 0) {
-      <span class="lc-bar-list__bar" [style.inline-size.%]="row.share" [style.--_lc-bar-list-color]="row.color"></span>
+  <span class="lc-bar-list__name">
+    <span class="lc-bar-list__label" [attr.data-label]="selectable() ? row.item.label : null">{{ row.item.label }}</span>
+    @if (row.item.description) {
+      <span class="lc-bar-list__description">{{ row.item.description }}</span>
     }
   </span>
+  @if (showBars()) {
+    <span class="lc-bar-list__track" aria-hidden="true">
+      @if (row.share > 0) {
+        <span class="lc-bar-list__bar" [style.inline-size.%]="row.share" [style.--_lc-bar-list-color]="row.color"></span>
+      }
+    </span>
+  }
   @if (row.spoken === null) {
     <span class="lc-bar-list__value">{{ row.text }}</span>
   } @else {
@@ -13,7 +20,7 @@
 </ng-template>
 
 @if (selectable()) {
-  <div class="lc-bar-list__rows" role="group" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
+  <div class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="group" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
     @for (row of rows(); track row.id) {
       <button type="button" class="lc-bar-list__row lc-bar-list__row--button" [attr.aria-pressed]="selected().includes(row.id)" (click)="toggle(row.id)">
         <ng-container [ngTemplateOutlet]="cells" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -22,7 +29,7 @@
   </div>
 } @else if (rows().length) {
   <!-- role="list": Safari drops the list semantics of a list without markers. -->
-  <ul class="lc-bar-list__rows" role="list" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
+  <ul class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="list" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
     @for (row of rows(); track row.id) {
       <li class="lc-bar-list__item">
         @switch (row.link) {

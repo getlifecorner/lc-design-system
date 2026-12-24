@@ -30,7 +30,8 @@ describe('BarListComponent', () => {
     return { el: fixture.nativeElement as HTMLElement, component: fixture.componentInstance };
   };
   const widths = (el: HTMLElement) => Array.from(el.querySelectorAll('.lc-bar-list__track')).map((track) => track.querySelector<HTMLElement>('.lc-bar-list__bar')?.style.inlineSize ?? null);
-  const texts = (el: HTMLElement) => Array.from(el.querySelectorAll('.lc-bar-list__row')).map((row) => row.textContent?.replace(/\s+/g, ' ').trim());
+  // The name and the number are separate cells of the grid, so they are read as two parts.
+  const texts = (el: HTMLElement) => Array.from(el.querySelectorAll('.lc-bar-list__row')).map((row) => Array.from(row.querySelectorAll('.lc-bar-list__name, .lc-bar-list__value')).map((cell) => cell.textContent).join(' '));
 
   it('lists the names and numbers as plain rows by default', () => {
     const { el } = render({ ariaLabel: 'Tasks by status' });
@@ -116,6 +117,18 @@ describe('BarListComponent', () => {
     expect(el.querySelectorAll('button')).toHaveLength(1);
   });
 
+  it('writes a description under the name and hides the bars without showBars', () => {
+    const { el } = render({ items: [{ label: 'Site visit', description: 'Measuring', value: 3 }], showBars: false });
+    expect(el.querySelector('.lc-bar-list__description')?.textContent).toBe('Measuring');
+    expect(el.querySelector('.lc-bar-list__track')).toBeNull();
+    expect(el.querySelector('.lc-bar-list__rows--plain')).not.toBeNull();
+  });
+
+  it('switches to the stacked layout by its input', () => {
+    expect(render().el.querySelector('.lc-bar-list__rows--stacked')).toBeNull();
+    expect(render({ layout: 'stacked' }).el.querySelector('.lc-bar-list__rows--stacked')).not.toBeNull();
+  });
+
   describe('styles', () => {
     const css = compile(resolve(__dirname, 'bar-list.component.scss')).css;
 
@@ -124,6 +137,11 @@ describe('BarListComponent', () => {
       expect(css).toMatch(/grid-template-columns: subgrid;/);
       expect(css).toMatch(/min-block-size: var\(--lc-bar-list-row-height, 24px\);/);
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    });
+
+    it('stacks the bar under the name and the number in the stacked layout', () => {
+      expect(css).toMatch(/\.lc-bar-list__rows--stacked \{\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+      expect(css).toMatch(/__track \{\s*grid-column: 1\/-1;\s*grid-row: 2;/);
     });
 
     it('is 44 px high for touch and below 1024 px, whatever the hook says', () => {
