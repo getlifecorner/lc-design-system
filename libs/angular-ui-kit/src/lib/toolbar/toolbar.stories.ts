@@ -161,7 +161,7 @@ export const Default: Story = {
         [sticky]="sticky"
       >
         <strong slot="start">Reports</strong>
-        <lc-button slot="end" variant="secondary">Export</lc-button>
+        <lc-button slot="end" variant="outline">Export</lc-button>
         <lc-button slot="end" variant="primary">New report</lc-button>
       </lc-toolbar>
     `,
@@ -189,7 +189,7 @@ export const WithMiddleContent: Story = {
           placeholder="Search users…"
           style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid var(--lc-hairline);border-radius:.375rem;"
         />
-        <lc-button slot="end" variant="secondary" size="sm">Filter</lc-button>
+        <lc-button slot="end" variant="outline" size="sm">Filter</lc-button>
         <lc-button slot="end" variant="primary" size="sm">Add user</lc-button>
       </lc-toolbar>
     `,
@@ -213,6 +213,7 @@ export const Compact: Story = {
     template: `
       <lc-toolbar [density]="density" [background]="background" [border]="border">
         <span slot="start">42 items</span>
+        <span slot="end" aria-hidden="true" style="width: 1px; height: 20px; background: var(--lc-divider);"></span>
         <lc-button slot="end" variant="ghost" size="sm">Sort</lc-button>
         <lc-button slot="end" variant="ghost" size="sm">Group</lc-button>
         <lc-button slot="end" variant="ghost" size="sm">Filter</lc-button>
@@ -258,19 +259,19 @@ export const Borders: Story = {
       <div style="display:flex;flex-direction:column;gap:1rem">
         <lc-toolbar border="none" background="muted">
           <span slot="start">border="none"</span>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
         <lc-toolbar border="bottom" background="muted">
           <span slot="start">border="bottom"</span>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
         <lc-toolbar border="top" background="muted">
           <span slot="start">border="top"</span>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
         <lc-toolbar border="around" background="muted">
           <span slot="start">border="around"</span>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
     `,
@@ -294,21 +295,21 @@ export const DensityCascade: Story = {
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="compact" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Compact</strong>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
       <div data-lc-density="compact" style="border:1px dashed var(--lc-hairline);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="cosy" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Cosy</strong>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
       <div data-lc-density="roomy" style="border:1px dashed var(--lc-hairline);padding:1rem;border-radius:.5rem">
         <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="comfortable" (ancestor)</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Comfortable</strong>
-          <lc-button slot="end" variant="secondary" size="sm">Action</lc-button>
+          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
     `,
@@ -337,7 +338,7 @@ export const InsideCard: Story = {
           <p style="margin:0;color:var(--lc-ink-2)">Card body content goes here.</p>
         </div>
         <lc-toolbar background="muted" border="top">
-          <lc-button slot="end" variant="secondary">Cancel</lc-button>
+          <lc-button slot="end" variant="outline">Cancel</lc-button>
           <lc-button slot="end" variant="primary">Save</lc-button>
         </lc-toolbar>
       </div>
@@ -356,7 +357,7 @@ const actionBars = (lang: 'de' | 'en', count: string, tools: string[], cancel: s
       ${tools.map((tool) => `<lc-button slot="end" variant="ghost" size="sm">${tool}</lc-button>`).join('\n      ')}
     </lc-toolbar>
     <lc-toolbar background="muted" border="top">
-      <lc-button slot="end" variant="secondary">${cancel}</lc-button>
+      <lc-button slot="end" variant="outline">${cancel}</lc-button>
       <lc-button slot="end" variant="primary">${save}</lc-button>
     </lc-toolbar>
   </div>`;
@@ -403,7 +404,7 @@ const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: stri
   <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--lc-hairline);">
     <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--lc-ink);">${title}</h2>
     <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
-      <lc-button slot="start" variant="secondary" size="sm">${filter}</lc-button>
+      <lc-button slot="start" variant="outline" size="sm">${filter}</lc-button>
       <lc-button slot="end" variant="primary" size="sm">${add}</lc-button>
     </lc-toolbar>
     <div style="padding: 16px; border: 1px solid var(--lc-hairline); border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink-2);">${card}</div>
@@ -448,15 +449,15 @@ export const FlushOnPaint: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
-          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>
         <lc-toolbar [inset]="inset" [density]="density" background="muted" border="none">
-          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>
         <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="around">
-          <lc-button slot="start" variant="secondary" size="sm">Filter</lc-button>
+          <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>
       </div>`,
