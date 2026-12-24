@@ -53,21 +53,58 @@ export const Body1: Story = {
 };
 
 export const AllVariants: Story = {
+  name: 'Scale (with tokens)',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <lc-typography variant="h1">Heading 1</lc-typography>
-        <lc-typography variant="h2">Heading 2</lc-typography>
-        <lc-typography variant="h3">Heading 3</lc-typography>
-        <lc-typography variant="h4">Heading 4</lc-typography>
-        <lc-typography variant="h5">Heading 5</lc-typography>
-        <lc-typography variant="h6">Heading 6</lc-typography>
-        <lc-typography variant="subtitle1">Subtitle 1</lc-typography>
-        <lc-typography variant="subtitle2">Subtitle 2</lc-typography>
-        <lc-typography variant="body1">Body 1</lc-typography>
-        <lc-typography variant="body2">Body 2</lc-typography>
-        <lc-typography variant="caption">Caption</lc-typography>
-        <lc-typography variant="overline">Overline</lc-typography>
+      <div style="background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-card-padding); width: min(760px, 100%); box-sizing: border-box; overflow-wrap: anywhere;">
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h1 · --lc-font-size-7xl</span>
+          <lc-typography variant="h1">Heading 1</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h2 · --lc-font-size-5xl</span>
+          <lc-typography variant="h2">Heading 2</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h3 · --lc-font-size-4xl</span>
+          <lc-typography variant="h3">Heading 3</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h4 · --lc-font-size-3xl</span>
+          <lc-typography variant="h4">Heading 4</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h5 · --lc-font-size-2xl</span>
+          <lc-typography variant="h5">Heading 5</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">h6 · --lc-font-size-base</span>
+          <lc-typography variant="h6">Heading 6</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">subtitle1 · --lc-font-size-lg</span>
+          <lc-typography variant="subtitle1">Subtitle 1</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">subtitle2 · --lc-font-size-sm</span>
+          <lc-typography variant="subtitle2">Subtitle 2</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">body1 · --lc-font-size-base</span>
+          <lc-typography variant="body1">Body 1</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">body2 · --lc-font-size-sm</span>
+          <lc-typography variant="body2">Body 2</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">caption · --lc-font-size-xs</span>
+          <lc-typography variant="caption">Caption</lc-typography>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; min-width: 0; border-bottom: 1px solid var(--lc-divider);">
+          <span style="flex: 0 0 180px; max-width: 100%; font-size: var(--lc-text-sm); color: var(--lc-ink-2);">overline · --lc-overline</span>
+          <lc-typography variant="overline">Overline</lc-typography>
+        </div>
       </div>`,
   }),
 };
