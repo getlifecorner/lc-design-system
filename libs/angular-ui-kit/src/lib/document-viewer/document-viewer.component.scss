@@ -15,17 +15,17 @@
   // With 44 px tools (request 043) the toolbar wraps: below about 470 px the
   // tools take a second row at the end, the name keeps row 1 (10rem basis),
   // and at 320 px the tool group wraps inside itself instead of overflowing.
+  // One line: the name, the zoom with the page's figure in the middle, the actions.
   &__toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--lc-hairline);
-    background: var(--lc-field);
+    background: var(--lc-surface);
     flex-shrink: 0;
-
   }
 
   &__toolbar-left {
@@ -34,23 +34,23 @@
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
+    overflow: hidden;
   }
 
   &__toolbar-right {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
     align-items: center;
-    gap: 0.25rem;
-    row-gap: var(--lc-space-1);
-    flex-shrink: 1;
+    gap: 0.125rem;
+    flex-shrink: 0;
     min-width: 0;
     margin-inline-start: auto;
   }
 
   &__filename {
-    font-size: var(--lc-font-size-sm);
-    font-weight: 500;
+    font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-ink);
     white-space: nowrap;
     overflow: hidden;
@@ -61,7 +61,7 @@
   &__badge {
     display: inline-flex;
     padding: 0.125rem 0.5rem;
-    background: var(--lc-hover);
+    background: var(--lc-sunken);
     color: var(--lc-ink-2);
     border-radius: var(--lc-radius-full);
     font-size: var(--lc-font-size-xs);
@@ -73,16 +73,17 @@
 
   // 44 × 44 (WCAG 2.5.8, request 043 F-22; was 32): the buttons sit 2–4 px
   // apart, so a hit area alone would overlap the neighbour.
+  // Quiet ghosts: 36 px here, 44 px on a touch screen (below).
   &__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--lc-touch);
-    height: var(--lc-touch);
+    width: var(--lc-control-height);
+    height: var(--lc-control-height);
     border: none;
     border-radius: var(--lc-radius-badge);
     background: transparent;
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
@@ -99,17 +100,16 @@
     display: flex;
     align-items: center;
     gap: 0.125rem;
-    margin-right: 0.5rem;
-    padding-right: 0.5rem;
-    border-right: 1px solid var(--lc-hairline);
-
+    margin-inline-end: 0.5rem;
   }
 
+  // The figure in the middle of the zoom: tabular, ink-2.
   &__zoom-value {
-    min-width: 3rem;
+    min-width: 3.25rem;
     text-align: center;
-    font-size: var(--lc-font-size-xs);
-    color: var(--lc-ink-3);
+    font-size: var(--lc-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--lc-ink-2);
     user-select: none;
   }
 
@@ -119,12 +119,14 @@
   // so its inset ring lies on the content's edge. `isolation` keeps the
   // document's `z-index: -1` (below) inside this box: without it a code block's
   // own scroll layer would paint over the ring while the document scrolls.
+  // The pages lie on the sunken ground; a rendered page is a sheet with a hairline.
   &__content {
     flex: 1;
     overflow: auto;
     position: relative;
     min-height: 200px;
     isolation: isolate;
+    background: var(--lc-sunken);
   }
 
   // The ring follows the frame's inner corners (8 px less the 1 px border).
@@ -213,8 +215,12 @@
   &__markdown {
     position: relative;
     z-index: -1;
+    margin: 1rem auto;
     padding: 1.5rem 2rem;
-    max-width: 65rem;
+    max-width: 52rem;
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-card);
+    background: var(--lc-surface);
     overflow-wrap: break-word;
   }
 
@@ -225,10 +231,12 @@
   &__text {
     position: relative;
     z-index: -1;
-    margin: 0;
+    margin: 1rem auto;
+    max-width: 52rem;
     padding: 1.5rem 2rem;
-    border-radius: 0;
-    background: transparent;
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-card);
+    background: var(--lc-surface);
     overflow: visible;
     white-space: pre-wrap;
     word-break: break-word;
@@ -310,8 +318,30 @@
 }
 
 // Since 3.64: below 1024 px the download button is a 44 px target (39 before).
+// Since 4.0: below 1024 px every tool is a 44 px target; below 640 px the reset of
+// the zoom leaves the line (the zoom keeps its in and out buttons and its figure).
 @media (max-width: 1023.98px) {
   .doc-viewer__download-btn {
     min-block-size: 44px;
+  }
+
+  .doc-viewer__btn {
+    width: var(--lc-touch);
+    height: var(--lc-touch);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .doc-viewer__btn--reset {
+    display: none;
+  }
+
+  // The type label goes first; the name keeps the room (it ends with an ellipsis).
+  .doc-viewer__badge {
+    display: none;
+  }
+
+  .doc-viewer__zoom-value {
+    min-width: 2.5rem;
   }
 }

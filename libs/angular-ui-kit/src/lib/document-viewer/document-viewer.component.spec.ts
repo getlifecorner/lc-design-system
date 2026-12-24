@@ -570,9 +570,9 @@ describe('DocumentViewerComponent', () => {
         expect(forced).toMatch(/\.doc-viewer__content:focus-visible,\s*\.doc-viewer__image-container:focus-visible \{\s*outline-color: Highlight;/);
       });
 
-      it('the text preview has no block of its own (the global pre is a dark fill in both themes)', () => {
+      it('the text preview is a sheet of its own on the surface, never the global pre (a dark fill in both themes)', () => {
         const text = css.match(/\.doc-viewer__text \{[^}]*\}/)?.[0] ?? '';
-        expect(text).toMatch(/border-radius: 0;\s*background: transparent;\s*overflow: visible;/);
+        expect(text).toMatch(/border-radius: var\(--lc-radius-card\);\s*background: var\(--lc-surface\);\s*overflow: visible;/);
       });
 
       it('the zoomed image grows in the layout and starts at the scroll origin', () => {
