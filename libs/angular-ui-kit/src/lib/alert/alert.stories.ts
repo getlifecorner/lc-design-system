@@ -784,3 +784,18 @@ export const SolidSurface: Story = {
       </div>`,
   }),
 };
+
+/** Since 4.0: a request error with its title, the text of the failure and a ✕ to dismiss it. */
+export const RequestError: Story = {
+  name: 'Request error',
+  parameters: {
+    docs: { description: { story: 'A failed request: the danger tone, a title that says what failed, the reason in one sentence and a dismissible ✕.' } },
+  },
+  args: {
+    tone: 'danger',
+    title: "Changes couldn't be saved",
+    message: 'The server did not respond. Your edits are kept on this page; try again in a moment.',
+    dismissible: true,
+    closeAriaLabel: 'Dismiss message',
+  },
+};
