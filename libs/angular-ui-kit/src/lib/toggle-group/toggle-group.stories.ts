@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { ToggleGroupComponent } from './toggle-group.component';
 
 /**
@@ -128,6 +129,7 @@ export const TimeRange: Story = {
 export const ViewSwitcher: Story = {
   name: 'View Switcher (Composition)',
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     props: {
       viewOptions: [
         { value: 'list', label: 'List' },
@@ -137,19 +139,13 @@ export const ViewSwitcher: Story = {
     },
     template: `
       <div style="max-width: 500px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <h4 style="margin: 0; font-weight: 600;">Projects</h4>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <span style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink-2);">Projects</span>
           <lc-toggle-group [options]="viewOptions" selected="grid" size="sm"></lc-toggle-group>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
-            <div style="font-weight: 500;">Project Alpha</div>
-            <div style="font-size: 12px; color: var(--lc-ink-2); margin-top: 4px;">3 tasks remaining</div>
-          </div>
-          <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
-            <div style="font-weight: 500;">Project Beta</div>
-            <div style="font-size: 12px; color: var(--lc-ink-2); margin-top: 4px;">7 tasks remaining</div>
-          </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+          <lc-card title="Project Alpha" subtitle="3 tasks remaining"></lc-card>
+          <lc-card title="Project Beta" subtitle="7 tasks remaining"></lc-card>
         </div>
       </div>`,
   }),
