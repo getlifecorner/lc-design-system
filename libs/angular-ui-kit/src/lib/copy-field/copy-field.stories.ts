@@ -20,8 +20,8 @@ the person can copy it by hand, and \`copyFailed\` fires.
                copiedLabel="Kopiert" copiedAnnouncement="Link kopiert" />
 \`\`\`
 
-\`layout="stacked"\` (default) puts the button below at full width — the phone layout;
-\`inline\` puts it beside the value. All texts are inputs.
+The button sits at the end of the field, inside its border, as a glyph (or the word with \`showIcon\` off);
+a long value scrolls in the field. All texts are inputs (since 4.0).
         `,
       },
     },
@@ -30,12 +30,6 @@ the person can copy it by hand, and \`copyFailed\` fires.
     label: { control: 'text', description: 'Label of the value (its accessible name)' },
     value: { control: 'text', description: 'The value to copy' },
     helperText: { control: 'text', description: 'Help below the value' },
-    layout: {
-      control: 'select',
-      options: ['stacked', 'inline'],
-      description: '`stacked`: button below at full width; `inline`: button beside the value',
-      table: { defaultValue: { summary: 'stacked' } },
-    },
     showIcon: {
       control: 'boolean',
       description: 'Clipboard icon in the button (a check after copying)',
@@ -58,7 +52,6 @@ the person can copy it by hand, and \`copyFailed\` fires.
   args: {
     label: 'Invitation link',
     value: 'https://example.com/join/7f3a9c1e-2b4d-4e8f-9a6b-1c2d3e4f5a6b',
-    layout: 'stacked',
     showIcon: true,
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
@@ -97,6 +90,7 @@ export const OnAPhone: Story = {
   }),
 };
 
-export const Inline: Story = {
-  args: { layout: 'inline', label: 'Command', value: 'portal tool add farnholm https://example.com/api/tools' },
+/** A long value: it scrolls inside the field, the button stays at its end (since 4.0). */
+export const LongValue: Story = {
+  args: { label: 'Command', value: 'portal tool add farnholm https://example.com/api/tools/v2/registry/farnholm/research-archive/export?format=csv&scope=all' },
 };

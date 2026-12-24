@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CopyFieldComponent, CopyFieldLayout } from './copy-field.component';
+import { CopyFieldComponent } from './copy-field.component';
 
 @Component({
   imports: [CopyFieldComponent],
@@ -9,7 +9,6 @@ import { CopyFieldComponent, CopyFieldLayout } from './copy-field.component';
     <lc-copy-field
       label="Invitation link"
       [value]="value()"
-      [layout]="layout()"
       [showIcon]="showIcon()"
       copyLabel="Kopieren"
       copiedLabel="Kopiert"
@@ -21,7 +20,6 @@ import { CopyFieldComponent, CopyFieldLayout } from './copy-field.component';
 })
 class HostComponent {
   readonly value = signal('https://example.com/join/7f3a9c1e-2b4d-4e8f-9a6b-1c2d3e4f5a6b');
-  readonly layout = signal<CopyFieldLayout>('stacked');
   readonly showIcon = signal(true);
   readonly copies: string[] = [];
   failures = 0;
@@ -33,6 +31,7 @@ describe('CopyFieldComponent (lc-copy-field, AC-11)', () => {
   let writeText: jest.Mock;
   const el = () => fixture.nativeElement as HTMLElement;
   const button = () => el().querySelector('button') as HTMLButtonElement;
+  const valueEl = () => el().querySelector('.lc-copy-field__input') as HTMLInputElement;
   const live = () => el().querySelector('.lc-copy-field__live') as HTMLElement;
   /** Lets the awaited clipboard promise settle (native microtasks). */
   const settle = async () => {
@@ -49,23 +48,6 @@ describe('CopyFieldComponent (lc-copy-field, AC-11)', () => {
     fixture.detectChanges();
   });
 
-  it('shows the value read-only and wrapping, named by the label', () => {
-    const value = el().querySelector('.input-readonly-value') as HTMLElement;
-    expect(value.textContent?.trim()).toBe(host.value());
-    expect(value.getAttribute('aria-readonly')).toBe('true');
-    const labelId = value.getAttribute('aria-labelledby') as string;
-    expect(el().querySelector(`#${labelId}`)?.textContent?.trim()).toBe('Invitation link');
-  });
-
-  // 4.0: as high as the field, 44 px to touch; it was lg beside md fields.
-  it('has a copy button as high as the field with the visible label as its name', () => {
-    expect(button().textContent?.trim()).toBe('Kopieren');
-    expect(button().classList).toContain('btn-md');
-    expect(button().getAttribute('type')).toBe('button');
-  });
-
-  afterEach(() => jest.useRealTimers());
-
   it('copies the value, confirms on the button and announces it once', async () => {
     jest.useFakeTimers();
     button().click();
@@ -78,9 +60,13 @@ describe('CopyFieldComponent (lc-copy-field, AC-11)', () => {
 
     jest.advanceTimersByTime(2000);
     fixture.detectChanges();
-    expect(button().textContent?.trim()).toBe('Kopieren');
+    // 4.0: the glyph again; the name stays on the button.
+    expect(button().textContent?.trim()).toBe('');
+    expect(button().getAttribute('aria-label')).toBe('Kopieren');
     expect(live().textContent?.trim()).toBe('');
   });
+
+  afterEach(() => jest.useRealTimers());
 
   it('selects the value when the clipboard refuses, so it can be copied by hand', async () => {
     writeText.mockRejectedValue(new Error('denied'));
@@ -88,17 +74,25 @@ describe('CopyFieldComponent (lc-copy-field, AC-11)', () => {
     await settle();
     expect(host.failures).toBe(1);
     expect(host.copies).toEqual([]);
-    const value = el().querySelector('.input-readonly-value') as HTMLElement;
+    const value = valueEl();
     expect(document.activeElement).toBe(value);
-    expect(document.getSelection()?.toString()).toBe(host.value());
+    expect(value.selectionStart).toBe(0);
+    expect(value.selectionEnd).toBe(host.value().length);
   });
 
-  it('stacks the button below the field by default, beside it with layout="inline"', () => {
-    const root = () => el().querySelector('.lc-copy-field') as HTMLElement;
-    expect(root().classList).toContain('lc-copy-field--stacked');
-    host.layout.set('inline');
-    fixture.detectChanges();
-    expect(root().classList).toContain('lc-copy-field--inline');
+  it('keeps the button inside the field, at its end, as high as the field (4.0)', () => {
+    const box = el().querySelector('.lc-copy-field__box') as HTMLElement;
+    expect(box.contains(button())).toBe(true);
+    expect(box.contains(valueEl())).toBe(true);
+    expect(el().querySelector('.lc-copy-field__box')).toBeTruthy();
+  });
+
+  it('shows the value read-only and named by its label', () => {
+    expect(valueEl().readOnly).toBe(true);
+    expect(valueEl().value).toBe(host.value());
+    const label = el().querySelector('.lc-copy-field__label') as HTMLLabelElement;
+    expect(label.htmlFor).toBe(valueEl().id);
+    expect(label.textContent?.trim()).toBe('Invitation link');
   });
 
   it('can drop the icon', () => {

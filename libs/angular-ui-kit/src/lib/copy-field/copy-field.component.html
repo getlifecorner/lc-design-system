@@ -1,27 +1,38 @@
-<div
-  class="lc-copy-field"
-  [class.lc-copy-field--stacked]="layout() === 'stacked'"
-  [class.lc-copy-field--inline]="layout() === 'inline'"
->
-  <div class="lc-copy-field__value">
-    <lc-input
-      [label]="label()"
+<div class="lc-copy-field">
+  @if (label()) {
+    <label class="lc-copy-field__label" [attr.for]="inputId">{{ label() }}</label>
+  }
+  <!-- The value and the copy button share one field: the button sits inside its end (4.0). -->
+  <div class="lc-copy-field__box">
+    <input
+      #valueInput
+      class="lc-copy-field__input"
+      type="text"
+      readonly
+      spellcheck="false"
+      autocomplete="off"
+      [id]="inputId"
       [value]="value()"
-      [helperText]="helperText()"
-      size="md"
-      [readonly]="true"
-      [readonlyWrap]="true"
+      [attr.aria-describedby]="helperText() ? helperId : null"
     />
-  </div>
-
-  <div class="lc-copy-field__action">
-    <lc-button variant="outline" size="md" [fullWidth]="layout() === 'stacked'" (clicked)="copy()">
+    <button
+      type="button"
+      class="lc-copy-field__button"
+      [class.lc-copy-field__button--done]="isCopied()"
+      [attr.aria-label]="showIcon() && !isCopied() ? copyLabel() : null"
+      [attr.title]="isCopied() ? copiedLabel() : copyLabel()"
+      (click)="copy()"
+    >
       @if (showIcon()) {
-        <lc-icon slot="icon-before" [name]="isCopied() ? 'check' : 'clipboard-document'" size="sm" [decorative]="true" />
+        <lc-icon [name]="isCopied() ? 'check' : 'copy'" size="sm" [decorative]="true" />
       }
-      {{ isCopied() ? copiedLabel() : copyLabel() }}
-    </lc-button>
+      @if (!showIcon() || isCopied()) {
+        <span class="lc-copy-field__button-text">{{ isCopied() ? copiedLabel() : copyLabel() }}</span>
+      }
+    </button>
   </div>
-
+  @if (helperText()) {
+    <span class="lc-copy-field__helper" [id]="helperId">{{ helperText() }}</span>
+  }
   <span class="lc-copy-field__live" role="status" aria-live="polite">{{ isCopied() ? copiedAnnouncement() : '' }}</span>
 </div>

@@ -2,19 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CHECK, ICON_CLIPBOARD } from '@lifecorner/angular-ui-kit/icons';
-import { InputComponent } from '@lifecorner/angular-ui-kit/input';
+import { ICON_CHECK, ICON_COPY } from '@lifecorner/angular-ui-kit/icons';
 
-/** `stacked`: the button below the value at full width (phones); `inline`: beside it. */
-export type CopyFieldLayout = 'stacked' | 'inline';
 
 /** How long the button says "Copied" (ms). */
 const CONFIRMATION_MS = 2000;
@@ -33,13 +30,15 @@ const CONFIRMATION_MS = 2000;
  */
 @Component({
   selector: 'lc-copy-field',
-  imports: [InputComponent, ButtonComponent, IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_CLIPBOARD])],
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_COPY])],
   templateUrl: './copy-field.component.html',
   styleUrl: './copy-field.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CopyFieldComponent {
+  private static nextId = 0;
+
   /** Label of the value (its accessible name). */
   readonly label = input<string>('');
 
@@ -49,10 +48,11 @@ export class CopyFieldComponent {
   /** Help below the value. */
   readonly helperText = input<string>();
 
-  /** `stacked` (default): button below at full width; `inline`: button beside the value. */
-  readonly layout = input<CopyFieldLayout>('stacked');
-
-  /** Show the clipboard (and, after copying, check) icon in the button. */
+  /**
+   * Shows the copy glyph (and, after copying, a check) in the button at the end of
+   * the field; `false` shows the text `copyLabel` instead (since 4.0).
+   * @default true
+   */
   readonly showIcon = input<boolean>(true);
 
   /** Button label. */
@@ -72,7 +72,9 @@ export class CopyFieldComponent {
 
   protected readonly isCopied = signal(false);
 
-  private readonly field = viewChild(InputComponent);
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('valueInput');
+  protected readonly inputId = `lc-copy-field-${++CopyFieldComponent.nextId}`;
+  protected readonly helperId = `${this.inputId}-helper`;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -88,8 +90,8 @@ export class CopyFieldComponent {
       await clipboard.writeText(value);
     } catch {
       this.copyFailed.emit();
-      this.field()?.focus();
-      this.field()?.select();
+      this.field()?.nativeElement.focus();
+      this.field()?.nativeElement.select();
       return;
     }
     this.isCopied.set(true);
