@@ -159,5 +159,13 @@ export const de: Dict = {
     number: 'Rechnung', customer: 'Kundschaft', date: 'Datum', due: 'fällig {date}', amountOf: 'Betrag', actions: 'Aktionen für {name}', markPaid: 'Als bezahlt markieren', download: 'Herunterladen', paid: '{name} ist bezahlt', downloaded: '{name} wird heruntergeladen',
     empty: 'Keine Rechnung passt zu diesen Filtern', emptyText: 'Ändere die Filter oder setze sie zurück.', reset: 'Filter zurücksetzen', pages: 'Seiten der Rechnungen', pageInfo: '{first} bis {last} von {total}',
   },
+  import: {
+    title: 'Aufgabenliste importieren', lead: 'Lege fest, welche Spalte der Liste welches Feld der Aufgabe füllt.', path: 'Pfad', cancel: 'Abbrechen', start: 'Importieren',
+    columns: 'Spalten der Liste', fields: 'Felder der Aufgabe', missing: 'Wähle eine Spalte für dieses Feld.',
+    pick: 'Spalte wählen und dann ein Feld, oder mit der Maus ziehen.', picked: '{item} ausgewählt. Jetzt ein Feld wählen.', search: 'Spalten suchen', place: 'Spalte ablegen oder wählen',
+    file: 'Datei', fileText: '{rows} Zeilen, {columns} Spalten', required: 'Pflichtfelder', requiredText: '{n} von {m} gefüllt', all: 'Alle Felder',
+    preview: 'Die erste Aufgabe', previewText: 'Zeile 1 von {rows}', open: 'fehlt',
+    done: '{n} Aufgaben werden importiert',
+  },
   titleSuffix: 'Farnholm Projektraum',
 };

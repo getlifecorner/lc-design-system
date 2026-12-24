@@ -1,0 +1,28 @@
+/* Two cards beside the fields, together as high as they are; on tablets they pair up below. */
+.side {
+  display: grid;
+  gap: var(--lc-gap);
+
+  > * { min-width: 0; }
+
+  @media (min-width: 768px) and (max-width: 1279.98px) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1280px) { grid-template-rows: auto 1fr; }
+}
+
+/* How far the fields are: name and count in one line, the bar below. */
+.shares {
+  display: grid;
+  gap: var(--lc-gap);
+  margin: var(--lc-gap) 0 0;
+  padding-block-start: var(--lc-gap);
+  border-block-start: 1px solid var(--lc-divider);
+
+  div { display: grid; grid-template-columns: 1fr auto; gap: var(--lc-space-1-5) var(--lc-space-3); }
+  dt { color: var(--lc-ink-2); }
+  dd { margin: 0; font-weight: 600; }
+  dd:last-child { grid-column: 1 / -1; }
+}

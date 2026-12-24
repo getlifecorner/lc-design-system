@@ -361,6 +361,8 @@ export const overdueInvoice = invoices.find((invoice) => invoice.status === 'ove
 
 /** The project template's fields and the columns of the exported task list (sample page: Other content). */
 export const taskImport = {
+  file: { en: 'task-list-november.csv', de: 'aufgabenliste-november.csv' } satisfies Text,
+  rowCount: 24,
   columns: [
     { key: 'title', label: { en: 'Title', de: 'Titel' }, sample: { en: 'Order the raised beds', de: 'Hochbeete bestellen' } },
     { key: 'responsible', label: { en: 'Responsible', de: 'Verantwortlich' }, sample: { en: 'Ben Ito', de: 'Ben Ito' } },
@@ -378,6 +380,24 @@ export const taskImport = {
     { key: 'status', label: { en: 'Status', de: 'Status' }, required: false, description: undefined },
     { key: 'cost-centre', label: { en: 'Cost centre', de: 'Kostenstelle' }, required: false, description: undefined },
   ],
+  /** The first rows of the file, by the keys of its columns. */
+  rows: [
+    {
+      title: { en: 'Order the raised beds', de: 'Hochbeete bestellen' }, responsible: { en: 'Ben Ito', de: 'Ben Ito' }, due: { en: '20 Nov 2026', de: '20.11.2026' },
+      project: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, customer: { en: 'Hotel Morgenbucht', de: 'Hotel Morgenbucht' }, status: { en: 'In progress', de: 'In Arbeit' },
+      'cost-centre': { en: '4713 Construction', de: '4713 Bau' },
+    },
+    {
+      title: { en: 'Choose the lighting', de: 'Beleuchtung auswählen' }, responsible: { en: 'Ben Ito', de: 'Ben Ito' }, due: { en: '27 Nov 2026', de: '27.11.2026' },
+      project: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, customer: { en: 'Hotel Morgenbucht', de: 'Hotel Morgenbucht' }, status: { en: 'Open', de: 'Offen' },
+      'cost-centre': { en: '4718 Lighting', de: '4718 Beleuchtung' },
+    },
+    {
+      title: { en: 'Plan the irrigation', de: 'Bewässerung planen' }, responsible: { en: 'Emil Sandoval', de: 'Emil Sandoval' }, due: { en: '24 Nov 2026', de: '24.11.2026' },
+      project: { en: 'Ostkai courtyard', de: 'Innenhof Ostkai' }, customer: { en: 'Ostkai Offices', de: 'Kontorhaus Ostkai' }, status: { en: 'In review', de: 'In Prüfung' },
+      'cost-centre': { en: '4717 Irrigation', de: '4717 Bewässerungstechnik' },
+    },
+  ] satisfies Record<string, Text>[],
 } as const;
 
 /** Other content of the sample page. */

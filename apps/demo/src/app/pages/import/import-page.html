@@ -1,0 +1,31 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
+    <lc-breadcrumbs slot="breadcrumbs" [items]="crumbs()" [ariaLabel]="t().path" />
+    <a slot="actions" lcButton variant="outline" routerLink="/tasks">{{ t().cancel }}</a>
+    <lc-button slot="actions" variant="primary" (clicked)="run()">{{ t().start }}</lc-button>
+  </lc-page-header>
+
+  <div class="demo-grid">
+    <lc-assignment class="demo-span-8" [items]="items()" [slots]="slots()" [(value)]="value" [invalidSlots]="missing()" [poolLabel]="t().columns" [slotsLabel]="t().fields" [labels]="labels()" />
+
+    <div class="demo-span-4 side">
+      <lc-card variant="outlined" [title]="t().file" [headingLevel]="2">
+        <lc-list [items]="source()" />
+        <dl class="shares">
+          @for (part of [{ name: t().required, share: required() }, { name: t().all, share: all() }]; track $index) {
+            <div>
+              <dt>{{ part.name }}</dt>
+              <dd class="demo-num">{{ part.share.text }}</dd>
+              <dd aria-hidden="true"><lc-progress-bar size="xs" [value]="part.share.percent" [tone]="part.share.percent === 100 ? 'success' : 'primary'" /></dd>
+            </div>
+          }
+        </dl>
+      </lc-card>
+
+      <lc-card variant="outlined" [title]="t().preview" [headingLevel]="2">
+        <span card-header-action class="demo-muted demo-small">{{ previewText() }}</span>
+        <lc-description-list [items]="preview()" />
+      </lc-card>
+    </div>
+  </div>
+</lc-app-page>

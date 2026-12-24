@@ -157,6 +157,14 @@ export const en = {
     number: 'Invoice', customer: 'Customer', date: 'Date', due: 'due {date}', amountOf: 'Amount', actions: 'Actions for {name}', markPaid: 'Mark as paid', download: 'Download', paid: '{name} is paid', downloaded: '{name} is being downloaded',
     empty: 'No invoices match these filters', emptyText: 'Change the filters or reset them.', reset: 'Reset filters', pages: 'Pages of the invoices', pageInfo: '{first} to {last} of {total}',
   },
+  import: {
+    title: 'Import a task list', lead: 'Say which column of the list fills which field of a task.', path: 'Path', cancel: 'Cancel', start: 'Import',
+    columns: 'Columns of the list', fields: 'Fields of a task', missing: 'Choose a column for this field.',
+    pick: 'Choose a column and then a field, or drag it with the mouse.', picked: '{item} chosen. Now choose a field.', search: 'Search columns', place: 'Drop or choose a column',
+    file: 'File', fileText: '{rows} rows, {columns} columns', required: 'Required fields', requiredText: '{n} of {m} filled', all: 'All fields',
+    preview: 'The first task', previewText: 'Row 1 of {rows}', open: 'missing',
+    done: '{n} tasks are being imported',
+  },
   titleSuffix: 'Farnholm Workspace',
 };
 
