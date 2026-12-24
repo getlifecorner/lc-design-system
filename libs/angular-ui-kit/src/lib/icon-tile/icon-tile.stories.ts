@@ -32,6 +32,19 @@ type Story = StoryObj<IconTileComponent>;
 
 export const Default: Story = { args: { name: 'folder', accent: 1 } };
 
+export const Sizes: Story = {
+  name: 'Sizes',
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template: `
+      <div style="display: flex; align-items: center; gap: 16px">
+        <lc-icon-tile name="folder" [accent]="1" size="sm" />
+        <lc-icon-tile name="folder" [accent]="1" size="md" />
+        <lc-icon-tile name="folder" [accent]="0" size="md" />
+      </div>`,
+  }),
+};
+
 export const AreasDe: Story = {
   name: 'Areas (DE)',
   parameters: { controls: { disable: true } },
@@ -53,5 +66,36 @@ export const AreasDe: Story = {
           </ul>
         }
       </div>`,
+  }),
+};
+
+export const InListRow: Story = {
+  name: 'In a list row',
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template: `
+      <ul style="margin: 0; padding: 0; list-style: none; width: min(420px, 100%); background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+        <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding);">
+          <lc-icon-tile name="folder" [accent]="1" />
+          <span style="display: grid; min-width: 0;">
+            <span style="font-weight: 600; color: var(--lc-ink);">Site plans</span>
+            <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Planning · 14 files</span>
+          </span>
+        </li>
+        <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding); border-top: 1px solid var(--lc-divider);">
+          <lc-icon-tile name="home" [accent]="2" />
+          <span style="display: grid; min-width: 0;">
+            <span style="font-weight: 600; color: var(--lc-ink);">Roof repair</span>
+            <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Construction · due Friday</span>
+          </span>
+        </li>
+        <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding); border-top: 1px solid var(--lc-divider);">
+          <lc-icon-tile name="package" [accent]="4" />
+          <span style="display: grid; min-width: 0;">
+            <span style="font-weight: 600; color: var(--lc-ink);">Timber delivery</span>
+            <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Storage · received</span>
+          </span>
+        </li>
+      </ul>`,
   }),
 };
