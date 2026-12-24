@@ -1,6 +1,7 @@
 import { join } from 'path';
 import { compile } from 'sass';
 import { TestBed } from '@angular/core/testing';
+import { pathBox } from '@lifecorner/angular-ui-kit/internal/chart';
 import { BarChartComponent, BarChartItem } from './bar-chart.component';
 
 const css = '\n' + compile(join(__dirname, 'bar-chart.component.scss')).css;
@@ -18,6 +19,10 @@ function render(inputs: Record<string, unknown>, width = 328) {
   const host = fixture.nativeElement as HTMLElement;
   const all = (selector: string) => Array.from(host.querySelectorAll(selector));
   const box = (el: Element) => {
+    if (el.tagName.toLowerCase() === 'path') {
+      const { x, y, width, height } = pathBox(el);
+      return { x, y, w: width, h: height };
+    }
     const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((name) => Number(el.getAttribute(name)));
     return { x, y, w, h };
   };
@@ -165,10 +170,25 @@ describe('BarChartComponent target and noValue (3.65)', () => {
       expect(all('[role="img"] .lc-bar-chart__legend')).toHaveLength(0);
     });
 
-    it('bars in several colours: a neutral swatch; no targets: no tick entry', () => {
-      const { texts, all } = render({ data: [{ value: 1 }, { value: 2 }], showLegend: true });
+    it('bars in several colours: the swatch is a colour a bar has; no targets: no tick entry', () => {
+      const { texts, all } = render({ data: [{ value: 1, color: 'red' }, { value: 2, color: 'blue' }], showLegend: true });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Value']);
-      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--lc-field-line)');
+      expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('red');
+    });
+
+    it('one entry per group, named by it, with the group colour; the target after them', () => {
+      const { texts, all } = render({
+        data: [{ value: 5, group: 'Actual', color: 'var(--lc-area-1)' }, { value: 7, group: 'Forecast', color: 'var(--lc-area-2)' }, { value: 6, group: 'Actual', color: 'var(--lc-area-1)', target: 8 }],
+        showLegend: true,
+        targetLegend: 'Plan',
+      });
+      expect(texts('.lc-bar-chart__legend-item')).toEqual(['Actual', 'Forecast', 'Plan']);
+      expect(all('.lc-bar-chart__legend-swatch').map((s) => s.getAttribute('fill'))).toEqual(['var(--lc-area-1)', 'var(--lc-area-2)']);
+    });
+
+    it('colours bars by group in palette order when no colour is given', () => {
+      const { all } = render({ data: [{ value: 5, group: 'A' }, { value: 7, group: 'B' }, { value: 6, group: 'A' }] });
+      expect(all('.lc-bar-chart__bar').map((bar) => bar.getAttribute('fill'))).toEqual(['var(--lc-area-1)', 'var(--lc-area-2)', 'var(--lc-area-1)']);
     });
   });
 

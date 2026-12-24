@@ -59,7 +59,7 @@ const meta: Meta<BarChartComponent> = {
     },
     showLegend: {
       control: 'boolean',
-      description: 'Legend under the chart: the value\'s swatch and, with targets, the tick (since 3.65)',
+      description: 'Legend above the plot: one entry per `group`, else the value\'s swatch; with targets the tick (since 3.65, above the plot since 4.0)',
       table: { defaultValue: { summary: 'false' } },
     },
     valueLegend: {
@@ -88,6 +88,8 @@ Bar chart component for comparing categorical data.
 - Adjustable bar gap spacing
 - Responsive SVG rendering
 - \`labelLayout="wrap"\`: labels that wrap instead of running out of the chart, at any width and text size, also before JavaScript runs (a horizontal chart becomes a ranking: label and value on a line, the bar below)
+- One series is one hue (the first area colour); \`group\` gives each series its colour and its legend entry (since 4.0)
+- Bars up to 36 px thick, rounded at their end only; values above the bars in ink
 - A reference value per bar (since 3.65): \`target\` on an item draws a tick across the bar, the scale includes it and the name reads it; \`noValue\` keeps a month without a value (label and tick, no bar); \`showLegend\` names both
 - Per-bar text: \`valueText\` on an item, or a \`formatValue(value, item)\` that reads the item ("313.000,00 · 54,8 %" with the share from the data); the generated aria label reads the same text
 
@@ -521,6 +523,27 @@ export const ActualsAndPlan: Story = {
     },
   },
   args: { data: YEAR_2025, color: 'var(--lc-mark)', labelLayout: 'thin' },
+};
+
+/** Actuals in one colour, the forecast of the months still open in the next palette colour; the legend names both, and the target. */
+export const ActualsForecastAndPlan: Story = {
+  name: 'Actuals, forecast and plan',
+  args: {
+    data: YEAR_2025.map((item, i) => ({ ...item, group: i < 9 ? 'Actual' : 'Forecast', value: i < 9 ? item.value : item.value + 2 })),
+    showLegend: true,
+    valueLegend: 'Costs',
+    targetLegend: 'Plan',
+    labelLayout: 'thin',
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 640px">
+        <lc-card variant="outlined" title="Costs in thousand euros, 2025" [headingLevel]="3">
+          <lc-bar-chart [data]="data" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLegend]="targetLegend" [labelLayout]="labelLayout" ariaLabel="Costs by month, with forecast and plan" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
 export const ActualsAndPlanDe: Story = {

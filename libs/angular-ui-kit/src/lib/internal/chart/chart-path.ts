@@ -50,3 +50,47 @@ export function smoothPath(points: readonly ChartPoint[]): string {
   }
   return d;
 }
+
+/**
+ * A bar as a path whose corners are round only at its data end (since 4.0): `up`
+ * and `down` for columns, `right` and `left` for bars. The base sits on the
+ * axis and stays square. '' for a bar without size.
+ */
+export function barPath(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  end: 'up' | 'down' | 'right' | 'left',
+): string {
+  if (!(width > 0) || !(height > 0)) return '';
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  const x2 = x + width;
+  const y2 = y + height;
+  switch (end) {
+    case 'up':
+      return `M${x},${y2}L${x},${y + r}Q${x},${y} ${x + r},${y}L${x2 - r},${y}Q${x2},${y} ${x2},${y + r}L${x2},${y2}Z`;
+    case 'down':
+      return `M${x},${y}L${x2},${y}L${x2},${y2 - r}Q${x2},${y2} ${x2 - r},${y2}L${x + r},${y2}Q${x},${y2} ${x},${y2 - r}Z`;
+    case 'right':
+      return `M${x},${y}L${x2 - r},${y}Q${x2},${y} ${x2},${y + r}L${x2},${y2 - r}Q${x2},${y2} ${x2 - r},${y2}L${x},${y2}Z`;
+    case 'left':
+      return `M${x2},${y}L${x + r},${y}Q${x},${y} ${x},${y + r}L${x},${y2 - r}Q${x},${y2} ${x + r},${y2}L${x2},${y2}Z`;
+  }
+}
+
+/**
+ * The box of a path made by `barPath`: its left, top, width and height, read from
+ * its coordinates (the curves stay inside the box). Used by the specs of the bars,
+ * which are paths since 4.0 and have no x, y, width or height attributes.
+ */
+export function pathBox(element: Element): { x: number; y: number; width: number; height: number } {
+  const numbers = (element.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+  const xs = numbers.filter((_, i) => i % 2 === 0);
+  const ys = numbers.filter((_, i) => i % 2 === 1);
+  if (!xs.length) return { x: NaN, y: NaN, width: NaN, height: NaN };
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}

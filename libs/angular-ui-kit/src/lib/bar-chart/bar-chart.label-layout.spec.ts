@@ -2,7 +2,6 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BarChartComponent, BarChartItem, BarChartValueFormatter } from './bar-chart.component';
-import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 
 /**
  * `labelLayout="wrap"` (HTML labels that wrap: rows for a horizontal chart, a
@@ -49,13 +48,13 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
       expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
 
-    // The bars take the chart palette in order, whatever it holds.
-    it('vertical axis chart: one SVG, bars in palette order, the same bars after a measure', () => {
+    // One series is one hue (4.0): the bars share the first area colour.
+    it('vertical axis chart: one SVG, bars in one colour, the same bars after a measure', () => {
       set({ data: DATA });
-      const fills = () => all('svg rect[fill]').map((r) => r.getAttribute('fill'));
-      expect(fills().slice(0, 3)).toEqual([chartColor(0), chartColor(1), chartColor(2)]);
+      const fills = () => all('svg .lc-bar-chart__bar').map((r) => r.getAttribute('fill'));
+      expect(fills().slice(0, 3)).toEqual(Array(3).fill('var(--lc-area-1)'));
       measure(328);
-      expect(fills().slice(0, 3)).toEqual([chartColor(0), chartColor(1), chartColor(2)]);
+      expect(fills().slice(0, 3)).toEqual(Array(3).fill('var(--lc-area-1)'));
       expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
 
@@ -266,7 +265,8 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
     });
 
     it('the plot reaches 2 px above the SVG bottom (18 with a negative value label below)', () => {
-      const plotBottom = () => Number(el().querySelectorAll('.lc-bar-chart__axis')[0].getAttribute('y2'));
+      // The lowest grid line is the plot's bottom edge (the baseline may sit higher).
+      const plotBottom = () => Math.max(...Array.from(el().querySelectorAll('.lc-bar-chart__grid-line')).map((line) => Number(line.getAttribute('y1'))));
       set({ data: data([313, 180, 78]), labelLayout: 'wrap', height: 200 });
       expect(plotBottom()).toBe(198);
       set({ data: data([313, -180, 78]) });

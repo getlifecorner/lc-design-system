@@ -9,8 +9,9 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  barPath,
+  chartColor,
   CHART_TICK_FONT_PX,
   formatChartValue,
   niceScale,
@@ -29,6 +30,13 @@ export interface BarChartItem {
   value: number;
   label?: string;
   color?: string;
+  /**
+   * The series this bar belongs to (since 4.0). Bars of one group share a colour
+   * (the next palette colour per group) and the legend gets one entry per group,
+   * named by it. Without groups every bar has the first area colour.
+   * @default undefined
+   */
+  group?: string;
   /**
    * The text shown as this bar's value and read in the generated aria label,
    * instead of `formatValue(value, item)`, for example "313.000,00 · 54,8 %".
@@ -68,6 +76,15 @@ export type BarChartValueFormatter = (value: number, item?: BarChartItem) => str
 
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
+
+/** Thickest bar in user units (px): wider slots keep the gap, not a fat bar. */
+const MAX_BAR_THICKNESS = 36;
+
+/** Corner radius of a bar at its data end, in px. */
+const BAR_RADIUS = 4;
+
+/** Colour of a bar without a group, colour or chart colour: the first area colour. */
+const SERIES_COLOR = 'var(--lc-area-1)';
 
 /** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
 const LABEL_PER_TICK_FONT = 1.1;
@@ -254,8 +271,9 @@ export class BarChartComponent {
   noValueLabel = input<string>('no value');
 
   /**
-   * Shows a legend under the chart: the value's swatch and, with targets, the
-   * tick (since 3.65). The swatch has the bars' colour when they share one.
+   * Shows a legend above the plot, at the start: one entry per `group` (since
+   * 4.0), else the value's swatch in the bars' colour, and with targets the tick
+   * (since 3.65).
    * @default false
    */
   showLegend = input<boolean>(false);
@@ -426,7 +444,6 @@ export class BarChartComponent {
     const isVertical = this.isVertical();
     const p = this.plot();
     const gap = this.barGap();
-    const singleColor = this.color();
     const fmt = this.formatValue();
     const zero = this.valueToPos(0);
     const h = this.height();
@@ -438,7 +455,7 @@ export class BarChartComponent {
 
     if (isVertical) {
       const totalBarWidth = p.w / d.length;
-      const barWidth = totalBarWidth * (1 - gap);
+      const barWidth = Math.min(totalBarWidth * (1 - gap), MAX_BAR_THICKNESS);
       const barOffset = (totalBarWidth - barWidth) / 2;
 
       return d.map((item, i) => {
@@ -451,7 +468,7 @@ export class BarChartComponent {
           y,
           width: barWidth,
           height: barH,
-          color: singleColor || item.color || chartColor(i),
+          color: this.barColor(item),
           label: item.label || '',
           value,
           drawn: values[i] !== null,
@@ -467,7 +484,7 @@ export class BarChartComponent {
       });
     } else {
       const totalBarHeight = p.h / d.length;
-      const barHeight = totalBarHeight * (1 - gap);
+      const barHeight = Math.min(totalBarHeight * (1 - gap), MAX_BAR_THICKNESS);
       const barOffset = (totalBarHeight - barHeight) / 2;
 
       return d.map((item, i) => {
@@ -481,7 +498,7 @@ export class BarChartComponent {
           y: p.y + i * totalBarHeight + barOffset,
           width: barW,
           height: barHeight,
-          color: singleColor || item.color || chartColor(i),
+          color: this.barColor(item),
           label: item.label || '',
           value,
           drawn: values[i] !== null,
@@ -531,8 +548,13 @@ export class BarChartComponent {
     return [
       ...bars.map((bar, i) =>
         bar.drawn
-          ? { ...bar, rx: 2, class: 'lc-bar-chart__bar', text: i % step === 0 }
-          : { ...bar, x: null, y: null, width: null, height: null, color: null, rx: null, class: 'lc-bar-chart__no-value', valueText: null, text: i % step === 0 }
+          ? {
+              ...bar,
+              d: barPath(bar.x, bar.y, bar.width, bar.height, BAR_RADIUS, vertical ? (bar.value >= 0 ? 'up' : 'down') : bar.value >= 0 ? 'right' : 'left'),
+              class: 'lc-bar-chart__bar',
+              text: i % step === 0,
+            }
+          : { ...bar, x: null, y: null, width: null, height: null, color: null, d: null, class: 'lc-bar-chart__no-value', valueText: null, text: i % step === 0 }
       ),
       ...bars.flatMap((bar) => {
         if (bar.tick === null) return [];
@@ -543,16 +565,38 @@ export class BarChartComponent {
         const box = vertical
           ? { x: across.from, y: bar.tick - 1, width: across.size, height: 2 }
           : { x: bar.tick - 1, y: across.from, width: 2, height: across.size };
-        return [{ ...bar, ...box, color: null, rx: null, class: 'lc-bar-chart__target', valueText: null, text: false }];
+        return [{ ...bar, ...box, color: null, d: null, class: 'lc-bar-chart__target', valueText: null, text: false }];
       }),
     ];
   });
 
-  /** The bars' colour when they share one, for the legend. */
-  protected readonly legendColor = computed(() => {
-    const single = this.color();
-    const colors = new Set((this.data() ?? []).flatMap((item, i) => (item.noValue ? [] : [single || item.color || chartColor(i)])));
-    return colors.size === 1 ? [...colors][0] : 'var(--lc-field-line)';
+  /** The colour of a bar: the chart's `color`, the bar's own, its group's, else the first area colour. */
+  private barColor(item: BarChartItem): string {
+    return this.color() || item.color || (item.group ? this.groupColors().get(item.group) : undefined) || SERIES_COLOR;
+  }
+
+  /** One colour per group, in the palette's order of first appearance. */
+  private readonly groupColors = computed(() => {
+    const colors = new Map<string, string>();
+    for (const item of this.data() ?? []) {
+      if (item.group && !colors.has(item.group)) colors.set(item.group, chartColor(colors.size));
+    }
+    return colors;
+  });
+
+  /**
+   * The legend (since 4.0): one entry per group, named by it, else the value with
+   * the colour of a bar. Only colours that a bar has.
+   */
+  protected readonly legendEntries = computed<readonly { label: string; color: string }[]>(() => {
+    const data = this.data() ?? [];
+    const groups = new Map<string, string>();
+    for (const item of data) {
+      if (item.group && !groups.has(item.group)) groups.set(item.group, this.barColor(item));
+    }
+    if (groups.size) return [...groups].map(([label, color]) => ({ label, color }));
+    const first = data.find((item) => !item.noValue);
+    return [{ label: this.valueLegend(), color: first ? this.barColor(first) : SERIES_COLOR }];
   });
 
   /**
@@ -594,7 +638,6 @@ export class BarChartComponent {
   protected readonly rows = computed(() => {
     const d = this.data() ?? [];
     const { values, targets, lo, range } = this.rowBounds();
-    const singleColor = this.color();
     const fmt = this.formatValue();
     return d.map((item, i) => {
       const value = values[i] ?? 0;
@@ -604,7 +647,7 @@ export class BarChartComponent {
         drawn: values[i] !== null,
         target: target === null ? null : percentOf(target, lo, lo + range),
         valueText: values[i] === null ? '' : this.textOf(item, value, fmt),
-        color: singleColor || item.color || chartColor(i),
+        color: this.barColor(item),
         x: `${((Math.min(value, 0) - lo) / range) * 100}%`,
         width: `${(Math.abs(value) / range) * 100}%`,
       };

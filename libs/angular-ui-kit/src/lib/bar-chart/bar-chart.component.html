@@ -1,3 +1,24 @@
+<!-- Above the plot, outside the image: real text (since 3.65; one entry per group since 4.0). -->
+@if (showLegend() && data().length) {
+  <div class="lc-bar-chart__legend" [class.lc-bar-chart__legend--rows]="wrapRows()">
+    @for (entry of legendEntries(); track entry.label) {
+      <div class="lc-bar-chart__legend-item">
+        <svg class="lc-bar-chart__legend-glyph" width="10" height="10" aria-hidden="true" focusable="false">
+          <rect class="lc-bar-chart__legend-swatch" [attr.fill]="entry.color" width="10" height="10" rx="5" />
+        </svg>
+        <span class="lc-bar-chart__legend-text">{{ entry.label }}</span>
+      </div>
+    }
+    @if (hasTargets()) {
+      <div class="lc-bar-chart__legend-item">
+        <svg class="lc-bar-chart__legend-glyph" width="2" height="12" aria-hidden="true" focusable="false">
+          <rect class="lc-bar-chart__legend-tick" width="2" height="12" />
+        </svg>
+        <span class="lc-bar-chart__legend-text">{{ targetLegend() }}</span>
+      </div>
+    }
+  </div>
+}
 @if (wrapRows()) {
   <!--
     Horizontal 'wrap' (since 3.21): HTML rows, so labels wrap and follow
@@ -43,7 +64,7 @@
               [attr.width]="row.width"
               height="100%"
               [attr.fill]="row.color"
-              rx="2"
+              rx="4"
               class="lc-bar-chart__row-bar"
             />
           }
@@ -113,13 +134,6 @@
 
     <!-- Axes -->
     <line
-      [attr.x1]="axisLine().x1"
-      [attr.y1]="axisLine().y1"
-      [attr.x2]="axisLine().x2"
-      [attr.y2]="axisLine().y2"
-      class="lc-bar-chart__axis"
-    />
-    <line
       [attr.x1]="axisLine().bx1"
       [attr.y1]="axisLine().by1"
       [attr.x2]="axisLine().bx2"
@@ -129,15 +143,17 @@
 
     <!-- Bars with their texts, then the target ticks (since 3.65), see marks(). -->
     @for (bar of marks(); track $index) {
-      <rect
-        [attr.rx]="bar.rx"
-        [attr.class]="bar.class"
-        [attr.x]="bar.x"
-        [attr.y]="bar.y"
-        [attr.width]="bar.width"
-        [attr.height]="bar.height"
-        [attr.fill]="bar.color"
-      />
+      @if (bar.class === 'lc-bar-chart__target') {
+        <rect
+          [attr.class]="bar.class"
+          [attr.x]="bar.x"
+          [attr.y]="bar.y"
+          [attr.width]="bar.width"
+          [attr.height]="bar.height"
+        />
+      } @else {
+        <path [attr.d]="bar.d" [attr.class]="bar.class" [attr.fill]="bar.color" />
+      }
 
       @if (showValues() && bar.valueText !== null) {
         <text
@@ -178,24 +194,4 @@
       }
     </div>
   }
-}
-
-<!-- Under both layouts, outside the image: real text (since 3.65). -->
-@if (showLegend() && data().length) {
-  <div class="lc-bar-chart__legend" [class.lc-bar-chart__legend--rows]="wrapRows()">
-    <div class="lc-bar-chart__legend-item">
-      <svg class="lc-bar-chart__legend-glyph" width="8" height="8" aria-hidden="true" focusable="false">
-        <rect class="lc-bar-chart__legend-swatch" [attr.fill]="legendColor()" width="8" height="8" rx="2" />
-      </svg>
-      <span class="lc-bar-chart__legend-text">{{ valueLegend() }}</span>
-    </div>
-    @if (hasTargets()) {
-      <div class="lc-bar-chart__legend-item">
-        <svg class="lc-bar-chart__legend-glyph" width="2" height="12" aria-hidden="true" focusable="false">
-          <rect class="lc-bar-chart__legend-tick" width="2" height="12" />
-        </svg>
-        <span class="lc-bar-chart__legend-text">{{ targetLegend() }}</span>
-      </div>
-    }
-  </div>
 }

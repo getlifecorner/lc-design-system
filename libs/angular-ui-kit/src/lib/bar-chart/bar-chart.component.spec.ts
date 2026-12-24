@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BarChartComponent } from './bar-chart.component';
+import { pathBox } from '@lifecorner/angular-ui-kit/internal/chart';
 
 describe('BarChartComponent', () => {
   let component: BarChartComponent;
@@ -71,11 +72,11 @@ describe('BarChartComponent', () => {
     expect(bars.length).toBe(0);
   });
 
-  it('should render axes', () => {
+  it('should render the value baseline and no vertical axis line (4.0)', () => {
     fixture.componentRef.setInput('data', [{ value: 50, label: 'A' }]);
     fixture.detectChanges();
     const axes = fixture.nativeElement.querySelectorAll('.lc-bar-chart__axis');
-    expect(axes.length).toBe(2);
+    expect(axes.length).toBe(1);
   });
 
   it('should respect custom height and use width as viewBox fallback', () => {
@@ -95,7 +96,7 @@ describe('BarChartComponent', () => {
       Array.from(fixture.nativeElement.querySelectorAll('svg text') as NodeListOf<SVGTextElement>).map((t) => t.textContent!.trim()).join('|');
     const gridLabels = () =>
       Array.from(fixture.nativeElement.querySelectorAll('.lc-bar-chart__grid-label') as NodeListOf<SVGTextElement>).map((t) => t.textContent!.trim());
-    const bars = () => Array.from(fixture.nativeElement.querySelectorAll('.lc-bar-chart__bar') as NodeListOf<SVGRectElement>);
+    const bars = () => Array.from(fixture.nativeElement.querySelectorAll('.lc-bar-chart__bar') as NodeListOf<SVGPathElement>);
 
     it('places bars and grid on one scale: the top tick is the value at the plot top', () => {
       fixture.componentRef.setInput('data', [{ value: 90, label: 'A' }, { value: 100, label: 'B' }]);
@@ -106,8 +107,8 @@ describe('BarChartComponent', () => {
       const topGridY = Number(fixture.nativeElement.querySelectorAll('.lc-bar-chart__grid-line')[labels.length - 1].getAttribute('y1'));
       // Plot top = PADDING_TOP (10): the 100-bar reaches it, the 90-bar stays below.
       expect(topGridY).toBe(10);
-      expect(Number(bars()[1].getAttribute('y'))).toBeCloseTo(topGridY, 5);
-      expect(Number(bars()[0].getAttribute('y'))).toBeGreaterThan(topGridY);
+      expect(pathBox(bars()[1]).y).toBeCloseTo(topGridY, 5);
+      expect(pathBox(bars()[0]).y).toBeGreaterThan(topGridY);
     });
 
     it('rounds ratio scales to nice ticks without float noise', () => {
@@ -124,15 +125,15 @@ describe('BarChartComponent', () => {
       fixture.detectChanges();
       const [neg, pos] = bars();
       for (const b of bars()) {
-        expect(Number(b.getAttribute('height'))).toBeGreaterThan(0);
-        expect(Number(b.getAttribute('width'))).toBeGreaterThan(0);
+        expect(pathBox(b).height).toBeGreaterThan(0);
+        expect(pathBox(b).width).toBeGreaterThan(0);
       }
-      // Baseline (second axis line) sits inside the plot, negative bar hangs off it, positive bar ends on it.
-      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-bar-chart__axis')[1].getAttribute('y1'));
+      // Baseline (the only axis line since 4.0) sits inside the plot, negative bar hangs off it, positive bar ends on it.
+      const baselineY = Number(fixture.nativeElement.querySelectorAll('.lc-bar-chart__axis')[0].getAttribute('y1'));
       expect(baselineY).toBeGreaterThan(10);
       expect(baselineY).toBeLessThan(170);
-      expect(Number(neg.getAttribute('y'))).toBeCloseTo(baselineY, 5);
-      expect(Number(pos.getAttribute('y')) + Number(pos.getAttribute('height'))).toBeCloseTo(baselineY, 5);
+      expect(pathBox(neg).y).toBeCloseTo(baselineY, 5);
+      expect(pathBox(pos).y + pathBox(pos).height).toBeCloseTo(baselineY, 5);
       expect(gridLabels()).toContain('0');
       expect(gridLabels().some((l) => l.startsWith('-'))).toBe(true);
     });
@@ -141,7 +142,7 @@ describe('BarChartComponent', () => {
       fixture.componentRef.setInput('data', [{ value: -5, label: 'A' }, { value: -12, label: 'B' }]);
       fixture.detectChanges();
       expect(bars().length).toBe(2);
-      for (const b of bars()) expect(Number(b.getAttribute('height'))).toBeGreaterThan(0);
+      for (const b of bars()) expect(pathBox(b).height).toBeGreaterThan(0);
       expect(svgText()).not.toMatch(/NaN|Infinity/);
     });
 
@@ -149,7 +150,7 @@ describe('BarChartComponent', () => {
       fixture.componentRef.setInput('data', [{ value: -20, label: 'A' }, { value: 30, label: 'B' }]);
       fixture.componentRef.setInput('orientation', 'horizontal');
       fixture.detectChanges();
-      for (const b of bars()) expect(Number(b.getAttribute('width'))).toBeGreaterThan(0);
+      for (const b of bars()) expect(pathBox(b).width).toBeGreaterThan(0);
       expect(fixture.nativeElement.querySelectorAll('.lc-bar-chart__grid-label').length).toBeGreaterThan(0);
       expect(svgText()).not.toMatch(/NaN|Infinity/);
     });
