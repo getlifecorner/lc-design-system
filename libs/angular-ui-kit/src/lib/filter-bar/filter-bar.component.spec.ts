@@ -92,6 +92,19 @@ describe('FilterBarComponent', () => {
     expect(input.placeholder).toBe('Search strategies...');
   });
 
+  // 4.0: the names of the two clear buttons can be translated.
+  it('names the clear buttons of the select and the search field', () => {
+    fixture.componentRef.setInput('selectClearLabel', 'Auswahl löschen');
+    fixture.componentRef.setInput('searchClearLabel', 'Suche löschen');
+    fixture.componentRef.setInput('values', { category: 'forex', search: 'x' });
+    fixture.detectChanges();
+    return fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      const names = [...fixture.nativeElement.querySelectorAll('button[aria-label]')].map((button: HTMLElement) => button.getAttribute('aria-label'));
+      expect(names).toEqual(expect.arrayContaining(['Auswahl löschen', 'Suche löschen']));
+    });
+  });
+
   it('should return correct value for filter key', () => {
     fixture.componentRef.setInput('values', { status: 'active' });
     fixture.detectChanges();

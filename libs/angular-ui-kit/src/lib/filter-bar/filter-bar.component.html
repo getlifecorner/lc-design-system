@@ -1,6 +1,6 @@
 <div class="lc-filter-bar" [class]="sizeClass()">
   @for (filter of filters(); track filter.key) {
-    <div class="lc-filter-bar__item">
+    <div class="lc-filter-bar__item" [class.lc-filter-bar__item--search]="filter.type === 'search'">
       @if (filter.label) {
         @if (filter.type === 'search') {
           <label class="lc-filter-bar__label" [id]="labelId(filter.key)" [for]="fieldId(filter.key)">
@@ -19,6 +19,7 @@
             [placeholder]="filter.placeholder ?? selectPlaceholder()"
             [options]="selectOptions(filter.key)"
             [ariaLabel]="filter.label || filter.placeholder || filter.key"
+            [clearAriaLabel]="selectClearLabel()"
             [ngModel]="getValue(filter.key)"
             (ngModelChange)="onFilterChange(filter.key, normalizeSelectValue($event))"
           />
@@ -43,6 +44,7 @@
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
             [ariaLabel]="filter.label ? undefined : filter.placeholder || filter.key"
             [placeholder]="filter.placeholder ?? searchPlaceholder()"
+            [clearAriaLabel]="searchClearLabel()"
             [size]="size() === 'sm' ? 'sm' : 'md'"
             [debounceMs]="0"
             [value]="getValue(filter.key)"

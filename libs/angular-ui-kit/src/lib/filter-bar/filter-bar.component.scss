@@ -1,3 +1,10 @@
+:host {
+  display: block;
+  // In a toolbar or another row the bar takes the room that is left.
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .lc-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -30,5 +37,27 @@
   &__search {
     display: block;
     min-width: 200px;
+  }
+}
+
+// On a phone the search fills a line of its own; the other filters share the
+// next lines and fill them, so the fields end on one edge.
+@media (max-width: 639.98px) {
+  .lc-filter-bar {
+    gap: 0.75rem;
+
+    &__item {
+      flex: 1 1 140px;
+      min-width: 0;
+
+      &--search {
+        flex-basis: 100%;
+      }
+    }
+
+    &__select,
+    &__search {
+      min-width: 0;
+    }
   }
 }

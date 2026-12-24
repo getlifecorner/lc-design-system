@@ -99,6 +99,18 @@ export class FilterBarComponent {
    */
   searchPlaceholder = input('Search...');
 
+  /**
+   * Name of the button that empties a select filter (since 4.0).
+   * @default 'Clear selection'
+   */
+  selectClearLabel = input('Clear selection');
+
+  /**
+   * Name of the button that empties a search filter (since 4.0).
+   * @default 'Clear search'
+   */
+  searchClearLabel = input('Clear search');
+
   /** Emitted when any filter value changes */
   valuesChange = output<FilterValues>();
 
