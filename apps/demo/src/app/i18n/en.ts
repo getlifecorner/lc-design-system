@@ -144,6 +144,19 @@ export const en = {
     nameLabel: 'What is the visit about?', nameMissing: 'Give the visit a title.', start: 'Day and time', time: 'Time', timePlaceholder: 'HH:MM', chooseTime: 'Choose time', clearTime: 'Clear time', startMissing: 'Choose a day and a time.',
     duration: 'Duration', halfHour: '30 minutes', oneHour: '1 hour', twoHours: '2 hours', halfDay: '4 hours', create: 'Plan visit', cancel: 'Cancel', created: '{name} is in the calendar',
   },
+  costs: {
+    title: 'Costs', lead: 'Budget, contracts and invoices of 2026.', view: 'View', centres: 'Cost centres', invoices: 'Invoices',
+    overdue: '{number} has been overdue since {date}', remind: 'Send a reminder', reminded: 'Reminder sent to {name}',
+    spent: 'Spent so far', others: 'Others', ofTotal: '{share} of what is spent',
+    forecast: 'Forecast for the year', how: 'How the forecast is made', howText: 'Everything that is booked until 17 November, and the contracts and orders that fall due by December.', close: 'Close',
+    over: '{amount} over budget', under: '{amount} under budget', actual: 'Actual', budget: 'Budget',
+    centresCaption: 'Cost centres with spending, forecast and contract, 2026', centre: 'Cost centre', bar: 'Actual and forecast', amount: 'Spent', of: 'of {amount}', variance: 'Variance',
+    term: 'Term of the contract', notice: 'Notice by', total: 'Total',
+    byStatus: 'Invoices by status', byMonth: 'Invoices per month', stateDone: 'all paid', stateOpen: 'payment open', stateNone: 'no invoice', invoiceCount: '{n} invoices', invoiceOne: '1 invoice',
+    invoicesCaption: 'Invoices of 2026', filters: 'Filter invoices', search: 'Search invoices', status: 'Status', clearMonth: 'Show all months', shown: '{n} of {total} invoices',
+    number: 'Invoice', customer: 'Customer', date: 'Date', due: 'due {date}', amountOf: 'Amount', actions: 'Actions for {name}', markPaid: 'Mark as paid', download: 'Download', paid: '{name} is paid', downloaded: '{name} is being downloaded',
+    empty: 'No invoices match these filters', emptyText: 'Change the filters or reset them.', reset: 'Reset filters', pages: 'Pages of the invoices', pageInfo: '{first} to {last} of {total}',
+  },
   titleSuffix: 'Farnholm Workspace',
 };
 

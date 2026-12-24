@@ -88,22 +88,26 @@ export interface CostCentre {
   readonly budget: number;
   readonly actual: number;
   readonly forecast: number;
+  /** Picture and colour in lists; the smaller cost centres share the quiet one. */
+  readonly icon: string;
+  readonly accent: IconTileAccent;
+  readonly contract?: Text;
   readonly start?: string;
   readonly end?: string;
   readonly notice?: string;
 }
 
 export const costCentreList: readonly CostCentre[] = [
-  { id: '4711', name: { en: 'Garden care', de: 'Gartenpflege' }, budget: 84000, actual: 71900, forecast: 86400, start: '2025-03-01', end: '2027-02-28', notice: '2026-11-30' },
-  { id: '4712', name: { en: 'Planning', de: 'Planung' }, budget: 62000, actual: 52700, forecast: 62000, start: '2027-01-01', end: '2027-12-31', notice: '2027-09-30' },
-  { id: '4713', name: { en: 'Construction', de: 'Bau' }, budget: 128000, actual: 118300, forecast: 141500, start: '2026-10-15', end: '2027-04-14', notice: '2027-01-14' },
-  { id: '4714', name: { en: 'Yard and vehicles', de: 'Lager und Fuhrpark' }, budget: 46500, actual: 35600, forecast: 41200, start: '2024-07-01', end: '2028-06-30', notice: '2027-12-31' },
-  { id: '4715', name: { en: 'Greenhouse', de: 'Gewächshaus' }, budget: 31200, actual: 25900, forecast: 30450, start: '2020-01-01', notice: '2026-12-31' },
-  { id: '4716', name: { en: 'Green roofs', de: 'Dachbegrünung' }, budget: 72000, actual: 66400, forecast: 80100, start: '2026-04-01', end: '2028-03-31' },
-  { id: '4717', name: { en: 'Irrigation', de: 'Bewässerungstechnik' }, budget: 18900, actual: 15100, forecast: 17300, start: '2025-02-01', end: '2026-08-31' },
-  { id: '4718', name: { en: 'Lighting', de: 'Beleuchtung' }, budget: 24600, actual: 21200, forecast: 25950, start: '2028-05-01', end: '2030-04-30' },
-  { id: '4719', name: { en: 'Administration', de: 'Verwaltung' }, budget: 54000, actual: 37400, forecast: 43800, start: '2023-08-01', end: '2027-07-31', notice: '2027-01-31' },
-  { id: '4720', name: { en: 'Training', de: 'Ausbildung' }, budget: 12000, actual: 9300, forecast: 11100 },
+  { id: '4711', name: { en: 'Garden care', de: 'Gartenpflege' }, budget: 84000, actual: 71900, forecast: 86400, icon: 'heart', accent: 2, contract: { en: 'Machine maintenance', de: 'Maschinenwartung' }, start: '2025-03-01', end: '2027-02-28', notice: '2026-11-30' },
+  { id: '4712', name: { en: 'Planning', de: 'Planung' }, budget: 62000, actual: 52700, forecast: 62000, icon: 'pencil', accent: 4, contract: { en: 'Software contract', de: 'Softwarevertrag' }, start: '2027-01-01', end: '2027-12-31', notice: '2027-09-30' },
+  { id: '4713', name: { en: 'Construction', de: 'Bau' }, budget: 128000, actual: 118300, forecast: 141500, icon: 'stack-2', accent: 1, contract: { en: 'Scaffolding hire', de: 'Gerüst-Mietvertrag' }, start: '2026-10-15', end: '2027-04-14', notice: '2027-01-14' },
+  { id: '4714', name: { en: 'Yard and vehicles', de: 'Lager und Fuhrpark' }, budget: 46500, actual: 35600, forecast: 41200, icon: 'key', accent: 0, contract: { en: 'Vehicle lease', de: 'Fuhrpark-Leasing' }, start: '2024-07-01', end: '2028-06-30', notice: '2027-12-31' },
+  { id: '4715', name: { en: 'Greenhouse', de: 'Gewächshaus' }, budget: 31200, actual: 25900, forecast: 30450, icon: 'sun', accent: 0, contract: { en: 'Greenhouse lease', de: 'Gewächshaus-Mietvertrag' }, start: '2020-01-01', notice: '2026-12-31' },
+  { id: '4716', name: { en: 'Green roofs', de: 'Dachbegrünung' }, budget: 72000, actual: 66400, forecast: 80100, icon: 'home', accent: 3, contract: { en: 'Substrate framework contract', de: 'Substrat-Rahmenvertrag' }, start: '2026-04-01', end: '2028-03-31' },
+  { id: '4717', name: { en: 'Irrigation', de: 'Bewässerungstechnik' }, budget: 18900, actual: 15100, forecast: 17300, icon: 'arrow-path', accent: 0, contract: { en: 'Pump maintenance', de: 'Pumpenwartung' }, start: '2025-02-01', end: '2026-08-31' },
+  { id: '4718', name: { en: 'Lighting', de: 'Beleuchtung' }, budget: 24600, actual: 21200, forecast: 25950, icon: 'light-bulb', accent: 0, contract: { en: 'Light hire', de: 'Leuchten-Mietvertrag' }, start: '2028-05-01', end: '2030-04-30' },
+  { id: '4719', name: { en: 'Administration', de: 'Verwaltung' }, budget: 54000, actual: 37400, forecast: 43800, icon: 'clipboard', accent: 5, contract: { en: 'Office lease', de: 'Büromietvertrag' }, start: '2023-08-01', end: '2027-07-31', notice: '2027-01-31' },
+  { id: '4720', name: { en: 'Training', de: 'Ausbildung' }, budget: 12000, actual: 9300, forecast: 11100, icon: 'users', accent: 0 },
 ];
 
 /** The first four with their number, for the settings and the cost chart. */
@@ -299,6 +303,12 @@ export const invoices: readonly Invoice[] = [
   { number: '2026-0411', customer: 'rotkessel', amountMinor: 89_000, date: '2026-11-09', status: 'open' },
   { number: '2026-0412', customer: 'ostkai', amountMinor: 1_162_500, date: '2026-11-16', status: 'draft' },
 ];
+
+/** An invoice is due after 30 days. */
+export const dueDate = ({ date }: Invoice): Date => {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day + 30);
+};
 
 export const invoiceNumber = (invoice: Invoice, lang: Lang): string => `${lang === 'de' ? 'RE' : 'INV'}-${invoice.number}`;
 

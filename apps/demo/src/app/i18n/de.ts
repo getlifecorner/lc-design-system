@@ -146,5 +146,18 @@ export const de: Dict = {
     nameLabel: 'Worum geht es?', nameMissing: 'Gib dem Termin einen Titel.', start: 'Tag und Uhrzeit', time: 'Uhrzeit', timePlaceholder: 'HH:MM', chooseTime: 'Uhrzeit wählen', clearTime: 'Uhrzeit löschen', startMissing: 'Wähle einen Tag und eine Uhrzeit.',
     duration: 'Dauer', halfHour: '30 Minuten', oneHour: '1 Stunde', twoHours: '2 Stunden', halfDay: '4 Stunden', create: 'Termin eintragen', cancel: 'Abbrechen', created: '{name} steht im Kalender',
   },
+  costs: {
+    title: 'Kosten', lead: 'Budget, Verträge und Rechnungen im Jahr 2026.', view: 'Ansicht', centres: 'Kostenstellen', invoices: 'Rechnungen',
+    overdue: '{number} ist seit dem {date} überfällig', remind: 'Erinnerung senden', reminded: 'Erinnerung an {name} gesendet',
+    spent: 'Bisher ausgegeben', others: 'Andere', ofTotal: '{share} der Ausgaben',
+    forecast: 'Prognose für das Jahr', how: 'So entsteht die Prognose', howText: 'Alles, was bis zum 17. November gebucht ist, dazu Verträge und Bestellungen, die bis Dezember fällig werden.', close: 'Schließen',
+    over: '{amount} über dem Budget', under: '{amount} unter dem Budget', actual: 'Ist', budget: 'Budget',
+    centresCaption: 'Kostenstellen mit Ausgaben, Prognose und Vertrag, 2026', centre: 'Kostenstelle', bar: 'Ist und Prognose', amount: 'Ausgaben', of: 'von {amount}', variance: 'Abweichung',
+    term: 'Laufzeit des Vertrags', notice: 'Kündigung bis', total: 'Summe',
+    byStatus: 'Rechnungen nach Status', byMonth: 'Rechnungen pro Monat', stateDone: 'alles bezahlt', stateOpen: 'Zahlung offen', stateNone: 'keine Rechnung', invoiceCount: '{n} Rechnungen', invoiceOne: '1 Rechnung',
+    invoicesCaption: 'Rechnungen 2026', filters: 'Rechnungen filtern', search: 'Rechnungen suchen', status: 'Status', clearMonth: 'Alle Monate zeigen', shown: '{n} von {total} Rechnungen',
+    number: 'Rechnung', customer: 'Kundschaft', date: 'Datum', due: 'fällig {date}', amountOf: 'Betrag', actions: 'Aktionen für {name}', markPaid: 'Als bezahlt markieren', download: 'Herunterladen', paid: '{name} ist bezahlt', downloaded: '{name} wird heruntergeladen',
+    empty: 'Keine Rechnung passt zu diesen Filtern', emptyText: 'Ändere die Filter oder setze sie zurück.', reset: 'Filter zurücksetzen', pages: 'Seiten der Rechnungen', pageInfo: '{first} bis {last} von {total}',
+  },
   titleSuffix: 'Farnholm Projektraum',
 };

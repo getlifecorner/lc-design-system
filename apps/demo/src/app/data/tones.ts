@@ -35,6 +35,14 @@ export const INVOICE_TONE: Readonly<Record<InvoiceStatus, Tone>> = {
   draft: 'neutral',
 };
 
+/** The same meaning as the colour of a bar. */
+export const INVOICE_COLOR: Readonly<Record<InvoiceStatus, string>> = {
+  paid: 'var(--lc-signal-success)',
+  overdue: 'var(--lc-signal-danger)',
+  open: 'var(--lc-signal-warning)',
+  draft: 'var(--lc-signal-neutral)',
+};
+
 export const TICKET_TONE: Readonly<Record<TicketStatus, Tone>> = {
   open: 'warning',
   progress: 'info',

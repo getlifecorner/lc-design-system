@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, afterRenderEffect, computed, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterRenderEffect, computed, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
 import { AvatarComponent } from '@lifecorner/angular-ui-kit/avatar';
@@ -65,10 +65,7 @@ export class TasksPage {
     { value: 'board', label: this.t().board },
     { value: 'list', label: this.t().list },
   ]);
-  protected readonly values = linkedSignal((): FilterValues => {
-    const slug = this.project();
-    return slug ? { project: slug } : {};
-  });
+  protected readonly values = signal<FilterValues>({});
   /** No labels above the fields: the placeholder names the filter and is its accessible name. */
   protected readonly filters = computed((): FilterConfig[] => [
     { key: 'search', label: '', placeholder: this.t().search, type: 'search' },
@@ -194,7 +191,11 @@ export class TasksPage {
   protected readonly nameError = computed(() => (this.tried() && !this.name().trim() ? this.t().nameMissing : ''));
 
   constructor() {
-    // After the first paint: the prerendered page has no dialog to hydrate.
+    // After the first paint: the page is prerendered without a query, with every task and no dialog.
+    afterRenderEffect(() => {
+      const project = this.project();
+      this.values.set(project ? { project } : {});
+    });
     afterRenderEffect(() => {
       if (this.new()) untracked(() => this.start());
     });

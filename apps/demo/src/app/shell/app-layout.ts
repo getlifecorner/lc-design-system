@@ -27,7 +27,7 @@ const NARROW = '(max-width: 1023.98px)';
 
 /** The page that a notification opens. */
 const NOTE_PATH: Record<string, string> = {
-  invoice: '/costs',
+  invoice: '/costs?view=invoices',
   crane: '/tasks?project=halmgrund-green-roof',
   review: '/tasks?project=ostkai-courtyard',
 };

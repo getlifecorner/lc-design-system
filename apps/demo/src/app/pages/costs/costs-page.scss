@@ -1,0 +1,43 @@
+/* The filters stand right above their table. */
+.invoices { display: grid; gap: var(--lc-space-3); min-width: 0; }
+
+.more { display: inline-block; }
+
+/* Under the sum of the table, on the edge of the card. */
+.pages { display: block; margin-block-start: var(--lc-card-padding); }
+
+/* In the list on a phone a value has no column name, and one date is enough. */
+@media (min-width: 768px) {
+  .on-phone { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .dates > :first-child { display: none; }
+}
+
+/* The one number of the card, and what it means. */
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lc-space-1) var(--lc-space-3);
+  margin: 0 0 var(--lc-space-3);
+
+  lc-money { font-size: 1.625rem; font-weight: 700; line-height: var(--lc-line-height-tight); }
+}
+
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lc-space-1) var(--lc-space-3);
+  margin: var(--lc-space-2) 0 0;
+  color: var(--lc-ink-2);
+}
+
+.how {
+  width: min(17rem, 70vw);
+  font-size: var(--lc-text);
+
+  p { margin: var(--lc-space-1) 0 0; color: var(--lc-ink-2); }
+}

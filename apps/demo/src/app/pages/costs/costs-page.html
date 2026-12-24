@@ -1,0 +1,196 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
+    <lc-toggle-group slot="actions" [options]="parts()" [(selected)]="part" [ariaLabel]="t().view" />
+  </lc-page-header>
+
+  @if (overdue(); as late) {
+    <lc-alert tone="danger" [title]="late.title" [message]="late.text">
+      <lc-button slot="action" variant="outline" (clicked)="remind(late.number)">{{ t().remind }}</lc-button>
+    </lc-alert>
+  }
+
+  @if (part() === 'centres') {
+    <div class="demo-grid">
+      <lc-card class="demo-span-8" variant="outlined" [title]="t().spent" [headingLevel]="2">
+        <b card-header-action class="demo-num">{{ euro(actual) }}</b>
+        <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [ariaLabel]="t().spent" [showValues]="true" [formatValue]="euro" [categories]="spent().categories" [legends]="spent().legends" />
+      </lc-card>
+
+      <lc-card class="demo-span-4" variant="outlined" [title]="t().forecast" [headingLevel]="2">
+        <lc-popover card-header-action position="bottom" align="end">
+          <lc-button popover-trigger variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().how"><lc-icon name="info-circle" size="sm" [decorative]="true" /></lc-button>
+          <div popover-content class="how">
+            <b>{{ t().how }}</b>
+            <p>{{ t().howText }}</p>
+          </div>
+        </lc-popover>
+        <p class="figure">
+          <lc-money [amountMinor]="forecast * 100" currency="EUR" precision="whole" [locale]="lang.locale()" />
+          <span class="demo-status"><lc-status-dot size="sm" tone="warning" />{{ gap() }}</span>
+        </p>
+        <lc-target-bar
+          [value]="actual"
+          [forecast]="forecast"
+          [target]="budget"
+          [max]="600000"
+          forecastTone="warning"
+          [formatValue]="euro"
+          [valueLabel]="kit().targetBar.value"
+          [forecastLabel]="kit().targetBar.forecast"
+          [targetLabel]="kit().targetBar.target"
+          [ariaLabel]="t().forecast"
+        />
+        <p class="ends demo-small demo-num"><span>{{ t().actual }} {{ euro(actual) }}</span><span>{{ t().budget }} {{ euro(budget) }}</span></p>
+      </lc-card>
+    </div>
+
+    <lc-table
+      idKey="id"
+      [columns]="centreColumns()"
+      [data]="centreRows()"
+      [footerRow]="centreTotal()"
+      [caption]="t().centresCaption"
+      [showCaption]="false"
+      [sortedAscendingLabel]="kit().table.ascending"
+      [sortedDescendingLabel]="kit().table.descending"
+    >
+      <ng-template lcTableCell="name" let-row let-footer="footer">
+        @if (footer) {
+          {{ row.name }}
+        } @else {
+          <span class="demo-with-icon">
+            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <span class="demo-lines"><b>{{ row.name }}</b><span>{{ row.line }}</span></span>
+          </span>
+        }
+      </ng-template>
+      <ng-template lcTableCell="bar" let-row let-footer="footer">
+        @if (!footer) {
+          <lc-target-bar
+            size="sm"
+            [value]="row.actual"
+            [forecast]="row.forecast"
+            [target]="row.budget"
+            [max]="most"
+            [forecastTone]="row.forecast > row.budget ? 'warning' : undefined"
+            [formatValue]="euro"
+            [valueLabel]="kit().targetBar.value"
+            [forecastLabel]="kit().targetBar.forecast"
+            [targetLabel]="kit().targetBar.target"
+            [ariaLabel]="row.name"
+          />
+        }
+      </ng-template>
+      <ng-template lcTableCell="actual" let-row>
+        <span class="demo-lines demo-num"><span>{{ euro(row.actual) }}</span><span>{{ t().of.replace('{amount}', euro(row.budget)) }}</span></span>
+      </ng-template>
+      <ng-template lcTableHead="term">
+        <lc-term-scale [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="lang.locale()" />
+      </ng-template>
+      <ng-template lcTableCell="term" let-row let-footer="footer">
+        @if (!footer) {
+          <lc-term-band [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="lang.locale()" [labels]="kit().termBand" [start]="row.start" [end]="row.end" [markers]="row.markers" />
+        }
+      </ng-template>
+      <ng-template lcTableCell="notice" let-row>
+        @if (row.noticeText) {
+          <!-- The list on a phone has no column names. -->
+          <span class="demo-num"><span class="on-phone">{{ t().notice }}&ngsp;</span>{{ row.noticeText }}</span>
+        }
+      </ng-template>
+    </lc-table>
+  } @else {
+    <lc-card variant="outlined" [title]="t().byStatus" [headingLevel]="2">
+      <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [ariaLabel]="t().byStatus" [showValues]="true" [formatValue]="euro" [categories]="byStatus().categories" [legends]="byStatus().legends" />
+      <h3 class="demo-sub">{{ t().byMonth }}</h3>
+      <lc-month-grid [year]="2026" [months]="months()" [today]="todayDate" [stateLabels]="monthWords()" [locale]="lang.locale()" [ariaLabel]="t().byMonth" (monthClick)="toggleMonth($event.month)" />
+    </lc-card>
+
+    <section class="invoices" [attr.aria-label]="t().invoices">
+      <lc-toolbar [inset]="false" [attr.aria-label]="t().filters">
+        <lc-filter-bar [filters]="filters()" [values]="values()" [selectClearLabel]="kit().select.clear" [searchClearLabel]="kit().search.clear" (valuesChange)="values.set($event)" />
+        @if (month()) {
+          <lc-chip [removable]="true" [removeAriaLabel]="t().clearMonth" (remove)="month.set(0)">{{ monthName() }}</lc-chip>
+        }
+        <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
+      </lc-toolbar>
+
+      <lc-card variant="outlined">
+        @if (count()) {
+          <lc-table
+            idKey="id"
+            [columns]="invoiceColumns()"
+            [data]="invoicePage()"
+            [footerRow]="invoiceTotal()"
+            [caption]="t().invoicesCaption"
+            [showCaption]="false"
+            [sortedAscendingLabel]="kit().table.ascending"
+            [sortedDescendingLabel]="kit().table.descending"
+            (sort)="order.set($any($event))"
+          >
+            <ng-template lcTableCell="name" let-row let-footer="footer">
+              @if (footer) {
+                {{ row.name }}
+              } @else {
+                <span class="demo-with-icon">
+                  <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+                  <span class="demo-lines"><b>{{ row.name }}</b><span>{{ row.customer }}</span></span>
+                </span>
+              }
+            </ng-template>
+            <ng-template lcTableCell="date" let-row let-footer="footer">
+              @if (!footer) {
+                <span class="demo-lines dates"><span>{{ row.dateText }}</span><span>{{ row.dueText }}</span></span>
+              }
+            </ng-template>
+            <ng-template lcTableCell="status" let-row let-footer="footer">
+              @if (!footer) {
+                <span class="demo-status"><lc-status-dot size="sm" [tone]="$any(tone)[row.state]" />{{ row.statusText }}</span>
+              }
+            </ng-template>
+            <ng-template lcTableCell="amount" let-row><lc-money [amountMinor]="row.amount" currency="EUR" [locale]="lang.locale()" /></ng-template>
+            <ng-template lcTableCell="actions" let-row let-footer="footer">
+              @if (!footer) {
+                <!-- Anchored, so that the menu opens above the page: the table scrolls and would cut it. -->
+                <span #dots class="more">
+                  <lc-menu [items]="rowMenu(row.state)" [isOpen]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="act($event.id, row)" (closed)="menuFor.set('')">
+                    <lc-button
+                      trigger
+                      variant="ghost"
+                      size="sm"
+                      hitArea="touch"
+                      [iconOnly]="true"
+                      [ariaLabel]="menuName(row.name)"
+                      ariaHasPopup="menu"
+                      [ariaExpanded]="menuFor() === row.id"
+                      (clicked)="menuFor.set(menuFor() === row.id ? '' : row.id)"
+                      ><lc-icon name="dots" size="sm" [decorative]="true"
+                    /></lc-button>
+                  </lc-menu>
+                </span>
+              }
+            </ng-template>
+          </lc-table>
+        } @else {
+          <lc-empty-state size="sm" icon="file-text" [heading]="t().empty" [message]="t().emptyText"><lc-button variant="outline" (clicked)="resetFilters()">{{ t().reset }}</lc-button></lc-empty-state>
+        }
+        @if (count() > pageSize) {
+          <lc-pagination
+            class="pages"
+            [currentPage]="page()"
+            [totalItems]="count()"
+            [pageSize]="pageSize"
+            [showInfo]="true"
+            [infoText]="t().pageInfo"
+            [ariaLabel]="t().pages"
+            [previousAriaLabel]="kit().pagination.previousPage"
+            [nextAriaLabel]="kit().pagination.nextPage"
+            [pageAriaLabel]="kit().pagination.page"
+            [pageOfText]="kit().pagination.pageOf"
+            (pageChange)="page.set($event)"
+          />
+        }
+      </lc-card>
+    </section>
+  }
+</lc-app-page>
