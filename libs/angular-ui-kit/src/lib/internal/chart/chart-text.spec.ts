@@ -1,4 +1,4 @@
-import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
+import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
 
 /** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
 describe('chart-text', () => {
@@ -55,6 +55,26 @@ describe('chart-text', () => {
     it('grows to half the label for a centred wide tick (also negative)', () => {
       expect(tickBandEnd('4.000.000 Tokens', 10)).toBe(Math.ceil((1.04 * estimateTextWidth('4.000.000 Tokens', 10)) / 2));
       expect(tickBandEnd(`${String.fromCharCode(0x2212)}4.000.000 Tokens`, 40)).toBe(50);
+    });
+  });
+
+  /** 4.0: a label of one line in an SVG that has to stay inside its band. */
+  describe('shortenToWidth', () => {
+    it('keeps a text that fits, and an empty one', () => {
+      expect(shortenToWidth('Dachgarten', 200, 11)).toBe('Dachgarten');
+      expect(shortenToWidth('', 0, 11)).toBe('');
+    });
+
+    it('takes the longest start that fits with its ellipsis, without a space before it', () => {
+      const short = shortenToWidth('Dachgarten Morgenbucht', 100, 11);
+      expect(short).toMatch(/^Dachgarten M\w*…$/);
+      expect(1.04 * estimateTextWidth(short, 11)).toBeLessThanOrEqual(100);
+      expect(shortenToWidth('Dachgarten Morgenbucht', 1.04 * estimateTextWidth('Dachgarten …', 11), 11)).toBe('Dachgarten…');
+    });
+
+    it('leaves the ellipsis when nothing else fits, and cuts no surrogate pair', () => {
+      expect(shortenToWidth('Dachgarten', 1, 11)).toBe('…');
+      expect(shortenToWidth('🌱🌱🌱🌱', 30, 11)).toMatch(/^(🌱)*…$/u);
     });
   });
 

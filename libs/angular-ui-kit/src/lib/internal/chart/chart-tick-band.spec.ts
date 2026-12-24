@@ -119,11 +119,13 @@ function startTicks(host: HTMLElement): { texts: string[]; x: number[] } {
 // Captured on 3.62.0 (main 69c6af9) with this file's `serialise` (CAPTURE_OUT).
 // Re-captured for 4.0: the bar, stacked, line, area and scatter charts changed their
 // markup (paths, grid, legend, dots). This pins the 4.0 geometry of the short cases.
+// "bar negative horizontal" once more: the value label of a negative bar got room of
+// its own beside the category labels, as it had with targets only.
 const BASELINE: Record<string, string> = {
   'bar vertical': '3e59ae2203b66c53',
   'bar horizontal': 'a5e6db91fa0d7a8d',
   'bar negative': 'e1e798a01c5aaef7',
-  'bar negative horizontal': 'cc02c002bb7852a2',
+  'bar negative horizontal': 'a78952afeb90dc95',
   'bar percent': 'd3b1c9e9d997c40f',
   'bar thousands': 'c4126cc74b97f32a',
   'bar no grid': '3c5d8fa6dbee0358',

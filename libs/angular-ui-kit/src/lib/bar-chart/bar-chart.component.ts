@@ -13,6 +13,7 @@ import {
   barPath,
   chartColor,
   CHART_TICK_FONT_PX,
+  CHART_TICK_GAP,
   formatChartValue,
   niceScale,
   estimateTextWidth,
@@ -20,6 +21,7 @@ import {
   labelStep,
   percentOf,
   readSvgTextFontPx,
+  shortenToWidth,
   tickBandEnd,
   tickBandStart,
   toFinite,
@@ -88,6 +90,15 @@ const SERIES_COLOR = 'var(--lc-area-1)';
 
 /** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
 const LABEL_PER_TICK_FONT = 1.1;
+
+/**
+ * Value labels (0.8125rem) are 1.3 times as large as the tick labels, and their
+ * semibold figures of one width take about 6 % more room than the estimate's.
+ */
+const VALUE_PER_TICK_FONT = 1.38;
+
+/** The most room a horizontal chart gives its category labels, as a share of its width. */
+const MAX_LABEL_SHARE = 0.4;
 
 @Component({
   selector: 'lc-bar-chart',
@@ -179,9 +190,11 @@ export class BarChartComponent {
 
   /**
    * How the category labels are set. `'axis'`: one line of SVG text on the
-   * category axis, in a 40 px band left of a horizontal bar (wider only when
-   * the first value tick needs it) or centred
-   * under a vertical column. Long labels can run out of the chart. `'thin'`
+   * category axis, left of a horizontal bar or centred under a vertical column.
+   * Beside horizontal bars the band is as wide as the longest label needs, from
+   * 40 px up to 40 % of the chart; a longer label ends in an ellipsis (since 4.0),
+   * and the accessible name keeps all of it. Under vertical columns long labels
+   * can run into each other. `'thin'`
    * (since 3.65): as `'axis'`, but where the labels under vertical columns would
    * come closer than 4 px, only every second (third, …) one is drawn, from the
    * first on. For a sequence such as months or days, where the reader fills in
@@ -316,6 +329,9 @@ export class BarChartComponent {
     () => this.labelLayout() === 'wrap' && this.isVertical()
   );
 
+  /** Font size of the value labels for the width estimate, in px. */
+  private readonly valueFontPx = computed(() => this._tickFontPx() * VALUE_PER_TICK_FONT);
+
   /** `'thin'`, vertical: every n-th category label is drawn. 1, all of them, in every other layout. */
   private readonly labelStep = computed(() => {
     const labels = (this.data() ?? []).map((item) => item.label ?? '');
@@ -360,7 +376,8 @@ export class BarChartComponent {
   /**
    * Start and end bands of the plot (since 3.63): vertical, the left band holds
    * the widest tick (`text-anchor="end"`); horizontal, the first and last tick
-   * are centred on the plot's ends. 40 / 10 for every tick that fits.
+   * are centred on the plot's ends, and the bands also hold the category labels
+   * and the value label of the longest bar. 40 / 10 for everything that fits.
    */
   private readonly bands = computed(() => {
     const labels = this.tickLabels();
@@ -368,28 +385,49 @@ export class BarChartComponent {
     if (this.isVertical()) {
       return { left: tickBandStart(labels, this.PADDING_LEFT, px), right: this.PADDING_RIGHT };
     }
-    const right = tickBandEnd(labels[labels.length - 1], this.PADDING_RIGHT, px);
-    return {
-      left: tickBandEnd(labels[0], this.PADDING_LEFT, px) + this.negativeBand(),
-      right: this.labelsPassTicks() ? tickBandStart(this.valueTexts(false), right, px) : right,
-    };
+    const left = Math.max(tickBandEnd(labels[0], this.PADDING_LEFT, px), this.categoryBand()) + this.negativeBand();
+    return { left, right: this.valueBand(left, tickBandEnd(labels[labels.length - 1], this.PADDING_RIGHT, px)) };
   });
 
-  /** The labels of the negative or the other values, for the room of a horizontal chart with targets. */
-  private valueTexts(negative: boolean): string[] {
+  /** Horizontal: the room of the longest category label, 40 px to 40 % of the chart (since 4.0). */
+  private readonly categoryBand = computed(() => {
+    if (!this.showLabels()) return 0;
+    const labels = (this.data() ?? []).map((item) => item.label ?? '');
+    const most = Math.max(this.PADDING_LEFT, Math.floor(this.effectiveWidth() * MAX_LABEL_SHARE));
+    return Math.min(tickBandStart(labels, 0, this._tickFontPx() * LABEL_PER_TICK_FONT), most);
+  });
+
+  /**
+   * Horizontal: the end band in which every value label right of its bar stays
+   * inside the chart. A bar that ends at the share `f` of the plot and needs `n` px
+   * after it fits when `left + f × plot + n ≤ width`. With targets a label can move
+   * past the tick, so the further of the two counts.
+   */
+  private valueBand(left: number, least: number): number {
+    if (!this.showValues()) return least;
+    const { values, targets } = this.numbers();
+    const { min, max } = this.scale();
+    const room = this.effectiveWidth() - left;
     const fmt = this.formatValue();
-    const { values } = this.numbers();
-    return (this.data() ?? []).flatMap((item, i) => {
+    return (this.data() ?? []).reduce((band, item, i) => {
       const value = values[i];
-      return value === null || value < 0 !== negative ? [] : [this.textOf(item, value, fmt)];
-    });
+      if (value === null || value < 0) return band;
+      const share = (Math.max(value, targets[i] ?? value) - min) / (max - min || 1);
+      const needs = tickBandStart([this.textOf(item, value, fmt)], 0, this.valueFontPx());
+      return share > 0 ? Math.max(band, Math.ceil(room - (room - needs) / share)) : band;
+    }, least);
   }
 
-  /** Horizontal with targets: room for the value labels of negative bars, between the category labels and the plot. */
+  /** Horizontal: room for the value labels of negative bars, between the category labels and the plot. */
   private readonly negativeBand = computed(() => {
-    if (this.isVertical() || !this.labelsPassTicks()) return 0;
-    const texts = this.valueTexts(true);
-    return texts.length ? tickBandStart(texts, 0, this._tickFontPx()) : 0;
+    if (this.isVertical() || !this.showValues()) return 0;
+    const fmt = this.formatValue();
+    const { values } = this.numbers();
+    const texts = (this.data() ?? []).flatMap((item, i) => {
+      const value = values[i];
+      return value !== null && value < 0 ? [this.textOf(item, value, fmt)] : [];
+    });
+    return texts.length ? tickBandStart(texts, 0, this.valueFontPx()) : 0;
   });
 
   private readonly plot = computed(() => {
@@ -431,9 +469,14 @@ export class BarChartComponent {
 
   protected readonly gridLines = computed(() => {
     const labels = this.tickLabels();
-    return this.scale().ticks.slice(0, labels.length).map((tick, i) => ({
+    const ticks = this.scale().ticks.slice(0, labels.length);
+    // Horizontal, the tick labels stand side by side: where they would touch, only
+    // every second (third, …) keeps its text, counted from zero (since 4.0).
+    const step = this.isVertical() || labels.length < 2 ? 1 : labelStep(labels, this.plot().w / (labels.length - 1), this._tickFontPx());
+    const zero = Math.max(0, ticks.indexOf(0));
+    return ticks.map((tick, i) => ({
       pos: this.valueToPos(tick),
-      label: labels[i],
+      label: (i - zero) % step === 0 ? labels[i] : '',
     }));
   });
 
@@ -486,6 +529,8 @@ export class BarChartComponent {
       const totalBarHeight = p.h / d.length;
       const barHeight = Math.min(totalBarHeight * (1 - gap), MAX_BAR_THICKNESS);
       const barOffset = (totalBarHeight - barHeight) / 2;
+      const labelX = p.x - CHART_TICK_GAP - this.negativeBand();
+      const labelPx = this._tickFontPx() * LABEL_PER_TICK_FONT;
 
       return d.map((item, i) => {
         const value = values[i] ?? 0;
@@ -499,12 +544,12 @@ export class BarChartComponent {
           width: barW,
           height: barHeight,
           color: this.barColor(item),
-          label: item.label || '',
+          label: shortenToWidth(item.label || '', labelX, labelPx),
           value,
           drawn: values[i] !== null,
           tick: tickPos(i),
           valueText,
-          labelX: p.x - 6 - this.negativeBand(),
+          labelX,
           labelY: p.y + i * totalBarHeight + totalBarHeight / 2,
           // Right of a positive bar, left of a negative one.
           valueX: this.valueXPastTick(value >= 0 ? x + barW + 6 : x - 6, value, tickPos(i), valueText),
@@ -521,7 +566,7 @@ export class BarChartComponent {
    * baseline at 10 px. Without a tick the position stays.
    */
   private valueYPastTick(y: number, value: number, tick: number | null): number {
-    const px = this._tickFontPx();
+    const px = this.valueFontPx();
     if (tick === null || tick + 3 <= y - 0.9 * px || tick - 3 >= y + 0.2 * px) return y;
     return value >= 0 ? tick - 3 - 0.2 * px : tick + 4 + 0.9 * px;
   }
@@ -529,7 +574,7 @@ export class BarChartComponent {
   /** Horizontal: the same test along the label's estimated width. */
   private valueXPastTick(x: number, value: number, tick: number | null, text: string): number {
     if (tick === null || text === '') return x;
-    const width = estimateTextWidth(text, this._tickFontPx()) * 1.04;
+    const width = estimateTextWidth(text, this.valueFontPx()) * 1.04;
     const [start, end] = value >= 0 ? [x, x + width] : [x - width, x];
     if (tick + 3 <= start || tick - 3 >= end) return x;
     return value >= 0 ? tick + 6 : tick - 6;

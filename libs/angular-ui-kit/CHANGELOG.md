@@ -63,6 +63,8 @@ One look for all components, one name for each thing, and one brand colour to se
 - **`lc-section`**: `spacing` and `background` work. They were classes without an effect, so a section had no space above and below it and no ground; `spacing="none"` keeps it as it was.
 - **Focus behind sticky parts**: in `lc-app-shell` a control that takes the focus, and an anchor that is scrolled to, stops below the sticky header and above the fixed bottom navigation (WCAG 2.4.11).
 - **`lc-date-range-picker`** keeps the range it had when it is closed after the first day; before, the form held a range with a start and no end.
+- **`lc-bar-chart orientation="horizontal"`**: the band at the start is as wide as the longest label needs, up to 40 % of the chart, and a longer label ends in an ellipsis; it was 40 px, so names ran out of the chart. The values stay inside the chart and clear of the target ticks, also below zero, and tick labels that would touch are thinned, with zero always labelled.
+- **`lc-page-header`** on a phone: 12 px between the subtitle and the actions below it (was 4 px).
 
 ### Compatibility
 

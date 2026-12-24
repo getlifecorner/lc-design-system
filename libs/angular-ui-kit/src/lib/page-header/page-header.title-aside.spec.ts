@@ -77,7 +77,7 @@ describe('lc-page-header title-aside and hooks (3.44)', () => {
       const phone = css.slice(css.indexOf('@media (max-width: 767.98px)')).replace(/\s+/g, ' ');
       const row = '.lc-page-header__title-row:not(:has(> .lc-page-header__title-aside:not(:empty)))';
       expect(phone).toContain(`${row} { display: contents; }`);
-      expect(phone).toContain(`${row} > .lc-page-header__actions { order: 2; margin-inline-start: 0; justify-content: flex-start; }`);
+      expect(phone).toContain(`${row} > .lc-page-header__actions { order: 2; margin-block-start: calc(var(--lc-space-3) - var(--lc-gap-xs)); margin-inline-start: 0; justify-content: flex-start; }`);
       expect(phone).toContain('.lc-page-header__subtitle { order: 1; }');
     });
 

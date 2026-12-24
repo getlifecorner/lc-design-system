@@ -102,10 +102,11 @@ describe('BarChartComponent target and noValue (3.65)', () => {
       const { all, ticks } = render(inputs);
       return { label: Number(all('.lc-bar-chart__value')[0].getAttribute('y')), tick: ticks()[0].y + 1 };
     };
+    // Counted with the size of the value labels, 1.38 × the 10 px of a tick label (4.0; the tick's own size before).
     const near = y({ data: [{ value: 45, target: 46 }] });
-    expect(near.label).toBeCloseTo(near.tick - 5, 5);
+    expect(near.label).toBeCloseTo(near.tick - 3 - 0.2 * 13.8, 5);
     const negative = y({ data: [{ value: -45, target: -46 }] });
-    expect(negative.label).toBeCloseTo(negative.tick + 13, 5);
+    expect(negative.label).toBeCloseTo(negative.tick + 4 + 0.9 * 13.8, 5);
     const far = render({ data: [{ value: 10, target: 40 }] });
     expect(Number(far.all('.lc-bar-chart__value')[0].getAttribute('y'))).toBeCloseTo(far.bars()[0].y - 6, 5);
     const horizontal = render({ data: [{ value: 45, target: 47 }], orientation: 'horizontal' });

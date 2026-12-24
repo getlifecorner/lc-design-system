@@ -312,6 +312,8 @@
 
       > .lc-page-header__actions {
         order: 2;
+        // 12 px above the buttons; the column's own gap is the 4 px between title and subtitle.
+        margin-block-start: calc(var(--lc-space-3) - var(--lc-gap-xs));
         margin-inline-start: 0;
         justify-content: flex-start;
       }

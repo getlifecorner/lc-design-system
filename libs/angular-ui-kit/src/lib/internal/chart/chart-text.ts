@@ -86,6 +86,20 @@ export function tickBandEnd(label: string | undefined, min: number, fontPx = CHA
   return Math.max(min, Math.ceil((SAFETY * width) / 2));
 }
 
+/**
+ * `text` as long as it fits into `width` px, else its longest start that does,
+ * with an ellipsis (since 4.0). For a label of one line in an SVG, where CSS can't
+ * shorten it; the full text belongs into the accessible name.
+ */
+export function shortenToWidth(text: string, width: number, fontPx: number): string {
+  const fits = (candidate: string) => SAFETY * estimateTextWidth(candidate, fontPx) <= width;
+  if (fits(text)) return text;
+  const chars = Array.from(text);
+  let end = chars.length - 1;
+  while (end > 0 && !fits(chars.slice(0, end).join('').trimEnd() + '…')) end--;
+  return chars.slice(0, end).join('').trimEnd() + '…';
+}
+
 /** The least gap in px between two neighbouring category labels that still read apart. */
 export const CHART_LABEL_GAP = 4;
 

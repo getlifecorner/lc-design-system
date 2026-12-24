@@ -607,6 +607,33 @@ export const ActualsAndPlanHorizontal: Story = {
   }),
 };
 
+export const HorizontalLongNames: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Long names beside the bars (since 4.0): the band is as wide as the longest name needs, up to 40 % of the chart; a longer one ends in an ellipsis, and the accessible name keeps all of it. The value labels stay inside the chart and clear of the budget ticks. On a phone `labelLayout="wrap"` shows the names in full.',
+      },
+    },
+  },
+  args: {
+    data: [
+      { value: 51240, label: 'Morgenbucht roof garden', target: 84000 },
+      { value: 9765, label: 'Ostkai courtyard', target: 46500 },
+      { value: 26520, label: 'Talbrück reading garden', target: 31200 },
+      { value: 52480, label: 'Halmgrund green roof', target: 128000 },
+      { value: 0, label: 'Rotkessel terrace', target: 18900 },
+    ],
+    formatValue: (value: number) => `€${value.toLocaleString('en-GB')}`,
+    orientation: 'horizontal',
+    height: 220,
+    showLegend: true,
+    valueLegend: 'Costs',
+    targetLegend: 'Budget',
+    targetLabel: 'budget',
+  },
+};
+
 export const ActualsAndPlanRowsDe: Story = {
   name: 'Actuals And Plan Rows De',
   parameters: {
