@@ -6,6 +6,13 @@ import { Directive } from '@angular/core';
  * Ctrl/Cmd click opens a new browser tab, and the row stays one tab stop. The
  * checkbox, buttons and other links of the row keep their own clicks.
  *
+ * Tree mode: the link works on any row of a tree. Put it on the rows that open
+ * something and leave the others plain (a group row): a row without a link is
+ * not a link target, so its click still emits `rowClick` and its chevron still
+ * toggles it, and `TableComponent.focusRow` focuses its row. Only the rows with
+ * a link show the pointer and get the hover of a link row. A link in a row that
+ * is not clickable (`rowClickable` refuses it) still opens its own target.
+ *
  * @example
  * ```html
  * <ng-template lcTableCell="subject" let-row>

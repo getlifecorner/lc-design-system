@@ -137,6 +137,7 @@ const meta: Meta<TableComponent> = {
       imports: [
         TableComponent,
         TableCellDirective,
+        TableRowLinkDirective,
         TableHeadDirective,
         TargetBarComponent,
         TermBandComponent,
@@ -2741,3 +2742,103 @@ export const LoadOnScrollDe: Story = {
     template: `<div lang="de"><lc-table caption="Supportanfragen" idKey="number" [columns]="columns" [data]="data" [framed]="true" [loadOnScroll]="true" [pageSize]="25" [visibleRowsLabel]="label" loadMoreLabel="Weitere laden" sortedAscendingLabel="aufsteigend sortiert" sortedDescendingLabel="absteigend sortiert" /></div>`,
   }),
 };
+
+/** Since 4.0: a row link in a tree. Only the leaves carry the link; a group row has none and still toggles by its chevron and selects by a click. */
+export const TreeRowLinks: Story = {
+  name: 'Tree row links (some rows)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `<a lcTableRowLink>` in a tree. The leaves link to their item and the group rows have no link: a click on a leaf opens it, a click on a group toggles it (`rowClick` fires for both), and the focus of a group row is its row itself.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'name', label: 'Name', sortable: true },
+        { key: 'status', label: 'Status' },
+        { key: 'value', label: 'Value', align: 'end' },
+      ],
+      data: [
+        { id: 'group-1', parentId: '', kind: 'group', name: 'Farnholm Nord', status: 'Aktiv', value: '—' },
+        { id: 'item-1', parentId: 'group-1', kind: 'item', name: 'Lieferschein 2026-11', status: 'Offen', value: '42' },
+        { id: 'item-2', parentId: 'group-1', kind: 'item', name: 'Lieferschein 2026-12', status: 'Erledigt', value: '17' },
+        { id: 'group-2', parentId: '', kind: 'group', name: 'Farnholm Süd', status: 'Aktiv', value: '—' },
+        { id: 'item-3', parentId: 'group-2', kind: 'item', name: 'Angebot Gründach', status: 'Offen', value: '8' },
+      ],
+    },
+    template: `
+      <lc-table
+        [columns]="columns"
+        [data]="data"
+        idKey="id"
+        parentKey="parentId"
+        treeColumn="name"
+        variant="bordered"
+        [hoverable]="true"
+        [clickable]="true"
+      >
+        <ng-template lcTableCell="name" let-row>
+          @if (row.kind === 'item') {
+            <a lcTableRowLink [href]="'#' + row.id">{{ row.name }}</a>
+          } @else {
+            <span>{{ row.name }}</span>
+          }
+        </ng-template>
+      </lc-table>
+    `,
+  }),
+};
+
+/** Since 4.0: long German values in a 360 px column; the phone list shows the names beside each value. */
+export const PhoneDe: Story = {
+  name: 'Phone De (long values)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: long German values at 360 px. Below 560 px the rows are a list (`phone`): the title, the details, then the small print; the link covers its row.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'subject', label: 'Anliegen', phone: 'title' },
+        { key: 'owner', label: 'Zuständigkeit', phone: 'detail' },
+        { key: 'amount', label: 'Betrag', phone: 'detail', align: 'end' },
+        { key: 'note', label: 'Hinweis', phone: 'meta' },
+      ],
+      data: [
+        {
+          id: 'r1',
+          subject: 'Vermittlungsprämie für die Zusatzversicherung im Bestand der Nordregion',
+          owner: 'Abteilung Vertrieb Nord und Kundenbetreuung Gründach',
+          amount: '1.240,00 €',
+          note: 'Die Prüfung dauert bis zum Ende des Quartals, danach folgt die Auszahlung.',
+        },
+        {
+          id: 'r2',
+          subject: 'Kündigungsfrist prüfen',
+          owner: 'Verwaltung',
+          amount: '—',
+          note: 'Keine Änderung nötig.',
+        },
+      ],
+    },
+    template: `
+      <div lang="de" style="max-width: 360px;">
+        <lc-table [columns]="columns" [data]="data" [framed]="true">
+          <ng-template lcTableCell="subject" let-row>
+            <a lcTableRowLink [href]="'#' + row.id">{{ row.subject }}</a>
+          </ng-template>
+        </lc-table>
+      </div>
+    `,
+  }),
+};
+

@@ -1375,6 +1375,9 @@
       align-content: center;
       align-items: center;
       row-gap: 0.1875rem;
+      // A row as tall as its lines: a fixed row height would centre a long title
+      // beyond the top edge and lay the lines over each other.
+      height: auto;
       min-height: 5.25rem;
       padding: 0.875rem var(--lc-card-padding);
 

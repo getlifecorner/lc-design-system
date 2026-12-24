@@ -172,8 +172,8 @@ describe('TableComponent 3.19 styles', () => {
       expect(rule('.lc-table--lg thead tr th')).toMatch(/font-size: var\(--lc-font-size-base\);/);
     });
 
-    it('drops the empty cell colour that never applied (it stays text-primary)', () => {
-      expect(rule('.lc-table__empty')).not.toMatch(/(^|\s)color:/);
+    it('the empty state is ink-2 on the table ground (since 4.0, a designed state, not the text-primary of the body)', () => {
+      expect(rule('.lc-table__empty')).toMatch(/color:\s*var\(--lc-ink-2\)/);
     });
 
     it("Angular's emulation scopes inside :where(), so the attributes add no weight", () => {
