@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 // Column flex, not plain block: the canvas has to take the height left over by the
 // toolbar and legend. As a block with `height: 100%` it resolved against the *host*
@@ -16,32 +17,38 @@
 }
 
 .dep-viewer {
+  // One bar of quiet icon buttons, a card of its own above the canvas (since 4.0):
+  // it takes its own row, so it never covers a node or the legend.
   &__toolbar {
+    align-self: flex-start;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--lc-hairline);
-    background: var(--lc-field);
+    gap: 2px;
+    margin: 8px 12px 0;
+    padding: 4px;
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-control);
+    background: var(--lc-surface);
     user-select: none;
   }
 
   &__btn {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--lc-hairline);
-    border-radius: var(--lc-radius-mark);
-    background: var(--lc-surface);
+    border: 0;
+    border-radius: var(--lc-radius-control);
+    background: transparent;
     color: var(--lc-ink-2);
     cursor: pointer;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-font-size-base);
     line-height: 1;
 
     &:hover {
       background: var(--lc-hover);
+      color: var(--lc-ink);
     }
 
     // It had no focus style (the global `button:focus { outline: none }`
@@ -61,13 +68,15 @@
 
   &__zoom {
     font-size: var(--lc-font-size-xs);
+    font-variant-numeric: tabular-nums;
     min-width: 40px;
     text-align: center;
     color: var(--lc-ink-2);
   }
 
   &__direction-label {
-    margin-left: 8px;
+    margin-inline-start: 8px;
+    padding-inline: 4px;
     font-size: var(--lc-font-size-sm);
     color: var(--lc-ink-3);
   }
@@ -186,12 +195,17 @@
     fill: var(--lc-surface);
   }
 
+  // The type tile (since 4.0) sits in the card's left edge and takes no pointer.
+  &__tile-dot {
+    pointer-events: none;
+  }
+
   // Size and weight are mirrored in the component (LABEL_FONT_SIZE / _WEIGHT):
   // the layout measures the labels in this font to size the boxes and wrap the
   // lines. Change them together.
   &__node-label {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     pointer-events: none;
     user-select: none;
   }
@@ -251,15 +265,13 @@
     color: var(--lc-ink-2);
   }
 
+  // The details float like the other panels (since 4.0): the panel look.
   &__detail {
     position: absolute;
     bottom: 12px;
     right: 12px;
     width: 240px;
-    padding: 12px;
-    background: var(--lc-field);
-    border: 1px solid var(--lc-hairline);
-    border-radius: var(--lc-radius-control);
+    @include parts.panel(0.75rem);
     font-size: var(--lc-font-size-xs);
     z-index: 10;
   }

@@ -152,8 +152,13 @@ const NODE_MIN_WIDTH = 160;
 const NODE_MAX_WIDTH = 240;
 const NODE_HEIGHT = 40;
 const NODE_HEIGHT_TWO_LINE = 54;
-/** Inset between the box edge and the label, per side. */
+/** Inset between the box's right edge and its label. */
 const NODE_PAD_X = 12;
+/**
+ * Space left of the label for the node's type tile (since 4.0): the tile sits
+ * in the card's left edge, the label starts after it.
+ */
+const NODE_TEXT_LEFT = 36;
 const MAX_LABEL_LINES = 2;
 /**
  * The label font, as the layout measures it. Has to match
@@ -161,7 +166,7 @@ const MAX_LABEL_LINES = 2;
  * different font than the one that gets drawn.
  */
 const LABEL_FONT_SIZE = 12;
-const LABEL_FONT_WEIGHT = 500;
+const LABEL_FONT_WEIGHT = 600;
 const LABEL_LINE_HEIGHT = 15;
 /**
  * Baseline offset from the box's vertical centre for one line of the label font:
@@ -363,12 +368,12 @@ function measureNodes(nodes: Iterable<DependencyNode>, measure: TextMeasure): No
   const all = [...nodes];
   let widest = 0;
   for (const node of all) widest = Math.max(widest, measure(node.label ?? ''));
-  const width = Math.min(NODE_MAX_WIDTH, Math.max(NODE_MIN_WIDTH, Math.ceil(widest) + 2 * NODE_PAD_X));
+  const width = Math.min(NODE_MAX_WIDTH, Math.max(NODE_MIN_WIDTH, Math.ceil(widest) + NODE_TEXT_LEFT + NODE_PAD_X));
 
   const labels = new Map<string, LabelLines>();
   let twoLine = false;
   for (const node of all) {
-    const wrapped = wrapLabel(node.label ?? '', width - 2 * NODE_PAD_X, measure);
+    const wrapped = wrapLabel(node.label ?? '', width - NODE_TEXT_LEFT - NODE_PAD_X, measure);
     labels.set(node.id, wrapped);
     if (wrapped.lines.length > 1) twoLine = true;
   }
@@ -380,12 +385,12 @@ function measureNodes(nodes: Iterable<DependencyNode>, measure: TextMeasure): No
 // text ink, and the other relations use text inks as well, so every line has at
 // least 3:1.
 const RELATION_STYLES: Record<DependencyRelation, { color: string; dashed: boolean; label: string }> = {
-  depends:    { color: 'var(--lc-ink-2)', dashed: false, label: 'depends on' },
-  blocks:     { color: 'var(--lc-tone-danger)', dashed: false, label: 'blocks' },
-  references: { color: 'var(--lc-tone-info)', dashed: true,  label: 'references' },
-  requires:   { color: 'var(--lc-tone-warning)', dashed: false, label: 'requires' },
-  extends:    { color: 'var(--lc-on-selected)', dashed: true,  label: 'extends' },
-  implements: { color: 'var(--lc-tone-success)', dashed: true,  label: 'implements' },
+  depends:    { color: 'var(--lc-ink-3)', dashed: false, label: 'depends on' },
+  blocks:     { color: 'var(--lc-ink-3)', dashed: false, label: 'blocks' },
+  references: { color: 'var(--lc-ink-3)', dashed: true,  label: 'references' },
+  requires:   { color: 'var(--lc-ink-3)', dashed: false, label: 'requires' },
+  extends:    { color: 'var(--lc-ink-3)', dashed: true,  label: 'extends' },
+  implements: { color: 'var(--lc-ink-3)', dashed: true,  label: 'implements' },
   uses:       { color: 'var(--lc-ink-3)', dashed: true,  label: 'uses' },
 };
 
@@ -499,7 +504,7 @@ function layoutTreeH(
       path: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`,
       labelX: mx, labelY: (sy + ty) / 2,
       // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
-      color: 'var(--lc-field-line)', dashed: false, isCrossRef: false,
+      color: 'var(--lc-ink-3)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
   }
@@ -533,7 +538,7 @@ function layoutTreeV(
       path: `M ${sx} ${sy} C ${sx} ${my}, ${tx} ${my}, ${tx} ${ty}`,
       labelX: (sx + tx) / 2, labelY: my,
       // Tree lines stay quieter than `depends` but reach 3:1 (neutral-300 was 1.47:1 light).
-      color: 'var(--lc-field-line)', dashed: false, isCrossRef: false,
+      color: 'var(--lc-ink-3)', dashed: false, isCrossRef: false,
       arrow: false, marker: 'depends',
     });
   }
@@ -1347,7 +1352,7 @@ function layoutLayered(
       sourceId: edge.from, targetId: edge.to,
       path: geo.path, relation: edge.relation, label: edge.label,
       labelX: geo.labelX, labelY: geo.labelY, labelAnchor: geo.labelAnchor,
-      color: edge.structural ? 'var(--lc-ink-2)' : style.color,
+      color: edge.structural ? 'var(--lc-ink-3)' : style.color,
       dashed: edge.back || (!edge.structural && style.dashed),
       // Everything here is a real dependency, so nothing is dimmed as secondary
       // except the return edges — which the layering had to break to lay out.
@@ -1385,42 +1390,6 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
   info: toneColors('info'),
   muted: { bg: 'var(--lc-sunken)', border: 'var(--lc-field-line)', text: 'var(--lc-ink-3)' },
 };
-
-/** Parses `#rgb`, `#rrggbb`, `rgb()` and `rgba()`. Anything else → null. */
-function parseRgb(color: string): [number, number, number] | null {
-  const hex = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const h = hex[1];
-    const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
-    return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
-  }
-  const rgb = color.match(/^rgba?\(([^)]+)\)/i);
-  if (rgb) {
-    const p = rgb[1].split(',').map(s => parseFloat(s));
-    if (p.length >= 3 && p.every(n => !Number.isNaN(n))) return [p[0], p[1], p[2]];
-  }
-  return null;
-}
-
-/**
- * Ink that stays readable on an arbitrary caller-supplied `typeColors` value.
- *
- * No theme token can do this job: a type colour is chosen by the consumer, so it
- * may be light while the theme is dark (or the reverse). `--lc-ink`
- * looks like "dark ink" but the dark theme inverts the neutral scale and resolves
- * it to #f9fafb — white label on a pale tile. Derive the ink from the colour's own
- * luminance instead, and fall back to the theme when it can't be parsed.
- */
-function readableInk(color: string): string {
-  const rgb = parseRgb(color);
-  if (!rgb) return 'var(--lc-ink)';
-  const [r, g, b] = rgb.map(c => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.4 ? '#111827' : '#f9fafb';
-}
 
 /**
  * Dependency viewer component for visualizing hierarchical and cross-cutting relationships.
@@ -2286,9 +2255,9 @@ export class DependencyViewerComponent {
   // `type` is the category (Class/Table/Feature/…), `tone` what the node says
   // (danger/warning/…). A resolved type colour wins for the fill; everything else
   // falls back to the tone.
-  protected getNodeBg(node: LayoutNode): string {
-    const typeColor = node.type ? this.typeColors()[node.type] : undefined;
-    return typeColor ?? TONE_COLORS[node.tone].bg;
+  /** The label's x: the centre of the text area, right of the type tile. */
+  protected labelX(node: LayoutNode): number {
+    return node.x + NODE_TEXT_LEFT + (node.width - NODE_TEXT_LEFT - NODE_PAD_X) / 2;
   }
 
   protected getNodeBorder(node: LayoutNode): string {
@@ -2296,8 +2265,5 @@ export class DependencyViewerComponent {
     return typeColor ?? TONE_COLORS[node.tone].border;
   }
 
-  protected getNodeText(node: LayoutNode): string {
-    const typeColor = node.type ? this.typeColors()[node.type] : undefined;
-    return typeColor ? readableInk(typeColor) : TONE_COLORS[node.tone].text;
-  }
+
 }

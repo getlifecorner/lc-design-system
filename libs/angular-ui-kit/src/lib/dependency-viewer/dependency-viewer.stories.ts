@@ -269,7 +269,7 @@ export const TypedNodes: Story = {
       description: {
         story:
           '`type` colours nodes along a category axis, independent of the semantic `tone` axis, ' +
-          'and drives its own legend. A resolved type colour wins over `tone` for the fill.',
+          'and drives its own legend. A resolved type colour wins over `tone` for the tile (since 4.0 the cards are the surface, the tile carries the colour).',
       },
     },
   },
@@ -717,10 +717,9 @@ export const AllRelationTypes: Story = {
     docs: {
       description: {
         story:
-          'All seven relation types in one graph, with their labels and the legend. Since 3.22.4 `uses` reads ' +
-          '`--lc-ink-3` and `extends` `--lc-on-selected` (edge, arrow, label and legend), so ' +
-          'their labels reach 4.5:1 in both themes (light `uses` was 1.47, `extends` 1.89) and their lines 3:1. ' +
-          'The dash style and the label still tell the relations apart, not the colour alone.',
+          'All seven relation types in one graph, with their labels and the legend. Since 4.0 every edge, arrow and ' +
+          'label is `--lc-ink-3` (labels `--lc-ink-2`), so the lines stay quiet and the dash style and the label tell ' +
+          'the relations apart.',
       },
     },
   },

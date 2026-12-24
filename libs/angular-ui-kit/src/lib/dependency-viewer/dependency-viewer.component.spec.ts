@@ -320,16 +320,15 @@ describe('DependencyViewerComponent', () => {
 
   // ── Status colors ─────────────────────────────────────────
 
-  it('should apply status-specific fill to nodes', () => {
-    // …__node-fill, not just `rect`: each node also carries an opaque backdrop
-    // rect beneath the (translucent) status fill.
-    const rects = el.querySelectorAll('.dep-viewer__node .dep-viewer__node-fill');
-    const firstFill = rects[0].getAttribute('fill');
-    expect(firstFill).toBeTruthy();
+  it('should tint the type tile by status; every card is the surface (4.0)', () => {
+    // The card is the surface for every status; the status colour sits in its tile.
+    const cards = Array.from(el.querySelectorAll('.dep-viewer__node .dep-viewer__node-fill'));
+    expect(cards.every(r => r.getAttribute('fill') === 'var(--lc-surface)')).toBe(true);
+    const tiles = Array.from(el.querySelectorAll('.dep-viewer__node .dep-viewer__tile')).map(r => r.getAttribute('fill'));
+    expect(tiles[0]).toBeTruthy();
     // Second node (A) has status 'success'
-    const secondFill = rects[1].getAttribute('fill');
-    expect(secondFill).toBeTruthy();
-    expect(firstFill).not.toBe(secondFill);
+    expect(tiles[1]).toBeTruthy();
+    expect(tiles[0]).not.toBe(tiles[1]);
   });
 
   it('should back every node with an opaque rect beneath the status fill', () => {
@@ -860,18 +859,17 @@ describe('DependencyViewerComponent', () => {
     host.typeColors.set({ Class: 'rgb(18, 52, 86)' });
     fixture.detectChanges();
 
-    const rects = Array.from(el.querySelectorAll('.dep-viewer__node rect'));
-    const fills = rects.map(r => r.getAttribute('fill'));
-    expect(fills).toContain('rgb(18, 52, 86)'); // type wins over the error status
+    // The type colour is the tile's (a tint of it on the surface); it wins over the error status.
+    const tiles = Array.from(el.querySelectorAll('.dep-viewer__node .dep-viewer__tile')).map(r => r.getAttribute('fill'));
+    expect(tiles).toContain('color-mix(in srgb, rgb(18, 52, 86) 16%, var(--lc-surface))');
 
     const legend = Array.from(el.querySelectorAll('.dep-viewer__legend-text')).map(n => n.textContent);
     expect(legend).toContain('Class');
   });
 
-  it('should pick label ink that contrasts with the type colour', () => {
-    // A type colour comes from the caller, so it can be light while the theme is
-    // dark (or the reverse). No theme token survives that — the ink has to follow
-    // the colour's own luminance.
+  it('should keep the label ink the theme ink on every card, whatever the type colour (4.0)', () => {
+    // The type colour is only the tile's dot and tint; the card's text is `--lc-ink`
+    // on the surface in both themes.
     host.root.set({
       id: 'root',
       label: 'Root',
@@ -888,8 +886,8 @@ describe('DependencyViewerComponent', () => {
         .find(n => n.textContent?.trim() === label)
         ?.getAttribute('fill');
 
-    expect(inkOf('Pale')).toBe('#111827'); // dark ink on the pale tile
-    expect(inkOf('Deep')).toBe('#f9fafb'); // light ink on the deep tile
+    expect(inkOf('Pale')).toBe('var(--lc-ink)');
+    expect(inkOf('Deep')).toBe('var(--lc-ink)');
   });
 
   it('should fall back to theme ink for an unparseable type colour', () => {
@@ -1568,8 +1566,8 @@ describe('DependencyViewerComponent', () => {
     host.typeColors.set({ Spec: '#c1e3e9' });
     useLayered([{ id: 'a', label: 'A', type: 'Spec' }]);
 
-    const fill = el.querySelector('.dep-viewer__node-fill')?.getAttribute('fill');
-    expect(fill).toBe('#c1e3e9');
+    const tile = el.querySelector('.dep-viewer__node .dep-viewer__tile')?.getAttribute('fill');
+    expect(tile).toBe('color-mix(in srgb, #c1e3e9 16%, var(--lc-surface))');
   });
 
   it('should ignore a dependency on a node that is not in the graph', () => {

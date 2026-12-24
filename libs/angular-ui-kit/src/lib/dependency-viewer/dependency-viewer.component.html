@@ -43,14 +43,14 @@
   >
     <!-- Arrow markers for cross-reference edges -->
     <defs>
-      <marker id="arrow-default"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-2)"/></marker>
-      <marker id="arrow-blocks"   markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-danger)"/></marker>
-      <marker id="arrow-references" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-info)"/></marker>
-      <marker id="arrow-requires" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-warning)"/></marker>
-      <marker id="arrow-extends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-on-selected)"/></marker>
-      <marker id="arrow-implements" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-tone-success)"/></marker>
+      <marker id="arrow-default"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-blocks"   markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-references" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-requires" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-extends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
+      <marker id="arrow-implements" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
       <marker id="arrow-uses"     markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
-      <marker id="arrow-depends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-2)"/></marker>
+      <marker id="arrow-depends"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="var(--lc-ink-3)"/></marker>
     </defs>
 
     <!-- Edges. Their labels are deliberately NOT drawn here — see below. -->
@@ -89,7 +89,7 @@
           [attr.y]="node.y"
           [attr.width]="node.width"
           [attr.height]="node.height"
-          rx="6" ry="6"
+          rx="12" ry="12"
           class="dep-viewer__node-backdrop"
         />
         <rect
@@ -98,21 +98,40 @@
           [attr.y]="node.y"
           [attr.width]="node.width"
           [attr.height]="node.height"
-          rx="6" ry="6"
-          [attr.fill]="getNodeBg(node)"
-          [attr.stroke]="selectedNodeId() === node.id ? 'var(--lc-mark)' : getNodeBorder(node)"
-          stroke-width="1.5"
+          rx="12" ry="12"
+          class="dep-viewer__node-fill"
+          [attr.fill]="selectedNodeId() === node.id ? 'var(--lc-selected)' : 'var(--lc-surface)'"
+          [attr.stroke]="selectedNodeId() === node.id ? 'var(--lc-mark)' : 'var(--lc-hairline)'"
+          [attr.stroke-width]="selectedNodeId() === node.id ? 2 : 1"
+        />
+        <!-- The type tile (since 4.0): a soft tile in the type's colour with its dot. -->
+        <rect
+          class="dep-viewer__tile"
+          [attr.x]="node.x + 10"
+          [attr.y]="node.y + (node.height - 22) / 2"
+          width="22"
+          height="22"
+          rx="7"
+          ry="7"
+          [attr.fill]="'color-mix(in srgb, ' + getNodeBorder(node) + ' 16%, var(--lc-surface))'"
+        />
+        <circle
+          class="dep-viewer__tile-dot"
+          [attr.cx]="node.x + 21"
+          [attr.cy]="node.y + node.height / 2"
+          r="4"
+          [attr.fill]="getNodeBorder(node)"
         />
         <!-- One <tspan> per wrapped line, each restarting at the box's centre; the
              block of lines is centred on the box vertically. No whitespace between
              the spans — it would end up in the text. -->
         <text
-          [attr.x]="node.x + node.width / 2"
+          [attr.x]="labelX(node)"
           [attr.y]="node.y + node.height / 2 + baselineShift - ((node.lines.length - 1) * lineHeight) / 2"
           text-anchor="middle"
-          [attr.fill]="getNodeText(node)"
+          [attr.fill]="'var(--lc-ink)'"
           class="dep-viewer__node-label"
-        >@for (line of node.lines; track $index) {<tspan [attr.x]="node.x + node.width / 2" [attr.dy]="$first ? 0 : lineHeight">{{ line }}</tspan>}</text>
+        >@for (line of node.lines; track $index) {<tspan [attr.x]="labelX(node)" [attr.dy]="$first ? 0 : lineHeight">{{ line }}</tspan>}</text>
 
         <!-- "+N" marker: this node has more neighbours than are shown -->
         @if (node.moreCount) {
@@ -180,7 +199,7 @@
             [attr.x]="edge.labelX"
             [attr.y]="edge.labelY"
             class="dep-viewer__edge-label"
-            [attr.fill]="edge.color"
+            [attr.fill]="'var(--lc-ink-2)'"
             [attr.text-anchor]="edge.labelAnchor ?? 'middle'"
           >{{ edge.label }}</text>
         }
