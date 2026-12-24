@@ -75,8 +75,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    inline-size: var(--lc-control-height-sm);
-    block-size: var(--lc-control-height-sm);
+    width: var(--lc-control-height-sm);
+    height: var(--lc-control-height-sm);
     margin: 0;
     padding: 0;
     border: none;
@@ -104,8 +104,8 @@
     }
 
     @media (pointer: coarse) {
-      inline-size: var(--lc-touch);
-      block-size: var(--lc-touch);
+      width: var(--lc-touch);
+      height: var(--lc-touch);
     }
 
     // Request 042 (F-18): it had no focus style; 4.36:1 light, 9.12:1 dark.
@@ -119,16 +119,50 @@
     margin-inline-start: auto;
   }
 
+  // A segment of the bar (parts.segment), written out: its focus ring is an outline, so
+  // forced colours and the focus rules see it as the others do.
   &__mode-btn {
-    @include parts.segment(var(--lc-control-height-sm), 0.625rem, var(--lc-text-sm));
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--lc-space-1);
+    min-width: var(--lc-control-height-sm);
+    min-height: var(--lc-control-height-sm);
+    padding: 0 0.625rem;
+    border: none;
+    border-radius: var(--lc-radius-badge);
+    background: transparent;
+    color: var(--lc-ink-2);
+    font-family: inherit;
+    font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-    &:hover:not(:disabled):not(.active) {
-      @include parts.segment-hover;
+    // The hit area covers the padding of the bar; a touch screen gets 44 px.
+    @media (pointer: coarse) {
+      min-width: var(--lc-touch);
+      min-height: var(--lc-touch);
     }
 
-    // The fill pair (request 043, F-26): the current mode is a plate on the bar.
+    &:hover:not(:disabled):not(.active) {
+      background-color: var(--lc-hover);
+      color: var(--lc-ink);
+    }
+
+    // The current mode is a plate on the bar (parts.segment-on).
     &.active {
-      @include parts.segment-on;
+      background-color: var(--lc-surface);
+      box-shadow: inset 0 0 0 1px var(--lc-field-line);
+      color: var(--lc-ink);
+      font-weight: 640;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--lc-focus);
+      outline-offset: -2px;
     }
 
     &:disabled {
@@ -377,6 +411,10 @@
   // The pressed mode (request 044 F-29): the fill is removed in forced colours,
   // so a Highlight underline marks it. A different shape from the focus ring,
   // so both read apart when the focus sits on another mode; no layout change.
+  .lc-rich-text-editor__mode-btn.active {
+    box-shadow: none;
+  }
+
   .lc-rich-text-editor__mode-btn[aria-pressed='true'] {
     text-decoration-line: underline;
     text-decoration-thickness: 2px;

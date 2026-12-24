@@ -18,7 +18,7 @@ import { CommonModule } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { DomSanitizer } from '@angular/platform-browser';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_LINK, ICON_PHOTO } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_CODE, ICON_LINK, ICON_MINUS, ICON_PHOTO } from '@lifecorner/angular-ui-kit/icons';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { isSafeImageUrl, isSafeLinkUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -143,7 +143,7 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
   selector: 'lc-rich-text-editor',
   standalone: true,
   imports: [CommonModule, FieldErrorComponent, IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_LINK, ICON_PHOTO])],
+  viewProviders: [ɵprovideKitIcons([ICON_CODE, ICON_LINK, ICON_MINUS, ICON_PHOTO])],
   templateUrl: './rich-text-editor.component.html',
   styleUrl: './rich-text-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

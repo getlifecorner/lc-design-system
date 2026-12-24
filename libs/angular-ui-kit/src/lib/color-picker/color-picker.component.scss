@@ -27,7 +27,8 @@
     border-radius: var(--lc-radius-control);
     background-color: var(--lc-field);
 
-    &:has(.color-picker__native:focus-visible, .color-picker__hex-input:focus-visible) {
+    // A text field shows its ring on a click too (the hex value is typed).
+    &:has(.color-picker__hex-input:focus) {
       border-color: var(--lc-mark);
       outline: 2px solid var(--lc-focus);
       outline-offset: 0;
@@ -65,9 +66,7 @@
       cursor: not-allowed;
     }
 
-    &:focus-visible {
-      outline: none;
-    }
+    @include mix.focus-ring;
   }
 
   &__hex-input {

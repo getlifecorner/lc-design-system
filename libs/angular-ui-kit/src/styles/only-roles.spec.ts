@@ -32,7 +32,6 @@ const CORNERS: readonly Exception[] = [
   { sheet: 'chip', value: /^math\.div\(\$height, 2\)$|^calc\(0\.5lh/, reason: 'half of one line, so a wrapped chip is a rounded box and not a pill' },
   { sheet: 'tag-input', value: /^calc\(0\.5lh/, reason: 'half of one line, so a wrapped tag is a rounded box and not a pill' },
   { sheet: 'device-frame', value: /_lc-device-frame-bezel/, reason: "concentric with the device's bezel" },
-  { sheet: 'slider', value: /^0\.1875rem \/ calc/, reason: 'the ends of the track, seen through the transparent border of the hit area' },
 ];
 
 const TEXT_SIZES: readonly Exception[] = [

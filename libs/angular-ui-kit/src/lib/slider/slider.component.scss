@@ -174,7 +174,8 @@
     border-block: calc((44px - 4px) / 2) solid transparent;
     margin-block: calc((4px - 44px) / 2);
     background-clip: padding-box;
-    border-radius: 2px / calc(2px + (44px - 4px) / 2);
+    // The outer radius is half the 44 px box; its inner radius, after the 20 px borders, is the track's end.
+    border-radius: var(--lc-radius-full);
   }
 }
 

@@ -93,6 +93,7 @@
   &__value {
     font-size: var(--lc-font-size-sm);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: var(--lc-ink-2);
   }
 

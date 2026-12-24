@@ -637,8 +637,11 @@ describe('Translatable labels (i18n)', () => {
     const f = create(PasswordInputComponent, { showStrengthMeter: true, showRequirements: true });
     const toggle = () => f.nativeElement.querySelector('[aria-label="Show password"], [aria-label="Passwort anzeigen"]');
     expect(toggle()?.getAttribute('aria-label')).toBe('Show password');
-    expect(text(f.nativeElement, '.lc-strength-label')).toBe('Password strength: Weak');
+    // 4.0: the meter is silent while the field is empty; the word comes after the first character.
+    expect(text(f.nativeElement, '.lc-strength-label')).toBe('');
     expect(text(f.nativeElement, '.lc-requirement-label')).toBe('At least 8 characters');
+    set(f, { value: 'abc' });
+    expect(text(f.nativeElement, '.lc-strength-label')).toBe('Password strength: Weak');
     set(f, {
       showPasswordAriaLabel: 'Passwort anzeigen',
       strengthLabel: 'Passwortstärke:',
