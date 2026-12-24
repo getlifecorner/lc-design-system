@@ -1,6 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
-import { IconTileComponent } from '@lifecorner/angular-ui-kit/icon-tile';
+import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 
 /** Where a status group of `lc-area-map` sits: over the layer (with lines) or under the divider. */
 export type AreaMapPlacement = 'above' | 'below';
@@ -89,7 +89,7 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
 @Component({
   selector: 'lc-area-map',
   standalone: true,
-  imports: [BadgeComponent, IconTileComponent],
+  imports: [BadgeComponent, IconComponent],
   templateUrl: './area-map.component.html',
   styleUrls: ['./area-map.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -79,6 +79,20 @@
   max-width: 100%;
 }
 
+// The icon tile of a card (since 4.0): 26 px, the selected ground with the brand
+// icon, as `lc-icon-tile` (sm) draws it. The icon is decorative; the name is the label.
+.lc-area-map__tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--lc-radius-badge);
+  background-color: var(--lc-selected);
+  color: var(--lc-mark);
+}
+
 // A node of the map (since 4.0): a small card with its icon tile and its name. The
 // card is opaque, so the lines from above run up to its edge and no further.
 .lc-area-map__card {

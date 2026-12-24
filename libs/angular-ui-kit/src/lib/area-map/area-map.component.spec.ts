@@ -151,7 +151,7 @@ describe('lc-area-map (3.40)', () => {
       const cards = [...el.querySelectorAll('.lc-area-map__list > li')].map((g) => g.querySelectorAll('.lc-area-map__card').length);
       expect(cards).toEqual([3, 2, 2, 6]);
       // An area as a string has no icon; an AreaMapArea keeps its own, in an icon tile.
-      const tiles = [...el.querySelectorAll('.lc-area-map__card')].map((c) => !!c.querySelector('lc-icon-tile.lc-area-map__tile'));
+      const tiles = [...el.querySelectorAll('.lc-area-map__card')].map((c) => !!c.querySelector('.lc-area-map__tile lc-icon'));
       expect(tiles).toEqual([...Array(12).fill(true), false]);
       expect(el.querySelectorAll('.lc-area-map__card button')).toHaveLength(0);
     });

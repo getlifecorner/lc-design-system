@@ -7,7 +7,7 @@
           <li [class]="area.classes">
             <span class="lc-area-map__card">
               @if (area.icon) {
-                <lc-icon-tile class="lc-area-map__tile" size="sm" [name]="area.icon" />
+                <span class="lc-area-map__tile"><lc-icon [name]="area.icon" size="xs" [decorative]="true" /></span>
               }
               <span class="lc-area-map__name">{{ area.label }}</span>
             </span>
@@ -28,7 +28,7 @@
   </div>
 </div>
 @if (lines()) {
-  @for (link of view().links; track link) {
-    <span [class]="link" aria-hidden="true"></span>
+  @for (connector of view().links; track connector) {
+    <span [class]="connector" aria-hidden="true"></span>
   }
 }
