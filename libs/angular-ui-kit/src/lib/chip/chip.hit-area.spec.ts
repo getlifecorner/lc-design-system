@@ -11,8 +11,8 @@ describe('lc-chip remove hit area (3.45)', () => {
     expect(css).toMatch(/\n\.lc-chip__delete::before \{\s*content: "";\s*position: absolute;\s*inset: -5px;\s*\}/);
   });
 
-  it('the chip heights are unchanged (sm 1.5rem); the exception is documented on `removable`', () => {
-    expect(css).toMatch(/\n\.lc-chip--sm \{[^}]*height: 1\.5rem;/);
+  it('the sm chip is 28 px high (4.0); the exception is documented on `removable`', () => {
+    expect(css).toMatch(/\n\.lc-chip--sm \{[^}]*height: 1\.75rem;/);
     const source = readFileSync(resolve(__dirname, 'chip.component.ts'), 'utf-8');
     expect(source).toMatch(/24 × 24 px hit area[\s\S]*?WCAG 2\.5\.8[\s\S]*?@default false\s*\*\/\s*removable = input<boolean>\(false\);/);
   });

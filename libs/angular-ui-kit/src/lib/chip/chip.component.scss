@@ -104,7 +104,7 @@
   &--sm {
     padding: 0.25rem 0.625rem;
     font-size: var(--lc-font-size-sm);
-    height: 1.5rem;
+    height: 1.75rem;
     --_lc-chip-gap: 0.25rem;
   }
 
@@ -256,7 +256,7 @@
 // tall as before (sm: 2.25 + 17.5 + 2.25 + 2 = 24 px). The radius is half
 // that height: the same pill on one line, no half-circle ends on two.
 $_chip-wrap-heights: (
-  sm: 1.5rem,
+  sm: 1.75rem,
   md: 2rem,
   lg: 2.5rem,
 );

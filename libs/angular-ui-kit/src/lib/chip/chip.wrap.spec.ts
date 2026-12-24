@@ -103,7 +103,7 @@ describe('lc-chip wrap (3.40)', () => {
       const base = rule('.lc-chip');
       expect(base).toMatch(/white-space:\s*nowrap/);
       expect(base).toMatch(/line-height:\s*1;/);
-      expect(rule('.lc-chip--sm')).toMatch(/height:\s*1\.5rem/);
+      expect(rule('.lc-chip--sm')).toMatch(/height:\s*1\.75rem/);
       expect(rule('.lc-chip--md')).toMatch(/height:\s*2rem/);
       expect(rule('.lc-chip--lg')).toMatch(/height:\s*2\.5rem/);
       expect(base).toMatch(/border-radius:\s*var\(--lc-radius-full\)/);
@@ -138,7 +138,7 @@ describe('lc-chip wrap (3.40)', () => {
     });
 
     it.each([
-      ['sm', '1.5rem', '0.75rem'],
+      ['sm', '1.75rem', '0.875rem'],
       ['md', '2rem', '1rem'],
       ['lg', '2.5rem', '1.25rem'],
     ])('size %s: min-height %s instead of height, padding for one line of that height, radius %s', (size, height, radius) => {
