@@ -174,11 +174,13 @@
 
   .lc-app-shell {
     grid-template-columns: var(--_nav-width) minmax(0, 1fr);
+    // 4.0: the side navigation runs the full height of the frame; the closing block and
+    // the footer belong to the content column (the sheet), never under the dark nav.
     grid-template-areas:
       'header header'
       'nav body'
-      'end end'
-      'footer footer';
+      'nav end'
+      'nav footer';
   }
 
   // No side navigation: the page takes the full width.
@@ -242,14 +244,14 @@
   // navPlacement="full-height" (019, G1): the nav column runs from the top to
   // the bottom of the viewport, the header sits beside it. The DOM order is
   // unchanged (header → nav → body), only the grid moves. The nav spans every
-  // row, so the closing block and the footer run under it (z-index 2); the footer's
-  // content starts at the nav width. An empty nav keeps the one-column layout.
+  // row (z-index 2); the closing block and the footer belong to the content column
+  // (4.0), so the footer never runs under the nav. An empty nav keeps the one-column layout.
   .lc-app-shell--nav-full-height:not(:has(> .lc-app-shell__nav:empty)) {
     grid-template-areas:
       'nav header'
       'nav body'
-      'end end'
-      'footer footer';
+      'nav end'
+      'nav footer';
 
     // Beside the header, not below it.
     --_head: 0px;
@@ -269,10 +271,6 @@
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    > .lc-app-shell__footer {
-      grid-column: 1 / -1;
-      padding-left: var(--_nav-width);
-    }
   }
 
   // Since 4.0: the first row of the nav (44 px, e.g. the brand in

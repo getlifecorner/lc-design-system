@@ -330,6 +330,10 @@
 
 // Inside `.lc-sidenav__nav-item`: the item's box.
 @mixin item {
+  // The item is the containing block of its hidden text (`lc-sidenav__sr-only`, e.g.
+  // the announced count of a badge): without it the text is positioned against the
+  // whole panel and makes the panel scroll a few pixels in a low window (4.0).
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--lc-space-3);

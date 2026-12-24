@@ -132,7 +132,8 @@ describe('AppShellComponent navPlacement (019)', () => {
         const at = css.indexOf(`${scope}${suffix} {`);
         return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
       };
-      expect(rule('')).toMatch(/grid-template-areas: "nav header" "nav body" "end end" "footer footer";/);
+      // 4.0: the closing block and the footer are in the content column, never under the nav.
+      expect(rule('')).toMatch(/grid-template-areas: "nav header" "nav body" "nav end" "nav footer";/);
       const nav = rule(' > .lc-app-shell__nav');
       for (const d of ['grid-row: 1/-1', 'grid-column: 1', 'height: 100vh', 'height: 100dvh', 'box-sizing: border-box', 'z-index: 2', 'padding-top: env(safe-area-inset-top, 0px)']) {
         expect(nav).toContain(d);
@@ -143,11 +144,9 @@ describe('AppShellComponent navPlacement (019)', () => {
       // 4.0: the default placement fills its column too, below the header; beside it the top is 0.
       expect(base.slice(0, base.indexOf('}'))).toMatch(/display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*position: sticky;[^}]*top: var\(--_head\);[^}]*padding-left: env\(safe-area-inset-left, 0px\);/);
       expect(rule('')).toMatch(/--_head: 0px;/);
-      // The header and the footer don't take the inset again; the footer's content starts at the nav width.
+      // The header doesn't take the inset again; the footer needs no rule of its own (4.0: it sits in the content column).
       expect(rule(' > .lc-app-shell__header')).toContain('padding-left: 0');
-      const footer = rule(' > .lc-app-shell__footer');
-      expect(footer).toContain('grid-column: 1/-1');
-      expect(footer).toContain('padding-left: var(--_nav-width)');
+      expect(rule(' > .lc-app-shell__footer')).not.toContain('var(--_nav-width)');
     });
 
     it('falls back to one column with an empty nav (AC-4)', () => {

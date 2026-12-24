@@ -52,9 +52,8 @@ describe('print rules of lc-app-shell and lc-header (3.50)', () => {
     expect(docked).toBeGreaterThan(-1);
     // the screen rules that would keep a nav column in print
     expect(screen.slice(docked)).toMatch(/\.lc-app-shell \{\s*grid-template-columns: var\(--_nav-width\) minmax\(0, 1fr\);/);
-    expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) \{\s*grid-template-areas: "nav header" "nav body" "end end" "footer footer";/);
+    expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) \{\s*grid-template-areas: "nav header" "nav body" "nav end" "nav footer";/);
     expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) > \.lc-app-shell__nav \{[^}]*grid-row: 1\/-1;/);
-    expect(screen.slice(docked)).toMatch(/\.lc-app-shell--nav-full-height:not\(:has\(> \.lc-app-shell__nav:empty\)\) > \.lc-app-shell__footer \{[^}]*padding-left: var\(--_nav-width\);/);
     expect(at).toBeGreaterThan(docked);
   });
 
