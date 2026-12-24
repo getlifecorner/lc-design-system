@@ -79,6 +79,7 @@
           (mouseup)="refreshActiveMarks()"
           (focus)="refreshActiveMarks()"
           [attr.contenteditable]="editable() ? 'true' : 'false'"
+          [attr.tabindex]="disabled() ? null : 0"
           [attr.aria-disabled]="disabled() ? 'true' : null"
           [attr.aria-readonly]="readonly() && !disabled() ? 'true' : null"
           [attr.data-placeholder]="placeholder()"

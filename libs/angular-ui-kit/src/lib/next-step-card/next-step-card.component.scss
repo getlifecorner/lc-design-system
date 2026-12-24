@@ -199,6 +199,9 @@
 // Narrow: the actions move below the text and line up with it.
 @container lc-next-step-card (width < 30rem) {
   .lc-next-step-card__actions {
+    // A long label breaks inside the button before it widens the card.
+    --lc-btn-overflow-wrap: anywhere;
+
     flex: 1 1 100%;
     justify-content: flex-start;
     margin-inline-start: 0;

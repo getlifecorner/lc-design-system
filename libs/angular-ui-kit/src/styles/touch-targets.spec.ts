@@ -35,8 +35,10 @@ function classesOf(selector: string): Set<string> {
 }
 
 describe('hit areas around small controls', () => {
+  // 4.0: ten controls (calendar, file upload, log levels, notifications) are 44 px
+  // themselves on phones and need no area around them any more.
   it('are found', () => {
-    expect(areas.length).toBeGreaterThan(30);
+    expect(areas.length).toBeGreaterThan(25);
   });
 
   it('are 44 px or the control’s own size in both directions', () => {
