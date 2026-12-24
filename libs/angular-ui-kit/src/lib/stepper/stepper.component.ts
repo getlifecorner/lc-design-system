@@ -75,6 +75,14 @@ export class StepperComponent {
   readonly optionalLabel = input('Optional');
 
   /**
+   * The compact line on phones (below 36rem of the stepper's width), with the
+   * current label after it. Placeholders: `{n}` (1-based current step), `{m}`
+   * (step count). Since 4.0.
+   * @default 'Step {n} of {m}'
+   */
+  readonly progressLabel = input('Step {n} of {m}');
+
+  /**
    * Accessible name template for each step button. Placeholders: `{n}`
    * (1-based step number), `{m}` (step count), `{label}`. The step's visible
    * description and `optionalLabel` follow the filled template,
@@ -92,6 +100,13 @@ export class StepperComponent {
 
   /** Computed total step count */
   readonly totalSteps = computed(() => this.steps().length);
+
+  /** The compact line on phones: `progressLabel` with the current step filled in. */
+  readonly progressText = computed(() =>
+    this.progressLabel()
+      .replace('{n}', String(Math.min(this.activeStep() + 1, this.totalSteps())))
+      .replace('{m}', String(this.totalSteps())),
+  );
 
   /** Whether we're on the first step */
   readonly isFirstStep = computed(() => this.activeStep() === 0);

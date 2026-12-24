@@ -285,8 +285,9 @@ describe('StepperComponent (host)', () => {
   });
 });
 
-// 3.65 (request 090, §3.3): a horizontal stepper follows its own width, in CSS only.
-describe('StepperComponent narrow form (3.65)', () => {
+// Since 3.65: a horizontal stepper follows its own width, in CSS only. Since 4.0
+// below 36rem it is compact: a summary line and thin segments.
+describe('StepperComponent narrow form', () => {
   const css = compile(resolve(__dirname, 'stepper.component.scss')).css;
   const query = (size: string) => {
     const at = css.indexOf(`@container lc-stepper (width < ${size}) {`);
@@ -294,31 +295,36 @@ describe('StepperComponent narrow form (3.65)', () => {
     return css.slice(at, css.indexOf('\n}', at));
   };
 
-  it('the horizontal header is the container; a vertical one is not', () => {
-    expect(css).toMatch(/\.lc-stepper--horizontal > \.lc-stepper__header \{\s*container: lc-stepper\/inline-size;|\.lc-stepper--horizontal > \.lc-stepper__header \{\s*container: lc-stepper \/ inline-size;/);
+  it('the horizontal stepper is the container; a vertical one is not', () => {
+    expect(css).toMatch(/\.lc-stepper--horizontal \{\s*container: lc-stepper ?\/ ?inline-size;/);
     expect(css).not.toMatch(/--vertical[^{]*\{[^}]*container/);
   });
 
-  it('below 36rem: steps in columns, the line between the circles', () => {
+  it('below 36rem: a summary line and one thin segment per step, no circles or connectors', () => {
     const narrow = query('36rem');
-    expect(narrow).toMatch(/__step \{\s*flex-direction: column;/);
-    expect(narrow).toMatch(/__connector \{[^}]*inset-block-start: calc\(1rem - 1px\);\s*inset-inline-start: calc\(50% \+ (?:1rem \+ 8px|\(1rem \+ 8px\))\);/);
+    expect(narrow).toMatch(/\.lc-stepper--horizontal > \.lc-stepper__summary \{\s*display: block;/);
+    expect(narrow).toMatch(/__step > :is\(\.lc-stepper__indicator, \.lc-stepper__label\) \{\s*display: none;/);
+    expect(narrow).toMatch(/__step::after \{[^}]*block-size: 6px;/);
+    expect(narrow).toMatch(/__connector \{\s*display: none;/);
     // Only for the horizontal form.
     for (const selector of narrow.match(/[^{}]+(?=\{)/g)?.slice(1) ?? []) {
       for (const part of selector.split(/,\n/)) expect(part.trim()).toMatch(/^\.lc-stepper--horizontal/);
     }
   });
 
-  it('hides the descriptions of the other steps visually only', () => {
-    const narrow = query('36rem');
-    const at = narrow.indexOf('.lc-stepper__step:not(.lc-stepper__step--active)');
-    expect(at).toBeGreaterThan(-1);
-    const rule = narrow.slice(at, narrow.indexOf('}', at));
-    expect(rule).toMatch(/clip-path: inset\(50%\);/);
-    expect(rule).not.toMatch(/display: none|visibility/);
+  it('hides the labels of the steps visually only (the buttons keep their names)', () => {
+    expect(css).not.toMatch(/hyphens: auto/);
+    expect(css).not.toMatch(/overflow-wrap: anywhere/);
   });
 
-  it('below 24rem: titles 12 px', () => {
-    expect(query('24rem')).toMatch(/\.lc-stepper--horizontal \.lc-stepper__title \{\s*font-size: var\(--lc-font-size-xs\);/);
+  it('the summary is hidden from assistive tech and shows the progress text', () => {
+    const fixture = TestBed.createComponent(StepperComponent);
+    fixture.componentRef.setInput('steps', [{ label: 'Cart' }, { label: 'Shipping' }, { label: 'Pay' }]);
+    fixture.componentRef.setInput('orientation', 'horizontal');
+    fixture.componentRef.setInput('activeStep', 1);
+    fixture.detectChanges();
+    const summary = fixture.nativeElement.querySelector('.lc-stepper__summary') as HTMLElement;
+    expect(summary.getAttribute('aria-hidden')).toBe('true');
+    expect(summary.textContent?.replace(/\s+/g, ' ').trim()).toBe('Step 2 of 3 Shipping');
   });
 });

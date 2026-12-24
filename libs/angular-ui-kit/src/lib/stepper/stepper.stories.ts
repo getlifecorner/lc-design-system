@@ -38,6 +38,11 @@ Use it for onboarding flows, checkout, wizards, and form sequences.
       description: 'Zero-based index of the current step',
       table: { defaultValue: { summary: '0' } },
     },
+    progressLabel: {
+      control: 'text',
+      description: 'The compact line on phones, below 36rem of the stepper\'s width: `{n}` (current step), `{m}` (step count); the current label follows it. Since 4.0',
+      table: { defaultValue: { summary: 'Step {n} of {m}' } },
+    },
     stepAriaLabel: {
       control: 'text',
       description:
@@ -149,7 +154,7 @@ export const NarrowContainer: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65 a horizontal stepper follows its own width: in this 320 px box each step is a column with its title below the circle, the line runs between the circles, and only the active step shows its description. The other descriptions stay in the name of their step.',
+          'Since 3.65 a horizontal stepper follows its own width. In this 320 px box (below 36rem) it is compact since 4.0: the line "Step 2 of 3 · Team" and one thin segment per step; the steps stay buttons with their names. From 36rem the circles and labels stand in a row.',
       },
     },
   },
@@ -174,7 +179,7 @@ export const HorizontalDe: Story = {
     docs: {
       description: {
         story:
-          'German steps, horizontal: below 36rem of its own width the long titles stand below their circles, hyphenated by the browser under `lang="de"`; from 36rem they stand beside them.',
+          'German steps, horizontal: from 36rem the circles stand in a row with their titles beside them, words wrap whole; below 36rem the compact form shows the German progress line and thin segments.',
       },
     },
   },
@@ -216,7 +221,7 @@ export const CheckoutFlow: Story = {
           ]"
           [activeStep]="1"
         ></lc-stepper>
-        <div style="margin-top: 24px; padding: 20px; border: 1px solid var(--lc-hairline); border-radius: 8px;">
+        <div style="margin-top: 24px; padding: 20px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
           <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">Shipping Address</h3>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">

@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 .lc-stepper {
   width: 100%;
 
@@ -23,7 +25,7 @@
 
   // ── List item (step + trailing connector) ─────────────────────────────
   // Every item except the last grows so the connector inside it stretches
-  // to fill the space between steps, exactly like the old flat layout.
+  // to fill the space between steps.
   &__item {
     display: flex;
     align-items: center;
@@ -74,36 +76,31 @@
     }
   }
 
-  // ── Step indicator circle ─────────────────────────────────────────────
+  // Hover on a step you can open: its title is underlined, the circle keeps its state.
+  &__step--clickable:hover &__title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // ── Step indicator circle: the shared process marker ──────────────────
+  // Done = petrol with a check, current = tinted with a ring, coming = track.
   &__indicator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--lc-radius-full);
-    font-size: var(--lc-font-size-sm);
-    font-weight: var(--lc-font-weight-semibold);
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 0.2s;
+    @include parts.marker(2rem);
+    transition-property: color, background-color, box-shadow;
+    transition-duration: 0.15s;
     transition-timing-function: ease;
   }
 
   &__step--pending &__indicator {
-    background-color: var(--lc-hover);
-    color: var(--lc-ink-3);
-    border: 1px solid var(--lc-hairline);
+    @include parts.marker-next;
   }
 
   &__step--active &__indicator {
-    background-color: var(--lc-fill);
-    color: var(--lc-on-fill);
-    box-shadow: 0 0 0 4px var(--lc-selected);
+    @include parts.marker-current;
   }
 
   &__step--completed &__indicator {
-    background-color: var(--lc-tone-success);
-    color: var(--lc-on-tone);
+    @include parts.marker-done;
   }
 
   &__check {
@@ -124,6 +121,7 @@
   &__label {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   &__title {
@@ -132,43 +130,61 @@
     color: var(--lc-ink);
   }
 
+  &__step--active &__title {
+    font-weight: var(--lc-font-weight-semibold);
+  }
+
   &__step--pending &__title {
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
   }
 
   &__description {
     font-size: var(--lc-font-size-xs);
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
     margin-top: 0.125rem;
   }
 
   &__optional {
     font-size: var(--lc-font-size-xs);
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
     font-style: italic;
     margin-top: 0.125rem;
   }
 
-  // ── Connector line ────────────────────────────────────────────────────
+  // ── Connector line: 2 px, brand up to the current step, hairline after it ──
   &__connector {
     flex: 1;
-    height: 0.125rem;
+    height: 2px;
     min-width: 2rem;
     margin: 0 0.5rem;
     background-color: var(--lc-hairline);
-    transition: background-color 0.2s ease;
+    transition: background-color 0.15s ease;
   }
 
   &__connector--completed {
-    background-color: var(--lc-tone-success);
+    background-color: var(--lc-mark);
   }
 
   &--vertical &__connector {
     flex: 0 0 auto;
-    width: 0.125rem;
+    width: 2px;
     height: 2rem;
     min-width: 0;
     margin: 0.25rem 0 0.25rem 1rem;
+  }
+
+  // ── Compact line on phones (only in the narrow horizontal form) ───────
+  &__summary {
+    display: none;
+    margin: 0 0 0.75rem;
+    font-size: var(--lc-font-size-sm);
+    line-height: var(--lc-line-height-normal);
+    color: var(--lc-ink-2);
+  }
+
+  &__summary-current {
+    font-weight: var(--lc-font-weight-semibold);
+    color: var(--lc-ink);
   }
 
   // ── Content area ──────────────────────────────────────────────────────
@@ -194,21 +210,21 @@
 }
 
 // Since 3.65: a horizontal stepper follows its own width. Labels wrap in their
-// step instead of running into the next circle, and below 36rem each step is a
-// column (circle, title below) in equal parts of the width, the line runs
-// between the circles, and only the active step shows its description. The
-// other descriptions stay in the DOM and in the step's name. Container query, so it
+// step instead of running into the next circle, and below 36rem the form is compact:
+// a line "Step 2 of 4 · current label" and thin segments, one per step, that open a
+// step when pressed (the names stay on the buttons). The container is the whole
+// stepper, so the summary line can follow the width too. Container query, so it
 // holds in prerendered HTML. A size container has no width of its own: the intrinsic
 // size stands in where the parent shrinks to its content (a flex row, an inline-block).
-.lc-stepper--horizontal > .lc-stepper__header {
+.lc-stepper--horizontal {
   container: lc-stepper / inline-size;
   contain-intrinsic-inline-size: min(36rem, 100vw - 5rem);
 
-  > .lc-stepper__item:last-child {
+  > .lc-stepper__header > .lc-stepper__item:last-child {
     flex: 0 1 auto;
   }
 
-  > .lc-stepper__item > .lc-stepper__step {
+  > .lc-stepper__header > .lc-stepper__item > .lc-stepper__step {
     flex-shrink: 1;
     min-width: 0;
   }
@@ -220,58 +236,49 @@
 
 .lc-stepper--horizontal .lc-stepper__label {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 @container lc-stepper (width < 36rem) {
+  .lc-stepper--horizontal > .lc-stepper__summary {
+    display: block;
+  }
+
+  .lc-stepper--horizontal > .lc-stepper__header {
+    gap: 4px;
+  }
+
   .lc-stepper--horizontal > .lc-stepper__header > .lc-stepper__item,
   .lc-stepper--horizontal > .lc-stepper__header > .lc-stepper__item:last-child {
-    position: relative;
     flex: 1 1 0;
-    align-self: flex-start;
-    justify-content: center;
+    min-inline-size: 0;
   }
 
-  .lc-stepper--horizontal > .lc-stepper__header > .lc-stepper__item > .lc-stepper__step {
-    flex-direction: column;
-    gap: 0.5rem;
+  // One thin segment per step: its bar is the step's own ::after, the circle,
+  // title and description are hidden (the name stays on the button).
+  .lc-stepper--horizontal .lc-stepper__step {
+    position: relative;
     inline-size: 100%;
-    padding-inline: 2px;
-    text-align: center;
   }
 
-  .lc-stepper--horizontal > .lc-stepper__header > .lc-stepper__item > .lc-stepper__step > .lc-stepper__label {
-    align-items: center;
-    max-inline-size: 100%;
-    hyphens: auto;
-    hyphenate-limit-chars: 10 4 4;
+  .lc-stepper--horizontal .lc-stepper__step > :is(.lc-stepper__indicator, .lc-stepper__label) {
+    display: none;
   }
 
-  .lc-stepper--horizontal .lc-stepper__title {
-    line-height: 1.3;
+  .lc-stepper--horizontal .lc-stepper__step::after {
+    content: '';
+    block-size: 6px;
+    inline-size: 100%;
+    border-radius: 3px;
+    background-color: var(--lc-track);
   }
 
-  .lc-stepper--horizontal .lc-stepper__step:not(.lc-stepper__step--active) :is(.lc-stepper__description, .lc-stepper__optional) {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .lc-stepper--horizontal .lc-stepper__step--completed::after,
+  .lc-stepper--horizontal .lc-stepper__step--active::after {
+    background-color: var(--lc-mark);
   }
 
-  .lc-stepper--horizontal > .lc-stepper__header > .lc-stepper__item > .lc-stepper__connector {
-    position: absolute;
-    inset-block-start: calc(1rem - 1px);
-    inset-inline-start: calc(50% + 1rem + 8px);
-    inline-size: calc(100% - 2rem - 16px);
-    min-width: 0;
-    margin: 0;
-  }
-}
-
-@container lc-stepper (width < 24rem) {
-  .lc-stepper--horizontal .lc-stepper__title {
-    font-size: var(--lc-font-size-xs);
+  .lc-stepper--horizontal .lc-stepper__connector {
+    display: none;
   }
 }

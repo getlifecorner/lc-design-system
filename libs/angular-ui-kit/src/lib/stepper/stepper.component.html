@@ -3,6 +3,14 @@
   [class.lc-stepper--horizontal]="orientation() === 'horizontal'"
   [class.lc-stepper--vertical]="orientation() === 'vertical'"
 >
+  <!-- Compact line for phones (shown by CSS only): the buttons carry the names, so it is hidden from assistive tech. -->
+  <p class="lc-stepper__summary" aria-hidden="true">
+    <span>{{ progressText() }}</span>&ngsp;
+    @if (steps()[activeStep()]; as current) {
+      <span class="lc-stepper__summary-current">{{ current.label }}</span>
+    }
+  </p>
+
   <!-- Step indicators: an ordered list of buttons (position is conveyed by the list) -->
   <ol class="lc-stepper__header">
     @for (step of steps(); track $index; let i = $index; let last = $last) {
