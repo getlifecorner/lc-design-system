@@ -78,6 +78,8 @@
 }
 
 .lc-command-palette__search:focus-within ::ng-deep .search-input {
+  border-color: transparent;
+  outline: none;
   box-shadow: inset 0 -2px 0 var(--lc-focus);
 }
 
