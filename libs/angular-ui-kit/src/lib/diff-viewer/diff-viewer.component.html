@@ -20,6 +20,9 @@
       <!-- A named tab stop, so the keyboard can scroll long lines (since 3.53). -->
       <div class="lc-diff__body" tabindex="0" role="region" [attr.aria-label]="inlineRegionName()">
         @for (line of filteredLines(); track $index) {
+          @if (line.hunkStart) {
+            <div class="lc-diff__hunk" aria-hidden="true">…</div>
+          }
           <div
             class="lc-diff__line"
             [class.lc-diff__line--added]="line.type === 'added'"
@@ -42,6 +45,9 @@
       <div class="lc-diff__pane lc-diff__pane--left" tabindex="0" role="region" [attr.aria-label]="oldRegionName()">
         <div class="lc-diff__pane-header">{{ oldLabel() }}</div>
         @for (line of sideBySide().left; track $index) {
+          @if (line.type === 'hunk') {
+            <div class="lc-diff__hunk" aria-hidden="true">…</div>
+          } @else {
           <div
             class="lc-diff__line"
             [class.lc-diff__line--removed]="line.type === 'removed'"
@@ -50,13 +56,18 @@
             @if (showLineNumbers()) {
               <span class="lc-diff__num">{{ line.num ?? '' }}</span>
             }
+            <span class="lc-diff__prefix">{{ line.type === 'removed' ? '−' : ' ' }}</span>
             <span class="lc-diff__content">{{ line.content }}</span>
           </div>
+          }
         }
       </div>
       <div class="lc-diff__pane lc-diff__pane--right" tabindex="0" role="region" [attr.aria-label]="newRegionName()">
         <div class="lc-diff__pane-header">{{ newLabel() }}</div>
         @for (line of sideBySide().right; track $index) {
+          @if (line.type === 'hunk') {
+            <div class="lc-diff__hunk" aria-hidden="true">…</div>
+          } @else {
           <div
             class="lc-diff__line"
             [class.lc-diff__line--added]="line.type === 'added'"
@@ -65,8 +76,10 @@
             @if (showLineNumbers()) {
               <span class="lc-diff__num">{{ line.num ?? '' }}</span>
             }
+            <span class="lc-diff__prefix">{{ line.type === 'added' ? '+' : ' ' }}</span>
             <span class="lc-diff__content">{{ line.content }}</span>
           </div>
+          }
         }
       </div>
     </div>

@@ -12,6 +12,8 @@ interface DiffLine {
   leftNum: number | null;
   rightNum: number | null;
   content: string;
+  /** Set on the first visible line after unshown context: a hunk row is drawn before it. */
+  hunkStart?: boolean;
 }
 
 /** Edit-script op produced by the line diff (before numbering). */
@@ -217,7 +219,11 @@ export class DiffViewerComponent {
       }
     }
 
-    return lines.filter((_, i) => visible.has(i));
+    // A line after a gap of hidden context starts a new hunk.
+    return lines
+      .map((line, i) => ({ line, i }))
+      .filter(({ i }) => visible.has(i))
+      .map(({ line, i }) => (i > 0 && !visible.has(i - 1) ? { ...line, hunkStart: true } : line));
   });
 
   protected readonly sideBySide = computed(() => {
@@ -228,6 +234,11 @@ export class DiffViewerComponent {
     const right: { num: number | null; content: string; type: string }[] = [];
 
     for (const line of lines) {
+      if (line.hunkStart) {
+        // Both panes get the hunk row, so their lines stay level with each other.
+        left.push({ num: null, content: '', type: 'hunk' });
+        right.push({ num: null, content: '', type: 'hunk' });
+      }
       if (line.type === 'unchanged') {
         left.push({ num: line.leftNum, content: line.content, type: 'unchanged' });
         right.push({ num: line.rightNum, content: line.content, type: 'unchanged' });

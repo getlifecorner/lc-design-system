@@ -1,37 +1,45 @@
 @use '../../styles/mixins' as mix;
 
+// A diff on a card: one head line with the counts, the rows in soft tones with a
+// sign column, hunk rows on the sunken ground. Side by side from 1024 px, one column
+// below it.
 .lc-diff {
   border: 1px solid var(--lc-hairline);
   border-radius: var(--lc-radius-control);
   overflow: hidden;
-  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-  font-size: var(--lc-font-size-xs);
-  line-height: 1.5;
+  background: var(--lc-surface);
+  font-family: var(--lc-font-mono);
+  font-size: var(--lc-text-sm);
+  line-height: 1.6;
 }
 
+// The head: the counts "+12 −4", right-aligned, in tabular figures.
 .lc-diff__stats {
   display: flex;
-  gap: 8px;
-  padding: 6px 12px;
-  background: var(--lc-field);
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--lc-hairline);
+  font-family: var(--lc-font-sans);
 }
 
 .lc-diff__stat {
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 
-  // Status inks: 4.5:1 on the header in both themes.
+  // Status inks: 4.5:1 on the surface in both themes.
   &--add { color: var(--lc-tone-success); }
   &--del { color: var(--lc-tone-danger); }
 }
 
 .lc-diff__headers,
 .lc-diff__pane-header {
-  padding: 4px 12px;
-  background: var(--lc-field);
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  background: var(--lc-surface);
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);
   border-bottom: 1px solid var(--lc-hairline);
 }
@@ -54,7 +62,14 @@
 
 .lc-diff__side-by-side {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
+}
+
+// From 1024 px the panes sit side by side; below it they stack (one column).
+@media (min-width: 1024px) {
+  .lc-diff__side-by-side {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .lc-diff__pane {
@@ -64,7 +79,14 @@
   @include mix.focus-ring($offset: -2px);
 
   &--left {
-    border-right: 1px solid var(--lc-hairline);
+    border-bottom: 1px solid var(--lc-hairline);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lc-diff__pane--left {
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--lc-hairline);
   }
 }
 
@@ -87,11 +109,10 @@
 
 .lc-diff__line {
   display: flex;
-  min-height: 1.5em;
-  padding: 0 8px;
+  min-height: 1.6em;
+  padding: 0 0.5rem 0 0;
 
-  // The subtle tints keep the line numbers and the +/− prefix at 4.5:1
-  // (the -50 step is the saturated -light colour in light: numbers were 2.93).
+  // Soft tones, so the text keeps 4.5:1; the sign column says the same.
   &--added {
     background: var(--lc-tone-success-soft);
   }
@@ -100,32 +121,42 @@
     background: var(--lc-tone-danger-soft);
   }
 
+  // A side-by-side gap: the sunken ground, no text.
   &--empty {
-    background: var(--lc-field);
+    background: var(--lc-sunken);
   }
+}
+
+// A hunk row: the unshown lines between two hunks, on the sunken ground.
+.lc-diff__hunk {
+  padding: 0.125rem 0.75rem;
+  background: var(--lc-sunken);
+  color: var(--lc-ink-3);
+  font-family: var(--lc-font-sans);
+  font-size: var(--lc-text-sm);
+  line-height: 1.6;
+  user-select: none;
 }
 
 .lc-diff__num {
   flex-shrink: 0;
-  width: 36px;
+  width: 2.5rem;
+  padding-inline-end: 0.5rem;
   text-align: right;
-  padding-right: 8px;
-  color: var(--lc-ink-2);
-  user-select: none;
-
-  &--left { width: 36px; }
-  &--right { width: 36px; }
-}
-
-.lc-diff__prefix {
-  flex-shrink: 0;
-  width: 16px;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
   color: var(--lc-ink-3);
   user-select: none;
-  font-weight: 600;
+}
 
-  // The +/− marker is a glyph (3:1) on its line tint, in the status ink.
+// The sign column: a fixed 1.25rem, the sign in ink-2, in the tone on a changed line.
+.lc-diff__prefix {
+  flex-shrink: 0;
+  width: 1.25rem;
+  text-align: center;
+  color: var(--lc-ink-2);
+  user-select: none;
+  font-weight: var(--lc-font-weight-semibold);
+
   .lc-diff__line--added & { color: var(--lc-tone-success); }
   .lc-diff__line--removed & { color: var(--lc-tone-danger); }
 }
@@ -142,9 +173,9 @@
 
 .lc-diff__too-large {
   margin: 0;
-  padding: 12px;
+  padding: 0.75rem;
   font-family: var(--lc-font-sans);
   font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
-  background: var(--lc-field);
+  background: var(--lc-sunken);
 }
