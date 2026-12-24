@@ -57,7 +57,9 @@ describe('PasswordInputComponent', () => {
     const toggle = (): HTMLButtonElement => fixture.nativeElement.querySelector('button.lc-toggle-btn');
     const errorEl = (): HTMLElement | null => fixture.nativeElement.querySelector('.lc-error');
     const strengthLabel = (): HTMLElement | null => fixture.nativeElement.querySelector('.lc-strength-label');
-    const strengthFill = (): HTMLElement | null => fixture.nativeElement.querySelector('.lc-strength-fill');
+    const strengthBar = (): HTMLElement | null => fixture.nativeElement.querySelector('.lc-strength-bar');
+    /** 4.0: the lit segments of the four-segment meter. */
+    const litSegments = (): number => fixture.nativeElement.querySelectorAll('.lc-strength-segment--on').length;
 
     const type = (text: string): void => {
       const el = input();
@@ -162,13 +164,20 @@ describe('PasswordInputComponent', () => {
       it('exposes an accessible live label and links it to the input', () => {
         expect(strengthLabel()?.getAttribute('role')).toBe('status');
         expect(strengthLabel()?.getAttribute('aria-live')).toBe('polite');
+        // 4.0: silent while empty (no word); the word and its screen-reader prefix once typed.
+        type('abc');
         expect(strengthLabel()?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Password strength: Weak');
         expect(input().getAttribute('aria-describedby')).toContain(strengthLabel()?.id);
         expect(fixture.nativeElement.querySelector('.lc-strength-bar')?.getAttribute('aria-hidden')).toBe('true');
       });
 
+      it('stays neutral and silent while the field is empty (4.0)', () => {
+        expect(strengthLabel()?.textContent?.trim()).toBe('');
+        expect(litSegments()).toBe(0);
+        expect(strengthBar()?.classList).toContain('lc-strength-weak');
+      });
+
       it.each([
-        ['', 'Weak', 0],
         ['abc', 'Weak', 20],
         ['abcdefgh', 'Fair', 40],
         ['Abcdefgh', 'Good', 60],
@@ -178,15 +187,16 @@ describe('PasswordInputComponent', () => {
         type(password);
         expect(strengthLabel()?.textContent).toContain(level);
         expect(strengthLabel()?.classList).toContain(`lc-strength-${level.toLowerCase()}`);
-        expect(strengthFill()?.classList).toContain(`lc-strength-${level.toLowerCase()}`);
-        expect(strengthFill()?.style.width).toBe(`${percentage}%`);
+        expect(strengthBar()?.classList).toContain(`lc-strength-${level.toLowerCase()}`);
+        // One lit segment per quarter of the strength.
+        expect(litSegments()).toBe(Math.ceil(percentage / 25));
       });
 
       it('updates the meter for form writes without manual markForCheck', () => {
         host.control.setValue('Abcdefg1!');
         fixture.detectChanges();
         expect(strengthLabel()?.textContent).toContain('Strong');
-        expect(strengthFill()?.style.width).toBe('100%');
+        expect(litSegments()).toBe(4);
       });
 
       it('emits strengthChange on typing and on form writes', () => {

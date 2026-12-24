@@ -13,8 +13,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_EYE, ICON_EYE_SLASH } from '@lifecorner/angular-ui-kit/icons';
-import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
+import { ICON_CHECK, ICON_EYE, ICON_EYE_SLASH } from '@lifecorner/angular-ui-kit/icons';
 import type { InputAutocapitalize, InputEnterKeyHint } from '@lifecorner/angular-ui-kit/input';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
@@ -93,8 +92,8 @@ export type PasswordStrengthMode = 'composition' | 'length';
 @Component({
   selector: 'lc-password-input',
   standalone: true,
-  imports: [IconComponent, AlertComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_EYE, ICON_EYE_SLASH])],
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_EYE, ICON_EYE_SLASH])],
   templateUrl: './password-input.component.html',
   styleUrls: ['./password-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -306,6 +305,15 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
   readonly strength = computed<PasswordStrength>(() =>
     this.strengthMode() === 'length' ? this.lengthStrength() : this.compositionStrength(),
   );
+
+  /**
+   * The lit segments of the four-segment meter (since 4.0): one per quarter of the
+   * strength, none while the field is empty.
+   */
+  readonly filledSegments = computed(() => {
+    if (!this.password()) return 0;
+    return Math.min(4, Math.max(1, Math.ceil(this.strength().percentage / 25)));
+  });
 
   /** The strength level as shown to the user (the level itself stays English: it is API and class name). */
   readonly strengthText = computed(() => {
