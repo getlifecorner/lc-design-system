@@ -362,8 +362,8 @@ describe('Translatable labels (i18n)', () => {
     expect(cmp.priorityAriaLabel()).toBe('Priority:');
     set(f, { emptyColumnLabel: 'Hierher ziehen', priorityAriaLabel: 'Priorität:' });
     expect(text(f.nativeElement, '.lc-kanban__empty')).toBe('Hierher ziehen');
-    const icon = f.debugElement.query((de) => de.nativeElement.classList?.contains('lc-kanban__card-priority'));
-    expect((icon.componentInstance as { ariaLabel: () => string }).ariaLabel()).toBe('Priorität: high');
+    // Since 4.0 the priority is read as its prefix (screen reader only) and its word beside the icon.
+    expect(text(f.nativeElement, '.lc-kanban__sr-only')).toBe('Priorität:');
   });
 
   it('lc-code-block: copy labels', () => {
