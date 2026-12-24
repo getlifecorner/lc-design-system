@@ -16,7 +16,6 @@ const RING_COLOURS: Readonly<Record<string, string>> = {
   'var(--lc-on-dark)': 'over the dark backdrop of the image viewer',
   'var(--lc-on-fill)': 'the skip link, inside its full ground',
   'var(--lc-sidenav-focus-ring, var(--lc-focus))': 'public hook',
-  'var(--lc-focus-ring-color, var(--lc-focus))': 'public hook',
 };
 
 /** Focused elements without a ring of their own, and what shows the focus instead. */
