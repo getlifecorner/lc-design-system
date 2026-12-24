@@ -61,10 +61,15 @@ A phone bezel around projected media (since 3.39), for app screenshots on a webs
   argTypes: {
     device: {
       control: 'select',
-      options: ['phone', 'laptop'],
+      options: ['phone', 'laptop', 'browser'],
       description:
         "The device drawn around the media. `'phone'`: a bezel with rounded corners. `'laptop'` (since 3.40): a lid with bezel over a wider base with a hinge notch; the media fills the screen the same way",
       table: { defaultValue: { summary: "'phone'" } },
+    },
+    address: {
+      control: 'text',
+      description: 'Since 4.0: the address text in the window bar of `device="browser"`. Decorative: the bar is hidden from assistive technology.',
+      table: { defaultValue: { summary: "''" } },
     },
     size: {
       control: 'select',
@@ -444,6 +449,24 @@ export const LaptopHooks: Story = {
           </lc-device-frame>
         </div>
         <lc-device-frame device="laptop" size="sm" style="--lc-device-frame-overhang: 0; --lc-device-frame-base-height: 0;">
+          <lc-picture [src]="shot.light" [darkSrc]="shot.dark" [alt]="alt" width="1280" height="800" />
+        </lc-device-frame>
+      </div>`,
+  }),
+};
+
+/** Since 4.0: a browser window around a page capture, with the address in its bar. */
+export const Browser: Story = {
+  name: 'Browser',
+  args: { device: 'browser', size: 'md', address: 'farnholm.example/projects' },
+  render: (args) => ({
+    props: { ...args, shot: DESKTOP, alt: 'App overview on a laptop: navigation at the left, three cards at the right.' },
+    template: `
+      <div lang="en" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+        <lc-device-frame device="browser" [size]="size" [address]="address">
+          <lc-picture [src]="shot.light" [darkSrc]="shot.dark" [alt]="alt" width="1280" height="800" />
+        </lc-device-frame>
+        <lc-device-frame device="browser" size="sm" address="farnholm.example">
           <lc-picture [src]="shot.light" [darkSrc]="shot.dark" [alt]="alt" width="1280" height="800" />
         </lc-device-frame>
       </div>`,

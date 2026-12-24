@@ -82,7 +82,7 @@ describe('lc-device-frame device="laptop" (3.40)', () => {
 
     it('documents laptop and the phone-only notch in the JSDoc', () => {
       const source = readFileSync(resolve(__dirname, 'device-frame.component.ts'), 'utf-8');
-      expect(source).toContain("export type DeviceFrameDevice = 'phone' | 'laptop';");
+      expect(source).toContain("export type DeviceFrameDevice = 'phone' | 'laptop' | 'browser';");
       expect(source).toMatch(/Phone only: ignored on `device="laptop"`\.\s*\n\s*\* @default false/);
     });
   });

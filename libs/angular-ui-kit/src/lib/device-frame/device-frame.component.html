@@ -1,3 +1,9 @@
+@if (device() === 'browser') {
+  <div class="lc-device-frame__bar" aria-hidden="true">
+    <span class="lc-device-frame__dots"><span></span><span></span><span></span></span>
+    <span class="lc-device-frame__address">{{ address() }}</span>
+  </div>
+}
 @if (notch() && device() === 'phone') {
   <span class="lc-device-frame__notch" aria-hidden="true"></span>
 }

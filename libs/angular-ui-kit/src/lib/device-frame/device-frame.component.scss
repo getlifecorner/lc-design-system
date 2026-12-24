@@ -224,3 +224,68 @@
     box-shadow: none;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Browser (since 4.0): a light window with a window bar (three quiet dots and
+// an address pill) above the media. No bezel: a 1 px hairline, a 12 px corner
+// and a soft shadow, the same on both themes. The bar is decorative.
+// ---------------------------------------------------------------------------
+:host(.lc-device-frame--browser) {
+  --_lc-device-frame-default-width: 480px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-surface);
+  box-shadow: var(--lc-device-frame-shadow, var(--lc-shadow-float));
+}
+
+:host(.lc-device-frame--browser.lc-device-frame--sm) {
+  --_lc-device-frame-default-width: 320px;
+}
+
+:host(.lc-device-frame--browser.lc-device-frame--lg) {
+  --_lc-device-frame-default-width: 640px;
+}
+
+.lc-device-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-3);
+  padding: var(--lc-space-2) var(--lc-space-3);
+  border-block-end: 1px solid var(--lc-hairline);
+  background: var(--lc-sunken);
+}
+
+.lc-device-frame__dots {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--lc-space-1-5);
+
+  span {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: var(--lc-radius-full);
+    background: var(--lc-field-line);
+  }
+}
+
+.lc-device-frame__address {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: var(--lc-space-0-5) var(--lc-space-3);
+  border-radius: var(--lc-radius-full);
+  background: var(--lc-surface);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-font-size-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:host(.lc-device-frame--browser) .lc-device-frame__screen {
+  border-radius: 0;
+  background: var(--lc-device-frame-screen-bg, var(--lc-surface));
+}
+

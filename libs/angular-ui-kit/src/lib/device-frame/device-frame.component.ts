@@ -1,7 +1,7 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** The device drawn around the media: `'phone'` (since 3.39) or `'laptop'` (since 3.40). */
-export type DeviceFrameDevice = 'phone' | 'laptop';
+export type DeviceFrameDevice = 'phone' | 'laptop' | 'browser';
 
 /**
  * Width step of `lc-device-frame`: phone `sm` 200 px, `md` 248 px, `lg` 320 px
@@ -60,6 +60,7 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
     class: 'lc-device-frame',
     '[class.lc-device-frame--phone]': "device() === 'phone'",
     '[class.lc-device-frame--laptop]': "device() === 'laptop'",
+    '[class.lc-device-frame--browser]': "device() === 'browser'",
     '[class.lc-device-frame--sm]': "size() === 'sm'",
     '[class.lc-device-frame--md]': "size() === 'md'",
     '[class.lc-device-frame--lg]': "size() === 'lg'",
@@ -69,11 +70,21 @@ export type DeviceFrameSize = 'sm' | 'md' | 'lg';
 export class DeviceFrameComponent {
   /**
    * The device drawn around the media. `'phone'`: a bezel with rounded corners.
+   * `'browser'` (since 4.0): a light browser window with a window bar (three dots
+   * and an address pill, see `address`) above the media, hairline and soft shadow.
    * `'laptop'` (since 3.40): a lid with bezel over a wider base with a hinge
    * notch; the media fills the screen the same way.
    * @default 'phone'
    */
   readonly device = input<DeviceFrameDevice>('phone');
+
+  /**
+   * Since 4.0: the address text in the browser's address pill (`device="browser"`).
+   * Decorative: the window bar is hidden from assistive technology, so give the
+   * page's own title or heading the meaning.
+   * @default ''
+   */
+  readonly address = input<string>('');
 
   /**
    * Width step (never wider than the container). Phone: `sm` 200 px, `md`
