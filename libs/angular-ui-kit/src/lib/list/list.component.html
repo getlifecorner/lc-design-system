@@ -28,6 +28,9 @@
           <span class="lc-list__avatar-initials">{{ item.avatar }}</span>
         }
       </div>
+    } @else if (item.icon && item.iconAccent !== undefined) {
+      <!-- Since 4.0: `iconAccent`, the icon in its area colour's tile; decorative, the label names the row. -->
+      <lc-icon-tile class="lc-list__kit-tile" [name]="item.icon" [accent]="item.iconAccent" size="md" />
     } @else if (item.icon) {
       <lc-icon [name]="item.icon" class="lc-list__icon" size="sm" [decorative]="true" />
     }

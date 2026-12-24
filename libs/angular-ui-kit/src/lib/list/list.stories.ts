@@ -33,6 +33,11 @@ const meta: Meta<ListComponent> = {
       description: 'Size of list items — sm is compact, lg is spacious',
     },
     showDividers: { description: 'Show separator lines between items' },
+    framed: {
+      control: 'boolean',
+      description: 'Since 4.0: the list as one card (hairline, card corners, surface), like `lc-table`\'s `framed`',
+      table: { defaultValue: { summary: 'false' } },
+    },
     clickable: {
       control: 'boolean',
       description:
@@ -162,6 +167,53 @@ export const CardVariant: Story = {
     ],
     variant: 'card',
     showDividers: true,
+  },
+};
+
+/** Since 4.0: `iconAccent` puts each row's icon in an `lc-icon-tile` of its area colour (the recently-opened row). */
+export const WithIconTiles: Story = {
+  name: 'With Icon Tiles',
+  args: {
+    framed: true,
+    showDividers: true,
+    items: [
+      { id: 'plan', label: 'Garden plan 2027', subtitle: 'Edited today, 08:12', icon: 'document-text', iconAccent: 1, metadata: '2.4 MB' },
+      { id: 'beds', label: 'Raised beds', subtitle: 'Shared with Ben Ito', icon: 'folder', iconAccent: 2, badge: 'Draft', badgeTone: 'neutral' },
+      { id: 'water', label: 'Irrigation costs', subtitle: 'Yesterday, 17:40', icon: 'document', iconAccent: 3, badge: 'Over budget', badgeTone: 'warning' },
+      { id: 'light', label: 'Lighting order', subtitle: 'Sent to supplier', icon: 'archive-box', iconAccent: 4, badge: 'Done', badgeTone: 'success' },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `ListItem.iconAccent` (an `IconTileAccent`, 0 to 6) draws the row icon as an `lc-icon-tile` of 38 px in that area colour; the tile is decorative and the label names the row. Without `iconAccent` the icon stands bare. The divider starts at the text.',
+      },
+    },
+  },
+};
+
+/** Since 4.0: `framed`, the list as one card; rows with a tile, a title, a second line and a trailing value or badge. */
+export const Framed: Story = {
+  name: 'Framed',
+  args: {
+    framed: true,
+    showDividers: true,
+    clickable: true,
+    items: [
+      { id: 'plan', label: 'Garden plan 2027', subtitle: 'Edited today, 08:12', icon: 'document-text', metadata: '2.4 MB' },
+      { id: 'beds', label: 'Raised beds', subtitle: 'Shared with Ben Ito', icon: 'folder', badge: 'Draft', badgeTone: 'neutral' },
+      { id: 'water', label: 'Irrigation costs', subtitle: 'Yesterday, 17:40', icon: 'document', badge: 'Over budget', badgeTone: 'warning' },
+      { id: 'light', label: 'Lighting order', subtitle: 'Sent to supplier', icon: 'archive-box', badge: 'Done', badgeTone: 'success' },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `framed` draws the list as a card (hairline, card corners, surface), like `lc-table`\'s `framed`. The dividers are inset by the row padding; a row is `--lc-row-height` high, and a row icon sits in a 36 px tile. Badges carry their tone with a word.',
+      },
+    },
   },
 };
 

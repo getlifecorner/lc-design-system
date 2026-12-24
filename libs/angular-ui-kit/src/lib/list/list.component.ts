@@ -25,6 +25,7 @@ import type { ItemRowState } from '@lifecorner/angular-ui-kit/models';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 import { ListRowTemplateDirective } from './list-row-template.directive';
 import type { AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
+import { IconTileComponent, type IconTileAccent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 /** Counter for generated row ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextListId = 0;
@@ -65,6 +66,13 @@ export interface ListItem extends ItemRowState {
   description?: string;
   /** Optional icon identifier */
   icon?: string;
+  /**
+   * Since 4.0: the colour of the icon's tile (`lc-icon-tile`, 38 px, `md`). Without it the
+   * icon stands bare, as before. The tile is decorative: the label says what the row is,
+   * and the number is the same as on the navigation item. Only with `icon`.
+   * @default undefined
+   */
+  iconAccent?: IconTileAccent;
   /** Avatar URL or initials (renders a circular avatar instead of icon) */
   avatar?: string;
   /**
@@ -209,7 +217,7 @@ export type ListItemPart = 'row' | 'action';
 @Component({
   selector: 'lc-list',
   standalone: true,
-  imports: [NgTemplateOutlet, IconComponent, ButtonComponent, SpinnerComponent, TooltipDirective, ListRowTemplateDirective],
+  imports: [NgTemplateOutlet, IconComponent, IconTileComponent, ButtonComponent, SpinnerComponent, TooltipDirective, ListRowTemplateDirective],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -248,6 +256,14 @@ export class ListComponent {
    * @default false
    */
   showDividers = input<boolean>(false);
+
+  /**
+   * The list as one card (since 4.0, like `lc-table`'s `framed`): hairline, card
+   * corners and the card's surface around all rows. Its rows keep their own
+   * ground; a `variant="card"` list is a stack of cards and stays as it is.
+   * @default false
+   */
+  framed = input<boolean>(false);
 
   /**
    * Whether rows are interactive. When set, each row is rendered as a
@@ -501,6 +517,10 @@ export class ListComponent {
       classes.push('lc-list--with-dividers');
     }
 
+    if (this.framed()) {
+      classes.push('lc-list--framed');
+    }
+
     if (this.clickable()) {
       classes.push('lc-list--clickable');
     }
@@ -531,6 +551,9 @@ export class ListComponent {
     if (item.selected) {
       classes.push('lc-list__item--selected');
     }
+
+    // Since 4.0: a row with an icon tile has its dividers start at the text.
+    if (item.icon && item.iconAccent !== undefined) classes.push('lc-list__item--tiled');
 
     if (item.busy) {
       classes.push('lc-list__item--busy');

@@ -8,6 +8,16 @@
   border-radius: var(--lc-radius-control);
   overflow: hidden;
 
+  // The row inset: the padding the rows use, for the dividers and the sizes.
+  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding));
+
+  // 4.0: the list as one card, like `lc-table`'s `framed`.
+  &--framed {
+    border: 1px solid var(--lc-hairline);
+    border-radius: var(--lc-radius-card);
+    background-color: var(--lc-surface);
+  }
+
   // Vertical layout (default)
   &--vertical {
     flex-direction: column;
@@ -22,9 +32,19 @@
       border-bottom: none;
     }
 
+    // 4.0: the dividers are inset by the row's padding, a line under each row.
     &.lc-list--with-dividers {
       .lc-list__item {
-        border-bottom-color: var(--lc-divider);
+        background-image: linear-gradient(var(--lc-divider), var(--lc-divider));
+        background-repeat: no-repeat;
+        background-position: right bottom;
+        background-size: calc(100% - var(--_lc-list-pad) - var(--_lc-list-divider-start, 0px)) 1px;
+        border-bottom-color: transparent;
+      }
+
+      > .lc-list__item:last-child,
+      > .lc-list__item-wrapper:last-child .lc-list__item {
+        background-image: none;
       }
     }
   }
@@ -77,8 +97,10 @@
 .lc-list__item {
   display: flex;
   align-items: center;
-  gap: var(--lc-space-3);
-  padding: var(--lc-card-padding-sm) var(--lc-list-row-padding-inline, var(--lc-card-padding));
+  gap: var(--lc-gap-sm);
+  min-height: var(--lc-row-height);
+  box-sizing: border-box;
+  padding: var(--lc-space-2) var(--lc-list-row-padding-inline, var(--lc-card-padding));
   transition: background-color 0.2s ease;
 
   &:focus-visible {
@@ -94,10 +116,19 @@
   }
 }
 
-// Icon
+// Icon: bare, as before. With `iconAccent` it is an `lc-icon-tile` (38 px).
 .lc-list__icon {
   flex-shrink: 0;
   color: var(--lc-ink-3);
+}
+
+.lc-list__kit-tile {
+  flex-shrink: 0;
+}
+
+// The dividers of a tiled row start at its text: the tile and its gap are inset too.
+.lc-list__item--tiled {
+  --_lc-list-divider-start: calc(38px + var(--lc-gap-sm));
 }
 
 // Label
@@ -113,6 +144,7 @@
   hyphenate-limit-chars: 12 4 3;
   color: var(--lc-ink);
   font-size: var(--lc-font-size-base);
+  font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-normal);
 }
 
@@ -168,7 +200,7 @@
 
 .lc-list__subtitle {
   font-size: var(--lc-font-size-sm);
-  color: var(--lc-ink-3);
+  color: var(--lc-ink-2);
   line-height: var(--lc-line-height-normal);
   overflow-wrap: anywhere;
 }
@@ -343,8 +375,9 @@
 
 // ── Metadata ────────────────────────────────────
 .lc-list__metadata {
-  font-size: var(--lc-font-size-xs);
-  color: var(--lc-ink-3);
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-ink-2);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -359,10 +392,14 @@
 
 // ── Size variants ───────────────────────────────
 .lc-list--sm {
+  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+
   .lc-list__item {
-    padding: var(--lc-card-padding-xs) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+    min-height: var(--lc-control-height);
+    padding: var(--lc-space-1) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
     gap: var(--lc-gap-sm);
   }
+
 
   .lc-list__avatar {
     width: 32px;
@@ -387,6 +424,8 @@
 }
 
 .lc-list--lg {
+  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-space-5));
+
   .lc-list__item {
     padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--lc-space-5));
     gap: var(--lc-gap);
@@ -419,7 +458,7 @@
   .lc-list__item {
     padding: 0.75rem var(--lc-list-row-padding-inline, 1rem);
     border-radius: var(--lc-radius-control);
-    background: var(--lc-field);
+    background: var(--lc-surface);
     border: 1px solid var(--lc-hairline);
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
