@@ -66,7 +66,7 @@ const RULES: [string, string, string, string, string | null][] = [
   ['radio/radio.component.scss', '.radio-circle', P, '150ms', 'ease-in-out'],
   ['radio/radio.component.scss', '.radio-dot', M, '150ms', 'ease-in-out'],
   ['gallery/gallery.component.scss', '.gallery__filter-btn', P, '0.15s', 'ease'],
-  ['stepper/stepper.component.scss', '.lc-stepper__indicator', P, '0.2s', 'ease'],
+  ['stepper/stepper.component.scss', '.lc-stepper__indicator', 'color, background-color, box-shadow', '0.15s', 'ease'],
 ];
 
 /** The four `prefers-reduced-motion: no-preference` overrides: duration only, the list stays. */

@@ -210,22 +210,18 @@ describe('MonthGridComponent (3.61, request 085)', () => {
       expect(key(cells()[0], 'a').defaultPrevented).toBe(false);
     });
 
-    it('Up/Down move by the rendered column count (3 by default, 6 when the grid has 6), not past the ends', () => {
+    it('Up/Down move by the rendered column count (6 by default, 12 when the grid has 12), not past the ends', () => {
       render({ months: YEAR });
       cells()[4].focus();
       key(cells()[4], 'ArrowDown');
-      expect(focused()).toBe(7);
-      key(cells()[7], 'ArrowUp');
-      expect(focused()).toBe(4);
-      (host().querySelector('.lc-month-grid__list') as HTMLElement).style.gridTemplateColumns = '50px 50px 50px 50px 50px 50px';
-      key(cells()[4], 'ArrowDown');
-      expect(focused()).toBe(10);
-      key(cells()[10], 'ArrowDown');
       expect(focused()).toBe(10);
       key(cells()[10], 'ArrowUp');
       expect(focused()).toBe(4);
-      key(cells()[4], 'ArrowUp');
+      (host().querySelector('.lc-month-grid__list') as HTMLElement).style.gridTemplateColumns = Array(12).fill('50px').join(' ');
+      key(cells()[4], 'ArrowDown');
       expect(focused()).toBe(4);
+      key(cells()[4], 'ArrowRight');
+      expect(focused()).toBe(5);
     });
 
     it('right-to-left mirrors Left and Right', () => {

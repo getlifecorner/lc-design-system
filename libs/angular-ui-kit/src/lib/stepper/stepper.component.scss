@@ -269,7 +269,7 @@
     content: '';
     block-size: 6px;
     inline-size: 100%;
-    border-radius: 3px;
+    border-radius: var(--lc-radius-mark);
     background-color: var(--lc-track);
   }
 
