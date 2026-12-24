@@ -1,11 +1,63 @@
 // Since 3.65 a heatmap wider than its container shrinks to fit; the template sets
 // `--_text-scale` below 90 % of its width, so its text stays readable.
-:host { display: inline-block; max-inline-size: 100%; }
-.lc-heatmap { max-inline-size: 100%; block-size: auto; overflow: visible; }
-.lc-heatmap__label { font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1)); fill: var(--lc-ink-3); }
+// Since 4.0 the cells fill the width of the container (see the component).
+:host { display: block; min-inline-size: 0; }
+
+.lc-heatmap__frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-2);
+}
+
+.lc-heatmap {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.lc-heatmap__label {
+  font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1));
+  fill: var(--lc-ink-2);
+}
+
 .lc-heatmap__cell {
   transition: stroke 0.15s ease;
   &:hover { stroke: var(--lc-field-line); stroke-width: 1; }
 }
+
 // Ink comes from the template per cell (surface on strong cells, primary text on weak ones).
-.lc-heatmap__cell-value { font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1)); font-weight: 600; pointer-events: none; }
+.lc-heatmap__cell-value {
+  font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+// The scale: "less", five steps of the ramp, "more", at the end of the grid.
+.lc-heatmap__scale {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+}
+
+.lc-heatmap__scale-step {
+  inline-size: 16px;
+  block-size: 8px;
+  border-radius: var(--lc-radius-mark);
+  print-color-adjust: exact;
+}
+
+.lc-heatmap__scale-label {
+  padding-inline: 4px;
+}
+
+@media (forced-colors: active) {
+  .lc-heatmap__scale-step {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

@@ -105,6 +105,8 @@ describe('HeatmapComponent', () => {
 
     beforeEach(() => {
       fixture.componentRef.setInput('data', [Array.from({ length: 14 }, (_, i) => i)]);
+      // A set cell size keeps the 3.65 rule (shrink, then grow the text); the default fills the width (4.0).
+      fixture.componentRef.setInput('cellSize', 28);
       fixture.componentRef.setInput('rowLabels', ['Mon']);
       fixture.componentRef.setInput('colLabels', Array.from({ length: 14 }, (_, i) => `${i}`));
       fixture.detectChanges();
@@ -113,8 +115,18 @@ describe('HeatmapComponent', () => {
     it('sets no text scale at full size (the default rendering)', () => {
       const before = svg().outerHTML;
       expect(svg().style.getPropertyValue('--_text-scale')).toBe('');
-      measure(Number(svg().getAttribute('width')));
+      measure(14 * (28 + 2) + 60); // the label room (60) and the cells (14 × 30) at full size
       expect(svg().outerHTML).toBe(before);
+    });
+
+    it('fills the measured width by default: the cells share it, from 12 to 48 px', () => {
+      fixture.componentRef.setInput('cellSize', undefined);
+      fixture.detectChanges();
+      measure(560);
+      const first = svg().querySelector('rect') as SVGRectElement;
+      // (560 - 60) / 14 = 35 px per column: 33 px cells and a 2 px gap
+      expect(Number(first.getAttribute('width'))).toBe(33);
+      expect(svg().getAttribute('viewBox')?.split(' ')[2]).toBe(String(60 + 14 * 35));
     });
 
     it('grows text and label room together, so the text stays at 90 %', () => {

@@ -75,12 +75,13 @@ export class HeatmapComponent {
   colLabels = input<string[]>([]);
 
   /**
-   * Cell size in pixels. In a container narrower than all cells the heatmap shrinks to
-   * fit (since 3.65), and its text keeps at least 90 % of its size down to
-   * about 56 % of the width.
-   * @default 28
+   * Cell size in pixels. Unset (4.0): the cells fill the width of the container,
+   * 12 to 48 px each, so the heatmap has no empty edge. A set size is kept, and the
+   * heatmap then shrinks with its container (since 3.65), its text keeping at least
+   * 90 % of its size down to about 56 % of the width.
+   * @default undefined
    */
-  cellSize = input<number>(28);
+  cellSize = input<number | undefined>(undefined);
 
   /**
    * Gap between cells in pixels.
@@ -107,10 +108,23 @@ export class HeatmapComponent {
   showValues = input<boolean>(false);
 
   /**
-   * Corner radius of cells.
-   * @default 3
+   * Corner radius of cells, in pixels (4.0: 4 px, from the design tokens' mark radius).
+   * @default 4
    */
-  cellRadius = input<number>(3);
+  cellRadius = input<number>(4);
+
+  /**
+   * Show the scale under the cells: a ramp from the lowest to the highest colour,
+   * with the two end labels from `scaleLabels` (since 4.0).
+   * @default true
+   */
+  showScale = input<boolean>(true);
+
+  /**
+   * The words at the low and the high end of the scale, in the language of the page.
+   * @default ['Less', 'More']
+   */
+  scaleLabels = input<readonly [string, string]>(['Less', 'More']);
 
   /**
    * Formats cell values. Defaults to a float-safe `String(value)`.
@@ -128,8 +142,24 @@ export class HeatmapComponent {
   private readonly LABEL_W = 60;
   private readonly LABEL_H = 20;
 
+  /** The cell size in px: the input, else the size that fills the measured width. */
+  protected readonly cell = computed(() => {
+    const fixed = this.cellSize();
+    if (fixed) return fixed;
+    const width = this._svgWidth();
+    const cols = this.cols();
+    if (!width || !cols) return 28;
+    const room = width - (this.rowLabels().length ? this.LABEL_W : 0);
+    return Math.max(12, Math.min(48, Math.floor(room / cols) - this.cellGap()));
+  });
+
+  /** The ramp of the scale: five steps from the lowest to the highest colour. */
+  protected readonly scaleSteps = computed(() =>
+    [0, 25, 50, 75, 100].map((p) => `color-mix(in srgb, ${this.colorMax()} ${p}%, ${this.colorMin()})`)
+  );
+
   /** Width of all cells with their gaps. */
-  private readonly cellsWidth = computed(() => this.cols() * (this.cellSize() + this.cellGap()));
+  private readonly cellsWidth = computed(() => this.cols() * (this.cell() + this.cellGap()));
 
   /** Factor on font size and label room, so a shrunken heatmap stays readable (since 3.65). */
   protected readonly textScale = computed(() =>
@@ -162,7 +192,7 @@ export class HeatmapComponent {
   );
 
   protected readonly svgHeight = computed(() =>
-    this.offsetY() + this.rows() * (this.cellSize() + this.cellGap())
+    this.offsetY() + this.rows() * (this.cell() + this.cellGap())
   );
 
   protected readonly viewBox = computed(() => `0 0 ${this.svgWidth()} ${this.svgHeight()}`);
@@ -172,7 +202,7 @@ export class HeatmapComponent {
 
   protected readonly cells = computed(() => {
     const d = this.cleanData();
-    const cs = this.cellSize();
+    const cs = this.cell();
     const cg = this.cellGap();
     const ox = this.offsetX();
     const oy = this.offsetY();
@@ -213,7 +243,7 @@ export class HeatmapComponent {
   protected readonly rowLabelItems = computed(() => {
     const labels = this.rowLabels();
     if (!labels.length) return [];
-    const cs = this.cellSize();
+    const cs = this.cell();
     const cg = this.cellGap();
     const oy = this.offsetY();
     return labels.map((l, i) => ({
@@ -226,7 +256,7 @@ export class HeatmapComponent {
   protected readonly colLabelItems = computed(() => {
     const labels = this.colLabels();
     if (!labels.length) return [];
-    const cs = this.cellSize();
+    const cs = this.cell();
     const cg = this.cellGap();
     const ox = this.offsetX();
     return labels.map((l, i) => ({

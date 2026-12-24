@@ -25,11 +25,14 @@ Heatmap component for visualizing 2D data density.
   argTypes: {
     cellSize: {
       control: 'number',
-      description: 'Cell size in px; in a container narrower than all cells the heatmap shrinks to fit (since 3.65)',
-      table: { defaultValue: { summary: '28' } },
+      description: 'Cell size in px; unset, the cells fill the width of the container (12 to 48 px, since 4.0). A set size shrinks with a narrow container (since 3.65)',
+      table: { defaultValue: { summary: 'undefined (fills the width)' } },
     },
     cellGap: { control: 'number', description: 'Gap between cells in px', table: { defaultValue: { summary: '2' } } },
+    cellRadius: { control: 'number', description: 'Corner radius of the cells in px', table: { defaultValue: { summary: '4' } } },
     showValues: { control: 'boolean', description: 'Shows the values inside the cells', table: { defaultValue: { summary: 'false' } } },
+    showScale: { control: 'boolean', description: 'Shows the scale under the cells, from the low to the high colour (since 4.0)', table: { defaultValue: { summary: 'true' } } },
+    scaleLabels: { control: 'object', description: 'The words at the low and the high end of the scale', table: { defaultValue: { summary: "['Less', 'More']" } } },
   },
 };
 export default meta;
@@ -51,16 +54,6 @@ export const Default: Story = {
   },
 };
 
-export const WithValues: Story = {
-  args: {
-    data: [[8, 3, 5], [2, 9, 1], [4, 6, 7]],
-    rowLabels: ['A', 'B', 'C'],
-    colLabels: ['X', 'Y', 'Z'],
-    showValues: true,
-    cellSize: 40,
-  },
-};
-
 export const LargeCells: Story = {
   args: {
     data: weekData,
@@ -72,9 +65,10 @@ export const LargeCells: Story = {
   },
 };
 
+/** Colours from the low to the high end, with the values in the cells; the value ink flips to the surface colour on strong cells. */
 export const CustomColors: Story = {
   parameters: {
-    docs: { description: { story: '`colorMin` and `colorMax` are blended per cell (`color-mix`); value ink flips to the surface colour on strong cells.' } },
+    docs: { description: { story: '`colorMin` and `colorMax` are blended per cell (`color-mix`), and the scale shows the same ramp; value ink flips to the surface colour on strong cells.' } },
   },
   args: {
     data: [[8, 3, 5], [2, 9, 1], [4, 6, 7]],
@@ -89,7 +83,7 @@ export const CustomColors: Story = {
 
 export const CompactGrid: Story = {
   args: {
-    data: Array.from({ length: 7 }, () => Array.from({ length: 12 }, () => Math.floor(Math.random() * 10))),
+    data: Array.from({ length: 7 }, (_, r) => Array.from({ length: 12 }, (_, c) => (r * 7 + c * 3) % 10)),
     rowLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     cellSize: 14,
     cellGap: 2,
@@ -103,7 +97,7 @@ export const NarrowContainer: Story = {
     docs: {
       description: {
         story:
-          'A 361 px heatmap in a 288 px box (since 3.65): the cells shrink to the box, and labels and values render at 9 px or more.',
+          'A fixed cell size of 40 px in a 288 px box (since 3.65): the heatmap shrinks to the box, and labels and values render at 9 px or more. Without `cellSize` the cells fill the box instead.',
       },
     },
   },
