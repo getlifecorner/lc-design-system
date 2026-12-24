@@ -64,7 +64,7 @@ export const German: Story = {
   render: () => ({
     template: `
       <div lang="de">
-        <lc-gantt-chart [tasks]="tasks" [dependencies]="deps" locale="de-DE" labelsHeader="Aufgaben"></lc-gantt-chart>
+        <lc-gantt-chart [tasks]="tasks" [dependencies]="deps" locale="de-DE" labelsHeader="Aufgaben" todayLabel="Heute"></lc-gantt-chart>
       </div>
     `,
     props: {

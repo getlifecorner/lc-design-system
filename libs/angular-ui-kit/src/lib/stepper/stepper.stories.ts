@@ -198,6 +198,7 @@ export const HorizontalDe: Story = {
           [steps]="steps"
           [activeStep]="1"
           stepAriaLabel="Schritt {n} von {m}: {label}"
+          progressLabel="Schritt {n} von {m}"
           optionalLabel="Optional"
         ></lc-stepper>
       </div>
