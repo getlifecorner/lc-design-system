@@ -251,9 +251,11 @@ export interface Visit {
   readonly person: string;
   readonly start: Date;
   readonly end: Date;
+  /** Whole days, from the day of `start` to the day of `end`. */
+  readonly allDay?: true;
 }
 
-const at = (day: number, hour: number, minute = 0): Date => new Date(2026, 10, day, hour, minute);
+const at = (day: number, hour = 0, minute = 0): Date => new Date(2026, 10, day, hour, minute);
 
 /** The visits of November 2026. */
 export const visits: readonly Visit[] = [
@@ -262,7 +264,10 @@ export const visits: readonly Visit[] = [
   { id: 'v3', title: { en: 'Inspect the waterproofing', de: 'Abdichtung prüfen' }, project: 'halmgrund-green-roof', person: 'Emil Sandoval', start: at(12, 14), end: at(12, 16) },
   { id: 'v4', title: { en: 'Choose the lights on site', de: 'Leuchten vor Ort auswählen' }, project: 'morgenbucht-roof-garden', person: 'Ben Ito', start: at(18, 10), end: at(18, 11, 30) },
   { id: 'v5', title: { en: 'Take a soil sample', de: 'Bodenprobe nehmen' }, project: 'ostkai-courtyard', person: 'Emil Sandoval', start: at(20, 14), end: at(20, 15) },
+  { id: 'v8', title: { en: 'Crane on site', de: 'Kran vor Ort' }, project: 'halmgrund-green-roof', person: 'Jonas Weber', start: at(23), end: at(24), allDay: true },
   { id: 'v6', title: { en: 'Site visit', de: 'Ortstermin' }, project: 'halmgrund-green-roof', person: 'Jonas Weber', start: at(24, 9), end: at(24, 10, 30) },
+  { id: 'v9', title: { en: 'Substrate delivery', de: 'Substratlieferung' }, project: 'halmgrund-green-roof', person: 'Jonas Weber', start: at(24, 10), end: at(24, 12) },
+  { id: 'v10', title: { en: 'Sign off the waterproofing', de: 'Abdichtung abnehmen' }, project: 'halmgrund-green-roof', person: 'Emil Sandoval', start: at(24, 14), end: at(24, 15) },
   { id: 'v7', title: { en: 'Autumn care', de: 'Herbstpflege' }, project: 'talbrueck-reading-garden', person: 'Clara Bennett', start: at(26, 13), end: at(26, 16) },
 ];
 
@@ -335,7 +340,7 @@ export const tickets: readonly Ticket[] = [
 /** "Today" in the sample: Tuesday, 17 November 2026. */
 export const referenceDate = new Date(2026, 10, 17, 9, 0);
 
-/** The visits still to come: 4. */
+/** The visits still to come: 7. */
 export const nextVisits = visits.filter((visit) => visit.start > referenceDate);
 
 /** Tickets that aren't solved: 6. */

@@ -55,7 +55,9 @@ export const kitEn = {
   termBand: {} as Partial<TermBandLabels>,
   barChart: { noValue: 'no costs yet' },
   board: { empty: 'Drop here', priority: 'Priority:', priorities: { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' } },
-  calendar: { today: 'Today', day: 'Day', week: 'Week', month: 'Month', previous: 'Previous', next: 'Next' },
+  calendar: {
+    today: 'Today', day: 'Day', week: 'Week', month: 'Month', previous: 'Previous', next: 'Next', view: 'View', allDay: 'All day', noEvents: 'No visits', more: '+{count} more',
+  },
   gantt: { today: 'Today' },
   heat: { less: 'Less', more: 'More' },
   funnel: { rate: '{rate}% continue' },
@@ -136,7 +138,9 @@ export const kitDe: KitLabels = {
   },
   barChart: { noValue: 'noch keine Kosten' },
   board: { empty: 'Hier ablegen', priority: 'Priorität:', priorities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' } },
-  calendar: { today: 'Heute', day: 'Tag', week: 'Woche', month: 'Monat', previous: 'Zurück', next: 'Weiter' },
+  calendar: {
+    today: 'Heute', day: 'Tag', week: 'Woche', month: 'Monat', previous: 'Zurück', next: 'Weiter', view: 'Ansicht', allDay: 'Ganztägig', noEvents: 'Keine Termine', more: '+{count} weitere',
+  },
   gantt: { today: 'Heute' },
   heat: { less: 'Weniger', more: 'Mehr' },
   funnel: { rate: '{rate} % gehen weiter' },

@@ -84,13 +84,6 @@ body {
   --lc-btn-flush-align: end;
 }
 
-// A list that isn't clickable: its words and lines keep the card's edges.
-.demo-rows {
-  --lc-list-row-padding-inline: 0px;
-
-  display: block;
-}
-
 // A second heading inside a card, under a divider.
 .demo-sub {
   margin: var(--lc-space-4) 0 var(--lc-space-2);

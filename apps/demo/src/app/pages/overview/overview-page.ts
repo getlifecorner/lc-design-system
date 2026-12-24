@@ -86,9 +86,9 @@ export class OverviewPage {
   });
 
   protected readonly visits = computed((): ListItem[] =>
-    nextVisits.map((v) => {
+    nextVisits.slice(0, 4).map((v) => {
       const project = projectOf(v.project);
-      return { id: v.id, icon: project.icon, iconAccent: project.accent, label: this.lang.text(v.title), subtitle: `${this.lang.weekday(v.start)} · ${this.lang.span(v.start, v.end)} · ${firstName(v.person)}` };
+      return { id: v.id, icon: project.icon, iconAccent: project.accent, label: this.lang.text(v.title), subtitle: `${this.lang.when(v)} · ${firstName(v.person)}` };
     }),
   );
 

@@ -139,5 +139,12 @@ export const de: Dict = {
     close: 'Schließen', projectLine: '{customer} · fällig {date}', more: 'Mehr in diesem Projekt', toProject: 'Projekt öffnen', done: '{name} ist erledigt',
     nameLabel: 'Was ist zu tun?', nameMissing: 'Gib der Aufgabe einen Namen.', create: 'Aufgabe anlegen', cancel: 'Abbrechen', created: '{name} steht auf der Tafel',
   },
+  visits: {
+    title: 'Termine', lead: '{total} Ortstermine, {open} davon stehen noch an.', new: 'Neuer Termin',
+    next: 'Nächste Termine', nextNone: 'Für dieses Projekt steht kein Termin an.', byProject: 'Nach Projekt', count: '{n} Termine', countOne: '1 Termin',
+    close: 'Schließen', project: 'Projekt', person: 'Person', more: 'Mehr in diesem Projekt', toProject: 'Projekt öffnen', cancelVisit: 'Termin absagen', cancelled: '{name} ist abgesagt', undo: 'Rückgängig',
+    nameLabel: 'Worum geht es?', nameMissing: 'Gib dem Termin einen Titel.', start: 'Tag und Uhrzeit', time: 'Uhrzeit', timePlaceholder: 'HH:MM', chooseTime: 'Uhrzeit wählen', clearTime: 'Uhrzeit löschen', startMissing: 'Wähle einen Tag und eine Uhrzeit.',
+    duration: 'Dauer', halfHour: '30 Minuten', oneHour: '1 Stunde', twoHours: '2 Stunden', halfDay: '4 Stunden', create: 'Termin eintragen', cancel: 'Abbrechen', created: '{name} steht im Kalender',
+  },
   titleSuffix: 'Farnholm Projektraum',
 };

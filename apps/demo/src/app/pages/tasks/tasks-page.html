@@ -65,12 +65,12 @@
 
 <lc-drawer [open]="open()" [heading]="lang.text(task().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
   <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [selected]="task().status" (selectionChange)="setStatus($event)" />
-  <lc-list class="demo-rows" [items]="about()" [showDividers]="true" />
+  <lc-list [items]="about()" [showDividers]="true" />
   <a class="to-project" lcButton variant="outline" [routerLink]="['/projects', task().project]">{{ t().toProject }}</a>
   @if (siblings().length) {
     <section>
       <h3 class="demo-sub">{{ t().more }}</h3>
-      <lc-list class="demo-rows" [items]="siblings()" [showDividers]="true" />
+      <lc-list [items]="siblings()" [showDividers]="true" />
     </section>
   }
 </lc-drawer>

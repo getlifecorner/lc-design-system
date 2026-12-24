@@ -1,0 +1,90 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="lead()" [noPaddingX]="true" paddingTop="none">
+    <lc-button slot="actions" variant="primary" (clicked)="start()"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />{{ t().new }}</lc-button>
+  </lc-page-header>
+
+  <div class="demo-grid">
+    <lc-calendar
+      class="demo-span-8"
+      [events]="events()"
+      [today]="today"
+      [startHour]="7"
+      [endHour]="18"
+      [locale]="lang.locale()"
+      [labels]="kit().calendar"
+      [(date)]="date"
+      [(view)]="view"
+      (eventClick)="show($event.id)"
+      (dateClick)="showDay($event)"
+    />
+
+    <div class="demo-span-4 side">
+      <lc-card [title]="t().next" variant="outlined">
+        <span card-header-action class="demo-count">{{ next().length }}</span>
+        @if (next().length) {
+          <lc-list [items]="next()" [clickable]="true" [showChevron]="false" [showDividers]="true" (itemClick)="show($event.id!)" />
+        } @else {
+          <p class="demo-muted">{{ t().nextNone }}</p>
+        }
+      </lc-card>
+
+      <lc-card [title]="t().byProject" variant="outlined">
+        <lc-bar-list class="bars" [ariaLabel]="t().byProject" [items]="byProject()" [selectable]="true" [(selected)]="chosen" />
+      </lc-card>
+    </div>
+  </div>
+</lc-app-page>
+
+<lc-drawer [open]="open()" [heading]="lang.text(visit().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
+  <lc-list [items]="about()" [showDividers]="true" />
+  <div class="demo-actions">
+    <a lcButton variant="outline" [routerLink]="['/projects', visit().project]">{{ t().toProject }}</a>
+    @if (ahead()) {
+      <lc-button variant="ghost" tone="danger" (clicked)="remove()">{{ t().cancelVisit }}</lc-button>
+    }
+  </div>
+  @if (siblings().length) {
+    <section>
+      <h3 class="demo-sub">{{ t().more }}</h3>
+      <lc-list [items]="siblings()" [showDividers]="true" />
+    </section>
+  }
+</lc-drawer>
+
+<lc-modal [open]="dialog()" size="sm" placement="auto" ariaLabelledBy="new-visit" initialFocus="input" [closeAriaLabel]="t().cancel" (openChange)="dialog.set($event)">
+  <h2 slot="header" id="new-visit" class="demo-dialog-title">{{ t().new }}</h2>
+  <div slot="body" class="demo-form">
+    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPressed)="create()" />
+    <lc-select [label]="t().project" [options]="projectOptions()" [clearable]="false" [(value)]="$any(inProject)" />
+    <lc-select [label]="t().person" [options]="personOptions()" [clearable]="false" [(value)]="$any(person)" />
+    <lc-datepicker
+      mode="datetime"
+      valueType="date"
+      [label]="t().start"
+      [required]="true"
+      [error]="!!startError()"
+      [errorMessage]="startError()"
+      [locale]="lang.locale()"
+      [timeStep]="30"
+      minTime="07:00"
+      maxTime="18:00"
+      [placeholder]="kit().datepicker.placeholder"
+      [clearAriaLabel]="kit().datepicker.clear"
+      [dialogAriaLabel]="kit().datepicker.dialog"
+      [previousMonthAriaLabel]="kit().datepicker.previousMonth"
+      [nextMonthAriaLabel]="kit().datepicker.nextMonth"
+      [todayLabel]="kit().datepicker.today"
+      [selectedAriaLabel]="kit().datepicker.selected"
+      [timeAriaLabel]="t().time"
+      [timePlaceholder]="t().timePlaceholder"
+      [timeListAriaLabel]="t().chooseTime"
+      [clearTimeAriaLabel]="t().clearTime"
+      [(value)]="startsAt"
+    />
+    <lc-select [label]="t().duration" [options]="durations()" [clearable]="false" [(value)]="$any(minutes)" />
+  </div>
+  <div slot="footer" class="demo-dialog-actions">
+    <lc-button variant="outline" (clicked)="dialog.set(false)">{{ t().cancel }}</lc-button>
+    <lc-button variant="primary" (clicked)="create()">{{ t().create }}</lc-button>
+  </div>
+</lc-modal>

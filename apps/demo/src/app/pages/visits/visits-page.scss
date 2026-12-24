@@ -1,0 +1,23 @@
+/* Two cards beside the calendar; below it they pair up on tablets. */
+.side {
+  display: grid;
+  gap: var(--lc-gap);
+  align-content: start;
+
+  > * { min-width: 0; }
+
+  @media (min-width: 768px) and (max-width: 1279.98px) {
+    /* The wide column of the grid, not half of it. */
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+
+  /* As high as the calendar: the list takes the room that is left. */
+  @media (min-width: 1280px) {
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+  }
+}
+
+.bars { --lc-bar-list-label-width: 6.5rem; --lc-bar-list-row-height: 34px; }
