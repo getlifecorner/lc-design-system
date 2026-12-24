@@ -47,6 +47,10 @@ interface BarLayout {
   progress: number;
 }
 
+type GanttRow =
+  | { kind: 'group'; key: string; label: string; top: number; height: number }
+  | { kind: 'task'; key: string; bar: NormalizedTask; top: number; height: number };
+
 interface DepLine {
   x1: number;
   y1: number;
@@ -97,10 +101,10 @@ export class GanttChartComponent {
   dependencies = input<GanttDependency[]>([]);
 
   /**
-   * Row height in px.
-   * @default 40
+   * Row height in px. Since 4.0 the bars sit centred in it (8 px clear).
+   * @default 42
    */
-  rowHeight = input<number>(40);
+  rowHeight = input<number>(42);
 
   /**
    * Width of the label column in px.
@@ -131,6 +135,13 @@ export class GanttChartComponent {
    * @default 'Tasks'
    */
   labelsHeader = input<string>('Tasks');
+
+  /**
+   * The word over today's column in the day header (since 4.0); the today line
+   * runs through it.
+   * @default 'Today'
+   */
+  todayLabel = input<string>('Today');
 
   /** Emits when a task bar is clicked / activated via keyboard. */
   taskClick = output<GanttTask>();
@@ -188,6 +199,7 @@ export class GanttChartComponent {
         left: i * dw,
         label: d.getDate(),
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
+        isToday: d.getTime() === this.startOfDay(new Date()).getTime(),
         monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.lang(), { month: 'short' }) : null,
       };
     });
@@ -213,23 +225,48 @@ export class GanttChartComponent {
     return months;
   });
 
+  /** Group rows (since 4.0): a band with the group's name above its tasks. Tasks without a group have none. */
+  protected readonly groupRowHeight = 32;
+
+  /** The rows top to bottom: a group band when the `group` changes, then each task's row. */
+  protected readonly rows = computed((): GanttRow[] => {
+    const out: GanttRow[] = [];
+    const rh = this.rowHeight();
+    let top = 0;
+    let group = '';
+    for (const t of this.normalizedTasks()) {
+      if (t.group && t.group !== group) {
+        out.push({ kind: 'group', key: `g-${t.group}-${top}`, label: t.group, top, height: this.groupRowHeight });
+        top += this.groupRowHeight;
+      }
+      group = t.group;
+      out.push({ kind: 'task', key: t.id, bar: t, top, height: rh });
+      top += rh;
+    }
+    return out;
+  });
+
+  /** The bars' inset from their row (8 px at 42 px rows, centred). */
+  protected readonly barInset = computed(() => Math.max(4, Math.round(this.rowHeight() * 0.2)));
+
   protected readonly bars = computed((): BarLayout[] => {
-    const tasks = this.normalizedTasks();
     const start = this.timelineStart().getTime();
     const dw = this.dayWidth();
-    const rh = this.rowHeight();
-
-    return tasks.map((t, i) => {
+    const out: BarLayout[] = [];
+    for (const row of this.rows()) {
+      if (row.kind !== 'task') continue;
+      const t = row.bar;
       const dayOffset = (t.start.getTime() - start) / 86400000;
       const duration = Math.max((t.end.getTime() - t.start.getTime()) / 86400000, 1);
-      return {
+      out.push({
         task: t,
         left: dayOffset * dw,
         width: duration * dw,
-        top: i * rh,
+        top: row.top,
         progress: Math.min(Math.max(t.progress, 0), 100),
-      };
-    });
+      });
+    }
+    return out;
   });
 
   protected readonly depLines = computed((): DepLine[] => {
@@ -261,7 +298,7 @@ export class GanttChartComponent {
     return dayOffset * this.dayWidth();
   });
 
-  protected readonly gridHeight = computed(() => this.normalizedTasks().length * this.rowHeight());
+  protected readonly gridHeight = computed(() => this.rows().reduce((sum, row) => sum + row.height, 0));
 
   protected onTaskClick(task: NormalizedTask): void {
     this.taskClick.emit(this.tasks().find(t => t.id === task.id)!);

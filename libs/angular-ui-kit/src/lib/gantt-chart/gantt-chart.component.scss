@@ -1,14 +1,16 @@
 @use '../../styles/tones';
 @use '../../styles/parts';
 
-:host { display: block; }
+:host {
+  display: block;
+}
+
 .lc-gantt {
   font-family: var(--lc-font-sans);
   border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
+  border-radius: var(--lc-radius-card);
   overflow: hidden;
   background: var(--lc-surface);
-
 }
 
 .lc-gantt__container {
@@ -17,14 +19,14 @@
 }
 
 // ── Labels ──────────────────────────────────────────────────
+// The name column stays in view while the timeline scrolls; a hairline divides it.
 .lc-gantt__labels {
   flex-shrink: 0;
-  border-right: 2px solid var(--lc-hairline);
+  border-right: 1px solid var(--lc-hairline);
   background: var(--lc-field);
   position: sticky;
   left: 0;
   z-index: 3;
-
 }
 
 .lc-gantt__labels-header {
@@ -34,7 +36,6 @@
   padding: 0 0.75rem;
   @include parts.group-label;
   border-bottom: 1px solid var(--lc-hairline);
-
 }
 
 .lc-gantt__label-row {
@@ -42,17 +43,28 @@
   align-items: center;
   padding: 0 0.75rem;
   border-bottom: 1px solid var(--lc-divider);
-
 }
 
 .lc-gantt__label-text {
   font-size: var(--lc-text-sm);
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
   color: var(--lc-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
 
+// A group's name, as a band with the group's rows below it.
+.lc-gantt__group-row {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  background: var(--lc-sunken);
+  border-bottom: 1px solid var(--lc-divider);
+  @include parts.group-label;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // ── Timeline ────────────────────────────────────────────────
@@ -67,21 +79,20 @@
   height: 1.5rem;
   border-bottom: 1px solid var(--lc-hairline);
   background: var(--lc-field);
-
 }
 
+// Months are written as the page writes them: short name and year, no capitals.
 .lc-gantt__month-cell {
   position: absolute;
   top: 0;
   height: 100%;
   display: flex;
   align-items: center;
-  padding-left: 0.5rem;
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
+  padding-inline-start: 0.5rem;
+  font-size: var(--lc-font-size-xs);
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);
-  border-left: 1px solid var(--lc-hairline);
-
+  border-inline-start: 1px solid var(--lc-hairline);
 }
 
 .lc-gantt__day-row {
@@ -90,7 +101,6 @@
   height: 2rem;
   border-bottom: 1px solid var(--lc-hairline);
   background: var(--lc-field);
-
 }
 
 .lc-gantt__day-cell {
@@ -100,15 +110,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--lc-font-size-2xs);
+  font-size: var(--lc-font-size-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--lc-ink-2);
-  border-left: 1px solid var(--lc-divider);
+  border-inline-start: 1px solid var(--lc-divider);
+  overflow: hidden;
+  white-space: nowrap;
 
   &--weekend {
     color: var(--lc-ink-3);
-    background: color-mix(in srgb, var(--lc-hairline) 30%, transparent);
   }
 
+  // Today's column: the word in ink, semibold.
+  &--today {
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-semibold);
+  }
 }
 
 // ── Grid ────────────────────────────────────────────────────
@@ -117,11 +134,17 @@
   min-height: 4rem;
 }
 
+// Weekends barely there: a whisper of the hairline.
 .lc-gantt__weekend-bg {
   position: absolute;
   top: 0;
-  background: color-mix(in srgb, var(--lc-hairline) 20%, transparent);
+  background: color-mix(in srgb, var(--lc-hairline) 12%, transparent);
+}
 
+.lc-gantt__group-band {
+  position: absolute;
+  left: 0;
+  background: var(--lc-sunken);
 }
 
 .lc-gantt__row-line {
@@ -130,47 +153,43 @@
   right: 0;
   height: 1px;
   background: var(--lc-divider);
-
 }
 
+// Today: a thin line in ink-2, the label is the day header's word.
 .lc-gantt__today {
   position: absolute;
   top: 0;
   width: 2px;
-  background: var(--lc-tone-danger);
+  background: var(--lc-ink-2);
   z-index: 2;
-  opacity: 0.7;
 }
 
 // ── Bars ────────────────────────────────────────────────────
+// Calm bars: the soft ground of the tone, the finished part in its full hue, a
+// rounded end and a thin rim in the tone. Nothing inside: the name is beside the bar.
 .lc-gantt__bar {
   position: absolute;
   border-radius: var(--lc-radius-badge);
   cursor: pointer;
-  display: flex;
-  align-items: center;
   min-width: 0.25rem;
-  transition: filter 0.15s;
+  background: var(--_tone-soft);
+  box-shadow: inset 0 0 0 1px var(--_tone-line);
 
-  &:hover { filter: brightness(1.1); }
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--_tone);
+  }
 
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px var(--lc-surface), 0 0 0 4px var(--lc-focus);
     z-index: 2;
   }
-
-  // White text on a full ground in both themes; the rim in the tone draws the
-  // bar's edge (3:1) on every surface.
-  background: var(--_tone-fill);
-  color: var(--lc-on-fill);
-  box-shadow: inset 0 0 0 1px var(--_tone);
 }
 
 @include tones.each('.lc-gantt__bar', neutral primary success warning danger info);
 
-// Clips the progress shade to the bar's corners (since 3.64 the bar itself doesn't
-// clip, so its hit layer can reach past it).
+// Clips the finished part to the bar's corners (the bar itself does not clip, so
+// its hit layer can reach past it).
 .lc-gantt__bar-track {
   position: absolute;
   inset: 0;
@@ -183,20 +202,7 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: color-mix(in oklab, var(--lc-scrim) 40%, transparent);
-  border-radius: var(--lc-radius-mark) 0 0 var(--lc-radius-mark);
-}
-
-.lc-gantt__bar-label {
-  position: relative;
-  z-index: 1;
-  padding: 0 0.375rem;
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 500;
-  color: inherit;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: var(--_tone-fill);
 }
 
 // ── Dependencies ────────────────────────────────────────────
@@ -212,25 +218,32 @@
   fill: none;
   stroke: var(--lc-field-line);
   stroke-width: 1.5;
-
 }
 
 .lc-gantt__arrow {
   fill: var(--lc-ink-3);
-
 }
 
-// Forced colours drop the box-shadow ring: draw an outline (request 042).
+// Forced colours drop the box-shadow ring: draw an outline.
 @media (forced-colors: active) {
   .lc-gantt__bar:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+
+  .lc-gantt__bar {
+    border: 1px solid CanvasText;
+  }
+
+  .lc-gantt__bar-progress {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
-// Since 3.64: below 1024 px a bar (24 px high in a 40 px row) takes taps on 44 × 44 px
-// through an unpainted, centred layer; rows share 4 px. The layer ends 2 px below the
-// last row, which must not make the timeline scroll.
+// Since 3.64: below 1024 px a bar takes taps on 44 × 44 px through an unpainted,
+// centred layer; rows share 4 px. The layer ends 2 px below the last row, which must
+// not make the timeline scroll.
 @media (max-width: 1023.98px) {
   .lc-gantt__bar::before {
     content: '';

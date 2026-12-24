@@ -1,12 +1,16 @@
 <div class="lc-gantt">
   <div class="lc-gantt__container">
-    <!-- Left: Task labels -->
+    <!-- Left: task labels and group rows; the column stays in view while the timeline scrolls -->
     <div class="lc-gantt__labels" [style.width.px]="labelWidth()">
       <div class="lc-gantt__labels-header">{{ labelsHeader() }}</div>
-      @for (bar of bars(); track bar.task.id) {
-        <div class="lc-gantt__label-row" [style.height.px]="rowHeight()">
-          <span class="lc-gantt__label-text" [title]="bar.task.title">{{ bar.task.title }}</span>
-        </div>
+      @for (row of rows(); track row.key) {
+        @if (row.kind === 'group') {
+          <div class="lc-gantt__group-row" [style.height.px]="row.height">{{ row.label }}</div>
+        } @else {
+          <div class="lc-gantt__label-row" [style.height.px]="rowHeight()">
+            <span class="lc-gantt__label-text" [title]="row.bar.title">{{ row.bar.title }}</span>
+          </div>
+        }
       }
     </div>
 
@@ -21,16 +25,17 @@
         }
       </div>
 
-      <!-- Day headers -->
+      <!-- Day headers; the day of today reads "today" -->
       <div class="lc-gantt__day-row" [style.width.px]="timelineWidth()">
         @for (col of dayColumns(); track col.left) {
           <div
             class="lc-gantt__day-cell"
             [class.lc-gantt__day-cell--weekend]="col.isWeekend"
+            [class.lc-gantt__day-cell--today]="col.isToday && showToday()"
             [style.left.px]="col.left"
             [style.width.px]="dayWidth()"
           >
-            {{ col.label }}
+            {{ col.isToday && showToday() ? todayLabel() : col.label }}
           </div>
         }
       </div>
@@ -44,9 +49,12 @@
           }
         }
 
-        <!-- Row borders -->
-        @for (bar of bars(); track bar.task.id) {
-          <div class="lc-gantt__row-line" [style.top.px]="bar.top + rowHeight()"></div>
+        <!-- Group bands and row lines -->
+        @for (row of rows(); track row.key) {
+          @if (row.kind === 'group') {
+            <div class="lc-gantt__group-band" [style.top.px]="row.top" [style.height.px]="row.height" [style.width.px]="timelineWidth()"></div>
+          }
+          <div class="lc-gantt__row-line" [style.top.px]="row.top + row.height"></div>
         }
 
         <!-- Today marker -->
@@ -72,16 +80,16 @@
           </svg>
         }
 
-        <!-- Task bars -->
+        <!-- Task bars: a soft ground with the finished part in the full hue; the name is in the label column -->
         @for (bar of bars(); track bar.task.id) {
           <div
             [class]="'lc-gantt__bar lc-gantt__bar--' + bar.task.tone"
             role="button"
             tabindex="0"
             [style.left.px]="bar.left"
-            [style.top.px]="bar.top + 8"
+            [style.top.px]="bar.top + barInset()"
             [style.width.px]="bar.width"
-            [style.height.px]="rowHeight() - 16"
+            [style.height.px]="rowHeight() - 2 * barInset()"
             [title]="bar.task.title + ' (' + bar.progress + '%)'"
             [attr.aria-label]="bar.task.title + ' (' + bar.progress + '%)'"
             (click)="onTaskClick(bar.task)"
@@ -92,7 +100,6 @@
                 <div class="lc-gantt__bar-progress" [style.width.%]="bar.progress"></div>
               </div>
             }
-            <span class="lc-gantt__bar-label">{{ bar.task.title }}</span>
           </div>
         }
       </div>

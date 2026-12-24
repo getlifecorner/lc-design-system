@@ -38,8 +38,10 @@ Gantt chart component for project timeline visualization.
 - Task bars with progress indicators
 - Dependency lines with Bézier curves and arrowheads
 - Monthly and daily header timeline
-- Today marker line
-- Weekend highlighting
+- Today: a thin line in ink-2 and the word \`todayLabel\` over its column (since 4.0)
+- Weekends barely visible; calm bars: the soft ground of the tone, the finished part in its full hue, the name in the label column
+- Group rows (since 4.0): a task's \`group\` opens a band with the group's name above its tasks
+- Rows are 42 px by default (\`rowHeight\`); the name column stays in view with a hairline
 - Configurable row height, label width, day width, \`locale\` (month labels) and \`labelsHeader\`; the built-in texts are English by default, the German story sets them
 - Task click event handling — bars are focusable, Enter / Space activate
 `,
@@ -49,6 +51,8 @@ Gantt chart component for project timeline visualization.
   argTypes: {
     locale: { control: 'text', description: 'BCP 47 locale of the month header labels. Empty: the language of the page (the closest `lang`), else English.', table: { defaultValue: { summary: "''" } } },
     labelsHeader: { control: 'text', description: 'Header text of the task label column. The German story sets „Aufgaben“.', table: { defaultValue: { summary: "'Tasks'" } } },
+    todayLabel: { control: 'text', description: 'The word over today\'s column in the day header; the today line runs through it. Since 4.0', table: { defaultValue: { summary: "'Today'" } } },
+    rowHeight: { control: 'number', description: 'Row height in px; the bars sit centred in it. Since 4.0 the default is 42', table: { defaultValue: { summary: '42' } } },
   },
 };
 export default meta;
@@ -89,6 +93,32 @@ export const NoDependencies: Story = {
   render: () => ({
     template: `<lc-gantt-chart [tasks]="tasks" [dependencies]="[]"></lc-gantt-chart>`,
     props: { tasks: projectTasks },
+    moduleMetadata: { imports: [GanttChartComponent] },
+  }),
+};
+
+export const Grouped: Story = {
+  name: 'Grouped',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: tasks with a `group` sit under a band with the group\'s name; the name column and the band stay in view while the timeline scrolls. Tasks without a group have no band.',
+      },
+    },
+  },
+  render: () => ({
+    template: `<lc-gantt-chart [tasks]="tasks" [dependencies]="deps"></lc-gantt-chart>`,
+    props: {
+      tasks: [
+        { id: '1', title: 'Requirements', group: 'Design', start: d(2025, 3, 1), end: d(2025, 3, 7), progress: 100, tone: 'success' },
+        { id: '2', title: 'UI Design', group: 'Design', start: d(2025, 3, 5), end: d(2025, 3, 14), progress: 80, tone: 'primary' },
+        { id: '3', title: 'Backend API', group: 'Build', start: d(2025, 3, 8), end: d(2025, 3, 21), progress: 60, tone: 'info' },
+        { id: '4', title: 'Frontend', group: 'Build', start: d(2025, 3, 12), end: d(2025, 3, 28), progress: 30, tone: 'primary' },
+        { id: '5', title: 'Release', group: 'Launch', start: d(2025, 3, 25), end: d(2025, 4, 5), progress: 0, tone: 'neutral' },
+      ],
+      deps: [{ from: '1', to: '2' }, { from: '2', to: '4' }, { from: '3', to: '5' }, { from: '4', to: '5' }],
+    },
     moduleMetadata: { imports: [GanttChartComponent] },
   }),
 };
