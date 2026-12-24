@@ -5,7 +5,12 @@
       <ul class="lc-area-map__areas" role="list">
         @for (area of group.areas; track $index) {
           <li [class]="area.classes">
-            <lc-chip class="lc-area-map__chip" size="sm" [wrap]="true" [variant]="group.chipVariant" [icon]="area.icon">{{ area.label }}</lc-chip>
+            <span class="lc-area-map__card">
+              @if (area.icon) {
+                <lc-icon-tile class="lc-area-map__tile" size="sm" [name]="area.icon" />
+              }
+              <span class="lc-area-map__name">{{ area.label }}</span>
+            </span>
           </li>
         }
       </ul>

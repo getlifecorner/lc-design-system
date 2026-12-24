@@ -1,19 +1,19 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
-import { ChipComponent, type ChipVariant } from '@lifecorner/angular-ui-kit/chip';
+import { IconTileComponent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 /** Where a status group of `lc-area-map` sits: over the layer (with lines) or under the divider. */
 export type AreaMapPlacement = 'above' | 'below';
 
 /** One area of a status group: a label and an optional icon (a string is a label without icon). */
 export interface AreaMapArea {
-  /** The chip's text. */
+  /** The card's name. */
   label: string;
-  /** Icon name of the chip (register its `ICON_*` constant like any other). */
+  /** Icon name of the card's tile (register its `ICON_*` constant like any other). */
   icon?: string;
 }
 
-/** One status group of `lc-area-map`: a status badge and its areas as chips. */
+/** One status group of `lc-area-map`: a status badge and its areas as cards. */
 export interface AreaMapGroup {
   /** The badge text, e.g. "Next" or "Gebaut". */
   status: string;
@@ -21,20 +21,14 @@ export interface AreaMapGroup {
   statusTone?: BadgeTone;
   /** The areas, in order. */
   areas: readonly (string | AreaMapArea)[];
-  /** Default `'above'`: over the layer, with a line from each chip. `'below'`: under the divider, no lines. */
+  /** Default `'above'`: over the layer, with a line from each card. `'below'`: under the divider, no lines. */
   placement?: AreaMapPlacement;
-  /**
-   * How the chips look. Default `'emphasis'` above and `'quiet'` below. Above the
-   * layer, use an opaque variant (any but `'quiet'`), or the lines show
-   * through the chips.
-   */
-  chipVariant?: ChipVariant;
 }
 
 /** Row tracks of the map's grid: at most 11 groups plus the layer. */
 const ROWS = 12;
 
-/** Lines into the layer: the first 8 chips of the `above` groups get one. */
+/** Lines into the layer: the first 8 cards of the `above` groups get one. */
 const LINES = 8;
 
 interface RenderedArea {
@@ -46,7 +40,6 @@ interface RenderedArea {
 interface RenderedGroup {
   readonly status: string;
   readonly statusTone: BadgeTone;
-  readonly chipVariant: ChipVariant;
   readonly classes: string;
   readonly areas: readonly RenderedArea[];
 }
@@ -56,7 +49,7 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
 
 /**
  * An area map (since 3.40): status groups stacked top to bottom, each a badge
- * and its areas as wrapping, centred chips; thin straight lines from the chips
+ * and its areas as wrapping, centred cards; thin straight lines from the cards
  * of the `above` groups into one translucent layer bar with a figure, a title
  * and a line; quieter `below` groups under a divider, without lines. Made for
  * the `[hero-media]` slot of `lc-hero`, works on a page too.
@@ -72,10 +65,10 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
  * - Semantics: one `<ul role="list">` named by `ariaLabel` (each group a list
  *   item with its badge and a list of areas), then the layer as a named
  *   `role="group"`. The lines are `aria-hidden`; nothing is focusable.
- * - In `lc-hero` the chips and badges take the on-band palette and the layer
+ * - In `lc-hero` the cards and badges take the band's roles and the layer
  *   a light veil (white text 6.52:1 or more on all nine bands).
  * - Limits: 11 groups (the grid's 12 row tracks hold them and the layer) and
- *   8 lines; further chips of `above` groups render without a line.
+ *   8 lines; further cards of `above` groups render without a line.
  * - CSS hooks (on the host or any ancestor): `--lc-area-map-line-color`
  *   (`currentColor` at 50 %), `--lc-area-map-layer-bg` (in a hero its glass,
  *   else `--lc-sunken`), `--lc-area-map-layer-border`
@@ -96,7 +89,7 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
 @Component({
   selector: 'lc-area-map',
   standalone: true,
-  imports: [BadgeComponent, ChipComponent],
+  imports: [BadgeComponent, IconTileComponent],
   templateUrl: './area-map.component.html',
   styleUrls: ['./area-map.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -107,9 +100,9 @@ const rowClass = (row: number) => (row <= ROWS ? ` lc-area-map__row-${row}` : ''
 export class AreaMapComponent {
   /**
    * Status groups in visual order. `above` groups sit over the layer and
-   * their chips get lines; `below` groups sit under the divider. Rendered
+   * their cards get lines; `below` groups sit under the divider. Rendered
    * above-first, each part in input order. At most 11 groups and 8 lined
-   * chips; further chips render without a line.
+   * cards; further cards render without a line.
    */
   readonly groups = input.required<readonly AreaMapGroup[]>();
 
@@ -135,7 +128,7 @@ export class AreaMapComponent {
   readonly layerAriaLabel = input<string | null>(null);
 
   /**
-   * Draws the lines from the chips into the layer. `false` renders no line
+   * Draws the lines from the cards into the layer. `false` renders no line
    * spans: the layout browsers without anchor positioning show.
    * @default true
    */
@@ -153,7 +146,6 @@ export class AreaMapComponent {
       rendered.push({
         status: group.status,
         statusTone: group.statusTone ?? 'neutral',
-        chipVariant: group.chipVariant ?? 'emphasis',
         classes: `lc-area-map__group${rowClass(++row)}`,
         areas: group.areas.map((area) => {
           const anchor = anchors < LINES ? ++anchors : 0;
@@ -166,7 +158,6 @@ export class AreaMapComponent {
       rendered.push({
         status: group.status,
         statusTone: group.statusTone ?? 'neutral',
-        chipVariant: group.chipVariant ?? 'quiet',
         classes: `lc-area-map__group lc-area-map__group--below${i === 0 ? ' lc-area-map__group--divided' : ''}${rowClass(++row)}`,
         areas: group.areas.map((area) => ({ ...toArea(area), classes: 'lc-area-map__area' })),
       }),

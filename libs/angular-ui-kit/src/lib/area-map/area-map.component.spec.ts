@@ -28,7 +28,6 @@ const DE: AreaMapGroup[] = [
   {
     status: 'Gebaut',
     statusTone: 'success',
-    chipVariant: 'soft',
     areas: [
       { label: 'Haushalt und Mitglieder', icon: 'users' },
       { label: 'Konten', icon: 'building-bank' },
@@ -119,7 +118,7 @@ describe('lc-area-map (3.40)', () => {
       );
       for (const g of groups) expect(g.querySelector('.lc-area-map__areas')?.getAttribute('role')).toBe('list');
       expect(groups.map((g) => g.querySelector('lc-badge')?.textContent?.trim())).toEqual(['Als Nächstes', 'Gebaut', 'Geplant', 'Später']);
-      expect(groups.map((g) => [...g.querySelectorAll('lc-chip')].map((c) => c.textContent?.trim()))).toEqual(
+      expect(groups.map((g) => [...g.querySelectorAll('.lc-area-map__card')].map((c) => c.textContent?.trim()))).toEqual(
         DE.map((group) => group.areas.map((a) => (typeof a === 'string' ? a : a.label))),
       );
     });
@@ -140,7 +139,7 @@ describe('lc-area-map (3.40)', () => {
       expect(groups.map((b) => b.textContent?.trim())).toEqual([built.status, next.status, planned.status, later.status]);
     });
 
-    it('badges: xs, rounded, dot, wrap in the group colour; chips: sm, wrap, emphasis above and quiet below unless set', () => {
+    it('badges: xs, rounded, dot, wrap in the group colour; cards: a surface with a hairline, icon tile only when named (4.0)', () => {
       const el = render();
       const badges = [...el.querySelectorAll('lc-badge > span')];
       expect(badges.map(classes)).toEqual(
@@ -149,17 +148,12 @@ describe('lc-area-map (3.40)', () => {
         ),
       );
       expect(badges.map((b) => b.querySelectorAll('.lc-badge__dot').length)).toEqual([1, 1, 1, 1]);
-      const chips = [...el.querySelectorAll('.lc-area-map__list > li')].map((g) => [...g.querySelectorAll('lc-chip > .lc-chip')].map(classes));
-      expect(chips).toEqual([
-        Array(3).fill('lc-chip lc-chip--emphasis lc-chip--sm lc-chip--wrap'),
-        Array(2).fill('lc-chip lc-chip--neutral lc-chip--sm lc-chip--wrap'),
-        Array(2).fill('lc-chip lc-chip--quiet lc-chip--sm lc-chip--wrap'),
-        Array(6).fill('lc-chip lc-chip--quiet lc-chip--sm lc-chip--wrap'),
-      ]);
-      // An area as a string has no icon; an AreaMapArea keeps its own.
-      const icons = [...el.querySelectorAll('lc-chip')].map((c) => !!c.querySelector('lc-icon.lc-chip__icon'));
-      expect(icons).toEqual([...Array(12).fill(true), false]);
-      expect(el.querySelectorAll('lc-chip button')).toHaveLength(0);
+      const cards = [...el.querySelectorAll('.lc-area-map__list > li')].map((g) => g.querySelectorAll('.lc-area-map__card').length);
+      expect(cards).toEqual([3, 2, 2, 6]);
+      // An area as a string has no icon; an AreaMapArea keeps its own, in an icon tile.
+      const tiles = [...el.querySelectorAll('.lc-area-map__card')].map((c) => !!c.querySelector('lc-icon-tile.lc-area-map__tile'));
+      expect(tiles).toEqual([...Array(12).fill(true), false]);
+      expect(el.querySelectorAll('.lc-area-map__card button')).toHaveLength(0);
     });
 
     it('the layer is a group named by its title, with the figure first, title and line as paragraphs, then free content', () => {

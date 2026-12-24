@@ -16,7 +16,6 @@ const DE: AreaMapGroup[] = [
   {
     status: 'Gebaut',
     statusTone: 'success',
-    chipVariant: 'soft',
     areas: [
       { label: 'Projekte und Mitglieder', icon: 'folder' },
       { label: 'Kunden', icon: 'users' },
@@ -59,7 +58,6 @@ const EN: AreaMapGroup[] = [
   {
     status: 'Built',
     statusTone: 'success',
-    chipVariant: 'soft',
     areas: [
       { label: 'Projects and members', icon: 'folder' },
       { label: 'Customers', icon: 'users' },
@@ -105,10 +103,10 @@ const TEXT = {
   },
 };
 
-/** A compact map for the band overview: 2 + 1 lined chips, one group below. */
+/** A compact map for the band overview: 2 + 1 lined cards, one group below. */
 const COMPACT: AreaMapGroup[] = [
   { status: 'Als Nächstes', statusTone: 'primary', areas: [{ label: 'Angebote', icon: 'shield-check' }, { label: 'Budget', icon: 'wallet' }] },
-  { status: 'Gebaut', statusTone: 'success', chipVariant: 'soft', areas: [{ label: 'Kunden', icon: 'users' }] },
+  { status: 'Gebaut', statusTone: 'success', areas: [{ label: 'Kunden', icon: 'users' }] },
   { status: 'Später', placement: 'below', areas: [{ label: 'Beleuchtung', icon: 'bolt' }, { label: 'Wichtige Kontakte', icon: 'phone' }] },
 ];
 
@@ -127,15 +125,15 @@ const meta: Meta<AreaMapComponent> = {
     docs: {
       description: {
         component: `
-Status groups stacked top to bottom, each a badge and its areas as wrapping, centred chips; thin straight lines run from the chips of the upper groups into one translucent layer bar with a figure, a title and a line; quieter groups sit under a divider, without lines (since 3.40). Made for the \`[hero-media]\` slot of \`lc-hero\`; it works on a page too.
+Status groups stacked top to bottom, each a badge and its areas as wrapping, centred cards; thin straight lines run from the cards of the upper groups into one translucent layer bar with a figure, a title and a line; quieter groups sit under a divider, without lines (since 3.40). Made for the \`[hero-media]\` slot of \`lc-hero\`; it works on a page too.
 
 **Key Features:**
-- Data in, markup out: \`groups\` (\`status\`, \`statusTone\`, \`areas\`, \`placement: 'above' | 'below'\`, \`chipTone\`), \`layerTitle\`, \`layerText\`; a figure goes into \`[area-map-figure]\`, anything else after the line
+- Data in, markup out: \`groups\` (\`status\`, \`statusTone\`, \`areas\`, \`placement: 'above' | 'below'\`, \`cardTone\`), \`layerTitle\`, \`layerText\`; a figure goes into \`[area-map-figure]\`, anything else after the line
 - No JavaScript for the layout: the lines are CSS anchor positioning and every class is in the prerendered HTML; no inline \`style\` (works under a CSP without \`unsafe-inline\`). Without anchor positioning, with \`lines\` off and in forced colours the lines are hidden and nothing else moves
 - Several maps on one page: each host scopes its anchors (\`anchor-scope: all\`)
-- In \`lc-hero\`: white emphasis chips with the band's dark colour as text, quiet chips in the band's ink, the layer a light veil on the band (white text 6.52:1 or more on all nine bands); on a light hero the page's light palette
+- In \`lc-hero\`: the cards keep the band's roles (surface and ink of the band), the status badges its palette, the layer a light veil on the band (white text 6.52:1 or more on all nine bands); on a light hero the page's light palette
 - Semantics: one \`<ul role="list">\` named by \`ariaLabel\`, each group a list item with its badge text and a list of its areas, then the layer as a named group; the lines are \`aria-hidden\`; nothing is focusable
-- Limits: 11 groups and 8 lines; further chips of upper groups render without a line
+- Limits: 11 groups and 8 lines; further cards of upper groups render without a line
 - CSS hooks: \`--lc-area-map-line-color\` (\`currentColor\` 50 %), \`--lc-area-map-layer-bg\` (\`--lc-sunken\`, on a hero the band's), \`--lc-area-map-layer-border\` (\`currentColor\` 32 %), \`--lc-area-map-divider-color\` (\`currentColor\` 20 %)
 `,
       },
@@ -145,7 +143,7 @@ Status groups stacked top to bottom, each a badge and its areas as wrapping, cen
     groups: {
       control: 'object',
       description:
-        'Status groups in visual order. `above` groups sit over the layer and their chips get lines; `below` groups sit under the divider. Rendered above-first, each part in input order. At most 11 groups and 8 lined chips; further chips render without a line. Required',
+        'Status groups in visual order. `above` groups sit over the layer and their cards get lines; `below` groups sit under the divider. Rendered above-first, each part in input order. At most 11 groups and 8 lined cards; further cards render without a line. Required',
       table: { defaultValue: { summary: '— (required)' } },
     },
     layerTitle: {
@@ -170,7 +168,7 @@ Status groups stacked top to bottom, each a badge and its areas as wrapping, cen
     },
     lines: {
       control: 'boolean',
-      description: 'Draws the lines from the chips into the layer. `false` renders no line spans: the layout browsers without anchor positioning show',
+      description: 'Draws the lines from the cards into the layer. `false` renders no line spans: the layout browsers without anchor positioning show',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -211,7 +209,7 @@ export const OnHeroBand: Story = {
     docs: {
       description: {
         story:
-          'A start page band in German: `lc-hero` primary, `md`, the map in `[hero-media]` with `--lc-hero-media-width: 34rem`, a decorative figure (an image with `alt=""`, 50 px, 60 px from 1024 px) in `[area-map-figure]`. Each line starts at the bottom centre of its chip and stops at the top edge of the layer, whatever the chips wrap to. Next: emphasis chips (the band\'s dark stop, white ink); Built: default chips (light palette); Planned and Later: quiet chips under the divider, without lines. A full-width page band (`borderRadius="none"`): at 360 px the map column is 320 px and the map 581 px high.',
+          'A start page band in German: `lc-hero` primary, `md`, the map in `[hero-media]` with `--lc-hero-media-width: 34rem`, a decorative figure (an image with `alt=""`, 50 px, 60 px from 1024 px) in `[area-map-figure]`. Each line starts at the bottom centre of its card and stops at the top edge of the layer, whatever the cards wrap to. Next: emphasis cards (the band\'s dark stop, white ink); Built: default cards (light palette); Planned and Later: quiet cards under the divider, without lines. A full-width page band (`borderRadius="none"`): at 360 px the map column is 320 px and the map 581 px high.',
       },
     },
   },
@@ -225,7 +223,7 @@ export const English: Story = {
     docs: {
       description: {
         story:
-          'The same band in English: other words, other wraps; the lines still start at each chip\'s centre. `ariaLabel` keeps its English default, the layer group takes its name from `layerTitle`.',
+          'The same band in English: other words, other wraps; the lines still start at each card\'s centre. `ariaLabel` keeps its English default, the layer group takes its name from `layerTitle`.',
       },
     },
   },
@@ -239,7 +237,7 @@ export const TwoInstances: Story = {
     docs: {
       description: {
         story:
-          'A German and an English map on one page. Both use the same anchor names; each host is the lines\' containing block and sets `anchor-scope: all`, so every line binds to the chips of its own map.',
+          'A German and an English map on one page. Both use the same anchor names; each host is the lines\' containing block and sets `anchor-scope: all`, so every line binds to the cards of its own map.',
       },
     },
   },
@@ -270,7 +268,7 @@ export const AllBands: Story = {
     docs: {
       description: {
         story:
-          'A compact map (two and one lined chips, one group below) on all nine bands, the same in both themes. The layer is `--lc-sunken` of the band, a light veil: white text reads 6.52:1 or more on it. Lines (white 50 %) and divider (white 20 %) are decorative.',
+          'A compact map (two and one lined cards, one group below) on all nine bands, the same in both themes. The layer is `--lc-sunken` of the band, a light veil: white text reads 6.52:1 or more on it. Lines (white 50 %) and divider (white 20 %) are decorative.',
       },
     },
   },
@@ -297,7 +295,7 @@ export const LightHero: Story = {
     docs: {
       description: {
         story:
-          'On a light hero (`variant="light"`) the text is dark: quiet chips, lines, divider and layer border follow it, and the layer is `--lc-sunken` of the light palette. The figure is the one for light surfaces (`figure.svg`).',
+          'On a light hero (`variant="light"`) the text is dark: cards, lines, divider and layer border follow it, and the layer is `--lc-sunken` of the light palette. The figure is the one for light surfaces (`figure.svg`).',
       },
     },
   },
@@ -340,7 +338,7 @@ export const LargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'The German band with the root text at 200 % (WCAG 1.4.4 / 1.4.10). The chips wrap (`lc-chip` `wrap`), long compounds hyphenate, no chip runs out of the column at 320 px, and the lines follow the taller chips. Open it in the canvas at 360 or 320 px.',
+          'The German band with the root text at 200 % (WCAG 1.4.4 / 1.4.10). The cards wrap, long compounds hyphenate, no card runs out of the column at 320 px, and the lines follow the taller cards. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -359,7 +357,7 @@ export const OnPage: Story = {
     docs: {
       description: {
         story:
-          'Without a hero, on the page: the chips keep their off-band colours (emphasis: the primary fill, white ink, 6.21:1; quiet: secondary text, 7.28:1 light, 8.76:1 dark), the layer is `--lc-sunken` with primary text (16.25:1 / 12.32:1), lines and divider take the text colour at 50 % and 20 %.',
+          'Without a hero, on the page: the cards keep their off-band colours (a surface card with its ink, the hairline as its edge), the layer is `--lc-sunken` with primary text (16.25:1 / 12.32:1), lines and divider take the text colour at 50 % and 20 %.',
       },
     },
   },

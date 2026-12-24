@@ -1,9 +1,9 @@
-// lc-area-map (3.40). One grid
+// lc-area-map (3.40, cards since 4.0). One grid
 // column; the list of groups is a subgrid over 12 row tracks, and the layer
 // takes the row after the `above` groups, so groups and layer stack in one
 // column although the layer is outside the list (DOM order: list, layer).
 // The lines are absolutely positioned against the host and anchored to their
-// chip's list item and to the layer: CSS only, in the prerendered HTML too.
+// card's list item and to the layer: CSS only, in the prerendered HTML too.
 
 // The host is the lines' containing block and scopes the fixed anchor names
 // (`--lc-area-map-a1` … `-a8`, `--lc-area-map-layer`), so two maps on a page
@@ -72,12 +72,35 @@
   list-style: none;
 }
 
-// The anchor is the list item; the chip inside fills it.
-.lc-area-map__area,
-.lc-area-map__chip {
+// The anchor is the list item; the card inside fills it.
+.lc-area-map__area {
   display: flex;
   min-width: 0;
   max-width: 100%;
+}
+
+// A node of the map (since 4.0): a small card with its icon tile and its name. The
+// card is opaque, so the lines from above run up to its edge and no further.
+.lc-area-map__card {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-space-2);
+  max-inline-size: 100%;
+  min-block-size: var(--lc-row-height);
+  padding: 0 var(--lc-space-3) 0 var(--lc-space-1-5);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-surface);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-medium);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.lc-area-map__name {
+  min-inline-size: 0;
 }
 
 @for $n from 1 through 8 {
@@ -129,8 +152,8 @@
   line-height: 1.45;
 }
 
-// From the bottom centre of its chip to the layer's top edge. Under the list
-// (z 0 < 1): the opaque chips and badges of the lined groups cover it.
+// From the bottom centre of its card to the layer's top edge. Under the list
+// (z 0 < 1): the opaque cards and badges of the lined groups cover it.
 .lc-area-map__link {
   position: absolute;
   z-index: 0;
