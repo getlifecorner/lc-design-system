@@ -68,6 +68,11 @@ The twelve months of one year at a glance (since 3.61), for example which months
       description: 'Locale of the short month names (`Intl.DateTimeFormat`). Empty uses the closest `lang` attribute, else English',
       table: { defaultValue: { summary: "''" } },
     },
+    today: {
+      control: false,
+      description: 'The day whose month has the ring (since 4.0). Unset is the day of the clock',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     ariaLabel: {
       control: 'text',
       description: 'Accessible name of the group. Empty names it by the year',

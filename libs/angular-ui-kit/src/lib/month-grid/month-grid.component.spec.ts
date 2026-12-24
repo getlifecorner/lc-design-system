@@ -264,6 +264,9 @@ describe('MonthGridComponent (3.61, request 085)', () => {
     it('state glyphs: a check (covered), an exclamation mark (missing), a dash (before); today has a 2 px ring', () => {
       expect(rule('.lc-month-grid__mark--covered')).toContain('border-inline-end: 2px solid var(--lc-signal-success);');
       expect(rule('.lc-month-grid__mark--missing')).toContain('background-color: var(--lc-signal-warning);');
+      // 4.0: the dot is part of the glyph's height, it stood on the label below.
+      expect(rule('.lc-month-grid__mark--missing')).toContain('margin-block-end: 4px;');
+      expect(rule('.lc-month-grid__mark--missing::after')).toContain('inset-block-start: calc(100% + 2px);');
       expect(rule('.lc-month-grid__mark--before')).toMatch(/block-size: 2px;\s*background-color: var\(--lc-field-line\);/);
       expect(rule('.lc-month-grid__tile--current')).toContain('box-shadow: inset 0 0 0 2px var(--lc-mark);');
     });

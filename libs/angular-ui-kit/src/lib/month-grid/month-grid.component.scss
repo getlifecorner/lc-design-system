@@ -142,7 +142,9 @@
 
   &--missing {
     inline-size: 2px;
-    block-size: 0.75rem;
+    block-size: 0.5rem;
+    // The dot below the stem counts as height, so a label below keeps clear of it.
+    margin-block-end: 4px;
     border-radius: 0;
     background-color: var(--lc-signal-warning);
 
@@ -150,7 +152,7 @@
       content: '';
       position: absolute;
       inset-inline-start: 0;
-      inset-block-start: 0.875rem;
+      inset-block-start: calc(100% + 2px);
       inline-size: 2px;
       block-size: 2px;
       background-color: inherit;
@@ -205,11 +207,7 @@
   }
 
   .lc-month-grid__mark--missing {
-    block-size: 0.5rem;
-  }
-
-  .lc-month-grid__mark--missing::after {
-    inset-block-start: 0.625rem;
+    block-size: 0.4375rem;
   }
 
   .lc-month-grid__mark--before {

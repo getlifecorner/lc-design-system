@@ -1493,7 +1493,7 @@
       }
     }
 
-    .lc-table__cell--phone-meta ~ .lc-table__cell--phone-meta::before {
+    tbody .lc-table__cell--phone-meta ~ .lc-table__cell--phone-meta::before {
       content: '·';
       content: '·' / '';
       margin-inline: 0.3125rem;

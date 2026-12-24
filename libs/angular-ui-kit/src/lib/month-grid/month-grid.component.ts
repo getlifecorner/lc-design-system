@@ -127,6 +127,13 @@ export class MonthGridComponent {
    */
   readonly legend = input<boolean>(true);
 
+  /**
+   * The day whose month has the ring (since 4.0, like `today` of `lc-calendar`).
+   * Unset is the day of the clock.
+   * @default undefined
+   */
+  readonly today = input<Date | undefined>(undefined);
+
   /** A month was clicked (pointer, Enter or Space): its number (1–12), the year and its state. */
   readonly monthClick = output<MonthGridClick>();
 
@@ -178,7 +185,7 @@ export class MonthGridComponent {
     const words = this.words();
     const months = this.months() ?? [];
     const year = this.year();
-    const now = new Date();
+    const now = this.today() ?? new Date();
     return names.map((name, i) => {
       const entry = months[i];
       const state: MonthGridState = entry && STATES.includes(entry.state) ? entry.state : 'neutral';
