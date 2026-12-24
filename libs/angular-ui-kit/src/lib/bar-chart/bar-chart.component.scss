@@ -1,4 +1,5 @@
 @use '../internal/chart/chart-marks' as marks;
+@use '../internal/chart/chart-anatomy' as anatomy;
 
 :host {
   display: block;
@@ -165,19 +166,12 @@
 }
 
 .lc-bar-chart__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  justify-content: flex-start;
+  @include anatomy.legend;
   margin-block-end: var(--lc-space-3);
 }
 
 .lc-bar-chart__legend-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  font-size: var(--lc-text-sm);
+  @include anatomy.legend-item;
 }
 
 .lc-bar-chart__legend-glyph {

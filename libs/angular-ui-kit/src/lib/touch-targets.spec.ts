@@ -87,7 +87,8 @@ describe('touch targets below 1024 px: behaviour', () => {
     it('a full-width stat-trend row wraps; other tiles keep their row', () => {
       const text = css('stat-trend/stat-trend.component.scss');
       expect(text).toMatch(/:host\(\.lc-stat-trend--full-width\) \.lc-stat-trend__row \{\s*flex-wrap: wrap;\s*row-gap: 0\.25rem;\s*\}/);
-      expect(text).toMatch(/\n\.lc-stat-trend__row \{\s*display: flex;\s*align-items: baseline;\s*gap: 0\.5rem;\s*\}/);
+      // 4.0: every row wraps, so a change never runs past its tile.
+      expect(text).toMatch(/\n\.lc-stat-trend__row \{\s*display: flex;\s*flex-wrap: wrap;\s*align-items: baseline;\s*gap: 0\.25rem 0\.5rem;\s*\}/);
     });
 
     it('the calendar JSDoc names the month chips’ 24 px exception (WCAG 2.5.8 by size)', () => {

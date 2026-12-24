@@ -1,3 +1,4 @@
+@use '../internal/chart/chart-anatomy' as anatomy;
 :host { display: block; }
 .lc-stacked-bar-chart {
   display: flex;
@@ -76,10 +77,7 @@
 }
 
 .lc-stacked-bar-chart__legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--lc-radius-full);
-  flex-shrink: 0;
+  @include anatomy.legend-dot;
 }
 
 .lc-stacked-bar-chart__legend-text {

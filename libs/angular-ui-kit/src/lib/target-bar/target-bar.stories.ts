@@ -72,6 +72,12 @@ export const Default: Story = {
   args: { value: 60, forecast: 104, target: 100 },
 };
 
+/** The target written above its mark, at the start, in the middle and at the end: the label turns inwards at both ends. */
+export const TargetLabel: Story = {
+  name: 'Target label',
+  args: { value: 60, target: 100, max: 120, showTargetLabel: true, targetLabel: 'Plan' },
+};
+
 /** The three sizes in boxes of 160, 320 and 720 px (at most the window). */
 export const Sizes: Story = {
   render: () => ({

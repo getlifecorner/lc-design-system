@@ -66,17 +66,16 @@
   100% { transform: translateX(350%); }
 }
 
-// Reduced motion: the fill spans the whole track in 45° stripes (6 px on, 6 px
-// off; the mask reads only alpha), so a bar that stands still reads as busy and not
-// as a value. The same selector as the base rule and after it, because the width is
-// `!important` there too.
+// Reduced motion (4.0): the same 40 % segment stands still in the middle of the
+// track and is softened, so it reads as "busy" and not as a value. The same selector
+// as the base rule and after it, because the width is `!important` there too.
 @media (prefers-reduced-motion: reduce) {
   .progress-bar--indeterminate .progress-bar__fill {
-    width: 100% !important;
+    width: 40% !important;
+    margin-inline-start: 30%;
     animation: none;
     transform: none;
-    -webkit-mask-image: repeating-linear-gradient(45deg, #000 0 0.375rem, transparent 0.375rem 0.75rem);
-    mask-image: repeating-linear-gradient(45deg, #000 0 0.375rem, transparent 0.375rem 0.75rem);
+    opacity: 0.5;
   }
 }
 

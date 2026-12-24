@@ -5,7 +5,7 @@ import { TargetBarComponent } from './target-bar.component';
 
 const css = '\n' + compile(join(__dirname, 'target-bar.component.scss')).css;
 
-type Inputs = Partial<Record<'value' | 'forecast' | 'target' | 'max' | 'tone' | 'forecastTone' | 'size' | 'inline' | 'formatValue' | 'valueLabel' | 'forecastLabel' | 'targetLabel' | 'emptyText' | 'ariaLabel', unknown>>;
+type Inputs = Partial<Record<'value' | 'forecast' | 'target' | 'max' | 'tone' | 'forecastTone' | 'size' | 'inline' | 'formatValue' | 'valueLabel' | 'forecastLabel' | 'targetLabel' | 'emptyText' | 'ariaLabel' | 'showTargetLabel', unknown>>;
 
 function render(inputs: Inputs) {
   const fixture = TestBed.createComponent(TargetBarComponent);
@@ -131,5 +131,27 @@ describe('TargetBarComponent (3.65)', () => {
     expect(css).toMatch(/\.lc-target-bar__tone--warning \{\s*color: Highlight;\s*fill: Highlight;/);
     expect(css).toMatch(/\.lc-target-bar__tick \{\s*fill: CanvasText;/);
     expect(css).not.toMatch(/transition|animation/);
+  });
+});
+
+describe('TargetBarComponent target label (4.0)', () => {
+  it('is off by default and writes name and value above the mark when on', () => {
+    expect(render({ value: 60, target: 100 }).host.querySelector('.lc-target-bar__target-label')).toBeNull();
+    const { host, one } = render({ value: 60, target: 100, showTargetLabel: true, targetLabel: 'Plan', formatValue: (v: number) => `${v} k` });
+    const text = one('target-text');
+    expect(text?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Plan 100 k');
+    expect(host.querySelector('.lc-target-bar__target-label')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.lc-target-bar--labelled')).not.toBeNull();
+  });
+
+  it('centres the label on the mark and turns it to the inner side at both ends', () => {
+    expect(render({ value: 50, target: 50, max: 100, showTargetLabel: true }).one('target-text')?.getAttribute('text-anchor')).toBe('middle');
+    expect(render({ value: 5, target: 5, max: 100, showTargetLabel: true }).one('target-text')?.getAttribute('text-anchor')).toBe('start');
+    expect(render({ value: 95, target: 95, max: 100, showTargetLabel: true }).one('target-text')?.getAttribute('text-anchor')).toBe('end');
+  });
+
+  it('keeps the label inside the drawing in its own row, and styles it with tokens only', () => {
+    expect(css).toMatch(/\.lc-target-bar__target-text \{\s*font-size: var\(--lc-font-size-2xs\);\s*fill: var\(--lc-ink-2\);/);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });

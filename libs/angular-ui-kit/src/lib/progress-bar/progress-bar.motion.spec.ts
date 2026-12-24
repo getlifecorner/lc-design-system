@@ -25,14 +25,14 @@ describe('lc-progress-bar under reduced motion and forced colours', () => {
   const reduced = media('(prefers-reduced-motion: reduce)');
   const forced = media('(forced-colors: active)');
 
-  it('AC-9: the linear indeterminate fill stops and spans the track in 6 px stripes', () => {
+  it('AC-9 (4.0): the linear indeterminate fill stops as a calm, softened 40 % segment in the middle', () => {
     const fill = rule(reduced, '.progress-bar--indeterminate .progress-bar__fill');
-    expect(fill).toMatch(/width: 100% !important;/);
+    expect(fill).toMatch(/width: 40% !important;/);
+    expect(fill).toMatch(/margin-inline-start: 30%;/);
     expect(fill).toMatch(/animation: none;/);
     expect(fill).toMatch(/transform: none;/);
-    const stripes = 'repeating-linear-gradient(45deg, #000 0 0.375rem, transparent 0.375rem 0.75rem)';
-    expect(fill).toContain(`-webkit-mask-image: ${stripes};`);
-    expect(fill).toContain(`\n    mask-image: ${stripes};`);
+    expect(fill).toMatch(/opacity: 0\.5;/);
+    expect(fill).not.toMatch(/mask-image/);
   });
 
   it('AC-9: the rule follows the animated one with the same selector (both widths are !important)', () => {

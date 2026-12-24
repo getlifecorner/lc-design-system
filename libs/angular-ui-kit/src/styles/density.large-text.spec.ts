@@ -229,7 +229,8 @@ describe('rules for enlarged text only', () => {
 
   it('the stat trend wraps the change under the value and keeps value, change and label in the tile', () => {
     const file = 'stat-trend/stat-trend.component.scss';
-    expect(valuesOf(file, '.lc-stat-trend__row')).toEqual({ display: 'flex', 'align-items': 'baseline', gap: '0.5rem' });
+    // 4.0: the row wraps at any width, so the change moves under a value that is too wide.
+    expect(valuesOf(file, '.lc-stat-trend__row')).toEqual({ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'baseline', gap: '0.25rem 0.5rem' });
     expect(valuesOf(file, '.lc-stat-trend', ENLARGED)).toEqual({ 'max-inline-size': '100%' });
     expect(valuesOf(file, '.lc-stat-trend__row', ENLARGED)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0.25rem' });
     for (const part of ['value', 'change']) {

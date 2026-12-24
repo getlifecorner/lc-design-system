@@ -32,6 +32,28 @@
   }
 }
 
+.lc-target-bar--labelled {
+  block-size: auto;
+  row-gap: 0.125rem;
+}
+
+// The label of the target (4.0): small, the name in ink-2 and the value in ink, semibold.
+.lc-target-bar__target-label {
+  display: block;
+  overflow: visible;
+}
+
+.lc-target-bar__target-text {
+  font-size: var(--lc-font-size-2xs);
+  fill: var(--lc-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-target-bar__target-value {
+  font-weight: 600;
+  fill: var(--lc-ink);
+}
+
 .lc-target-bar__track {
   display: block;
   block-size: 8px;

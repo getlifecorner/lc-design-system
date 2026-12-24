@@ -1,6 +1,11 @@
 <!-- One image. Every position is a percentage: final in the server HTML. No inline style (CSP). -->
-<div [class]="'lc-target-bar lc-target-bar--' + size()" role="img" [attr.aria-label]="name()">
+<div [class]="'lc-target-bar lc-target-bar--' + size() + (showTargetLabel() && drawing().target ? ' lc-target-bar--labelled' : '')" role="img" [attr.aria-label]="name()">
   @let d = drawing();
+  @if (showTargetLabel() && d.target; as target) {
+    <svg class="lc-target-bar__target-label" width="100%" height="1.125rem" aria-hidden="true" focusable="false">
+      <text [attr.x]="target.x" y="100%" [attr.text-anchor]="target.anchor" class="lc-target-bar__target-text"><tspan class="lc-target-bar__target-name">{{ targetLabel() }}</tspan>&ngsp;<tspan class="lc-target-bar__target-value">{{ targetText() }}</tspan></text>
+    </svg>
+  }
   <span class="lc-target-bar__track" aria-hidden="true">
     <svg class="lc-target-bar__parts" width="100%" height="100%" focusable="false">
       <rect [attr.class]="'lc-target-bar__value lc-target-bar__tone--' + tone()" [attr.width]="d.value" height="100%" />

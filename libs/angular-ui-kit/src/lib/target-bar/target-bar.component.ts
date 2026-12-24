@@ -136,12 +136,27 @@ export class TargetBarComponent {
    */
   ariaLabel = input<string>('');
 
+  /**
+   * Writes the target above its mark: its name (`targetLabel`) and its value, centred
+   * on the mark and turned to the inner side at both ends, so it is never cut (4.0).
+   * The accessible name already says it, so the text is hidden from assistive
+   * technology.
+   * @default false
+   */
+  showTargetLabel = input(false);
+
   protected readonly name = computed(() => {
     if (this.ariaLabel()) return this.ariaLabel();
     const part = (label: string, value: number | undefined) =>
       given(value) === undefined ? '' : `${label} ${this.formatValue()(value as number)}`.trim();
     const parts = [part(this.valueLabel(), this.value()), part(this.forecastLabel(), this.forecast()), part(this.targetLabel(), this.target())];
     return joinParts(parts) || this.emptyText();
+  });
+
+  /** The text of the target: its value, formatted; empty without a target. */
+  protected readonly targetText = computed(() => {
+    const target = given(this.target());
+    return target === undefined ? '' : this.formatValue()(target);
   });
 
   /** Every position of the drawing, in percent of the scale. */
@@ -162,7 +177,7 @@ export class TargetBarComponent {
       /** The part that leaves the scale gets the chevron. */
       beyond: furthest > max,
       beyondTone: forecast > value ? (this.forecastTone() ?? this.tone()) : this.tone(),
-      target: target === null || target > max ? null : { x: at(target), edge: target === 0 ? 'start' : target === max ? 'end' : '' },
+      target: target === null || target > max ? null : { x: at(target), edge: target === 0 ? 'start' : target === max ? 'end' : '', anchor: target <= max * 0.12 ? 'start' : target >= max * 0.88 ? 'end' : 'middle' },
       targetBeyond: target !== null && target > max,
       over: target !== null && furthest > target && target < max ? span(target, furthest) : null,
     };
