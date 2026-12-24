@@ -34,8 +34,9 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
   // 3.61 (085 AC-1) appended the Tabler key arrow-up (outline only): 158 → 159; the 158 keep their order.
   // 3.64 (089 review r1 G-1) appended 8 Tabler keys with 3 filled glyphs: 159 → 170; the 159 keep their order.
   // 3.64 (089 review r2 G-4) appended 5 more with 3 filled glyphs: 170 → 178; the 170 keep their order.
-  it('BUNDLED_ICONS holds the 178 glyphs of the maps (3.5.1 + 3.16 + 3.22 + 3.40 + 3.42 + 3.61 + 3.64), in order, with identical markup', () => {
-    expect(GLYPHS_351).toHaveLength(178);
+  // 4.0 appended 13 Tabler keys with 3 filled glyphs: 178 → 194; the 178 keep their order.
+  it('BUNDLED_ICONS holds the 194 glyphs of the maps (3.5.1 + 3.16 + 3.22 + 3.40 + 3.42 + 3.61 + 3.64 + 4.0), in order, with identical markup', () => {
+    expect(GLYPHS_351).toHaveLength(194);
     const plus = GLYPHS_351.findIndex(({ name }) => name === 'plus');
     expect(GLYPHS_351.slice(plus, plus + 4).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
       'outline:plus',
@@ -59,7 +60,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
       'outline:arrow-up',
     ]);
     // 3.64: the glyphs pipeline, file-upload, tree-view, document-viewer, gallery and notification-center draw.
-    expect(GLYPHS_351.slice(159).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
+    expect(GLYPHS_351.slice(159, 178).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
       'outline:point',
       'solid:point',
       'outline:cloud-upload',
@@ -79,6 +80,25 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
       'outline:arrows-minimize',
       'outline:bell',
       'solid:bell',
+    ]);
+    // 4.0: tasks and stacks in a navigation, and the glyphs of the rich-text toolbar.
+    expect(GLYPHS_351.slice(178).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
+      'outline:checklist',
+      'outline:stack-2',
+      'solid:stack-2',
+      'outline:bold',
+      'outline:italic',
+      'outline:underline',
+      'outline:strikethrough',
+      'outline:h-1',
+      'outline:h-2',
+      'outline:h-3',
+      'outline:list',
+      'solid:list',
+      'outline:list-numbers',
+      'outline:quote',
+      'solid:quote',
+      'outline:braces',
     ]);
     expect(GLYPHS_351.slice(139, 152).map(({ name, variant }) => `${variant}:${name}`)).toEqual([
       'outline:search',
@@ -104,7 +124,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
     const exported = ICONS as unknown as Record<string, unknown>;
     for (const icon of BUNDLED_ICONS) expect(exported[iconConstantName(icon.name, icon.variant)]).toBe(icon);
     const names = Object.keys(exported).filter((n) => n.startsWith('ICON_'));
-    expect(names).toHaveLength(178); // 3.64: + 19 (13 Tabler keys, 6 filled; was 159); 3.61: + ICON_ARROW_UP (was 158); 3.42: + ICON_MINUS, ICON_MINUS_SOLID (was 156)
+    expect(names).toHaveLength(194); // 4.0: + 16 (13 Tabler keys, 3 filled; was 178); 3.64: + 19 (13 Tabler keys, 6 filled; was 159); 3.61: + ICON_ARROW_UP (was 158); 3.42: + ICON_MINUS, ICON_MINUS_SOLID (was 156)
     expect(exported['ICON_MINUS']).toMatchObject({ name: 'minus', variant: 'outline' });
     expect(exported['ICON_MINUS_SOLID']).toMatchObject({ name: 'minus', variant: 'solid' });
     expect(Object.keys(exported).filter((n) => !n.startsWith('ICON_'))).toEqual(['BUNDLED_ICONS']);
@@ -116,7 +136,7 @@ describe('@lifecorner/angular-ui-kit/icons (AS-17)', () => {
   it('ships plain object literals only, so a bundler keeps just the imported constants', () => {
     const source = readFileSync(join(__dirname, 'icons.data.ts'), 'utf-8');
     const constants = source.split('\n').filter((line) => line.startsWith('export const ICON_'));
-    expect(constants).toHaveLength(178); // 3.64: + 19 (was 159); 3.61: + ICON_ARROW_UP (was 158); 3.42: + the two minus constants (was 156)
+    expect(constants).toHaveLength(194); // 4.0: + 16 (was 178); 3.64: + 19 (was 159); 3.61: + ICON_ARROW_UP (was 158); 3.42: + the two minus constants (was 156)
     for (const line of constants) {
       expect(line).toMatch(/^export const ICON_[A-Z0-9_]+: LcIconDefinition = \{ name: '[a-z0-9-]+', variant: '(outline|solid)', svg: '<svg [^']*<\/svg>' \};$/);
     }

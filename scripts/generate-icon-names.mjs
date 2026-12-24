@@ -98,6 +98,9 @@ const INLINE_TABLER_NAMES = [
   // the glyphs document-viewer, gallery and notification-center draw in the states one doesn't
   // see first: image and code documents, download, leaving full screen, the empty list (3.64)
   'photo', 'code', 'download', 'arrows-minimize', 'bell',
+  // 4.0: tasks and stacks in a navigation, and the glyphs the rich-text toolbar draws.
+  'checklist', 'stack-2',
+  'bold', 'italic', 'underline', 'strikethrough', 'h-1', 'h-2', 'h-3', 'list', 'list-numbers', 'quote', 'braces',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */

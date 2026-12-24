@@ -70,8 +70,11 @@ const NOT_ICONS: Record<string, string> = {
   'log-viewer/log-viewer.component.html: error': 'log level',
   'log-viewer/log-viewer.component.ts: error': 'log level',
   'password-input/password-input.component.html: password': 'input type',
+  'menu/menu.component.ts: list': 'template reference',
   'pipeline/pipeline.component.ts: error': 'step status (its glyph is x)',
   'rich-text-editor/rich-text-editor.component.ts: code': 'toolbar action',
+  'search-input/search-input.component.ts: list': 'aria-autocomplete value',
+  'timeline/timeline.component.ts: list': 'template reference',
 };
 
 const variantKey = (variant: string, name: string) => `${variant}:${name}`;
@@ -86,7 +89,9 @@ function sourcesOf(folder: string): Array<{ file: string; code: string }> {
       code: readFileSync(join(dir, file), 'utf-8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^\s*\/\/.*$/gm, '')
-        .replace(/<!--[\s\S]*?-->/g, ''),
+        .replace(/<!--[\s\S]*?-->/g, '')
+        // 4.0: `list` is a glyph since the rich-text toolbar draws it; a role or an autocomplete kind is not.
+        .replace(/\b(?:role|aria-autocomplete|ariaAutocomplete)="[^"]*"/g, ''),
     }));
 }
 
@@ -128,7 +133,7 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
             if (!glyph || registered.has(variantKey('outline', glyph)) || NOT_ICONS[`${folder}/${file}: ${literal}`]) continue;
             missing.push(`${folder}/${file}: '${literal}' needs ${glyph}`);
           }
-          for (const [tag] of code.matchAll(/<lc-icon\b[^>]*>/g)) {
+          for (const [tag] of code.matchAll(/<lc-icon(?![\w-])[^>]*>/g)) {
             const name = tag.match(/\sname="([^"]+)"/)?.[1];
             if (!name || !/\svariant="solid"/.test(tag)) continue;
             const glyph = resolveInlineGlyph(name, 'solid');
@@ -171,7 +176,7 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
       for (const folder of kitFolders) {
         for (const { file, code } of sourcesOf(folder)) {
           const where = `${folder}/${file}`;
-          for (const [tag] of code.matchAll(/<lc-icon\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+          for (const [tag] of code.matchAll(/<lc-icon(?![\w-])(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
             const variant = /\svariant="solid"/.test(tag) ? 'solid' : 'outline';
             const plain = tag.match(/\sname="([^"]+)"/)?.[1];
             if (plain) check(where, plain, variant);
@@ -196,7 +201,7 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
       const unmarked: string[] = [];
       for (const folder of kitFolders) {
         for (const { file, code } of sourcesOf(folder)) {
-          for (const [tag] of code.matchAll(/<lc-icon\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+          for (const [tag] of code.matchAll(/<lc-icon(?![\w-])(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
             tags.push(tag);
             if (!/\s\[?(?:decorative|ariaLabel)\]?(?=[\s=/>])/.test(tag)) unmarked.push(`${folder}/${file}: ${tag.replace(/\s+/g, ' ')}`);
           }

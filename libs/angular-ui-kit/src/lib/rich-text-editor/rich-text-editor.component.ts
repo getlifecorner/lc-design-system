@@ -18,7 +18,23 @@ import { CommonModule } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { DomSanitizer } from '@angular/platform-browser';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CODE, ICON_LINK, ICON_MINUS, ICON_PHOTO } from '@lifecorner/angular-ui-kit/icons';
+import {
+  ICON_BOLD,
+  ICON_BRACES,
+  ICON_CODE,
+  ICON_H_1,
+  ICON_H_2,
+  ICON_H_3,
+  ICON_ITALIC,
+  ICON_LINK,
+  ICON_LIST,
+  ICON_LIST_NUMBERS,
+  ICON_MINUS,
+  ICON_PHOTO,
+  ICON_QUOTE,
+  ICON_STRIKETHROUGH,
+  ICON_UNDERLINE,
+} from '@lifecorner/angular-ui-kit/icons';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { isSafeImageUrl, isSafeLinkUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -143,7 +159,25 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
   selector: 'lc-rich-text-editor',
   standalone: true,
   imports: [CommonModule, FieldErrorComponent, IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_CODE, ICON_LINK, ICON_MINUS, ICON_PHOTO])],
+  viewProviders: [
+    ɵprovideKitIcons([
+      ICON_BOLD,
+      ICON_BRACES,
+      ICON_CODE,
+      ICON_H_1,
+      ICON_H_2,
+      ICON_H_3,
+      ICON_ITALIC,
+      ICON_LINK,
+      ICON_LIST,
+      ICON_LIST_NUMBERS,
+      ICON_MINUS,
+      ICON_PHOTO,
+      ICON_QUOTE,
+      ICON_STRIKETHROUGH,
+      ICON_UNDERLINE,
+    ]),
+  ],
   templateUrl: './rich-text-editor.component.html',
   styleUrl: './rich-text-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

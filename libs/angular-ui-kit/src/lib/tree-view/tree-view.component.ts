@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
+  ICON_BRACES,
   ICON_CHECK,
   ICON_CHEVRON_RIGHT,
   ICON_FILE,
@@ -166,6 +167,7 @@ function isExpandable(node: TreeNode): boolean {
   // Its own glyphs and the inline ones of the built-in file-type map (file-icons.ts).
   viewProviders: [
     ɵprovideKitIcons([
+      ICON_BRACES,
       ICON_CHEVRON_RIGHT,
       ICON_CHECK,
       ICON_FILE,
