@@ -137,6 +137,34 @@ export const Stacked: Story = {
   }),
 };
 
+/** Since 4.0: one or a few pairs as figure tiles: a card per pair, the value large, the explanation small. */
+export const FigureTiles: Story = {
+  name: 'Figure Tiles',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: for one or a few pairs, each pair is a figure tile: a card with the label in ink-2 above, the value large and bold with tabular figures, and the explanation small below. A missing value reads as a dash. Plain content in `lc-card` does it; `lc-description-list` stays the list for many pairs.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: var(--lc-gap); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); max-width: 46rem;">
+        <lc-card padding="sm" variant="outlined">
+          <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2); font-weight: var(--lc-font-weight-semibold);">Open tasks</div>
+          <div style="font-size: var(--lc-title); font-weight: var(--lc-font-weight-bold, 700); color: var(--lc-ink); font-variant-numeric: tabular-nums;">12</div>
+          <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">3 due this week</div>
+        </lc-card>
+        <lc-card padding="sm" variant="outlined">
+          <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2); font-weight: var(--lc-font-weight-semibold);">Next review</div>
+          <div style="font-size: var(--lc-title); font-weight: 700; color: var(--lc-ink); font-variant-numeric: tabular-nums;">&mdash;</div>
+          <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Not planned yet</div>
+        </lc-card>
+      </div>`,
+  }),
+};
+
 const qualifiedItems = [
   { term: 'Score', value: '78 / 100', valueSuffix: 'good', emphasis: 'strong' as const },
   { term: 'State', value: 'Checked out', valueSuffix: 'last change 7d ago' },

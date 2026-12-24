@@ -109,9 +109,11 @@ $_share: 1000000;
   }
 
   // The kit's link ink: the mark ink.
+  // 4.0: the focus ring follows the link's corners (a 4 px radius).
   &__link {
     color: var(--lc-mark);
     text-decoration: none;
+    border-radius: var(--lc-radius-mark);
 
     &:hover {
       color: var(--lc-mark-hover);
