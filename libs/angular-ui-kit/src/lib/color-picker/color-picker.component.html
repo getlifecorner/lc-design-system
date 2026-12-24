@@ -2,7 +2,8 @@
   @if (label()) {
     <label class="color-picker__label" [for]="inputId">{{ label() }}</label>
   }
-  <div class="color-picker__preview-row">
+  <!-- One field: the colour as a swatch at its start, the hex value after it (4.0). -->
+  <div class="color-picker__field">
     <input
       #nativeInput
       type="color"
@@ -15,11 +16,6 @@
       [attr.aria-label]="label() ? null : ariaLabel()"
       [attr.aria-describedby]="formError().message ? errorId : null"
     />
-    <span
-      class="color-picker__swatch-preview"
-      [style.background-color]="current()"
-      aria-hidden="true"
-    ></span>
     @if (showInput()) {
       <input
         type="text"
@@ -35,31 +31,39 @@
       />
     }
   </div>
+  <!-- The palette: a card with a grid of named swatches; the chosen one carries a check. -->
   @if (swatches().length > 0) {
-    <div
-      class="color-picker__swatches"
-      role="radiogroup"
-      [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
-      [attr.aria-invalid]="formError().shown ? true : null"
-    >
-      @for (swatch of swatches(); track swatch; let i = $index) {
-        <button
-          #swatchBtn
-          type="button"
-          class="color-picker__swatch"
-          role="radio"
-          [class.color-picker__swatch--selected]="swatch === current()"
-          [class.color-picker__swatch--light]="swatch === '#ffffff'"
-          [style.background-color]="swatch"
-          [disabled]="disabled()"
-          [tabindex]="i === focusableSwatchIndex() ? 0 : -1"
-          [attr.aria-label]="swatch"
-          [attr.aria-checked]="swatch === current()"
-          (click)="selectSwatch(swatch)"
-          (keydown)="onSwatchKeydown($event, i)"
-          (blur)="onBlur($event)"
-        ></button>
-      }
+    <div class="color-picker__panel">
+      <div
+        class="color-picker__swatches"
+        role="radiogroup"
+        [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
+        [attr.aria-invalid]="formError().shown ? true : null"
+      >
+        @for (swatch of swatches(); track swatch; let i = $index) {
+          <button
+            #swatchBtn
+            type="button"
+            class="color-picker__swatch"
+            role="radio"
+            [class.color-picker__swatch--selected]="swatch === current()"
+            [class.color-picker__swatch--light]="swatch === '#ffffff'"
+            [style.background-color]="swatch"
+            [disabled]="disabled()"
+            [title]="swatchName(i)"
+            [tabindex]="i === focusableSwatchIndex() ? 0 : -1"
+            [attr.aria-label]="swatchName(i)"
+            [attr.aria-checked]="swatch === current()"
+            (click)="selectSwatch(swatch)"
+            (keydown)="onSwatchKeydown($event, i)"
+            (blur)="onBlur($event)"
+          >
+            @if (swatch === current()) {
+              <span class="color-picker__check"><lc-icon name="check" size="xs" [decorative]="true" /></span>
+            }
+          </button>
+        }
+      </div>
     </div>
   }
   @if (formError().message; as message) {

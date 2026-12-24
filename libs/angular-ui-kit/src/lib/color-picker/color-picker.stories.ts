@@ -19,7 +19,7 @@ const meta: Meta<ColorPickerComponent> = {
 Color picker component for selecting colors from swatches or custom input.
 
 **Key Features:**
-- Predefined color swatch palette (a radiogroup — Arrow keys / Home / End move the selection)
+- Predefined colour palette (a radiogroup: Arrow keys / Home / End move the selection); each swatch has a name (since 4.0)
 - Native browser color picker integration, labelled by \`label\`
 - Hex color text input with validation
 - Disabled state support
@@ -36,9 +36,9 @@ Color picker component for selecting colors from swatches or custom input.
   imports: [ColorPickerComponent, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div style="display: grid; gap: 12px; max-width: 360px">
+    <div style="display: grid; gap: 12px; max-width: 320px">
       <lc-color-picker label="Brand colour" [formField]="f.colour" />
-      <p style="margin: 0">Saved colour: {{ model().colour || 'none' }}</p>
+      <p style="margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text-sm)">Saved colour: {{ model().colour || 'none' }}</p>
     </div>`,
 })
 class ColorPickerFormStoryComponent {
@@ -60,32 +60,33 @@ export default meta;
 type Story = StoryObj<ColorPickerComponent>;
 
 export const Default: Story = {
-  args: { label: 'Farbe wählen', showInput: true },
+  args: { label: 'Accent colour', showInput: true },
 };
 
 export const CustomSwatches: Story = {
   args: {
-    label: 'Markenfarben',
+    label: 'Shelf colour',
     swatches: ['#1e40af', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd', '#dbeafe'],
+    swatchNames: ['Navy', 'Royal', 'Blue', 'Light blue', 'Sky', 'Pale blue'],
     showInput: true,
   },
 };
 
 export const NoInput: Story = {
-  args: { label: 'Farbe', showInput: false },
+  args: { label: 'Colour', showInput: false },
 };
 
 export const Disabled: Story = {
-  args: { label: 'Gesperrt', disabled: true },
+  args: { label: 'Locked colour', disabled: true },
 };
 
 export const NoSwatches: Story = {
-  args: { label: 'Freie Auswahl', swatches: [], showInput: true },
+  args: { label: 'Free choice', swatches: [], showInput: true },
 };
 
 export const KeyboardFocus: Story = {
   name: 'Keyboard Focus',
-  args: { label: 'Farbe wählen', showInput: true },
+  args: { label: 'Accent colour', showInput: true },
   parameters: {
     docs: {
       description: {

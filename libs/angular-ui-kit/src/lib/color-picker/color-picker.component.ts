@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
 
 const DEFAULT_COLOR = '#3b82f6';
 
@@ -22,10 +24,17 @@ const DEFAULT_SWATCHES = [
   '#ffffff',
 ];
 
+/** English names of the default swatches, in the same order (4.0): the accessible names and tooltips. */
+const DEFAULT_SWATCH_NAMES = [
+  'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Indigo', 'Violet',
+  'Pink', 'Rose', 'Sky', 'Emerald', 'Purple', 'Slate', 'Black', 'White',
+];
+
 @Component({
   selector: 'lc-color-picker',
   standalone: true,
-  imports: [FieldErrorComponent],
+  imports: [FieldErrorComponent, IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_CHECK])],
   templateUrl: './color-picker.component.html',
   styleUrls: ['./color-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +64,13 @@ export class ColorPickerComponent implements FormValueControl<string> {
 
   /** Predefined color swatches */
   swatches = input<string[]>(DEFAULT_SWATCHES);
+  /**
+   * The names of the swatches, in the same order (since 4.0): the accessible name
+   * and the tooltip of each one. The default palette has English names; any other
+   * swatch without a name is named by its `#rrggbb` value.
+   * @default 'Red', 'Orange', … 'White' for the default palette
+   */
+  swatchNames = input<string[]>();
 
   /** Whether to show the hex input field */
   showInput = input<boolean>(true);
@@ -138,6 +154,12 @@ export class ColorPickerComponent implements FormValueControl<string> {
     if (this.formError().shown) classes.push('color-picker--error');
     return classes.join(' ');
   });
+
+  /** The name of a swatch: its entry in `swatchNames`, or its value. */
+  protected swatchName(index: number): string {
+    const names = this.swatchNames() ?? (this.swatches() === DEFAULT_SWATCHES ? DEFAULT_SWATCH_NAMES : undefined);
+    return names?.[index] || this.swatches()[index];
+  }
 
   protected selectSwatch(color: string): void {
     if (this.disabled()) return;
