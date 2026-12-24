@@ -1,3 +1,4 @@
+@use '../../styles/parts';
 @use '../../styles/tones';
 
 // A standalone toast is a block card of at most 400 px.
@@ -84,33 +85,9 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   }
 }
 
+// A 44 px target in the 20 px slot of its glyph.
 .lc-toast__close {
-  flex-shrink: 0;
-  width: var(--lc-touch);
-  height: var(--lc-touch);
-  background: transparent;
-  // The × and its currentColor focus ring. Without a
-  // colour the button took the UA's black buttontext: 1.47 / 1.22:1 in dark.
-  color: var(--lc-ink-2);
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  // The 20 px icon keeps its slot in the row.
-  margin: calc((20px - var(--lc-touch)) / 2);
-  border-radius: var(--lc-radius-badge);
-  transition: background-color 0.15s ease-in-out;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &:hover {
-    background-color: var(--lc-hover);
-  }
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -2px;
-  }
+  @include parts.close(20px);
 }
 
 // The tone of the icon's box

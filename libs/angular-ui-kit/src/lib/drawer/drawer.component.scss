@@ -2,6 +2,8 @@
    Drawer Component Styles
    ───────────────────────────────────────────────── */
 
+@use '../../styles/parts';
+
 .lc-drawer {
   position: fixed;
   inset: 0;
@@ -80,34 +82,9 @@
     hyphenate-limit-chars: 12 4 3;
   }
 
-  // The close button is a 44 × 44 tap target (as in
-  // lc-modal and lc-toast). The negative margin keeps its old 32 px slot, so
-  // the header height and the icon position stay as they were.
+  // A 44 px target in a 32 px slot of the header.
   &__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: var(--lc-touch);
-    height: var(--lc-touch);
-    margin: calc((2rem - var(--lc-touch)) / 2);
-    padding: 0;
-    background: none;
-    border: none;
-    border-radius: var(--lc-radius-control);
-    color: var(--lc-ink-3);
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-
-    &:hover {
-      background: var(--lc-hover);
-      color: var(--lc-ink);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--lc-focus);
-      outline-offset: 2px;
-    }
+    @include parts.close;
 
     &--floating {
       position: absolute;

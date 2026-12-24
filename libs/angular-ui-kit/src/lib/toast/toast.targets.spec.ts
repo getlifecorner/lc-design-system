@@ -22,9 +22,10 @@ describe('ToastComponent tap targets', () => {
 
   it('AC-6: the close button is a 44 × 44 box whose margin keeps the 20 px icon slot', () => {
     const close = rule('.lc-toast__close');
-    expect(close).toMatch(/\swidth: var\(--lc-touch\);/);
-    expect(close).toMatch(/\sheight: var\(--lc-touch\);/);
-    expect(close).toMatch(/padding: 0;/);
+    // Stated reason (4.0): the × is the shared part `close`, whose 32 px ground is the box without its padding.
+    expect(close).toMatch(/\sinline-size: var\(--lc-touch\);/);
+    expect(close).toMatch(/\sblock-size: var\(--lc-touch\);/);
+    expect(close).toMatch(/background-clip: content-box;/);
     expect(close).toMatch(/margin: calc\(\(20px - var\(--lc-touch\)\) \/ 2\);/);
   });
 
@@ -40,12 +41,14 @@ describe('ToastComponent tap targets', () => {
     expect(action).toMatch(/padding: var\(--lc-space-1\) var\(--lc-space-2\);/);
   });
 
-  it('AC-9: both rings sit inside their boxes (offset -2px), in the text colour', () => {
-    for (const control of ['.lc-toast__action', '.lc-toast__close']) {
-      const ring = rule(`${control}:focus-visible`);
-      expect(ring).toMatch(/outline: 2px solid currentColor;/);
-      expect(ring).toMatch(/outline-offset: -2px;/);
-    }
+  it('AC-9: both rings sit inside their boxes', () => {
+    const action = rule('.lc-toast__action:focus-visible');
+    expect(action).toMatch(/outline: 2px solid currentColor;/);
+    expect(action).toMatch(/outline-offset: -2px;/);
+    // Stated reason (4.0): the ring of the × is the kit's focus colour, on its 32 px ground.
+    const close = rule('.lc-toast__close:focus-visible');
+    expect(close).toMatch(/outline: 2px solid var\(--lc-focus\);/);
+    expect(close).toMatch(/outline-offset: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
   });
 
   it('AC-6: a long word breaks inside the message', () => {

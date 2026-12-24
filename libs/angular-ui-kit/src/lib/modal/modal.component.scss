@@ -1,4 +1,4 @@
-@use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 :host {
   display: contents;
@@ -45,8 +45,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--lc-gap-sm);
-  padding: var(--lc-card-padding-sm) var(--lc-card-padding);
+  gap: var(--lc-space-3);
+  // As high as the header of a drawer.
+  padding: 1rem var(--lc-card-padding);
   border-bottom: 1px solid var(--lc-divider);
   flex-shrink: 0;
 
@@ -83,32 +84,12 @@
   }
 }
 
-// 44 px touch target: the 24 px icon in a 44 × 44 px button. Since 4.0 it sits
-// inside the header's padding (no negative margin), so its focus ring has room.
+// A 44 px target in a 32 px slot of the header, as in a drawer. At the end, also
+// without a heading beside it.
 .lc-modal__close {
-  flex-shrink: 0;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: var(--lc-space-2);
-  margin: 0;
-  border-radius: var(--lc-radius-badge);
-  transition: background-color 0.15s ease-in-out;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--lc-ink-2);
+  @include parts.close;
 
-  &:hover {
-    background-color: var(--lc-surface);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
-  }
+  margin-inline-start: auto;
 }
 
 // Modal sizes
@@ -279,14 +260,7 @@
   }
 }
 
-// below 481 px the header's padding stops at its px
-// value, so the bleed of the × stops too; at 200 % text it ended 4 px past
-// the screen in the compact density.
 @media (max-width: 480.98px) {
-  .lc-modal__close {
-    --lc-space-2: #{mix.capped(0.5rem)};
-  }
-
   // Footer actions stack, the first (primary) one at the bottom, each full width.
   .lc-modal__footer {
     flex-direction: column-reverse;

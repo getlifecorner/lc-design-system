@@ -138,11 +138,36 @@ describe('dense toolbars', () => {
     expect(valuesOf(file, '.doc-viewer__toolbar-right')).toMatchObject({ 'flex-wrap': 'nowrap', 'justify-content': 'flex-end', 'flex-shrink': '0' });
   });
 
+  // 4.0: the filters are the kit's switch and wrap instead of scrolling, so nothing cuts
+  // off their areas: 32 px beside a mouse, 44 px to touch, with the 3 px of the switch.
+  it('the filters of the notification center are a switch as high as an sm control', () => {
+    const file = 'notification-center/notification-center.component.scss';
+    expect(valuesOf(file, '.lc-nc__filter')['min-height']).toBe('calc(var(--lc-control-height-sm) - 6px)');
+    expect(valuesOf(file, '.lc-nc__filter::before')['inset-block']).toBe('-3px');
+    expect(valuesOf(file, '.lc-nc__filters')).toMatchObject({ padding: '3px', 'flex-wrap': 'wrap' });
+    expect(valuesOf(file, '.lc-nc__item-dismiss')).toMatchObject({ 'inline-size': TOUCH, 'block-size': TOUCH });
+  });
+
+  // 4.0: one × for a dialog, a drawer, a toast, a next step and a notification: the part `close`.
+  it.each([
+    ['modal/modal.component.scss', '.lc-modal__close'],
+    ['drawer/drawer.component.scss', '.lc-drawer__close'],
+    ['toast/toast.component.scss', '.lc-toast__close'],
+    ['next-step-card/next-step-card.component.scss', '.lc-next-step-card__dismiss'],
+    ['notification-center/notification-center.component.scss', '.lc-nc__item-dismiss'],
+  ])('the × of %s is a 44 px target with a 32 px ground', (file, selector) => {
+    expect(valuesOf(file, selector)).toMatchObject({
+      'inline-size': TOUCH,
+      'block-size': TOUCH,
+      padding: `calc((${TOUCH} - 2rem) / 2)`,
+      'background-clip': 'content-box',
+      color: 'var(--lc-ink-3)',
+    });
+    expect(valuesOf(file, `${selector}:focus-visible`)['outline-offset']).toBe(`calc((2rem - ${TOUCH}) / 2)`);
+  });
+
   // A row that scrolls cuts off what stands out of it, so it is as high as the areas.
-  it('the filters of the notification center and the levels of the log stand in rows that hold their areas', () => {
-    const pill = (padding: number, border: number): number => 11 * 1.5 + 2 * (padding + border);
-    const filters = parseFloat(valuesOf('notification-center/notification-center.component.scss', '.lc-nc__filters')['padding']);
-    expect(pill(4, 1) + 2 * filters).toBeGreaterThanOrEqual(44);
+  it('the levels of the log stand in a row that holds their areas', () => {
     expect(valuesOf('log-viewer/log-viewer.component.scss', '.lc-log-viewer__toolbar')['padding']).toBe('0.5rem');
   });
 });

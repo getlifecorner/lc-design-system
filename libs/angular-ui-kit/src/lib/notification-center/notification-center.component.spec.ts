@@ -16,6 +16,8 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
   template: `<lc-notification-center
     [notifications]="notifications()"
     [title]="title()"
+    [framed]="framed()"
+    [showSearch]="showSearch()"
     [showFilter]="showFilter()"
     [showTimestamp]="showTimestamp()"
     [showPriority]="showPriority()"
@@ -37,6 +39,8 @@ class TestHost {
     { id: '4', title: 'Disk warning', tone: 'warning', timestamp: ago(120), read: true, priority: 'high' },
   ]);
   title = signal('Notifications');
+  framed = signal(true);
+  showSearch = signal(true);
   showFilter = signal(true);
   showTimestamp = signal(true);
   showPriority = signal(false);
@@ -291,6 +295,66 @@ describe('NotificationCenterComponent', () => {
     expect(host.actioned?.id).toBe('3');
   });
 
+  describe('focus after a press that removes the button (4.0)', () => {
+    const press = (button: HTMLElement) => {
+      button.focus();
+      button.click();
+      fixture.detectChanges();
+    };
+    const dismissButtons = () => Array.from(el.querySelectorAll<HTMLElement>('.lc-nc__item-dismiss'));
+    const action = (label: string) =>
+      Array.from(el.querySelectorAll<HTMLElement>('.lc-nc__action-btn')).find(button => button.textContent?.includes(label)) as HTMLElement;
+    const center = () =>
+      fixture.debugElement.query(By.directive(NotificationCenterComponent)).componentInstance as NotificationCenterComponent;
+
+    beforeEach(() => document.body.appendChild(fixture.nativeElement));
+    afterEach(() => (fixture.nativeElement as HTMLElement).remove());
+
+    it('goes to the row that takes the place of the dismissed one, at the end to the last row', () => {
+      center().notificationDismiss.subscribe(id => host.notifications.update(all => all.filter(n => n.id !== id)));
+      press(dismissButtons()[1]);
+      expect(document.activeElement).toBe(dismissButtons()[1]);
+      press(dismissButtons()[2]);
+      expect(dismissButtons()).toHaveLength(2);
+      expect(document.activeElement).toBe(dismissButtons()[1]);
+    });
+
+    it('goes to the empty state when the list is cleared', () => {
+      center().clearAll.subscribe(() => host.notifications.set([]));
+      press(action('Clear all'));
+      expect(document.activeElement).toBe(el.querySelector('.lc-nc__empty'));
+      expect(document.activeElement?.textContent).toContain('No notifications');
+    });
+
+    it('goes to the first row, never to "Clear all", when all are marked as read', () => {
+      center().markAllRead.subscribe(() => host.notifications.update(all => all.map(n => ({ ...n, read: true }))));
+      press(action('Mark all'));
+      expect(document.activeElement).toBe(el.querySelector('.lc-nc__item-title'));
+    });
+
+    it('stays where it is while the row stays, and is not taken from another control', () => {
+      const first = dismissButtons()[0];
+      press(first);
+      expect(document.activeElement).toBe(first);
+      const search = el.querySelector('input') as HTMLElement;
+      search.focus();
+      host.notifications.update(all => all.filter(n => n.id !== '2'));
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(search);
+    });
+  });
+
+  it('goes back to "All" when the last notification of the chosen filter is gone (4.0)', () => {
+    const [, error] = Array.from(el.querySelectorAll('.lc-nc__filter')) as HTMLElement[];
+    error.click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.lc-nc__item')).toHaveLength(1);
+    host.notifications.update(all => all.filter(n => n.tone !== 'danger'));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.lc-nc__item')).toHaveLength(3);
+    expect(el.querySelector('.lc-nc__filter--all')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('should label each dismiss button with its notification title', () => {
     const dismiss = el.querySelector('.lc-nc__item-dismiss') as HTMLElement;
     expect(dismiss.getAttribute('aria-label')).toBe('Dismiss notification: Error in pipeline');
@@ -325,6 +389,100 @@ describe('NotificationCenterComponent', () => {
   it('should show search input', () => {
     expect(el.querySelector('lc-search-input')).toBeTruthy();
   });
+
+  // -- Since 4.0: in a drawer or a popover --
+
+  describe('in a part with its own edge and heading', () => {
+    const set = (change: () => void): void => {
+      change();
+      fixture.detectChanges();
+    };
+
+    it('is a card by itself, and only its rows without `framed`', () => {
+      expect(el.querySelector('.lc-nc--framed')).toBeTruthy();
+      set(() => host.framed.set(false));
+      expect(el.querySelector('.lc-nc--framed')).toBeNull();
+    });
+
+    it('leaves out the heading and its count without a title, the actions stay', () => {
+      set(() => host.title.set(''));
+      expect(el.querySelector('h3, .lc-nc__badge')).toBeNull();
+      expect([...el.querySelectorAll('.lc-nc__header--bare .lc-nc__action-btn')].map((b) => b.textContent)).toEqual(['Mark all read', 'Clear all']);
+    });
+
+    it('has no header at all without a title and without notifications', () => {
+      set(() => { host.title.set(''); host.notifications.set([]); });
+      expect(el.querySelector('.lc-nc__header')).toBeNull();
+      expect(el.querySelector('.lc-nc__empty')).toBeTruthy();
+    });
+
+    it('leaves out the search, and the whole line with the filters', () => {
+      set(() => host.showSearch.set(false));
+      expect(el.querySelector('lc-search-input')).toBeNull();
+      expect(el.querySelector('.lc-nc__tools .lc-nc__filters')).toBeTruthy();
+      set(() => host.showFilter.set(false));
+      expect(el.querySelector('.lc-nc__tools')).toBeNull();
+    });
+  });
+
+  // -- Since 4.0: what a row says --
+
+  it('says that a row is unread, which only the dot and the weight show', () => {
+    const titles = [...el.querySelectorAll<HTMLElement>('.lc-nc__item-title')];
+    const described = titles.map((title) => el.querySelector(`#${title.getAttribute('aria-describedby')}`)?.textContent ?? null);
+    expect(described).toEqual(['Unread', null, 'Unread', null]);
+    expect(el.querySelectorAll('[id$="-unread"]')).toHaveLength(1);
+    expect(el.querySelector<HTMLElement>('[id$="-unread"]')?.hidden).toBe(true);
+  });
+
+  it('draws an own icon on the tile of the tone', () => {
+    host.notifications.set([
+      { id: 'i', title: 'Invoice overdue', tone: 'danger', icon: 'banknotes', timestamp: ago(5) },
+      { id: 'n', title: 'No icon', tone: 'danger', timestamp: ago(6) },
+    ]);
+    fixture.detectChanges();
+    const icons = fixture.debugElement.queryAll(By.css('.lc-nc__item-tile--danger lc-icon'));
+    expect(icons.map((icon) => icon.componentInstance.name())).toEqual(['banknotes', 'x-circle']);
+  });
+
+  it('counts and filters a notification without a tone as information', () => {
+    host.notifications.set([
+      { id: 'a', title: 'No tone', timestamp: ago(5) },
+      { id: 'b', title: 'Done', tone: 'success', timestamp: ago(6) },
+    ]);
+    fixture.detectChanges();
+    const filters = [...el.querySelectorAll<HTMLElement>('.lc-nc__filter')];
+    expect(filters.map((f) => f.textContent?.trim())).toEqual(['All 2', 'Success 1', 'Info 1']);
+    filters[2].click();
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.lc-nc__item-title')].map((t) => t.textContent)).toEqual(['No tone']);
+  });
+
+  it('closes a row with the time, the category and the action', () => {
+    const comment = [...el.querySelectorAll('.lc-nc__item')].find((item) => item.textContent?.includes('New comment'));
+    expect([...(comment?.querySelector('.lc-nc__item-footer')?.children ?? [])].map((part) => part.textContent?.trim())).toEqual(['30m ago', 'Code Review', 'View']);
+  });
+
+  it('does not repeat the category under its group', () => {
+    host.groupByCategory.set(true);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.lc-nc__item-category')).toHaveLength(0);
+    expect([...el.querySelectorAll('.lc-nc__group-header')].map((h) => h.textContent)).toEqual(['CI/CD', 'Other', 'Code Review']);
+  });
+
+  it('has no last line when there is nothing to say in it', () => {
+    host.showTimestamp.set(false);
+    host.notifications.set([{ id: 'a', title: 'Only a title', timestamp: ago(5) }]);
+    fixture.detectChanges();
+    expect(el.querySelector('.lc-nc__item-footer')).toBeNull();
+  });
+
+  it('has nothing to search or filter while it is empty', () => {
+    host.notifications.set([]);
+    fixture.detectChanges();
+    expect(el.querySelector('.lc-nc__tools')).toBeNull();
+    expect(el.querySelector('.lc-nc__empty')).not.toBeNull();
+  });
 });
 
 /**
@@ -346,7 +504,8 @@ describe('NotificationCenterComponent header wrap (036)', () => {
     expect(header).toMatch(/row-gap:\s*var\(--lc-space-1\);/);
     expect(header).not.toMatch(/(^|[\s;])(column-)?gap:/);
     expect(header).toMatch(/justify-content:\s*space-between;/);
-    expect(header).toMatch(/padding:\s*12px 16px;/);
+    // 4.0: the edge of a card, so the header, the rows and the heading of a drawer share it (was 16px).
+    expect(header).toMatch(/padding:\s*var\(--lc-space-3\) var\(--lc-card-padding\);/);
   });
 
   it('keeps the wrapped actions at the end of the line', () => {

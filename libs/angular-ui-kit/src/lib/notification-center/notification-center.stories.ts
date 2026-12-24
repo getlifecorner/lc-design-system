@@ -6,42 +6,78 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
 
 const sampleNotifications: Notification[] = [
   {
-    id: '1', title: 'Deployment successful', message: 'v2.3.1 has been deployed to production.',
-    tone: 'success', priority: 'normal', timestamp: ago(3), read: false, category: 'CI/CD',
+    id: '1', title: 'Invoice overdue', message: 'INV-2026-0408 of Halmgrund Housing (€38,400.00) is overdue since 11 November.',
+    tone: 'danger', priority: 'urgent', timestamp: ago(12), read: false, category: 'Invoices', actionLabel: 'Open invoice',
   },
   {
-    id: '2', title: 'Build failed', message: 'Pipeline #1847 failed at test stage. 3 tests failed.',
-    tone: 'danger', priority: 'urgent', timestamp: ago(12), read: false, category: 'CI/CD',
-    actionLabel: 'View logs',
+    id: '2', title: 'Book the crane for Monday', message: 'Halmgrund green roof · Jonas Weber',
+    tone: 'warning', priority: 'high', timestamp: ago(120), read: false, category: 'Tasks', actionLabel: 'Open task',
   },
   {
-    id: '3', title: 'New comment on PR #142',
-    message: 'Mika: "Looks good, just one small suggestion on the validation logic."',
-    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Code Review',
-    actionLabel: 'Reply',
+    id: '3', title: 'Emil Sandoval asks for a review', message: 'Plan the irrigation · Ostkai courtyard',
+    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Tasks', actionLabel: 'Review',
   },
   {
-    id: '4', title: 'Disk usage warning',
-    message: 'Server db-primary is using 87% of disk space.',
-    tone: 'warning', priority: 'high', timestamp: ago(120), read: true, category: 'Infrastructure',
-    actionLabel: 'Check',
+    id: '4', title: 'Talbrück reading garden completed', message: 'All tasks are done and the last invoice is paid.',
+    tone: 'success', priority: 'normal', timestamp: ago(240), read: true, category: 'Projects',
   },
   {
-    id: '5', title: 'Security scan complete',
-    message: 'No vulnerabilities found in the latest scan.',
-    tone: 'success', priority: 'low', timestamp: ago(240), read: true, category: 'Security',
+    id: '5', title: 'Maintenance contract ends soon', message: 'Give notice by 31 December, or it runs for another year.',
+    tone: 'warning', priority: 'normal', timestamp: ago(1440), read: true, category: 'Contracts',
   },
   {
-    id: '6', title: 'New team member joined',
-    message: 'Mika Jansen has been added to the development team.',
-    tone: 'info', priority: 'low', timestamp: ago(1440), read: true, category: 'Team',
-  },
-  {
-    id: '7', title: 'Scheduled maintenance',
-    message: 'Database maintenance window: Saturday 02:00-04:00 UTC.',
-    tone: 'warning', priority: 'normal', timestamp: ago(2880), read: true, category: 'Infrastructure',
+    id: '6', title: 'New request: Outdoor light flickers', message: 'Tannlicht Cinema · #2046',
+    tone: 'info', priority: 'low', timestamp: ago(2880), read: true, category: 'Requests',
   },
 ];
+
+const sampleNotificationsDe: Notification[] = [
+  {
+    id: 'd1', title: 'Rechnung überfällig', message: 'RE-2026-0408 von Wohnbau Halmgrund (38.400,00 €) ist seit dem 11. November überfällig.',
+    tone: 'danger', priority: 'urgent', timestamp: ago(12), read: false, category: 'Rechnungen', actionLabel: 'Rechnung öffnen',
+  },
+  {
+    id: 'd2', title: 'Kran für Montag buchen', message: 'Gründach Halmgrund · Jonas Weber',
+    tone: 'warning', priority: 'high', timestamp: ago(120), read: false, category: 'Aufgaben', actionLabel: 'Aufgabe öffnen',
+  },
+  {
+    id: 'd3', title: 'Emil Sandoval bittet um Prüfung', message: 'Bewässerung planen · Innenhof Ostkai',
+    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Aufgaben', actionLabel: 'Prüfen',
+  },
+  {
+    id: 'd4', title: 'Lesegarten Talbrück abgeschlossen', message: 'Alle Aufgaben sind erledigt, die letzte Rechnung ist bezahlt.',
+    tone: 'success', priority: 'normal', timestamp: ago(240), read: true, category: 'Projekte',
+  },
+  {
+    id: 'd5', title: 'Neue Anfrage: Außenleuchte flackert', message: 'Tannlicht Lichtspiele · #2046',
+    tone: 'info', priority: 'low', timestamp: ago(2880), read: true, category: 'Anfragen',
+  },
+];
+
+/** Every built-in text in German. */
+const de = {
+  title: 'Benachrichtigungen',
+  highPriorityLabel: 'Hoch',
+  urgentPriorityLabel: 'Dringend',
+  lowPriorityLabel: 'Niedrig',
+  markAllReadLabel: 'Alle als gelesen markieren',
+  clearAllLabel: 'Alle löschen',
+  searchPlaceholder: 'Benachrichtigungen durchsuchen…',
+  searchAriaLabel: 'Benachrichtigungen durchsuchen',
+  filterAllLabel: 'Alle',
+  filterErrorLabel: 'Fehler',
+  filterWarningLabel: 'Warnung',
+  filterSuccessLabel: 'Erfolg',
+  filterInfoLabel: 'Info',
+  unreadLabel: 'Ungelesen',
+  dismissAriaLabel: 'Benachrichtigung entfernen:',
+  otherCategoryLabel: 'Sonstige',
+  justNowLabel: 'Gerade eben',
+  emptyMessage: 'Keine Benachrichtigungen',
+  minutesAgoLabel: 'vor {n} Min.',
+  hoursAgoLabel: 'vor {n} Std.',
+  daysAgoLabel: 'vor {n} T.',
+};
 
 const meta: Meta<NotificationCenterComponent> = {
   title: 'Feedback/Notification Center',
@@ -51,34 +87,38 @@ const meta: Meta<NotificationCenterComponent> = {
     docs: {
       description: {
         component: `
-Notification center for displaying and managing a list of notifications.
+A list of notifications: as a card of its own, or inside a drawer or a popover.
 
-**Key Features:**
-- Type filters (info, success, warning, error) with count badges
-- Full-text search across title, message, and category
-- Priority sorting (urgent > high > normal > low, then by timestamp)
-- Unread badge with count indicator
-- Category grouping (optional)
-- Relative timestamps (e.g. "5m ago", "2h ago")
-- Per-notification action buttons
-- Dismiss individual or clear all notifications
-- Mark all as read
-- \`lc-icon\` type indicators with semantic colours
-- Compact mode with configurable max height
-- Dark mode compatible
+- The tile's colour says what a notification means (\`tone\`), its icon what it is about (\`icon\`, else the icon of the tone).
+- Unread rows have a dot on the tile and a semibold title; the count stands beside the heading.
+- Sorted by priority (urgent, high, normal, low), then by time. \`groupByCategory\` puts them under their categories.
+- Search over title, message and category, and a switch that filters by tone and shows how many there are.
+- Every row can be opened, can have an action of its own and can be removed; "Mark all read" and "Clear all" stand in the head.
+- The component keeps no state: your page answers the outputs with a new list.
         `,
       },
     },
   },
   argTypes: {
-    title: { control: 'text', description: 'Header title text', table: { defaultValue: { summary: 'Notifications' } } },
-    showFilter: { control: 'boolean', description: 'Show type filter pills', table: { defaultValue: { summary: 'true' } } },
-    showTimestamp: { control: 'boolean', description: 'Show relative timestamp on each notification', table: { defaultValue: { summary: 'true' } } },
-    showPriority: { control: 'boolean', description: 'Show priority badge on non-normal notifications', table: { defaultValue: { summary: 'false' } } },
-    groupByCategory: { control: 'boolean', description: 'Group notifications under category headers', table: { defaultValue: { summary: 'false' } } },
-    emptyMessage: { control: 'text', description: 'Message shown when there are no notifications', table: { defaultValue: { summary: 'No notifications' } } },
+    title: {
+      control: 'text',
+      description: 'Heading of the panel. An empty string leaves out the heading and its count, for a drawer or a popover that already has a heading (since 4.0)',
+      table: { defaultValue: { summary: 'Notifications' } },
+    },
+    framed: {
+      control: 'boolean',
+      description: 'The panel as one card (hairline, card corners). `false` in a part with an edge of its own, e.g. a drawer with `bodyPadding="none"` (since 4.0)',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    showSearch: { control: 'boolean', description: 'The search field above the list (since 4.0)', table: { defaultValue: { summary: 'true' } } },
+    showFilter: { control: 'boolean', description: 'The switch that filters by tone, with a count for each', table: { defaultValue: { summary: 'true' } } },
+    showTimestamp: { control: 'boolean', description: 'How long ago, in the last line of a row', table: { defaultValue: { summary: 'true' } } },
+    showPriority: { control: 'boolean', description: 'A badge beside the title for every priority but `normal`', table: { defaultValue: { summary: 'false' } } },
+    groupByCategory: { control: 'boolean', description: 'Rows under the names of their categories', table: { defaultValue: { summary: 'false' } } },
+    emptyMessage: { control: 'text', description: 'Text of the empty list', table: { defaultValue: { summary: 'No notifications' } } },
     searchAriaLabel: { control: 'text', description: 'Accessible name of the search field (since 3.64)', table: { defaultValue: { summary: 'Search' } } },
-    maxHeight: { control: 'text', description: 'Max height of the notification list (CSS value)', table: { defaultValue: { summary: '480px' } } },
+    unreadLabel: { control: 'text', description: 'What a screen reader says after the title of an unread row (since 4.0)', table: { defaultValue: { summary: 'Unread' } } },
+    maxHeight: { control: 'text', description: 'Height from which the list scrolls (CSS value, `none` for no limit)', table: { defaultValue: { summary: '480px' } } },
   },
 };
 export default meta;
@@ -86,7 +126,7 @@ type Story = StoryObj<NotificationCenterComponent>;
 
 export const Default: Story = {
   parameters: {
-    docs: { description: { story: 'Mixed notifications sorted by priority and timestamp, with unread badge and action buttons.' } },
+    docs: { description: { story: 'Urgent ones first, then by time. The time, the category and the action of a row share its last line.' } },
   },
   args: {
     notifications: sampleNotifications,
@@ -94,9 +134,35 @@ export const Default: Story = {
   },
 };
 
+/** Since 4.0: without a frame and a heading of its own, in a drawer. */
+export const InDrawer: Story = {
+  name: 'In a Drawer',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: the drawer has the heading, so `title=""` and `[framed]="false"` leave out the second one and the frame inside the frame; with `bodyPadding="none"` the rows and their dividers use the full width, and their text stands on the edge of the drawer\'s heading. Three rows need neither search nor filter. Icons say what each row is about.',
+      },
+    },
+  },
+  args: {
+    notifications: sampleNotifications.slice(0, 3).map((n, i) => ({
+      ...n, category: undefined, actionLabel: undefined, icon: ['banknotes', 'calendar', 'arrow-path'][i], read: i === 2,
+    })),
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-drawer [open]="true" position="right" size="md" heading="Notifications" bodyPadding="none">
+        <lc-badge drawer-header-end tone="warning" size="sm">2 new</lc-badge>
+        <lc-notification-center [notifications]="notifications" title="" [framed]="false" [showSearch]="false" [showFilter]="false" maxHeight="none" />
+      </lc-drawer>`,
+  }),
+};
+
 export const WithPriority: Story = {
   parameters: {
-    docs: { description: { story: 'Priority badges (Urgent, High, Low) displayed next to notification titles.' } },
+    docs: { description: { story: 'A badge beside the title names every priority but `normal`.' } },
   },
   args: {
     notifications: sampleNotifications,
@@ -106,7 +172,7 @@ export const WithPriority: Story = {
 
 export const GroupedByCategory: Story = {
   parameters: {
-    docs: { description: { story: 'Notifications grouped under category headers (CI/CD, Code Review, Infrastructure, etc.).' } },
+    docs: { description: { story: 'Rows under the names of their categories (Invoices, Tasks, Projects …). A row does not repeat the name of its group.' } },
   },
   args: {
     notifications: sampleNotifications,
@@ -116,7 +182,7 @@ export const GroupedByCategory: Story = {
 
 export const Empty: Story = {
   parameters: {
-    docs: { description: { story: 'Empty state with a bell icon and custom message when no notifications exist.' } },
+    docs: { description: { story: 'No notifications: a bell and a text of your own.' } },
   },
   args: {
     notifications: [],
@@ -126,7 +192,7 @@ export const Empty: Story = {
 
 export const AllRead: Story = {
   parameters: {
-    docs: { description: { story: 'All notifications are read — no unread badge and no “Mark all read” button.' } },
+    docs: { description: { story: 'Everything is read: no count, no dots and no "Mark all read".' } },
   },
   args: {
     notifications: sampleNotifications.map(n => ({ ...n, read: true })),
@@ -135,90 +201,48 @@ export const AllRead: Story = {
 
 export const ErrorsOnly: Story = {
   parameters: {
-    docs: { description: { story: 'Only error-type notifications — useful for alerting dashboards.' } },
+    docs: { description: { story: 'One tone only: the switch then shows "All" and that one.' } },
   },
   args: {
     notifications: [
       {
-        id: '1', title: 'Build failed', message: 'Pipeline error in test stage.',
+        id: '1', title: 'Invoice overdue', message: 'INV-2026-0408 of Halmgrund Housing (€38,400.00) is overdue since 11 November.',
         tone: 'danger', priority: 'urgent', timestamp: ago(5), read: false,
-        actionLabel: 'View logs',
+        actionLabel: 'Open invoice',
       },
       {
-        id: '2', title: 'API timeout', message: 'Payment service is not responding.',
+        id: '2', title: 'Payment bounced', message: 'The transfer to the crane rental was returned.',
         tone: 'danger', priority: 'high', timestamp: ago(15), read: false,
-        actionLabel: 'Check status',
+        actionLabel: 'Check payment',
       },
     ],
   },
 };
 
 export const PriorityOnUnreadRows: Story = {
+  name: 'Priority on Unread Rows (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          'Priority and category chips on unread rows, with German labels. A chip on an unread row paints its tint over an opaque `--lc-surface`, so the row does not show through: the "Hoch" chip reads 5.65:1 in light and 5.18:1 in dark. Since 3.23.1 the message and time of an unread row use `--lc-ink-2`: 6.63:1 in light and 5.58:1 in dark. Every built-in text is German.',
+          'Every built-in text in German, with the priorities. An unread row has the ground of the panel like the others: the dot on its tile and the semibold title set it apart, and a screen reader hears "Ungelesen" after the title.',
       },
     },
   },
   args: {
-    notifications: [
-      {
-        id: 'p1', title: 'Deployment fehlgeschlagen', message: 'Pipeline #2210 ist in der Teststufe abgebrochen.',
-        tone: 'danger', priority: 'urgent', timestamp: ago(5), read: false, category: 'CI/CD',
-      },
-      {
-        id: 'p2', title: 'Speicherplatz knapp', message: 'Server db-primary nutzt 91 % des Speichers.',
-        tone: 'warning', priority: 'high', timestamp: ago(20), read: false, category: 'Infrastruktur',
-      },
-      {
-        id: 'p3', title: 'Zertifikat läuft bald ab', message: 'Das TLS-Zertifikat für api.example.com läuft in 7 Tagen ab.',
-        tone: 'warning', priority: 'high', timestamp: ago(50), read: false, category: 'Sicherheit',
-      },
-      {
-        id: 'p4', title: 'Rechnung überfällig', message: 'Die Rechnung RE-1042 ist seit 3 Tagen fällig.',
-        tone: 'warning', priority: 'high', timestamp: ago(180), read: true, category: 'Abrechnung',
-      },
-      {
-        id: 'p5', title: 'Neuer Kommentar zu PR #142', message: 'Mika: „Sieht gut aus, nur ein kleiner Vorschlag zur Validierung.“',
-        tone: 'info', priority: 'normal', timestamp: ago(300), read: true, category: 'Code-Review',
-      },
-      {
-        id: 'p6', title: 'Neues Teammitglied', message: 'Mika Jansen wurde dem Entwicklungsteam hinzugefügt.',
-        tone: 'info', priority: 'low', timestamp: ago(1500), read: false, category: 'Team',
-      },
-    ],
+    ...de,
+    notifications: sampleNotificationsDe,
     showPriority: true,
-    title: 'Benachrichtigungen',
-    highPriorityLabel: 'Hoch',
-    urgentPriorityLabel: 'Dringend',
-    lowPriorityLabel: 'Niedrig',
-    markAllReadLabel: 'Alle als gelesen markieren',
-    clearAllLabel: 'Alle löschen',
-    searchPlaceholder: 'Benachrichtigungen durchsuchen…',
-    searchAriaLabel: 'Benachrichtigungen durchsuchen',
-    filterAllLabel: 'Alle',
-    filterErrorLabel: 'Fehler',
-    filterWarningLabel: 'Warnung',
-    filterSuccessLabel: 'Erfolg',
-    filterInfoLabel: 'Info',
-    dismissAriaLabel: 'Benachrichtigung schließen:',
-    otherCategoryLabel: 'Sonstige',
-    justNowLabel: 'Gerade eben',
-    emptyMessage: 'Keine Benachrichtigungen',
-    minutesAgoLabel: 'vor {n} Min.',
-    hoursAgoLabel: 'vor {n} Std.',
-    daysAgoLabel: 'vor {n} T.',
   },
 };
 
 export const Compact: Story = {
   parameters: {
-    docs: { description: { story: 'Compact mode with limited height and no filter pills — ideal for sidebar widgets.' } },
+    docs: { description: { story: 'A small panel: a lower `maxHeight`, no search and no filter.' } },
   },
   args: {
     notifications: sampleNotifications.slice(0, 3),
+    showSearch: false,
     showFilter: false,
     maxHeight: '300px',
   },
@@ -230,7 +254,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The second filter chip is focused as Tab would focus it (in the story view). Filter chips and the header actions ("Mark all read") show the kit ring: 2 px `--lc-mark`, 2 px outside (4.17:1 light, 7.57:1 dark on the panel), `Highlight` in forced colours; the pressed chip keeps its forced-colours outline unless focused. A mouse click shows none (`:focus-visible`).',
+          'The second filter is focused as Tab would focus it (in the story view). Filters, head actions, titles and the buttons of a row show the kit ring, `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -245,42 +269,20 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** Since 3.27.1: the header actions' and filter chips' 44 px hit areas, in German. */
+/** The hit areas on a phone, in German. */
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every built-in text German. The header actions (26 px high) and the filter chips (26.5 px) get a 44 px high hit area each, at least 44 px wide (the chip "Alle" is 42.2), centred and without paint, so they look as before (WCAG 2.5.8). The filter row is 45.5 px (was 43.5): its 9 px padding holds the chip areas inside the scroll box. At 360 px the German actions take a second header row, as since 3.23.1; the chips scroll as before.',
+          'Head actions, filters, row actions and the × of a row can be hit on 44 px each, although they look smaller (WCAG 2.5.8). At 360 px the German head actions take a second line, and the filters wrap inside their switch instead of scrolling.',
       },
     },
   },
   args: {
-    notifications: [
-      { id: 't1', title: 'Deployment fehlgeschlagen', message: 'Pipeline #2210 ist in der Teststufe abgebrochen.', tone: 'danger', timestamp: ago(0), read: false },
-      { id: 't2', title: 'Speicherplatz knapp', message: 'Server db-primary nutzt 91 % des Speichers.', tone: 'warning', timestamp: ago(20), read: false },
-      { id: 't3', title: 'Sicherung abgeschlossen', message: 'Die nächtliche Sicherung wurde erfolgreich erstellt.', tone: 'success', timestamp: ago(180), read: true },
-      { id: 't4', title: 'Neuer Kommentar', message: 'Marlene hat die Rechnung RE-1042 kommentiert.', tone: 'info', timestamp: ago(300), read: true },
-      { id: 't5', title: 'Neues Teammitglied', message: 'Ben wurde dem Team hinzugefügt.', tone: 'info', timestamp: ago(1500), read: false },
-    ],
+    ...de,
+    notifications: sampleNotificationsDe,
     maxHeight: '420px',
-    title: 'Benachrichtigungen',
-    markAllReadLabel: 'Alle als gelesen markieren',
-    clearAllLabel: 'Alle löschen',
-    searchPlaceholder: 'Benachrichtigungen durchsuchen…',
-    searchAriaLabel: 'Benachrichtigungen durchsuchen',
-    filterAllLabel: 'Alle',
-    filterErrorLabel: 'Fehler',
-    filterWarningLabel: 'Warnung',
-    filterSuccessLabel: 'Erfolg',
-    filterInfoLabel: 'Info',
-    dismissAriaLabel: 'Benachrichtigung schließen:',
-    otherCategoryLabel: 'Sonstige',
-    justNowLabel: 'Gerade eben',
-    emptyMessage: 'Keine Benachrichtigungen',
-    minutesAgoLabel: 'vor {n} Min.',
-    hoursAgoLabel: 'vor {n} Std.',
-    daysAgoLabel: 'vor {n} T.',
   },
 };

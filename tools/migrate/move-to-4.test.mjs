@@ -129,6 +129,7 @@ describe('a workspace', () => {
 export type BadgeTone = Tone;
 export interface ListItem { label: string; badgeTone?: BadgeTone }
 export interface TableAction { label: string; variant?: 'primary' | 'ghost'; tone?: Tone }
+export interface Notification { title: string; tone?: 'info' | 'success' | 'warning' | 'danger' }
 export declare class AccordionComponent {}
 export declare class AlertComponent {}
 export declare class ListComponent {}
@@ -151,6 +152,14 @@ export class Page {
   message(): { kind: 'success' | 'error' } { return { kind: 'error' }; }
   first(item: ListItem) { return item.badgeVariant === 'error'; }
 }
+`,
+  );
+  // The compiler lets an unknown property pass in what such a function returns.
+  put(
+    'src/notes.ts',
+    `import type { Notification } from '@lifecorner/angular-ui-kit';
+declare function computed<T>(run: () => T): () => T;
+export const notes = computed<Notification[]>(() => { return [{ title: 'Invoice overdue', type: 'error' }]; });
 `,
   );
   put('src/other.html', '<lc-character pose="wave" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />');
@@ -183,6 +192,7 @@ export class Page {
 }
 `,
     );
+    assert.match(text('notes.ts'), /title: 'Invoice overdue', tone: 'danger' }/);
     assert.match(text('styles.scss'), /var\(--lc-ink\)/);
     assert.equal(text('elsewhere/styles.css'), undefined);
     assert.match(text('styles.scss'), /\.lc-donut-chart__legend, \.lc-table__bar-fill--danger/);

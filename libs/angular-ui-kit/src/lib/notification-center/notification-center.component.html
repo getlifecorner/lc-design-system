@@ -1,90 +1,63 @@
-<div class="lc-nc lc-surface">
-  <!-- Header -->
-  <div class="lc-nc__header">
-    <div class="lc-nc__header-left">
-      <h3 class="lc-nc__title">{{ title() }}</h3>
-      @if (unreadCount() > 0) {
-        <span class="lc-nc__badge">{{ unreadCount() }}</span>
-      }
-    </div>
-    <div class="lc-nc__header-actions">
-      @if (unreadCount() > 0) {
-        <button type="button" class="lc-nc__action-btn" (click)="onMarkAllRead()">{{ markAllReadLabel() }}</button>
+<div class="lc-nc lc-surface" [class.lc-nc--framed]="framed()">
+  @if (title() || notifications().length > 0) {
+    <div class="lc-nc__header" [class.lc-nc__header--bare]="!title()">
+      @if (title()) {
+        <div class="lc-nc__header-left">
+          <h3 class="lc-nc__title">{{ title() }}</h3>
+          @if (unreadCount() > 0) {
+            <span class="lc-nc__badge">{{ unreadCount() }}</span>
+          }
+        </div>
       }
       @if (notifications().length > 0) {
-        <button type="button" class="lc-nc__action-btn lc-nc__action-btn--danger" (click)="onClearAll()">{{ clearAllLabel() }}</button>
-      }
-    </div>
-  </div>
-
-  <!-- Search -->
-  <div class="lc-nc__search">
-    <lc-search-input
-      class="lc-nc__search-field"
-      [placeholder]="searchPlaceholder()"
-      [ariaLabel]="searchAriaLabel()"
-      [debounceMs]="0"
-      (searchChange)="onSearch($event)"
-    />
-  </div>
-
-  <!-- Filters -->
-  @if (showFilter()) {
-    <div class="lc-nc__filters">
-      <button
-        type="button"
-        class="lc-nc__filter"
-        [class.lc-nc__filter--active]="activeFilter() === 'all'"
-        [attr.aria-pressed]="activeFilter() === 'all'"
-        (click)="setFilter('all')"
-      >{{ filterAllLabel() }} ({{ filterCounts().all }})</button>
-      @if (filterCounts().danger > 0) {
-        <button
-          type="button"
-          class="lc-nc__filter lc-nc__filter--danger"
-          [class.lc-nc__filter--active]="activeFilter() === 'danger'"
-          [attr.aria-pressed]="activeFilter() === 'danger'"
-          (click)="setFilter('danger')"
-        >{{ filterErrorLabel() }} ({{ filterCounts().danger }})</button>
-      }
-      @if (filterCounts().warning > 0) {
-        <button
-          type="button"
-          class="lc-nc__filter lc-nc__filter--warning"
-          [class.lc-nc__filter--active]="activeFilter() === 'warning'"
-          [attr.aria-pressed]="activeFilter() === 'warning'"
-          (click)="setFilter('warning')"
-        >{{ filterWarningLabel() }} ({{ filterCounts().warning }})</button>
-      }
-      @if (filterCounts().success > 0) {
-        <button
-          type="button"
-          class="lc-nc__filter lc-nc__filter--success"
-          [class.lc-nc__filter--active]="activeFilter() === 'success'"
-          [attr.aria-pressed]="activeFilter() === 'success'"
-          (click)="setFilter('success')"
-        >{{ filterSuccessLabel() }} ({{ filterCounts().success }})</button>
-      }
-      @if (filterCounts().info > 0) {
-        <button
-          type="button"
-          class="lc-nc__filter lc-nc__filter--info"
-          [class.lc-nc__filter--active]="activeFilter() === 'info'"
-          [attr.aria-pressed]="activeFilter() === 'info'"
-          (click)="setFilter('info')"
-        >{{ filterInfoLabel() }} ({{ filterCounts().info }})</button>
+        <div class="lc-nc__header-actions">
+          @if (unreadCount() > 0) {
+            <button type="button" class="lc-nc__action-btn" (click)="onMarkAllRead($event)">{{ markAllReadLabel() }}</button>
+          }
+          <button type="button" class="lc-nc__action-btn lc-nc__action-btn--danger" (click)="onClearAll($event)">{{ clearAllLabel() }}</button>
+        </div>
       }
     </div>
   }
 
-  <!-- Notification list -->
+  @if (notifications().length > 0 && (showSearch() || showFilter())) {
+    <div class="lc-nc__tools">
+      @if (showSearch()) {
+        <div class="lc-nc__search">
+          <lc-search-input
+            class="lc-nc__search-field"
+            [placeholder]="searchPlaceholder()"
+            [ariaLabel]="searchAriaLabel()"
+            [debounceMs]="0"
+            (searchChange)="onSearch($event)"
+          />
+        </div>
+      }
+      @if (showFilter()) {
+        <div class="lc-nc__filters">
+          @for (filter of filters(); track filter.id) {
+            <button
+              type="button"
+              [class]="'lc-nc__filter lc-nc__filter--' + filter.id"
+              [class.lc-nc__filter--active]="activeFilter() === filter.id"
+              [attr.aria-pressed]="activeFilter() === filter.id"
+              (click)="setFilter(filter.id)"
+            >{{ filter.label }}&ngsp;<span class="lc-nc__filter-count">{{ filter.count }}</span></button>
+          }
+        </div>
+      }
+    </div>
+  }
+
   <div class="lc-nc__list" [style.max-height]="maxHeight()">
     @if (!hasNotifications()) {
-      <div class="lc-nc__empty">
+      <div class="lc-nc__empty" tabindex="-1">
         <lc-icon name="bell" size="lg" class="lc-nc__empty-icon" [decorative]="true"></lc-icon>
         <span class="lc-nc__empty-text">{{ emptyMessage() }}</span>
       </div>
     } @else {
+      <!-- Read after the title of a row that is still unread. -->
+      <span [id]="unreadId" hidden>{{ unreadLabel() }}</span>
       @for (group of groupedNotifications(); track group.category ?? '') {
         <div class="lc-nc__group">
           @if (group.category !== null) {
@@ -102,38 +75,40 @@
               (click)="onClick(n)"
             >
               <span [class]="'lc-nc__item-tile lc-nc__item-tile--' + (n.priority === 'urgent' ? 'danger' : n.tone || 'info')">
-                <lc-icon [name]="toneIcon(n.tone)" size="sm" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.tone || 'info')" [decorative]="true"></lc-icon>
+                <lc-icon [name]="n.icon || toneIcon(n.tone)" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.tone || 'info')" [decorative]="true"></lc-icon>
               </span>
               <div class="lc-nc__item-body">
                 <div class="lc-nc__item-header">
-                  <button type="button" class="lc-nc__item-title">{{ n.title }}</button>
+                  <button type="button" class="lc-nc__item-title" [attr.aria-describedby]="n.read ? null : unreadId">{{ n.title }}</button>
                   @if (showPriority() && n.priority && n.priority !== 'normal') {
                     <span [class]="'lc-nc__item-priority lc-nc__item-priority--' + n.priority">
                       {{ getPriorityLabel(n.priority) }}
                     </span>
                   }
-                  @if (showTimestamp()) {
-                    <span class="lc-nc__item-time">{{ formatTime(n.timestamp) }}</span>
-                  }
                 </div>
                 @if (n.message) {
                   <p class="lc-nc__item-message">{{ n.message }}</p>
                 }
-                <div class="lc-nc__item-footer">
-                  @if (n.category) {
-                    <span class="lc-nc__item-category">{{ n.category }}</span>
-                  }
-                  @if (n.actionLabel) {
-                    <button type="button" class="lc-nc__item-action" (click)="onAction(n, $event)">{{ n.actionLabel }}</button>
-                  }
-                </div>
+                @if (showTimestamp() || n.category || n.actionLabel) {
+                  <div class="lc-nc__item-footer">
+                    @if (showTimestamp()) {
+                      <span class="lc-nc__item-time">{{ formatTime(n.timestamp) }}</span>
+                    }
+                    @if (n.category && !groupByCategory()) {
+                      <span class="lc-nc__item-category">{{ n.category }}</span>
+                    }
+                    @if (n.actionLabel) {
+                      <span><button type="button" class="lc-nc__item-action" (click)="onAction(n, $event)">{{ n.actionLabel }}</button></span>
+                    }
+                  </div>
+                }
               </div>
               <button
                 type="button"
                 class="lc-nc__item-dismiss"
                 (click)="onDismiss(n.id, $event)"
                 [attr.aria-label]="dismissAriaLabel() + ' ' + n.title"
-              >×</button>
+              ><lc-icon name="x-mark" size="sm" [decorative]="true"></lc-icon></button>
             </div>
           }
         </div>

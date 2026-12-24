@@ -14,7 +14,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_EXTERNAL_LINK, ICON_INFORMATION_CIRCLE, ICON_X } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_EXTERNAL_LINK, ICON_INFORMATION_CIRCLE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 
 export type NextStepCardTone = 'neutral' | 'primary' | 'success' | 'warning' | 'info';
 
@@ -114,7 +114,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
   standalone: true,
   imports: [ButtonComponent, IconComponent, NgTemplateOutlet],
   // Its default `icon` and the action glyphs.
-  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_EXTERNAL_LINK, ICON_X])],
+  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_EXTERNAL_LINK, ICON_X_MARK])],
   templateUrl: './next-step-card.component.html',
   styleUrls: ['./next-step-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -336,6 +336,7 @@ export class NextStepCardComponent implements AfterViewChecked {
       `lc-next-step-card--${this.tone()}`,
       this.variant() === 'soft' ? 'lc-next-step-card--soft' : null,
       this.actionsLayout() === 'stacked' ? 'lc-next-step-card--actions-stacked' : null,
+      this.dismissible() ? 'lc-next-step-card--dismissible' : null,
       this.layout() === 'row' && this.variant() === 'soft' ? 'lc-next-step-card--row' : null,
     ]
       .filter(Boolean)

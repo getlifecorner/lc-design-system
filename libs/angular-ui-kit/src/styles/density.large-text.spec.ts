@@ -61,11 +61,10 @@ describe('insets at large text', () => {
     expect(source).toContain('padding-inline-start: var(--_nsc-indent);');
   });
 
-  it('stops the bleed of the header rows and of the modal × with the padding they bleed into', () => {
+  it('stops the bleed of the header rows with the padding they bleed into', () => {
     for (const row of ['.lc-header__context-info--row', '.lc-header--has-nav .lc-header__nav']) {
       expect(valuesOf('header/header.component.scss', row, PHONE)).toEqual({ '--lc-space-3': 'min(0.75rem, 12px)' });
     }
-    expect(valuesOf('modal/modal.component.scss', '.lc-modal__close', PHONE)).toEqual({ '--lc-space-2': 'min(0.5rem, 8px)' });
   });
 
   it('stops the side padding of the button sizes, before the shapes with their own padding', () => {

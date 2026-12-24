@@ -481,7 +481,8 @@ describe('Translatable labels (i18n)', () => {
     });
     const filters = () => [...f.nativeElement.querySelectorAll('.lc-nc__filter')].map((b) => (b as HTMLElement).textContent?.trim());
     expect(text(f.nativeElement, '.lc-nc__action-btn')).toBe('Mark all read');
-    expect(filters()).toEqual(['All (2)', 'Error (1)', 'Info (1)']);
+    // Stated reason (4.0): the count stands beside its word without parentheses, as in every switch.
+    expect(filters()).toEqual(['All 2', 'Error 1', 'Info 1']);
     expect([...f.nativeElement.querySelectorAll('.lc-nc__item-time')].map((t) => (t as HTMLElement).textContent?.trim())).toEqual(['5m ago', '3h ago']);
     expect(text(f.nativeElement, '.lc-nc__item-priority')).toBe('Urgent');
     expect(attr(f.nativeElement, '.lc-nc__item-dismiss')).toBe('Dismiss notification: Neu');
@@ -496,7 +497,7 @@ describe('Translatable labels (i18n)', () => {
       dismissAriaLabel: 'Ausblenden:',
     });
     expect(text(f.nativeElement, '.lc-nc__action-btn')).toBe('Alle gelesen');
-    expect(filters()).toEqual(['Alle (2)', 'Fehler (1)', 'Hinweise (1)']);
+    expect(filters()).toEqual(['Alle 2', 'Fehler 1', 'Hinweise 1']);
     expect([...f.nativeElement.querySelectorAll('.lc-nc__item-time')].map((t) => (t as HTMLElement).textContent?.trim())).toEqual([
       'vor 5 Min.',
       'vor 3 Std.',

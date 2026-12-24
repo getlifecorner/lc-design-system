@@ -1,14 +1,18 @@
+@use '../../styles/parts';
 @use '../../styles/tones';
 
-// Since 4.0 the centre is a card with rows. A row has an icon tile in its tone,
-// the title in semibold (an unread one with a brand dot and a bold weight, a read
-// one in normal weight), the time at the right, and quiet actions below. Urgent
-// rows take the danger tile and a badge. Groups are named in semibold ink-2.
+// Since 4.0 the centre is a card with rows, or, with `framed` off, only the rows for
+// a drawer or a popover. A row has an icon tile in its tone, with a dot on its corner
+// while it is unread, the title, the message, and a quiet last line with the time,
+// the category and the row's own action.
 .lc-nc {
+  color: var(--lc-ink);
+}
+
+.lc-nc--framed {
   border: 1px solid var(--lc-hairline);
   border-radius: var(--lc-radius-card);
   background-color: var(--lc-surface);
-  color: var(--lc-ink);
   overflow: hidden;
 }
 
@@ -18,8 +22,7 @@
   row-gap: var(--lc-space-1);
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--lc-divider);
+  padding: var(--lc-space-3) var(--lc-card-padding);
 }
 
 .lc-nc__header-left {
@@ -31,8 +34,9 @@
 
 .lc-nc__title {
   margin: 0;
-  font-size: var(--lc-text);
+  font-size: var(--lc-heading);
   font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
   color: var(--lc-ink);
 }
 
@@ -55,12 +59,24 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-inline-start: auto;
+  margin-inline-end: calc(-1 * var(--lc-space-2));
 }
 
-// Quiet actions: text buttons in the brand ink, the clear-all one in danger ink.
+// Without a heading the two actions stand at the two ends of the line.
+.lc-nc__header--bare {
+  padding-block: var(--lc-space-1);
+
+  .lc-nc__header-actions {
+    flex: 1;
+    justify-content: space-between;
+    margin-inline-start: calc(-1 * var(--lc-space-2));
+  }
+}
+
+// Quiet actions: text buttons, the first in the brand ink, clear-all in the second ink.
 .lc-nc__action-btn {
   min-block-size: var(--lc-control-height-sm);
-  padding: 0 8px;
+  padding: 0 var(--lc-space-2);
   border: none;
   border-radius: var(--lc-radius-control);
   background: transparent;
@@ -75,53 +91,60 @@
   }
 
   &--danger {
-    color: var(--lc-tone-danger);
+    color: var(--lc-ink-2);
+
+    &:hover {
+      color: var(--lc-tone-danger);
+    }
   }
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
+    outline-offset: -2px;
+  }
+}
+
+// Search and filters: one line where both fit, else one below the other.
+.lc-nc__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-2) var(--lc-gap);
+  padding: 0 var(--lc-card-padding) var(--lc-space-3);
+
+  &:first-child {
+    padding-block-start: var(--lc-space-3);
   }
 }
 
 .lc-nc__search {
-  padding: 12px 16px 0;
+  flex: 1 1 14rem;
+  min-inline-size: 0;
 }
 
+// The filters: the kit's switch, one tinted ground and the chosen one a plate on it.
 .lc-nc__filters {
-  display: flex;
+  @include parts.segments;
+
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 12px 16px;
 }
 
-// Filters: outline buttons; the chosen one is selected.
 .lc-nc__filter {
-  min-block-size: var(--lc-control-height-sm);
-  padding: 0 10px;
-  border: 1px solid var(--lc-field-line);
-  border-radius: var(--lc-radius-control);
-  background: var(--lc-surface);
-  color: var(--lc-ink);
-  font: inherit;
-  font-size: var(--lc-text-sm);
-  cursor: pointer;
+  @include parts.segment(var(--lc-control-height-sm), 0.625rem, var(--lc-text-sm));
 
-  &:hover {
-    background-color: var(--lc-hover);
+  &:hover:not(.lc-nc__filter--active) {
+    @include parts.segment-hover;
   }
 
   &--active {
-    border-color: transparent;
-    background: var(--lc-selected);
-    color: var(--lc-on-selected);
-    font-weight: var(--lc-font-weight-semibold);
+    @include parts.segment-on;
   }
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
-  }
+.lc-nc__filter-count {
+  color: var(--lc-ink-2);
+  font-weight: var(--lc-font-weight-normal);
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-nc__list {
@@ -130,34 +153,39 @@
 
 // Group names as written, semibold, in ink-2.
 .lc-nc__group-header {
-  padding: 12px 16px 4px;
+  padding: var(--lc-space-3) var(--lc-card-padding) var(--lc-space-1);
+  border-block-start: 1px solid var(--lc-divider);
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);
+
+  + .lc-nc__item {
+    border-block-start: none;
+  }
 }
 
 .lc-nc__item {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--lc-divider);
+  gap: var(--lc-space-3);
+  padding: var(--lc-space-3) var(--lc-card-padding);
+  border-block-start: 1px solid var(--lc-divider);
   cursor: pointer;
 
   &:hover {
     background-color: var(--lc-hover);
   }
-
 }
 
-// The icon tile: 36 px, the tone as ground, the on-tone icon.
+// The icon tile: 38 px as in `lc-list`, the tone as ground.
 .lc-nc__item-tile {
+  position: relative;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
+  inline-size: 38px;
+  block-size: 38px;
   border-radius: var(--lc-radius-control);
   background-color: var(--_tone-mark);
   color: var(--lc-on-tone);
@@ -165,7 +193,22 @@
 
 @include tones.each('.lc-nc__item-tile', info success warning danger);
 
+// Unread: a dot on the corner of the tile, with a ring in the ground of the panel.
+.lc-nc__item--unread .lc-nc__item-tile::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid var(--lc-surface);
+  border-radius: 50%;
+  background-color: var(--lc-attention);
+}
+
 .lc-nc__item-icon {
+  --lc-icon-size: 20px;
+
   color: inherit;
 }
 
@@ -180,22 +223,20 @@
 .lc-nc__item-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
+  align-items: center;
+  gap: 2px 8px;
 }
 
-// Unread: a small brand dot before a semibold title; read: normal weight.
 .lc-nc__item-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   min-block-size: 24px;
   padding: 0;
   border: none;
+  border-radius: var(--lc-radius-mark);
   background: none;
   font: inherit;
   font-size: var(--lc-text);
-  font-weight: 400;
+  font-weight: var(--lc-font-weight-normal);
+  line-height: 1.4;
   color: var(--lc-ink);
   text-align: start;
   cursor: pointer;
@@ -208,34 +249,25 @@
 
 .lc-nc__item--unread .lc-nc__item-title {
   font-weight: var(--lc-font-weight-semibold);
-
-  &::before {
-    content: '';
-    flex-shrink: 0;
-    inline-size: 8px;
-    block-size: 8px;
-    border-radius: 50%;
-    background-color: var(--lc-mark);
-  }
 }
 
 .lc-nc__item-priority {
-  padding: 0 8px;
+  padding: 0 7px;
   border-radius: var(--lc-radius-badge);
   font-size: var(--lc-text-sm);
-  font-weight: var(--lc-font-weight-semibold);
-  line-height: 1.5rem;
+  font-weight: var(--lc-font-weight-medium);
+  line-height: 1.375rem;
   background: var(--lc-tone-neutral-soft);
-  color: var(--lc-ink);
+  color: var(--lc-ink-2);
 
   &--urgent {
     background: var(--lc-tone-danger-soft);
-    box-shadow: inset 0 0 0 1px var(--lc-tone-danger-line);
+    color: var(--lc-tone-danger);
   }
 
   &--high {
     background: var(--lc-tone-warning-soft);
-    box-shadow: inset 0 0 0 1px var(--lc-tone-warning-line);
+    color: var(--lc-tone-warning);
   }
 }
 
@@ -246,76 +278,79 @@
   color: var(--lc-ink-2);
 }
 
+// The last line: time, category and the row's own action, a dot before each. A part
+// that starts a line has its dot outside the text, where the clip takes it away; the
+// clip leaves room for the focus ring and the touch height of the action.
 .lc-nc__item-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  margin-block-start: 2px;
+  margin-inline-start: -15px;
+  clip-path: inset(-12px -12px -12px 9.5px);
   font-size: var(--lc-text-sm);
-  color: var(--lc-ink-2);
+  color: var(--lc-ink-3);
+
+  &:dir(rtl) {
+    clip-path: inset(-12px 9.5px -12px -12px);
+  }
+
+  > * {
+    position: relative;
+    padding-inline-start: 15px;
+  }
+
+  > *::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 5px;
+    display: grid;
+    align-items: center;
+    content: '·';
+    content: '·' / '';
+  }
 }
 
-// The time: at the right of the row, small and quiet, tabular.
 .lc-nc__item-time {
-  margin-inline-start: auto;
-  padding-block-start: 2px;
-  font-size: var(--lc-text-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--lc-ink-2);
   white-space: nowrap;
 }
 
-.lc-nc__item-category {
-  color: var(--lc-ink-2);
-}
-
-// A quiet action on the row: a text button in the brand ink.
+// A quiet action on the row: a text button in the brand ink, 24 px high beside a
+// mouse and the full touch height on a phone.
 .lc-nc__item-action {
-  min-block-size: var(--lc-control-height-sm);
-  padding: 0 4px;
+  min-block-size: 24px;
+  padding: 0;
   border: none;
+  border-radius: var(--lc-radius-mark);
   background: none;
   font: inherit;
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-medium);
   color: var(--lc-mark);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
+  }
+
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    min-block-size: var(--lc-touch);
+    margin-block: -10px;
   }
 }
 
-// Dismiss ✕: quiet, 44 px to touch, at the end of the row.
+// Dismiss, on the height of the title and in one column with the × of a drawer around it.
 .lc-nc__item-dismiss {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  margin-block: -0.75rem -0.75rem;
-  margin-inline-end: -0.75rem;
-  padding: 0;
-  border: none;
-  border-radius: var(--lc-radius-control);
-  background: none;
-  color: var(--lc-ink-2);
-  font-size: var(--lc-text);
-  line-height: 1;
-  cursor: pointer;
+  @include parts.close;
 
-  &:hover {
-    background-color: var(--lc-hover);
-    color: var(--lc-ink);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
-  }
+  margin-block: calc((24px - var(--lc-touch)) / 2);
 }
 
 // Empty: a quiet tile, the words, centred.
@@ -324,8 +359,13 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 40px 16px;
+  padding: 40px var(--lc-card-padding);
   text-align: center;
+
+  // Takes the focus after the last row went; it is no control, so it shows no ring.
+  &:focus {
+    outline: none;
+  }
 }
 
 .lc-nc__empty-icon {
@@ -344,7 +384,9 @@
 }
 
 @media (forced-colors: active) {
-  .lc-nc__item--unread .lc-nc__item-title::before {
+  .lc-nc__item--unread .lc-nc__item-tile::after {
+    border-color: Canvas;
     background-color: Highlight;
+    forced-color-adjust: none;
   }
 }

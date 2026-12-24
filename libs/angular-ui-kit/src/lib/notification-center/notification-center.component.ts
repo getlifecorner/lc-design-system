@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   ElementRef,
+  afterEveryRender,
   inject,
   input,
   signal,
@@ -15,6 +17,7 @@ import {
   ICON_CIRCLE_X,
   ICON_EXCLAMATION_TRIANGLE,
   ICON_INFORMATION_CIRCLE,
+  ICON_X_MARK,
 } from '@lifecorner/angular-ui-kit/icons';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -28,14 +31,20 @@ export interface Notification {
   id: string;
   title: string;
   message?: string;
-  /** What it means: picks the icon and the filter. @default 'info' */
+  /** What it means: picks the colour, the icon and the filter. @default 'info' */
   tone?: NotificationTone;
+  /** Sorts the list (urgent first); `urgent` also takes the danger tile. @default 'normal' */
   priority?: NotificationPriority;
   timestamp: Date;
+  /** Unread rows have a dot on the tile and a semibold title. @default false */
   read?: boolean;
+  /** An icon that says what it is about (since 4.0). @default the icon of `tone` */
   icon?: string;
+  /** Small word in the last line, or the group (`groupByCategory`). */
   category?: string;
+  /** Text of the row's own action (`notificationAction`). */
   actionLabel?: string;
+  /** Not used by the kit: comes back with `notificationAction`. */
   actionUrl?: string;
 }
 
@@ -45,6 +54,8 @@ const TONE_ICONS: Record<NotificationTone, string> = {
   warning: 'exclamation-triangle',
   danger: 'x-circle',
 };
+
+let nextId = 0;
 
 const PRIORITY_LABELS: Record<NotificationPriority, string> = {
   low: 'Low',
@@ -57,7 +68,7 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
   selector: 'lc-notification-center',
   standalone: true,
   imports: [IconComponent, SearchInputComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X, ICON_BELL])],
+  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X, ICON_BELL, ICON_X_MARK])],
   templateUrl: './notification-center.component.html',
   styleUrls: ['./notification-center.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,20 +80,74 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
 })
 export class NotificationCenterComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT);
+
+  /** The button just pressed, and where the focus goes when the button is gone. */
+  private pressed: { button: Element; next: () => HTMLElement | null } | null = null;
+
+  constructor() {
+    afterEveryRender(() => this.keepFocus());
+  }
 
   readonly notifications = input.required<Notification[]>();
   /**
    * Heading of the panel. Since 3.55: the host keeps no `title` attribute, so a
    * static `title="…"` shows no browser tooltip over the whole component.
+   * Since 4.0 `title=""` leaves out the heading and its count, for a drawer or a
+   * popover that already has a heading.
    * @default 'Notifications'
    */
   readonly title = input('Notifications');
+
+  /**
+   * The panel as one card: hairline, card corners. `false` in a part that has an
+   * edge of its own, e.g. a drawer with `bodyPadding="none"` (since 4.0).
+   * @default true
+   */
+  readonly framed = input(true);
+
+  /**
+   * The search field above the list (since 4.0). `false` for a short list.
+   * @default true
+   */
+  readonly showSearch = input(true);
+
+  /**
+   * The switch that filters by tone, with a count for each.
+   * @default true
+   */
   readonly showFilter = input(true);
+
+  /**
+   * How long ago, in the last line of a row.
+   * @default true
+   */
   readonly showTimestamp = input(true);
+
+  /**
+   * A badge beside the title for every priority but `normal`.
+   * @default false
+   */
   readonly showPriority = input(false);
+
+  /**
+   * Text of the empty list.
+   * @default 'No notifications'
+   */
   readonly emptyMessage = input('No notifications');
+
+  /**
+   * Height from which the list scrolls, a CSS length; `none` for no limit.
+   * @default '480px'
+   */
   readonly maxHeight = input('480px');
+
+  /**
+   * Rows under the names of their categories.
+   * @default false
+   */
   readonly groupByCategory = input(false);
+
   /**
    * BCP 47 locale of the dates (older than a week). Empty: the language of the
    * page (the closest `lang`), else English.
@@ -105,7 +170,7 @@ export class NotificationCenterComponent {
    */
   readonly searchAriaLabel = input('Search');
 
-  /** Label of the "all" filter (the count follows in parentheses). */
+  /** Label of the "all" filter (the count follows). */
   readonly filterAllLabel = input('All');
 
   /** Label of the error filter. */
@@ -119,6 +184,12 @@ export class NotificationCenterComponent {
 
   /** Label of the info filter. */
   readonly filterInfoLabel = input('Info');
+
+  /**
+   * Read after the title of an unread row, whose dot only the eye sees (since 4.0).
+   * @default 'Unread'
+   */
+  readonly unreadLabel = input('Unread');
 
   /** Accessible name of a dismiss button, followed by the notification's title. */
   readonly dismissAriaLabel = input('Dismiss notification:');
@@ -153,7 +224,8 @@ export class NotificationCenterComponent {
   readonly markAllRead = output<void>();
   readonly clearAll = output<void>();
 
-  protected activeFilter = signal<NotificationTone | 'all'>('all');
+  protected readonly unreadId = `lc-notification-center-${++nextId}-unread`;
+  private readonly chosenFilter = signal<NotificationTone | 'all'>('all');
   protected searchQuery = signal('');
 
   protected readonly unreadCount = computed(() =>
@@ -166,7 +238,7 @@ export class NotificationCenterComponent {
     const query = this.searchQuery().toLowerCase().trim();
 
     if (filter !== 'all') {
-      items = items.filter(n => n.tone === filter);
+      items = items.filter(n => (n.tone ?? 'info') === filter);
     }
 
     if (query) {
@@ -203,15 +275,23 @@ export class NotificationCenterComponent {
     return Array.from(map.entries()).map(([category, items]) => ({ category, items }));
   });
 
-  protected readonly filterCounts = computed(() => {
+  /** "All" and one filter per tone that occurs, the most urgent first. */
+  protected readonly filters = computed((): { id: NotificationTone | 'all'; label: string; count: number }[] => {
     const items = this.notifications();
-    return {
-      all: items.length,
-      info: items.filter(n => n.tone === 'info').length,
-      success: items.filter(n => n.tone === 'success').length,
-      warning: items.filter(n => n.tone === 'warning').length,
-      danger: items.filter(n => n.tone === 'danger').length,
-    };
+    const count = (tone: NotificationTone) => items.filter(n => (n.tone ?? 'info') === tone).length;
+    const tones: { id: NotificationTone; label: string; count: number }[] = [
+      { id: 'danger', label: this.filterErrorLabel(), count: count('danger') },
+      { id: 'warning', label: this.filterWarningLabel(), count: count('warning') },
+      { id: 'success', label: this.filterSuccessLabel(), count: count('success') },
+      { id: 'info', label: this.filterInfoLabel(), count: count('info') },
+    ];
+    return [{ id: 'all', label: this.filterAllLabel(), count: items.length }, ...tones.filter(tone => tone.count > 0)];
+  });
+
+  /** The chosen filter, or "All" once its last notification is gone. */
+  protected readonly activeFilter = computed((): NotificationTone | 'all' => {
+    const chosen = this.chosenFilter();
+    return this.filters().some(filter => filter.id === chosen) ? chosen : 'all';
   });
 
   protected readonly hasNotifications = computed(() => this.filteredNotifications().length > 0);
@@ -247,7 +327,7 @@ export class NotificationCenterComponent {
   }
 
   protected setFilter(filter: NotificationTone | 'all'): void {
-    this.activeFilter.set(filter);
+    this.chosenFilter.set(filter);
   }
 
   protected onSearch(query: string): void {
@@ -260,6 +340,11 @@ export class NotificationCenterComponent {
 
   protected onDismiss(id: string, event: Event): void {
     event.stopPropagation();
+    const index = this.elements('.lc-nc__item-dismiss').indexOf(event.currentTarget as HTMLElement);
+    this.follow(event, () => {
+      const rows = this.elements('.lc-nc__item-dismiss');
+      return rows[Math.min(index, rows.length - 1)];
+    });
     this.notificationDismiss.emit(id);
   }
 
@@ -268,12 +353,38 @@ export class NotificationCenterComponent {
     this.notificationAction.emit(notification);
   }
 
-  protected onMarkAllRead(): void {
+  protected onMarkAllRead(event: Event): void {
+    // Not to "Clear all" beside it: a second press of the key would empty the list.
+    this.follow(event, () => this.elements('.lc-nc__item-title')[0]);
     this.markAllRead.emit();
   }
 
-  protected onClearAll(): void {
+  protected onClearAll(event: Event): void {
+    this.follow(event, () => undefined);
     this.clearAll.emit();
+  }
+
+  private elements(selector: string): HTMLElement[] {
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(selector));
+  }
+
+  /** Remembers a focused button that its own press may remove; an emptied list takes the focus itself. */
+  private follow(event: Event, next: () => HTMLElement | undefined): void {
+    const button = event.currentTarget as Element;
+    this.pressed =
+      this.document.activeElement === button
+        ? { button, next: () => next() ?? this.elements('.lc-nc__empty')[0] ?? null }
+        : null;
+  }
+
+  /** A removed row takes its button along: the focus goes to what follows, not to the top of the page. */
+  private keepFocus(): void {
+    const pressed = this.pressed;
+    const active = this.document.activeElement;
+    if (!pressed || active === pressed.button) return;
+    this.pressed = null;
+    const lost = !active || active === this.document.body;
+    if (lost && !pressed.button.isConnected) pressed.next()?.focus();
   }
 
   private priorityWeight(p?: NotificationPriority): number {

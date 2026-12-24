@@ -370,11 +370,18 @@ describe('NextStepCardComponent', () => {
       expect(soft).toMatch(/border-color:\s*transparent/);
     });
 
-    it('draws the dismiss ✕ as a 44 px quiet button with a focus ring (4.0)', () => {
+    it('draws the dismiss × as a 44 px quiet button with a focus ring (4.0)', () => {
       const dismiss = /\.lc-next-step-card__dismiss\s*{([^}]*)}/.exec(css)?.[1] ?? '';
-      expect(dismiss).toMatch(/inline-size:\s*2\.75rem/);
-      expect(dismiss).toMatch(/block-size:\s*2\.75rem/);
+      expect(dismiss).toMatch(/inline-size:\s*var\(--lc-touch\)/);
+      expect(dismiss).toMatch(/block-size:\s*var\(--lc-touch\)/);
       expect(css).toMatch(/\.lc-next-step-card__dismiss:focus-visible\s*{\s*outline:\s*2px solid var\(--lc-focus\)/);
+    });
+
+    it('keeps the × in the top corner: below one row the actions follow it (4.0)', () => {
+      const narrow = /@container lc-next-step-card \(width < 44rem\)\s*{\s*\.lc-next-step-card--dismissible \.lc-next-step-card__actions\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+      expect(narrow).toMatch(/order:\s*1/);
+      expect(narrow).toMatch(/flex:\s*1 1 100%/);
+      expect(css).toMatch(/\.lc-next-step-card--actions-stacked \.lc-next-step-card__actions\s*{\s*order:\s*1/);
     });
   });
 });

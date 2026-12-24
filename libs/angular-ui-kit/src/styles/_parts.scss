@@ -23,6 +23,39 @@
   box-shadow: var(--lc-shadow-float);
 }
 
+// ── The × ────────────────────────────────────────────────────────────────
+
+// Closes or dismisses: 44 px to touch, a 32 px ground on hover, the focus ring on
+// that ground, a 20 px glyph (`<lc-icon name="x-mark" size="sm">`). In its row it
+// takes only `$slot`: 2rem ends the ground on the edge of the content, 20px the glyph.
+@mixin close($slot: 2rem) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--lc-touch);
+  block-size: var(--lc-touch);
+  margin: calc((#{$slot} - var(--lc-touch)) / 2);
+  padding: calc((var(--lc-touch) - 2rem) / 2);
+  border: none;
+  border-radius: calc((var(--lc-touch) - 2rem) / 2 + 0.5rem);
+  background: none;
+  background-clip: content-box;
+  color: var(--lc-ink-3);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--lc-hover);
+    color: var(--lc-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: calc((2rem - var(--lc-touch)) / 2);
+  }
+}
+
 // ── Rows to choose from ──────────────────────────────────────────────────
 
 // A row in a panel. It is as high as a control, so 44 px on a touch screen.

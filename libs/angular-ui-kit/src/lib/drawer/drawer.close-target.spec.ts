@@ -16,14 +16,15 @@ describe('DrawerComponent close target and heading', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
+  // Stated reason (4.0): the × is the shared part `close`; its ground on hover and its ring are the 32 px slot, not the 44 px target.
   it('AC-5: the close button is 44 × 44 in its old 32 px slot and never shrinks', () => {
     const close = body('.lc-drawer__close');
-    expect(close).toMatch(/\swidth: var\(--lc-touch\);/);
-    expect(close).toMatch(/\sheight: var\(--lc-touch\);/);
+    expect(close).toMatch(/\sinline-size: var\(--lc-touch\);/);
+    expect(close).toMatch(/\sblock-size: var\(--lc-touch\);/);
     expect(close).toMatch(/margin: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
-    expect(close).toMatch(/flex-shrink: 0;/);
-    expect(close).toMatch(/padding: 0;/);
-    expect(close).not.toMatch(/\swidth: 2rem;|\sheight: 2rem;/);
+    expect(close).toMatch(/flex: none;/);
+    expect(close).toMatch(/padding: calc\(\(var\(--lc-touch\) - 2rem\) \/ 2\);/);
+    expect(close).toMatch(/background-clip: content-box;/);
   });
 
   it('AC-5: the floating button keeps its offsets (the margin moves the box, not the icon)', () => {
@@ -33,10 +34,10 @@ describe('DrawerComponent close target and heading', () => {
     expect(floating).toMatch(/right: 0\.75rem;/);
   });
 
-  it('AC-6: the focus ring is unchanged', () => {
+  it('AC-6: the focus ring goes round the slot, clear of what stands beside it', () => {
     const ring = body('.lc-drawer__close:focus-visible');
     expect(ring).toMatch(/outline: 2px solid var\(--lc-focus\);/);
-    expect(ring).toMatch(/outline-offset: 2px;/);
+    expect(ring).toMatch(/outline-offset: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
   });
 
   it('AC-5: the heading keeps 12 px to the button and wraps a long word with a hyphen', () => {
