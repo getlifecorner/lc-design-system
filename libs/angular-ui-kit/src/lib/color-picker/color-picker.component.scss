@@ -1,16 +1,22 @@
 @use '../../styles/mixins' as mix;
-@use '../../styles/parts';
 
-// 4.0: one field (the swatch and the hex value, as lc-input) with the palette in a
-// card below it. The swatches are 44 px cells with a 32 px colour (a touch target
-// without a bigger look); the chosen one carries a check on a surface chip.
+// 4.0: one field (the swatch and the hex value, as lc-input) with the palette below
+// it: round dots without a card of their own, so the picker stands in a form like any
+// field. The cell of a dot is the target, 44 px on a phone and on a touch screen.
 .color-picker {
+  --_dot: 1.5rem;
+  --_cell: 1.875rem;
+
   display: flex;
   flex-direction: column;
   gap: var(--lc-space-2);
   inline-size: 100%;
-  max-inline-size: 22rem;
   box-sizing: border-box;
+
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    --_dot: 1.75rem;
+    --_cell: var(--lc-touch);
+  }
 
   &__label {
     @include mix.field-label;
@@ -22,7 +28,7 @@
     align-items: center;
     gap: var(--lc-space-2);
     block-size: var(--lc-control-height);
-    padding: 0 var(--lc-space-2) 0 var(--lc-space-1);
+    padding: 0 var(--lc-space-2) 0 var(--lc-space-1-5);
     border: 1px solid var(--lc-field-line);
     border-radius: var(--lc-radius-control);
     background-color: var(--lc-field);
@@ -35,16 +41,17 @@
     }
   }
 
-  // The colour itself: a 24 px swatch that opens the browser's colour dialog.
+  // The colour itself: a round swatch that opens the browser's colour dialog.
   &__native {
     flex: none;
+    appearance: none;
     box-sizing: border-box;
     inline-size: 1.5rem;
     block-size: 1.5rem;
     margin: 0;
     padding: 0;
-    border: 1px solid var(--lc-hairline);
-    border-radius: var(--lc-radius-badge);
+    border: 0;
+    border-radius: var(--lc-radius-full);
     background: none;
     cursor: pointer;
 
@@ -53,13 +60,13 @@
     }
 
     &::-webkit-color-swatch {
-      border: none;
-      border-radius: calc(var(--lc-radius-badge) - 2px);
+      border: 1px solid var(--lc-hairline);
+      border-radius: var(--lc-radius-full);
     }
 
     &::-moz-color-swatch {
-      border: none;
-      border-radius: calc(var(--lc-radius-badge) - 2px);
+      border: 1px solid var(--lc-hairline);
+      border-radius: var(--lc-radius-full);
     }
 
     &:disabled {
@@ -67,6 +74,59 @@
     }
 
     @include mix.focus-ring;
+  }
+
+  // No colour chosen yet: an empty ring instead of the browser's black.
+  &__native--empty {
+    border: 1px dashed var(--lc-field-line);
+
+    &::-webkit-color-swatch {
+      visibility: hidden;
+    }
+
+    &::-moz-color-swatch {
+      visibility: hidden;
+    }
+  }
+
+  // Without the field: the last dot of the palette, a wheel of the area colours. The
+  // wheel is the content box, so the cell stays the target.
+  &__native--dot {
+    inline-size: var(--_cell);
+    block-size: var(--_cell);
+    padding: calc((var(--_cell) - var(--_dot)) / 2);
+    border: 0;
+    background: conic-gradient(var(--lc-area-1), var(--lc-area-5), var(--lc-area-3), var(--lc-area-6), var(--lc-area-2), var(--lc-area-4), var(--lc-area-1)) content-box;
+
+    &::-webkit-color-swatch {
+      visibility: hidden;
+    }
+
+    &::-moz-color-swatch {
+      visibility: hidden;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  // A colour that isn't in the palette stands in the middle of the wheel.
+  &__native--dot.color-picker__native--own {
+    &::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+
+    &::-webkit-color-swatch {
+      visibility: visible;
+      border: 2px solid var(--lc-surface);
+    }
+
+    &::-moz-color-swatch {
+      visibility: visible;
+      margin: 2px;
+      border: 2px solid var(--lc-surface);
+    }
   }
 
   &__hex-input {
@@ -83,77 +143,75 @@
     font-variant-numeric: tabular-nums;
     color: var(--lc-ink);
 
+    &::placeholder {
+      color: var(--lc-ink-3);
+      opacity: 1;
+    }
+
     &:disabled {
       cursor: not-allowed;
       color: var(--lc-ink-3);
     }
   }
 
-  // The palette card (parts.card) with its swatch grid.
-  &__panel {
-    @include parts.card;
-    box-sizing: border-box;
-    padding: var(--lc-card-padding-sm);
+  // The first dot stands on the edge of the field: the row starts half a gap earlier.
+  &__palette {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: calc((var(--_dot) - var(--_cell)) / 2);
   }
 
   &__swatches {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-    gap: 0;
+    display: flex;
+    flex-wrap: wrap;
   }
 
-  // A 44 px cell (the touch target) with the colour as its 32 px content.
   &__swatch {
-    position: relative;
+    display: grid;
+    place-items: center;
     box-sizing: border-box;
-    inline-size: 100%;
-    block-size: var(--lc-touch);
+    inline-size: var(--_cell);
+    block-size: var(--_cell);
     margin: 0;
-    padding: 6px;
+    padding: 0;
     border: 0;
-    border-radius: var(--lc-radius-badge);
-    background-clip: content-box;
+    border-radius: var(--lc-radius-full);
+    background: none;
     cursor: pointer;
-    transition: box-shadow 0.15s ease;
 
-    // A thin light ring for the white swatch, so it reads on the card.
-    &--light {
-      box-shadow: inset 0 0 0 1px var(--lc-hairline);
-    }
-
-    &:hover:not(:disabled) {
-      box-shadow: inset 0 0 0 2px var(--lc-surface), inset 0 0 0 3px var(--lc-ink-3);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--lc-focus);
-      outline-offset: -2px;
-    }
+    @include mix.focus-ring($offset: -1px);
 
     &:disabled {
       cursor: not-allowed;
       opacity: 0.5;
     }
-
-    &--selected {
-      box-shadow: inset 0 0 0 2px var(--lc-surface), inset 0 0 0 3px var(--lc-mark);
-    }
   }
 
-  // The check: a small surface chip with an ink mark, legible on every colour.
-  &__check {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    transform: translate(-50%, -50%);
+  // The colour. Its thin inner line keeps a light colour visible on a light ground
+  // and a dark one on a dark ground.
+  &__dot {
+    display: grid;
+    place-items: center;
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
     border-radius: var(--lc-radius-full);
-    background-color: var(--lc-surface);
-    color: var(--lc-ink);
-    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--lc-hairline);
+    transition: scale var(--lc-duration) var(--lc-ease);
+  }
+
+  &__swatch:hover:not(:disabled) &__dot {
+    scale: 1.12;
+  }
+
+  // Chosen: a ring in the mark colour with a line of the ground between.
+  &__swatch--selected &__dot {
+    scale: 0.8;
+    outline: 2px solid var(--lc-mark);
+    outline-offset: 2.5px;
+  }
+
+  &__swatch--selected:hover:not(:disabled) &__dot {
+    scale: 0.8;
   }
 
   &--disabled {
@@ -170,16 +228,25 @@
   }
 }
 
-// Forced colours: the ring is Highlight, the chosen swatch keeps its outline.
+@media (prefers-reduced-motion: reduce) {
+  .color-picker__dot {
+    transition: none;
+  }
+}
+
+// Forced colours: the colours are the content and stay; the ring is Highlight.
 @media (forced-colors: active) {
-  .color-picker__swatch--selected,
-  .color-picker__swatch:hover:not(:disabled) {
-    box-shadow: none;
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+  .color-picker__dot,
+  .color-picker__native {
+    forced-color-adjust: none;
+  }
+
+  .color-picker__swatch--selected .color-picker__dot {
+    outline-color: Highlight;
   }
 
   .color-picker__native:focus-visible,
+  .color-picker__swatch:focus-visible,
   .color-picker__hex-input:focus-visible {
     outline: 2px solid Highlight;
   }

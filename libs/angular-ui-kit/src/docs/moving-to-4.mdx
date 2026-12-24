@@ -236,6 +236,8 @@ These differences are meant, so expect them in a visual comparison:
   set `format="YYYY-MM-DD"`. Typed ISO text works in every format.
 - An `lc-list` in a card, a drawer, a dialog or a popover lines up with the heading. Remove negative margins and a
   `--lc-list-row-padding-inline` that only served that purpose.
+- `lc-color-picker` has a palette of twelve colours instead of sixteen, starts with the brand colour `#1a6a79` instead of
+  `#3b82f6`, and is as wide as its column. A page that relied on the old ones sets `swatches` and `value`.
 - The kit uses the system font. An app with its own font sets `--lc-font-sans`.
 
 Stories and JSDoc still say since when something exists ("since 3.40"). Contrast values there are computed with the

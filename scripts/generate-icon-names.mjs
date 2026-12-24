@@ -101,6 +101,8 @@ const INLINE_TABLER_NAMES = [
   // 4.0: tasks and stacks in a navigation, and the glyphs the rich-text toolbar draws.
   'checklist', 'stack-2',
   'bold', 'italic', 'underline', 'strikethrough', 'h-1', 'h-2', 'h-3', 'list', 'list-numbers', 'quote', 'braces',
+  // the look of an app in its settings: theme, density, brand colour (4.0)
+  'palette',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */

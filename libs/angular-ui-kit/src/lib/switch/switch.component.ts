@@ -2,6 +2,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   ElementRef,
+  booleanAttribute,
   computed,
   input,
   model,
@@ -25,6 +26,7 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
  * - Size options (sm, md, lg)
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
+ * - Rows of a settings list: text at the start, switch at the end (`fullWidth`, since 4.0)
  * - Help text below the label, linked by `aria-describedby` (`helpText`, since 3.16)
  * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
  * - Rows with a label or help text are at least 44 px high
@@ -48,6 +50,7 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
   styleUrl: './switch.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
+  host: { '[class.lc-switch--full-width]': 'fullWidth()' },
 })
 export class SwitchComponent implements FormCheckboxControl {
   /**
@@ -57,7 +60,8 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly tone = input<SwitchTone>('primary');
 
   /**
-   * Size of the switch
+   * Size of the switch.
+   * @default 'md'
    */
   readonly size = input<'sm' | 'md' | 'lg'>('md');
 
@@ -99,22 +103,26 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly touch = output<void>();
 
   /**
-   * Whether the switch is disabled
+   * Whether the switch is disabled.
+   * @default false
    */
   readonly disabled = input<boolean>(false);
 
   /**
-   * Whether the switch is required
+   * Whether the switch is required.
+   * @default false
    */
   readonly required = input<boolean>(false);
 
   /**
-   * Whether the switch is in loading state
+   * Whether the switch is in loading state.
+   * @default false
    */
   readonly loading = input<boolean>(false);
 
   /**
-   * Label text
+   * Label text.
+   * @default ''
    */
   readonly label = input<string>('');
 
@@ -127,7 +135,16 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly labelPosition = input<'left' | 'right'>('right');
 
   /**
-   * ARIA label for accessibility (overrides the visible label as accessible name)
+   * The row takes the width of its box, and the text takes what the switch leaves
+   * (since 4.0). With `labelPosition="left"` the switches of a settings list stand
+   * below each other at the end of their rows. A tap anywhere on the row toggles.
+   * @default false
+   */
+  readonly fullWidth = input(false, { transform: booleanAttribute });
+
+  /**
+   * ARIA label for accessibility (overrides the visible label as accessible name).
+   * @default undefined
    */
   readonly ariaLabel = input<string | undefined>(undefined);
 

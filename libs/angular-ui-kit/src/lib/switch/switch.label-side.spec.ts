@@ -47,6 +47,13 @@ describe('lc-switch label side (3.60)', () => {
     expect(rule('.lc-switch-wrapper.lc-switch-wrapper--label-left')).toBe('flex-direction: row;');
   });
 
+  it('in a full-width row the text takes what the switch leaves (4.0)', () => {
+    expect(rule(':host(.lc-switch--full-width)')).toBe('display: block;');
+    expect(flat).toContain(
+      ':host(.lc-switch--full-width) .lc-switch-wrapper > .lc-switch-label, :host(.lc-switch--full-width) .lc-switch-wrapper > .lc-switch-text { flex: 1 1 auto; }',
+    );
+  });
+
   it.each([
     ['with help text', 'Nur wichtige Hinweise'],
     ['without help text', ''],

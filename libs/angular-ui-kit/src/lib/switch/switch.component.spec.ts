@@ -280,5 +280,15 @@ describe('SwitchComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[role="switch"]').disabled).toBe(true);
     });
+
+    it('fills its row with fullWidth, also as an attribute without a value (4.0)', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.classList).not.toContain('lc-switch--full-width');
+      fixture.componentRef.setInput('fullWidth', '');
+      fixture.detectChanges();
+      expect(host.classList).toContain('lc-switch--full-width');
+      // The class of the host doesn't meet the rules of the button, which has `lc-switch`.
+      expect(host.classList).not.toContain('lc-switch');
+    });
   });
 });

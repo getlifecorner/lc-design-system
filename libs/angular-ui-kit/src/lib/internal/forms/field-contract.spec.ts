@@ -84,7 +84,7 @@ const FIELDS: Record<string, Field> = {
     show: (host) => all(host, '.rating__star--filled').length, native: '[role=radio]',
   },
   slider: { tag: 'lc-slider', value: 30, shown: '30', empty: '0', act: type('input', '70'), next: 70, show: valueOf('input'), native: 'input' },
-  'color-picker': { tag: 'lc-color-picker', value: '#112233', shown: '#112233', empty: '#3b82f6', act: type('.color-picker__hex-input', '#445566'), next: '#445566', show: valueOf('.color-picker__hex-input'), native: '.color-picker__hex-input' },
+  'color-picker': { tag: 'lc-color-picker', value: '#112233', shown: '#112233', empty: '', act: type('.color-picker__hex-input', '#445566'), next: '#445566', show: valueOf('.color-picker__hex-input'), native: '.color-picker__hex-input' },
   'tag-input': {
     tag: 'lc-tag-input', value: ['red'], shown: ['red'], empty: [], next: ['red', 'blue'], native: '.lc-tag-input__input',
     act: (host) => (type('input', 'blue')(host), one(host, 'input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))),

@@ -3,70 +3,84 @@
     <label class="color-picker__label" [for]="inputId">{{ label() }}</label>
   }
   <!-- One field: the colour as a swatch at its start, the hex value after it (4.0). -->
-  <div class="color-picker__field">
-    <input
-      #nativeInput
-      type="color"
-      [id]="inputId"
-      class="color-picker__native"
-      [value]="current()"
-      [disabled]="disabled()"
-      (input)="onNativeInput($event)"
-      (blur)="onBlur($event)"
-      [attr.aria-label]="label() ? null : ariaLabel()"
-      [attr.aria-describedby]="formError().message ? errorId : null"
-    />
-    @if (showInput()) {
+  @if (showInput()) {
+    <div class="color-picker__field">
+      <ng-container [ngTemplateOutlet]="native" />
       <input
         type="text"
         class="color-picker__hex-input"
+        placeholder="#rrggbb"
         [value]="current()"
         [disabled]="disabled()"
         maxlength="7"
         (input)="onHexInput($event)"
-        (blur)="onBlur($event)"
+        (blur)="onHexBlur($event)"
         [attr.aria-label]="(label() ? label() + ' – ' : '') + hexAriaLabel()"
         [attr.aria-invalid]="formError().shown ? true : null"
         [attr.aria-describedby]="formError().message ? errorId : null"
       />
-    }
-  </div>
-  <!-- The palette: a card with a grid of named swatches; the chosen one carries a check. -->
-  @if (swatches().length > 0) {
-    <div class="color-picker__panel">
-      <div
-        class="color-picker__swatches"
-        role="radiogroup"
-        [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
-        [attr.aria-invalid]="formError().shown ? true : null"
-      >
-        @for (swatch of swatches(); track swatch; let i = $index) {
-          <button
-            #swatchBtn
-            type="button"
-            class="color-picker__swatch"
-            role="radio"
-            [class.color-picker__swatch--selected]="swatch === current()"
-            [class.color-picker__swatch--light]="swatch === '#ffffff'"
-            [style.background-color]="swatch"
-            [disabled]="disabled()"
-            [title]="swatchName(i)"
-            [tabindex]="i === focusableSwatchIndex() ? 0 : -1"
-            [attr.aria-label]="swatchName(i)"
-            [attr.aria-checked]="swatch === current()"
-            (click)="selectSwatch(swatch)"
-            (keydown)="onSwatchKeydown($event, i)"
-            (blur)="onBlur($event)"
-          >
-            @if (swatch === current()) {
-              <span class="color-picker__check"><lc-icon name="check" size="xs" [decorative]="true" /></span>
-            }
-          </button>
-        }
-      </div>
+    </div>
+  }
+  <!-- The palette: named dots; the chosen one carries a ring and a check. -->
+  @if (swatches().length > 0 || !showInput()) {
+    <div class="color-picker__palette">
+      @if (swatches().length > 0) {
+        <div
+          class="color-picker__swatches"
+          role="radiogroup"
+          [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
+          [attr.aria-invalid]="formError().shown ? true : null"
+        >
+          @for (swatch of swatches(); track swatch; let i = $index) {
+            <button
+              #swatchBtn
+              type="button"
+              class="color-picker__swatch"
+              role="radio"
+              [class.color-picker__swatch--selected]="isCurrent(swatch)"
+              [disabled]="disabled()"
+              [title]="swatchName(i)"
+              [tabindex]="i === focusableSwatchIndex() ? 0 : -1"
+              [attr.aria-label]="swatchName(i)"
+              [attr.aria-checked]="isCurrent(swatch)"
+              (click)="selectSwatch(swatch)"
+              (keydown)="onSwatchKeydown($event, i)"
+              (blur)="onBlur($event)"
+            >
+              <span class="color-picker__dot" [style.background-color]="swatch" [style.color]="checkInk(swatch)">
+                @if (isCurrent(swatch)) {
+                  <lc-icon name="check" size="xs" [decorative]="true" />
+                }
+              </span>
+            </button>
+          }
+        </div>
+      }
+      @if (!showInput()) {
+        <ng-container [ngTemplateOutlet]="native" />
+      }
     </div>
   }
   @if (formError().message; as message) {
     <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
   }
 </div>
+
+<!-- Any colour, through the browser's dialog: inside the field, or as the last dot of the palette. -->
+<ng-template #native>
+  <input
+    #nativeInput
+    type="color"
+    [id]="inputId"
+    class="color-picker__native"
+    [class.color-picker__native--dot]="!showInput()"
+    [class.color-picker__native--own]="ownColour()"
+    [class.color-picker__native--empty]="!current()"
+    [value]="current()"
+    [disabled]="disabled()"
+    (input)="onNativeInput($event)"
+    (blur)="onBlur($event)"
+    [attr.aria-label]="label() ? null : ariaLabel()"
+    [attr.aria-describedby]="formError().message ? errorId : null"
+  />
+</ng-template>

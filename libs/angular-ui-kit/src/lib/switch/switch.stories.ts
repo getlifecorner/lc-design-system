@@ -1,6 +1,7 @@
-import { componentWrapperDecorator, type Meta, type StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular';
 import { fn, expect, userEvent, within } from 'storybook/test';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+import { DividerComponent } from '@lifecorner/angular-ui-kit/divider';
 import { SwitchComponent } from './switch.component';
 
 /**
@@ -16,16 +17,18 @@ const meta: Meta<SwitchComponent> = {
   },
   argTypes: {
     checkedChange: { action: 'checkedChange', description: 'Emitted when the switch is toggled (new value)' },
-    label: { description: 'Text label displayed beside the switch' },
+    label: { description: 'Text label displayed beside the switch', table: { defaultValue: { summary: "''" } } },
     tone: {
       control: 'select',
-      options: ['primary', 'neutral', 'success', 'warning', 'danger'],
-      description: 'Color variant when the switch is checked',
+      options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
+      description: 'Tone of the track while the switch is on',
+      table: { defaultValue: { summary: "'primary'" } },
     },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description: 'Controls the dimensions of the switch track and thumb',
+      table: { defaultValue: { summary: "'md'" } },
     },
     labelPosition: {
       control: 'select',
@@ -34,10 +37,16 @@ const meta: Meta<SwitchComponent> = {
         "Side of the label: `'left'` before the track (inline start), `'right'` after it (inline end). Since 3.60: `'right'` really draws the label on the right (3.59 drew it on the left); RTL mirrors both",
       table: { defaultValue: { summary: "'right'" } },
     },
-    checked: { description: 'Whether the switch is currently on' },
-    disabled: { description: 'Prevents interaction' },
-    loading: { description: 'Shows a loading indicator (e.g. while saving)' },
-    required: { description: 'Marks the field as required in forms' },
+    fullWidth: {
+      control: 'boolean',
+      description:
+        "The row takes the width of its box and the text what the switch leaves (since 4.0). With `labelPosition=\"left\"` the switches of a settings list stand below each other at the end of their rows",
+      table: { defaultValue: { summary: 'false' } },
+    },
+    checked: { description: 'Whether the switch is currently on', table: { defaultValue: { summary: 'false' } } },
+    disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    loading: { description: 'Shows a loading indicator (e.g. while saving)', table: { defaultValue: { summary: 'false' } } },
+    required: { description: 'Marks the field as required in forms', table: { defaultValue: { summary: 'false' } } },
     helpText: {
       control: 'text',
       description:
@@ -58,10 +67,11 @@ const meta: Meta<SwitchComponent> = {
 Switch component for boolean toggle functionality.
 
 **Key Features:**
-- Color variants (primary, secondary, success, warning, danger)
+- Tones (primary, neutral, success, warning, danger, info)
 - Size options (sm, md, lg)
 - Loading state with spinner
 - Configurable label positioning (left/right)
+- Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
 - Help text below the label (\`helpText\`), linked by \`aria-describedby\`
 - Rows with a label or help text are at least 44 px high. The CSS hook
   \`--lc-switch-min-height\` (default \`var(--lc-touch)\`, 44 px) is read
@@ -103,19 +113,20 @@ export const Disabled: Story = {
 
 export const LabelLeft: Story = {
   name: 'Label on Left',
-  args: { label: 'Receive marketing emails', tone: 'primary', size: 'md', labelPosition: 'left' },
+  args: { label: 'Weekly report by e-mail', tone: 'primary', size: 'md', labelPosition: 'left' },
 };
 
 export const AllVariants: Story = {
-  name: 'Color Variants',
+  name: 'Tones',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-switch label="Primary (default)" tone="primary" [checked]="true"></lc-switch>
-        <lc-switch label="Secondary" tone="neutral" [checked]="true"></lc-switch>
-        <lc-switch label="Success — feature active" tone="success" [checked]="true"></lc-switch>
-        <lc-switch label="Warning — proceed with caution" tone="warning" [checked]="true"></lc-switch>
-        <lc-switch label="Danger — destructive action" tone="danger" [checked]="true"></lc-switch>
+      <div style="display: flex; flex-direction: column; gap: var(--lc-space-2);">
+        <lc-switch label="Primary (default)" tone="primary" [checked]="true" />
+        <lc-switch label="Neutral" tone="neutral" [checked]="true" />
+        <lc-switch label="Success" tone="success" [checked]="true" />
+        <lc-switch label="Warning" tone="warning" [checked]="true" />
+        <lc-switch label="Danger" tone="danger" [checked]="true" />
+        <lc-switch label="Info" tone="info" [checked]="true" />
       </div>`,
   }),
 };
@@ -124,59 +135,53 @@ export const Sizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-switch label="Small" tone="primary" size="sm" [checked]="true"></lc-switch>
-        <lc-switch label="Medium (default)" tone="primary" size="md" [checked]="true"></lc-switch>
-        <lc-switch label="Large" tone="primary" size="lg" [checked]="true"></lc-switch>
+      <div style="display: flex; flex-direction: column; gap: var(--lc-space-2);">
+        <lc-switch label="Small" size="sm" [checked]="true" />
+        <lc-switch label="Medium (default)" size="md" [checked]="true" />
+        <lc-switch label="Large" size="lg" [checked]="true" />
       </div>`,
   }),
 };
 
+/**
+ * `fullWidth` with the label on the left: the texts start on one edge, the switches
+ * end on the other. A tap anywhere on a row toggles it.
+ */
 export const NotificationSettings: Story = {
-  name: 'Notification Settings (Composition)',
+  name: 'Full Width (Settings Rows)',
   render: () => ({
-    moduleMetadata: { imports: [CardComponent] },
+    moduleMetadata: { imports: [CardComponent, DividerComponent] },
     template: `
-      <lc-card style="max-width: 400px;">
-        <lc-switch label="Email notifications" helpText="Receive updates about your projects" labelPosition="left" tone="primary" [checked]="true" />
-        <lc-switch label="Push notifications" helpText="Get notified on your device" labelPosition="left" tone="primary" [checked]="true" />
-        <lc-switch label="Weekly digest" helpText="Summary of activity every Monday" labelPosition="left" tone="primary" [checked]="false" />
-        <lc-switch label="Marketing emails" helpText="Product updates and promotions" labelPosition="left" tone="primary" [checked]="false" />
+      <lc-card title="Notifications" subtitle="By e-mail and in the workspace" style="display: block; max-width: 34rem;">
+        <lc-switch fullWidth labelPosition="left" label="New tasks" helpText="When someone assigns you a task" [checked]="true" />
+        <lc-divider spacing="sm" />
+        <lc-switch fullWidth labelPosition="left" label="Overdue invoices" helpText="On the first day after the due date" [checked]="true" />
+        <lc-divider spacing="sm" />
+        <lc-switch fullWidth labelPosition="left" label="Tickets from customers" helpText="Every new ticket and every answer, also from customers of projects that are finished" />
       </lc-card>`,
   }),
 };
 
-export const FeatureFlags: Story = {
-  name: 'Feature Flags (Composition)',
+/** Rows without a help text, in the small size: the days a team is on site. */
+export const WorkingDays: Story = {
+  name: 'Full Width, Small Rows',
   render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
     template: `
-      <div style="max-width: 500px;">
-        <h4 style="margin: 0 0 4px; font-weight: 600;">Feature Flags</h4>
-        <p style="margin: 0 0 16px; font-size: 13px; color: var(--lc-ink-2);">Toggle experimental features for this environment.</p>
-        <div style="display: flex; flex-direction: column; gap: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <span style="font-family: monospace; font-size: 13px;">new_dashboard_layout</span>
-            <lc-switch ariaLabel="new_dashboard_layout" tone="success" [checked]="true" size="sm"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <span style="font-family: monospace; font-size: 13px;">ai_suggestions</span>
-            <lc-switch ariaLabel="ai_suggestions" tone="success" [checked]="true" size="sm"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--lc-hairline);">
-            <span style="font-family: monospace; font-size: 13px;">beta_export_v2</span>
-            <lc-switch ariaLabel="beta_export_v2" tone="warning" [checked]="false" size="sm"></lc-switch>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
-            <span style="font-family: monospace; font-size: 13px;">delete_account_flow</span>
-            <lc-switch ariaLabel="delete_account_flow" tone="danger" [checked]="false" size="sm"></lc-switch>
-          </div>
-        </div>
-      </div>`,
+      <lc-card title="Days on site" subtitle="Morgenbucht roof garden" style="display: block; max-width: 20rem;">
+        <lc-switch fullWidth labelPosition="left" size="sm" label="Monday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" size="sm" label="Tuesday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" size="sm" label="Wednesday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" size="sm" label="Thursday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" size="sm" label="Friday" />
+      </lc-card>`,
   }),
 };
 
-const MANAGE_LABEL = 'Andere Mitglieder dürfen verwalten';
-const MANAGE_HELP = 'Andere Mitglieder dürfen Verbindungen und Projekte verwalten';
+const PLAN_LABEL = 'Show the plan to the customer';
+const PLAN_HELP = 'Hotel Morgenbucht sees the visits and how far the tasks are';
+const PLAN_LABEL_DE = 'Projektplan für die Kundschaft freigeben';
+const PLAN_HELP_DE = 'Hotel Morgenbucht sieht die Ortstermine und den Stand der Aufgaben';
 
 /**
  * Since 3.16: a description under the label, linked to the switch by
@@ -184,8 +189,7 @@ const MANAGE_HELP = 'Andere Mitglieder dürfen Verbindungen und Projekte verwalt
  */
 export const WithHelpText: Story = {
   name: 'With Help Text',
-  args: { label: MANAGE_LABEL, helpText: MANAGE_HELP, tone: 'primary', size: 'md', checked: false },
-  decorators: [componentWrapperDecorator((story) => `<div lang="de">${story}</div>`)],
+  args: { label: PLAN_LABEL, helpText: PLAN_HELP, tone: 'primary', size: 'md', checked: false },
 };
 
 /** One switch per size and label position, with and without help text. */
@@ -203,11 +207,11 @@ export const HelpTextSizesAndPositions: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div lang="de" style="display: flex; flex-direction: column; gap: 8px;">
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'left', `${MANAGE_LABEL} (${s}, links)`, MANAGE_HELP)).join('')}
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${MANAGE_LABEL} (${s}, rechts)`, MANAGE_HELP)).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'left', `${PLAN_LABEL_DE} (${s}, links)`, PLAN_HELP_DE)).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${PLAN_LABEL_DE} (${s}, rechts)`, PLAN_HELP_DE)).join('')}
         </div>
         <div lang="en" style="display: flex; flex-direction: column; gap: 8px;">
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `Share project bookings (${s})`, 'Your workspace sees project bookings in the shared overview')).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${PLAN_LABEL} (${s})`, PLAN_HELP)).join('')}
           ${sizeRow('sm', 'right', 'Without help text (sm)', '')}
         </div>
       </div>`,
@@ -238,8 +242,8 @@ export const HelpTextAt200Text: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-        <div lang="de"><lc-switch label="${MANAGE_LABEL}" helpText="${MANAGE_HELP}" /></div>
-        <div lang="en"><lc-switch size="lg" label="Share project bookings" helpText="Your workspace sees project bookings in the shared overview" [checked]="true" /></div>
+        <div lang="de"><lc-switch label="${PLAN_LABEL_DE}" helpText="${PLAN_HELP_DE}" /></div>
+        <div lang="en"><lc-switch size="lg" label="${PLAN_LABEL}" helpText="${PLAN_HELP}" [checked]="true" /></div>
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),

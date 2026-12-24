@@ -34,6 +34,17 @@
 
 }
 
+// 4.0: a row of a settings list. The text takes the width that the switch leaves, so
+// the switches of several rows stand below each other at the end.
+:host(.lc-switch--full-width) {
+  display: block;
+
+  .lc-switch-wrapper > .lc-switch-label,
+  .lc-switch-wrapper > .lc-switch-text {
+    flex: 1 1 auto;
+  }
+}
+
 .lc-switch-label {
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-medium);

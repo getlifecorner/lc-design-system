@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { parseRgb, readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
 import { ColorPickerComponent } from './color-picker.component';
 
 @Component({
@@ -19,7 +20,8 @@ import { ColorPickerComponent } from './color-picker.component';
 })
 class TestHostComponent {
   label = signal('');
-  swatches = signal(['#ef4444', '#22c55e', '#3b82f6', '#000000']);
+  // The third one is the default value (4.0: the default brand colour, before #3b82f6).
+  swatches = signal(['#ef4444', '#22c55e', '#1a6a79', '#000000']);
   showInput = signal(true);
   disabled = signal(false);
   lastColor: string | null = null;
@@ -115,7 +117,7 @@ describe('ColorPickerComponent', () => {
 
   it('should mark selected swatch', () => {
     fixture.detectChanges();
-    swatches()[2].click(); // #3b82f6
+    swatches()[2].click(); // #1a6a79
     fixture.detectChanges();
     expect(swatches()[2].classList).toContain('color-picker__swatch--selected');
   });
@@ -147,8 +149,8 @@ describe('ColorPickerComponent', () => {
       const group = fixture.nativeElement.querySelector('.color-picker__swatches') as HTMLElement;
       expect(group.getAttribute('role')).toBe('radiogroup');
       for (const s of swatches()) expect(s.getAttribute('role')).toBe('radio');
-      expect(swatches().map(s => s.getAttribute('aria-label'))).toEqual(['#ef4444', '#22c55e', '#3b82f6', '#000000']);
-      // default value #3b82f6 is the third swatch
+      expect(swatches().map(s => s.getAttribute('aria-label'))).toEqual(['#ef4444', '#22c55e', '#1a6a79', '#000000']);
+      // default value #1a6a79 is the third swatch
       expect(swatches().map(s => s.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true', 'false']);
       expect(swatches().map(s => s.tabIndex)).toEqual([-1, -1, 0, -1]);
 
@@ -177,6 +179,112 @@ describe('ColorPickerComponent', () => {
       swatches()[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       fixture.detectChanges();
       expect(host.lastColor).toBe('#ef4444');
+    });
+  });
+
+  describe('the palette (4.0)', () => {
+    const own = (inputs: Record<string, unknown> = {}): ComponentFixture<ColorPickerComponent> => {
+      const picker = TestBed.createComponent(ColorPickerComponent);
+      for (const [name, value] of Object.entries(inputs)) picker.componentRef.setInput(name, value);
+      picker.detectChanges();
+      return picker;
+    };
+    const buttons = (picker: ComponentFixture<unknown>): HTMLButtonElement[] =>
+      Array.from(picker.nativeElement.querySelectorAll('.color-picker__swatch'));
+    const luminance = (hex: string): number => {
+      const [r, g, b] = parseRgb(hex)!.map((c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string): number => {
+      const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+      return (high + 0.05) / (low + 0.05);
+    };
+
+    it('has twelve named colours of at least 3:1 on white, and a check of at least 3:1 on each', () => {
+      const picker = own();
+      const colours = picker.componentInstance.swatches();
+      const names = buttons(picker).map((b) => b.getAttribute('aria-label'));
+      expect(colours.length).toBe(12);
+      expect(new Set(names).size).toBe(12);
+      expect(names.some((name) => name?.startsWith('#'))).toBe(false);
+      for (const [i, colour] of colours.entries()) {
+        expect([names[i], contrast(colour, '#ffffff') >= 3]).toEqual([names[i], true]);
+        expect([names[i], contrast(colour, readableInk(colour, 3)!) >= 3]).toEqual([names[i], true]);
+      }
+    });
+
+    it('puts dark ink on a light colour, so the check of a near white is visible', () => {
+      const picker = own({ swatches: ['#fdf6d8', '#1a6a79'], value: '#fdf6d8' });
+      const dot = buttons(picker)[0].querySelector<HTMLElement>('.color-picker__dot')!;
+      expect(dot.querySelector('lc-icon')).toBeTruthy();
+      expect(contrast('#fdf6d8', readableInk('#fdf6d8', 3)!)).toBeGreaterThanOrEqual(4.5);
+      expect(dot.style.color).toBe('rgb(17, 24, 39)');
+    });
+
+    it('finds the chosen colour in upper and lower case', () => {
+      const picker = own({ value: '#1A6A79' });
+      expect(buttons(picker).filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.title)).toEqual(['Petrol']);
+      expect(buttons(picker).filter((b) => b.tabIndex === 0).map((b) => b.title)).toEqual(['Petrol']);
+    });
+
+    it('without the field ends in the dialog of the browser, which shows a colour of its own', () => {
+      const picker = own({ showInput: false, label: 'Project colour', value: '#1a6a79' });
+      const native = picker.nativeElement.querySelector('.color-picker__palette > input[type="color"]') as HTMLInputElement;
+      expect(native.previousElementSibling?.getAttribute('role')).toBe('radiogroup');
+      expect(native.classList).toContain('color-picker__native--dot');
+      expect(native.classList).not.toContain('color-picker__native--own');
+      expect(picker.nativeElement.querySelector('label').htmlFor).toBe(native.id);
+
+      picker.componentRef.setInput('value', '#9a4f2e');
+      picker.detectChanges();
+      expect(native.classList).toContain('color-picker__native--own');
+      expect(buttons(picker).some((b) => b.getAttribute('aria-checked') === 'true')).toBe(false);
+      expect(buttons(picker)[0].tabIndex).toBe(0);
+    });
+  });
+
+  describe('the hex field (4.0)', () => {
+    const hex = (): HTMLInputElement => fixture.nativeElement.querySelector('.color-picker__hex-input');
+    const write = (text: string): void => {
+      hex().value = text;
+      hex().dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+    const leave = (): void => {
+      hex().dispatchEvent(new FocusEvent('blur'));
+      fixture.detectChanges();
+    };
+
+    it('takes a value without the #', () => {
+      fixture.detectChanges();
+      write('2f8f5b');
+      expect(host.lastColor).toBe('#2f8f5b');
+    });
+
+    it('reads a short value when the field is left, not while it is typed', () => {
+      fixture.detectChanges();
+      write('#abc');
+      expect(host.lastColor).toBeNull();
+      leave();
+      expect(host.lastColor).toBe('#aabbcc');
+      expect(hex().value).toBe('#aabbcc');
+    });
+
+    it('goes back to the colour in use when it is left unfinished', () => {
+      fixture.detectChanges();
+      write('#12');
+      leave();
+      expect(host.lastColor).toBeNull();
+      expect(hex().value).toBe('#1a6a79');
+    });
+
+    it('shows no colour while the value is empty', () => {
+      const picker = TestBed.createComponent(ColorPickerComponent);
+      picker.componentRef.setInput('value', '');
+      picker.detectChanges();
+      expect(picker.nativeElement.querySelector('.color-picker__hex-input').value).toBe('');
+      expect(picker.nativeElement.querySelector('.color-picker__native--empty')).toBeTruthy();
+      expect(picker.nativeElement.querySelector('[aria-checked="true"]')).toBeNull();
     });
   });
 

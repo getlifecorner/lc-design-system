@@ -10,30 +10,32 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
+import { readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
 
-const DEFAULT_COLOR = '#3b82f6';
+/** The default brand colour of the kit. */
+const DEFAULT_COLOR = '#1a6a79';
 
-const DEFAULT_SWATCHES = [
-  '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6',
-  '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e',
-  '#0ea5e9', '#10b981', '#a855f7', '#64748b', '#000000',
-  '#ffffff',
+/** The default palette (4.0): twelve colours in the strength of the area colours, each at least 3:1 on white. */
+const DEFAULT_SWATCHES: readonly string[] = [
+  '#c93a3a', '#dd551b', '#b07700', '#7a8a1c', '#2f8f5b', '#0a8a9f',
+  '#1a6a79', '#3a97cc', '#2a72d8', '#6a4fd0', '#d94f8a', '#77848b',
 ];
 
 /** English names of the default swatches, in the same order (4.0): the accessible names and tooltips. */
-const DEFAULT_SWATCH_NAMES = [
-  'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Indigo', 'Violet',
-  'Pink', 'Rose', 'Sky', 'Emerald', 'Purple', 'Slate', 'Black', 'White',
+const DEFAULT_SWATCH_NAMES: readonly string[] = [
+  'Red', 'Orange', 'Amber', 'Olive', 'Green', 'Teal',
+  'Petrol', 'Sky', 'Blue', 'Purple', 'Pink', 'Grey',
 ];
 
 @Component({
   selector: 'lc-color-picker',
   standalone: true,
-  imports: [FieldErrorComponent, IconComponent],
+  imports: [FieldErrorComponent, IconComponent, NgTemplateOutlet],
   viewProviders: [ɵprovideKitIcons([ICON_CHECK])],
   templateUrl: './color-picker.component.html',
   styleUrls: ['./color-picker.component.scss'],
@@ -44,9 +46,10 @@ const DEFAULT_SWATCH_NAMES = [
  * Color picker component for selecting colors from swatches or custom input.
  *
  * Features:
- * - Predefined color swatch palette (a radiogroup: arrow keys move between swatches)
- * - Native browser color picker integration
- * - Hex color text input with validation
+ * - A palette of round swatches (a radiogroup: arrow keys move between swatches)
+ * - Any other colour through the colour dialog of the browser
+ * - Hex color text input with validation; without it (`showInput`) the picker is
+ *   the palette alone, and its last dot, a colour wheel, opens the dialog
  * - Disabled state support
  * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  *   (since 4.0 as a `FormValueControl`)
@@ -59,39 +62,62 @@ const DEFAULT_SWATCH_NAMES = [
 export class ColorPickerComponent implements FormValueControl<string> {
   private static nextId = 0;
 
-  /** Label text */
+  /**
+   * The visible label. It names the colour field, the hex field and the palette.
+   * @default undefined
+   */
   label = input<string>();
 
-  /** Predefined color swatches */
-  swatches = input<string[]>(DEFAULT_SWATCHES);
+  /**
+   * The colours of the palette as `#rrggbb`; `[]` shows none.
+   * @default twelve colours in the strength of the area colours (since 4.0)
+   */
+  swatches = input<readonly string[]>(DEFAULT_SWATCHES);
   /**
    * The names of the swatches, in the same order (since 4.0): the accessible name
    * and the tooltip of each one. The default palette has English names; any other
    * swatch without a name is named by its `#rrggbb` value.
-   * @default 'Red', 'Orange', … 'White' for the default palette
+   * @default 'Red', 'Orange', … 'Grey' for the default palette
    */
-  swatchNames = input<string[]>();
+  swatchNames = input<readonly string[]>();
 
-  /** Whether to show the hex input field */
+  /**
+   * Shows the field with the hex value above the palette. `false` shows the
+   * palette alone; its last dot, a colour wheel, opens the colour dialog of the
+   * browser and shows a colour that isn't in the palette (since 4.0).
+   * @default true
+   */
   showInput = input<boolean>(true);
 
-  /** Whether the picker is disabled */
+  /**
+   * Whether the picker is disabled.
+   * @default false
+   */
   disabled = input<boolean>(false);
 
-  /** Accessible name of the picker when no visible `label` is set. */
+  /**
+   * Accessible name of the picker when no visible `label` is set.
+   * @default 'Color picker'
+   */
   ariaLabel = input('Color picker');
 
-  /** Accessible name of the hex field (after `label` and a dash when set). */
+  /**
+   * Accessible name of the hex field (after `label` and a dash when set).
+   * @default 'Hex color value'
+   */
   hexAriaLabel = input('Hex color value');
 
-  /** Accessible name of the swatch group (after `label` and a dash when set). */
+  /**
+   * Accessible name of the swatch group (after `label` and a dash when set).
+   * @default 'Color swatches'
+   */
   swatchesAriaLabel = input('Color swatches');
 
   /**
    * The colour as `#rrggbb`, two-way (since 4.0): `[(value)]="color"`. Emits
    * `valueChange` when the user picks or types a colour; a value written by the
    * page or a form does not emit.
-   * @default '#3b82f6'
+   * @default '#1a6a79', the default brand colour (since 4.0)
    */
   readonly value = model<string>(DEFAULT_COLOR);
 
@@ -132,8 +158,13 @@ export class ColorPickerComponent implements FormValueControl<string> {
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** The colour in use; a form writes `null` for an empty field. */
-  protected readonly current = computed(() => this.value() ?? DEFAULT_COLOR);
+  /** The colour in use; empty while a form holds `null` or `''`. */
+  protected readonly current = computed(() => this.value() ?? '');
+
+  /** The colour in use isn't one of the palette: the last dot shows it. */
+  protected readonly ownColour = computed(
+    () => !!this.current() && !this.swatches().some((swatch) => this.isCurrent(swatch)),
+  );
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly nativeInput = viewChild<ElementRef<HTMLInputElement>>('nativeInput');
@@ -144,7 +175,7 @@ export class ColorPickerComponent implements FormValueControl<string> {
    * selected one, or the first when the current colour is not in the palette.
    */
   protected readonly focusableSwatchIndex = computed(() => {
-    const index = this.swatches().indexOf(this.current());
+    const index = this.swatches().findIndex((swatch) => this.isCurrent(swatch));
     return index >= 0 ? index : 0;
   });
 
@@ -154,6 +185,16 @@ export class ColorPickerComponent implements FormValueControl<string> {
     if (this.formError().shown) classes.push('color-picker--error');
     return classes.join(' ');
   });
+
+  /** `#1A6A79` and `#1a6a79` are the same colour. */
+  protected isCurrent(swatch: string): boolean {
+    return swatch.toLowerCase() === this.current().toLowerCase();
+  }
+
+  /** Ink of the check: light where it reaches 3:1 on the colour, otherwise dark. */
+  protected checkInk(swatch: string): string | null {
+    return readableInk(swatch, 3);
+  }
 
   /** The name of a swatch: its entry in `swatchNames`, or its value. */
   protected swatchName(index: number): string {
@@ -200,12 +241,17 @@ export class ColorPickerComponent implements FormValueControl<string> {
   }
 
   protected onHexInput(event: Event): void {
+    const hex = (event.target as HTMLInputElement).value.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(hex)) this.value.set(`#${hex}`);
+  }
+
+  /** Leaving the field: `#abc` is `#aabbcc`, and an unfinished value goes back to the colour in use. */
+  protected onHexBlur(event: FocusEvent): void {
     const target = event.target as HTMLInputElement;
-    let val = target.value.trim();
-    if (!val.startsWith('#')) val = '#' + val;
-    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-      this.value.set(val);
-    }
+    const short = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(target.value.trim());
+    if (short) this.value.set(`#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`);
+    target.value = this.current();
+    this.onBlur(event);
   }
 
   /** Marks the control touched once the focus leaves the picker (not when it moves between its parts). */
