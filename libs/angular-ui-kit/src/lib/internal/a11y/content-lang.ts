@@ -15,11 +15,6 @@ export function closestLang(el: Element | null | undefined): string | null {
   return typeof el?.closest === 'function' ? (el.closest('[lang]')?.getAttribute('lang') ?? null) : null;
 }
 
-/** The locale for dates and numbers: `locale` when it is set, else the closest `lang`, else English. */
-export function localeFor(locale: string, el: Element | null | undefined): string {
-  return locale.trim() || closestLang(el) || 'en';
-}
-
 /**
  * Since 3.33: `closestLang` of the component's host while `open()` is true,
  * `null` while it is false (so the server never reads the DOM). While open, one

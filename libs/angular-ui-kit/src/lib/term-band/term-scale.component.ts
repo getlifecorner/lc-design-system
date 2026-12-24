@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input } from '@angular/core';
-import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { dateOfDay, dayFormat, estimateTextWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { type TermDate, monthStarts, termPlot, todayNumber } from './term-plot';
 
@@ -52,7 +52,7 @@ const MAX_MONTHS = 8;
   host: { 'aria-hidden': 'true' },
 })
 export class TermScaleComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = injectLang(() => this.locale());
 
   /** First day shown, `YYYY-MM-DD` or a `Date`: the same as the bands'. */
   scaleStart = input.required<TermDate>();
@@ -97,8 +97,7 @@ export class TermScaleComponent {
     const to = dateOfDay(plot.last);
     const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth() + 1;
     const byMonth = months <= MAX_MONTHS;
-    const locale = this.locale().trim() || closestLang(this.host.nativeElement) || 'en';
-    const monthName = dayFormat(locale, { month: 'short' });
+    const monthName = dayFormat(this.lang(), { month: 'short' });
     const ticks = starts
       .filter(({ month }) => byMonth || month % 3 === 0)
       .map(({ day, year, month }) => ({

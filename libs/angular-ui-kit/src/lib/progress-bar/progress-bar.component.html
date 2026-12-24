@@ -13,6 +13,6 @@
     ></div>
   </div>
   @if (showLabel() && !indeterminate()) {
-    <span class="progress-bar__label">{{ clampedValue() }}%</span>
+    <span class="progress-bar__label">{{ percentLabel() }}</span>
   }
 </div>

@@ -27,7 +27,7 @@ Drag & drop file upload component.
 - Multiple file support
 - File list with remove buttons
 - One control: Tab reaches the zone (one tab stop); Enter or Space opens the file picker, so does a click anywhere in the zone, or drop files on it. The native file input sits hidden beside the zone, not inside it (since 3.25.2).
-- Sizes in the page's notation with \`locale\` (since 3.24: \`locale="de-DE"\` → "20,0 MB")
+- Sizes as the language of the page writes them ("20,0 MB" in German); \`locale\` sets another one
 
 **Checks and \`fileRejected\` (since 3.24):** each picked or dropped file is checked for its
 type first (\`accept\`: extensions such as \`.csv\`, MIME types such as \`text/csv\`,
@@ -146,7 +146,7 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
     locale: {
       control: 'text',
       description:
-        'Since 3.24: BCP 47 locale of the shown sizes (max line, drop zone name, file list): `de-DE` gives "20,0 MB". Units stay B/KB/MB (1024 base). Empty keeps the built-in notation ("20.0 MB"); an invalid locale falls back to it.',
+        'Since 3.24: BCP 47 locale of the shown sizes (max line, drop zone name, file list): `de-DE` gives "20,0 MB". Units stay B/KB/MB (1024 base). Empty: the language of the page, else English.',
       table: { defaultValue: { summary: "''" } },
     },
     fileStates: {

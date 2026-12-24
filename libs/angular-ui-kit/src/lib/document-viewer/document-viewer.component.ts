@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import {
   ICON_ARROWS_MAXIMIZE,
   ICON_ARROWS_MINIMIZE,
@@ -318,6 +319,8 @@ export class DocumentViewerComponent implements OnDestroy {
   protected error = signal<string | null>(null);
   protected fetchedContent = signal<string>('');
   protected zoom = signal(100);
+  private readonly lang = injectLang();
+  protected readonly zoomText = computed(() => percentText(this.zoom(), this.lang()));
   protected isFullscreen = signal(false);
 
   private readonly sanitizer = inject(DomSanitizer);

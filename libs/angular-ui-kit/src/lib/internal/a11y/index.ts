@@ -6,4 +6,5 @@
  */
 export * from './label-in-name';
 export * from './content-lang';
+export * from './page-lang';
 export * from './scroll-stop';

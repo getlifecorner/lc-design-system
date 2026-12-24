@@ -232,7 +232,7 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
       expect(sizes()).toEqual(['9,6 KB', '512 B', '1.023,9 KB']);
     });
 
-    it.each(['de_DE', 'not a locale!'])('falls back to the built-in notation for "%s" without throwing', (locale) => {
+    it.each(['de_DE', 'not a locale!'])('takes "%s" as not set, without throwing', (locale) => {
       host.maxSizeBytes.set(MB20);
       host.locale.set(locale);
       expect(() => fixture.detectChanges()).not.toThrow();
@@ -241,14 +241,15 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
   });
 
   describe('AC-11: defaults unchanged', () => {
-    it('keeps the toFixed notation without locale', () => {
+    // Since 4.0 the sizes follow the language of the page, with its digit grouping.
+    it('writes the sizes in English without a locale and a page language', () => {
       host.maxSizeBytes.set(MB20);
       host.multiple.set(true);
       fixture.detectChanges();
       expect(lines()).toEqual(['Max: 20.0 MB']);
       expect(zone().getAttribute('aria-label')).toBe('Drag & drop files here, or click to browse, Max: 20.0 MB');
       drop(file('ist.csv', 9830), file('klein.csv', 512), file('mittel.csv', 1048475));
-      expect(sizes()).toEqual(['9.6 KB', '512 B', '1023.9 KB']);
+      expect(sizes()).toEqual(['9.6 KB', '512 B', '1,023.9 KB']);
     });
 
     it('accepts every dropped type without accept, as before', () => {

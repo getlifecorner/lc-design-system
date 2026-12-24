@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import {
   ChartValueFormatter,
   formatChartValue,
@@ -94,6 +95,8 @@ export class FunnelChartComponent {
    */
   readonly ariaLabel = input<string>('');
 
+  private readonly lang = injectLang();
+
   protected readonly rows = computed<readonly FunnelRow[]>(() => {
     const steps = this.steps() ?? [];
     const values = steps.map((step) => Math.max(0, toFinite(step.value)));
@@ -110,7 +113,7 @@ export class FunnelChartComponent {
       return {
         label: step.label,
         valueText: format(value),
-        shareText: `${share}%`,
+        shareText: percentText(share, this.lang()),
         width: max > 0 && value > 0 ? `max(2px, ${((value / max) * 100).toFixed(2)}%)` : null,
         color: step.color || 'var(--lc-area-1)',
         rateText: this.showRates() && ratio !== null ? rate.replace('{rate}', String(ratio)) : null,

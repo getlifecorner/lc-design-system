@@ -9,7 +9,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 /**
  * State of one month in `lc-month-grid` (since 3.61): `covered` (there is
@@ -152,7 +152,7 @@ export class MonthGridComponent {
     return words;
   });
 
-  private readonly lang = computed(() => this.locale().trim() || closestLang(this.host.nativeElement) || 'en');
+  private readonly lang = injectLang(this.locale);
 
   /**
    * The short month names, stand-alone (a label, not part of a date): „март“,

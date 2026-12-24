@@ -81,7 +81,7 @@
         <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomOutAriaLabel()" (click)="zoomOut()">
           <lc-icon name="minus" size="sm" [decorative]="true" />
         </button>
-        <span class="gallery__lightbox-zoom">{{ lightboxZoom() }}%</span>
+        <span class="gallery__lightbox-zoom">{{ lightboxZoomText() }}</span>
         <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomInAriaLabel()" (click)="zoomIn()">
           <lc-icon name="plus" size="sm" [decorative]="true" />
         </button>

@@ -21,7 +21,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { markdownToPlainText } from './chat-plain-text';
-import { closestLang, localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
   ICON_CHECK_CIRCLE,
@@ -519,19 +519,13 @@ export class ChatComponent {
   /** At the limit: the counter in the warning ink (since 3.53). */
   protected readonly atLimit = computed(() => this.countStage() === 2);
 
-  /** Digits of the counter in `locale` (since 3.61): „3.612“ in `de-DE`; plain digits for an invalid locale. */
-  private readonly countFormat = computed<(n: number) => string>(() => {
-    try {
-      const format = new Intl.NumberFormat(localeFor(this.locale(), this.host.nativeElement));
-      return (n: number) => format.format(n);
-    } catch {
-      return (n: number) => String(n);
-    }
-  });
+  private readonly lang = injectLang(this.locale);
+  /** Digits of the counter (since 3.61): „3.612“ in `de-DE`. */
+  private readonly countFormat = computed(() => new Intl.NumberFormat(this.lang()));
   /** `characterCountLabel` with the count and the limit, grouped by `locale` (since 3.53, since 3.61). */
   protected readonly counterText = computed(() => {
     const max = this.maxLength();
-    const format = this.countFormat();
+    const { format } = this.countFormat();
     return this.characterCountLabel()
       .replace(/\{n\}/g, format(this.inputValue().length))
       .replace(/\{max\}/g, max === null ? '' : format(max));
@@ -831,31 +825,21 @@ export class ChatComponent {
     });
   }
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
   /**
-   * Attachment size with one decimal in the host's language (since 3.33): the
-   * closest `lang`, English without one (or when it is empty or invalid), so
-   * `240.0 KB` by default and `240,0 KB` under `lang="de"`. No digit grouping,
-   * as before.
+   * Attachment size with one decimal (since 3.33): `240.0 KB` in English and
+   * `240,0 KB` in German, without digit grouping.
    */
   protected formatBytes(size: number | undefined): string {
     if (!size && size !== 0) return '';
     if (size < 1024) return `${size} B`;
-    const decimal = this.decimalFormat();
+    const decimal = this.sizeFormat();
     if (size < 1024 * 1024) return `${decimal.format(size / 1024)} KB`;
     return `${decimal.format(size / (1024 * 1024))} MB`;
   }
 
-  private decimalFormat(): Intl.NumberFormat {
-    const options: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };
-    const lang = closestLang(this.host.nativeElement);
-    try {
-      return new Intl.NumberFormat(lang || 'en', options);
-    } catch {
-      return new Intl.NumberFormat('en', options);
-    }
-  }
+  private readonly sizeFormat = computed(
+    () => new Intl.NumberFormat(this.lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }),
+  );
 
   protected isImage(att: ChatAttachment): boolean {
     return !!att.type?.startsWith('image/');
@@ -911,7 +895,7 @@ export class ChatComponent {
 
   protected formatTime(date: Date | undefined): string {
     if (!date) return '';
-    return date.toLocaleTimeString(localeFor(this.locale(), this.host.nativeElement), { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(this.lang(), { hour: '2-digit', minute: '2-digit' });
   }
 
   /**

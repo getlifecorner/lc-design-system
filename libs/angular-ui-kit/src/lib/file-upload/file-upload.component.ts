@@ -16,6 +16,7 @@ import {
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CIRCLE_CHECK, ICON_CLOUD_UPLOAD, ICON_FILE, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 
 /**
@@ -451,12 +452,13 @@ export class FileUploadComponent {
 
 
   /**
-   * BCP 47 locale of the shown sizes (max line, drop zone name, file list):
-   * `'de-DE'` gives "20,0 MB". Units stay B/KB/MB (1024 base). Empty keeps
-   * the built-in notation ("20.0 MB"); an invalid locale falls back to it.
+   * BCP 47 locale of the shown sizes and percentages (max line, drop zone name,
+   * file list): "20,0 MB" in German. Units stay B/KB/MB (1024 base). Empty: the
+   * closest `lang` of the page, else English.
    * @default ''
    */
   locale = input<string>('');
+  private readonly lang = injectLang(this.locale);
 
   /**
    * Emitted with selected files after validation.
@@ -555,14 +557,9 @@ export class FileUploadComponent {
     return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
   }
 
-  /** Since 3.61: „45 %“ in `locale` (English without one). */
+  /** Since 3.61: „45 %“ as the language writes it. */
   protected percentText(progress: number | undefined): string {
-    const value = this.percent(progress) / 100;
-    try {
-      return new Intl.NumberFormat(this.locale() || 'en', { style: 'percent', maximumFractionDigits: 0 }).format(value);
-    } catch {
-      return `${Math.round(value * 100)}%`;
-    }
+    return percentText(this.percent(progress), this.lang());
   }
 
   /** The remove button's name: `{name}` replaced, else the name appended (since 3.61). */
@@ -703,23 +700,11 @@ export class FileUploadComponent {
       .join(', '),
   );
 
-  /**
-   * The size notation of `locale` (since 3.24): whole bytes, KB/MB to one
-   * decimal. Null keeps the built-in `toFixed` notation (no or an invalid
-   * locale).
-   */
-  private readonly sizeFormats = computed(() => {
-    const locale = this.locale();
-    if (!locale) return null;
-    try {
-      return {
-        whole: new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
-        tenths: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-      };
-    } catch {
-      return null;
-    }
-  });
+  /** The size notation of the language (since 3.24): whole bytes, KB/MB to one decimal. */
+  private readonly sizeFormats = computed(() => ({
+    whole: new Intl.NumberFormat(this.lang(), { maximumFractionDigits: 0 }),
+    tenths: new Intl.NumberFormat(this.lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  }));
 
   /**
    * The `accept` tokens the check knows, lower-cased; empty = every type
@@ -833,15 +818,10 @@ export class FileUploadComponent {
   }
 
   protected formatSize(bytes: number): string {
-    const formats = this.sizeFormats();
-    if (formats) {
-      if (bytes < 1024) return `${formats.whole.format(bytes)} B`;
-      if (bytes < 1024 * 1024) return `${formats.tenths.format(bytes / 1024)} KB`;
-      return `${formats.tenths.format(bytes / (1024 * 1024))} MB`;
-    }
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    const { whole, tenths } = this.sizeFormats();
+    if (bytes < 1024) return `${whole.format(bytes)} B`;
+    if (bytes < 1024 * 1024) return `${tenths.format(bytes / 1024)} KB`;
+    return `${tenths.format(bytes / (1024 * 1024))} MB`;
   }
 
   /** Why `file` is rejected: type first, then size; null when it is accepted. Since 3.63: with its `message`. */

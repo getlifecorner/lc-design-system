@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input } from '@angular/core';
-import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { type ChartTone, dateOfDay, dayFormat, dayNumber, joinParts } from '@lifecorner/angular-ui-kit/internal/chart';
 import { type TermDate, termPlot, todayNumber } from './term-plot';
 
@@ -124,7 +124,7 @@ const SHAPES: Record<TermMarkerShape, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TermBandComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = injectLang(() => this.locale());
 
   /** First day shown, `YYYY-MM-DD` or a `Date`. All bands and the scale of a column take the same two dates. */
   scaleStart = input.required<TermDate>();
@@ -213,8 +213,7 @@ export class TermBandComponent {
   });
 
   private readonly formatDay = computed(() => {
-    const locale = this.locale().trim() || closestLang(this.host.nativeElement) || 'en';
-    const format = dayFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    const format = dayFormat(this.lang(), { day: 'numeric', month: 'short', year: 'numeric' });
     return (day: number) => format.format(dateOfDay(day));
   });
 

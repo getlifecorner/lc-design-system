@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -170,8 +170,7 @@ export class GanttChartComponent {
   /** Emits when a task bar is clicked / activated via keyboard. */
   taskClick = output<GanttTask>();
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
+  private readonly lang = injectLang(this.locale);
 
   private readonly normalizedTasks = computed((): NormalizedTask[] =>
     this.tasks().map(t => ({

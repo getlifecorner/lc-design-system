@@ -342,7 +342,8 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
    * group character in whole groups is grouping („1.234“ → 1234 in `de-DE`,
    * „1,234“ in `en-US`); otherwise the first is the decimal („7.5“, „0.500“).
    * Blur shows the canonical text (the locale's decimal, no grouping). Pasted
-   * text is read the same way.
+   * text is read the same way. Empty: a point, whatever the language of the page is,
+   * because the locale also decides how typed text is read.
    * @default ''
    */
   locale = input<string>('');

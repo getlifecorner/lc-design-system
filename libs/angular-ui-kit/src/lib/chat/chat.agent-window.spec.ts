@@ -187,10 +187,11 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
       expect(counter()?.textContent).toBe('3,612 of 4,000 characters');
     });
 
-    it('an invalid locale falls back to plain digits without throwing', () => {
+    // Since 4.0 a tag that Intl refuses counts as not set (plain digits before).
+    it('an invalid locale falls back to the language of the page without throwing', () => {
       expect(() => set({ locale: 'not a locale!' })).not.toThrow();
       type('a'.repeat(3612));
-      expect(counter()?.textContent).toBe('3612 von 4000 Zeichen');
+      expect(counter()?.textContent).toBe('3,612 von 4,000 Zeichen');
     });
 
     it.each([

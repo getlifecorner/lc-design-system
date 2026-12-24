@@ -12,6 +12,7 @@ import {
   viewChild,
   HostListener,
 } from '@angular/core';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -1967,7 +1968,8 @@ export class DependencyViewerComponent {
 
   // A fitted scale is an arbitrary fraction; the readout is not the source of
   // truth, so it rounds rather than printing "63.41999999%".
-  protected zoomLabel = computed(() => Math.round(this.zoom()));
+  private readonly lang = injectLang();
+  protected zoomLabel = computed(() => percentText(this.zoom(), this.lang()));
 
   protected selectedNode = computed<LayoutNode | null>(() => {
     const id = this.selectedNodeId();

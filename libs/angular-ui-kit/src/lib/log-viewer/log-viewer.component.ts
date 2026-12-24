@@ -26,6 +26,7 @@ import {
   ICON_SEARCH,
   ICON_TRASH,
 } from '@lifecorner/angular-ui-kit/icons';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
@@ -197,10 +198,12 @@ export class LogViewerComponent {
   readonly clickableLines = input<boolean>(false);
 
   /**
-   * BCP 47 locale of the line timestamps (24-hour clock).
-   * @default 'en-US'
+   * BCP 47 locale of the line timestamps (24-hour clock). Empty: the closest
+   * `lang` of the page, else English.
+   * @default ''
    */
-  readonly locale = input('en-US');
+  readonly locale = input('');
+  private readonly lang = injectLang(this.locale);
 
   /**
    * Tooltip of the pause button while streaming.
@@ -611,7 +614,7 @@ export class LogViewerComponent {
 
   protected formatTimestamp(date?: Date): string {
     if (!date) return '';
-    return date.toLocaleTimeString(this.locale(), { hour12: false } as Intl.DateTimeFormatOptions);
+    return date.toLocaleTimeString(this.lang(), { hourCycle: 'h23' });
   }
 
   /**

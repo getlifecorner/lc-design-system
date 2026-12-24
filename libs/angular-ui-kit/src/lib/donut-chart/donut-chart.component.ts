@@ -4,8 +4,8 @@ import {
   input,
   computed,
 } from '@angular/core';
-import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
-import { toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { chartColor, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface DonutSegment {
   /** Share of the whole. Non-finite and negative values count as 0. */
@@ -184,12 +184,14 @@ export class DonutChartComponent {
     });
   });
 
+  private readonly lang = injectLang();
+
   protected readonly legendItems = computed(() =>
     this.arcs().map((arc) => ({
       color: arc.color,
       label: arc.label,
       value: arc.value,
-      percentage: arc.percentage,
+      share: percentText(arc.percentage, this.lang()),
     }))
   );
 
@@ -200,7 +202,7 @@ export class DonutChartComponent {
     const kind = this.thickness() >= 1 ? 'Pie chart' : 'Donut chart';
     if (!arcs.length) return `${kind}: no data`;
     return `${kind}: ${arcs
-      .map((a, i) => `${a.label || `Segment ${i + 1}`} ${a.percentage}%`)
+      .map((a, i) => `${a.label || `Segment ${i + 1}`} ${percentText(a.percentage, this.lang())}`)
       .join(', ')}`;
   });
 }

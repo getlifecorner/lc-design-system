@@ -20,7 +20,7 @@ import {
   ICON_X_MARK,
 } from '@lifecorner/angular-ui-kit/icons';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
-import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { onSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
@@ -82,6 +82,7 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
 })
 export class NotificationCenterComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly lang = injectLang(() => this.dateLocale());
   private readonly document = inject(DOCUMENT);
 
   /** The button just pressed, and where the focus goes when the button is gone. */
@@ -331,7 +332,7 @@ export class NotificationCenterComponent {
     if (hours < 24) return this.hoursAgoLabel().replace('{n}', String(hours));
     const days = Math.floor(hours / 24);
     if (days < 7) return this.daysAgoLabel().replace('{n}', String(days));
-    return date.toLocaleDateString(localeFor(this.dateLocale(), this.host.nativeElement), { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return date.toLocaleDateString(this.lang(), { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   protected setFilter(filter: NotificationTone | 'all'): void {

@@ -4,6 +4,7 @@ import {
   input,
   computed,
 } from '@angular/core';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { ChartValueFormatter, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
@@ -73,7 +74,8 @@ export class GaugeComponent {
   label = input<string>('');
 
   /**
-   * Value suffix (e.g. '%', '°C').
+   * Unit after the value, such as '%' or '°C'. A percentage reads as the
+   * language of the page writes it (since 4.0): "75%", in German "75 %".
    * @default '%'
    */
   suffix = input<string>('%');
@@ -150,9 +152,13 @@ export class GaugeComponent {
     return `M${cxv - r},${cyv} A${r},${r} 0 0 1 ${x},${y}`;
   });
 
+  private readonly lang = injectLang();
+
   protected formatted(value: number): string {
     const fmt = this.formatValue();
-    return fmt ? fmt(value) : `${Math.round(toFinite(value))}${this.suffix()}`;
+    if (fmt) return fmt(value);
+    const suffix = this.suffix();
+    return suffix === '%' ? percentText(toFinite(value), this.lang()) : `${Math.round(toFinite(value))}${suffix}`;
   }
 
   protected readonly displayValue = computed(() => this.formatted(this.value()));

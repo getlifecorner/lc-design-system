@@ -11,7 +11,7 @@ import {
   computed,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -258,7 +258,7 @@ export class CalendarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
+  private readonly lang = injectLang(this.locale);
 
   private readonly startDay = new Date();
 

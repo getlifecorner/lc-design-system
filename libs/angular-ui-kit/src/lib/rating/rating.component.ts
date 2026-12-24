@@ -12,6 +12,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_STAR, ICON_STAR_SOLID } from '@lifecorner/angular-ui-kit/icons';
+import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
@@ -102,8 +103,9 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   countLabel = input('{count} ratings');
 
   /**
-   * BCP 47 locale of the number in `showValue` and in the star names
-   * (since 3.64): `de-DE` shows `4,5/5`. Empty: the number as it is (`4.5/5`).
+   * BCP 47 locale of the numbers in `showValue`, `count` and the star names
+   * (since 3.64): `4,5/5` in German. Empty: the closest `lang` of the page, else
+   * English.
    * @default ''
    */
   locale = input<string>('');
@@ -161,6 +163,7 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   /** Whether clicks and keys change the value. Read-only stays focusable, it just does not react. */
   protected readonly interactive = computed(() => !this.readonly() && !this.disabled());
 
+  private readonly lang = injectLang(this.locale);
   private readonly starButtons = viewChildren<ElementRef<HTMLButtonElement>>('starBtn');
 
   protected stars = computed(() => {
@@ -212,15 +215,14 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     return this.starAriaLabel().replace('{value}', this.formatNumber(shown)).replace('{max}', this.formatNumber(this.max()));
   }
 
-  /** The count as text (`countLabel` with the number in `locale`). */
+  /** The count as text (`countLabel` with the number). */
   protected countText(count: number): string {
     return this.countLabel().replace('{count}', this.formatNumber(count));
   }
 
-  /** A number in `locale`, or as it is without one. */
+  /** A number as the language writes it. */
   protected formatNumber(value: number): string {
-    const locale = this.locale();
-    return locale ? value.toLocaleString(locale) : String(value);
+    return value.toLocaleString(this.lang());
   }
 
   /**

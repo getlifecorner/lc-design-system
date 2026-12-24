@@ -37,7 +37,7 @@ const meta: Meta<RatingComponent> = {
     },
     locale: {
       control: 'text',
-      description: 'BCP 47 locale of the number in `showValue` and in the star names (since 3.64): `de-DE` shows `4,5/5`. Empty: the number as it is (`4.5/5`)',
+      description: 'BCP 47 locale of the number in `showValue` and in the star names (since 3.64): `de-DE` shows `4,5/5`. Empty: the language of the page, else English',
       table: { defaultValue: { summary: "''" } },
     },
   },

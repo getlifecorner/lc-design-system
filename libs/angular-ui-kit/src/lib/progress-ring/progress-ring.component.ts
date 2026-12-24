@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** What the progress means: every tone of the kit but `pending`. */
@@ -117,5 +118,6 @@ export class ProgressRingComponent {
     ].join(' ');
   });
 
-  protected readonly displayValue = computed(() => `${Math.round(this.clampedValue())}%`);
+  private readonly lang = injectLang();
+  protected readonly displayValue = computed(() => percentText(this.clampedValue(), this.lang()));
 }

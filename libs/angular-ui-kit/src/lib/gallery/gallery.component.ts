@@ -26,7 +26,7 @@ import {
 } from '@lifecorner/angular-ui-kit/icons';
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
-import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, nameWithText, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 export type GalleryLayout = 'grid' | 'masonry';
 export type GallerySize = 'sm' | 'md' | 'lg';
@@ -302,6 +302,8 @@ export class GalleryComponent implements OnDestroy {
   });
 
   /** The zoom as a factor (1 = 100 %), handed to the image as a custom property. */
+  private readonly lang = injectLang();
+  protected lightboxZoomText = computed(() => percentText(this.lightboxZoom(), this.lang()));
   protected lightboxZoomFactor = computed(() => this.lightboxZoom() / 100);
 
   /** A zoomed-in image scrolls, so its box is a named tab stop (WCAG 2.1.1). */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** What the progress means: every tone of the kit but `pending`. */
@@ -101,6 +102,8 @@ export class ProgressBarComponent {
   readonly ariaLabel = input<string>('Progress');
 
   protected readonly clampedValue = computed(() => Math.max(0, Math.min(100, this.value())));
+  private readonly lang = injectLang();
+  protected readonly percentLabel = computed(() => percentText(this.clampedValue(), this.lang()));
 
   protected readonly barClasses = computed(() => {
     const accent = this.accent();

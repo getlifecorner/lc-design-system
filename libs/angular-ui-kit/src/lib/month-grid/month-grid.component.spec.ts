@@ -145,7 +145,7 @@ describe('MonthGridComponent (3.61, request 085)', () => {
       expect(nameOf(cells()[5])).toBe('Jun 2026');
     });
 
-    it('month names follow locale; empty locale uses the closest lang; an invalid locale falls back to English', () => {
+    it('month names follow locale; an empty or invalid locale uses the closest lang', () => {
       render({ months: YEAR }, { lang: 'de' });
       expect(cells().map((c) => c.querySelector('.lc-month-grid__month')?.textContent)).toEqual([
         'Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.',
@@ -153,9 +153,10 @@ describe('MonthGridComponent (3.61, request 085)', () => {
       fixture.componentRef.setInput('locale', 'en');
       fixture.detectChanges();
       expect(cells()[2].querySelector('.lc-month-grid__month')?.textContent).toBe('Mar');
+      // Since 4.0 a tag that Intl refuses counts as not set (English before).
       fixture.componentRef.setInput('locale', 'not a locale!');
       fixture.detectChanges();
-      expect(cells()[2].querySelector('.lc-month-grid__month')?.textContent).toBe('Mar');
+      expect(cells()[2].querySelector('.lc-month-grid__month')?.textContent).toBe('März');
     });
 
     it('085 N-3: stand-alone names outside German (ru nominative, cs/ja words, not bare numbers); German de-AT keeps its format form', () => {
