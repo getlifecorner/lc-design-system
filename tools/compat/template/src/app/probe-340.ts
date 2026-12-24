@@ -29,7 +29,7 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
 export class Probe340 {
   protected readonly groups: AreaMapGroup[] = [
     { status: 'Als Nächstes', statusTone: 'primary', areas: ['Verträge und Versicherungen', 'Haushaltsbudget'] },
-    { status: 'Gebaut', statusTone: 'success', chipVariant: 'soft', areas: ['Konten'] },
+    { status: 'Gebaut', statusTone: 'success', areas: ['Konten'] },
     { status: 'Später', placement: 'below', areas: ['Gesundheit, Fitness, Ernährung', 'Und mehr'] },
   ];
 }

@@ -9,14 +9,14 @@ import type { TermBandLabels } from '@lifecorner/angular-ui-kit/term-band';
  */
 export const kitEn = {
   dateRange: { placeholder: 'Select date range', clear: 'Clear', previousMonth: 'Previous month', nextMonth: 'Next month', selectStart: 'Select start date', selectEnd: 'Select end date' },
-  pagination: { nav: 'Pagination', previous: 'Previous', next: 'Next', previousPage: 'Previous page', nextPage: 'Next page', page: 'Page {page}' },
+  pagination: { nav: 'Pagination', previous: 'Previous', next: 'Next', previousPage: 'Previous page', nextPage: 'Next page', page: 'Page {page}', pageOf: 'Page {page} of {total}' },
   select: { placeholder: 'Select an option', clear: 'Clear selection', none: 'No options found', search: 'Search…' },
   datepicker: {
     placeholder: 'Select a date', clear: 'Clear date', dialog: 'Choose date', previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', selected: 'selected',
   },
   combobox: { placeholder: 'Search…', empty: 'No results', clear: 'Clear' },
   number: { decrement: 'Decrease value', increment: 'Increase value' },
-  colour: { name: 'Color picker', hex: 'Hex color value', swatches: 'Color swatches' },
+  colour: { name: 'Color picker', hex: 'Hex color value', swatches: 'Color swatches', names: ['Green', 'Petrol', 'Clay', 'Purple', 'Blue', 'Amber'] },
   password: {
     placeholder: 'Enter password', show: 'Show password', hide: 'Hide password', strength: 'Password strength:', weak: 'Weak', fair: 'Fair', good: 'Good', strong: 'Strong',
     requirements: 'Password requirements', minLength: 'At least 8 characters', uppercase: 'One uppercase letter (A-Z)', lowercase: 'One lowercase letter (a-z)',
@@ -54,11 +54,15 @@ export const kitEn = {
   targetBar: { value: 'Actual', forecast: 'forecast', target: 'budget' },
   termBand: {} as Partial<TermBandLabels>,
   barChart: { noValue: 'no costs yet' },
-  board: { empty: 'Drop here' },
+  board: { empty: 'Drop here', priority: 'Priority:', priorities: { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' } },
+  calendar: { today: 'Today', day: 'Day', week: 'Week', month: 'Month', previous: 'Previous', next: 'Next' },
+  gantt: { today: 'Today' },
+  heat: { less: 'Less', more: 'More' },
+  funnel: { rate: '{rate}% continue' },
   search: { clear: 'Clear search' },
-  stepper: { step: 'Step {n} of {m}: {label}' },
+  stepper: { step: 'Step {n} of {m}: {label}', progress: 'Step {n} of {m}' },
   code: { digit: 'Digit {n} of {total}' },
-  rating: { star: '{value} of {max} stars' },
+  rating: { star: '{value} of {max} stars', count: '{count} ratings' },
   notifications: {
     empty: 'No notifications', readAll: 'Mark all read', clearAll: 'Clear all', search: 'Search notifications…', searchName: 'Search', dismiss: 'Dismiss notification:', high: 'High',
     justNow: 'Just now', minutes: '{n}m ago', hours: '{n}h ago', days: '{n}d ago',
@@ -69,14 +73,14 @@ export type KitLabels = typeof kitEn;
 
 export const kitDe: KitLabels = {
   dateRange: { placeholder: 'Von – bis wählen', clear: 'Zeitraum löschen', previousMonth: 'Vorheriger Monat', nextMonth: 'Nächster Monat', selectStart: 'Startdatum wählen', selectEnd: 'Enddatum wählen' },
-  pagination: { nav: 'Seitennavigation', previous: 'Zurück', next: 'Weiter', previousPage: 'Vorherige Seite', nextPage: 'Nächste Seite', page: 'Seite {page}' },
+  pagination: { nav: 'Seitennavigation', previous: 'Zurück', next: 'Weiter', previousPage: 'Vorherige Seite', nextPage: 'Nächste Seite', page: 'Seite {page}', pageOf: 'Seite {page} von {total}' },
   select: { placeholder: 'Bitte wählen', clear: 'Auswahl löschen', none: 'Keine Option gefunden', search: 'Suchen …' },
   datepicker: {
     placeholder: 'Datum wählen', clear: 'Datum löschen', dialog: 'Datum wählen', previousMonth: 'Vorheriger Monat', nextMonth: 'Nächster Monat', today: 'Heute', selected: 'ausgewählt',
   },
   combobox: { placeholder: 'Suchen …', empty: 'Keine Treffer', clear: 'Eingabe löschen' },
   number: { decrement: 'Wert verringern', increment: 'Wert erhöhen' },
-  colour: { name: 'Farbauswahl', hex: 'Farbwert als Hexzahl', swatches: 'Farbfelder' },
+  colour: { name: 'Farbauswahl', hex: 'Farbwert als Hexzahl', swatches: 'Farbfelder', names: ['Grün', 'Petrol', 'Ton', 'Violett', 'Blau', 'Bernstein'] },
   password: {
     placeholder: 'Passwort eingeben', show: 'Passwort anzeigen', hide: 'Passwort verbergen', strength: 'Passwortstärke:', weak: 'Schwach', fair: 'Mittel', good: 'Gut', strong: 'Stark',
     requirements: 'Anforderungen an das Passwort', minLength: 'Mindestens 8 Zeichen', uppercase: 'Ein Großbuchstabe (A–Z)', lowercase: 'Ein Kleinbuchstabe (a–z)',
@@ -117,7 +121,8 @@ export const kitDe: KitLabels = {
   },
   table: { ascending: 'aufsteigend sortiert', descending: 'absteigend sortiert', selectAll: 'Alle Zeilen auswählen', selectRow: 'Auswählen:', selected: (n: number) => `${n} ausgewählt`, toActions: 'Zu den Aktionen' },
   assignment: {
-    poolHint: 'Element auf ein Feld ziehen oder erst das Element und dann das Feld wählen.', poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.', poolEmpty: 'Keine Elemente',
+    poolHint: 'Element wählen und dann ein Feld, oder mit der Maus ziehen.', poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.', poolEmpty: 'Keine Elemente',
+    allAssigned: 'Alle Elemente sind zugeordnet.', free: '{n} frei', showAll: 'Alle {n} anzeigen', showFree: 'Nur freie anzeigen', assignedCount: '{n} von {m} zugeordnet',
     searchEmpty: 'Keine passenden Elemente', search: 'Elemente suchen', used: 'Verwendet: {n}', required: 'Pflicht', placeholder: 'Element ablegen oder wählen', target: 'Hier ablegen',
     targetReplace: '{item} ersetzen', blocked: 'Nicht zuordenbar', remove: '{item} aus {slot} entfernen', picked: '{item} ausgewählt. Feld wählen oder mit Escape abbrechen.',
     assigned: '{item} ist {slot} zugeordnet.', replaced: '{item} ist {slot} zugeordnet. {previous} ersetzt.', moved: '{item} von {from} nach {slot} verschoben.', movedReplaced: '{item} von {from} nach {slot} verschoben. {previous} ersetzt.', removed: '{item} aus {slot} entfernt.',
@@ -130,11 +135,15 @@ export const kitDe: KitLabels = {
     todayBefore: 'vor Beginn der Laufzeit', todayWithin: 'innerhalb der Laufzeit', todayAfter: 'nach Ende der Laufzeit', noTerm: 'Keine Laufzeit',
   },
   barChart: { noValue: 'noch keine Kosten' },
-  board: { empty: 'Hier ablegen' },
+  board: { empty: 'Hier ablegen', priority: 'Priorität:', priorities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' } },
+  calendar: { today: 'Heute', day: 'Tag', week: 'Woche', month: 'Monat', previous: 'Zurück', next: 'Weiter' },
+  gantt: { today: 'Heute' },
+  heat: { less: 'Weniger', more: 'Mehr' },
+  funnel: { rate: '{rate} % gehen weiter' },
   search: { clear: 'Suche löschen' },
-  stepper: { step: 'Schritt {n} von {m}: {label}' },
+  stepper: { step: 'Schritt {n} von {m}: {label}', progress: 'Schritt {n} von {m}' },
   code: { digit: 'Ziffer {n} von {total}' },
-  rating: { star: '{value} von {max} Sternen' },
+  rating: { star: '{value} von {max} Sternen', count: '{count} Bewertungen' },
   notifications: {
     empty: 'Keine Benachrichtigungen', readAll: 'Alle als gelesen markieren', clearAll: 'Alle löschen', search: 'Benachrichtigungen durchsuchen …', searchName: 'Benachrichtigungen durchsuchen', dismiss: 'Benachrichtigung entfernen:', high: 'Hoch',
     justNow: 'Gerade eben', minutes: 'vor {n} Min.', hours: 'vor {n} Std.', days: 'vor {n} T.',
