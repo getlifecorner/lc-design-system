@@ -1,24 +1,27 @@
-// lc-month-grid (3.61, request 085, ST-2): twelve months, one button each.
-// The columns follow the container (3 / 6 / 12, in rem so 200 % text keeps 3
-// on a phone), so the layout holds in prerendered HTML.
+// lc-month-grid: twelve months, one tile each.
+// The columns follow the container (6 / 12, in rem), so the layout holds in
+// prerendered HTML and a phone shows the year as two rows of six.
 :host {
   display: block;
   container-type: inline-size;
 }
 
+// The year, at the left above the tiles.
+.lc-month-grid__year {
+  margin: 0 0 var(--lc-space-2);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
+}
+
 .lc-month-grid__list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--lc-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-@container (min-width: 30rem) {
-  .lc-month-grid__list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 
 @container (min-width: 60rem) {
@@ -32,93 +35,141 @@
   min-inline-size: 0;
 }
 
+// The button is the whole cell (a touch target of at least 44 px); the month sits
+// above its tile, which carries the state.
 .lc-month-grid__cell {
   position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--lc-space-1);
   min-inline-size: 0;
   min-block-size: 44px;
   margin: 0;
-  padding: 6px 4px;
-  border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
-  background-color: var(--lc-surface);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--lc-ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
 
-  &:hover {
-    border-color: var(--lc-field-line);
-    background-color: var(--lc-hover);
+  &:hover .lc-month-grid__tile {
+    box-shadow: inset 0 0 0 1px var(--lc-field-line);
   }
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);
     outline-offset: 2px;
+    border-radius: var(--lc-radius-control);
   }
 }
 
-.lc-month-grid__cell--missing,
-.lc-month-grid__cell--missing:hover {
-  border-style: dashed;
-  border-color: var(--lc-field-line);
-}
-
 .lc-month-grid__month {
-  max-inline-size: 100%;
   font-size: var(--lc-font-size-sm);
-  font-weight: var(--lc-font-weight-semibold);
+  font-weight: var(--lc-font-weight-medium);
   line-height: var(--lc-line-height-tight);
+  color: var(--lc-ink-2);
   overflow-wrap: break-word;
 }
 
-.lc-month-grid__cell--before .lc-month-grid__month,
-.lc-month-grid__cell--neutral .lc-month-grid__month {
-  color: var(--lc-ink-2);
+.lc-month-grid__month--current {
+  font-weight: var(--lc-font-weight-semibold);
+  color: var(--lc-mark);
+}
+
+// The tile: a tone-soft ground for what is covered or missing, a sunken ground
+// for a month before tracking, the track for a month without a statement.
+.lc-month-grid__tile {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-block-size: 2.25rem;
+  padding: 4px 0;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-track);
+  color: var(--lc-ink);
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-tight);
+  overflow-wrap: anywhere;
+
+  // Today's month: a 2 px ring in the brand colour.
+  &--current {
+    box-shadow: inset 0 0 0 2px var(--lc-mark);
+  }
+
+  &--covered {
+    background-color: var(--lc-tone-success-soft);
+  }
+
+  &--missing {
+    background-color: var(--lc-tone-warning-soft);
+  }
+
+  &--before {
+    background-color: var(--lc-sunken);
+  }
+
+  &--neutral {
+    background-color: var(--lc-track);
+  }
 }
 
 .lc-month-grid__label {
   max-inline-size: 100%;
-  color: var(--lc-ink-2);
-  font-size: var(--lc-font-size-xs);
-  line-height: var(--lc-line-height-tight);
-  overflow-wrap: break-word;
-  hyphens: auto;
+  color: var(--lc-ink);
 }
 
-// The mark: 10 px, its space kept also for neutral (no mark).
+// The glyph of a state: a check (covered), an exclamation mark (missing), a dash
+// (before). Drawn with borders and backgrounds, so it takes the tone's ink.
 .lc-month-grid__mark {
   position: relative;
-  display: inline-block;
+  display: block;
   flex: none;
-  inline-size: 10px;
-  block-size: 10px;
-  box-sizing: border-box;
 
   &--covered {
-    border-radius: var(--lc-radius-full);
-    background-color: var(--lc-tone-success);
+    inline-size: 0.375rem;
+    block-size: 0.6875rem;
+    margin-block-start: -2px;
+    border-inline-end: 2px solid var(--lc-tone-success);
+    border-block-end: 2px solid var(--lc-tone-success);
+    transform: rotate(45deg);
   }
 
   &--missing {
-    border: 2px solid var(--lc-tone-warning);
-    border-radius: var(--lc-radius-full);
+    inline-size: 2px;
+    block-size: 0.75rem;
+    border-radius: 1px;
+    background-color: var(--lc-tone-warning);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 0.875rem;
+      inline-size: 2px;
+      block-size: 2px;
+      background-color: inherit;
+    }
   }
 
-  &--before::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    top: 4px;
+  &--before {
+    inline-size: 0.625rem;
     block-size: 2px;
     background-color: var(--lc-field-line);
   }
+
+  &--neutral {
+    inline-size: 0;
+    block-size: 0;
+  }
 }
 
+// The legend: the tile of each state, a little smaller, and its word.
 .lc-month-grid__legend {
   display: flex;
   flex-wrap: wrap;
@@ -137,6 +188,35 @@
   gap: var(--lc-space-1-5);
 }
 
+.lc-month-grid__legend-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  block-size: 1rem;
+  border-radius: var(--lc-radius-mark);
+  transform: none;
+
+  .lc-month-grid__mark--covered {
+    block-size: 0.5rem;
+    inline-size: 0.25rem;
+    margin-block-start: -2px;
+  }
+
+  .lc-month-grid__mark--missing {
+    block-size: 0.5rem;
+  }
+
+  .lc-month-grid__mark--missing::after {
+    inset-block-start: 0.625rem;
+  }
+
+  .lc-month-grid__mark--before {
+    inline-size: 0.5rem;
+  }
+}
+
 // Read, not shown: the year and the state word complete the cell's name.
 .lc-month-grid__sr {
   position: absolute;
@@ -150,24 +230,26 @@
   border: 0;
 }
 
-// Forced colours: the marks keep their shapes in the text colour, the cells
-// are buttons with system borders, the focus ring is the system colour.
+// Forced colours: the glyphs keep their shapes in the text colour, the cells are
+// buttons, the focus ring is the system colour.
 @media (forced-colors: active) {
-  .lc-month-grid__cell {
-    border-color: ButtonText;
-  }
-
   .lc-month-grid__cell:focus-visible {
     outline-color: Highlight;
   }
 
-  .lc-month-grid__mark--covered,
-  .lc-month-grid__mark--before::before {
+  .lc-month-grid__mark--covered {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .lc-month-grid__mark--missing,
+  .lc-month-grid__mark--before {
     forced-color-adjust: none;
     background-color: CanvasText;
   }
 
-  .lc-month-grid__mark--missing {
-    border-color: CanvasText;
+  .lc-month-grid__tile--current {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

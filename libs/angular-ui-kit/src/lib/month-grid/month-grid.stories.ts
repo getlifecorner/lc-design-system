@@ -33,10 +33,11 @@ const meta: Meta<MonthGridComponent> = {
 The twelve months of one year at a glance (since 3.61), for example which months have a delivery note.
 
 **Key Features:**
-- Each month is a button; the state is a shape and a word, not only a colour: covered a filled dot, missing a ring
-  with a dashed cell border, before a dash, neutral nothing (a future month, or no entry)
-- Columns follow the container: 3 on a phone, 6 from 30rem, 12 from 60rem (container queries, so it holds in
-  prerendered HTML; at 200 % text a phone keeps 3). Every cell is at least 44 × 44 px
+- Each month is a button; the state is a glyph and a word, not only a colour: covered a check on a success tile, missing
+  an exclamation mark on a warning tile, before a dash, neutral a quiet tile (a future month, or no entry). Since 4.0 today's
+  month has a ring
+- Columns follow the container: 6 on a phone (two rows), 12 from 60rem (container queries, so it holds in
+  prerendered HTML; at 200 % text a phone keeps 6). Every cell is at least 44 × 44 px
 - Each button is named by the visible short month, the year and the state word („Feb. 2026, fehlt“), then the
   optional \`label\` („2 Scheine“)
 - One Tab stop (January first, then the last focused month); Arrow Left/Right by one month (mirrored in
@@ -93,7 +94,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'All four states with labels, in English: January and February before the first delivery note, gaps in March and July, December not due yet. 3 columns in a phone container, 6 from 30rem, 12 from 60rem.',
+          'All four states with labels, in English: January and February before the first delivery note, gaps in March and July, December not due yet. 6 columns in a phone container, 12 from 60rem.',
       },
     },
   },

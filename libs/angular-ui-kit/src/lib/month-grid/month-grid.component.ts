@@ -47,12 +47,13 @@ const MARKED: readonly (keyof MonthGridStateLabels)[] = ['covered', 'missing', '
 /**
  * The twelve months of one year at a glance (since 3.61), for example which
  * months have a document. Each month is a button; the state is a shape
- * and a word, not only a colour: covered a filled dot, missing a ring with a
- * dashed cell border, before a dash, neutral nothing.
+ * and a word, not only a colour: covered a check on a success tile, missing an
+ * exclamation mark on a warning tile, before a dash on a sunken tile, neutral a
+ * quiet track tile. Since 4.0 today's month carries a ring.
  *
- * Layout: 3 columns in a narrow container (a phone), 6 from 30rem, 12 from
+ * Layout: 6 columns in a narrow container (a phone: two rows), 12 from
  * 60rem container width (container queries, so it holds in prerendered HTML;
- * in rem, so 200 % text keeps 3 columns on a phone). Every cell is at least
+ * in rem, so 200 % text keeps 6 columns on a phone). Every cell is at least
  * 44 × 44 px.
  *
  * Accessibility: a named group (`ariaLabel`, default the year) with a list of
@@ -177,12 +178,15 @@ export class MonthGridComponent {
     const words = this.words();
     const months = this.months() ?? [];
     const year = this.year();
+    const now = new Date();
     return names.map((name, i) => {
       const entry = months[i];
       const state: MonthGridState = entry && STATES.includes(entry.state) ? entry.state : 'neutral';
       const word = state === 'neutral' ? '' : `, ${words[state]}`;
       const label = typeof entry?.label === 'string' ? entry.label.trim() : '';
-      return { month: i + 1, name, state, rest: ` ${year}${word}`, label };
+      // Since 4.0: the month of today is marked (in the year shown).
+      const current = now.getFullYear() === year && now.getMonth() === i;
+      return { month: i + 1, name, state, rest: ` ${year}${word}`, label, current };
     });
   });
 
@@ -239,11 +243,11 @@ export class MonthGridComponent {
     return dir === 'rtl' || el.closest('[dir]')?.getAttribute('dir') === 'rtl';
   }
 
-  /** The rendered column count (3, 6 or 12), read from the list's grid. */
+  /** The rendered column count (6 or 12), read from the list's grid. */
   private columns(): number {
     const list = this.host.nativeElement.querySelector('.lc-month-grid__list');
     const template = list && typeof getComputedStyle === 'function' ? getComputedStyle(list).gridTemplateColumns : '';
     const count = template.trim() ? template.trim().split(/\s+/).length : 0;
-    return count === 3 || count === 6 || count === 12 ? count : 3;
+    return count === 6 || count === 12 ? count : 6;
   }
 }

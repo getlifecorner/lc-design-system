@@ -1,4 +1,5 @@
 <div class="lc-month-grid__group" role="group" [attr.aria-label]="groupLabel()">
+  <p class="lc-month-grid__year" aria-hidden="true">{{ year() }}</p>
   <ol class="lc-month-grid__list">
     @for (cell of cells(); track cell.month; let i = $index) {
       <li class="lc-month-grid__item">
@@ -7,15 +8,19 @@
           type="button"
           class="lc-month-grid__cell lc-month-grid__cell--{{ cell.state }}"
           [attr.tabindex]="i === current() ? 0 : -1"
+          [attr.aria-current]="cell.current ? 'date' : null"
           (click)="onClick(i)"
           (focus)="onFocus(i)"
           (keydown)="onKeydown($event, i)"
         >
-          <span class="lc-month-grid__month">{{ cell.name }}</span><span class="lc-month-grid__sr">{{ cell.rest }}</span>
-          <span class="lc-month-grid__mark lc-month-grid__mark--{{ cell.state }}" aria-hidden="true"></span>
-          @if (cell.label) {
-            <span class="lc-month-grid__label"><span class="lc-month-grid__sr">, </span>{{ cell.label }}</span>
-          }
+          <!-- Since 4.0: the month above its tile; the tile carries the state and the label. -->
+          <span class="lc-month-grid__month" [class.lc-month-grid__month--current]="cell.current">{{ cell.name }}</span><span class="lc-month-grid__sr">{{ cell.rest }}</span>
+          <span class="lc-month-grid__tile lc-month-grid__tile--{{ cell.state }}" [class.lc-month-grid__tile--current]="cell.current">
+            <span class="lc-month-grid__mark lc-month-grid__mark--{{ cell.state }}" aria-hidden="true"></span>
+            @if (cell.label) {
+              <span class="lc-month-grid__label"><span class="lc-month-grid__sr">, </span>{{ cell.label }}</span>
+            }
+          </span>
         </button>
       </li>
     }
@@ -24,7 +29,9 @@
     <ul class="lc-month-grid__legend">
       @for (item of legendItems(); track item.state) {
         <li class="lc-month-grid__legend-item">
-          <span class="lc-month-grid__mark lc-month-grid__mark--{{ item.state }}" aria-hidden="true"></span>{{ item.word }}
+          <span class="lc-month-grid__legend-tile lc-month-grid__tile--{{ item.state }}" aria-hidden="true">
+            <span class="lc-month-grid__mark lc-month-grid__mark--{{ item.state }}"></span>
+          </span>{{ item.word }}
         </li>
       }
     </ul>
