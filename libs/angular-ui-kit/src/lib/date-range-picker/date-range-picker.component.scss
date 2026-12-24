@@ -16,6 +16,7 @@
 
   // Bordered field: wraps the trigger button and the (sibling) clear button
   &__field {
+    position: relative;
     display: flex;
     align-items: stretch;
     box-sizing: border-box;
@@ -54,19 +55,20 @@
     gap: 8px;
     min-width: 0;
     padding: var(--lc-control-padding);
+    padding-inline-end: var(--lc-space-3); // the calendar icon, as in lc-datepicker
     border: none;
     border-radius: inherit;
     background: transparent;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
     &:focus { outline: none; } // ring is drawn on the field via :focus-within
     &--disabled, &:disabled { cursor: not-allowed; }
   }
 
-  &__icon { flex-shrink: 0; color: var(--lc-ink-3); display: inline-flex; }
+  &__icon { flex-shrink: 0; color: var(--lc-ink-2); display: inline-flex; }
 
   &__value {
     flex: 1;
@@ -80,26 +82,23 @@
     &--placeholder { color: var(--lc-ink-3); }
   }
 
+  // Since 4.0 the kit's ×, in front of the calendar icon as in lc-datepicker. It lies over
+  // the trigger, because a button inside a button is no valid markup.
   &__clear {
-    border: none;
-    background: none;
-    padding: 0 8px;
-    cursor: pointer;
-    font-size: var(--lc-font-size-base);
-    color: var(--lc-ink-3);
-    border-radius: inherit;
-    &:hover { color: var(--lc-ink-2); }
-    &:focus-visible {
-      outline: 2px solid var(--lc-focus);
-      outline-offset: -2px;
-    }
+    @include parts.field-clear;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--lc-space-3) + 1.25rem + var(--lc-space-1));
+    margin-block: auto;
   }
+
+  // The room of the ×, so a long period ends before it.
+  &__field:has(.lc-drp__clear) .lc-drp__value { padding-inline-end: 1.5rem; }
 
   &__dropdown {
     box-sizing: border-box;
     margin-block: 4px; // to the field; see PANEL_POSITIONS
-    @include parts.panel(12px);
-    width: 280px;
+    @include parts.panel(var(--lc-card-padding));
     // Since 3.65 in the overlay layer (8 px from the window's edges): a low window scrolls
     // the panel itself.
     max-block-size: calc(100vh - 16px);
@@ -114,129 +113,91 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: var(--lc-space-2);
   }
 
-  // 4.0: quiet arrow buttons (chevrons), 32 px.
-  &__nav {
-    width: var(--lc-control-height-sm);
-    height: var(--lc-control-height-sm);
-    border: none;
-    border-radius: var(--lc-radius-badge);
-    background: transparent;
-    cursor: pointer;
-    color: var(--lc-ink-2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  // Since 4.0 the calendar of lc-datepicker (styles/_parts.scss).
+  &__nav { @include parts.calendar-nav; }
+  &__month { @include parts.calendar-title; }
+  &__weekday { @include parts.calendar-weekday; }
 
-    &:hover { background: var(--lc-hover); }
-    &:focus-visible {
-      outline: 2px solid var(--lc-focus);
-      outline-offset: 0;
-    }
-  }
-
-  &__month {
-    font-size: var(--lc-font-size-sm);
-    font-weight: 600;
-    color: var(--lc-ink);
-  }
-
-  &__weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 0;
-    margin-bottom: 4px;
-  }
-
-  &__weekday {
-    text-align: center;
-    font-size: var(--lc-font-size-2xs);
-    font-weight: 600;
-    color: var(--lc-ink-3);
-    padding: 4px;
-  }
-
+  // Seven columns of 40 px without a gap: the chosen days form one band per week.
+  &__weekdays,
   &__grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 0;
+    grid-template-columns: repeat(7, 2.5rem);
+    row-gap: var(--lc-space-1);
   }
 
-  &__day {
-    width: 100%;
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: var(--lc-font-size-xs);
-    border-radius: var(--lc-radius-badge);
-    color: var(--lc-ink);
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 0.1s;
+  &__weekdays { margin-bottom: var(--lc-space-2); }
 
-    &:hover:not(:disabled) { background: var(--lc-hover); }
+  &__day {
+    @include parts.calendar-day;
+    width: 100%;
+
+    &:hover:not(:disabled) { background-color: var(--lc-hover); }
+
     &:focus-visible {
       outline: 2px solid var(--lc-focus);
-      outline-offset: -2px;
+      outline-offset: 2px;
       z-index: 1; // keep the ring above neighbouring in-range cells
     }
 
-    &--outside { color: var(--lc-ink-3); }
-    &--disabled { color: var(--lc-ink-off); cursor: default; }
-    &--today { font-weight: 700; box-shadow: inset 0 -2px 0 var(--lc-mark); }
+    &.lc-drp__day--outside { color: var(--lc-ink-3); }
 
-    &--start, &--end {
-      background: var(--lc-fill) !important;
-      color: var(--lc-on-fill) !important;
-      font-weight: 600;
-    }
+    &.lc-drp__day--today { @include parts.calendar-today; }
 
-    &--in-range {
-      background: var(--lc-selected);
+    // The band: square inside, round where a week begins and ends.
+    &.lc-drp__day--in-range {
+      background-color: var(--lc-selected);
       border-radius: 0;
+
+      &:nth-child(7n + 1) { border-start-start-radius: var(--lc-radius-control); border-end-start-radius: var(--lc-radius-control); }
+      &:nth-child(7n) { border-start-end-radius: var(--lc-radius-control); border-end-end-radius: var(--lc-radius-control); }
     }
 
-    &--start { border-radius: var(--lc-radius-badge) 0 0 var(--lc-radius-badge); }
-    &--end { border-radius: 0 var(--lc-radius-badge) var(--lc-radius-badge) 0; }
+    &.lc-drp__day--start,
+    &.lc-drp__day--end {
+      @include parts.calendar-chosen;
+
+      &:hover { background-color: var(--lc-fill-hover); }
+    }
+
+    // The inner side joins the band; a start without one stays round.
+    &.lc-drp__day--start:has(+ .lc-drp__day--in-range, + .lc-drp__day--end):not(.lc-drp__day--end) { border-start-end-radius: 0; border-end-end-radius: 0; }
+    &.lc-drp__day--end:not(.lc-drp__day--start) { border-start-start-radius: 0; border-end-start-radius: 0; }
+
+    &.lc-drp__day--disabled {
+      color: var(--lc-ink-off);
+      cursor: not-allowed;
+    }
   }
 
-  &__footer {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--lc-divider);
-  }
+  &__footer { @include parts.calendar-foot; }
 
   &__hint {
-    font-size: var(--lc-font-size-2xs);
-    color: var(--lc-ink-3);
+    font-size: var(--lc-text-sm);
+    color: var(--lc-ink-2);
   }
 }
 
-// Since 3.64: below 1024 px the trigger (38 px high inside the 40 px field) and the
-// clear button (26 × 38 px) take taps on at least 44 × 44 px through a ::before that
-// paints nothing. The clear button comes later, so its layer wins over the trigger's.
+// The × takes taps on 44 × 44 px through a ::before that paints nothing; it ends at the
+// calendar icon, which opens the calendar.
+.lc-drp__clear::before {
+  content: '';
+  position: absolute;
+  inset-block: -0.625rem;
+  inset-inline: -1.125rem -0.125rem;
+}
+
+// Since 3.64: below 1024 px the trigger takes taps on at least 44 × 44 px in the same way.
+// The clear button comes later, so its layer wins over the trigger's.
 @media (max-width: 1023.98px) {
   .lc-drp__trigger {
     position: relative;
   }
 
   .lc-drp__trigger::before {
-    content: '';
-    position: absolute;
-    inset-block: min(0px, calc((100% - 44px) / 2));
-    inset-inline: min(0px, calc((100% - 44px) / 2));
-  }
-
-  .lc-drp__clear {
-    position: relative;
-  }
-
-  .lc-drp__clear::before {
     content: '';
     position: absolute;
     inset-block: min(0px, calc((100% - 44px) / 2));
@@ -259,8 +220,13 @@
     height: 44px;
   }
 
+  .lc-drp__weekdays,
+  .lc-drp__grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 0;
+  }
+
   .lc-drp__day {
-    aspect-ratio: auto;
     height: 44px;
   }
 

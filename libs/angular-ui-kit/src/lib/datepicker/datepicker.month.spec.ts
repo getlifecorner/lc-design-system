@@ -375,9 +375,10 @@ describe('lc-datepicker day mode unchanged (3.29, AC-1)', () => {
     expect(p.querySelector('[role="grid"], .lc-datepicker-month')).toBeNull();
     expect([...p.children].map((c) => c.className)).toEqual([
       'lc-datepicker-header',
-      'lc-datepicker-quick-actions',
       'lc-datepicker-weekdays',
       'lc-datepicker-days',
+      // 4.0: "Today" stands below the days, so the month is next to its days.
+      'lc-datepicker-quick-actions',
     ]);
     fixture.destroy();
   });

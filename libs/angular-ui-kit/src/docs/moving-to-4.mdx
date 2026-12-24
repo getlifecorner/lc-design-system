@@ -200,6 +200,10 @@ page. A German app sets the labels, see
 `lc-datepicker` had English month and weekday names and a week that started on Sunday. Without `locale` the names now
 follow the `lang` of the page too, and the week starts on Monday. `[firstDayOfWeek]="0"` brings Sunday back.
 
+Percentages follow the `lang` as well: `72%` in English, `72 %` with a no-break space in German. So do the numbers of
+`lc-rating` and `lc-file-upload` and the times of `lc-log-viewer` without a `locale`. Tests that look for `72%` on a German
+page need the space.
+
 ### Gone
 
 | 3.x | Instead |

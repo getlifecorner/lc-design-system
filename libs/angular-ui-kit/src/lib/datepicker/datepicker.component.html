@@ -133,17 +133,6 @@
         </button>
       </div>
 
-      <!-- Quick Actions -->
-      <div class="lc-datepicker-quick-actions">
-        <button
-          type="button"
-          class="lc-datepicker-today-button"
-          (click)="isMonthMode() ? showCurrentYear() : goToToday()"
-        >
-          {{ isMonthMode() ? currentMonthLabel() : todayLabel() }}
-        </button>
-      </div>
-
       @if (isMonthMode()) {
         <!-- Month grid (since 3.29): APG grid, one roving tab stop, named by the year title -->
         <div class="lc-datepicker-months" role="grid" [attr.aria-labelledby]="inputId + '-year'">
@@ -196,6 +185,17 @@
           }
         </div>
       }
+
+      <!-- Quick action (since 4.0 below the days) -->
+      <div class="lc-datepicker-quick-actions">
+        <button
+          type="button"
+          class="lc-datepicker-today-button"
+          (click)="isMonthMode() ? showCurrentYear() : goToToday()"
+        >
+          {{ isMonthMode() ? currentMonthLabel() : todayLabel() }}
+        </button>
+      </div>
     </div>
   </ng-template>
   }

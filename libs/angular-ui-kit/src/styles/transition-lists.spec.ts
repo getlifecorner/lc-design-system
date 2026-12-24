@@ -60,7 +60,8 @@ const RULES: [string, string, string, string, string | null][] = [
   ['datepicker/datepicker.component.scss', '.lc-datepicker-nav-button', P, BASE, EASE],
   ['datepicker/datepicker.component.scss', '.lc-datepicker-today-button', P, BASE, EASE],
   ['datepicker/datepicker.component.scss', '.lc-datepicker-day', P, BASE, EASE],
-  ['date-range-picker/date-range-picker.component.scss', '.lc-drp__day', P, '0.1s', null],
+  // 4.0: the days of the two pickers are one part (`calendar-day`), so they also move alike.
+  ['date-range-picker/date-range-picker.component.scss', '.lc-drp__day', P, BASE, EASE],
   ['checkbox/checkbox.component.scss', '.checkbox-box', P, '150ms', 'ease-in-out'],
   ['checkbox/checkbox.component.scss', '.checkbox-icon', M, '150ms', 'ease-in-out'],
   ['radio/radio.component.scss', '.radio-circle', P, '150ms', 'ease-in-out'],

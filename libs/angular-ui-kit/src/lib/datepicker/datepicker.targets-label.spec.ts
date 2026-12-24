@@ -277,7 +277,8 @@ describe('lc-datepicker 3.30 styles', () => {
     const at = css.indexOf('\n.lc-datepicker--md ~ .lc-datepicker-icons .lc-datepicker-clear::before,\n.lc-datepicker--lg ~ .lc-datepicker-icons .lc-datepicker-clear::before {');
     expect(at).toBeGreaterThan(-1);
     const hit = css.slice(at, css.indexOf('}', at));
-    expect(hit).toMatch(/content: "";\n\s*position: absolute;\n\s*inset: -0\.625rem -0\.125rem -0\.625rem -1\.125rem;/);
+    // 4.0: the same area on logical sides, so it changes sides with the icons in RTL.
+    expect(hit).toMatch(/content: "";\n\s*position: absolute;\n\s*inset-block: -0\.625rem;\n\s*inset-inline: -1\.125rem -0\.125rem;/);
     expect(css).not.toMatch(/lc-datepicker--(xs|sm) ~/);
   });
 
@@ -285,7 +286,7 @@ describe('lc-datepicker 3.30 styles', () => {
     for (const size of ['xs', 'sm', 'md', 'lg']) {
       expect(rule(`.lc-datepicker.lc-datepicker--${size}`)).toContain(`height: var(--lc-control-height${size === 'md' ? '' : `-${size}`})`);
     }
-    expect(rule('.lc-datepicker-icons')).toMatch(/right: var\(--lc-space-3\);[\s\S]*gap: var\(--lc-space-1\);\n\s*pointer-events: none;/);
+    expect(rule('.lc-datepicker-icons')).toMatch(/inset-inline-end: var\(--lc-space-3\);[\s\S]*gap: var\(--lc-space-1\);\n\s*pointer-events: none;/);
   });
 
   it('AC-2: the selected day keeps its fill and gains the inset primary-500 ring, at every width', () => {

@@ -21,7 +21,7 @@ import { FORM_FIELD, transformedValue, type FormValueControl } from '@angular/fo
 import { OverlayModule } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
-import { localeFor, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { DatepickerValidator } from './datepicker-validator';
 
@@ -646,7 +646,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   private readonly hostLang = openPanelLang(this.isOpen);
 
   /** Language of the names in the panel: `locale`, else the closest `[lang]`, else English. */
-  private readonly lang = computed(() => localeFor(this.locale() || this.hostLang() || '', this.host.nativeElement));
+  private readonly lang = injectLang(() => this.locale().trim() || this.hostLang());
 
   /** The `format` in use: the one that is set, else the one of the language. */
   private readonly shownFormat = computed(() => this.format() || formatOf(this.lang(), this.isMonthMode()));

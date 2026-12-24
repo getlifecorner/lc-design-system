@@ -6,8 +6,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Every text the kit renders by itself — button labels, accessible names,
 placeholders, status words, relative times — is an **input**. The defaults are
-English on every component. Dates, times and numbers follow a **`locale`**
-input, and most of them follow the language of the page without it.
+English on every component. Dates, times, numbers and percentages follow the
+language of the page; a **`locale`** input sets another one.
 
 ## Translating labels
 
@@ -47,11 +47,16 @@ replace it: `{n}` (`minutesAgoLabel="vor {n} Min."`), `{max}`
 | `lc-notification-center` | `dateLocale` | the page's language | dates older than a week |
 | `lc-term-band`, `lc-term-scale` | `locale` | the page's language | the dates in the band's name and legend; the month names of the scale |
 | `lc-money` | `locale` | the app's `LOCALE_ID` (Angular's default `en-US`) | the amount, its currency and sign, and the spoken text („minus 42,17 Euro“); `formatMoney()` takes the same `locale` option |
-| `lc-log-viewer` | `locale` | `en-US` | line timestamps (24-hour) |
-| `lc-file-upload` | `locale` | the built-in notation (“20.0 MB”) | file sizes: the max line, the drop zone's name and the file list (`de-DE`: „20,0 MB“; units stay B/KB/MB) |
-| `lc-rating` | `locale` | the number as it is (`4.5`) | the value of `showValue` and of the star names (`de-DE`: „4,5/5“, „4,5 von 5 Sternen“) |
+| `lc-month-grid` | `locale` | the page's language | the month in the name of the grid and the names of the days |
+| `lc-log-viewer` | `locale` | the page's language | line timestamps (24-hour) |
+| `lc-file-upload` | `locale` | the page's language | file sizes and the progress: the max line, the drop zone's name and the file list (`20.0 MB`, in German „20,0 MB“; units stay B/KB/MB) |
+| `lc-rating` | `locale` | the page's language | the value of `showValue`, the count and the star names (`4.5/5`, in German „4,5/5“, „4,5 von 5 Sternen“) |
+| `lc-progress-bar`, `lc-progress-ring`, `lc-gauge` with the unit `%`, `lc-donut-chart`, `lc-funnel-chart`, `lc-gallery`, `lc-document-viewer`, `lc-dependency-viewer` | – | the page's language | percentages: `72%`, in German „72 %“ |
+| `lc-number-input` | `locale` | none: a point as the decimal separator | the number in the field. Set it yourself: it also decides how typed text is read („1.234“ is 1234 in German and 1.234 without a `locale`) |
 
 **The page's language** is the closest `lang` attribute, usually the one on `<html>`; a page without one gets English.
+When `<html lang>` changes while the page is open, the components follow. A tag that isn't valid, such as `de_DE` with
+an underscore, counts as not set.
 It is never the visitor's browser setting, so server and browser render the same text. Set `<html lang="de">` and the
 dates are German; set `locale` only where a part of the page speaks another language.
 

@@ -19,8 +19,8 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule, type ConnectedPosition, type ViewportMargin } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT } from '@lifecorner/angular-ui-kit/icons';
-import { localeFor, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@lifecorner/angular-ui-kit/icons';
+import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface DateRange {
@@ -68,7 +68,7 @@ const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 +
   selector: 'lc-date-range-picker',
   standalone: true,
   imports: [IconComponent, OverlayModule, A11yModule, FieldErrorComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT])],
+  viewProviders: [ɵprovideKitIcons([ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X])],
   templateUrl: './date-range-picker.component.html',
   styleUrls: ['./date-range-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -212,7 +212,7 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   protected readonly panelMargin = PANEL_MARGIN;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
+  private readonly lang = injectLang(this.locale);
 
   /** `lang` of the host's place in the page, while the panel is open. */
   private readonly hostLang = openPanelLang(this.isOpen);

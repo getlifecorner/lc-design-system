@@ -27,13 +27,13 @@
     (click)="toggle()"
     (blur)="onFieldBlur($event)"
   >
-    <lc-icon class="lc-drp__icon" name="calendar" size="sm" [decorative]="true" />
     <span class="lc-drp__value" [id]="valueId" [class.lc-drp__value--placeholder]="!displayValue()">
       {{ displayValue() || placeholder() }}
     </span>
+    <lc-icon class="lc-drp__icon" name="calendar" size="sm" [decorative]="true" />
   </button>
   @if (displayValue() && !disabled()) {
-    <button type="button" class="lc-drp__clear" (click)="clearRange($event)" (blur)="onFieldBlur($event)" [attr.aria-label]="clearAriaLabel()">×</button>
+    <button type="button" class="lc-drp__clear" (click)="clearRange($event)" (blur)="onFieldBlur($event)" [attr.aria-label]="clearAriaLabel()"><lc-icon name="x" size="xs" [decorative]="true" /></button>
   }
 </div>
 @if (formError().message; as message) {
