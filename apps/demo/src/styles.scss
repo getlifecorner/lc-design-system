@@ -136,6 +136,25 @@ body {
 
 // ── Dialogs ─────────────────────────────────────────────────────────
 
+// A docked column takes a third of the page: up to 1700 px the cards stand as on a tablet.
+@media (min-width: 1280px) and (max-width: 1699.98px) {
+  .demo-tight .demo-grid {
+    grid-auto-flow: dense;
+
+    > * { grid-column: span 12; }
+    > .demo-span-3, > .demo-span-4, > .demo-span-6 { grid-column: span 6; }
+  }
+}
+
+// The heading of a pane or a docked column.
+.demo-pane-title {
+  margin: 0;
+  color: var(--lc-ink);
+  font-size: var(--lc-heading);
+  font-weight: 600;
+  line-height: var(--lc-line-height-normal);
+}
+
 .demo-dialog-title {
   margin: 0;
   font-size: 1.125rem;

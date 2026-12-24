@@ -218,7 +218,7 @@ export class TasksPage {
     this.tried.set(true);
     const name = this.name().trim();
     if (!name) return;
-    this.entries.update((entries) => [{ id: `new-${entries.length}`, title: { en: name, de: name }, project: this.inProject(), assignee: this.person(), status: 'todo' }, ...entries]);
+    this.entries.update((entries) => [{ id: `new-${entries.length}`, title: { en: name, de: name }, project: this.inProject(), assignee: this.person(), status: 'todo', plan: { from: 18, to: 25, done: 0 } }, ...entries]);
     this.values.set({});
     this.onDialog(false);
     this.toasts.show({ message: this.t().created.replace('{name}', name), tone: 'success', duration: 4000 });

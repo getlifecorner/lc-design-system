@@ -1,0 +1,30 @@
+/* The assistant's column has its own head and reaches the edges. */
+lc-app-page {
+  --lc-app-page-aside-padding-inline: 0px;
+  --lc-app-page-aside-padding-block: 0px;
+}
+
+/* The word beside the title, in the size of the text. */
+.state { font-size: var(--lc-text); font-weight: 500; letter-spacing: 0; }
+
+/* The cards of a tab stand on the edges of the page. */
+.tabs { --lc-tabs-gap: 0px; --lc-tabs-panel-padding: var(--lc-gap) 0 0; }
+
+.phases { display: block; margin-block-start: var(--lc-space-2); }
+
+.assistant {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  background: var(--lc-surface);
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--lc-space-3) var(--lc-card-padding);
+  border-block-end: 1px solid var(--lc-divider);
+}
+
+.assistant-drawer { height: 100%; }

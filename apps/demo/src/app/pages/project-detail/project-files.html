@@ -1,0 +1,66 @@
+<div class="demo-grid">
+  <lc-card class="demo-span-12" variant="outlined" padding="none">
+    <lc-split-pane class="files" [initialSize]="320" [minSize]="240" [maxSize]="480" [stackBelow]="640" [separatorLabel]="t().files">
+      <div slot="start" class="tree">
+        <h2 class="demo-pane-title">{{ t().files }}</h2>
+        <lc-tree-view
+          [nodes]="tree()"
+          [showToolbar]="false"
+          [selectedId]="selected()"
+          [expandAriaLabel]="kit().tree.expand"
+          [collapseAriaLabel]="kit().tree.collapse"
+          (selectedIdChange)="choose($event)"
+        />
+        <lc-file-upload
+          [multiple]="true"
+          accept=".pdf,image/*"
+          [showRestrictions]="false"
+          [hint]="t().uploadHint"
+          [locale]="lang.locale()"
+          [removeFileAriaLabel]="kit().upload.remove"
+          [typeRejectedLabel]="kit().upload.typeRejected"
+          [sizeRejectedLabel]="kit().upload.sizeRejected"
+          (filesSelected)="add($event)"
+        />
+        <p class="demo-muted demo-small note">{{ t().uploadNote }}</p>
+      </div>
+      <div slot="end">
+        <lc-document-viewer
+          type="markdown"
+          height="460px"
+          [content]="file().content"
+          [filename]="file().name"
+          [showDownload]="false"
+          [markdownTypeLabel]="kit().viewer.markdown"
+          [loadingLabel]="kit().viewer.loading"
+          [fullscreenAriaLabel]="kit().viewer.fullscreen"
+          [exitFullscreenAriaLabel]="kit().viewer.exitFullscreen"
+        />
+      </div>
+    </lc-split-pane>
+  </lc-card>
+
+  <lc-card class="demo-span-8" variant="outlined" [title]="t().sketches" [headingLevel]="2">
+    <span card-header-action class="demo-count">{{ sketches().length }}</span>
+    <lc-gallery
+      [items]="sketches()"
+      [columns]="3"
+      aspectRatio="16 / 10"
+      [showCaptions]="true"
+      [gap]="14"
+      [lightboxAriaLabel]="kit().gallery.dialog"
+      [zoomInAriaLabel]="kit().gallery.zoomIn"
+      [zoomOutAriaLabel]="kit().gallery.zoomOut"
+      [resetZoomAriaLabel]="kit().gallery.reset"
+      [downloadAriaLabel]="kit().gallery.download"
+      [closeAriaLabel]="kit().gallery.close"
+      [previousAriaLabel]="kit().gallery.previous"
+      [nextAriaLabel]="kit().gallery.next"
+      [imageFallbackLabel]="kit().gallery.image"
+    />
+  </lc-card>
+
+  <lc-card class="demo-span-4" variant="outlined" [title]="t().diff" [subtitle]="t().diffText" [headingLevel]="2">
+    <lc-diff-viewer mode="inline" [showLineNumbers]="false" [oldText]="before()" [newText]="after()" [oldLabel]="t().oldLabel" [newLabel]="t().newLabel" />
+  </lc-card>
+</div>

@@ -1,0 +1,18 @@
+/* The share of the budget beside where it went; on a phone one below the other. */
+.money {
+  display: grid;
+  gap: var(--lc-gap);
+  align-items: center;
+
+  > * { min-width: 0; }
+  lc-gauge { justify-self: center; }
+
+  @media (min-width: 768px) { grid-template-columns: 13rem minmax(0, 1fr); }
+}
+
+/* Three short steps stand side by side from 640 px of the card. */
+.steps { --lc-steps-breakpoint: 40rem; }
+
+.link { display: block; margin-block-start: auto; padding-block-start: var(--lc-gap); }
+.note { display: block; margin-block-start: var(--lc-gap); }
+.hours { --lc-bar-list-label-width: 5.75rem; --lc-bar-list-row-height: 30px; }

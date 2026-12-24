@@ -228,21 +228,23 @@ export interface Task {
   readonly project: string;
   readonly assignee: string;
   readonly status: TaskStatus;
+  /** Days of November 2026, how much is done in percent, and the task it waits for. */
+  readonly plan: { readonly from: number; readonly to: number; readonly done: number; readonly after?: string };
 }
 
 export const tasks: readonly Task[] = [
-  { id: 't1', title: { en: 'Have the roof load checked', de: 'Traglast des Dachs prüfen lassen' }, project: 'morgenbucht-roof-garden', assignee: 'Jonas Weber', status: 'done' },
-  { id: 't2', title: { en: 'Agree the planting plan', de: 'Pflanzplan abstimmen' }, project: 'morgenbucht-roof-garden', assignee: 'Aylin Demir', status: 'done' },
-  { id: 't3', title: { en: 'Order the raised beds', de: 'Hochbeete bestellen' }, project: 'morgenbucht-roof-garden', assignee: 'Ben Ito', status: 'progress' },
-  { id: 't4', title: { en: 'Choose the lighting', de: 'Beleuchtung auswählen' }, project: 'morgenbucht-roof-garden', assignee: 'Ben Ito', status: 'todo' },
-  { id: 't5', title: { en: 'Survey the courtyard', de: 'Bestand aufmessen' }, project: 'ostkai-courtyard', assignee: 'Aylin Demir', status: 'done' },
-  { id: 't6', title: { en: 'Plan the irrigation', de: 'Bewässerung planen' }, project: 'ostkai-courtyard', assignee: 'Emil Sandoval', status: 'review' },
-  { id: 't7', title: { en: 'Send the interim invoice', de: 'Abschlagsrechnung senden' }, project: 'ostkai-courtyard', assignee: 'Nora Castellan', status: 'todo' },
-  { id: 't8', title: { en: 'Offer a maintenance contract', de: 'Pflegevertrag anbieten' }, project: 'talbrueck-reading-garden', assignee: 'Ravi Menon', status: 'progress' },
-  { id: 't9', title: { en: 'Have the substrate delivered', de: 'Substrat liefern lassen' }, project: 'halmgrund-green-roof', assignee: 'Jonas Weber', status: 'progress' },
-  { id: 't10', title: { en: 'Book the crane for Monday', de: 'Kran für Montag buchen' }, project: 'halmgrund-green-roof', assignee: 'Jonas Weber', status: 'todo' },
-  { id: 't11', title: { en: 'Sign off the waterproofing', de: 'Abdichtung abnehmen' }, project: 'halmgrund-green-roof', assignee: 'Emil Sandoval', status: 'review' },
-  { id: 't12', title: { en: 'Write the terrace proposal', de: 'Angebot für die Terrasse schreiben' }, project: 'rotkessel-terrace', assignee: 'Aylin Demir', status: 'todo' },
+  { id: 't1', title: { en: 'Have the roof load checked', de: 'Traglast des Dachs prüfen lassen' }, project: 'morgenbucht-roof-garden', assignee: 'Jonas Weber', status: 'done', plan: { from: 2, to: 4, done: 100 } },
+  { id: 't2', title: { en: 'Agree the planting plan', de: 'Pflanzplan abstimmen' }, project: 'morgenbucht-roof-garden', assignee: 'Aylin Demir', status: 'done', plan: { from: 2, to: 9, done: 100 } },
+  { id: 't3', title: { en: 'Order the raised beds', de: 'Hochbeete bestellen' }, project: 'morgenbucht-roof-garden', assignee: 'Ben Ito', status: 'progress', plan: { from: 9, to: 20, done: 60, after: 't1' } },
+  { id: 't4', title: { en: 'Choose the lighting', de: 'Beleuchtung auswählen' }, project: 'morgenbucht-roof-garden', assignee: 'Ben Ito', status: 'todo', plan: { from: 20, to: 27, done: 0, after: 't3' } },
+  { id: 't5', title: { en: 'Survey the courtyard', de: 'Bestand aufmessen' }, project: 'ostkai-courtyard', assignee: 'Aylin Demir', status: 'done', plan: { from: 2, to: 5, done: 100 } },
+  { id: 't6', title: { en: 'Plan the irrigation', de: 'Bewässerung planen' }, project: 'ostkai-courtyard', assignee: 'Emil Sandoval', status: 'review', plan: { from: 9, to: 19, done: 80, after: 't5' } },
+  { id: 't7', title: { en: 'Send the interim invoice', de: 'Abschlagsrechnung senden' }, project: 'ostkai-courtyard', assignee: 'Nora Castellan', status: 'todo', plan: { from: 23, to: 27, done: 0, after: 't6' } },
+  { id: 't8', title: { en: 'Offer a maintenance contract', de: 'Pflegevertrag anbieten' }, project: 'talbrueck-reading-garden', assignee: 'Ravi Menon', status: 'progress', plan: { from: 9, to: 27, done: 40 } },
+  { id: 't9', title: { en: 'Have the substrate delivered', de: 'Substrat liefern lassen' }, project: 'halmgrund-green-roof', assignee: 'Jonas Weber', status: 'progress', plan: { from: 17, to: 25, done: 50, after: 't10' } },
+  { id: 't10', title: { en: 'Book the crane for Monday', de: 'Kran für Montag buchen' }, project: 'halmgrund-green-roof', assignee: 'Jonas Weber', status: 'todo', plan: { from: 12, to: 17, done: 0 } },
+  { id: 't11', title: { en: 'Sign off the waterproofing', de: 'Abdichtung abnehmen' }, project: 'halmgrund-green-roof', assignee: 'Emil Sandoval', status: 'review', plan: { from: 10, to: 24, done: 80 } },
+  { id: 't12', title: { en: 'Write the terrace proposal', de: 'Angebot für die Terrasse schreiben' }, project: 'rotkessel-terrace', assignee: 'Aylin Demir', status: 'todo', plan: { from: 12, to: 20, done: 20 } },
 ];
 
 /** Tasks that aren't done: 9. */

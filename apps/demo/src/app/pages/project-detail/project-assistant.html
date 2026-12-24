@@ -1,0 +1,34 @@
+<lc-chat
+  [title]="t().assistant"
+  [showHeader]="false"
+  [framed]="false"
+  [messages]="messages()"
+  [isStreaming]="streaming()"
+  [placeholder]="t().placeholder"
+  [inputLabel]="t().assistantLabel"
+  [sendAriaLabel]="t().send"
+  [streamingLabel]="t().thinking"
+  [regionLabel]="t().assistant"
+  [locale]="lang.locale()"
+  actionSize="touch"
+  (messageSend)="send($event)"
+>
+  <ng-template #messageFooter let-msg>
+    @if (msg.id === 'a1') {
+      <lc-button variant="outline" size="sm" hitArea="touch" (clicked)="showTasks.emit()">{{ t().openTask }}</lc-button>
+      <lc-button variant="ghost" size="sm" hitArea="touch" (clicked)="showPlan.emit()">{{ t().showPlan }}</lc-button>
+    }
+    @if (msg.id === 'a2' && !decided()) {
+      <lc-choice-prompt
+        size="sm"
+        [options]="choices()"
+        [promptLabel]="t().choice"
+        [submitLabel]="t().choiceSubmit"
+        [recommendedLabel]="t().recommended"
+        [customToggleLabel]="t().own"
+        [customPlaceholder]="t().placeholder"
+        (decided)="decide($event)"
+      />
+    }
+  </ng-template>
+</lc-chat>

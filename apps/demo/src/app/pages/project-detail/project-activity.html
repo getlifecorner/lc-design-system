@@ -1,0 +1,29 @@
+<div class="demo-grid">
+  <lc-card class="demo-span-5" variant="outlined" [title]="t().history" [headingLevel]="2">
+    <lc-timeline [items]="history()" [headingLevel]="3" />
+  </lc-card>
+
+  <lc-card class="demo-span-7" variant="outlined" [title]="t().log" [subtitle]="t().logText" [headingLevel]="2">
+    <lc-log-viewer
+      [lines]="log()"
+      [showTimestamps]="true"
+      height="280px"
+      [locale]="lang.locale()"
+      [clearLabel]="kit().log.clear"
+      [clearAriaLabel]="kit().log.clearName"
+      [copyLabel]="kit().log.copy"
+      [copyAriaLabel]="kit().log.copyName"
+      [searchLabel]="kit().log.search"
+      [searchAriaLabel]="kit().log.searchName"
+      [searchInputLabel]="kit().log.searchField"
+      [searchPlaceholder]="kit().log.searchPlaceholder"
+      [errorLabel]="kit().log.error"
+      [errorsLabel]="kit().log.errors"
+      [warningLabel]="kit().log.warning"
+      [warningsLabel]="kit().log.warnings"
+      [linesLabel]="kit().log.lines"
+      [outputAriaLabel]="kit().log.output"
+      [jumpToBottomLabel]="kit().log.jump"
+    />
+  </lc-card>
+</div>

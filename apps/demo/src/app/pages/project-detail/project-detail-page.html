@@ -1,0 +1,36 @@
+<lc-app-page [class.demo-tight]="docked()" contentMaxWidth="none" [asideFill]="true" [asideLabelledby]="docked() ? 'assistant-title' : ''">
+  <lc-page-header [title]="name()" [subtitle]="lead()" [icon]="project().icon" [iconAccent]="project().accent" [noPaddingX]="true" paddingTop="none">
+    <lc-breadcrumbs slot="breadcrumbs" [items]="crumbs()" [ariaLabel]="t().path" />
+    <span slot="title-aside" class="demo-status state"><lc-status-dot size="sm" [tone]="tone[project().status]" />{{ status() }}</span>
+    <lc-button slot="actions" [variant]="docked() ? 'secondary' : 'outline'" [ariaExpanded]="docked() || drawer()" (clicked)="toggleAssistant()"><lc-icon slot="icon-before" name="light-bulb" size="xs" [decorative]="true" />{{ t().assistant }}</lc-button>
+    <a slot="actions" lcButton variant="primary" routerLink="/tasks" [queryParams]="{ project: project().slug, new: 1 }"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />{{ t().newTask }}</a>
+  </lc-page-header>
+
+  <lc-card variant="outlined" [title]="t().stage" [headingLevel]="2">
+    <span card-header-action class="demo-muted demo-small demo-num">{{ stage() }}</span>
+    <lc-pipeline class="phases" [steps]="phases()" [statusLabels]="phaseWords()" />
+  </lc-card>
+
+  <lc-tabs class="tabs" [ariaLabel]="name()" [(selectedIndex)]="tab">
+    <lc-tab [label]="t().tabs.overview"><demo-project-overview [project]="project()" /></lc-tab>
+    <lc-tab [label]="t().tabs.plan"><demo-project-plan [project]="project()" /></lc-tab>
+    <lc-tab [label]="t().tabs.files"><demo-project-files [project]="project()" /></lc-tab>
+    <lc-tab [label]="t().tabs.activity"><demo-project-activity [project]="project()" /></lc-tab>
+  </lc-tabs>
+
+  @if (docked()) {
+    <div page-aside class="assistant">
+      <div class="assistant-head">
+        <h2 id="assistant-title" class="demo-pane-title">{{ t().assistant }}</h2>
+        <lc-button variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().close" (clicked)="docked.set(false)"><lc-icon name="x-mark" size="sm" [decorative]="true" /></lc-button>
+      </div>
+      <demo-project-assistant [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
+    </div>
+  }
+</lc-app-page>
+
+<lc-drawer [open]="drawer()" size="md" bodyPadding="none" [heading]="t().assistant" [closeAriaLabel]="t().close" (closed)="drawer.set(false)">
+  @if (drawer()) {
+    <demo-project-assistant class="assistant-drawer" [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
+  }
+</lc-drawer>
