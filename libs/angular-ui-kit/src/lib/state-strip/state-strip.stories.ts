@@ -28,8 +28,9 @@ const meta: Meta<StateStripComponent> = {
 The states of the last runs at a glance (since 3.36): one segment per run, oldest first.
 
 **Key Features:**
-- The state is a shape, not only a colour: success a block in the upper half, danger one in the lower half,
-  warning a centred block, neutral a flat dash, in the kit's state inks (3:1 on every page and surface in both themes)
+- The state is the height and the colour: success a full bar, warning 60 %, danger 35 %, pending a flat stub on the
+  baseline, in the kit's state inks (3:1 on every page and surface in both themes). Since 4.0 a legend (dot, word, count)
+  and optional first and last dates under the bars
 - An APG single-row grid: one Tab stop (the newest run first), Arrow Left/Right, Home and End move between the runs;
   each run is a grid cell named by its \`label\` and state word
 - The strip is named by \`ariaLabel\` and the count per state („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“);
@@ -49,6 +50,21 @@ The states of the last runs at a glance (since 3.36): one segment per run, oldes
       control: 'object',
       description: 'The runs `{ tone, label }[]`, oldest first, one segment each. Empty renders nothing (no box, no accessibility node)',
       table: { defaultValue: { summary: '[]' } },
+    },
+    startLabel: {
+      control: 'text',
+      description: 'The date of the first run, shown under the first bar. Empty hides it. Since 4.0',
+      table: { defaultValue: { summary: "''" } },
+    },
+    endLabel: {
+      control: 'text',
+      description: 'The date of the last run, shown under the last bar. Empty hides it. Since 4.0',
+      table: { defaultValue: { summary: "''" } },
+    },
+    legend: {
+      control: 'boolean',
+      description: 'Shows the legend under the strip: a dot, the state word and its count, for the states in use. Since 4.0',
+      table: { defaultValue: { summary: 'true' } },
     },
     ariaLabel: {
       control: 'text',
@@ -90,7 +106,20 @@ export const AllStates: Story = {
     docs: {
       description: {
         story:
-          'The four states differ in more than hue: pending is a flat dash in the middle, succeeded a block in the upper half, with warnings a taller centred block, failed a block in the lower half. Inks: `--lc-tone-success`, `--lc-tone-warning`, `--lc-tone-danger`, `--lc-field-line`, each at least 3:1 on the page and the surfaces in both themes. In forced colours the shapes stay (CanvasText, pending GrayText).',
+          'The four states differ in more than hue: pending is a flat stub on the baseline, succeeded a full bar, with warnings a bar of 60 %, failed a bar of 35 %. Inks: `--lc-tone-success`, `--lc-tone-warning`, `--lc-tone-danger`, `--lc-field-line`, each at least 3:1 on the page and the surfaces in both themes. In forced colours the shapes stay (CanvasText, pending GrayText).',
+      },
+    },
+  },
+};
+
+export const WithDates: Story = {
+  name: 'With Dates',
+  args: { segments: runs(NINE_ONE), ariaLabel: 'Last 10 load runs', stateLabels: {}, startLabel: 'Oct 1', endLabel: 'Oct 10, 6:00', legend: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: the first and the last run\'s date under the bars and the legend below: a dot and the count with its word, only for the states in use. At 360 px the legend wraps in its own lines.',
       },
     },
   },

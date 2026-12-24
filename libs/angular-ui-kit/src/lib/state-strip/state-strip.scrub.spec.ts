@@ -127,7 +127,7 @@ describe('StateStripComponent — pointer path for dense strips (3.37)', () => {
 
   it('the rules: a positioned row, the scrub over it (vertical scroll and zoom stay), the hover fill', () => {
     const css = compile(resolve(__dirname, 'state-strip.component.scss')).css;
-    expect(css).toMatch(/\n\.lc-state-strip__row \{\s*position: relative;\s*\}/);
+    expect(css).toMatch(/\n\.lc-state-strip__row \{\s*position: relative;/);
     expect(css).toMatch(/\n\.lc-state-strip__scrub \{\s*position: absolute;\s*inset: 0;\s*touch-action: pan-y pinch-zoom;\s*\}/);
     expect(css).toMatch(/\n\.lc-state-strip__cell--hovered \{\s*background-color: var\(--lc-hover\);\s*\}/);
     expect(css).toMatch(/\n\.lc-state-strip__cell:hover \{\s*background-color: var\(--lc-hover\);\s*\}/);

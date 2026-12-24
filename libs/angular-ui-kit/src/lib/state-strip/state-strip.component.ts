@@ -35,10 +35,11 @@ export const DEFAULT_STATE_STRIP_LABELS: Readonly<StateStripLabels> = {
 const TONES: readonly StateStripTone[] = ['success', 'warning', 'danger', 'neutral'];
 
 /**
- * The states of the last runs at a glance (since 3.36): one segment per run,
- * oldest first. The tone is a shape, not only a colour: success a block in the
- * upper half, danger one in the lower half, warning a centred block, neutral a
- * flat dash, so the strip reads without hue and in forced colours.
+ * The states of the last runs at a glance (since 3.36): one bar per run,
+ * oldest first, all on one baseline. The tone is the height and the colour:
+ * success a full bar, warning 60 %, danger 35 %, pending a flat stub, so the
+ * strip reads without hue and in forced colours. Since 4.0 it has a legend
+ * (a dot and the word with its count) and, optionally, the first and last date.
  *
  * Accessibility: an APG single-row grid. The strip is named by `ariaLabel` and
  * the count per state („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“);
@@ -105,6 +106,25 @@ export class StateStripComponent {
    */
   readonly stateLabels = input<Partial<StateStripLabels>>({});
 
+  /**
+   * The date of the first run, shown under the first bar (since 4.0). Empty hides it.
+   * @default ''
+   */
+  readonly startLabel = input<string>('');
+
+  /**
+   * The date of the last run, shown under the last bar (since 4.0). Empty hides it.
+   * @default ''
+   */
+  readonly endLabel = input<string>('');
+
+  /**
+   * Shows the legend under the strip (since 4.0): a dot and the state word with
+   * its count, for the states in use. It is the summary of the strip too.
+   * @default true
+   */
+  readonly legend = input<boolean>(true);
+
   private readonly cellEls = viewChildren<ElementRef<HTMLElement>>('cell');
 
   /** The state words in use: a given word unless it is missing or blank. */
@@ -127,6 +147,16 @@ export class StateStripComponent {
       const tone: StateStripTone = TONES.includes(segment.tone) ? segment.tone : 'neutral';
       return { tone, name: nameWithText(segment.label ?? '', words[tone]) };
     });
+  });
+
+  /** The states in use, in the order of `TONES`, with their count and word (since 4.0). */
+  protected readonly legendItems = computed(() => {
+    const words = this.words();
+    return TONES.map((tone) => ({
+      tone,
+      word: words[tone],
+      count: this.cells().filter((c) => c.tone === tone).length,
+    })).filter((item) => item.count > 0);
   });
 
   /** The strip's name: `ariaLabel`, then the count per state (0 left out). */

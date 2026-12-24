@@ -31,6 +31,24 @@
       ></div>
     </div>
   </div>
+  @if (startLabel() || endLabel()) {
+    <!-- Since 4.0: the first and the last run's date, under the first and last bar. Their names are read by the cells. -->
+    <div class="lc-state-strip__ends" aria-hidden="true">
+      <span>{{ startLabel() }}</span>
+      <span>{{ endLabel() }}</span>
+    </div>
+  }
+  @if (legend() && legendItems().length) {
+    <!-- Since 4.0: the summary and the key in one line: a dot and the state word with its count. Read through the grid's name. -->
+    <ul class="lc-state-strip__legend" aria-hidden="true">
+      @for (item of legendItems(); track item.tone) {
+        <li class="lc-state-strip__legend-item">
+          <span class="lc-state-strip__dot lc-state-strip__dot--{{ item.tone }}"></span>
+          {{ item.count }} {{ item.word }}
+        </li>
+      }
+    </ul>
+  }
   @if (caption()) {
     <!-- The name of the hovered or focused run, in the tooltip look; the cell is what screen readers read. -->
     <div class="lc-state-strip__caption" aria-hidden="true">{{ caption() }}</div>

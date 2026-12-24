@@ -185,25 +185,25 @@ describe('StateStripComponent (3.36)', () => {
     const css = compile(resolve(__dirname, 'state-strip.component.scss')).css;
 
     it('hooks with their defaults; cells share the width up to the cap and never overflow', () => {
-      expect(css).toMatch(/\n\.lc-state-strip__row \{\s*display: flex;\s*block-size: var\(--lc-state-strip-height, 2rem\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-state-strip__row \{\s*position: relative;\s*display: flex;\s*gap: 2px;\s*block-size: var\(--lc-state-strip-height, 2rem\);\s*\}/);
       expect(css).toMatch(
-        /\n\.lc-state-strip__cell \{\s*position: relative;\s*flex: 1 1 0;\s*min-inline-size: 0;\s*max-inline-size: var\(--lc-state-strip-segment-max-width, 1\.5rem\);\s*\}/,
+        /\n\.lc-state-strip__cell \{\s*position: relative;\s*flex: 1 1 0;\s*min-inline-size: 0;\s*max-inline-size: var\(--lc-state-strip-segment-max-width, 1\.5rem\);\s*border-radius: var\(--lc-radius-mark\);\s*\}/,
       );
       expect(css).toMatch(/\n\.lc-state-strip__cell:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;\s*\}/);
     });
 
-    it('each state has its own shape (place and height) and an ink of its tone', () => {
+    it('each state has its own height on the common baseline and an ink of its tone (4.0)', () => {
       const geometry = (state: string) => {
         const body = css.match(new RegExp(`\\n\\.lc-state-strip__mark--${state} \\{([^}]*)\\}`))?.[1] ?? '';
-        return { top: body.match(/top: ([^;]+);/)?.[1], height: body.match(/height: ([^;]+);/)?.[1], ink: body.match(/background-color: ([^;]+);/)?.[1] };
+        return { height: body.match(/height: ([^;]+);/)?.[1], ink: body.match(/background-color: ([^;]+);/)?.[1] };
       };
-      const shapes = ['success', 'danger', 'warning', 'neutral'].map((s) => geometry(s));
-      expect(new Set(shapes.map((g) => `${g.top}/${g.height}`)).size).toBe(4);
+      const heights = ['success', 'warning', 'danger', 'neutral'].map((s) => geometry(s).height);
+      expect(new Set(heights).size).toBe(4);
+      expect(css).toMatch(/\n\.lc-state-strip__mark \{\s*position: absolute;\s*inset-inline: 0;\s*inset-block-end: 0;/);
       expect(geometry('success').ink).toBe('var(--lc-tone-success)');
       expect(geometry('danger').ink).toBe('var(--lc-tone-danger)');
       expect(geometry('warning').ink).toBe('var(--lc-tone-warning)');
       expect(geometry('neutral').ink).toBe('var(--lc-field-line)');
-      expect(css).toMatch(/\n\.lc-state-strip__mark \{\s*position: absolute;\s*inset-inline: min\(3px, 25%\);\s*\}/);
     });
 
     it('forced colours: marks in CanvasText (neutral GrayText), the ring in Highlight; no motion anywhere', () => {

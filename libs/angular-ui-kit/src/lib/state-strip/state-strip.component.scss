@@ -1,4 +1,4 @@
-// lc-state-strip (3.36): one segment per run.
+// lc-state-strip: one bar per run, on one baseline.
 // The host is the caption's containing block; without segments it is gone.
 :host {
   display: block;
@@ -14,9 +14,12 @@
 }
 
 // The runs share the width up to the segment cap (24 px: ten runs are 240 px),
-// and narrower strips shrink them, so more runs never overflow.
+// and narrower strips shrink them, so more runs never overflow. 2 px between the
+// bars; every bar stands on the same baseline.
 .lc-state-strip__row {
+  position: relative;
   display: flex;
+  gap: 2px;
   block-size: var(--lc-state-strip-height, 2rem);
 }
 
@@ -25,6 +28,7 @@
   flex: 1 1 0;
   min-inline-size: 0;
   max-inline-size: var(--lc-state-strip-segment-max-width, 1.5rem);
+  border-radius: var(--lc-radius-mark);
 
   &:hover {
     background-color: var(--lc-hover);
@@ -36,34 +40,35 @@
   }
 }
 
-// The tone is a shape (height and place), not only a colour: success a block in
-// the upper half, danger one in the lower half, warning a centred block, neutral
-// a flat dash in the middle, at the default height. The inks keep 3:1 on every page and
-// surface in both themes.
+.lc-state-strip__cell--hovered {
+  background-color: var(--lc-hover);
+}
+
+// The tone is the height and the colour: success a full bar, with warnings a
+// bar of 60 %, failed a bar of 35 %, pending a flat stub on the baseline. The
+// inks keep 3:1 on every page and surface in both themes.
 .lc-state-strip__mark {
   position: absolute;
-  inset-inline: min(3px, 25%);
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-radius: var(--lc-radius-mark);
 
   &--success {
-    top: 12.5%;
-    height: 34.375%;
+    height: 100%;
     background-color: var(--lc-tone-success);
   }
 
-  &--danger {
-    top: 53.125%;
-    height: 34.375%;
-    background-color: var(--lc-tone-danger);
-  }
-
   &--warning {
-    top: 25%;
-    height: 50%;
+    height: 60%;
     background-color: var(--lc-tone-warning);
   }
 
+  &--danger {
+    height: 35%;
+    background-color: var(--lc-tone-danger);
+  }
+
   &--neutral {
-    top: calc(50% - 1px);
     height: 2px;
     background-color: var(--lc-field-line);
   }
@@ -83,6 +88,58 @@
   border: 0;
 }
 
+// Since 4.0: the first and the last run's dates below the bars, and the legend:
+// a dot and the word with the count of that state, only for the states in use.
+.lc-state-strip__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--lc-space-2);
+  margin-block-start: var(--lc-space-1);
+  font-size: var(--lc-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink-2);
+}
+
+.lc-state-strip__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-1) var(--lc-space-3);
+  margin: var(--lc-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lc-font-size-xs);
+  color: var(--lc-ink-2);
+}
+
+.lc-state-strip__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-space-1);
+}
+
+.lc-state-strip__dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--lc-radius-full);
+
+  &--success {
+    background-color: var(--lc-tone-success);
+  }
+
+  &--warning {
+    background-color: var(--lc-tone-warning);
+  }
+
+  &--danger {
+    background-color: var(--lc-tone-danger);
+  }
+
+  &--neutral {
+    background-color: var(--lc-field-line);
+  }
+}
+
 // In the lc-tooltip look, 4 px below the strip, at its start; as wide as the
 // text up to the strip's width, then it wraps.
 .lc-state-strip__caption {
@@ -99,32 +156,22 @@
   font-size: var(--lc-font-size-xs);
   line-height: 1.5;
   overflow-wrap: break-word;
-  hyphens: auto;
   pointer-events: none;
 }
 
-// The pointer path (3.37): more runs than
-// fit at 24 px (13 and more in 328 px) narrow the cells below the WCAG 2.5.8
-// target, so the cells are no pointer targets. One transparent layer over the
-// row, hidden from assistive tech, takes the pointer: the run under it shows
-// in the caption (with the hover fill), a pressed finger slides along the
-// strip (vertical scroll and pinch zoom stay), and releasing focuses that run.
-// Beyond the last cell it picks nothing. The keyboard path is unchanged.
-.lc-state-strip__row {
-  position: relative;
-}
-
-.lc-state-strip__cell--hovered {
-  background-color: var(--lc-hover);
-}
-
+// The pointer path (3.37): more runs than fit at 24 px narrow the cells below the
+// WCAG 2.5.8 target, so the cells are no pointer targets. One transparent layer over
+// the row, hidden from assistive tech, takes the pointer: the run under it shows in
+// the caption (with the hover fill), a pressed finger slides along the strip (vertical
+// scroll and pinch zoom stay), and releasing focuses that run. Beyond the last cell
+// it picks nothing. The keyboard path is unchanged.
 .lc-state-strip__scrub {
   position: absolute;
   inset: 0;
   touch-action: pan-y pinch-zoom;
 }
 
-// Forced colours: the marks keep their shapes in the text colour (neutral in
+// Forced colours: the bars keep their heights in the text colour (pending in
 // GrayText), the ring is the system focus colour, the caption gets a border.
 @media (forced-colors: active) {
   .lc-state-strip__mark {
@@ -133,6 +180,15 @@
   }
 
   .lc-state-strip__mark--neutral {
+    background-color: GrayText;
+  }
+
+  .lc-state-strip__dot {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .lc-state-strip__dot--neutral {
     background-color: GrayText;
   }
 
