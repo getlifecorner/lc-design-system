@@ -92,6 +92,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+
+  // 4.0: on a phone the action belongs to the head's bottom edge: its buttons
+  // share the full width under the note (one button takes the whole row).
+  > * {
+    flex: 1 1 auto;
+  }
 }
 
 .lc-summary-band__side {
@@ -135,6 +141,11 @@
 }
 
 @container lc-summary-band (min-width: 640px) {
+  // Beside the label and value, the buttons keep their own width.
+  .lc-summary-band__action > * {
+    flex: 0 0 auto;
+  }
+
   .lc-summary-band__value {
     font-size: var(--lc-summary-band-value-size, 1.75rem);
   }

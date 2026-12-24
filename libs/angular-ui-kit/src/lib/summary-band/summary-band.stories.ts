@@ -91,6 +91,16 @@ export const GreetingDe: Story = {
   }),
 };
 
+/** Since 4.0: the greeting at 328 px: the button takes the row under the note, the figures stay in two columns. */
+export const GreetingNarrowDe: Story = {
+  ...GreetingDe,
+  name: 'Greeting narrow (DE)',
+  decorators: [(story) => {
+    const s = story();
+    return { ...s, template: `<div style="max-width: 328px">${s.template}</div>` };
+  }],
+};
+
 /** The same band at 328 px, the width a phone leaves. */
 export const NarrowDe: Story = {
   ...BudgetDe,
