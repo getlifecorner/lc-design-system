@@ -1,151 +1,170 @@
+// Since 4.0 the board is a row of columns on the sheet: each column is a sunken
+// ground with a 20 px corner, each card a white card with a hairline. On a phone
+// the columns snap, one at a time, and the board scrolls sideways.
 :host {
   display: block;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
+  @media (pointer: coarse) {
+    scroll-snap-type: x mandatory;
+  }
 }
 
 .lc-kanban {
   display: flex;
-  gap: 16px;
-  // Since 4.0 the columns line up with the page: no inset at the sides.
-  padding-block: 8px;
+  gap: var(--lc-gap);
+  padding-block: 4px;
   min-height: 200px;
 }
 
 .lc-kanban__column {
-  // Since 4.0 the columns share the board's width and scroll below this one.
+  // Columns share the board's width and keep this one before the board scrolls.
   flex: 1 0 var(--lc-kanban-column-width, 280px);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--lc-field);
-  border-radius: var(--lc-radius-control);
-  padding: 8px;
-  transition: background 0.15s, box-shadow 0.15s;
+  gap: 8px;
+  padding: 12px;
+  background: var(--lc-sunken);
+  border-radius: var(--lc-radius-card);
+  scroll-snap-align: start;
 
+  // The drop place of a column: a brand outline, drawn inside the column.
   &--drop-target {
-    background: var(--lc-selected);
-    box-shadow: inset 0 0 0 2px var(--lc-mark);
+    outline: 2px dashed var(--lc-mark);
+    outline-offset: -2px;
   }
-
-  // The subtle error wash (request 043, F-27): the column title reads 6.58:1
-  // in light (--lc-tone-danger-soft, #f7a1a1, gave 3.80); dark is the same colour.
-  &--over-limit {
-    background: var(--lc-tone-danger-soft);
-  }
-
 }
 
 .lc-kanban__column-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 4px 8px;
-  font-size: var(--lc-font-size-sm);
-  font-weight: 600;
+  gap: 8px;
+  min-height: var(--lc-control-height-sm, 32px);
+  padding-inline: 4px;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
   color: var(--lc-ink-2);
-
 }
 
 .lc-kanban__column-dot {
-  width: 8px;
-  height: 8px;
+  inline-size: 8px;
+  block-size: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .lc-kanban__column-title {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
+// The count: a small pill on the surface, with the number in ink.
 .lc-kanban__column-count {
-  font-size: var(--lc-font-size-2xs);
-  background: var(--lc-hover);
-  color: var(--lc-ink-2);
-  padding: 1px 6px;
-  border-radius: var(--lc-radius-full);
-  font-weight: 500;
+  min-inline-size: 1.5rem;
+  padding: 0 6px;
+  border-radius: var(--lc-radius-badge);
+  background: var(--lc-surface);
+  color: var(--lc-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  text-align: center;
 }
 
+// The limit: quiet beside the count; over it, a warning badge in the head.
 .lc-kanban__column-limit {
-  font-size: var(--lc-font-size-2xs);
-  color: var(--lc-ink-3);
+  color: var(--lc-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 
   &--over {
-    color: var(--lc-tone-danger);
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 1.5rem;
+    padding: 0 8px;
+    border-radius: var(--lc-radius-badge);
+    background: var(--lc-tone-warning-soft);
+    box-shadow: inset 0 0 0 1px var(--lc-tone-warning-line);
+    color: var(--lc-ink);
+    font-weight: var(--lc-font-weight-semibold);
   }
 }
 
 .lc-kanban__cards {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 40px;
+  flex: 1;
 }
 
 .lc-kanban__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
   background: var(--lc-surface);
   border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-badge);
-  padding: 10px;
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-ink);
   cursor: grab;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s ease;
 
-  // A 2 px ring (request 042): the 20 % halo measured 1.28:1 and vanished in
-  // forced colours. The border change stays. Inset (review r1): an outside ring
-  // sat on the column tint (2.19:1 on an over-limit column, light); inside it
-  // always sits on the card surface (4.36:1 light, 9.12:1 dark).
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: -2px;
-    border-color: var(--lc-mark);
+  &:hover {
+    background: var(--lc-hover);
   }
 
   &--dragging {
-    opacity: 0.4;
+    opacity: 0.5;
   }
 
-  &:active {
-    cursor: grabbing;
+  &--readonly {
+    cursor: default;
   }
 
-  // Readonly boards cannot be rearranged; the card is still activatable.
-  &--readonly,
-  &--readonly:active {
-    cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
   }
 }
 
-.lc-kanban__card-priority {
-  flex-shrink: 0;
-  margin-right: 4px;
+// Priority: the icon in its status ink, the word in ink-2 beside it.
+.lc-kanban__card-priority-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
 }
 
 .lc-kanban__card-title {
-  font-size: var(--lc-font-size-sm);
-  font-weight: 500;
-  color: var(--lc-ink);
-
+  font-size: var(--lc-text);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
+  overflow-wrap: anywhere;
 }
 
 .lc-kanban__card-desc {
-  margin: 4px 0 0;
-  font-size: var(--lc-font-size-xs);
-  color: var(--lc-ink-3);
-  line-height: 1.4;
-  overflow: hidden;
+  margin: 0;
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
+// The last line: chips on the left, the assignee on the right.
 .lc-kanban__card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 6px 8px;
+  margin-block-start: 2px;
 }
 
 .lc-kanban__card-labels {
@@ -154,40 +173,50 @@
   gap: 4px;
 }
 
+// A chip: a soft tint of the label colour, with the ink of the text.
 .lc-kanban__card-label {
-  display: inline-block;
   padding: 1px 8px;
-  border-radius: var(--lc-radius-full);
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
-  // The label color (from data) drives a translucent tint + readable ink,
-  // so any arbitrary label color stays legible on the dark card surface.
-  --label-color: var(--lc-mark);
-  background: color-mix(in srgb, var(--label-color) 20%, transparent);
-  border: 1px solid color-mix(in srgb, var(--label-color) 45%, transparent);
+  border-radius: var(--lc-radius-badge);
+  background: color-mix(in oklab, var(--label-color) 20%, var(--lc-surface));
   color: var(--lc-ink);
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
 }
 
 .lc-kanban__card-assignee {
-  font-size: var(--lc-font-size-2xs);
-  color: var(--lc-ink-3);
-  font-weight: 500;
+  margin-inline-start: auto;
+  font-size: var(--lc-text-sm);
+  color: var(--lc-ink-2);
 }
 
+// The drop place of an empty column: a dashed brand outline, as the only dashed line.
 .lc-kanban__empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  border: 2px dashed var(--lc-hairline);
-  border-radius: var(--lc-radius-badge);
-  font-size: var(--lc-font-size-xs);
-  color: var(--lc-ink-3);
+  display: grid;
+  place-items: center;
+  min-block-size: 56px;
+  padding: 8px;
+  border: 1px dashed var(--lc-mark);
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+  text-align: center;
 }
 
-// Forced colours: the ring is Highlight (request 042).
+.lc-kanban__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 @media (forced-colors: active) {
   .lc-kanban__card:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .lc-kanban__column--drop-target {
     outline-color: Highlight;
   }
 }

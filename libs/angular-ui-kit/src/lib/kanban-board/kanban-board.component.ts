@@ -91,6 +91,18 @@ export class KanbanBoardComponent {
    */
   readonly priorityAriaLabel = input('Priority:');
 
+  /**
+   * The word of each priority, shown beside its icon (since 4.0). Translate it
+   * with the locale of the page.
+   * @default { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' }
+   */
+  readonly priorityLabels = input<Record<'low' | 'medium' | 'high' | 'critical', string>>({
+    low: 'Low',
+    medium: 'Medium',
+    high: 'High',
+    critical: 'Critical',
+  });
+
   readonly cardMoved = output<KanbanMoveEvent>();
   readonly cardClick = output<{ card: KanbanCard; columnId: string }>();
 

@@ -42,7 +42,11 @@
             (keydown)="onCardKeydown($event, card, col.id)"
           >
             @if (card.priority) {
-              <lc-icon [name]="getPriorityIcon(card.priority)" size="xs" [color]="getPriorityColor(card.priority)" class="lc-kanban__card-priority" [ariaLabel]="priorityAriaLabel() + ' ' + card.priority"></lc-icon>
+              <span class="lc-kanban__card-priority-text">
+                <lc-icon [name]="getPriorityIcon(card.priority)" size="xs" [color]="getPriorityColor(card.priority)" class="lc-kanban__card-priority" [decorative]="true"></lc-icon>
+                <span class="lc-kanban__sr-only">{{ priorityAriaLabel() }}</span>
+                {{ priorityLabels()[card.priority] }}
+              </span>
             }
             <span class="lc-kanban__card-title">{{ card.title }}</span>
 

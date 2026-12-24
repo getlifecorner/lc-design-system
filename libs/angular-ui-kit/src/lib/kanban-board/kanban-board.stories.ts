@@ -31,6 +31,7 @@ Kanban board with drag-and-drop card management across multiple columns.
     showCardCount: { control: 'boolean', description: 'Display the number of cards in each column header', table: { defaultValue: { summary: 'true' } } },
     showWipLimit: { control: 'boolean', description: 'Show WIP limit in column header and highlight over-limit columns', table: { defaultValue: { summary: 'true' } } },
     readonly: { control: 'boolean', description: 'Disable drag-and-drop and keyboard moves (cards stay activatable)', table: { defaultValue: { summary: 'false' } } },
+    priorityLabels: { control: 'object', description: 'Since 4.0: the word of each priority, shown beside its icon', table: { defaultValue: { summary: "{ low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' }" } } },
   },
 };
 export default meta;
@@ -103,7 +104,7 @@ export const Simple: Story = {
 
 export const WithWipOverflow: Story = {
   parameters: {
-    docs: { description: { story: 'Column exceeding its WIP limit — highlighted with a red background.' } },
+    docs: { description: { story: 'Column over its WIP limit: the count and the limit sit in a warning badge in the head (since 4.0).' } },
   },
   args: {
     columns: [
