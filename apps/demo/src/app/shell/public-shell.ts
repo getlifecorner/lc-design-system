@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { HeaderComponent } from '@lifecorner/angular-ui-kit/header';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
+import { HeaderComponent, type HeaderNavItem } from '@lifecorner/angular-ui-kit/header';
 import { LangService } from '../i18n/lang.service';
 import { DemoFooter } from './demo-footer';
 import { LangButton } from './lang-button';
 import { SkipLink } from './skip-link';
 
-/** The public pages: start, components, not found. One `<main id="main">`, the page puts the `<h1>`. */
+/** The website of the sample company: the start page and the not found page. One `<main id="main">`, the page puts the `<h1>`. */
 @Component({
   selector: 'demo-public-shell',
-  imports: [RouterOutlet, HeaderComponent, LangButton, SkipLink, DemoFooter],
+  imports: [RouterLink, RouterOutlet, ButtonLinkComponent, HeaderComponent, LangButton, SkipLink, DemoFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The website part is roomy, the workspace compact.
   host: { class: 'demo-public', 'data-lc-density': 'roomy' },
@@ -23,12 +24,15 @@ import { SkipLink } from './skip-link';
       [logoSrcHeight]="100"
       logoAlt="Farnholm"
       [homeAriaLabel]="t().nav.home"
+      [navItems]="links()"
+      [navAriaLabel]="t().header.nav"
       [showUserMenu]="false"
       [showThemeButton]="true"
       [themeToDarkAriaLabel]="t().header.toDark"
       [themeToLightAriaLabel]="t().header.toLight"
     >
       <demo-lang-button slot="end" />
+      <a slot="end" class="demo-from-tablet" lcButton size="sm" routerLink="/overview">{{ t().header.open }}</a>
     </lc-header>
     <main id="main" class="demo-public__main" tabindex="-1">
       <router-outlet />
@@ -38,4 +42,12 @@ import { SkipLink } from './skip-link';
 })
 export class PublicShell {
   protected readonly t = inject(LangService).t;
+  protected readonly links = computed<HeaderNavItem[]>(() => {
+    const h = this.t().header;
+    return [
+      { label: h.services, href: '/demo/#services' },
+      { label: h.steps, href: '/demo/#steps' },
+      { label: h.questions, href: '/demo/#questions' },
+    ];
+  });
 }

@@ -25,6 +25,38 @@ export class LangService {
     return value[this.lang()];
   }
 
+  /** "18 Dec", with the year when it isn't the sample's year 2026. */
+  day(value: Date | string): string {
+    const date = typeof value === 'string' ? new Date(`${value}T12:00:00`) : value;
+    return this.format({ day: 'numeric', month: 'short', ...(date.getFullYear() === 2026 ? {} : { year: 'numeric' }) }, date);
+  }
+
+  /** "Wed, 18 Nov". */
+  weekday(value: Date): string {
+    return this.format({ weekday: 'short', day: 'numeric', month: 'short' }, value);
+  }
+
+  /** "9:00–10:30". */
+  span(start: Date, end: Date): string {
+    const time = (value: Date) => this.format({ hour: '2-digit', minute: '2-digit' }, value).replace(/^0/, '');
+    return `${time(start)}–${time(end)}`;
+  }
+
+  /** "72%", in German "72 %" with a space that doesn't break. */
+  percent(value: number): string {
+    return new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 0 }).format(value / 100);
+  }
+
+  /** An amount in cents as "€38,400.00", or without the cents as "€38,400". */
+  money(minor: number, cents = true): string {
+    const digits = cents ? 2 : 0;
+    return new Intl.NumberFormat(this.locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 100);
+  }
+
+  private format(options: Intl.DateTimeFormatOptions, value: Date): string {
+    return new Intl.DateTimeFormat(this.locale(), options).format(value);
+  }
+
   /** The accessible name of a percent gauge ("Budget used: 61% of 100%"). */
   gaugeName(label: string, value: number): string {
     return this.kit().gauge.name.replace('{label}', label).replace('{value}', `${value}%`).replace('{max}', '100%');

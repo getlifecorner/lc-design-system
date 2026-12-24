@@ -1,0 +1,51 @@
+/* The demo's own few parts in the frame; everything else is the kit's. */
+.start { display: flex; align-items: center; gap: var(--lc-space-1); }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--lc-space-2);
+  border-radius: var(--lc-radius-control);
+  color: inherit;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+
+  &:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
+  b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+kbd {
+  margin-inline-start: 2px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* Something new waits; the button's name says how much. */
+.bell { position: relative; }
+.bell::after {
+  position: absolute;
+  inset-block-start: calc(50% - 13px);
+  inset-inline-start: calc(50% + 2px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lc-attention);
+  content: '';
+  pointer-events: none;
+}
+
+.drawer { --lc-sidenav-drawer-top: 0.875rem; }
+.drawer .brand { margin-inline-end: 52px; }
+
+@media (max-width: 1023.98px) { .from-desktop { display: none; } }
+@media (min-width: 1024px) { .below-desktop { display: none; } }
+@media (forced-colors: active) { .bell::after { background: Highlight; forced-color-adjust: none; } }

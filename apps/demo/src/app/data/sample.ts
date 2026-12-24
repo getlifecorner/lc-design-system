@@ -135,6 +135,8 @@ export const people: readonly Person[] = [
 export const me = people[0];
 
 export const personByName = (name: string): Person => people.find((p) => p.name === name) ?? people[0];
+/** A colleague's first name, where the line is short. */
+export const firstName = (name: string): string => name.split(' ')[0];
 
 export interface Customer {
   readonly id: string;
@@ -167,6 +169,8 @@ export const projectStatus: Readonly<Record<ProjectStatus, Text>> = {
 export interface Project {
   readonly slug: string;
   readonly name: Text;
+  /** The place alone, where a list of projects is narrow (the navigation). */
+  readonly short: string;
   readonly customer: string;
   readonly lead: string;
   readonly status: ProjectStatus;
@@ -177,15 +181,15 @@ export interface Project {
   readonly due: string;
   /** The project's own icon and area colour, the same on every page. */
   readonly icon: string;
-  readonly accent: IconTileAccent;
+  readonly accent: Exclude<IconTileAccent, 0>;
 }
 
 export const projects: readonly Project[] = [
-  { slug: 'morgenbucht-roof-garden', name: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, customer: 'morgenbucht', lead: 'Ben Ito', status: 'progress', progress: 72, budgetMinor: 8_400_000, due: '2026-12-18', icon: 'sun', accent: 1 },
-  { slug: 'ostkai-courtyard', name: { en: 'Ostkai courtyard', de: 'Innenhof Ostkai' }, customer: 'ostkai', lead: 'Aylin Demir', status: 'planning', progress: 25, budgetMinor: 4_650_000, due: '2027-03-31', icon: 'building-library', accent: 5 },
-  { slug: 'talbrueck-reading-garden', name: { en: 'Talbrück reading garden', de: 'Lesegarten Talbrück' }, customer: 'talbrueck', lead: 'Jonas Weber', status: 'completed', progress: 100, budgetMinor: 3_120_000, due: '2026-09-30', icon: 'heart', accent: 3 },
-  { slug: 'halmgrund-green-roof', name: { en: 'Halmgrund green roof', de: 'Gründach Halmgrund' }, customer: 'halmgrund', lead: 'Jonas Weber', status: 'delayed', progress: 48, budgetMinor: 12_800_000, due: '2026-12-11', icon: 'home', accent: 2 },
-  { slug: 'rotkessel-terrace', name: { en: 'Rotkessel terrace', de: 'Terrasse Rotkessel' }, customer: 'rotkessel', lead: 'Aylin Demir', status: 'proposal', progress: 0, budgetMinor: 1_890_000, due: '2027-04-15', icon: 'pencil', accent: 4 },
+  { slug: 'morgenbucht-roof-garden', name: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, short: 'Morgenbucht', customer: 'morgenbucht', lead: 'Ben Ito', status: 'progress', progress: 72, budgetMinor: 8_400_000, due: '2026-12-18', icon: 'sun', accent: 1 },
+  { slug: 'ostkai-courtyard', name: { en: 'Ostkai courtyard', de: 'Innenhof Ostkai' }, short: 'Ostkai', customer: 'ostkai', lead: 'Aylin Demir', status: 'planning', progress: 25, budgetMinor: 4_650_000, due: '2027-03-31', icon: 'building-library', accent: 5 },
+  { slug: 'talbrueck-reading-garden', name: { en: 'Talbrück reading garden', de: 'Lesegarten Talbrück' }, short: 'Talbrück', customer: 'talbrueck', lead: 'Jonas Weber', status: 'completed', progress: 100, budgetMinor: 3_120_000, due: '2026-09-30', icon: 'heart', accent: 3 },
+  { slug: 'halmgrund-green-roof', name: { en: 'Halmgrund green roof', de: 'Gründach Halmgrund' }, short: 'Halmgrund', customer: 'halmgrund', lead: 'Jonas Weber', status: 'delayed', progress: 48, budgetMinor: 12_800_000, due: '2026-12-11', icon: 'home', accent: 2 },
+  { slug: 'rotkessel-terrace', name: { en: 'Rotkessel terrace', de: 'Terrasse Rotkessel' }, short: 'Rotkessel', customer: 'rotkessel', lead: 'Aylin Demir', status: 'proposal', progress: 0, budgetMinor: 1_890_000, due: '2027-04-15', icon: 'pencil', accent: 4 },
 ];
 
 /** Budget total: 308.600,00 €. */

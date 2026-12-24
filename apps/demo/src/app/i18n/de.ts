@@ -4,14 +4,24 @@ import type { Dict } from './en';
 export const de: Dict = {
   locale: 'de-DE',
   skipLink: 'Zum Inhalt springen',
-  nav: { overview: 'Übersicht', projects: 'Projekte', reports: 'Berichte', settings: 'Einstellungen', components: 'Komponenten', pages: 'Seiten', main: 'Hauptnavigation', home: 'Farnholm Projektraum, Startseite', collapse: 'Navigation auf Symbole einklappen' },
+  nav: {
+    overview: 'Übersicht', work: 'Arbeit', projects: 'Projekte', allProjects: 'Alle Projekte', tasks: 'Aufgaben', visits: 'Termine', money: 'Geld', costs: 'Kosten', reports: 'Berichte',
+    other: 'Mehr', settings: 'Einstellungen', components: 'Komponenten', pages: 'Seiten', more: 'Mehr', workspace: 'Projektraum',
+    main: 'Hauptnavigation', home: 'Farnholm Projektraum, Startseite', brand: 'Farnholm Projektraum, zur Übersicht',
+    fold: 'Navigation einklappen', unfold: 'Navigation ausklappen', open: 'Navigation öffnen', close: 'Navigation schließen', closePanel: 'Schließen',
+    openCount: '{n} offene Aufgaben', projectCount: '{n} Projekte', visitCount: '{n} nächste Termine', overdueCount: '{n} überfällige Rechnung',
+  },
   lang: { label: 'English', short: 'EN', ariaLabel: 'Show in English, EN', code: 'en' },
-  header: { search: 'Suchen', searchHint: 'Strg K', notifications: 'Benachrichtigungen', profile: 'Einstellungen', logout: 'Abmelden', userMenu: 'Menü für Marlene Lindqvist', toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln', signIn: 'Anmelden' },
+  header: {
+    search: 'Suchen', searchHint: 'Strg K', notifications: 'Benachrichtigungen', newNotifications: 'Benachrichtigungen, 2 neue', asksReview: '{name} bittet um Prüfung.',
+    profile: 'Einstellungen', logout: 'Abmelden', userMenu: 'Menü für Marlene Lindqvist', toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln',
+    signIn: 'Anmelden', open: 'Projektraum öffnen', services: 'Leistungen', steps: 'So läuft es', questions: 'Fragen', nav: 'Seiten',
+  },
   footer: {
     notice: 'Eine Demo des LifeCorner Design Systems mit einer erfundenen Firma.',
-    product: 'Produkt', company: 'Firma', demo: 'Demo',
-    start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', components: 'Komponenten in dieser Demo', docs: 'Doku und Stories',
-    about: 'Über Farnholm', services: 'Leistungen', copyright: '© 2026 Farnholm (erfunden)', nav: 'Fußzeile',
+    product: 'Projektraum', company: 'Farnholm', demo: 'Demo',
+    overview: 'Übersicht', projects: 'Projekte', tasks: 'Aufgaben', costs: 'Kosten', components: 'Komponenten', docs: 'Doku und Stories',
+    services: 'Leistungen', steps: 'So läuft es', team: 'Team', questions: 'Fragen', copyright: '© 2026 Farnholm (erfunden)', nav: 'Fußzeile',
   },
   start: {
     title: 'Start',
@@ -35,7 +45,14 @@ export const de: Dict = {
     exampleLabel: 'Beispiel', figureAlt: 'Der Projektraum auf einem Handy',
   },
   overview: {
-    title: 'Übersicht', greeting: 'Hallo, Marlene', date: 'Dienstag, 17. November 2026',
+    title: 'Übersicht', greeting: 'Guten Morgen, Marlene', date: 'Dienstag, 17. November 2026',
+    note: 'Dienstag, 17. November 2026 · 1 Projekt ist verzögert, 1 Rechnung überfällig.', newTask: 'Neue Aufgabe',
+    spentShare: 'Ausgaben · {share}', openTasks: 'Offene Aufgaben', overdue: 'Überfällig', openTickets: 'Offene Anfragen', projects: 'Projekte', due: 'fällig {date}', done: 'fertig seit {date}',
+    next: 'Was jetzt ansteht', invoiceRow: '{number} ist überfällig', asksReview: '{name} bittet um Prüfung', remindShort: 'Erinnern', markDone: 'Erledigt', review: 'Prüfen', open: 'Öffnen',
+    reminded: 'Erinnerung an {name} gesendet', craneDone: 'Kran für Montag gebucht', visits: 'Nächste Termine', all: 'Alle', allVisits: 'Alle Termine',
+    taskCount: 'von {n} Aufgaben offen', openPerProject: 'Offene Aufgaben pro Projekt', tasks: '{n} offene Aufgaben', task: '1 offene Aufgabe',
+    act1: 'Aylin hat eine Aufgabe erledigt', act2: 'Nora hat eine Rechnung entworfen', act3: 'Ravi hat eine Anfrage beantwortet', act4: 'Emil bittet um eine Prüfung',
+    yesterday: 'Gestern',
     overdueTitle: 'Rechnung überfällig', overdueText: 'RE-2026-0408 von Wohnbau Halmgrund (38.400,00 €) ist seit dem 11. November überfällig.', remind: 'Erinnerung senden',
     next1: 'Kran für Montag buchen', next1Text: 'Gründach Halmgrund ist verzögert: Der Kran ist noch nicht gebucht.', next1Primary: 'Aufgabe öffnen', next1Secondary: 'Später',
     next2: 'Bewässerungsplan abstimmen', next2Text: 'Emil Sandoval hat den Bewässerungsplan für den Innenhof Ostkai zur Prüfung geschickt.', next2Primary: 'Prüfen',
@@ -113,6 +130,6 @@ export const de: Dict = {
     excluded: 'Nicht in der Demo', count: '{n} Komponenten',
   },
   notFound: { title: 'Seite nicht gefunden', message: 'Diese Seite gibt es in der Demo nicht.', back: 'Zur Startseite' },
-  pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', reports: 'Berichte', detail: 'Projektseite', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
+  pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', detail: 'Projektseite', tasks: 'Aufgaben', import: 'Aufgaben importieren', visits: 'Termine', costs: 'Kosten', reports: 'Berichte', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
   titleSuffix: 'Farnholm Projektraum',
 };

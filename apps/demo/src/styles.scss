@@ -1,6 +1,6 @@
-// The demo's styles: the kit's global styles plus the page layout of the
-// sample app. Tokens only; no `::ng-deep`, no `!important` and no selector on a
-// kit inner class (a kit gap goes to the inbox, not here).
+// The demo's styles: the kit's global styles plus the few layout parts its
+// pages share. Tokens only; no `::ng-deep`, no `!important` and no selector on
+// a kit inner class (a kit gap goes to the inbox, not here).
 @use '@lifecorner/angular-ui-kit/styles';
 
 body {
@@ -9,7 +9,172 @@ body {
   color: var(--lc-ink);
 }
 
-// ── Text ────────────────────────────────────────────────────────────
+// ── Page ────────────────────────────────────────────────────────────
+
+// One gap for every card. Phones stack; from 768 px (beside the navigation
+// from 1024) small cards pair up; from 1280 px the twelve columns count.
+.demo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    > * {
+      grid-column: span 12;
+    }
+
+    > .demo-span-3,
+    > .demo-span-4,
+    > .demo-span-6 {
+      grid-column: span 6;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    @each $n in (3, 4, 5, 6, 7, 8, 9) {
+      > .demo-span-#{$n} {
+        grid-column: span $n;
+      }
+    }
+  }
+}
+
+// The title of a page with its controls at the end.
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lc-space-3) var(--lc-space-5);
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-2);
+  margin: 0;
+}
+
+// ── Parts of a card ─────────────────────────────────────────────────
+
+// How many, beside the card's title.
+.demo-count {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: var(--lc-radius-full);
+  background: var(--lc-selected);
+  color: var(--lc-on-selected);
+  font-size: var(--lc-text-sm);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+// "All" in a card's head: a link that ends on the card's inner edge.
+.demo-all {
+  --lc-btn-flush-align: end;
+}
+
+// A list that isn't clickable: its words and lines keep the card's edges.
+.demo-rows {
+  --lc-list-row-padding-inline: 0px;
+
+  display: block;
+}
+
+// A second heading inside a card, under a divider.
+.demo-sub {
+  margin: var(--lc-space-4) 0 var(--lc-space-2);
+  padding-block-start: var(--lc-gap);
+  border-block-start: 1px solid var(--lc-divider);
+  color: var(--lc-ink);
+  font-size: var(--lc-heading);
+  font-weight: 670;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.demo-muted {
+  margin: 0;
+  color: var(--lc-ink-2);
+}
+
+.demo-small {
+  font-size: var(--lc-text-sm);
+}
+
+.demo-num {
+  font-variant-numeric: tabular-nums;
+}
+
+// A strong line and a quiet one under it: a table cell or a row.
+.demo-lines {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+
+  > :first-child {
+    font-weight: 640;
+  }
+
+  > :nth-child(2) {
+    color: var(--lc-ink-2);
+    font-size: var(--lc-text-sm);
+  }
+}
+
+// An icon tile or an avatar with its words.
+.demo-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.demo-link {
+  color: var(--lc-mark);
+  text-underline-offset: 0.15em;
+}
+
+// ── Website ─────────────────────────────────────────────────────────
+
+.demo-public {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.demo-public__main {
+  flex: 1 0 auto;
+}
+
+// Focusable for focus after a route change, as lc-app-page's <main>: no ring on a landmark.
+.demo-public__main:focus {
+  outline: none;
+}
+
+.demo-footer__notice {
+  margin: 0;
+  color: var(--lc-ink-2);
+}
+
+@media (max-width: 767.98px) {
+  .demo-from-tablet {
+    display: none;
+  }
+}
+
+// OLD PAGES (goes away with them) ── Text ────────────────────────────────────────────────────────────
 
 .demo-h1 {
   margin: 0;
@@ -29,18 +194,8 @@ body {
   font-size: var(--lc-font-size-xl);
 }
 
-.demo-muted {
-  margin: 0;
-  color: var(--lc-ink-2);
-}
-
 .demo-strong {
   font-weight: var(--lc-font-weight-semibold);
-}
-
-.demo-link {
-  color: var(--lc-mark);
-  text-underline-offset: 0.15em;
 }
 
 .demo-link--target {
@@ -62,28 +217,9 @@ body {
   hyphens: auto;
 }
 
-.demo-footer__notice {
-  margin: var(--lc-space-4) 0 0;
-  color: var(--lc-ink-2);
-}
-
 // ── Page blocks ─────────────────────────────────────────────────────
 
-.demo-public {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.demo-public__main {
-  flex: 1 0 auto;
-}
-
 // Focusable for focus after a route change, as lc-app-page's <main>: no ring on a landmark.
-.demo-public__main:focus {
-  outline: none;
-}
-
 .demo-page {
   display: flex;
   flex-direction: column;

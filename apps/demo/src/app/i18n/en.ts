@@ -2,14 +2,24 @@
 export const en = {
   locale: 'en-GB',
   skipLink: 'Skip to content',
-  nav: { overview: 'Overview', projects: 'Projects', reports: 'Reports', settings: 'Settings', components: 'Components', pages: 'Pages', main: 'Main navigation', home: 'Farnholm Workspace, start page', collapse: 'Fold the navigation to icons' },
+  nav: {
+    overview: 'Overview', work: 'Work', projects: 'Projects', allProjects: 'All projects', tasks: 'Tasks', visits: 'Visits', money: 'Money', costs: 'Costs', reports: 'Reports',
+    other: 'More', settings: 'Settings', components: 'Components', pages: 'Pages', more: 'More', workspace: 'Workspace',
+    main: 'Main navigation', home: 'Farnholm Workspace, start page', brand: 'Farnholm Workspace, to the overview',
+    fold: 'Fold the navigation', unfold: 'Unfold the navigation', open: 'Open the navigation', close: 'Close the navigation', closePanel: 'Close',
+    openCount: '{n} open tasks', projectCount: '{n} projects', visitCount: '{n} upcoming visits', overdueCount: '{n} overdue invoice',
+  },
   lang: { label: 'Deutsch', short: 'DE', ariaLabel: 'Auf Deutsch anzeigen, DE', code: 'de' },
-  header: { search: 'Search', searchHint: 'Ctrl K', notifications: 'Notifications', profile: 'Settings', logout: 'Sign out', userMenu: 'Menu for Marlene Lindqvist', toDark: 'Switch to dark theme', toLight: 'Switch to light theme', signIn: 'Sign in' },
+  header: {
+    search: 'Search', searchHint: 'Ctrl K', notifications: 'Notifications', newNotifications: 'Notifications, 2 new', asksReview: '{name} asks for a review.',
+    profile: 'Settings', logout: 'Sign out', userMenu: 'Menu for Marlene Lindqvist', toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
+    signIn: 'Sign in', open: 'Open the workspace', services: 'Services', steps: 'How it works', questions: 'Questions', nav: 'Pages',
+  },
   footer: {
     notice: 'A demo of the LifeCorner Design System with a fictional company.',
-    product: 'Product', company: 'Company', demo: 'Demo',
-    start: 'Start page', overview: 'Overview', projects: 'Projects', components: 'Components in this demo', docs: 'Docs and stories',
-    about: 'About Farnholm', services: 'Services', copyright: '© 2026 Farnholm (fictional)', nav: 'Footer',
+    product: 'Workspace', company: 'Farnholm', demo: 'Demo',
+    overview: 'Overview', projects: 'Projects', tasks: 'Tasks', costs: 'Costs', components: 'Components', docs: 'Docs and stories',
+    services: 'Services', steps: 'How it works', team: 'Team', questions: 'Questions', copyright: '© 2026 Farnholm (fictional)', nav: 'Footer',
   },
   start: {
     title: 'Start',
@@ -33,7 +43,14 @@ export const en = {
     exampleLabel: 'Example', figureAlt: 'The workspace on a phone',
   },
   overview: {
-    title: 'Overview', greeting: 'Hello, Marlene', date: 'Tuesday, 17 November 2026',
+    title: 'Overview', greeting: 'Good morning, Marlene', date: 'Tuesday, 17 November 2026',
+    note: 'Tuesday, 17 November 2026 · 1 project is delayed, 1 invoice is overdue.', newTask: 'New task',
+    spentShare: 'Spent · {share}', openTasks: 'Open tasks', overdue: 'Overdue', openTickets: 'Open tickets', projects: 'Projects', due: 'due {date}', done: 'finished {date}',
+    next: 'What comes next', invoiceRow: '{number} is overdue', asksReview: '{name} asks for a review', remindShort: 'Remind', markDone: 'Done', review: 'Review', open: 'Open',
+    reminded: 'Reminder sent to {name}', craneDone: 'Crane booked for Monday', visits: 'Next visits', all: 'All', allVisits: 'All visits',
+    taskCount: 'of {n} tasks open', openPerProject: 'Open tasks by project', tasks: '{n} open tasks', task: '1 open task',
+    act1: 'Aylin completed a task', act2: 'Nora drafted an invoice', act3: 'Ravi answered a ticket', act4: 'Emil asks for a review',
+    yesterday: 'Yesterday',
     overdueTitle: 'Invoice overdue', overdueText: 'INV-2026-0408 of Halmgrund Housing (€38,400.00) is overdue since 11 November.', remind: 'Send a reminder',
     next1: 'Book the crane for Monday', next1Text: 'Halmgrund green roof is delayed: the crane is not booked yet.', next1Primary: 'Open task', next1Secondary: 'Later',
     next2: 'Agree the irrigation plan', next2Text: 'Emil Sandoval sent the Ostkai courtyard irrigation plan for review.', next2Primary: 'Review',
@@ -111,7 +128,7 @@ export const en = {
     excluded: 'Not in the demo', count: '{n} components',
   },
   notFound: { title: 'Page not found', message: 'This page does not exist in the demo.', back: 'Back to the start page' },
-  pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', reports: 'Reports', detail: 'Project page', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
+  pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', detail: 'Project page', tasks: 'Tasks', import: 'Import tasks', visits: 'Visits', costs: 'Costs', reports: 'Reports', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
   titleSuffix: 'Farnholm Workspace',
 };
 

@@ -1,261 +1,149 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
+import { Router, RouterLink } from '@angular/router';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
 import { BarListComponent, type BarListItem } from '@lifecorner/angular-ui-kit/bar-list';
-import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
-import { CalendarComponent, type CalendarEvent } from '@lifecorner/angular-ui-kit/calendar';
+import { ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
-import { DonutChartComponent, type DonutSegment } from '@lifecorner/angular-ui-kit/donut-chart';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { IconTileComponent } from '@lifecorner/angular-ui-kit/icon-tile';
 import { ListComponent, type ListItem } from '@lifecorner/angular-ui-kit/list';
-import { MonthGridComponent, type MonthGridMonth } from '@lifecorner/angular-ui-kit/month-grid';
-import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card';
-import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
-import { PopoverComponent } from '@lifecorner/angular-ui-kit/popover';
-import { SkeletonComponent } from '@lifecorner/angular-ui-kit/skeleton';
-import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
-import { SummaryBandComponent } from '@lifecorner/angular-ui-kit/summary-band';
-import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
+import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
+import { StackedBarChartComponent } from '@lifecorner/angular-ui-kit/stacked-bar-chart';
+import { StatusDotComponent } from '@lifecorner/angular-ui-kit/status-dot';
+import { SummaryBandComponent, type SummaryBandFigure } from '@lifecorner/angular-ui-kit/summary-band';
+import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import {
-  budgetTotalMinor,
-  costsTotalMinor,
-  customerById,
-  invoiceNumber,
-  invoices,
-  me,
-  projects,
-  taskStatus,
-  tasks,
-  type TaskStatus,
-  tickets,
+  budgetTotalMinor, costsTotalMinor, customerById, firstName, invoiceNumber, nextVisits, openTasks, openTickets, overdueInvoice, projectOf, projectStatus, projects, taskStatus, tasks, type TaskStatus,
 } from '../../data/sample';
+import { PROJECT_TONE } from '../../data/tones';
 import { LangService } from '../../i18n/lang.service';
 
-/** The start after sign-in: the budget at a glance, what is due, the visits and the latest activity. */
+const STATUS_COLOR: Readonly<Record<TaskStatus, string>> = {
+  done: 'var(--lc-signal-success)',
+  progress: 'var(--lc-signal-info)',
+  review: 'var(--lc-signal-warning)',
+  todo: 'var(--lc-signal-neutral)',
+};
+
+/** The start after sign-in: how it stands, the projects, what comes next. */
 @Component({
   selector: 'demo-overview-page',
   imports: [
-    AlertComponent,
-    AppPageComponent,
-    BarListComponent,
-    ButtonComponent,
-    CalendarComponent,
-    CardComponent,
-    DonutChartComponent,
-    IconComponent,
-    IconTileComponent,
-    ListComponent,
-    MonthGridComponent,
-    NextStepCardComponent,
-    PageHeaderComponent,
-    PopoverComponent,
-    SkeletonComponent,
-    SpinnerComponent,
-    SummaryBandComponent,
-    TooltipDirective,
+    RouterLink, AppPageComponent, BarListComponent, ButtonLinkComponent, CardComponent, IconComponent, IconTileComponent, ListComponent, ProgressBarComponent, StackedBarChartComponent,
+    StatusDotComponent, SummaryBandComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <lc-app-page contentMaxWidth="1120px">
-      <lc-page-header [noPaddingX]="true" paddingTop="none" [title]="t().overview.greeting" [subtitle]="t().overview.date" [overline]="t().overview.title" />
-
-      <lc-summary-band
-        [label]="t().overview.spent"
-        [value]="wholeEuro()(costsTotalMinor / 100)"
-        [note]="budgetLine()"
-        [progress]="budgetShare"
-        [progressLabel]="t().overview.budgetUsed"
-      >
-        <lc-popover slot="action" align="end">
-          <lc-button popover-trigger variant="ghost" tone="neutral" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().overview.details"
-            ><lc-icon name="info-circle" [decorative]="true"
-          /></lc-button>
-          <div popover-content class="demo-popover">
-            <p class="demo-strong">{{ t().overview.detailsTitle }}</p>
-            <p>{{ t().overview.detailsText }}</p>
-          </div>
-        </lc-popover>
-      </lc-summary-band>
-
-      <lc-alert tone="danger" [title]="t().overview.overdueTitle" [message]="t().overview.overdueText" role="status">
-        <lc-button slot="action" variant="outline" size="sm" hitArea="touch" (clicked)="go('/projects')">{{ t().overview.remind }}</lc-button>
-      </lc-alert>
-
-      <ul class="demo-tiles">
-        @for (tile of tiles(); track tile.label) {
-          <li class="demo-tile">
-            <lc-icon-tile [name]="tile.icon" [accent]="tile.accent" size="md" />
-            <div>
-              <p class="demo-muted">{{ tile.label }}</p>
-              <p class="demo-figure">{{ tile.value }}</p>
-            </div>
-          </li>
-        }
-      </ul>
-
-      <div class="demo-steps">
-        <lc-next-step-card
-          layout="row"
-          variant="soft"
-          actionSize="lg"
-          tone="warning"
-          icon="alert-triangle"
-          titleTag="h2"
-          [cardTitle]="t().overview.next1"
-          [message]="t().overview.next1Text"
-          [primaryLabel]="t().overview.next1Primary"
-          [secondaryLabel]="t().overview.next1Secondary"
-          (primaryClick)="go('/projects/halmgrund-green-roof')"
-        />
-        <lc-next-step-card
-          layout="row"
-          variant="soft"
-          actionSize="lg"
-          tone="info"
-          icon="info-circle"
-          titleTag="h2"
-          [cardTitle]="t().overview.next2"
-          [message]="t().overview.next2Text"
-          [primaryLabel]="t().overview.next2Primary"
-          (primaryClick)="go('/projects/ostkai-courtyard')"
-        />
-      </div>
-
-      <div class="demo-two">
-        <lc-card [title]="t().overview.openByProject" variant="outlined" [headingLevel]="2">
-          <lc-bar-list [items]="openByProject()" [ariaLabel]="t().overview.openByProject" [valueAriaLabel]="openTaskName()" />
-        </lc-card>
-        <lc-card [title]="t().overview.tasksByStatus" variant="outlined" [headingLevel]="2">
-          <lc-donut-chart [segments]="taskSegments()" [centerValue]="'' + tasks.length" [centerLabel]="t().overview.tasksAll" [showLegend]="true" [ariaLabel]="t().overview.tasksByStatus" />
-        </lc-card>
-      </div>
-
-      <section class="demo-block" aria-labelledby="visits-title">
-        <h2 id="visits-title" class="demo-h2">{{ t().overview.calendar }}</h2>
-        @defer (on idle) {
-          <lc-calendar [events]="visits()" [locale]="lang.locale()" [labels]="calendarLabels()" view="month" />
-        } @placeholder {
-          <lc-skeleton variant="rect" height="360px" />
-        }
-      </section>
-
-      <div class="demo-two">
-        <section class="demo-block" aria-labelledby="months-title">
-          <h2 id="months-title" class="demo-h2">{{ t().overview.invoicesMonths }}</h2>
-          <lc-month-grid [year]="2026" [months]="invoiceMonths()" [stateLabels]="monthLabels()" [locale]="lang.locale()" [ariaLabel]="t().overview.invoicesMonths" />
-        </section>
-        <section class="demo-block" aria-labelledby="activity-title">
-          <h2 id="activity-title" class="demo-h2">{{ t().overview.activity }}</h2>
-          <lc-list [items]="activity()" [showDividers]="true" />
-        </section>
-      </div>
-    </lc-app-page>
-  `,
+  templateUrl: './overview-page.html',
+  styleUrl: './overview-page.scss',
 })
 export class OverviewPage {
-  protected readonly lang = inject(LangService);
-  protected readonly t = this.lang.t;
-  protected readonly kit = this.lang.kit;
+  private readonly lang = inject(LangService);
   private readonly router = inject(Router);
-  protected readonly me = me;
-  protected readonly tasks = tasks;
-  protected readonly costsTotalMinor = costsTotalMinor;
-  /** Costs so far in percent of all budgets. */
-  protected readonly budgetShare = Math.round((100 * costsTotalMinor) / budgetTotalMinor);
+  private readonly toasts = inject(ToastService);
+  protected readonly o = computed(() => this.lang.t().overview);
+  protected readonly openTasks = openTasks;
 
-  protected readonly openInvoices = invoices.filter((i) => i.status === 'open' || i.status === 'overdue').length;
-  protected readonly openTasks = tasks.filter((x) => x.status !== 'done').length;
-  protected readonly openTickets = tickets.filter((x) => x.status !== 'solved').length;
-
-  /** Whole euros. */
-  protected readonly wholeEuro = computed(() => {
-    const format = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-    return (value: number) => format.format(value);
-  });
-
-  /** "€140,005 of €308,600 budget". */
-  protected readonly budgetLine = computed(() =>
-    this.t().overview.ofBudget.replace('{budget}', this.wholeEuro()(budgetTotalMinor / 100)),
-  );
-
-  /** The three figures of the quick row (the icon tile's colour is the area it belongs to). */
-  protected readonly tiles = computed(() => [
-    { icon: 'wallet', accent: 1 as const, label: this.t().overview.openInvoices, value: `${this.openInvoices}` },
-    { icon: 'check-circle', accent: 2 as const, label: this.t().overview.tasksOpen, value: `${this.openTasks}` },
-    { icon: 'bell-alert', accent: 3 as const, label: this.t().overview.tickets, value: `${this.openTickets}` },
-  ]);
-
-  /** Open tasks per project, the bar's length is the count. */
-  protected readonly openByProject = computed<BarListItem[]>(() =>
-    projects.map((p, i) => ({
-      id: p.slug,
-      label: this.lang.text(p.name),
-      value: tasks.filter((x) => x.project === p.slug && x.status !== 'done').length,
-      accent: ((i % 6) + 1) as BarListItem['accent'],
-    })),
-  );
-
-  /** The accessible value of a bar: "Dachgarten Morgenbucht: 3 open tasks". */
-  protected readonly openTaskName = computed(() => {
-    const word = this.lang.lang() === 'de' ? 'offene Aufgaben' : 'open tasks';
-    return (value: number, item: BarListItem) => `${item.label}: ${value} ${word}`;
-  });
-
-  protected readonly taskSegments = computed<DonutSegment[]>(() =>
-    (Object.keys(taskStatus) as TaskStatus[]).map((status) => ({
-      label: this.lang.text(taskStatus[status]),
-      value: tasks.filter((x) => x.status === status).length,
-    })),
-  );
-
-  protected readonly calendarLabels = computed(() =>
-    this.lang.lang() === 'de'
-      ? { today: 'Heute', day: 'Tag', week: 'Woche', month: 'Monat', previous: 'Zurück', next: 'Weiter' }
-      : { today: 'Today', day: 'Day', week: 'Week', month: 'Month', previous: 'Previous', next: 'Next' },
-  );
-
-  protected readonly invoiceMonths = computed<MonthGridMonth[]>(() =>
-    Array.from({ length: 12 }, (_, m) => {
-      if (m < 8) return { state: 'before' };
-      if (m > 10) return { state: 'neutral' };
-      const inMonth = invoices.filter((i) => new Date(i.date).getMonth() === m);
-      return { state: inMonth.every((i) => i.status === 'paid') ? 'covered' : 'missing' };
-    }),
-  );
-
-  protected readonly monthLabels = computed(() => ({
-    covered: this.t().overview.stateCovered,
-    missing: this.t().overview.stateMissing,
-    before: this.t().overview.stateBefore,
-  }));
-
-  /** Visits in the month the calendar shows (the visitor's current month). */
-  protected readonly visits = computed<CalendarEvent[]>(() => {
-    const now = new Date();
-    const at = (day: number, hour: number) => new Date(now.getFullYear(), now.getMonth(), day, hour);
-    return projects.slice(0, 4).map((p, i) => ({
-      id: `v${i}`,
-      title: this.lang.text(p.name),
-      start: at(3 + i * 6, 9),
-      end: at(3 + i * 6, 11),
-      color: (['primary', 'info', 'success', 'warning'] as const)[i],
-    }));
-  });
-
-  protected readonly activity = computed<ListItem[]>(() => {
-    const de = this.lang.lang() === 'de';
-    const overdue = invoices.find((i) => i.status === 'overdue')!;
+  protected readonly figures = computed<SummaryBandFigure[]>(() => {
+    const o = this.o();
     return [
-      { id: 'a1', label: this.lang.text(tasks[8].title), subtitle: 'Jonas Weber', icon: 'check-circle', metadata: de ? 'heute' : 'today' },
-      { id: 'a2', label: invoiceNumber(overdue, this.lang.lang()), subtitle: this.lang.text(customerById(overdue.customer).name), icon: 'wallet', badge: de ? 'Überfällig' : 'Overdue', badgeVariant: 'error' },
-      { id: 'a3', label: this.lang.text(tickets[0].title), subtitle: 'Ravi Menon', icon: 'bell-alert', metadata: tickets[0].id },
-      { id: 'a4', label: de ? 'Aylin Demir möchte beitreten' : 'Aylin Demir would like to join', icon: 'users' },
+      { label: o.spentShare.replace('{share}', this.lang.percent((costsTotalMinor / budgetTotalMinor) * 100)), value: this.lang.money(costsTotalMinor, false) },
+      { label: o.openTasks, value: String(openTasks.length) },
+      { label: o.overdue, value: this.lang.money(overdueInvoice.amountMinor, false) },
+      { label: o.openTickets, value: String(openTickets.length) },
     ];
   });
 
-  protected go(path: string): void {
-    void this.router.navigateByUrl(path);
+  protected readonly cards = computed(() => {
+    const o = this.o();
+    return projects.map((p) => {
+      const name = this.lang.text(p.name);
+      const status = this.lang.text(projectStatus[p.status]);
+      const due = (p.status === 'completed' ? o.done : o.due).replace('{date}', this.lang.day(p.due));
+      const share = this.lang.percent(p.progress);
+      return { slug: p.slug, icon: p.icon, accent: p.accent, progress: p.progress, share, tone: PROJECT_TONE[p.status], name, status, due, label: `${name}, ${share}, ${status}, ${due}` };
+    });
+  });
+
+  /** Rows that were answered on this page. */
+  private readonly answered = signal<readonly string[]>([]);
+  protected readonly next = computed<ListItem[]>(() => {
+    const o = this.o();
+    const customer = this.lang.text(customerById(overdueInvoice.customer).name);
+    const overdueProject = projects.find((p) => p.customer === overdueInvoice.customer) ?? projects[0];
+    const row = (id: string, action: string, line?: (name: string) => string): ListItem => {
+      const task = tasks.find((x) => x.id === id) ?? tasks[0];
+      const project = projectOf(task.project);
+      const label = this.lang.text(task.title);
+      return {
+        id, label, icon: project.icon, iconAccent: project.accent, action, actionAriaLabel: `${action}: ${label}`,
+        subtitle: `${this.lang.text(project.name)} · ${line ? line(task.assignee) : task.assignee}`,
+      };
+    };
+    const invoice = o.invoiceRow.replace('{number}', invoiceNumber(overdueInvoice, this.lang.lang()));
+    const rows: ListItem[] = [
+      {
+        id: 'invoice', icon: 'wallet', iconAccent: overdueProject.accent, label: invoice, subtitle: `${customer} · ${this.lang.money(overdueInvoice.amountMinor, false)}`,
+        action: o.remindShort, actionAriaLabel: `${o.remindShort}: ${customer}`,
+      },
+      row('t10', o.markDone),
+      row('t6', o.review, (name) => o.asksReview.replace('{name}', name)),
+      row('t12', o.open),
+    ];
+    return rows.filter((x) => !this.answered().includes(x.id ?? ''));
+  });
+
+  protected readonly visits = computed<ListItem[]>(() =>
+    nextVisits.map((v) => {
+      const project = projectOf(v.project);
+      return { id: v.id, icon: project.icon, iconAccent: project.accent, label: this.lang.text(v.title), subtitle: `${this.lang.weekday(v.start)} · ${this.lang.span(v.start, v.end)} · ${firstName(v.person)}` };
+    }),
+  );
+
+  protected readonly taskCount = computed(() => this.o().taskCount.replace('{n}', String(tasks.length)));
+  protected readonly statusBar = computed(() => {
+    const order: readonly TaskStatus[] = ['done', 'progress', 'review', 'todo'];
+    const count = (status: TaskStatus) => tasks.filter((task) => task.status === status).length;
+    return {
+      categories: [{ label: this.o().tasksByStatus, values: order.map(count) }],
+      legends: order.map((status) => ({ label: this.lang.text(taskStatus[status]), color: STATUS_COLOR[status], value: String(count(status)) })),
+    };
+  });
+
+  protected readonly perProject = computed<BarListItem[]>(() =>
+    projects
+      .map((p) => ({ id: p.slug, label: this.lang.text(p.name), value: openTasks.filter((task) => task.project === p.slug).length, route: `/projects/${p.slug}` }))
+      .sort((a, b) => b.value - a.value),
+  );
+  protected readonly taskName = computed(() => {
+    const o = this.o();
+    return (value: number) => (value === 1 ? o.task : o.tasks.replace('{n}', String(value)));
+  });
+
+  /** Latest activity: the icon says what happened, the colour which project. */
+  protected readonly activity = computed<ListItem[]>(() => {
+    const o = this.o();
+    const lang = this.lang.lang();
+    const task = (id: string) => this.lang.text((tasks.find((x) => x.id === id) ?? tasks[0]).title);
+    const row = (id: string, icon: string, slug: string, label: string, what: string, metadata: string): ListItem => {
+      const project = projectOf(slug);
+      return { id, icon, iconAccent: project.accent, label, subtitle: `${what} · ${this.lang.text(project.name)}`, metadata };
+    };
+    return [
+      row('a1', 'check', 'ostkai-courtyard', o.act1, task('t5'), '8:40'),
+      row('a2', 'wallet', 'ostkai-courtyard', o.act2, lang === 'de' ? 'RE-2026-0412' : 'INV-2026-0412', '8:15'),
+      row('a3', 'mail', 'talbrueck-reading-garden', o.act3, '#2044', o.yesterday),
+      row('a4', 'eye', 'halmgrund-green-roof', o.act4, task('t11'), o.yesterday),
+    ];
+  });
+
+  protected act(item: ListItem): void {
+    const o = this.o();
+    if (item.id === 't6') void this.router.navigateByUrl('/projects/ostkai-courtyard');
+    else if (item.id === 't12') void this.router.navigateByUrl('/tasks');
+    else {
+      const message = item.id === 'invoice' ? o.reminded.replace('{name}', this.lang.text(customerById(overdueInvoice.customer).name)) : o.craneDone;
+      this.answered.update((ids) => [...ids, item.id ?? '']);
+      this.toasts.show({ message, tone: 'success', duration: 4000 });
+    }
   }
 }

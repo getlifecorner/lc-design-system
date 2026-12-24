@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FooterComponent, type FooterSection } from '@lifecorner/angular-ui-kit/footer';
 import { LangService } from '../i18n/lang.service';
 
-/** The footer of both shells, with the demo notice. Links are plain hrefs below the base `/demo/`. */
+/** The footer of the website, with the demo notice. Links are plain hrefs below the base `/demo/`. */
 @Component({
   selector: 'demo-footer',
   imports: [FooterComponent],
@@ -14,12 +14,12 @@ import { LangService } from '../i18n/lang.service';
   `,
 })
 export class DemoFooter {
-  private readonly lang = inject(LangService);
-  protected readonly t = this.lang.t;
+  protected readonly t = inject(LangService).t;
   protected readonly sections = computed<FooterSection[]>(() => {
     const f = this.t().footer;
     return [
-      { title: f.product, links: [{ label: f.start, href: '/demo/' }, { label: f.overview, href: '/demo/overview' }, { label: f.projects, href: '/demo/projects' }] },
+      { title: f.company, links: [{ label: f.services, href: '/demo/#services' }, { label: f.steps, href: '/demo/#steps' }, { label: f.team, href: '/demo/#team' }, { label: f.questions, href: '/demo/#questions' }] },
+      { title: f.product, links: [{ label: f.overview, href: '/demo/overview' }, { label: f.projects, href: '/demo/projects' }, { label: f.tasks, href: '/demo/tasks' }, { label: f.costs, href: '/demo/costs' }] },
       { title: f.demo, links: [{ label: f.components, href: '/demo/components' }, { label: f.docs, href: '/' }] },
     ];
   });

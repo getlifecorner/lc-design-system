@@ -1,0 +1,138 @@
+<demo-skip-link />
+<lc-app-shell navPlacement="full-height">
+  <lc-sidenav
+    shell-nav
+    mode="docked"
+    width="100%"
+    itemSize="sm"
+    [isOpen]="true"
+    [mobileBreakpoint]="0"
+    [ariaLabel]="t().nav.main"
+    brandName="Farnholm"
+    [brandSubtitle]="t().nav.workspace"
+    brandRoute="/overview"
+    [brandAriaLabel]="t().nav.brand"
+    [items]="tree()"
+    [railItems]="rail()"
+    [railGroupMenu]="true"
+    [activeRoute]="path()"
+    [(collapsed)]="folded"
+    [(expandedGroups)]="openGroups"
+  >
+    <img sidenav-brand-mark src="sample/mark.svg" width="32" height="32" alt="" />
+  </lc-sidenav>
+
+  <lc-header
+    shell-header
+    size="sm"
+    [showLogo]="false"
+    [sticky]="false"
+    [showThemeButton]="true"
+    [themeToDarkAriaLabel]="t().header.toDark"
+    [themeToLightAriaLabel]="t().header.toLight"
+    userMenuTrigger="avatar"
+    [userAvatarColor]="me.color"
+    [userName]="me.name"
+    [userEmail]="me.email"
+    [userMenuAriaLabel]="t().header.userMenu"
+    [userMenuItems]="accountItems()"
+    [profileLabel]="t().header.profile"
+    [logoutLabel]="t().header.logout"
+    (userMenuItemClick)="account($event)"
+    (profileClick)="go('/settings')"
+    (logoutClick)="go('/')"
+  >
+    <div slot="middle" class="start">
+      <lc-button
+        class="from-desktop"
+        variant="ghost"
+        size="sm"
+        hitArea="touch"
+        [iconOnly]="true"
+        [ariaLabel]="menuLabel()"
+        [lcTooltip]="menuLabel()"
+        tooltipPosition="bottom"
+        [ariaExpanded]="!folded()"
+        (clicked)="folded.set(!folded())"
+      ><lc-icon name="menu-2" size="sm" [decorative]="true" /></lc-button>
+      <a class="brand below-desktop" routerLink="/overview" [attr.aria-label]="t().nav.brand"><ng-container [ngTemplateOutlet]="mark" /><b>Farnholm</b></a>
+    </div>
+    <lc-button slot="end" class="from-desktop" variant="outline" size="sm" ariaHasPopup="dialog" ariaKeyShortcuts="Meta+K Control+K" (clicked)="paletteOpen.set(true)">
+      <lc-icon slot="icon-before" name="search" size="xs" [decorative]="true" />{{ t().header.search }}<kbd>{{ t().header.searchHint }}</kbd>
+    </lc-button>
+    <lc-button slot="end" class="below-desktop" variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().header.search" ariaHasPopup="dialog" (clicked)="paletteOpen.set(true)"
+      ><lc-icon name="search" size="sm" [decorative]="true" /></lc-button>
+    <demo-lang-button slot="end" class="from-desktop" />
+    <lc-button
+      slot="end"
+      class="bell"
+      variant="ghost"
+      size="sm"
+      hitArea="touch"
+      [iconOnly]="true"
+      [ariaLabel]="t().header.newNotifications"
+      [lcTooltip]="t().header.notifications"
+      tooltipPosition="bottom"
+      ariaHasPopup="dialog"
+      [ariaExpanded]="inboxOpen()"
+      (clicked)="inboxOpen.set(true)"
+    ><lc-icon name="bell" size="sm" [decorative]="true" /></lc-button>
+  </lc-header>
+
+  <router-outlet />
+
+  <lc-bottom-nav
+    shell-bottom-nav
+    variant="floating"
+    [ariaLabel]="t().nav.main"
+    [items]="bar()"
+    [activeRoute]="area()"
+    [showMore]="true"
+    [moreLabel]="t().nav.more"
+    moreIcon="menu-2"
+    (moreClick)="drawer.set(true)"
+  />
+</lc-app-shell>
+
+<!-- The same tree as a drawer on phones and tablets. -->
+@if (narrow()) {
+  <lc-sidenav
+    class="lc-frame drawer"
+    mode="drawer"
+    width="min(320px, calc(100vw - 44px))"
+    [ariaLabel]="t().nav.main"
+    [closeAriaLabel]="t().nav.close"
+    [isOpen]="drawer()"
+    [items]="tree()"
+    [activeRoute]="path()"
+    [(expandedGroups)]="openGroups"
+    (closed)="drawer.set(false)"
+  >
+    <a sidenav-top class="brand" routerLink="/overview" [attr.aria-label]="t().nav.brand"><ng-container [ngTemplateOutlet]="mark" /><b>Farnholm</b></a>
+  </lc-sidenav>
+}
+
+<lc-command-palette [(open)]="paletteOpen" [(query)]="query" shortcut="mod+k" [groups]="palette()" [labels]="paletteLabels()" [debounceMs]="80" (itemSelect)="pick($event)" />
+
+<lc-drawer [open]="inboxOpen()" position="right" size="md" [heading]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
+  <lc-notification-center
+    [notifications]="notifications()"
+    [title]="t().header.notifications"
+    [dateLocale]="lang.locale()"
+    [showFilter]="false"
+    [emptyMessage]="kit().notifications.empty"
+    [markAllReadLabel]="kit().notifications.readAll"
+    [clearAllLabel]="kit().notifications.clearAll"
+    [searchPlaceholder]="kit().notifications.search"
+    [searchAriaLabel]="kit().notifications.searchName"
+    [dismissAriaLabel]="kit().notifications.dismiss"
+    [highPriorityLabel]="kit().notifications.high"
+    [justNowLabel]="kit().notifications.justNow"
+    [minutesAgoLabel]="kit().notifications.minutes"
+    [hoursAgoLabel]="kit().notifications.hours"
+    [daysAgoLabel]="kit().notifications.days"
+  />
+</lc-drawer>
+<lc-toast-outlet [closeAriaLabel]="t().nav.closePanel" />
+
+<ng-template #mark><img src="sample/mark.svg" width="28" height="28" alt="" /></ng-template>
