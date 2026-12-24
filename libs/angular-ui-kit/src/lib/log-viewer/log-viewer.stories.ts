@@ -27,6 +27,8 @@ and search. Supports a "log" variant (on the surface of a card) and a
     },
   },
   argTypes: {
+    liveLabel: { description: 'Status word while the stream runs', table: { defaultValue: { summary: 'Live' } } },
+    pausedLabel: { description: 'Status word while the stream is paused', table: { defaultValue: { summary: 'Paused' } } },
     variant: {
       control: 'select',
       options: ['log', 'terminal'],
@@ -369,6 +371,8 @@ const germanLogLabels = {
   locale: 'de-DE',
   pauseLabel: 'Pausieren',
   resumeLabel: 'Fortsetzen',
+  liveLabel: 'Läuft',
+  pausedLabel: 'Pausiert',
   pauseAriaLabel: 'Pausieren',
   resumeAriaLabel: 'Fortsetzen',
   clearLabel: 'Leeren',
