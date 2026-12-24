@@ -191,15 +191,16 @@ describe('lc-timeline selectable items (3.45)', () => {
   });
 });
 
-describe('lc-timeline tone markers (3.45)', () => {
+describe('lc-timeline tone markers (3.45, 4.0 soft circles)', () => {
   const css = compile(resolve(__dirname, 'timeline.component.scss')).css.replace(/\s+/g, ' ');
 
   it.each([
     ['success', 'var(--lc-tone-success)'],
     ['warning', 'var(--lc-tone-warning)'],
-  ])('%s: the marker sets the tone, and its ring, dot and icon read it', (tone, ink) => {
+  ])('%s: the marker sets the tone; its soft circle, dot and icon read it (4.0)', (tone, ink) => {
     expect(css).toContain(`.timeline__marker--${tone} { --_tone: ${ink}; `);
-    expect(css).toContain('.timeline__marker { border: 2px solid var(--_tone); }');
+    expect(css).toContain('background-color: var(--_tone-soft); color: var(--_tone);');
+    expect(css).not.toMatch(/border: 2px solid var\(--_tone\)/);
     expect(css).toContain('.timeline__dot { background-color: var(--_tone); }');
     expect(css).toContain('.timeline__icon { color: var(--_tone); }');
   });

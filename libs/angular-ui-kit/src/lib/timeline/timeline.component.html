@@ -19,6 +19,10 @@
         <div class="timeline__connector"></div>
       }
       <div class="timeline__content">
+        <!-- Since 4.0: the time sits first, in one place above the title. -->
+        @if (item.timestamp) {
+          <time class="timeline__timestamp" [attr.datetime]="item.datetime ?? null" [attr.id]="partId(i, 'time')">{{ item.timestamp }}</time>
+        }
         <div class="timeline__header">
           <ng-template #titleContent>
             @if (selectable()) {
@@ -90,9 +94,6 @@
         </div>
         @if (item.description) {
           <p class="timeline__description" [attr.id]="partId(i, 'desc')">{{ item.description }}</p>
-        }
-        @if (item.timestamp) {
-          <time class="timeline__timestamp" [attr.datetime]="item.datetime ?? null" [attr.id]="partId(i, 'time')">{{ item.timestamp }}</time>
         }
         @if (contentTemplate(); as contentTpl) {
           <div class="timeline__body">
