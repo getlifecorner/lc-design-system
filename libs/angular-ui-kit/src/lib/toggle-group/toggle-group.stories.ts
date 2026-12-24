@@ -15,6 +15,12 @@ const meta: Meta<ToggleGroupComponent> = {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description: 'Controls button height and font size',
+      table: { defaultValue: { summary: 'md' } },
+    },
+    fullWidth: {
+      control: 'boolean',
+      description: 'The group fills its box and its options share the width',
+      table: { defaultValue: { summary: 'false' } },
     },
     ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup' },
   },
@@ -28,7 +34,7 @@ Toggle group component for single-option selection from a set.
 **Key Features:**
 - Multiple segmented toggle buttons
 - Active state highlighting
-- Size variants (sm, md, lg)
+- Size variants (sm, md, lg), or as wide as its box (\`fullWidth\`)
 - Two-way selected value binding
 - Per-option disabled state
 - Exposed as a radiogroup: Arrow/Home/End keys move the selection
@@ -108,6 +114,22 @@ export const Sizes: Story = {
         </div>
       </div>`,
   }),
+};
+
+/** `fullWidth`: the options share the width, so a switch above a list ends where the list ends. */
+export const FullWidth: Story = {
+  name: 'Full Width',
+  args: {
+    options: [
+      { value: 'month', label: 'Month' },
+      { value: 'quarter', label: 'Quarter' },
+      { value: 'year', label: 'Year' },
+    ],
+    selected: 'quarter',
+    ariaLabel: 'Period',
+    fullWidth: true,
+  },
+  decorators: [(story) => ({ ...story(), styles: [':host { display: block; max-width: 328px; }'] })],
 };
 
 export const TimeRange: Story = {

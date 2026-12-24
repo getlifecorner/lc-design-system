@@ -12,6 +12,7 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
       [(selected)]="selected"
       [ariaLabel]="ariaLabel()"
       [ariaLabelledBy]="ariaLabelledBy()"
+      [fullWidth]="fullWidth()"
       (selectionChange)="onSelectionChange($event)"
     ></lc-toggle-group>
   `,
@@ -27,6 +28,7 @@ class TestHostComponent {
   lastChanged = '';
   ariaLabel = signal<string | undefined>('Interval');
   ariaLabelledBy = signal<string | undefined>(undefined);
+  fullWidth = signal(false);
 
   onSelectionChange(value: string): void {
     this.lastChanged = value;
@@ -61,6 +63,15 @@ describe('ToggleGroupComponent', () => {
     expect(buttons[0].textContent.trim()).toBe('1D');
     expect(buttons[1].textContent.trim()).toBe('1H');
     expect(buttons[2].textContent.trim()).toBe('15M');
+  });
+
+  it('should fill its box only with fullWidth', () => {
+    const group = fixture.nativeElement.querySelector('lc-toggle-group');
+    expect(group.classList).not.toContain('lc-toggle-group--full-width');
+
+    host.fullWidth.set(true);
+    fixture.detectChanges();
+    expect(group.classList).toContain('lc-toggle-group--full-width');
   });
 
   it('should mark initial selection as active', () => {

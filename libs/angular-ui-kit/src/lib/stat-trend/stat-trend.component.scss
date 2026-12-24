@@ -41,7 +41,7 @@
 .lc-stat-trend__row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 0.5rem;
 }
 
@@ -72,7 +72,7 @@
 // 3.53 (073-n1): in RTL the pill lays out left to right, so "+12.5%" keeps
 // the sign in front (as in LTR); `direction` inherits into the anonymous flex
 // item that holds the text, in every engine. `order` puts the icon back at
-// the RTL start (right) and keeps the pill's baseline on its text.
+// the RTL start (right).
 .lc-stat-trend__change:dir(rtl) {
   direction: ltr;
 }

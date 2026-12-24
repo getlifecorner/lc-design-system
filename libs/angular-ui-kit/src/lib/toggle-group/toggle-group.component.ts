@@ -6,6 +6,7 @@ import {
   output,
   computed,
   model,
+  booleanAttribute,
   viewChildren,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
@@ -32,7 +33,7 @@ export interface ToggleOption {
  * Features:
  * - Multiple segmented toggle buttons
  * - Active state highlighting
- * - Size variants (sm, md, lg)
+ * - Size variants (sm, md, lg), or as wide as its box (`fullWidth`)
  * - Two-way selected value binding
  * - Per-option disabled state
  * - Exposed as a radiogroup: Arrow/Home/End keys move the selection
@@ -53,6 +54,7 @@ export interface ToggleOption {
   templateUrl: './toggle-group.component.html',
   styleUrl: './toggle-group.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-toggle-group--full-width]': 'fullWidth()' },
 })
 export class ToggleGroupComponent {
   /** Available toggle options */
@@ -69,6 +71,13 @@ export class ToggleGroupComponent {
    * @default 'md'
    */
   size = input<'sm' | 'md' | 'lg'>('md');
+
+  /**
+   * The group fills its box and its options share the width, for example a switch
+   * above a list on a phone.
+   * @default false
+   */
+  readonly fullWidth = input(false, { transform: booleanAttribute });
 
     /**
    * Accessible name of the radiogroup.
