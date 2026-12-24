@@ -1,0 +1,153 @@
+<lc-app-page contentMaxWidth="none">
+  <lc-page-header [title]="t().title" [subtitle]="lead()" [noPaddingX]="true" paddingTop="none">
+    <lc-split-button slot="actions" variant="primary" [items]="newItems()" [menuAriaLabel]="t().moreNew" (clicked)="start()" (itemClick)="start($event)">
+      <lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />{{ t().new }}
+    </lc-split-button>
+  </lc-page-header>
+
+  <section class="projects" [attr.aria-label]="t().title">
+    <lc-toolbar [inset]="false" [attr.aria-label]="t().filters">
+      <lc-filter-bar
+        [filters]="filters()"
+        [values]="values()"
+        [selectClearLabel]="kit().select.clear"
+        [searchClearLabel]="kit().search.clear"
+        (valuesChange)="values.set($event)"
+      />
+      <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
+    </lc-toolbar>
+
+    @if (filtered().length) {
+      <lc-table
+        idKey="id"
+        [columns]="columns()"
+        [data]="filtered()"
+        [caption]="t().caption"
+        [showCaption]="false"
+        [hoverable]="true"
+        [selectable]="true"
+        [selectAllAriaLabel]="t().selectAll"
+        [selectRowAriaLabel]="selectRow()"
+        [selectionLabel]="selectedText()"
+        [selectionSkipLabel]="kit().table.toActions"
+        [sortedAscendingLabel]="kit().table.ascending"
+        [sortedDescendingLabel]="kit().table.descending"
+      >
+        <ng-template lcTableCell="name" let-row>
+          <span class="demo-with-icon">
+            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <span class="demo-lines">
+              @if (row.linked) {
+                <a lcTableRowLink [routerLink]="['/projects', row.id]">{{ row.name }}</a>
+              } @else {
+                <span>{{ row.name }}</span>
+              }
+              <span>{{ row.customer }}</span>
+            </span>
+          </span>
+        </ng-template>
+        <ng-template lcTableCell="lead" let-row>
+          <span class="demo-with-icon"><lc-avatar size="xs" [name]="row.lead" [color]="row.color" [decorative]="true" />{{ row.lead }}</span>
+        </ng-template>
+        <ng-template lcTableCell="status" let-row>
+          <span class="status"><lc-status-dot size="sm" [tone]="$any(tone)[row.status]" />{{ row.statusText }}</span>
+        </ng-template>
+        <ng-template lcTableCell="progress" let-row>
+          <span class="progress"><lc-progress-bar aria-hidden="true" size="xs" [value]="row.progress" [accent]="row.accent" /><span class="demo-num">{{ row.share }}</span></span>
+        </ng-template>
+        <ng-template lcTableCell="budget" let-row>
+          <span class="demo-lines demo-num"><span>{{ row.budgetText }}</span><span>{{ row.spentText }}</span></span>
+        </ng-template>
+        <ng-template lcTableCell="due" let-row><span class="demo-num">{{ row.dueText }}</span></ng-template>
+        <ng-template lcTableCell="actions" let-row>
+          @if (row.linked) {
+            <!-- Anchored, so that the menu opens above the page: the table scrolls and would cut it. -->
+            <span #dots class="more">
+              <lc-menu [items]="rowMenu()" [isOpen]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="rowAction($event, row.id, row.name)" (closed)="menuFor.set('')">
+                <lc-button
+                  trigger
+                  variant="ghost"
+                  size="sm"
+                  hitArea="touch"
+                  [iconOnly]="true"
+                  [ariaLabel]="menuName(row.name)"
+                  ariaHasPopup="menu"
+                  [ariaExpanded]="menuFor() === row.id"
+                  (clicked)="menuFor.set(menuFor() === row.id ? '' : row.id)"
+                  ><lc-icon name="dots" size="sm" [decorative]="true"
+                /></lc-button>
+              </lc-menu>
+            </span>
+          }
+        </ng-template>
+        <ng-template lcTableSelectionBar let-rows let-clear="clear">
+          <lc-button variant="outline" size="sm" (clicked)="export(rows, clear)">{{ t().exportSelected }}</lc-button>
+          <lc-button variant="ghost" size="sm" (clicked)="clear()">{{ t().clearSelection }}</lc-button>
+        </ng-template>
+      </lc-table>
+    } @else {
+      <lc-card variant="outlined">
+        <lc-empty-state icon="search" [heading]="t().empty" [headingLevel]="2" [message]="t().emptyText">
+          <lc-button variant="outline" size="sm" (clicked)="values.set({})">{{ t().reset }}</lc-button>
+        </lc-empty-state>
+      </lc-card>
+    }
+  </section>
+
+  <div class="demo-grid">
+    <lc-card class="demo-span-7" variant="outlined" [title]="t().budgets" [headingLevel]="2">
+      <lc-bar-chart
+        orientation="horizontal"
+        labelLayout="wrap"
+        [data]="budgets()"
+        [showValues]="true"
+        [showLegend]="true"
+        [valueLegend]="t().costs"
+        [targetLegend]="t().budget"
+        [targetLabel]="t().budget"
+        [formatValue]="euros()"
+        [ariaLabel]="t().budgets"
+      />
+    </lc-card>
+
+    <lc-card class="demo-span-5" variant="outlined" [title]="t().workload" [headingLevel]="2">
+      <lc-bar-list class="people" [items]="workload()" [ariaLabel]="t().workload" [valueAriaLabel]="taskName()" />
+    </lc-card>
+  </div>
+</lc-app-page>
+
+<lc-modal [open]="dialog()" size="md" placement="auto" ariaLabelledBy="new-project" [closeAriaLabel]="t().cancel" (openChange)="dialog.set($event)">
+  <h2 slot="header" id="new-project" class="title">{{ t().new }}</h2>
+  <div slot="body" class="form">
+    <lc-stepper [steps]="steps()" [(activeStep)]="step" [progressLabel]="kit().stepper.progress" [stepAriaLabel]="kit().stepper.step" />
+    @switch (step()) {
+      @case (0) {
+        <lc-select [label]="t().stepCustomer" [options]="customerOptions()" [clearable]="false" [helperText]="t().customerHint" [(value)]="$any(customer)" />
+      }
+      @case (1) {
+        <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="projectName" (enterPressed)="forward()" />
+        <lc-number-input
+          [label]="t().budgetLabel"
+          [min]="0"
+          [step]="1000"
+          suffix="€"
+          suffixAriaLabel="Euro"
+          [locale]="lang.locale()"
+          [decrementAriaLabel]="kit().number.decrement"
+          [incrementAriaLabel]="kit().number.increment"
+          [(value)]="budget"
+        />
+      }
+      @default {
+        <lc-select [label]="t().leadLabel" [options]="leadOptions()" [clearable]="false" [helperText]="t().leadHint" [(value)]="$any(leader)" />
+      }
+    }
+  </div>
+  <div slot="footer" class="buttons">
+    @if (step()) {
+      <lc-button variant="ghost" (clicked)="step.set(step() - 1)">{{ t().back }}</lc-button>
+    }
+    <lc-button class="last" variant="outline" (clicked)="dialog.set(false)">{{ t().cancel }}</lc-button>
+    <lc-button variant="primary" (clicked)="forward()">{{ step() === 2 ? t().create : t().next }}</lc-button>
+  </div>
+</lc-modal>
