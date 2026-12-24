@@ -1,4 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { StackComponent } from './stack.component';
 
 /**
@@ -168,27 +170,19 @@ export const Wrapping: Story = {
 
 export const FormLayout: Story = {
   name: 'Form Layout (Composition)',
+  decorators: [moduleMetadata({ imports: [InputComponent, ButtonComponent] })],
   render: () => ({
     template: `
-      <div style="max-width: 400px;">
+      <div style="max-width: 420px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-card-padding);">
         <lc-stack direction="vertical" gap="lg">
-          <lc-stack direction="vertical" gap="sm">
-            <label style="font-size: 14px; font-weight: 500;">Full Name</label>
-            <input style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: 6px;" placeholder="Clara Bennett" />
-          </lc-stack>
+          <lc-input label="Full name" placeholder="Clara Bennett" />
           <lc-stack direction="horizontal" gap="md" [fullWidth]="true">
-            <lc-stack direction="vertical" gap="sm" style="flex: 1;">
-              <label style="font-size: 14px; font-weight: 500;">City</label>
-              <input style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="City" />
-            </lc-stack>
-            <lc-stack direction="vertical" gap="sm" style="width: 100px;">
-              <label style="font-size: 14px; font-weight: 500;">ZIP</label>
-              <input style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: 6px; width: 100%; box-sizing: border-box;" placeholder="12345" />
-            </lc-stack>
+            <div style="flex: 2; min-width: 0;"><lc-input label="City" placeholder="Farnholm" /></div>
+            <div style="flex: 1; min-width: 0;"><lc-input label="ZIP" placeholder="12345" /></div>
           </lc-stack>
           <lc-stack direction="horizontal" gap="sm" justify="end">
-            <button style="padding: 8px 16px; border: 1px solid var(--lc-hairline); border-radius: 6px; background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Cancel</button>
-            <button style="padding: 8px 16px; border: none; border-radius: 6px; background: var(--lc-fill); color: var(--lc-on-fill); cursor: pointer;">Save</button>
+            <lc-button variant="outline">Cancel</lc-button>
+            <lc-button variant="primary">Save</lc-button>
           </lc-stack>
         </lc-stack>
       </div>`,
