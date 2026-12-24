@@ -104,8 +104,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--lc-gap);
-    // `parts.on-surface`: what a part that uses the whole width takes back.
-    --_lc-surface-in: var(--lc-drawer-header-padding-inline, var(--lc-card-padding));
+    @include parts.surface(var(--lc-drawer-header-padding-inline, var(--lc-card-padding)));
+    // A sticky part sticks to this body, not below the header of the shell.
+    --_lc-app-shell-header: 0px;
     padding: var(--lc-card-padding) var(--lc-drawer-header-padding-inline, var(--lc-card-padding));
 
     // The scroll body as a tab stop: a focus ring inside the panel.
@@ -121,7 +122,7 @@
   }
 
   &__panel--body-flush &__body {
-    --_lc-surface-in: initial;
+    @include parts.surface-flush;
     display: block;
     padding: 0;
   }

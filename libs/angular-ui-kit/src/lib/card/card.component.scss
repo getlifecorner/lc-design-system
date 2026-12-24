@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 @use '../../styles/tones';
 
 :host {
@@ -51,31 +52,30 @@
     color: var(--lc-ink-2);
   }
 
-  // Padding sizes: the measures of the density. `--_lc-surface-in` tells a part
-  // that uses the whole width how much to take back (`parts.on-surface`).
+  // Padding sizes: the measures of the density.
   &-padding {
     &-none {
-      --_lc-surface-in: initial;
+      @include parts.surface-flush;
       padding: 0;
     }
 
     &-xs {
-      --_lc-surface-in: var(--lc-card-padding-xs);
+      @include parts.surface(var(--lc-card-padding-xs));
       padding: var(--lc-card-padding-xs);
     }
 
     &-sm {
-      --_lc-surface-in: var(--lc-card-padding-sm);
+      @include parts.surface(var(--lc-card-padding-sm));
       padding: var(--lc-card-padding-sm);
     }
 
     &-md {
-      --_lc-surface-in: var(--lc-card-padding);
+      @include parts.surface(var(--lc-card-padding));
       padding: var(--lc-card-padding);
     }
 
     &-lg {
-      --_lc-surface-in: var(--lc-card-padding-lg);
+      @include parts.surface(var(--lc-card-padding-lg));
       padding: var(--lc-card-padding-lg);
     }
   }

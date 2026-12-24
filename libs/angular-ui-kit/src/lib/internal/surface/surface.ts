@@ -7,9 +7,9 @@ import { InjectionToken, inject, type ValueProvider } from '@angular/core';
 const SURFACE = new InjectionToken<true>('LC_SURFACE');
 
 /**
- * For the `providers` of such a part. Its sheet sets `--_lc-surface-in` on the
- * same element or on its body: the inline padding of the body, so a child can
- * take it back and use the whole width. A body without padding sets `initial`.
+ * For the `providers` of such a part. Its sheet includes `parts.surface(<padding>)`
+ * where it sets the padding of its body, so a child can take the padding back and
+ * use the whole width, and `parts.surface-flush` for a body without padding.
  */
 export function provideSurface(): ValueProvider {
   return { provide: SURFACE, useValue: true };

@@ -3,18 +3,15 @@ import {
   Component,
   ElementRef,
   Injector,
-  afterEveryRender,
   afterNextRender,
   inject,
   input,
   model,
   output,
   computed,
-  signal,
-  viewChild,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { localeFor, needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export type CalendarView = 'day' | 'week' | 'month';
@@ -170,7 +167,8 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
  * picked day on rows of 44 px. Event chips use the tone's quiet ground and
  * its ink (at least 4.5:1).
  *
- * @cssprop [--lc-calendar-hour-height=3.75rem] Height of an hour in the week and day views (since 4.0).
+ * @cssprop [--lc-calendar-hour-height=3.75rem] Least height of an hour in the week and day views (since 4.0). All hours
+ *   show and the page scrolls; in a row of a grid they share the height of the row.
  *
  * @example
  * ```html
@@ -248,7 +246,6 @@ export class CalendarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
   private readonly lang = computed(() => localeFor(this.locale(), this.host.nativeElement));
 
   private readonly startDay = new Date();
@@ -405,21 +402,6 @@ export class CalendarComponent {
         return { event, time, label: `${event.title}, ${time}` };
       });
   });
-
-  /**
-   * A day without events scrolls and holds nothing to focus: the time grid is then a
-   * tab stop of its own, named by the day (WCAG 2.1.1).
-   */
-  protected readonly gridStop = signal(false);
-
-  constructor() {
-    afterEveryRender({
-      read: () => {
-        const grid = this.grid()?.nativeElement;
-        this.gridStop.set(!!grid && this.view() === 'day' && needsScrollStop(grid));
-      },
-    });
-  }
 
   protected navigatePrev(): void {
     this.navigate(-1);

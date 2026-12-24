@@ -1090,7 +1090,7 @@ export const ReserveChevron: Story = {
   }),
 };
 
-/** Since 4.0: in a card, a drawer or a dialog the texts start on the heading's edge. */
+/** Since 4.0: on a card, a drawer, a dialog or a popover the texts start on the edge of the text around them. */
 export const RowsInLineWithCard: Story = {
   name: 'Rows In Line With Card',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
@@ -1099,7 +1099,7 @@ export const RowsInLineWithCard: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: a list directly in the body of an `lc-card`, an `lc-drawer` or an `lc-modal` starts and ends on the edges of the heading. Only the ground of a hovered or selected row stands out by 8 px. A `framed` list, the variant `card` and a list in a wrapper of its own keep their padding, and so does a list that sets `--lc-list-row-padding-inline`, the room at both sides of every row (default: sm 12, md 17, lg 20 px).',
+          'Since 4.0: a list in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` starts and ends on the edges of the heading and the text around it. Only the ground of a hovered or selected row stands out by 8 px. A `framed` list, the variant `card` and a list in a body without padding keep their padding, and so does a list that sets `--lc-list-row-padding-inline`, the room at both sides of every row (default: sm 12, md 17, lg 20 px).',
       },
     },
   },
@@ -1119,7 +1119,12 @@ export const RowsInLineWithCard: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
         <lc-card variant="outlined" title="Next visits"><lc-list [items]="visits" [clickable]="true" [showDividers]="true" /></lc-card>
-        <lc-card variant="outlined" title="Projects"><lc-list [items]="projects" [showDividers]="true" /></lc-card>
+        <lc-card variant="outlined" title="Projects">
+          <section>
+            <p style="margin: 0 0 4px;">Three of five projects are under way.</p>
+            <lc-list [items]="projects" [showDividers]="true" />
+          </section>
+        </lc-card>
       </div>`,
   }),
 };

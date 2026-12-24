@@ -25,6 +25,20 @@
 
 // ── No card in a card ────────────────────────────────────────────────────
 
+// The padding of a card, a drawer, a dialog or a popover, for the parts on it:
+// `--_lc-surface-in` is what a part that uses the whole width takes back, and
+// `--_lc-surface-rows` how far the ground of a row may stand out from its text.
+// A body without padding unsets both.
+@mixin surface($in) {
+  --_lc-surface-in: #{$in};
+  --_lc-surface-rows: min(#{$in}, var(--lc-space-2));
+}
+
+@mixin surface-flush {
+  --_lc-surface-in: initial;
+  --_lc-surface-rows: initial;
+}
+
 // A part that is a card by itself (`framed`) leaves its frame out in a card, a
 // drawer, a dialog or a popover (`internal/surface`). `$part` is the class its host
 // has there. Directly in the body it uses the whole width, and at the end of a card

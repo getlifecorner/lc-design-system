@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CalendarComponent, type CalendarEvent } from './calendar.component';
+import { resolve } from 'path';
+import { compile } from 'sass';
 
 /** What the three views show and where a click leads (since 4.0). */
 describe('CalendarComponent: views', () => {
@@ -244,6 +246,24 @@ describe('CalendarComponent: views', () => {
       expect(two.style.getPropertyValue('--_lines')).toBe('4');
     });
 
+    it('leaves the time out where a column or a lane is too narrow for it, and the title takes its line', () => {
+      show({
+        view: 'week',
+        events: [
+          { id: 'a', title: 'A', start: at(17, 9), end: at(17, 11) },
+          { id: 'b', title: 'B', start: at(17, 10), end: at(17, 12) },
+          { id: 'c', title: 'C', start: at(18, 9), end: at(18, 11) },
+        ],
+      });
+      expect(all('.lc-calendar__time-event').map((block) => block.classList.contains('lc-calendar__time-event--shared'))).toEqual([true, true, false]);
+      const css = compile(resolve(__dirname, 'calendar.component.scss')).css;
+      for (const [width, event] of [['6.875rem', 'time-event'], ['13.75rem', 'time-event--shared']]) {
+        const rule = css.slice(css.indexOf(`@container lc-calendar-column (max-width: ${width})`));
+        expect(rule.slice(0, 700)).toMatch(new RegExp(`\\.lc-calendar__${event} \\.lc-calendar__event-title:has\\(\\+ \\.lc-calendar__event-time\\) \\{[^}]*-webkit-line-clamp: calc\\(var\\(--_lines\\) \\+ 1\\);`));
+        expect(rule.slice(0, 700)).toMatch(new RegExp(`\\.lc-calendar__${event} \\.lc-calendar__event-time \\{\\s*display: none;`));
+      }
+    });
+
     it('draws the now line on today only, and only within the hours', () => {
       show({ view: 'week', startHour: 7 });
       expect(all('.lc-calendar__now')).toHaveLength(1);
@@ -362,25 +382,27 @@ describe('CalendarComponent: views', () => {
     expect(plain(one('.lc-calendar__agenda-empty').textContent)).toBe('Keine Termine');
   });
 
-  describe('a day that scrolls', () => {
-    beforeEach(() => {
-      jest.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(900);
-      jest.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(400);
-    });
 
-    it('is a tab stop of its own while it holds no event', () => {
-      show({ view: 'day', events: [] });
-      fixture.detectChanges();
-      const grid = one('.lc-calendar__time-grid');
-      expect(grid.tabIndex).toBe(0);
-      expect(grid.getAttribute('role')).toBe('region');
-      expect(plain(grid.getAttribute('aria-label'))).toBe('Tuesday, November 17, 2026');
-    });
+  // jsdom has no layout: the page that shows it is the calendar beside two cards in the demo.
+  it('fills the height of its row: the host like `lc-card`, the weeks share the room', () => {
+    const css = compile(resolve(__dirname, 'calendar.component.scss')).css;
+    expect(css).toMatch(/:host \{[^}]*block-size: 100%;/);
+    expect(css).toMatch(/\n\.lc-calendar \{[^}]*display: flex;[^}]*min-block-size: 100%;/);
+    expect(css).toMatch(/\.lc-calendar__month \{\s*flex: 1;/);
+    expect(css).toMatch(/\.lc-calendar__week-row \{\s*flex: 1 0 auto;/);
+  });
 
-    it('needs none with an event, which can be reached itself', () => {
-      show({ view: 'day', events: [{ id: 'a', title: 'A', start: at(17, 9), end: at(17, 10) }] });
-      fixture.detectChanges();
-      expect(one('.lc-calendar__time-grid').hasAttribute('tabindex')).toBe(false);
-    });
+  it('shows every hour, without a scroll area of its own, and the hours share the room too', () => {
+    const css = compile(resolve(__dirname, 'calendar.component.scss')).css;
+    const grid = css.slice(css.indexOf('\n.lc-calendar__time-grid {'), css.indexOf('}', css.indexOf('\n.lc-calendar__time-grid {')));
+    expect(grid).not.toMatch(/overflow|max-block-size/);
+    expect(css).toMatch(/\.lc-calendar__time-slot \{[^}]*flex: 1 0 var\(--_hour\);/);
+    // Events count in parts of the column, whose height is the hours' and what the row adds.
+    expect(css).toMatch(/\.lc-calendar__time-event \{[^}]*inset-block-start: calc\(var\(--_from\) \/ var\(--_span\) \* 100%\);/);
+    show({ view: 'day', startHour: 7, endHour: 18 });
+    expect(one('.lc-calendar__time-grid').style.getPropertyValue('--_span')).toBe('660');
+    // The days of a week stay below the header of the shell while the page scrolls.
+    expect(css).toMatch(/\.lc-calendar__time-header \{\s*position: sticky;\s*inset-block-start: var\(--_lc-app-shell-header, 0px\);/);
+    expect(css).toMatch(/\n\.lc-calendar \{[^}]*overflow: clip;/);
   });
 });

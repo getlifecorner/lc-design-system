@@ -90,14 +90,7 @@
       }
     </div>
   } @else {
-    <div
-      #grid
-      class="lc-calendar__time-grid"
-      [class.lc-calendar__time-grid--day]="view() === 'day'"
-      [attr.tabindex]="gridStop() ? 0 : null"
-      [attr.role]="gridStop() ? 'region' : null"
-      [attr.aria-label]="gridStop() ? headerTitle() : null"
-    >
+    <div class="lc-calendar__time-grid" [class.lc-calendar__time-grid--day]="view() === 'day'" [style.--_span]="hourSlots().length * 60">
       @if (view() === 'week' || hasAllDay()) {
         <div class="lc-calendar__time-header">
           @if (view() === 'week') {
@@ -156,6 +149,7 @@
                 class="lc-calendar__time-event"
                 [class]="'lc-calendar__event--' + (block.event.tone || 'primary')"
                 [class.lc-calendar__time-event--line]="block.titleLines === 1"
+                [class.lc-calendar__time-event--shared]="block.lanes > 1"
                 [attr.data-accent]="block.event.accent"
                 [style.--_from]="block.from"
                 [style.--_minutes]="block.minutes"

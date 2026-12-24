@@ -22,6 +22,7 @@ import type { BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { TooltipDirective } from '@lifecorner/angular-ui-kit/tooltip';
 import type { ItemRowState } from '@lifecorner/angular-ui-kit/models';
+import { onSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 import { ListRowTemplateDirective } from './list-row-template.directive';
 import type { AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
@@ -199,10 +200,10 @@ export type ListItemPart = 'row' | 'action';
  *   split, a heading stays with its first row). CSS hooks:
  *   `--lc-list-column-width` (18rem), `--lc-list-column-gap` (`--lc-space-6`),
  *   `--lc-list-indent-step` (sm 28 / md 32 / lg 36 px)
- * - Since 4.0: directly in the body of an `lc-card`, an `lc-drawer` or an
- *   `lc-modal`, the texts start and end on the heading's edges, and only the
- *   ground of a hovered or selected row stands out by 8 px. A `framed` list, the
- *   variant `card` and a list in a wrapper of its own keep their padding
+ * - Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the texts
+ *   start and end on the edges of the heading and the text around the list, and
+ *   only the ground of a hovered or selected row stands out by 8 px. A `framed`
+ *   list, the variant `card` and a list in a body without padding keep theirs
  * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 17 / lg 20 px):
  *   the room at both sides of every row. A list that sets it stays where it is,
  *   also in a card
@@ -225,12 +226,15 @@ export type ListItemPart = 'row' | 'action';
   styleUrl: './list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_RIGHT])],
-  // Flat rows: the ones that line up with the heading of a card, a drawer or a dialog (the sheet's first rule).
-  host: { '[class.lc-list-host]': "!framed() && variant() !== 'card'" },
+  // Flat rows on a card, a drawer, a dialog or a popover: they line up with the text there (the sheet's first rule).
+  host: { '[class.lc-list-host--bare]': "inSurface && !framed() && variant() !== 'card'" },
 })
 export class ListComponent {
   /** Custom item template provided via lcListItem directive */
   readonly itemTemplate = contentChild(ListItemTemplateDirective);
+
+  /** Whether a card, a drawer, a dialog or a popover is around the list. */
+  protected readonly inSurface = onSurface();
 
   /**
    * Array of list items to display

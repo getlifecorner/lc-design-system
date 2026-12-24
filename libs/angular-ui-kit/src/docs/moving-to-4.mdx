@@ -226,7 +226,9 @@ These differences are meant, so expect them in a visual comparison:
 - An `lc-table` on the page is a card of its own; `[framed]="false"` leaves only the rows. In a card, a drawer, a
   dialog or a popover it has no frame, and directly in the body it uses the whole width. A card around a single table
   can stay or go, both look the same. Remove negative margins that took the table to the edge.
-- An `lc-list` directly in a card, a drawer or a dialog lines up with the heading. Remove negative margins and a
+- `lc-datepicker` shows a date in the way of the page's language instead of `2026-11-17`. Where the old form is needed,
+  set `format="YYYY-MM-DD"`. Typed ISO text works in every format.
+- An `lc-list` in a card, a drawer, a dialog or a popover lines up with the heading. Remove negative margins and a
   `--lc-list-row-padding-inline` that only served that purpose.
 - The kit uses the system font. An app with its own font sets `--lc-font-sans`.
 

@@ -1,13 +1,32 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
-import { ListComponent } from './list.component';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+import { ListComponent, type ListVariant } from './list.component';
+
+@Component({
+  standalone: true,
+  imports: [CardComponent, ListComponent],
+  template: `
+    <lc-list class="page" />
+    <lc-card>
+      <lc-list class="on-card" [framed]="framed()" [variant]="variant()" />
+      <section><lc-list class="section" /></section>
+    </lc-card>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class HostComponent {
+  readonly framed = signal(false);
+  readonly variant = signal<ListVariant>('default');
+}
 
 /**
  * 4.0: `--lc-list-row-padding-inline` sets the room at both sides of every row.
- * Without the hook every size keeps the padding it had, and a list directly in
- * the body of a card, a drawer or a dialog lines up with the heading: its host
- * sets `--_lc-list-in`, which stands between the hook and the size.
+ * Without the hook every size keeps the padding it had, and a list on a card, a
+ * drawer, a dialog or a popover lines up with the text there: its host sets
+ * `--_lc-list-in`, which stands between the hook and the size.
  */
 describe('ListComponent --lc-list-row-padding-inline', () => {
   const css = '\n' + compile(resolve(__dirname, 'list.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
@@ -36,25 +55,14 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
     );
   });
 
-  describe('in the body of a card, a drawer or a dialog', () => {
-    const start = css.indexOf('\n.card:not(.card-padding-none)');
-    const selectors = css.slice(start, css.indexOf('{', start)).trim().split(/,\s*/);
-    const body = css.slice(css.indexOf('{', start), css.indexOf('}', start)).replace(/\s+/g, ' ');
-
-    it('treats direct children of a body that has a padding', () => {
-      expect(selectors.map((one) => one.trim())).toEqual([
-        '.card:not(.card-padding-none) > .card__body > :host(.lc-list-host)',
-        '.lc-drawer__panel:not(.lc-drawer__panel--body-flush) .lc-drawer__body > :host(.lc-list-host)',
-        '.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > :host(.lc-list-host)',
-        '.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > [slot=body] > :host(.lc-list-host)',
-      ]);
-    });
-
-    it('rows keep 8 px and the list reaches 8 px into the padding, unless the hook is set', () => {
-      expect(body).toContain('margin-inline: clamp(-1 * var(--lc-space-2), var(--lc-list-row-padding-inline, -1px) * 9999, 0px);');
-      expect(body).toContain('--_lc-list-in: var(--lc-space-2);');
-      expect(body).toContain('--_lc-list-divider-end: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-space-2));');
-      expect(body).toContain('--_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-radius-control));');
+  describe('on a card, a drawer, a dialog or a popover', () => {
+    it('rows keep 8 px and the list reaches as far to the outside, unless the hook is set or the body has no padding', () => {
+      // The distance comes from the body (`parts.surface`), unset without a padding.
+      const body = rule(':host(.lc-list-host--bare)');
+      expect(body).toContain('margin-inline: clamp(-1 * var(--_lc-surface-rows, 0px), var(--lc-list-row-padding-inline, -1px) * 9999, 0px);');
+      expect(body).toContain('--_lc-list-in: var(--_lc-surface-rows);');
+      expect(body).toContain('--_lc-list-divider-end: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--_lc-surface-rows, 0px));');
+      expect(body).toContain('--_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, min(var(--lc-radius-control), var(--_lc-surface-rows, 0px) * 9999));');
     });
 
     it('a list inside a row of such a list starts from its own size again', () => {
@@ -70,18 +78,18 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
       );
     });
 
-    it.each([
-      [{}, true],
-      [{ framed: true }, false],
-      [{ variant: 'card' }, false],
-    ])('%j: only flat rows line up', (inputs, expected) => {
-      TestBed.configureTestingModule({ imports: [ListComponent] });
-      const fixture = TestBed.createComponent(ListComponent);
-      for (const [name, value] of Object.entries(inputs)) {
-        fixture.componentRef.setInput(name, value);
-      }
+    it('only flat rows line up, also in an element of the page, and not outside of a card', () => {
+      const fixture = TestBed.createComponent(HostComponent);
+      const lines = (name: string) => (fixture.nativeElement as HTMLElement).querySelector(`.${name}`)?.classList.contains('lc-list-host--bare');
       fixture.detectChanges();
-      expect((fixture.nativeElement as HTMLElement).classList.contains('lc-list-host')).toBe(expected);
+      expect(['page', 'on-card', 'section'].map(lines)).toEqual([false, true, true]);
+      fixture.componentInstance.framed.set(true);
+      fixture.detectChanges();
+      expect(lines('on-card')).toBe(false);
+      fixture.componentInstance.framed.set(false);
+      fixture.componentInstance.variant.set('card');
+      fixture.detectChanges();
+      expect(lines('on-card')).toBe(false);
     });
   });
 });

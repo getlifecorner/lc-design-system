@@ -135,7 +135,7 @@ export const MonthView: Story = {
   }),
 };
 
-/** The current week with the now line. An hour is 60 px high; `--lc-calendar-hour-height` changes it. */
+/** The current week with the now line. An hour is at least 60 px high; `--lc-calendar-hour-height` changes it. */
 export const WeekView: Story = {
   render: () => ({
     template: `<lc-calendar view="week" [startHour]="7" [endHour]="18" [date]="today" [today]="today" [events]="events" />`,

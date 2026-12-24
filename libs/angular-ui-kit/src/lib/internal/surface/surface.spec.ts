@@ -101,7 +101,9 @@ describe('the padding of a body and what takes it back', () => {
       expect(padding).toContain(`--_lc-surface-in: var(${name});`);
       expect(padding).toContain(`padding: var(${name});`);
     }
-    expect(rule(card, '.card-padding-none')).toContain('--_lc-surface-in: initial;');
+    expect(rule(card, '.card-padding-none')).toMatch(/--_lc-surface-in: initial;\s*--_lc-surface-rows: initial;/);
+    // The ground of a list's row stands out by 8 px, but not beyond the card.
+    expect(rule(card, '.card-padding-xs')).toContain('--_lc-surface-rows: min(var(--lc-card-padding-xs), var(--lc-space-2));');
     // The corners pass on to the part that ends in them, and `clip` lets a sticky bar in it reach the page.
     expect(rule(card, '.card__body')).toContain('border-radius: inherit;');
     expect(rule(card, '.card-elevated')).toContain('overflow: clip;');

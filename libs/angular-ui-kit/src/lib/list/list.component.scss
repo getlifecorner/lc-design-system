@@ -1,34 +1,31 @@
 @use '../../styles/tones';
 
-// The room at both sides of a row: the public hook, else the value of a list in
-// a card, a drawer or a dialog (below), else the padding of the size.
+// The room at both sides of a row: the public hook, else the value of a list on a
+// card (below), else the padding of the size.
 @function row-padding($size) {
   @return var(--lc-list-row-padding-inline, var(--_lc-list-in, #{$size}));
 }
 
-// ── In a card, a drawer or a dialog (4.0) ───────────────────────────────────
-// The texts of a list that stands directly in the body start on the heading's
-// edge: the rows keep 8 px at both sides, and the list reaches as far into the
-// body's padding. So only the ground of a hovered or selected row stands out.
-// A list that sets `--lc-list-row-padding-inline` stays where it is: an unset
-// hook counts as -1px, a set one is 0 or more, and `clamp()` turns that into
-// "on" or "off".
+// ── On a card, a drawer, a dialog or a popover (4.0) ────────────────────────
+// The texts start on the edge of the heading and the text around them: the rows
+// keep 8 px at both sides, and the list reaches as far to the outside. So only the
+// ground of a hovered or selected row stands out. `--_lc-surface-rows` is that
+// distance (`parts.surface`), unset where the body has no padding. A list that
+// sets `--lc-list-row-padding-inline` stays where it is: an unset hook counts as
+// -1px, a set one is 0 or more, and `clamp()` turns that into "on" or "off".
 :host {
   --_lc-list-in: initial;
   --_lc-list-divider-end: initial;
   --_lc-list-row-radius: initial;
 }
 
-.card:not(.card-padding-none) > .card__body > :host(.lc-list-host),
-.lc-drawer__panel:not(.lc-drawer__panel--body-flush) .lc-drawer__body > :host(.lc-list-host),
-.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > :host(.lc-list-host),
-.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > [slot='body'] > :host(.lc-list-host) {
+:host(.lc-list-host--bare) {
   display: block;
-  margin-inline: clamp(-1 * var(--lc-space-2), var(--lc-list-row-padding-inline, -1px) * 9999, 0px);
+  margin-inline: clamp(-1 * var(--_lc-surface-rows, 0px), var(--lc-list-row-padding-inline, -1px) * 9999, 0px);
 
-  --_lc-list-in: var(--lc-space-2);
-  --_lc-list-divider-end: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-space-2));
-  --_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-radius-control));
+  --_lc-list-in: var(--_lc-surface-rows);
+  --_lc-list-divider-end: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--_lc-surface-rows, 0px));
+  --_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, min(var(--lc-radius-control), var(--_lc-surface-rows, 0px) * 9999));
 }
 
 // List Component Styles

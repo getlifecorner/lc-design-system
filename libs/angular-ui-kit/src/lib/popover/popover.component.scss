@@ -25,8 +25,7 @@
     // 2 × 12 px padding + 2 × 1 px border).
     max-inline-size: calc(100vw - 2.5rem - 2px);
     @include parts.panel(0.75rem);
-    // `parts.on-surface`: what a part that uses the whole width takes back.
-    --_lc-surface-in: 0.75rem;
+    @include parts.surface(0.75rem);
     // a static `align="end"` / `"center"` on the host is a presentational
     // hint (`text-align`) in Chrome; the panel content always starts.
     text-align: start;
