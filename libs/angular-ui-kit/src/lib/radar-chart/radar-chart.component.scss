@@ -1,32 +1,53 @@
-:host { display: block; }
-.lc-radar-chart { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.lc-radar-chart__svg { overflow: visible; }
+:host { display: block; min-inline-size: 0; }
+
+.lc-radar-chart { display: flex; flex-direction: column; align-items: center; gap: var(--lc-space-2); }
+
+.lc-radar-chart__svg { display: block; max-inline-size: 100%; block-size: auto; overflow: visible; }
+
+// The web is hairline: rings and spokes in the hairline colour.
 .lc-radar-chart__grid { fill: none; stroke: var(--lc-hairline); stroke-width: 1; }
 .lc-radar-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
+
+// Series: 2 px lines, a light wash, and a point with a surface ring at each vertex (4.0).
+// The colours are the area colours in the chart palette's order.
 .lc-radar-chart__polygon {
+  stroke-width: 2px;
+  stroke-linejoin: round;
   transition: fill-opacity 0.15s ease;
-  &:hover { fill-opacity: 0.3; }
-  &--0 { fill: var(--lc-mark); stroke: var(--lc-mark); }
-  &--1 { fill: var(--lc-tone-neutral); stroke: var(--lc-tone-neutral); }
-  &--2 { fill: var(--lc-tone-success); stroke: var(--lc-tone-success); }
-  &--3 { fill: var(--lc-tone-warning); stroke: var(--lc-tone-warning); }
-  &--4 { fill: var(--lc-tone-danger); stroke: var(--lc-tone-danger); }
-  &--5 { fill: var(--lc-tone-info); stroke: var(--lc-tone-info); }
-  &--6 { fill: var(--lc-mark-hover); stroke: var(--lc-mark-hover); }
-  &--7 { fill: var(--lc-tone-neutral); stroke: var(--lc-tone-neutral); }
+  &:hover { fill-opacity: 0.2; }
+  &--0 { fill: var(--lc-area-1); stroke: var(--lc-area-1); }
+  &--1 { fill: var(--lc-area-2); stroke: var(--lc-area-2); }
+  &--2 { fill: var(--lc-area-3); stroke: var(--lc-area-3); }
+  &--3 { fill: var(--lc-area-4); stroke: var(--lc-area-4); }
+  &--4 { fill: var(--lc-area-5); stroke: var(--lc-area-5); }
+  &--5 { fill: var(--lc-area-6); stroke: var(--lc-area-6); }
+  &--6 { fill: var(--lc-area-0); stroke: var(--lc-area-0); }
 }
+
+.lc-radar-chart__point {
+  stroke: var(--lc-surface);
+  stroke-width: 2px;
+  &--0 { fill: var(--lc-area-1); }
+  &--1 { fill: var(--lc-area-2); }
+  &--2 { fill: var(--lc-area-3); }
+  &--3 { fill: var(--lc-area-4); }
+  &--4 { fill: var(--lc-area-5); }
+  &--5 { fill: var(--lc-area-6); }
+  &--6 { fill: var(--lc-area-0); }
+}
+
 .lc-radar-chart__label { font-size: var(--lc-font-size-2xs); fill: var(--lc-ink-2); }
-.lc-radar-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
-.lc-radar-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: var(--lc-font-size-sm); }
+
+.lc-radar-chart__legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; justify-content: center; }
+.lc-radar-chart__legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: var(--lc-text-sm); }
 .lc-radar-chart__legend-dot {
-  width: 0.5rem; height: 0.5rem; border-radius: 50%; flex-shrink: 0;
-  &--0 { background-color: var(--lc-mark); }
-  &--1 { background-color: var(--lc-fill-neutral); }
-  &--2 { background-color: var(--lc-tone-success); }
-  &--3 { background-color: var(--lc-tone-warning); }
-  &--4 { background-color: var(--lc-tone-danger); }
-  &--5 { background-color: var(--lc-tone-info); }
-  &--6 { background-color: var(--lc-mark-hover); }
-  &--7 { background-color: var(--lc-fill-neutral); }
+  width: 10px; height: 10px; border-radius: var(--lc-radius-full); flex-shrink: 0;
+  &--0 { background-color: var(--lc-area-1); }
+  &--1 { background-color: var(--lc-area-2); }
+  &--2 { background-color: var(--lc-area-3); }
+  &--3 { background-color: var(--lc-area-4); }
+  &--4 { background-color: var(--lc-area-5); }
+  &--5 { background-color: var(--lc-area-6); }
+  &--6 { background-color: var(--lc-area-0); }
 }
 .lc-radar-chart__legend-text { color: var(--lc-ink-2); }

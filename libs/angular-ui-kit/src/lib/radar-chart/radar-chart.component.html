@@ -11,7 +11,10 @@
     }
 
     @for (ser of seriesPolygons(); track $index) {
-      <polygon [attr.points]="ser.points" [class]="'lc-radar-chart__polygon lc-radar-chart__polygon--' + ser.colorIndex" [attr.fill]="ser.customColor" [attr.stroke]="ser.customColor" [attr.fill-opacity]="fillOpacity()" stroke-width="2" />
+      <polygon [attr.points]="ser.points" [class]="'lc-radar-chart__polygon lc-radar-chart__polygon--' + ser.colorIndex" [attr.fill]="ser.customColor" [attr.stroke]="ser.customColor" [attr.fill-opacity]="fillOpacity()" />
+      @for (v of ser.vertices; track $index) {
+        <circle [attr.cx]="v.x" [attr.cy]="v.y" r="3.5" [attr.fill]="ser.customColor" [class]="'lc-radar-chart__point lc-radar-chart__point--' + ser.colorIndex" />
+      }
     }
 
     @for (lbl of labelItems(); track $index) {

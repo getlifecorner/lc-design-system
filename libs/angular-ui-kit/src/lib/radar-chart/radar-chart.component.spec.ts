@@ -76,8 +76,9 @@ describe('RadarChartComponent', () => {
       expect(points).not.toMatch(/NaN/);
       // NaN and negative values sit at the centre.
       const [p0, p1] = points.split(' ');
-      expect(p0).toBe('125,125');
-      expect(p1.split(',').map(Number).every((n) => Math.abs(n - 125) < 1e-9)).toBe(true);
+      // The centre of the default 280 px chart (4.0; was 250).
+      expect(p0).toBe('140,140');
+      expect(p1.split(',').map(Number).every((n) => Math.abs(n - 140) < 1e-9)).toBe(true);
     });
 
     it('does not throw on duplicate series or axis labels', () => {

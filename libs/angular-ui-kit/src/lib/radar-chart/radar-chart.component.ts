@@ -52,10 +52,11 @@ export class RadarChartComponent {
    */
   max = input<number>(100);
   /**
-   * SVG size in pixels.
-   * @default 250
+   * SVG size in pixels; the chart is drawn at this size and shrinks with a narrow
+   * container.
+   * @default 280
    */
-  size = input<number>(250);
+  size = input<number>(280);
   /**
    * Number of concentric grid rings.
    * @default 4
@@ -67,10 +68,10 @@ export class RadarChartComponent {
    */
   showLabels = input<boolean>(true);
   /**
-   * Fill opacity for series polygons.
-   * @default 0.15
+   * Fill opacity for series polygons: a light wash, so overlapping series stay clear (4.0).
+   * @default 0.1
    */
-  fillOpacity = input<number>(0.15);
+  fillOpacity = input<number>(0.1);
   /**
    * Show legend.
    * @default false
@@ -167,12 +168,14 @@ export class RadarChartComponent {
     if (!ac) return [];
 
     return allSeries.map((ser, si) => {
-      const points = ser.data.map((v, i) => {
+      const vertices = ser.data.map((v, i) => {
         const angle = (i / ac) * Math.PI * 2 - Math.PI / 2;
         const vr = (Math.min(Math.max(v, 0), m) / m) * r;
-        return `${cx + vr * Math.cos(angle)},${cy + vr * Math.sin(angle)}`;
+        return { x: cx + vr * Math.cos(angle), y: cy + vr * Math.sin(angle) };
       });
-      return { points: points.join(' '), colorIndex: si % 8, customColor: ser.color || null, label: ser.label };
+      const points = vertices.map((p) => `${p.x},${p.y}`);
+      // Seven series colours in the order of the area colours 1 to 6, then the grey 0 (4.0).
+      return { points: points.join(' '), vertices, colorIndex: si % 7, customColor: ser.color || null, label: ser.label };
     });
   });
 
