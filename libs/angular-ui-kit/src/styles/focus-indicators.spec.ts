@@ -32,6 +32,7 @@ const NO_RING: Readonly<Record<string, string>> = {
   '.lc-drp__dropdown:focus': 'takes the focus from code only; its days have rings',
   '.lc-datepicker-calendar:focus': 'takes the focus from code only; its days have rings',
   '.gallery__lightbox:focus': 'takes the focus from code only; its buttons have rings',
+  '.lc-command-palette__search:focus-within ::ng-deep .search-input': 'shadow',
   '.lc-gantt__bar:focus-visible': 'shadow',
   '.lc-toggle-group__btn:focus-visible': 'shadow',
   '.lc-scatter-plot__dot:focus-visible': 'stroke',
@@ -93,7 +94,7 @@ describe('focus indicators', () => {
 
   it('made of a shadow or a stroke have a system colour in forced colours', () => {
     const drawn = focusRules.filter(({ body }) => !isRing(body['outline']) && (isRing(body['box-shadow']) || body['stroke']));
-    expect([...new Set(drawn.map(({ sheet }) => sheet))].sort()).toEqual(['gantt-chart', 'scatter-plot', 'slider', 'toggle-group']);
+    expect([...new Set(drawn.map(({ sheet }) => sheet))].sort()).toEqual(['command-palette', 'gantt-chart', 'scatter-plot', 'slider', 'toggle-group']);
     for (const { file, selector, body } of drawn) {
       // The thumb of the slider is a part of the input: there the input itself gets the outline.
       const rule = forced(file, selector.replace(/::-(?:webkit-slider|moz-range)-thumb$/, ''));

@@ -83,6 +83,14 @@
   box-shadow: inset 0 -2px 0 var(--lc-focus);
 }
 
+// Forced colours drop the shadow: the underline becomes an outline of the system colour.
+@media (forced-colors: active) {
+  .lc-command-palette__search:focus-within ::ng-deep .search-input {
+    outline: 2px solid Highlight;
+    outline-offset: 0;
+  }
+}
+
 .lc-command-palette__cancel {
   flex-shrink: 0;
 }
