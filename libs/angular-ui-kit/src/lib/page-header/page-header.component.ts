@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import { IconTileComponent, type IconTileAccent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 /**
  * Visual size of the page header.
@@ -98,7 +99,7 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
 @Component({
   selector: 'lc-page-header',
   standalone: true,
-  imports: [IconComponent, NgTemplateOutlet],
+  imports: [IconComponent, IconTileComponent, NgTemplateOutlet],
   templateUrl: './page-header.component.html',
   styleUrl: './page-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,6 +143,14 @@ export class PageHeaderComponent {
    * @default 'brand'
    */
   iconVariant = input<'brand' | 'subtle'>('brand');
+
+  /**
+   * The colour of an area on the icon tile (since 4.0), like `iconAccent` of a row in
+   * `lc-list`: the project or the part of the app that the page belongs to. It wins
+   * over `iconVariant`.
+   * @default undefined
+   */
+  readonly iconAccent = input<IconTileAccent | undefined>(undefined);
 
   /**
    * Size of the leading icon tile.

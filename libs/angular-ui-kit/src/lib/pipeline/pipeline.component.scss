@@ -158,6 +158,15 @@
     }
   }
 
+  // Five steps and more on a phone have about 50 px each: the small size and
+  // hyphens keep "Planung" and "Angebot" in one piece.
+  @media (max-width: 30rem) {
+    &--horizontal:has(.lc-pipeline__step:nth-child(5)) .lc-pipeline__label {
+      font-size: var(--lc-font-size-2xs);
+      hyphens: auto;
+    }
+  }
+
   // ── Vertical ────────────────────────────────────────────────────────────────
   &--vertical {
     flex-direction: column;

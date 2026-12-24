@@ -395,6 +395,15 @@ const RELATION_STYLES: Record<DependencyRelation, { color: string; dashed: boole
   uses:       { color: 'var(--lc-ink-3)', dashed: true,  label: 'uses' },
 };
 
+/** The tree with the page's words on every edge that has none of its own. */
+function withRelationLabels(node: DependencyNode, words: Partial<Record<DependencyRelation, string>>): DependencyNode {
+  return {
+    ...node,
+    dependsOn: node.dependsOn?.map((dep) => ({ ...dep, relationLabel: dep.relationLabel ?? words[dep.relation ?? 'depends'] })),
+    children: node.children?.map((child) => withRelationLabels(child, words)),
+  };
+}
+
 // ── Layout algorithm ─────────────────────────────────────────────────────────
 
 interface TreeMeasure {
@@ -1502,6 +1511,13 @@ export class DependencyViewerComponent {
   protected readonly frame = injectFrame(this.framed);
 
   /**
+   * Words of the built-in relations, in the labels of the lines and in the legend
+   * (since 4.0), e.g. `{ depends: 'waits for' }`. A `relationLabel` of an edge wins.
+   * @default {}
+   */
+  readonly relationLabels = input<Partial<Record<DependencyRelation, string>>>({});
+
+  /**
    * The graph to draw. A single node is the root of a tree; an array is a forest,
    * which is how you feed a flat set of items that has no natural root — e.g. the
    * specs of a plan, related only by `dependsOn`.
@@ -1730,7 +1746,9 @@ export class DependencyViewerComponent {
     // One `visited` set across the whole forest: a node reachable from two roots
     // is the same node, and must be pruned identically wherever it turns up.
     const visited = new Set<string>();
-    return this.roots().map(root => this.pruneCollapsed(root, collapsed, visited));
+    const words = this.relationLabels();
+    const pruned = this.roots().map(root => this.pruneCollapsed(root, collapsed, visited));
+    return Object.keys(words).length ? pruned.map(root => withRelationLabels(root, words)) : pruned;
   });
 
   private allOriginalNodes = computed(() => {
@@ -1999,7 +2017,7 @@ export class DependencyViewerComponent {
   }
 
   protected getRelationLabel(relation: DependencyRelation): string {
-    return RELATION_STYLES[relation]?.label ?? relation;
+    return this.relationLabels()[relation] ?? RELATION_STYLES[relation]?.label ?? relation;
   }
 
   // `visited` keeps a cyclic graph from recursing forever here too — this runs

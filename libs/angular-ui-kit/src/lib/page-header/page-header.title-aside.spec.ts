@@ -73,12 +73,19 @@ describe('lc-page-header title-aside and hooks (3.44)', () => {
       expect(rule('.lc-page-header__title-aside:empty')).toBe('display: none;');
     });
 
-    it('4.0: on a phone, wrapped actions go after the subtitle; chips beside the title keep the 3.x row', () => {
+    it('4.0: on a phone, the chips stay beside the title and the actions go after the subtitle', () => {
       const phone = css.slice(css.indexOf('@media (max-width: 767.98px)')).replace(/\s+/g, ' ');
-      const row = '.lc-page-header__title-row:not(:has(> .lc-page-header__title-aside:not(:empty)))';
-      expect(phone).toContain(`${row} { display: contents; }`);
-      expect(phone).toContain(`${row} > .lc-page-header__actions { order: 2; margin-block-start: calc(var(--lc-space-3) - var(--lc-gap-xs)); margin-inline-start: 0; justify-content: flex-start; }`);
-      expect(phone).toContain('.lc-page-header__subtitle { order: 1; }');
+      expect(phone).toContain('.lc-page-header__titles { flex-flow: row wrap; align-items: center; column-gap: var(--lc-gap-sm); }');
+      expect(phone).toContain('.lc-page-header__title-row { display: contents; }');
+      expect(phone).toContain('.lc-page-header__title-row > .lc-page-header__actions { order: 2; flex: 1 1 100%; margin-block-start: calc(var(--lc-space-3) - var(--lc-gap-xs)); margin-inline-start: 0; justify-content: flex-start; }');
+      expect(phone).toContain('.lc-page-header__subtitle { order: 1; flex: 1 1 100%; }');
+    });
+
+    it('4.0: on a phone, the icon is a smaller mark on the first line of the title', () => {
+      const phone = css.slice(css.indexOf('@media (max-width: 767.98px)')).replace(/\s+/g, ' ');
+      const row = '.lc-page-header__row:has(> :is(.lc-page-header__tile, .lc-page-header__icon))';
+      expect(phone).toContain(`${row} > :is(.lc-page-header__tile, .lc-page-header__icon) { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1.75rem; block-size: 1.75rem;`);
+      expect(phone).toContain(`${row} .lc-page-header__overline { padding-inline-start: calc(1.75rem + var(--lc-space-2-5)); }`);
     });
 
     it('AC-8/AC-10: the hooks are read, never declared', () => {

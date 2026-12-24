@@ -29,6 +29,8 @@ describe('pipeline: horizontal labels break inside their column (3.64, request 0
 
   it('the progress rule (3.63) keeps its weights', () => {
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;/);
-    expect(css).not.toMatch(/hyphens: auto/);
+    // 4.0: hyphens only for five steps and more on a phone, where a column is 50 px wide.
+    expect(css.match(/hyphens: auto/g)).toHaveLength(1);
+    expect(css).toMatch(/@media \(max-width: 30rem\) \{\s*\.lc-pipeline--horizontal:has\(\.lc-pipeline__step:nth-child\(5\)\) \.lc-pipeline__label \{\s*font-size: var\(--lc-font-size-2xs\);\s*hyphens: auto;/);
   });
 });

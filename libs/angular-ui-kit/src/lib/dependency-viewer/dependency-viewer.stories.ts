@@ -6,6 +6,11 @@ const meta: Meta<DependencyViewerComponent> = {
   component: DependencyViewerComponent,
   tags: ['autodocs'],
   argTypes: {
+    relationLabels: {
+      control: 'object',
+      description: 'Words of the built-in relations on the lines and in the legend (since 4.0); a `relationLabel` of an edge wins',
+      table: { defaultValue: { summary: '{}' } },
+    },
     framed: {
       control: 'boolean',
       description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',

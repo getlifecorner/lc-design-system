@@ -159,7 +159,7 @@ describe('the padding of a body and what takes it back', () => {
     expect(inline?.[0]).toContain(`.popover__panel > :host(${host})`);
     expect(inline?.[1]).toContain('margin-inline: calc(-1 * var(--_lc-surface-in, 0px));');
     expect(inline?.[1]).toContain('var(--_lc-surface-in, var(--lc-card-padding));');
-    expect(sheet).toMatch(new RegExp(`\\.card__body:last-child > :host\\(\\${host}:last-child\\),[^{]*\\{[^}]*margin-block-end: calc\\(-1 \\* var\\(--_lc-surface-in, 0px\\)\\);[^}]*border-end-end-radius: inherit;`));
+    expect(sheet).toMatch(new RegExp(`\\.card__body:last-child > :host\\(\\${host}:last-child\\),[^{]*\\{[^}]*flex-grow: 1;[^}]*margin-block-end: calc\\(-1 \\* var\\(--_lc-surface-in, 0px\\)\\);[^}]*border-end-end-radius: inherit;`));
     expect(sheet).toMatch(new RegExp(`\\.card__body:first-child > :host\\(\\${host}:first-child\\),[^{]*\\{[^}]*margin-block-start: calc\\(-1 \\* var\\(--_lc-surface-in, 0px\\)\\);[^}]*border-start-start-radius: inherit;`));
   });
 });

@@ -110,6 +110,11 @@
     min-width: 0;
   }
 
+  // 4.0: the same place in the colour of an area (`iconAccent`).
+  &__tile {
+    flex-shrink: 0;
+  }
+
   // Leading brand-tile icon (optional). Mirrors lc-card's header icon so the
   // same recognizable teal square appears in page headers.
   &__icon {
@@ -301,18 +306,24 @@
     --lc-btn-overflow-wrap: anywhere;
   }
 
-  // On a phone (4.0) the actions that wrap go after the subtitle, not between
-  // the title and it: the title row stops being a box (`display: contents`),
-  // and its children join `__titles`, a column, where the actions take the
-  // order after the subtitle. The DOM stays title row (title, actions), then
-  // subtitle. With chips beside the title the 3.x row stays.
+  // On a phone (4.0) the actions go after the subtitle, not between the title and it:
+  // the title row stops being a box (`display: contents`), and its children join
+  // `__titles`, a wrapping row: the title with the chips beside it, the subtitle,
+  // the actions. The DOM stays title row (title, chips, actions), then subtitle.
   @media (max-width: 767.98px) {
-    &__title-row:not(:has(> .lc-page-header__title-aside:not(:empty))) {
+    &__titles {
+      flex-flow: row wrap;
+      align-items: center;
+      column-gap: var(--lc-gap-sm);
+    }
+
+    &__title-row {
       display: contents;
 
       > .lc-page-header__actions {
         order: 2;
-        // 12 px above the buttons; the column's own gap is the 4 px between title and subtitle.
+        flex: 1 1 100%;
+        // 12 px above the buttons; the row's own gap is the 4 px between title and subtitle.
         margin-block-start: calc(var(--lc-space-3) - var(--lc-gap-xs));
         margin-inline-start: 0;
         justify-content: flex-start;
@@ -321,6 +332,37 @@
 
     &__subtitle {
       order: 1;
+      flex: 1 1 100%;
+    }
+
+    // The icon is a smaller mark on the first line of the title, and the subtitle and
+    // the actions keep the edge; it stood on a line of its own.
+    &__row:has(> :is(.lc-page-header__tile, .lc-page-header__icon)) {
+      position: relative;
+
+      .lc-page-header__title,
+      .lc-page-header__overline {
+        padding-inline-start: calc(1.75rem + var(--lc-space-2-5));
+      }
+
+      .lc-page-header__title {
+        min-block-size: 1.75rem;
+      }
+
+      // The place of a title that loads has a ground, so it starts after the icon.
+      .lc-page-header__title-placeholder {
+        margin-inline-start: calc(1.75rem + var(--lc-space-2-5));
+        padding-inline-start: 0;
+      }
+
+      > :is(.lc-page-header__tile, .lc-page-header__icon) {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+        border-radius: var(--lc-radius-badge);
+      }
     }
   }
 

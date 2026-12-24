@@ -4,7 +4,9 @@
   </div>
 
   <div class="lc-page-header__row">
-    @if (icon()) {
+    @if (icon() && iconAccent() !== undefined) {
+      <lc-icon-tile class="lc-page-header__tile" [name]="icon()!" [accent]="iconAccent()!" [size]="iconSize()" />
+    } @else if (icon()) {
       <div
         class="lc-page-header__icon lc-page-header__icon--{{ iconVariant() }} lc-page-header__icon--size-{{ iconSize() }}"
         aria-hidden="true"

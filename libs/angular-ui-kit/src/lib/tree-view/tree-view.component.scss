@@ -299,19 +299,19 @@ $tile-size: 24px;
 // On a card the rows line up with the text around them, like those of `lc-list`:
 // only the ground of a hovered or selected row stands out.
 :host(.lc-frameless) {
+  --_lc-tree-row-radius: var(--lc-radius-control);
+
   border: 0;
   border-radius: 0;
+
+  .lc-tree-view__item {
+    border-radius: var(--_lc-tree-row-radius);
+  }
 }
 
 :host(.lc-on-card) {
   overflow: visible;
   margin-inline: calc(-1 * var(--_lc-surface-rows, 0px));
-
-  --_lc-tree-row-radius: min(var(--lc-radius-control), var(--_lc-surface-rows, 0px) * 9999);
-
-  .lc-tree-view__item {
-    border-radius: var(--_lc-tree-row-radius);
-  }
 
   // Its first button starts on the edge of the text, like the rows.
   .lc-tree-view__toolbar {

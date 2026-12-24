@@ -21,7 +21,7 @@ describe('lc-next-step-card layout="row" (3.65)', () => {
     render({ cardTitle: 'Lieferscheine hochladen', message: 'Zwei fehlen noch.', primaryLabel: 'Hochladen', secondaryLabel: 'Später', variant: 'soft' });
   });
 
-  it('adds one class, only with the soft variant, and leaves the markup alone', () => {
+  it('adds one class, with both variants (4.0; only soft before), and leaves the markup alone', () => {
     const before = (fixture.nativeElement as HTMLElement).innerHTML;
     expect(before).not.toContain('--row');
 
@@ -30,7 +30,7 @@ describe('lc-next-step-card layout="row" (3.65)', () => {
     expect((fixture.nativeElement as HTMLElement).innerHTML.replace(' lc-next-step-card--row', '')).toBe(before);
 
     render({ variant: 'default' });
-    expect(card().classList).not.toContain('lc-next-step-card--row');
+    expect(card().classList).toContain('lc-next-step-card--row');
   });
 
   it('CSS (4.0): one row from 44rem of card width, a 5rem minimum height, the icon tile and the actions at the end', () => {

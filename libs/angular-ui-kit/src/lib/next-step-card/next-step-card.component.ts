@@ -45,8 +45,8 @@ export type NextStepCardActionsLayout = 'inline' | 'stacked';
 export type NextStepCardActionsStyle = 'default' | 'equal';
 
 /**
- * Arrangement of the soft card, since 3.65.
- * - `default`: the soft card as before
+ * Arrangement of the card, since 3.65 for `variant="soft"`, since 4.0 for both.
+ * - `default`: the actions at the end of the first line
  * - `row`: from a card width of 44rem icon, text and actions stand in one row
  *   (a 5rem minimum height); narrower, the card looks like `default`
  */
@@ -181,9 +181,9 @@ export class NextStepCardComponent implements AfterViewChecked {
   actionsStyle = input<NextStepCardActionsStyle>('default');
 
   /**
-   * Arrangement of the soft card (since 3.65). `'row'`: from a card width of 44rem icon, text and actions stand in one row;
-   * narrower, the card
-   * looks like `'default'`. Works with `variant="soft"`.
+   * Arrangement of the card (since 3.65; since 4.0 also with `variant="default"`).
+   * `'row'`: from a card width of 44rem icon, text and actions stand in one row;
+   * narrower, the card looks like `'default'`.
    * @default 'default'
    */
   layout = input<NextStepCardLayout>('default');
@@ -337,7 +337,7 @@ export class NextStepCardComponent implements AfterViewChecked {
       this.variant() === 'soft' ? 'lc-next-step-card--soft' : null,
       this.actionsLayout() === 'stacked' ? 'lc-next-step-card--actions-stacked' : null,
       this.dismissible() ? 'lc-next-step-card--dismissible' : null,
-      this.layout() === 'row' && this.variant() === 'soft' ? 'lc-next-step-card--row' : null,
+      this.layout() === 'row' ? 'lc-next-step-card--row' : null,
     ]
       .filter(Boolean)
       .join(' '),

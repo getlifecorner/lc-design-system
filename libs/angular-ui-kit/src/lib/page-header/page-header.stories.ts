@@ -162,6 +162,12 @@ input for a header-specific override.
     },
     badge: { control: 'text', description: 'Optional pill next to the title (e.g. `Beta`).' },
     icon: { control: 'text', description: 'Optional leading icon (Tabler name) shown as a tile before the title.' },
+    iconAccent: {
+      control: { type: 'inline-radio' },
+      options: [undefined, 0, 1, 2, 3, 4, 5, 6],
+      description: 'The colour of an area on the icon tile (since 4.0), like `iconAccent` of a row in `lc-list`. Wins over `iconVariant`',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     iconVariant: {
       control: 'inline-radio',
       options: ['brand', 'subtle'],
@@ -226,6 +232,28 @@ export const Default: Story = {
         <lc-button slot="actions" variant="primary">New report</lc-button>
       </lc-page-header>
     `,
+  }),
+};
+
+/** Since 4.0: the icon in the colour of the project, on a phone as a smaller mark on the title's line. */
+export const WithAreaIcon: Story = {
+  name: 'Icon in the colour of an area',
+  args: { title: 'Halmgrund green roof', subtitle: 'Halmgrund Housing · led by Jonas Weber', icon: 'home', iconAccent: 2 },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `iconAccent` (0 to 6) gives the icon tile the colour of an area, the same as in `lc-list` and `lc-icon-tile`, so a page carries the colour that its project has in every list. On a phone the icon stands on the line of the title, and the subtitle and the actions keep the edge.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-page-header [title]="title" [subtitle]="subtitle" [icon]="icon" [iconAccent]="iconAccent">
+        <lc-button slot="actions" variant="outline">Assistant</lc-button>
+        <lc-button slot="actions" variant="primary">New task</lc-button>
+      </lc-page-header>`,
   }),
 };
 

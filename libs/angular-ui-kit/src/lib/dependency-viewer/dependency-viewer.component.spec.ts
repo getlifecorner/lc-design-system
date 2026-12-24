@@ -283,6 +283,20 @@ describe('DependencyViewerComponent', () => {
     expect(items[0].textContent?.trim()).toBe('blocks');
   });
 
+  it('takes the words of the relations from relationLabels; an edge with its own keeps it (4.0)', () => {
+    const own = TestBed.createComponent(DependencyViewerComponent);
+    own.componentRef.setInput('relationLabels', { depends: 'waits for' });
+    own.componentRef.setInput('layout', 'layered');
+    own.componentRef.setInput('root', [
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B', dependsOn: [{ id: 'a' }] },
+      { id: 'c', label: 'C', dependsOn: [{ id: 'a', relationLabel: 'needs' }] },
+    ]);
+    own.detectChanges();
+    const words = [...own.nativeElement.querySelectorAll('.dep-viewer__legend-text')].map((item: Element) => item.textContent?.trim());
+    expect(words).toEqual(['waits for', 'needs']);
+  });
+
   it('should not show legend when no cross-reference edges', () => {
     fixture.detectChanges();
     expect(el.querySelector('.dep-viewer__legend')).toBeFalsy();

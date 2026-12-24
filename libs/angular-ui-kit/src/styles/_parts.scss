@@ -69,6 +69,9 @@
   .card__body:last-child > #{$last},
   .popover__panel > #{$last} {
     overflow: clip;
+    // A card that is higher than its content: the part takes the rest, so the corners
+    // it closes are the card's.
+    flex-grow: 1;
     margin-block-end: calc(-1 * var(--_lc-surface-in, 0px));
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
@@ -83,10 +86,10 @@
   }
 }
 
-// The box of such a part without its frame: the corners are the ones that its host closes.
+// The box of such a part without its frame. The host closes the corners of the card.
 @mixin frameless {
   border: 0;
-  border-radius: inherit;
+  border-radius: 0;
 }
 
 // ── The × ────────────────────────────────────────────────────────────────
