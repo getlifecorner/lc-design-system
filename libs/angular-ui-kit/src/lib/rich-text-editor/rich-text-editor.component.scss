@@ -1,5 +1,6 @@
 // Rich Text Editor Styles
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 .lc-rich-text-editor {
   // The field boundary (request 043, F-24): lc-input's token, 4.83:1 light and
@@ -34,39 +35,54 @@
   }
 
   // -- Toolbar --
+  // 4.0: one line of glyphs in the field's frame, grouped by thin dividers; the
+  // modes sit at its end as a segment bar. A phone scrolls the glyphs, not the page.
   &__toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
-    background-color: var(--lc-surface);
+    gap: var(--lc-space-2);
+    padding: var(--lc-space-1) var(--lc-space-2);
     border-bottom: 1px solid var(--lc-divider);
-    flex-wrap: wrap;
-    gap: var(--lc-gap-xs);
   }
 
   &__toolbar-actions {
     display: flex;
     align-items: center;
     gap: 2px;
-    flex-wrap: wrap;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
+  &__divider {
+    flex: none;
+    inline-size: 1px;
+    block-size: 20px;
+    margin-inline: var(--lc-space-1);
+    background-color: var(--lc-divider);
+  }
+
+  // 32 px on a pointer, 44 px on a touch screen (WCAG 2.5.8); the glyph is 20 px.
   &__toolbar-btn {
     appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--lc-ink-2);
-    // 4.0: the height of an sm control, so 44 px to touch (WCAG 2.5.8). The buttons
-    // sit 2 px apart, so a hit area alone would overlap the neighbour.
-    width: var(--lc-control-height-sm);
-    height: var(--lc-control-height-sm);
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
+    inline-size: var(--lc-control-height-sm);
+    block-size: var(--lc-control-height-sm);
+    margin: 0;
+    padding: 0;
+    border: none;
     border-radius: var(--lc-radius-badge);
-    font-size: var(--lc-font-size-sm);
-    font-weight: var(--lc-font-weight-semibold);
+    background: transparent;
+    color: var(--lc-ink-2);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
@@ -75,51 +91,50 @@
       color: var(--lc-ink);
     }
 
+    // The pressed tint: the mark at the caret, or a pressed mark button.
+    &--on,
+    &[aria-pressed='true'] {
+      background-color: var(--lc-selected);
+      color: var(--lc-on-selected);
+    }
+
     &:disabled {
       cursor: not-allowed;
       opacity: 0.4;
+    }
+
+    @media (pointer: coarse) {
+      inline-size: var(--lc-touch);
+      block-size: var(--lc-touch);
     }
 
     // Request 042 (F-18): it had no focus style; 4.36:1 light, 9.12:1 dark.
     @include mix.focus-ring;
   }
 
-  &__toolbar-modes {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    border-left: 1px solid var(--lc-divider);
-    padding-left: var(--lc-space-2);
-    margin-left: var(--lc-space-2);
+  // The switch between the modes: the light bar with a white field (parts.segments).
+  &__modes {
+    @include parts.segments;
+    flex: none;
+    margin-inline-start: auto;
   }
 
   &__mode-btn {
-    appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--lc-ink-2);
-    min-width: var(--lc-control-height-sm);
-    min-height: var(--lc-control-height-sm);
-    padding: var(--lc-space-1) var(--lc-space-2);
-    border-radius: var(--lc-radius-badge);
-    font-size: var(--lc-font-size-xs);
-    font-weight: var(--lc-font-weight-medium);
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    @include parts.segment(var(--lc-control-height-sm), 0.625rem, var(--lc-text-sm));
 
-    &:hover {
-      background-color: var(--lc-hover);
-      color: var(--lc-ink);
+    &:hover:not(:disabled):not(.active) {
+      @include parts.segment-hover;
     }
 
-    // The fill pair (request 043, F-26): white on --lc-fill is
-    // 6.21:1 in both themes (white on --lc-mark was 4.36 light, 1.89 dark).
+    // The fill pair (request 043, F-26): the current mode is a plate on the bar.
     &.active {
-      background-color: var(--lc-fill);
-      color: var(--lc-on-fill);
+      @include parts.segment-on;
     }
 
-    @include mix.focus-ring;
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
   }
 
   // -- Content area --
@@ -303,14 +318,14 @@
     }
   }
 
-  // -- Footer --
+  // -- Footer: under the field, the counter as in the other fields (4.0) --
   &__footer {
     display: flex;
     justify-content: flex-end;
     gap: var(--lc-gap);
-    padding: var(--lc-card-padding-xs) var(--lc-card-padding-sm);
-    border-top: 1px solid var(--lc-divider);
+    padding-block-start: var(--lc-space-1);
     font-size: var(--lc-font-size-xs);
+    font-variant-numeric: tabular-nums;
     color: var(--lc-ink-2);
   }
 }

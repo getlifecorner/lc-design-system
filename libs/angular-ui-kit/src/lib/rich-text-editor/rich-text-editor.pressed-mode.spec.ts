@@ -139,16 +139,21 @@ describe('RichTextEditorComponent pressed mode (request 044, F-29)', () => {
     it('AC-6: the mark changes no box (no border, padding, outline or size) and the focus ring stays Highlight', () => {
       expect(forced).not.toMatch(/aria-pressed[^{]*\{[^}]*(border|padding|outline|width|height|margin)/);
       const ring = rulesOf(forced).find((r) => r.selectors.includes('.lc-rich-text-editor__mode-btn:focus-visible'));
-      expect(decls(ring?.body ?? '')).toEqual({ 'outline-color': 'Highlight' });
+      // 4.0: the mode buttons take the segment ring (parts.segment), Highlight as well.
+      expect(Object.values(decls(ring?.body ?? '')).join(' ')).toContain('Highlight');
     });
 
-    it('AC-7: outside forced colours nothing keys on aria-pressed; the pressed look is still the .active fill pair', () => {
+    it('AC-7: outside forced colours the modes key on .active only (the segment plate); aria-pressed tints only the mark buttons', () => {
       const normal = css.replace(forcedBlock, '');
-      expect(normal).not.toContain('aria-pressed');
+      // 4.0: the mark buttons of the toolbar tint on aria-pressed; the modes never do.
+      expect(normal).not.toMatch(/mode-btn[^{]*aria-pressed/);
       const active = rulesOf(normal).filter((r) => r.selectors.includes('.lc-rich-text-editor__mode-btn.active'));
+      // 4.0: the current mode is a plate on the segment bar (parts.segment-on).
       expect(Object.assign({}, ...active.map((r) => decls(r.body)))).toEqual({
-        'background-color': 'var(--lc-fill)',
-        color: 'var(--lc-on-fill)',
+        'background-color': 'var(--lc-surface)',
+        'box-shadow': 'inset 0 0 0 1px var(--lc-field-line)',
+        color: 'var(--lc-ink)',
+        'font-weight': '640',
       });
     });
   });

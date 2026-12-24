@@ -10,6 +10,7 @@ import {
   linkedSignal,
   model,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -42,6 +43,14 @@ export type ToolbarAction =
 
 export interface ToolbarConfig {
   actions: ToolbarAction[];
+}
+
+/** The group a toolbar action belongs to; a divider separates neighbouring groups (4.0). */
+function actionGroup(action: ToolbarAction): string {
+  if (action === 'bold' || action === 'italic' || action === 'underline' || action === 'strikethrough') return 'marks';
+  if (action === 'h1' || action === 'h2' || action === 'h3') return 'headings';
+  if (action === 'link' || action === 'image' || action === 'hr') return 'inserts';
+  return 'blocks';
 }
 
 const HTML_ESCAPES: Record<string, string> = {
@@ -560,7 +569,58 @@ export class RichTextEditorComponent implements FormValueControl<string> {
 
   // -- Toolbar label helpers --
   /** The actions no letter or sign stands for. */
-  protected readonly actionIcons: Partial<Record<ToolbarAction, string>> = { link: 'link', image: 'photo' };
+  // 4.0: one glyph per action (Tabler outline names, served with the set; the inline
+  // set has only link, photo, code and minus). Headings are glyphs too, so a
+  // label like "H1" no longer shows; its accessible name carries the text.
+  protected readonly actionIcons: Partial<Record<ToolbarAction, string>> = {
+    bold: 'bold',
+    italic: 'italic',
+    underline: 'underline',
+    strikethrough: 'strikethrough',
+    h1: 'h-1',
+    h2: 'h-2',
+    h3: 'h-3',
+    ul: 'list',
+    ol: 'list-numbers',
+    blockquote: 'quote',
+    code: 'code',
+    codeblock: 'braces',
+    link: 'link',
+    image: 'photo',
+    hr: 'minus',
+  };
+
+  /** The marks at the caret, so a mark button shows the pressed tint (4.0). */
+  protected readonly activeMarks = signal<ReadonlySet<ToolbarAction>>(new Set());
+
+  private static readonly markCommands: Partial<Record<ToolbarAction, string>> = {
+    bold: 'bold',
+    italic: 'italic',
+    underline: 'underline',
+    strikethrough: 'strikeThrough',
+  };
+
+  /** Whether an action is a mark that reports its state (`aria-pressed`). */
+  protected isMarkAction(action: ToolbarAction): boolean {
+    return action in RichTextEditorComponent.markCommands;
+  }
+
+  /** Reads the marks at the caret from the rich area (on focus, keys, pointer, after an action). */
+  protected refreshActiveMarks(): void {
+    if (this.activeMode() !== 'rich' || typeof document === 'undefined') return;
+    const on = new Set<ToolbarAction>();
+    for (const [action, command] of Object.entries(RichTextEditorComponent.markCommands) as [ToolbarAction, string][]) {
+      // jsdom and old engines lack the command state; then nothing is pressed.
+      if (typeof document.queryCommandState === 'function' && document.queryCommandState(command)) on.add(action);
+    }
+    this.activeMarks.set(on);
+  }
+
+  /** Dividers go between the groups marks · headings · blocks · inserts (4.0). */
+  protected startsGroup(index: number): boolean {
+    const actions = this.toolbar().actions;
+    return index > 0 && actionGroup(actions[index - 1]) !== actionGroup(actions[index]);
+  }
 
   protected getActionLabel(action: ToolbarAction): string {
     const labels: Partial<Record<ToolbarAction, string>> = {
@@ -608,6 +668,8 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    * doesn't contain (`Heading 1, H1`). Symbol labels keep the title.
    */
   protected getActionName(action: ToolbarAction): string {
+    // 4.0: a glyph has no visible text, so the title is the whole name.
+    if (this.actionIcons[action]) return this.getActionTitle(action);
     return nameWithText(this.getActionTitle(action), this.getActionLabel(action));
   }
 

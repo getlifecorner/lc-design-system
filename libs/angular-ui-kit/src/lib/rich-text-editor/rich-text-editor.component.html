@@ -1,19 +1,25 @@
+<div class="lc-rich-text-editor-host">
 <div
   class="lc-rich-text-editor"
   [class.lc-rich-text-editor--disabled]="disabled()"
   [class.lc-rich-text-editor--error]="formError().shown"
 >
-  <!-- Toolbar -->
+  <!-- Toolbar: glyphs in groups, the modes at its end; one scrolling line on a phone -->
   <div #toolbarArea class="lc-rich-text-editor__toolbar" (focusout)="onBlur($event)">
     <div class="lc-rich-text-editor__toolbar-actions">
-      @for (action of toolbar().actions; track action) {
+      @for (action of toolbar().actions; track action; let i = $index) {
+        @if (startsGroup(i)) {
+          <span class="lc-rich-text-editor__divider" aria-hidden="true"></span>
+        }
         <button
           type="button"
           class="lc-rich-text-editor__toolbar-btn"
+          [class.lc-rich-text-editor__toolbar-btn--on]="activeMarks().has(action)"
           [title]="getActionName(action)"
           [attr.aria-label]="getActionName(action)"
+          [attr.aria-pressed]="isMarkAction(action) ? activeMarks().has(action) : null"
           [disabled]="!editable()"
-          (click)="onToolbarAction(action)"
+          (click)="onToolbarAction(action); refreshActiveMarks()"
         >
           @if (actionIcons[action]; as icon) {
             <lc-icon [name]="icon" size="sm" [decorative]="true" />
@@ -23,7 +29,7 @@
         </button>
       }
     </div>
-    <div class="lc-rich-text-editor__toolbar-modes">
+    <div class="lc-rich-text-editor__modes">
       <button
         type="button"
         class="lc-rich-text-editor__mode-btn"
@@ -69,6 +75,9 @@
         <div
           #richArea
           class="lc-rich-text-editor__rich"
+          (keyup)="refreshActiveMarks()"
+          (mouseup)="refreshActiveMarks()"
+          (focus)="refreshActiveMarks()"
           [attr.contenteditable]="editable() ? 'true' : 'false'"
           [attr.aria-disabled]="disabled() ? 'true' : null"
           [attr.aria-readonly]="readonly() && !disabled() ? 'true' : null"
@@ -126,8 +135,9 @@
       }
     }
   </div>
+</div>
 
-  <!-- Footer -->
+  <!-- Footer: under the field, as the counter of the other fields -->
   @if (showWordCount()) {
     <div class="lc-rich-text-editor__footer">
       <span>{{ wordCount() }} {{ wordsLabel() }}</span>

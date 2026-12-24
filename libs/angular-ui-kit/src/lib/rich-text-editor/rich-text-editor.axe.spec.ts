@@ -34,27 +34,28 @@ describe('RichTextEditorComponent — axe-core 4.14 (AS-33)', () => {
 
   const buttons = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLButtonElement>('.lc-rich-text-editor__toolbar-btn'));
 
-  /** design.md §4, the default toolbar in order: visible label, name, the rule's result. */
+  /** The default toolbar in order (4.0: glyphs, no visible text): the name is the title, the rule has nothing to compare. */
   const EN: readonly [ToolbarAction, string, string, AxeOutcome | 'not violation'][] = [
-    ['bold', 'B', 'Bold', 'incomplete'],
-    ['italic', 'I', 'Italic', 'incomplete'],
-    ['underline', 'U', 'Underline', 'incomplete'],
-    ['strikethrough', 'S', 'Strikethrough', 'incomplete'],
-    ['h1', 'H1', 'Heading 1, H1', 'pass'],
-    ['h2', 'H2', 'Heading 2, H2', 'pass'],
-    ['h3', 'H3', 'Heading 3, H3', 'pass'],
-    ['ul', '•', 'Unordered List', 'not violation'],
-    ['ol', '1.', 'Ordered List, 1.', 'pass'],
-    ['blockquote', '"', 'Blockquote', 'not violation'],
-    ['code', '<>', 'Inline Code', 'not violation'],
-    ['codeblock', '{ }', 'Code Block', 'not violation'],
+    ['bold', '', 'Bold', 'not violation'],
+    ['italic', '', 'Italic', 'not violation'],
+    ['underline', '', 'Underline', 'not violation'],
+    ['strikethrough', '', 'Strikethrough', 'not violation'],
+    ['h1', '', 'Heading 1', 'not violation'],
+    ['h2', '', 'Heading 2', 'not violation'],
+    ['h3', '', 'Heading 3', 'not violation'],
+    ['ul', '', 'Unordered List', 'not violation'],
+    ['ol', '', 'Ordered List', 'not violation'],
+    ['blockquote', '', 'Blockquote', 'not violation'],
+    ['code', '', 'Inline Code', 'not violation'],
+    ['codeblock', '', 'Code Block', 'not violation'],
     ['link', '', 'Insert Link', 'not violation'],
-    ['hr', '—', 'Horizontal Rule', 'not violation'],
+    ['hr', '', 'Horizontal Rule', 'not violation'],
   ];
 
   it('names the default toolbar as designed (EN), title equal to the name', async () => {
     const root = await render();
     const toolbar = buttons(root);
+    // 4.0: the glyphs are icons, so the buttons carry no visible text.
     expect(toolbar.map((b) => b.textContent?.trim())).toEqual(EN.map((r) => r[1]));
     expect(toolbar.map((b) => computedName(root, b))).toEqual(EN.map((r) => r[2]));
     // AC-8: the tooltip is the name, so there is no description repeating it.
@@ -68,17 +69,17 @@ describe('RichTextEditorComponent — axe-core 4.14 (AS-33)', () => {
     });
   });
 
-  it('appends the label to German titles and keeps them as the prefix (DE, AC-5)', async () => {
+  it('names German titles as they are, the glyph carries no text (DE, AC-5, 4.0)', async () => {
     const root = await render({
       toolbar: { actions: ['bold', 'h1', 'h2', 'ul', 'ol'] },
       actionTitles: { bold: 'Fett', h1: 'Überschrift 1', h2: 'Überschrift 2', ul: 'Aufzählung', ol: 'Nummerierte Liste' },
     });
     const toolbar = buttons(root);
-    expect(toolbar.map((b) => computedName(root, b))).toEqual(['Fett', 'Überschrift 1, H1', 'Überschrift 2, H2', 'Aufzählung', 'Nummerierte Liste, 1.']);
+    expect(toolbar.map((b) => computedName(root, b))).toEqual(['Fett', 'Überschrift 1', 'Überschrift 2', 'Aufzählung', 'Nummerierte Liste']);
     const results = await audit(root);
     expect(violations(results)).toEqual([]);
-    expect(outcomeFor(results, RULE, toolbar[1] as Element)).toBe('pass');
-    expect(outcomeFor(results, RULE, toolbar[4] as Element)).toBe('pass');
+    expect(outcomeFor(results, RULE, toolbar[1] as Element)).not.toBe('violation');
+    expect(outcomeFor(results, RULE, toolbar[4] as Element)).not.toBe('violation');
   });
 
   it('keeps a title that already contains the label', async () => {
@@ -90,6 +91,10 @@ describe('RichTextEditorComponent — axe-core 4.14 (AS-33)', () => {
     const root = await render({ toolbar: { actions: ['h1', 'ol'] } });
     const [h1, ol] = buttons(root);
     if (!h1 || !ol) throw new Error('no toolbar buttons');
+    // 4.0: a glyph has no visible text, so a name that differs from it is no mismatch;
+    // a visible text that the name lacks still is one.
+    h1.textContent = 'H1';
+    ol.textContent = '1.';
     h1.setAttribute('aria-label', 'Heading 1');
     ol.setAttribute('aria-label', 'Ordered List');
     const results = await audit(root);
