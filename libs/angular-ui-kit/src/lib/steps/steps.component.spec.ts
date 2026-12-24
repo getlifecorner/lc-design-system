@@ -134,17 +134,19 @@ describe('StepsComponent (3.55, G-OP8)', () => {
       expect(rule('.lc-steps__text')).toContain('flex: 1 1 min(100%, var(--_lc-steps-h));');
     });
 
-    it('48 px circles with a 2 px border and dashed 2 px connectors in theme tokens', () => {
+    it('32 px soft circles from the shared marker, a thin solid connector in theme tokens', () => {
       const node = rule('.lc-steps__node');
-      expect(node).toContain('inline-size: 3rem; block-size: 3rem;');
-      expect(node).toContain('border: 2px solid var(--lc-mark);');
-      expect(node).toContain('background: var(--lc-selected); color: var(--lc-on-selected);');
+      expect(node).toContain('inline-size: 2rem;');
+      expect(node).toContain('block-size: 2rem;');
+      expect(node).toContain('background-color: var(--lc-selected);');
+      expect(node).toContain('color: var(--lc-mark);');
       expect(rule('.lc-steps__step:not(:last-child)::before')).toContain(
-        'border-inline-start: max(0px, 2px - var(--_lc-steps-h)) dashed var(--lc-field-line);',
+        'border-inline-start: max(0px, 2px - var(--_lc-steps-h)) solid var(--lc-field-line);',
       );
       expect(rule('.lc-steps__step:not(:last-child)::after')).toContain(
-        'border-block-start: min(2px, var(--_lc-steps-h)) dashed var(--lc-field-line);',
+        'border-block-start: min(2px, var(--_lc-steps-h)) solid var(--lc-field-line);',
       );
+      expect(css).not.toMatch(/dashed/);
     });
 
     it('uses no raw colour and moves nothing', () => {

@@ -25,13 +25,13 @@ const meta: Meta<StepsComponent> = {
 A static numbered list of steps (since 3.55): "how it works" or the start steps of a page.
 
 **Key Features:**
-- A semantic \`ol role="list"\` with one \`li\` per step: a 48 px numbered circle, the label and an optional sentence; dashed connectors between the circles
+- A semantic \`ol role="list"\` with one \`li\` per step: a 32 px soft circle with the number, the label and an optional sentence; a thin solid connector between the circles
 - The number is text, read once with its step ("1, Join early, …"); no list marker
 - No state, no buttons, nothing focusable, not in the Tab order. For navigation use \`lc-stepper\`, for statuses \`lc-pipeline\`
 - \`orientation="auto"\`: vertical while the component is narrower than \`--lc-steps-breakpoint\` (48rem), horizontal from it. Pure CSS (the host is an inline-size container), so prerendered HTML is laid out before JavaScript runs. The component takes its container's width (in a flex row give it \`flex: 1\`)
 - \`headingLevel\` renders the labels as \`h2\`–\`h6\` with the same look; without it the component adds no headings
 - CSS hook: \`--lc-steps-breakpoint\` (48rem) on the host or an ancestor, also inside your own media query; \`0\` = always horizontal
-- Contrast (computed): number on its circle 5.41:1 light / 5.57:1 dark, circle border 5.95:1 / 8.74:1 on the page, label 16.53:1 / 12.83:1, sentence 7.28:1 / 8.76:1. Forced colours draw circles and connectors in CanvasText
+- Forced colours draw the circles and connectors in CanvasText
         `,
       },
     },
