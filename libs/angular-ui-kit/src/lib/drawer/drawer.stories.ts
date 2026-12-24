@@ -311,7 +311,7 @@ export const ToolDrawerWithChat: Story = {
     template: `
       <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel" bodyPadding="none" style="--lc-drawer-header-padding-inline: 16px;">
         <span drawer-header-end style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
-        <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
+        <lc-chat [messages]="messages" [showHeader]="false" placeholder="Frage eingeben …" inputLabel="Frage"
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
           style="display: block; height: 100%; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 12px 16px;"></lc-chat>
       </lc-drawer>`,

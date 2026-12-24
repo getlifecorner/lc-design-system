@@ -105,6 +105,11 @@ English stories need no labels.
     },
   },
   argTypes: {
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     maxLength: {
       control: 'number',
       description:
@@ -326,7 +331,7 @@ export const BottomAnchored: Story = {
 };
 
 /**
- * `bordered=false` drops the card border + rounded corners so the chat fills its
+ * `[framed]="false"` drops the card border + rounded corners so the chat fills its
  * container flush — e.g. as the full-height body of an `<lc-page-layout>` sitting
  * directly under a page header. See **Layout/PageLayout → Chat (full height)**.
  */
@@ -335,7 +340,7 @@ export const Borderless: Story = {
   render: () => ({
     template: `
       <div style="height: 500px; border: 1px dashed var(--lc-hairline); border-radius: 8px; overflow: hidden;">
-        <lc-chat [showHeader]="false" [bordered]="false" [messages]="messages"></lc-chat>
+        <lc-chat [showHeader]="false" [framed]="false" [messages]="messages"></lc-chat>
       </div>
     `,
     props: { messages: conversationMessages.slice(1) },
@@ -774,7 +779,7 @@ export const SendDisabledDe: Story = {
       <lc-modal lang="de" [open]="open()" (openChange)="open.set($event)" size="lg" ariaLabelledBy="support-title" closeAriaLabel="Schließen" [returnFocusTo]="trigger()">
         <div slot="header"><h2 id="support-title">Support</h2></div>
         <div slot="body" style="height: 360px;">
-          <lc-chat ${chatDe} [showHeader]="false" [bordered]="false" [messages]="messages"></lc-chat>
+          <lc-chat ${chatDe} [showHeader]="false" [messages]="messages"></lc-chat>
         </div>
       </lc-modal>
     </div>

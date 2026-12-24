@@ -1,11 +1,12 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 // A diff on a card: one head line with the counts, the rows in soft tones with a
 // sign column, hunk rows on the sunken ground. Side by side from 1024 px, one column
 // below it.
 .lc-diff {
   border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
+  border-radius: var(--lc-radius-card);
   overflow: hidden;
   background: var(--lc-surface);
   font-family: var(--lc-font-mono);
@@ -18,9 +19,15 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem var(--_lc-part-in, 0.75rem);
   border-bottom: 1px solid var(--lc-hairline);
   font-family: var(--lc-font-sans);
+}
+
+.lc-diff__counts {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline-start: auto;
 }
 
 .lc-diff__stat {
@@ -33,9 +40,15 @@
   &--del { color: var(--lc-tone-danger); }
 }
 
+.lc-diff__headers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
 .lc-diff__headers,
 .lc-diff__pane-header {
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem var(--_lc-part-in, 0.75rem);
   background: var(--lc-surface);
   font-family: var(--lc-font-sans);
   font-size: var(--lc-text-sm);
@@ -56,8 +69,8 @@
 // The ring's bottom corners follow the root's (8 px, 7 inside its 1 px
 // border); without this the root's `overflow: hidden` cuts them.
 .lc-diff__body:focus-visible {
-  border-end-start-radius: calc(var(--lc-radius-control) - 1px);
-  border-end-end-radius: calc(var(--lc-radius-control) - 1px);
+  border-end-start-radius: calc(var(--lc-radius-card) - 1px);
+  border-end-end-radius: calc(var(--lc-radius-card) - 1px);
 }
 
 .lc-diff__side-by-side {
@@ -92,11 +105,11 @@
 
 // Logical, so RTL's flipped columns keep the outer corner.
 .lc-diff__pane--left:focus-visible {
-  border-end-start-radius: calc(var(--lc-radius-control) - 1px);
+  border-end-start-radius: calc(var(--lc-radius-card) - 1px);
 }
 
 .lc-diff__pane--right:focus-visible {
-  border-end-end-radius: calc(var(--lc-radius-control) - 1px);
+  border-end-end-radius: calc(var(--lc-radius-card) - 1px);
 }
 
 // Forced colours: the rings are Highlight (request 042).
@@ -112,13 +125,13 @@
   min-height: 1.6em;
   padding: 0 0.5rem 0 0;
 
-  // Soft tones, so the text keeps 4.5:1; the sign column says the same.
+  // Quiet grounds, so the text keeps 4.5:1; the sign column says the same.
   &--added {
-    background: var(--lc-tone-success-soft);
+    background: var(--lc-code-added);
   }
 
   &--removed {
-    background: var(--lc-tone-danger-soft);
+    background: var(--lc-code-removed);
   }
 
   // A side-by-side gap: the sunken ground, no text.
@@ -146,6 +159,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--lc-ink-3);
   user-select: none;
+
+  // The quietest ink reaches only 4.2:1 on the tints of the dark theme.
+  :is(.lc-diff__line--added, .lc-diff__line--removed) > & {
+    color: var(--lc-ink-2);
+  }
 }
 
 // The sign column: a fixed 1.25rem, the sign in ink-2, in the tone on a changed line.
@@ -178,4 +196,17 @@
   font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
   background: var(--lc-sunken);
+}
+
+:host {
+  display: block;
+}
+
+// ── No card in a card ────────────────────────────────────────────────────
+:host(.lc-frameless) > .lc-diff {
+  @include parts.frameless;
+}
+
+@include parts.on-surface {
+  --_lc-part-in: var(--_lc-surface-in, var(--lc-card-padding));
 }

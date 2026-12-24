@@ -366,7 +366,7 @@ export const SheetWithChatDe: Story = {
         [bodyPadding]="bodyPadding" ariaLabelledBy="chat-sheet-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="chat-sheet-title">Fragen</h2></div>
         <div slot="body" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto;">
-          <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" placeholder="Frage eingeben …" inputLabel="Frage"
+          <lc-chat [messages]="messages" [showHeader]="false" placeholder="Frage eingeben …" inputLabel="Frage"
             sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
             style="display: block; height: 50dvh; --lc-chat-messages-pad-inline: var(--lc-card-padding); --lc-chat-input-area-pad: 12px var(--lc-card-padding);"></lc-chat>
         </div>

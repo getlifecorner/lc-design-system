@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FooterComponent, type FooterSection } from '@lifecorner/angular-ui-kit/footer';
 import { LangService } from '../i18n/lang.service';
 
-/** The footer of the website, with the demo notice. Links are plain hrefs below the base `/demo/`. */
+/** The footer of the start page, with the demo notice. Links are plain hrefs below the base `/demo/`. */
 @Component({
   selector: 'demo-footer',
   imports: [FooterComponent],

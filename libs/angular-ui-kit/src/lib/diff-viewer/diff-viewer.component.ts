@@ -4,6 +4,8 @@ import {
   input,
   computed,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type DiffViewMode = 'side-by-side' | 'inline';
 
@@ -119,11 +121,23 @@ function splitAt(a: readonly string[], b: readonly string[], x: number, y: numbe
 @Component({
   selector: 'lc-diff-viewer',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './diff-viewer.component.html',
   styleUrls: ['./diff-viewer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 export class DiffViewerComponent {
+  /**
+   * The diff as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /**
    * The text before the change (required).
    */

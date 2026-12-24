@@ -1,4 +1,4 @@
-import { InjectionToken, inject, type ValueProvider } from '@angular/core';
+import { InjectionToken, computed, inject, type Signal, type ValueProvider } from '@angular/core';
 
 /**
  * A part with a ground and an edge of its own (since 4.0): `lc-card`,
@@ -22,4 +22,19 @@ export function provideSurface(): ValueProvider {
  */
 export function onSurface(): boolean {
   return inject(SURFACE, { optional: true }) ?? false;
+}
+
+/** The two states of a part that is a card by itself, for the classes of its host. */
+export interface PartFrame {
+  /** It draws its frame: always on the page unless `framed` is off, on a card only with `framed`. */
+  readonly on: Signal<boolean>;
+  /** It stands on a card without a frame: `lc-on-card`, see `parts.on-surface`. */
+  readonly onCard: Signal<boolean>;
+}
+
+/** The frame of a part by its `framed` input. Call it in an injection context. */
+export function injectFrame(framed: Signal<boolean | undefined>): PartFrame {
+  const inSurface = onSurface();
+  const on = computed(() => framed() ?? !inSurface);
+  return { on, onCard: computed(() => inSurface && !on()) };
 }

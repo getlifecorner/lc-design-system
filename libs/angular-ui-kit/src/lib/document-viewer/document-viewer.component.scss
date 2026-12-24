@@ -1,10 +1,11 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 .doc-viewer {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
+  border-radius: var(--lc-radius-card);
   overflow: hidden;
   background: var(--lc-surface);
   font-family: var(--lc-font-sans);
@@ -22,7 +23,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem var(--_lc-part-in, 0.75rem);
     border-bottom: 1px solid var(--lc-hairline);
     background: var(--lc-surface);
     flex-shrink: 0;
@@ -135,15 +136,15 @@
     @include mix.focus-ring($offset: -2px);
 
     &:focus-visible {
-      border-end-start-radius: calc(var(--lc-radius-control) - 1px);
-      border-end-end-radius: calc(var(--lc-radius-control) - 1px);
+      border-end-start-radius: calc(var(--lc-radius-card) - 1px);
+      border-end-end-radius: calc(var(--lc-radius-card) - 1px);
     }
   }
 
   // Without the toolbar the content has the upper corners too.
   &__content:first-child:focus-visible,
   &__content:first-child &__image-container:focus-visible {
-    border-radius: calc(var(--lc-radius-control) - 1px);
+    border-radius: calc(var(--lc-radius-card) - 1px);
   }
 
   &__loading {
@@ -340,4 +341,14 @@
   .doc-viewer__zoom-value {
     min-width: 2.5rem;
   }
+}
+
+// ── No card in a card ────────────────────────────────────────────────────
+lc-document-viewer.lc-frameless {
+  border: 0;
+  border-radius: 0;
+}
+
+@include parts.on-surface($element: 'lc-document-viewer') {
+  --_lc-part-in: var(--_lc-surface-in, var(--lc-card-padding));
 }

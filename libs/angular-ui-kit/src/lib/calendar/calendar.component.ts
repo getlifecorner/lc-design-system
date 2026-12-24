@@ -13,6 +13,7 @@ import {
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type CalendarView = 'day' | 'week' | 'month';
 
@@ -144,6 +145,7 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 /**
  * Calendar component for date-based event display and navigation.
@@ -176,6 +178,16 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
  * ```
  */
 export class CalendarComponent {
+  /**
+   * The calendar as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /** Current view mode. Two-way bindable; the view toggle writes it and emits `viewChange`. */
   view = model<CalendarView>('month');
 

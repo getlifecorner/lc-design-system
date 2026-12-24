@@ -27,6 +27,14 @@ and search. Supports a "log" variant (on the surface of a card) and a
     },
   },
   argTypes: {
+    errorLabel: { control: 'text', description: 'Unit after a count of one error (since 4.0)', table: { defaultValue: { summary: 'error' } } },
+    warningLabel: { control: 'text', description: 'Unit after a count of one warning (since 4.0)', table: { defaultValue: { summary: 'warning' } } },
+    lineLabel: { control: 'text', description: 'Unit after a count of one line (since 4.0)', table: { defaultValue: { summary: 'line' } } },
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     liveLabel: { description: 'Status word while the stream runs', table: { defaultValue: { summary: 'Live' } } },
     pausedLabel: { description: 'Status word while the stream is paused', table: { defaultValue: { summary: 'Paused' } } },
     variant: {

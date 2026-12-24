@@ -11,6 +11,11 @@ const meta: Meta<TreeViewComponent> = {
   title: 'Components/Tree View',
   component: TreeViewComponent,
   argTypes: {
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     nodes: { description: 'Root-level nodes of the tree (recursive file/folder structure)' },
     selectedId: { description: 'Id (or path) of the selected node — supports two-way binding' },
     showGuides: { control: 'boolean', description: 'Show indentation guide lines' },

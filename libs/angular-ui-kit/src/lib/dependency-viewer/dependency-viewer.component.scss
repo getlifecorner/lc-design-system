@@ -12,7 +12,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-control);
+  border-radius: var(--lc-radius-card);
   background: var(--lc-surface);
 }
 
@@ -372,3 +372,11 @@
     }
   }
 }
+
+// ── No card in a card ────────────────────────────────────────────────────
+:host(.lc-frameless) {
+  border: 0;
+  border-radius: 0;
+}
+
+@include parts.on-surface;

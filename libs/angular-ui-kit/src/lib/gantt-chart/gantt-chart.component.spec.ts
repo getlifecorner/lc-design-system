@@ -117,4 +117,31 @@ describe('GanttChartComponent', () => {
     expect(enter.defaultPrevented).toBe(true);
     expect(clicks).toEqual(['1', '1', '1']);
   });
+
+  it('shares spare room among the days, with `dayWidth` as the least width (4.0)', () => {
+    const width = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(0);
+    const day = () => parseFloat((fixture.nativeElement.querySelector('.lc-gantt__day-cell') as HTMLElement).style.width);
+    fixture.componentRef.setInput('tasks', tasks);
+    fixture.detectChanges();
+    expect(day()).toBe(36);
+    const days = fixture.nativeElement.querySelectorAll('.lc-gantt__day-cell').length;
+    width.mockReturnValue(days * 50);
+    const wide = TestBed.createComponent(GanttChartComponent);
+    wide.componentRef.setInput('tasks', tasks);
+    wide.detectChanges();
+    wide.detectChanges();
+    expect(parseFloat((wide.nativeElement.querySelector('.lc-gantt__day-cell') as HTMLElement).style.width)).toBe(50);
+    expect((wide.nativeElement.querySelector('.lc-gantt__grid') as HTMLElement).style.width).toBe(`${days * 50}px`);
+    width.mockRestore();
+  });
+
+  it('marks the day of `today` (4.0)', () => {
+    fixture.componentRef.setInput('tasks', [{ id: '1', title: 'Design', start: new Date(2026, 10, 10), end: new Date(2026, 10, 20) }]);
+    fixture.componentRef.setInput('today', new Date(2026, 10, 17));
+    fixture.detectChanges();
+    const marked = [...fixture.nativeElement.querySelectorAll('.lc-gantt__day-cell--today')] as HTMLElement[];
+    expect(marked.map((cell) => cell.textContent?.trim())).toEqual(['Today']);
+    // The chart starts two days before its first task: 9 days to the 17th.
+    expect(marked[0].style.left).toBe(`${9 * 36}px`);
+  });
 });

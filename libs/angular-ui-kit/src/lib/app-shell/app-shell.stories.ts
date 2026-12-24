@@ -1215,7 +1215,7 @@ const asidePaddingBlockArgType = {
 } as const;
 
 const DOCKED_DOCS =
-  'The recipe for a tool window docked in the right column (since 3.62; without block padding since 3.63). `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px` and `--lc-app-page-aside-padding-block: 0px`: the window stands on the column\'s edges and reaches the viewport\'s bottom edge. The head pads itself 16 px (h2 „Support“ and a ghost `sm` button „Neue Unterhaltung“) on the column\'s tint (`background: var(--lc-sunken)`), so it meets the header\'s tinted column part in one colour; `lc-chat [bordered]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` stands on `--lc-surface`. From 1024 px the shell keeps its header at the top (since 4.0), so the column stands directly below it at every scroll position, with no empty band above the window. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge; the keyboard order is unchanged.';
+  'The recipe for a tool window docked in the right column (since 3.62; without block padding since 3.63). `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px` and `--lc-app-page-aside-padding-block: 0px`: the window stands on the column\'s edges and reaches the viewport\'s bottom edge. The head pads itself 16 px (h2 „Support“ and a ghost `sm` button „Neue Unterhaltung“) on the column\'s tint (`background: var(--lc-sunken)`), so it meets the header\'s tinted column part in one colour; `lc-chat [framed]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` stands on `--lc-surface`. From 1024 px the shell keeps its header at the top (since 4.0), so the column stands directly below it at every scroll position, with no empty band above the window. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge; the keyboard order is unchanged.';
 
 /** Since 3.62: the docked agent window at scroll 0. */
 export const DockedAgentWindowDe: DockedWindowStory = {
@@ -1245,7 +1245,7 @@ export const DockedAgentWindowDe: DockedWindowStory = {
               <h2 id="story-agent-window" style="margin: 0; min-width: 0; font-size: 22px; color: var(--lc-ink);">Support</h2>
               <lc-button variant="ghost" size="sm">Neue Unterhaltung</lc-button>
             </div>
-            <lc-chat page-aside title="Support" [showHeader]="false" [bordered]="false" [messages]="messages" placeholder="Frage eingeben …"
+            <lc-chat page-aside title="Support" [showHeader]="false" [framed]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
                      attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich"
                      style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;" />

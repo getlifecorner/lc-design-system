@@ -563,8 +563,8 @@ describe('DocumentViewerComponent', () => {
         expect(css).toMatch(
           /\.doc-viewer__content:focus-visible, \.doc-viewer__image-container:focus-visible \{\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;/,
         );
-        expect(css).toMatch(/border-end-start-radius: calc\(var\(--lc-radius-control\) - 1px\);\s*border-end-end-radius: calc\(var\(--lc-radius-control\) - 1px\);/);
-        expect(css).toMatch(/\.doc-viewer__content:first-child:focus-visible,[^{]*\{\s*border-radius: calc\(var\(--lc-radius-control\) - 1px\);/);
+        expect(css).toMatch(/border-end-start-radius: calc\(var\(--lc-radius-card\) - 1px\);\s*border-end-end-radius: calc\(var\(--lc-radius-card\) - 1px\);/);
+        expect(css).toMatch(/\.doc-viewer__content:first-child:focus-visible,[^{]*\{\s*border-radius: calc\(var\(--lc-radius-card\) - 1px\);/);
         for (const part of ['markdown', 'text']) expect(css).toMatch(new RegExp(`\\.doc-viewer__${part} \\{\\s*position: relative;\\s*z-index: -1;`));
         const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
         expect(forced).toMatch(/\.doc-viewer__content:focus-visible,\s*\.doc-viewer__image-container:focus-visible \{\s*outline-color: Highlight;/);

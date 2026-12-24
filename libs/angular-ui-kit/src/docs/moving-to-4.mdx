@@ -134,6 +134,7 @@ A message that leaves by itself is a toast (`ToastService`).
 | `<lc-section background="gray">`, `"secondary"` | `<lc-section background="sunken">` |
 | `<lc-section background="primary">` | `<lc-section background="selected">` |
 | `<lc-list actionVariant="danger">` | `<lc-list actionVariant="primary" actionTone="danger">` |
+| `<lc-chat [bordered]="false">` | `<lc-chat [framed]="false">`; in a card or a drawer nothing at all |
 
 ### Forms
 
@@ -225,7 +226,8 @@ These differences are meant, so expect them in a visual comparison:
   density 30 px). In 3.x it had none. Where a page adds its own space, set `spacing="none"`.
 - An `lc-table` on the page is a card of its own; `[framed]="false"` leaves only the rows. In a card, a drawer, a
   dialog or a popover it has no frame, and directly in the body it uses the whole width. A card around a single table
-  can stay or go, both look the same. Remove negative margins that took the table to the edge.
+  can stay or go, both look the same. Remove negative margins that took the table to the edge. The gantt chart, the
+  calendar, the viewers, the tree and the chat do the same.
 - `lc-datepicker` shows a date in the way of the page's language instead of `2026-11-17`. Where the old form is needed,
   set `format="YYYY-MM-DD"`. Typed ISO text works in every format.
 - An `lc-list` in a card, a drawer, a dialog or a popover lines up with the heading. Remove negative margins and a

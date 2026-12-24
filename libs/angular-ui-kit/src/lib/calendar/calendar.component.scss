@@ -825,3 +825,10 @@ button.lc-calendar__agenda-date {
     background-color: Highlight;
   }
 }
+
+// ── No card in a card ────────────────────────────────────────────────────
+:host(.lc-frameless) > .lc-calendar {
+  @include parts.frameless;
+}
+
+@include parts.on-surface;

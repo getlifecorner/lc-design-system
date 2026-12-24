@@ -3,6 +3,7 @@
 
 :host {
   display: block;
+  container: lc-gantt-chart / inline-size;
 }
 
 .lc-gantt {
@@ -20,10 +21,12 @@
 
 // ── Labels ──────────────────────────────────────────────────
 // The name column stays in view while the timeline scrolls; a hairline divides it.
+// In a narrow chart it leaves the timeline more than half of the width.
 .lc-gantt__labels {
   flex-shrink: 0;
+  max-inline-size: 45cqi;
   border-right: 1px solid var(--lc-hairline);
-  background: var(--lc-field);
+  background: var(--lc-surface);
   position: sticky;
   left: 0;
   z-index: 3;
@@ -33,7 +36,7 @@
   height: 3.5rem;
   display: flex;
   align-items: center;
-  padding: 0 0.75rem;
+  padding: 0 0.75rem 0 var(--_lc-part-in, 0.75rem);
   @include parts.group-label;
   border-bottom: 1px solid var(--lc-hairline);
 }
@@ -41,24 +44,29 @@
 .lc-gantt__label-row {
   display: flex;
   align-items: center;
-  padding: 0 0.75rem;
+  padding: 0 0.75rem 0 var(--_lc-part-in, 0.75rem);
   border-bottom: 1px solid var(--lc-divider);
 }
 
+// A long name takes a second line before it is cut.
 .lc-gantt__label-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-medium);
+  line-height: var(--lc-line-height-tight);
   color: var(--lc-ink);
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 // A group's name, as a band with the group's rows below it.
 .lc-gantt__group-row {
   display: flex;
   align-items: center;
-  padding: 0 0.75rem;
+  padding: 0 0.75rem 0 var(--_lc-part-in, 0.75rem);
   background: var(--lc-sunken);
   border-bottom: 1px solid var(--lc-divider);
   @include parts.group-label;
@@ -78,7 +86,6 @@
   position: relative;
   height: 1.5rem;
   border-bottom: 1px solid var(--lc-hairline);
-  background: var(--lc-field);
 }
 
 // Months are written as the page writes them: short name and year, no capitals.
@@ -100,7 +107,6 @@
   position: relative;
   height: 2rem;
   border-bottom: 1px solid var(--lc-hairline);
-  background: var(--lc-field);
 }
 
 .lc-gantt__day-cell {
@@ -255,4 +261,13 @@
   .lc-gantt__timeline-wrapper {
     overflow-y: hidden;
   }
+}
+
+// ── No card in a card ────────────────────────────────────────────────────
+:host(.lc-frameless) > .lc-gantt {
+  @include parts.frameless;
+}
+
+@include parts.on-surface {
+  --_lc-part-in: var(--_lc-surface-in, var(--lc-card-padding));
 }

@@ -107,7 +107,7 @@ export const ChatFullHeight: Story = {
     template: `
       <lc-page-layout [fill]="fill" [scrollBody]="scrollBody" [padded]="padded">
         <lc-page-header layout-header title="Assistant" subtitle="Pinned page header" [showDivider]="true" />
-        <lc-chat [messages]="messages" [showHeader]="false" [bordered]="false" messageAnchor="bottom" />
+        <lc-chat [messages]="messages" [showHeader]="false" [framed]="false" messageAnchor="bottom" />
       </lc-page-layout>`,
   }),
 };

@@ -132,7 +132,7 @@ const COMPONENTS = {
   'lc-character': { gone: 'the character left the kit; take the component and its pictures over from 3.65' },
   'lc-character-svg': { gone: 'the character left the kit; take the component and its pictures over from 3.65' },
   'lc-chat': {
-    inputs: { messages: { objects: 'ChatMessage' } },
+    inputs: { bordered: { to: 'framed' }, messages: { objects: 'ChatMessage' } },
     language: {
       labels: {
         placeholder: 'Nachricht eingeben…',

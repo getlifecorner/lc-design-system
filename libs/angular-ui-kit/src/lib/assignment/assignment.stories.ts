@@ -133,6 +133,11 @@ Assigns the items of a pool to slots: the columns of an imported table to the fi
     },
   },
   argTypes: {
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     slots: { control: 'object', description: 'The slots to fill, in order: `key`, `label`, `required`, `description`, `disabled`, `group`', table: { defaultValue: { summary: '[]' } } },
     items: { control: 'object', description: 'The pool: `key`, `label`, `sample`. An item can fill several slots', table: { defaultValue: { summary: '[]' } } },
     value: { control: 'object', description: 'Slot key → item key or `null` (two-way). Every change emits a new object', table: { defaultValue: { summary: '{}' } } },

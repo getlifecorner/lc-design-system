@@ -29,6 +29,7 @@ import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { CodeBlockComponent, CodeBlockLanguage } from '@lifecorner/angular-ui-kit/code-block';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { isSafeResourceUrl } from '@lifecorner/angular-ui-kit/internal/url';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type DocumentType = 'pdf' | 'markdown' | 'image' | 'text' | 'code' | 'auto';
 
@@ -138,9 +139,21 @@ const TYPE_ICONS: Record<string, string> = {
   host: {
     '[class]': '"doc-viewer"',
     '[style.height]': 'height()',
+    '[class.lc-frameless]': '!frame.on()',
+    '[class.lc-on-card]': 'frame.onCard()',
   },
 })
 export class DocumentViewerComponent implements OnDestroy {
+  /**
+   * The viewer as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /**
    * URL of the document to display (for PDF, images, or remote files)
    * @default ''

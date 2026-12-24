@@ -1,14 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   inject,
   input,
   output,
   computed,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { localeFor } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export interface GanttDependency {
   from: string;
@@ -64,6 +69,7 @@ interface DepLine {
   templateUrl: './gantt-chart.component.html',
   styleUrls: ['./gantt-chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 /**
  * Gantt chart component for project timeline visualization.
@@ -91,6 +97,16 @@ export class GanttChartComponent {
    */
   protected readonly markerId = `lc-gantt-arrowhead-${++GanttChartComponent.nextId}`;
 
+  /**
+   * The chart as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /** Tasks to display. */
   tasks = input.required<GanttTask[]>();
 
@@ -113,7 +129,8 @@ export class GanttChartComponent {
   labelWidth = input<number>(200);
 
   /**
-   * Column width per day in px.
+   * Column width per day in px. Since 4.0 the least width: a chart with room to
+   * spare shares it among its days.
    * @default 36
    */
   dayWidth = input<number>(36);
@@ -142,6 +159,13 @@ export class GanttChartComponent {
    * @default 'Today'
    */
   todayLabel = input<string>('Today');
+
+  /**
+   * The day of the today marker (since 4.0, like `today` of `lc-calendar`). Unset is
+   * the day of the clock.
+   * @default undefined
+   */
+  readonly today = input<Date | undefined>(undefined);
 
   /** Emits when a task bar is clicked / activated via keyboard. */
   taskClick = output<GanttTask>();
@@ -185,12 +209,31 @@ export class GanttChartComponent {
     return Math.ceil((end.getTime() - start.getTime()) / 86400000) + 1;
   });
 
-  protected readonly timelineWidth = computed(() => this.totalDays() * this.dayWidth());
+  private readonly timeline = viewChild.required<ElementRef<HTMLElement>>('timeline');
+  /** The width of the timeline's box in px; 0 until it is measured, and on the server. */
+  private readonly room = signal(0);
+  protected readonly columnWidth = computed(() => Math.max(this.dayWidth(), this.room() / this.totalDays()));
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const box = this.timeline().nativeElement;
+      this.room.set(box.clientWidth);
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.room.set(box.clientWidth));
+      observer.observe(box);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  private readonly now = computed(() => this.startOfDay(this.today() ?? new Date()).getTime());
+
+  protected readonly timelineWidth = computed(() => this.totalDays() * this.columnWidth());
 
   protected readonly dayColumns = computed(() => {
     const start = this.timelineStart();
     const days = this.totalDays();
-    const dw = this.dayWidth();
+    const dw = this.columnWidth();
     return Array.from({ length: days }, (_, i) => {
       const d = new Date(start);
       d.setDate(d.getDate() + i);
@@ -199,7 +242,7 @@ export class GanttChartComponent {
         left: i * dw,
         label: d.getDate(),
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        isToday: d.getTime() === this.startOfDay(new Date()).getTime(),
+        isToday: d.getTime() === this.now(),
         monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.lang(), { month: 'short' }) : null,
       };
     });
@@ -207,7 +250,7 @@ export class GanttChartComponent {
 
   protected readonly monthHeaders = computed(() => {
     const cols = this.dayColumns();
-    const dw = this.dayWidth();
+    const dw = this.columnWidth();
     const locale = this.lang();
     const months: { label: string; left: number; width: number }[] = [];
     let current: { label: string; left: number; count: number } | null = null;
@@ -251,7 +294,7 @@ export class GanttChartComponent {
 
   protected readonly bars = computed((): BarLayout[] => {
     const start = this.timelineStart().getTime();
-    const dw = this.dayWidth();
+    const dw = this.columnWidth();
     const out: BarLayout[] = [];
     for (const row of this.rows()) {
       if (row.kind !== 'task') continue;
@@ -292,10 +335,9 @@ export class GanttChartComponent {
   protected readonly todayLeft = computed(() => {
     if (!this.showToday()) return -1;
     const start = this.timelineStart().getTime();
-    const now = this.startOfDay(new Date()).getTime();
-    const dayOffset = (now - start) / 86400000;
+    const dayOffset = (this.now() - start) / 86400000;
     if (dayOffset < 0 || dayOffset > this.totalDays()) return -1;
-    return dayOffset * this.dayWidth();
+    return dayOffset * this.columnWidth();
   });
 
   protected readonly gridHeight = computed(() => this.rows().reduce((sum, row) => sum + row.height, 0));

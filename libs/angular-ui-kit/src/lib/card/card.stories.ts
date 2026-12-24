@@ -14,6 +14,11 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
 import { TypographyComponent } from '../typography/typography.component';
 import { SelectComponent } from '../select/select.component';
 import { ProgressRingComponent } from '../progress-ring/progress-ring.component';
+import { ChatComponent, type ChatMessage } from '../chat/chat.component';
+import { DiffViewerComponent } from '../diff-viewer/diff-viewer.component';
+import { GanttChartComponent, type GanttTask } from '../gantt-chart/gantt-chart.component';
+import { LogViewerComponent, type LogLine } from '../log-viewer/log-viewer.component';
+import { TreeViewComponent, type TreeNode } from '../tree-view/tree-view.component';
 
 /** Since 3.60: sample quotas. */
 const QUOTAS = [
@@ -1584,5 +1589,55 @@ export const HeadsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize 
         )}
       </div>
       ${LARGE_TEXT_STYLE}`,
+  }),
+};
+
+const day = (date: number) => new Date(2026, 10, date);
+
+/** Since 4.0: a part that is a card by itself leaves out its frame in a card and uses the whole width. */
+export const PartsInACard: Story = {
+  name: 'Parts in a card',
+  decorators: [moduleMetadata({ imports: [ChatComponent, DiffViewerComponent, GanttChartComponent, LogViewerComponent, TreeViewComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: no card in a card. `lc-table`, `lc-gantt-chart`, `lc-calendar`, `lc-assignment`, `lc-diff-viewer`, `lc-log-viewer`, `lc-document-viewer`, `lc-dependency-viewer`, `lc-chat` and `lc-notification-center` have a frame of their own on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover`. Directly in the body they run from edge to edge and end in the corners of the card. The rows of `lc-list` and `lc-tree-view` line up with the text there. `framed` sets the frame by hand.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      today: day(17),
+      tasks: [
+        { id: 't9', title: 'Have the substrate delivered', start: day(9), end: day(18), progress: 50 },
+        { id: 't10', title: 'Book the crane for Monday', start: day(16), end: day(20), progress: 0 },
+        { id: 't11', title: 'Sign off the waterproofing', start: day(18), end: day(24), progress: 20 },
+      ] satisfies GanttTask[],
+      lines: [
+        { text: 'Zone 1 watered for 12 min', level: 'info', timestamp: new Date(2026, 10, 17, 4, 0), source: 'zone-1' },
+        { text: 'Zone 3 left out: rain', level: 'warn', timestamp: new Date(2026, 10, 17, 4, 22), source: 'zone-3' },
+        { text: 'The flow sensor does not answer', level: 'error', timestamp: new Date(2026, 10, 17, 4, 30), source: 'flow' },
+      ] satisfies LogLine[],
+      before: 'Herb beds: 12 m²\nLawn: 40 m²\nTerrace: 18 m²',
+      after: 'Herb beds: 16 m²\nLawn: 36 m²\nTerrace: 18 m²',
+      nodes: [
+        { name: 'Plans', type: 'folder', expanded: true, children: [{ name: 'planting-plan-v3.pdf', type: 'file' }, { name: 'planting-plan-v2.pdf', type: 'file' }] },
+        { name: 'Delivery notes', type: 'folder', children: [] },
+      ] satisfies TreeNode[],
+      messages: [
+        { id: 'q', role: 'user', content: 'Is the crane booked?', name: 'Marlene Lindqvist', timestamp: new Date(2026, 10, 17, 9, 15) },
+        { id: 'a', role: 'agent', content: 'Not yet. The task is open, Jonas Weber has it.', name: 'Assistant', timestamp: new Date(2026, 10, 17, 9, 15) },
+      ] satisfies ChatMessage[],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px;">
+        <lc-card style="grid-column: 1 / -1;" title="Schedule" variant="outlined"><lc-gantt-chart [tasks]="tasks" [today]="today" labelsHeader="Tasks" /></lc-card>
+        <lc-card title="Irrigation control" variant="outlined"><lc-log-viewer [lines]="lines" [showTimestamps]="true" height="200px" locale="en-GB" /></lc-card>
+        <lc-card title="Planting plan" subtitle="Version 2 to 3" variant="outlined"><lc-diff-viewer [oldText]="before" [newText]="after" mode="inline" /></lc-card>
+        <lc-card title="Files" variant="outlined"><lc-tree-view [nodes]="nodes" /></lc-card>
+        <lc-card title="Assistant" variant="outlined"><lc-chat style="height: 340px;" [messages]="messages" [showHeader]="false" /></lc-card>
+      </div>`,
   }),
 };

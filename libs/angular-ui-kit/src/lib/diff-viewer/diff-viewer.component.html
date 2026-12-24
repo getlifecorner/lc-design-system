@@ -1,9 +1,8 @@
 <div class="lc-diff">
-  <!-- Stats bar -->
-  <div class="lc-diff__stats">
-    <span class="lc-diff__stat lc-diff__stat--add">+{{ stats().additions }}</span>
-    <span class="lc-diff__stat lc-diff__stat--del">−{{ stats().deletions }}</span>
-  </div>
+  @if (mode() !== 'inline' || tooLarge()) {
+    <!-- Stats bar -->
+    <div class="lc-diff__stats"><ng-container [ngTemplateOutlet]="counts" /></div>
+  }
 
   @if (tooLarge()) {
     <!-- Size cap hit: no diff is computed -->
@@ -16,6 +15,8 @@
     <div class="lc-diff__inline">
       <div class="lc-diff__headers">
         <span class="lc-diff__file-label">{{ oldLabel() }} → {{ newLabel() }}</span>
+        <!-- Since 4.0 the counts end this line, they had one of their own. -->
+        <span class="lc-diff__counts"><ng-container [ngTemplateOutlet]="counts" /></span>
       </div>
       <!-- A named tab stop, so the keyboard can scroll long lines (since 3.53). -->
       <div class="lc-diff__body" tabindex="0" role="region" [attr.aria-label]="inlineRegionName()">
@@ -85,3 +86,8 @@
     </div>
   }
 </div>
+
+<ng-template #counts>
+  <span class="lc-diff__stat lc-diff__stat--add">+{{ stats().additions }}</span>
+  <span class="lc-diff__stat lc-diff__stat--del">−{{ stats().deletions }}</span>
+</ng-template>

@@ -30,6 +30,7 @@ import {
   ICON_INFORMATION_CIRCLE,
 } from '@lifecorner/angular-ui-kit/icons';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type ChatMessageRole = 'user' | 'agent' | 'system';
 
@@ -123,6 +124,8 @@ export interface ChatFileAttachEvent {
     '[attr.title]': 'null',
     // Since 3.64: a tap on the composer's frame focuses the message field.
     '(click)': 'onComposerClick($event)',
+    '[class.lc-frameless]': '!frame.on()',
+    '[class.lc-on-card]': 'frame.onCard()',
   },
 })
 /**
@@ -242,13 +245,15 @@ export class ChatComponent {
   showHeader = input<boolean>(true);
 
   /**
-   * Draw the chat's own border + rounded corners. Defaults to `true` (card
-   * style). Set `false` to render flush/edge-to-edge — e.g. when the chat is
-   * the full-height body of an `<lc-page-layout>` and should sit directly under
-   * a page header without a nested box.
-   * @default true
+   * The chat as a card: hairline and card corners (`bordered` in 3.x). Not set, it
+   * has the frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there. `false` for
+   * a chat that fills an `<lc-page-layout>` or a docked column.
+   * @default true on the page, false on a card
    */
-  bordered = input<boolean>(true);
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
 
   /**
    * Where messages stack when they don't fill the height.

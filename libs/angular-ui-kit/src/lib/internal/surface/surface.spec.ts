@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
+import { GanttChartComponent } from '@lifecorner/angular-ui-kit/gantt-chart';
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import { NotificationCenterComponent } from '@lifecorner/angular-ui-kit/notification-center';
 import { PopoverComponent } from '@lifecorner/angular-ui-kit/popover';
@@ -20,7 +22,7 @@ class PartComponent {}
 
 @Component({
   standalone: true,
-  imports: [CardComponent, DrawerComponent, ModalComponent, PopoverComponent, TableComponent, NotificationCenterComponent, PartComponent],
+  imports: [CardComponent, DrawerComponent, ModalComponent, PopoverComponent, TableComponent, NotificationCenterComponent, PartComponent, GanttChartComponent],
   template: `
     <lc-table class="page" [columns]="columns" [data]="[]" [framed]="framed()" />
     <lc-notification-center class="page-notes" [notifications]="[]" />
@@ -29,7 +31,9 @@ class PartComponent {}
       <lc-table class="explicit" [columns]="columns" [data]="[]" [framed]="framed()" />
       <lc-notification-center class="card-notes" [notifications]="[]" />
       <lc-test-part />
+      <lc-gantt-chart class="card-gantt" [tasks]="[]" />
     </lc-card>
+    <lc-gantt-chart class="page-gantt" [tasks]="[]" [framed]="framed()" />
     <lc-drawer [open]="true"><lc-table class="drawer" [columns]="columns" [data]="[]" /></lc-drawer>
     <lc-modal [open]="true"><div slot="body"><lc-table class="modal" [columns]="columns" [data]="[]" /></div></lc-modal>
     <lc-popover><button popover-trigger>Open</button><lc-table popover-content class="popover" [columns]="columns" [data]="[]" /></lc-popover>
@@ -78,6 +82,14 @@ describe('no card in a card (since 4.0)', () => {
     expect(state('page')).toEqual([]);
   });
 
+  it('so do the other parts with a frame, here a gantt chart', () => {
+    const classes = (name: string) => ['lc-frameless', 'lc-on-card'].filter((one) => document.querySelector(`lc-gantt-chart.${name}`)?.classList.contains(one));
+    expect([classes('page-gantt'), classes('card-gantt')]).toEqual([[], ['lc-frameless', 'lc-on-card']]);
+    fixture.componentInstance.framed.set(false);
+    fixture.detectChanges();
+    expect(classes('page-gantt')).toEqual(['lc-frameless']);
+  });
+
   it('the notification centre does the same', () => {
     const framed = (name: string) => !!document.querySelector(`lc-notification-center.${name} .lc-nc--framed`);
     expect(framed('page-notes')).toBe(true);
@@ -115,6 +127,28 @@ describe('the padding of a body and what takes it back', () => {
     expect(rule(css('modal'), '.lc-modal__body')).toContain('--_lc-surface-in: var(--lc-card-padding);');
     expect(rule(css('modal'), '.lc-modal--body-flush .lc-modal__body')).toContain('--_lc-surface-in: initial;');
     expect(rule(css('popover'), '.popover__panel')).toMatch(/padding: 0\.75rem;[^}]*--_lc-surface-in: 0\.75rem;/);
+  });
+
+  // Every other part with a frame of its own: one pair of classes on the host.
+  const PARTS = ['assignment', 'calendar', 'chat', 'dependency-viewer', 'diff-viewer', 'gantt-chart', 'log-viewer', 'document-viewer'];
+  it.each(PARTS)('%s: no frame on a card, the whole width of its body', (part) => {
+    const source = readFileSync(resolve(__dirname, `../../${part}/${part}.component.ts`), 'utf8');
+    expect(source).toContain('readonly framed = input<boolean | undefined>(undefined);');
+    expect(source).toContain('protected readonly frame = injectFrame(this.framed);');
+    expect(source).toContain("'[class.lc-frameless]': '!frame.on()'");
+    expect(source).toContain("'[class.lc-on-card]': 'frame.onCard()'");
+    const sheet = css(part);
+    // The two viewers without encapsulation have no `:host`.
+    const host = ['log-viewer', 'document-viewer'].includes(part) ? `lc-${part}.lc-on-card` : ':host(.lc-on-card)';
+    expect(sheet).toContain(`.card__body > ${host},`);
+    expect(sheet).toContain(`.lc-drawer__body > ${host},`);
+    if (part !== 'chat') expect(sheet).toMatch(/\.lc-frameless\)?[^{]*\{\s*border: 0;\s*border-radius: (0|inherit);/);
+  });
+
+  it('tree-view: its rows line up with the text of the card, like those of a list', () => {
+    const sheet = css('tree-view');
+    expect(rule(sheet, ':host(.lc-on-card)')).toContain('margin-inline: calc(-1 * var(--_lc-surface-rows, 0px));');
+    expect(rule(sheet, ':host(.lc-frameless)')).toContain('border: 0;');
   });
 
   it.each([['table', '.lc-table-host--bare'], ['notification-center', '.lc-nc-host--bare']])('%s: the whole width directly in a body, the corners at the ends of a card', (part, host) => {

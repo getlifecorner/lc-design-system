@@ -27,7 +27,8 @@ describe('lc-badge colour hooks win from any ancestor (3.42)', () => {
     'tone %s sets the private colours of the tone mixin',
     (tone) => {
       expect(rule(`.lc-badge--${tone}`)).toMatch(
-        /^--_tone: [^;]+; --_tone-soft: [^;]+; --_tone-line: [^;]+; --_tone-fill: [^;]+;$/,
+        // 4.0: `--_tone-mark` is the signal colour of a dot or a bar.
+        /^--_tone: [^;]+; --_tone-mark: [^;]+; --_tone-soft: [^;]+; --_tone-line: [^;]+; --_tone-fill: [^;]+;$/,
       );
     },
   );

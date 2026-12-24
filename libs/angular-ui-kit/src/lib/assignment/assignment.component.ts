@@ -30,6 +30,7 @@ import { SelectComponent, type SelectOption, type SelectValue } from '@lifecorne
 import { type AssignmentActionContext, AssignmentActionDirective } from './assignment-action.directive';
 import { type MouseDrag, nearestScroller, trackMouseDrag } from './assignment-drag';
 import { AssignmentValueDirective } from './assignment-value.directive';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 /** A slot of `lc-assignment` (since 3.65). */
 export interface AssignmentSlot {
@@ -224,6 +225,7 @@ let nextId = 0;
   styleUrl: './assignment.component.scss',
   viewProviders: [ɵprovideKitIcons([ICON_ALERT_CIRCLE, ICON_CHECK, ICON_CIRCLE_CHECK, ICON_LOCK, ICON_SEARCH])],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 export class AssignmentComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -232,6 +234,16 @@ export class AssignmentComponent {
   private readonly zone = inject(NgZone);
   private readonly views = inject(ViewContainerRef);
   private readonly overlays = inject(OverlayContainer);
+
+  /**
+   * The assignment as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
 
   /**
    * The slots to fill, in order.

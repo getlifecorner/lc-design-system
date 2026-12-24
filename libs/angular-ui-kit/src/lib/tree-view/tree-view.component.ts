@@ -32,6 +32,7 @@ import {
   FOLDER_OPEN_ICON,
   resolveFileIcon,
 } from './file-icons';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 // ── Public types ─────────────────────────────────────────────────────────────
 
@@ -186,9 +187,19 @@ function isExpandable(node: TreeNode): boolean {
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-tree-view' },
+  host: { class: 'lc-tree-view', '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 export class TreeViewComponent {
+  /**
+   * The tree as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /** The root-level nodes of the tree. */
   readonly nodes = input.required<TreeNode[]>();
 

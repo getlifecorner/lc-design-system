@@ -117,13 +117,13 @@ describe('ChatComponent', () => {
     });
   });
 
-  it('should be bordered (card style) by default', () => {
+  it('should be a card on the page by default', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat--borderless')).toBeFalsy();
   });
 
-  it('should render flush when bordered is false', () => {
-    fixture.componentRef.setInput('bordered', false);
+  it('should render flush when framed is false', () => {
+    fixture.componentRef.setInput('framed', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat--borderless')).toBeTruthy();
   });

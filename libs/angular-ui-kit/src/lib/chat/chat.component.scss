@@ -7,6 +7,7 @@
 // document text (via lc-markdown) on a left timeline rail. A single compact
 // spacing scale — no roomy variant — tunable via the --lc-chat-* custom props.
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 .lc-chat {
   // Width of the centered reading column for thread + composer.
@@ -800,3 +801,6 @@
     padding-block: max(var(--lc-space-1), calc((44px - 1lh) / 2));
   }
 }
+
+// ── No card in a card ────────────────────────────────────────────────────
+@include parts.on-surface;

@@ -131,6 +131,11 @@ Document viewer component for previewing various file types.
     },
   },
   argTypes: {
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     type: {
       control: 'select',
       options: ['auto', 'pdf', 'markdown', 'image', 'text', 'code'],

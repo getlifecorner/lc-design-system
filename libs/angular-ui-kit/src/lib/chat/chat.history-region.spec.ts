@@ -60,7 +60,7 @@ describe('lc-chat history region (3.53, S-1)', () => {
       ['disabled', { disabled: true }],
       ['streaming', { isStreaming: true }],
       ['without header', { showHeader: false }],
-      ['borderless', { bordered: false }],
+      ['borderless', { framed: false }],
       ['bottom-anchored', { messageAnchor: 'bottom' }],
     ])('stays a named stop when %s', (_state, inputs) => {
       set(inputs);

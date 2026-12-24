@@ -196,7 +196,8 @@ describe('lc-diff-viewer keyboard regions (3.53, X-7)', () => {
 
     it('the ring follows the root corners (control radius less the 1 px edge): inline and side by side, logical for RTL', () => {
       // The first `.lc-diff__body:focus-visible` rule is the ring (focus-ring mixin); the corners follow it.
-      const inner = 'calc(var(--lc-radius-control) - 1px)';
+      // 4.0: the corners of a card, like every part with a frame of its own (was the control's).
+      const inner = 'calc(var(--lc-radius-card) - 1px)';
       const corners = css.slice(css.lastIndexOf('\n.lc-diff__body:focus-visible {'));
       expect(corners.slice(0, corners.indexOf('}'))).toMatch(new RegExp(`\\{\\s*border-end-start-radius: ${inner.replace(/[()]/g, '\\$&')};\\s*border-end-end-radius: ${inner.replace(/[()]/g, '\\$&')};\\s*$`));
       expect(rule('.lc-diff__pane--left:focus-visible')).toMatch(/^\s*\.lc-diff__pane--left:focus-visible \{\s*border-end-start-radius: calc/);
@@ -204,9 +205,11 @@ describe('lc-diff-viewer keyboard regions (3.53, X-7)', () => {
       expect(css).not.toMatch(/border-(bottom|top)-(left|right)-radius/);
     });
 
-    it('the root clips at the control radius and its colour pins are untouched', () => {
-      expect(rule('.lc-diff')).toMatch(/border-radius: var\(--lc-radius-control\);[\s\S]*overflow: hidden;/);
-      expect(rule('.lc-diff__line--added')).toMatch(/background: var\(--lc-tone-success-soft\);/);
+    it('the root clips at the card radius; the rows have the grounds of added and removed lines', () => {
+      expect(rule('.lc-diff')).toMatch(/border-radius: var\(--lc-radius-card\);[\s\S]*overflow: hidden;/);
+      // 4.0: the soft grounds of the dark theme are neutral, so both rows had the same one there.
+      expect(rule('.lc-diff__line--added')).toContain('background: var(--lc-code-added);');
+      expect(rule('.lc-diff__line--removed')).toContain('background: var(--lc-code-removed);');
     });
   });
 });

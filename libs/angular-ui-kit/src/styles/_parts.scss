@@ -44,32 +44,49 @@
 // has there. Directly in the body it uses the whole width, and at the end of a card
 // or a popover, or at its start without a title above, it closes the corners.
 // `--_lc-surface-in` is the padding of the body, unset for a body without one.
-@mixin on-surface($part) {
-  .card__body > :host(#{$part}),
-  .lc-drawer__body > :host(#{$part}),
-  .lc-modal__body > :host(#{$part}),
-  .lc-modal__body > [slot='body'] > :host(#{$part}),
-  .popover__panel > :host(#{$part}) {
+// `$element` is for a sheet without encapsulation, which has no `:host`.
+@mixin on-surface($part: '.lc-on-card', $element: null) {
+  $host: ':host(#{$part})';
+  $first: ':host(#{$part}:first-child)';
+  $last: ':host(#{$part}:last-child)';
+
+  @if $element {
+    $host: '#{$element}#{$part}';
+    $first: '#{$host}:first-child';
+    $last: '#{$host}:last-child';
+  }
+
+  .card__body > #{$host},
+  .lc-drawer__body > #{$host},
+  .lc-modal__body > #{$host},
+  .lc-modal__body > [slot='body'] > #{$host},
+  .popover__panel > #{$host} {
     margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
 
     @content;
   }
 
-  .card__body:last-child > :host(#{$part}:last-child),
-  .popover__panel > :host(#{$part}:last-child) {
+  .card__body:last-child > #{$last},
+  .popover__panel > #{$last} {
     overflow: clip;
     margin-block-end: calc(-1 * var(--_lc-surface-in, 0px));
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
   }
 
-  .card__body:first-child > :host(#{$part}:first-child),
-  .popover__panel > :host(#{$part}:first-child) {
+  .card__body:first-child > #{$first},
+  .popover__panel > #{$first} {
     overflow: clip;
     margin-block-start: calc(-1 * var(--_lc-surface-in, 0px));
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
   }
+}
+
+// The box of such a part without its frame: the corners are the ones that its host closes.
+@mixin frameless {
+  border: 0;
+  border-radius: inherit;
 }
 
 // ── The × ────────────────────────────────────────────────────────────────

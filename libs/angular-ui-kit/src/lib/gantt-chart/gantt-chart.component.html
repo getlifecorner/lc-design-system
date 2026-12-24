@@ -15,7 +15,7 @@
     </div>
 
     <!-- Right: Timeline -->
-    <div class="lc-gantt__timeline-wrapper">
+    <div #timeline class="lc-gantt__timeline-wrapper">
       <!-- Month headers -->
       <div class="lc-gantt__month-row" [style.width.px]="timelineWidth()">
         @for (mh of monthHeaders(); track mh.label + mh.left) {
@@ -33,7 +33,7 @@
             [class.lc-gantt__day-cell--weekend]="col.isWeekend"
             [class.lc-gantt__day-cell--today]="col.isToday && showToday()"
             [style.left.px]="col.left"
-            [style.width.px]="dayWidth()"
+            [style.width.px]="columnWidth()"
           >
             {{ col.isToday && showToday() ? todayLabel() : col.label }}
           </div>
@@ -45,7 +45,7 @@
         <!-- Weekend columns -->
         @for (col of dayColumns(); track col.left) {
           @if (col.isWeekend) {
-            <div class="lc-gantt__weekend-bg" [style.left.px]="col.left" [style.width.px]="dayWidth()" [style.height.px]="gridHeight()"></div>
+            <div class="lc-gantt__weekend-bg" [style.left.px]="col.left" [style.width.px]="columnWidth()" [style.height.px]="gridHeight()"></div>
           }
         }
 

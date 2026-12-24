@@ -6,6 +6,11 @@ const meta: Meta<DependencyViewerComponent> = {
   component: DependencyViewerComponent,
   tags: ['autodocs'],
   argTypes: {
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     layout: { control: 'radio', options: ['tree', 'layered'] },
     direction: { control: 'radio', options: ['horizontal', 'vertical'] },
     fitMode: { control: 'radio', options: [null, 'none', 'contain', 'fit-width'] },

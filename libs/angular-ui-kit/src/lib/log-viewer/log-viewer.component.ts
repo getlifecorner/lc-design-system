@@ -26,6 +26,7 @@ import {
   ICON_SEARCH,
   ICON_TRASH,
 } from '@lifecorner/angular-ui-kit/icons';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 export type LogViewerVariant = 'terminal' | 'log';
@@ -95,11 +96,22 @@ const AT_BOTTOM_THRESHOLD = 30;
   styleUrls: ['./log-viewer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 export class LogViewerComponent {
   private static nextId = 0;
   /** Id of the search input (links its visually-hidden label). */
   protected readonly searchInputId = `lc-log-viewer-search-${++LogViewerComponent.nextId}`;
+
+  /**
+   * The viewer as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
 
   private readonly ngZone = inject(NgZone);
   private readonly injector = inject(Injector);
@@ -281,16 +293,34 @@ export class LogViewerComponent {
   readonly errorsLabel = input('errors');
 
   /**
+   * The same unit after a count of one (since 4.0).
+   * @default 'error'
+   */
+  readonly errorLabel = input('error');
+
+  /**
    * Unit after the warning count in the level filter.
    * @default 'warnings'
    */
   readonly warningsLabel = input('warnings');
 
   /**
+   * The same unit after a count of one (since 4.0).
+   * @default 'warning'
+   */
+  readonly warningLabel = input('warning');
+
+  /**
    * Unit after the line count.
    * @default 'lines'
    */
   readonly linesLabel = input('lines');
+
+  /**
+   * The same unit after a count of one (since 4.0).
+   * @default 'line'
+   */
+  readonly lineLabel = input('line');
 
   /**
    * Accessible name of the log region.

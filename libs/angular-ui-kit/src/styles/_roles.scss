@@ -135,6 +135,10 @@ $tones: success warning danger info pending;
   --lc-code-cyan: light-dark(#0c6577, #7fd3e3);
   --lc-code-blue: light-dark(#1e5cb8, #93c2ff);
   --lc-code-violet: light-dark(#5a43b5, #c9bbff);
+  // The ground of an added and a removed line. The soft tones of the dark theme are
+  // neutral; here the two have to differ at a glance.
+  --lc-code-added: light-dark(var(--lc-tone-success-soft), #254f3a);
+  --lc-code-removed: light-dark(var(--lc-tone-danger-soft), #5c2f42);
 
   // What lies over the page behind a dialog, and over a picture
   --lc-scrim: rgba(8, 24, 30, 0.55);

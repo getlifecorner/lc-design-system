@@ -112,5 +112,7 @@ describe('contrast of code and terminal output', () => {
     expectAll(4.5, pairs(scope, inks, ['code', 'code-raised']));
     // The pressed or hovered button in the head of a code block.
     expectAll(4.5, pairs(scope, ['code-ink', 'code-ink-2'], ['code-line']));
+    // Added and removed lines: the text, the line numbers and the sign.
+    expectAll(4.5, [...pairs(scope, ['ink', 'ink-2', 'tone-success'], ['code-added']), ...pairs(scope, ['ink', 'ink-2', 'tone-danger'], ['code-removed'])]);
   });
 });

@@ -53,6 +53,7 @@ describe('templates', () => {
       ['the round bar is the ring', '<lc-progress-bar variant="circular" color="error" [value]="3" />', '<lc-progress-ring [showValue]="false" tone="danger" [value]="3" />'],
       ['the pie is a donut without a hole', '<lc-pie-chart [segments]="s" />', '<lc-donut-chart [thickness]="1" [segments]="s" />'],
       ['the value of a field', '<lc-rating (ratingChange)="rate($event)" /><lc-combobox [(selectedValue)]="city" />', '<lc-rating (valueChange)="rate($event)" /><lc-combobox [(value)]="city" />'],
+      ['the frame of a chat', '<lc-chat [bordered]="false" placeholder="Ask" />', '<lc-chat [framed]="false" placeholder="Ask" />'],
       ['the action of list rows', '<lc-list [items]="i" actionVariant="danger" />', '<lc-list [items]="i" actionVariant="primary" actionTone="danger" />'],
       ['objects in the template', `<lc-list [items]="[{ label: 'x', badgeVariant: 'error' }]" />`, `<lc-list [items]="[{ label: 'x', badgeTone: 'danger' }]" />`],
       ['a two-way binding', '<lc-tabs [selectedIndexInput]="i()" />', '<lc-tabs [selectedIndex]="i()" />'],

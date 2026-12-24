@@ -10,8 +10,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--lc-divider);
-  border-radius: var(--lc-radius-control);
+  container: lc-log-viewer / inline-size;
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
   overflow: hidden;
   font-family: var(--lc-font-mono);
   font-size: var(--lc-text-sm);
@@ -33,7 +34,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem;
+  padding: 0.5rem calc(var(--_lc-part-in, 0.75rem) - 0.25rem);
   border-bottom: 1px solid var(--lc-divider);
   gap: 0.5rem;
   flex-shrink: 0;
@@ -170,11 +171,11 @@
   }
 
   &--error {
-    --_pill-tone: var(--lc-tone-danger);
+    --_pill-tone: var(--lc-signal-danger);
   }
 
   &--warn {
-    --_pill-tone: var(--lc-tone-warning);
+    --_pill-tone: var(--lc-signal-warning);
   }
 }
 
@@ -198,6 +199,11 @@
   font-variant-numeric: tabular-nums;
   padding: 0 0.25rem;
   white-space: nowrap;
+
+  // Beside the tools and the levels it has no room on a phone.
+  @container lc-log-viewer (max-width: 26rem) {
+    display: none;
+  }
 }
 
 // Search bar
@@ -205,7 +211,7 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem var(--_lc-part-in, 0.75rem);
   border-bottom: 1px solid var(--lc-divider);
   flex-shrink: 0;
 
@@ -258,9 +264,11 @@
   }
 }
 
+// The first and the last line stand clear of the edges.
 .lc-log-viewer__spacer {
   position: relative;
   width: 100%;
+  margin-block: 6px;
 }
 
 .lc-log-viewer__window {
@@ -273,9 +281,9 @@
 // Log line
 .lc-log-viewer__line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.625rem;
-  padding: 1px 0.75rem;
+  padding: 1px var(--_lc-part-in, 0.75rem);
   height: var(--lc-log-viewer-line-height);
   white-space: nowrap;
   transition: background-color 0.1s;
@@ -311,7 +319,7 @@
 
 .lc-log-viewer__timestamp {
   color: var(--lc-ink-3);
-  min-width: 12ch;
+  min-width: 8ch;
   font-variant-numeric: tabular-nums;
 }
 
@@ -479,4 +487,17 @@
       inset-inline: min(0px, calc((100% - 44px) / 2));
     }
   }
+}
+
+lc-log-viewer {
+  display: block;
+}
+
+// ── No card in a card ────────────────────────────────────────────────────
+lc-log-viewer.lc-frameless > .lc-log-viewer {
+  @include parts.frameless;
+}
+
+@include parts.on-surface($element: 'lc-log-viewer') {
+  --_lc-part-in: var(--_lc-surface-in, var(--lc-card-padding));
 }

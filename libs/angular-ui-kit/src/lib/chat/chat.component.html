@@ -1,6 +1,6 @@
 <div
   class="lc-chat"
-  [class.lc-chat--borderless]="!bordered()"
+  [class.lc-chat--borderless]="!frame.on()"
   [class.lc-chat--action-touch]="actionSize() === 'touch'"
   [class.lc-chat--action-lg]="actionSize() === 'lg'"
   [class.lc-chat--width-narrow]="contentWidth() === 'narrow'"

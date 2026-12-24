@@ -70,7 +70,7 @@
           [attr.aria-pressed]="internalLevelFilter().has('error')"
           (click)="toggleLevelFilter('error')"
         >
-          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().error }} {{ errorsLabel() }}
+          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().error }} {{ levelCounts().error === 1 ? errorLabel() : errorsLabel() }}
         </button>
       }
       @if (levelCounts().warn > 0) {
@@ -81,11 +81,11 @@
           [attr.aria-pressed]="internalLevelFilter().has('warn')"
           (click)="toggleLevelFilter('warn')"
         >
-          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().warn }} {{ warningsLabel() }}
+          <span class="lc-log-viewer__level-dot" aria-hidden="true"></span>{{ levelCounts().warn }} {{ levelCounts().warn === 1 ? warningLabel() : warningsLabel() }}
         </button>
       }
       </div>
-      <span class="lc-log-viewer__line-count">{{ filteredLines().length }} {{ linesLabel() }}</span>
+      <span class="lc-log-viewer__line-count">{{ filteredLines().length }} {{ filteredLines().length === 1 ? lineLabel() : linesLabel() }}</span>
     </div>
   </div>
 

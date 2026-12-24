@@ -430,7 +430,8 @@ describe('Translatable labels (i18n)', () => {
       ['Copy all', 'Copy all lines'],
       ['Search (/)', 'Search log'],
     ]);
-    expect(text(f.nativeElement, '.lc-log-viewer__level-pill--error')).toBe('1 errors');
+    // 4.0: a count of one has a word of its own.
+    expect(text(f.nativeElement, '.lc-log-viewer__level-pill--error')).toBe('1 error');
     expect(text(f.nativeElement, '.lc-log-viewer__line-count')).toBe('2 lines');
     expect(attr(f.nativeElement, '.lc-log-viewer__content')).toBe('Log output');
     set(f, {
@@ -441,7 +442,7 @@ describe('Translatable labels (i18n)', () => {
       copyAriaLabel: 'Alle Zeilen kopieren',
       searchLabel: 'Suchen (/)',
       searchAriaLabel: 'Protokoll durchsuchen',
-      errorsLabel: 'Fehler',
+      errorLabel: 'Fehler',
       linesLabel: 'Zeilen',
       outputAriaLabel: 'Protokollausgabe',
     });

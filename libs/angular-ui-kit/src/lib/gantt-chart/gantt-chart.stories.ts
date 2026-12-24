@@ -49,6 +49,16 @@ Gantt chart component for project timeline visualization.
     },
   },
   argTypes: {
+    today: {
+      control: false,
+      description: 'The day of the today marker (since 4.0). Unset is the day of the clock',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    framed: {
+      control: 'boolean',
+      description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
+      table: { defaultValue: { summary: 'true, false on a card' } },
+    },
     locale: { control: 'text', description: 'BCP 47 locale of the month header labels. Empty: the language of the page (the closest `lang`), else English.', table: { defaultValue: { summary: "''" } } },
     labelsHeader: { control: 'text', description: 'Header text of the task label column. The German story sets „Aufgaben“.', table: { defaultValue: { summary: "'Tasks'" } } },
     todayLabel: { control: 'text', description: 'The word over today\'s column in the day header; the today line runs through it. Since 4.0', table: { defaultValue: { summary: "'Today'" } } },

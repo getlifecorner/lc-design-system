@@ -13,6 +13,7 @@ import {
   HostListener,
 } from '@angular/core';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
 // ── Public types ─────────────────────────────────────────────────────────────
 
@@ -1487,9 +1488,19 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
   templateUrl: './dependency-viewer.component.html',
   styleUrls: ['./dependency-viewer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class]': '"dep-viewer"', '[style.height]': 'hostHeight()' },
+  host: { '[class]': '"dep-viewer"', '[style.height]': 'hostHeight()', '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
 })
 export class DependencyViewerComponent {
+  /**
+   * The viewer as a card (since 4.0): hairline and card corners. Not set, it has the
+   * frame on the page and none in an `lc-card`, `lc-drawer`, `lc-modal` or
+   * `lc-popover`; directly in the body it uses the whole width there.
+   * @default true on the page, false on a card
+   */
+  readonly framed = input<boolean | undefined>(undefined);
+
+  protected readonly frame = injectFrame(this.framed);
+
   /**
    * The graph to draw. A single node is the root of a tree; an array is a forest,
    * which is how you feed a flat set of items that has no natural root — e.g. the

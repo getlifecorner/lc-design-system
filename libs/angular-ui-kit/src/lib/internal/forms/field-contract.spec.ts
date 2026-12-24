@@ -103,8 +103,9 @@ const FIELDS: Record<string, Field> = {
     act: (host) => (type('input', 'Appl')(host), TestBed.tick(), option('Applications')?.click()),
   },
   'rich-text-editor': { tag: 'lc-rich-text-editor', attrs: 'mode="markdown"', value: '**a**', shown: '**a**', empty: '', act: type('textarea', '_b_'), next: '_b_', show: valueOf('textarea'), native: 'textarea' },
-  datepicker: { tag: 'lc-datepicker', value: day(8), shown: '2027-03-08', empty: '', act: type('input', '2027-03-09'), next: day(9), show: valueOf('input'), native: 'input' },
-  'datepicker with text': { tag: 'lc-datepicker', attrs: 'valueType="string"', value: '2027-03-08', shown: '2027-03-08', empty: '', act: type('input', '2027-03-09'), next: '2027-03-09', show: valueOf('input'), native: 'input' },
+  // The way a date is written follows the language (datepicker.format.spec.ts); a `format` keeps it out of this.
+  datepicker: { tag: 'lc-datepicker', attrs: 'format="YYYY-MM-DD"', value: day(8), shown: '2027-03-08', empty: '', act: type('input', '2027-03-09'), next: day(9), show: valueOf('input'), native: 'input' },
+  'datepicker with text': { tag: 'lc-datepicker', attrs: 'format="YYYY-MM-DD" valueType="string"', value: '2027-03-08', shown: '2027-03-08', empty: '', act: type('input', '2027-03-09'), next: '2027-03-09', show: valueOf('input'), native: 'input' },
   'date-range-picker': {
     tag: 'lc-date-range-picker', attrs: 'locale="de-DE" placeholder="Period"', value: { start: day(8), end: day(10) }, shown: '08.03.2027 – 10.03.2027', empty: 'Period',
     next: { start: day(15), end: day(19) }, native: '.lc-drp__trigger',

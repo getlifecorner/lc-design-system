@@ -168,6 +168,7 @@ describe('dense toolbars', () => {
 
   // A row that scrolls cuts off what stands out of it, so it is as high as the areas.
   it('the levels of the log stand in a row that holds their areas', () => {
-    expect(valuesOf('log-viewer/log-viewer.component.scss', '.lc-log-viewer__toolbar')['padding']).toBe('0.5rem');
+    // 4.0: 8 px above and below as before; at the sides the edge of the text below it.
+    expect(valuesOf('log-viewer/log-viewer.component.scss', '.lc-log-viewer__toolbar')['padding']).toBe('0.5rem calc(var(--_lc-part-in, 0.75rem) - 0.25rem)');
   });
 });
