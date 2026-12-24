@@ -39,6 +39,8 @@
 .lc-breadcrumbs__item {
   display: flex;
   align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   list-style: none;
 }
 
@@ -155,17 +157,18 @@
   }
 }
 
-// Overflow handling for long labels
+// 4.0: a long name is cut only where it is wider than the line; a parent takes at
+// most 16rem of it.
 .lc-breadcrumbs__link,
 .lc-breadcrumbs__current {
-  max-width: 200px;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
 
-  @media (max-width: 768px) {
-    max-width: 150px;
-  }
+.lc-breadcrumbs__link {
+  max-inline-size: 16rem;
 }
 
 // Since 3.64: below 1024 px a link takes taps on at least 44 px of height: block

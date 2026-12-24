@@ -11,6 +11,8 @@
 :host {
   display: block;
   min-inline-size: 0;
+  // In a row of a grid as high as the parts beside it, like `lc-card`: the slots share the room.
+  block-size: 100%;
   container: lc-assignment / inline-size;
   // A size container has no content width: a parent that shrinks to its content
   // gets the width from which a label stands beside its place.
@@ -29,7 +31,11 @@
   --_pool-top: var(--lc-assignment-pool-top, var(--_lc-app-shell-header, 0px));
   --_pool-max: var(--lc-assignment-pool-max-height, min(40dvh, 14rem));
 
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   min-inline-size: 0;
+  min-block-size: 100%;
   // `clip` keeps the corners without a scroll container, so the pool sticks to the page.
   overflow: clip;
   color: var(--lc-ink);
@@ -358,7 +364,16 @@
 // ── Slots ────────────────────────────────────────────────────────────────────
 
 .lc-assignment__main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
   min-inline-size: 0;
+}
+
+.lc-assignment__groups {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .lc-assignment__title--slots {
@@ -367,6 +382,8 @@
 }
 
 .lc-assignment__group {
+  display: flex;
+  flex-direction: column;
   min-inline-size: 0;
 }
 
@@ -401,6 +418,7 @@
 }
 
 .lc-assignment__slots {
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
