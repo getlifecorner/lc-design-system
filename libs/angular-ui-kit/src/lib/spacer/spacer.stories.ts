@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { SpacerComponent } from './spacer.component';
 
 /**
@@ -36,14 +37,17 @@ Spacer component for adding vertical or flexible spacing.
 export default meta;
 type Story = StoryObj<SpacerComponent>;
 
+const card = 'background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-card-padding); display: flex; flex-direction: column;';
+const row = 'padding: var(--lc-space-2) var(--lc-space-3); background: var(--lc-sunken); border-radius: var(--lc-radius-badge); font-size: var(--lc-text-sm); color: var(--lc-ink-2);';
+
 export const Auto: Story = {
   name: 'Auto (Push Apart)',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; border: 1px dashed var(--lc-hairline); border-radius: 6px; height: 200px;">
-        <div style="padding: 12px; background: var(--lc-selected);">Header area</div>
+      <div style="${card} height: 220px; max-width: 360px; gap: 8px;">
+        <div style="${row}">Header area</div>
         <lc-spacer size="auto"></lc-spacer>
-        <div style="padding: 12px; background: var(--lc-selected);">Footer pushed to bottom</div>
+        <div style="${row}">Footer pushed to the bottom</div>
       </div>`,
   }),
 };
@@ -52,18 +56,20 @@ export const FixedSizes: Story = {
   name: 'Fixed Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 0; max-width: 300px;">
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="xs"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">xs</span></div>
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="sm"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">sm</span></div>
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="md"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">md</span></div>
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="lg"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">lg</span></div>
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
-        <div style="position: relative;"><lc-spacer size="xl"></lc-spacer><span style="position: absolute; right: 0; top: 0; font-size: 10px; color: var(--lc-ink-3);">xl</span></div>
-        <div style="padding: 8px; background: var(--lc-sunken); border-radius: 4px;">Content</div>
+      <div style="max-width: 360px; background: var(--lc-sheet); padding: var(--lc-gap, 12px);">
+        <div style="${card} gap: 0;">
+          <div style="${row}">Content above xs</div>
+          <lc-spacer size="xs"></lc-spacer>
+          <div style="${row}">Content above sm</div>
+          <lc-spacer size="sm"></lc-spacer>
+          <div style="${row}">Content above md</div>
+          <lc-spacer size="md"></lc-spacer>
+          <div style="${row}">Content above lg</div>
+          <lc-spacer size="lg"></lc-spacer>
+          <div style="${row}">Content above xl</div>
+          <lc-spacer size="xl"></lc-spacer>
+          <div style="${row}">Last content</div>
+        </div>
       </div>`,
   }),
 };
@@ -72,25 +78,28 @@ export const HorizontalAuto: Story = {
   name: 'Horizontal Auto (Push Apart)',
   render: () => ({
     template: `
-      <div style="display: flex; align-items: center; border: 1px dashed var(--lc-hairline); border-radius: 6px; padding: 12px;">
-        <span style="font-weight: 600;">Logo</span>
-        <lc-spacer size="auto"></lc-spacer>
-        <span style="font-size: 13px; color: var(--lc-ink-2);">User Menu</span>
+      <div style="max-width: 560px; background: var(--lc-sheet); padding: var(--lc-gap, 12px);">
+        <div style="display: flex; align-items: center; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-space-3) var(--lc-card-padding);">
+          <span style="font-weight: 600; color: var(--lc-ink);">Farnholm</span>
+          <lc-spacer size="auto"></lc-spacer>
+          <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Dana Ortiz</span>
+        </div>
       </div>`,
   }),
 };
 
 export const CardLayout: Story = {
   name: 'In Card Layout (Composition)',
+  decorators: [moduleMetadata({ imports: [ButtonComponent] })],
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 20px; height: 220px; max-width: 300px;">
-        <h4 style="margin: 0; font-weight: 600;">Pro Plan</h4>
-        <p style="margin: 8px 0 0; font-size: 13px; color: var(--lc-ink-2);">Unlimited projects and team members.</p>
+      <div style="${card} height: 240px; max-width: 300px; gap: 4px;">
+        <div style="font-weight: 600; color: var(--lc-ink);">Team plan</div>
+        <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Unlimited projects and members.</div>
         <lc-spacer size="auto"></lc-spacer>
-        <div style="font-size: 24px; font-weight: 700;">$29<span style="font-size: 14px; font-weight: 400; color: var(--lc-ink-2);">/mo</span></div>
+        <div style="font-size: var(--lc-title, 24px); font-weight: 700; color: var(--lc-ink); font-variant-numeric: tabular-nums;">€29<span style="font-size: var(--lc-text-sm); font-weight: 400; color: var(--lc-ink-2);"> / month</span></div>
         <lc-spacer size="sm"></lc-spacer>
-        <button style="padding: 8px 16px; background: var(--lc-fill); color: var(--lc-on-fill); border: none; border-radius: 6px; cursor: pointer;">Upgrade</button>
+        <lc-button variant="primary" [fullWidth]="true">Upgrade</lc-button>
       </div>`,
   }),
 };
