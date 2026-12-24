@@ -67,6 +67,20 @@
   min-width: 0;
 }
 
+// 4.0: the search line is borderless in the head of the panel, with the divider
+// below it (no second ring around the active option). Focus shows as an underline.
+.lc-command-palette__search ::ng-deep .search-input {
+  min-block-size: var(--lc-control-height);
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  padding-inline: 0;
+}
+
+.lc-command-palette__search:focus-within ::ng-deep .search-input {
+  box-shadow: inset 0 -2px 0 var(--lc-focus);
+}
+
 .lc-command-palette__cancel {
   flex-shrink: 0;
 }

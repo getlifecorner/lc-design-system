@@ -144,7 +144,7 @@ describe('DeviceFrameComponent (3.39)', () => {
       expect(host).toContain('max-inline-size: 100%;');
       expect(host).toContain('border: 1px solid var(--lc-device-frame-rim-color, var(--lc-field-line));');
       expect(host).toContain('box-shadow: var(--lc-device-frame-shadow, 0 0 transparent);');
-      expect(host).toContain('--_lc-device-frame-default-width: 248px; --_lc-device-frame-default-bezel: var(--lc-space-2); --_lc-device-frame-default-radius: var(--lc-radius-card);');
+      expect(host).toContain('--_lc-device-frame-default-width: 248px; --_lc-device-frame-default-bezel: var(--lc-space-2); --_lc-device-frame-default-radius: calc(2.25rem + var(--_lc-device-frame-default-bezel));');
       expect(rule(':host(.lc-device-frame--sm)')).toBe(
         '--_lc-device-frame-default-width: 200px; --_lc-device-frame-default-bezel: var(--lc-space-1-5); --_lc-device-frame-default-radius: var(--lc-radius-card);',
       );
@@ -174,7 +174,7 @@ describe('DeviceFrameComponent (3.39)', () => {
       expect(rule(':host')).toContain('padding: max(0px, var(--_lc-device-frame-bezel) - 1px);');
       expect(rule(':host(.lc-device-frame--notch)')).toBe('padding-top: max(0px, 3 * var(--_lc-device-frame-bezel) - 1px);');
       expect(rule('.lc-device-frame__notch')).toContain(
-        'position: absolute; top: calc(var(--_lc-device-frame-bezel) - 1px); inset-inline: 37%; block-size: var(--_lc-device-frame-bezel); border-radius: var(--lc-radius-full);',
+        'position: absolute; top: calc(var(--_lc-device-frame-bezel) - 1px); inset-inline-start: 50%; inline-size: 2.5rem; translate: -50% 0; block-size: 0.375rem; border-radius: var(--lc-radius-full);',
       );
       expect(rule('.lc-device-frame__screen')).toContain(
         'display: block; overflow: hidden; border-radius: max(0px, var(--_lc-device-frame-radius) - var(--_lc-device-frame-bezel));',

@@ -252,6 +252,20 @@
   padding-inline-start: calc(var(--_inset) + 1.25rem + var(--_slot-gap));
 }
 
+// 4.0: in an inline panel with toggles every label starts on one text column: the
+// radio and check rows (their indicator slot), the control rows and the parts without
+// toggles. An item's highlight keeps an inset from the panel's edge, with its corner.
+.lc-menu__dropdown--inline:has(.lc-menu__items--has-toggles) {
+  .lc-menu__item:not(.lc-menu__item--toggle),
+  .lc-menu__control {
+    padding-inline-start: calc(var(--_inset) + 1.25rem + var(--_slot-gap));
+  }
+}
+
+.lc-menu__dropdown--inline .lc-menu__item {
+  margin-inline: var(--lc-space-1);
+}
+
 // ── 3.48(request 068) ──
 // A capped or overlay panel is a column whose item list scrolls; the header,
 // the footer and the busy row keep their height.

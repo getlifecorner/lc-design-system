@@ -14,6 +14,7 @@ import { MenuComponent, type MenuAnchor, type MenuItem, type MenuItemToggleEvent
 import { MenuControlDirective } from './menu-control.directive';
 import { ToggleGroupComponent } from '../toggle-group/toggle-group.component';
 import { SwitchComponent } from '../switch/switch.component';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 /**
  * Menus display a list of actions or options in a floating panel.
@@ -915,14 +916,17 @@ const ACCOUNT_PANEL: MenuItem[] = [
 @Component({
   selector: 'lc-menu-account-panel-demo',
   standalone: true,
-  imports: [MenuComponent, MenuControlDirective, ToggleGroupComponent, SwitchComponent],
+  imports: [MenuComponent, MenuControlDirective, ToggleGroupComponent, SwitchComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="${PANEL_BOX}">
       <lc-menu [inline]="true" [items]="items()" ariaLabel="Darstellung" (itemToggle)="items.set(apply(items(), $event))">
-        <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
-          <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
-          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">erika.mustermann&#64;example.de</div>
+        <div header style="display: flex; align-items: center; gap: 12px; padding: 4px 12px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
+          <lc-avatar name="Marlene Lindqvist" size="md" [decorative]="true" />
+          <div style="min-width: 0;">
+            <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
+            <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); overflow-wrap: anywhere;">erika.mustermann&#64;example.de</div>
+          </div>
         </div>
         <ng-template lcMenuControl="density" let-labelId="labelId">
           <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />

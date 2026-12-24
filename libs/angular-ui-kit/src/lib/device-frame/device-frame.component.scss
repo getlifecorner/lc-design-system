@@ -28,8 +28,10 @@
 :host {
   // Per-size defaults (md), private and inherited by the screen and the notch.
   --_lc-device-frame-default-width: 248px;
+  // 4.0: a slim bezel (8 px) and a screen corner of 36 px (the frame's corner is the
+  // screen's plus the bezel).
   --_lc-device-frame-default-bezel: var(--lc-space-2);
-  --_lc-device-frame-default-radius: var(--lc-radius-card);
+  --_lc-device-frame-default-radius: calc(2.25rem + var(--_lc-device-frame-default-bezel));
   // The device is dark glass in both themes, as a real one: the grounds of the dark
   // theme, which exist in both.
   --_lc-device-frame-body: var(--lc-ground-0);
@@ -71,10 +73,13 @@
 .lc-device-frame__notch {
   @include lengths;
 
+  // 4.0: a small camera pill, centred in the top bezel (not a bar across it).
   position: absolute;
   top: calc(var(--_lc-device-frame-bezel) - 1px);
-  inset-inline: 37%;
-  block-size: var(--_lc-device-frame-bezel);
+  inset-inline-start: 50%;
+  inline-size: 2.5rem;
+  translate: -50% 0;
+  block-size: 0.375rem;
   border-radius: var(--lc-radius-full);
   background: var(--lc-device-frame-notch-color, var(--_lc-device-frame-part));
 }

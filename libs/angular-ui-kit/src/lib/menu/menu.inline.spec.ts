@@ -274,11 +274,13 @@ describe('lc-menu inline and control rows (3.50)', () => {
       expect(panel()?.classList.contains('lc-menu__dropdown--has-toggles')).toBe(false);
     });
 
-    it('„Profil“ and „Abmelden“ start at the item padding; a plain item beside the radios keeps the slot', () => {
-      expect(['Profil', 'Abmelden'].map((l) => reserves(item(l)))).toEqual([false, false]);
+    // 4.0: one text column in an inline panel with toggles: „Profil“ and „Abmelden“ start
+    // on the radios' label line too, so the labels of the panel share one edge.
+    it('4.0: „Profil“ and „Abmelden“ start on the radios’ text column too', () => {
+      expect(['Profil', 'Abmelden'].map((l) => reserves(item(l)))).toEqual([true, true]);
       host.items.set([...PANEL.slice(0, 2), { id: 'mehr', label: 'Mehr' }, ...PANEL.slice(2)]);
       fixture.detectChanges();
-      expect(['Mehr', 'Profil', 'Abmelden'].map((l) => reserves(item(l)))).toEqual([true, false, false]);
+      expect(['Mehr', 'Profil', 'Abmelden'].map((l) => reserves(item(l)))).toEqual([true, true, true]);
     });
 
     it('inline without control rows: the one part carries the class', () => {
@@ -307,7 +309,8 @@ describe('lc-menu inline and control rows (3.50)', () => {
         [`.lc-menu__dropdown--has-toggles ${nested}`, `.lc-menu__items--has-toggles ${nested}`],
       ];
       for (const [panelSelector, partSelector] of pairs) expect(css).toContain(`\n${panelSelector},\n${partSelector} {`);
-      expect(slotSelectors).toHaveLength(4);
+      // 4.0: the inline panel with toggles adds its own pair (items and control rows).
+      expect(slotSelectors).toHaveLength(6);
     });
   });
 
