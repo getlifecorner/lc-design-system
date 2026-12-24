@@ -51,15 +51,15 @@ describe('lc-avatar status dot', () => {
   });
 
   it.each([
-    ['online', 'var(--lc-tone-success)', 'var(--_lc-avatar-dot)'],
+    ['online', 'var(--lc-signal-success)', 'var(--_lc-avatar-dot)'],
     [
       'away',
-      'var(--lc-tone-warning)',
+      'var(--lc-signal-warning)',
       'radial-gradient(circle at 20% 20%, var(--_lc-avatar-dot-gap) calc(34% - 0.5px), transparent calc(34% + 0.5px)), var(--_lc-avatar-dot)',
     ],
     [
       'busy',
-      'var(--lc-tone-danger)',
+      'var(--lc-signal-danger)',
       'linear-gradient(var(--_lc-avatar-dot-gap), var(--_lc-avatar-dot-gap)) center/64% 30% no-repeat, var(--_lc-avatar-dot)',
     ],
     [

@@ -55,17 +55,17 @@
 
   &--success {
     height: 100%;
-    background-color: var(--lc-tone-success);
+    background-color: var(--lc-signal-success);
   }
 
   &--warning {
     height: 60%;
-    background-color: var(--lc-tone-warning);
+    background-color: var(--lc-signal-warning);
   }
 
   &--danger {
     height: 35%;
-    background-color: var(--lc-tone-danger);
+    background-color: var(--lc-signal-danger);
   }
 
   &--neutral {
@@ -124,15 +124,15 @@
   border-radius: var(--lc-radius-full);
 
   &--success {
-    background-color: var(--lc-tone-success);
+    background-color: var(--lc-signal-success);
   }
 
   &--warning {
-    background-color: var(--lc-tone-warning);
+    background-color: var(--lc-signal-warning);
   }
 
   &--danger {
-    background-color: var(--lc-tone-danger);
+    background-color: var(--lc-signal-danger);
   }
 
   &--neutral {

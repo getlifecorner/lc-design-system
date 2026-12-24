@@ -10,16 +10,12 @@
 // Every tone: at least 3:1 on every ground of both themes.
 @include tones.each('.lc-status-dot');
 
-.lc-status-dot--neutral {
-  --_tone: var(--lc-tone-neutral);
-}
-
 .lc-status-dot--high {
-  --_tone: var(--lc-tone-high);
+  --_tone-mark: var(--lc-signal-high);
 }
 
 .lc-status-dot--medium {
-  --_tone: var(--lc-tone-medium);
+  --_tone-mark: var(--lc-signal-medium);
 }
 
 lc-status-dot {
@@ -32,7 +28,7 @@ lc-status-dot {
   display: inline-block;
   flex-shrink: 0;
   border-radius: var(--lc-radius-full);
-  color: var(--_tone);
+  color: var(--_tone-mark);
   background-color: currentColor;
 
   // Sizes

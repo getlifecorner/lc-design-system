@@ -201,7 +201,7 @@ describe('lc-timeline tone markers (3.45, 4.0 soft circles)', () => {
     expect(css).toContain(`.timeline__marker--${tone} { --_tone: ${ink}; `);
     expect(css).toContain('background-color: var(--_tone-soft); color: var(--_tone);');
     expect(css).not.toMatch(/border: 2px solid var\(--_tone\)/);
-    expect(css).toContain('.timeline__dot { background-color: var(--_tone); }');
+    expect(css).toContain('.timeline__dot { background-color: var(--_tone-mark); }');
     expect(css).toContain('.timeline__icon { color: var(--_tone); }');
   });
 });

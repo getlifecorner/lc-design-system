@@ -14,10 +14,6 @@
 }
 
 @include tones.each('.progress-bar', neutral primary success warning danger info);
-// A neutral share is neither good nor bad: the fill is the field line, as on lc-progress-ring.
-.progress-bar--neutral {
-  --_tone: var(--lc-field-line);
-}
 @include progress.fills('.progress-bar');
 
 .progress-bar {
@@ -35,7 +31,7 @@
 
   &__fill {
     height: 100%;
-    background-color: var(--_tone);
+    background-color: var(--_tone-mark);
     border-radius: var(--lc-radius-full);
     transition: width 300ms ease-in-out;
   }

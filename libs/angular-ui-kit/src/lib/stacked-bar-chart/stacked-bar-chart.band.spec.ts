@@ -13,7 +13,7 @@ const LEGENDS = [
   { label: 'Personal', color: 'var(--lc-mark-hover)' },
   { label: 'Sachkosten', color: 'var(--lc-mark)' },
   { label: 'IT-Leistungen', color: 'var(--lc-tone-info)' },
-  { label: 'Gebäude', color: 'var(--lc-tone-neutral)' },
+  { label: 'Gebäude', color: 'var(--lc-signal-neutral)' },
   { label: 'Sonstiges', color: 'var(--lc-ink-3)' },
 ];
 
@@ -61,7 +61,7 @@ describe('StackedBarChartComponent — band (3.36, request 056)', () => {
       ['0%', '41.2%', '0', '100%', 'var(--lc-mark-hover)'],
       ['41.2%', '23%', '0', '100%', 'var(--lc-mark)'],
       ['64.2%', '18%', '0', '100%', 'var(--lc-tone-info)'],
-      ['82.2%', '11%', '0', '100%', 'var(--lc-tone-neutral)'],
+      ['82.2%', '11%', '0', '100%', 'var(--lc-signal-neutral)'],
       ['93.2%', '6.8%', '0', '100%', 'var(--lc-ink-3)'],
     ]);
     // Edge to edge: the first starts at 0 %, the last ends at 100 %.

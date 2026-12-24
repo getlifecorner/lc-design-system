@@ -5,15 +5,21 @@
  */
 
 $areas: 1 2 3 4 5 6;
-$tones: success warning danger info pending high medium neutral;
+$tones: success warning danger info pending;
 
 // The soft ground and the line of each tone, mixed from the surface below them.
 // Included again wherever the surface or the ink changes (frame, band).
 @mixin tone-grounds($ground: var(--lc-surface)) {
   @each $tone in $tones {
-    --lc-tone-#{$tone}-soft: light-dark(color-mix(in oklab, var(--lc-tone-#{$tone}) 11%, #{$ground}), color-mix(in oklab, var(--lc-ink) 9%, #{$ground}));
-    --lc-tone-#{$tone}-line: color-mix(in oklab, var(--lc-tone-#{$tone}) 30%, #{$ground});
+    @include tone-ground($tone, var(--lc-tone-#{$tone}), $ground);
   }
+  // Neutral has no text colour of its own: its text is an ink.
+  @include tone-ground(neutral, var(--lc-signal-neutral), $ground);
+}
+
+@mixin tone-ground($tone, $color, $ground) {
+  --lc-tone-#{$tone}-soft: light-dark(color-mix(in oklab, #{$color} 11%, #{$ground}), color-mix(in oklab, var(--lc-ink) 9%, #{$ground}));
+  --lc-tone-#{$tone}-line: color-mix(in oklab, #{$color} 30%, #{$ground});
 }
 
 @mixin roles {
@@ -71,20 +77,27 @@ $tones: success warning danger info pending high medium neutral;
   --lc-divider: light-dark(color-mix(in oklab, var(--lc-brand) 13%, #ffffff), var(--lc-ground-line));
   --lc-field-line: light-dark(#6f7d84, #97a8b1);
 
-  // Tones: text, icon and dot. `tone-grounds` mixes the soft ground and the line.
-  // `high`, `medium` and `neutral` are for dots and bars only (3:1), never for text.
+  // Tones: text and icons, 4.5:1. `tone-grounds` mixes the soft ground and the line.
   --lc-tone-success: light-dark(#2f6b2a, #a9d18a);
   --lc-tone-warning: light-dark(#855000, #f3bd62);
   --lc-tone-danger: light-dark(#a81e1e, #ffaba6);
   --lc-tone-info: light-dark(#1e5cb8, #9cc4fa);
   --lc-tone-pending: light-dark(#5a43b5, #c3b7f8);
-  --lc-tone-high: light-dark(#b34713, #f7ab87);
-  --lc-tone-medium: light-dark(#a37d00, #e8c547);
-  --lc-tone-neutral: light-dark(#6f7d84, #97a8b1);
+
+  // Signals: the same meanings for a dot, a bar or the box of an icon. Brighter than
+  // the tones and 3:1, so never for text. `high` and `medium` are steps of a scale.
+  --lc-signal-success: light-dark(#3d8a37, #7cbb64);
+  --lc-signal-warning: light-dark(#a56e00, #dba02e);
+  --lc-signal-danger: light-dark(#d23b30, #f47c70);
+  --lc-signal-info: light-dark(#2a72d8, #6aa9f5);
+  --lc-signal-pending: light-dark(#6a4fd0, #a897f2);
+  --lc-signal-high: light-dark(#cc5218, #f08a5a);
+  --lc-signal-medium: light-dark(#987400, #e8c547);
+  --lc-signal-neutral: light-dark(#6f7d84, #97a8b1);
 
   @include tone-grounds;
 
-  // An icon on a full tone (messages)
+  // An icon on a full signal (messages)
   --lc-on-tone: light-dark(#ffffff, var(--lc-ground-0));
 
   // Area colours for icons, bars and dots (3:1), never for text
@@ -209,6 +222,9 @@ $tones: success warning danger info pending high medium neutral;
   --lc-tone-danger: #ffb8b3;
   --lc-tone-info: #b5d3fc;
   --lc-tone-pending: #d5ccfb;
+  @each $tone in success danger info pending {
+    --lc-signal-#{$tone}: var(--lc-tone-#{$tone});
+  }
 
   // The main action is a white button with the band's colour as its text.
   --lc-fill: #ffffff;

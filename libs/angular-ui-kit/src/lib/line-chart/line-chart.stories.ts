@@ -140,7 +140,7 @@ export const GapsAndForecast: Story = {
   },
   args: {
     series: [
-      { label: 'Plan', data: PLAN, color: 'var(--lc-tone-neutral)', dotted: true },
+      { label: 'Plan', data: PLAN, color: 'var(--lc-signal-neutral)', dotted: true },
       { label: 'Actual', data: [38, 41, 43, null, 45, null, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
       {
         label: 'Forecast',
@@ -169,7 +169,7 @@ export const GapsAndForecastDe: Story = {
   },
   args: {
     series: [
-      { label: 'Plan', data: PLAN, color: 'var(--lc-tone-neutral)', dotted: true },
+      { label: 'Plan', data: PLAN, color: 'var(--lc-signal-neutral)', dotted: true },
       { label: 'Ist', data: [38, 41, 43, 40, 45, 47, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
       {
         label: 'Prognose',

@@ -20,14 +20,14 @@
 @include tones.each('.lc-sparkline', neutral primary success warning danger info);
 
 .lc-sparkline__line {
-  stroke: var(--_tone);
+  stroke: var(--_tone-mark);
 }
 
 .lc-sparkline__dot {
-  fill: var(--_tone);
+  fill: var(--_tone-mark);
 }
 
 .lc-sparkline__area {
-  fill: var(--_tone);
+  fill: var(--_tone-mark);
   opacity: 0.12;
 }

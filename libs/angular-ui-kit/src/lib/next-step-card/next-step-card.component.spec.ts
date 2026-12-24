@@ -341,7 +341,7 @@ describe('NextStepCardComponent', () => {
     it('draws the icon as a tile in the tone with the on-tone ink (4.0)', () => {
       const tile = /\.lc-next-step-card__icon\s*{([^}]*)}/.exec(css)?.[1] ?? '';
       expect(tile).toMatch(/inline-size:\s*2\.25rem/);
-      expect(tile).toMatch(/background-color:\s*var\(--_tone\)/);
+      expect(tile).toMatch(/background-color:\s*var\(--_tone-mark\)/);
       expect(tile).toMatch(/color:\s*var\(--lc-on-tone\)/);
     });
 

@@ -200,9 +200,9 @@ describe('StateStripComponent (3.36)', () => {
       const heights = ['success', 'warning', 'danger', 'neutral'].map((s) => geometry(s).height);
       expect(new Set(heights).size).toBe(4);
       expect(css).toMatch(/\n\.lc-state-strip__mark \{\s*position: absolute;\s*inset-inline: 0;\s*inset-block-end: 0;/);
-      expect(geometry('success').ink).toBe('var(--lc-tone-success)');
-      expect(geometry('danger').ink).toBe('var(--lc-tone-danger)');
-      expect(geometry('warning').ink).toBe('var(--lc-tone-warning)');
+      expect(geometry('success').ink).toBe('var(--lc-signal-success)');
+      expect(geometry('danger').ink).toBe('var(--lc-signal-danger)');
+      expect(geometry('warning').ink).toBe('var(--lc-signal-warning)');
       expect(geometry('neutral').ink).toBe('var(--lc-field-line)');
     });
 

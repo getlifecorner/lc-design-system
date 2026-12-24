@@ -17,7 +17,7 @@
 @include tones.each('.lc-gauge__value-arc', neutral primary success warning danger info);
 
 .lc-gauge__value-arc {
-  stroke: var(--_tone);
+  stroke: var(--_tone-mark);
 }
 
 .lc-gauge__value-text {

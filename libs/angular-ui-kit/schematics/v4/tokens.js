@@ -85,7 +85,7 @@ const RENAMED = {
   '--color-secondary-fill-hover': '--lc-fill-neutral-hover',
   '--color-secondary-fill-active': '--lc-fill-neutral-active',
   '--color-on-secondary': '--lc-on-dark',
-  '--color-secondary-graphic': '--lc-tone-neutral',
+  '--color-secondary-graphic': '--lc-signal-neutral',
   '--color-neutral-graphic': '--lc-field-line',
 
   // Grounds
@@ -214,7 +214,7 @@ for (const step of STEPS) {
 
   if (n <= 100) ramp(`--color-secondary-${step}`, { any: '--lc-sunken', line: '--lc-divider' });
   else if (n <= 300) ramp(`--color-secondary-${step}`, { any: '--lc-hairline' });
-  else ramp(`--color-secondary-${step}`, { any: '--lc-tone-neutral', ground: '--lc-fill-neutral' });
+  else ramp(`--color-secondary-${step}`, { any: '--lc-signal-neutral', ground: '--lc-fill-neutral' });
 }
 ramp('--color-neutral-white', { any: '--lc-on-dark', ground: '--lc-surface' });
 

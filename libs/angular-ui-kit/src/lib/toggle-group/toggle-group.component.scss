@@ -31,15 +31,15 @@
     border-radius: 50%;
 
     &--warning {
-      background-color: var(--lc-tone-warning);
+      background-color: var(--lc-signal-warning);
     }
 
     &--danger {
-      background-color: var(--lc-tone-danger);
+      background-color: var(--lc-signal-danger);
     }
 
     &--success {
-      background-color: var(--lc-tone-success);
+      background-color: var(--lc-signal-success);
     }
   }
 

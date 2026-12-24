@@ -6,21 +6,21 @@ import { ProgressRingComponent } from '../progress-ring/progress-ring.component'
 
 /**
  * `tone="neutral"` on lc-progress-bar and lc-progress-ring: a share that is
- * neither good nor bad, drawn in `--lc-field-line` (contrast in
+ * neither good nor bad, drawn in `--lc-signal-neutral` (contrast in
  * role-contrast.spec). `primary` stays the default.
  */
 describe('progress tone neutral', () => {
   const bar = compile(resolve(__dirname, 'progress-bar.component.scss')).css;
   const ring = compile(resolve(__dirname, '../progress-ring/progress-ring.component.scss')).css;
 
-  it('the bar fill reads the field line through the tone variable', () => {
-    expect(bar).toMatch(/\.progress-bar--neutral \{\s*--_tone: var\(--lc-field-line\);\s*\}/);
-    expect(bar).toMatch(/\.progress-bar__fill \{[^}]*background-color: var\(--_tone\);/);
+  it('the bar fill reads the neutral signal through the mark variable', () => {
+    expect(bar).toMatch(/\.progress-bar--neutral \{[^}]*--_tone-mark: var\(--lc-signal-neutral\);/);
+    expect(bar).toMatch(/\.progress-bar__fill \{[^}]*background-color: var\(--_tone-mark\);/);
   });
 
-  it('the ring arc reads the field line through the tone variable', () => {
-    expect(ring).toMatch(/\.lc-progress-ring--neutral \{\s*--_tone: var\(--lc-field-line\);\s*\}/);
-    expect(ring).toMatch(/\.lc-progress-ring__value \{\s*stroke: var\(--_tone\);/);
+  it('the ring arc reads the neutral signal through the mark variable', () => {
+    expect(ring).toMatch(/\.lc-progress-ring--neutral \{[^}]*--_tone-mark: var\(--lc-signal-neutral\);/);
+    expect(ring).toMatch(/\.lc-progress-ring__value \{\s*stroke: var\(--_tone-mark\);/);
   });
 
   it('renders the neutral classes; primary stays the default', () => {

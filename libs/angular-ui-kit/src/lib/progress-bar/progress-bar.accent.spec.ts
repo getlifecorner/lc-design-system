@@ -19,8 +19,8 @@ describe('progress bar in an area colour', () => {
     expect(classes({ accent: 3, tone: 'danger' })).toBe('progress-bar progress-bar--accent-3 progress-bar--md');
   });
 
-  it.each([0, 1, 2, 3, 4, 5, 6])('area %i sets the tone variable and tints the track', (n) => {
-    expect(css).toMatch(new RegExp(`\\.progress-bar--accent-${n} \\{\\s*--_tone: var\\(--lc-area-${n}\\);`));
+  it.each([0, 1, 2, 3, 4, 5, 6])('area %i sets the mark variable and tints the track', (n) => {
+    expect(css).toMatch(new RegExp(`\\.progress-bar--accent-${n} \\{\\s*--_tone-mark: var\\(--lc-area-${n}\\);`));
     expect(css).toMatch(new RegExp(`\\.progress-bar--accent-${n} \\{[^}]*--_track: light-dark\\(\\s*color-mix\\(in oklab, var\\(--lc-area-${n}\\) 17%`));
   });
 });

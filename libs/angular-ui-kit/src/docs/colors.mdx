@@ -69,8 +69,8 @@ as white text needs it.
 
 ## Meaning
 
-The same words as the `tone` input of the components. Each tone has a text colour, a soft ground and the line
-of that ground.
+The same words as the `tone` input of the components. Each tone has a text colour, a soft ground, the line of
+that ground and a brighter colour for dots and bars.
 
 <Themes>
   <Swatch token="tone-success-soft" on="tone-success">success: done, paid, healthy</Swatch>
@@ -81,13 +81,23 @@ of that ground.
   <Swatch token="tone-neutral-soft" on="ink-2">neutral: no meaning</Swatch>
 </Themes>
 
+<Themes>
+  <Swatch token="signal-success" on="on-tone">success</Swatch>
+  <Swatch token="signal-warning" on="on-tone">warning</Swatch>
+  <Swatch token="signal-danger" on="on-tone">danger</Swatch>
+  <Swatch token="signal-info" on="on-tone">info</Swatch>
+  <Swatch token="signal-pending" on="on-tone">pending</Swatch>
+  <Swatch token="signal-neutral" on="on-tone">neutral</Swatch>
+</Themes>
+
 | Token | Use |
 |---|---|
-| `--lc-tone-<tone>` | Text, icon, dot or bar. 4.5:1 on the page, on a card and on its own soft ground |
+| `--lc-tone-<tone>` | Text and icons. 4.5:1 on the page, on a card and on its own soft ground |
 | `--lc-tone-<tone>-soft` | The quiet ground below it |
 | `--lc-tone-<tone>-line` | The line around that ground |
 | `--lc-fill-<tone>` | A full ground under `--lc-on-fill` |
-| `--lc-tone-high`, `--lc-tone-medium` | The two steps between danger and neutral, for a scale of severities |
+| `--lc-signal-<tone>` | A dot, a bar or the box of an icon (with `--lc-on-tone`). 3:1 on every ground, so never for text |
+| `--lc-signal-high`, `--lc-signal-medium` | The two steps between danger and neutral, for a scale of severities |
 
 Colour is never the only sign of a meaning: put a word or an icon with it.
 

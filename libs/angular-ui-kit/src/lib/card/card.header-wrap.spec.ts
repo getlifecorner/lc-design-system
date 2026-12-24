@@ -74,12 +74,14 @@ describe('lc-card headerActionWrap (3.50)', () => {
   });
 
   it('CSS: the action may shrink and fills its own line, at its full height', () => {
-    expect(rule('.card-header-wrap .card__header-action')).toBe('flex: 1 1 auto; min-width: 0; max-width: 100%; margin-block: 0;');
+    expect(rule('.card-header-wrap .card__header-action')).toBe('flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 0; margin-block: 0;');
   });
 
   // 4.0: titles of cards in one row stand on one line, whatever the head's action is.
-  it("CSS: elsewhere a small button reaches into the head's padding and doesn't make it higher", () => {
-    expect(rule('.card__header-action')).toContain('margin-block: -6px;');
+  it("CSS: elsewhere the action is centred on the title's line and adds no height up to 44 px", () => {
+    const action = rule('.card__header-action');
+    expect(action).toContain('min-height: calc(1.3 * var(--lc-card-title-size, var(--lc-heading)) + 24px);');
+    expect(action).toContain('margin-block: -12px;');
   });
 
   it('CSS: the default head and action rules keep their values', () => {

@@ -15,9 +15,11 @@ const FRAMES = ['brand', 'light'] as const;
 
 const TEXTS = ['ink', 'ink-2', 'ink-3', 'mark', 'mark-hover'];
 const AREAS = [1, 2, 3, 4, 5, 6].map((n) => `area-${n}`);
-/** The tones that are written as text. The others are dots and bars; their text is an ink. */
-const TEXT_TONES = ['success', 'warning', 'danger', 'info', 'pending'].map((t) => `tone-${t}`);
-const DOT_TONES = ['tone-high', 'tone-medium', 'tone-neutral'];
+const TONES = ['success', 'warning', 'danger', 'info', 'pending'];
+/** The tones that are written as text. */
+const TEXT_TONES = TONES.map((t) => `tone-${t}`);
+/** The same meanings as dots, bars and icon boxes; the text beside them is an ink. */
+const SIGNALS = [...TONES, 'high', 'medium', 'neutral'].map((t) => `signal-${t}`);
 
 type Pair = [name: string, ratio: number];
 
@@ -54,7 +56,7 @@ describe('contrast of the roles', () => {
 
     it('a tone reaches 4.5:1 on its soft ground, and so does the text beside it', () => {
       expectAll(4.5, own(page, TEXT_TONES, '-soft'));
-      expectAll(4.5, pairs(page, ['ink', 'ink-2'], [...TEXT_TONES, ...DOT_TONES].map((t) => `${t}-soft`)));
+      expectAll(4.5, pairs(page, ['ink', 'ink-2'], [...TEXT_TONES, 'tone-neutral'].map((t) => `${t}-soft`)));
     });
 
     it('text on a full ground reaches 4.5:1', () => {
@@ -64,8 +66,8 @@ describe('contrast of the roles', () => {
       expectAll(4.5, pairs(page, ['on-member'], [1, 2, 3, 4, 5, 6].map((n) => `member-${n}`)));
     });
 
-    it('an icon on a full tone or area reaches 3:1', () => {
-      expectAll(3, pairs(page, ['on-tone'], TEXT_TONES));
+    it('an icon on a full signal or area reaches 3:1', () => {
+      expectAll(3, pairs(page, ['on-tone'], ['mark', ...SIGNALS]));
       expectAll(3, pairs(page, ['on-area'], ['area-0', ...AREAS]));
     });
 
@@ -82,18 +84,18 @@ describe('contrast of the roles', () => {
     });
 
     it('field lines, the focus ring, dots and area colours reach 3:1 on every ground', () => {
-      expectAll(3, pairs(page, ['field-line', 'focus', 'mark', ...DOT_TONES, 'area-0', ...AREAS], GROUNDS));
+      expectAll(3, pairs(page, ['field-line', 'focus', 'mark', ...SIGNALS, 'area-0', ...AREAS], GROUNDS));
     });
 
     it('the value of a bar reaches 3:1 against its track', () => {
-      expectAll(3, pairs(page, ['mark', 'field-line', 'tone-success', 'tone-warning', 'tone-danger', 'tone-info'], ['track']));
+      expectAll(3, pairs(page, ['mark', 'field-line', ...SIGNALS], ['track']));
     });
 
     it('text in the frame reaches 4.5:1, icons and lines 3:1, also on the selected and the hovered entry', () => {
       for (const under of [undefined, 'frame']) {
         const grounds = under ? ['selected', 'hover', 'sunken'] : ['sheet'];
         expectAll(4.5, pairs(frame, ['ink', 'ink-2', 'on-selected', ...TEXT_TONES], grounds, under));
-        expectAll(3, pairs(frame, ['field-line', 'focus', ...AREAS], grounds, under));
+        expectAll(3, pairs(frame, ['field-line', 'focus', ...SIGNALS, ...AREAS], grounds, under));
       }
       expectAll(4.5, own(frame, TEXT_TONES, '-soft'));
     });

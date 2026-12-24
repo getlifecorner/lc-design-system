@@ -8,10 +8,10 @@
 
 $tones: (
   'primary': var(--lc-mark),
-  'success': var(--lc-tone-success),
-  'warning': var(--lc-tone-warning),
-  'danger': var(--lc-tone-danger),
-  'info': var(--lc-tone-info),
+  'success': var(--lc-signal-success),
+  'warning': var(--lc-signal-warning),
+  'danger': var(--lc-signal-danger),
+  'info': var(--lc-signal-info),
   'neutral': var(--lc-field-line),
 );
 

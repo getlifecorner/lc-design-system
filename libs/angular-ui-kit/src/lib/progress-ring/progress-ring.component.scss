@@ -17,7 +17,7 @@
 }
 
 .lc-progress-ring__value {
-  stroke: var(--_tone);
+  stroke: var(--_tone-mark);
   transition: stroke-dashoffset 0.4s ease;
 }
 

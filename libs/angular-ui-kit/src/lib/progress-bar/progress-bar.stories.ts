@@ -85,7 +85,7 @@ export const Colors: Story = {
     docs: {
       description: {
         story:
-          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--lc-mark` (as `lc-progress-ring` does): 5.20:1 light, 5.14:1 dark on the track. The status colours read their `--lc-tone-<status>` inks. Since 3.53: `neutral` reads `--lc-tone-neutral` (3.50:1 light, 3.41:1 dark on the track; 4.24 / 4.56 on the surface), for a share that is neither good nor bad.',
+          'Every fill reaches 3:1 against its track in both themes. `primary` reads `--lc-mark` (as `lc-progress-ring` does): 5.20:1 light, 5.14:1 dark on the track. The status colours read `--lc-signal-<tone>` (at least 3.55:1 light, 3.18:1 dark). `neutral` (3.51:1 light, 3.42:1 dark) is for a share that is neither good nor bad.',
       },
     },
   },

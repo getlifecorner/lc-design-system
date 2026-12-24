@@ -67,7 +67,7 @@
     border: 2px solid var(--_lc-avatar-dot-gap);
 
     &--online {
-      --_lc-avatar-dot: var(--lc-tone-success);
+      --_lc-avatar-dot: var(--lc-signal-success);
       background: var(--_lc-avatar-dot);
     }
 
@@ -81,7 +81,7 @@
     }
 
     &--away {
-      --_lc-avatar-dot: var(--lc-tone-warning);
+      --_lc-avatar-dot: var(--lc-signal-warning);
       background:
         radial-gradient(
           circle at 20% 20%,
@@ -92,7 +92,7 @@
     }
 
     &--busy {
-      --_lc-avatar-dot: var(--lc-tone-danger);
+      --_lc-avatar-dot: var(--lc-signal-danger);
       background:
         linear-gradient(var(--_lc-avatar-dot-gap), var(--_lc-avatar-dot-gap)) center / 64% 30% no-repeat,
         var(--_lc-avatar-dot);

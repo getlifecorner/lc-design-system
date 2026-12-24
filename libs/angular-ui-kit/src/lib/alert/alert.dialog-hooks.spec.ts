@@ -199,10 +199,10 @@ describe('AlertComponent role and colour hooks', () => {
       expect(css).toContain('color: var(--lc-alert-fg, var(--lc-ink));');
       for (const tone of ['success', 'danger', 'warning', 'info']) {
         expect(rules.filter((r) => r.selector === `.lc-alert--${tone}`).map((r) => r.body)).toEqual([
-          `--_tone: var(--lc-tone-${tone}); --_tone-soft: var(--lc-tone-${tone}-soft); --_tone-line: var(--lc-tone-${tone}-line); --_tone-fill: var(--lc-fill-${tone});`,
+          `--_tone: var(--lc-tone-${tone}); --_tone-mark: var(--lc-signal-${tone}); --_tone-soft: var(--lc-tone-${tone}-soft); --_tone-line: var(--lc-tone-${tone}-line); --_tone-fill: var(--lc-fill-${tone});`,
         ]);
       }
-      expect(body('.lc-alert__icon')).toMatch(/background-color: var\(--lc-alert-icon, var\(--_tone\)\);/);
+      expect(body('.lc-alert__icon')).toMatch(/background-color: var\(--lc-alert-icon, var\(--_tone-mark\)\);/);
       expect(body('.lc-alert__icon')).toMatch(/ color: var\(--lc-alert-on-icon, var\(--lc-on-tone\)\);$/);
     });
 

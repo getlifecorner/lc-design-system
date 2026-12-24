@@ -137,11 +137,11 @@ export class KanbanBoardComponent {
 
   protected getPriorityColor(priority?: string): string {
     switch (priority) {
-      // Status inks: 3:1 on the card surface in both themes.
-      case 'critical': return 'var(--lc-tone-danger)';
-      case 'high': return 'var(--lc-tone-warning)';
-      case 'medium': return 'var(--lc-tone-info)';
-      case 'low': return 'var(--lc-tone-success)';
+      // The icon beside the word: 3:1 on the card in both themes.
+      case 'critical': return 'var(--lc-signal-danger)';
+      case 'high': return 'var(--lc-signal-warning)';
+      case 'medium': return 'var(--lc-signal-info)';
+      case 'low': return 'var(--lc-signal-success)';
       default: return '';
     }
   }

@@ -199,7 +199,14 @@ describe('rules for enlarged text only', () => {
       expect(rule('.card__title')).toEqual({ flex: '1 1 min-content', 'min-width': '0', 'max-width': 'max-content', 'overflow-wrap': 'break-word' });
       expect(rule('.card__badge-slot')).toEqual({ 'max-width': '100%' });
       expect(rule('.card__subtitle')).toEqual({ 'overflow-wrap': 'break-word' });
-      expect(rule('.card__header-action:not(:empty)')).toEqual({ flex: '1 1 auto', 'flex-wrap': 'wrap', 'min-width': '0', 'max-width': '100%' });
+      expect(rule('.card__header-action:not(:empty)')).toEqual({
+        flex: '1 1 auto',
+        'flex-wrap': 'wrap',
+        'min-width': '0',
+        'max-width': '100%',
+        'min-height': '0',
+        'margin-block': '0',
+      });
       expect(rule('.card__header-action:empty')).toEqual({ 'margin-inline-start': `calc(-1 * ${GAP})` });
     });
 

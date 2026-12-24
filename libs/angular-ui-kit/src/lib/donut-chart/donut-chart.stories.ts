@@ -90,7 +90,7 @@ export const CustomColors: Story = {
       { value: 40, label: 'Active', color: 'var(--lc-tone-success)' },
       { value: 25, label: 'Idle', color: 'var(--lc-tone-warning)' },
       { value: 20, label: 'Offline', color: 'var(--lc-tone-danger)' },
-      { value: 15, label: 'Unknown', color: 'var(--lc-tone-neutral)' },
+      { value: 15, label: 'Unknown', color: 'var(--lc-signal-neutral)' },
     ],
     centerValue: '156',
     centerLabel: 'Servers',
