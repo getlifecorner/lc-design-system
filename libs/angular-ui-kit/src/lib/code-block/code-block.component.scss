@@ -24,10 +24,10 @@
     border-bottom: 1px solid var(--lc-hairline);
   }
 
+  // The language or file name as written, quiet in ink-2.
   &__language {
-    font-size: var(--lc-font-size-xs);
-    color: var(--lc-ink-3);
-    text-transform: lowercase;
+    font-size: var(--lc-text-sm);
+    color: var(--lc-ink-2);
     user-select: none;
   }
 
@@ -36,21 +36,20 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    // A 44 px target.
+    // A ghost icon button: a 44 px target around a 16 px icon.
     min-height: 2.75rem;
     min-width: 2.75rem;
-    padding: 0 0.75rem;
+    padding: 0;
     border: none;
     border-radius: var(--lc-radius-badge);
     background: transparent;
-    color: var(--lc-ink-3);
-    font-size: var(--lc-font-size-xs);
+    color: var(--lc-ink-2);
     font-family: inherit;
     cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color var(--lc-duration, 150ms) var(--lc-ease, ease), background-color var(--lc-duration, 150ms) var(--lc-ease, ease);
 
     &:hover {
-      color: var(--lc-ink-2);
+      color: var(--lc-ink);
       background-color: var(--lc-code-line);
     }
 
@@ -58,7 +57,7 @@
     @include mix.focus-ring($offset: -2px);
 
     &:focus-visible {
-      color: var(--lc-ink-2);
+      color: var(--lc-ink);
     }
   }
 
@@ -120,10 +119,12 @@
     display: flex;
   }
 
+  // Numbers in ink-3, right-aligned, not selectable: copying takes the code only.
   &__line-number {
     display: inline-block;
     min-width: 2.5rem;
     padding-right: 1rem;
+    font-variant-numeric: tabular-nums;
     text-align: right;
     color: var(--lc-ink-3);
     user-select: none;

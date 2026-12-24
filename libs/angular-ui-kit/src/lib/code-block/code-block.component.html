@@ -7,15 +7,11 @@
           type="button"
           class="code-block__copy"
           [attr.aria-label]="copied() ? copiedLabel() : copyAriaLabel()"
+          [attr.title]="copied() ? copiedLabel() : copyLabel()"
           (click)="copyToClipboard()"
         >
-          @if (copied()) {
-            <lc-icon name="check" size="sm" [decorative]="true" />
-            <span>{{ copiedLabel() }}</span>
-          } @else {
-            <lc-icon name="clipboard-document" size="sm" [decorative]="true" />
-            <span>{{ copyLabel() }}</span>
-          }
+          <!-- a ghost icon; the tick shows for two seconds after the copy -->
+          <lc-icon [name]="copied() ? 'check' : 'clipboard-document'" size="sm" [decorative]="true" />
         </button>
         <span class="code-block__live" role="status" aria-live="polite">{{ copied() ? copiedAnnouncement() : '' }}</span>
       }
