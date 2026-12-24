@@ -40,15 +40,13 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
     expect(source).toMatch(/@default 'sm'\s*\*\/\s*readonly messageSize = input<EmptyStateMessageSize>\('sm'\);/);
   });
 
-  it('renders exactly as before by default: no new class, the bare xl icon a direct child', () => {
+  it('since 4.0: the default icon is a quiet 48 px tile, the md icon inside it (was a bare xl icon)', () => {
     set({ icon: 'user-x', heading: 'Noch nichts da', message: 'Hier erscheint bald etwas.' });
     expect(root().className).toBe('empty-state empty-state--md');
-    const icon = root().querySelector(':scope > lc-icon');
-    expect(icon).toBeTruthy();
-    expect(root().querySelector('.empty-state__icon')).toBeNull();
+    expect(root().querySelector('.empty-state__icon')).toBeTruthy();
+    expect(root().querySelector('.empty-state__icon--primary')).toBeNull();
     const instance = fixture.debugElement.query(By.directive(IconComponent)).componentInstance as IconComponent;
-    expect(instance.size()).toBe('xl');
-    expect(instance.color()).toBe('var(--lc-ink-3)');
+    expect(instance.size()).toBe('md');
   });
 
   it('AC-7: the primary tone puts a decorative md icon into an aria-hidden circle, without inline colour', () => {
@@ -89,10 +87,11 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
 
     // 3rem became 48px, identical at 100 %
     // text, so the circle keeps 48 : 24 with the px icon at every text size.
-    it('AC-7: a 48 px circle from tokens only', () => {
+    it('AC-7: a 48 px tile from tokens only (since 4.0: a tile, not a circle)', () => {
       const circle = rule('.empty-state__icon--primary');
       expect(circle).not.toMatch(/rem/);
-      for (const d of ['width: 48px', 'height: 48px', 'border-radius: var(--lc-radius-full)', 'background-color: var(--lc-selected)', 'color: var(--lc-mark-hover)']) {
+      expect(rule('.empty-state__icon')).toContain('width: 48px');
+      for (const d of ['background-color: var(--lc-selected)', 'color: var(--lc-mark-hover)']) {
         expect(circle).toContain(d);
       }
       expect(circle).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);

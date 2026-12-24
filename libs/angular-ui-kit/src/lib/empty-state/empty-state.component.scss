@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.25rem;
+  gap: 1.25rem;
 
   // as centred flex items, heading and
   // message were never narrower than their longest word. `width: 100%` gives the
@@ -23,12 +23,14 @@
     color: var(--lc-ink);
   }
 
+  // Since 4.0 the explanation is one or two lines (45ch at most), ink-2.
   &__message {
     width: 100%;
+    max-width: 45ch;
     margin: 0;
     overflow-wrap: break-word;
     font-size: var(--lc-font-size-sm);
-    color: var(--lc-ink-3);
+    color: var(--lc-ink-2);
   }
 
   // ── Sizes ─────────────────────────────────────────────────────
@@ -42,31 +44,34 @@
 
   &--md {
     padding: 2rem 0;
-    gap: 0.5rem;
   }
 
   &--lg {
-    padding: 5rem 0;
-    gap: 0.5rem;
+    padding: 4rem 0;
 
     .empty-state__heading {
       font-size: var(--lc-font-size-xl);
     }
   }
 
-  // ── iconTone="primary" ─────────────────────────────────
-  // A 24 px icon on a 48 px tinted circle, from tokens only (7.85:1 light,
-  // 9.68:1 dark). In forced colours the circle becomes Canvas, the icon CanvasText.
-  // the circle is px like the icon, so the ratio
-  // stays 48 : 24 at every text size (3rem grew to 96 px at 200 % text).
-  &__icon--primary {
+  // ── The icon tile (since 4.0) ───────────────────────────────
+  // A 48 px quiet tile: the sunken ground with the icon in ink-2. Pixels, not
+  // rem, so the ratio stays at every text size.
+  &__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     width: 48px;
     height: 48px;
-    border-radius: var(--lc-radius-full);
+    border-radius: var(--lc-radius-control);
+    background-color: var(--lc-sunken);
+    color: var(--lc-ink-2);
+  }
+
+  // iconTone="primary": the same tile in the selected ground and the brand ink
+  // (7.85:1 light, 9.68:1 dark). In forced colours the tile becomes Canvas.
+  &__icon--primary {
     background-color: var(--lc-selected);
     color: var(--lc-mark-hover);
   }

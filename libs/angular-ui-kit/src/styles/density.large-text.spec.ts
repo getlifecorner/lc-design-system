@@ -243,8 +243,9 @@ describe('rules for enlarged text only', () => {
     for (const part of ['heading', 'message']) {
       const rule = valuesOf(file, `.empty-state__${part}`);
       expect(rule).toMatchObject({ width: '100%', 'overflow-wrap': 'break-word' });
-      // A percentage here would take the 32rem limit out of the intrinsic width.
-      expect(rule['max-width']).toBeUndefined();
+      // A percentage here would take the 32rem limit out of the intrinsic width;
+      // the message has a length (45ch, since 4.0) instead.
+      expect(rule['max-width']).toBe(part === 'message' ? '45ch' : undefined);
     }
     expect(valuesOf(file, '.empty-state--message-md .empty-state__message')['max-width']).toBe('32rem');
     // Not the message: a false hyphen makes an e-mail address wrong.
