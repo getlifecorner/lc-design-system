@@ -401,10 +401,11 @@
     color: var(--lc-ink-3);
   }
 
+  // 4.0: today is a ring in the mark (no fill), so it reads apart from the chosen day.
   &.lc-datepicker-day--today {
     font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-mark);
-    background-color: var(--lc-selected);
+    box-shadow: inset 0 0 0 1px var(--lc-mark);
   }
 
   // 3.30 (request 047, 046-f2): the fill is 2.78:1 on the dark surface
@@ -640,36 +641,28 @@
   max-height: 17rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--lc-space-1) 0;
-  background-color: var(--lc-surface);
-  border: 1px solid var(--lc-hairline);
-  border-radius: var(--lc-radius-card);
-  box-shadow: var(--lc-shadow-float);
+  @include parts.panel(var(--lc-space-1));
 }
 
 .lc-datepicker-time {
+  @include parts.option;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--lc-space-2);
-  min-height: 2.75rem;
+  min-height: var(--lc-touch);
   padding: 0 var(--lc-space-3);
   font-size: var(--lc-font-size-base);
   font-variant-numeric: tabular-nums;
-  color: var(--lc-ink);
   cursor: pointer;
 
+  // 4.0: the rows of parts.option; the keyboard row is the ring, the chosen one the tint.
   &.lc-datepicker-time--active {
-    background-color: var(--lc-hover);
+    @include parts.option-active;
   }
 
   &.lc-datepicker-time--selected {
-    color: var(--lc-on-fill);
-    background-color: var(--lc-fill);
-  }
-
-  &.lc-datepicker-time--active.lc-datepicker-time--selected {
-    box-shadow: inset 0 0 0 2px var(--lc-mark);
+    @include parts.option-selected;
   }
 
   &.lc-datepicker-time--disabled {

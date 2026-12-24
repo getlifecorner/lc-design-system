@@ -68,9 +68,9 @@
     (keydown)="onKeydown($event)"
   >
     <div class="lc-drp__header">
-      <button type="button" class="lc-drp__nav" [attr.aria-label]="previousMonthAriaLabel()" (click)="prevMonth()">‹</button>
+      <button type="button" class="lc-drp__nav" [attr.aria-label]="previousMonthAriaLabel()" (click)="prevMonth()"><lc-icon name="chevron-left" size="sm" [decorative]="true" /></button>
       <span class="lc-drp__month" aria-live="polite">{{ monthLabel() }}</span>
-      <button type="button" class="lc-drp__nav" [attr.aria-label]="nextMonthAriaLabel()" (click)="nextMonth()">›</button>
+      <button type="button" class="lc-drp__nav" [attr.aria-label]="nextMonthAriaLabel()" (click)="nextMonth()"><lc-icon name="chevron-right" size="sm" [decorative]="true" /></button>
     </div>
 
     <div class="lc-drp__weekdays" aria-hidden="true">

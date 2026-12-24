@@ -117,14 +117,14 @@
     margin-bottom: 8px;
   }
 
+  // 4.0: quiet arrow buttons (chevrons), 32 px.
   &__nav {
-    width: 28px;
-    height: 28px;
+    width: var(--lc-control-height-sm);
+    height: var(--lc-control-height-sm);
     border: none;
     border-radius: var(--lc-radius-badge);
     background: transparent;
     cursor: pointer;
-    font-size: var(--lc-font-size-lg);
     color: var(--lc-ink-2);
     display: flex;
     align-items: center;
@@ -266,5 +266,12 @@
 
   .lc-drp__footer {
     padding-inline: var(--lc-space-1);
+  }
+}
+
+// Forced colours (4.0): the field's ring is the system Highlight, so the focus of the trigger shows.
+@media (forced-colors: active) {
+  .lc-drp__field:focus-within {
+    outline-color: Highlight;
   }
 }
